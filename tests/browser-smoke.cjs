@@ -156,7 +156,25 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
-    else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').click({force:true});}
+    else if(tab==='talents'){
+     try{
+      await page.waitForFunction(()=>{
+       const canvas=document.querySelector('#talentTreeCanvas'),rect=canvas?.getBoundingClientRect();
+       return !!canvas&&rect.width>120&&rect.height>120;
+      },null,{timeout:12000});
+     }catch(error){
+      const diagnostic=await page.evaluate(()=>{
+       const canvas=document.querySelector('#talentTreeCanvas'),viewport=document.querySelector('.tb-tree-viewport'),shell=document.querySelector('.tb-tree-shell');
+       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,position:s.position,flex:s.flex,minHeight:s.minHeight,heightStyle:s.height,overflow:s.overflow};};
+       return{screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,treeCanvas:measure(canvas),treeViewport:measure(viewport),treeShell:measure(shell),profileTabs:[...document.querySelectorAll('.tb-profile-hub [data-tab]')].map(x=>x.dataset.tab)};
+      });
+      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+      await page.screenshot({path:path.join(root,'artifacts','talent-tree-layout-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
+      process.stderr.write('TALENT TREE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
+      throw error;
+     }
+     await page.locator('[data-action="tree-close"]').click({force:true});
+    }
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
    }
