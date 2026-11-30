@@ -3856,3 +3856,20 @@ body:has(#tbRpg .tb-shop-overlay){
 #socPanel .soc-hub-card:before{z-index:1!important;pointer-events:none!important;background:linear-gradient(120deg,#d9b66b16,transparent 48%)!important}
 #socPanel .soc-hub-card:after{z-index:1!important;pointer-events:none!important;background:linear-gradient(180deg,#090d1510 0%,#090d1540 32%,#090d15e8 100%)!important}
 #socPanel .soc-hub-card strong,#socPanel .soc-hub-card small,#socPanel .soc-hub-card i,#socPanel .soc-hub-card .soc-hub-kicker{position:relative!important;z-index:2!important}
+
+/* EQUIPMENT PAPER DOLL + GEAR FORGE CONTROLS · 2026-12-01 */
+#tbRpg .tb-paper-doll-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(5,minmax(82px,auto))!important;gap:6px!important;padding:8px!important;align-items:stretch!important}
+#tbRpg .tb-paper-slot{width:100%;min-height:82px!important;padding:5px 3px!important;gap:3px!important;cursor:pointer;touch-action:manipulation}
+#tbRpg .tb-paper-slot-art{width:38px!important;height:36px!important}
+#tbRpg .tb-paper-slot>small{font-size:7px!important}
+#tbRpg .tb-paper-slot>b{font-size:9px!important;line-height:1.15!important}
+#tbRpg .tb-paper-slot>em{font-size:7px!important}
+#tbRpg .tb-paper-hero{min-height:0!important;padding:4px!important;overflow:hidden!important}
+#tbRpg .tb-paper-hero img{height:calc(100% - 18px)!important;min-height:100px!important;object-fit:contain!important}
+#tbRpg .tb-gear-upgrade-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:12px 0}
+#tbRpg .tb-gear-upgrade-actions>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px;border:1px solid #b89a5a55;border-radius:10px;background:linear-gradient(145deg,#29251f,#151a20)}
+#tbRpg .tb-gear-upgrade-actions b{font-size:10px;color:#f0d7a2}
+#tbRpg .tb-gear-upgrade-actions small{font-size:9px;color:#b9b4a9}
+#tbRpg .tb-gear-upgrade-actions button{width:100%;padding:8px 4px;border:1px solid #a8875c88;border-radius:8px;background:#49351f;color:#f6dfb4;font-size:9px;font-weight:800}
+#tbRpg .tb-gear-upgrade-actions button:disabled{opacity:.45}
+@media(max-width:360px){#tbRpg .tb-paper-doll-grid{gap:4px!important;padding:5px!important}#tbRpg .tb-paper-slot{min-height:76px!important}#tbRpg .tb-paper-slot-art{width:31px!important;height:30px!important}}
