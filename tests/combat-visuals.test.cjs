@@ -12,7 +12,7 @@ for(const [name,source,re] of [
 ['death dissolve',fx,/tb-mob-death/],['ready skill pulse',fx,/tb-skill-ready/],['weather chapters',fx,/Math\.floor\(\(stage-1\)\/50\)/],
 ['status popups',fx,/tb:combat-status/],['profile idle',fx,/tb-hero-idle/],['colored hp',fx,/w>60[\s\S]*w>25/],
 ['ultimate dim overlay',fx,/tb-fx-ultimate/],['overkill bonus',core,/flags\.overkillBonus\?1\.1:1/],
-['element inference',ui,/elementHint\.includes\("fire"\)[\s\S]*elementHint\.includes\("water"\)[\s\S]*elementHint\.includes\("lightning"\)/],
+['card element inference covers all six supported elements',ui,/function cardElement\(card,effects\)[\s\S]*\/fire\|огн\|плам\/[\s\S]*\/ice\|frost\|лёд\|лед\/[\s\S]*\/dark\|shadow\|тьм\/[\s\S]*\/lightning\|storm\|молни\/[\s\S]*\/water\|вод\/[\s\S]*\/earth\|земл\//],
 ['skill icon uses skill asset then class fallback without skill evolution',ui,/const icon=skill\?\.icon[\s\S]*const kind=\(\{assassin:"skill-poison",bishop:"skill-arcane",dragonkin:"skill-fire",destroyer:"skill-phys",elemental:"skill-arcane",duelist:"skill-phys",shaman:"skill-arcane"\}/],
 ['route click delegation',ui,/\[data-route\]/],
 ['post-battle summary button says Finish',ui,/data-loot-continue[^\n]*ЗАВЕРШИТЬ/],
