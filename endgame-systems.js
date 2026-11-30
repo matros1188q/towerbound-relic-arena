@@ -7,7 +7,7 @@ const data=read();
 const save=()=>{try{
  const c=player(),t=c&&data.tower?.[c.id];
  if(t&&battle?.mode==='tower'&&!battle.done){t.battle=JSON.parse(JSON.stringify(battle));t.active=true;t.hp=Math.max(0,Number(battle.playerHp)||0);}
- localStorage.setItem(KEY,JSON.stringify(data));if(engine)window.saveTowerboundRework?.()
+ localStorage.setItem(KEY,JSON.stringify(data));window.TowerboundCloud?.queueSave?.()
 }catch(e){console.warn('Endgame save failed',e)}};
 const player=()=>engine?.state?.characters?.find(c=>c.id===engine.state.activeCharacterId)||engine?.state?.characters?.[0]||null;
 const stats=()=>{const c=player();return c&&engine?engine.getCombatStats(c):null};
