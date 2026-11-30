@@ -118,6 +118,15 @@ async function journey(type,name,viewport,url){
    await page.locator('[data-weekly-claim="'+weeklyFixture.id+'"]').click();
    await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
+   assert.equal(await page.locator('.tb-achievements-panel').count(),1,name+' shows the achievement panel on the Tower map');
+   assert.equal(await page.locator('.tb-achievement-list .tb-achievement-row').count(),30,name+' lists all thirty achievements');
+   const achievementFixture=await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0],entry=window.TowerboundRework.balance.achievements.achievements[0];c.stats.stages_cleared=1;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:entry.id,silver,reward:entry.reward.silver||0};
+   });
+   await page.locator('.tb-achievements-panel summary').click();
+   await page.locator('[data-achievement-claim="'+achievementFixture.id+'"]').click();
+   await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].achievements.includes(id),achievementFixture.id,{timeout:5000});
+   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
    await page.locator('[data-action="bottom-profile"]').click();
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),10,name+' renders all ten current profile destinations');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
