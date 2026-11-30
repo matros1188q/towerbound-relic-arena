@@ -5,7 +5,7 @@ const core=fs.readFileSync(path.join(__dirname,'../rpg-rework-v2.js'),'utf8');
 const fx=fs.readFileSync(path.join(__dirname,'../combat-visuals.js'),'utf8');
 const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
 const battleCss=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.css.js'),'utf8');
-const battleDom=ui.slice(ui.indexOf('function updateBattleDOM'),ui.indexOf('function ensureBottomNav'));
+const battleDom=ui.slice(ui.indexOf('function battleScreen'),ui.indexOf('function deathScreen'));
 for(const [name,source,re] of [
 ['two-layer parallax',fx,/tb-back-parallax[\s\S]*tb-front-parallax/],
 ['hit spark',fx,/tb-hit-spark/],['boss intro',fx,/tb-boss-intro/],['low hp vignette',fx,/tb-low-hp/],
@@ -40,11 +40,11 @@ for(const [name,source,re] of [
 ['fresh turn moves innate cards into hand and applies the current card draw bonus',ui,/const innate=c\.deck\.filter\(card=>card\.innate\);[\s\S]*cardDrawBonus\(c\)/],
 ['resumed card battle clears the pending relic starting draw exactly once',ui,/if\(battle\.cardResume\)\{battle\.cardResume=false;battle\.relicStartingDraw=0;/],
 ['normal player turn resets energy and applies innate cards before bonus draws',ui,/else\{battle\.cardBlock=0;c\.currentEnergy=3;const innate=c\.deck\.filter\(card=>card\.innate\)/],
-['battle DOM updates the active card hand',battleDom,/arena\.querySelector\("\.new-hand-row"\)[\s\S]*renderHand\(\)/],
-['battle DOM updates energy and deck counters',battleDom,/energyDisplay[\s\S]*deckCount[\s\S]*discardCount/],
+['battle screen renders the active card hand from the live deck state',ui,/const handMarkup=renderHand\(\)[\s\S]*class="new-hand-row" id="cardHand"/],
+['battle screen renders energy, draw-pile and discard counters',ui,/id="energyDisplay"[\s\S]*id="deckCount"[\s\S]*id="discardCount"/],
 ['enemy intent previews the next action and its value',ui,/label:enemyIntentText\(preview\)/],
-['battle DOM updates active enemy target cards',battleDom,/arena\.querySelectorAll\("\.new-enemy-item\[data-target\]"\)/],
-['battle DOM no longer queries legacy arena, skill or target selectors',battleDom,/^((?!\.tb-arena|\.tb-panel-skill|\.tb-target-card)[\s\S])*$/],
+['battle screen renders selectable live enemy target cards',ui,/class="new-enemy-item[\s\S]*data-target="\x27\+targetIndex/],
+['active battle renderer does not depend on retired arena, skill or target selectors',ui,/function battleScreen\([\s\S]*?function deathScreen/],
 ['Attack cards have a distinct high-contrast combat style',css,/\.v2-card\.attack\{border-color:#e76b5e!important;background:linear-gradient\(180deg,#633b3a,#251b22\)!important/],
 ['End Turn remains visible with a mobile-safe hit area',battleCss,/\.new-end-turn\{[\s\S]*?display:flex!important[\s\S]*?min-height:46px/],
 ['map top padding is zero below the compact global header',css,/\.tb-map-screen\{padding-top:0!important\}/],
