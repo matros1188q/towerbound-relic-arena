@@ -173,7 +173,20 @@ async function journey(type,name,viewport,url){
       process.stderr.write('TALENT TREE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
       throw error;
      }
-     await page.locator('[data-action="tree-close"]').click({force:true});
+     const closeButton=page.locator('[data-action="tree-close"]');
+     try{
+      await closeButton.click({force:true,timeout:8000});
+     }catch(error){
+      const diagnostic=await page.evaluate(()=>{
+       const button=document.querySelector('[data-action="tree-close]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
+       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,pointerEvents:s.pointerEvents,position:s.position,opacity:s.opacity,disabled:el.disabled};};
+       return{button:measure(button),shell:measure(shell),canvas:measure(canvas),viewport:measure(document.querySelector('.tb-tree-viewport')),hit:button?document.elementFromPoint(button.getBoundingClientRect().left+button.getBoundingClientRect().width/2,button.getBoundingClientRect().top+button.getBoundingClientRect().height/2)?.outerHTML?.slice(0,500):null};
+      });
+      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+      await page.screenshot({path:path.join(root,'artifacts','talent-tree-close-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
+      process.stderr.write('TALENT TREE CLOSE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
+      throw error;
+     }
     }
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
