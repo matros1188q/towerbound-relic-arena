@@ -1,6 +1,6 @@
 (()=>{'use strict';
 if(window.__TB_FRIENDS_V1__)return;window.__TB_FRIENDS_V1__=true;
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s),esc=window.TowerboundUtils.escapeHTML;
 const state={friends:[],requests:{incoming:[],outgoing:[]},gifts:[],results:[],query:'',loading:false,error:'',busy:false};
 const cloud=()=>window.TowerboundCloud,client=()=>cloud()?.client,toast=m=>window.TowerboundToast?window.TowerboundToast(m):alert(m);
 function engine(){return window.TowerboundRework||null}
