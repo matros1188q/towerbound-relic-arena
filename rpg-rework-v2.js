@@ -276,7 +276,7 @@
    const attack=Math.max(1,Math.round(interpolation(anchors,rankLevel,"level","dps")/divisor*balance.combat.attack_interval*pvp.damage_multiplier));
    const maxHp=Math.max(1,Math.round(interpolation(anchors,rankLevel,"level","hp")/divisor*pvp.health_multiplier));
    const defense=Math.round(balance.classes.base_stats.base_defense+(rankLevel-1)*balance.classes.base_stats.defense_per_level);
-   return{tier:tier?.id||"bronze",rankLevel,attack,maxHp,defense,controlDurationMultiplier:pvp.control_duration_multiplier};
+   return{tier:tier?.id||"bronze",rankLevel,attack,maxHp,defense,normalized:pvp.normalization?.enabled!==false,gearImpact:pvp.normalization?.gear_impact===true,source:"pvp",controlDurationMultiplier:pvp.control_duration_multiplier};
   }
   function pvpSnapshot(characterId){
    const character=getChar(characterId),tier=tierForBp(combatPower(character)),stats=pvpRankStats(tier.id);

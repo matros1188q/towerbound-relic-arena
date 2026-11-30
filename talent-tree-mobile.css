@@ -60,3 +60,23 @@
 #tbRpg .tb-tree-viewport{display:flex!important;position:relative!important;flex:1 1 0!important;min-width:0!important;min-height:180px!important;width:100%!important;height:0!important;overflow:hidden!important;}
 #tbRpg .tb-tree-viewport #talentTreeCanvas{display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;}
 @media(max-height:620px){#tbRpg .tb-tree-viewport{min-height:120px!important;}}
+
+/* Override retired profile-layout rules in styles.css with the current full-screen talent tree. */
+#tbRpg .tb-v2 .tb-tree-shell{
+ position:fixed!important;inset:0!important;z-index:10050!important;
+ width:100vw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ margin:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#tbRpg .tb-v2 .tb-tree-viewport{
+ display:flex!important;position:relative!important;flex:1 1 0!important;
+ min-width:0!important;min-height:180px!important;max-height:none!important;
+ width:100%!important;height:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#tbRpg .tb-v2 .tb-tree-viewport #talentTreeCanvas{
+ display:block!important;position:relative!important;flex:1 1 auto!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-height:none!important;touch-action:none!important;
+}
+@media(max-height:620px){
+ #tbRpg .tb-v2 .tb-tree-viewport{min-height:120px!important;}
+}

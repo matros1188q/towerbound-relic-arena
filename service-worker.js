@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v884';
+const CACHE = 'towerbound-v889';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
@@ -45,21 +45,23 @@ const SHELL = [
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1',
   './rpg-rework-v2.js?v=34',
-  './styles.css?v=1115',
+  './styles.css?v=1116',
   './specialization-panel.css?v=1',
-  './talent-tree-mobile.css?v=4',
+  './talent-tree-mobile.css?v=5',
+  './utils.js?v=1',
+  './save-manager.js?v=1',
   './rpg-rework-ui.css.js?v=1008',
-  './rpg-rework-ui.js?v=1208',
-  './towerbound-polish.js?v=8',
-  './combat-visuals.js?v=8',
-  './progression-24.js?v=16',
-  './social-endgame.js?v=10',
+  './rpg-rework-ui.js?v=1211',
+  './towerbound-polish.js?v=9',
+  './combat-visuals.js?v=9',
+  './progression-24.js?v=18',
+  './social-endgame.js?v=12',
   './towerbound-friends.js?v=2',
-  './endgame-systems.js?v=225',
-  './juice-pwa.js?v=2',
+  './endgame-systems.js?v=227',
+  './juice-pwa.js?v=4',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=44',
-  './towerbound-online.js?v=1',
+  './towerbound-cloud.js?v=45',
+  './towerbound-online.js?v=2',
   './towerbound-guild.css?v=5',
   './towerbound-guild.js?v=19',
   './configs/talents_tree.json',

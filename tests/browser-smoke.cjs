@@ -156,7 +156,53 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
-    else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').click({force:true});}
+    else if(tab==='talents'){
+     try{
+      await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});
+     }catch(error){
+      const diagnostic=await page.evaluate(()=>{
+       const root=document.querySelector('#tbRpg'),view=root?.querySelector('.tb-v2'),shell=root?.querySelector('.tb-tree-shell'),viewport=root?.querySelector('.tb-tree-viewport'),canvas=root?.querySelector('#talentTreeCanvas');
+       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,position:s.position,minHeight:s.minHeight,height:s.height,flex:s.flex,overflow:s.overflow};};
+       return{url:location.href,screen:view?.dataset.screen,rootText:root?.innerText?.slice(0,900),treeMarkup:!!shell,treeCanvas:measure(canvas),treeViewport:measure(viewport),treeShell:measure(shell),tabMatches:[...root.querySelectorAll('.tb-profile-hub [data-tab="talents"]')].map(el=>({tag:el.tagName,html:el.outerHTML.slice(0,380)})),styleSheets:[...document.styleSheets].map(x=>x.href).filter(Boolean),treeCss:document.querySelector('link[href*="talent-tree-mobile.css"]')?.href};
+      });
+      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+      await page.screenshot({path:path.join(root,'artifacts','talent-tree-visible-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
+      process.stderr.write('TALENT TREE VISIBLE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
+      throw error;
+     }
+     const treeLayout=await page.evaluate(()=>{
+      const shell=document.querySelector('.tb-tree-shell'),viewport=document.querySelector('.tb-tree-viewport'),canvas=document.querySelector('#talentTreeCanvas');
+      const box=el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height};};
+      return{viewportHeight:window.innerHeight,shell:box(shell),viewport:box(viewport),canvas:box(canvas),shellMinHeight:getComputedStyle(shell).minHeight,viewportDisplay:getComputedStyle(viewport).display,viewportMinHeight:getComputedStyle(viewport).minHeight,cssLoaded:!!document.querySelector('link[href*="talent-tree-mobile.css"]')?.sheet};
+     });
+     assert.ok(treeLayout.shell.height>=treeLayout.viewportHeight-2,'talent tree shell covers the full viewport');
+     assert.equal(treeLayout.shellMinHeight,'0px','retired minimum-height override is neutralized');
+     assert.equal(treeLayout.viewportDisplay,'flex','talent tree canvas viewport uses flex layout');
+     assert.ok(treeLayout.canvas.width>120&&treeLayout.canvas.height>120,'talent tree canvas has a usable interactive area');
+     assert.ok(treeLayout.cssLoaded,'talent tree mobile stylesheet is loaded');
+     const closeResult=await page.evaluate(()=>{
+       const buttons=[...document.querySelectorAll('[data-action="tree-close"]')],button=buttons[buttons.length-1];
+       if(!button)return null;
+       const rect=button.getBoundingClientRect();
+       button.click();
+       return{x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+      });
+      try{
+       if(!closeResult||closeResult.width<=0||closeResult.height<=0)throw new Error('Talent tree close control has no visible box');
+       await page.waitForFunction(()=>!document.querySelector('.tb-tree-shell'),null,{timeout:8000});
+       await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible',timeout:5000});
+      }catch(error){
+      const diagnostic=await page.evaluate(()=>{
+       const button=document.querySelector('[data-action="tree-close"]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
+       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,pointerEvents:s.pointerEvents,position:s.position,opacity:s.opacity,disabled:el.disabled};};
+       return{button:measure(button),shell:measure(shell),canvas:measure(canvas),viewport:measure(document.querySelector('.tb-tree-viewport')),hit:button?document.elementFromPoint(button.getBoundingClientRect().left+button.getBoundingClientRect().width/2,button.getBoundingClientRect().top+button.getBoundingClientRect().height/2)?.outerHTML?.slice(0,500):null};
+      });
+      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+      await page.screenshot({path:path.join(root,'artifacts','talent-tree-close-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
+      process.stderr.write('TALENT TREE CLOSE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
+      throw error;
+     }
+    }
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
    }

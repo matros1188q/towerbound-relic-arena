@@ -48,6 +48,9 @@ const beginTestStage=(engine,characterId,stage)=>{
 }
 {
  const e=make(),created=e.createCharacter('Salvage QA','assassin'),c=e.state.characters.find(x=>x.id===created.id);
+ // Normal equipment drops are unavailable before level 10 and specialization selection.
+ // Start this fixture at an eligible progression point so it actually exercises auto-salvage.
+ c.level=10;c.branch='bleed';
  e.saveSettings({autoSalvage:true,autoSalvageBelow:120});
  const loot=e.rollLoot(c,{type:'normal'},1,false,false);
  assert.ok(loot.some(x=>x.autoSalvaged),'low-ilvl normal drops are converted immediately');
@@ -83,11 +86,14 @@ const beginTestStage=(engine,characterId,stage)=>{
 }
 {
  const e=make(),c=e.createCharacter('PvP QA','shaman');
- e.matchmakePvp(c.id);
+ const match=e.matchmakePvp(c.id);
+ assert.equal(match.bot,true,'PvP uses a normalized rank-based bot when no ghost opponent is available');
+ assert.equal(match.opponent.stats.normalized,true,'fallback bot carries normalized rank stats');
  const snapshot=e.pvpSnapshot(c.id);
  assert.equal(snapshot.normalized,true);
  assert.equal(snapshot.gearImpact,false);
  const result=e.simulatePvpDuel(c.id);
+
  assert.equal(result.normalized,true);
  assert.ok(result.stats.maxHp>0&&result.stats.attack>0);
  assert.ok(result.tier,'normalization is applied against the current PvP rank');

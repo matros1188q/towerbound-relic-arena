@@ -1,10 +1,28 @@
-name: RPG expansion checks
+name: RPG runtime integrity checks
 on:
   pull_request:
-    paths: ['.github/workflows/rpg-expansion.yml','rpg-mode.js','rpg-expansion.js','index.html','tests/rpg-expansion-static.cjs','tests/rpg-smoke.cjs']
+    paths:
+      - '.github/workflows/rpg-expansion.yml'
+      - 'index.html'
+      - 'rpg-rework-ui.js'
+      - 'rpg-rework-v2.js'
+      - 'towerbound-cloud.js'
+      - 'progression-24.js'
+      - 'social-endgame.js'
+      - 'endgame-systems.js'
+      - 'tests/**'
   push:
-    branches: [feat/seven-classes-equipment-economy]
-    paths: ['rpg-mode.js','rpg-expansion.js','index.html','tests/rpg-expansion-static.cjs','tests/rpg-smoke.cjs']
+    branches: [main]
+    paths:
+      - '.github/workflows/rpg-expansion.yml'
+      - 'index.html'
+      - 'rpg-rework-ui.js'
+      - 'rpg-rework-v2.js'
+      - 'towerbound-cloud.js'
+      - 'progression-24.js'
+      - 'social-endgame.js'
+      - 'endgame-systems.js'
+      - 'tests/**'
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -13,9 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check rpg-mode.js
-      - run: node --check rpg-expansion.js
-      - run: node tests/rpg-expansion-static.cjs
-      - run: npm install --no-save playwright@1.54.2
-      - run: npx playwright install --with-deps chromium
-      - run: node tests/rpg-smoke.cjs
+      - run: node --check rpg-rework-ui.js
+      - run: node --check rpg-rework-v2.js
+      - run: node --check towerbound-cloud.js
+      - run: node --check progression-24.js
+      - run: node --check social-endgame.js
+      - run: node --check endgame-systems.js
+      - run: node tests/interactive-controls-audit.cjs
+      - run: node tests/cloud-save-integration.test.cjs
+      - run: node tests/full-game-audit.cjs

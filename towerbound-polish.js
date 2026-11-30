@@ -23,8 +23,8 @@
   @media(prefers-reduced-motion:reduce){.tb-equip-upgrade{animation:none}}
   `;
   const style=document.createElement('style');style.id='tb-polish-style-v1';style.textContent=STYLE;document.head.appendChild(style);
-  const STORE='tb-rpg-v2',GUIDE='tb-new-player-guide-v1';
-  const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(_){return {}}};
+  const GUIDE='tb-new-player-guide-v1';
+  const read=()=>window.SaveManager?.read?.()||{};
   const active=state=>{const id=state?.activeCharacterId;return (state?.characters||[]).find(c=>c.id===id)||(state?.characters||[])[0]||null};
   let state=read(),char=active(state),lastLevel=Number(char?.level)||0,lastCount=(state.characters||[]).length;
   let helpPop=null,audio=null,lootObserverQueued=false;
@@ -105,5 +105,7 @@
   const observer=new MutationObserver(()=>{if(decorateTimer!==null)return;decorateTimer=setTimeout(()=>{decorateTimer=null;decorate();},50);});
   observer.observe(root,{childList:true,subtree:true});
   decorate();
-  window.addEventListener('storage',event=>{if(event.key===STORE)checkState();});
+  window.addEventListener('storage',event=>{if(event.key===window.SaveManager?.key)checkState();});
+  window.addEventListener('towerbound-save-updated',checkState);
+  window.addEventListener('towerbound-cloud-restore',checkState);
 })();
