@@ -154,7 +154,7 @@ async function journey(type,name,viewport,url){
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),10,name+' renders all ten current profile destinations');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
-    await tabButton.click();
+    await tabButton.click({noWaitAfter:true});
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
     else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').click({force:true});}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
@@ -317,11 +317,11 @@ await page.locator('[data-action="bottom-progress"]').click();
   // Pause during the enemy queue, keep it paused, then resume the exact pending enemy.
   const pause=page.locator('[data-action="pause"]');
   await pause.click();
-  await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.textContent.includes('ПРОДОЛЖИТЬ'),{timeout:5000});
+  await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
   const pausedQueue=await page.evaluate(()=>{const state=window.TowerboundRework?.state,c=state?.characters?.find(x=>x.id===state.activeCharacterId);return c?.run?.stage?.uiBattleSnapshot?.enemyQueueState||null;});
   assert.ok(pausedQueue&&Array.isArray(pausedQueue.indices),name+' persists the enemy queue while paused');
   await page.waitForTimeout(650);
-  assert.ok((await pause.innerText()).includes('ПРОДОЛЖИТЬ'),name+' remains paused without consuming the enemy queue');
+  assert.ok((await pause.getAttribute('aria-label'))==='Продолжить бой',name+' remains paused without consuming the enemy queue');
   await pause.click();
   await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.includes('ЗАВЕРШИТЬ ХОД');},{timeout:15000});
   const combatBounds=await page.locator('.new-battle-wrap').evaluate(el=>{const r=el.getBoundingClientRect();return{bottom:r.bottom,height:r.height,viewport:innerHeight};});
