@@ -61,6 +61,7 @@ async function journey(type,name,viewport,url){
   assert.equal(await page.locator('.tb-login-gate h2').innerText(),'Вход в игру',name+' starts with centered login gate');
   await page.locator('#login').fill('BrowserQA');
   await page.locator('#pass').fill('qa-password');
+  await page.locator('#rememberMe').check();
   await page.locator('[data-action="empty-login"]').click();
   try {
    await page.waitForFunction(()=>window.TowerboundCloud?.signedIn || !!document.querySelector('.tb-login-message.is-error'),{timeout:12000});
