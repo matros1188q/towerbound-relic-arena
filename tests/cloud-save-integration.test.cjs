@@ -18,9 +18,9 @@ const endgame=read('endgame-systems.js');
 assert.ok(endgame.includes('localStorage.setItem(KEY,JSON.stringify(data));'+queue),'endgame changes enqueue cloud persistence');
 assert.ok(!endgame.includes('window.saveTowerboundRework?.()'),'obsolete undefined save hook is removed');
 const page=read('index.html'),sw=read('service-worker.js');
-for(const ref of ['progression-24.js?v=17','social-endgame.js?v=11','endgame-systems.js?v=226','talent-tree-mobile.css?v=5']){
+for(const ref of ['progression-24.js?v=17','social-endgame.js?v=11','endgame-systems.js?v=226','talent-tree-mobile.css?v=5','styles.css?v=1116','rpg-rework-ui.js?v=1209']){
  assert.ok(page.includes(ref),'HTML loads refreshed asset '+ref);
  assert.ok(sw.includes(ref),'service worker precaches refreshed asset '+ref);
 }
-assert.match(sw,/const CACHE = 'towerbound-v886';/,'service worker invalidates the previous app shell cache');
+assert.match(sw,/const CACHE = 'towerbound-v887';/,'service worker invalidates the previous app shell cache');
 console.log('CLOUD SAVE INTEGRATION PASS: progression, social and endgame changes queue the cloud snapshot; runtime versions and PWA cache are aligned.');
