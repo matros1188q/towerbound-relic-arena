@@ -28,6 +28,7 @@ assert.ok(engine.combatPower(c)>=afterWeaponBP,'attack talent is reflected in BP
 const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 assert.match(ui,/type==="cost"\?1-\.2\*stacks/,'Economy upgrade reduces skill resource cost by 20% per rank');
 assert.match(ui,/type==="power"\?1\+\.2\*stacks/,'Power upgrade increases skill effect by 20% per rank');
-assert.match(ui,/let cost=skillStats\.cost/,'battle action spends the upgraded skill cost');
-assert.match(ui,/\*skillStats\.powerMultiplier/,'battle action uses the upgraded skill power');
+assert.match(ui,/const stats=getSkillStats\(c,skill\)/,'battle action derives upgraded skill stats before resolving the skill');
+assert.match(ui,/c\.resource=Math\.max\(0,Number\(c\.resource\)-stats\.cost\)/,'battle action spends the upgraded skill cost');
+assert.match(ui,/Math\.max\(\.1,Number\(skill\.damage_multiplier\)\|\|1\)\*stats\.powerMultiplier/,'battle action uses the upgraded skill power');
 console.log('Progression math checks passed: +10 weapon attack changes live stats and BP; attack talent changes combat attack; skill Economy/Power upgrades feed actual battle calculations.');
