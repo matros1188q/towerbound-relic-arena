@@ -548,6 +548,10 @@ function finishGuildRaid(){
   screen="map";save();render();
   Promise.resolve().then(()=>session.onFinish?.(payload)).catch(error=>notify(error?.message||"Не удалось отправить результат рейда"));
  }
+function advancePastCompletedEvent(){
+  const c=live();if(!c||battle||!c.run.completedMapEvents?.includes(Number(selectedStage))||Number(c.progress.currentStage)<=Number(selectedStage))return;
+  selectedStage=c.progress.currentStage;render();
+ }
 function beginStage(){
   const c=live();if(!c)return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();}
@@ -2567,7 +2571,7 @@ function profileRelicShopMarkup(c){
   event.preventDefault();
   if(t.dataset.deckViewerClose!==undefined){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.cardInspectClose!==undefined){document.querySelector(".tb-card-inspect-overlay")?.remove();return;}
-  if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice);return;}
+  if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice);advancePastCompletedEvent();return;}
   if(t.dataset.trialReward!==undefined){claimTrialReward(t.dataset.trialReward);return;}
   if(t.dataset.starterCard!==undefined){const id=t.dataset.starterCard;if(starterDeckSelection.includes(id))starterDeckSelection=starterDeckSelection.filter(value=>value!==id);else if(starterDeckSelection.length<3&&unlockedCardIds().includes(id))starterDeckSelection.push(id);else notify("Можно выбрать не более трёх открытых карт");renderStarterDeckModal();return;}
   if(t.dataset.starterDeckCancel!==undefined){document.querySelector(".tb-starter-deck-overlay")?.remove();starterDeckSelection=[];return;}
@@ -2854,7 +2858,7 @@ function profileRelicShopMarkup(c){
    useCampRest:(stage)=>{const c=live();if(!c)return null;try{return engine.useCampRest(c.id,Number(stage));}catch(error){return null;}},
    buyAntidote:(stage)=>{selectedStage=Number(stage);const c=live();if(!c||!c.run.active||selectedStage%13!==0)return false;try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}},
    useCheckpointHeal:()=>{const c=live();if(!c||c.run.stage)return null;try{return engine.checkpointHeal(c.id);}catch(error){return null;}},
-   resolveMapEvent:(stage)=>{selectedStage=Number(stage);const c=live(),type=eventTypeForStage(c,Number(stage));if(!c||!type||c.run.completedMapEvents?.includes(Number(stage)))return null;const overlay=document.createElement("div");overlay.className="tb-map-event-overlay";overlay.dataset.eventType=type;overlay.dataset.eventStage=String(stage);document.body.appendChild(overlay);const hpRatio=Number(c.run.playerHp)/Math.max(1,engine.maxHp(c)),choice=type==="chest"?"open":type==="altar"?(hpRatio>.08?"pray":"leave"):Number(c.silver)>=50&&hpRatio<.85?"pay":"attack";let antidotePurchased=false;if(type==="wanderer"&&choice==="attack"&&Number(stage)%13===0&&c.run.active&&!(c.bag||[]).some(item=>item.type==="antidote"&&Number(item.quantity||1)>0)){try{engine.purchase(c.id,"silver","antidote");antidotePurchased=true;}catch(error){}}resolveMapEventChoice(choice);return{type,choice,antidotePurchased,cleared:Number(c.progress.currentStage)>Number(stage),battle:!!battle};},
+   resolveMapEvent:(stage)=>{selectedStage=Number(stage);const c=live(),type=eventTypeForStage(c,Number(stage));if(!c||!type||c.run.completedMapEvents?.includes(Number(stage)))return null;const overlay=document.createElement("div");overlay.className="tb-map-event-overlay";overlay.dataset.eventType=type;overlay.dataset.eventStage=String(stage);document.body.appendChild(overlay);const hpRatio=Number(c.run.playerHp)/Math.max(1,engine.maxHp(c)),choice=type==="chest"?"open":type==="altar"?(hpRatio>.08?"pray":"leave"):Number(c.silver)>=50&&hpRatio<.85?"pay":"attack";let antidotePurchased=false;if(type==="wanderer"&&choice==="attack"&&Number(stage)%13===0&&c.run.active&&!(c.bag||[]).some(item=>item.type==="antidote"&&Number(item.quantity||1)>0)){try{engine.purchase(c.id,"silver","antidote");antidotePurchased=true;}catch(error){}}resolveMapEventChoice(choice);advancePastCompletedEvent();return{type,choice,antidotePurchased,cleared:Number(c.progress.currentStage)>Number(stage),battle:!!battle};},
    confirmDeath:()=>{const c=live();if(!c)return null;const result=engine.confirmDeath(c.id);battle=null;postBattleSummary=null;screen="map";selectedStage=c.progress.currentStage;save();return result;},
    confirmDeath:()=>{const c=live();if(!c)return null;const result=engine.confirmDeath(c.id);battle=null;postBattleSummary=null;screen="map";selectedStage=c.progress.currentStage;save();return result;},
    clearPostBattle:()=>{postBattleSummary=null;document.querySelector(".card-reward-overlay")?.remove();const c=live();if(c?.pendingCardReward)c.pendingCardReward=null;save();return true;},

@@ -3702,3 +3702,9 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 
 /* Compact bottom-nav reserve: avoid the oversized empty band on profile and shop screens. */
 @media(max-width:520px){#tbRpg .tb-v2:has(.tb-bottom-nav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}#tbRpg .tb-v2 .tb-profile-content{padding-bottom:8px!important}}
+
+/* Popups are appended to <body>, so they must stack above #tbRpg (z-index:999999). */
+body>.tb-starter-deck-overlay,body>.tb-map-event-overlay,body>.tb-relic-reward-overlay,body>.tb-relic-acquired-overlay,body>.tb-ancient-awakening-overlay{z-index:1000010!important}
+body>.tb-level-up-overlay{z-index:1000020!important}
+body>.tb-deck-viewer-overlay{z-index:1000030!important}
+body>.tb-card-inspect-overlay{z-index:1000040!important}
