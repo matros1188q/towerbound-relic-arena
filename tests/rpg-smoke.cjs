@@ -288,7 +288,7 @@ const {chromium}=require('playwright');
   await page.locator('#tbRpg .tb-profile .tb-profile-hub-links [data-tab="talents"]').click();
   const talentCanvas=page.locator('#talentTreeCanvas'),talentCanvasBox=await talentCanvas.boundingBox();
   await talentCanvas.click({position:{x:talentCanvasBox.width/2,y:talentCanvasBox.height/2}});
-  await page.locator('#talentTreeInfo [data-tree-node="assassin.heart"]').click();
+  await page.locator('#talentTreeNodePopup [data-tree-node="assassin.heart"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].talentTree.ranks['assassin.heart']),1,'canvas talent tree applies an available core talent point');
   await page.locator('#tbRpg .tb-profile .tb-profile-hub-links [data-tab="gear"]').click();
   await page.locator('[data-collection-item="assassin::bleed::weapon::Эпическая"]').click();
