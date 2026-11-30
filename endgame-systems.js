@@ -1,6 +1,6 @@
 (()=>{'use strict';
 if(window.__TB_ENDGAME_V1__)return;window.__TB_ENDGAME_V1__=true;
-const KEY='tb-endgame-v1',DAY=86400000,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tb-endgame-v1',DAY=86400000,$=s=>document.querySelector(s),esc=window.TowerboundUtils.escapeHTML;
 let engine=null,view='home',battle=null,overlay=null,toastTimer=0;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){return{}}};
 const data=read();
