@@ -34,7 +34,7 @@ for(const [name,source,re] of [
 ['Duelist dual blade specialization has detailed combat description',ui,/dual_swords:\"Фокус на высоком темпе атак/],
 ['card reward overlay offers explicit pick and skip controls',ui,/data-card-reward-pick[\s\S]*data-card-reward-skip/],
 ['current card reward overlay is available after stage rewards',ui,/function showCardRewardScreen[\s\S]*card-reward-overlay/],
-['battle DOM finds the active new battle wrapper',battleDom,/root\.querySelector\("\.new-battle-wrap"\)/],
+['battle screen returns the active new battle wrapper',ui,/return '<div class="new-battle-wrap tb-arena/],
 ['fresh battle resets the deck before the first draw',ui,/resetCardBattle\(c\);battle\.cardResume=false/],
 ['fresh battle captures the relic starting draw from the stage plan',ui,/relicStartingDraw:Math\.max\(0,Number\(plan\.relicStartingDraw\)\|\|0\)/],
 ['relic starting draw is applied once after innate cards',ui,/const relicDraw=Math\.max\(0,Number\(battle\.relicStartingDraw\)\|\|0\);battle\.relicStartingDraw=0;drawCards\(Math\.max\(0,5-c\.hand\.length\)\+cardDrawBonus\(c\)\+relicDraw\)/],
