@@ -29,11 +29,11 @@ assert.match(css,/:has\(\.tb-arena\)>\.tb-header\{display:flex!important\}/,'leg
 assert.match(css,/#tbRpg \.tb-v2>section\.tb-shop[\s\S]*?display:block!important/,'shop screen escapes the legacy global flex-row section rule');
 assert.match(css,/#tbRpg \.tb-v2>section\.tb-systems[\s\S]*?display:block!important/,'progress screen escapes the legacy global flex-row section rule');
 assert.match(css,/#tbRpg \.tb-v2>section\.tb-death\.tb-death-overlay\{[\s\S]*?position:relative!important/,'death panel stays in document flow and can be scrolled on mobile');
-assert.match(ui,/navigation badges unavailable; keeping rendered screen/,'optional navigation badge failures do not erase shop and progress screens');
+assert.match(ui,/function ensureBottomNav\(\)/,'the active renderer owns the primary bottom navigation');
 assert.match(css,/#tbRpg\{overflow:hidden!important/,'RPG shell has one scroll owner');
-assert.match(ui,/navigation badges unavailable; keeping rendered screen/,'optional bottom navigation badges cannot replace a successfully rendered screen with an error view');
+assert.match(ui,/data-action="bottom-shop"[\s\S]*?data-action="bottom-account"/,'the current navigation exposes shop and account actions');
 assert.match(css,/#tbRpg \.tb-v2:has\(>section\.tb-death-overlay\)[\s\S]*?overflow-y:auto!important/,'death screen uses a scrollable full-height viewport container');
-assert.match(ui,/screenHost\.dataset\.screen=isBattle\?"battle":screen/,'each rendered view declares its explicit screen type');
+assert.match(ui,/root\.innerHTML='<div class="tb-v2" data-screen="'\+esc\(screen\)/,'each rendered view declares its explicit screen type');
 assert.match(runtimeCss,/towerbound-screen-viewport-css/,'runtime CSS installs the final viewport contract after legacy styles');
 assert.match(runtimeCss,/data-screen='death'/,'death screen has a dedicated scrollable mobile layout');
 assert.match(runtimeCss,/data-screen='shop'/,'shop screen has an explicit full-width layout');
