@@ -63,6 +63,7 @@
   "silver_store": {
     "heal_10": 20,
     "heal_25": 60,
+    "antidote": 15,
     "xp_10": 900,
     "xp_20": 1800,
     "drop_20": 2400,
