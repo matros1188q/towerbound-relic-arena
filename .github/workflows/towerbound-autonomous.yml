@@ -1,0 +1,93 @@
+name: Towerbound Autonomous Development
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: towerbound-autonomous-main
+  cancel-in-progress: false
+
+jobs:
+  autonomous-development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check whether the AI key is configured
+        id: key
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "$OPENAI_API_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "OPENAI_API_KEY is not configured. Skipping AI editing; see AUTONOMOUS_DEVELOPMENT.md."
+          fi
+
+      - name: Set up Node.js
+        if: steps.key.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Codex autonomous development
+        if: steps.key.outputs.configured == 'true'
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt: |
+            You are the autonomous senior engineer for TowerBound Relic Arena. Read AUTONOMOUS_DEVELOPMENT.md first and obey every safety rule.
+
+            Inspect the current repository and recent history. Choose at most ONE small, high-value, clearly verifiable improvement. Prioritize a confirmed runtime bug or broken player-facing flow. Do not invent issues from old chat notes; verify every issue in the current code. Do not edit authentication, Supabase schemas/policies, cloud-save formats, payments, player economy/progression, or destructive data flows. Do not delete assets or code without proving they are unused. Avoid broad refactors and speculative features. If no safe improvement can be verified, make no changes.
+
+            Make the smallest coherent fix. Add or update a focused test when practical. Do not change workflow files, secrets, credentials, or deployment configuration. Do not commit or push; the workflow handles publication after checks. Summarize changed files and the validation actually performed in the final response.
+          output-file: codex-output.md
+
+      - name: Validate JavaScript syntax
+        if: steps.key.outputs.configured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -name '*.js' \
+            -not -path './.git/*' \
+            -not -path './node_modules/*' \
+            -not -path './vendor/*' \
+            -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No JavaScript files found" >&2
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            node --check "$file"
+          done
+
+      - name: Publish validated changes to main
+        if: steps.key.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes produced; main remains unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(autonomous): validated Towerbound improvement"
+          git push origin HEAD:main
+
+      - name: Explain missing API setup
+        if: steps.key.outputs.configured != 'true'
+        run: echo "Autonomous coding did not run. Add OPENAI_API_KEY under repository Actions secrets to activate it."
