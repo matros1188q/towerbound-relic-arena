@@ -1,5 +1,5 @@
 (()=>{'use strict';if(window.__TB_JUICE_PWA_V1__)return;window.__TB_JUICE_PWA_V1__=true;
-const $=s=>document.querySelector(s),PKEY='tb-juice-pwa-v1',CKEY='tb-daily-chest-v1';let prefs={music:.24,sfx:.55};try{prefs={...prefs,...JSON.parse(localStorage.getItem(PKEY)||'{}')}}catch(e){}
+const $=window.TBUtils.$,PKEY='tb-juice-pwa-v1',CKEY='tb-daily-chest-v1';let prefs={music:.24,sfx:.55};try{prefs={...prefs,...JSON.parse(localStorage.getItem(PKEY)||'{}')}}catch(e){}
 let ctx=null,nodes=[],timer=0,track='',enemyPrev=null,playerPrev=null;const game=()=>window.TowerboundRework?.state||window.state||null;
 function save(){try{const state=window.TowerboundRework?.state;if(state&&window.SaveManager)window.SaveManager.write(state);else if(state&&Array.isArray(state.characters)){localStorage.setItem('tb-rpg-v2',JSON.stringify(state));window.TowerboundCloud?.queueSave?.()}localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){console.warn('[Towerbound PWA] save skipped',e)}}
 function audio(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}return ctx}
