@@ -575,7 +575,7 @@
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
   if(t.hasAttribute("data-deck-viewer-close")){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();return;}
-  if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Недельная награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
+  if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
   if(t.hasAttribute("data-camp-rest")){const c=live(),stage=Number(campStopStage);try{if(!c)throw new Error("Персонаж не найден");const result=engine.useCampRest(c.id,stage);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Привал · восстановлено "+Number(result.restored||0)+" HP");}catch(error){notify(error.message||"Не удалось отдохнуть");}return;}
   if(t.hasAttribute("data-camp-forge")){renderCampStopOverlay(campStopStage,"forge");return;}
   if(t.hasAttribute("data-camp-remove-open")){renderCampStopOverlay(campStopStage,"remove");return;}
