@@ -3692,3 +3692,6 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 #tbRpg .tb-equipment-set-milestone.is-active>strong{color:#e9c77f}
 #tbRpg .tb-equipment-set-panel.is-locked{border-style:dashed;opacity:.82}
 @media(max-width:520px){#tbRpg .tb-equipment-set-panel{padding:11px}#tbRpg .tb-equipment-set-panel>header h3{font-size:15px}#tbRpg .tb-equipment-set-milestones{grid-template-columns:minmax(0,1fr);gap:6px}#tbRpg .tb-equipment-set-milestone{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px}#tbRpg .tb-equipment-set-milestone>strong{margin:0;text-align:right}}
+
+/* 2026-11-30: Desktop shop panel width correction; preserve the existing mobile layout. */
+@media(min-width:701px){#tbRpg .tb-shop-panel{max-width:min(1600px,96vw)}}
