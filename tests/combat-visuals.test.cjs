@@ -106,6 +106,8 @@ assert.match(ui,/noiseBurst\(\.13,\.19,850,"highpass"\)/,'critical hits add a sy
 assert.match(ui,/playSfx\("endturn"\)/,'ending the player turn plays a synthesized swing sound');
 assert.match(ui,/function showEchoOfPastScreen\(character,stage\)/,'the Echo of the Past story screen exists');
 assert.match(ui,/completedBossStage%10===0&&echoEntry/,'the story screen is queued after every tenth-floor boss');
+assert.match(ui,/c\.run\.pendingEchoStage=completedBossStage/,'the queued story stage is saved with the character run');
+assert.match(ui,/if\(completedBossStage%10===0&&echoEntry\)showEchoOfPastScreen\(c,completedBossStage\)/,'the story opens immediately after the boss reward is presented');
 assert.match(ui,/c\.silver=\(Number\(c\.silver\)\|\|0\)\+100/,'reading the story grants 100 silver');
 assert.match(css,/tbBattleImpactShake/,'battle shake animation is styled');
 assert.match(css,/inset 0 0 50px rgba\(255,0,0/,'player damage uses a red inset edge flash');
