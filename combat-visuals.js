@@ -213,7 +213,7 @@ function onMutations(records){
   if(record.type!=='attributes'||target.nodeType!==1)continue;
   if(target===refs.playerHp){updatePlayerHp();continue;}
   if(refs.enemyHpBars.includes(target)){updateEnemyHp(target,true);continue;}
-  if(refs.defeatedCards.includes(target)&&record.attributeName==='class'){updateDefeatedCard(target);continue;}
+  if(target.matches?.('.tb-target-card')&&record.attributeName==='class'){updateDefeatedCard(target);continue;}
   if(target===refs.enemyTitle){boss=true;continue;}
   if(target===refs.stageNode){stage=true;continue;}
   if(target===refs.arena&&record.attributeName==='class')ultimate=true;
