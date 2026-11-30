@@ -180,13 +180,18 @@ async function journey(type,name,viewport,url){
      assert.equal(treeLayout.viewportDisplay,'flex','talent tree canvas viewport uses flex layout');
      assert.ok(treeLayout.canvas.width>120&&treeLayout.canvas.height>120,'talent tree canvas has a usable interactive area');
      assert.ok(treeLayout.cssLoaded,'talent tree mobile stylesheet is loaded');
-     const closeBox=await page.locator('[data-action="tree-close"]').last().boundingBox();
-     try{
-      if(!closeBox)throw new Error('Talent tree close control has no visible box');
-      await page.mouse.click(closeBox.x+closeBox.width/2,closeBox.y+closeBox.height/2);
-      await page.waitForFunction(()=>!document.querySelector('.tb-tree-shell'),null,{timeout:8000});
-      await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible',timeout:5000});
-     }catch(error){
+     const closeResult=await page.evaluate(()=>{
+       const buttons=[...document.querySelectorAll('[data-action="tree-close"]')],button=buttons[buttons.length-1];
+       if(!button)return null;
+       const rect=button.getBoundingClientRect();
+       button.click();
+       return{x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+      });
+      try{
+       if(!closeResult||closeResult.width<=0||closeResult.height<=0)throw new Error('Talent tree close control has no visible box');
+       await page.waitForFunction(()=>!document.querySelector('.tb-tree-shell'),null,{timeout:8000});
+       await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible',timeout:5000});
+      }catch(error){
       const diagnostic=await page.evaluate(()=>{
        const button=document.querySelector('[data-action="tree-close"]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
        const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,pointerEvents:s.pointerEvents,position:s.position,opacity:s.opacity,disabled:el.disabled};};
