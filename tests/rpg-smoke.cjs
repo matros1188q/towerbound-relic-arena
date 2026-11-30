@@ -300,7 +300,7 @@ const {chromium}=require('playwright');
   await talentCanvas.click({position:{x:talentCanvasBox.width/2,y:talentCanvasBox.height/2}});
   await page.locator('#talentTreeNodePopup [data-tree-node="assassin.heart"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].talentTree.ranks['assassin.heart']),1,'canvas talent tree applies an available core talent point');
-  await page.locator('[data-action="tree-close"]').click({force:true});
+  await page.evaluate(()=>{const close=document.querySelector('[data-action="tree-close"]');if(!close)throw new Error('Talent tree close control is missing');close.click();});
   await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible'});
   await page.locator('#tbRpg .tb-profile-hub .tb-profile-hub-links [data-tab="gear"]').click();
   await page.locator('.tb-equipment-screen').waitFor({state:'visible'});
