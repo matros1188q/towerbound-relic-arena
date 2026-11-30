@@ -3695,3 +3695,6 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 
 /* 2026-11-30: Desktop shop panel width correction; preserve the existing mobile layout. */
 @media(min-width:701px){#tbRpg .tb-shop-panel{max-width:min(1600px,96vw)}}
+
+/* Mobile card gesture: keep horizontal hand scrolling while allowing vertical drag-to-play. */
+#tbRpg .tb-v2 .new-hand-row [data-card-play]{touch-action:pan-x}

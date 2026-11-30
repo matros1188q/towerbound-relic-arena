@@ -567,9 +567,46 @@
  }
  function deathScreen(){const c=live();if(!c)return characterList();let p={};try{p=engine.deathPreview(c.id)||{};}catch(_){}return header("Забег завершён",c.name)+'<section class="tb-death"><div class="tb-eyebrow">ПОСЛЕДНИЙ ШАНС</div><h1>Персонаж погиб</h1><p>Забег завершён. Подтверди результат, чтобы вернуться к Башне.</p><div class="tb-death-losses"><div><small>ПОТЕРЯ ОПЫТА</small><b>'+Number(p.experienceLoss||0)+'</b></div><div><small>УРОВНЕЙ</small><b>'+Number(p.levelsLost||0)+'</b></div></div><button class="tb-danger" data-action="confirm-death">ПОДТВЕРДИТЬ СМЕРТЬ</button></section>';}
  function createModernCharacter(){if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}const name=root.querySelector("#name")?.value||"";try{const c=engine.createCharacter(name,selectedClass);selectedId=c.id;engine.state.activeCharacterId=c.id;dialogOpen=false;screen="characters";selectedStage=1;ensureCardDeck(c);syncEquipmentCards(c);save();render();notify("Персонаж создан");}catch(error){notify(error.message);}}
- async function handleModernClick(event){
+ async let cardDragState=null;
+ function startCardDrag(event,touch){
+  const card=event.target?.closest?.("[data-card-play]");
+  if(!card||!root.contains(card)||card.disabled||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)return false;
+  if(event.pointerType==="mouse"&&event.button!==0)return false;
+  cardDragState={card,index:Number(card.dataset.cardPlay),pointerId:event.pointerId,startX:Number(event.clientX)||0,startY:Number(event.clientY)||0,moved:false,touch:!!touch};
+  try{card.setPointerCapture(event.pointerId);}catch(_){}
+  return true;
+ }
+ function moveCardDrag(event,touch){
+  const drag=cardDragState;if(!drag||drag.pointerId!==event.pointerId)return;
+  drag.touch=drag.touch||!!touch;
+  const dx=(Number(event.clientX)||0)-drag.startX,dy=(Number(event.clientY)||0)-drag.startY;
+  if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){
+   drag.moved=true;drag.card.classList.add("tb-card-dragging");
+   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}
+  }
+  if(!drag.moved)return;
+  if(event.cancelable)event.preventDefault();
+  drag.card.style.transition="transform .05s linear";
+  drag.card.style.transform="translate3d("+dx+"px,"+dy+"px,0) scale(1.06)";
+  const dropY=Number(event.clientY)||drag.startY;
+  if(dropY<window.innerHeight*.5)showCardDamagePreview(drag.index);else clearCardDamagePreview();
+ }
+ function finishCardDrag(event,cancelled=false){
+  const drag=cardDragState;if(!drag||drag.pointerId!==event.pointerId)return;
+  cardDragState=null;if(!drag.moved)return;
+  const dropY=Number(event.clientY)||drag.startY;
+  const shouldPlay=!cancelled&&dropY<window.innerHeight*.5&&drag.card.isConnected;
+  drag.card.dataset.tbDragClickUntil=String(Date.now()+350);
+  drag.card.classList.remove("tb-card-dragging");
+  drag.card.style.transition="transform .18s ease,filter .18s ease";
+  drag.card.style.transform="translate3d(0,0,0) scale(1)";
+  if(shouldPlay){clearCardDamagePreview();playCard(drag.index);}
+  window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
+ }
+ function handleModernClick(event){
   const t=event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
+  if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
   if(t.dataset.navTab){root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
   if(t.dataset.battlePotion){try{const c=live();if(battle.actor?.type!=="player"||battle.paused)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");if(battle.trialObjective)battle.trialPotionUsed=true;engine.useHealingPotion(c.id,t.dataset.battlePotion);battle.potionUsedThisTurn=true;save();render();notify("Зелье использовано");}catch(error){notify(error.message);}return;}
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
@@ -2446,9 +2483,11 @@ function profileRelicShopMarkup(c){
  }
  document.addEventListener("click",handleOverlayClick);
 
- root.addEventListener("pointerup",event=>{if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
+ root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
+ root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("click",handleModernClick);
- root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card)){startCardDrag(event,event.pointerType==="touch");showCardDamagePreview(Number(card.dataset.cardPlay));}});
+ root.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{passive:false});
  root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
  root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
