@@ -36,7 +36,6 @@ jobs:
           fi
 
       - name: Set up Node.js
-        if: steps.key.outputs.configured == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -55,7 +54,6 @@ jobs:
             Make the smallest coherent fix. Add or update a focused test when practical. Do not change workflow files, secrets, credentials, or deployment configuration. Do not commit or push; the workflow handles publication after checks. Summarize changed files and the validation actually performed in the final response.
 
       - name: Validate JavaScript syntax
-        if: steps.key.outputs.configured == 'true'
         shell: bash
         run: |
           set -euo pipefail
