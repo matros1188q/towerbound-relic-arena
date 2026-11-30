@@ -608,6 +608,7 @@
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
    case "bottom-map":screen=battle?"battle":"map";render();save();break;
+   case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
    case "bottom-profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
