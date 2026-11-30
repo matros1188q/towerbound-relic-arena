@@ -216,6 +216,6 @@ assert.ok(uiSource.includes('function mapScreen(){')&&uiSource.includes('chest=e
 
 assert.ok(uiSource.includes('showTutorial:false')&&!uiSource.includes('class="tb-turn-tutorial"'),'full-screen battle tutorial is disabled and absent from combat markup');
 
-assert.ok(uiSource.includes('if(screen==="battle"||host.querySelector(".tb-turn-tutorial")){nav?.remove();return;}'),'global navigation never overlays active combat controls');
+assert.ok(uiSource.includes('if(!live()||["characters","death","battle"].includes(screen)||host.querySelector(".tb-turn-tutorial")){nav?.remove();return;}'),'global navigation never overlays character selection or active combat controls');
 
 assert.ok(uiSource.includes('overlay.className="tb-starter-deck-overlay"')&&uiSource.includes('root.appendChild(overlay)'),'starter deck modal is mounted inside the visible RPG root, outside the body isolation selector');
