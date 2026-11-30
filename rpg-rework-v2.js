@@ -1266,15 +1266,10 @@
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
    if(!item)throw new Error("Equipment not found");
    if((item.socketsAvailable||0)>=balance.equipment.max_sockets)throw new Error("Maximum socket count reached");
-   if(!item.stats||!item.rarity)throw new Error("Долото можно использовать только на экипировке");
-   const chisel=character.bag.find(entry=>entry.type==="chisel"&&Number(entry.quantity??1)>0);
-   if(!chisel)throw new Error("В рюкзаке нет долота");
-   const installed=Array.isArray(item.installedGems)?item.installedGems.length:(Array.isArray(item.sockets)?item.sockets.length:0);
-   if((Number(item.socketsAvailable)||0)>=balance.equipment.max_sockets)throw new Error("Достигнут максимум гнёзд");
-   if((Number(item.socketsAvailable)||0)<installed)throw new Error("Сначала проверь состояние гнёзд предмета");
-   if(Number(chisel.quantity)>1)chisel.quantity=Number(chisel.quantity)-1;
-   else character.bag=character.bag.filter(entry=>entry.id!==chisel.id);
-   item.socketsAvailable=(Number(item.socketsAvailable)||0)+1;return clone(item);
+   const chisel=character.bag.find(entry=>entry.type==="chisel");
+   if(!chisel)throw new Error("No chisel available");
+   character.bag=character.bag.filter(entry=>entry.id!==chisel.id);
+   item.socketsAvailable=(item.socketsAvailable||0)+1;return clone(item);
   }
   function insertGem(characterId,itemId,stoneId){
    const character=getChar(characterId);
@@ -1322,13 +1317,11 @@
    if(item.refine>=balance.equipment.refine_max)throw new Error("Maximum refinement reached");
    const tier=balance.equipment.refine_tiers.find(entry=>item.refine>=entry.from&&item.refine<=entry.to);
    if(!tier)throw new Error("No refinement tier configured");
-   const refineStone=character.bag.find(entry=>entry.type==="refine_stone"&&Number(entry.quantity??1)>0);
-   if(!refineStone)throw new Error("В рюкзаке нет камня заточки");
-   const safeItem=character.bag.find(entry=>(entry.type==="safe_refine"||entry.type==="refine_guard")&&Number(entry.quantity??1)>0);
+   const refineStone=character.bag.find(entry=>entry.type==="refine_stone");
+   if(!refineStone)throw new Error("No refinement stone available");
+   const safeItem=character.bag.find(entry=>entry.type==="safe_refine"||entry.type==="refine_guard");
    const safe=!!safeItem;
-   const consumeOne=stack=>{if(Number(stack.quantity)>1)stack.quantity=Number(stack.quantity)-1;else character.bag=character.bag.filter(entry=>entry.id!==stack.id);};
-   consumeOne(refineStone);
-   item.refine=Math.max(0,Number(item.refine)||0);
+   character.bag=character.bag.filter(entry=>entry.id!==refineStone.id);
    const refineBuff=activeBuff(character,"refine");
    const chance=clamp(tier.chance+(settings.chanceBonus||0)+(refineBuff?refineBuff.chanceBonus:0),0,1);
    const success=random()<chance;
@@ -1341,7 +1334,7 @@
      character.bag=character.bag.filter(entry=>entry.id!==itemId);
     }
    }
-   if(!success&&safeItem)consumeOne(safeItem);
+   if(safeItem)character.bag=character.bag.filter(entry=>entry.id!==safeItem.id);
    return{success,destroyed:tier.failure==="destroy"&&!success&&!safe,refine:item.refine};
   }
   function rollEnchantScroll(characterId,itemId){
@@ -1666,28 +1659,15 @@
   }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
-   const character=getChar(characterId),branch=typeof character.branch==="object"?character.branch?.id:character.branch;
-   const isGear=item=>!!(item&&item.stats&&item.rarity&&equipmentSlotIndex(item)>=0&&(!item.branch||item.branch===branch));
-   if(character.level<10||!branch)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
-   const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(item=>isGear(item)&&item.type==="equipment")],chosen=new Map();
-   for(let slot=0;slot<9;slot++){
-    const options=candidates.filter(item=>equipmentSlotIndex(item)===slot).sort((a,b)=>
-     equipmentScore(b)-equipmentScore(a)||equipmentRarityScore(b)-equipmentRarityScore(a)||
-     (Number(b.itemLevel)||0)-(Number(a.itemLevel)||0));
-    if(options[0])chosen.set(slot,options[0]);
-   }
+   const character=getChar(characterId),isGear=item=>!!(item&&item.type==="equipment"&&item.stats&&item.rarity&&equipmentSlotIndex(item)>=0&&character.level>=10&&character.branch&&item.branch===character.branch);
+   if(character.level<10||!character.branch)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
+   const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(isGear)],chosen=new Map();
+   for(let slot=0;slot<9;slot++){const options=candidates.filter(item=>equipmentSlotIndex(item)===slot).sort((a,b)=>equipmentRarityScore(b)-equipmentRarityScore(a)||equipmentScore(b)-equipmentScore(a));if(options[0])chosen.set(slot,options[0]);}
    if(chosen.get(0)?.twoHanded)chosen.delete(6);
-   const selected=new Set([...chosen.values()].map(item=>String(item.id)));
-   const previousIds=new Set((character.gear||[]).filter(Boolean).map(item=>String(item.id)));
-   character.gear=Array.from({length:9},(_,slot)=>chosen.get(slot)||null);
+   const selected=new Set([...chosen.values()].map(item=>item.id));character.gear=Array.from({length:9},(_,slot)=>chosen.get(slot)||null);
    character.gear.forEach(item=>{if(item)item.cardId=item.cardId||equipmentCardId(item);});
-   const leftovers=[...(character.bag||[]),...(candidates.filter(item=>previousIds.has(String(item.id))))];
-   const seen=new Set();character.bag=leftovers.filter(item=>{
-    if(!item||selected.has(String(item.id))||seen.has(String(item.id)))return false;
-    seen.add(String(item.id));return true;
-   });
-   if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
-   return{equipped:character.gear.filter(Boolean).length,gear:clone(character.gear),bag:character.bag.length};
+   character.bag=(character.bag||[]).filter(item=>!isGear(item)).concat(candidates.filter(item=>!selected.has(item.id)));
+   if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));return{equipped:chosen.size,gear:clone(character.gear),bag:character.bag.length};
   }
   function unequipItem(characterId,slotValue){
    const character=getChar(characterId),slot=equipmentSlotIndex({slot:slotValue});
