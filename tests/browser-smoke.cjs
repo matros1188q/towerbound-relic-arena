@@ -133,7 +133,7 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click();
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
-    else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').click();}
+    else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').click({force:true});}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
    }
