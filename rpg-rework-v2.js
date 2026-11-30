@@ -1480,7 +1480,7 @@
    if(!opponents.length){window=balance.pvp.matchmaking.expand_to_tier_window;opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=window);}
    const opponent=opponents.length?clone(opponents[Math.floor(random()*opponents.length)]):{
     id:"bot-"+id(),bot:true,name:"Страж арены",classId:"bot",bp,level:character.level,tier:tier.id,
-    stats:{...pvpRankStats(tier.id)}
+    stats:{...pvpRankStats(tier.id),normalized:true}
    };
    daily.duels++;daily.pending={opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
    return{opponent,duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:!!opponent.bot};
