@@ -85,30 +85,97 @@ document.addEventListener("tb:ancient-relic-proc",ancientBurst);
 function ancientVictory(event){const root=getRoot();if(!root)return;root.querySelector(".tb-ancient-victory")?.remove();const trial=event.detail?.kind==="trial",overlay=document.createElement("div");overlay.className="tb-ancient-victory"+(trial?" is-trial":"");overlay.setAttribute("aria-hidden","true");const rings=document.createElement("span");rings.className="tb-victory-rings";rings.innerHTML="<i></i><i></i>";const sigil=document.createElement("b");sigil.className="tb-victory-sigil";sigil.textContent=trial?"✧":"✦";const eyebrow=document.createElement("small");eyebrow.textContent="ПОЛНОЕ ПРОБУЖДЕНИЕ · 4 / 4";const title=document.createElement("h2");title.textContent=trial?"ИСПЫТАНИЕ ПРЕОДОЛЕНО":"СТРАЖ БАШНИ ПОВЕРЖЕН";const subtitle=document.createElement("p");subtitle.textContent=trial?"ДРЕВНИЙ ОРДЕН ПРИЗНАЛ ТВОЮ СИЛУ":"ПЕЧАТЬ ДРЕВНИХ РЕЛИКВИЙ ОТКЛИКНУЛАСЬ";overlay.append(rings,sigil,eyebrow,title,subtitle);root.appendChild(overlay);setTimeout(()=>overlay.remove(),3400);}
 document.addEventListener("tb:ancient-relic-victory",ancientVictory);
 
-function update(){const root=getRoot();if(!root)return;const arena=root.querySelector('.tb-arena');if(!arena){if(root.classList.contains('tb-low-hp'))root.classList.remove('tb-low-hp');return;}
-const match=(root.querySelector('.tb-arena-top')?.textContent||'').match(/ЭТАП\s+(\d+)/i);const stage=Number(match?.[1]||0);
-if(stage){const chapter=Math.floor((stage-1)/50)%3;if(arena.dataset.tbWeatherChapter!==String(chapter)){arena.querySelector('.tb-weather')?.remove();const layer=document.createElement('div');layer.className='tb-weather';const icons=chapter===0?['❄','✧']:chapter===1?['◆','✦']:['╱','💧'];for(let i=0;i<16;i++){const p=document.createElement('i');p.textContent=icons[i%icons.length];p.style.setProperty('--x',Math.random()*100+'%');p.style.setProperty('--s',8+Math.random()*12+'px');p.style.setProperty('--o',String(.12+Math.random()*.3));p.style.setProperty('--d',3+Math.random()*5+'s');p.style.animationDelay=-Math.random()*7+'s';layer.appendChild(p);}arena.appendChild(layer);arena.dataset.tbWeatherChapter=String(chapter);}
-if(stage!==stageSeen){arena.style.backgroundPosition=(stage%2?'53%':'47%')+' center';arena.style.setProperty('--tb-back-parallax',(stage%2?'-8px':'8px'));arena.style.setProperty('--tb-front-parallax',(stage%2?'22px':'-22px'));stageSeen=stage;}}
-if(arena.classList.contains('tb-fx-ultimate')&&!root.querySelector('.tb-ultimate-dark')){const dark=document.createElement('div');dark.className='tb-ultimate-dark';root.appendChild(dark);setTimeout(()=>dark.remove(),1050);}const hp=root.querySelector('.tb-battle-hero .tb-healthbar span');if(hp)root.classList.toggle('tb-low-hp',(parseFloat(hp.style.width)||100)<20);
-root.querySelectorAll('.tb-healthbar.enemy span,.tb-target-hp i').forEach(bar=>{const w=parseFloat(bar.style.width)||100,color=w>60?'linear-gradient(90deg,#278e54,#64d88a)':w>25?'linear-gradient(90deg,#b58a24,#f1d45b)':'linear-gradient(90deg,#8e1726,#ff4b58)';if(bar.dataset.tbHpColor!==color){bar.dataset.tbHpColor=color;bar.style.background=color;}});
-root.querySelectorAll('.tb-target-card.defeated:not(.tb-death-dissolve)').forEach(card=>card.classList.add('tb-death-dissolve'));
-const title=root.querySelector('.tb-enemy-title');if(title&&/босс|хранитель/i.test(title.textContent)){const key=title.textContent+':'+stage;if(key!==bossSeen){bossSeen=key;const intro=document.createElement('div');intro.className='tb-boss-intro';intro.innerHTML='<small>ПРИБЛИЖАЕТСЯ БОСС</small><b></b>';intro.querySelector('b').textContent=title.textContent;root.appendChild(intro);setTimeout(()=>intro.remove(),2100);}}
-const focus=root.querySelector('.tb-enemy-focus'),width=focus?.querySelector('.tb-healthbar.enemy span')?.style.width||'';if(focus&&width!==lastHp){lastHp=width;focus.classList.remove('tb-hit-spark');void focus.offsetWidth;focus.classList.add('tb-hit-spark');setTimeout(()=>focus.classList.remove('tb-hit-spark'),220);}
+let visualCache={root:null,arena:null,stageLabel:null,heroHp:null,enemyBars:[],targetCards:[],enemyTitle:null,focus:null,focusHp:null};
+let cacheDirty=true;
+function rebuildVisualCache(root){
+ const arena=root.querySelector('.tb-arena');
+ visualCache={root,arena,stageLabel:root.querySelector('.tb-arena-top'),heroHp:root.querySelector('.tb-battle-hero .tb-healthbar span'),enemyBars:Array.from(root.querySelectorAll('.tb-healthbar.enemy span,.tb-target-hp i')),targetCards:Array.from(root.querySelectorAll('.tb-target-card')),enemyTitle:root.querySelector('.tb-enemy-title'),focus:root.querySelector('.tb-enemy-focus'),focusHp:root.querySelector('.tb-enemy-focus .tb-healthbar.enemy span')};
+ cacheDirty=false;
+}
+function update(){
+ const root=getRoot();if(!root)return;
+ if(cacheDirty||visualCache.root!==root)rebuildVisualCache(root);
+ const {arena,stageLabel,heroHp,enemyBars,targetCards,enemyTitle,focus,focusHp}=visualCache;
+ if(!arena){if(root.classList.contains('tb-low-hp'))root.classList.remove('tb-low-hp');return;}
+ const match=(stageLabel?.textContent||'').match(/ЭТАП\s+(\d+)/i),stage=Number(match?.[1]||0);
+ if(stage){
+  const chapter=Math.floor((stage-1)/50)%3;
+  if(arena.dataset.tbWeatherChapter!==String(chapter)){
+   arena.querySelector('.tb-weather')?.remove();
+   const layer=document.createElement('div');layer.className='tb-weather';
+   const icons=chapter===0?['❄','✧']:chapter===1?['◆','✦']:['╱','💧'];
+   for(let i=0;i<16;i++){
+    const particle=document.createElement('i');particle.textContent=icons[i%icons.length];
+    particle.style.setProperty('--x',Math.random()*100+'%');particle.style.setProperty('--s',8+Math.random()*12+'px');
+    particle.style.setProperty('--o',String(.12+Math.random()*.3));particle.style.setProperty('--d',3+Math.random()*5+'s');
+    particle.style.animationDelay=-Math.random()*7+'s';layer.appendChild(particle);
+   }
+   arena.appendChild(layer);arena.dataset.tbWeatherChapter=String(chapter);
+  }
+  if(stage!==stageSeen){
+   arena.style.backgroundPosition=(stage%2?'53%':'47%')+' center';
+   arena.style.setProperty('--tb-back-parallax',stage%2?'-8px':'8px');
+   arena.style.setProperty('--tb-front-parallax',stage%2?'22px':'-22px');stageSeen=stage;
+  }
+ }
+ if(arena.classList.contains('tb-fx-ultimate')&&!root.querySelector('.tb-ultimate-dark')){
+  const dark=document.createElement('div');dark.className='tb-ultimate-dark';root.appendChild(dark);setTimeout(()=>dark.remove(),1050);
+ }
+ if(heroHp)root.classList.toggle('tb-low-hp',(parseFloat(heroHp.style.width)||100)<20);
+ for(const bar of enemyBars){
+  const width=parseFloat(bar.style.width)||100;
+  const color=width>60?'linear-gradient(90deg,#278e54,#64d88a)':width>25?'linear-gradient(90deg,#b58a24,#f1d45b)':'linear-gradient(90deg,#8e1726,#ff4b58)';
+  if(bar.dataset.tbHpColor!==color){bar.dataset.tbHpColor=color;bar.style.background=color;}
+ }
+ for(const card of targetCards)if(card.classList.contains('defeated')&&!card.classList.contains('tb-death-dissolve'))card.classList.add('tb-death-dissolve');
+ const titleText=enemyTitle?.textContent||'';
+ if(titleText&&/босс|хранитель/i.test(titleText)){
+  const key=titleText+':'+stage;
+  if(key!==bossSeen){
+   bossSeen=key;const intro=document.createElement('div');intro.className='tb-boss-intro';
+   intro.innerHTML='<small>ПРИБЛИЖАЕТСЯ БОСС</small><b></b>';intro.querySelector('b').textContent=titleText;
+   root.appendChild(intro);setTimeout(()=>intro.remove(),2100);
+  }
+ }
+ const width=focusHp?.style.width||'';
+ if(focus&&width!==lastHp){
+  lastHp=width;focus.classList.remove('tb-hit-spark');void focus.offsetWidth;
+  focus.classList.add('tb-hit-spark');setTimeout(()=>focus.classList.remove('tb-hit-spark'),220);
+ }
 }
 let updateQueued=false;
 const scheduleUpdate=()=>{if(updateQueued)return;updateQueued=true;const run=()=>{updateQueued=false;update();};if(typeof requestAnimationFrame==="function")requestAnimationFrame(run);else setTimeout(run,32);};
-const rootObserver=new MutationObserver(scheduleUpdate);
+const visualFxSelector='.tb-weather,.tb-ultimate-dark,.tb-boss-intro,.tb-combat-status,.tb-ancient-proc-burst,.tb-ancient-victory';
+const isVisualFxNode=node=>node.nodeType===1&&(node.matches(visualFxSelector)||!!node.closest?.(visualFxSelector));
+function handleVisualMutations(records){
+ let shouldUpdate=false,structureChanged=false;
+ for(const record of records){
+  if(record.type==='childList'){
+   if(record.target.nodeType===1&&record.target.closest?.(visualFxSelector))continue;
+   const changed=[...record.addedNodes,...record.removedNodes];
+   if(changed.length&&changed.every(isVisualFxNode))continue;
+   if(changed.length){shouldUpdate=true;structureChanged=true;}
+  }else if(record.type==='attributes'){
+   const target=record.target;
+   if(record.attributeName==='class'&&target.matches?.('.tb-target-card,.tb-arena,.tb-battle-hero,.tb-enemy-focus'))shouldUpdate=true;
+   if(record.attributeName==='style'&&target.matches?.('.tb-healthbar span,.tb-target-hp i'))shouldUpdate=true;
+  }
+ }
+ if(structureChanged)cacheDirty=true;
+ if(shouldUpdate)scheduleUpdate();
+}
+const rootObserver=new MutationObserver(handleVisualMutations);
 const initialRoot=getRoot();
-if(initialRoot){rootObserver.observe(initialRoot,{childList:true,subtree:true});scheduleUpdate();}
+if(initialRoot){rootObserver.observe(initialRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});scheduleUpdate();}
 else{
  const mountObserver=new MutationObserver(()=>{
-  const mountedRoot=getRoot();
-  if(!mountedRoot)return;
-  mountObserver.disconnect();rootObserver.observe(mountedRoot,{childList:true,subtree:true});scheduleUpdate();
+  const mountedRoot=getRoot();if(!mountedRoot)return;
+  mountObserver.disconnect();cacheDirty=true;
+  rootObserver.observe(mountedRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});scheduleUpdate();
  });
  mountObserver.observe(document.documentElement,{childList:true,subtree:true});
 }
 document.addEventListener('tb:combat-status',e=>{const arena=getRoot()?.querySelector('.tb-arena');if(!arena)return;const node=document.createElement('b');node.className='tb-combat-status';node.textContent=e.detail?.text||'☠';arena.appendChild(node);setTimeout(()=>node.remove(),1150);});
-window.TowerboundCombatVisuals={status:text=>document.dispatchEvent(new CustomEvent('tb:combat-status',{detail:{text}})),refresh:scheduleUpdate};
+window.TowerboundCombatVisuals={status:text=>document.dispatchEvent(new CustomEvent('tb:combat-status',{detail:{text}})),refresh:()=>{cacheDirty=true;scheduleUpdate()}};
 scheduleUpdate();
 })();
