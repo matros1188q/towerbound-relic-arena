@@ -1237,7 +1237,7 @@
   if(c?.run?.stage&&battle){
    c.run.stage.uiBattleSnapshot={enemies:JSON.parse(JSON.stringify(battle.enemies||[])),targetIndex:battle.targetIndex,round:battle.round||1,comboStacks:battle.comboStacks||0,skillCooldowns:JSON.parse(JSON.stringify(battle.skillCooldowns||{})),comboProgress:JSON.parse(JSON.stringify(battle.comboProgress||{})),combatState:Object.fromEntries(PERSISTED_BATTLE_FIELDS.filter(key=>battle[key]!==undefined).map(key=>[key,battle[key]])),cardState:{deck:JSON.parse(JSON.stringify(c.deck||[])),hand:JSON.parse(JSON.stringify(c.hand||[])),discard:JSON.parse(JSON.stringify(c.discard||[])),exhaustPile:JSON.parse(JSON.stringify(c.exhaustPile||[])),currentEnergy:Number(c.currentEnergy)||0,cardBlock:Number(battle.cardBlock)||0,actorType:battle.actor?.type||"player"},enemyQueueState:battle.enemyQueueState?{indices:[...(battle.enemyQueueState.indices||[])],cursor:Math.max(0,Number(battle.enemyQueueState.cursor)||0)}:null};
   }
-  if(window.__TB_BALANCE_TEST_MODE)return;localStorage.setItem("tb-rpg-v2",JSON.stringify(engine.state));window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish();
+  if(window.__TB_BALANCE_TEST_MODE)return;if(window.SaveManager)window.SaveManager.write(engine.state);else{localStorage.setItem("tb-rpg-v2",JSON.stringify(engine.state));window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish?.();}
  }catch(e){notify("Не удалось сохранить: "+e.message);}}
  function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=message;const el=root.querySelector(".tb-toast");if(el){el.textContent=message;el.classList.add("show");}clearTimeout(toastTimer);toastTimer=setTimeout(()=>{const x=root.querySelector(".tb-toast");if(x)x.classList.remove("show");},3200);}
  function button(action,label,attrs){return '<button type="button" data-action="'+action+'" '+(attrs||"")+'>'+label+'</button>';}
@@ -1845,7 +1845,7 @@ function createDialog(){
    let savepoint=null,battleBefore=null,summaryBefore=null,screenBefore=screen,stageBefore=selectedStage,routeBefore=routeChoice;
    try{
     // Persist a recovery point, then snapshot only the live battle instead of cloning the full RPG state.
-    save();savepoint=localStorage.getItem("tb-rpg-v2");
+    save();savepoint=JSON.stringify(window.SaveManager?.read?.()||engine.state);
     battleBefore=JSON.parse(JSON.stringify(battle));
     summaryBefore=postBattleSummary?JSON.parse(JSON.stringify(postBattleSummary)):null;
     resolveCardPlay(cardIndex);
@@ -2696,7 +2696,7 @@ function profileRelicShopMarkup(c){
    // Start from local data immediately. Cloud auth and remote-save hydration continue in parallel;
    // towerbound-auth-change / towerbound-cloud-restore rehydrate this state when the cloud is ready.
    engine=value;balance=engine.balance;
-   try{const raw=localStorage.getItem('tb-rpg-v2'),restored=raw?JSON.parse(raw):null;if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);}}catch(error){console.error('[Towerbound] local save hydration failed',error);}
+   try{const restored=window.SaveManager?.read?.()||(()=>{const raw=localStorage.getItem('tb-rpg-v2');return raw?JSON.parse(raw):null})();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);}}catch(error){console.error('[Towerbound] local save hydration failed',error);}
    const unlockedBefore=Array.isArray(engine.state.account?.unlockedCards)?engine.state.account.unlockedCards.length:0;unlockedCardIds();if(engine.state.account.unlockedCards.length!==unlockedBefore)save();window.TowerboundLevelUpModal=(level,points)=>{if(!window.__TB_BALANCE_TEST_MODE)showLevelUpModal(level,points);};
    skills=[]; // Card-first combat: legacy skill catalogue is not loaded into the active UI.
    let active=null,resumedBattle=false;
