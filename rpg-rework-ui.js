@@ -567,7 +567,7 @@
  }
  function deathScreen(){const c=live();if(!c)return characterList();let p={};try{p=engine.deathPreview(c.id)||{};}catch(_){}return header("Забег завершён",c.name)+'<section class="tb-death"><div class="tb-eyebrow">ПОСЛЕДНИЙ ШАНС</div><h1>Персонаж погиб</h1><p>Забег завершён. Подтверди результат, чтобы вернуться к Башне.</p><div class="tb-death-losses"><div><small>ПОТЕРЯ ОПЫТА</small><b>'+Number(p.experienceLoss||0)+'</b></div><div><small>УРОВНЕЙ</small><b>'+Number(p.levelsLost||0)+'</b></div></div><button class="tb-danger" data-action="confirm-death">ПОДТВЕРДИТЬ СМЕРТЬ</button></section>';}
  function createModernCharacter(){if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}const name=root.querySelector("#name")?.value||"";try{const c=engine.createCharacter(name,selectedClass);selectedId=c.id;engine.state.activeCharacterId=c.id;dialogOpen=false;screen="characters";selectedStage=1;ensureCardDeck(c);syncEquipmentCards(c);save();render();notify("Персонаж создан");}catch(error){notify(error.message);}}
- async let cardDragState=null;
+ let cardDragState=null;
  function startCardDrag(event,touch){
   const card=event.target?.closest?.("[data-card-play]");
   if(!card||!root.contains(card)||card.disabled||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)return false;
@@ -603,7 +603,7 @@
   if(shouldPlay){clearCardDamagePreview();playCard(drag.index);}
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
- function handleModernClick(event){
+ async function handleModernClick(event){
   const t=event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
