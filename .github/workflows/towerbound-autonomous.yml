@@ -2,6 +2,10 @@ name: Towerbound Autonomous Development
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - AUTONOMOUS_DEVELOPMENT.md
   schedule:
     - cron: "17 */6 * * *"
 
@@ -14,6 +18,7 @@ concurrency:
 
 jobs:
   autonomous-development:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
