@@ -121,7 +121,7 @@ async function journey(type,name,viewport,url){
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
    await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').click();
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/ЛОР|ЗАПИС|ХРОНИК/,name+' opens the lore section');
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
