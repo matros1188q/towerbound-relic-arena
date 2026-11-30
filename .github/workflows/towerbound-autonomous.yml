@@ -52,7 +52,7 @@ jobs:
             Inspect the current repository and recent history. Choose at most ONE small, high-value, clearly verifiable improvement. Prioritize a confirmed runtime bug or broken player-facing flow. Do not invent issues from old chat notes; verify every issue in the current code. Do not edit authentication, Supabase schemas/policies, cloud-save formats, payments, player economy/progression, or destructive data flows. Do not delete assets or code without proving they are unused. Avoid broad refactors and speculative features. If no safe improvement can be verified, make no changes.
 
             Make the smallest coherent fix. Add or update a focused test when practical. Do not change workflow files, secrets, credentials, or deployment configuration. Do not commit or push; the workflow handles publication after checks. Summarize changed files and the validation actually performed in the final response.
-          output-file: codex-output.md
+          output-file: /tmp/towerbound-codex-output.md
 
       - name: Validate JavaScript syntax
         if: steps.key.outputs.configured == 'true'
