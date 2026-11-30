@@ -87,12 +87,13 @@ const beginTestStage=(engine,characterId,stage)=>{
 {
  const e=make(),c=e.createCharacter('PvP QA','shaman');
  const match=e.matchmakePvp(c.id);
- console.log('PVP MATCH DIAGNOSTIC',JSON.stringify({normalization:balance.pvp.normalization,ghosts:e.state.account.ghosts.length,bot:match.bot,opponentStats:match.opponent.stats,pendingStats:e.state.account.pvpDaily.pending.opponent.stats}));
+ assert.equal(match.bot,true,'PvP uses a normalized rank-based bot when no ghost opponent is available');
+ assert.equal(match.opponent.stats.normalized,true,'fallback bot carries normalized rank stats');
  const snapshot=e.pvpSnapshot(c.id);
  assert.equal(snapshot.normalized,true);
  assert.equal(snapshot.gearImpact,false);
  const result=e.simulatePvpDuel(c.id);
- console.log('PVP RESULT DIAGNOSTIC',JSON.stringify(result));
+
  assert.equal(result.normalized,true);
  assert.ok(result.stats.maxHp>0&&result.stats.attack>0);
  assert.ok(result.tier,'normalization is applied against the current PvP rank');
