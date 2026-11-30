@@ -22,8 +22,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test permanent bonuses, restart persistence and checkpoint recovery
-        run: node tests/progression-interface.test.cjs
+      - name: Run all static and engine tests
+        # Browser tests need Playwright and run in their own workflows.
+        # rpg-expansion-static targets the removed rpg-expansion.js.
+        run: |
+          failed=0
+          for test in tests/*.cjs; do
+            case "$test" in
+              */browser-smoke.cjs|*/rpg-smoke.cjs|*/towerbound-card-balance.cjs|*/rpg-expansion-static.cjs) continue ;;
+            esac
+            echo "::group::$test"
+            node "$test" || { echo "::error::$test failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit $failed
   deploy:
     needs: progression-regression
     environment:
