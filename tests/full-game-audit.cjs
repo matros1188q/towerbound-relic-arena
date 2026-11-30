@@ -155,7 +155,7 @@ assert.ok(uiSource.includes('case "daily-chest":')&&uiSource.includes('engine.cl
 assert.ok(uiSource.includes('case "skip-floors":showSkipFloorsModal();'),'skip-floor control opens its confirmation workflow');
 assert.ok(uiSource.includes('function arenaBackgroundForStage(stage)')&&uiSource.includes('assets/Fon/image_25.jpeg'),'arena backgrounds use the current 18 chapter art set');
 
-assert.ok(uiSource.includes('case "reset-current-battle"')&&uiSource.includes('function ensureBottomNav()'),'recovery action and tab navigation are wired into the app');
+assert.ok(uiSource.includes('function recoverBattleControl(error)')&&uiSource.includes('function recoverPlayerTurn(error)')&&uiSource.includes('function ensureBottomNav()'),'combat recovery and tab navigation are wired into the app');
 assert.ok(engineSource.includes('function sanitizeActiveStage')&&engineSource.includes('selectTarget'),'saved dead-target states are sanitized before resuming combat');
 const achievementsConfig=read('configs/balance/achievements.json').achievements;
 assert.ok(achievementsConfig.every(item=>item.description&&item.metric_label&&/[А-Яа-яЁё]/.test(item.description)&&/[А-Яа-яЁё]/.test(item.metric_label)),'achievement descriptions and metric labels are written in Russian');
