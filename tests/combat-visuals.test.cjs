@@ -13,7 +13,7 @@ for(const [name,source,re] of [
 ['status popups',fx,/tb:combat-status/],['profile idle',fx,/tb-hero-idle/],['colored hp',fx,/w>60[\s\S]*w>25/],
 ['ultimate dim overlay',fx,/tb-fx-ultimate/],['overkill bonus',core,/flags\.overkillBonus\?1\.1:1/],
 ['card element inference covers all six supported elements',ui,/function cardElement\(card,effects\)[\s\S]*\/fire\|огн\|плам\/[\s\S]*\/ice\|frost\|лёд\|лед\/[\s\S]*\/dark\|shadow\|тьм\/[\s\S]*\/lightning\|storm\|молни\/[\s\S]*\/water\|вод\/[\s\S]*\/earth\|земл\//],
-['card hand uses mapped card artwork with a safe fallback',ui,/const image=card\.image\|\|CARD_ART_ROOT\+\(ART_MAPPING\[card\.id\]\|\|"strike\.png"\)/],
+['card hand uses mapped card artwork with a safe fallback',ui,/image=card\.image\|\|CARD_ART_ROOT\+\(ART_MAPPING\[card\.id\]\|\|"strike\.png"\)/],
 ['route click delegation',ui,/\[data-route\]/],
 ['post-battle summary button says Finish',ui,/data-loot-continue[^\n]*ЗАВЕРШИТЬ/],
 ['post-battle summary returns to map without starting a stage',ui,/if\(target\.dataset\.lootContinue!==undefined\)\{postBattleSummary=null;screen="map";save\(\);render\(\);return;\}/],
