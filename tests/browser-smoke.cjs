@@ -161,30 +161,20 @@ async function journey(type,name,viewport,url){
      const treeLayout=await page.evaluate(()=>{
       const shell=document.querySelector('.tb-tree-shell'),viewport=document.querySelector('.tb-tree-viewport'),canvas=document.querySelector('#talentTreeCanvas');
       const box=el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height};};
-      return{shell:box(shell),viewport:box(viewport),canvas:box(canvas),shellMinHeight:getComputedStyle(shell).minHeight,viewportDisplay:getComputedStyle(viewport).display,viewportMinHeight:getComputedStyle(viewport).minHeight,cssLoaded:!!document.querySelector('link[href*="talent-tree-mobile.css"]')?.sheet};
+      return{viewportHeight:window.innerHeight,shell:box(shell),viewport:box(viewport),canvas:box(canvas),shellMinHeight:getComputedStyle(shell).minHeight,viewportDisplay:getComputedStyle(viewport).display,viewportMinHeight:getComputedStyle(viewport).minHeight,cssLoaded:!!document.querySelector('link[href*="talent-tree-mobile.css"]')?.sheet};
      });
-     assert.ok(treeLayout.shell.height>=window.innerHeight-2,'talent tree shell covers the full viewport');
+     assert.ok(treeLayout.shell.height>=treeLayout.viewportHeight-2,'talent tree shell covers the full viewport');
      assert.equal(treeLayout.shellMinHeight,'0px','retired minimum-height override is neutralized');
      assert.equal(treeLayout.viewportDisplay,'flex','talent tree canvas viewport uses flex layout');
      assert.ok(treeLayout.canvas.width>120&&treeLayout.canvas.height>120,'talent tree canvas has a usable interactive area');
      assert.ok(treeLayout.cssLoaded,'talent tree mobile stylesheet is loaded');
-     try{
-      const diagnostic=await page.evaluate(()=>{
-       const canvas=document.querySelector('#talentTreeCanvas'),viewport=document.querySelector('.tb-tree-viewport'),shell=document.querySelector('.tb-tree-shell');
-       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,position:s.position,flex:s.flex,minHeight:s.minHeight,heightStyle:s.height,overflow:s.overflow};};
-       return{screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,treeCanvas:measure(canvas),treeViewport:measure(viewport),treeShell:measure(shell),profileTabs:[...document.querySelectorAll('.tb-profile-hub [data-tab]')].map(x=>x.dataset.tab)};
-      });
-      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
-      await page.screenshot({path:path.join(root,'artifacts','talent-tree-layout-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
-      process.stderr.write('TALENT TREE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
-      throw error;
-     }
      const closeButton=page.locator('[data-action="tree-close"]');
      try{
       await closeButton.click({force:true,timeout:8000});
+      await page.locator('.tb-profile-hub').waitFor({state:'visible',timeout:5000});
      }catch(error){
       const diagnostic=await page.evaluate(()=>{
-       const button=document.querySelector('[data-action="tree-close]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
+       const button=document.querySelector('[data-action="tree-close"]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
        const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,pointerEvents:s.pointerEvents,position:s.position,opacity:s.opacity,disabled:el.disabled};};
        return{button:measure(button),shell:measure(shell),canvas:measure(canvas),viewport:measure(document.querySelector('.tb-tree-viewport')),hit:button?document.elementFromPoint(button.getBoundingClientRect().left+button.getBoundingClientRect().width/2,button.getBoundingClientRect().top+button.getBoundingClientRect().height/2)?.outerHTML?.slice(0,500):null};
       });
