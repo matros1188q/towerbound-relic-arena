@@ -142,8 +142,11 @@ const {chromium}=require('playwright');
   await page.locator('.tb-character-login #pass').fill('123456');
    assert.equal(await page.locator('.tb-character-login #login').inputValue(),'Test123','retry login retains the entered username in the active login form');
    assert.equal(await page.locator('.tb-character-login #pass').inputValue(),'123456','retry login retains the entered password in the active login form');
+  await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
+  assert.equal(await page.locator('.tb-character-login #login').inputValue(),'Test123','auth-state refresh preserves the login draft');
+  assert.equal(await page.locator('.tb-character-login #pass').inputValue(),'123456','auth-state refresh preserves the password draft');
   await page.locator('.tb-character-login [data-action="empty-login"]').click();
-  try{await page.waitForFunction(()=>window.TowerboundCloud?.signedIn,{timeout:5000});}catch(error){const diagnostic=await page.evaluate(()=>({signedIn:window.TowerboundCloud?.signedIn,session:window.TowerboundCloud?.session,ready:window.TowerboundCloud?.savesReady,lastAuth:window.__tbLastAuth,message:document.querySelector('.tb-login-message')?.textContent,buttonDisabled:document.querySelector('[data-action="empty-login"]')?.disabled,login:document.querySelector('#login')?.value}));console.error('SECOND LOGIN DIAGNOSTIC',JSON.stringify(diagnostic));throw error;}
+  try{await page.waitForFunction(()=>window.TowerboundCloud?.signedIn,{timeout:5000});}catch(error){const diagnostic=await page.evaluate(()=>({signedIn:window.TowerboundCloud?.signedIn,session:window.TowerboundCloud?.session,ready:window.TowerboundCloud?.savesReady,lastAuth:window.__tbLastAuth,message:document.querySelector('.tb-login-message')?.textContent,buttonDisabled:document.querySelector('[data-action="empty-login"]')?.disabled,login:document.querySelector('#login')?.value,submitDiagnostics:window.__TB_AUTH_DIAGNOSTICS}));console.error('SECOND LOGIN DIAGNOSTIC',JSON.stringify(diagnostic));throw error;}
   assert.equal(await page.evaluate(()=>window.__tbLastAuth.email),'test123@towerbound.com','new-domain sign-in succeeds after registration');
   await page.evaluate(()=>window.TowerboundCloud.signOut());
   await page.waitForFunction(()=>!window.TowerboundCloud?.signedIn);

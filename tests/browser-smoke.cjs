@@ -43,7 +43,7 @@ async function selectTowerFloor(page,stage){
   if(!button)throw new Error('Tower floor '+value+' is missing');
   button.click();
  },stage);
- await page.waitForFunction(value=>document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+ await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
 }
 async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});

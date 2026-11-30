@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v882';
+const CACHE = 'towerbound-v883';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
@@ -49,16 +49,16 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1008',
-  './rpg-rework-ui.js?v=1206',
+  './rpg-rework-ui.js?v=1207',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=8',
-  './progression-24.js?v=15',
+  './progression-24.js?v=16',
   './social-endgame.js?v=10',
   './towerbound-friends.js?v=2',
   './endgame-systems.js?v=225',
   './juice-pwa.js?v=2',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=43',
+  './towerbound-cloud.js?v=44',
   './towerbound-online.js?v=1',
   './towerbound-guild.css?v=5',
   './towerbound-guild.js?v=19',
