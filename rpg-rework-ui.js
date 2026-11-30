@@ -477,7 +477,7 @@
 
  function beginStage(){
   const c=live();if(!c)return;
-  try{const plan=engine.beginStage(c.id,selectedStage);battle={characterId:c.id,stage:plan.stage,count:plan.count,enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();}
+  try{const plan=engine.beginStage(c.id,selectedStage);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
  }
  function finishCurrentEnemy(){
@@ -669,6 +669,7 @@
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
    case "tree-center":centerTalentTreeOnCore();break;
    case "equip-best":try{const result=engine.equipBest(live().id);save();render();notify("Автоэкипировка · надето предметов: "+Number(result.equipped||0));}catch(error){notify(error.message);}break;
+   case "salvage-gray":{const c=live();if(!c)break;try{const result=engine.salvageGrayItems(c.id);save();render();notify("Разобрано предметов: "+Number(result.count||0)+" · материалов: "+Number(result.materials||0));}catch(error){notify(error.message||"Не удалось разобрать обычное снаряжение");}break;}
    case "tower-map-focus":towerMapOpen=true;render();break;
    case "tower-map-close":towerMapOpen=false;render();break;
    case "tower-map-current":selectedStage=live()?.progress.currentStage||1;towerMapOpen=false;render();break;
@@ -687,13 +688,13 @@
    case "start":{
     const c=live();
     if(c&&!c.run.active&&!c.run.stage){showStarterDeckModal();break;}
-    if(c&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))){showMapEventOverlay();break;}
     if(battle&&battle.characterId===c.id){screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
+    if(c&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))){showMapEventOverlay();break;}
     beginStage();break;
    }
    case "end-turn":endPlayerTurn();break;
    case "confirm-death":try{engine.confirmDeath(live().id);battle=null;screen="map";selectedStage=live().progress.currentStage;save();render();}catch(e){notify(e.message);}break;
-   case "empty-login":case "empty-register":{const form=t.form||t.closest("form")||root.querySelector(".tb-login-gate .tb-character-login"),login=form?.querySelector("#login")?.value||"",password=form?.querySelector("#pass")?.value||"",remember=!!form?.querySelector("#rememberMe")?.checked,msg=form?.querySelector(".tb-login-message"),method=t.dataset.action==="empty-register"?"signUp":"signIn";if(window.__TB_AUTH_DIAGNOSTICS)window.__TB_AUTH_DIAGNOSTICS={formFound:!!form,loginLength:login.length,passwordLength:password.length,action:t.dataset.action};try{if(!window.TowerboundCloud?.[method])throw new Error("Авторизация ещё загружается");if(method==="signUp")await window.TowerboundCloud.signUp(login,password,remember);else await window.TowerboundCloud.signIn(login,password,remember);if(msg){msg.textContent="Успешно";msg.classList.remove("is-error");}}catch(e){if(msg){msg.textContent=e.message;msg.classList.add("is-error");}notify(e.message);}break;}
+   case "empty-login":case "empty-register":{const form=root.querySelector(".tb-login-gate .tb-character-login")||t.form||t.closest("form"),loginField=form?.querySelector("#login"),passwordField=form?.querySelector("#pass"),login=loginField?.value||loginFormDraft.login||"",password=passwordField?.value||loginFormDraft.password||"",remember=!!(form?.querySelector("#rememberMe")?.checked??loginFormDraft.remember),msg=form?.querySelector(".tb-login-message"),method=t.dataset.action==="empty-register"?"signUp":"signIn";if(window.__TB_AUTH_DIAGNOSTICS)window.__TB_AUTH_DIAGNOSTICS={formFound:!!form,loginLength:login.length,passwordLength:password.length,action:t.dataset.action};try{if(!window.TowerboundCloud?.[method])throw new Error("Авторизация ещё загружается");if(method==="signUp")await window.TowerboundCloud.signUp(login,password,remember);else await window.TowerboundCloud.signIn(login,password,remember);if(msg){msg.textContent="Успешно";msg.classList.remove("is-error");}}catch(e){if(msg){msg.textContent=e.message;msg.classList.add("is-error");}notify(e.message);}break;}
    case "cloud-recover-local":try{const cloud=window.TowerboundCloud;if(!cloud?.restoreLocalBackup)throw new Error("Восстановление облачной копии недоступно");await cloud.restoreLocalBackup();window.location.reload();}catch(error){notify(error.message||"Не удалось восстановить резервную копию");}break;
    case "cloud-retry":window.TowerboundCloud?.retryLoad?.().then(()=>{screen="characters";render();}).catch(e=>notify(e.message));break;
    case "account-login":case "account-register":{const login=root.querySelector("#tbAccountLogin")?.value||"",password=root.querySelector("#tbAccountPassword")?.value||"",remember=!!root.querySelector("#tbAccountRemember")?.checked,method=t.dataset.action==="account-register"?"signUp":"signIn";try{if(!window.TowerboundCloud?.[method])throw new Error("Авторизация ещё загружается");await window.TowerboundCloud[method](login,password,remember);save();render();notify(method==="signUp"?"Аккаунт создан":"Вход выполнен");}catch(error){const message=root.querySelector(".tb-account-message");if(message)message.textContent=error.message;notify(error.message);}break;}
@@ -704,6 +705,7 @@
  }
  let shopOverlayCurrency="silver";
  let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null;
+  let loginFormDraft={login:"",password:"",remember:false};
 
  const CARD_DATABASE=Object.freeze({
  strike:{id:"strike",name:"Удар",classId:"common",type:"attack",rarity:"common",cost:1,description:"Наносит 6 урона",upgradedDescription:"Наносит 9 урона",effects:{damage:6},upgradedEffects:{damage:9}},
@@ -1193,7 +1195,10 @@
   return parts.join(", ")||"Уникальный бонус специализации";
  }
  function rarityClass(value){return ({Обычная:"common",Редкая:"rare",Эпическая:"epic",Легендарная:"legendary",Богоподобная:"godlike"}[value]||"common");}
- function live(){return engine&&engine.state.characters.find(c=>c.id===selectedId);}
+ function eventTypeForStage(character,stageValue){const stage=Number(stageValue),run=character?.run;if(!run||!Number.isInteger(stage)||stage<1)return null;const bossEvery=Math.max(1,Number(balance?.map?.boss_every)||10);if(stage%bossEvery===0||(Array.isArray(run.completedMapEvents)&&run.completedMapEvents.includes(stage)))return null;const type=run.mapEvents?.[stage];return typeof type==="string"&&type?type:null;}
+  function restoreLoginFormDraft(){const form=root.querySelector(".tb-login-gate .tb-character-login");if(!form)return;const login=form.querySelector("#login"),password=form.querySelector("#pass"),remember=form.querySelector("#rememberMe");if(login)login.value=loginFormDraft.login;if(password)password.value=loginFormDraft.password;if(remember)remember.checked=!!loginFormDraft.remember;}
+  function captureLoginFormDraft(){const form=root.querySelector(".tb-login-gate .tb-character-login");if(!form)return;const login=form.querySelector("#login"),password=form.querySelector("#pass"),remember=form.querySelector("#rememberMe");if(login)loginFormDraft.login=login.value;if(password)loginFormDraft.password=password.value;if(remember)loginFormDraft.remember=!!remember.checked;}
+  function live(){return engine&&engine.state.characters.find(c=>c.id===selectedId);}
  function classData(c){return balance.classes.classes[c.classId];}
  function clsName(c){return classData(c).name;}
  const specializationDescriptions={
@@ -1858,6 +1863,13 @@ function createDialog(){
    }
   },delay);
  }
+ function triggerAncientRelicProc(trigger){
+  const c=live();
+  if(!c||!battle||!["critical","magic","block"].includes(String(trigger)))return false;
+  // Current relic passives are applied at stage creation or directly in card math.
+  // No active RELICS_DATABASE entry declares an event-only effect for these hooks.
+  return false;
+ }
  function resolveCardPlay(cardIndex){
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused)return;
   if((Number(battle.cardsPlayedThisTurn)||0)>=20){notify("Лимит 20 карт за ход достигнут · ход завершён");endPlayerTurn();return;}
@@ -2496,7 +2508,9 @@ function profileRelicShopMarkup(c){
 
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
- root.addEventListener("click",handleModernClick);
+ root.addEventListener("input",event=>{const field=event.target;if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
+  root.addEventListener("change",event=>{const field=event.target;if(field?.id==="rememberMe"&&field.closest?.(".tb-character-login"))loginFormDraft.remember=!!field.checked;});
+  root.addEventListener("click",handleModernClick);
  root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card)){startCardDrag(event,event.pointerType==="touch");showCardDamagePreview(Number(card.dataset.cardPlay));}});
  root.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{passive:false});
  root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
@@ -2540,6 +2554,7 @@ function profileRelicShopMarkup(c){
  });
  window.addEventListener("towerbound-auth-change",()=>{
   const signedIn=!!window.TowerboundCloud?.signedIn;
+  if(signedIn)loginFormDraft={login:"",password:"",remember:false};else captureLoginFormDraft();
   try{
    if(engine){
     const raw=localStorage.getItem("tb-rpg-v2"),restored=raw?JSON.parse(raw):null;
@@ -2556,6 +2571,7 @@ function profileRelicShopMarkup(c){
    battle=null;guildRaid=null;postBattleSummary=null;screen="characters";
   }
   render();
+  if(!signedIn)restoreLoginFormDraft();
  });
  window.addEventListener("towerbound-cloud-restore",()=>{
   try{
@@ -2619,6 +2635,7 @@ function profileRelicShopMarkup(c){
    characterId:character.id,
    stage:Number(stage.stage)||Number(character.progress?.currentStage)||1,
    count:Number(stage.count)||stage.mobs?.length||snapshot.enemies.length,
+   ancientSetPieces:Math.max(0,Math.min(4,Number(stage.relicSetPieces)||0)),
    enemies:JSON.parse(JSON.stringify(snapshot.enemies)),
    targetIndex:Number(snapshot.targetIndex)||0,
    enemy:null,enemyStats:null,enemyHp:0,enemyMax:0,shield:0,

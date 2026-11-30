@@ -43,7 +43,7 @@ async function selectTowerFloor(page,stage){
   if(!button)throw new Error('Tower floor '+value+' is missing');
   button.click();
  },stage);
- await page.waitForFunction(value=>document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+ await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
 }
 async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
@@ -284,6 +284,11 @@ await page.locator('[data-action="bottom-progress"]').click();
    localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
   });
   await page.reload();
+  await page.waitForSelector('.fix-char-grid [data-pick]',{timeout:15000});
+  assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns to character selection before exposing a saved battle');
+  await page.locator('.fix-char-actions [data-action="play"]').click();
+  await page.waitForSelector('[data-action="start"]',{timeout:10000});
+  await page.locator('[data-action="start"]').click();
   await page.waitForSelector('.new-battle-wrap',{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll('#cardHand .v2-card').length===5&&document.querySelector('[data-action="end-turn"]')&&!document.querySelector('[data-action="end-turn"]').disabled,{timeout:10000});
   assert.equal(await page.locator('#cardHand .v2-card').count(),5,name+' restores five playable cards when a legacy battle save has an empty hand');
