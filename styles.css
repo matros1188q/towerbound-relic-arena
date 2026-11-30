@@ -3698,3 +3698,7 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 
 /* Mobile card gesture: keep horizontal hand scrolling while allowing vertical drag-to-play. */
 #tbRpg .tb-v2 .new-hand-row [data-card-play]{touch-action:pan-x}
+
+#tbRpg .tb-equipped-slot{flex-wrap:wrap;}
+#tbRpg .tb-equipped-slot-actions{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:5px;margin-left:57px;min-width:0;}
+#tbRpg .tb-equipped-slot-actions button{flex:0 1 auto;min-width:0;padding:6px 7px;font-size:8px;}
