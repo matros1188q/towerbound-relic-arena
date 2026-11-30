@@ -107,6 +107,17 @@ async function journey(type,name,viewport,url){
    await page.waitForSelector('.tb-tower-map-overlay');
    assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
    await page.locator('[data-action="tower-map-close"]').click();
+   assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
+   assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
+   assert.match(await page.locator('.tb-weekly-panel summary').innerText(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
+   const weeklyFixture=await page.evaluate(()=>{
+    const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
+    state.account.weekly.progress[quest.metric]=quest.target;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:quest.id,silver,reward:quest.reward.silver||0};
+   });
+   await page.locator('.tb-weekly-panel summary').click();
+   await page.locator('[data-weekly-claim="'+weeklyFixture.id+'"]').click();
+   await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
+   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
    await page.locator('[data-action="bottom-profile"]').click();
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),10,name+' renders all ten current profile destinations');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
