@@ -4048,3 +4048,27 @@ body:has(#tbRpg .tb-shop-overlay){
     flex-basis:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;
   }
 }
+
+
+/* 2026-12-01: End-turn button belongs below the resonance marker in the hero
+   column, not in the fixed full-width footer. Preserve hero/enemy geometry. */
+#tbRpg .tb-v2[data-screen="battle"] .new-hero-side>.tb-hero-end-turn{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;
+  bottom:auto!important;align-self:stretch!important;display:flex!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;min-height:38px!important;height:auto!important;
+  margin:4px 0 7px!important;padding:8px 5px!important;
+  border-radius:9px!important;z-index:3!important;
+  white-space:normal!important;text-align:center!important;line-height:1.15!important;
+  font-size:clamp(9px,2.5vw,12px)!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.5)!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hero-side>.tb-hero-end-turn:disabled{opacity:.58!important}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{padding-bottom:5px!important;margin-top:3px!important;}
+#tbRpg .tb-v2[data-screen="battle"] .new-stats-row{gap:4px!important;margin-top:2px!important;margin-bottom:3px!important;}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row{margin-top:4px!important;margin-bottom:3px!important;}
+#tbRpg .tb-v2[data-screen="battle"] .new-log-row{margin-top:3px!important;max-height:28px!important;overflow:hidden!important;}
+@media(max-height:760px){
+ #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{height:clamp(112px,16dvh,132px)!important;min-height:clamp(112px,16dvh,132px)!important;}
+ #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card .card-img-wrapper{flex-basis:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;}
+}
