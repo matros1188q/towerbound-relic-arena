@@ -475,7 +475,15 @@
   });
  }
 
- function beginStage(){
+ function showLevelUpModal(level,points){
+  document.querySelector(".tb-level-up-overlay")?.remove();
+  const overlay=document.createElement("div");overlay.className="tb-level-up-overlay";overlay.setAttribute("role","presentation");
+  const special=level===10?"<p>Открыто Древо талантов. Выбери свой путь развития в профиле.</p>":"";
+  const upgrades=[20,50].includes(level)?"<p>Доступно улучшение умений в профиле.</p>":"";
+  overlay.innerHTML='<section class="tb-level-up-modal" role="dialog" aria-modal="true" aria-labelledby="tbLevelUpTitle"><div class="tb-level-up-crest">✦</div><h2 id="tbLevelUpTitle">ПОЗДРАВЛЯЕМ! ДОСТИГНУТ '+level+' УРОВЕНЬ.</h2>'+special+upgrades+'<p class="tb-level-up-points">Получено очков талантов: '+points+'</p><button type="button" data-level-up-continue>ПРОДОЛЖИТЬ</button></section>';
+  document.body.appendChild(overlay);overlay.querySelector("[data-level-up-continue]")?.addEventListener("click",()=>overlay.remove());
+ }
+function beginStage(){
   const c=live();if(!c)return;
   try{const plan=engine.beginStage(c.id,selectedStage);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
