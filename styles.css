@@ -3480,7 +3480,7 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
  z-index:2147483000!important;transform:none!important;
  box-sizing:border-box!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
 }
-#tbRpg .tb-v2:has(.tb-bottom-nav){padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;}
+#tbRpg .tb-v2:has(.tb-bottom-nav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;}
 #tbRpg .tb-v2:has(.tb-tower-map-overlay) .tb-bottom-nav{display:none!important;}
 
 /* Towerbound recovery pass: visible battle art, non-overlapping labels and compact mobile panels. */
@@ -3698,3 +3698,7 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 
 /* Mobile card gesture: keep horizontal hand scrolling while allowing vertical drag-to-play. */
 #tbRpg .tb-v2 .new-hand-row [data-card-play]{touch-action:pan-x}
+
+
+/* Compact bottom-nav reserve: avoid the oversized empty band on profile and shop screens. */
+@media(max-width:520px){#tbRpg .tb-v2:has(.tb-bottom-nav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}#tbRpg .tb-v2 .tb-profile-content{padding-bottom:8px!important}}
