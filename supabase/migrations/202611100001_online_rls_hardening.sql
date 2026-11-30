@@ -1,6 +1,11 @@
 -- Towerbound online services: tighten function exposure and optimize RLS predicates.
 -- The event-trigger helper is infrastructure-only and must not be callable through PostgREST.
-revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;
 
 drop policy if exists "Players can read their own save" on public.player_saves;
 create policy "Players can read their own save"

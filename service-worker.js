@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v898';
+const CACHE = 'towerbound-v899';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
@@ -372,10 +372,14 @@ const SHELL = [
   './assets/ui/sections/community/tower-cathedral.webp',
 ];
 
+// Only the app code is downloaded at install time. Images and other media (tens of MB)
+// are cached on first use by the cache-first handler below.
+const CORE = SHELL.filter(path => path === './' || /\.(?:html|js|css|json)(?:\?|$)/i.test(path));
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL.map(path => new Request(path, { cache: 'reload' })).map(request => request)))
+      .then(cache => cache.addAll(CORE.map(path => new Request(path, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

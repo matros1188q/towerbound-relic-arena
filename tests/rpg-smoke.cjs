@@ -97,7 +97,7 @@ const {chromium}=require('playwright');
  page.on('pageerror',error=>errors.push(error.stack||error.message));
   page.on('console',message=>{if(message.type()==='error'&&!message.text().includes('Failed to load resource'))consoleErrors.push(message.text());});
  page.on('console',message=>{if(message.text().startsWith('SKILL DEBUG:')){const args=message.args();if(args[1])args[1].jsonValue().then(value=>skillDebugLogs.push(value)).catch(()=>{});}});
- await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.abort());
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2*',route=>route.abort());
  await page.addInitScript(()=>{
   let qaSeed=0x6d2b79f5;
   Math.random=()=>{qaSeed^=qaSeed<<13;qaSeed^=qaSeed>>>17;qaSeed^=qaSeed<<5;return(qaSeed>>>0)/4294967296;};
