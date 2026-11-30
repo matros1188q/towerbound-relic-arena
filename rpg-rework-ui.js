@@ -2448,6 +2448,10 @@ function profileRelicShopMarkup(c){
 
  root.addEventListener("pointerup",event=>{if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("click",handleModernClick);
+ root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
+ root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("focusout",event=>{if(event.target?.closest?.("[data-card-play]"))clearCardDamagePreview();});
  // Safety net for every in-game button: persist the resulting local snapshot and queue cloud sync.
  root.addEventListener("click",event=>{
   const button=event.target?.closest?.(".tb-v2 button");
