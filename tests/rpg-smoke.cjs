@@ -150,6 +150,9 @@ const {chromium}=require('playwright');
   await page.locator('.tb-character-login #login').fill('Matroscheg');
   await page.locator('.tb-character-login #pass').fill('qa-password');
   await page.locator('.tb-character-login #rememberMe').uncheck();
+   assert.equal(await page.locator('.tb-character-login #login').inputValue(),'Matroscheg','unchecking remember-me preserves the entered username');
+   assert.equal(await page.locator('.tb-character-login #pass').inputValue(),'qa-password','unchecking remember-me preserves the entered password');
+   await page.evaluate(()=>{window.__TB_AUTH_DIAGNOSTICS=true;});
   await page.locator('.tb-character-login [data-action="empty-login"]').click();
   try{await page.waitForFunction(()=>window.TowerboundCloud?.signedIn,undefined,{timeout:12000});}catch(error){console.error('MATROSCHEG AUTH DEBUG',JSON.stringify(await page.evaluate(()=>({signedIn:window.TowerboundCloud?.signedIn,configured:window.TowerboundCloud?.configured,remember:localStorage.getItem('tb-remember-me'),message:document.querySelector('.tb-login-message')?.textContent,lastAuth:window.__tbLastAuth,login:document.querySelector('#login')?.value,cloudStatus:window.TowerboundCloud?.status?.()})),null,2));throw error;}
   assert.equal(await page.evaluate(()=>window.__tbLastAuth.email),'matroscheg@towerbound.com','game login maps to lowercase synthetic email');
