@@ -48,6 +48,9 @@ const beginTestStage=(engine,characterId,stage)=>{
 }
 {
  const e=make(),created=e.createCharacter('Salvage QA','assassin'),c=e.state.characters.find(x=>x.id===created.id);
+ // Normal equipment drops are unavailable before level 10 and specialization selection.
+ // Start this fixture at an eligible progression point so it actually exercises auto-salvage.
+ c.level=10;c.branch='bleed';
  e.saveSettings({autoSalvage:true,autoSalvageBelow:120});
  const loot=e.rollLoot(c,{type:'normal'},1,false,false);
  assert.ok(loot.some(x=>x.autoSalvaged),'low-ilvl normal drops are converted immediately');
