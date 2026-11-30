@@ -71,6 +71,7 @@ async function journey(type,name,viewport,url){
   }
   const authState=await page.evaluate(()=>({signedIn:!!window.TowerboundCloud?.signedIn,configured:window.TowerboundCloud?.configured,status:window.TowerboundCloud?.status?.(),message:document.querySelector('.tb-login-message')?.textContent,lastAuth:window.__tbLastAuth,sessionStorage:localStorage.getItem('__tb_qa_auth_session'),cloudMessage:document.querySelector('#tbCloudMessage')?.textContent}));
   assert.equal(authState.signedIn,true,name+' signs in through the browser auth adapter: '+JSON.stringify(authState));
+  await page.waitForFunction(()=>window.TowerboundCloud?.savesReady===true,{timeout:15000});
   await page.waitForSelector('[data-action="new"]');
   assert.equal(await page.locator('.tb-header .tb-account-button').count(),0,name+' has no redundant account button');
   const logo=page.locator('.tb-brand img.game-logo');
