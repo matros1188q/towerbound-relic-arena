@@ -134,6 +134,7 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>!window.TowerboundCloud?.signedIn);
   await page.locator('.tb-character-login #login').fill('Test123');
   await page.locator('.tb-character-login #pass').fill('wrongpass');
+  await page.evaluate(()=>{window.__TB_AUTH_DIAGNOSTICS=true;});
   await page.locator('.tb-character-login [data-action="empty-login"]').click();
   await page.waitForFunction(()=>document.querySelector('.tb-login-message')?.textContent==='Неверный логин или пароль');
   assert.ok(await page.locator('.tb-login-message.is-error').count(),'invalid login error is styled red');
