@@ -157,12 +157,18 @@ async function journey(type,name,viewport,url){
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
     else if(tab==='talents'){
+     await page.locator('#talentTreeCanvas').waitFor({state:'visible',timeout:15000});
+     const treeLayout=await page.evaluate(()=>{
+      const shell=document.querySelector('.tb-tree-shell'),viewport=document.querySelector('.tb-tree-viewport'),canvas=document.querySelector('#talentTreeCanvas');
+      const box=el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height};};
+      return{shell:box(shell),viewport:box(viewport),canvas:box(canvas),shellMinHeight:getComputedStyle(shell).minHeight,viewportDisplay:getComputedStyle(viewport).display,viewportMinHeight:getComputedStyle(viewport).minHeight,cssLoaded:!!document.querySelector('link[href*="talent-tree-mobile.css"]')?.sheet};
+     });
+     assert.ok(treeLayout.shell.height>=window.innerHeight-2,'talent tree shell covers the full viewport');
+     assert.equal(treeLayout.shellMinHeight,'0px','retired minimum-height override is neutralized');
+     assert.equal(treeLayout.viewportDisplay,'flex','talent tree canvas viewport uses flex layout');
+     assert.ok(treeLayout.canvas.width>120&&treeLayout.canvas.height>120,'talent tree canvas has a usable interactive area');
+     assert.ok(treeLayout.cssLoaded,'talent tree mobile stylesheet is loaded');
      try{
-      await page.waitForFunction(()=>{
-       const canvas=document.querySelector('#talentTreeCanvas'),rect=canvas?.getBoundingClientRect();
-       return !!canvas&&rect.width>120&&rect.height>120;
-      },null,{timeout:12000});
-     }catch(error){
       const diagnostic=await page.evaluate(()=>{
        const canvas=document.querySelector('#talentTreeCanvas'),viewport=document.querySelector('.tb-tree-viewport'),shell=document.querySelector('.tb-tree-shell');
        const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,position:s.position,flex:s.flex,minHeight:s.minHeight,heightStyle:s.height,overflow:s.overflow};};
