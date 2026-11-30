@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v900';
+const CACHE = 'towerbound-v901';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
