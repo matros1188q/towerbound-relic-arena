@@ -189,6 +189,35 @@ async function journey(type,name,viewport,url){
   const antidotePurchase=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{silver:c.silver,quantity:c.bag.filter(item=>item.type==="antidote").reduce((sum,item)=>sum+Number(item.quantity||0),0)};});
   assert.deepEqual(antidotePurchase,{silver:85,quantity:1},name+' buys one antidote for exactly 15 silver');
   await page.locator('[data-action="tower-map-focus"]').click();
+   // Exercise all three camp services through the current full-screen tower map.
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework?.state?.characters?.[0];if(!c)throw new Error('Camp QA character is missing');
+    c.progress.highestEver=40;c.progress.currentStage=41;c.run.active=true;c.run.stage=null;c.run.campStopsUsed=[];c.run.playerHp=1;c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-rest-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await page.locator('[data-action="tower-map-focus"]').click();
+   await page.locator('.tb-tower-floor-node[data-stage="40"]').click();
+   await page.locator('.tb-camp-overlay [data-camp-rest]').click();
+   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.run?.campStopsUsed?.includes(40)&&c.run.playerHp>1;},{timeout:5000});
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0];c.progress.highestEver=50;c.progress.currentStage=51;c.run.campStopsUsed=[];c.run.playerHp=1;c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-forge-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await page.locator('.tb-tower-floor-node[data-stage="50"]').click();
+   await page.locator('.tb-camp-overlay [data-camp-forge]').click();
+   await page.locator('.tb-camp-overlay [data-camp-upgrade]').first().click();
+   await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.[0]?.deck?.some(card=>card.instanceId==='camp-forge-strike'&&card.isUpgraded),{timeout:5000});
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0];c.progress.highestEver=60;c.progress.currentStage=61;c.run.campStopsUsed=[];c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-remove-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await page.locator('.tb-tower-floor-node[data-stage="60"]').click();
+   await page.locator('.tb-camp-overlay [data-camp-remove-open]').click();
+   await page.locator('.tb-camp-overlay [data-camp-remove]').first().click();
+   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.silver===50&&!c.deck.some(card=>card.instanceId==='camp-remove-strike')&&c.run.campStopsUsed.includes(60);},{timeout:5000});
   await page.locator('.tb-tower-floor-node[data-stage="1"]').click();
   await page.locator('[data-action="tower-map-close"]').click();
   await page.evaluate(()=>{
