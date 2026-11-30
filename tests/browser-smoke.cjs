@@ -21,6 +21,30 @@ function startServer(){
  });
  return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve(server)));
 }
+async function openTowerMap(page){
+ await page.evaluate(()=>{
+  if(document.querySelector('.tb-tower-map-overlay'))return;
+  const button=document.querySelector('[data-action="tower-map-focus"]');
+  if(!button)throw new Error('Tower map entry button is missing');
+  button.click();
+ });
+ await page.waitForFunction(()=>{
+  const overlay=document.querySelector('.tb-tower-map-overlay');
+  return !!overlay&&overlay.querySelectorAll('.tb-tower-floor-node').length===250;
+ },null,{timeout:15000});
+}
+async function closeTowerMap(page){
+ await page.evaluate(()=>document.querySelector('.tb-tower-map-overlay [data-action="tower-map-close"]')?.click());
+ await page.waitForFunction(()=>!document.querySelector('.tb-tower-map-overlay'),null,{timeout:10000});
+}
+async function selectTowerFloor(page,stage){
+ await page.evaluate(value=>{
+  const button=document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node[data-stage="'+value+'"]');
+  if(!button)throw new Error('Tower floor '+value+' is missing');
+  button.click();
+ },stage);
+ await page.waitForFunction(value=>document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+}
 async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
@@ -92,9 +116,8 @@ async function journey(type,name,viewport,url){
   await page.waitForSelector('#tbRpg .tb-v2');
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   await page.locator('[data-action="play"]').click();
-  await page.waitForFunction(()=>document.querySelectorAll('.tb-map-node').length===250,{timeout:15000});
-  const mapNodeCount=await page.locator('.tb-map-node').count();
-  assert.equal(mapNodeCount,250,name+' renders all 250 stages before combat');
+  await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
+  assert.equal(await page.locator('.tb-tower-hero [data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
    const mapLayout=await page.evaluate(()=>{
     const toolbar=document.querySelector('.tb-tower-hero'),grid=document.querySelector('.tb-map-quick-panel'),nav=document.querySelector('.tb-bottom-nav');
     return {toolbarBeforeGrid:!!toolbar&&!!grid&&!!(toolbar.compareDocumentPosition(grid)&Node.DOCUMENT_POSITION_FOLLOWING),
@@ -103,10 +126,10 @@ async function journey(type,name,viewport,url){
    assert.equal(mapLayout.toolbarBeforeGrid,true,name+' places the current Tower hero before map quick actions');
    assert.equal(mapLayout.navButtons,6,name+' exposes the six primary bottom navigation tabs');
    assert.equal(mapLayout.navPointer,'auto',name+' keeps bottom navigation clickable');
-   await page.locator('[data-action="tower-map-focus"]').click();
+   await openTowerMap(page);
    await page.waitForSelector('.tb-tower-map-overlay');
    assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
-   await page.locator('[data-action="tower-map-close"]').click();
+   await closeTowerMap(page);
    assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
    assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
    assert.match(await page.locator('.tb-weekly-panel summary').innerText(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
@@ -197,9 +220,9 @@ await page.locator('[data-action="bottom-progress"]').click();
    c.silver=100;c.bag=(c.bag||[]).filter(item=>item.type!=="antidote");
    window.TowerboundReworkUI.showMap();
   });
-  await page.locator('[data-action="tower-map-focus"]').click();
-  await page.locator('.tb-tower-floor-node[data-stage="13"]').click();
-  await page.locator('[data-action="tower-map-close"]').click();
+  await openTowerMap(page);
+  await selectTowerFloor(page,13);
+  await closeTowerMap(page);
   await page.locator('[data-action="buy-antidote"]').click();
   await page.waitForFunction(()=>{
    const c=window.TowerboundRework?.state?.characters?.[0];
@@ -207,7 +230,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   },{timeout:5000});
   const antidotePurchase=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{silver:c.silver,quantity:c.bag.filter(item=>item.type==="antidote").reduce((sum,item)=>sum+Number(item.quantity||0),0)};});
   assert.deepEqual(antidotePurchase,{silver:85,quantity:1},name+' buys one antidote for exactly 15 silver');
-  await page.locator('[data-action="tower-map-focus"]').click();
+  await openTowerMap(page);
    // Exercise all three camp services through the current full-screen tower map.
    await page.evaluate(()=>{
     const c=window.TowerboundRework?.state?.characters?.[0];if(!c)throw new Error('Camp QA character is missing');
@@ -215,8 +238,8 @@ await page.locator('[data-action="bottom-progress"]').click();
     c.deck=[{id:'strike',instanceId:'camp-rest-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
     window.TowerboundReworkUI.showMap();
    });
-   await page.locator('[data-action="tower-map-focus"]').click();
-   await page.locator('.tb-tower-floor-node[data-stage="40"]').click();
+   await openTowerMap(page);
+   await selectTowerFloor(page,40);
    await page.locator('.tb-camp-overlay [data-camp-rest]').click();
    await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.run?.campStopsUsed?.includes(40)&&c.run.playerHp>1;},{timeout:5000});
    await page.evaluate(()=>{
@@ -224,7 +247,7 @@ await page.locator('[data-action="bottom-progress"]').click();
     c.deck=[{id:'strike',instanceId:'camp-forge-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
     window.TowerboundReworkUI.showMap();
    });
-   await page.locator('.tb-tower-floor-node[data-stage="50"]').click();
+   await selectTowerFloor(page,50);
    await page.locator('.tb-camp-overlay [data-camp-forge]').click();
    await page.locator('.tb-camp-overlay [data-camp-upgrade]').first().click();
    await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.[0]?.deck?.some(card=>card.instanceId==='camp-forge-strike'&&card.isUpgraded),{timeout:5000});
@@ -238,7 +261,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.locator('.tb-camp-overlay [data-camp-remove]').first().click();
    await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.silver===50&&!c.deck.some(card=>card.instanceId==='camp-remove-strike')&&c.run.campStopsUsed.includes(60);},{timeout:5000});
   await page.locator('.tb-tower-floor-node[data-stage="1"]').click();
-  await page.locator('[data-action="tower-map-close"]').click();
+  await closeTowerMap(page);
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0];
    c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");

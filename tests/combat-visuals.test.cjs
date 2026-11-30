@@ -95,7 +95,10 @@ assert.match(ui,/function moveCardDrag\(event,touch\)/,'dragged cards follow fin
 assert.match(ui,/dropY<window\.innerHeight\*\.5/,'dropping in the upper screen half plays the card');
 assert.match(ui,/translate3d\(0,0,0\) scale\(1\)/,'cards dropped in the lower half return to hand');
 assert.match(ui,/navigator\.vibrate\(10\)/,'card pickup and successful play use short haptic feedback');
-assert.match(ui,/fxKind=kind==="poison"\?"is-poison":kind==="bleed"\?"is-bleed"/,'poison and bleed use dedicated damage colors');
+assert.ok(ui.includes("node.className='tb-floating-damage'+(kind?' is-'+String(kind).replace(/[^a-z0-9_-]/gi,''):'')"),'floating combat text maps its effect kind to the current CSS class');
+assert.ok(ui.includes('showFloatingText(enemy,"-"+poison,"#65e58b","poison")'),'poison damage is emitted with the poison effect kind');
+assert.ok(ui.includes('showFloatingText(enemy,"-"+bleed,"#ff5c61","bleed")'),'bleed damage is emitted with the bleed effect kind');
+assert.ok(css.includes('.tb-floating-damage.is-poison{')&&css.includes('.tb-floating-damage.is-bleed{'),'poison and bleed retain dedicated damage colors in the active stylesheet');
 assert.match(ui,/function shakeBattleArena\(\)/,'critical hits and kills shake the battle arena');
 assert.match(ui,/function showPlayerDamageFlash\(\)/,'player damage triggers a red screen-edge flash');
 assert.match(ui,/noiseBurst\(\.13,\.19,850,"highpass"\)/,'critical hits add a synthesized glass/explosion burst');
