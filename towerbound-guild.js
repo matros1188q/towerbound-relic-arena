@@ -40,6 +40,11 @@ function fmt(n){return Math.max(0,Number(n)||0).toLocaleString('ru-RU')}
 function dateTime(value){if(!value)return '—';const d=new Date(value);return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function pill(text,live=false){return '<span class="tbg-pill '+(live?'is-live':'')+'">'+text+'</span>'}
 function header(g){return '<div class="tbg-head"><div><small>ГИЛЬДИЯ · ОБЩИЙ ДОМ</small><h3>⚜ '+esc(g.name)+' <span>['+esc(g.tag)+']</span></h3><p>Глава · '+esc(snapshot.members?.find(m=>m.role==='leader')?.nickname||'—')+'</p></div><button type="button" data-guild="back">Назад</button></div>'}
+function setRuntimeBuffs(){
+ const e=game||window.TowerboundRework,characters=Array.isArray(e?.state?.characters)?e.state.characters:[activeCharacter()].filter(Boolean);
+ const buffs=snapshot?.member?(snapshot.buffs||{}):{},daily=snapshot?.member?(snapshot.daily_bonus||{}):{};
+ for(const c of characters){if(!c)continue;try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
+}
 function nav(){const items=[['overview','Обзор'],['treasury','Казна'],['buffs','Бафы'],['members','Участники'],['chat','Чат'],['boss','Рейд']];return '<nav class="tbg-nav">'+items.map(([id,label])=>'<button type="button" data-guild="tab" data-tab="'+id+'" class="'+(view===id?'is-active':'')+'">'+label+'</button>').join('')+'</nav>'}
 function overview(){
  const g=snapshot.guild,t=snapshot.treasury||{},b=snapshot.boss||{},d=snapshot.daily_bonus||{},leader=snapshot.leaderboard||[];

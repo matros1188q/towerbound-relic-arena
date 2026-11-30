@@ -532,6 +532,22 @@ function applyEventEncounter(c,plan){
   }
   if(trial){c.run.stage.mobs=c.run.stage.mobs.slice(0,2);c.run.stage.count=2;plan.count=2;c.run.stage.mobs.forEach((mob,index)=>{mob.type=index===0?"elite":"normal";mob.mechanic=index===0?"berserk":null;mob.trialHpMultiplier=index===0?.72:1.8;mob.trialDamageMultiplier=index===0?1.08:1.35;});plan.mobs=c.run.stage.mobs;}
  }
+function finishGuildRaid(){
+  if(!guildRaid||!battle?.guildRaid||guildRaid.finishing)return;
+  if(guildRaid.cards.length!==3){notify("Нужно разыграть ровно 3 карты");return;}
+  guildRaid.finishing=true;const session=guildRaid,c=live();
+  const raidTarget=(battle.enemies||[]).find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);
+  if(raidTarget){for(const [key,type] of [['poison','dark'],['bleed','physical'],['burn','fire']]){const tick=Math.max(0,Number(raidTarget[key])||0);if(tick>0){applyTargetDamage(raidTarget,tick,type);if(!battle)return;raidTarget[key]=0;}}}
+  const payload={damage:Math.max(0,Math.floor(Number(session.damage)||0)),cardIds:session.cards.slice(0,3)};
+  stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;
+  battle=null;guildRaid=null;
+  if(c){
+   c.run=session.originalRun;c.deck=session.originalDeck;c.hand=session.originalHand;c.discard=session.originalDiscard;c.exhaustPile=session.originalExhaust;c.currentEnergy=session.originalEnergy;c.resource=session.originalResource;
+   for(const [key,value] of Object.entries(session.originalResources||{}))c[key]=value;
+  }
+  screen="map";save();render();
+  Promise.resolve().then(()=>session.onFinish?.(payload)).catch(error=>notify(error?.message||"Не удалось отправить результат рейда"));
+ }
 function beginStage(){
   const c=live();if(!c)return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();}
@@ -764,7 +780,7 @@ function beginStage(){
   }
  }
  let shopOverlayCurrency="silver";
- let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null;
+ let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,cardLongPressTriggered=false;
   let loginFormDraft={login:"",password:"",remember:false};
 
  const CARD_DATABASE=Object.freeze({
