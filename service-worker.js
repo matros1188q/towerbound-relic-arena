@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v891';
+const CACHE = 'towerbound-v892';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
@@ -61,7 +61,7 @@ const SHELL = [
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=44',
   './towerbound-online.js?v=2',
-  './towerbound-guild.css?v=5',
+  './towerbound-guild.css?v=6',
   './towerbound-guild.js?v=20',
   './configs/talents_tree.json',
   './manifest.json',
