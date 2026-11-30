@@ -270,7 +270,7 @@ const {chromium}=require('playwright');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Зелье исцеления'}).count()>0,'healing potions display their Russian name');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Материал для крафта'}).count()>0,'craft materials display their Russian name');
   const bladeText=await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).innerText();
-  assert.doesNotMatch(bladeText,/Эпическая/,'equipment rarity is not repeated beneath its full item name');
+  assert.equal((bladeText.match(/Эпическая/g)||[]).length,1,'equipment rarity appears exactly once in the full item title');
   const matsBefore=await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.find(x=>x.type==="craft_material")?.quantity||0);
   await page.locator('[data-action="salvage-gray"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(x=>x.id==="qa-gray")),false,'bulk gray salvage removes common gear from the bag');
