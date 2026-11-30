@@ -140,7 +140,7 @@ const {chromium}=require('playwright');
   await page.locator('#login').fill('Test123');
   await page.locator('#pass').fill('123456');
   await page.locator('[data-action="empty-login"]').click();
-  await page.waitForFunction(()=>window.TowerboundCloud?.signedIn);
+  try{await page.waitForFunction(()=>window.TowerboundCloud?.signedIn,{timeout:5000});}catch(error){const diagnostic=await page.evaluate(()=>({signedIn:window.TowerboundCloud?.signedIn,session:window.TowerboundCloud?.session,ready:window.TowerboundCloud?.savesReady,lastAuth:window.__tbLastAuth,message:document.querySelector('.tb-login-message')?.textContent,buttonDisabled:document.querySelector('[data-action="empty-login"]')?.disabled,login:document.querySelector('#login')?.value}));console.error('SECOND LOGIN DIAGNOSTIC',JSON.stringify(diagnostic));throw error;}
   assert.equal(await page.evaluate(()=>window.__tbLastAuth.email),'test123@towerbound.com','new-domain sign-in succeeds after registration');
   await page.evaluate(()=>window.TowerboundCloud.signOut());
   await page.waitForFunction(()=>!window.TowerboundCloud?.signedIn);
