@@ -33,7 +33,7 @@ const heroState={activeCharacterId:'hero-1',characters:[{id:'hero-1',name:'Legac
  assert.equal(h.cloudQueued,1,'write queues a remote cloud save');
  assert.equal(h.onlinePublished,1,'write queues online profile publication');
  assert.ok(h.events.some(event=>event.type==='towerbound-save-updated'));
- assert.deepEqual(h.manager.read(),heroState,'canonical state reads back without migration');
+ assert.equal(JSON.stringify(h.manager.read()),JSON.stringify(heroState),'canonical state reads back without migration');
 }
 {
  const legacyKey='towerbound-profile-save-profile-7';
@@ -42,7 +42,7 @@ const heroState={activeCharacterId:'hero-1',characters:[{id:'hero-1',name:'Legac
   [legacyKey]:JSON.stringify(heroState)
  });
  const restored=h.manager.read();
- assert.deepEqual(restored,heroState,'active legacy profile is restored');
+ assert.equal(JSON.stringify(restored),JSON.stringify(heroState),'active legacy profile is restored');
  assert.equal(h.values.get('tb-rpg-v2'),JSON.stringify(heroState),'legacy state is copied into the canonical key');
  assert.equal(h.values.has(legacyKey),false,'legacy source is removed only after successful migration');
  assert.equal(h.values.get('towerbound-active-profile-v1'),'profile-7','profile pointer is retained for compatibility');
@@ -65,13 +65,13 @@ const heroState={activeCharacterId:'hero-1',characters:[{id:'hero-1',name:'Legac
 {
  const legacyKey='towerbound-save-v1';
  const h=harness({[legacyKey]:JSON.stringify({data:heroState})});
- assert.deepEqual(h.manager.read(),heroState,'wrapped legacy save payloads are migrated');
+ assert.equal(JSON.stringify(h.manager.read()),JSON.stringify(heroState),'wrapped legacy save payloads are migrated');
  assert.ok(h.values.has('tb-rpg-v2'));
 }
 {
  const legacyKey='towerbound-profile-save-other';
  const h=harness({'tb-rpg-v2':JSON.stringify(heroState),[legacyKey]:JSON.stringify({characters:[{id:'other'}]})});
- assert.deepEqual(h.manager.read(),heroState,'existing canonical progress always takes priority');
+ assert.equal(JSON.stringify(h.manager.read()),JSON.stringify(heroState),'existing canonical progress always takes priority');
  assert.ok(h.values.has(legacyKey),'other legacy profiles are not deleted when a canonical save already exists');
  h.manager.clear({includeLegacy:true});
  assert.equal(h.values.size,0,'explicit full reset removes canonical and legacy game-save keys');
