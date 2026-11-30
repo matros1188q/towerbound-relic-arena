@@ -86,11 +86,13 @@ const beginTestStage=(engine,characterId,stage)=>{
 }
 {
  const e=make(),c=e.createCharacter('PvP QA','shaman');
- e.matchmakePvp(c.id);
+ const match=e.matchmakePvp(c.id);
+ console.log('PVP MATCH DIAGNOSTIC',JSON.stringify({normalization:balance.pvp.normalization,ghosts:e.state.account.ghosts.length,bot:match.bot,opponentStats:match.opponent.stats,pendingStats:e.state.account.pvpDaily.pending.opponent.stats}));
  const snapshot=e.pvpSnapshot(c.id);
  assert.equal(snapshot.normalized,true);
  assert.equal(snapshot.gearImpact,false);
  const result=e.simulatePvpDuel(c.id);
+ console.log('PVP RESULT DIAGNOSTIC',JSON.stringify(result));
  assert.equal(result.normalized,true);
  assert.ok(result.stats.maxHp>0&&result.stats.attack>0);
  assert.ok(result.tier,'normalization is applied against the current PvP rank');
