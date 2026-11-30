@@ -17,12 +17,15 @@ assert.ok(fs.existsSync(archiveDir),'talent atlas work-material note remains ava
 assert.equal(fs.readdirSync(archiveDir).filter(name=>name.toLowerCase().endsWith('.png')).length,0,'active talent PNGs are not duplicated in the art inbox');
 assert.ok(fs.existsSync(path.join(root,'art-inbox/04-skills/archives/images_126_cropped.zip')),'unused source ZIP is preserved in the work-material inbox');
 assert.ok(!fs.existsSync(path.join(root,'assets/Castoms/images_126_cropped.zip')),'source ZIP is not mixed into the live custom item art folder');
+assert.ok(!fs.existsSync(path.join(root,'rpg-expansion.js'))&&!fs.existsSync(path.join(root,'rpg-mode.js')),'obsolete legacy RPG startup modules are removed');
 const runtimeFiles=[
- 'index.html','service-worker.js','styles.css','assets/ui/art-sprites.css',
- 'combat-visuals.js','endgame-systems.js','juice-pwa.js','progression-24.js',
- 'rpg-expansion.js','rpg-mode.js','rpg-rework-ui.css.js','rpg-rework-ui.js',
+ 'index.html','service-worker.js','styles.css','native-pwa.css','juice-pwa.css',
+ 'rpg-2000h.css','card-codex.css','talent-tree-mobile.css','specialization-panel.css',
+ 'towerbound-guild.css','assets/ui/art-sprites.css','combat-visuals.js','endgame-systems.js',
+ 'juice-pwa.js','progression-24.js','rpg-rework-ui.css.js','rpg-rework-ui.js',
  'rpg-rework-v2.js','social-endgame.js','supabase-config.js','towerbound-cloud.js',
- 'towerbound-engine.js','towerbound-guild.js','towerbound-online.js','towerbound-polish.js'
+ 'towerbound-engine.js','towerbound-friends.js','towerbound-guild.js','towerbound-online.js',
+ 'towerbound-polish.js'
 ];
 for(const file of runtimeFiles){
  const source=read(file);
