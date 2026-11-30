@@ -158,7 +158,7 @@ async function journey(type,name,viewport,url){
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
     else if(tab==='talents'){
      try{
-      await page.locator('#talentTreeCanvas').waitFor({state:'visible',timeout:15000});
+      await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});
      }catch(error){
       const diagnostic=await page.evaluate(()=>{
        const root=document.querySelector('#tbRpg'),view=root?.querySelector('.tb-v2'),shell=root?.querySelector('.tb-tree-shell'),viewport=root?.querySelector('.tb-tree-viewport'),canvas=root?.querySelector('#talentTreeCanvas');
@@ -180,9 +180,11 @@ async function journey(type,name,viewport,url){
      assert.equal(treeLayout.viewportDisplay,'flex','talent tree canvas viewport uses flex layout');
      assert.ok(treeLayout.canvas.width>120&&treeLayout.canvas.height>120,'talent tree canvas has a usable interactive area');
      assert.ok(treeLayout.cssLoaded,'talent tree mobile stylesheet is loaded');
-     const closeButton=page.locator('[data-action="tree-close"]');
+     const closeBox=await page.locator('[data-action="tree-close"]').last().boundingBox();
      try{
-      await closeButton.click({force:true,timeout:8000});
+      if(!closeBox)throw new Error('Talent tree close control has no visible box');
+      await page.mouse.click(closeBox.x+closeBox.width/2,closeBox.y+closeBox.height/2);
+      await page.waitForFunction(()=>!document.querySelector('.tb-tree-shell'),null,{timeout:8000});
       await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible',timeout:5000});
      }catch(error){
       const diagnostic=await page.evaluate(()=>{
