@@ -2448,6 +2448,7 @@ function profileRelicShopMarkup(c){
 
  root.addEventListener("pointerup",event=>{if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("click",handleModernClick);
+ root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
  root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
