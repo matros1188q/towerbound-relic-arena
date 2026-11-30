@@ -157,7 +157,19 @@ async function journey(type,name,viewport,url){
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats')await page.waitForSelector('.tb-stats-screen');
     else if(tab==='talents'){
-     await page.locator('#talentTreeCanvas').waitFor({state:'visible',timeout:15000});
+     try{
+      await page.locator('#talentTreeCanvas').waitFor({state:'visible',timeout:15000});
+     }catch(error){
+      const diagnostic=await page.evaluate(()=>{
+       const root=document.querySelector('#tbRpg'),view=root?.querySelector('.tb-v2'),shell=root?.querySelector('.tb-tree-shell'),viewport=root?.querySelector('.tb-tree-viewport'),canvas=root?.querySelector('#talentTreeCanvas');
+       const measure=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,position:s.position,minHeight:s.minHeight,height:s.height,flex:s.flex,overflow:s.overflow};};
+       return{url:location.href,screen:view?.dataset.screen,rootText:root?.innerText?.slice(0,900),treeMarkup:!!shell,treeCanvas:measure(canvas),treeViewport:measure(viewport),treeShell:measure(shell),tabMatches:[...root.querySelectorAll('.tb-profile-hub [data-tab="talents"]')].map(el=>({tag:el.tagName,html:el.outerHTML.slice(0,380)})),styleSheets:[...document.styleSheets].map(x=>x.href).filter(Boolean),treeCss:document.querySelector('link[href*="talent-tree-mobile.css"]')?.href};
+      });
+      fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+      await page.screenshot({path:path.join(root,'artifacts','talent-tree-visible-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true}).catch(()=>{});
+      process.stderr.write('TALENT TREE VISIBLE DIAGNOSTIC '+name+' '+JSON.stringify(diagnostic)+'\\n');
+      throw error;
+     }
      const treeLayout=await page.evaluate(()=>{
       const shell=document.querySelector('.tb-tree-shell'),viewport=document.querySelector('.tb-tree-viewport'),canvas=document.querySelector('#talentTreeCanvas');
       const box=el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height};};
@@ -171,7 +183,7 @@ async function journey(type,name,viewport,url){
      const closeButton=page.locator('[data-action="tree-close"]');
      try{
       await closeButton.click({force:true,timeout:8000});
-      await page.locator('.tb-profile-hub').waitFor({state:'visible',timeout:5000});
+      await page.locator('.tb-profile-sections.tb-profile-hub').waitFor({state:'visible',timeout:5000});
      }catch(error){
       const diagnostic=await page.evaluate(()=>{
        const button=document.querySelector('[data-action="tree-close"]'),shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas');
