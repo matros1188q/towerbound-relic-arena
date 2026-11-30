@@ -12,7 +12,7 @@ Add `OPENAI_API_KEY` in **Settings → Secrets and variables → Actions → New
 
 ## Automation
 
-`.github/workflows/towerbound-autonomous.yml` is scheduled and can also be started manually. It runs the coding agent in the checked-out repository, performs JavaScript syntax checks, and only commits/pushes a non-empty change set when checks succeed. A failed or empty run leaves `main` unchanged.
+`.github/workflows/towerbound-autonomous.yml` runs every six hours, can be started manually, and runs after a human update to this guide. It invokes the coding agent in the checked-out repository, performs JavaScript syntax checks, and only commits/pushes a non-empty change set when checks succeed. A failed or empty run leaves `main` unchanged. Bot-created commits do not retrigger the workflow.
 
 ## Agent rules
 
