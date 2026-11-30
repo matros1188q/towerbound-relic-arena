@@ -37,7 +37,7 @@ for(const [name,source,re] of [
 ['battle screen returns the active new battle wrapper',ui,/return '<div class="new-battle-wrap tb-arena/],
 ['fresh battle resets the deck and draws the opening hand before loading enemies',ui,/resetCardBattle\(c\);c\.currentEnergy=Math\.max\(1,Number\(c\.energy\)\|\|3\);drawCards\(5\);loadBattleEnemy\(\)/],
 ['card draw bonus is derived from card draw talent ranks',ui,/function cardDrawBonus\(character\)[\s\S]*effect_template==="card_draw"/],
-['card draw bonus is applied after innate cards are moved into hand',ui,/const innate=c\.deck\.filter\(card=>card\.innate\);[\s\S]*drawCards\(Math\.max\(0,5-c\.hand\.length\)\+cardDrawBonus\(c\)\)/],
+['card draw bonus is applied after innate cards are moved into hand',ui,/const innate=c\.deck\.filter\(card=>card\.innate\);[\s\S]*drawCards\(Math\.max\(0,5-c\.hand\.length\)\+cardDrawBonus\(c\)\+relicDraw\)/],
 ['saved battle resume does not reapply the relic starting draw',ui,/if\(savedSnapshot\)\{battle\.relicStartingDraw=0;/],
 ['player battle resume clears pending relic draw',ui,/if\(battle\.cardResume\)\{battle\.cardResume=false;battle\.relicStartingDraw=0;/],
 ['battle DOM updates the active card hand',battleDom,/arena\.querySelector\("\.new-hand-row"\)[\s\S]*renderHand\(\)/],
