@@ -5,7 +5,7 @@
 if(window.__TOWERBOUND_ONLINE_V1__)return;window.__TOWERBOUND_ONLINE_V1__=true;
 const api=()=>window.TowerboundCloud;
 const context=()=>{const a=api();return a&&a.client&&a.session?{client:a.client,user:a.session.user}:null;};
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
+const clamp=window.TowerboundUtils.clamp;
 let publishTimer=0,publishing=false,lastPublished='';
 function activeCharacter(engine){return engine?.state?.characters?.find(c=>c.id===engine.state.activeCharacterId)||engine?.state?.characters?.[0]||null;}
 function className(engine,c){return engine?.balance?.classes?.classes?.[c?.classId]?.name||c?.classId||'Герой';}
@@ -49,13 +49,14 @@ async function getLeaderboard(){
 }
 async function findGhost(myCharacter,engine){
  const ctx=context();if(!ctx)throw new Error('Для поиска реального соперника войди в аккаунт Towerbound');
- const bp=Math.round(engine.combatPower(myCharacter)),min=Math.max(0,Math.floor(bp*.85)),max=Math.ceil(bp*1.15);
+ const bp=Math.round(engine.combatPower(myCharacter)),min=Math.max(0,bp*.85),max=bp*1.15;
  const {data,error}=await ctx.client.from('pvp_ghosts')
   .select('user_id,nickname,class,level,battle_power,max_stage,max_hp,attack,defense,build,updated_at,expires_at')
   .neq('user_id',ctx.user.id).gte('battle_power',min).lte('battle_power',max)
   .gt('expires_at',new Date().toISOString()).order('updated_at',{ascending:false}).limit(100);
  if(error)throw error;
- const candidates=(data||[]).filter(g=>g.user_id!==ctx.user.id&&g.battle_power>=bp*.85&&g.battle_power<=bp*1.15);
+ // Exact ±15% range and self-exclusion are enforced by the Supabase query above.
+ const candidates=data||[];
  if(!candidates.length)throw new Error('Пока нет реальных игроков в диапазоне ±15% боевой мощи. Попробуй позже.');
  const g=candidates[Math.floor(Math.random()*candidates.length)];
  const tier=(engine.balance.bp.tiers||[]).find(t=>g.battle_power>=t.min&&(t.max===null||g.battle_power<=t.max))||(engine.balance.bp.tiers||[])[0];
