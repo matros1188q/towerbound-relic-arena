@@ -136,7 +136,7 @@ const {chromium}=require('playwright');
   await page.locator('.tb-character-login #pass').fill('wrongpass');
   await page.evaluate(()=>{window.__TB_AUTH_DIAGNOSTICS=true;});
   await page.locator('.tb-character-login [data-action="empty-login"]').click();
-  await page.waitForFunction(()=>document.querySelector('.tb-login-message')?.textContent==='Неверный логин или пароль');
+   try{await page.waitForFunction(()=>document.querySelector('.tb-login-message')?.textContent==='Неверный логин или пароль');}catch(error){console.error('INVALID LOGIN DEBUG',JSON.stringify(await page.evaluate(()=>({submit:window.__TB_AUTH_DIAGNOSTICS,message:document.querySelector('.tb-login-message')?.textContent,login:document.querySelector('#login')?.value,forms:document.querySelectorAll('.tb-character-login').length,button:!!document.querySelector('.tb-character-login [data-action="empty-login"]')}))));throw error;}
   assert.ok(await page.locator('.tb-login-message.is-error').count(),'invalid login error is styled red');
   await page.locator('.tb-character-login #login').fill('Test123');
   await page.locator('.tb-character-login #pass').fill('123456');
