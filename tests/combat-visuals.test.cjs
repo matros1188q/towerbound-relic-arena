@@ -14,7 +14,7 @@ for(const [name,source,re] of [
 ['ultimate dim overlay',fx,/tb-fx-ultimate/],['overkill bonus',core,/flags\.overkillBonus\?1\.1:1/],
 ['card element inference covers all six supported elements',ui,/function cardElement\(card,effects\)[\s\S]*\/fire\|огн\|плам\/[\s\S]*\/ice\|frost\|лёд\|лед\/[\s\S]*\/dark\|shadow\|тьм\/[\s\S]*\/lightning\|storm\|молни\/[\s\S]*\/water\|вод\/[\s\S]*\/earth\|земл\//],
 ['card hand uses mapped card artwork with a safe fallback',ui,/image=card\.image\|\|CARD_ART_ROOT\+\(ART_MAPPING\[card\.id\]\|\|"strike\.png"\)/],
-['route click delegation',ui,/\[data-route\]/],
+['the active map renders its fixed snake route',ui,/tb-tower-route-lines[\s\S]*routePoints\.join\(" "\)/],
 ['post-battle summary button says Finish',ui,/data-loot-continue[^\n]*ЗАВЕРШИТЬ/],
 ['post-battle summary returns to map without starting a stage',ui,/if\(target\.dataset\.lootContinue!==undefined\)\{postBattleSummary=null;screen="map";save\(\);render\(\);return;\}/],
 ['map nodes show rising recommended battle power',ui,/tb-map-power[^\n]*Рек\. Мощь/],
