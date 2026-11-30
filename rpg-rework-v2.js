@@ -1667,9 +1667,9 @@
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
    const character=getChar(characterId),branch=typeof character.branch==="object"?character.branch?.id:character.branch;
-   const isGear=item=>!!(item&&item.stats&&item.rarity&&equipmentSlotIndex(item)>=0&&(!item.branch||item.branch===branch)&&(!item.classId||item.classId===character.classId));
+   const isGear=item=>{const itemBranch=typeof item?.branch==="object"?(item.branch?.id||item.branch?.branchId):(item?.branch||item?.branchId),itemClass=item?.classId||item?.class_id;return !!(item&&item.stats&&item.rarity&&equipmentSlotIndex(item)>=0&&(!itemBranch||itemBranch===branch)&&(!itemClass||itemClass===character.classId));};
    if(character.level<10||!branch)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
-   const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(item=>isGear(item)&&item.type==="equipment")],chosen=new Map();
+   const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(isGear)],chosen=new Map();
    for(let slot=0;slot<9;slot++){
     const options=candidates.filter(item=>equipmentSlotIndex(item)===slot).sort((a,b)=>
      equipmentScore(b)-equipmentScore(a)||equipmentRarityScore(b)-equipmentRarityScore(a)||
