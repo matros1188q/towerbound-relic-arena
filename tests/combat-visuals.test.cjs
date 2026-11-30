@@ -100,7 +100,8 @@ assert.ok(ui.includes('showFloatingText(enemy,"-"+poison,"#65e58b","poison")'),'
 assert.ok(ui.includes('showFloatingText(enemy,"-"+bleed,"#ff5c61","bleed")'),'bleed damage is emitted with the bleed effect kind');
 assert.ok(css.includes('.tb-floating-damage.is-poison{')&&css.includes('.tb-floating-damage.is-bleed{'),'poison and bleed retain dedicated damage colors in the active stylesheet');
 assert.match(ui,/function shakeBattleArena\(\)/,'critical hits and kills shake the battle arena');
-assert.match(ui,/function showPlayerDamageFlash\(\)/,'player damage triggers a red screen-edge flash');
+assert.match(ui,/function showPlayerDamageFlash\(\)[\s\S]*root\.classList\.add\("tb-player-damage-flash"\)/,'player damage triggers and resets the red screen-edge flash');
+assert.match(ui,/if\(incoming>0\)\{showPlayerDamageFlash\(\);pulseCombatActor\("player","hit"\)/,'incoming enemy attacks activate the player damage flash');
 assert.match(ui,/noiseBurst\(\.13,\.19,850,"highpass"\)/,'critical hits add a synthesized glass/explosion burst');
 assert.match(ui,/playSfx\("endturn"\)/,'ending the player turn plays a synthesized swing sound');
 assert.match(ui,/function showEchoOfPastScreen\(character,stage\)/,'the Echo of the Past story screen exists');

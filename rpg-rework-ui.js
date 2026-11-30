@@ -417,7 +417,7 @@
   if(target.type==="boss"){battle.actionDamageLedger=battle.actionDamageLedger||{};battle.actionDamageLedger[target.index]=used+dealt;}
   if(dealt>0)engine.applyVampirism(c.id,dealt);
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
-  if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));c.run.playerHp=Math.max(0,Number(c.run.playerHp||0)-reflected);if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
+  if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));c.run.playerHp=Math.max(0,Number(c.run.playerHp||0)-reflected);showPlayerDamageFlash();if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
   if(dealt>0){const layer=root.querySelector(".tb-fx-layer");if(layer){const number=document.createElement("span"),card=root.querySelector('.tb-target-card[data-target="'+target.index+'"]');number.className="tb-floating-damage";number.textContent="-"+dealt;if(card){const box=card.getBoundingClientRect(),base=layer.getBoundingClientRect();number.style.left=(box.left+box.width/2-base.left)+"px";number.style.top=(box.top-base.top)+"px";}layer.appendChild(number);setTimeout(()=>number.remove(),900);}}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
@@ -1516,6 +1516,10 @@ function createDialog(){
   return phase;
  }
  /* Combat feedback primitives: the visual add-on observes the DOM but does not define these. */
+ let playerDamageFlashSequence=0;
+ function showPlayerDamageFlash(){
+  try{const sequence=++playerDamageFlashSequence;root.classList.remove("tb-player-damage-flash");void root.offsetWidth;root.classList.add("tb-player-damage-flash");setTimeout(()=>{if(sequence===playerDamageFlashSequence)root.classList.remove("tb-player-damage-flash");},420);}catch(error){console.warn("[Towerbound] player damage flash skipped",error);}
+ }
  function combatActorElement(target){
   if(target==='player'||target?.type==='player')return root.querySelector('.new-hero-side');
   const index=Number(target?.index);
@@ -1571,7 +1575,7 @@ function createDialog(){
   c.run.playerHp=Math.max(0,c.run.playerHp-incoming);const bishopProc=balance.procs.bishop;if(c.classId==="bishop"&&c.run.playerHp<=engine.maxHp(c)*Number(bishopProc.threshold||.3)&&(Number(battle.bishopProcCooldownTurns)||0)<=0){const healed=Math.max(1,Math.round(engine.maxHp(c)*Number(bishopProc.value||.2)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+healed);battle.bishopProcCooldownTurns=3;notify(bishopProc.name+" · восстановлено "+healed+" здоровья");}if(incoming>0)logCombatEvent("Вы получили "+incoming+" урона","#ff7777");if(incoming>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
   if(blockedByCards>0)notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));
   else notify("Враг наносит "+incoming+" урона");
-  if(incoming>0){pulseCombatActor("player","hit");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
+  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
   else if(blockedByCards>0)showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0)endFromDamage();
@@ -1584,7 +1588,7 @@ function createDialog(){
   if(poison>0||bleed>0){const damage=poison+bleed;const dotAmplifier=c.classId==="assassin"&&c.branch==="poison"?1.5:1;const dotDamage=Math.max(1,Math.round(damage*dotAmplifier));enemy.hp=Math.max(0,enemy.hp-dotDamage);enemy.poison=Math.max(0,poison-1);enemy.bleed=Math.max(0,bleed-1);if(poison>0)showFloatingText(enemy,"-"+poison,"#65e58b","poison");if(bleed>0)showFloatingText(enemy,"-"+bleed,"#ff5c61","bleed");notify("Яд/кровотечение · −"+dotDamage+" HP");if(enemy.type==="boss"){updateBossPhase(enemy);if(!battle)return;}if(enemy.hp<=0){enemy.alive=false;enemy.dead=true;shakeBattleArena();finishCurrentEnemy();return;}}
   if(enemy.type==="boss"){
    battle.bossTurns=(battle.bossTurns||0)+1;
-   if(battle.bossTurns>15){c.run.playerHp=0;notify("ЯРОСТЬ БОССА · Время вышло");endFromDamage();return;}
+   if(battle.bossTurns>15){c.run.playerHp=0;showPlayerDamageFlash();notify("ЯРОСТЬ БОССА · Время вышло");endFromDamage();return;}
   }
   if(enemy.stunned){enemy.stunned=false;decayEnemyDebuffs(enemy);notify("Враг оглушён · ход пропущен");return;}
   const planned=enemy.role==="healer"&&enemy.provoked?{type:"attack"}:(enemy.intent||null);
@@ -1684,15 +1688,15 @@ function createDialog(){
     if(deadlineBoss&&battle.bossDeadlineTurns!==null&&battle.bossDeadlineTurns!==undefined&&battle.playerTurnCount>=Number(battle.bossDeadlineTurns)&&engine.bossPhaseInfo(deadlineBoss.hp,deadlineBoss.maxHp).phase===4){
      const phaseConfig=(balance.bosses.phases||[]).find(item=>Number(item.phase)===4)||{};
      const enrageDamage=Math.max(0,Number(phaseConfig.damage_flat??balance.bosses.damage_flat)||0);
-     const c=live();c.run.playerHp=Math.max(0,c.run.playerHp-enrageDamage);if(enrageDamage>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
+     const c=live();c.run.playerHp=Math.max(0,c.run.playerHp-enrageDamage);if(enrageDamage>0)showPlayerDamageFlash();if(enrageDamage>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
      notify("ЯРОСТЬ БОССА · "+enrageDamage+" урона · время вышло");showFloatingText("player","-"+enrageDamage,"#ff596b");endFromDamage();return;
     }
     if((battle.poisonStacks||0)>0){
      const c=live(),stacks=Math.max(0,Number(battle.poisonStacks)||0),tick=Math.round(engine.maxHp(c)*.05*stacks);
-     c.run.playerHp=Math.max(0,c.run.playerHp-tick);battle.poisonStacks=Math.max(0,stacks-1);if(tick>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
+     c.run.playerHp=Math.max(0,c.run.playerHp-tick);if(tick>0)showPlayerDamageFlash();battle.poisonStacks=Math.max(0,stacks-1);if(tick>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
      if(c.run.playerHp<=0){endFromDamage();return;}
     }
-    if((battle.playerBleed||0)>0){const c=live(),tick=Math.round(engine.maxHp(c)*.03*battle.playerBleed);c.run.playerHp=Math.max(0,c.run.playerHp-tick);battle.playerBleed=Math.max(0,battle.playerBleed-1);if(c.run.playerHp<=0){endFromDamage();return;}}
+    if((battle.playerBleed||0)>0){const c=live(),tick=Math.round(engine.maxHp(c)*.03*battle.playerBleed);c.run.playerHp=Math.max(0,c.run.playerHp-tick);if(tick>0)showPlayerDamageFlash();battle.playerBleed=Math.max(0,battle.playerBleed-1);if(c.run.playerHp<=0){endFromDamage();return;}}
     if((battle.playerDamageBuffTurns||0)>0)battle.playerDamageBuffTurns--;
     if((battle.enemyDamageReductionTurns||0)>0)battle.enemyDamageReductionTurns--;
     advanceToPlayerTurn();return;
