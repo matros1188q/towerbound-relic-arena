@@ -3804,3 +3804,13 @@ body>.tb-card-inspect-overlay{z-index:1000040!important}
  #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{grid-template-columns:minmax(190px,30%) minmax(0,1fr)!important}
  #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))!important}
 }
+
+/* 2026-12-01: Full-viewport modal isolation for stats and Tower shop. */
+html.tb-stats-open,body.tb-stats-open,html.tb-shop-open,body.tb-shop-open{overflow:hidden!important;overscroll-behavior:none!important}
+#tbRpg .tb-v2:has(.tb-stats-screen){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding:0!important;overscroll-behavior:none!important}
+#tbRpg .tb-v2:has(.tb-stats-screen)>.tb-bottom-nav{display:none!important}
+#tbRpg .tb-stats-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100svh!important;max-height:100dvh!important;z-index:2147483646!important;margin:0!important;box-sizing:border-box!important}
+#tbRpg .tb-shop-overlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;z-index:2147483645!important;box-sizing:border-box!important}
+#tbRpg:has(.tb-shop-overlay)>.tb-v2{overflow:hidden!important;overscroll-behavior:none!important}
+#tbRpg:has(.tb-shop-overlay)>.tb-v2>.tb-bottom-nav{display:none!important}
+#tbRpg .tb-shop-panel{min-height:100%!important;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}
