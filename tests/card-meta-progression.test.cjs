@@ -81,7 +81,7 @@ const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
 const worker=fs.readFileSync(path.join(__dirname,'../service-worker.js'),'utf8');
 assert.match(ui,/function unlockCardPermanently/);
 assert.match(ui,/unlockCardPermanently\(chosen\.id\)/);
-assert.match(ui,/data-collection-tab="cards"/);
+assert.match(ui,/profileTab==="skills"/,"the current Character hub routes the Cards library through the Skills tab");
 assert.match(ui,/function showStarterDeckModal/);
 assert.match(ui,/starterDeckSelection\.length<3/);
 assert.match(ui,/data-starter-deck-confirm/);
