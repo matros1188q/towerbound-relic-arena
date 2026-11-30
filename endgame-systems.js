@@ -1,6 +1,7 @@
 (()=>{'use strict';
 if(window.__TB_ENDGAME_V1__)return;window.__TB_ENDGAME_V1__=true;
-const KEY='tb-endgame-v1',DAY=86400000,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tb-endgame-v1',DAY=86400000;
+const { $, esc, notify:sharedNotify }=window.TBUtils;
 let engine=null,view='home',battle=null,overlay=null,toastTimer=0;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){return{}}};
 const data=read();
@@ -11,7 +12,7 @@ const save=()=>{try{
 }catch(e){console.warn('Endgame save failed',e)}};
 const player=()=>engine?.state?.characters?.find(c=>c.id===engine.state.activeCharacterId)||engine?.state?.characters?.[0]||null;
 const stats=()=>{const c=player();return c&&engine?engine.getCombatStats(c):null};
-const notify=m=>{if(window.TowerboundRPG?.toast)window.TowerboundRPG.toast(m);else{let n=$('#tbEndToast');if(!n){n=document.createElement('div');n.id='tbEndToast';document.body.append(n)}n.textContent=m;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2600)}};
+const notify=message=>sharedNotify(message,{id:'tbEndToast',className:'tb-end-toast',visibleClass:'show',duration:2600});
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function initData(){data.tower=data.tower&&typeof data.tower==='object'?data.tower:{};data.pass=data.pass&&typeof data.pass==='object'?data.pass:{startedAt:Date.now(),xp:0,premium:false,claimedFree:[],claimedPremium:[]};data.pass.startedAt=Number(data.pass.startedAt)||Date.now();data.pass.xp=Math.max(0,Math.min(5000,Number(data.pass.xp)||0));data.pass.premium=!!data.pass.premium;data.pass.claimedFree=Array.isArray(data.pass.claimedFree)?data.pass.claimedFree:[];data.pass.claimedPremium=Array.isArray(data.pass.claimedPremium)?data.pass.claimedPremium:[];data.guild=data.guild&&typeof data.guild==='object'?data.guild:{};delete data.evolution;if(!battle)restoreTowerBattle();save()}
 function passState(){const p=data.pass,age=Date.now()-Number(p.startedAt||Date.now());if(age>=30*DAY){data.pass={startedAt:Date.now(),xp:0,premium:false,claimedFree:[],claimedPremium:[]};save()}return data.pass}
