@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v896';
+const CACHE = 'towerbound-v897';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './assets/Fon/image_25.jpeg',
@@ -364,6 +364,12 @@ const SHELL = [
   './art-inbox/08-equipment/01-weapons/C04_13_green_grimoire.png',
   './art-inbox/09-consumables/02-scrolls-mana-stones/C12_08_remove_curse_scroll.png',
 
+  './assets/ui/sections/community/friends-tavern.webp',
+  './assets/ui/sections/community/guild-fellowship.webp',
+  './assets/ui/sections/community/battle-pass-book.webp',
+  './assets/ui/sections/community/leaderboard-champion.webp',
+  './assets/ui/sections/community/endgame-infinity.webp',
+  './assets/ui/sections/community/tower-cathedral.webp',
 ];
 
 self.addEventListener('install', event => {
