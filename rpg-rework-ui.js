@@ -1582,6 +1582,7 @@ function createDialog(){
    decayEnemyDebuffs(enemy);
  }
  function clearPendingTurnTimer(){if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}}
+  function stopBattleStatusLoop(){if(statusTimer!==null){clearInterval(statusTimer);statusTimer=null;}}
  function safeTimeoutMs(value,fallback=1000){
   const parsed=Number(value);
   return Number.isFinite(parsed)?Math.max(0,Math.min(60000,Math.round(parsed))):fallback;
