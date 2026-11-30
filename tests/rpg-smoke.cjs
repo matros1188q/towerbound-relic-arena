@@ -261,7 +261,7 @@ const {chromium}=require('playwright');
    for(const item of c.bag)if(['qa-weapon','qa-salvage','qa-chest-best','qa-weapon-best'].includes(item.id)){item.branch=c.branch;if(item.id==='qa-weapon')item.type='equipment';}
    localStorage.setItem('tb-rpg-v2',JSON.stringify(window.TowerboundRework.state));
   });
-  await page.locator('#tbRpg .tb-profile .tb-profile-categories [data-tab="bag"]').click();
+  await page.locator('.tb-profile-hub-subnav [data-tab="bag"]').click();
   await page.waitForSelector('[data-action="equip-best"]');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Зелье исцеления'}).count()>0,'healing potions display their Russian name');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Материал для крафта'}).count()>0,'craft materials display their Russian name');
