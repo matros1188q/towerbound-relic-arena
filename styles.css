@@ -3886,3 +3886,37 @@ body:has(#tbRpg .tb-shop-overlay){
 #tbRpg .tb-v2 .tb-chisel-targets>button>strong{grid-column:1/-1!important;color:#9bd4b6!important;font-size:8px!important;}
 #tbRpg .tb-v2 .tb-chisel-targets>button>small{font-size:8px!important;color:#b9aa8d!important;}
 @media(max-width:390px){#tbRpg .tb-v2 .tb-paper-doll-grid{min-height:340px!important;grid-template-rows:repeat(5,minmax(52px,auto))!important;gap:4px!important;padding:6px!important;}#tbRpg .tb-v2 .tb-paper-hero img{max-height:260px!important;}#tbRpg .tb-v2 .tb-item-detail-overlay{padding:7px!important;}}
+
+/* Full-body paper doll: gear slots frame the hero silhouette */
+#tbRpg .tb-paper-doll-grid{
+ grid-template-columns:minmax(0,1fr) minmax(108px,1.08fr) minmax(0,1fr)!important;
+ grid-template-rows:70px repeat(3,minmax(78px,1fr)) 70px!important;
+ min-height:374px!important;gap:6px!important;padding:8px!important;align-items:stretch!important;
+}
+#tbRpg .tb-paper-hero{
+ grid-column:2!important;grid-row:2/span 3!important;min-height:0!important;height:100%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;
+ padding:0!important;border:0!important;background:radial-gradient(ellipse at 50% 52%,#c9a45b30,transparent 70%)!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+#tbRpg .tb-paper-hero img{
+ width:100%!important;height:calc(100% - 22px)!important;min-height:190px!important;max-height:250px!important;
+ object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 8px 14px #000b)!important;
+}
+#tbRpg .tb-paper-hero small{font-size:8px!important;color:#e5cc98!important;z-index:2!important}
+#tbRpg .tb-paper-slot{min-height:68px!important;height:100%!important;padding:5px 3px!important;gap:2px!important}
+#tbRpg .tb-paper-slot-art{width:38px!important;height:38px!important}
+#tbRpg .tb-paper-slot-art img{width:36px!important;height:36px!important;object-fit:contain!important}
+#tbRpg .tb-paper-slot>small{font-size:7px!important;letter-spacing:.06em!important}
+#tbRpg .tb-paper-slot>b{font-size:8px!important;line-height:1.1!important}
+#tbRpg .tb-paper-slot>em{font-size:7px!important}
+#tbRpg .tb-item-detail-sheet .tb-item-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:10px 0!important}
+#tbRpg .tb-item-detail-sheet .tb-item-stats span{min-width:0!important;padding:6px!important;border-radius:7px!important;background:#0d141bcc!important;color:#e3d3b4!important;font-size:10px!important}
+#tbRpg .tb-item-detail-sheet .tb-item-stats b{color:#d8b979!important;margin-right:4px!important}
+@media(max-width:390px){
+ #tbRpg .tb-paper-doll-grid{grid-template-columns:minmax(0,1fr) minmax(92px,.95fr) minmax(0,1fr)!important;grid-template-rows:62px repeat(3,minmax(72px,1fr)) 62px!important;min-height:340px!important;gap:4px!important;padding:6px!important}
+ #tbRpg .tb-paper-hero img{min-height:170px!important;max-height:210px!important}
+ #tbRpg .tb-paper-slot{min-height:62px!important;padding:4px 2px!important}
+ #tbRpg .tb-paper-slot-art{width:32px!important;height:32px!important}
+ #tbRpg .tb-paper-slot-art img{width:30px!important;height:30px!important}
+}
