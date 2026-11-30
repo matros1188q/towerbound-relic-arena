@@ -56,7 +56,7 @@ assert.match(sw,/^const CACHE = 'towerbound-v\d+';$/m,'service worker cache is u
 const progression=read('progression-24.js');
 assert.doesNotMatch(progression,/tb-progression-button/,'progression module no longer injects a global header button');
 assert.ok(progression.includes("const bar=$('.tb-map-actions',r);"),'secret-room action is limited to the map action area');
-assert.match(ui,/root\.innerHTML='<div class="tb-v2">'\+battleScreen\(\)/,'battle screen uses its dedicated full-screen header and layout');
+assert.match(ui,/const markup=screen===\"characters\"\?characterList\(\):screen===\"map\"\?mapScreen\(\):screen===\"profile\"\?profileScreen\(\):isBattle\?battleScreen\(\)/,'the active renderer routes battle state to the dedicated full-screen battle view');
 assert.doesNotMatch(ui,/root\.innerHTML='<div class="tb-v2">'\+header\(\)\+characterList\(\)/,'character selection does not render a duplicate header');
 assert.doesNotMatch(ui,/return header\(\)\+\x60<div class="v2-battle-wrap/,'battle screen relies on the single outer header, not a duplicate');
 assert.equal((ui.match(/return header\(/g)||[]).length,8,'eight standard non-battle screens render the compact header; fullscreen talents has its own header');
