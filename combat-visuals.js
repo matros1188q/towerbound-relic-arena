@@ -62,53 +62,184 @@ style.textContent=[
 '@keyframes tb-weather-fall{to{transform:translate3d(-15vw,120vh,0) rotate(180deg)}}',
 '@keyframes tb-status-rise{0%{opacity:0;transform:translate(-50%,12px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-48px) scale(1.1)}}'
 ].join(String.fromCharCode(10));document.head.appendChild(style);
-let stageSeen=0,bossSeen='',lastHp='';
-function ancientProc(event){const root=getRoot();if(!root)return;const hero=root.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;const kind=String(event.detail?.kind||"magic"),tier=Math.min(4,Math.max(2,Number(event.detail?.tier)||2)),className="tb-ancient-proc-"+kind;hero.classList.remove("tb-ancient-proc", "tb-ancient-proc-critical","tb-ancient-proc-block","tb-ancient-proc-magic");void hero.offsetWidth;hero.classList.add("tb-ancient-proc",className);setTimeout(()=>hero.classList.remove("tb-ancient-proc",className),900);const labels={critical:"✦ КРИТИЧЕСКИЙ УДАР",block:"◈ ЩИТ ДРЕВНИХ",magic:"✧ РЕЗОНАНС СТИХИЙ"};window.TowerboundCombatVisuals?.status(labels[kind]||"✧ ПРОБУЖДЕНИЕ");}
-document.addEventListener("tb:ancient-relic-proc",ancientProc);
-
-function ancientBurst(event){
- const root=getRoot(),hero=root?.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;
- const kind=String(event.detail?.kind||"magic"),tier=Math.min(4,Math.max(2,Number(event.detail?.tier)||2));
- const targetIndex=Number(event.detail?.targetIndex),target=Number.isInteger(targetIndex)?root.querySelector('.new-enemy-item[data-target="'+targetIndex+'"]'):null;
- const anchor=kind==="critical"&&target?target:hero;
- const config={critical:{glyph:"✦",label:"ПРОРЫВ",color:"#fff0a5"},block:{glyph:"◈",label:"БАРЬЕР",color:"#80ddff"},magic:{glyph:"✧",label:"РЕЗОНАНС",color:"#c5a2ff"}},fx=config[kind]||config.magic;
- if(kind==="critical"&&target){target.classList.remove("tb-ancient-target-proc");void target.offsetWidth;target.classList.add("tb-ancient-target-proc");setTimeout(()=>target.classList.remove("tb-ancient-target-proc"),800);}
- const burst=document.createElement("span");burst.className="tb-ancient-proc-burst";burst.setAttribute("aria-hidden","true");
- burst.style.setProperty("--tb-proc-color",fx.color);burst.style.setProperty("--tb-proc-tier",String(tier));
- burst.innerHTML='<i class="tb-ancient-proc-ring"></i><i class="tb-ancient-proc-ring"></i><b></b><small></small>';
- burst.querySelector("b").textContent=fx.glyph;burst.querySelector("small").textContent=fx.label;
- anchor.querySelector(".tb-ancient-proc-burst")?.remove();anchor.appendChild(burst);
- const duration=tier===4?1150:tier===3?950:780;burst.style.setProperty("--tb-proc-duration",duration+"ms");
- setTimeout(()=>burst.remove(),duration+80);
+const host=document.getElementById('tbRpg');
+const refs={root:null,arena:null,stageNode:null,playerHp:null,enemyHpBars:[],defeatedCards:[],enemyTitle:null,focus:null,focusHp:null};
+const TRANSIENT_SELECTOR='.tb-combat-status,.tb-boss-intro,.tb-ultimate-dark,.tb-weather,.tb-ancient-proc-burst,.tb-ancient-victory';
+const STRUCTURE_SELECTOR='.tb-v2,.tb-arena,.tb-arena-top,.tb-battle-hero,.tb-enemy-title,.tb-enemy-focus,.tb-healthbar,.tb-target-card,.new-enemy-item';
+let stageText='',stageSeen=0,bossSeen='',focusHpWidth='',scheduled=false;
+const pending={structure:false,stage:false,boss:false,ultimate:false};
+function queryRoot(){return host?.querySelector('.tb-v2')||null;}
+function matchesOrContains(node,selector){
+ if(!node||node.nodeType!==1)return false;
+ if(node.matches?.(TRANSIENT_SELECTOR))return false;
+ return !!(node.matches?.(selector)||node.querySelector?.(selector));
 }
-document.addEventListener("tb:ancient-relic-proc",ancientBurst);
-function ancientVictory(event){const root=getRoot();if(!root)return;root.querySelector(".tb-ancient-victory")?.remove();const trial=event.detail?.kind==="trial",overlay=document.createElement("div");overlay.className="tb-ancient-victory"+(trial?" is-trial":"");overlay.setAttribute("aria-hidden","true");const rings=document.createElement("span");rings.className="tb-victory-rings";rings.innerHTML="<i></i><i></i>";const sigil=document.createElement("b");sigil.className="tb-victory-sigil";sigil.textContent=trial?"✧":"✦";const eyebrow=document.createElement("small");eyebrow.textContent="ПОЛНОЕ ПРОБУЖДЕНИЕ · 4 / 4";const title=document.createElement("h2");title.textContent=trial?"ИСПЫТАНИЕ ПРЕОДОЛЕНО":"СТРАЖ БАШНИ ПОВЕРЖЕН";const subtitle=document.createElement("p");subtitle.textContent=trial?"ДРЕВНИЙ ОРДЕН ПРИЗНАЛ ТВОЮ СИЛУ":"ПЕЧАТЬ ДРЕВНИХ РЕЛИКВИЙ ОТКЛИКНУЛАСЬ";overlay.append(rings,sigil,eyebrow,title,subtitle);root.appendChild(overlay);setTimeout(()=>overlay.remove(),3400);}
-document.addEventListener("tb:ancient-relic-victory",ancientVictory);
-
-function update(){const root=getRoot();if(!root)return;const arena=root.querySelector('.tb-arena');if(!arena){if(root.classList.contains('tb-low-hp'))root.classList.remove('tb-low-hp');return;}
-const match=(root.querySelector('.tb-arena-top')?.textContent||'').match(/ЭТАП\s+(\d+)/i);const stage=Number(match?.[1]||0);
-if(stage){const chapter=Math.floor((stage-1)/50)%3;if(arena.dataset.tbWeatherChapter!==String(chapter)){arena.querySelector('.tb-weather')?.remove();const layer=document.createElement('div');layer.className='tb-weather';const icons=chapter===0?['❄','✧']:chapter===1?['◆','✦']:['╱','💧'];for(let i=0;i<16;i++){const p=document.createElement('i');p.textContent=icons[i%icons.length];p.style.setProperty('--x',Math.random()*100+'%');p.style.setProperty('--s',8+Math.random()*12+'px');p.style.setProperty('--o',String(.12+Math.random()*.3));p.style.setProperty('--d',3+Math.random()*5+'s');p.style.animationDelay=-Math.random()*7+'s';layer.appendChild(p);}arena.appendChild(layer);arena.dataset.tbWeatherChapter=String(chapter);}
-if(stage!==stageSeen){arena.style.backgroundPosition=(stage%2?'53%':'47%')+' center';arena.style.setProperty('--tb-back-parallax',(stage%2?'-8px':'8px'));arena.style.setProperty('--tb-front-parallax',(stage%2?'22px':'-22px'));stageSeen=stage;}}
-if(arena.classList.contains('tb-fx-ultimate')&&!root.querySelector('.tb-ultimate-dark')){const dark=document.createElement('div');dark.className='tb-ultimate-dark';root.appendChild(dark);setTimeout(()=>dark.remove(),1050);}const hp=root.querySelector('.tb-battle-hero .tb-healthbar span');if(hp)root.classList.toggle('tb-low-hp',(parseFloat(hp.style.width)||100)<20);
-root.querySelectorAll('.tb-healthbar.enemy span,.tb-target-hp i').forEach(bar=>{const w=parseFloat(bar.style.width)||100,color=w>60?'linear-gradient(90deg,#278e54,#64d88a)':w>25?'linear-gradient(90deg,#b58a24,#f1d45b)':'linear-gradient(90deg,#8e1726,#ff4b58)';if(bar.dataset.tbHpColor!==color){bar.dataset.tbHpColor=color;bar.style.background=color;}});
-root.querySelectorAll('.tb-target-card.defeated:not(.tb-death-dissolve)').forEach(card=>card.classList.add('tb-death-dissolve'));
-const title=root.querySelector('.tb-enemy-title');if(title&&/босс|хранитель/i.test(title.textContent)){const key=title.textContent+':'+stage;if(key!==bossSeen){bossSeen=key;const intro=document.createElement('div');intro.className='tb-boss-intro';intro.innerHTML='<small>ПРИБЛИЖАЕТСЯ БОСС</small><b></b>';intro.querySelector('b').textContent=title.textContent;root.appendChild(intro);setTimeout(()=>intro.remove(),2100);}}
-const focus=root.querySelector('.tb-enemy-focus'),width=focus?.querySelector('.tb-healthbar.enemy span')?.style.width||'';if(focus&&width!==lastHp){lastHp=width;focus.classList.remove('tb-hit-spark');void focus.offsetWidth;focus.classList.add('tb-hit-spark');setTimeout(()=>focus.classList.remove('tb-hit-spark'),220);}
+function stageNumber(){
+ const text=refs.stageNode?.textContent||'';
+ if(text===stageText)return stageSeen;
+ stageText=text;
+ const match=text.match(/ЭТАП\\s+(\\d+)/i);
+ stageSeen=Number(match?.[1]||0);
+ return stageSeen;
 }
-let updateQueued=false;
-const scheduleUpdate=()=>{if(updateQueued)return;updateQueued=true;const run=()=>{updateQueued=false;update();};if(typeof requestAnimationFrame==="function")requestAnimationFrame(run);else setTimeout(run,32);};
-const rootObserver=new MutationObserver(scheduleUpdate);
-const initialRoot=getRoot();
-if(initialRoot){rootObserver.observe(initialRoot,{childList:true,subtree:true});scheduleUpdate();}
+function applyChapterWeather(stage){
+ const arena=refs.arena;if(!arena||!stage)return;
+ const chapter=Math.floor((stage-1)/50)%3;
+ if(arena.dataset.tbWeatherChapter===String(chapter))return;
+ arena.querySelector('.tb-weather')?.remove();
+ const layer=document.createElement('div');layer.className='tb-weather';
+ const icons=chapter===0?['❄','✧']:chapter===1?['◆','✦']:['╱','💧'];
+ for(let i=0;i<16;i++){
+  const particle=document.createElement('i');particle.textContent=icons[i%icons.length];
+  particle.style.setProperty('--x',Math.random()*100+'%');
+  particle.style.setProperty('--s',8+Math.random()*12+'px');
+  particle.style.setProperty('--o',String(.12+Math.random()*.3));
+  particle.style.setProperty('--d',3+Math.random()*5+'s');
+  particle.style.animationDelay=-Math.random()*7+'s';layer.appendChild(particle);
+ }
+ arena.appendChild(layer);arena.dataset.tbWeatherChapter=String(chapter);
+}
+function updateStage(){
+ const stage=stageNumber(),arena=refs.arena;if(!arena||!stage)return;
+ applyChapterWeather(stage);
+ if(arena.dataset.tbStageVisual===String(stage))return;
+ arena.style.backgroundPosition=(stage%2?'53%':'47%')+' center';
+ arena.style.setProperty('--tb-back-parallax',stage%2?'-8px':'8px');
+ arena.style.setProperty('--tb-front-parallax',stage%2?'22px':'-22px');
+ arena.dataset.tbStageVisual=String(stage);
+}
+function updateBossIntro(){
+ const title=refs.enemyTitle,root=refs.root;if(!root)return;
+ const name=(title?.textContent||'').trim();
+ if(!name||!/босс|хранитель/i.test(name)){bossSeen='';return;}
+ const key=name+':'+stageNumber();if(key===bossSeen)return;
+ bossSeen=key;
+ const intro=document.createElement('div');intro.className='tb-boss-intro';
+ intro.innerHTML='<small>ПРИБЛИЖАЕТСЯ БОСС</small><b></b>';
+ intro.querySelector('b').textContent=name;root.appendChild(intro);
+ setTimeout(()=>intro.remove(),2100);
+}
+function updatePlayerHp(){
+ const root=refs.root,bar=refs.playerHp;if(!root)return;
+ if(!bar){root.classList.remove('tb-low-hp');return;}
+ const width=parseFloat(bar.style.width);
+ root.classList.toggle('tb-low-hp',(Number.isFinite(width)?width:100)<20);
+}
+function updateEnemyHp(bar,animate=false){
+ if(!bar?.isConnected)return;
+ const width=parseFloat(bar.style.width),value=Number.isFinite(width)?width:100;
+ const color=value>60?'linear-gradient(90deg,#278e54,#64d88a)':value>25?'linear-gradient(90deg,#b58a24,#f1d45b)':'linear-gradient(90deg,#8e1726,#ff4b58)';
+ if(bar.dataset.tbHpColor!==color){bar.dataset.tbHpColor=color;bar.style.background=color;}
+ if(animate&&bar===refs.focusHp){
+  const next=bar.style.width||'';
+  if(focusHpWidth!==''&&next!==focusHpWidth){
+   const focus=refs.focus;
+   if(focus){
+    focus.classList.remove('tb-hit-spark');void focus.offsetWidth;focus.classList.add('tb-hit-spark');
+    setTimeout(()=>focus.classList.remove('tb-hit-spark'),220);
+   }
+  }
+  focusHpWidth=next;
+ }
+}
+function updateDefeatedCard(card){
+ if(card?.isConnected&&card.classList.contains('defeated')&&!card.classList.contains('tb-death-dissolve'))card.classList.add('tb-death-dissolve');
+}
+function updateUltimate(){
+ const root=refs.root,arena=refs.arena;
+ if(!root||!arena||!arena.classList.contains('tb-fx-ultimate')||root.querySelector('.tb-ultimate-dark'))return;
+ const dark=document.createElement('div');dark.className='tb-ultimate-dark';root.appendChild(dark);
+ setTimeout(()=>dark.remove(),1050);
+}
+function refreshStructure(){
+ const root=queryRoot();
+ if(!root){refs.root=null;refs.arena=null;refs.stageNode=null;refs.playerHp=null;refs.enemyHpBars=[];refs.defeatedCards=[];refs.enemyTitle=null;refs.focus=null;refs.focusHp=null;stageText='';stageSeen=0;bossSeen='';focusHpWidth='';return;}
+ const rootChanged=root!==refs.root;
+ refs.root=root;
+ refs.arena=root.querySelector('.tb-arena');
+ refs.stageNode=root.querySelector('.tb-arena-top');
+ refs.playerHp=root.querySelector('.tb-battle-hero .tb-healthbar span');
+ refs.enemyHpBars=Array.from(root.querySelectorAll('.tb-healthbar.enemy span,.tb-target-hp i'));
+ refs.defeatedCards=Array.from(root.querySelectorAll('.tb-target-card.defeated'));
+ refs.enemyTitle=root.querySelector('.tb-enemy-title');
+ refs.focus=root.querySelector('.tb-enemy-focus');
+ refs.focusHp=refs.focus?.querySelector('.tb-healthbar.enemy span')||null;
+ if(rootChanged){stageText='';stageSeen=0;bossSeen='';focusHpWidth='';}
+ updateStage();updatePlayerHp();
+ refs.enemyHpBars.forEach(bar=>updateEnemyHp(bar,false));
+ refs.defeatedCards.forEach(updateDefeatedCard);
+ if(refs.focusHp)focusHpWidth=refs.focusHp.style.width||'';
+ updateBossIntro();updateUltimate();
+}
+function update(options={}){
+ if(options.structure)refreshStructure();
+ const root=refs.root;if(!root)return;
+ if(options.stage)updateStage();
+ if(options.boss)updateBossIntro();
+ if(options.ultimate)updateUltimate();
+}
+function scheduleUpdate(options={}){
+ pending.structure=pending.structure||!!options.structure;
+ pending.stage=pending.stage||!!options.stage;
+ pending.boss=pending.boss||!!options.boss;
+ pending.ultimate=pending.ultimate||!!options.ultimate;
+ if(scheduled)return;
+ scheduled=true;
+ const run=()=>{
+  scheduled=false;
+  const next={structure:pending.structure,stage:pending.stage,boss:pending.boss,ultimate:pending.ultimate};
+  pending.structure=pending.stage=pending.boss=pending.ultimate=false;
+  update(next);
+ };
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else setTimeout(run,32);
+}
+function onMutations(records){
+ let structure=false,stage=false,boss=false,ultimate=false;
+ for(const record of records){
+  if(record.type==='childList'){
+   const changed=[...record.addedNodes,...record.removedNodes];
+   if(changed.some(node=>matchesOrContains(node,STRUCTURE_SELECTOR))){structure=true;continue;}
+   if(refs.stageNode&&(record.target===refs.stageNode||refs.stageNode.contains(record.target)))stage=true;
+   if(refs.enemyTitle&&(record.target===refs.enemyTitle||refs.enemyTitle.contains(record.target)))boss=true;
+   continue;
+  }
+  const target=record.target;
+  if(record.type==='characterData'){
+   const parent=target.parentElement;
+   if(parent?.closest('.tb-arena-top'))stage=true;
+   if(parent?.closest('.tb-enemy-title'))boss=true;
+   continue;
+  }
+  if(record.type!=='attributes'||target.nodeType!==1)continue;
+  if(target===refs.playerHp){updatePlayerHp();continue;}
+  if(refs.enemyHpBars.includes(target)){updateEnemyHp(target,true);continue;}
+  if(refs.defeatedCards.includes(target)&&record.attributeName==='class'){updateDefeatedCard(target);continue;}
+  if(target===refs.enemyTitle){boss=true;continue;}
+  if(target===refs.stageNode){stage=true;continue;}
+  if(target===refs.arena&&record.attributeName==='class')ultimate=true;
+  if(target===refs.root&&record.attributeName==='data-screen')structure=true;
+ }
+ if(structure||stage||boss||ultimate)scheduleUpdate({structure,stage,boss,ultimate});
+}
+const observer=new MutationObserver(onMutations);
+if(host){observer.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','data-screen']});scheduleUpdate({structure:true});}
 else{
  const mountObserver=new MutationObserver(()=>{
-  const mountedRoot=getRoot();
-  if(!mountedRoot)return;
-  mountObserver.disconnect();rootObserver.observe(mountedRoot,{childList:true,subtree:true});scheduleUpdate();
+  const mounted=document.getElementById('tbRpg');
+  if(!mounted)return;
+  mountObserver.disconnect();observer.observe(mounted,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','data-screen']});
+  scheduleUpdate({structure:true});
  });
  mountObserver.observe(document.documentElement,{childList:true,subtree:true});
 }
-document.addEventListener('tb:combat-status',e=>{const arena=getRoot()?.querySelector('.tb-arena');if(!arena)return;const node=document.createElement('b');node.className='tb-combat-status';node.textContent=e.detail?.text||'☠';arena.appendChild(node);setTimeout(()=>node.remove(),1150);});
-window.TowerboundCombatVisuals={status:text=>document.dispatchEvent(new CustomEvent('tb:combat-status',{detail:{text}})),refresh:scheduleUpdate};
-scheduleUpdate();
+document.addEventListener('tb:combat-status',event=>{
+ const arena=refs.arena;if(!arena)return;
+ const node=document.createElement('b');node.className='tb-combat-status';node.textContent=event.detail?.text||'☠';arena.appendChild(node);
+ setTimeout(()=>node.remove(),1150);
+});
+window.TowerboundCombatVisuals={
+ status:text=>document.dispatchEvent(new CustomEvent('tb:combat-status',{detail:{text}})),
+ refresh:()=>scheduleUpdate({structure:true})
+};
+scheduleUpdate({structure:true});
 })();
