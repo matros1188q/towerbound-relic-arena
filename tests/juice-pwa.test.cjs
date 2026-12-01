@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
-const cacheVersion=sw.match(/const CACHE = 'towerbound-v(\\d+)';/);assert(cacheVersion&&Number(cacheVersion[1])>=969,'service worker cache version must be present and current');
+const cacheVersion=sw.match(/const CACHE = 'towerbound-v(\d+)';/);assert(cacheVersion&&Number(cacheVersion[1])>=969,'service worker cache version must be present and current');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
