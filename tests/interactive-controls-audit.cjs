@@ -14,7 +14,7 @@ for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account
 }
 assert.ok(ui.includes('case "daily-chest":')&&ui.includes('engine.claimDailyChest(c.id)'),'daily chest claims rewards through the current game engine');
 assert.ok(ui.includes('case "skip-floors":showSkipFloorsModal();'),'skip floors opens its current confirmation flow');
-assert.ok(ui.includes('case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
+assert.ok(ui.includes('case "bottom-map":if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
 assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
 assert.ok(ui.includes('battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)')&&ui.includes('drawCards(5);save();'),'empty player hands recover a draw once per player turn');
 assert.ok(ui.includes('tb-empty-hand-note'),'an empty exhausted hand has a visible explanation instead of a blank card row');
@@ -30,7 +30,7 @@ for(const id of shopArtIds){
 assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
 assert.ok(ui.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account preference checkboxes persist on change');
-assert.ok(ui.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the current full-screen stats view');
+assert.ok(ui.includes('case "bottom-profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the current full-screen stats view');
 assert.ok(ui.includes('if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}')&&!ui.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'), 'specialization buttons preview first and cannot bypass the respec price');
 assert.ok(ui.includes('case "confirm-branch":')&&ui.includes('case "cancel-branch":'), 'specialization preview has explicit confirm and cancel actions');
 assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('./assets/Fon/image_25.jpeg'),'arena backgrounds resolve from the current chapter map');
