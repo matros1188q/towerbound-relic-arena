@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
-assert(sw.includes("const CACHE = 'towerbound-v944';"),'service worker cache version must advance with the update fix');
+assert(sw.includes("const CACHE = 'towerbound-v945';"),'service worker cache version must advance with the update fix');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
@@ -28,7 +28,7 @@ console.log('Tower skip start-flow integration checks passed');
 for (const key of ['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35','heal_50','drop_20','drop_50','drop_75','drop_100','repair_kit','silver_charm','potion_case','refine_10','refine_20','refine_guard','stone_cache','extra_socket','pity_token']) {
  assert(ui.includes('"'+key+'":ITEM_ART_BY_ID.'+key), 'shop product must use its dedicated item artwork: '+key);
 }
-for (const feature of ['bagRarityFilter','bagPurposeFilter','data-bag-filter','data-bag-rarity','data-bag-purpose','data-bag-sort','if(t.dataset.bagFilter!==undefined)','if(t.dataset.bagRarity!==undefined)','if(t.dataset.bagPurpose!==undefined)']) {
+for (const feature of ['bagRarityFilter','bagPurposeFilter','data-bag-filter','data-bag-rarity','data-bag-purpose','data-bag-sort','if(t.dataset.bagFilter!==undefined)','if(t.dataset.bagRarity!==undefined)','if(t.dataset.bagPurpose!==undefined)','bagPurposeFilter==="salvage"','if(bagFilter==="upgrades"&&!isUpgrade(item))','const itemKey=item=>String(item.itemId||item.type||"")']) {
  assert(ui.includes(feature), 'inventory filter must be present and wired: '+feature);
 }
 assert(activeCss.includes('.tb-bag-filter-panel'), 'inventory filters need a dedicated responsive layout');
