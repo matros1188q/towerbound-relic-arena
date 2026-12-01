@@ -47,7 +47,7 @@ async function selectTowerFloor(page,stage){
 }
 
 async function auditTextLayout(page,selector,label){
- const issues=await page.locator(selector).first().evaluate(root=>{
+ const issues=await page.evaluate(selector=>{const root=document.querySelector(selector);if(!root)return ['audit root missing: '+selector];
   const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0;};
   const issues=[],textSelector='h1,h2,h3,h4,h5,p,span,b,strong,small,em,label,button,a,li,dt,dd,summary,output,figcaption';
   for(const el of root.querySelectorAll(textSelector)){
@@ -71,7 +71,7 @@ async function auditTextLayout(page,selector,label){
    }
   }
   return [...new Set(issues)].slice(0,30);
- });
+ },selector);
  assert.deepEqual(issues,[],label+' text orientation / image-overlap audit');
 }
 
