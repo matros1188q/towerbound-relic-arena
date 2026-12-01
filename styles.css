@@ -3926,7 +3926,7 @@ body:has(#tbRpg .tb-shop-overlay){
 /* 2026-12-01: Keep the turn control in the hero column and give the card hand clear, scrollable space. */
 #tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-hero-end-turn{
   position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:40px!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:48px!important;
   margin:5px 0 8px!important;padding:8px 4px!important;border-radius:9px!important;z-index:2!important;
   white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
   font:900 clamp(9px,2.4vw,11px)/1.15 system-ui,sans-serif!important;letter-spacing:.025em!important;
