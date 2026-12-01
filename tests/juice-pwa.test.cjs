@@ -40,7 +40,7 @@ assert(ui.includes('const SHOP_ITEM_DETAILS=Object.freeze({'), 'shop inventory i
 assert(ui.includes('const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type]'), 'inventory must resolve purchased shop item metadata');
 assert(ui.includes('return catalog.name;'), 'inventory cards must display catalog names for purchased upgrades');
 const economy=JSON.parse(fs.readFileSync('configs/balance/economy.json','utf8'));
-const activeShopBlock=ui.match(/const SHOP_ACTIVE_IDS=new Set\\(\\[([\\s\\S]*?)\\]\\);/)?.[1];
+const activeShopBlock=ui.match(/const SHOP_ACTIVE_IDS=new Set\(\[([\s\S]*?)\]\);/)?.[1];
 assert(activeShopBlock, 'shop must expose an explicit active product allowlist');
 const activeShopIds=[...activeShopBlock.matchAll(/"([^"]+)"/g)].map(match=>match[1]);
 for (const id of activeShopIds) {
