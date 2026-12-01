@@ -536,13 +536,22 @@ const {chromium}=require('playwright');
    if(await attackCard.count()){
     const currentHp=await page.locator('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text').innerText().catch(()=>null);
     await attackCard.click();
-    try{await page.waitForSelector('.tb-loot-overlay',{timeout:2500});won=true;}
-    catch(error){
+    try{
+     await page.waitForFunction(()=>{const loot=document.querySelector('.tb-loot-overlay'),battle=document.querySelector('.new-battle-wrap'),style=loot&&getComputedStyle(loot);return (!!loot&&style.display!=='none'&&style.visibility!=='hidden'&&loot.getBoundingClientRect().width>0)||!battle;},undefined,{timeout:6000});
+     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
+    }catch(error){
      await page.waitForFunction(({targetId,currentHp})=>{const node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text');return !node||node.textContent!==currentHp;},{targetId,currentHp},{timeout:5000});
+     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
     }
    }
    if(!won){
-    await page.locator('#endturn').click();
+    const endTurn=page.locator('#endturn');
+    if(!(await endTurn.count())){
+     await page.waitForSelector('.tb-loot-overlay',{timeout:6000});
+     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
+     if(won)break;
+    }
+    await endTurn.click();
     try{
      await page.waitForFunction(()=>{const loot=document.querySelector('.tb-loot-overlay'),lootStyle=loot&&getComputedStyle(loot),lootVisible=!!loot&&lootStyle.display!=='none'&&lootStyle.visibility!=='hidden'&&loot.getBoundingClientRect().width>0;const button=document.querySelector('#endturn'),energy=document.querySelector('#energyDisplay'),playerReady=button&&!button.disabled&&energy?.textContent.includes('3/3')&&document.querySelectorAll('#cardHand .v2-card').length===5;return lootVisible||playerReady;},undefined,{timeout:15000});
      won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
