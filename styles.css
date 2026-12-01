@@ -4282,3 +4282,7 @@ body>.card-reward-overlay .v2-card{padding-top:42px!important}
 #tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(2) .tb-profile-hub-emoji img{object-position:center 44%!important}
 #tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(3) .tb-profile-hub-emoji img{object-position:center 50%!important}
 @media(max-width:520px){#tbRpg .tb-profile-hub .tb-profile-hub-card{grid-template-columns:64px minmax(0,1fr) 20px!important}#tbRpg .tb-profile-hub .tb-profile-hub-emoji{width:64px!important;height:70px!important;min-width:64px!important;min-height:70px!important}}
+
+  
+/* Battle hand fallback: never leave the card row visually blank. */
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .tb-empty-hand-note{display:grid;place-items:center;min-height:76px;width:100%;padding:12px;border:1px dashed rgba(210,178,116,.42);border-radius:10px;background:linear-gradient(120deg,#17201e,#10161d);color:#d6c39d;font:800 9px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-align:center}
