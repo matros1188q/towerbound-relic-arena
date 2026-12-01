@@ -188,13 +188,16 @@ async function journey(type,name,viewport,url){
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
     else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await page.locator('[data-action="tree-close"]').evaluate(button=>button.click());await page.waitForSelector('.tb-profile-hub');}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
-    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');\n    await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
+    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
+    await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').click();
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
@@ -203,7 +206,8 @@ async function journey(type,name,viewport,url){
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),5,name+' Workshop has exactly five tabs');
    await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' workshop');
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' workshop');
    await page.locator('#tbProgressionOverlay [data-tbp="language"]').click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.innerText.includes('Workshop'));
    assert.match(await page.locator('#tbProgressionOverlay nav').innerText(),/Black Market/,name+' translates Workshop navigation');
@@ -234,12 +238,14 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.locator('[data-action="bottom-shop"]').click();
    assert.equal(await page.locator('.tb-shop-overlay').count(),1,name+' opens the current shop overlay from bottom navigation');
    const shopLayout=await page.locator('.tb-shop-panel').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length,products:el.querySelectorAll('.tb-shop-item').length}));
-   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');\n   await auditTextLayout(page,'.tb-shop-overlay',name+' shop');
+   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');
+   await auditTextLayout(page,'.tb-shop-overlay',name+' shop');
    assert.ok(shopLayout.width>viewport.width*.75&&shopLayout.height>180&&shopLayout.content>80,name+' shop content is visibly laid out: '+JSON.stringify(shopLayout));
    assert.ok(shopLayout.products>0,name+' renders purchasable shop products');
    await page.locator('[data-shop-close]').click();
    await page.locator('[data-action="bottom-account"]').click();
-   assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');\n   await auditTextLayout(page,'.tb-account-settings',name+' account settings');
+   assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');
+   await auditTextLayout(page,'.tb-account-settings',name+' account settings');
    await page.locator('[data-action="bottom-map"]').click();
    await page.waitForSelector('.tb-tower-hero');
   // Exercise the map's dynamic antidote purchase button, not just its static handler.
