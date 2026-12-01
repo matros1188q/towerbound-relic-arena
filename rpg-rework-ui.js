@@ -679,12 +679,13 @@ function beginStage(){
     '<div class="new-enemy-statuses">'+statuses+'</div><div class="new-enemy-hp-bar"><div style="width:'+enemyHpPct+'%"></div></div>'+
     '<div class="new-enemy-hp-text">'+Math.ceil(target.hp)+' HP</div></div>';
   }).join("");
-  if(battle.actor?.type==="player"&&Number(battle.playerTurnCount||0)===0&&Number(battle.cardsPlayedThisTurn||0)===0&&!c.hand.length&&!battle.openingHandRecoveryAttempted){
-   battle.openingHandRecoveryAttempted=true;ensureCardDeck(c);
+  if(battle.actor?.type==="player"&&!battle.paused&&Number(battle.cardsPlayedThisTurn||0)===0&&!c.hand.length&&battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)){
+   battle.handRecoveryTurn=Number(battle.playerTurnCount||0);ensureCardDeck(c);
    if(!c.deck.length&&!c.discard.length&&!c.exhaustPile.length)c.deck=makeStarterDeck(c.classId,c.run?.starterCardChoices||[]);
    drawCards(5);save();
   }
-  const handMarkup=renderHand();
+  const renderedHand=renderHand();
+  const handMarkup=renderedHand||'<div class="tb-empty-hand-note">КОЛОДА ВРЕМЕННО ПУСТА · ЗАВЕРШИ ХОД, ЧТОБЫ ПРОВЕРИТЬ СБРОС</div>';
   const healingPotionCount=(c.bag||[]).filter(item=>item&&item.type==="healing_potion").reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0);
   if(hpPct<=30&&!battle.lowHpWarningLogged){battle.lowHpWarningLogged=true;logExpeditionEvent("Здоровье ниже 30% · "+Math.ceil(c.run.playerHp)+" / "+hp+" HP","#ff7777");}
   const hpWarningMarkup=hpPct<=30?'<div class="new-hero-warning '+(hpPct<=15?"critical":"") +'" role="status" aria-live="polite">'+(hpPct<=15?"⚠ КРИТИЧЕСКИ МАЛО ЗДОРОВЬЯ":"⚠ ЗДОРОВЬЕ НИЗКОЕ")+' · '+(healingPotionCount>0&&potionCooldown===0?"Зелье готово — используй его в свой ход":healingPotionCount>0?"Зелье на перезарядке · разыграй защиту":"Зелья нет · разыграй карты защиты")+'</div>':"";
