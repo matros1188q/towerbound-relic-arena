@@ -40,7 +40,7 @@ function render(){
   const chapterStart=(chapter-1)*50+1,chapterEnd=chapter*50;
   const chapterDone=Math.max(0,Math.min(50,highest-(chapter-1)*50));
   const chapterPct=Math.round(chapterDone/50*100);
-  const chapterNames=['ПРЕДДВЕРИЕ','ЗАЛ ПЕПЛА','КРИПТА','ЗАБЫТЫЙ ОРДЕН','ЦИТАДЕЛЬ'];
+  const chapterNames=['ГЛАВА I','ГЛАВА II','ГЛАВА III','ГЛАВА IV','ГЛАВА V'];
   const chapterMarkers=[50,100,150,200,250].map((floor,index)=>'<div class="tbp-floor-marker '+(highest>=floor?'is-cleared ':'')+(floor===chapterEnd?'is-current-chapter':'')+'"><i></i><b>'+floor+'</b><small>'+chapterNames[index]+'</small></div>').join('');
   const progressCards=
    feature('./assets/ui/sections/card-library-floating-cards.jpg','Колода героя','Карт в колоде: '+deck.length+' · улучшено: '+deck.filter(card=>card&&card.isUpgraded).length,'<small>Собирай боевые комбинации и усиливай карты во время привалов Башни.</small>')+
