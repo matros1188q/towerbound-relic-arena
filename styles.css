@@ -4214,3 +4214,61 @@ body>.card-reward-overlay .v2-card{padding-top:42px!important}
   #tbRpg .tb-v2 .tb-item-detail-art img{width:44px!important;height:44px!important}
   #tbRpg .tb-v2 .tb-item-detail-sheet h3{font-size:14px!important}
 }
+
+
+/* 2026-12-01: Keep the playable card hand visible in the compact landscape arena. */
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{
+  display:flex!important;flex-direction:column!important;
+  box-sizing:border-box!important;height:100dvh!important;min-height:100dvh!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-top{flex:0 0 auto!important;}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{
+  flex:1 1 auto!important;min-height:0!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{
+  display:block!important;position:relative!important;z-index:5!important;
+  flex:0 0 auto!important;min-height:0!important;width:100%!important;
+  padding:4px 0 max(5px,env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,rgba(8,13,20,.94),rgba(5,9,15,.99))!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  width:100%!important;min-width:0!important;min-height:106px!important;height:106px!important;
+  max-height:106px!important;overflow-x:auto!important;overflow-y:visible!important;
+  gap:6px!important;padding:5px 8px 7px!important;margin:3px 0!important;
+  -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 clamp(68px,10vw,82px)!important;width:clamp(68px,10vw,82px)!important;
+  min-width:clamp(68px,10vw,82px)!important;max-width:82px!important;
+  height:96px!important;min-height:96px!important;max-height:96px!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-img-wrapper{
+  display:flex!important;visibility:visible!important;flex:0 0 30px!important;
+  width:30px!important;height:30px!important;min-height:30px!important;
+  margin:4px auto 2px!important;align-items:center!important;justify-content:center!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-img-wrapper img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-name,
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-desc{display:block!important;visibility:visible!important;}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row:empty{
+  min-height:0!important;height:0!important;padding:0!important;margin:0!important;
+}
+@media(max-height:560px){
+  #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{overflow:hidden!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{
+    overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  }
+  #tbRpg .tb-v2[data-screen="battle"] .new-hero-img{max-height:20dvh!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-enemy-img{height:12dvh!important;max-height:92px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{padding:2px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-hero-end-turn{min-height:30px!important;margin:3px 0!important;padding:4px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-stats-row{margin:0 0 2px!important;gap:3px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row{min-height:100px!important;height:100px!important;max-height:100px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{height:90px!important;min-height:90px!important;max-height:90px!important;}
+  #tbRpg .tb-v2[data-screen="battle"] .new-log-row{max-height:16px!important;margin:1px 0 0!important;}
+}
