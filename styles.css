@@ -4272,3 +4272,13 @@ body>.card-reward-overlay .v2-card{padding-top:42px!important}
   #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{height:90px!important;min-height:90px!important;max-height:90px!important;}
   #tbRpg .tb-v2[data-screen="battle"] .new-log-row{max-height:16px!important;margin:1px 0 0!important;}
 }
+
+
+/* Character menu thumbnail sizing fix · 2026-12-01 */
+#tbRpg .tb-profile-hub .tb-profile-hub-card{grid-template-columns:78px minmax(0,1fr) 25px!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-emoji{position:relative;display:block!important;width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(218,183,119,.7)!important;border-radius:8px!important;background:#080e16!important;box-shadow:0 3px 14px #0009,inset 0 0 0 1px #fff1!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-emoji img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:7px!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(1) .tb-profile-hub-emoji img{object-position:center 28%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(2) .tb-profile-hub-emoji img{object-position:center 44%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(3) .tb-profile-hub-emoji img{object-position:center 50%!important}
+@media(max-width:520px){#tbRpg .tb-profile-hub .tb-profile-hub-card{grid-template-columns:64px minmax(0,1fr) 20px!important}#tbRpg .tb-profile-hub .tb-profile-hub-emoji{width:64px!important;height:70px!important;min-width:64px!important;min-height:70px!important}}
