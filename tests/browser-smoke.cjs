@@ -187,10 +187,10 @@ async function journey(type,name,viewport,url){
    await page.locator('.tb-profile-hub [data-tab="gear"]').first().click();
    const equipmentScreen=page.locator('.tb-equipment-screen');
    assert.equal(await equipmentScreen.count(),1,name+' opens the current nine-slot equipment screen');
-   assert.equal(await equipmentScreen.locator('.tb-equipped-slot').count(),9,name+' renders all nine equipment slots');
+   assert.equal(await equipmentScreen.locator('.tb-paper-slot').count(),9,name+' renders all nine equipment slots');
    assert.equal(await equipmentScreen.locator('.tb-equipment-set-panel').count(),1,name+' renders specialization set progress and milestones');
    assert.ok(await equipmentScreen.locator('.tb-equipment-heading').innerText().then(text=>text.includes('ЭКИПИРОВКА')),name+' labels the equipment screen clearly');
-   await equipmentScreen.locator('[data-tab="bag"]').click();
+   await equipmentScreen.locator('.tb-equipment-open-bag').click();
    assert.equal(await page.locator('.tb-bag-tools').count(),1,name+' opens the dedicated backpack tools');
    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps equipment and backpack navigation isolated from social click handling');
 await page.locator('[data-action="bottom-progress"]').click();
