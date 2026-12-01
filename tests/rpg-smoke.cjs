@@ -397,8 +397,10 @@ const {chromium}=require('playwright');
     await page.waitForSelector('#socPanel .soc-window',{state:'visible',timeout:3000});
     if(tab==='pass')assert.equal(await page.locator('#socPanel .soc-pass-milestone').count(),10,'Battle Pass renders all 10 five-level milestone rewards');
     if(tab==='tower'){
-     const towerText=await page.locator('#socPanel .soc-tower-hero').innerText();
-     assert.ok(towerText.includes('ТЕКУЩИЙ ЭТАЖ')&&towerText.includes('1'),'Tower screen starts at floor one');
+     const towerFloor=await page.locator('#socPanel .soc-tower-current b').innerText();
+     const towerStatus=await page.locator('#socPanel .soc-tower-current small').innerText();
+     assert.equal(towerFloor.trim(),'1','Tower screen starts at floor one');
+     assert.match(towerStatus,/ТЕКУЩИЙ ЭТАЖ|СЛЕДУЮЩИЙ ЗАБЕГ/,'Tower screen identifies whether a run is active or ready to start');
     }
     if(tab==='guild'){
      await page.waitForSelector('#socPanel .tbg-shell',{state:'attached',timeout:3000});
