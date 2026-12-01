@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v931';
+const CACHE = 'towerbound-v932';
 /* Three-zone card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=1',
@@ -59,7 +59,7 @@ const SHELL = [
   './progression-24.js?v=20',
   './social-endgame.js?v=18',
   './towerbound-friends.js?v=7',
-  './endgame-systems.js?v=228',
+  './endgame-systems.js?v=229',
   './juice-pwa.js?v=3',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=44',
