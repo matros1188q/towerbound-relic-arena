@@ -2504,7 +2504,7 @@ function profileRelicShopMarkup(c){
     critdamage:'<path d="M270 34c20 102-34 126-14 195 16-23 42-42 70-55 2 65 92 103 83 197-7 77-68 123-153 123-96 0-160-62-160-151 0-67 42-119 96-170-5 56 7 83 26 101 4-88 74-139 52-240Z" fill="#ed713b" stroke="#ffc078" stroke-width="18" stroke-linejoin="round"/><path d="M256 288c-12 38-54 66-54 119 0 37 23 62 57 62 39 0 66-28 66-68 0-42-34-73-69-113Z" fill="#ffe2a0"/>',
     speed:'<path d="M286 28 106 278h125l-22 206 197-274H279Z" fill="#45b9d8" stroke="#b9f4ff" stroke-width="20" stroke-linejoin="round"/><path d="m282 92-99 154h91l-12 104 105-151h-91Z" fill="#e5fbff"/>'
    };return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true" focusable="false">'+(art[kind]||art.crit)+'</svg>';};
-   const statCard=(icon,label,value,sub,tone)=>'<article class="tb-stats-main-card '+(tone||'')+'"><span class="tb-stats-icon">'+icon+'</span><div><small>'+label+'</small><b>'+value+'</b><em>'+sub+'</em></div></article>';
+   const statCard=(icon,label,value,sub,tone)=>'<button type="button" class="tb-stats-main-card '+(tone||'')+'" data-stat-info="'+esc(tone||'general')+'" aria-label="'+esc(label)+': '+esc(value)+'. Нажми, чтобы узнать подробнее"><span class="tb-stats-icon">'+icon+'</span><div><small>'+label+'</small><b>'+value+'</b><em>'+sub+'</em><i class="tb-stat-more">ПОДРОБНЕЕ ⓘ</i></div></button>';
    const detailRow=(label,value)=>'<div class="tb-stats-detail-row"><span>'+label+'</span><b>'+value+'</b></div>';
    const branchMarkup='<section class="tb-stats-section tb-stats-specialization"><div class="tb-stats-section-heading"><div><small>ПУТЬ ГЕРОЯ</small><h3>Специализация</h3></div><span class="tb-stats-section-mark">✦</span></div>'+(c.branch?'<div class="tb-stats-current-branch"><b>'+esc(branch?.name||c.branch)+'</b><p>'+esc(branch?.theme||specializationDescription(c.classId,c.branch)||"")+'</p></div>':'<p class="tb-stats-muted">Выбери ветку специализации на 10 уровне.</p>')+'<div class="tb-branch-options">'+(def.branches||[]).map(b=>'<button type="button" data-branch="'+b.id+'" data-branch-preview="'+esc(specializationDescription(c.classId,b.id))+'" aria-label="'+esc(b.name)+'" aria-pressed="'+(pendingBranchId===b.id||(!pendingBranchId&&c.branch===b.id)?"true":"false")+'" title="'+esc(specializationDescription(c.classId,b.id))+'" '+(c.level<10?"disabled":"")+' class="'+((pendingBranchId===b.id||(!pendingBranchId&&c.branch===b.id))?"active":"")+'"><span class="tb-branch-label">'+esc(b.name)+'</span></button>').join("")+'</div><p class="tb-branch-description" id="tbBranchDescription" aria-live="polite">'+(pendingBranchId?esc(specializationDescription(c.classId,pendingBranchId)):branch?esc(specializationDescription(c.classId,branch.id)):"Нажми на ветку, чтобы посмотреть её особенности.")+'</p>'+(pendingBranchId&&pendingBranchId!==c.branch?'<div class="tb-branch-confirm"><button class="tb-primary" data-action="confirm-branch">ПОДТВЕРДИТЬ ВЫБОР</button><button data-action="cancel-branch">ОТМЕНА</button></div>':'')+'<small class="tb-stats-footnote">Первая специализация на 10 уровне бесплатна. Смена ветки стоит '+balance.classes.respec_cost+' серебра.</small></section>';
    const mainStats=[
@@ -2774,6 +2774,24 @@ function profileRelicShopMarkup(c){
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("input",event=>{const field=event.target;if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
   root.addEventListener("change",event=>{const field=event.target;if(field?.id==="rememberMe"&&field.closest?.(".tb-character-login"))loginFormDraft.remember=!!field.checked;});
+  root.addEventListener("click",event=>{
+   const card=event.target?.closest?.("[data-stat-info]");
+   if(card&&root.contains(card)){
+    const info={
+     health:["Здоровье","Максимальный запас HP героя. Если здоровье падает до нуля, забег завершается. Значение учитывает уровень, экипировку, таланты, бонусы комплектов и усиления."],
+     attack:["Атака","Базовая сила удара героя. Влияет на урон базовых атак; итоговый урон карт зависит также от эффектов карты, специализации и боевых модификаторов."],
+     defense:["Защита","Защитный показатель героя. Учитывается в расчёте входящего урона вместе с отдельными эффектами снижения урона."],
+     crit:["Критический шанс","Вероятность нанести критический удар. Складывается из базового значения, экипировки, талантов, комплектов и усилений."],
+     critdamage:["Критический урон","Множитель урона критического удара. Например, 150% означает полуторный урон относительно обычного удара."],
+     speed:["Скорость","Коэффициент скорости персонажа. Отражает бонусы скорости от экипировки, талантов и комплектов." ]
+    }[card.dataset.statInfo]||["Характеристика","Итоговое значение с учётом действующих бонусов персонажа."];
+    root.querySelector(".tb-stat-detail-overlay")?.remove();
+    const overlay=document.createElement("div");overlay.className="tb-stat-detail-overlay";overlay.innerHTML='<div class="tb-stat-detail-panel" role="dialog" aria-modal="true"><button type="button" class="tb-stat-detail-close" aria-label="Закрыть">×</button><small>ДОСЬЕ ГЕРОЯ · ПОЯСНЕНИЕ</small><h3>'+esc(info[0])+'</h3><p>'+esc(info[1])+'</p><span>Значение обновляется автоматически при изменении экипировки и развития.</span></div>';
+    root.querySelector(".tb-stats-screen")?.appendChild(overlay);
+    overlay.addEventListener("click",e=>{if(e.target===overlay||e.target.closest(".tb-stat-detail-close"))overlay.remove();});
+    return;
+   }
+  });
   root.addEventListener("click",handleModernClick);
  root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card)){startCardDrag(event,event.pointerType==="touch");showCardDamagePreview(Number(card.dataset.cardPlay));}});
  root.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{passive:false});
