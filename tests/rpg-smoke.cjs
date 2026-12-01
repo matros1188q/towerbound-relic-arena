@@ -368,6 +368,7 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>window.TowerboundRework.state.account.settings?.volume_master===0.5,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.account.settings.volume_master),0.5,'master volume persists to the game save');
   await page.locator('[data-action="toggle-mute"]').click();
+  await page.waitForFunction(()=>window.TowerboundRework.state.account.settings?.sound_enabled===false,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.account.settings.sound_enabled),false,'Mute disables sound effects');
   assert.match(await page.locator('[data-action="toggle-mute"]').innerText(),/ЗВУК ВЫКЛ/,'Mute button reflects its disabled state');
   await page.locator('[data-action="toggle-mute"]').click();
