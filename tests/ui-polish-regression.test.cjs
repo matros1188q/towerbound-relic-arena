@@ -79,3 +79,6 @@ assert.ok(css.includes('object-fit:contain!important;object-position:center bott
 assert.match(ui,/function profileSectionsMarkup\(\)[\s\S]*profile-assassin-closeup\.jpg[\s\S]*talents-crystal-tree\.jpg[\s\S]*card-library-floating-cards\.jpg[\s\S]*profile-armored-knight\.jpg/,'profile sections keep their dedicated artwork');
 assert.ok(css.includes('2026-12-01 · Character hub section art: fill the icon frame with its real image'),'profile section art frame styling is present');
 assert.ok(css.includes('.tb-profile-hub-card .tb-profile-hub-emoji img')&&css.includes('object-fit:cover!important'),'section artwork fills its own square frame instead of appearing as a tiny inset image');
+
+assert.ok(!ui.includes('host.querySelector(".tb-turn-tutorial")'),'the shared navigation is not removed by a dormant battle tutorial node');
+assert.ok(ui.includes('if(!live()||["characters","death"].includes(screen)){nav?.remove();return;}'),'the shared navigation is hidden only when no live character or character/death selection screen is active');
