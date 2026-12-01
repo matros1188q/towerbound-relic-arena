@@ -375,7 +375,7 @@
  const tabGroups=[["ГЕРОЙ",[["stats","Характеристики"],["talents","Древо талантов"]]],["КОЛОДА",[["skills","Библиотека карт"]]],["КОЛЛЕКЦИЯ",[["gear","Экипировка"],["bag","Рюкзак"],["stash","Общий стеш"],["merchant","Торговец картами"],["relics","Реликвии"]]],["РАЗВИТИЕ",[["craft","Крафт"],["speedrun","Спидран"]]]];const tabs=tabGroups.flatMap(group=>group[1]);
  const SKILL_UPGRADE_LEVELS=Object.freeze({1:1,2:20,3:50});
  let pendingSkillUpgradeId=null;
- let engine=null,balance=null,skills=[],screen="characters",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
+ let engine=null,balance=null,skills=[],screen="characters",activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
  function renderView(){
   if(!engine)return;
@@ -410,7 +410,7 @@
   if(!live()||["characters","death"].includes(screen)||host.querySelector(".tb-turn-tutorial")){nav?.remove();return;}
   if(!nav){nav=document.createElement("nav");nav.className="tb-bottom-nav";nav.setAttribute("aria-label","Основная навигация");host.appendChild(nav);}
   nav.innerHTML='<button type="button" data-action="bottom-map" data-nav-tab="map" aria-label="Открыть карту"><span aria-hidden="true"></span><small>'+(screen==="battle"?"КАРТА":"БОЙ / КАРТА")+'</small></button><button type="button" data-action="bottom-profile" data-nav-tab="profile" aria-label="Персонаж"><span aria-hidden="true"></span><small>ПЕРСОНАЖ</small></button><button type="button" data-action="bottom-progress" data-nav-tab="progress" aria-label="Прогресс"><span aria-hidden="true"></span><small>ПРОГРЕСС</small></button><button type="button" data-action="bottom-community" data-nav-tab="community" aria-label="Сообщество"><span aria-hidden="true"></span><small>СООБЩЕСТВО</small></button><button type="button" data-action="bottom-shop" data-nav-tab="shop" aria-label="Магазин"><span aria-hidden="true"></span><small>МАГАЗИН</small></button><button type="button" data-action="bottom-account" data-nav-tab="account" aria-label="Аккаунт"><span aria-hidden="true"></span><small>АККАУНТ</small></button>';
-  const active=screen==="map"?"map":screen==="profile"?(profileTab==="account"?"account":"profile"):"map";
+  const active=activeNavSection;
   nav.querySelectorAll("[data-nav-tab]").forEach(button=>{const on=button.dataset.navTab===active;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});
  }
  function loadBattleEnemy(index){
@@ -759,7 +759,7 @@ function beginStage(){
   const t=event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
-  if(t.dataset.navTab){root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
+  if(t.dataset.navTab){activeNavSection=t.dataset.navTab;root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
   if(t.dataset.battlePotion){try{const c=live();if(battle.actor?.type!=="player"||battle.paused)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");if(battle.trialObjective)battle.trialPotionUsed=true;engine.useHealingPotion(c.id,t.dataset.battlePotion);battle.potionUsedThisTurn=true;save();render();notify("Зелье использовано");}catch(error){notify(error.message);}return;}
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
   if(t.hasAttribute("data-deck-viewer-close")){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
@@ -804,22 +804,22 @@ function beginStage(){
   if(t.dataset.cardPurchase){const c=live(),card=CARD_DATABASE[t.dataset.cardPurchase];if(!c||!card)return;const price=cardMerchantPrice(card);if(unlockedCardIds().includes(card.id)){notify("Эта карта уже открыта");return;}if(Number(c.silver)<price){notify("Недостаточно серебра · нужно "+price);return;}c.silver-=price;unlockCardPermanently(card.id);save();render();notify("Карта открыта: "+card.name);return;}
   if(t.dataset.target!==undefined){setBattleTarget(Number(t.dataset.target));return;}
   if(t.dataset.cardPlay!==undefined){playCard(Number(t.dataset.cardPlay));return;}
-  if(t.dataset.shopOpen!==undefined||t.dataset.action==="shop"){shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
+  if(t.dataset.shopOpen!==undefined||t.dataset.action==="shop"){activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
   if(t.dataset.shopClose!==undefined){root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return;}
   if(t.dataset.shopCurrency){shopOverlayCurrency=t.dataset.shopCurrency==="diamond"?"diamond":"silver";const o=root.querySelector(".tb-shop-overlay");if(o)o.outerHTML=shopOverlayMarkup();return;}
   if(t.dataset.shopBuy){try{engine.purchase(live().id,t.dataset.shopStore,t.dataset.shopBuy);save();render();notify("Покупка совершена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
-   case "bottom-map":if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
+   case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
-   case "bottom-profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;
-   case "bottom-progress":if(window.TowerboundProgression?.open)window.TowerboundProgression.open();else notify("Модуль прогрессии ещё загружается");break;
-   case "bottom-community":{const social=window.TowerboundSocial;if(social?.open)social.open();else notify("Сообщество ещё загружается");break;}
-   case "bottom-shop":shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
-   case "bottom-account":pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
+   case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;
+   case "bottom-progress":activeNavSection="progress";if(window.TowerboundProgression?.open)window.TowerboundProgression.open();else notify("Модуль прогрессии ещё загружается");break;
+   case "bottom-community":activeNavSection="community";{const social=window.TowerboundSocial;if(social?.open)social.open();else notify("Сообщество ещё загружается");break;}
+   case "bottom-shop":activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
+   case "bottom-account":activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
    case "skip-floors":showSkipFloorsModal();break;
    case "auto-battle":try{ensureCardDeck(live());syncEquipmentCards(live());const result=engine.autoBattle(live().id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;
    case "daily-chest":{const c=live();if(!c)break;try{const reward=engine.claimDailyChest(c.id);save();render();notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
