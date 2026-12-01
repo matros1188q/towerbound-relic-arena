@@ -4499,3 +4499,158 @@ body:has(#socPanel .soc-window) #tbRpg .tb-v2 .tb-bottom-nav{display:none!import
 #tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame img.tb-shop-item-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:6px!important}
 @media(min-width:760px){#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame{width:68px!important;height:68px!important;min-height:68px!important}}
 @media(max-width:420px){#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame{width:64px!important;height:64px!important;min-height:64px!important}}
+
+
+/* 2026-12-01 · Tower map, remaining panels and persistent navigation.
+   UI-only layer: preserve map nodes, event data, progression actions, social actions and artwork. */
+
+/* The shared six-section dock lives beside the screen layer so modal windows cannot cover it. */
+#tbRpg>.tb-bottom-nav{
+ position:fixed!important;z-index:2147483601!important;
+ left:max(6px,env(safe-area-inset-left,0px))!important;
+ right:max(6px,env(safe-area-inset-right,0px))!important;
+ bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:3px!important;width:auto!important;max-width:760px!important;min-width:0!important;
+ margin:0 auto!important;padding:5px!important;box-sizing:border-box!important;
+ border:1px solid rgba(205,169,105,.72)!important;border-radius:15px!important;
+ background:linear-gradient(180deg,rgba(34,30,31,.97),rgba(7,10,15,.985))!important;
+ box-shadow:0 -7px 28px #000b,inset 0 1px rgba(255,244,218,.12)!important;
+ backdrop-filter:blur(14px) saturate(1.15)!important;-webkit-backdrop-filter:blur(14px) saturate(1.15)!important;
+ transform:none!important;
+}
+#tbRpg>.tb-bottom-nav button{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;min-width:0!important;width:100%!important;min-height:54px!important;height:auto!important;
+ margin:0!important;padding:4px 1px!important;overflow:hidden!important;border:1px solid rgba(164,132,83,.52)!important;
+ border-radius:10px!important;background:linear-gradient(180deg,#29232a,#0c1016)!important;
+ color:#f2dfbd!important;box-shadow:inset 0 1px rgba(255,255,255,.07)!important;
+}
+#tbRpg>.tb-bottom-nav button>span{
+ display:grid!important;place-items:center!important;width:30px!important;height:28px!important;margin:0 auto!important;
+ border-radius:8px!important;background:radial-gradient(circle,#795a35,#19141b 72%)!important;
+ color:#ffe3aa!important;font-size:19px!important;line-height:1!important;text-shadow:0 2px 5px #000!important;
+}
+#tbRpg>.tb-bottom-nav button>small{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ color:#e7d5b6!important;font:800 clamp(6px,1.65vw,8px)/1.1 Georgia,serif!important;
+ text-align:center!important;white-space:normal!important;overflow:hidden!important;letter-spacing:0!important;
+}
+#tbRpg>.tb-bottom-nav button.active{
+ border-color:#f0cf88!important;background:linear-gradient(180deg,#594128,#17131a)!important;
+ box-shadow:0 0 13px #dca64b55,inset 0 1px rgba(255,255,255,.16)!important;
+}
+#tbRpg>.tb-bottom-nav button:focus-visible{outline:2px solid #f4d38f!important;outline-offset:2px!important}
+#tbRpg>.tb-bottom-nav button:active{transform:translateY(1px)!important}
+#tbRpg:has(.tb-tower-map-overlay)>.tb-bottom-nav,
+body.tb-tower-map-lock #tbRpg>.tb-bottom-nav{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+#tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)){padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:390px){
+ #tbRpg>.tb-bottom-nav{left:3px!important;right:3px!important;gap:2px!important;padding:4px!important}
+ #tbRpg>.tb-bottom-nav button{min-height:51px!important;border-radius:9px!important}
+ #tbRpg>.tb-bottom-nav button>span{width:26px!important;height:25px!important;font-size:17px!important}
+ #tbRpg>.tb-bottom-nav button>small{font-size:6px!important;letter-spacing:-.12px!important}
+}
+@media(min-width:760px){
+ #tbRpg>.tb-bottom-nav{left:50%!important;right:auto!important;width:min(760px,calc(100vw - 32px))!important;transform:translateX(-50%)!important}
+}
+
+/* Progression and social windows share the same frame, safe-area spacing and content rhythm. */
+#tbProgressionOverlay{
+ z-index:2147483500!important;
+ padding:0!important;
+}
+#tbProgressionOverlay .tbp-shade{background:rgba(3,7,12,.88)!important;backdrop-filter:blur(10px)!important}
+#tbProgressionOverlay .tbp-modal{
+ position:absolute!important;inset:calc(8px + env(safe-area-inset-top,0px)) 8px calc(78px + env(safe-area-inset-bottom,0px))!important;
+ width:auto!important;max-width:1000px!important;max-height:none!important;height:auto!important;
+ margin:0 auto!important;padding:clamp(11px,2.4vw,20px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+ border:1px solid rgba(208,174,113,.62)!important;border-radius:17px!important;
+ background:radial-gradient(ellipse at 86% 0%,rgba(145,111,59,.2),transparent 42%),linear-gradient(150deg,#1c2929,#0a1118 76%)!important;
+ box-shadow:0 24px 80px #000d,inset 0 1px rgba(255,238,199,.08)!important;
+}
+#tbProgressionOverlay .tbp-modal>header{
+ position:sticky!important;top:-1px!important;z-index:5!important;padding:5px 0 11px!important;
+ background:linear-gradient(180deg,#1b2828 82%,rgba(27,40,40,0))!important;
+}
+#tbProgressionOverlay .tbp-modal>header h2{color:#f0d39a!important;font:700 clamp(19px,4vw,27px)/1.15 Cinzel,Georgia,serif!important}
+#tbProgressionOverlay nav{display:flex!important;gap:6px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:7px 0 10px!important;margin:0 0 12px!important;scrollbar-width:thin!important;overscroll-behavior-x:contain!important}
+#tbProgressionOverlay nav button{flex:0 0 auto!important;min-height:38px!important;margin:0!important;padding:8px 11px!important;border:1px solid rgba(201,165,102,.36)!important;border-radius:9px!important;background:linear-gradient(150deg,#2c393a,#111a20)!important;color:#d9c8a7!important;font:800 9px/1.2 Inter,system-ui,sans-serif!important;white-space:nowrap!important}
+#tbProgressionOverlay nav button[aria-selected="true"],#tbProgressionOverlay nav button.active{border-color:#e2bf7b!important;background:linear-gradient(145deg,#60482b,#2a2424)!important;color:#ffe8b6!important}
+#tbProgressionOverlay .tbp-content{min-height:0!important;padding-bottom:8px!important}
+#tbProgressionOverlay .tbp-progress-dashboard{display:grid!important;gap:12px!important;min-width:0!important}
+#tbProgressionOverlay .tbp-overview-hero{position:relative!important;min-height:170px!important;overflow:hidden!important;border:1px solid rgba(202,167,105,.38)!important;border-radius:13px!important;background:#10171d!important;box-shadow:0 8px 22px #0006!important}
+#tbProgressionOverlay .tbp-overview-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:.5!important}
+#tbProgressionOverlay .tbp-overview-shade{position:absolute!important;inset:0!important;background:linear-gradient(90deg,rgba(5,9,13,.96),rgba(5,9,13,.52) 68%,rgba(5,9,13,.25))!important}
+#tbProgressionOverlay .tbp-overview-copy{position:relative!important;z-index:1!important;max-width:680px!important;padding:clamp(13px,3vw,22px)!important}
+#tbProgressionOverlay .tbp-overview-copy h3{margin:5px 0!important;color:#f0d49c!important;font:700 clamp(22px,5vw,34px)/1.1 Cinzel,Georgia,serif!important}
+#tbProgressionOverlay .tbp-overview-copy p,#tbProgressionOverlay .tbp-overview-copy span{color:#e1d6c1!important;font-size:10px!important}
+#tbProgressionOverlay .tbp-floor-route,#tbProgressionOverlay .tbp-feature-card{
+ min-width:0!important;border:1px solid rgba(194,160,100,.27)!important;border-radius:12px!important;
+ background:linear-gradient(145deg,rgba(35,47,48,.94),rgba(10,17,23,.98))!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.045),0 6px 16px #0004!important;
+}
+#tbProgressionOverlay .tbp-floor-route{padding:12px!important}
+#tbProgressionOverlay .tbp-floor-route>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+#tbProgressionOverlay .tbp-floor-route>header b{display:block!important;color:#f0dfc0!important;font-size:12px!important}
+#tbProgressionOverlay .tbp-floor-route>header strong{color:#f1d397!important;font:700 19px Cinzel,Georgia,serif!important}
+#tbProgressionOverlay .tbp-feature-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#tbProgressionOverlay .tbp-feature-card{display:grid!important;grid-template-columns:clamp(68px,20vw,104px) minmax(0,1fr)!important;gap:0!important;overflow:hidden!important;min-height:94px!important;padding:0!important}
+#tbProgressionOverlay .tbp-feature-art{min-width:0!important;min-height:94px!important;overflow:hidden!important;background:#10171b!important}
+#tbProgressionOverlay .tbp-feature-art img{width:100%!important;height:100%!important;min-height:94px!important;object-fit:cover!important}
+#tbProgressionOverlay .tbp-feature-copy{min-width:0!important;padding:9px!important}
+#tbProgressionOverlay .tbp-feature-copy h3{margin:0 0 5px!important;color:#f0d49c!important;font-size:10px!important;line-height:1.25!important}
+#tbProgressionOverlay .tbp-feature-copy p{margin:0!important;color:#bdb8ab!important;font-size:9px!important;line-height:1.35!important}
+#tbProgressionOverlay .tbp-feature-copy button{min-height:34px!important;margin-top:7px!important;padding:6px 8px!important;font-size:8px!important}
+#tbProgressionOverlay .tbp-overview-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+#tbProgressionOverlay .tbp-overview-stats>div{min-width:0!important;padding:9px!important;border:1px solid rgba(195,160,99,.25)!important;border-radius:10px!important;background:linear-gradient(145deg,#1a2829,#0b1318)!important}
+#tbProgressionOverlay .tbp-overview-stats b{color:#efd49c!important;font:700 17px Cinzel,Georgia,serif!important}
+#tbProgressionOverlay .tbp-overview-stats small{color:#bdb5a5!important;font-size:7px!important;line-height:1.25!important}
+@media(max-width:560px){
+ #tbProgressionOverlay .tbp-feature-grid{grid-template-columns:1fr!important}
+ #tbProgressionOverlay .tbp-feature-card{grid-template-columns:84px minmax(0,1fr)!important;min-height:88px!important}
+ #tbProgressionOverlay .tbp-feature-art,#tbProgressionOverlay .tbp-feature-art img{min-height:88px!important}
+ #tbProgressionOverlay .tbp-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #tbProgressionOverlay .tbp-overview-hero{min-height:150px!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #tbProgressionOverlay .tbp-modal{inset:5px 8px calc(66px + env(safe-area-inset-bottom,0px))!important}
+ #tbProgressionOverlay .tbp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* Social hub: keep the original real account actions and artwork, unify the shell and card layout. */
+#socPanel{
+ z-index:2147483500!important;padding:calc(7px + env(safe-area-inset-top,0px)) 8px calc(78px + env(safe-area-inset-bottom,0px))!important;
+ place-items:center!important;background:transparent!important;
+}
+#socPanel .soc-shade{background:rgba(3,7,12,.88)!important;backdrop-filter:blur(10px)!important}
+#socPanel .soc-window{
+ width:min(820px,100%)!important;max-height:100%!important;min-height:0!important;
+ border:1px solid rgba(208,174,113,.62)!important;border-radius:17px!important;
+ background:radial-gradient(ellipse at 88% 0%,rgba(145,111,59,.18),transparent 44%),linear-gradient(150deg,#1c2929,#0a1118 76%)!important;
+ box-shadow:0 24px 80px #000d,inset 0 1px rgba(255,238,199,.08)!important;
+}
+#socPanel .soc-window>header{padding:12px 13px!important;border-bottom:1px solid rgba(206,171,111,.25)!important;background:linear-gradient(180deg,rgba(33,45,45,.96),rgba(17,26,30,.92))!important}
+#socPanel .soc-window header small{color:#d9b879!important;font:900 8px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important}
+#socPanel .soc-window h2{color:#f0d49c!important;font:700 clamp(18px,4vw,24px)/1.15 Cinzel,Georgia,serif!important}
+#socPanel .soc-window main{padding:12px!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#socPanel .soc-window footer{padding:9px 13px!important;border-top:1px solid rgba(206,171,111,.2)!important;color:#d9c69e!important;background:rgba(5,10,15,.48)!important}
+#socPanel .soc-primary-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;padding:7px 12px!important;border-bottom:1px solid rgba(206,171,111,.18)!important}
+#socPanel .soc-primary-nav>button{justify-content:flex-start!important;min-height:36px!important;padding:7px 10px!important;border-color:rgba(201,165,102,.36)!important;border-radius:9px!important;background:linear-gradient(145deg,#2c393a,#111a20)!important;color:#e5d5b5!important;font-size:9px!important}
+#socPanel .soc-window article{border:1px solid rgba(194,160,100,.24)!important;border-radius:12px!important;background:linear-gradient(145deg,rgba(35,47,48,.94),rgba(10,17,23,.98))!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 6px 16px #0004!important}
+#socPanel .soc-window h3{color:#f0d49c!important;font:700 15px/1.25 Cinzel,Georgia,serif!important}
+#socPanel .soc-window p,#socPanel .soc-window small{color:#c7c0b2!important;line-height:1.45!important}
+#socPanel .soc-hub-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#socPanel .soc-hub-card{min-width:0!important;overflow:hidden!important;border-color:rgba(199,164,103,.28)!important;background:linear-gradient(145deg,#233032,#101820)!important}
+#socPanel .soc-hub-art{max-height:100px!important;overflow:hidden!important}
+#socPanel .soc-hub-art img{width:100%!important;height:100%!important;max-height:100px!important;object-fit:cover!important}
+#socPanel button:focus-visible,#tbProgressionOverlay button:focus-visible{outline:2px solid #f2d18c!important;outline-offset:2px!important}
+@media(max-width:430px){
+ #socPanel{padding-left:5px!important;padding-right:5px!important}
+ #socPanel .soc-window{border-radius:14px!important}
+ #socPanel .soc-window main{padding:9px!important}
+ #socPanel .soc-hub-grid{grid-template-columns:1fr!important;gap:7px!important}
+}
