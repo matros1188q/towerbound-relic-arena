@@ -2771,7 +2771,8 @@ function profileRelicShopMarkup(c){
   if(event.key==="Enter"){event.preventDefault();endTurnButton();return;}if(/^[1-6]$/.test(event.key)){event.preventDefault();const slot=Number(event.key);if(slot<=4){const skill=ensureLoadout(live())[slot-1];if(skill)playerAction(skill.id,slot-1);}else if(slot===5)useCounterSkill();else useUltimate();}
  }
  document.addEventListener("keydown",handleBattleKeys);
- root.addEventListener("change",event=>{
+ root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input)||input.type!=="checkbox")return;try{engine.saveSettings({[input.dataset.setting]:!!input.checked});save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
+root.addEventListener("change",event=>{
   const loadoutField=event.target.closest("[data-loadout-slot]");
   if(loadoutField&&live()){
    const c=live(),index=Number(loadoutField.dataset.loadoutSlot),skillId=loadoutField.value;
@@ -2782,7 +2783,7 @@ function profileRelicShopMarkup(c){
    const next=slots.map(skill=>skill?.id||null);next[index]=skillId||null;
    c.skillLoadout=next.filter(Boolean);save();render();return;
   }
-  const field=event.target.closest("[data-setting]");if(!field||!live())return;
+  const field=event.target.closest("[data-setting]");if(!field||!live()||field.type==="checkbox")return;
   const key=field.dataset.setting,value=field.type==="checkbox"?field.checked:key.startsWith("volume_")?Math.max(0,Math.min(1,Number(field.value)||0)):field.type==="number"?Math.max(1,Math.min(120,Number(field.value)||1)):field.type==="range"?Number(field.value):field.value;
   try{
    if(key==="difficulty"){engine.setDifficulty(live().id,value);notify("Сложность изменена");}
