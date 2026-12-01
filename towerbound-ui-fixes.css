@@ -424,6 +424,23 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
 }
 
 
+/* Character menu image windows: one real image per square, aligned to the text grid. */
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji{
+  width:90px!important;height:82px!important;min-width:90px!important;min-height:82px!important;
+  max-width:90px!important;max-height:82px!important;padding:0!important;overflow:hidden!important;
+  background:#0b1118!important;background-image:none!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji>img{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;object-position:center!important;opacity:1!important;transform:none!important;
+}
+@media(max-width:520px){
+  #tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji{
+    width:76px!important;height:72px!important;min-width:76px!important;min-height:72px!important;
+    max-width:76px!important;max-height:72px!important;
+  }
+}
 /* NON-COMBAT UI TEXT SAFETY · 2026-12-01
    Keep all game menus horizontal and prevent narrow flex/grid children from
    collapsing labels into vertical one-character columns. The battle arena is
@@ -444,7 +461,7 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
   max-width:100%!important;
 }
 #tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card {
-  grid-template-columns:78px minmax(0,1fr) 25px!important;
+  grid-template-columns:90px minmax(0,1fr) 22px!important;
   align-items:center!important;
   gap:clamp(7px,2vw,12px)!important;
   width:100%!important;
@@ -523,7 +540,7 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
 }
 @media(max-width:520px) {
   #tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card {
-    grid-template-columns:64px minmax(0,1fr) 20px!important;
+    grid-template-columns:76px minmax(0,1fr) 18px!important;
   }
   #tbProgressionOverlay .tbp-modal>header {
     display:grid!important;
@@ -540,4 +557,36 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
   }
   #tbProgressionOverlay .tbp-modal>header>button:first-of-type {grid-column:2!important}
   #tbProgressionOverlay .tbp-modal>header>button:last-of-type {grid-column:3!important}
+}
+
+/* Progress dashboard: make the tower route the visual spine of the tab. */
+html body #tbProgressionOverlay .tbp-progress-dashboard{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important}
+html body #tbProgressionOverlay .tbp-floor-route{
+  padding:13px!important;border:1px solid rgba(211,176,112,.34)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(31,43,39,.96),rgba(9,16,18,.98))!important;
+}
+html body #tbProgressionOverlay .tbp-floor-route>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:9px!important}
+html body #tbProgressionOverlay .tbp-floor-route>header>div{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+html body #tbProgressionOverlay .tbp-floor-route>header small{color:#c6a96f!important;font:800 8px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.15em!important}
+html body #tbProgressionOverlay .tbp-floor-route>header b{color:#f1dfbd!important;font:700 14px/1.2 Cinzel,Georgia,serif!important}
+html body #tbProgressionOverlay .tbp-floor-route>header>strong{flex:0 0 auto!important;color:#f0d39a!important;font:700 19px/1 Cinzel,Georgia,serif!important}
+html body #tbProgressionOverlay .tbp-floor-route>header>strong i{color:#a99e88!important;font:500 10px/1 Inter,system-ui,sans-serif!important;font-style:normal!important}
+html body #tbProgressionOverlay .tbp-floor-track{height:8px!important;overflow:hidden!important;border:1px solid rgba(218,184,121,.32)!important;border-radius:8px!important;background:#070e10!important}
+html body #tbProgressionOverlay .tbp-floor-track>i{display:block!important;height:100%!important;border-radius:8px!important;background:linear-gradient(90deg,#698f76,#d9bd7a)!important;box-shadow:0 0 12px rgba(218,183,117,.4)!important}
+html body #tbProgressionOverlay .tbp-floor-markers{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin-top:11px!important}
+html body #tbProgressionOverlay .tbp-floor-marker{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;min-width:0!important;padding:6px 2px!important;border:1px solid rgba(204,169,104,.16)!important;border-radius:8px!important;background:rgba(4,10,12,.55)!important;opacity:.62!important}
+html body #tbProgressionOverlay .tbp-floor-marker>i{display:block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:#737a78!important}
+html body #tbProgressionOverlay .tbp-floor-marker>b{color:#d5c7a8!important;font:700 10px/1 Inter,system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-floor-marker>small{max-width:100%!important;color:#9da59d!important;font:700 6px/1.2 Inter,system-ui,sans-serif!important;text-align:center!important;letter-spacing:.03em!important}
+html body #tbProgressionOverlay .tbp-floor-marker.is-cleared{opacity:1!important;border-color:rgba(123,181,137,.42)!important;background:linear-gradient(145deg,rgba(34,66,50,.72),rgba(7,15,14,.82))!important}
+html body #tbProgressionOverlay .tbp-floor-marker.is-cleared>i{background:#83c99a!important;box-shadow:0 0 9px #83c99a88!important}
+html body #tbProgressionOverlay .tbp-floor-marker.is-current-chapter{border-color:rgba(225,190,118,.72)!important;box-shadow:inset 0 0 0 1px rgba(225,190,118,.18)!important}
+html body #tbProgressionOverlay .tbp-chapter-progress{display:flex!important;justify-content:space-between!important;gap:8px!important;margin-top:9px!important;color:#b9b19f!important;font:700 8px/1.3 Inter,system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-chapter-progress>b{color:#e8cc91!important;white-space:nowrap!important}
+html body #tbProgressionOverlay .tbp-modal .tbp-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+@media(max-width:700px){
+ html body #tbProgressionOverlay .tbp-modal .tbp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+}
+@media(max-width:380px){
+ html body #tbProgressionOverlay .tbp-modal .tbp-feature-grid{grid-template-columns:minmax(0,1fr)!important}
 }
