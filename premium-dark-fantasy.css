@@ -1803,3 +1803,647 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
  body>.tb-starter-deck-overlay .tb-starter-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:380px){body>.card-reward-overlay .card-reward-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* TOWER AND PROGRESSION REFORGE · Stage 5
+   The 250-floor route, 10×25 snake, unlock rules and reward actions are untouched.
+*/
+#tbRpg .tb-v2[data-screen="map"] {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(126,97,51,.14),transparent 42%),
+    linear-gradient(180deg,#0b100e,#070b0a) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-screen {
+  gap: 10px !important;
+  padding: clamp(8px,2vw,16px) !important;
+  border-color: rgba(209,174,110,.36) !important;
+  background:
+    linear-gradient(180deg,rgba(8,13,11,.95),rgba(7,12,10,.98)),
+    url("./assets/ui/sections/community/tower-cathedral.webp") center 35%/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  border-color: rgba(209,174,110,.30) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(100deg,rgba(7,12,10,.94),rgba(17,25,20,.86)) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-identity {
+  display: grid !important;
+  gap: 4px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-identity>b {
+  color: #f0dfc0 !important;
+  font: 700 13px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-identity>small {
+  color: #bfb6a4 !important;
+  font-size: 9px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-currency {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-currency>span {
+  padding: 5px 7px !important;
+  border: 1px solid rgba(195,160,100,.22) !important;
+  border-radius: 6px !important;
+  background: rgba(4,9,7,.58) !important;
+  color: #d6c6a5 !important;
+  font: 800 8px/1.15 Inter,system-ui,sans-serif !important;
+  white-space: nowrap !important;
+}
+
+/* Tower overview banner */
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero {
+  display: grid !important;
+  grid-template-columns: minmax(0,1.3fr) minmax(180px,.7fr) !important;
+  align-items: end !important;
+  gap: 14px !important;
+  min-height: 158px !important;
+  padding: clamp(14px,3vw,24px) !important;
+  border-color: rgba(218,184,119,.62) !important;
+  background:
+    linear-gradient(90deg,rgba(5,10,8,.97),rgba(6,11,9,.80) 54%,rgba(6,11,9,.36)),
+    url("./assets/ui/sections/community/tower-cathedral.webp") center 42%/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-copy>span {
+  color: #dfc18a !important;
+  font: 900 8px/1.3 Inter,system-ui,sans-serif !important;
+  letter-spacing: .17em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-copy>strong {
+  color: #f4e3bf !important;
+  font: 700 clamp(25px,5vw,39px)/1.05 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-copy>small {
+  color: #d4c7b1 !important;
+  font-size: 9px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-progress {
+  height: 7px !important;
+  margin-top: 6px !important;
+  border: 1px solid rgba(218,184,119,.42) !important;
+  border-radius: 9px !important;
+  background: rgba(0,0,0,.62) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-progress>i {
+  display: block !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  background: linear-gradient(90deg,#526f59,#b89a5c,#efcf8e) !important;
+  box-shadow: 0 0 14px rgba(211,176,111,.42);
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-actions {
+  display: grid !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-actions>.tb-primary {
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  font: 900 9px/1.25 Inter,system-ui,sans-serif !important;
+  letter-spacing: .06em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-secondary-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 6px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-tower-secondary-actions button {
+  min-width: 0 !important;
+  min-height: 34px !important;
+  padding: 6px 5px !important;
+  font-size: 8px !important;
+  white-space: normal !important;
+}
+
+/* Fast services and live season state */
+#tbRpg .tb-v2[data-screen="map"] .tb-map-quick-panel {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 7px !important;
+  padding: 9px !important;
+  border: 1px solid rgba(198,164,103,.30) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(145deg,rgba(23,31,25,.94),rgba(7,12,10,.97)) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-quick-panel button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 39px !important;
+  padding: 7px 8px !important;
+  border: 1px solid rgba(196,162,103,.26) !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg,rgba(41,49,39,.96),rgba(12,18,15,.98)) !important;
+  color: #e4d7bf !important;
+  font: 800 8px/1.25 Inter,system-ui,sans-serif !important;
+  letter-spacing: .04em !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-quick-panel button:disabled {
+  opacity: .48 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-quick-panel [data-action="auto-battle"] {
+  grid-column: 1/-1 !important;
+  min-height: 42px !important;
+  border-color: rgba(218,184,119,.62) !important;
+  background: linear-gradient(100deg,rgba(106,78,40,.98),rgba(35,31,21,.98)) !important;
+  color: #f1dfbd !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  border: 1px solid rgba(197,163,103,.33) !important;
+  border-radius: 10px !important;
+  background:
+    linear-gradient(90deg,rgba(6,11,9,.94),rgba(7,12,10,.82)),
+    url("./assets/ui/sections/community/battle-pass-book.webp") center/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status>div {
+  min-width: 0 !important;
+  padding: 10px !important;
+  border: 1px solid rgba(202,169,109,.22) !important;
+  border-radius: 8px !important;
+  background: rgba(3,8,6,.68) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status>div>b {
+  color: #d8ba82 !important;
+  font: 900 8px/1.25 Inter,system-ui,sans-serif !important;
+  letter-spacing: .11em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status>div>p {
+  margin: 5px 0 !important;
+  color: #f0e2c5 !important;
+  font: 700 11px/1.25 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status>div>small {
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+  line-height: 1.35 !important;
+}
+
+/* Weekly objectives and achievements */
+#tbRpg .tb-v2[data-screen="map"] .tb-system-card {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(197,163,103,.32) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg,rgba(25,34,27,.96),rgba(7,12,10,.98)) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-card>summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 9px !important;
+  min-height: 48px !important;
+  padding: 11px 12px !important;
+  cursor: pointer !important;
+  list-style: none !important;
+  background: linear-gradient(90deg,rgba(37,44,34,.88),rgba(12,18,15,.88)) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-card>summary::-webkit-details-marker {
+  display: none !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-card>summary>b {
+  color: #ecd8b1 !important;
+  font: 800 9px/1.25 Cinzel,Georgia,serif !important;
+  letter-spacing: .09em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-card>summary>span {
+  color: #bdb19a !important;
+  font-size: 8px !important;
+  text-align: right !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-weekly-tasks,
+#tbRpg .tb-v2[data-screen="map"] .tb-achievement-list {
+  display: grid !important;
+  gap: 6px !important;
+  padding: 9px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  padding: 9px !important;
+  border: 1px solid rgba(194,160,103,.18) !important;
+  border-radius: 7px !important;
+  background: rgba(4,10,8,.48) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row>div {
+  display: grid !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row>div>b {
+  color: #e8d9bf !important;
+  font-size: 9px !important;
+  line-height: 1.25 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row>div>small {
+  color: #afa999 !important;
+  font-size: 8px !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row>button {
+  flex: 0 0 auto !important;
+  min-width: 68px !important;
+  min-height: 32px !important;
+  padding: 6px 8px !important;
+  color: #1b1710 !important;
+  border-color: #ddc18d !important;
+  background: linear-gradient(135deg,#eed69e,#a77e45) !important;
+  font: 900 7px/1.2 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row.is-complete,
+#tbRpg .tb-v2[data-screen="map"] .tb-system-row.is-claimed {
+  border-color: rgba(111,157,120,.32) !important;
+  background: linear-gradient(100deg,rgba(25,47,31,.46),rgba(4,10,8,.52)) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-achievement-row>div>small:last-child {
+  color: #d4bd8e !important;
+}
+
+/* Chapter, modifiers, run record and daily leaderboard */
+#tbRpg .tb-v2[data-screen="map"] .tb-progressline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  border: 1px solid rgba(196,162,103,.22) !important;
+  border-radius: 8px !important;
+  background: rgba(5,10,8,.65) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-progressline>span {
+  flex: 1 1 110px !important;
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-progressline b {
+  color: #ecd5a6 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-pvp {
+  background:
+    linear-gradient(180deg,rgba(7,12,10,.92),rgba(7,12,10,.96)),
+    url("./assets/ui/sections/community/leaderboard-champion.webp") center/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-pvp-content {
+  display: grid !important;
+  gap: 9px !important;
+  padding: 11px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-products {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 7px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  padding: 7px !important;
+  border: 1px solid rgba(196,162,103,.22) !important;
+  border-radius: 7px !important;
+  background: rgba(4,10,8,.68) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product-art {
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  overflow: hidden !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product-copy {
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product-copy>b {
+  color: #ead9b9 !important;
+  font-size: 8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product-copy>small {
+  color: #bdb4a2 !important;
+  font-size: 7px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-system-product>button {
+  grid-column: 1/-1 !important;
+  min-height: 30px !important;
+  padding: 5px !important;
+  font-size: 7px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-penalty {
+  padding: 9px !important;
+  border: 1px solid rgba(181,88,77,.55) !important;
+  border-radius: 8px !important;
+  background: rgba(57,22,20,.55) !important;
+  color: #e9b5a4 !important;
+  font-size: 9px !important;
+  text-align: center !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-map-mode-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-chapter-card {
+  padding: clamp(14px,3vw,22px) !important;
+  border: 1px solid rgba(205,171,111,.36) !important;
+  border-radius: 10px !important;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.04),0 10px 24px rgba(0,0,0,.24);
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-chapter-card>.tb-eyebrow {
+  color: #dfbd7d !important;
+  font: 900 8px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .15em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-chapter-card>h2 {
+  color: #f0dfc0 !important;
+  font: 700 clamp(19px,4vw,27px)/1.15 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-chapter-card>p {
+  max-width: 760px !important;
+  color: #d0c8b9 !important;
+  font-size: 9px !important;
+  line-height: 1.5 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 8px !important;
+  padding: 12px !important;
+  border: 1px solid rgba(196,162,103,.30) !important;
+  border-radius: 10px !important;
+  background:
+    linear-gradient(145deg,rgba(22,31,25,.96),rgba(7,12,10,.98)),
+    url("./assets/ui/sections/talents-hourglass.jpg") center/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>.tb-daily-heading,
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>p {
+  grid-column: 1/-1 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel .tb-daily-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel .tb-daily-heading h3 {
+  color: #ecd9b5 !important;
+  font: 700 14px/1.25 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel .tb-daily-heading>span {
+  color: #e4ca94 !important;
+  font-size: 8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>[data-run-modifier] {
+  display: grid !important;
+  align-content: start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  min-height: 86px !important;
+  padding: 10px !important;
+  border: 1px solid rgba(191,157,96,.30) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(150deg,rgba(45,51,39,.96),rgba(8,14,12,.98)) !important;
+  text-align: left !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>[data-run-modifier]>b {
+  color: #e9d8b8 !important;
+  font: 700 9px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>[data-run-modifier]>small {
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>[data-run-modifier].active {
+  border-color: var(--tb-df-gold-bright) !important;
+  box-shadow: 0 0 0 1px rgba(240,214,155,.24),0 0 18px rgba(211,176,111,.14);
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-daily-challenge-board {
+  padding: 12px !important;
+  border: 1px solid rgba(200,165,104,.34) !important;
+  border-radius: 10px !important;
+  background:
+    linear-gradient(90deg,rgba(5,10,8,.94),rgba(6,11,9,.82)),
+    url("./assets/ui/sections/community/leaderboard-champion.webp") center/cover !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-daily-challenge-board>h3 {
+  margin: 0 0 8px !important;
+  color: #e7cd99 !important;
+  font: 900 8px/1.3 Inter,system-ui,sans-serif !important;
+  letter-spacing: .12em !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-daily-challenge-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px 10px !important;
+  padding: 7px 0 !important;
+  border-top: 1px solid rgba(215,181,116,.15) !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-daily-challenge-row>b {
+  color: #eddfc7 !important;
+  font-size: 9px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-daily-challenge-row>span {
+  color: #c1b6a2 !important;
+  font-size: 8px !important;
+  text-align: right !important;
+}
+
+/* Fullscreen 250-floor route: keep exact 10×25 snake but give each state its own metal finish */
+#tbRpg .tb-tower-map-overlay {
+  background:
+    linear-gradient(180deg,rgba(5,10,8,.90),rgba(5,10,8,.95)),
+    url("./assets/ui/sections/community/tower-cathedral.webp") center 35%/cover !important;
+  color: #f0e5d2 !important;
+}
+#tbRpg .tb-tower-map-head {
+  border-bottom-color: rgba(214,180,116,.52) !important;
+  background: linear-gradient(180deg,rgba(21,29,23,.98),rgba(7,12,10,.97)) !important;
+  box-shadow: 0 7px 20px rgba(0,0,0,.48) !important;
+}
+#tbRpg .tb-tower-map-head small {
+  color: #d6b77d !important;
+  font: 900 8px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .2em !important;
+}
+#tbRpg .tb-tower-map-head strong {
+  color: #f5e1b5 !important;
+  font: 700 21px/1.1 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-tower-map-head strong i {
+  color: #bcb19b !important;
+}
+#tbRpg .tb-tower-map-head span {
+  color: #c6beae !important;
+}
+#tbRpg .tb-tower-map-head>button {
+  border: 1px solid rgba(213,181,116,.56) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(145deg,rgba(45,52,42,.96),rgba(11,17,14,.98)) !important;
+  color: #ecd9b6 !important;
+}
+#tbRpg .tb-tower-map-tools {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px 9px !important;
+  padding: 7px 10px !important;
+  border-bottom: 1px solid rgba(198,164,103,.18) !important;
+  background: rgba(5,10,8,.78) !important;
+}
+#tbRpg .tb-tower-map-tools>span {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #c8c0af !important;
+  font: 700 7px/1.3 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-tower-map-tools i {
+  width: 7px !important;
+  height: 7px !important;
+  border: 1px solid rgba(230,201,146,.46) !important;
+  border-radius: 2px !important;
+}
+#tbRpg .tb-tower-map-tools i.done { background: linear-gradient(145deg,#8ea77c,#3c6547) !important; }
+#tbRpg .tb-tower-map-tools i.active { background: linear-gradient(145deg,#f0d69b,#9b733b) !important; }
+#tbRpg .tb-tower-map-tools i.locked { background: linear-gradient(145deg,#48504a,#202824) !important; }
+#tbRpg .tb-tower-map-tools i.boss { background: linear-gradient(145deg,#b96d5b,#512a27) !important; }
+#tbRpg .tb-map-layout-hint {
+  color: #d2b77f !important;
+  font: 900 7px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .07em !important;
+}
+#tbRpg .tb-tower-map-scroll {
+  background: linear-gradient(180deg,rgba(10,17,13,.30),rgba(5,10,8,.12)) !important;
+}
+#tbRpg .tb-tower-map-segment {
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(160,127,68,.10),transparent 72%),
+    linear-gradient(180deg,rgba(4,9,7,.22),rgba(4,9,7,.08)) !important;
+}
+#tbRpg .tb-tower-route-lines polyline {
+  stroke: rgba(207,170,103,.42) !important;
+  stroke-width: 9 !important;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.78)) !important;
+}
+#tbRpg .tb-tower-floor-node {
+  border: 1px solid rgba(201,169,111,.46) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,#39443a,#111915) !important;
+  color: #eee2cb !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,.40),inset 0 1px rgba(255,255,255,.10);
+}
+#tbRpg .tb-tower-floor-node strong {
+  color: inherit !important;
+  font: 900 clamp(6px,2.1vw,9px)/1 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-tower-floor-node.is-cleared {
+  border-color: rgba(120,164,127,.56) !important;
+  background: linear-gradient(145deg,#48634d,#17251a) !important;
+  color: #d8ebd3 !important;
+}
+#tbRpg .tb-tower-floor-node.is-current,
+#tbRpg .tb-tower-floor-node.is-selected {
+  border-color: #f0d69b !important;
+  background: linear-gradient(145deg,#e4c785,#866238) !important;
+  color: #1b160d !important;
+  box-shadow: 0 0 0 1px rgba(244,215,156,.22),0 0 15px rgba(218,184,119,.28) !important;
+}
+#tbRpg .tb-tower-floor-node.is-boss {
+  border-color: rgba(207,115,99,.78) !important;
+  background: linear-gradient(145deg,#844b42,#321c1b) !important;
+  color: #ffe3d7 !important;
+}
+#tbRpg .tb-tower-floor-node.is-elite {
+  border-color: rgba(215,178,106,.78) !important;
+  background: linear-gradient(145deg,#846b40,#322719) !important;
+  color: #ffebc1 !important;
+}
+#tbRpg .tb-tower-floor-node.is-event:not(.is-elite):not(.is-boss) {
+  border-color: rgba(131,166,151,.62) !important;
+  background: linear-gradient(145deg,#3b6659,#17251f) !important;
+  color: #d6eee0 !important;
+}
+#tbRpg .tb-tower-floor-node:disabled {
+  border-color: rgba(116,119,107,.24) !important;
+  background: linear-gradient(145deg,#252d29,#111714) !important;
+  color: #626c63 !important;
+  opacity: .78 !important;
+  filter: saturate(.55);
+}
+#tbRpg .tb-tower-floor-node.is-current {
+  animation: none !important;
+}
+#tbRpg .tb-tower-floor-node:focus-visible {
+  outline: 2px solid #f1dbab !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 680px) {
+  #tbRpg .tb-v2[data-screen="map"] .tb-tower-hero {
+    grid-template-columns: minmax(0,1fr) !important;
+    min-height: 0 !important;
+    gap: 10px !important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-currency {
+    justify-content: flex-start !important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-seasonal-status {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 380px) {
+  #tbRpg .tb-v2[data-screen="map"] .tb-map-quick-panel {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-tower-secondary-actions {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-tower-map-tools {
+    padding: 5px 7px !important;
+  }
+}
