@@ -640,3 +640,7 @@
  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row{height:128px!important;min-height:128px!important;max-height:128px!important}
  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{height:120px!important;min-height:120px!important;max-height:120px!important}
 }
+
+/* Keep the energy fraction fully visible inside the compact orb on narrow phones. */
+#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{overflow:visible!important;min-width:0!important}
+#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb-value{display:block!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important;font-size:clamp(16px,4.6vw,22px)!important;line-height:1!important;letter-spacing:-.045em!important;flex:0 0 auto!important}
