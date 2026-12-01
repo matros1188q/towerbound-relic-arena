@@ -419,7 +419,7 @@
   const used=Number(battle.actionDamageLedger?.[target.index])||0;
   if(target.type==="boss")damage=engine.capBossDamage(target,damage,used,options.ultimate?"ultimate":undefined);
   if(target.shield>0){const absorbed=Math.min(target.shield,damage);target.shield-=absorbed;damage-=absorbed;}
-  const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
+  const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);if(dealt>0&&battle.guildRaid&&guildRaid)guildRaid.damage=Math.max(0,Number(guildRaid.damage)||0)+dealt;
   if(target.type==="boss"){battle.actionDamageLedger=battle.actionDamageLedger||{};battle.actionDamageLedger[target.index]=used+dealt;}
   if(dealt>0)engine.applyVampirism(c.id,dealt);
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
@@ -543,21 +543,51 @@ function applyEventEncounter(c,plan){
   }
   if(trial){c.run.stage.mobs=c.run.stage.mobs.slice(0,2);c.run.stage.count=2;plan.count=2;c.run.stage.mobs.forEach((mob,index)=>{mob.type=index===0?"elite":"normal";mob.mechanic=index===0?"berserk":null;mob.trialHpMultiplier=index===0?.72:1.8;mob.trialDamageMultiplier=index===0?1.08:1.35;});plan.mobs=c.run.stage.mobs;}
  }
-function finishGuildRaid(){
-  if(!guildRaid||!battle?.guildRaid||guildRaid.finishing)return;
-  if(guildRaid.cards.length!==3){notify("Нужно разыграть ровно 3 карты");return;}
-  guildRaid.finishing=true;const session=guildRaid,c=live();
-  const raidTarget=(battle.enemies||[]).find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);
-  if(raidTarget){for(const [key,type] of [['poison','dark'],['bleed','physical'],['burn','fire']]){const tick=Math.max(0,Number(raidTarget[key])||0);if(tick>0){applyTargetDamage(raidTarget,tick,type);if(!battle)return;raidTarget[key]=0;}}}
-  const payload={damage:Math.max(0,Math.floor(Number(session.damage)||0)),cardIds:session.cards.slice(0,3)};
-  stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;
-  battle=null;guildRaid=null;
-  if(c){
-   c.run=session.originalRun;c.deck=session.originalDeck;c.hand=session.originalHand;c.discard=session.originalDiscard;c.exhaustPile=session.originalExhaust;c.currentEnergy=session.originalEnergy;c.resource=session.originalResource;
-   for(const [key,value] of Object.entries(session.originalResources||{}))c[key]=value;
-  }
-  screen="map";save();render();
-  Promise.resolve().then(()=>session.onFinish?.(payload)).catch(error=>notify(error?.message||"Не удалось отправить результат рейда"));
+function captureTemporaryCombat(c){
+  const copy=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
+  const keys=["combo","rage","charges","faith","totem","magicCharge","element"];
+  return{originalRun:copy(c.run),originalDeck:copy(c.deck||[]),originalHand:copy(c.hand||[]),originalDiscard:copy(c.discard||[]),originalExhaust:copy(c.exhaustPile||[]),originalEnergy:c.currentEnergy,originalResource:c.resource,originalResources:Object.fromEntries(keys.filter(k=>c[k]!==undefined).map(k=>[k,copy(c[k])])),originalStage:selectedStage};
+ }
+ function restoreTemporaryCombat(c,s){
+  if(!c||!s)return;c.run=s.originalRun;c.deck=s.originalDeck;c.hand=s.originalHand;c.discard=s.originalDiscard;c.exhaustPile=s.originalExhaust;c.currentEnergy=s.originalEnergy;c.resource=s.originalResource;
+  for(const [k,v] of Object.entries(s.originalResources||{}))c[k]=v;
+ }
+ function setupTemporaryBossBattle(c,plan,o){
+  const stage=Math.max(1,Number(plan.stage)||Number(c.progress?.currentStage)||1),template=Array.isArray(plan.mobs)&&plan.mobs.length?plan.mobs[0]:{id:"temporary-boss",role:"normal"};
+  const mob=JSON.parse(JSON.stringify(template));mob.type="boss";mob.role="normal";mob.name=String(o.name||"Страж Башни");delete mob.trialHpMultiplier;delete mob.trialDamageMultiplier;
+  const base=engine.getEnemyStats(c.id,stage,mob),hp=Math.max(1,Math.floor(Number(o.hp)||2400)),damage=Math.max(1,Number(o.damage)||1);
+  mob.trialHpMultiplier=hp/Math.max(1,Number(base.hp)||1);mob.trialDamageMultiplier=damage/Math.max(1,Number(base.damage)||1);
+  c.run.stage={...plan,stage,mobs:[mob],count:1,killedIndices:[],targetIndex:0,enemyIndex:0,potionUsedTargets:[],potionSlotUsed:false};
+  battle={characterId:c.id,stage,count:1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null,guildRaid:!!o.guildRaid,dailyBoss:!!o.dailyBoss};
+  resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy(0);
+  if(!battle?.enemies?.length)throw new Error("Не удалось создать арену босса");
+  battle.enemyMax=hp;battle.enemyHp=hp;battle.enemies[0].maxHp=hp;battle.enemies[0].hp=hp;battle.enemyStats=engine.getEnemyStats(c.id,stage,mob);battle.enemy=battle.enemies[0];battle.bossDeadlineTurns=null;screen="battle";
+ }
+ function finishDailyBoss(won){
+  if(!dailyBossSession||!battle?.dailyBoss||dailyBossSession.finishing)return;const s=dailyBossSession,c=live();if(!c)return;s.finishing=true;
+  let result=null,error=null;try{result=engine.completeDailyBoss(c.id,!!won);if(won&&Number(s.config?.xp_reward)>0)engine.awardXp(c.id,Number(s.config.xp_reward));}catch(e){error=e;}
+  stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;dailyBossSession=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
+  if(error){notify("Не удалось завершить дневного босса · "+(error.message||"ошибка"));return;}
+  if(won){const r=result?.reward||{};notify("Дневной босс повержен · +"+Number(s.config?.xp_reward||0)+" XP · +"+Number(r.silver||0)+" серебра · +"+Number(r.diamonds||0)+" алмазов");}else notify("Дневной босс не побеждён · попытка на сегодня использована");
+ }
+ function startDailyBoss(){
+  const c=live();if(!c){notify("Сначала выбери персонажа");return;}if(battle||screen==="battle"||guildRaid||dailyBossSession){notify("Сначала заверши текущий бой и вернись на карту");return;}
+  const s=captureTemporaryCombat(c);let config=null;try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage);config=engine.startDailyBoss(c.id,"silver");dailyBossSession={...s,config};setupTemporaryBossBattle(c,plan,{dailyBoss:true,name:config?.name||"Страж Дня",hp:config?.health||2400,damage:config?.attack||38});save();render();notify("Дневной босс · попытка началась");}
+  catch(e){if(config){if(config.currency==="diamonds")engine.state.account.diamonds+=Number(config.cost)||0;else c.silver=(Number(c.silver)||0)+(Number(config.cost)||0);if(c.daily?.boss)c.daily.boss={date:c.daily.date,progress:c.daily.progress||{},claimed:c.daily.claimed||[],boss:{started:false,completed:false}};}restoreTemporaryCombat(c,s);dailyBossSession=null;battle=null;screen="map";save();render();notify(e.message||"Не удалось начать бой с дневным боссом");}
+ }
+ function canStartGuildRaid(){const c=live();return!!c&&!battle&&screen!=="battle"&&!dailyBossSession&&!guildRaid;}
+ function startGuildRaid(info,onFinish){
+  const c=live();if(!canStartGuildRaid())throw new Error("Сначала заверши текущий бой и вернись на карту");const s=captureTemporaryCombat(c),b=info?.boss&&typeof info.boss==="object"?info.boss:(info||{});
+  try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage),maxHp=Math.max(1,Number(b.max_hp??b.maxHp??info?.boss_max_hp??info?.max_hp)||50000000),hp=Math.max(1,Math.min(maxHp,Number(b.hp??b.current_hp??info?.boss_hp??info?.hp)||maxHp));guildRaid={...s,cards:[],damage:0,onFinish};setupTemporaryBossBattle(c,plan,{guildRaid:true,name:b.boss_name||b.name||info?.boss_name||"Древний Пожиратель",hp,damage:1});save();render();return true;}
+  catch(e){restoreTemporaryCombat(c,s);guildRaid=null;battle=null;screen="map";throw e;}
+ }
+ function finishGuildRaid(){
+  if(!guildRaid||!battle?.guildRaid||guildRaid.finishing)return;if(guildRaid.cards.length!==3){notify("Нужно разыграть ровно 3 карты");return;}
+  guildRaid.finishing=true;const s=guildRaid,c=live(),target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0);
+  if(target)for(const [k,type] of [["poison","dark"],["bleed","physical"],["burn","fire"]]){const tick=Math.max(0,Number(target[k])||0);if(tick>0){applyTargetDamage(target,tick,type);if(!battle)return;target[k]=0;}}
+  const payload={damage:Math.max(0,Math.floor(Number(s.damage)||0)),cardIds:s.cards.slice(0,3)};
+  stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;guildRaid=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
+  Promise.resolve().then(()=>s.onFinish?.(payload)).catch(e=>notify(e?.message||"Не удалось отправить результат рейда"));
  }
 function advancePastCompletedEvent(){
   const c=live();if(!c||battle||!c.run.completedMapEvents?.includes(Number(selectedStage))||Number(c.progress.currentStage)<=Number(selectedStage))return;
@@ -575,6 +605,7 @@ function beginStage(){
   showCardRewardScreen(c.pendingCardReward);
  }
  function finishCurrentEnemy(){
+  if(battle?.dailyBoss){finishDailyBoss(true);return;}
   if(!battle||battle.finishingEnemy)return;battle.finishingEnemy=true;clearPendingTurnTimer();
   const c=live();if(!c){battle.finishingEnemy=false;return;}
   try{
@@ -617,7 +648,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(){clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
+ function endFromDamage(){if(battle?.dailyBoss){finishDailyBoss(false);return;}clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
  function battleScreen(){
   const c=live(),hp=engine.maxHp(live()),arenaBackground=chapterBackgroundPath(battle.stage||selectedStage||1);
   const hpPct=Math.max(0,Math.min(100,(Number(c.run.playerHp)||0)/Math.max(1,hp)*100));
@@ -762,7 +793,7 @@ function beginStage(){
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
-   case "bottom-map":screen=battle?"battle":"map";render();save();break;
+   case "bottom-map":screen="map";render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
@@ -774,6 +805,7 @@ function beginStage(){
    case "skip-floors":showSkipFloorsModal();break;
    case "auto-battle":try{ensureCardDeck(live());syncEquipmentCards(live());const result=engine.autoBattle(live().id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;
    case "daily-chest":{const c=live();if(!c)break;try{const reward=engine.claimDailyChest(c.id);save();render();notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
+   case "daily-boss":startDailyBoss();break;
    case "stats-close":statsOverlayOpen=false;profileTab="stats";pendingBranchId=null;screen="profile";render();break;
    case "confirm-branch":{const c=live(),branchId=pendingBranchId;if(!c||!branchId)break;try{engine.chooseBranch(c.id,branchId);grantSpecializationCards(c,branchId);pendingBranchId=null;save();render();notify("Специализация выбрана");}catch(error){notify(error.message);}break;}
    case "cancel-branch":pendingBranchId=null;render();break;
@@ -817,7 +849,7 @@ function beginStage(){
   }
  }
  let shopOverlayCurrency="silver";
- let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,cardLongPressTriggered=false;
+ let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
   let loginFormDraft={login:"",password:"",remember:false};
 
  const CARD_DATABASE=Object.freeze({
@@ -2369,7 +2401,8 @@ function profileRelicShopMarkup(c){
  }
 
  function profileSectionsMarkup(){
-  return '<section class="tb-profile-sections tb-profile-hub"><header><small>УПРАВЛЕНИЕ ГЕРОЕМ</small><h3>РАЗДЕЛЫ ПЕРСОНАЖА</h3></header><div class="tb-profile-hub-links"><button type="button" class="tb-profile-hub-card" data-tab="stats"><span class="tb-profile-hub-emoji" aria-hidden="true"></span><span class="tb-profile-hub-copy"><b>ХАРАКТЕРИСТИКИ</b><small>Параметры, специализация и сила героя</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="talents"><span class="tb-profile-hub-emoji" aria-hidden="true"></span><span class="tb-profile-hub-copy"><b>ТАЛАНТЫ</b><small>Древо талантов и развитие способностей</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="skills"><span class="tb-profile-hub-emoji" aria-hidden="true"></span><span class="tb-profile-hub-copy"><b>КОЛОДА</b><small>Библиотека карт и боевые комбинации</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="gear"><span class="tb-profile-hub-emoji" aria-hidden="true"></span><span class="tb-profile-hub-copy"><b>ЭКИПИРОВКА</b><small>Снаряжение героя, каталог предметов, рюкзак и реликвии</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="bag">Рюкзак</span><span role="button" tabindex="0" data-tab="relics">Реликвии</span><span role="button" tabindex="0" data-tab="stash">Стеш</span><span role="button" tabindex="0" data-tab="merchant">Торговец картами</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="craft"><span class="tb-profile-hub-emoji" aria-hidden="true"></span><span class="tb-profile-hub-copy"><b>РАЗВИТИЕ</b><small>Крафт, улучшения и мастерская</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="speedrun">Спидран</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-shop-open><span class="tb-profile-hub-emoji" aria-hidden="true">✦</span><span class="tb-profile-hub-copy"><b>МАГАЗИН БАШНИ</b><small>Зелья, усиления, материалы для кузницы и редкие товары</small></span><span class="tb-profile-hub-arrow">›</span></button></div></section>';
+  const icon=(src,alt)=>'<span class="tb-profile-hub-emoji" aria-hidden="true"><img src="./assets/ui/sections/'+src+'" alt="'+alt+'" loading="lazy"></span>';
+  return '<section class="tb-profile-sections tb-profile-hub"><header><small>УПРАВЛЕНИЕ ГЕРОЕМ</small><h3>РАЗДЕЛЫ ПЕРСОНАЖА</h3></header><div class="tb-profile-hub-links"><button type="button" class="tb-profile-hub-card" data-tab="stats">'+icon('profile-assassin-closeup.jpg','Портрет героя')+'<span class="tb-profile-hub-copy"><b>ХАРАКТЕРИСТИКИ</b><small>Параметры, специализация и сила героя</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="talents">'+icon('talents-crystal-tree.jpg','Древо талантов')+'<span class="tb-profile-hub-copy"><b>ТАЛАНТЫ</b><small>Древо талантов и развитие способностей</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="skills">'+icon('card-library-floating-cards.jpg','Боевые карты')+'<span class="tb-profile-hub-copy"><b>КОЛОДА</b><small>Библиотека карт и боевые комбинации</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="gear">'+icon('profile-armored-knight.jpg','Экипировка героя')+'<span class="tb-profile-hub-copy"><b>ЭКИПИРОВКА</b><small>Снаряжение героя, каталог предметов, рюкзак и реликвии</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="bag">Рюкзак</span><span role="button" tabindex="0" data-tab="relics">Реликвии</span><span role="button" tabindex="0" data-tab="stash">Стеш</span><span role="button" tabindex="0" data-tab="merchant">Торговец картами</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="craft">'+icon('forge-blacksmith.jpg','Кузница')+'<span class="tb-profile-hub-copy"><b>РАЗВИТИЕ</b><small>Крафт, улучшения и мастерская</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="speedrun">Спидран</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-shop-open>'+icon('merchant-emerald-coins.jpg','Магазин')+'<span class="tb-profile-hub-copy"><b>МАГАЗИН БАШНИ</b><small>Зелья, усиления, материалы для кузницы и редкие товары</small></span><span class="tb-profile-hub-arrow">›</span></button></div></section>';
  }
  function profileScreen(){
   const c=live();if(!c)return characterList();
@@ -2842,7 +2875,7 @@ function profileRelicShopMarkup(c){
   }).catch(showFailure);
  }
  boot();
- window.TowerboundReworkUI={showMap:()=>{stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;screen="map";render();save();},canStartGuildRaid:()=>false,startGuildRaid};
+ window.TowerboundReworkUI={showMap:()=>{stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},canStartGuildRaid,startGuildRaid};
  if(window.__TB_BALANCE_TEST_MODE){
   const balanceSnapshot=()=>{const c=live();return JSON.parse(JSON.stringify({screen,selectedStage,character:c||null,battle:battle||null,postBattleSummary:postBattleSummary||null}));};
   const allocateBalanceTalents=()=>{

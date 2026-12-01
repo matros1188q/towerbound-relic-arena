@@ -5276,3 +5276,19 @@ body > .tb-status-tooltip-overlay .tb-status-tooltip>button {
   #tbRpg .tb-v2 .tb-dialog .tb-class-picker>button img { width: 40px !important;height: 46px !important; }
   body > .tb-relic-reward-overlay .tb-relic-reward-grid { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+/* Character hub thumbnails */
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-emoji{display:block!important;width:58px!important;min-width:58px!important;height:66px!important;min-height:66px!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(216,184,121,.52)!important;border-radius:8px!important;background:#080f0e!important;box-shadow:inset 0 0 14px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.28)}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-emoji img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;opacity:.96}
+#tbRpg .tb-v2 .tb-profile-hub-card[data-tab="stats"] .tb-profile-hub-emoji img{object-position:center 24%!important}
+@media(max-width:560px){#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-emoji{width:52px!important;min-width:52px!important;height:60px!important;min-height:60px!important}}
+/* Shop art clipping */
+#tbRpg .tb-shop-panel .tb-shop-item-art{box-sizing:border-box!important;position:relative!important;isolation:isolate!important;contain:paint!important;overflow:hidden!important;padding:4px!important}
+#tbRpg .tb-shop-panel .tb-shop-item-art .tb-item-art-wrap{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;overflow:hidden!important}
+#tbRpg .tb-shop-panel .tb-shop-item-art img{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important}
+/* Battle hand visibility */
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{position:relative!important;z-index:20!important;display:flex!important;flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+#tbRpg .tb-v2[data-screen="battle"] #cardHand,#tbRpg .tb-v2[data-screen="battle"] .new-hand-row{position:relative!important;z-index:22!important;display:flex!important;flex:0 0 136px!important;width:100%!important;height:136px!important;min-height:136px!important;visibility:visible!important;opacity:1!important;overflow-x:auto!important;overflow-y:hidden!important;padding:7px 5px 5px!important}
+#tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 78px!important;width:78px!important;min-width:78px!important;height:122px!important;min-height:122px!important}
+@media(max-height:700px){#tbRpg .tb-v2[data-screen="battle"] #cardHand,#tbRpg .tb-v2[data-screen="battle"] .new-hand-row{flex-basis:118px!important;height:118px!important;min-height:118px!important}#tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{height:108px!important;min-height:108px!important}}
