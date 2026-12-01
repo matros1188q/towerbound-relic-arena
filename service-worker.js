@@ -64,7 +64,7 @@ const SHELL = [
   './towerbound-cloud.js?v=44',
   './towerbound-online.js?v=2',
   './towerbound-guild.css?v=6',
-  './towerbound-guild.js?v=21',
+  './towerbound-guild.js?v=22',
   './configs/talents_tree.json',
   './manifest.json',
   './juice-pwa.css',

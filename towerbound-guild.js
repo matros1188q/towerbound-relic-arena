@@ -112,7 +112,7 @@ async function startRaid(){
  if(window.TowerboundReworkUI?.canStartGuildRaid&&!window.TowerboundReworkUI.canStartGuildRaid())throw new Error("Сначала заверши текущий бой или вернись с активной арены.");
  const info=await rpc('tb_guild_begin_raid');
  window.TowerboundSocial?.close?.();
- window.TowerboundReworkUI.startGuildRaid(info,async result=>{
+ window.TowerboundReworkUI.startGuildRaid({...info,boss:snapshot?.boss||{}},async result=>{
   try{
    const outcome=await rpc('tb_guild_finish_raid',{p_attempt_id:info.attempt_id,p_damage:result.damage,p_card_ids:result.cardIds});
    if(outcome?.killed){notify('Ваша попытка засчитана. Вы нанесли '+fmt(outcome?.damage||result.damage)+' урона. Босс гильдии повержен! Награды начислены.');if(cloud()?.refreshFromServer)await cloud().refreshFromServer();}
