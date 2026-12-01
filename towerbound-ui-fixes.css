@@ -75,7 +75,7 @@
 }
 
 /* Shop: the outer square is the frame; the inner image no longer shares its class. */
-#tbRpg .tb-shop-panel .tb-shop-item-art{
+#tbRpg .tb-shop-panel .tb-shop-item-art-frame{
   box-sizing:border-box!important;
   position:relative!important;
   display:grid!important;
@@ -85,7 +85,7 @@
   overflow:hidden!important;
   transform:none!important;
 }
-#tbRpg .tb-shop-panel .tb-shop-item-art>.tb-item-art-wrap{
+#tbRpg .tb-shop-panel .tb-shop-item-art-frame>.tb-item-art-wrap{
   box-sizing:border-box!important;
   position:relative!important;
   display:grid!important;
@@ -101,7 +101,7 @@
   overflow:hidden!important;
   transform:none!important;
 }
-#tbRpg .tb-shop-panel .tb-shop-item-art img.tb-shop-product-image{
+#tbRpg .tb-shop-panel .tb-shop-item-art-frame img.tb-shop-item-art{
   box-sizing:border-box!important;
   position:static!important;
   display:block!important;
@@ -120,13 +120,13 @@
   transform:none!important;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.42))!important;
 }
-#tbRpg .tb-shop-panel .tb-shop-item-art .tb-item-art-badge{z-index:2!important}
+#tbRpg .tb-shop-panel .tb-shop-item-art-frame .tb-item-art-badge{z-index:2!important}
 #tbRpg .tb-shop-panel .tb-shop-item{align-items:center!important}
 #tbRpg .tb-shop-panel .tb-shop-item-copy{align-self:center!important}
 @media(max-width:520px){
-  #tbRpg .tb-shop-panel .tb-shop-item-art{padding:2px!important}
-  #tbRpg .tb-shop-panel .tb-shop-item-art>.tb-item-art-wrap{width:100%!important;height:100%!important}
-  #tbRpg .tb-shop-panel .tb-shop-item-art img.tb-shop-product-image{object-fit:contain!important;object-position:center!important;padding:0!important}
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame{padding:2px!important}
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame>.tb-item-art-wrap{width:100%!important;height:100%!important}
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame img.tb-shop-item-art{object-fit:contain!important;object-position:center!important;padding:0!important}
 }
 
 /* Combat cards: keep each card illustration visible and centered in its own art window. */
