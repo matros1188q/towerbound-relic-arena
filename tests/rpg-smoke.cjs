@@ -356,6 +356,7 @@ const {chromium}=require('playwright');
   await page.locator('[data-shop-currency="diamond"]').click();
   assert.match(await page.locator('#tbRpg').innerText(),/Звезда судьбы/i,'current diamond-store pity item is visible');
   assert.match(await page.locator('#tbRpg').innerText(),/Алмазный резец/i,'current diamond-store socket item is visible');
+  await page.locator('[data-shop-close]').click();
   await page.locator('[data-action="bottom-profile"]').click();
   await page.locator('[data-action="bottom-account"]').click();
   await page.waitForSelector('.tb-systems');
