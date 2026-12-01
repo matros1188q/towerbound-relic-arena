@@ -47,6 +47,7 @@
   grid-area:actions!important;display:flex!important;align-items:center!important;
   justify-content:flex-end!important;gap:5px!important;margin:0!important;
 }
+#tbRpg .tb-v2[data-screen="battle"] #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions .tb-battle-map-btn{border-color:rgba(222,191,128,.78)!important;background:linear-gradient(145deg,#465b60,#14252a)!important;color:#f5e0b5!important;font-size:17px!important;}
 #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{
   display:grid!important;place-items:center!important;width:35px!important;height:33px!important;
   min-width:35px!important;min-height:33px!important;padding:0!important;
