@@ -407,7 +407,7 @@
  function ensureBottomNav(){
   const host=root.querySelector(".tb-v2");if(!host)return;
   let nav=document.getElementById("tbGlobalBottomNav");
-  if(!live()||["characters","death"].includes(screen)){nav?.remove();return;}
+  if(!live()||["characters","death","battle"].includes(screen)){nav?.remove();return;}
   if(!nav){
    nav=document.createElement("nav");nav.id="tbGlobalBottomNav";nav.className="tb-bottom-nav";nav.setAttribute("aria-label","Основная навигация");
    nav.addEventListener("click",event=>{
@@ -710,7 +710,7 @@ function beginStage(){
   if(hpPct<=30&&!battle.lowHpWarningLogged){battle.lowHpWarningLogged=true;logExpeditionEvent("Здоровье ниже 30% · "+Math.ceil(c.run.playerHp)+" / "+hp+" HP","#ff7777");}
   const hpWarningMarkup=hpPct<=30?'<div class="new-hero-warning '+(hpPct<=15?"critical":"") +'" role="status" aria-live="polite">'+(hpPct<=15?"⚠ КРИТИЧЕСКИ МАЛО ЗДОРОВЬЯ":"⚠ ЗДОРОВЬЕ НИЗКОЕ")+' · '+(healingPotionCount>0&&potionCooldown===0?"Зелье готово — используй его в свой ход":healingPotionCount>0?"Зелье на перезарядке · разыграй защиту":"Зелья нет · разыграй карты защиты")+'</div>':"";
   const relicMarkup=(c.relics||[]).map(id=>engine.RELICS_DATABASE?.[id]).filter(Boolean).map(relic=>'<span class="new-battle-relic" title="'+esc(relic.name+": "+relic.description)+'">'+esc(relic.icon||"✦")+'</span>').join("");
-  const potionMarkup=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0).map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><span>🧪</span><b>'+Number(item.quantity)+'</b></button>').join("");
+  const healingPotions=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0);\n  const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><span class="tb-potion-icon" aria-hidden="true">🧪</span><small>ЗЕЛЬЕ</small><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
   const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused?"disabled":"")+'>'+(battle.actor?.type==="player"?"ЗАВЕРШИТЬ ХОД":"ХОД ПРОТИВНИКА…")+'</button>';
   return '<div class="new-battle-wrap tb-arena'+(battle.fastBattle?" tb-fast-battle":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
    '<div class="new-battle-top"><span class="new-round-label">'+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+'РАУНД '+battle.round+' · ИНИЦИАТИВА</span><div class="new-battle-relics" aria-label="Активные реликвии">'+relicMarkup+'</div>'+
@@ -771,7 +771,7 @@ function beginStage(){
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
   if(t.dataset.navTab){activeNavSection=t.dataset.navTab;root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
-  if(t.dataset.battlePotion){try{const c=live();if(battle.actor?.type!=="player"||battle.paused)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");if(battle.trialObjective)battle.trialPotionUsed=true;engine.useHealingPotion(c.id,t.dataset.battlePotion);battle.potionUsedThisTurn=true;save();render();notify("Зелье использовано");}catch(error){notify(error.message);}return;}
+  if(t.dataset.battlePotion){try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,t.dataset.battlePotion);applyTreePotionHealing(c,beforeHp);battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;save();render();notify("Зелье использовано");}catch(error){notify(error.message||"Не удалось использовать зелье");}return;}
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
   if(t.hasAttribute("data-deck-viewer-close")){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();return;}
