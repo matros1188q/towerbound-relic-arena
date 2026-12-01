@@ -1466,7 +1466,8 @@ function beginStage(){
     '<section class="fix-char-section">' +
     '<div class="fix-char-title"><h1>Персонажи</h1><p>Твой путь в Башне начинается с аккаунта</p></div>' +
     (authenticated && chars.length ? 
-      '<div class="fix-char-grid">' + 
+      '<div class="tb-character-count">СОЗДАНО <b>' + chars.length + ' / ' + balance.account.max_characters + '</b> ГЕРОЕВ</div>' +
+      '<div class="fix-char-grid tb-character-roster">' + 
       chars.map(c => {
         const d = balance.classes.classes[c.classId];
         const chosen = c.id === selectedId;
@@ -1480,7 +1481,8 @@ function beginStage(){
           '</div>' +
           '<span class="fix-char-mark">' + (chosen ? "✓" : "") + '</span>' +
         '</button>';
-      }).join("") + 
+      }).join("") +
+      (chars.length < balance.account.max_characters ? '<button type="button" class="fix-char-card tb-character-create-slot" data-action="new"><span class="tb-character-slot-plus">+</span><strong>СОЗДАТЬ ГЕРОЯ</strong><small>Свободный слот ' + (chars.length + 1) + ' / ' + balance.account.max_characters + '</small></button>' : '') +
       '</div>' +
       '<div class="fix-char-actions">' +
         '<button data-action="play" class="fix-play-btn">ИГРАТЬ ЗА ' + esc(selected.name.toUpperCase()) + '</button>' +
