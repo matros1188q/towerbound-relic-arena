@@ -14,6 +14,10 @@ for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account
 }
 assert.ok(ui.includes('case "daily-chest":')&&ui.includes('engine.claimDailyChest(c.id)'),'daily chest claims rewards through the current game engine');
 assert.ok(ui.includes('case "skip-floors":showSkipFloorsModal();'),'skip floors opens its current confirmation flow');
+assert.ok(ui.includes('case "bottom-map":if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
+assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
+assert.ok(ui.includes('./assets/Castoms/image 2.jpeg')&&ui.includes('./assets/relics/heart.png')&&!ui.includes('./art-inbox/'),'shop artwork resolves only from current packaged assets');
+assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
 assert.ok(ui.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account preference checkboxes persist on change');
 assert.ok(ui.includes('case "bottom-profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the current full-screen stats view');
