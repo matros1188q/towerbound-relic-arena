@@ -286,6 +286,7 @@ const {chromium}=require('playwright');
   await page.waitForSelector('.tb-item-detail-overlay [data-equip="qa-weapon"]');
   await page.locator('.tb-item-detail-overlay [data-equip="qa-weapon"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].gear[0]?.id),'qa-weapon','manual equip still replaces the equipped weapon');
+  await page.locator('.tb-item-detail-close').click();
   await page.locator('#tbRpg .tb-profile .tb-profile-hub-links [data-tab="talents"]').click();
   const talentCanvas=page.locator('#talentTreeCanvas'),talentCanvasBox=await talentCanvas.boundingBox();
   await talentCanvas.click({position:{x:talentCanvasBox.width/2,y:talentCanvasBox.height/2}});
