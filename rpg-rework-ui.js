@@ -1896,7 +1896,7 @@ function enemyTurn(enemy){
    const nextCursor=nextIndex<0?queue.length:nextIndex;
    battle.enemyQueueState={indices:queue.map(candidate=>Number(candidate.index)).filter(Number.isFinite),cursor:nextCursor};
    if(battle.paused){save();return;}
-   if(nextIndex<0){battle.enemyQueueState=null;advanceToPlayerTurn();return;}
+   if(nextIndex<0){runEnemyTurnQueue(queue,queue.length,token);return;}
    save();render();
    scheduleEnemyTurnQueue(queue,nextIndex,token,500);
   }catch(error){recoverPlayerTurn(error);}
