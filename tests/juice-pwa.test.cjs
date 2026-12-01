@@ -39,6 +39,18 @@ assert(ui.includes('return NEW_ITEM_ART.healingScroll'), '50% healing scrolls mu
 assert(ui.includes('const SHOP_ITEM_DETAILS=Object.freeze({'), 'shop inventory items need explicit names and descriptions');
 assert(ui.includes('const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type]'), 'inventory must resolve purchased shop item metadata');
 assert(ui.includes('return catalog.name;'), 'inventory cards must display catalog names for purchased upgrades');
+const economy=JSON.parse(fs.readFileSync('configs/balance/economy.json','utf8'));
+const activeShopBlock=ui.match(/const SHOP_ACTIVE_IDS=new Set\\(\\[([\\s\\S]*?)\\]\\);/)?.[1];
+assert(activeShopBlock, 'shop must expose an explicit active product allowlist');
+const activeShopIds=[...activeShopBlock.matchAll(/"([^"]+)"/g)].map(match=>match[1]);
+for (const id of activeShopIds) {
+ const listed=economy.silver_store[id]!==undefined||economy.diamond_store[id]!==undefined||
+  [...(economy.silver_store.extra||[]),...(economy.diamond_store.extra||[])].some(item=>item.id===id);
+ assert(listed, 'active shop product must exist in the live economy: '+id);
+ assert(id.startsWith('heal_')||economy.consumables[id], 'active shop product must have a supported effect: '+id);
+ assert(ui.includes(id+':{name:'), 'active shop product must have a readable name and description: '+id);
+}
+
 
 
 
