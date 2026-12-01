@@ -793,7 +793,7 @@ function beginStage(){
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
-   case "bottom-map":screen="map";render();save();break;
+   case "bottom-map":if(battle){clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
@@ -2608,7 +2608,7 @@ function profileRelicShopMarkup(c){
  }
  function shopProductIconHtml(item){
   const custom=SHOP_PRODUCT_ART[item?.id];
-  return custom?customItemImageHtml(custom,"tb-shop-item-art",item):'<span class="tb-shop-art-fallback">✦</span>';
+  return custom?customItemImageHtml(custom,"tb-shop-product-image",item):'<span class="tb-shop-art-fallback">✦</span>';
  }
  function shopProductTag(id){
   if(id.startsWith("heal_"))return "ВОССТАНОВЛЕНИЕ";
