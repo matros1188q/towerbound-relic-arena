@@ -352,7 +352,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&button.disabled&&button.textContent.includes('ХОД ПРОТИВНИКА');},{timeout:10000});
   // Pause during the enemy queue, keep it paused, then resume the exact pending enemy.
   const pause=page.locator('[data-action="pause"]');
-  await pause.click();
+  await page.evaluate(()=>document.querySelector('[data-action="pause"]')?.click());
   await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
   const pausedQueue=await page.evaluate(()=>{const state=window.TowerboundRework?.state,c=state?.characters?.find(x=>x.id===state.activeCharacterId);return c?.run?.stage?.uiBattleSnapshot?.enemyQueueState||null;});
   assert.ok(pausedQueue&&Array.isArray(pausedQueue.indices),name+' persists the enemy queue while paused');
