@@ -27,7 +27,7 @@ assert.ok(ui.includes('case "bottom-profile":pendingBranchId=null;profileTab="st
 assert.ok(ui.includes('if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}')&&!ui.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'), 'specialization buttons preview first and cannot bypass the respec price');
 assert.ok(ui.includes('case "confirm-branch":')&&ui.includes('case "cancel-branch":'), 'specialization preview has explicit confirm and cancel actions');
 assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('./assets/Fon/image_25.jpeg'),'arena backgrounds resolve from the current chapter map');
-assert.ok(ui.includes('if(nextIndex<0){battle.enemyQueueState=null;advanceToPlayerTurn();return;}'),'enemy queue advances to player turn after the final living mob');
+assert.ok(ui.includes('if(nextIndex<0){runEnemyTurnQueue(queue,queue.length,token);return;}'),'the final living mob completes round-end effects before player input returns');
 const social=fs.readFileSync(path.join(root,'social-endgame.js'),'utf8');
 assert.ok(social.includes("e.target.closest('#socPanel [data-soc],#socPanel [data-tab],#socPanel [data-eg]')"),"social click delegation is scoped to the social panel");
 const progression=fs.readFileSync(path.join(root,'progression-24.js'),'utf8');
