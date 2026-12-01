@@ -1,0 +1,694 @@
+/*
+ * Towerbound Relic Arena — Premium Dark Fantasy UI
+ * Visual-only layer. Loaded after the active UI modules so it can unify their
+ * presentation without changing data attributes, event handlers or game state.
+ */
+:root {
+  --tb-df-bg: #080b0d;
+  --tb-df-panel: rgba(15, 20, 20, .94);
+  --tb-df-panel-soft: rgba(21, 27, 25, .92);
+  --tb-df-iron: #29312e;
+  --tb-df-line: rgba(190, 157, 98, .30);
+  --tb-df-line-strong: rgba(211, 176, 111, .62);
+  --tb-df-gold: #d7b574;
+  --tb-df-gold-bright: #f0d69b;
+  --tb-df-text: #eee8dc;
+  --tb-df-muted: #aaa99d;
+  --tb-df-emerald: #668f75;
+  --tb-df-crimson: #9e4b4d;
+  --tb-df-shadow: 0 18px 48px rgba(0,0,0,.42);
+}
+
+/* Application shell and type */
+#tbRpg .tb-v2 {
+  color: var(--tb-df-text) !important;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(119, 91, 48, .23), transparent 43%),
+    radial-gradient(ellipse at 100% 42%, rgba(43, 82, 61, .10), transparent 38%),
+    linear-gradient(155deg, #121715 0%, #0a0f10 48%, #080b0d 100%) !important;
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: #806b45 #0b1010;
+}
+#tbRpg .tb-v2 :where(h1,h2,h3,h4,.tb-brand-title,.tb-section-title) {
+  font-family: Cinzel, Georgia, serif;
+  color: #f0e2c4;
+  text-shadow: 0 2px 14px rgba(0,0,0,.48);
+}
+#tbRpg .tb-v2 :where(p,small,label) {
+  text-wrap: pretty;
+}
+#tbRpg .tb-v2 :where(button,input,select,textarea) {
+  font-family: Inter, system-ui, sans-serif;
+}
+#tbRpg .tb-v2 :where(button) {
+  border-color: var(--tb-df-line) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(42,49,43,.98), rgba(20,27,25,.98)) !important;
+  color: #eee6d6 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.055), 0 7px 20px rgba(0,0,0,.24);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+#tbRpg .tb-v2 :where(button:hover:not(:disabled)) {
+  border-color: var(--tb-df-line-strong) !important;
+  background: linear-gradient(180deg, rgba(65,70,53,.98), rgba(30,38,31,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 10px 24px rgba(0,0,0,.34);
+}
+#tbRpg .tb-v2 :where(button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) {
+  outline: 2px solid var(--tb-df-gold-bright);
+  outline-offset: 3px;
+}
+#tbRpg .tb-v2 :where(button:disabled) {
+  filter: grayscale(.28);
+  box-shadow: none;
+}
+#tbRpg .tb-v2 :where(.tb-primary,.primary,.fix-play-btn,.tb-tree-actions button:first-child) {
+  color: #1b1710 !important;
+  border-color: #e0c58d !important;
+  background: linear-gradient(135deg, #f1d89e 0%, #c39a56 53%, #8d6738 100%) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.5), 0 8px 26px rgba(142,100,43,.22);
+  font-weight: 800;
+}
+#tbRpg .tb-v2 :where(.tb-secondary,.danger) {
+  border-color: rgba(167,82,78,.48) !important;
+}
+
+/* Shared panels, cards and dividers */
+#tbRpg .tb-v2 :where(.panel,.tb-system-card,.tb-branch-panel,.tb-stat-grid>div,
+.tb-product,.tb-bag-item,.tb-gear-slot,.tb-relic-details,.tb-profile-content,
+.tb-seasonal-status,.tb-map-quick-panel,.tb-weekly-panel,.tb-achievements-panel) {
+  border-color: var(--tb-df-line) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 12px 30px rgba(0,0,0,.22);
+}
+#tbRpg .tb-v2 :where(.tb-system-card,.tb-branch-panel,.tb-stat-grid>div,.tb-product,
+.tb-bag-item,.tb-gear-slot,.tb-relic-details,.tb-seasonal-status) {
+  background-color: rgba(17,24,21,.90) !important;
+}
+#tbRpg .tb-v2 :where(.tb-eyebrow,.tb-header small,.tb-panel-label) {
+  color: var(--tb-df-gold) !important;
+  letter-spacing: .14em;
+}
+#tbRpg .tb-v2 :where(.sub,.tb-subline,.tb-profile-hub-copy small,.tb-system-card small) {
+  color: var(--tb-df-muted);
+}
+
+/* Brand header */
+#tbRpg .tb-v2 .tb-header {
+  position: relative;
+  padding: 11px 14px 13px !important;
+  margin: 0 auto 12px !important;
+  border-bottom: 1px solid rgba(198,164,103,.28);
+  background: linear-gradient(90deg, rgba(19,26,23,.94), rgba(13,18,17,.74));
+  box-shadow: 0 8px 22px rgba(0,0,0,.18);
+}
+#tbRpg .tb-v2 .tb-header:after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(225,193,132,.72), transparent);
+}
+#tbRpg .tb-v2 .tb-brand {
+  gap: 12px;
+}
+#tbRpg .tb-v2 .tb-brand .game-logo {
+  width: 42px !important;
+  height: 42px !important;
+  padding: 4px;
+  border: 1px solid rgba(213,181,116,.58);
+  border-radius: 9px;
+  background: radial-gradient(circle, #4a3b25, #121816 74%);
+  box-shadow: 0 0 22px rgba(183,139,65,.16);
+}
+#tbRpg .tb-v2 .tb-brand-title {
+  color: #f1dfba !important;
+  font-size: clamp(13px, 2vw, 18px);
+  letter-spacing: .11em;
+}
+
+/* Character selection: preserve all seven approved class portraits */
+#tbRpg .tb-v2 .fix-char-section {
+  max-width: 1180px;
+  margin: 14px auto 28px;
+  padding: clamp(14px, 2.8vw, 28px);
+  border: 1px solid var(--tb-df-line);
+  border-radius: 15px;
+  background:
+    linear-gradient(90deg, rgba(7,12,11,.96), rgba(8,13,12,.84) 56%, rgba(8,13,12,.62)),
+    url("./assets/ui/sections/profile-armored-knight.jpg") center 35%/cover;
+  box-shadow: var(--tb-df-shadow);
+}
+#tbRpg .tb-v2 .fix-char-title h1 {
+  margin: 0 0 5px;
+  color: var(--tb-df-gold-bright);
+}
+#tbRpg .tb-v2 .fix-char-title p {
+  color: #c1bdaf;
+}
+#tbRpg .tb-v2 .fix-char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+}
+#tbRpg .tb-v2 .fix-char-card {
+  position: relative;
+  min-width: 0;
+  min-height: 126px;
+  display: grid;
+  grid-template-columns: minmax(88px, 116px) minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px !important;
+  text-align: left;
+  border: 1px solid rgba(190,157,98,.32) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(115deg, rgba(30,38,32,.96), rgba(10,15,14,.96)) !important;
+}
+#tbRpg .tb-v2 .fix-char-card.selected {
+  border-color: var(--tb-df-gold-bright) !important;
+  box-shadow: 0 0 0 1px rgba(240,214,155,.32), 0 12px 28px rgba(0,0,0,.34);
+}
+#tbRpg .tb-v2 .fix-char-art {
+  display: grid;
+  place-items: center;
+  height: 108px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(210,176,112,.27);
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 70%, rgba(151,115,54,.22), rgba(8,13,12,.9) 72%);
+}
+#tbRpg .tb-v2 .fix-char-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center bottom;
+}
+#tbRpg .tb-v2 .fix-char-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#tbRpg .tb-v2 .fix-char-info strong {
+  color: #f0d59a;
+  font: 700 16px Cinzel, Georgia, serif;
+}
+#tbRpg .tb-v2 .fix-char-info span {
+  color: #e1d7c3;
+}
+#tbRpg .tb-v2 .fix-char-info small {
+  color: #aaa99d;
+  overflow-wrap: anywhere;
+}
+#tbRpg .tb-v2 .fix-char-mark {
+  color: var(--tb-df-gold-bright);
+  font-size: 19px;
+}
+#tbRpg .tb-v2 .fix-char-actions {
+  max-width: 440px;
+  margin: 16px auto 0;
+}
+#tbRpg .tb-v2 .tb-empty {
+  max-width: 520px;
+  margin: 22px auto;
+  padding: clamp(20px,4vw,36px);
+  border: 1px solid var(--tb-df-line);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(25,34,29,.97), rgba(9,14,13,.97));
+  box-shadow: var(--tb-df-shadow);
+}
+#tbRpg .tb-v2 .tb-empty-crest {
+  color: var(--tb-df-gold-bright);
+  text-shadow: 0 0 22px rgba(216,177,106,.32);
+}
+
+/* Hero profile and its six visual destinations */
+#tbRpg .tb-v2 .tb-profile {
+  border: 1px solid rgba(198,164,103,.25);
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(15,21,18,.96), rgba(7,12,11,.98));
+}
+#tbRpg .tb-v2 .tb-profile-hero {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--tb-df-line);
+  background:
+    linear-gradient(90deg, rgba(7,12,11,.97), rgba(8,13,12,.78) 58%, rgba(8,13,12,.56)),
+    url("./assets/ui/sections/profile-armored-knight.jpg") center 34%/cover;
+}
+#tbRpg .tb-v2 .tb-profile-hero-art {
+  background: radial-gradient(ellipse, rgba(194,154,83,.18), transparent 68%);
+}
+#tbRpg .tb-v2 .tb-profile-hero-art img {
+  object-fit: contain !important;
+  object-position: center bottom;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.50));
+}
+#tbRpg .tb-v2 .tb-profile-hero-info h1 {
+  color: #f2d89e;
+}
+#tbRpg .tb-v2 .tb-profile-power {
+  color: var(--tb-df-gold-bright) !important;
+}
+#tbRpg .tb-v2 .tb-profile-sections {
+  padding: 15px;
+  background: linear-gradient(180deg, rgba(12,18,16,.98), rgba(9,14,13,.94));
+}
+#tbRpg .tb-v2 .tb-profile-sections>header {
+  margin-bottom: 12px;
+}
+#tbRpg .tb-v2 .tb-profile-sections>header small {
+  color: var(--tb-df-gold);
+  letter-spacing: .16em;
+}
+#tbRpg .tb-v2 .tb-profile-sections>header h3 {
+  color: #e8d6b1;
+  letter-spacing: .12em;
+}
+#tbRpg .tb-v2 .tb-profile-hub-links {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card {
+  min-width: 0;
+  min-height: 104px !important;
+  grid-template-columns: 66px minmax(0,1fr) 18px !important;
+  gap: 10px !important;
+  border: 1px solid rgba(199,166,108,.38) !important;
+  border-radius: 10px !important;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 9px 22px rgba(0,0,0,.24);
+  transition: border-color .18s ease, transform .18s ease, filter .18s ease;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(1) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.79) 58%,rgba(7,12,10,.55)),url("./assets/ui/sections/profile-assassin-closeup.jpg") !important;
+  background-position: center 38% !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(2) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.78) 58%,rgba(7,12,10,.54)),url("./assets/ui/sections/talents-crystal-tree.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(3) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.78) 58%,rgba(7,12,10,.52)),url("./assets/ui/sections/card-library-floating-cards.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(4) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.79) 58%,rgba(7,12,10,.54)),url("./assets/ui/sections/collection-armor-set.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(5) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.79) 58%,rgba(7,12,10,.53)),url("./assets/ui/sections/forge-lava-hall.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card:nth-child(6) {
+  background-image: linear-gradient(90deg,rgba(5,10,9,.96),rgba(7,12,10,.79) 58%,rgba(7,12,10,.53)),url("./assets/ui/sections/merchant-emerald-coins.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-emoji {
+  min-height: 70px !important;
+  border: 1px solid rgba(210,176,112,.35) !important;
+  border-radius: 7px !important;
+  background: rgba(6,11,10,.60) !important;
+  color: #e5c88c;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-copy>b {
+  color: #f0d69b !important;
+  font: 700 12px/1.35 Cinzel, Georgia, serif !important;
+  letter-spacing: .075em;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-copy>small {
+  color: #d0c8b7 !important;
+  font-size: 10px !important;
+  line-height: 1.45;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-arrow {
+  color: var(--tb-df-gold-bright) !important;
+  font-size: 24px;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+#tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-subnav span {
+  padding: 3px 6px;
+  border: 1px solid rgba(213,181,116,.28);
+  border-radius: 5px;
+  color: #ded3bd;
+  background: rgba(5,10,9,.64);
+  font-size: 9px;
+}
+#tbRpg .tb-v2 .tb-profile-content {
+  min-width: 0;
+  padding: clamp(12px,2vw,20px) !important;
+  background-color: rgba(9,14,13,.96) !important;
+  background-size: cover;
+  background-position: center;
+  background-attachment: local;
+}
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-stat-grid) {
+  background-image: linear-gradient(180deg,rgba(7,12,11,.91),rgba(7,12,11,.97)),url("./assets/ui/sections/profile-crystal-corridor.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-gear-slot),
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-gear-grid) {
+  background-image: linear-gradient(180deg,rgba(7,12,11,.94),rgba(7,12,11,.98)),url("./assets/ui/sections/collection-armor-set.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-item-grid),
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-bag-items) {
+  background-image: linear-gradient(180deg,rgba(7,12,11,.92),rgba(7,12,11,.97)),url("./assets/ui/sections/inventory-adventurer-pack.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-skill-list),
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-deck-viewer-trigger) {
+  background-image: linear-gradient(180deg,rgba(7,12,11,.93),rgba(7,12,11,.98)),url("./assets/ui/sections/card-library-floating-cards.jpg") !important;
+}
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-relic-details) {
+  background-image: linear-gradient(180deg,rgba(7,12,11,.91),rgba(7,12,11,.97)),url("./assets/ui/sections/talents-crystal-tree.jpg") !important;
+}
+
+/* Tower and floor map */
+#tbRpg .tb-v2 .tb-map-screen {
+  border: 1px solid rgba(198,164,103,.24);
+  border-radius: 13px;
+  overflow: hidden;
+  background-color: #0a100f;
+  box-shadow: var(--tb-df-shadow);
+}
+#tbRpg .tb-v2 .tb-map-top {
+  border: 1px solid rgba(202,170,112,.20);
+  border-radius: 10px;
+  background: rgba(8,13,12,.80);
+  backdrop-filter: blur(9px);
+}
+#tbRpg .tb-v2 .tb-tower-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(211,176,111,.48);
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg,rgba(7,12,11,.96),rgba(8,13,12,.80) 54%,rgba(8,13,12,.44)),
+    url("./assets/ui/sections/community/tower-cathedral.webp") center 42%/cover !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.05);
+}
+#tbRpg .tb-v2 .tb-tower-hero-copy,
+#tbRpg .tb-v2 .tb-tower-hero-actions {
+  position: relative;
+  z-index: 1;
+}
+#tbRpg .tb-v2 .tb-tower-hero-copy>span {
+  color: #d9bd82 !important;
+  letter-spacing: .15em;
+}
+#tbRpg .tb-v2 .tb-tower-hero-copy>strong {
+  color: #f3dfb6;
+  font: 700 clamp(24px,4vw,36px) Cinzel, Georgia, serif;
+  text-shadow: 0 3px 18px #000;
+}
+#tbRpg .tb-v2 .tb-tower-progress {
+  overflow: hidden;
+  border: 1px solid rgba(220,190,135,.24);
+  background: rgba(0,0,0,.42);
+}
+#tbRpg .tb-v2 .tb-tower-progress i {
+  background: linear-gradient(90deg,#526f59,#b89a5c,#ead29b) !important;
+  box-shadow: 0 0 12px rgba(211,176,111,.36);
+}
+#tbRpg .tb-v2 .tb-map-quick-panel {
+  background: linear-gradient(145deg,rgba(22,31,26,.94),rgba(10,15,14,.94));
+  border: 1px solid var(--tb-df-line);
+  border-radius: 11px;
+}
+#tbRpg .tb-v2 .tb-route-node {
+  border-color: rgba(194,160,103,.28);
+  background: linear-gradient(160deg,rgba(37,44,37,.98),rgba(15,20,19,.98));
+  color: #eee5d3;
+}
+#tbRpg .tb-v2 .tb-route-node.node-boss {
+  background: linear-gradient(160deg,#512c2c,#1c1717);
+  border-color: rgba(190,88,79,.62);
+}
+#tbRpg .tb-v2 .tb-route-node.node-elite {
+  background: linear-gradient(160deg,#4b3b25,#211c14);
+  border-color: rgba(220,177,98,.62);
+}
+
+/* Character sub-screens: contextual art, without replacing item portraits */
+#tbRpg .tb-v2 .tb-profile-content :where(.tb-stat-grid>div,.tb-gear-slot,.tb-bag-item,.tb-product,.tb-relic-details) {
+  border-radius: 9px;
+  backdrop-filter: blur(5px);
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-gear-slot {
+  background: linear-gradient(145deg,rgba(36,43,35,.95),rgba(11,17,15,.97)) !important;
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-gear-slot img,
+#tbRpg .tb-v2 .tb-profile-content .tb-bag-item img,
+#tbRpg .tb-v2 .tb-profile-content .tb-product img {
+  object-fit: contain !important;
+  image-rendering: auto;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.38));
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-bag-item {
+  min-width: 0;
+  border: 1px solid rgba(190,157,98,.22) !important;
+  background: linear-gradient(120deg,rgba(31,39,32,.96),rgba(12,18,16,.97)) !important;
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-item-grid {
+  gap: 9px !important;
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-item-grid>* {
+  min-width: 0;
+  border-color: rgba(190,157,98,.30);
+  border-radius: 9px;
+  background: linear-gradient(145deg,rgba(37,43,35,.95),rgba(12,18,16,.98));
+}
+#tbRpg .tb-v2 .tb-profile-content :where(.tb-stat-grid>div) {
+  border-radius: 9px;
+  background: linear-gradient(145deg,rgba(35,42,34,.92),rgba(12,18,16,.94)) !important;
+}
+#tbRpg .tb-v2 .tb-profile-content :where(.tb-stat-grid b,.tb-product-price) {
+  color: var(--tb-df-gold-bright) !important;
+}
+
+/* Shop: the merchant artwork is a real header, not a decorative placeholder */
+#tbRpg .tb-shop-overlay {
+  background: rgba(3,6,6,.86) !important;
+  backdrop-filter: blur(10px);
+}
+#tbRpg .tb-shop-panel {
+  max-height: min(94dvh, 980px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(208,174,111,.58) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg,#141b17,#090e0d) !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,.72), inset 0 1px rgba(255,255,255,.06);
+}
+#tbRpg .tb-shop-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 118px;
+  padding: 18px !important;
+  border-bottom: 1px solid rgba(208,174,111,.38);
+  background:
+    linear-gradient(90deg,rgba(7,12,10,.97),rgba(8,13,11,.82) 52%,rgba(8,13,11,.30)),
+    url("./assets/ui/sections/merchant-emerald-coins.jpg") center 48%/cover !important;
+}
+#tbRpg .tb-shop-hero h2 {
+  color: #f0d59b !important;
+  font: 700 clamp(18px,3vw,26px) Cinzel, Georgia, serif;
+  letter-spacing: .08em;
+}
+#tbRpg .tb-shop-hero p {
+  color: #d2c8b5;
+}
+#tbRpg .tb-shop-wallet {
+  border: 1px solid rgba(208,174,111,.24);
+  border-radius: 8px;
+  background: linear-gradient(90deg,rgba(35,43,34,.94),rgba(13,19,17,.94)) !important;
+}
+#tbRpg .tb-shop-currencies button.active {
+  color: #1a160f !important;
+  border-color: #dfc58e !important;
+  background: linear-gradient(135deg,#f0d79f,#a98048) !important;
+}
+#tbRpg .tb-shop-content article,
+#tbRpg .tb-shop-content .tb-product,
+#tbRpg .tb-shop-content .tb-shop-product {
+  border-color: rgba(190,157,98,.30);
+  border-radius: 10px;
+  background: linear-gradient(145deg,rgba(36,44,35,.96),rgba(12,18,16,.98));
+}
+#tbRpg .tb-shop-footer {
+  color: #b7b09f;
+  border-top: 1px solid rgba(190,157,98,.22);
+}
+
+/* Craft and progression */
+#tbRpg .tb-v2 :where(.tb-craft-panel,.tb-workshop-panel,.tb-forge-panel) {
+  border: 1px solid var(--tb-df-line);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg,rgba(7,12,11,.91),rgba(7,12,11,.97)),
+    url("./assets/ui/sections/forge-workshop-wide.jpg") center/cover;
+}
+#tbRpg .tb-v2 :where(.tb-weekly-panel,.tb-achievements-panel) summary {
+  color: #e8d5ae;
+}
+#tbRpg .tb-v2 .tb-seasonal-status {
+  background: linear-gradient(120deg,rgba(34,45,36,.94),rgba(11,17,15,.96)) !important;
+}
+#tbRpg .tb-v2 .tb-system-row {
+  border-bottom-color: rgba(193,160,102,.18);
+}
+
+/* Battle palette only — all combat sizing and mechanics remain untouched */
+#tbRpg .tb-v2 .new-battle-wrap {
+  color: #efe7d8;
+  background-color: #090f0d !important;
+}
+#tbRpg .tb-v2 :where(.new-battle-top,.new-player-panel,.new-enemy-panel,.new-hand-panel,.new-combat-log) {
+  border-color: rgba(200,166,106,.30) !important;
+}
+#tbRpg .tb-v2 .new-deck-controls button,
+#tbRpg .tb-v2 .new-battle-actions button,
+#tbRpg .tb-v2 .new-end-turn {
+  border-color: rgba(205,171,111,.42) !important;
+  background: linear-gradient(180deg,rgba(42,49,40,.98),rgba(14,20,17,.98)) !important;
+  color: #eee3cd !important;
+}
+
+/* Social layer shares the same iron, leather and antique-gold language */
+#socPanel .tbg-shell {
+  color: #eee7d9;
+  background:
+    linear-gradient(180deg,rgba(8,13,12,.93),rgba(8,13,12,.98)),
+    url("./assets/ui/sections/community/friends-tavern.webp") center/cover;
+  border-color: rgba(196,162,103,.36) !important;
+}
+#socPanel .tbg-shell .tbg-card {
+  border-color: rgba(196,162,103,.25) !important;
+  background: linear-gradient(145deg,rgba(32,40,32,.94),rgba(11,17,15,.96)) !important;
+}
+#socPanel .tbg-shell .tbg-nav button.is-active,
+#socPanel .tbg-shell .tbg-nav .tbg-primary {
+  border-color: #d9bd82 !important;
+  background: linear-gradient(135deg,#846a40,#483a27) !important;
+  color: #fff0cf !important;
+}
+#socPanel .tbg-shell .tbg-metrics>div,
+#socPanel .tbg-shell .tbg-wallet>div {
+  background: rgba(7,12,10,.82) !important;
+  border: 1px solid rgba(196,162,103,.16);
+}
+
+/* Rewards, modal sheets and toast surfaces */
+#tbRpg :where(.tb-deck-viewer-overlay,.tb-card-inspect-overlay,.tb-loot-overlay,
+.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay) {
+  color: var(--tb-df-text);
+}
+#tbRpg .tb-v2 .tb-toast {
+  border: 1px solid rgba(222,190,132,.54);
+  border-radius: 9px;
+  background: linear-gradient(135deg,#dbc18e,#8e6d3e);
+  color: #17130e;
+  box-shadow: 0 12px 30px rgba(0,0,0,.42);
+}
+#tbRpg .tb-v2 .tb-bottom-nav {
+  border: 1px solid rgba(199,166,108,.36) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg,rgba(25,33,28,.97),rgba(7,12,11,.98)) !important;
+  box-shadow: 0 12px 36px rgba(0,0,0,.52), inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter: blur(18px);
+}
+#tbRpg .tb-v2 .tb-bottom-nav button {
+  min-width: 0;
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #aaa99d !important;
+  box-shadow: none;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button.active {
+  border-color: rgba(211,176,111,.32) !important;
+  background: linear-gradient(180deg,rgba(121,91,47,.32),rgba(41,35,23,.22)) !important;
+  color: #f0d69b !important;
+}
+
+/* Keep image intent intact: transparent hero/item renders stay contained;
+   environmental illustrations use cover only when used as section backdrops. */
+#tbRpg .tb-v2 :where(.tb-relic-icon,.tb-equipment-item-art,.tb-custom-item-art,.tb-skill-art,
+.fix-char-art img,.tb-profile-hero-art img) {
+  object-fit: contain !important;
+  object-position: center;
+}
+#tbRpg .tb-v2 :where(.tb-bag-item-art,.tb-product-icon,.tb-gear-slot-art) {
+  background: radial-gradient(ellipse,rgba(169,130,68,.14),rgba(7,12,10,.40) 72%);
+  border-radius: 8px;
+}
+#tbRpg .tb-v2 :where(.tb-bag-item-art img,.tb-product-icon img,.tb-gear-slot-art img) {
+  object-fit: contain !important;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.42));
+}
+
+/* Tablet and phone layout: no horizontal overflow or clipped card labels */
+@media (min-width: 760px) {
+  #tbRpg .tb-v2 .tb-profile-hub-links {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-width: 680px) {
+  #tbRpg .tb-v2 .tb-profile-hub-links {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-card {
+    min-height: 92px !important;
+    grid-template-columns: 58px minmax(0,1fr) 16px !important;
+    gap: 9px !important;
+    padding: 9px !important;
+  }
+  #tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-emoji {
+    min-height: 62px !important;
+  }
+  #tbRpg .tb-v2 .fix-char-card {
+    grid-template-columns: 88px minmax(0,1fr) 18px;
+    min-height: 112px;
+    gap: 9px;
+  }
+  #tbRpg .tb-v2 .fix-char-art {
+    height: 94px;
+  }
+  #tbRpg .tb-v2 .tb-shop-panel {
+    width: min(100%, 680px);
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 8px auto;
+  }
+  #tbRpg .tb-v2 .tb-profile-content {
+    padding: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  #tbRpg .tb-v2 .fix-char-card {
+    grid-template-columns: 74px minmax(0,1fr) 14px;
+    padding: 7px !important;
+  }
+  #tbRpg .tb-v2 .fix-char-art {
+    height: 84px;
+  }
+  #tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-copy>b {
+    font-size: 11px !important;
+  }
+  #tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-copy>small {
+    font-size: 9px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tbRpg .tb-v2 :where(button,.tb-profile-hub-card) {
+    transition: none !important;
+  }
+}
