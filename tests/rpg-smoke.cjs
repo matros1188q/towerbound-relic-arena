@@ -427,6 +427,8 @@ const {chromium}=require('playwright');
     window.saveTowerboundRework();
    });
   await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-action="bottom-map"]').click();
+  await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-map-screen',{state:'visible',timeout:5000});
   await page.evaluate(()=>{
    const engine=window.TowerboundRework;
    const beginStage=engine.beginStage.bind(engine);
