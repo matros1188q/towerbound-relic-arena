@@ -2,6 +2,8 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
+assert(ui.includes('tb-character-create-slot')&&ui.includes('СОЗДАТЬ ГЕРОЯ'),'character roster exposes a create slot while capacity remains');
+assert(ui.includes('chars.length < balance.account.max_characters'),'character roster hides the create slot only after reaching the six-character limit');
 const cacheVersion=sw.match(/const CACHE = 'towerbound-v(\d+)';/);assert(cacheVersion&&Number(cacheVersion[1])>=969,'service worker cache version must be present and current');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
