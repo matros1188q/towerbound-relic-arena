@@ -8,6 +8,6 @@
     "premium_hours": 24,
     "claim_once_per_account": true
   },
-  "max_characters": 5,
+  "max_characters": 6,
   "account_pvp_points": true
 }
