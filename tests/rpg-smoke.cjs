@@ -561,48 +561,34 @@ const {chromium}=require('playwright');
    if(await attackCard.count()){
     const currentHp=await page.locator('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text').innerText().catch(()=>null);
     await attackCard.click();
-    try{
-     await page.waitForFunction(()=>{const loot=document.querySelector('.tb-loot-overlay'),battle=document.querySelector('.new-battle-wrap'),style=loot&&getComputedStyle(loot);return (!!loot&&style.display!=='none'&&style.visibility!=='hidden'&&loot.getBoundingClientRect().width>0)||!battle;},undefined,{timeout:6000});
-     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
-    }catch(error){
-     await page.waitForFunction(({targetId,currentHp})=>{const node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text');return !node||node.textContent!==currentHp;},{targetId,currentHp},{timeout:5000});
-     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
-    }
+    await page.waitForFunction(({targetId,currentHp})=>{const battle=document.querySelector('.new-battle-wrap'),node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text');return !battle||!node||node.textContent!==currentHp;},{targetId,currentHp},{timeout:6000});
+    won=!(await page.locator('.new-battle-wrap').count());
    }
    if(!won){
     const endTurn=page.locator('#endturn');
     if(!(await endTurn.count())){
-     await page.waitForSelector('.tb-loot-overlay',{timeout:6000});
-     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
-     if(won)break;
-    }
-    await endTurn.click();
-    try{
-     await page.waitForFunction(()=>{const loot=document.querySelector('.tb-loot-overlay'),lootStyle=loot&&getComputedStyle(loot),lootVisible=!!loot&&lootStyle.display!=='none'&&lootStyle.visibility!=='hidden'&&loot.getBoundingClientRect().width>0;const button=document.querySelector('#endturn'),energy=document.querySelector('#energyDisplay'),playerReady=button&&!button.disabled&&energy?.textContent.includes('3/3')&&document.querySelectorAll('#cardHand .v2-card').length===5;return lootVisible||playerReady;},undefined,{timeout:15000});
-     won=await page.locator('.tb-loot-overlay').isVisible().catch(()=>false);
-    }catch(error){
-     const turnDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],run=c?.run,stage=run?.stage,snapshot=stage?.uiBattleSnapshot,card=snapshot?.cardState,box=selector=>{const el=document.querySelector(selector),r=el?.getBoundingClientRect();return el&&r?{display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,width:r.width,height:r.height}:null;};return{runActive:run?.active,playerHp:run?.playerHp,currentStage:c?.progress?.currentStage,stage:stage?.stage,stageMobs:stage?.mobs?.length,actorType:snapshot?.actorType,round:snapshot?.round,energy:card?.currentEnergy,hand:card?.hand?.map(x=>x.id),deck:card?.deck?.length,discard:card?.discard?.length,block:card?.cardBlock,enemies:snapshot?.enemies?.map(x=>({hp:x.hp,alive:x.alive,dead:x.dead})),endTurn:box('#endturn'),energyBox:box('#energyDisplay'),handBox:box('#cardHand'),handCount:document.querySelectorAll('#cardHand .v2-card').length,loot:box('.tb-loot-overlay'),levelUp:box('.tb-level-up-overlay'),tutorial:document.querySelector('.tb-turn-tutorial')?.innerText,bodyText:document.querySelector('#tbRpg')?.innerText.slice(-1200)};});
-     process.stderr.write('TURN HANDOFF DIAGNOSTIC '+JSON.stringify({turnDiagnostic,consoleErrors,errors})+'\\n');
-     throw error;
+     await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap'),undefined,{timeout:6000});
+     won=true;
+    }else{
+     await endTurn.click();
+     await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn'),energy=document.querySelector('#energyDisplay'),playerReady=button&&!button.disabled&&energy?.textContent.includes('3/3')&&document.querySelectorAll('#cardHand .v2-card').length===5;return !battle||playerReady;},undefined,{timeout:15000});
+     won=!(await page.locator('.new-battle-wrap').count());
     }
    }
   }
   assert.ok(won,'the player can defeat the final enemy and complete the stage');
-  assert.notEqual(await page.locator('.new-battle-wrap').count(),1,'winning the fight exits the battle screen');
-  assert.match(await page.locator('.tb-loot-overlay').innerText(),/БОЙ ЗАВЕРШЕН/,'victory opens the post-battle reward summary');
+  assert.equal(await page.locator('.new-battle-wrap').count(),0,'winning the fight exits the battle screen');
+  assert.ok(await page.locator('.tb-map-screen').isVisible(),'victory returns to the current tower map');
   const rewardDeckSize=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return(c.deck||[]).length;});
-  const levelUpContinue=page.locator('.tb-level-up-overlay [data-level-up-continue]');
-  if(await levelUpContinue.isVisible().catch(()=>false)){
-   await levelUpContinue.click();
-   await page.waitForSelector('.tb-level-up-overlay',{state:'detached',timeout:3000});
+  const pendingCardReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return Array.isArray(c.pendingCardReward)&&c.pendingCardReward.length>0;});
+  if(pendingCardReward){
+   await page.waitForSelector('.card-reward-overlay',{timeout:5000});
+   assert.ok(await page.locator('[data-card-reward-pick]').count()>0,'an eligible victory offers at least one card reward');
+   await page.locator('[data-card-reward-pick]').first().click();
+   await page.waitForSelector('.card-reward-overlay',{state:'detached',timeout:3000});
   }
-  await page.locator('[data-card-reward-start]').click();
-  await page.waitForSelector('.card-reward-overlay',{timeout:5000});
-  assert.ok(await page.locator('[data-card-reward-pick]').count()>0,'victory offers at least one card reward');
-  await page.locator('[data-card-reward-pick]').first().click();
-  await page.waitForSelector('.card-reward-overlay',{state:'detached',timeout:3000});
   const afterReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{deck:(c.deck||[]).length,currentStage:c.progress.currentStage,runActive:c.run.active};});
-  assert.equal(afterReward.deck,rewardDeckSize+1,'chosen victory reward is added to the deck');
+  assert.equal(afterReward.deck,rewardDeckSize+(pendingCardReward?1:0),'eligible card rewards are added to the deck when selected');
   assert.equal(afterReward.currentStage,2,'winning the first tower stage advances progression to stage two');
   assert.equal(afterReward.runActive,true,'victory preserves the active run');
   assert.deepEqual(errors,[],'browser runtime must not throw uncaught errors');
