@@ -2439,7 +2439,7 @@ function profileRelicShopMarkup(c){
     const delta=Number(nextStats[key]||0)-Number(currentStats[key]||0);
     if(!delta)return "";
     const percent=["crit","critDamage","evasion","dodge","attackSpeed","fireDamage","iceDamage","darkDamage"].includes(key);
-    const value=percent?Math.abs(delta).toFixed(1).replace(".0","")+"%":Math.round(Math.abs(delta));
+    const value=percent?(Math.abs(delta)*100).toFixed(1).replace(".0","")+"%":Math.round(Math.abs(delta));
     return '<span class="tb-gear-delta '+(delta>0?"is-up":"is-down")+'">'+esc(statLabels[key]||key)+' '+(delta>0?"+":"−")+value+'</span>';
    }).join("");
    return '<article class="tb-equipment-choice"><div class="tb-equipment-choice-art">'+inventoryIconHtml(item,true)+'</div><div class="tb-equipment-choice-copy"><b>'+esc(itemBagTitle(item))+'</b><small>'+esc(item.rarity)+' · ур. '+Number(item.itemLevel||1)+' · '+esc(item.slot||"экипировка")+'</small><div class="tb-equipment-choice-comparison">'+(current?(comparison||'<span class="tb-gear-delta is-even">Без изменения основных показателей</span>'):'<span class="tb-gear-delta is-new">Новый слот</span>')+'</div></div><button type="button" data-equip="'+esc(item.id)+'">НАДЕТЬ</button></article>';
