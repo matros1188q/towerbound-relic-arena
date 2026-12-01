@@ -1,0 +1,438 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const {chromium,firefox,webkit}=require('playwright');
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json; charset=utf-8','.woff2':'font/woff2'};
+function startServer(){
+ const server=http.createServer((req,res)=>{
+  try{
+   const url=new URL(req.url,'http://127.0.0.1');
+   const relative=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1));
+   const file=path.resolve(root,relative);
+   if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end('Forbidden');return;}
+   fs.readFile(file,(error,data)=>{
+    if(error){res.writeHead(404).end('Not found');return;}
+    res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
+   });
+  }catch{res.writeHead(400).end('Bad request');}
+ });
+ return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve(server)));
+}
+async function openTowerMap(page){
+ await page.evaluate(()=>{
+  if(document.querySelector('.tb-tower-map-overlay'))return;
+  const button=document.querySelector('[data-action="tower-map-focus"]');
+  if(!button)throw new Error('Tower map entry button is missing');
+  button.click();
+ });
+ await page.waitForFunction(()=>{
+  const overlay=document.querySelector('.tb-tower-map-overlay');
+  return !!overlay&&overlay.querySelectorAll('.tb-tower-floor-node').length===250;
+ },null,{timeout:15000});
+}
+async function closeTowerMap(page){
+ await page.evaluate(()=>document.querySelector('.tb-tower-map-overlay [data-action="tower-map-close"]')?.click());
+ await page.waitForFunction(()=>!document.querySelector('.tb-tower-map-overlay'),null,{timeout:10000});
+}
+async function selectTowerFloor(page,stage){
+ await page.evaluate(value=>{
+  const button=document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node[data-stage="'+value+'"]');
+  if(!button)throw new Error('Tower floor '+value+' is missing');
+  button.click();
+ },stage);
+ await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+}
+
+async function auditTextLayout(page,selector,label){
+ const issues=await page.evaluate(selector=>{const root=document.querySelector(selector);if(!root)return ['audit root missing: '+selector];
+  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0;};
+  const issues=[],textSelector='h1,h2,h3,h4,h5,p,span,b,strong,small,em,label,button,a,li,dt,dd,summary,output,figcaption';
+  for(const el of root.querySelectorAll(textSelector)){
+   if(!visible(el))continue;
+   const text=(el.innerText||el.textContent||'').trim(),s=getComputedStyle(el),r=el.getBoundingClientRect(),font=Math.max(7,parseFloat(s.fontSize)||12);
+   if(s.writingMode!=='horizontal-tb')issues.push('vertical writing mode: '+el.tagName+'.'+String(el.className).slice(0,45));
+   if(el.children.length===0&&text.length>=4&&r.width<font*1.25&&r.height>font*2.4)issues.push('narrow vertical text column: '+text.slice(0,35));
+  }
+  const cards=root.querySelectorAll('.tb-profile-hub-card,.tb-shop-item,.tbp-feature-card,.tb-paper-slot,.tbg-card,.soc-hub-card,.tb-system-row,.tb-achievement-row');
+  for(const card of cards){
+   const images=[...card.querySelectorAll('img')].filter(visible);
+   const texts=[...card.querySelectorAll(textSelector)].filter(el=>visible(el)&&el.children.length===0&&(el.innerText||el.textContent||'').trim().length>2);
+   for(const img of images){
+    if(getComputedStyle(img).position==='absolute')continue;
+    const a=img.getBoundingClientRect();
+    for(const el of texts){
+     if(el===img||img.contains(el)||el.contains(img))continue;
+     const b=el.getBoundingClientRect(),overlap=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+     if(overlap>Math.max(8,Math.min(a.width*a.height,b.width*b.height)*.015))issues.push('text overlaps image: '+(el.innerText||el.textContent||'').trim().slice(0,28));
+    }
+   }
+  }
+  return [...new Set(issues)].slice(0,30);
+ },selector);
+ assert.deepEqual(issues,[],label+' text orientation / image-overlap audit');
+}
+
+async function journey(type,name,viewport,url){
+ const browser=await type.launch({headless:true});
+ let context;
+ try{
+  const mobileEmulation=type===firefox?{}:{isMobile:viewport.width<500,hasTouch:viewport.width<500};
+  context=await browser.newContext({viewport,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
+  const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
+ page.on('dialog',dialog=>dialog.accept());
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
+ page.on('requestfailed',request=>{const url=request.url(),reason=request.failure()?.errorText;if(reason!=='net::ERR_ABORTED'&&reason!=='NS_BINDING_ABORTED'&&!url.includes('fonts.googleapis.com')&&!url.includes('fonts.gstatic.com')&&!url.includes('cdn.jsdelivr.net'))failed.push(url+': '+reason);});
+ await page.route('https://cdn.jsdelivr.net/**',route=>route.request().url().includes('/npm/@supabase/supabase-js@2')?route.fulfill({status:200,contentType:'application/javascript',body:'/* Browser QA auth adapter is installed by addInitScript. */'}):route.abort());
+ await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+ await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+  await page.addInitScript(()=>{
+   const qaAdapter={createClient:()=>{let listener=null;const readSession=()=>{try{return JSON.parse(localStorage.getItem('__tb_qa_auth_session')||'null');}catch(e){return null;}};
+    return{__tbQaStub:true,auth:{onAuthStateChange:cb=>{listener=cb;},getSession:async()=>({data:{session:readSession()},error:null}),
+     signInWithPassword:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}},
+     from:()=>{const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};return query;},
+     rpc:async()=>({data:{revision:1},error:null})};
+   }};
+   Object.freeze(qaAdapter);
+   Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});
+   window.__tbQaSupabaseStub=true;
+  });
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
+  try{await page.waitForSelector('#tbRpg .tb-v2',{timeout:15000});}
+  catch(error){const diagnostic=await page.evaluate(()=>({startupError:document.querySelector('[data-startup-error]')?.textContent||null,root:document.querySelector('#tbRpg')?.innerText?.slice(0,1200)||null,ready:!!window.TowerboundReworkReady,ui:!!window.TowerboundRework}));process.stderr.write('STARTUP DIAGNOSTIC '+name+' '+JSON.stringify({diagnostic,errors,consoleErrors,failed})+'\\n');throw error;}
+  await page.evaluate(()=>{localStorage.clear();document.querySelector('#titleScreen')?.classList.add('is-hidden');document.querySelector('#accountDialog')?.classList.remove('open');});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework);
+  await page.waitForSelector('#tbRpg .tb-login-gate');
+  await page.waitForFunction(()=>window.TowerboundCloud?.configured&&window.TowerboundCloud.status?.().text==='АККАУНТ · НУЖЕН ВХОД',{timeout:10000});
+  assert.equal(await page.evaluate(()=>window.TowerboundCloud?.client?.__tbQaStub===true),true,name+' uses the isolated browser auth adapter rather than the live Supabase CDN');
+  assert.equal(await page.locator('.tb-login-gate h2').innerText(),'Вход в игру',name+' starts with centered login gate');
+  await page.locator('#login').fill('BrowserQA');
+  await page.locator('#pass').fill('qa-password');
+  await page.locator('#rememberMe').check();
+  await page.locator('[data-action="empty-login"]').click();
+  try {
+   await page.waitForFunction(()=>window.TowerboundCloud?.signedIn || !!document.querySelector('.tb-login-message.is-error'),{timeout:12000});
+  } catch(error) {
+   const authDiagnostic=await page.evaluate(()=>({configured:window.TowerboundCloud?.configured,signedIn:window.TowerboundCloud?.signedIn,status:window.TowerboundCloud?.status?.(),message:document.querySelector('.tb-login-message')?.textContent,buttonDisabled:document.querySelector('[data-action="empty-login"]')?.disabled,lastAuth:window.__tbLastAuth,cloudError:document.querySelector('#tbCloudMessage')?.textContent}));
+   process.stderr.write('AUTH DIAGNOSTIC '+name+' '+JSON.stringify(authDiagnostic)+'\\n');
+   throw error;
+  }
+  const authState=await page.evaluate(()=>({signedIn:!!window.TowerboundCloud?.signedIn,configured:window.TowerboundCloud?.configured,status:window.TowerboundCloud?.status?.(),message:document.querySelector('.tb-login-message')?.textContent,lastAuth:window.__tbLastAuth,sessionStorage:localStorage.getItem('__tb_qa_auth_session'),cloudMessage:document.querySelector('#tbCloudMessage')?.textContent}));
+  assert.equal(authState.signedIn,true,name+' signs in through the browser auth adapter: '+JSON.stringify(authState));
+  await page.waitForFunction(()=>window.TowerboundCloud?.savesReady===true,{timeout:15000});
+  await page.waitForSelector('[data-action="new"]');
+  assert.equal(await page.locator('.tb-header .tb-account-button').count(),0,name+' has no redundant account button');
+  const logo=page.locator('.tb-brand img.game-logo');
+  assert.equal(await logo.count(),1,name+' character header shows the JPG TowerBound logo');
+  const logoLayout=await logo.evaluate(el=>({width:el.getBoundingClientRect().width,fit:getComputedStyle(el).objectFit,loaded:el.complete&&el.naturalWidth>0}));
+  assert.ok(logoLayout.width<=300.5,name+' logo respects its max width');
+  assert.equal(logoLayout.fit,'contain',name+' logo preserves aspect ratio');
+  assert.ok(logoLayout.loaded,name+' logo JPG loaded');
+  await page.locator('[data-action="new"]').first().click();
+  assert.equal(await page.locator('[data-class]').count(),7,name+' displays seven playable classes');
+  await page.locator('[data-class="assassin"]').click();
+  await page.locator('#name').fill('Cross QA');
+  await page.locator('[data-action="confirm-create"]').click();
+  await page.waitForFunction(()=>window.TowerboundRework?.state.characters.length===1);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tb-rpg-v2')).characters.length),1,name+' persists the new character');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#tbRpg .tb-v2');
+  assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
+  await page.locator('[data-action="play"]').click();
+  await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
+  assert.equal(await page.locator('.tb-tower-hero [data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
+   const mapLayout=await page.evaluate(()=>{
+    const toolbar=document.querySelector('.tb-tower-hero'),grid=document.querySelector('.tb-map-quick-panel'),nav=document.querySelector('.tb-bottom-nav');
+    return {toolbarBeforeGrid:!!toolbar&&!!grid&&!!(toolbar.compareDocumentPosition(grid)&Node.DOCUMENT_POSITION_FOLLOWING),
+     navButtons:nav?.querySelectorAll('button').length||0,navPointer:getComputedStyle(nav||document.body).pointerEvents,width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
+   });
+   assert.equal(mapLayout.toolbarBeforeGrid,true,name+' places the current Tower hero before map quick actions');
+   assert.equal(mapLayout.navButtons,6,name+' exposes the six primary bottom navigation tabs');
+   assert.equal(mapLayout.navPointer,'auto',name+' keeps bottom navigation clickable');
+   await openTowerMap(page);
+   await page.waitForSelector('.tb-tower-map-overlay');
+   assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
+   await closeTowerMap(page);
+   assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
+   assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
+   assert.match(await page.locator('.tb-weekly-panel summary').innerText(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
+   const weeklyFixture=await page.evaluate(()=>{
+    const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
+    state.account.weekly.progress[quest.metric]=quest.target;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:quest.id,silver,reward:quest.reward.silver||0};
+   });
+   await page.locator('.tb-weekly-panel summary').click();
+   await page.locator('[data-weekly-claim="'+weeklyFixture.id+'"]').click();
+   await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
+   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
+   assert.equal(await page.locator('.tb-achievements-panel').count(),1,name+' shows the achievement panel on the Tower map');
+   assert.equal(await page.locator('.tb-achievement-list .tb-achievement-row').count(),30,name+' lists all thirty achievements');
+   const achievementFixture=await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0],entry=window.TowerboundRework.balance.achievements.achievements[0];c.stats.stages_cleared=1;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:entry.id,silver,reward:entry.reward.silver||0};
+   });
+   await page.locator('.tb-achievements-panel summary').click();
+   await page.locator('[data-achievement-claim="'+achievementFixture.id+'"]').click();
+   await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].achievements.includes(id),achievementFixture.id,{timeout:5000});
+   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
+   await page.locator('[data-action="bottom-profile"]').click();
+   assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),10,name+' renders all ten current profile destinations');
+   for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
+    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
+    await tabButton.click({noWaitAfter:true});
+    if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
+    else if(tab==='talents'){try{await page.waitForFunction(()=>{const shell=document.querySelector('.tb-tree-shell'),c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!shell&&!!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>{const shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas'),rect=el=>{const r=el?.getBoundingClientRect();return r?{width:r.width,height:r.height,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}:null};return{screen:document.querySelector('.tb-v2')?.dataset.screen,treeShell:rect(shell),canvas:rect(canvas),canvasStyle:canvas?.getAttribute('style'),text:shell?.innerText?.slice(0,500),root:!!document.querySelector('#tbRpg')}});throw new Error(name+' talent tree canvas did not become visible: '+JSON.stringify(diagnostic)+'; '+error.message);}await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.locator('[data-action="tree-close"]').click();await page.waitForSelector('.tb-profile-hub');}
+    else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
+    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
+    if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
+   }
+   await page.locator('[data-action="bottom-progress"]').click();
+   await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
+   await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').click();
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
+   await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
+   await page.locator('[data-action="bottom-profile"]').click();
+   await page.locator('.tb-profile-hub [data-tab="craft"]').first().click();
+   await page.locator('[data-action="open-workshop"]').click();
+   await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),5,name+' Workshop has exactly five tabs');
+   await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');
+   await auditTextLayout(page,'#tbProgressionOverlay',name+' workshop');
+   await page.locator('#tbProgressionOverlay [data-tbp="language"]').click();
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.innerText.includes('Workshop'));
+   assert.match(await page.locator('#tbProgressionOverlay nav').innerText(),/Black Market/,name+' translates Workshop navigation');
+   await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Black Market/,name+' translates Black Market content');
+   await page.locator('#tbProgressionOverlay [data-tbp="language"]').click();
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.innerText.includes('Чёрный рынок'));
+   await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
+   await page.locator('[data-action="bottom-profile"]').click();
+   await page.locator('.tb-profile-hub [data-tab="gear"]').first().click();
+   const equipmentScreen=page.locator('.tb-equipment-screen');
+   assert.equal(await equipmentScreen.count(),1,name+' opens the current nine-slot equipment screen');
+   assert.equal(await equipmentScreen.locator('.tb-paper-slot').count(),9,name+' renders all nine equipment slots');
+   assert.equal(await equipmentScreen.locator('.tb-equipment-set-panel').count(),1,name+' renders specialization set progress and milestones');
+   assert.ok(await equipmentScreen.locator('.tb-equipment-heading').innerText().then(text=>text.includes('ЭКИПИРОВКА')),name+' labels the equipment screen clearly');
+   await equipmentScreen.locator('.tb-equipment-open-bag').click();
+   assert.equal(await page.locator('.tb-bag-tools').count(),1,name+' opens the dedicated backpack tools');
+   assert.equal(await page.locator('#socPanel').count(),0,name+' keeps equipment and backpack navigation isolated from social click handling');
+await page.locator('[data-action="bottom-progress"]').click();
+   await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
+   const progressLayout=await page.locator('#tbProgressionOverlay .tbp-content').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length}));
+   assert.equal(progressLayout.display,'block',name+' progression content is a full-width block');
+   assert.ok(progressLayout.width>Math.min(viewport.width*.75,900)&&progressLayout.height>150&&progressLayout.content>80,name+' progression content is visibly laid out: '+JSON.stringify(progressLayout));
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' progress navigation is isolated from the social overlay');
+   await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
+   await page.locator('[data-action="bottom-shop"]').click();
+   assert.equal(await page.locator('.tb-shop-overlay').count(),1,name+' opens the current shop overlay from bottom navigation');
+   const shopLayout=await page.locator('.tb-shop-panel').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length,products:el.querySelectorAll('.tb-shop-item').length}));
+   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');
+   await auditTextLayout(page,'.tb-shop-overlay',name+' shop');
+   assert.ok(shopLayout.width>viewport.width*.75&&shopLayout.height>180&&shopLayout.content>80,name+' shop content is visibly laid out: '+JSON.stringify(shopLayout));
+   assert.ok(shopLayout.products>0,name+' renders purchasable shop products');
+   await page.locator('[data-shop-close]').click();
+   await page.locator('[data-action="bottom-account"]').click();
+   assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');
+   await auditTextLayout(page,'.tb-account-settings',name+' account settings');
+   await page.locator('[data-action="bottom-map"]').click();
+   await page.waitForSelector('.tb-tower-hero');
+  // Exercise the map's dynamic antidote purchase button, not just its static handler.
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework?.state?.characters?.[0];
+   if(!c)throw new Error('Antidote QA character is missing');
+   c.progress.highestEver=13;c.progress.currentStage=1;c.run.active=true;c.run.stage=null;c.run.campStopsUsed=[13];
+   c.silver=100;c.bag=(c.bag||[]).filter(item=>item.type!=="antidote");
+   window.TowerboundReworkUI.showMap();
+  });
+  await openTowerMap(page);
+  await selectTowerFloor(page,13);
+  await closeTowerMap(page);
+  await page.locator('[data-action="buy-antidote"]').click();
+  await page.waitForFunction(()=>{
+   const c=window.TowerboundRework?.state?.characters?.[0];
+   return c?.silver===85&&(c.bag||[]).some(item=>item.type==="antidote"&&item.quantity===1);
+  },{timeout:5000});
+  const antidotePurchase=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{silver:c.silver,quantity:c.bag.filter(item=>item.type==="antidote").reduce((sum,item)=>sum+Number(item.quantity||0),0)};});
+  assert.deepEqual(antidotePurchase,{silver:85,quantity:1},name+' buys one antidote for exactly 15 silver');
+  await openTowerMap(page);
+   // Exercise all three camp services through the current full-screen tower map.
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework?.state?.characters?.[0];if(!c)throw new Error('Camp QA character is missing');
+    c.progress.highestEver=40;c.progress.currentStage=41;c.run.active=true;c.run.stage=null;c.run.campStopsUsed=[];c.run.playerHp=1;c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-rest-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await openTowerMap(page);
+   await selectTowerFloor(page,40);
+   await page.locator('.tb-camp-overlay [data-camp-rest]').click();
+   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.run?.campStopsUsed?.includes(40)&&c.run.playerHp>1;},{timeout:5000});
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0];c.progress.highestEver=50;c.progress.currentStage=51;c.run.campStopsUsed=[];c.run.playerHp=1;c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-forge-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await selectTowerFloor(page,50);
+   await page.locator('.tb-camp-overlay [data-camp-forge]').click();
+   await page.locator('.tb-camp-overlay [data-camp-upgrade]').first().click();
+   await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.[0]?.deck?.some(card=>card.instanceId==='camp-forge-strike'&&card.isUpgraded),{timeout:5000});
+   await page.evaluate(()=>{
+    const c=window.TowerboundRework.state.characters[0];c.progress.highestEver=60;c.progress.currentStage=61;c.run.campStopsUsed=[];c.silver=100;
+    c.deck=[{id:'strike',instanceId:'camp-remove-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+    window.TowerboundReworkUI.showMap();
+   });
+   await selectTowerFloor(page,60);
+   await page.locator('.tb-camp-overlay [data-camp-remove-open]').click();
+   await page.locator('.tb-camp-overlay [data-camp-remove]').first().click();
+   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.silver===50&&!c.deck.some(card=>card.instanceId==='camp-remove-strike')&&c.run.campStopsUsed.includes(60);},{timeout:5000});
+  await selectTowerFloor(page,1);
+  await closeTowerMap(page);
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0];
+   c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");
+   window.TowerboundReworkUI.showMap();
+   Math.random=()=>.5;
+  });
+  await page.locator('[data-action="start"]').click();
+  const starterDeckConfirm=page.locator('[data-starter-deck-confirm]');
+  await starterDeckConfirm.waitFor({state:'visible',timeout:5000});
+  await page.evaluate(()=>{const character=window.TowerboundRework?.state?.characters?.[0];if(!character?.run)throw new Error('QA character run was not found before starter deck confirmation');character.run.mapEvents={};});
+  await starterDeckConfirm.click();
+  await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
+  assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
+  // Reproduce a legacy save whose arena snapshot survived but whose card piles were lost.
+  await page.evaluate(()=>{
+   const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
+   if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
+   c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+   snapshot.cardState={deck:[],hand:[],discard:[],exhaustPile:[],currentEnergy:0,cardBlock:0,actorType:"player"};
+   localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
+  });
+  await page.reload();
+  await page.waitForSelector('.fix-char-grid [data-pick]',{timeout:15000});
+  assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns to character selection before exposing a saved battle');
+  await page.locator('.fix-char-actions [data-action="play"]').click();
+  await page.waitForSelector('[data-action="start"]',{timeout:10000});
+  await page.locator('[data-action="start"]').click();
+  await page.waitForSelector('.new-battle-wrap',{timeout:15000});
+  await page.waitForFunction(()=>document.querySelectorAll('#cardHand .v2-card').length===5&&document.querySelector('[data-action="end-turn"]')&&!document.querySelector('[data-action="end-turn"]').disabled,{timeout:10000});
+  assert.equal(await page.locator('#cardHand .v2-card').count(),5,name+' restores five playable cards when a legacy battle save has an empty hand');
+  assert.equal(await page.locator('[data-action="end-turn"]:disabled').count(),0,name+' restores player input for a legacy battle save');
+
+  // Keep the combat fixture alive across all three browsers: no lethal enemy damage or early poison victory.
+  await page.evaluate(()=>{
+   const character=window.TowerboundRework?.state?.characters?.find(item=>item.id===window.TowerboundRework.state.activeCharacterId),stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
+   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2)throw new Error('Combat fixture did not expose at least two live enemies');
+   for(const enemy of snapshot.enemies){
+    enemy.hp=100000;enemy.maxHp=Math.max(100000,Number(enemy.maxHp)||0);enemy.alive=true;enemy.dead=false;
+    for(const key of Object.keys(enemy))if(/^(damage|attackDamage|damagePerHit|power|dmg)$/i.test(key)&&Number.isFinite(Number(enemy[key])))enemy[key]=0;
+    if(enemy.intent&&typeof enemy.intent==='object')for(const key of Object.keys(enemy.intent))if(/damage|attack|power|dmg/i.test(key)&&Number.isFinite(Number(enemy.intent[key])))enemy.intent[key]=0;
+   }
+   for(const mob of stage.mobs||[]){mob.hp=100000;mob.maxHp=Math.max(100000,Number(mob.maxHp)||0);mob.alive=true;mob.dead=false;for(const key of Object.keys(mob))if(/^(damage|attackDamage|damagePerHit|power|dmg)$/i.test(key)&&Number.isFinite(Number(mob[key])))mob[key]=0;}
+  });
+  // Full-screen onboarding is intentionally disabled; it must never intercept combat input.
+  assert.equal(await page.locator('.tb-turn-tutorial').count(),0,name+' does not show a blocking battle tutorial');
+  assert.equal(await page.locator('.v2-card').count(),5,name+' draws five cards at the start of the turn');
+  const attack=page.locator('#cardHand .v2-card.attack:not([disabled])').first();
+  assert.ok(await attack.count(),name+' has a playable attack card');
+  await attack.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.new-hand-row .v2-card').length===4,{timeout:10000});
+  await page.locator('[data-action="end-turn"]').click();
+  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&button.disabled&&button.textContent.includes('ХОД ПРОТИВНИКА');},{timeout:10000});
+  // Pause during the enemy queue, keep it paused, then resume the exact pending enemy.
+  const pause=page.locator('[data-action="pause"]');
+  await page.evaluate(()=>document.querySelector('[data-action="pause"]')?.click());
+  await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
+  const pausedQueue=await page.evaluate(()=>{const state=window.TowerboundRework?.state,c=state?.characters?.find(x=>x.id===state.activeCharacterId);return c?.run?.stage?.uiBattleSnapshot?.enemyQueueState||null;});
+  assert.ok(pausedQueue&&Array.isArray(pausedQueue.indices),name+' persists the enemy queue while paused');
+  await page.waitForTimeout(650);
+  assert.ok((await pause.getAttribute('aria-label'))==='Продолжить бой',name+' remains paused without consuming the enemy queue');
+  await pause.click();
+  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.includes('ЗАВЕРШИТЬ ХОД');},{timeout:15000});
+  const savedBattleBeforeMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
+  await page.locator('[data-action="bottom-map"]').click();
+  await page.waitForSelector('.tb-tower-hero',{timeout:10000});
+  assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns from active combat to the map without auto-starting another arena');
+  const savedBattleOnMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
+  assert.deepEqual(savedBattleOnMap,savedBattleBeforeMap,name+' preserves the exact battle snapshot while viewing the map');
+  await page.locator('[data-action="start"]').click();
+  await page.waitForSelector('.new-battle-wrap',{timeout:10000});
+  const savedBattleAfterResume=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
+  assert.deepEqual(savedBattleAfterResume,savedBattleBeforeMap,name+' resumes the same battle rather than creating a fresh arena');
+  const combatBounds=await page.locator('.new-battle-wrap').evaluate(el=>{const r=el.getBoundingClientRect();return{bottom:r.bottom,height:r.height,viewport:innerHeight};});
+  assert.ok(combatBounds.height>0&&combatBounds.bottom<=combatBounds.viewport+2,name+' combat arena fits the viewport');
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  await page.screenshot({path:path.join(root,'card-combat-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true});
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  await page.screenshot({path:path.join(root,'artifacts','turn-based-end-turn-'+name.toLowerCase()+'-'+viewport.width+'.png'),fullPage:true});
+  const diagnostics=await page.evaluate(()=>({
+   width:document.documentElement.clientWidth,
+   scrollWidth:document.documentElement.scrollWidth,
+   classButtons:document.querySelectorAll('[data-class]').length,
+   ready:!!window.TowerboundRework,
+   mapVisible:!!document.querySelector('.tb-tower-floor-node')
+  }));
+  assert.equal(diagnostics.ready,true,name+' runtime initializes');
+  assert.ok(diagnostics.scrollWidth<=diagnostics.width+1,name+' has no horizontal page overflow at '+viewport.width+'px');
+  // Reproduce a persisted dead-target state, then reload and resume the same stage.
+  await page.evaluate(()=>{
+   const engine=window.TowerboundRework,character=engine.state.characters[0];character.run.mapEvents={};character.run.completedMapEvents=[];const stage=character.run.stage,snapshot=stage.uiBattleSnapshot;
+   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2)throw new Error('Combat snapshot was not persisted before reload');
+   snapshot.enemies[0].hp=0;snapshot.enemies[0].alive=false;snapshot.enemies[0].dead=true;
+   snapshot.targetIndex=0;stage.targetIndex=0;stage.enemyIndex=0;
+   localStorage.setItem('tb-rpg-v2',JSON.stringify(engine.state));
+   // Prevent the old pagehide autosave from overwriting the deliberately corrupted recovery fixture.
+   const nativeSetItem=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){if(key==="tb-rpg-v2")return;return nativeSetItem.call(this,key,value);};
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework);
+  // Startup may regenerate stage-one map events. Mark this fixture stage as already resolved so the recovery test reaches combat deterministically.
+  await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];c.run.mapEvents={};c.run.completedMapEvents=[1];localStorage.setItem('tb-rpg-v2',JSON.stringify(window.TowerboundRework.state));});
+  await page.locator('[data-action="play"]').click();
+  const levelUpContinue=page.locator('.tb-level-up-overlay [data-level-up-continue]');
+  if(await levelUpContinue.isVisible().catch(()=>false)){
+   await levelUpContinue.click();
+   await page.waitForSelector('.tb-level-up-overlay',{state:'detached',timeout:5000});
+  }
+  await page.locator('[data-action="start"]').click();
+  const recoveryDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],stage=c?.run?.stage;return{runActive:c?.run?.active,stage:stage?.stage,mobCount:stage?.mobs?.length,killed:stage?.killedIndices,target:stage?.targetIndex,enemy:stage?.enemyIndex,snapshotTarget:stage?.uiBattleSnapshot?.targetIndex,snapshotEnemies:stage?.uiBattleSnapshot?.enemies?.map(enemy=>({index:enemy.index,hp:enemy.hp,alive:enemy.alive,dead:enemy.dead})),overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.tb-turn-tutorial')].map(node=>node.className),endTurn:document.querySelector('[data-action="end-turn"]')?.outerHTML,actions:[...document.querySelectorAll('#tbRpg [data-action]')].map(node=>node.dataset.action).slice(0,40),text:document.querySelector('#tbRpg')?.innerText.slice(0,800)};});
+  process.stdout.write('RECOVERY DIAGNOSTIC '+name+' '+JSON.stringify(recoveryDiagnostic)+'\\n');
+  await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
+  const recovered=await page.evaluate(()=>({
+   target:document.querySelector('.new-enemy-item.selected')?.dataset.target,
+   killed:window.TowerboundRework.state.characters[0].run.stage?.killedIndices||[],
+   current:window.TowerboundRework.state.characters[0].run.stage?.targetIndex
+  }));
+
+  assert.ok(recovered.target&&recovered.target!=='0',name+' reload skips the defeated target and resumes on a living mob');
+  assert.ok(recovered.killed.includes(0),name+' reload records the previously defeated mob exactly once');
+  assert.equal(Number(recovered.target),recovered.current,name+' UI and persisted target remain synchronized after reload');
+  assert.deepEqual(errors,[],name+' has no uncaught browser errors');
+  assert.deepEqual(failed,[],name+' has no unexpected failed local/network requests');
+  process.stdout.write('PASS '+name+' '+viewport.width+'x'+viewport.height+' — boot → character create → save/reload → 250-stage map\n');
+ }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
+}
+(async()=>{
+ const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
+ try{
+  for(const [name,type] of [['Chromium',chromium],['Firefox',firefox],['WebKit',webkit]]){
+   await journey(type,name,{width:1280,height:900},url);
+   await journey(type,name,{width:390,height:844},url);
+   await journey(type,name,{width:430,height:932},url);
+  }
+  process.stdout.write('All nine RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
+ }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
+ finally{server.close();}
+})();

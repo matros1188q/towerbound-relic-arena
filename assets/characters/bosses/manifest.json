@@ -1,0 +1,117 @@
+{
+  "pack": "towerbound-png-art-v3",
+  "category": "bosses",
+  "format": "png",
+  "assets": [
+    {
+      "id": "mirror-executioner",
+      "name": "Зеркальный палач",
+      "filename": "mirror-executioner.png",
+      "relative_path": "assets/characters/bosses/mirror-executioner.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.mirror-executioner",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "ash-patriarch",
+      "name": "Пепельный патриарх",
+      "filename": "image_3.png",
+      "relative_path": "assets/characters/bosses/image_3.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.ash-patriarch",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "ice-abbot",
+      "name": "Ледяной аббат",
+      "filename": "image_4.png",
+      "relative_path": "assets/characters/bosses/image_4.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.ice-abbot",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "crimson-regent",
+      "name": "Багровый регент",
+      "filename": "image_11.png",
+      "relative_path": "assets/characters/bosses/image_11.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.crimson-regent",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "heart-of-tower",
+      "name": "Сердце Башни",
+      "filename": "image_12.png",
+      "relative_path": "assets/characters/bosses/image_12.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.heart-of-tower",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "abyss-queen",
+      "name": "Королева Бездны",
+      "filename": "abyss-queen.png",
+      "relative_path": "assets/characters/bosses/abyss-queen.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.abyss-queen",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "bone-colossus",
+      "name": "Костяной колосс",
+      "filename": "bone-colossus.png",
+      "relative_path": "assets/characters/bosses/bone-colossus.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.bone-colossus",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "root-titan",
+      "name": "Титан корней",
+      "filename": "root-titan.png",
+      "relative_path": "assets/characters/bosses/root-titan.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.root-titan",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "soul-devourer",
+      "name": "Пожиратель душ",
+      "filename": "soul-devourer.png",
+      "relative_path": "assets/characters/bosses/soul-devourer.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.soul-devourer",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "void-hunter-boss",
+      "name": "Охотник Бездны",
+      "filename": "void-hunter-boss.png",
+      "relative_path": "assets/characters/bosses/void-hunter-boss.png",
+      "image_format": "png",
+      "usage": "gameplay",
+      "exact_asset_id": "boss.void-hunter-boss",
+      "width": 1024,
+      "height": 1024
+    }
+  ]
+}
