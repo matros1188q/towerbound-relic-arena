@@ -1,4 +1,4 @@
-/* Towerbound — cinematic mobile battle UI.
+/* SLAY-THE-SPIRE MOBILE COMBAT COMPOSITION — Towerbound cinematic mobile battle UI.
    This stylesheet owns the complete battle composition. Combat markup and game logic stay untouched. */
 #tbRpg .tb-v2[data-screen="battle"]{
   position:fixed!important;inset:0!important;box-sizing:border-box!important;
