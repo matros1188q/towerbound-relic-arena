@@ -163,7 +163,8 @@
   if(type==="chisel"||value.includes("долото")||value.includes("socket chisel"))return CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.hammer;
   if(type==="enhancement_stone"||value.includes("камень усиления"))return enhancementStoneArtPath(item);
   if(type==="healing_potion"){
-   const fraction=Number(item?.healFraction)||0.35;
+   const fraction=Number(item?.healFraction);
+   if(!Number.isFinite(fraction)||fraction<=0)return NEW_ITEM_ART.healingPotion;
    if(fraction<=0.1)return NEW_ITEM_ART.smallHealingPotion;
    if(fraction<=0.25)return NEW_ITEM_ART.healingPotion;
    if(fraction<=0.35)return NEW_ITEM_ART.largeHealingPotion;
@@ -1322,7 +1323,8 @@ function beginStage(){
  };
  function itemTypeName(value){return itemTypeNames[value]||String(value||"Предмет").replace(/_/g," ");}
  function healingPotionName(item){
-  const fraction=Number(item?.healFraction)||0.35;
+  const fraction=Number(item?.healFraction);
+  if(!Number.isFinite(fraction)||fraction<=0)return "Зелье исцеления";
   if(fraction<=0.1)return "Малое зелье лечения";
   if(fraction<=0.25)return "Зелье лечения";
   if(fraction<=0.35)return "Большое зелье лечения";
