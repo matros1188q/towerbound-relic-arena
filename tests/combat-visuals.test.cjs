@@ -40,7 +40,7 @@ for(const [name,source,re] of [
 ['fresh turn moves innate cards into hand and applies the current card draw bonus',ui,/const innate=c\.deck\.filter\(card=>card\.innate\);[\s\S]*cardDrawBonus\(c\)/],
 ['resumed card battle clears the pending relic starting draw exactly once',ui,/if\(battle\.cardResume\)\{battle\.cardResume=false;battle\.relicStartingDraw=0;/],
 ['normal player turn resets energy and applies innate cards before bonus draws',ui,/else\{battle\.cardBlock=0;c\.currentEnergy=3;const innate=c\.deck\.filter\(card=>card\.innate\)/],
-['battle screen renders the active card hand from the live deck state',ui,/const handMarkup=renderHand\(\)[\s\S]*class="new-hand-row" id="cardHand"/],
+['battle screen renders the active card hand from the live deck state',ui,/const renderedHand=renderHand\\(\\);[\\s\\S]*?const handMarkup=renderedHand\\|\\|[\\s\\S]*class="new-hand-row" id="cardHand"/],
 ['battle screen renders energy, draw-pile and discard counters',ui,/id="energyDisplay"[\s\S]*id="deckCount"[\s\S]*id="discardCount"/],
 ['enemy intent previews the next action and its value',ui,/label:enemyIntentText\(preview\)/],
 ['battle screen renders selectable live enemy target cards',ui,/class="new-enemy-item[\s\S]*data-target="\x27\+targetIndex/],
