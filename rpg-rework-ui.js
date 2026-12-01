@@ -797,7 +797,7 @@ function beginStage(){
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
-   case "bottom-map":if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(battle.actor?.type==="enemy"&&battle.enemyQueueState)battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
+   case "bottom-map":if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
@@ -837,7 +837,7 @@ function beginStage(){
     if(c&&!c.run.active&&!c.run.stage){showStarterDeckModal();break;}
     if(c?.run?.bonusReward){showBonusRewardOverlay();break;}
     if(c?.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);break;}
-    if(battle&&battle.characterId===c.id){screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
+    if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
     if(c&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))){showMapEventOverlay();break;}
     beginStage();break;
    }
@@ -2553,49 +2553,49 @@ function profileRelicShopMarkup(c){
   "refine_10","refine_20","refine_guard","stone_cache","extra_socket","pity_token",
  ]);
  const SHOP_PRODUCT_ART=Object.freeze({
-  "xp_10":"./art-inbox/09-consumables/01-potions/C11_08_stimulant.png",
-  "xp_20":"./art-inbox/09-consumables/01-potions/C11_09_elixir.png",
-  "xp_50":"./art-inbox/09-consumables/01-potions/C11_10_rainbow_elixir.png",
-  "xp_100":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_09_magic_hourglass.png",
-  "heal_10":"./art-inbox/09-consumables/01-potions/C11_01_small_healing_potion.png",
-  "heal_25":"./art-inbox/09-consumables/01-potions/C11_02_healing_potion.png",
-  "heal_35":"./art-inbox/09-consumables/01-potions/C11_03_large_healing_potion.png",
-  "heal_50":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
-  "drop_20":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_15_star_fragment.png",
-  "drop_50":"./art-inbox/10-materials/06-documents/C21_12_star_chart.png",
-  "drop_75":"./art-inbox/10-materials/07-currency-treasures/C22_06_golden_chalice.png",
-  "drop_100":"./art-inbox/10-materials/04-keys-chests/C19_11_open_treasure_chest.png",
-  "repair_kit":"./art-inbox/08-equipment/01-weapons/C02_06_smith_s_hammer.png",
-  "silver_charm":"./art-inbox/08-equipment/05-jewelry/C09_07_amulet.png",
-  "potion_case":"./art-inbox/08-equipment/06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png",
-  "refine_10":"./art-inbox/10-materials/05-tools/C20_14_whetstone.png",
-  "refine_20":"./art-inbox/10-materials/03-crystals/C18_08_white_crystal.png",
-  "refine_guard":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
-  "stone_cache":"./art-inbox/10-materials/04-keys-chests/C19_10_golden_chest.png",
-  "extra_socket":"./art-inbox/10-materials/01-ores-gems/C15_14_diamond.png",
-  "pity_token":"./art-inbox/08-equipment/05-jewelry/C09_08_star_pendant.png",
-  "class_epic_assassin":"./art-inbox/08-equipment/01-weapons/C05_03_poison_dagger.png",
-  "class_epic_bishop":"./art-inbox/08-equipment/01-weapons/C04_07_healing_staff.png",
-  "class_epic_dragonkin":"./art-inbox/08-equipment/01-weapons/C01_09_flame_sword.png",
-  "class_epic_destroyer":"./art-inbox/08-equipment/01-weapons/C02_07_war_hammer.png",
-  "class_epic_elemental":"./art-inbox/08-equipment/01-weapons/C04_08_shadow_staff.png",
-  "class_epic_duelist":"./art-inbox/08-equipment/01-weapons/C01_07_rapier.png",
-  "class_epic_shaman":"./art-inbox/08-equipment/01-weapons/C04_13_green_grimoire.png",
-  "pvp_talent_reset":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_08_remove_curse_scroll.png",
-  "pvp_xp_potion":"./art-inbox/09-consumables/01-potions/C11_09_elixir.png",
-  "cosmetic_chest_weapon":"./art-inbox/10-materials/04-keys-chests/C19_10_golden_chest.png",
-  "cosmetic_chest_frame":"./art-inbox/10-materials/04-keys-chests/C19_10_golden_chest.png",
-  "cosmetic_chest_death":"./art-inbox/10-materials/04-keys-chests/C19_10_golden_chest.png",
-  "ashen_blade":"./art-inbox/08-equipment/01-weapons/C05_03_poison_dagger.png",
-  "frostbite":"./art-inbox/08-equipment/01-weapons/C01_09_flame_sword.png",
-  "starfall":"./art-inbox/08-equipment/01-weapons/C04_08_shadow_staff.png",
-  "rune_frame":"./art-inbox/08-equipment/03-headwear/C07_16_prism_circlet.png",
-  "obsidian_frame":"./art-inbox/08-equipment/03-headwear/C07_02_iron_helmet.png",
-  "starlight_frame":"./art-inbox/08-equipment/03-headwear/C07_08_crown.png",
-  "soul_embers":"./art-inbox/09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
-  "crystal_shatter":"./art-inbox/10-materials/03-crystals/C18_08_white_crystal.png",
-  "void_dissolve":"./art-inbox/10-materials/03-crystals/C18_09_rainbow_crystal.png"
- });;
+  "xp_10":"./assets/Castoms/image.jpeg",
+  "xp_20":"./assets/relics/oracle.png",
+  "xp_50":"./assets/relics/starfall.png",
+  "xp_100":"./assets/relics/echo.png",
+  "heal_10":"./assets/Castoms/image 2.jpeg",
+  "heal_25":"./assets/relics/heart.png",
+  "heal_35":"./assets/relics/phoenix.png",
+  "heal_50":"./assets/relics/laststand.png",
+  "drop_20":"./assets/Castoms/image 3.jpeg",
+  "drop_50":"./assets/relics/luckycoin.png",
+  "drop_75":"./assets/relics/moon.png",
+  "drop_100":"./assets/relics/meteor.png",
+  "repair_kit":"./assets/Castoms/image 22.jpeg",
+  "silver_charm":"./assets/Castoms/image 7.jpeg",
+  "potion_case":"./assets/Castoms/image 21.jpeg",
+  "refine_10":"./assets/relics/riftsigil.png",
+  "refine_20":"./assets/relics/stormglass.png",
+  "refine_guard":"./assets/Castoms/image 15.jpeg",
+  "stone_cache":"./assets/relics/rune.png",
+  "extra_socket":"./assets/Castoms/image 19.jpeg",
+  "pity_token":"./assets/Castoms/image 17.jpeg",
+  "class_epic_assassin":"./assets/relics/fang.png",
+  "class_epic_bishop":"./assets/relics/oracle.png",
+  "class_epic_dragonkin":"./assets/relics/ember.png",
+  "class_epic_destroyer":"./assets/relics/guardian.png",
+  "class_epic_elemental":"./assets/relics/void.png",
+  "class_epic_duelist":"./assets/relics/swift.png",
+  "class_epic_shaman":"./assets/relics/wildfire.png",
+  "pvp_talent_reset":"./assets/Castoms/image 16.jpeg",
+  "pvp_xp_potion":"./assets/Castoms/image 2.jpeg",
+  "cosmetic_chest_weapon":"./assets/relics/rune.png",
+  "cosmetic_chest_frame":"./assets/relics/crown.png",
+  "cosmetic_chest_death":"./assets/relics/phoenix.png",
+  "ashen_blade":"./assets/relics/fang.png",
+  "frostbite":"./assets/relics/frost.png",
+  "starfall":"./assets/relics/starfall.png",
+  "rune_frame":"./assets/relics/stormglass.png",
+  "obsidian_frame":"./assets/relics/guardian.png",
+  "starlight_frame":"./assets/relics/crown.png",
+  "soul_embers":"./assets/relics/ember.png",
+  "crystal_shatter":"./assets/relics/stormglass.png",
+  "void_dissolve":"./assets/relics/void.png"
+ });
 
  function cosmeticStoreMarkup(){
   const cfg=balance.cosmetics||{},chests=Array.isArray(cfg.chests)?cfg.chests:[],items=Array.isArray(cfg.items)?cfg.items:[],owned=engine.state.account?.cosmetics||[],active=engine.state.account?.activeCosmetics||{},diamonds=Number(engine.state.account?.diamonds)||0;
