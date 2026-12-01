@@ -71,8 +71,8 @@ assert.ok(ui.includes('progressionOverlay.hidden=true')&&ui.includes('document.g
 
 const equipmentMarkup=ui.slice(ui.indexOf('function equipmentCollectionMarkup(c)'),ui.indexOf('function cardMerchantPrice',ui.indexOf('function equipmentCollectionMarkup(c)')));
 assert.ok(equipmentMarkup.includes('slotPositions=[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3],[1,4],[3,4],[2,5]]'),'all nine equipment slots have explicit non-overlapping positions around the hero');
-assert.ok(equipmentMarkup.includes('data-slot-index="'+index+'"')&&equipmentMarkup.includes('data-item-select="'+esc(item.id)+'"'),'paper-doll slots preserve existing selection and action data attributes');
-assert.ok(equipmentMarkup.includes('data-equip="'+esc(item.id)+'"')&&equipmentMarkup.includes('data-unequip-slot='),'equipment candidates and unequip actions remain wired');
+assert.ok(equipmentMarkup.includes("data-slot-index=\"'+index+'\"")&&equipmentMarkup.includes("data-item-select=\"'+esc(item.id)+'\""),'paper-doll slots preserve existing selection and action data attributes');
+assert.ok(equipmentMarkup.includes("data-equip=\"'+esc(item.id)+'\"")&&equipmentMarkup.includes('data-unequip-slot='),'equipment candidates and unequip actions remain wired');
 assert.ok(css.includes('2026-12-01 · Character / equipment: explicit nine-slot orbit around a full-height hero'),'paper-doll layout redesign is present');
 assert.ok(css.includes('object-fit:contain!important;object-position:center bottom!important;transform:scale(1.08)!important'),'hero artwork remains fully visible without stretching');
 
