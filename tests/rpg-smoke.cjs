@@ -223,6 +223,15 @@ const {chromium}=require('playwright');
   await page.waitForSelector('#tbRpg .tb-v2');
   await page.locator('[data-action="play"]').click();
   assert.equal(await page.locator('.tb-map-node').count(),250,'all 250 map stages render');
+  const mapArtwork=await page.evaluate(async()=>{
+   const node=document.querySelector('.tb-map-screen'),css=node?getComputedStyle(node).backgroundImage:'';
+   const match=[...css.matchAll(/url\\(["']?([^"')]+)["']?\\)/g)].pop();
+   if(!match)return{url:'',width:0,height:0,background:css};
+   const image=new Image();image.src=match[1];
+   try{await image.decode();}catch(error){}
+   return{url:image.currentSrc||image.src,width:image.naturalWidth,height:image.naturalHeight,background:css};
+  });
+  assert.ok(mapArtwork.width>0&&mapArtwork.height>0,'active floor map background image loads successfully: '+JSON.stringify(mapArtwork));
   // Validate both supported iPhone portrait sizes on the map and its compact stage toolbar.
   for(const viewport of [{width:390,height:844},{width:430,height:932}]){
    await page.setViewportSize(viewport);
@@ -238,7 +247,14 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('.tb-profile-hub-subnav [data-tab]').count(),5,'profile hub exposes five contextual sub-sections');
    await page.locator('.tb-profile-hub-subnav [data-tab="stash"]').click();
    assert.equal(await page.locator('.tb-profile-hub-subnav [data-tab="stash"]').count(),1,'stash is accessible from the current equipment hub');
+   await page.evaluate(()=>{
+    const engine=window.TowerboundRework,beginStage=engine.beginStage.bind(engine);
+    window.__tbUnexpectedStageStarts=0;
+    engine.beginStage=(...args)=>{window.__tbUnexpectedStageStarts++;return beginStage(...args);};
+   });
    await page.locator('[data-action="bottom-map"]').click();
+   assert.equal(await page.evaluate(()=>window.__tbUnexpectedStageStarts),0,'returning from any profile sub-tab to the map must not auto-start an arena');
+   assert.equal(await page.locator('#tbRpg .tb-v2[data-screen="map"] .tb-map-screen').count(),1,'profile navigation returns to the actual floor map, not the battle screen');
    const chestBefore=await page.evaluate(()=>window.TowerboundRework.state.characters[0].dailyChest?.lastOpenedAt||0);
    assert.equal(await page.locator('[data-action="daily-chest"]').isEnabled(),true,'daily chest is available from the map quick actions');
    await page.locator('[data-action="daily-chest"]').click();
@@ -443,6 +459,18 @@ const {chromium}=require('playwright');
   const battleStartDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return{runActive:c?.run?.active,stage:c?.run?.stage?.stage,stageMobs:c?.run?.stage?.mobs?.length,mapEvents:c?.run?.mapEvents,completedMapEvents:c?.run?.completedMapEvents,overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.card-reward-overlay,.tb-turn-tutorial')].map(node=>node.className),battleWrap:!!document.querySelector('.new-battle-wrap'),text:document.querySelector('#tbRpg')?.innerText.slice(0,900)};});
   console.log('BATTLE START DIAGNOSTIC',JSON.stringify(battleStartDiagnostic));
   await page.waitForSelector('.new-battle-wrap',{timeout:5000});
+  const cardArtwork=await page.evaluate(async()=>{
+   const images=[...document.querySelectorAll('#cardHand .card-img-wrapper img.card-image')];
+   await Promise.race([Promise.all(images.map(image=>new Promise(resolve=>{
+    if(image.complete){resolve();return;}
+    image.addEventListener('load',resolve,{once:true});
+    image.addEventListener('error',resolve,{once:true});
+   }))),new Promise(resolve=>setTimeout(resolve,5000))]);
+   return images.map(image=>({src:image.currentSrc||image.src,width:image.naturalWidth,height:image.naturalHeight,objectFit:getComputedStyle(image).objectFit,display:getComputedStyle(image).display}));
+  });
+  assert.equal(cardArtwork.length,5,'five combat cards have individual artwork nodes');
+  assert.ok(cardArtwork.every(image=>image.width>0&&image.height>0),'all five combat card illustrations load successfully: '+JSON.stringify(cardArtwork));
+  assert.ok(cardArtwork.every(image=>image.objectFit==='contain'&&image.display!=='none'),'combat card illustrations are fully contained and visible: '+JSON.stringify(cardArtwork));
   // The QA fixture creates one deterministic enemy with enough HP to exercise multiple player/enemy turns before victory.
   const seededHp=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];c.run.playerHp=100000;window.saveTowerboundRework();return c.run.playerHp;});
   assert.equal(seededHp,100000,'smoke fixture retains the high-HP test seed');
