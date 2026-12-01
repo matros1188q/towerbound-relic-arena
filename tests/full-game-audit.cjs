@@ -117,7 +117,7 @@ for(const [classId,fileName] of Object.entries({assassin:'image-Photoroom.png',b
 }
 assert.ok(uiSource.includes('"crimson-regent":"bosses/image_11.png"'),'Crimson Regent uses a dedicated boss JPG portrait');
 assert.ok(uiSource.includes('function ensureBottomNav()'),'fixed bottom navigation is installed by the RPG UI');
-assert.ok(uiSource.includes('if(!live()||["characters","death","battle"].includes(screen)){nav?.remove();return;}')&&!uiSource.includes("tb-turn-tutorial"),'bottom navigation is hidden during combat; obsolete turn tutorial overlay is removed');
+assert.ok(uiSource.includes('if(!live()||host.dataset.screen==="battle"||["characters","death","battle"].includes(screen)){nav?.remove();return;}')&&!uiSource.includes("tb-turn-tutorial"),'bottom navigation is hidden during combat; obsolete turn tutorial overlay is removed');
 assert.ok(uiSource.includes('screen==="battle"?"КАРТА":"БОЙ / КАРТА"'),'map navigation is explicitly labelled as a return to the map during combat');
 for(const action of ['bottom-map','bottom-profile','bottom-progress','bottom-shop','bottom-account'])assert.ok(uiSource.includes('data-action="'+action+'"'),action+' navigation tab exists');
 assert.ok(uiSource.includes('data-action="bottom-progress"'),'progression remains available in the bottom navigation, outside the brand header');
