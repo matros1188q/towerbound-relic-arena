@@ -2698,7 +2698,6 @@ function profileRelicShopMarkup(c){
   if(!button||!root.contains(button)||button.disabled)return;
   queueMicrotask(()=>{if(engine?.state&&root.isConnected)save();});
  });
- root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input))return;try{const key=input.dataset.setting,value=key.startsWith("volume_")?Math.max(0,Math.min(1,Number(input.value)||0)):!!input.checked;engine.saveSettings({[key]:value});if(key.startsWith("volume_"))syncMusic();save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
  root.addEventListener("click",event=>{
   const target=event.target?.closest?.("[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
   if(!target)return;
@@ -2784,7 +2783,7 @@ function profileRelicShopMarkup(c){
    c.skillLoadout=next.filter(Boolean);save();render();return;
   }
   const field=event.target.closest("[data-setting]");if(!field||!live())return;
-  const key=field.dataset.setting,value=field.type==="checkbox"?field.checked:field.type==="number"?Math.max(1,Math.min(120,Number(field.value)||1)):field.type==="range"?Number(field.value):field.value;
+  const key=field.dataset.setting,value=field.type==="checkbox"?field.checked:key.startsWith("volume_")?Math.max(0,Math.min(1,Number(field.value)||0)):field.type==="number"?Math.max(1,Math.min(120,Number(field.value)||1)):field.type==="range"?Number(field.value):field.value;
   try{
    if(key==="difficulty"){engine.setDifficulty(live().id,value);notify("Сложность изменена");}
    else engine.saveSettings({[key]:value});
