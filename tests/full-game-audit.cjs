@@ -151,7 +151,7 @@ assert.ok(uiSource.includes('function syncMusic()')&&uiSource.includes('function
 assert.ok(uiSource.includes('prefs.music_enabled!==false')&&uiSource.includes('screen==="battle"?[73.42,110]:[55,82.41]'),'music switches between map ambience and battle ambience');
 assert.ok(uiSource.includes('toggle("music_enabled"')&&uiSource.includes('toggle("sound_enabled"')&&uiSource.includes("data-setting=\"'+key+'\""),'music and sound effects have independent settings');
 assert.ok(uiSource.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account setting toggles persist through the delegated change handler');
-assert.ok(uiSource.includes('case "bottom-profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the full-screen stats page');
+assert.ok(uiSource.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the full-screen stats page');
 assert.ok(uiSource.includes('case "daily-chest":')&&uiSource.includes('engine.claimDailyChest(c.id)'),'daily chest button claims and saves its reward');
 assert.ok(uiSource.includes('case "skip-floors":showSkipFloorsModal();'),'skip-floor control opens its confirmation workflow');
 assert.ok(uiSource.includes('function arenaBackgroundForStage(stage)')&&uiSource.includes('assets/Fon/image_25.jpeg'),'arena backgrounds use the current 18 chapter art set');
