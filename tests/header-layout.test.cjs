@@ -59,5 +59,5 @@ assert.ok(progression.includes("const bar=$('.tb-map-actions',r);"),'secret-room
 assert.match(ui,/const markup=screen===\"characters\"\?characterList\(\):screen===\"map\"\?mapScreen\(\):screen===\"profile\"\?profileScreen\(\):isBattle\?battleScreen\(\)/,'the active renderer routes battle state to the dedicated full-screen battle view');
 assert.doesNotMatch(ui,/root\.innerHTML='<div class="tb-v2">'\+header\(\)\+characterList\(\)/,'character selection does not render a duplicate header');
 assert.doesNotMatch(ui,/return header\(\)\+\x60<div class="v2-battle-wrap/,'battle screen relies on the single outer header, not a duplicate');
-assert.equal((ui.match(/return header\(/g)||[]).length,5,'five standard profile destinations render the compact header; stats and talents use dedicated full-screen layouts');
+assert.equal((ui.match(/return header\(/g)||[]).length,6,'six standard profile destinations render the compact header; stats and talents use dedicated full-screen layouts');
 console.log('Towerbound compact header and navigation checks passed.');
