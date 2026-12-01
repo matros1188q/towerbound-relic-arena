@@ -20,7 +20,7 @@ const brandHeader=ui.slice(ui.indexOf('function header(){'),ui.indexOf('function
 assert.doesNotMatch(brandHeader,/data-nav-tab="progress"|ПРОГРЕССИЯ/,'compact brand header contains no progression button');
 assert.ok(ui.includes('data-nav-tab="progress"'),'progression page remains accessible from the main navigation');
 assert.ok(ui.includes('case "bottom-progress":if(window.TowerboundProgression?.open)window.TowerboundProgression.open()')&&read('progression-24.js').includes('open:()=>{if(!overlay?.isConnected)inject();if(overlay?.isConnected){overlay.hidden=false;renderMetaProgress()}}'),'the current Progress navigation opens the meta-progression overlay directly');
-assert.match(ui,/case "bottom-progress":activeNavSection="progress";if\(window\.TowerboundProgression\?\.open\)/,'the current Progress navigation is wired to the progression module');
+assert.match(ui,/case "bottom-progress":if\(window\.TowerboundProgression\?\.open\)/,'the current Progress navigation is wired to the progression module');
 assert.match(ui,/case "bottom-progress":activeNavSection="progress";if\(window\.TowerboundProgression\?\.open\)/,'the active renderer keeps the current Progress navigation action');
 assert.match(css,/height:39px!important;min-height:39px!important;max-height:39px!important/,'header is the original 34px logo plus five pixels');
 assert.match(css,/flex-direction:row!important;align-items:center!important;justify-content:flex-start!important/,'header overrides legacy centered vertical layout');
