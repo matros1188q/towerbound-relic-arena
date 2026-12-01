@@ -3705,6 +3705,7 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 
 /* Popups are appended to <body>, so they must stack above #tbRpg (z-index:999999). */
 body>.tb-starter-deck-overlay,body>.tb-map-event-overlay,body>.tb-relic-reward-overlay,body>.tb-relic-acquired-overlay,body>.tb-ancient-awakening-overlay{z-index:1000010!important}
+body>.card-reward-overlay{z-index:1000005!important}
 body>.tb-level-up-overlay{z-index:1000020!important}
 body>.tb-deck-viewer-overlay{z-index:1000030!important}
 body>.tb-card-inspect-overlay{z-index:1000040!important}
@@ -4072,3 +4073,8 @@ body:has(#tbRpg .tb-shop-overlay){
  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{height:clamp(112px,16dvh,132px)!important;min-height:clamp(112px,16dvh,132px)!important;}
  #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card .card-img-wrapper{flex-basis:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;}
 }
+
+/* Team tactic badge on an enemy card */
+#tbRpg .new-enemy-tactic{display:block!important;margin:2px 3px;padding:2px 4px;border:1px solid rgba(255,210,122,.55);border-radius:6px;background:rgba(20,14,6,.82);color:#ffd27a;font-size:9px;line-height:1.2;text-align:center}
+#tbRpg .new-enemy-tactic small{display:block;color:#e8dcc4;font-size:8px}
+body>.card-reward-overlay .v2-card{padding-top:42px!important}
