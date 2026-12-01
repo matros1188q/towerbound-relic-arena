@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
-assert(sw.includes("const CACHE = 'towerbound-v960';"),'service worker cache version must advance with the update fix');
+assert(sw.includes("const CACHE = 'towerbound-v961';"),'service worker cache version must advance with the update fix');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
@@ -17,6 +17,7 @@ assert(versionedHandler.includes('caches.match(request)'),'offline fallback must
 assert(!versionedHandler.includes("unversioned.search = ''"),'versioned assets must never fall back to an older unversioned cache entry');
 const currentUiRef=html.match(/rpg-rework-ui\.js\?v=\d+/)?.[0];assert(currentUiRef,'app shell must version the current RPG UI script');
 assert(sw.includes("'./"+currentUiRef+"'"),'service worker must precache the exact current RPG UI script version');
+const currentCssRef=html.match(/styles\\.css\\?v=\\d+/)?.[0];assert(currentCssRef,'app shell must version the current stylesheet');assert(sw.includes("'./"+currentCssRef+"'"),'service worker must precache the exact current stylesheet version');
 assert(!sw.includes('ignoreSearch: true'),'service worker must never ignore asset version query strings');
 assert(sw.includes(".catch(() => Response.error())"),'missing offline assets must fail instead of returning the HTML app shell');assert.equal((sw.match(/caches\.match\('\.\/index\.html'\)/g)||[]).length,1,'only failed page navigations may fall back to the cached HTML shell');assert(!sw.includes(".catch(error => console.warn('Towerbound shell cache:'"),'a failed precache must abort service-worker installation and preserve the previous worker');console.log('Juice/PWA static integration checks passed');
 assert(!ui.includes('TowerboundSkipFloorsOpen'), 'skip floors must use one confirmation workflow, not competing inline/global handlers');
