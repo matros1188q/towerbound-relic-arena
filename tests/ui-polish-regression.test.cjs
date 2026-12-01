@@ -56,9 +56,9 @@ assert.ok(!progressionSource.includes('data-progress-tab="economy"')&&!progressi
 assert.ok(progressionSource.includes('function renderMetaProgress()'),'meta renderer');
 assert.ok(progressionSource.includes('function renderWorkshop()'),'workshop renderer');
 
-assert.ok(ui.includes('root.appendChild(nav)'),'shared navigation is mounted outside the screen stacking context');
+assert.ok(ui.includes('document.body.appendChild(nav)'),'shared navigation is mounted outside the game stacking context');
 assert.ok(css.includes('2026-12-01 · Tower map, remaining panels and persistent navigation'),'unified navigation and panel styling is present');
-assert.ok(css.includes('body.tb-tower-map-lock #tbRpg>.tb-bottom-nav'),'fullscreen tower map explicitly hides the shared navigation');
+assert.ok(css.includes('body.tb-tower-map-lock #tbGlobalBottomNav'),'fullscreen tower map explicitly hides the shared navigation');
 assert.ok(css.includes('#tbProgressionOverlay .tbp-modal{'),'progression modal has the unified responsive shell');
 assert.ok(css.includes('#socPanel .soc-window{'),'social modal has the unified responsive shell');
 assert.ok(ui.includes('routePoints.push')&&ui.includes('for(let index=0;index<250;index++)'),'all 250 tower floors retain the snake route');
@@ -66,3 +66,5 @@ assert.ok(ui.includes('routePoints.push')&&ui.includes('for(let index=0;index<25
 assert.ok(ui.includes('document.body.appendChild(nav)'),'shared navigation is mounted outside the game stacking context');
 assert.ok(ui.includes('const proxy=document.createElement("button")')&&ui.includes('proxy.click()'),'global navigation forwards actions through the existing game action handler');
 assert.ok(css.includes('#tbGlobalBottomNav{')&&css.includes('body:has(#tbRpg .tb-tower-map-overlay) #tbGlobalBottomNav'),'global dock is above modal panels and hidden only on the fullscreen tower map');
+
+assert.ok(ui.includes('progressionOverlay.hidden=true')&&ui.includes('document.getElementById("socPanel")?.remove()'),'switching global sections closes the previous full-screen panel');

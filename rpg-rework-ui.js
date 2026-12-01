@@ -413,6 +413,9 @@
    nav.addEventListener("click",event=>{
     const button=event.target.closest("[data-action]");if(!button)return;
     const action=button.dataset.action;activeNavSection=button.dataset.navTab||activeNavSection;
+    const progressionOverlay=document.getElementById("tbProgressionOverlay");if(progressionOverlay)progressionOverlay.hidden=true;
+    document.getElementById("socPanel")?.remove();root.querySelector(".tb-shop-overlay")?.remove();
+    document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");
     nav.querySelectorAll("[data-nav-tab]").forEach(item=>{const on=item===button;item.classList.toggle("active",on);item.setAttribute("aria-current",on?"page":"false");});
     const proxy=document.createElement("button");proxy.type="button";proxy.hidden=true;proxy.dataset.action=action;root.appendChild(proxy);proxy.click();proxy.remove();
    });
