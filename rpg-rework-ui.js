@@ -1285,6 +1285,25 @@ function beginStage(){
 
  function esc(value){return String(value===undefined||value===null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));}
  const itemTypeNames={antidote:"Противоядие",healing_potion:"Зелье исцеления",craft_material:"Ядро монстра · материал для крафта",enhancement_stone:"Камень усиления",refine_stone:"Камень заточки",chisel:"Долото для гнёзд",enchant_scroll:"Свиток зачарования",epic_chest:"Сундук эпического снаряжения",secret_chest:"Сундук тайной комнаты",secret_room_chest:"Сундук тайной комнаты",secret_cache:"Сундук тайной комнаты",treasure_chest:"Сундук с сокровищами",treasure_cache:"Сундук с сокровищами",stone_cache:"Сундук камней"};
+ const SHOP_ITEM_DETAILS=Object.freeze({
+  xp_10:{name:"Настой знания",description:"+10% к получаемому опыту на 60 минут."},
+  xp_20:{name:"Эликсир знания",description:"+20% к получаемому опыту на 60 минут."},
+  xp_50:{name:"Радужный эликсир опыта · III",description:"+50% к получаемому опыту на 60 минут."},
+  xp_100:{name:"Песочные часы опыта · IV",description:"Удваивают получаемый опыт на 60 минут."},
+  drop_20:{name:"Знак искателя",description:"+20% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_50:{name:"Звёздный компас",description:"+50% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_75:{name:"Чаша удачи",description:"+75% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_100:{name:"Сундук удачи",description:"Удваивает шанс добычи экипировки и трофеев на 60 минут."},
+  repair_kit:{name:"Набор полевого кузнеца",description:"Между боями восстанавливает 10% максимального здоровья."},
+  silver_charm:{name:"Амулет серебряной жилы",description:"+10% серебра за победы в течение 60 минут."},
+  potion_case:{name:"Пояс алхимика",description:"Навсегда увеличивает максимальный размер стопки лечебных зелий на 5."},
+  refine_10:{name:"Точильный камень · I",description:"+10 процентных пунктов к шансу заточки на 60 минут."},
+  refine_20:{name:"Кристалл мастерства",description:"+20 процентных пунктов к шансу заточки на 60 минут."},
+  refine_guard:{name:"Печать кузнеца",description:"Сохраняет уровень предмета при одной неудачной заточке."},
+  stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку."},
+  extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место."},
+  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной."}
+ });
  const itemTypeDescriptions={
   healing_potion:"В бою восстанавливает 35% максимального здоровья. Используй в свой ход или назначь зелье в пояс.",
   craft_material:"Ядро поверженных существ. Используется для ковки камней усиления и создания экипировки.",
@@ -1311,7 +1330,8 @@ function beginStage(){
  }
  function itemDisplayName(item){
   if(!item)return "Неизвестный предмет";
-  let name=String(item.name||item.title||(item.type==="healing_potion"?healingPotionName(item):itemTypeName(item.type))||"Неизвестный предмет").trim();
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  let name=String(item.name||item.title||catalog?.name||(item.type==="healing_potion"?healingPotionName(item):itemTypeName(item.type))||"Неизвестный предмет").trim();
   if(!name||/^(undefined|null)$/i.test(name))name=itemTypeName(item.type);
   const rarityPrefixes={"Обычная":["Обычный ","Обычная "],"Редкая":["Редкий ","Редкая "],"Эпическая":["Эпический ","Эпическая "],"Легендарная":["Легендарный ","Легендарная "],"Богоподобная":["Богоподобный ","Богоподобная "]};
   for(const prefix of rarityPrefixes[item.rarity]||[]){if(name.startsWith(prefix)){name=name.slice(prefix.length);break;}}
@@ -1321,6 +1341,8 @@ function beginStage(){
  function itemBagTitle(item){
   if(!item)return "Неизвестный предмет";
   if(item.type==="healing_potion")return item.name||item.title||healingPotionName(item);
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  if(catalog)return catalog.name;
   const equipment=item.type==="equipment"&&item.stats&&item.rarity;
   const slotNames={weapon:"Оружие",chest:"Нагрудник",head:"Шлем",legs:"Поножи",hands:"Перчатки",accessory:"Амулет",amulet:"Амулет",offhand:"Вторая рука",ring:"Кольцо",belt:"Пояс"};
   const rarity=String(item.rarity||"Обычная"),kind=equipment?(slotNames[item.slot]||"Экипировка"):(item.type==="enhancement_stone"?"Камень":itemTypeName(item.type));
@@ -1337,8 +1359,9 @@ function beginStage(){
    return "В бою восстанавливает "+percent+"% максимального здоровья. Используй в свой ход или назначь зелье в пояс.";
   }
   if(item.type==="enhancement_stone")return stoneDescription(item)||item.description||itemTypeDescriptions.enhancement_stone;
-  const description=String(item.description||"").trim();
-  return description||itemTypeDescriptions[item.type]||"Предмет из рюкзака. Нажми, чтобы посмотреть подробности.";
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  const description=String(item.description||catalog?.description||itemTypeDescriptions[item.type]||"").trim();
+  return description||"Предмет из рюкзака. Нажми, чтобы посмотреть подробности.";
  }
  function effectiveEquipmentStats(item){
   const stats={...(item?.stats||{})},multiplier=1+Math.max(0,Number(item?.refine)||0)*0.05;
