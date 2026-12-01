@@ -45,6 +45,36 @@ async function selectTowerFloor(page,stage){
  },stage);
  await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
 }
+
+async function auditTextLayout(page,selector,label){
+ const issues=await page.locator(selector).first().evaluate(root=>{
+  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0;};
+  const issues=[],textSelector='h1,h2,h3,h4,h5,p,span,b,strong,small,em,label,button,a,li,dt,dd,summary,output,figcaption';
+  for(const el of root.querySelectorAll(textSelector)){
+   if(!visible(el))continue;
+   const text=(el.innerText||el.textContent||'').trim(),s=getComputedStyle(el),r=el.getBoundingClientRect(),font=Math.max(7,parseFloat(s.fontSize)||12);
+   if(s.writingMode!=='horizontal-tb')issues.push('vertical writing mode: '+el.tagName+'.'+String(el.className).slice(0,45));
+   if(el.children.length===0&&text.length>=4&&r.width<font*1.25&&r.height>font*2.4)issues.push('narrow vertical text column: '+text.slice(0,35));
+  }
+  const cards=root.querySelectorAll('.tb-profile-hub-card,.tb-shop-item,.tbp-feature-card,.tb-paper-slot,.tbg-card,.soc-hub-card,.tb-system-row,.tb-achievement-row');
+  for(const card of cards){
+   const images=[...card.querySelectorAll('img')].filter(visible);
+   const texts=[...card.querySelectorAll(textSelector)].filter(el=>visible(el)&&el.children.length===0&&(el.innerText||el.textContent||'').trim().length>2);
+   for(const img of images){
+    if(getComputedStyle(img).position==='absolute')continue;
+    const a=img.getBoundingClientRect();
+    for(const el of texts){
+     if(el===img||img.contains(el)||el.contains(img))continue;
+     const b=el.getBoundingClientRect(),overlap=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+     if(overlap>Math.max(8,Math.min(a.width*a.height,b.width*b.height)*.015))issues.push('text overlaps image: '+(el.innerText||el.textContent||'').trim().slice(0,28));
+    }
+   }
+  }
+  return [...new Set(issues)].slice(0,30);
+ });
+ assert.deepEqual(issues,[],label+' text orientation / image-overlap audit');
+}
+
 async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
@@ -156,15 +186,15 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){await page.waitForSelector('#talentTreeCanvas');await page.locator('[data-action="tree-close"]').evaluate(button=>button.click());await page.waitForSelector('.tb-profile-hub');}
+    else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await page.locator('[data-action="tree-close"]').evaluate(button=>button.click());await page.waitForSelector('.tb-profile-hub');}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
-    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
+    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');\n    await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').click();
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
@@ -173,7 +203,7 @@ async function journey(type,name,viewport,url){
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),5,name+' Workshop has exactly five tabs');
    await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');
+   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');\n   await auditTextLayout(page,'#tbProgressionOverlay',name+' workshop');
    await page.locator('#tbProgressionOverlay [data-tbp="language"]').click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.innerText.includes('Workshop'));
    assert.match(await page.locator('#tbProgressionOverlay nav').innerText(),/Black Market/,name+' translates Workshop navigation');
@@ -204,12 +234,12 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.locator('[data-action="bottom-shop"]').click();
    assert.equal(await page.locator('.tb-shop-overlay').count(),1,name+' opens the current shop overlay from bottom navigation');
    const shopLayout=await page.locator('.tb-shop-panel').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length,products:el.querySelectorAll('.tb-shop-item').length}));
-   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');
+   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');\n   await auditTextLayout(page,'.tb-shop-overlay',name+' shop');
    assert.ok(shopLayout.width>viewport.width*.75&&shopLayout.height>180&&shopLayout.content>80,name+' shop content is visibly laid out: '+JSON.stringify(shopLayout));
    assert.ok(shopLayout.products>0,name+' renders purchasable shop products');
    await page.locator('[data-shop-close]').click();
    await page.locator('[data-action="bottom-account"]').click();
-   assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');
+   assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');\n   await auditTextLayout(page,'.tb-account-settings',name+' account settings');
    await page.locator('[data-action="bottom-map"]').click();
    await page.waitForSelector('.tb-tower-hero');
   // Exercise the map's dynamic antidote purchase button, not just its static handler.
@@ -256,11 +286,11 @@ await page.locator('[data-action="bottom-progress"]').click();
     c.deck=[{id:'strike',instanceId:'camp-remove-strike',type:'attack',cost:1,effects:{damage:6},description:'6 урона'}];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
     window.TowerboundReworkUI.showMap();
    });
-   await page.locator('.tb-tower-floor-node[data-stage="60"]').click();
+   await selectTowerFloor(page,60);
    await page.locator('.tb-camp-overlay [data-camp-remove-open]').click();
    await page.locator('.tb-camp-overlay [data-camp-remove]').first().click();
    await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return c?.silver===50&&!c.deck.some(card=>card.instanceId==='camp-remove-strike')&&c.run.campStopsUsed.includes(60);},{timeout:5000});
-  await page.locator('.tb-tower-floor-node[data-stage="1"]').click();
+  await selectTowerFloor(page,1);
   await closeTowerMap(page);
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0];
