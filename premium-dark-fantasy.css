@@ -2447,3 +2447,594 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
     padding: 5px 7px !important;
   }
 }
+
+
+/* SHOP AND WORKSHOP REFORGE · Stage 6
+   Uses existing SHOP_PRODUCT_ART, SHOP_PRODUCT_META and semantic craft-item art.
+   Purchase, equip, currency and craft handlers remain unchanged.
+*/
+#tbRpg .tb-shop-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  background: rgba(3,7,5,.88) !important;
+  backdrop-filter: blur(10px) !important;
+}
+#tbRpg .tb-shop-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(100%,1040px) !important;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(220,186,121,.58) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg,#17211a,#080e0b) !important;
+  box-shadow: 0 26px 90px rgba(0,0,0,.78),inset 0 1px rgba(255,255,255,.07) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero {
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex: 0 0 auto !important;
+  min-height: 124px !important;
+  padding: clamp(14px,3vw,22px) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(211,176,111,.42) !important;
+  background:
+    linear-gradient(90deg,rgba(4,9,7,.97),rgba(7,12,9,.78) 58%,rgba(7,12,9,.30)),
+    url("./assets/ui/sections/merchant-emerald-coins.jpg") center 48%/cover !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero>div {
+  min-width: 0 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero small {
+  color: #d6b77d !important;
+  font: 900 8px/1.3 Inter,system-ui,sans-serif !important;
+  letter-spacing: .16em !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero h2 {
+  margin: 5px 0 !important;
+  color: #f3dfb6 !important;
+  font: 700 clamp(20px,4vw,30px)/1.1 Cinzel,Georgia,serif !important;
+  letter-spacing: .08em !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero p {
+  margin: 0 !important;
+  color: #d2c8b7 !important;
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-hero>button {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(218,184,119,.56) !important;
+  border-radius: 8px !important;
+  background: rgba(5,10,8,.74) !important;
+  color: #f0dfc0 !important;
+  font-size: 21px !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-wallet {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 12px !important;
+  flex: 0 0 auto !important;
+  margin: 9px 10px 0 !important;
+  padding: 9px 11px !important;
+  border: 1px solid rgba(204,171,111,.30) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(90deg,rgba(42,49,37,.94),rgba(9,15,12,.94)) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-wallet>span {
+  color: #cbb98f !important;
+  font: 900 8px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .13em !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-wallet>b {
+  color: #f0d69b !important;
+  font: 800 14px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-currencies {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 7px !important;
+  flex: 0 0 auto !important;
+  margin: 8px 10px !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-currencies button {
+  min-width: 0 !important;
+  min-height: 38px !important;
+  padding: 7px 8px !important;
+  border: 1px solid rgba(198,164,103,.30) !important;
+  border-radius: 7px !important;
+  background: rgba(8,14,11,.88) !important;
+  color: #d5c6ab !important;
+  font: 900 8px/1.25 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-currencies button.active {
+  border-color: #e4c88f !important;
+  background: linear-gradient(135deg,#d9bd82,#88653b) !important;
+  color: #1b160d !important;
+  box-shadow: 0 0 0 1px rgba(240,214,155,.18),0 4px 14px rgba(0,0,0,.26) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 0 10px 12px !important;
+  overflow: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-color: #806b45 #0b1010 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group {
+  margin: 11px 0 15px !important;
+  padding: 10px !important;
+  border: 1px solid rgba(194,160,103,.22) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(155deg,rgba(24,33,26,.76),rgba(6,12,9,.78)) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid rgba(197,163,103,.22) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group-title {
+  display: grid !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group-title h3 {
+  margin: 0 !important;
+  color: #e9d5ad !important;
+  font: 700 12px/1.25 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group-title p {
+  margin: 0 !important;
+  color: #b7b09f !important;
+  font-size: 8px !important;
+  line-height: 1.35 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-group-heading>small {
+  flex: 0 0 auto !important;
+  padding: 4px 6px !important;
+  border: 1px solid rgba(208,174,111,.27) !important;
+  border-radius: 5px !important;
+  color: #d5bb86 !important;
+  font: 800 7px/1.1 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 8px !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item {
+  display: grid !important;
+  grid-template-columns: 58px minmax(0,1fr) !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas: "art copy" "art buy" !important;
+  align-items: center !important;
+  gap: 6px 8px !important;
+  min-width: 0 !important;
+  padding: 8px !important;
+  border: 1px solid rgba(196,162,103,.28) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(145deg,rgba(38,46,36,.96),rgba(7,13,10,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.04),0 5px 14px rgba(0,0,0,.25) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-art {
+  grid-area: art !important;
+  display: grid !important;
+  place-items: center !important;
+  align-self: stretch !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  height: 68px !important;
+  min-height: 68px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(210,176,112,.30) !important;
+  border-radius: 7px !important;
+  background: radial-gradient(ellipse,rgba(183,141,68,.22),rgba(5,10,8,.68) 75%) !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-art .tb-item-art-wrap,
+#tbRpg .tb-shop-panel .tb-shop-item-art img.tb-shop-item-art,
+#tbRpg .tb-shop-panel .tb-shop-item-art img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  filter: drop-shadow(0 4px 7px rgba(0,0,0,.48));
+}
+#tbRpg .tb-shop-panel .tb-shop-item-copy {
+  grid-area: copy !important;
+  align-self: end !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-title {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-title>b {
+  color: #f0dfc0 !important;
+  font: 700 9px/1.25 Cinzel,Georgia,serif !important;
+  overflow-wrap: anywhere !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-tag {
+  padding: 3px 4px !important;
+  border: 1px solid rgba(210,176,112,.22) !important;
+  border-radius: 4px !important;
+  color: #d7bc87 !important;
+  font: 800 6px/1.1 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-copy>p {
+  margin: 4px 0 0 !important;
+  color: #bcb4a2 !important;
+  font-size: 7.5px !important;
+  line-height: 1.3 !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-buy {
+  grid-area: buy !important;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 5px !important;
+  align-self: end !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-buy>strong {
+  color: #e5c88f !important;
+  font: 800 8px/1.2 Inter,system-ui,sans-serif !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-buy>button {
+  min-width: 0 !important;
+  min-height: 28px !important;
+  width: 100% !important;
+  padding: 5px !important;
+  border-color: rgba(218,184,119,.46) !important;
+  font: 900 7px/1.15 Inter,system-ui,sans-serif !important;
+  white-space: normal !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-item-buy>button:disabled {
+  opacity: .46 !important;
+}
+#tbRpg .tb-shop-panel .tb-cosmetic-store {
+  margin: 12px 0 4px !important;
+  border-color: rgba(201,167,105,.34) !important;
+  background:
+    linear-gradient(145deg,rgba(7,12,10,.91),rgba(7,12,10,.80)),
+    url("./assets/ui/sections/reward-treasure-chest.jpg") center/cover !important;
+}
+#tbRpg .tb-shop-panel .tb-cosmetic-heading h3,
+#tbRpg .tb-shop-panel .tb-cosmetic-collection h4 {
+  color: #ecd8b1 !important;
+  font: 700 12px/1.25 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-shop-panel .tb-cosmetic-chest,
+#tbRpg .tb-shop-panel .tb-cosmetic-owned {
+  border-color: rgba(198,164,103,.26) !important;
+  border-radius: 8px !important;
+  background: rgba(5,10,8,.68) !important;
+}
+#tbRpg .tb-shop-panel .tb-cosmetic-art {
+  border: 1px solid rgba(202,169,109,.26) !important;
+  background: radial-gradient(ellipse,rgba(190,148,74,.18),transparent 74%) !important;
+}
+#tbRpg .tb-shop-panel .tb-cosmetic-art img {
+  object-fit: contain !important;
+}
+#tbRpg .tb-shop-panel .tb-shop-footer {
+  flex: 0 0 auto !important;
+  padding: 9px 12px max(9px,env(safe-area-inset-bottom)) !important;
+  border-top: 1px solid rgba(194,160,103,.24) !important;
+  background: rgba(5,10,8,.94) !important;
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+
+/* Merchant of cards: the same product language with actual deck art */
+#tbRpg .tb-v2 .tb-card-merchant-rebuild {
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin: 0 auto !important;
+  padding: 12px !important;
+  border: 1px solid rgba(201,167,105,.34) !important;
+  border-radius: 10px !important;
+  background:
+    linear-gradient(180deg,rgba(5,10,8,.90),rgba(5,10,8,.97)),
+    url("./assets/ui/sections/merchant-emerald-coins.jpg") center/cover !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 84px !important;
+  margin: -12px -12px 12px !important;
+  padding: 14px !important;
+  border-bottom: 1px solid rgba(201,167,105,.30) !important;
+  background: linear-gradient(90deg,rgba(5,10,8,.96),rgba(5,10,8,.68)) !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header small {
+  color: #d5b77d !important;
+  font: 900 8px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .14em !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header h3 {
+  margin: 4px 0 !important;
+  color: #f0d9aa !important;
+  font: 700 14px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header p {
+  margin: 0 !important;
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+  line-height: 1.35 !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header>strong {
+  flex: 0 0 auto !important;
+  color: #efcf8e !important;
+  font: 800 15px/1.1 Cinzel,Georgia,serif !important;
+  text-align: right !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-rebuild>header>strong>small {
+  display: block !important;
+  margin-top: 3px !important;
+  color: #bdb4a2 !important;
+  font-size: 6px !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-item {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0,1fr) !important;
+  grid-template-rows: auto 1fr auto !important;
+  grid-template-areas: "art copy" "art copy" "buy buy" !important;
+  align-items: start !important;
+  gap: 6px 8px !important;
+  min-width: 0 !important;
+  padding: 8px !important;
+  border: 1px solid rgba(196,162,103,.26) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(145deg,rgba(38,46,36,.95),rgba(7,13,10,.98)) !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-art {
+  grid-area: art !important;
+  width: 56px !important;
+  height: 76px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(202,169,109,.24) !important;
+  border-radius: 6px !important;
+  background: radial-gradient(ellipse,rgba(180,137,69,.20),rgba(5,10,8,.65)) !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-copy {
+  grid-area: copy !important;
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-copy>b {
+  color: #efe0c4 !important;
+  font: 700 9px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-copy>small {
+  display: block !important;
+  margin-top: 3px !important;
+  color: #d0b77f !important;
+  font: 800 7px/1.2 Inter,system-ui,sans-serif !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-copy>p {
+  margin: 5px 0 0 !important;
+  color: #bdb4a2 !important;
+  font-size: 8px !important;
+  line-height: 1.3 !important;
+}
+#tbRpg .tb-v2 .tb-card-merchant-item>button {
+  grid-area: buy !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 32px !important;
+  padding: 6px !important;
+  font-size: 7px !important;
+}
+
+/* Crafting: the forge illustration, actual material items and clear combine actions */
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-craft-rebuild) {
+  background:
+    linear-gradient(180deg,rgba(6,11,9,.90),rgba(6,11,9,.97)),
+    url("./assets/ui/sections/forge-workshop-wide.jpg") center/cover !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+}
+#tbRpg .tb-v2 .tb-craft-main-card {
+  grid-column: 1/-1 !important;
+  min-width: 0 !important;
+  min-height: 142px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(220,150,81,.50) !important;
+  border-radius: 10px !important;
+  background:
+    linear-gradient(100deg,rgba(8,12,9,.94),rgba(8,12,9,.60)),
+    url("./assets/ui/sections/forge-blacksmith.jpg") center 42%/cover !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.05);
+}
+#tbRpg .tb-v2 .tb-craft-main-card h3 {
+  margin: 0 0 10px !important;
+  color: #f0d6a0 !important;
+  font: 700 18px/1.2 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2 .tb-craft-main-card .tb-craft-material-count {
+  margin: 0 !important;
+  color: #e0d1b3 !important;
+  font-size: 10px !important;
+}
+#tbRpg .tb-v2 .tb-craft-main-card .tb-forge-button {
+  min-height: 39px !important;
+  margin-top: 10px !important;
+  padding: 8px 13px !important;
+  border: 1px solid rgba(238,178,104,.70) !important;
+  border-radius: 7px !important;
+  background:
+    linear-gradient(90deg,rgba(70,34,17,.92),rgba(49,27,17,.92)),
+    url("./assets/ui/sections/forge-glowing-ingot.jpg") center/cover !important;
+  color: #f3dfbd !important;
+  font: 900 8px/1.2 Inter,system-ui,sans-serif !important;
+  letter-spacing: .08em !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild>.tb-system-card {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 1px solid rgba(203,169,109,.32) !important;
+  border-radius: 9px !important;
+  background:
+    linear-gradient(145deg,rgba(8,13,10,.88),rgba(8,13,10,.94)),
+    url("./assets/ui/sections/forge-lava-hall.jpg") center/cover !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild>.tb-system-card h3 {
+  margin: 0 0 9px !important;
+  color: #ead5ac !important;
+  font: 700 11px/1.25 Cinzel,Georgia,serif !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0,1fr) auto !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  padding: 8px !important;
+  border: 1px solid rgba(196,162,103,.20) !important;
+  border-radius: 7px !important;
+  background: rgba(4,9,7,.56) !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row .tb-craft-resource-art {
+  grid-column: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row>div {
+  min-width: 0 !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row>div>b {
+  color: #e7d8bd !important;
+  font-size: 8px !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row>div>small {
+  color: #b9b09e !important;
+  font-size: 7px !important;
+}
+#tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row>button {
+  min-width: 68px !important;
+  min-height: 30px !important;
+  padding: 5px 6px !important;
+  font-size: 7px !important;
+}
+@media (min-width: 900px) {
+  #tbRpg .tb-shop-panel .tb-shop-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 680px) {
+  #tbRpg .tb-shop-panel .tb-shop-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item {
+    grid-template-columns: 66px minmax(0,1fr) !important;
+    padding: 9px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-art {
+    width: 66px !important;
+    min-width: 66px !important;
+    height: 72px !important;
+    min-height: 72px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-title>b {
+    font-size: 10px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-copy>p {
+    font-size: 8px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-buy {
+    grid-template-columns: minmax(0,1fr) auto !important;
+    align-items: center !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-buy>button {
+    width: auto !important;
+    min-width: 92px !important;
+  }
+  #tbRpg .tb-v2 .tb-craft-rebuild {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2 .tb-craft-main-card {
+    grid-column: auto !important;
+  }
+  #tbRpg .tb-v2 .tb-card-merchant-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+@media (max-width: 380px) {
+  #tbRpg .tb-shop-panel .tb-shop-item {
+    grid-template-columns: 58px minmax(0,1fr) !important;
+    gap: 5px 7px !important;
+    padding: 7px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-art {
+    width: 58px !important;
+    min-width: 58px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-buy {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-buy>button {
+    width: 100% !important;
+  }
+  #tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row {
+    grid-template-columns: 36px minmax(0,1fr) !important;
+  }
+  #tbRpg .tb-v2 .tb-craft-rebuild .tb-system-row>button {
+    grid-column: 1/-1 !important;
+    width: 100% !important;
+  }
+}
