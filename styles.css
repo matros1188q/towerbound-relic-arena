@@ -4491,3 +4491,11 @@ body:has(#socPanel .soc-window) #tbRpg .tb-v2 .tb-bottom-nav{display:none!import
  #tbRpg .tb-v2 .tb-shop-item .tb-shop-item-buy{grid-template-columns:1fr!important}
  #tbRpg .tb-v2 .tb-shop-item .tb-shop-item-buy button{width:100%!important}
 }
+
+
+/* Shop artwork wrapper is a direct grid child; image remains inside its art frame. */
+#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame{grid-area:art!important;display:grid!important;place-items:center!important;width:76px!important;height:76px!important;min-height:76px!important;overflow:hidden!important;border:1px solid rgba(202,166,101,.36)!important;border-radius:10px!important;background:radial-gradient(ellipse at 50% 38%,rgba(190,151,82,.2),transparent 72%),linear-gradient(145deg,#1c2a32,#0b1219)!important}
+#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame .tb-item-art-wrap{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame img.tb-shop-item-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:6px!important}
+@media(min-width:760px){#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame{width:68px!important;height:68px!important;min-height:68px!important}}
+@media(max-width:420px){#tbRpg .tb-v2 .tb-shop-item>.tb-shop-item-art-frame{width:64px!important;height:64px!important;min-height:64px!important}}
