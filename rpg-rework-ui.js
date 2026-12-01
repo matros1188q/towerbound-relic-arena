@@ -96,7 +96,7 @@
   heal_10:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_01_small_healing_potion.png",
   heal_25:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
   heal_35:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_03_large_healing_potion.png",
-  heal_50:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_16_revival_potion.png",
+  heal_50:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
   healing_potion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
   drop_20:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_04_copper_coin.png",
   drop_50:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_03_silver_coin.png",
@@ -162,10 +162,18 @@
   const type=String(item?.type||item?.itemId||item?.id||"").toLowerCase(),value=[type,item?.name,item?.title,item?.description].filter(Boolean).join(" ").toLowerCase().replace(/[_-]/g," ");
   if(type==="chisel"||value.includes("долото")||value.includes("socket chisel"))return CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.hammer;
   if(type==="enhancement_stone"||value.includes("камень усиления"))return enhancementStoneArtPath(item);
-  if(type==="healing_potion"||type==="heal_25"||value.includes("зелье исцеления"))return NEW_ITEM_ART.healingPotion;
+  if(type==="healing_potion"){
+   const fraction=Number(item?.healFraction)||0.35;
+   if(fraction<=0.1)return NEW_ITEM_ART.smallHealingPotion;
+   if(fraction<=0.25)return NEW_ITEM_ART.healingPotion;
+   if(fraction<=0.35)return NEW_ITEM_ART.largeHealingPotion;
+   return NEW_ITEM_ART.healingScroll;
+  }
+  if(type==="heal_25"||value.includes("зелье исцеления"))return NEW_ITEM_ART.healingPotion;
   if(type==="heal_10"||value.includes("малое зелье лечения"))return NEW_ITEM_ART.smallHealingPotion;
   if(type==="heal_35"||value.includes("большое зелье лечения"))return NEW_ITEM_ART.largeHealingPotion;
-  if(type==="heal_50"||value.includes("зелье воскрешения"))return NEW_ITEM_ART.revivalPotion;
+  if(type==="heal_50"||value.includes("свиток большого исцеления"))return NEW_ITEM_ART.healingScroll;
+  if(type==="revival_potion"||value.includes("зелье воскрешения"))return NEW_ITEM_ART.revivalPotion;
   if(type==="antidote"||value.includes("противояд"))return NEW_ITEM_ART.antidote;
   if(type==="craft_material"||value.includes("материал для крафта")||value.includes("ядро монстра"))return NEW_ITEM_ART.craftMaterial;
   if(type==="refine_stone"||value.includes("камень заточки")||value.includes("точильный камень"))return NEW_ITEM_ART.refineStone;
@@ -1294,9 +1302,16 @@ function beginStage(){
   antidote:"Автоматически обезвреживает ловушку на каждом 13-м этапе забега. Расходуется при срабатывании."
  };
  function itemTypeName(value){return itemTypeNames[value]||String(value||"Предмет").replace(/_/g," ");}
+ function healingPotionName(item){
+  const fraction=Number(item?.healFraction)||0.35;
+  if(fraction<=0.1)return "Малое зелье лечения";
+  if(fraction<=0.25)return "Зелье лечения";
+  if(fraction<=0.35)return "Большое зелье лечения";
+  return "Свиток большого исцеления";
+ }
  function itemDisplayName(item){
   if(!item)return "Неизвестный предмет";
-  let name=String(item.name||item.title||itemTypeName(item.type)||"Неизвестный предмет").trim();
+  let name=String(item.name||item.title||(item.type==="healing_potion"?healingPotionName(item):itemTypeName(item.type))||"Неизвестный предмет").trim();
   if(!name||/^(undefined|null)$/i.test(name))name=itemTypeName(item.type);
   const rarityPrefixes={"Обычная":["Обычный ","Обычная "],"Редкая":["Редкий ","Редкая "],"Эпическая":["Эпический ","Эпическая "],"Легендарная":["Легендарный ","Легендарная "],"Богоподобная":["Богоподобный ","Богоподобная "]};
   for(const prefix of rarityPrefixes[item.rarity]||[]){if(name.startsWith(prefix)){name=name.slice(prefix.length);break;}}
@@ -1305,6 +1320,7 @@ function beginStage(){
  }
  function itemBagTitle(item){
   if(!item)return "Неизвестный предмет";
+  if(item.type==="healing_potion")return item.name||item.title||healingPotionName(item);
   const equipment=item.type==="equipment"&&item.stats&&item.rarity;
   const slotNames={weapon:"Оружие",chest:"Нагрудник",head:"Шлем",legs:"Поножи",hands:"Перчатки",accessory:"Амулет",amulet:"Амулет",offhand:"Вторая рука",ring:"Кольцо",belt:"Пояс"};
   const rarity=String(item.rarity||"Обычная"),kind=equipment?(slotNames[item.slot]||"Экипировка"):(item.type==="enhancement_stone"?"Камень":itemTypeName(item.type));
@@ -1316,6 +1332,10 @@ function beginStage(){
  }
  function itemDescriptionText(item){
   if(!item)return "Описание предмета отсутствует.";
+  if(item.type==="healing_potion"){
+   const percent=Math.round((Number(item.healFraction)||0.35)*100);
+   return "В бою восстанавливает "+percent+"% максимального здоровья. Используй в свой ход или назначь зелье в пояс.";
+  }
   if(item.type==="enhancement_stone")return stoneDescription(item)||item.description||itemTypeDescriptions.enhancement_stone;
   const description=String(item.description||"").trim();
   return description||itemTypeDescriptions[item.type]||"Предмет из рюкзака. Нажми, чтобы посмотреть подробности.";
