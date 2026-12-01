@@ -407,7 +407,7 @@
  function ensureBottomNav(){
   const host=root.querySelector(".tb-v2");if(!host)return;
   let nav=document.getElementById("tbGlobalBottomNav");
-  if(!live()||["characters","death"].includes(screen)){nav?.remove();return;}
+  if(!live()||["characters","death"].includes(screen)||host.querySelector(".tb-turn-tutorial")){nav?.remove();return;}
   if(!nav){
    nav=document.createElement("nav");nav.id="tbGlobalBottomNav";nav.className="tb-bottom-nav";nav.setAttribute("aria-label","Основная навигация");
    nav.addEventListener("click",event=>{
