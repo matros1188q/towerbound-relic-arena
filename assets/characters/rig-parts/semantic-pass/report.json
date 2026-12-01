@@ -303,14 +303,14 @@
           "label": "Upper-clothes",
           "class_id": 4,
           "file": "upper-clothes.png",
-          "pixels": 26959,
+          "pixels": 26958,
           "bbox": [
             207,
             128,
             633,
             793
           ],
-          "coverage": 0.06803
+          "coverage": 0.06802
         },
         {
           "label": "Dress",
@@ -381,7 +381,7 @@
           "label": "Right-arm",
           "class_id": 15,
           "file": "right-arm.png",
-          "pixels": 800,
+          "pixels": 801,
           "bbox": [
             208,
             547,
@@ -447,7 +447,7 @@
           "label": "Upper-clothes",
           "class_id": 4,
           "file": "upper-clothes.png",
-          "pixels": 146108,
+          "pixels": 146109,
           "bbox": [
             97,
             146,
@@ -460,7 +460,7 @@
           "label": "Dress",
           "class_id": 7,
           "file": "dress.png",
-          "pixels": 106975,
+          "pixels": 106974,
           "bbox": [
             26,
             324,
