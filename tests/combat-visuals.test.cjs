@@ -71,6 +71,7 @@ for(const [name,source,re] of [
 ['antidote trap',ui,/type==="antidote"/],['tower floor nodes',ui,/data-stage=/]
 ])assert.match(source,re,name);
 assert.ok(!ui.includes('getSkillEvolution')&&!ui.includes('evolvedSkill'),'skill evolution is absent from combat UI');
+assert.match(ui,/if\(nextIndex<0\)\{runEnemyTurnQueue\(queue,queue\.length,token\);return;\}/,'the final living enemy completes end-of-round effects and advances the round counter');
 console.log('Combat visual/tactical static checks passed.');
 
 assert.ok(css.includes('.tb-map-screen{padding-top:0!important}'),'map screen has no extra top padding');
