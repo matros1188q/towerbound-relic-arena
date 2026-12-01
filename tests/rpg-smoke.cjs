@@ -254,6 +254,7 @@ const {chromium}=require('playwright');
   await page.evaluate(()=>{const character=window.TowerboundRework.state.characters[0];character.level=Math.max(10,Number(character.level)||1);window.saveTowerboundRework();});
   await page.locator('[data-action="bottom-map"]').click();
   await page.locator('[data-action="bottom-profile"]').click();
+  await page.locator('.tb-profile-hub-card[data-tab="stats"]').click();
   await page.locator('[data-branch="bleed"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].branch),null,'clicking a specialization only previews it and does not apply it');
   assert.equal(await page.locator('[data-action="confirm-branch"]').innerText(),'ПОДТВЕРДИТЬ ВЫБОР','pending specialization exposes an explicit confirmation button');
