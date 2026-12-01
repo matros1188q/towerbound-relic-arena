@@ -308,3 +308,85 @@ html body.tb-stats-open{overflow:hidden!important;overscroll-behavior:none!impor
 .tb-character-roster .fix-char-create-slot small{color:#aeb3c5;font:500 9px/1.4 Inter,system-ui,sans-serif}
 @media(max-width:520px){.tb-character-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tb-character-roster .fix-char-card{min-height:168px}.tb-character-roster .fix-char-art{min-height:88px}}
 @media(min-width:900px){.tb-character-roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* CHARACTER SELECT · TowerBound dark steel / aged gold */
+#tbRpg .tb-character-select-shell{
+ width:min(100%,760px);min-height:100%;margin:0 auto;padding:clamp(12px,3vw,24px) max(12px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ color:#eee5d2;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+ background:radial-gradient(ellipse at 50% 12%,rgba(87,66,39,.2),transparent 44%),linear-gradient(180deg,#0b1116 0%,#080d12 100%);
+}
+#tbRpg .tb-character-select-heading{text-align:center;margin:5px 0 16px}
+#tbRpg .tb-character-select-heading>span,#tbRpg .tb-hero-roster-heading>div>span{
+ color:#bda16e;font:700 9px/1.5 Inter,system-ui,sans-serif;letter-spacing:.24em
+}
+#tbRpg .tb-character-select-heading h1{
+ margin:4px 0;color:#ead6ad;font:700 clamp(23px,6vw,32px)/1.12 Cinzel,Georgia,serif;letter-spacing:.09em;text-shadow:0 2px 12px #000
+}
+#tbRpg .tb-character-select-heading p{margin:5px 0 0;color:#9da5a5;font:500 11px/1.5 Inter,system-ui,sans-serif}
+#tbRpg .tb-selected-hero{
+ position:relative;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);min-height:clamp(360px,57vh,510px);overflow:hidden;
+ border:1px solid rgba(190,157,101,.62);border-radius:13px;
+ background:linear-gradient(145deg,#202a2d 0%,#10191e 55%,#090f14 100%);
+ box-shadow:inset 0 1px #fff1,0 16px 38px #0009
+}
+#tbRpg .tb-selected-hero:before{content:"";position:absolute;inset:5px;border:1px solid rgba(211,183,132,.13);border-radius:9px;pointer-events:none;z-index:2}
+#tbRpg .tb-selected-hero-art{position:relative;min-width:0;min-height:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 48% 46%,#69716a55,transparent 58%),linear-gradient(90deg,#1d2929,#121a1e)}
+#tbRpg .tb-selected-hero-art img{position:relative;z-index:1;width:100%;height:100%;max-height:clamp(350px,57vh,500px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 14px #000a)}
+#tbRpg .tb-selected-hero-vignette{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 60%,#10191ee8 100%),linear-gradient(0deg,#080e13a8,transparent 48%)}
+#tbRpg .tb-selected-hero-panel{position:relative;z-index:3;align-self:center;min-width:0;padding:24px 18px 22px 4px}
+#tbRpg .tb-selected-hero-kicker{color:#c6a86e;font:700 8px/1.5 Inter,system-ui,sans-serif;letter-spacing:.16em}
+#tbRpg .tb-selected-hero-panel h2{margin:8px 0 2px;color:#f1dfbd;font:700 clamp(23px,6vw,34px)/1.1 Cinzel,Georgia,serif;overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
+#tbRpg .tb-selected-hero-class{color:#d5b77d;font:700 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#tbRpg .tb-selected-hero-branch{margin-top:5px;color:#aab1ae;font:500 10px/1.45 Inter,system-ui,sans-serif}
+#tbRpg .tb-selected-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:22px 0 12px}
+#tbRpg .tb-selected-hero-stats>div{min-width:0;padding:9px 6px;border:1px solid #b89a643d;border-radius:7px;background:linear-gradient(145deg,#283338d9,#11191edb)}
+#tbRpg .tb-selected-hero-stats small{display:block;color:#a9a99d;font:700 7px/1.35 Inter,system-ui,sans-serif;letter-spacing:.08em}
+#tbRpg .tb-selected-hero-stats b{display:block;margin-top:4px;color:#f0d7a5;font:700 clamp(14px,3.8vw,20px)/1.1 Cinzel,Georgia,serif;white-space:nowrap}
+#tbRpg .tb-selected-hero-stats em{color:#888f8d;font:500 8px Inter,system-ui,sans-serif}
+#tbRpg .tb-selected-hero-progress{height:4px;margin-bottom:17px;overflow:hidden;border-radius:4px;background:#05090c;border:1px solid #b89a6433}
+#tbRpg .tb-selected-hero-progress span{display:block;height:100%;background:linear-gradient(90deg,#80623a,#e2c17e);box-shadow:0 0 10px #d5ad5c88}
+#tbRpg .tb-enter-tower{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 13px;border:1px solid #d5b477;border-radius:6px;background:linear-gradient(180deg,#80633a,#49351f);color:#fff0ce;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.1em;box-shadow:inset 0 1px #fff3,0 5px 15px #0007}
+#tbRpg .tb-enter-tower span{font-size:23px;line-height:1}
+#tbRpg .tb-hero-roster-section{margin-top:17px;padding:13px;border:1px solid #a88a583d;border-radius:10px;background:linear-gradient(145deg,#172126,#0b1217);box-shadow:inset 0 1px #fff1,0 8px 20px #0005}
+#tbRpg .tb-hero-roster-heading{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-bottom:10px}
+#tbRpg .tb-hero-roster-heading h3{margin:2px 0 0;color:#e4d1aa;font:700 17px Cinzel,Georgia,serif;letter-spacing:.08em}
+#tbRpg .tb-hero-roster-heading>small{color:#a7a08e;font:700 8px Inter,system-ui,sans-serif;letter-spacing:.1em}
+#tbRpg .tb-hero-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tbRpg .tb-hero-slot{position:relative;display:flex;align-items:center;gap:7px;min-width:0;min-height:75px;padding:6px;border:1px solid #9b87533d;border-radius:7px;background:linear-gradient(145deg,#283338,#11191e);color:#e8ddc8;text-align:left;overflow:hidden}
+#tbRpg .tb-hero-slot.is-selected{border-color:#d6b574;background:linear-gradient(145deg,#403725,#172025);box-shadow:inset 0 0 0 1px #d6b57435,0 0 13px #d6b57420}
+#tbRpg .tb-hero-slot-art{flex:0 0 43px;width:43px;height:60px;display:grid;place-items:end center;overflow:hidden}
+#tbRpg .tb-hero-slot-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 4px #0009)}
+#tbRpg .tb-hero-slot-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+#tbRpg .tb-hero-slot-copy b{overflow:hidden;color:#e8d5af;font:700 10px/1.2 Cinzel,Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
+#tbRpg .tb-hero-slot-copy small{overflow:hidden;color:#aab0ad;font:500 8px/1.25 Inter,system-ui,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+#tbRpg .tb-hero-slot>i{position:absolute;top:3px;right:5px;color:#f2d394;font:700 12px Inter,system-ui,sans-serif}
+#tbRpg .tb-hero-slot-empty{flex-direction:column;justify-content:center;gap:2px;border-style:dashed;border-color:#b89a6459;background:linear-gradient(145deg,#20292b,#10171b);text-align:center}
+#tbRpg .tb-hero-slot-plus{color:#d7b777;font:300 25px/1 Inter,system-ui,sans-serif}
+#tbRpg .tb-hero-slot-empty>b{color:#d9c49b;font:700 8px Inter,system-ui,sans-serif;letter-spacing:.08em}
+#tbRpg .tb-hero-slot-empty>small{color:#828c8b;font:600 7px Inter,system-ui,sans-serif}
+@media(max-width:560px){
+ #tbRpg .tb-character-select-shell{padding-top:8px}
+ #tbRpg .tb-character-select-heading{margin-bottom:12px}
+ #tbRpg .tb-selected-hero{grid-template-columns:minmax(0,1fr) minmax(0,.94fr);min-height:clamp(330px,49vh,430px)}
+ #tbRpg .tb-selected-hero-art img{max-height:clamp(320px,48vh,420px)}
+ #tbRpg .tb-selected-hero-panel{padding:18px 11px 16px 0}
+ #tbRpg .tb-selected-hero-stats{gap:4px;margin:15px 0 10px}
+ #tbRpg .tb-selected-hero-stats>div{padding:7px 4px}
+ #tbRpg .tb-selected-hero-stats small{font-size:6px}
+ #tbRpg .tb-hero-roster-section{padding:10px}
+ #tbRpg .tb-hero-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tbRpg .tb-hero-slot{min-height:70px}
+}
+@media(max-width:360px){
+ #tbRpg .tb-selected-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);min-height:315px}
+ #tbRpg .tb-selected-hero-panel h2{font-size:21px}
+ #tbRpg .tb-selected-hero-stats{grid-template-columns:1fr;gap:5px;margin:10px 0}
+ #tbRpg .tb-selected-hero-stats>div{display:flex;justify-content:space-between;align-items:center;padding:5px 7px}
+ #tbRpg .tb-selected-hero-stats b{margin:0;font-size:13px}
+}
+@media(min-width:700px){
+ #tbRpg .tb-character-select-shell{padding-top:22px}
+ #tbRpg .tb-selected-hero{min-height:500px}
+ #tbRpg .tb-selected-hero-art img{max-height:490px}
+}
