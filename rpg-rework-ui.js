@@ -96,7 +96,7 @@
   heal_10:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_01_small_healing_potion.png",
   heal_25:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
   heal_35:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_03_large_healing_potion.png",
-  heal_50:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_16_revival_potion.png",
+  heal_50:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
   healing_potion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
   drop_20:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_04_copper_coin.png",
   drop_50:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_03_silver_coin.png",
@@ -162,10 +162,19 @@
   const type=String(item?.type||item?.itemId||item?.id||"").toLowerCase(),value=[type,item?.name,item?.title,item?.description].filter(Boolean).join(" ").toLowerCase().replace(/[_-]/g," ");
   if(type==="chisel"||value.includes("долото")||value.includes("socket chisel"))return CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.hammer;
   if(type==="enhancement_stone"||value.includes("камень усиления"))return enhancementStoneArtPath(item);
-  if(type==="healing_potion"||type==="heal_25"||value.includes("зелье исцеления"))return NEW_ITEM_ART.healingPotion;
+  if(type==="healing_potion"){
+   const fraction=Number(item?.healFraction);
+   if(!Number.isFinite(fraction)||fraction<=0)return NEW_ITEM_ART.healingPotion;
+   if(fraction<=0.1)return NEW_ITEM_ART.smallHealingPotion;
+   if(fraction<=0.25)return NEW_ITEM_ART.healingPotion;
+   if(fraction<=0.35)return NEW_ITEM_ART.largeHealingPotion;
+   return NEW_ITEM_ART.healingScroll;
+  }
+  if(type==="heal_25"||value.includes("зелье исцеления"))return NEW_ITEM_ART.healingPotion;
   if(type==="heal_10"||value.includes("малое зелье лечения"))return NEW_ITEM_ART.smallHealingPotion;
   if(type==="heal_35"||value.includes("большое зелье лечения"))return NEW_ITEM_ART.largeHealingPotion;
-  if(type==="heal_50"||value.includes("зелье воскрешения"))return NEW_ITEM_ART.revivalPotion;
+  if(type==="heal_50"||value.includes("свиток большого исцеления"))return NEW_ITEM_ART.healingScroll;
+  if(type==="revival_potion"||value.includes("зелье воскрешения"))return NEW_ITEM_ART.revivalPotion;
   if(type==="antidote"||value.includes("противояд"))return NEW_ITEM_ART.antidote;
   if(type==="craft_material"||value.includes("материал для крафта")||value.includes("ядро монстра"))return NEW_ITEM_ART.craftMaterial;
   if(type==="refine_stone"||value.includes("камень заточки")||value.includes("точильный камень"))return NEW_ITEM_ART.refineStone;
@@ -747,7 +756,7 @@ function beginStage(){
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
  async function handleModernClick(event){
-  const t=event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove]");
+  const t=event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
   if(t.dataset.navTab){root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
@@ -770,6 +779,10 @@ function beginStage(){
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}
   if(t.dataset.talent){try{engine.useTalentPoint(live().id,t.dataset.talent,3);save();render();}catch(e){notify(e.message);}return;}
   if(t.dataset.treeNode!==undefined){purchaseTreeNode(t.dataset.treeNode);return;}
+  if(t.dataset.bagFilter!==undefined){bagFilter=t.dataset.bagFilter;selectedItemId=null;renderWithScrollSave();return;}
+  if(t.dataset.bagRarity!==undefined){bagRarityFilter=t.dataset.bagRarity;selectedItemId=null;renderWithScrollSave();return;}
+  if(t.dataset.bagPurpose!==undefined){bagPurposeFilter=t.dataset.bagPurpose;selectedItemId=null;renderWithScrollSave();return;}
+  if(t.dataset.bagSort!==undefined){bagSort=({power:"rarity",rarity:"level",level:"name",name:"power"})[bagSort]||"power";renderWithScrollSave();return;}
   if(t.dataset.salvage){try{const c=live();if(!c)throw new Error("Персонаж не найден");const result=engine.salvageItem(c.id,t.dataset.salvage);selectedItemId=null;stonePickerItemId=null;save();renderWithScrollSave();notify("Предмет разобран · материалов: "+Number(result.quantity||0));}catch(error){notify(error.message||"Не удалось разобрать предмет");}return;}
   if(t.dataset.itemLock){const c=live(),item=c?.bag?.find(entry=>entry.id===t.dataset.itemLock);if(!item){notify("Предмет не найден");return;}item.locked=!item.locked;save();renderWithScrollSave();notify(item.locked?"Предмет защищён":"Защита предмета снята");return;}
   if(t.dataset.craftStone){try{const c=live();if(!c)throw new Error("Персонаж не найден");const types=balance.equipment.stone_types||[];const stoneType=types.find(entry=>entry.id===t.dataset.craftStone)||(t.dataset.craftStone==="1"?types.find(entry=>entry.class_id===c.classId&&entry.branch_id===c.branch&&entry.slot==="weapon"):null);if(!stoneType)throw new Error("Для текущей специализации нет подходящего камня");const stone=engine.craftStone(c.id,stoneType);selectedItemId=stone.id;save();renderWithScrollSave();notify("Камень создан: "+stoneType.name);}catch(error){notify(error.message||"Не удалось создать камень");}return;}
@@ -854,7 +867,7 @@ function beginStage(){
   }
  }
  let shopOverlayCurrency="silver";
- let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
+ let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,battle=null,postBattleSummary=null,bagFilter="all",bagRarityFilter="all",bagPurposeFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
   let loginFormDraft={login:"",password:"",remember:false};
 
  const CARD_DATABASE=Object.freeze({
@@ -1273,6 +1286,25 @@ function beginStage(){
 
  function esc(value){return String(value===undefined||value===null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));}
  const itemTypeNames={antidote:"Противоядие",healing_potion:"Зелье исцеления",craft_material:"Ядро монстра · материал для крафта",enhancement_stone:"Камень усиления",refine_stone:"Камень заточки",chisel:"Долото для гнёзд",enchant_scroll:"Свиток зачарования",epic_chest:"Сундук эпического снаряжения",secret_chest:"Сундук тайной комнаты",secret_room_chest:"Сундук тайной комнаты",secret_cache:"Сундук тайной комнаты",treasure_chest:"Сундук с сокровищами",treasure_cache:"Сундук с сокровищами",stone_cache:"Сундук камней"};
+ const SHOP_ITEM_DETAILS=Object.freeze({
+  xp_10:{name:"Настой знания",description:"+10% к получаемому опыту на 60 минут."},
+  xp_20:{name:"Эликсир знания",description:"+20% к получаемому опыту на 60 минут."},
+  xp_50:{name:"Радужный эликсир опыта · III",description:"+50% к получаемому опыту на 60 минут."},
+  xp_100:{name:"Песочные часы опыта · IV",description:"Удваивают получаемый опыт на 60 минут."},
+  drop_20:{name:"Знак искателя",description:"+20% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_50:{name:"Звёздный компас",description:"+50% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_75:{name:"Чаша удачи",description:"+75% к шансу добычи экипировки и трофеев на 60 минут."},
+  drop_100:{name:"Сундук удачи",description:"Удваивает шанс добычи экипировки и трофеев на 60 минут."},
+  repair_kit:{name:"Набор полевого кузнеца",description:"Между боями восстанавливает 10% максимального здоровья."},
+  silver_charm:{name:"Амулет серебряной жилы",description:"+10% серебра за победы в течение 60 минут."},
+  potion_case:{name:"Пояс алхимика",description:"Навсегда увеличивает максимальный размер стопки лечебных зелий на 5."},
+  refine_10:{name:"Точильный камень · I",description:"+10 процентных пунктов к шансу заточки на 60 минут."},
+  refine_20:{name:"Кристалл мастерства",description:"+20 процентных пунктов к шансу заточки на 60 минут."},
+  refine_guard:{name:"Печать кузнеца",description:"Сохраняет уровень предмета при одной неудачной заточке."},
+  stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку."},
+  extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место."},
+  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной."}
+ });
  const itemTypeDescriptions={
   healing_potion:"В бою восстанавливает 35% максимального здоровья. Используй в свой ход или назначь зелье в пояс.",
   craft_material:"Ядро поверженных существ. Используется для ковки камней усиления и создания экипировки.",
@@ -1290,9 +1322,18 @@ function beginStage(){
   antidote:"Автоматически обезвреживает ловушку на каждом 13-м этапе забега. Расходуется при срабатывании."
  };
  function itemTypeName(value){return itemTypeNames[value]||String(value||"Предмет").replace(/_/g," ");}
+ function healingPotionName(item){
+  const fraction=Number(item?.healFraction);
+  if(!Number.isFinite(fraction)||fraction<=0)return "Зелье исцеления";
+  if(fraction<=0.1)return "Малое зелье лечения";
+  if(fraction<=0.25)return "Зелье лечения";
+  if(fraction<=0.35)return "Большое зелье лечения";
+  return "Свиток большого исцеления";
+ }
  function itemDisplayName(item){
   if(!item)return "Неизвестный предмет";
-  let name=String(item.name||item.title||itemTypeName(item.type)||"Неизвестный предмет").trim();
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  let name=String(item.name||item.title||catalog?.name||(item.type==="healing_potion"?healingPotionName(item):itemTypeName(item.type))||"Неизвестный предмет").trim();
   if(!name||/^(undefined|null)$/i.test(name))name=itemTypeName(item.type);
   const rarityPrefixes={"Обычная":["Обычный ","Обычная "],"Редкая":["Редкий ","Редкая "],"Эпическая":["Эпический ","Эпическая "],"Легендарная":["Легендарный ","Легендарная "],"Богоподобная":["Богоподобный ","Богоподобная "]};
   for(const prefix of rarityPrefixes[item.rarity]||[]){if(name.startsWith(prefix)){name=name.slice(prefix.length);break;}}
@@ -1301,6 +1342,9 @@ function beginStage(){
  }
  function itemBagTitle(item){
   if(!item)return "Неизвестный предмет";
+  if(item.type==="healing_potion")return item.name||item.title||healingPotionName(item);
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  if(catalog)return catalog.name;
   const equipment=item.type==="equipment"&&item.stats&&item.rarity;
   const slotNames={weapon:"Оружие",chest:"Нагрудник",head:"Шлем",legs:"Поножи",hands:"Перчатки",accessory:"Амулет",amulet:"Амулет",offhand:"Вторая рука",ring:"Кольцо",belt:"Пояс"};
   const rarity=String(item.rarity||"Обычная"),kind=equipment?(slotNames[item.slot]||"Экипировка"):(item.type==="enhancement_stone"?"Камень":itemTypeName(item.type));
@@ -1312,9 +1356,14 @@ function beginStage(){
  }
  function itemDescriptionText(item){
   if(!item)return "Описание предмета отсутствует.";
+  if(item.type==="healing_potion"){
+   const percent=Math.round((Number(item.healFraction)||0.35)*100);
+   return "В бою восстанавливает "+percent+"% максимального здоровья. Используй в свой ход или назначь зелье в пояс.";
+  }
   if(item.type==="enhancement_stone")return stoneDescription(item)||item.description||itemTypeDescriptions.enhancement_stone;
-  const description=String(item.description||"").trim();
-  return description||itemTypeDescriptions[item.type]||"Предмет из рюкзака. Нажми, чтобы посмотреть подробности.";
+  const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
+  const description=String(item.description||catalog?.description||itemTypeDescriptions[item.type]||"").trim();
+  return description||"Предмет из рюкзака. Нажми, чтобы посмотреть подробности.";
  }
  function effectiveEquipmentStats(item){
   const stats={...(item?.stats||{})},multiplier=1+Math.max(0,Number(item?.refine)||0)*0.05;
@@ -2497,15 +2546,28 @@ function profileRelicShopMarkup(c){
    const formatStat=(key,value)=>percentStats.has(key)?((Number(value)>0?"+":"")+(Number(value)*100).toFixed(1).replace(/\.0$/,"")+"%"):((Number(value)>0?"+":"")+Number(value).toFixed(0));
    const isEquipment=item=>!!(item.type==="equipment"&&item.stats&&item.rarity);
    const itemScore=item=>Object.values(effectiveEquipmentStats(item)||{}).reduce((sum,value)=>sum+Number(value||0),0);
+   const itemKey=item=>String(item.itemId||item.type||"");
+   const isConsumable=item=>["healing_potion","antidote","pvp_talent_reset"].includes(item.type)||!!balance.economy?.consumables?.[itemKey(item)];
+   const isMaterial=item=>["craft_material","enhancement_stone","refine_stone","chisel","enchant_scroll"].includes(item.type)||["craft_material","enhancement_stone","refine_stone","chisel","enchant_scroll"].includes(itemKey(item));
+   const isUpgrade=item=>["enhancement_stone","refine_stone","chisel","enchant_scroll","stone_cache","repair_kit","silver_charm","potion_case","refine_10","refine_20","refine_guard","extra_socket","pity_token"].includes(itemKey(item))||["safe_refine","socket","pity","potion_capacity"].includes(item.type);
+   const isRelic=item=>item.type==="relic"||item.category==="relic"||item.kind==="relic"||item.isRelic===true;
    const visibleBag=(c.bag||[]).filter(item=>{
-    if(bagFilter==="all")return true;
-    if(!isEquipment(item))return false;
-    if(bagFilter==="weapon")return item.slot==="weapon";
-    if(bagFilter==="armor")return ["chest","head","legs","hands","offhand"].includes(item.slot);
-    return ["accessory","amulet","ring","belt"].includes(item.slot);
-   }).sort((x,y)=>bagSort==="rarity"?({"Богоподобная":5,"Легендарная":4,"Эпическая":3,"Редкая":2,"Обычная":1}[y.rarity]||0)-({"Богоподобная":5,"Легендарная":4,"Эпическая":3,"Редкая":2,"Обычная":1}[x.rarity]||0):bagSort==="level"?(Number(y.itemLevel)||0)-(Number(x.itemLevel)||0):bagSort==="name"?itemBagTitle(x).localeCompare(itemBagTitle(y),"ru"):itemScore(y)-itemScore(x));
+    const equipment=isEquipment(item),consumable=isConsumable(item),material=isMaterial(item),relic=isRelic(item);
+    if(bagFilter==="equipment"&&!equipment)return false;
+    if(bagFilter==="consumables"&&!consumable)return false;
+    if(bagFilter==="materials"&&!material)return false;
+    if(bagFilter==="upgrades"&&!isUpgrade(item))return false;
+    if(bagFilter==="relics"&&!relic)return false;
+    if(bagRarityFilter!=="all"&&String(item.rarity||"").toLowerCase()!==bagRarityFilter)return false;
+    if(bagPurposeFilter==="equip"&&!equipment)return false;
+    if(bagPurposeFilter==="use"&&!consumable)return false;
+    if(bagPurposeFilter==="craft"&&!material)return false;
+    if(bagPurposeFilter==="salvage"&&(!equipment||item.locked||item.bound||item.bossLoot))return false;
+    return true;
+   }).sort((x,y)=>bagSort==="rarity"?({"богоподобная":5,"легендарная":4,"эпическая":3,"редкая":2,"обычная":1}[String(y.rarity||"").toLowerCase()]||0)-({"богоподобная":5,"легендарная":4,"эпическая":3,"редкая":2,"обычная":1}[String(x.rarity||"").toLowerCase()]||0):bagSort==="level"?(Number(y.itemLevel)||0)-(Number(x.itemLevel)||0):bagSort==="name"?itemBagTitle(x).localeCompare(itemBagTitle(y),"ru"):itemScore(y)-itemScore(x));
    const renderItem=item=>{const equipment=isEquipment(item),ix=({weapon:0,chest:1,head:2,legs:3,hands:4,accessory:5,amulet:5,offhand:6,ring:7,belt:8})[item.slot]??-1,current=ix>=0?c.gear[ix]:null,itemStats=equipment?effectiveEquipmentStats(item):{},currentStats=effectiveEquipmentStats(current),stats=equipment?'<div class="tb-item-stats">'+Object.entries(itemStats).filter(([,v])=>Number(v)!==0).map(([key,value])=>{const delta=Number(value)-(Number(currentStats?.[key])||0),cls=delta>0?"is-better":delta<0?"is-worse":"is-equal";return '<span class="'+cls+'">'+(labels[key]||esc(key))+' '+formatStat(key,value)+(current?" ("+formatStat(key,delta)+")":"")+'</span>';}).join("")+'</div>':'';let actions='';if(item.type==="healing_potion")actions+='<button data-belt-assign="'+item.id+'">В ПОЯС</button>';if(equipment)actions+='<button data-equip="'+item.id+'">НАДЕТЬ</button><button data-item-lock="'+item.id+'">'+(item.locked?'РАЗБЛОКИРОВАТЬ':'ЗАЩИТИТЬ')+'</button><button data-salvage="'+item.id+'" '+(item.locked||item.bossLoot?'disabled':'')+'>РАЗОБРАТЬ</button>';if(item.type==="refine_stone")actions+='<small>Камень заточки</small>';if(item.type==="enhancement_stone")actions+='<small>'+esc(item.stoneType?.name||item.stoneType?.branch_id||item.stoneType?.branchId||"Камень")+' · '+esc(item.stoneType?.slot||"")+' · ур. '+(Number(item.level)||1)+'</small><small class="tb-stone-description">'+esc(stoneDescription(item)||item.description||"Неизвестный предмет")+'</small><button data-inspect-stone="'+item.id+'">ОПИСАНИЕ КАМНЯ</button>';if(item.type==="craft_material")actions+='<button data-craft-stone="1">КОВАТЬ КАМЕНЬ I · 20 МАТЕРИАЛОВ</button>';if(item.type==="enhancement_stone"&&item.level<balance.equipment.stone_max_level)actions+='<button data-merge="'+item.id+'" '+(c.bag.filter(x=>x.type==="enhancement_stone"&&x.level===item.level&&(x.stoneType?.id||x.stoneType)===(item.stoneType?.id||item.stoneType)).length<balance.equipment.stone_merge_count?"disabled":"")+' >СЛИТЬ 5 КАМНЕЙ</button>';if(item.type==="chisel")actions+='<button data-chisel-open="'+item.id+'">ПРИМЕНИТЬ ДОЛОТО</button>';if(item.type==="healing_potion")actions+='<small>Зелье применяется только во время боя</small>';if(item.type!=="healing_potion"&&item.type!=="chisel"&&(balance.economy.consumables?.[item.itemId||item.type]||item.type==="pvp_talent_reset"))actions+='<button data-use="'+item.id+'">ИСПОЛЬЗОВАТЬ</button>';const delta=equipment&&current?itemScore(item)-itemScore(current):null,deltaLabel=delta===null?"":(delta>=0?"+":"")+Math.round(delta)+" к силе";return '<article class="tb-bag-item '+(equipment?'rarity-'+rarityClass(item.rarity):'')+(item.locked?' is-protected':'')+'"><button type="button" class="tb-item-tile-open" data-item-select="'+item.id+'" aria-label="Подробнее: '+esc(itemBagTitle(item))+'"><div class="tb-bag-item-art">'+inventoryIconHtml(item,equipment)+'</div><span class="tb-bag-item-name">'+esc(itemBagTitle(item))+'</span>'+(equipment?'':'<span class="tb-bag-item-description">'+esc(itemDescriptionText(item))+'</span>')+'<small>'+(equipment?'УР. '+(item.itemLevel||1):(Number(item.quantity)>1?'КОЛ-ВО '+item.quantity:''))+'</small>'+(delta!==null?'<small class="tb-bag-delta '+(delta>=0?'is-up':'is-down')+'">'+deltaLabel+'</small>':'')+(item.locked?'<span class="tb-protected-mark">ЗАЩИЩЁН</span>':'')+'<span class="tb-open-hint">ПОДРОБНЕЕ ›</span></button>'+actions+'</article>';};
-   const filters='<div class="tb-gear-filter tb-bag-filters"><button type="button" data-bag-filter="all" class="'+(bagFilter==="all"?"active":"")+'">ВСЕ</button><button type="button" data-bag-filter="weapon" class="'+(bagFilter==="weapon"?"active":"")+'">ОРУЖИЕ</button><button type="button" data-bag-filter="armor" class="'+(bagFilter==="armor"?"active":"")+'">БРОНЯ</button><button type="button" data-bag-filter="accessory" class="'+(bagFilter==="accessory"?"active":"")+'">АКСЕССУАРЫ</button></div>';
+   const filterButton=(attribute,value,label,current)=>'<button type="button" data-'+attribute+'="'+value+'" class="'+(current===value?"active":"")+'">'+label+'</button>';
+   const filters='<div class="tb-bag-filter-panel"><div class="tb-bag-filter-group"><small>ТИП ПРЕДМЕТА</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-filter","all","ВСЁ",bagFilter)+filterButton("bag-filter","equipment","ЭКИПИРОВКА",bagFilter)+filterButton("bag-filter","consumables","РАСХОДНИКИ",bagFilter)+filterButton("bag-filter","materials","МАТЕРИАЛЫ",bagFilter)+filterButton("bag-filter","upgrades","УЛУЧШЕНИЯ",bagFilter)+filterButton("bag-filter","relics","РЕЛИКВИИ",bagFilter)+'</div></div><div class="tb-bag-filter-group"><small>РЕДКОСТЬ</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-rarity","all","ВСЕ",bagRarityFilter)+filterButton("bag-rarity","обычная","ОБЫЧНАЯ",bagRarityFilter)+filterButton("bag-rarity","редкая","РЕДКАЯ",bagRarityFilter)+filterButton("bag-rarity","эпическая","ЭПИЧЕСКАЯ",bagRarityFilter)+filterButton("bag-rarity","легендарная","ЛЕГЕНДАРНАЯ",bagRarityFilter)+filterButton("bag-rarity","богоподобная","БОГОПОДОБНАЯ",bagRarityFilter)+'</div></div><div class="tb-bag-filter-group"><small>НАЗНАЧЕНИЕ</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-purpose","all","ЛЮБОЕ",bagPurposeFilter)+filterButton("bag-purpose","equip","НАДЕТЬ",bagPurposeFilter)+filterButton("bag-purpose","use","ИСПОЛЬЗОВАТЬ",bagPurposeFilter)+filterButton("bag-purpose","craft","КРАФТ",bagPurposeFilter)+filterButton("bag-purpose","salvage","РАЗОБРАТЬ",bagPurposeFilter)+'</div></div></div>';
    const sortNames={power:"ПО СИЛЕ",rarity:"ПО РЕДКОСТИ",level:"ПО УРОВНЮ",name:"ПО НАЗВАНИЮ"},sortControl='<button type="button" class="tb-bag-sort" data-bag-sort="cycle">СОРТИРОВКА · '+sortNames[bagSort]+'</button>'
    const selected=(c.bag||[]).find(item=>item.id===selectedItemId)||(c.gear||[]).find(item=>item&&item.id===selectedItemId);
    const selectedStones=selected&&isEquipment(selected)?matchingStonesForItem(c,selected):[];
@@ -2554,27 +2616,27 @@ function profileRelicShopMarkup(c){
   "refine_10","refine_20","refine_guard","stone_cache","extra_socket","pity_token",
  ]);
  const SHOP_PRODUCT_ART=Object.freeze({
-  "xp_10":"./assets/Castoms/image.jpeg",
-  "xp_20":"./assets/relics/oracle.png",
-  "xp_50":"./assets/relics/starfall.png",
-  "xp_100":"./assets/relics/echo.png",
-  "heal_10":"./assets/Castoms/image 2.jpeg",
-  "heal_25":"./assets/relics/heart.png",
-  "heal_35":"./assets/relics/phoenix.png",
-  "heal_50":"./assets/relics/laststand.png",
-  "drop_20":"./assets/Castoms/image 3.jpeg",
-  "drop_50":"./assets/relics/luckycoin.png",
-  "drop_75":"./assets/relics/moon.png",
-  "drop_100":"./assets/relics/meteor.png",
-  "repair_kit":"./assets/Castoms/image 22.jpeg",
-  "silver_charm":"./assets/Castoms/image 7.jpeg",
-  "potion_case":"./assets/Castoms/image 21.jpeg",
-  "refine_10":"./assets/relics/riftsigil.png",
-  "refine_20":"./assets/relics/stormglass.png",
-  "refine_guard":"./assets/Castoms/image 15.jpeg",
-  "stone_cache":"./assets/relics/rune.png",
-  "extra_socket":"./assets/Castoms/image 19.jpeg",
-  "pity_token":"./assets/Castoms/image 17.jpeg",
+  "xp_10":ITEM_ART_BY_ID.xp_10,
+  "xp_20":ITEM_ART_BY_ID.xp_20,
+  "xp_50":ITEM_ART_BY_ID.xp_50,
+  "xp_100":ITEM_ART_BY_ID.xp_100,
+  "heal_10":ITEM_ART_BY_ID.heal_10,
+  "heal_25":ITEM_ART_BY_ID.heal_25,
+  "heal_35":ITEM_ART_BY_ID.heal_35,
+  "heal_50":ITEM_ART_BY_ID.heal_50,
+  "drop_20":ITEM_ART_BY_ID.drop_20,
+  "drop_50":ITEM_ART_BY_ID.drop_50,
+  "drop_75":ITEM_ART_BY_ID.drop_75,
+  "drop_100":ITEM_ART_BY_ID.drop_100,
+  "repair_kit":ITEM_ART_BY_ID.repair_kit,
+  "silver_charm":ITEM_ART_BY_ID.silver_charm,
+  "potion_case":ITEM_ART_BY_ID.potion_case,
+  "refine_10":ITEM_ART_BY_ID.refine_10,
+  "refine_20":ITEM_ART_BY_ID.refine_20,
+  "refine_guard":ITEM_ART_BY_ID.refine_guard,
+  "stone_cache":ITEM_ART_BY_ID.stone_cache,
+  "extra_socket":ITEM_ART_BY_ID.extra_socket,
+  "pity_token":ITEM_ART_BY_ID.pity_token,
   "class_epic_assassin":"./assets/relics/fang.png",
   "class_epic_bishop":"./assets/relics/oracle.png",
   "class_epic_dragonkin":"./assets/relics/ember.png",

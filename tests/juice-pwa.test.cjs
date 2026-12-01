@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
-assert(sw.includes("const CACHE = 'towerbound-v942';"),'service worker cache version must advance with the update fix');
+assert(sw.includes("const CACHE = 'towerbound-v949';"),'service worker cache version must advance with the update fix');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
@@ -25,3 +25,32 @@ assert(ui.includes('data-skip-floors-confirm')&&ui.includes('data-skip-floors-cl
 assert(ui.includes('engine.voluntaryRestart(current.id)')&&ui.includes('selectedStage=latest.targetStage')&&ui.includes('beginStage();'), 'skip confirmation starts the computed floor through the active run engine');
 assert(ui.includes('if(pendingSkipStage){selectedStage=pendingSkipStage;beginStage();}'),'skip flow resumes the selected stage after starter deck confirmation');
 console.log('Tower skip start-flow integration checks passed');
+for (const key of ['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35','heal_50','drop_20','drop_50','drop_75','drop_100','repair_kit','silver_charm','potion_case','refine_10','refine_20','refine_guard','stone_cache','extra_socket','pity_token']) {
+ assert(ui.includes('"'+key+'":ITEM_ART_BY_ID.'+key), 'shop product must use its dedicated item artwork: '+key);
+}
+for (const feature of ['bagRarityFilter','bagPurposeFilter','data-bag-filter','data-bag-rarity','data-bag-purpose','data-bag-sort','if(t.dataset.bagFilter!==undefined)','if(t.dataset.bagRarity!==undefined)','if(t.dataset.bagPurpose!==undefined)','bagPurposeFilter==="salvage"','if(bagFilter==="upgrades"&&!isUpgrade(item))','const itemKey=item=>String(item.itemId||item.type||"")']) {
+ assert(ui.includes(feature), 'inventory filter must be present and wired: '+feature);
+}
+assert(activeCss.includes('.tb-bag-filter-panel'), 'inventory filters need a dedicated responsive layout');
+assert(ui.includes('function healingPotionName(item)'), 'inventory must name each healing potion strength');
+assert(ui.includes('const percent=Math.round((Number(item.healFraction)||0.35)*100)'), 'inventory potion description must match its actual healing fraction');
+assert(ui.includes('if(fraction<=0.1)return NEW_ITEM_ART.smallHealingPotion'), 'small healing potions must use small-potion artwork');
+assert(ui.includes('return NEW_ITEM_ART.healingScroll'), '50% healing scrolls must use scroll artwork');
+assert(ui.includes('const SHOP_ITEM_DETAILS=Object.freeze({'), 'shop inventory items need explicit names and descriptions');
+assert(ui.includes('const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type]'), 'inventory must resolve purchased shop item metadata');
+assert(ui.includes('return catalog.name;'), 'inventory cards must display catalog names for purchased upgrades');
+const economy=JSON.parse(fs.readFileSync('configs/balance/economy.json','utf8'));
+const activeShopBlock=ui.match(/const SHOP_ACTIVE_IDS=new Set\(\[([\s\S]*?)\]\);/)?.[1];
+assert(activeShopBlock, 'shop must expose an explicit active product allowlist');
+const activeShopIds=[...activeShopBlock.matchAll(/"([^"]+)"/g)].map(match=>match[1]);
+for (const id of activeShopIds) {
+ const listed=economy.silver_store[id]!==undefined||economy.diamond_store[id]!==undefined||
+  [...(economy.silver_store.extra||[]),...(economy.diamond_store.extra||[])].some(item=>item.id===id);
+ assert(listed, 'active shop product must exist in the live economy: '+id);
+ assert(id.startsWith('heal_')||economy.consumables[id], 'active shop product must have a supported effect: '+id);
+ assert(ui.includes(id+':{name:'), 'active shop product must have a readable name and description: '+id);
+}
+
+
+
+

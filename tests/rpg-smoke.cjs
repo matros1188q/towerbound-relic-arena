@@ -281,6 +281,9 @@ const {chromium}=require('playwright');
    const c=window.TowerboundRework.state.characters[0];
    if(!c.bag.some(item=>item.id==='qa-weapon'))c.bag.push({id:'qa-weapon',name:'Эпический Боевой клинок',slot:'weapon',rarity:'Эпическая',stats:{attack:10,defense:2,health:10,crit:.05},refine:0,sockets:[],socketsAvailable:0});
    if(!c.bag.some(item=>item.id==='qa-chisel'))c.bag.push({id:'qa-chisel',type:'chisel'});
+   if(!c.bag.some(item=>item.id==='qa-heal-small'))c.bag.push({id:'qa-heal-small',type:'healing_potion',healFraction:0.1,quantity:1});
+   if(!c.bag.some(item=>item.id==='qa-xp-boost'))c.bag.push({id:'qa-xp-boost',type:'xp_10',itemId:'xp_10',quantity:1});
+   if(!c.bag.some(item=>item.id==='qa-repair-kit'))c.bag.push({id:'qa-repair-kit',type:'repair',itemId:'repair_kit',quantity:1});
    // Auto-equip accepts only gear for the character's confirmed specialization.
    for(const item of c.bag)if(['qa-weapon','qa-salvage','qa-chest-best','qa-weapon-best'].includes(item.id)){item.branch=c.branch;if(item.id==='qa-weapon')item.type='equipment';}
    localStorage.setItem('tb-rpg-v2',JSON.stringify(window.TowerboundRework.state));
@@ -289,6 +292,28 @@ const {chromium}=require('playwright');
   await page.waitForSelector('[data-action="equip-best"]');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Зелье исцеления'}).count()>0,'healing potions display their Russian name');
   assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Материал для крафта'}).count()>0,'craft materials display their Russian name');
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Малое зелье лечения'}).count()>0,'small healing potions use their strength-specific Russian name');
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Настой знания'}).count()>0,'purchased XP boosts display their catalog name');
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Набор полевого кузнеца'}).count()>0,'purchased utility items display their catalog name');
+  await page.locator('[data-bag-filter="consumables"]').click();
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Малое зелье лечения'}).count()>0,'type filter shows consumables');
+  assert.equal(await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).count(),0,'type filter hides equipment');
+  await page.locator('[data-bag-purpose="use"]').click();
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Набор полевого кузнеца'}).count()>0,'purpose filter includes usable utility items');
+  await page.locator('[data-bag-purpose="all"]').click();
+  await page.locator('[data-bag-filter="equipment"]').click();
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).count()>0,'equipment type filter restores gear');
+  await page.locator('[data-bag-rarity="эпическая"]').click();
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).count()>0,'rarity filter keeps matching equipment');
+  await page.locator('[data-bag-purpose="salvage"]').click();
+  assert.ok(await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).count()>0,'salvage purpose filter keeps eligible equipment');
+  await page.locator('[data-bag-filter="all"]').click();
+  await page.locator('[data-bag-rarity="all"]').click();
+  await page.locator('[data-bag-purpose="all"]').click();
+  const sortBefore=await page.locator('[data-bag-sort="cycle"]').innerText();
+  await page.locator('[data-bag-sort="cycle"]').click();
+  assert.notEqual(await page.locator('[data-bag-sort="cycle"]').innerText(),sortBefore,'inventory sort button cycles to the next supported sort mode');
+
   const bladeText=await page.locator('.tb-bag-item').filter({hasText:'Боевой клинок'}).innerText();
   assert.equal((bladeText.match(/Эпическая/g)||[]).length,1,'equipment rarity appears exactly once in the full item title');
   const matsBefore=await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.find(x=>x.type==="craft_material")?.quantity||0);
