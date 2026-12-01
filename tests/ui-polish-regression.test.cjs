@@ -62,3 +62,7 @@ assert.ok(css.includes('body.tb-tower-map-lock #tbRpg>.tb-bottom-nav'),'fullscre
 assert.ok(css.includes('#tbProgressionOverlay .tbp-modal{'),'progression modal has the unified responsive shell');
 assert.ok(css.includes('#socPanel .soc-window{'),'social modal has the unified responsive shell');
 assert.ok(ui.includes('routePoints.push')&&ui.includes('for(let index=0;index<250;index++)'),'all 250 tower floors retain the snake route');
+
+assert.ok(ui.includes('document.body.appendChild(nav)'),'shared navigation is mounted outside the game stacking context');
+assert.ok(ui.includes('const proxy=document.createElement("button")')&&ui.includes('proxy.click()'),'global navigation forwards actions through the existing game action handler');
+assert.ok(css.includes('#tbGlobalBottomNav{')&&css.includes('body:has(#tbRpg .tb-tower-map-overlay) #tbGlobalBottomNav'),'global dock is above modal panels and hidden only on the fullscreen tower map');

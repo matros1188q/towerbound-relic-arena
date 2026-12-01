@@ -406,13 +406,20 @@
 
  function ensureBottomNav(){
   const host=root.querySelector(".tb-v2");if(!host)return;
-  let nav=root.querySelector(":scope > .tb-bottom-nav");
+  let nav=document.getElementById("tbGlobalBottomNav");
   if(!live()||["characters","death"].includes(screen)||host.querySelector(".tb-turn-tutorial")){nav?.remove();return;}
-  if(!nav){nav=document.createElement("nav");nav.className="tb-bottom-nav";nav.setAttribute("aria-label","Основная навигация");}
-  if(nav.parentElement!==root)root.appendChild(nav);
+  if(!nav){
+   nav=document.createElement("nav");nav.id="tbGlobalBottomNav";nav.className="tb-bottom-nav";nav.setAttribute("aria-label","Основная навигация");
+   nav.addEventListener("click",event=>{
+    const button=event.target.closest("[data-action]");if(!button)return;
+    const action=button.dataset.action;activeNavSection=button.dataset.navTab||activeNavSection;
+    nav.querySelectorAll("[data-nav-tab]").forEach(item=>{const on=item===button;item.classList.toggle("active",on);item.setAttribute("aria-current",on?"page":"false");});
+    const proxy=document.createElement("button");proxy.type="button";proxy.hidden=true;proxy.dataset.action=action;root.appendChild(proxy);proxy.click();proxy.remove();
+   });
+  }
+  if(nav.parentElement!==document.body)document.body.appendChild(nav);
   nav.innerHTML='<button type="button" data-action="bottom-map" data-nav-tab="map" aria-label="Открыть карту"><span aria-hidden="true"></span><small>'+(screen==="battle"?"КАРТА":"БОЙ / КАРТА")+'</small></button><button type="button" data-action="bottom-profile" data-nav-tab="profile" aria-label="Персонаж"><span aria-hidden="true"></span><small>ПЕРСОНАЖ</small></button><button type="button" data-action="bottom-progress" data-nav-tab="progress" aria-label="Прогресс"><span aria-hidden="true"></span><small>ПРОГРЕСС</small></button><button type="button" data-action="bottom-community" data-nav-tab="community" aria-label="Сообщество"><span aria-hidden="true"></span><small>СООБЩЕСТВО</small></button><button type="button" data-action="bottom-shop" data-nav-tab="shop" aria-label="Магазин"><span aria-hidden="true"></span><small>МАГАЗИН</small></button><button type="button" data-action="bottom-account" data-nav-tab="account" aria-label="Аккаунт"><span aria-hidden="true"></span><small>АККАУНТ</small></button>';
-  const active=activeNavSection;
-  nav.querySelectorAll("[data-nav-tab]").forEach(button=>{const on=button.dataset.navTab===active;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});
+  nav.querySelectorAll("[data-nav-tab]").forEach(button=>{const on=button.dataset.navTab===activeNavSection;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});
  }
  function loadBattleEnemy(index){
   const c=live(),stage=c.run.stage;
