@@ -41,7 +41,31 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
   const toast=document.createElement('div');toast.id='tbPwaUpdateToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
   const message=document.createElement('span');message.textContent='Доступна новая версия игры.';
   const button=document.createElement('button');button.type='button';button.textContent='Обновить сейчас';
-  button.addEventListener('click',()=>window.location.reload());
+  button.addEventListener('click',async()=>{
+   button.disabled=true;button.textContent='Обновляем…';
+   try{
+    if(registrationRef)await registrationRef.update();
+    const waiting=registrationRef?.waiting;
+    if(waiting){
+     waiting.postMessage({type:'TB_SKIP_WAITING'});
+     button.textContent='Применяем обновление…';
+     return;
+    }
+    if(registrationRef?.installing){
+     button.textContent='Загружаем новую версию…';
+     registrationRef.installing.addEventListener('statechange',()=>{
+      if(registrationRef.installing?.state==='installed'&&registrationRef.waiting){
+       registrationRef.waiting.postMessage({type:'TB_SKIP_WAITING'});
+      }
+     });
+     return;
+    }
+    window.location.reload();
+   }catch(error){
+    console.warn('Towerbound update activation:',error);
+    button.disabled=false;button.textContent='Повторить обновление';
+   }
+  });
   toast.append(message,button);document.body.append(toast);updateToast=toast;
  }
  async function checkForUpdate(){
