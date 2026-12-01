@@ -4279,3 +4279,27 @@ body>.card-reward-overlay .v2-card{padding-top:42px!important}
   
 /* Battle hand fallback: never leave the card row visually blank. */
 #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .tb-empty-hand-note{display:grid;place-items:center;min-height:76px;width:100%;padding:12px;border:1px dashed rgba(210,178,116,.42);border-radius:10px;background:linear-gradient(120deg,#17201e,#10161d);color:#d6c39d;font:800 9px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-align:center}
+
+
+/* Inventory filters: compact, touch-friendly controls without changing item mechanics. */
+#tbRpg .tb-v2 .tb-bag-filter-panel{display:grid;gap:9px;margin:12px 0;padding:11px;border:1px solid rgba(190,155,91,.2);border-radius:11px;background:linear-gradient(145deg,rgba(34,43,48,.72),rgba(15,21,27,.82))}
+#tbRpg .tb-v2 .tb-bag-filter-group{display:grid;gap:5px;min-width:0}
+#tbRpg .tb-v2 .tb-bag-filter-group>small{font:800 9px/1.2 Arial,sans-serif;letter-spacing:.12em;color:#c5a873}
+#tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+#tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters button{min-height:30px;padding:6px 9px!important;border-radius:6px;font:800 8px/1 Arial,sans-serif;letter-spacing:.035em;white-space:nowrap}
+#tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters button.active{border-color:#d6ad69;background:linear-gradient(180deg,#58452c,#30271e);color:#ffe2a8;box-shadow:inset 0 0 0 1px #e8c88933}
+#tbRpg .tb-v2 .tb-bag-sort{display:block;width:100%;margin:7px 0 10px;text-align:left;color:#e8d1a2;font-size:10px;font-weight:800}
+#tbRpg .tb-v2 .tb-item-grid{align-items:stretch}
+#tbRpg .tb-v2 .tb-bag-item{min-width:0;overflow:hidden}
+#tbRpg .tb-v2 .tb-bag-item .tb-bag-item-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.25em;line-height:1.12;text-align:center;overflow-wrap:anywhere}
+#tbRpg .tb-v2 .tb-bag-item .tb-bag-item-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;font-size:8px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+#tbRpg .tb-v2 .tb-bag-item .tb-bag-delta{font-weight:800}
+#tbRpg .tb-v2 .tb-bag-item .tb-bag-delta.is-up{color:#9ed6a3}
+#tbRpg .tb-v2 .tb-bag-item .tb-bag-delta.is-down{color:#e59a8b}
+@media(max-width:600px){
+ #tbRpg .tb-v2 .tb-bag-filter-panel{padding:8px;gap:8px}
+ #tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters{flex-wrap:nowrap;overflow-x:auto;padding:1px 0 4px;scrollbar-width:thin}
+ #tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters button{flex:0 0 auto}
+ #tbRpg .tb-v2 .tb-item-detail-overlay{align-items:end!important;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
+ #tbRpg .tb-v2 .tb-item-detail-sheet{width:100%!important;max-height:min(88dvh,760px)!important;padding:16px!important;border-radius:16px 16px 10px 10px!important}
+}
