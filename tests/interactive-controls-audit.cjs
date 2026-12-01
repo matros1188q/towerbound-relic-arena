@@ -23,7 +23,7 @@ const shopArtIds=['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35'
 const itemArtMap=ui.slice(ui.indexOf('const ITEM_ART_BY_ID='),ui.indexOf('const NEW_ITEM_ART='));
 for(const id of shopArtIds){
  assert.ok(shopArt.includes('"'+id+'":ITEM_ART_BY_ID.'+id),'shop product uses its semantic art mapping: '+id);
- const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT+"([^"]+)"','m'));
+ const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
  assert.ok(match,'shop product has a packaged source illustration: '+id);
  assert.ok(fs.existsSync(path.join(root,'art-inbox',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
 }
