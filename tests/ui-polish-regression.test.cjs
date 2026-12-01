@@ -75,3 +75,7 @@ assert.ok(equipmentMarkup.includes('data-slot-index="'+index+'"')&&equipmentMark
 assert.ok(equipmentMarkup.includes('data-equip="'+esc(item.id)+'"')&&equipmentMarkup.includes('data-unequip-slot='),'equipment candidates and unequip actions remain wired');
 assert.ok(css.includes('2026-12-01 · Character / equipment: explicit nine-slot orbit around a full-height hero'),'paper-doll layout redesign is present');
 assert.ok(css.includes('object-fit:contain!important;object-position:center bottom!important;transform:scale(1.08)!important'),'hero artwork remains fully visible without stretching');
+
+assert.match(ui,/function profileSectionsMarkup\(\)[\s\S]*profile-assassin-closeup\.jpg[\s\S]*talents-crystal-tree\.jpg[\s\S]*card-library-floating-cards\.jpg[\s\S]*profile-armored-knight\.jpg/,'profile sections keep their dedicated artwork');
+assert.ok(css.includes('2026-12-01 · Character hub section art: fill the icon frame with its real image'),'profile section art frame styling is present');
+assert.ok(css.includes('.tb-profile-hub-card .tb-profile-hub-emoji img')&&css.includes('object-fit:cover!important'),'section artwork fills its own square frame instead of appearing as a tiny inset image');

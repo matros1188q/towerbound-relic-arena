@@ -4782,3 +4782,33 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
  #tbRpg .tb-v2 .tb-paper-slot>small{font-size:6px!important}
  #tbRpg .tb-v2 .tb-paper-slot>b{font-size:6.5px!important}
 }
+
+
+/* 2026-12-01 · Character hub section art: fill the icon frame with its real image. */
+#tbRpg .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji{
+ box-sizing:border-box!important;display:block!important;position:relative!important;
+ align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;
+ min-height:78px!important;max-height:none!important;aspect-ratio:1/1!important;
+ overflow:hidden!important;border:1px solid rgba(220,185,119,.62)!important;border-radius:9px!important;
+ background:#0a1119!important;box-shadow:0 5px 14px #0008,inset 0 1px #fff2!important;
+}
+#tbRpg .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji img{
+ display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;
+ border:0!important;border-radius:inherit!important;filter:saturate(.9) contrast(1.04)!important;
+}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(1) .tb-profile-hub-emoji img{object-position:center 34%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(2) .tb-profile-hub-emoji img{object-position:center 42%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(3) .tb-profile-hub-emoji img{object-position:center 48%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(4) .tb-profile-hub-emoji img{object-position:center 42%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card:nth-child(5) .tb-profile-hub-emoji img{object-position:center 50%!important}
+#tbRpg .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji:after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(180deg,rgba(7,11,16,.04),rgba(7,11,16,.2));
+}
+@media(max-width:520px){
+ #tbRpg .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji{min-height:68px!important;border-radius:8px!important}
+}
+@media(max-width:380px){
+ #tbRpg .tb-profile-hub .tb-profile-hub-card .tb-profile-hub-emoji{min-height:58px!important}
+}
