@@ -53,8 +53,9 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
     }
     if(registrationRef?.installing){
      button.textContent='Загружаем новую версию…';
-     registrationRef.installing.addEventListener('statechange',()=>{
-      if(registrationRef.installing?.state==='installed'&&registrationRef.waiting){
+     const installing=registrationRef.installing;
+     installing.addEventListener('statechange',()=>{
+      if(installing.state==='installed'&&registrationRef.waiting){
        registrationRef.waiting.postMessage({type:'TB_SKIP_WAITING'});
       }
      });
