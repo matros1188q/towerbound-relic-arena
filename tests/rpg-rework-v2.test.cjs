@@ -40,7 +40,9 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
  assert.equal(e.accountLevel(),1);
  e.awardXp(live,2_000_000);
  assert.equal(e.accountLevel(),2);
- assert.throws(()=>{for(let i=0;i<5;i++)makeCharacter(e,'Extra '+i,'bishop');},/Maximum of 5/);
+ for(let i=0;i<5;i++)makeCharacter(e,'Extra '+i,'bishop');
+  assert.equal(e.state.characters.length,6,'an account can create six independent characters');
+  assert.throws(()=>makeCharacter(e,'Seventh Hero','bishop'),/Maximum of 6/,'the seventh character is rejected');
  assert.equal(balance.account.level_cap,50);
  assert.equal(balance.account.xp_per_level,2_000_000);
  assert.equal(balance.account.xp_silver_bonus_per_level,0.01);
