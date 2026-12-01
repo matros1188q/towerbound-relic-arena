@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const man
 assert(sw.includes("event.data.type === 'TB_SKIP_WAITING'"),'waiting service worker must support explicit activation from the update button');
 assert(js.includes("waiting.postMessage({type:'TB_SKIP_WAITING'})"),'update button must activate the waiting worker instead of only reloading the page');
 assert(js.includes("button.textContent='Обновляем…'"),'update button must show that activation is in progress');
-assert(sw.includes("const CACHE = 'towerbound-v945';"),'service worker cache version must advance with the update fix');
+assert(sw.includes("const CACHE = 'towerbound-v946';"),'service worker cache version must advance with the update fix');
 assert(html.includes('juice-pwa.js?v=5'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
@@ -32,4 +32,9 @@ for (const feature of ['bagRarityFilter','bagPurposeFilter','data-bag-filter','d
  assert(ui.includes(feature), 'inventory filter must be present and wired: '+feature);
 }
 assert(activeCss.includes('.tb-bag-filter-panel'), 'inventory filters need a dedicated responsive layout');
+assert(ui.includes('function healingPotionName(item)'), 'inventory must name each healing potion strength');
+assert(ui.includes('const percent=Math.round((Number(item.healFraction)||0.35)*100)'), 'inventory potion description must match its actual healing fraction');
+assert(ui.includes('if(fraction<=0.1)return NEW_ITEM_ART.smallHealingPotion'), 'small healing potions must use small-potion artwork');
+assert(ui.includes('return NEW_ITEM_ART.healingScroll'), '50% healing scrolls must use scroll artwork');
+
 
