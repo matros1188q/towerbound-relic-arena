@@ -18,7 +18,8 @@ assert.ok(ui.includes('case "bottom-map":if(battle){clearPendingTurnTimer();batt
 assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
 assert.ok(ui.includes('battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)')&&ui.includes('drawCards(5);save();'),'empty player hands recover a draw once per player turn');
 assert.ok(ui.includes('tb-empty-hand-note'),'an empty exhausted hand has a visible explanation instead of a blank card row');
-const shopArt=ui.slice(ui.indexOf('SHOP_PRODUCT_ART='),ui.indexOf('function cosmeticStoreMarkup'));\nassert.ok(shopArt.includes('./assets/Castoms/image 2.jpeg')&&shopArt.includes('./assets/relics/heart.png')&&!shopArt.includes('./art-inbox/'),'shop artwork resolves only from current packaged assets');
+const shopArt=ui.slice(ui.indexOf('SHOP_PRODUCT_ART='),ui.indexOf('function cosmeticStoreMarkup'));
+assert.ok(shopArt.includes('./assets/Castoms/image 2.jpeg')&&shopArt.includes('./assets/relics/heart.png')&&!shopArt.includes('./art-inbox/'),'shop artwork resolves only from current packaged assets');
 assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
 assert.ok(ui.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account preference checkboxes persist on change');
