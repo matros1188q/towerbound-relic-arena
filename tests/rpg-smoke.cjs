@@ -225,7 +225,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.tb-map-node').count(),250,'all 250 map stages render');
   const mapArtwork=await page.evaluate(async()=>{
    const node=document.querySelector('.tb-map-screen'),css=node?getComputedStyle(node).backgroundImage:'';
-   const match=[...css.matchAll(/url\\(["']?([^"')]+)["']?\\)/g)].pop();
+   const match=[...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].pop();
    if(!match)return{url:'',width:0,height:0,background:css};
    const image=new Image();image.src=match[1];
    try{await image.decode();}catch(error){}
