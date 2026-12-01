@@ -186,10 +186,10 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await page.locator('[data-action="tree-close"]').evaluate(button=>button.click());await page.waitForSelector('.tb-profile-hub');}
+    else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile talents');await page.locator('[data-action="bottom-profile"]').click();await page.waitForSelector('.tb-profile-hub');}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
-    await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
+    if(tab!=='talents')await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
