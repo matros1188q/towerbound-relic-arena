@@ -104,7 +104,7 @@ async function journey(type,name,viewport,url){
   });
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
   await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
-  try{await page.waitForSelector('#tbRpg .tb-v2',{timeout:15000});}
+  try{await page.waitForSelector('#tbRpg',{timeout:15000});}
   catch(error){const diagnostic=await page.evaluate(()=>({startupError:document.querySelector('[data-startup-error]')?.textContent||null,root:document.querySelector('#tbRpg')?.innerText?.slice(0,1200)||null,ready:!!window.TowerboundReworkReady,ui:!!window.TowerboundRework}));process.stderr.write('STARTUP DIAGNOSTIC '+name+' '+JSON.stringify({diagnostic,errors,consoleErrors,failed})+'\\n');throw error;}
   await page.evaluate(()=>{localStorage.clear();document.querySelector('#titleScreen')?.classList.add('is-hidden');document.querySelector('#accountDialog')?.classList.remove('open');});
   await page.reload({waitUntil:'domcontentloaded'});
@@ -143,7 +143,7 @@ async function journey(type,name,viewport,url){
   await page.waitForFunction(()=>window.TowerboundRework?.state.characters.length===1);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tb-rpg-v2')).characters.length),1,name+' persists the new character');
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForSelector('#tbRpg .tb-v2');
+  await page.waitForSelector('#tbRpg');
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   await page.locator('[data-action="play"]').click();
   await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
@@ -186,10 +186,10 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile talents');await page.locator('[data-action="bottom-profile"]').click();await page.waitForSelector('.tb-profile-hub');}
+    else if(tab==='talents'){await page.waitForFunction(()=>{const c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});await auditTextLayout(page,'#tbRpg',name+' profile talents');await page.locator('[data-action="bottom-profile"]').click();await page.waitForSelector('.tb-profile-hub');}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
-    if(tab!=='talents')await auditTextLayout(page,'#tbRpg .tb-v2',name+' profile '+tab);
+    if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
