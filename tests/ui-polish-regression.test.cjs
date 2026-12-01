@@ -81,4 +81,4 @@ assert.ok(css.includes('2026-12-01 · Character hub section art: fill the icon f
 assert.ok(css.includes('.tb-profile-hub-card .tb-profile-hub-emoji img')&&css.includes('object-fit:cover!important'),'section artwork fills its own square frame instead of appearing as a tiny inset image');
 
 assert.ok(!ui.includes('host.querySelector(".tb-turn-tutorial")'),'the shared navigation is not removed by a dormant battle tutorial node');
-assert.ok(ui.includes('if(!live()||["characters","death"].includes(screen)){nav?.remove();return;}'),'the shared navigation is hidden only when no live character or character/death selection screen is active');
+assert.ok(ui.includes('if(!live()||["characters","death","battle"].includes(screen)){nav?.remove();return;} '.trimEnd()),'the shared navigation is hidden during battle as well as character/death selection');
