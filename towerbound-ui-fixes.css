@@ -80,7 +80,16 @@
   position:relative!important;
   display:grid!important;
   place-items:center!important;
+  grid-area:art!important;
   align-self:stretch!important;
+  justify-self:start!important;
+  width:58px!important;
+  min-width:58px!important;
+  height:68px!important;
+  min-height:68px!important;
+  border:1px solid rgba(210,176,112,.30)!important;
+  border-radius:7px!important;
+  background:radial-gradient(ellipse,rgba(183,141,68,.22),rgba(5,10,8,.68) 75%)!important;
   padding:3px!important;
   overflow:hidden!important;
   transform:none!important;
@@ -113,6 +122,11 @@
   max-height:100%!important;
   margin:0 auto!important;
   padding:1px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  grid-area:auto!important;
   object-fit:contain!important;
   object-position:50% 50%!important;
   opacity:1!important;
@@ -123,8 +137,18 @@
 #tbRpg .tb-shop-panel .tb-shop-item-art-frame .tb-item-art-badge{z-index:2!important}
 #tbRpg .tb-shop-panel .tb-shop-item{align-items:center!important}
 #tbRpg .tb-shop-panel .tb-shop-item-copy{align-self:center!important}
-@media(max-width:520px){
-  #tbRpg .tb-shop-panel .tb-shop-item-art-frame{padding:2px!important}
+@media(max-width:680px){
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame{
+    width:66px!important;min-width:66px!important;height:72px!important;min-height:72px!important;
+    padding:3px!important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame>.tb-item-art-wrap{width:100%!important;height:100%!important}
+}
+@media(max-width:380px){
+  #tbRpg .tb-shop-panel .tb-shop-item-art-frame{
+    width:58px!important;min-width:58px!important;height:64px!important;min-height:64px!important;
+    padding:2px!important;
+  }
   #tbRpg .tb-shop-panel .tb-shop-item-art-frame>.tb-item-art-wrap{width:100%!important;height:100%!important}
   #tbRpg .tb-shop-panel .tb-shop-item-art-frame img.tb-shop-item-art{object-fit:contain!important;object-position:center!important;padding:0!important}
 }
