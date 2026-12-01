@@ -1500,8 +1500,8 @@ function createDialog(){
   const current=balance.classes.classes[selectedClass]||balance.classes.classes.assassin;
   const branchItems=(current.branches||[]).map((branch,index)=>{
     const item=typeof branch==="string"?{id:branch,name:branch}:branch;
-    const theme=item.theme||item.role||item.focus||"Путь развития";
-    const description=item.description||item.summary||item.lore||item.details||item.playstyle||"Особое направление развития класса. Его особенности и выбор откроются по ходу игры.";
+    const theme=item.theme||item.role||item.focus||"СТИЛЬ БОЯ";
+    const description=item.description||item.summary||item.lore||item.details||item.playstyle||specializationDescription(selectedClass,item.id);
     return '<article class="tb-create-path-card tb-create-path-card-readonly"><span class="tb-create-path-index">0'+(index+1)+'</span><div><b>'+esc(item.name||item.title||item.id||("Путь "+(index+1)))+'</b><small>'+esc(theme)+'</small><p class="tb-create-path-description">'+esc(description)+'</p></div><span class="tb-create-path-lock">В ИГРЕ</span></article>';
   }).join("");
   const classCards=classes.map(([id,data])=>'<button type="button" data-class="'+esc(id)+'" class="tb-create-class-card '+(id===selectedClass?"is-active":"")+'" aria-pressed="'+(id===selectedClass?"true":"false")+'"><span class="tb-create-class-art"><img src="'+esc(portrait(id))+'" alt="" loading="lazy"></span><span class="tb-create-class-copy"><b>'+esc(data.name)+'</b><small>'+esc(data.role||"Герой Башни")+'</small></span><i>✓</i></button>').join("");
