@@ -4303,3 +4303,60 @@ body>.card-reward-overlay .v2-card{padding-top:42px!important}
  #tbRpg .tb-v2 .tb-item-detail-overlay{align-items:end!important;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
  #tbRpg .tb-v2 .tb-item-detail-sheet{width:100%!important;max-height:min(88dvh,760px)!important;padding:16px!important;border-radius:16px 16px 10px 10px!important}
 }
+
+
+/* 2026-12-01 · Shared map, menu and mobile navigation finish pass. */
+#tbRpg .tb-v2 .tb-bottom-nav{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:clamp(3px,.9vw,8px)!important;
+ padding:6px 7px calc(6px + env(safe-area-inset-bottom,0px))!important;
+ border:1px solid rgba(202,164,99,.58)!important;border-bottom:0!important;
+ border-radius:16px 16px 0 0!important;
+ background:linear-gradient(180deg,rgba(24,31,31,.98),rgba(6,10,14,.995))!important;
+ box-shadow:0 -8px 26px #000b,inset 0 1px #fff2!important;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button{
+ display:flex!important;min-width:0!important;min-height:56px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;padding:4px 1px!important;
+ border:1px solid rgba(179,146,91,.34)!important;border-radius:10px!important;
+ background:linear-gradient(180deg,rgba(35,43,43,.96),rgba(12,18,21,.98))!important;
+ box-shadow:inset 0 1px #fff1!important;color:#eadbbd!important;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button>span{
+ display:block!important;flex:0 0 auto!important;width:30px!important;height:30px!important;
+ margin:0 auto!important;background-repeat:no-repeat!important;background-position:center!important;
+ background-size:contain!important;filter:drop-shadow(0 2px 3px #000b)!important;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button>small{
+ display:block!important;max-width:100%!important;overflow:hidden!important;
+ color:#d5c7aa!important;font:800 clamp(6px,1.7vw,8px)/1.1 Inter,system-ui,sans-serif!important;
+ letter-spacing:0!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button.active{
+ border-color:#f0cc83!important;
+ background:linear-gradient(180deg,rgba(103,77,42,.96),rgba(37,29,21,.99))!important;
+ box-shadow:0 0 14px #d8ad5a44,inset 0 1px #fff5!important;
+}
+#tbRpg .tb-v2 .tb-bottom-nav button.active>small{color:#ffe7b6!important}
+#tbRpg .tb-v2 .tb-bottom-nav button:focus-visible{outline:2px solid #f1d28d!important;outline-offset:2px}
+#tbRpg .tb-v2:has(.tb-tower-map-overlay)>.tb-bottom-nav,
+body:has(#tbProgressionOverlay:not([hidden])) #tbRpg .tb-v2 .tb-bottom-nav,
+body:has(#socPanel .soc-window) #tbRpg .tb-v2 .tb-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#tbProgressionOverlay{z-index:2147483600!important}
+#tbProgressionOverlay .tbp-modal,#socPanel .soc-window{
+ border-color:rgba(204,166,99,.55)!important;border-radius:18px!important;
+ box-shadow:0 26px 90px #000d,inset 0 1px rgba(255,235,194,.07)!important;
+}
+#tbProgressionOverlay .tbp-modal{background:radial-gradient(ellipse at 85% 0%,rgba(151,111,53,.15),transparent 42%),linear-gradient(145deg,#17211f,#0a1114 72%)!important}
+#socPanel .soc-window{background:radial-gradient(ellipse at 90% 0%,rgba(151,111,53,.18),transparent 46%),linear-gradient(145deg,#17211f,#0a1114 72%)!important;border-color:rgba(204,166,99,.55)!important}
+#socPanel .soc-window header{border-bottom-color:rgba(213,178,116,.22)!important}
+#socPanel .soc-window h2,#socPanel .soc-window h3{color:#f0d49b!important}
+#tbRpg .tb-tower-map-overlay{border:1px solid rgba(204,166,99,.55)!important;background:radial-gradient(ellipse at 50% 0%,rgba(91,70,43,.2),transparent 42%),#070d12!important}
+#tbRpg .tb-tower-map-head{border-bottom-color:rgba(213,178,116,.25)!important}
+@media(max-width:390px){
+ #tbRpg .tb-v2 .tb-bottom-nav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
+ #tbRpg .tb-v2 .tb-bottom-nav button{min-height:52px!important;border-radius:8px!important}
+ #tbRpg .tb-v2 .tb-bottom-nav button>span{width:26px!important;height:26px!important}
+ #tbRpg .tb-v2 .tb-bottom-nav button>small{font-size:6px!important}
+}
