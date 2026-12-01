@@ -364,6 +364,8 @@ const {chromium}=require('playwright');
   assert.match(await page.locator('.tb-account-settings').innerText(),/НАСТРОЙКИ ИГРЫ/,'account settings panel has its current title');
   assert.equal(await page.locator('[data-setting="volume_master"]').count(),1,'master volume setting is available');
   await page.locator('[data-setting="volume_master"]').fill('0.5');
+  await page.locator('[data-setting="volume_master"]').blur();
+  await page.waitForFunction(()=>window.TowerboundRework.state.account.settings?.volume_master===0.5,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.account.settings.volume_master),0.5,'master volume persists to the game save');
   await page.locator('[data-action="toggle-mute"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.account.settings.sound_enabled),false,'Mute disables sound effects');
