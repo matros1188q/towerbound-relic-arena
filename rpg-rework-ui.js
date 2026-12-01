@@ -1457,39 +1457,40 @@ function beginStage(){
   const selected=chars.find(c=>c.id===selectedId)||chars[0];
   const cloud=window.TowerboundCloud,authenticated=!!cloud?.signedIn,cloudReady=!!cloud?.savesReady,cloudStatus=cloud?.status?.()||{},remoteHasCharacters=!!cloudStatus.remoteHasCharacters,hasCloudOnlyCharacter=cloudStatus.remoteHasCharacters&&!engine.state.characters?.length,engineHasCharacters=!!engine?.state?.characters?.length,localBackup=cloudStatus.localBackup;
   if(selected&&!selectedId)selectedId=selected.id;
-  /* Local characters remain playable while cloud refresh runs; only an empty profile waits for the first cloud response. */const emptyContent=authenticated&&!engineHasCharacters&&(!cloudReady||hasCloudOnlyCharacter)
+  const emptyContent=authenticated&&!engineHasCharacters&&(!cloudReady||hasCloudOnlyCharacter)
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Синхронизация сохранения</h2><p>В облаке есть персонаж, но игра ещё не подтвердила его загрузку. Создание нового персонажа заблокировано, чтобы не затереть прогресс.</p><button type="button" data-action="cloud-retry" class="tb-primary">ПОВТОРИТЬ ЗАГРУЗКУ</button>'+(localBackup?.available?'<button type="button" data-action="cloud-recover-local" class="tb-secondary">ПРОВЕРИТЬ РЕЗЕРВНУЮ КОПИЮ</button>':'')+'</div>'
    : authenticated
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Башня ждёт своего героя</h2><p>Создай персонажа одного из семи классов. Прогресс персонажа сохраняется между забегами.</p><button type="button" data-action="new" class="tb-primary">СОЗДАТЬ ПЕРВОГО ПЕРСОНАЖА</button></div>'
    : '<div class="tb-empty tb-login-gate"><div class="tb-empty-crest">✦</div><h2>Вход в игру</h2><p>Войди в аккаунт или зарегистрируйся, чтобы создать персонажа и сохранить прогресс.</p><form class="tb-character-login" novalidate><label for="login">Логин</label><input id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Логин"><label for="pass">Пароль</label><input id="pass" name="password" type="password" autocomplete="current-password" placeholder="Пароль"><label class="tb-login-remember"><input id="rememberMe" type="checkbox"> Запомнить меня</label><button type="button" data-action="empty-login" class="tb-primary tb-login-submit">ВОЙТИ</button><button type="button" data-action="empty-register" class="tb-text-link">Зарегистрироваться</button><p class="tb-login-message" role="status" aria-live="polite"></p></form></div>';
-  return header("Выбор персонажа", authenticated ? "Аккаунт · " + (engine.state.account.diamonds || 0) + " алмазов" : "Войди, чтобы начать") +
-    '<section class="fix-char-section">' +
-    '<div class="fix-char-title"><h1>Персонажи</h1><p>Твой путь в Башне начинается с аккаунта</p></div>' +
-    (authenticated && chars.length ? 
-      '<div class="tb-character-count">СОЗДАНО <b>' + chars.length + ' / ' + balance.account.max_characters + '</b> ГЕРОЕВ</div>' +
-      '<div class="fix-char-grid tb-character-roster">' + 
-      chars.map(c => {
-        const d = balance.classes.classes[c.classId];
-        const chosen = c.id === selectedId;
-        return '<button type="button" class="fix-char-card ' + (chosen ? "selected" : "") + '" data-pick="' + esc(c.id) + '">' +
-          '<div class="fix-char-art"><img src="' + portrait(c.classId) + '" alt=""></div>' +
-          '<div class="fix-char-info">' +
-            '<strong>' + esc(c.name) + '</strong>' +
-            '<span>' + esc(d.name) + ' · Уровень ' + c.level + '</span>' +
-            '<small>Мощь ' + engine.combatPower(c) + ' · Пройдено ' + c.progress.highestEver + '/250</small>' +
-            '<small>Серебро ' + c.silver + ' · ' + (c.branch ? esc(d.branches.find(b => b.id === c.branch)?.name || c.branch) : "Без специализации") + '</small>' +
-          '</div>' +
-          '<span class="fix-char-mark">' + (chosen ? "✓" : "") + '</span>' +
-        '</button>';
-      }).join("") +
-      (chars.length < balance.account.max_characters ? '<button type="button" class="fix-char-card tb-character-create-slot" data-action="new"><span class="tb-character-slot-plus">+</span><strong>СОЗДАТЬ ГЕРОЯ</strong><small>Свободный слот ' + (chars.length + 1) + ' / ' + balance.account.max_characters + '</small></button>' : '') +
-      '</div>' +
-      '<div class="fix-char-actions">' +
-        '<button data-action="play" class="fix-play-btn">ИГРАТЬ ЗА ' + esc(selected.name.toUpperCase()) + '</button>' +
-      '</div>' : 
-      emptyContent) +
-    '</section>' + createDialog();
+  if(!authenticated||!chars.length)return header()+ '<section class="tb-character-select-shell"><div class="tb-character-select-heading"><span>THE RELIC ARENA</span><h1>ВЫБОР ГЕРОЯ</h1><p>Твой путь в Башне начинается здесь</p></div>'+emptyContent+'</section>'+createDialog();
+  const max=Number(balance.account.max_characters)||6;
+  const selectedData=selected?balance.classes.classes[selected.classId]:null;
+  const branch=selected?.branch?selectedData?.branches?.find(b=>b.id===selected.branch)?.name||selected.branch:"Специализация не выбрана";
+  const stage=Number(selected?.progress?.highestEver)||1;
+  const roster=Array.from({length:max},(_,i)=>{
+   const c=chars[i];
+   if(!c)return '<button type="button" class="tb-hero-slot tb-hero-slot-empty" data-action="new" aria-label="Создать персонажа, слот '+(i+1)+'"><span class="tb-hero-slot-plus">+</span><b>СОЗДАТЬ</b><small>СЛОТ '+(i+1)+'</small></button>';
+   const data=balance.classes.classes[c.classId],isSelected=c.id===selected.id;
+   return '<button type="button" class="tb-hero-slot '+(isSelected?'is-selected':'')+'" data-pick="'+esc(c.id)+'" aria-pressed="'+(isSelected?'true':'false')+'"><span class="tb-hero-slot-art"><img src="'+portrait(c.classId)+'" alt="" loading="eager"></span><span class="tb-hero-slot-copy"><b>'+esc(c.name)+'</b><small>'+esc(data?.name||c.classId)+' · ур. '+Number(c.level||1)+'</small><small>ЭТАЖ '+(Number(c.progress?.highestEver)||1)+'</small></span><i>'+(isSelected?'✓':'')+'</i></button>';
+  }).join("");
+  return header()+
+   '<main class="tb-character-select-shell">'+
+    '<div class="tb-character-select-heading"><span>THE RELIC ARENA · '+chars.length+' / '+max+'</span><h1>ВЫБОР ГЕРОЯ</h1><p>Выбери того, кто продолжит восхождение</p></div>'+
+    '<section class="tb-selected-hero" aria-label="Выбранный персонаж">'+
+     '<div class="tb-selected-hero-art"><div class="tb-selected-hero-vignette"></div><img src="'+portrait(selected.classId)+'" alt="'+esc(selectedData?.name||"Герой")+'" fetchpriority="high"></div>'+
+     '<div class="tb-selected-hero-panel">'+
+      '<div class="tb-selected-hero-kicker">ИЗБРАННЫЙ ГЕРОЙ · '+esc(selectedData?.role||"ПУТЬ БАШНИ")+'</div>'+
+      '<h2>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class">'+esc(selectedData?.name||selected.classId)+'</div>'+
+      '<div class="tb-selected-hero-branch">'+esc(branch)+'</div>'+
+      '<div class="tb-selected-hero-stats"><div><small>УРОВЕНЬ</small><b>'+Number(selected.level||1)+'</b></div><div><small>БОЕВАЯ МОЩЬ</small><b>'+engine.combatPower(selected)+'</b></div><div><small>ЭТАЖ БАШНИ</small><b>'+stage+'<em> / 250</em></b></div></div>'+
+      '<div class="tb-selected-hero-progress"><span style="width:'+Math.max(1,Math.min(100,stage/250*100))+'%"></span></div>'+
+      '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
+     '</div>'+
+    '</section>'+
+    '<section class="tb-hero-roster-section"><div class="tb-hero-roster-heading"><div><span>ТВОЯ КОЛЛЕКЦИЯ</span><h3>ГЕРОИ</h3></div><small>'+chars.length+' ИЗ '+max+' СЛОТОВ</small></div><div class="tb-hero-roster">'+roster+'</div></section>'+
+   '</main>'+createDialog();
  }
+
 function createDialog(){
   if(!dialogOpen)return "";
   const classes=Object.entries(balance.classes.classes);
