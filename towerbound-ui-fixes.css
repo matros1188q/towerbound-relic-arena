@@ -422,3 +422,119 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
 }
+
+
+/* NON-COMBAT UI TEXT SAFETY · 2026-12-01
+   Keep all game menus horizontal and prevent narrow flex/grid children from
+   collapsing labels into vertical one-character columns. The battle arena is
+   deliberately excluded from this typography pass. */
+#tbRpg .tb-v2:not([data-screen="battle"]) :where(*) {
+  writing-mode:horizontal-tb!important;
+  text-orientation:mixed!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) :where(h1,h2,h3,h4,h5,p,span,b,strong,small,em,label,button,a,li,dt,dd,summary,output,figcaption) {
+  min-width:0!important;
+  max-width:100%;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) :where(.tb-profile-hub-card,.tb-profile-hub-copy,.tb-profile-content,.tb-equipment-screen,.tb-paper-slot,.tb-shop-item,.tb-shop-item-copy,.tb-card-collection-item,.tb-profile-card-tile) {
+  min-width:0!important;
+  max-width:100%!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card {
+  grid-template-columns:clamp(48px,16vw,78px) minmax(0,1fr) 20px!important;
+  align-items:center!important;
+  gap:clamp(7px,2vw,12px)!important;
+  width:100%!important;
+  white-space:normal!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-copy {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+  overflow:hidden!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-copy>b,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-copy>small {
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  line-height:1.3!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-copy>b {
+  font-size:clamp(10px,3vw,14px)!important;
+  letter-spacing:.035em!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-copy>small {
+  font-size:clamp(9px,2.6vw,12px)!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub-arrow {
+  justify-self:center!important;
+  min-width:0!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) img {
+  max-width:100%;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-shop-item-copy,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-shop-item-copy b,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-shop-item-copy p {
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  line-height:1.35!important;
+}
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-paper-slot>small,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-paper-slot>b,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-paper-slot>em,
+#tbRpg .tb-v2:not([data-screen="battle"]) .tb-paper-slot-stats {
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  line-height:1.2!important;
+}
+#tbProgressionOverlay,
+#tbProgressionOverlay :where(*) ,
+#socPanel,
+#socPanel :where(*) {
+  writing-mode:horizontal-tb!important;
+  text-orientation:mixed!important;
+}
+#tbProgressionOverlay :where(h1,h2,h3,h4,p,span,b,strong,small,em,label,button,a,li,summary,output),
+#socPanel :where(h1,h2,h3,h4,p,span,b,strong,small,em,label,button,a,li,summary,output) {
+  min-width:0!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+}
+#tbProgressionOverlay .tbp-feature-copy,
+#tbProgressionOverlay .tbp-feature-copy>h3,
+#tbProgressionOverlay .tbp-feature-copy>p,
+#tbProgressionOverlay .tbp-overview-copy,
+#tbProgressionOverlay .tbp-overview-copy>h3,
+#tbProgressionOverlay .tbp-overview-copy>p {
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+}
+@media(max-width:520px) {
+  #tbProgressionOverlay .tbp-modal>header {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    align-items:center!important;
+    gap:6px!important;
+  }
+  #tbProgressionOverlay .tbp-modal>header>div {grid-column:1/-1!important;min-width:0!important}
+  #tbProgressionOverlay .tbp-modal>header>button {
+    min-width:36px!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    margin:0!important;
+  }
+  #tbProgressionOverlay .tbp-modal>header>button:first-of-type {grid-column:2!important}
+  #tbProgressionOverlay .tbp-modal>header>button:last-of-type {grid-column:3!important}
+}
