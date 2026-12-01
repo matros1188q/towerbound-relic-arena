@@ -444,7 +444,7 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
   max-width:100%!important;
 }
 #tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card {
-  grid-template-columns:clamp(48px,16vw,78px) minmax(0,1fr) 20px!important;
+  grid-template-columns:78px minmax(0,1fr) 25px!important;
   align-items:center!important;
   gap:clamp(7px,2vw,12px)!important;
   width:100%!important;
@@ -522,6 +522,9 @@ html body #tbProgressionOverlay .tbp-modal>.tbp-content{
   overflow-wrap:break-word!important;
 }
 @media(max-width:520px) {
+  #tbRpg .tb-v2:not([data-screen="battle"]) .tb-profile-hub .tb-profile-hub-card {
+    grid-template-columns:64px minmax(0,1fr) 20px!important;
+  }
   #tbProgressionOverlay .tbp-modal>header {
     display:grid!important;
     grid-template-columns:minmax(0,1fr) auto auto!important;
