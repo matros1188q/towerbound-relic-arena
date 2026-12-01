@@ -412,6 +412,7 @@ const {chromium}=require('playwright');
      return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,closeLeft:close.left,closeRight:close.right,closeTop:close.top,closeBottom:close.bottom,docWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,viewportHeight:innerHeight};
     });
     assert.ok(bounds.left>=0&&bounds.right<=size.width+1&&bounds.top>=0&&bounds.bottom<=size.height+1,'community '+tab+' window stays inside '+size.width+'x'+size.height);
+    assert.ok(bounds.bottom<=size.height-7,'community '+tab+' window preserves the bottom safe-area gap on mobile');
     assert.ok(bounds.closeLeft>=0&&bounds.closeRight<=size.width+1&&bounds.closeTop>=0&&bounds.closeBottom<=size.height+1,'community '+tab+' close button stays visible on mobile');
     assert.ok(bounds.docWidth<=bounds.viewportWidth,'community '+tab+' does not introduce horizontal page overflow');
     await page.locator('#socPanel .soc-close').click();
