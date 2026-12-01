@@ -325,6 +325,7 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].bag.some(item=>item.type==='craft_material'&&item.quantity>=20));
   await page.locator('.tb-bag-item').filter({hasText:'Материал для крафта'}).locator('[data-item-select]').click();
   await page.locator('.tb-item-detail-overlay [data-craft-stone="1"]').click();
+  assert.ok(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(item=>item.type==='enhancement_stone')),"craft button consumes 20 materials and creates a specialization stone");
   await page.locator('.tb-item-detail-overlay [data-item-select=""]').click();
   assert.ok(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(item=>item.type==='enhancement_stone'&&item.stoneType.branch_id==='bleed')),'20 materials craft a specialization stone');
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].stats.items_salvaged),2,'bulk and individual salvaging both increment achievement progress');
