@@ -407,3 +407,20 @@ html body.tb-stats-open{overflow:hidden!important;overscroll-behavior:none!impor
 #tbRpg .tb-create-confirm{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid #b18b5555;border-radius:13px;background:linear-gradient(110deg,#26313b,#111923)}#tbRpg .tb-create-confirm-art{flex:0 0 100px;width:100px;height:116px;overflow:hidden;border-radius:8px;background:#080e17}#tbRpg .tb-create-confirm-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom}#tbRpg .tb-create-confirm-copy{display:grid;gap:5px}#tbRpg .tb-create-confirm-copy small{color:#c5a36b;font-size:8px;font-weight:800;letter-spacing:.13em}#tbRpg .tb-create-confirm-copy h3{margin:0;color:#f2dfbd;font:800 22px/1 Georgia,serif}#tbRpg .tb-create-confirm-copy p{margin:0;color:#aab5bf;font-size:10px}#tbRpg .tb-create-confirm-copy span{color:#e0c58f;font-size:10px}#tbRpg .tb-create-name-field{display:block;margin-top:15px}#tbRpg .tb-create-name-field input{box-sizing:border-box;width:100%;min-height:48px;padding:12px;border:1px solid #c09a5a88;border-radius:9px;background:#080f18;color:#f4e5c8;font-size:16px}#tbRpg .tb-create-summary{display:grid;gap:5px;margin-top:12px;padding:11px;border-left:2px solid #c49a58;background:#111b25;color:#aeb9c1;font-size:10px;line-height:1.45}#tbRpg .tb-create-summary b{color:#e4c78e;font-size:9px;letter-spacing:.1em}
 @media(max-width:620px){#tbRpg .tb-create-dialog{max-height:calc(100dvh - 16px)!important;padding:14px!important;border-radius:15px!important}#tbRpg .tb-create-layout{grid-template-columns:1fr;gap:9px}#tbRpg .tb-create-preview{display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1fr)}#tbRpg .tb-create-preview-art{height:160px;min-height:150px}#tbRpg .tb-create-preview-copy{align-content:center;padding:9px}#tbRpg .tb-create-class-grid{gap:6px}#tbRpg .tb-create-class-card{min-height:64px;padding:5px;gap:6px}#tbRpg .tb-create-class-art{flex-basis:42px;width:42px;height:52px}#tbRpg .tb-create-class-copy b{font-size:10px}#tbRpg .tb-create-class-copy small{font-size:8px}#tbRpg .tb-create-paths{margin-top:10px;padding:9px}#tbRpg .tb-create-path-grid{gap:5px}#tbRpg .tb-create-path-card{gap:4px;padding:8px 5px}#tbRpg .tb-create-path-card b{font-size:8px}#tbRpg .tb-create-path-card small{font-size:7px}#tbRpg .tb-create-path-lock{font-size:6px}}
 @media(max-width:380px){#tbRpg .tb-create-path-grid{grid-template-columns:1fr}#tbRpg .tb-create-path-card{padding:7px 9px}#tbRpg .tb-create-class-art{flex-basis:36px;width:36px;height:46px}#tbRpg .tb-create-class-copy b{font-size:9px}}
+
+
+/* Character creation: read-only specialization overview step */
+#tbRpg .tb-create-paths-overview{margin-top:14px}
+#tbRpg .tb-create-branch-hero{margin:0 0 14px}
+#tbRpg .tb-create-paths-overview .tb-create-path-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tbRpg .tb-create-path-card-readonly{align-items:flex-start;min-height:145px;padding:12px 10px}
+#tbRpg .tb-create-path-card-readonly>div{gap:5px}
+#tbRpg .tb-create-path-card-readonly .tb-create-path-index{flex:0 0 auto}
+#tbRpg .tb-create-path-card-readonly .tb-create-path-lock{font-size:7px;letter-spacing:.06em}
+#tbRpg .tb-create-path-description{margin:2px 0 0;color:#aeb9c1;font-size:10px;line-height:1.45}
+@media(max-width:620px){
+ #tbRpg .tb-create-paths-overview .tb-create-path-grid{grid-template-columns:1fr}
+ #tbRpg .tb-create-path-card-readonly{min-height:0}
+ #tbRpg .tb-create-path-description{font-size:11px}
+ #tbRpg .tb-create-branch-hero .tb-create-confirm-art{flex-basis:76px;width:76px;height:88px}
+}
