@@ -428,9 +428,9 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(balance.economy.silver_store.premium_14d,undefined,'legacy timed premium purchases are not in the current silver shop');
  assert.equal(balance.economy.silver_store.premium_30d,undefined,'legacy timed premium purchases are not in the current silver shop');
  assert.deepEqual(balance.mobs.silver_brackets.map(x=>x.amount),[4,6,9,12,16]);
- assert.equal(balance.xp_curve.post_75_xp_per_level,2500000);
+ assert.equal(balance.xp_curve.post_75_xp_per_level,75000);
  assert.equal(balance.xp_curve.post_75_levels,25);
- assert.equal(balance.xp_curve.post_75_total_xp,62500000);
+ assert.equal(balance.xp_curve.post_75_total_xp,1875000);
 }
 {
  const e=makeEngine(()=>0.2),c=makeCharacter(e),live=e.state.characters[0];
