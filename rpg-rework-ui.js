@@ -1795,7 +1795,9 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced())pendingAnims.push({target:attacker==="player"?"player":Number(attacker.index),kind:"lunge",dir});}catch(_){}}
  function flushCombatAnimations(){
-  try{const A=window.TowerboundAnim;if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
+  try{const A=window.TowerboundAnim;
+   if(A&&battle&&screen==="battle"&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(boss.name||"БОСС");}}
+   if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
    for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
     if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
   }catch(error){pendingAnims.length=0;}

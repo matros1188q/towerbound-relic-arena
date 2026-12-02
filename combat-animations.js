@@ -106,5 +106,10 @@
   try{const a=f.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:900,easing:"ease-out"});a.onfinish=()=>f.remove();}catch(_){f.remove();}
   setTimeout(()=>f.remove(),1100);banner(text+" · БОСС В ЯРОСТИ","boss",1400);
  }
- root.TowerboundAnim=Object.freeze({banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ function bossIntro(name){
+  if(reduced())return;const l=ensure(),v=doc.createElement("div");v.className="fx";Object.assign(v.style,{inset:"0",background:"radial-gradient(circle,rgba(0,0,0,0) 20%,rgba(0,0,0,.85) 100%)"});l.appendChild(v);
+  try{const a=v.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:1700});a.onfinish=()=>v.remove();}catch(_){v.remove();}
+  setTimeout(()=>v.remove(),1900);banner("☠ "+String(name).toUpperCase(),"boss",1600);
+ }
+ root.TowerboundAnim=Object.freeze({bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);
