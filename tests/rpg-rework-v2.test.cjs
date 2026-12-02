@@ -263,7 +263,7 @@ if(balance.combat.turn_based?.enabled){
  e.beginStage(c.id,1);
  assert.throws(()=>e.setDifficulty(c.id,'easy'),/между забегами/);
  assert.equal(balance.difficulty.modes.easy.xp_loss_fraction,0.1);
- assert.equal(balance.difficulty.modes.normal.xp_loss_fraction,0.3);
+ assert.equal(balance.difficulty.modes.normal.xp_loss_fraction,0.2);
  assert.equal(balance.difficulty.modes.hardcore.xp_loss_fraction,0.5);
  assert.equal(balance.difficulty.modes.hardcore.auto_battle,false);
  assert.equal(balance.difficulty.modes.hardcore.potion_belt,false);
