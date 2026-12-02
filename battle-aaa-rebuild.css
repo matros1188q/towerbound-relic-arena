@@ -1112,3 +1112,49 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions .tb-no-potions{
   display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
   overflow:hidden!important;text-align:center!important;font-size:7px!important;
 }
+
+
+/* 2026-12-02 FIX: potion control must not displace hero identity, HP or class resource. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy{
+  position:relative!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  align-items:stretch!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  padding:0 0 27px!important;overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hero-name,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hp-bar,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hero-hp-text,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hero-resource-text{
+  position:relative!important;flex:0 0 auto!important;min-width:0!important;width:100%!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hero-name{
+  display:block!important;line-height:1.2!important;white-space:normal!important;text-align:center!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hero-potions{
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;height:23px!important;min-height:23px!important;max-height:23px!important;
+  margin:0!important;padding:0!important;gap:0!important;overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-potion-cooldown{display:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-potion{
+  position:relative!important;inset:auto!important;display:grid!important;
+  grid-template-columns:15px minmax(0,1fr) 17px!important;align-items:center!important;justify-items:stretch!important;gap:3px!important;
+  box-sizing:border-box!important;width:86px!important;min-width:0!important;max-width:100%!important;
+  height:22px!important;min-height:22px!important;max-height:22px!important;margin:0 auto!important;padding:1px 4px!important;
+  overflow:hidden!important;border:1px solid rgba(201,166,99,.8)!important;border-radius:6px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-potion .tb-potion-icon,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-potion img{
+  display:block!important;width:15px!important;height:17px!important;min-width:15px!important;max-width:15px!important;object-fit:contain!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-potion .tb-potion-label{
+  display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
+  font-size:6px!important;line-height:9px!important;font-weight:900!important;text-align:center!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-potion b{
+  position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:17px!important;min-width:17px!important;max-width:17px!important;height:15px!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;white-space:nowrap!important;
+  font-size:8px!important;line-height:15px!important;font-variant-numeric:tabular-nums!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-no-potions{display:none!important;}
