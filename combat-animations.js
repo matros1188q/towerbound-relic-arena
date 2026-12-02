@@ -23,7 +23,12 @@
 @keyframes tbFlinch{0%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}100%{transform:translateX(0)}}
 @keyframes tbCritHit{0%{transform:scale(1)}30%{transform:scale(1.12);filter:brightness(2.2)}100%{transform:scale(1)}}
 @keyframes tbBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
+#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img{animation:tbBreatheT 3.4s ease-in-out infinite}
+#tbRpg .new-enemy-item:nth-child(2n) img{animation-delay:-1.1s}#tbRpg .new-enemy-item:nth-child(3n) img{animation-delay:-2.2s}
+#tbRpg .new-enemy-item.tb-telegraph{animation:tbTelegraph .9s ease-in-out infinite}
+@keyframes tbBreatheT{0%,100%{translate:0 0;scale:1}50%{translate:0 -3px;scale:1.015}}
+@keyframes tbTelegraph{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px #ff3b3b) brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
  const PALETTE={physical:["#ffffff","#bcd"],fire:["#ff9b3d","#ff4a1c"],ice:["#bfeaff","#5cc8ff"],frost:["#bfeaff","#5cc8ff"],poison:["#7dff9b","#2bdb75"],dark:["#c49bff","#6a2bd6"],holy:["#fff3b0","#ffd34e"],light:["#fff3b0","#ffd34e"],lightning:["#fff7a0","#8fd0ff"],arcane:["#e2b0ff","#8f5cff"],magic:["#e2b0ff","#8f5cff"],bleed:["#ff6577","#b0182d"],block:["#9dd8ff","#4a8fe0"],heal:["#9dffb5","#38c26a"]};
  let layer=null,style=null;
  const reduced=()=>{try{return root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}};
@@ -87,5 +92,6 @@
   arena.style.transition="filter .08s";arena.style.filter="contrast(1.25) saturate(1.3)";
   setTimeout(()=>{arena.style.filter="";},ms||90);
  }
- root.TowerboundAnim=Object.freeze({projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ function deathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#ffe9a8","#ffb347","#ff7a1c"],gravity:-10},16,70,700,7);spawn("fx-ring",p.x,p.y,50,50,[{transform:"scale(.4)",opacity:.9},{transform:"scale(3)",opacity:0}],520,{color:"#ffb347",borderColor:"#ffe9a8"});}
+ root.TowerboundAnim=Object.freeze({deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);

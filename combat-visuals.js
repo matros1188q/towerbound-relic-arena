@@ -127,7 +127,7 @@ function update(){
   const color=width>60?'linear-gradient(90deg,#278e54,#64d88a)':width>25?'linear-gradient(90deg,#b58a24,#f1d45b)':'linear-gradient(90deg,#8e1726,#ff4b58)';
   if(bar.dataset.tbHpColor!==color){bar.dataset.tbHpColor=color;bar.style.background=color;}
  }
- for(const card of targetCards)if(card.classList.contains('defeated')&&!card.classList.contains('tb-death-dissolve'))card.classList.add('tb-death-dissolve');
+ for(const card of targetCards)if(card.classList.contains('defeated')&&!card.classList.contains('tb-death-dissolve')){card.classList.add('tb-death-dissolve');try{window.TowerboundAnim?.deathBurst(card.getBoundingClientRect());}catch(_){}}
  const titleText=enemyTitle?.textContent||'';
  if(titleText&&/босс|хранитель/i.test(titleText)){
   const key=titleText+':'+stage;
