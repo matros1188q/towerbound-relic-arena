@@ -93,5 +93,18 @@
   setTimeout(()=>{arena.style.filter="";},ms||90);
  }
  function deathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#ffe9a8","#ffb347","#ff7a1c"],gravity:-10},16,70,700,7);spawn("fx-ring",p.x,p.y,50,50,[{transform:"scale(.4)",opacity:.9},{transform:"scale(3)",opacity:0}],520,{color:"#ffb347",borderColor:"#ffe9a8"});}
- root.TowerboundAnim=Object.freeze({deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ const BANNER={enemy:["#ff8a7a","rgba(120,20,20,.55)"],player:["#ffe29a","rgba(40,60,110,.5)"],boss:["#ff5c4a","rgba(140,10,10,.6)"]};
+ function banner(text,kind,ms){
+  if(reduced())return;const l=ensure(),c=BANNER[kind]||BANNER.player,n=doc.createElement("div");n.className="fx fx-banner";n.textContent=text;
+  Object.assign(n.style,{left:"0",right:"0",top:"38%",textAlign:"center",font:"1000 "+(kind==="boss"?34:26)+"px/1.1 system-ui,sans-serif",letterSpacing:".12em",color:c[0],textShadow:"0 2px 10px #000,0 0 22px "+c[0],background:"linear-gradient(90deg,transparent,"+c[1]+",transparent)",padding:"14px 0"});
+  l.appendChild(n);const d=ms||(kind==="boss"?1300:800);
+  try{const a=n.animate([{opacity:0,transform:"scale(1.35)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:1,transform:"scale(1)",offset:.75},{opacity:0,transform:"scale(.96)"}],{duration:d,easing:"ease-out",fill:"forwards"});a.onfinish=()=>n.remove();}catch(_){n.remove();}
+  setTimeout(()=>n.remove(),d+200);
+ }
+ function bossPhase(text){
+  if(reduced())return;const l=ensure(),f=doc.createElement("div");f.className="fx";Object.assign(f.style,{inset:"0",background:"radial-gradient(circle,rgba(255,60,40,.0) 30%,rgba(255,30,20,.55) 100%)"});l.appendChild(f);
+  try{const a=f.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:900,easing:"ease-out"});a.onfinish=()=>f.remove();}catch(_){f.remove();}
+  setTimeout(()=>f.remove(),1100);banner(text+" · БОСС В ЯРОСТИ","boss",1400);
+ }
+ root.TowerboundAnim=Object.freeze({banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);

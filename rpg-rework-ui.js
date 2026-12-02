@@ -1760,7 +1760,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(phase>previous){
    for(let nextPhase=previous+1;nextPhase<=phase;nextPhase++){
     target.phase=nextPhase;target.alive=true;target.dead=false;target.pendingAttack=false;target.pendingAction=null;target.hp=Math.max(1,Number(target.hp)||0);
-    battle.phaseFlashUntil=Date.now()+1000;battle.phaseNotice="ФАЗА "+nextPhase;logCombatEvent("ФАЗА "+nextPhase+"! БОСС В ЯРОСТИ","#ff765e");notify("ФАЗА "+nextPhase+"! БОСС В ЯРОСТИ!");
+    battle.phaseFlashUntil=Date.now()+1000;try{if(!window.__TB_BALANCE_TEST_MODE)window.TowerboundAnim?.bossPhase("ФАЗА "+nextPhase);}catch(_){}battle.phaseNotice="ФАЗА "+nextPhase;logCombatEvent("ФАЗА "+nextPhase+"! БОСС В ЯРОСТИ","#ff765e");notify("ФАЗА "+nextPhase+"! БОСС В ЯРОСТИ!");
     if(nextPhase===2)addSummonedBossMobs();
     if(nextPhase===3){const phaseConfig=(balance.bosses.phases||[]).find(item=>Number(item.phase)===3)||{};if(phaseConfig.immediate_attack){const c=live(),stats=engine.getEnemyStats(c.id,battle.stage,target),weakMultiplier=Number(target.weak)>0?.75:1,dailyMultiplier=c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="rage"?1.2:1,strike=Math.max(1,Math.round(Number(stats.damage||0)*weakMultiplier*dailyMultiplier*1.15));logCombatEvent("НЕМЕДЛЕННАЯ АТАКА · третья фаза","#ff8c69");applyEnemyHit(target,strike);if(!battle)return nextPhase;}}
     if(nextPhase===4){const phaseConfig=(balance.bosses.phases||[]).find(item=>Number(item.phase)===4)||{},deadline=Math.max(1,Number(phaseConfig.player_turn_deadline??balance.bosses.player_turn_deadline??4)),turnOffset=battle.actor?.type==="enemy"?1:0;battle.bossDeadlineTurns=(Number(battle.playerTurnCount)||0)+deadline+turnOffset;}
@@ -1954,7 +1954,7 @@ function enemyTurn(enemy){
   if(!battle)return;
   clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.enemyQueueState=null;
   battle.busy=false;battle.isPlayerTurn=true;battle.telegraph=null;
-  showPlayerTurn();save();render();
+  showPlayerTurn();try{if(!window.__TB_BALANCE_TEST_MODE&&(battle.round||1)>1)window.TowerboundAnim?.banner("ВАШ ХОД","player");}catch(_){}save();render();
  }
  function runEnemyTurnQueue(queue,index,token){
   if(!battle||token!==battle.enemyQueueToken)return;
@@ -2274,7 +2274,9 @@ function enemyTurn(enemy){
   battle.busy=true;battle.actor={type:"enemy",id:"enemy-phase",name:"Ход противников"};
   battle.enemyQueueState={indices:queue.map(enemy=>Number(enemy.index)).filter(Number.isFinite),cursor:0};
   battle.telegraph=null;notify("Противники атакуют...");save();render();
-  scheduleEnemyTurnQueue(queue,0,queueToken,500);
+  let pause=0;try{if(!window.__TB_BALANCE_TEST_MODE&&window.TowerboundAnim&&!window.TowerboundAnim.reduced()){window.TowerboundAnim.banner("ХОД ВРАГОВ","enemy");pause=battle.fastBattle?300:600;}}catch(_){}
+  if(pause)setTimeout(()=>{if(battle&&battle.enemyQueueToken===queueToken)scheduleEnemyTurnQueue(queue,0,queueToken,500);},pause);
+  else scheduleEnemyTurnQueue(queue,0,queueToken,500);
   }catch(error){recoverPlayerTurn(error);}
  }
  function endTurnButton(){endPlayerTurn();}
