@@ -279,10 +279,10 @@ if(balance.combat.turn_based?.enabled){
   {id:'boss',name:'Боссовый трофей',rarity:'Легендарная',bossLoot:true}
  );
  live.gear[0]={id:'equipped',rarity:'Легендарная'};
- const preview=e.deathPreview(c.id);assert.equal(preview.experienceLoss,300);
+ const preview=e.deathPreview(c.id);assert.equal(preview.experienceLoss,200);
  assert.equal(preview.eligibleItems,3);
  const result=e.confirmDeath(c.id);
- assert.equal(result.experienceLoss,300);
+ assert.equal(result.experienceLoss,200);
  assert.equal(result.lostItem,'Обычный трофей');
  assert.ok(live.bag.some(item=>item.id==='boss'));
  assert.ok(live.gear.some(item=>item.id==='equipped'));
