@@ -1345,3 +1345,28 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.new-hero-
   background:linear-gradient(180deg,#e7c982,#b88b4c)!important;color:#181108!important;
   font:900 9px/15px Inter,system-ui,sans-serif!important;box-shadow:0 2px 4px #0008!important;
 }
+
+
+/* 2026-12-02: potion beside energy orb; end-turn label on two clean lines. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{
+  grid-template-columns:46px minmax(0,1fr) 62px 120px!important;
+  column-gap:6px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
+  grid-template-columns:50px minmax(0,1fr)!important;
+  column-gap:4px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.new-hero-potions{
+  grid-column:1!important;grid-row:1 / span 2!important;left:-3px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-end-turn{
+  grid-column:2!important;grid-row:1 / span 2!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:48px!important;min-height:48px!important;padding:3px 2px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;white-space:nowrap!important;text-align:center!important;
+  font:900 7px/1.05 Cinzel,Georgia,serif!important;letter-spacing:-.025em!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-end-turn span{
+  display:block!important;white-space:nowrap!important;line-height:1.05!important;
+}
