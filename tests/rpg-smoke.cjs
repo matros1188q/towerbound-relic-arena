@@ -247,7 +247,7 @@ const {chromium}=require('playwright');
   }
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-action="bottom-profile"]').click();
-   assert.equal(await page.locator('.tb-profile-hub-card').count(),6,'profile hub exposes six current top-level sections');
+   assert.equal(await page.locator('.tb-profile-hub-card').count(),7,'profile hub exposes the six current sections plus the Paragon development screen');
    assert.equal(await page.locator('.tb-profile-hub-subnav [data-tab]').count(),5,'profile hub exposes five contextual sub-sections');
    await page.locator('.tb-profile-hub-subnav [data-tab="stash"]').click();
    assert.equal(await page.locator('.tb-profile-hub-subnav [data-tab="stash"]').count(),1,'stash is accessible from the current equipment hub');
