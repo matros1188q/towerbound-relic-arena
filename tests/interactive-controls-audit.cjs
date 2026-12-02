@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+
+assert.ok(ui.includes('function handleModernClick(event){'),'the active RPG renderer owns one delegated click handler');
+assert.ok(ui.includes('root.addEventListener("click",handleModernClick);'),'the active renderer mounts its delegated click handler');
+assert.ok(ui.includes('event.target?.closest?.("[data-action],[data-pick],[data-class],[data-stage],[data-tab]'),'the delegated handler resolves profile and map actions from the closest actionable control');
+for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account','skip-floors','daily-chest','stats-close','confirm-branch','cancel-branch','tree-close','tree-center','equip-best','end-turn','account-sync']){
+ assert.ok(ui.includes('case "'+action+'"'), 'active RPG handler supports '+action);
+}
+assert.ok(ui.includes('case "daily-chest":')&&ui.includes('engine.claimDailyChest(c.id)'),'daily chest claims rewards through the current game engine');
+assert.ok(ui.includes('case "skip-floors":showSkipFloorsModal();'),'skip floors opens its current confirmation flow');
+assert.ok(ui.includes('case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
+assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
+assert.ok(ui.includes('battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)')&&ui.includes('drawCards(5);save();'),'empty player hands recover a draw once per player turn');
+assert.ok(ui.includes('tb-empty-hand-note'),'an empty exhausted hand has a visible explanation instead of a blank card row');
+const shopArt=ui.slice(ui.indexOf('SHOP_PRODUCT_ART='),ui.indexOf('function cosmeticStoreMarkup'));
+const shopArtIds=['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35','heal_50','drop_20','drop_50','drop_75','drop_100','repair_kit','silver_charm','potion_case','refine_10','refine_20','refine_guard','stone_cache','extra_socket','pity_token'];
+const itemArtMap=ui.slice(ui.indexOf('const ITEM_ART_BY_ID='),ui.indexOf('const NEW_ITEM_ART='));
+for(const id of shopArtIds){
+ assert.ok(shopArt.includes('"'+id+'":ITEM_ART_BY_ID.'+id),'shop product uses its semantic art mapping: '+id);
+ const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
+ assert.ok(match,'shop product has a packaged source illustration: '+id);
+ assert.ok(fs.existsSync(path.join(root,'art-inbox',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+}
+assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
+assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
+assert.ok(ui.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account preference checkboxes persist on change');
+assert.ok(ui.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the current full-screen stats view');
+assert.ok(ui.includes('if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}')&&!ui.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'), 'specialization buttons preview first and cannot bypass the respec price');
+assert.ok(ui.includes('case "confirm-branch":')&&ui.includes('case "cancel-branch":'), 'specialization preview has explicit confirm and cancel actions');
+assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('./assets/Fon/image_25.jpeg'),'arena backgrounds resolve from the current chapter map');
+assert.ok(ui.includes('if(nextIndex<0){runEnemyTurnQueue(queue,queue.length,token);return;}'),'the final living mob completes round-end effects before player input returns');
+const social=fs.readFileSync(path.join(root,'social-endgame.js'),'utf8');
+assert.ok(social.includes("e.target.closest('#socPanel [data-soc],#socPanel [data-tab],#socPanel [data-eg]')"),"social click delegation is scoped to the social panel");
+const progression=fs.readFileSync(path.join(root,'progression-24.js'),'utf8');
+assert.ok(progression.includes("closest('[data-progress-tab]')")&&progression.includes('t.dataset.progressTab'),'progression tabs use their own delegated attribute');
+assert.equal((progression.match(/data-tab=/g)||[]).length,0,'progression markup does not publish generic data-tab controls into the RPG root');
+assert.ok(progression.includes('document.body.append(overlay)')&&progression.includes('if(!overlay?.isConnected)inject();'),'progression overlay is mounted outside the replaceable RPG render root and recreated after removal');
+console.log('Towerbound active renderer interaction audit passed.');

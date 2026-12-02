@@ -1,0 +1,84 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const readJson = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+const classes = readJson('configs/balance/classes.json').classes;
+const resources = readJson('configs/balance/resources.json');
+const quests = readJson('configs/balance/weekly_quests.json');
+const pvp = readJson('configs/balance/pvp_store.json');
+const catalog = readJson('configs/skills/catalog.json');
+const skills = Array.isArray(catalog) ? catalog : catalog.skills;
+const ui = fs.readFileSync(path.join(root, 'rpg-rework-ui.js'), 'utf8');
+const progressionSource = fs.readFileSync(path.join(root, 'progression-24.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+
+assert.equal(resources.max_resource_by_class.duelist, 100);
+assert.deepEqual(resources.class_costs.duelist, { attack_skill: 22, counter: 18, ultimate: 42 });
+assert.equal(classes.duelist.resource, 'Тактическая энергия');
+assert.equal(classes.duelist.resource_max, 100);
+assert.equal(classes.duelist.resource_gain_per_attack, 15);
+assert.equal(classes.duelist.resource_gain_on_defense, 1);
+assert.equal(classes.duelist.resource_cost_per_skill, 18);
+assert.equal(skills.length, 420);
+assert.ok(skills.every(s => !/specialization skill|умение специализации\s+[a-z_]+$/i.test(String(s.description || ''))));
+assert.ok(skills.every(s => String(s.description || '').trim().length >= 20));
+const englishClassIds = /\b(assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\b/i;
+assert.ok(pvp.items.filter(x => x.category === 'class_epic').every(x => !englishClassIds.test(x.name)));
+assert.equal(quests.quests.find(x => x.id === 'heroic')?.name, 'Герой испытаний');
+const viewport = html.match(/<meta name="viewport"[^>]*>/i)?.[0] || '';
+assert.ok(viewport && !/user-scalable\s*=\s*no/i.test(viewport));
+assert.doesNotMatch(ui, /\bilvl\b| рес\./i);
+assert.match(ui, /энергии/);
+assert.match(ui, /Экипировка класса/);
+assert.match(css, /repeat\(auto-fill,minmax\(76px,1fr\)\)/);
+assert.match(ui, /function drawCards\(amount\)/);
+assert.match(ui, /function playCard\(cardIndex\)/);
+assert.match(ui, /CARD_DATABASE/);
+assert.match(css, /v2-card[\s\S]*?height:120px/);
+assert.match(css, /tb-map-grid[\s\S]*?min-width:374px/);
+console.log('UI polish regression checks passed.');
+
+assert.ok(css.includes('font:600 12px/1.2 system-ui,sans-serif'),'card descriptions use 12px text');
+assert.ok(css.includes('new-enemy-item{filter:drop-shadow(0px 8px 12px rgba(0,0,0,.9));'),'enemy shadow');
+assert.ok(css.includes('new-hand-row{background:rgba(0,0,0,.6)'),'dark hand background');
+assert.ok(css.includes('new-end-turn{position:fixed!important'),'fixed end turn');
+assert.ok(ui.includes('window.confirm("Вы уверены?")'),'talent reset confirmation');
+assert.ok(ui.includes('function accountSettingsMarkup()')&&ui.includes('toggle("sound_enabled"')&&ui.includes('toggle("music_enabled"'),'account convenience settings are available from the profile account tab');
+assert.ok(progressionSource.includes('ПРОГРЕСС ГЕРОЯ'),'meta progress is rendered by the progression overlay');
+assert.ok(ui.includes('data-action="open-workshop"'),'workshop button');
+assert.ok(ui.includes('profileRelicShopMarkup(c)'),'relics in profile');
+const accountMarkup=ui.slice(ui.indexOf("function accountScreen()"),ui.indexOf("function systemsScreen()"));assert.ok(!accountMarkup.includes('open-meta-progression'),'no meta button in account');
+assert.ok(!progressionSource.includes('data-progress-tab="economy"')&&!progressionSource.includes('data-progress-tab="ux"'),'meta tabs exclude economy and convenience');
+assert.ok(progressionSource.includes('function renderMetaProgress()'),'meta renderer');
+assert.ok(progressionSource.includes('function renderWorkshop()'),'workshop renderer');
+
+assert.ok(ui.includes('document.body.appendChild(nav)'),'shared navigation is mounted outside the game stacking context');
+assert.ok(css.includes('2026-12-01 · Tower map, remaining panels and persistent navigation'),'unified navigation and panel styling is present');
+assert.ok(css.includes('body.tb-tower-map-lock #tbGlobalBottomNav'),'fullscreen tower map explicitly hides the shared navigation');
+assert.ok(css.includes('#tbProgressionOverlay .tbp-modal{'),'progression modal has the unified responsive shell');
+assert.ok(css.includes('#socPanel .soc-window{'),'social modal has the unified responsive shell');
+assert.ok(ui.includes('routePoints.push')&&ui.includes('for(let index=0;index<250;index++)'),'all 250 tower floors retain the snake route');
+
+assert.ok(ui.includes('document.body.appendChild(nav)'),'shared navigation is mounted outside the game stacking context');
+assert.ok(ui.includes('const proxy=document.createElement("button")')&&ui.includes('proxy.click()'),'global navigation forwards actions through the existing game action handler');
+assert.ok(css.includes('#tbGlobalBottomNav{')&&css.includes('body:has(#tbRpg .tb-tower-map-overlay) #tbGlobalBottomNav'),'global dock is above modal panels and hidden only on the fullscreen tower map');
+
+assert.ok(ui.includes('progressionOverlay.hidden=true')&&ui.includes('document.getElementById("socPanel")?.remove()'),'switching global sections closes the previous full-screen panel');
+
+const equipmentMarkup=ui.slice(ui.indexOf('function equipmentCollectionMarkup(c)'),ui.indexOf('function cardMerchantPrice',ui.indexOf('function equipmentCollectionMarkup(c)')));
+assert.ok(equipmentMarkup.includes('slotPositions=[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3],[1,4],[3,4],[2,5]]'),'all nine equipment slots have explicit non-overlapping positions around the hero');
+assert.ok(equipmentMarkup.includes("data-slot-index=\"'+index+'\"")&&equipmentMarkup.includes("data-item-select=\"'+esc(item.id)+'\""),'paper-doll slots preserve existing selection and action data attributes');
+assert.ok(equipmentMarkup.includes("data-equip=\"'+esc(item.id)+'\"")&&equipmentMarkup.includes('data-unequip-slot='),'equipment candidates and unequip actions remain wired');
+assert.ok(css.includes('2026-12-01 · Character / equipment: explicit nine-slot orbit around a full-height hero'),'paper-doll layout redesign is present');
+assert.ok(css.includes('object-fit:contain!important;object-position:center bottom!important;transform:scale(1.08)!important'),'hero artwork remains fully visible without stretching');
+
+assert.match(ui,/function profileSectionsMarkup\(\)[\s\S]*profile-assassin-closeup\.jpg[\s\S]*talents-crystal-tree\.jpg[\s\S]*card-library-floating-cards\.jpg[\s\S]*profile-armored-knight\.jpg/,'profile sections keep their dedicated artwork');
+assert.ok(css.includes('2026-12-01 · Character hub section art: fill the icon frame with its real image'),'profile section art frame styling is present');
+assert.ok(css.includes('.tb-profile-hub-card .tb-profile-hub-emoji img')&&css.includes('object-fit:cover!important'),'section artwork fills its own square frame instead of appearing as a tiny inset image');
+
+assert.ok(!ui.includes('host.querySelector(".tb-turn-tutorial")'),'the shared navigation is not removed by a dormant battle tutorial node');
+assert.ok(ui.includes('if(!live()||host.dataset.screen==="battle"||["characters","death","battle"].includes(screen)){nav?.remove();return;}'),'the shared navigation is hidden during battle as well as character/death selection');
