@@ -9,7 +9,7 @@
  const dayKey=timestamp=>new Date(timestamp).toISOString().slice(0,10);
  function createEngine(balance,options){
   options=options||{};
-  if(!balance||!balance.combat||!balance.xp_curve||!balance.map||!balance.classes)throw new Error("Incomplete balance configuration");
+  if(!balance||!balance.combat||!balance.xp_curve||!balance.map||!balance.classes)throw new Error("Конфигурация баланса заполнена не полностью");
   const random=options.random||(typeof window!=="undefined"&&window.TowerboundDailyRandom)||Math.random;
   const now=options.now||Date.now;
   const state=options.state||{account:{diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[]},bank:{silver:0,transfers:{}},characters:[],activeCharacterId:null};
@@ -101,13 +101,13 @@
   function weeklyState(c){const key=weekKey();if(!state.account.weekly||state.account.weekly.week!==key)state.account.weekly={week:key,progress:{},claimed:[]};return state.account.weekly;}
   function recordWeeklyProgress(c,metric,n){const w=weeklyState(c);w.progress[metric]=(w.progress[metric]||0)+Math.max(0,Number(n)||0);return w.progress[metric];}function recordWeeklyRun(c){if(c.run.weeklyCompletionCounted)return false;recordWeeklyProgress(c,"runs_completed",1);c.run.weeklyCompletionCounted=true;return true;}
   function weeklySnapshot(cid){const c=getChar(cid),w=weeklyState(c);return(balance.weekly_quests?.quests||[]).map(q=>({...clone(q),week:w.week,progress:w.progress[q.metric]||0,complete:(w.progress[q.metric]||0)>=q.target,claimed:w.claimed.includes(q.id)}));}
-  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Weekly quest is not ready");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);return clone(q.reward);}
+  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);return clone(q.reward);}
   function runModifierOptions(cid){const c=getChar(cid);if(c.run.active||c.run.stage)return[];if(!Array.isArray(c.run.offeredModifierIds)||c.run.offeredModifierIds.length!==3){const pool=(balance.run_modifiers?.modifiers||[]).slice(),picked=[];while(pool.length&&picked.length<3)picked.push(pool.splice(Math.floor(random()*pool.length),1)[0].id);c.run.offeredModifierIds=picked;}return c.run.offeredModifierIds.map(id=>(balance.run_modifiers.modifiers||[]).find(x=>x.id===id)).filter(Boolean).map(clone);}
-  function setRunModifier(cid,mid){const c=getChar(cid);if(c.run.active||c.run.stage)throw new Error("Choose a modifier before starting a run");const m=(balance.run_modifiers?.modifiers||[]).find(x=>x.id===mid);if(!m)throw new Error("Unknown modifier");if(!runModifierOptions(cid).some(x=>x.id===mid))throw new Error("Choose one of the three offered modifiers");c.run.runModifierId=mid;return clone(m);}
-  function reviveFromDeath(cid){const c=getChar(cid);if(!c.run.stage)throw new Error("No active battle to revive");if(c.run.playerHp>0)throw new Error("Revive is available only after death");if(c.run.rescueUsed)throw new Error("Revive already used this run");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Need "+price+" diamonds");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
+  function setRunModifier(cid,mid){const c=getChar(cid);if(c.run.active||c.run.stage)throw new Error("Перед началом забега выбери модификатор");const m=(balance.run_modifiers?.modifiers||[]).find(x=>x.id===mid);if(!m)throw new Error("Неизвестный модификатор");if(!runModifierOptions(cid).some(x=>x.id===mid))throw new Error("Выбери один из трёх предложенных модификаторов");c.run.runModifierId=mid;return clone(m);}
+  function reviveFromDeath(cid){const c=getChar(cid);if(!c.run.stage)throw new Error("Нет активного боя для воскрешения");if(c.run.playerHp>0)throw new Error("Воскрешение доступно только после гибели");if(c.run.rescueUsed)throw new Error("В этом забеге воскрешение уже использовано");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Нужно "+price+" алмазов");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
   function chapterForStage(stage){return(balance.chapters?.chapters||[]).find(x=>stage>=x.stages[0]&&stage<=x.stages[1])||null;}
-  function buyCosmeticChest(cid){const chest=(balance.cosmetics?.chests||[]).find(x=>x.id===cid);if(!chest)throw new Error("Unknown chest");const owned=state.account.cosmetics||(state.account.cosmetics=[]),pool=(balance.cosmetics.items||[]).filter(x=>chest.pool.includes(x.id)&&!owned.includes(x.id));if(!pool.length)throw new Error("Chest collection completed");if((state.account.diamonds||0)<chest.price)throw new Error("Not enough diamonds");const item=pool[Math.floor(random()*pool.length)];state.account.diamonds-=chest.price;owned.push(item.id);return clone(item);}
-  function equipCosmetic(cosmeticId){const item=(balance.cosmetics?.items||[]).find(x=>x.id===cosmeticId);if(!item||!(state.account.cosmetics||[]).includes(cosmeticId))throw new Error("Cosmetic is not owned");state.account.activeCosmetics=state.account.activeCosmetics||{};state.account.activeCosmetics[item.type]=item.id;return clone(item);}
+  function buyCosmeticChest(cid){const chest=(balance.cosmetics?.chests||[]).find(x=>x.id===cid);if(!chest)throw new Error("Неизвестный сундук");const owned=state.account.cosmetics||(state.account.cosmetics=[]),pool=(balance.cosmetics.items||[]).filter(x=>chest.pool.includes(x.id)&&!owned.includes(x.id));if(!pool.length)throw new Error("Сбор сундука завершён");if((state.account.diamonds||0)<chest.price)throw new Error("Недостаточно алмазов");const item=pool[Math.floor(random()*pool.length)];state.account.diamonds-=chest.price;owned.push(item.id);return clone(item);}
+  function equipCosmetic(cosmeticId){const item=(balance.cosmetics?.items||[]).find(x=>x.id===cosmeticId);if(!item||!(state.account.cosmetics||[]).includes(cosmeticId))throw new Error("Этот облик ещё не открыт");state.account.activeCosmetics=state.account.activeCosmetics||{};state.account.activeCosmetics[item.type]=item.id;return clone(item);}
   const difficultyOf=character=>balance.difficulty.modes[character.difficulty||balance.difficulty.default]||balance.difficulty.modes.normal;
   const rarityKey=rarity=>({Обычная:"common",Редкая:"rare",Эпическая:"epic",Легендарная:"legendary",Богоподобная:"godlike"}[rarity]||String(rarity||"common").toLowerCase());
   const stageSilver=(stage,enemyType)=>{const rewards=balance.economy?.silver_drop||{},brackets=rewards.stage_brackets||balance.mobs.silver_brackets||[],base=brackets.find(x=>stage>=x.min&&stage<=x.max)?.amount||0,multiplier=Number(rewards[enemyType==="boss"?"boss":enemyType==="elite"?"elite":"normal"]??1);return Math.max(0,base*multiplier);};
@@ -180,7 +180,7 @@
   const tierForBp=bp=>(balance.bp.tiers.find(tier=>bp>=tier.min&&(tier.max===null||bp<=tier.max))||balance.bp.tiers[0]);
   const getChar=id=>{
    const character=state.characters.find(item=>item.id===(id||state.activeCharacterId));
-   if(!character)throw new Error("Character not found");
+   if(!character)throw new Error("Персонаж не найден");
    character.run=character.run||{};
    character.relics=Array.isArray(character.relics)?character.relics:[];
    character.run.pendingRelicChoices=Array.isArray(character.run.pendingRelicChoices)?character.run.pendingRelicChoices:null;
@@ -240,21 +240,21 @@
   }
   function claimDailyQuest(characterId,questId){
    const character=getChar(characterId),daily=ensureDaily(character),quest=balance.heroic.daily_quests.find(item=>item.id===questId);
-   if(!quest)throw new Error("Unknown daily quest");
-   if(daily.claimed.includes(questId))throw new Error("Daily quest reward already claimed");
-   if((daily.progress[quest.metric]||0)<quest.target)throw new Error("Daily quest is not complete");
+   if(!quest)throw new Error("Неизвестное ежедневное задание");
+   if(daily.claimed.includes(questId))throw new Error("Награда за ежедневное задание уже получена");
+   if((daily.progress[quest.metric]||0)<quest.target)throw new Error("Ежедневное задание ещё не выполнено");
    daily.claimed.push(questId);character.silver+=quest.reward_silver||0;
    return{questId,rewardSilver:quest.reward_silver||0,silver:character.silver};
   }
   function startDailyBoss(characterId,currency){
    const character=getChar(characterId),daily=ensureDaily(character),cost=balance.heroic.daily_boss_cost||{};
-   if(daily.boss.started)throw new Error("Daily boss has already been attempted today");
+   if(daily.boss.started)throw new Error("Сегодня ты уже сражался с ежедневным боссом");
    const wallet=currency==="diamonds"?"diamonds":"silver",amount=cost[wallet]||0;
    if(wallet==="silver"){
-    if(character.silver<amount)throw new Error("Not enough silver for the daily boss");
+    if(character.silver<amount)throw new Error("Недостаточно серебра для битвы с ежедневным боссом");
     character.silver-=amount;
    }else{
-    if(state.account.diamonds<amount)throw new Error("Not enough account diamonds for the daily boss");
+    if(state.account.diamonds<amount)throw new Error("На аккаунте недостаточно алмазов для битвы с ежедневным боссом");
     state.account.diamonds-=amount;
    }
    daily.boss.started=true;daily.boss.currency=wallet;daily.boss.startedAt=now();
@@ -262,7 +262,7 @@
   }
   function completeDailyBoss(characterId,won){
    const character=getChar(characterId),daily=ensureDaily(character);
-   if(!daily.boss.started||daily.boss.completed)throw new Error("Daily boss is not active");
+   if(!daily.boss.started||daily.boss.completed)throw new Error("Ежедневный босс сейчас недоступен");
    daily.boss.completed=true;daily.boss.won=!!won;
    if(!won)return{won:false,reward:null};
    const reward=balance.heroic.daily_boss_reward||{};
@@ -449,11 +449,11 @@
   }
   function createCharacter(name,classId){
    const classData=classTable[classId];
-   if(!classData)throw new Error("Unknown character class");
+   if(!classData)throw new Error("Неизвестный класс персонажа");
    const nickname=String(name||"").trim();
-   if(nickname.length<2||nickname.length>18)throw new Error("Character name must be between 2 and 18 characters");
-   if(state.characters.length>=balance.account.max_characters)throw new Error("Maximum of "+balance.account.max_characters+" characters reached");
-   if(state.characters.some(item=>item.name.toLowerCase()===nickname.toLowerCase()))throw new Error("Character name already exists");
+   if(nickname.length<2||nickname.length>18)throw new Error("Имя героя должно содержать от 2 до 18 символов");
+   if(state.characters.length>=balance.account.max_characters)throw new Error("Лимит персонажей исчерпан (максимум: "+balance.account.max_characters+")");
+   if(state.characters.some(item=>item.name.toLowerCase()===nickname.toLowerCase()))throw new Error("Персонаж с таким именем уже существует");
    const starter=!state.account.starterPackClaimed,mode=balance.difficulty.modes[balance.difficulty.default],legacyEligible=state.characters.some(x=>x.level>=100);
    const character={
     id:id(),name:nickname,classId,level:1,xp:0,talentPoints:0,branch:null,talents:{},skillUpgrades:{},unlockedSkills:(classData.base_skills||[]).filter(skill=>skill.type==="active"&&skill.unlock_level<=1).map(skill=>skill.id),activeSkillId:(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1)?.id||null,skillLoadout:(()=>{const first=(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1);return first?[first.id]:[];})(),deck:[],hand:[],discard:[],energy:3,currentEnergy:3,cardDeckVersion:0,combo:0,rage:0,charges:0,faith:0,element:"fire",magicCharge:0,totem:0,resource:0,resourceMax:resourceConfig.max_resource_by_class?.[classId]||classTable[classId].resource_max||100,legacyBonus:legacyEligible?0.5:0,legacyBonusUntil:legacyEligible?50:0,legacyGranted:legacyEligible,
@@ -553,9 +553,9 @@
    const stage=requestedStage||character.progress.currentStage;
    const highest=character.progress.highestEver;
    const skipFloors=options?.skipFloors===true;
-   if(skipFloors&&(character.run.stage||stage>highest||stage<1))throw new Error("Invalid tower skip start");
-   if(!skipFloors&&stage>highest+1)throw new Error("Stage is locked until the previous stage is cleared");
-   if(stage<1||stage>balance.map.total_stages)throw new Error("Invalid map stage");
+   if(skipFloors&&(character.run.stage||stage>highest||stage<1))throw new Error("Неверная начальная точка пропуска этажей");
+   if(!skipFloors&&stage>highest+1)throw new Error("Этаж станет доступен после прохождения предыдущего");
+   if(stage<1||stage>balance.map.total_stages)throw new Error("Указан неверный этаж на карте");
    // A page refresh can leave the persisted run.stage in localStorage while
    // the UI battle object is recreated. Re-entering that same stage is a
    // resume operation, not a second stage start.
@@ -599,7 +599,7 @@
    return clone(character.run.stage);
   }
   function currentEnemy(character){
-   if(!character.run.stage)throw new Error("No active battle");
+   if(!character.run.stage)throw new Error("Сейчас нет активного боя");
    const stage=character.run.stage,killed=new Set(stage.killedIndices||[]);
    const requested=stage.targetIndex??stage.enemyIndex;
    const index=stage.mobs[requested]&&!killed.has(requested)?requested:stage.mobs.findIndex((_,i)=>!killed.has(i));
@@ -607,8 +607,8 @@
   }
   function selectTarget(characterId,index){
    const character=getChar(characterId),stage=character.run.stage;
-   if(!stage)throw new Error("No active battle");
-   if(!Number.isInteger(index)||index<0||index>=stage.mobs.length)throw new Error("Invalid target");
+   if(!stage)throw new Error("Сейчас нет активного боя");
+   if(!Number.isInteger(index)||index<0||index>=stage.mobs.length)throw new Error("Неверная цель");
    const killed=new Set(stage.killedIndices||[]);
    if(killed.has(index))index=stage.mobs.findIndex((_,i)=>!killed.has(i));
    if(index<0)return null;
@@ -715,7 +715,7 @@
    flags=flags||{};
    const firstClear=stage>character.progress.highestEver;
    let multiplier=flags.auto?balance.auto_battle.experience_multiplier:(firstClear?balance.xp_curve.first_clear_multiplier:balance.xp_curve.replay_multiplier);
-   if(flags.speed2){if(firstClear)throw new Error("2x speed is disabled on first clears");multiplier*=balance.combat.speed_2x_experience_multiplier;}
+   if(flags.speed2){if(firstClear)throw new Error("Ускорение ×2 недоступно при первом прохождении этажа");multiplier*=balance.combat.speed_2x_experience_multiplier;}
    const penaltyFrom=character.run.healingPenaltyFrom||0;
    if(penaltyFrom>0&&stage>=penaltyFrom&&stage<=character.run.healingPenaltyUntil)multiplier*=balance.xp_curve.healing_penalty_multiplier;
    const buff=activeBuff(character,"xp");if(buff)multiplier*=buff.multiplier;
@@ -840,11 +840,11 @@
   function finishEnemy(characterId,flags){
    flags=flags||{};
    const character=getChar(characterId),stageData=character.run?.stage;
-   if(!stageData||!Array.isArray(stageData.mobs))throw new Error("No active stage to finish");
+   if(!stageData||!Array.isArray(stageData.mobs))throw new Error("Нет активного этапа для завершения");
    const targetIndex=Number.isInteger(flags.targetIndex)?flags.targetIndex:(stageData.targetIndex??stageData.enemyIndex),enemy=stageData.mobs[targetIndex],stage=stageData.stage;
-   if(!enemy)throw new Error("Target is not active");
+   if(!enemy)throw new Error("Эта цель больше не активна");
    stageData.killedIndices=stageData.killedIndices||[];
-   if(stageData.killedIndices.includes(targetIndex))throw new Error("Target is already defeated");
+   if(stageData.killedIndices.includes(targetIndex))throw new Error("Этот противник уже повержен");
    const potionUsed=(stageData.potionUsedTargets||[]).includes(targetIndex);
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
@@ -955,17 +955,17 @@
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
-   if(!stage)throw new Error("Healing potion can only be used during a battle");
+   if(!stage)throw new Error("Лечебное зелье можно использовать только во время боя");
    const currentStage=Math.max(1,Number(character.progress?.currentStage)||1);
    const lastPotionStage=character.run.lastPotionStage;
    if(lastPotionStage!==null&&lastPotionStage!==undefined&&Number.isFinite(Number(lastPotionStage))&&currentStage-Number(lastPotionStage)<5)throw new Error("Зелье можно использовать раз в 5 этажей. Подождите.");
    const targetIndex=stage.targetIndex??stage.enemyIndex,enemy=stage.mobs[targetIndex];
-   if(enemy?.type==="boss"&&runModifiers(character).some(modifier=>modifier.boss_no_potion))throw new Error("Daily or seasonal modifier disables potions on bosses");
-   if(!difficultyOf(character).potion_belt)throw new Error("Potion belt is disabled in Hardcore");
+   if(enemy?.type==="boss"&&runModifiers(character).some(modifier=>modifier.boss_no_potion))throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
+   if(!difficultyOf(character).potion_belt)throw new Error("В режиме «Хардкор» пояс с зельями отключён");
    stage.potionUsedTargets=stage.potionUsedTargets||[];
-   if(stage.potionUsedTargets.includes(targetIndex))throw new Error("The healing slot for this enemy has already been consumed");
+   if(stage.potionUsedTargets.includes(targetIndex))throw new Error("Лечебное зелье против этого врага уже использовано");
    const potion=character.bag.find(item=>(!stackId||item.id===stackId)&&item.type==="healing_potion"&&item.quantity>0);
-   if(!potion)throw new Error("No healing potions available");
+   if(!potion)throw new Error("Нет доступных лечебных зелий");
    potion.quantity--;stage.potionUsedTargets.push(targetIndex);stage.potionSlotUsed=true;
    const healFraction=balance.healing.potion_heal_fraction;
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*healFraction));
@@ -980,32 +980,32 @@
   }
   function assignPotionBelt(characterId,slot,itemId){
    const character=getChar(characterId);
-   if(!difficultyOf(character).potion_belt)throw new Error("Potion belt is disabled in Hardcore");
-   if(!Number.isInteger(slot)||slot<0||slot>=balance.healing.potion_belt_slots)throw new Error("Invalid potion-belt slot");
-   if(!character.bag.some(item=>item.id===itemId&&item.type==="healing_potion"))throw new Error("Healing potion stack not found");
+   if(!difficultyOf(character).potion_belt)throw new Error("В режиме «Хардкор» пояс с зельями отключён");
+   if(!Number.isInteger(slot)||slot<0||slot>=balance.healing.potion_belt_slots)throw new Error("Неверная ячейка пояса с зельями");
+   if(!character.bag.some(item=>item.id===itemId&&item.type==="healing_potion"))throw new Error("Стопка лечебных зелий не найдена");
    character.potionBelt=character.potionBelt||Array(balance.healing.potion_belt_slots).fill(null);
    character.potionBelt[slot]=itemId;return clone(potionBeltSnapshot(characterId));
   }
   function usePotionBelt(characterId,slot){
    const character=getChar(characterId),entry=potionBeltSnapshot(characterId)[slot];
-   if(!entry)throw new Error("Invalid potion-belt slot");
-   if(!entry.itemId)throw new Error("Assign a potion stack to this belt slot first");
-   if(!character.bag.some(item=>item.id===entry.itemId&&item.type==="healing_potion"&&item.quantity>0))throw new Error("Assigned potion stack is empty");
+   if(!entry)throw new Error("Неверная ячейка пояса с зельями");
+   if(!entry.itemId)throw new Error("Сначала назначь стопку зелий в эту ячейку пояса");
+   if(!character.bag.some(item=>item.id===entry.itemId&&item.type==="healing_potion"&&item.quantity>0))throw new Error("В назначенной стопке не осталось зелий");
    return useHealingPotion(characterId,entry.itemId);
   }
   function setDifficulty(characterId,difficulty){
    const character=getChar(characterId),definition=balance.difficulty.modes[difficulty];
-   if(!definition)throw new Error("Unknown difficulty");
-   if(character.run.active||character.run.stage)throw new Error("Difficulty can only change between runs");
+   if(!definition)throw new Error("Неизвестный уровень сложности");
+   if(character.run.active||character.run.stage)throw new Error("Сложность можно менять только между забегами");
    character.difficulty=difficulty;character.run.lives=definition.lives;character.run.playerHp=maxHp(character);return difficulty;
   }
   function checkpointHeal(characterId){
    const character=getChar(characterId),checkpoint=character.progress.currentStage-1,nextStage=character.progress.currentStage;
-   if(character.run.stage)throw new Error("Checkpoint healing is unavailable during combat");
-   if(!difficultyOf(character).checkpoints)throw new Error("Checkpoints are disabled in Hardcore");
-   if(!balance.map.checkpoints.includes(checkpoint))throw new Error("Healing is available only just after a checkpoint");
-   if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Experience penalty is still active");
-   if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Checkpoint heal limit reached");
+   if(character.run.stage)throw new Error("Лечение на контрольной точке недоступно во время боя");
+   if(!difficultyOf(character).checkpoints)throw new Error("В режиме «Хардкор» контрольные точки отключены");
+   if(!balance.map.checkpoints.includes(checkpoint))throw new Error("Лечение доступно только сразу после контрольной точки");
+   if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Штраф к опыту ещё действует");
+   if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Лимит лечения на контрольной точке исчерпан");
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*balance.healing.checkpoint_heal_fraction));
    character.run.healingPenaltyFrom=checkpoint===balance.map.total_stages?0:nextStage;
    character.run.healingPenaltyUntil=checkpoint===balance.map.total_stages?0:nextStage+balance.healing.checkpoint_penalty_stages-1;
@@ -1018,7 +1018,7 @@
   }
   function setSpeed2(characterId,enabled,stage){
    const character=getChar(characterId);
-   if(enabled&&!speed2Allowed(characterId,stage||character.run.stage?.stage))throw new Error("2x is only available on previously cleared stages");
+   if(enabled&&!speed2Allowed(characterId,stage||character.run.stage?.stage))throw new Error("Ускорение ×2 доступно только на уже пройденных этажах");
    character.run.speed2=!!enabled;
    return character.run.speed2;
   }
@@ -1092,7 +1092,7 @@
   }
   function voluntaryRestart(characterId){
    const character=getChar(characterId);
-   if(character.run.stage)throw new Error("Restart is only available between stages");
+   if(character.run.stage)throw new Error("Перезапуск доступен только между этажами");
    publishGhost(character,"restart");
    const difficulty=difficultyOf(character);
    if(character.run.active){character.stats.runs_completed=(character.stats.runs_completed||0)+1;recordWeeklyRun(character);}
@@ -1218,8 +1218,8 @@
   function autoBattle(characterId,options){
    options=options||{};
    const character=getChar(characterId),limit=Math.min(options.maxStages||balance.auto_battle.default_max_stages,balance.auto_battle.default_max_stages);
-   if(character.run.stage)throw new Error("Auto-battle cannot run during manual combat");
-   if(!difficultyOf(character).auto_battle)throw new Error("Auto-battle is disabled in Hardcore");
+   if(character.run.stage)throw new Error("Автобой нельзя включить во время ручного боя");
+   if(!difficultyOf(character).auto_battle)throw new Error("В режиме «Хардкор» автобой отключён");
    if(!character.run.runModifierId){const offered=runModifierOptions(character.id);if(offered.length)character.run.runModifierId=offered[0].id;}
    const ceiling=character.progress.highestEver-balance.auto_battle.highest_ever_offset;
    const result={cleared:0,xp:0,stopped:null,cardsPlayed:0,cardDamage:0,statusDamage:0,blockGenerated:0,synergyProcs:0,potionsUsed:0,turns:0,failedStage:null};
@@ -1245,9 +1245,9 @@
   }
     function mergeStones(characterId,stoneType,level){
    const character=getChar(characterId),count=balance.equipment.stone_merge_count;
-   if(level>=balance.equipment.stone_max_level)throw new Error("Maximum enhancement stone level reached");
+   if(level>=balance.equipment.stone_max_level)throw new Error("Достигнут максимальный уровень камня усиления");
    const stones=character.bag.filter(item=>item.type==="enhancement_stone"&&item.level===level&&JSON.stringify(item.stoneType)===JSON.stringify(stoneType));
-   if(stones.length<count)throw new Error("Not enough matching enhancement stones");
+   if(stones.length<count)throw new Error("Недостаточно подходящих камней усиления");
    const remove=new Set(stones.slice(0,count).map(item=>item.id));
    character.bag=character.bag.filter(item=>!remove.has(item.id));
    const result={id:id(),type:"enhancement_stone",stoneType,level:level+1};
@@ -1255,17 +1255,17 @@
   }
   function craftStone(characterId,stoneType){
    const character=getChar(characterId),recipe=balance.materials.stone_crafting,cost=recipe.materials_per_level_1;
-   if(!stoneType||stoneType.class_id!==character.classId||stoneType.branch_id!==character.branch)throw new Error("Choose a stone for the active class specialization");
+   if(!stoneType||stoneType.class_id!==character.classId||stoneType.branch_id!==character.branch)throw new Error("Выбери камень для текущей специализации класса");
    let remaining=cost;const stacks=character.bag.filter(item=>item.type==="craft_material"&&(item.quantity||0)>0);
-   if(stacks.reduce((sum,item)=>sum+item.quantity,0)<cost)throw new Error("Not enough crafting materials");
+   if(stacks.reduce((sum,item)=>sum+item.quantity,0)<cost)throw new Error("Недостаточно материалов для создания предмета");
    for(const stack of stacks){if(!remaining)break;const used=Math.min(remaining,stack.quantity);stack.quantity-=used;remaining-=used;}
    character.bag=character.bag.filter(item=>item.type!=="craft_material"||item.quantity>0);
    const stone={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:1};character.bag.push(stone);character.stats.materials_crafted=(character.stats.materials_crafted||0)+1;return clone(stone);
   }
   function addSocket(characterId,itemId){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
-   if(!item)throw new Error("Equipment not found");
-   if((item.socketsAvailable||0)>=balance.equipment.max_sockets)throw new Error("Maximum socket count reached");
+   if(!item)throw new Error("Предмет экипировки не найден");
+   if((item.socketsAvailable||0)>=balance.equipment.max_sockets)throw new Error("Достигнуто максимальное количество гнёзд");
    if(!item.stats||!item.rarity)throw new Error("Долото можно использовать только на экипировке");
    const chisel=character.bag.find(entry=>entry.type==="chisel"&&Number(entry.quantity??1)>0);
    if(!chisel)throw new Error("В рюкзаке нет долота");
@@ -1306,7 +1306,7 @@
   function socketStone(characterId,itemId,stoneId){return insertGem(characterId,itemId,stoneId);}
   function extractGem(characterId,itemId,gemIndex){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
-   if(!item)throw new Error("Equipment not found");
+   if(!item)throw new Error("Предмет экипировки не найден");
    item.installedGems=Array.isArray(item.installedGems)?item.installedGems:(Array.isArray(item.sockets)?item.sockets.map(entry=>clone(entry)):[]);
    if(!Number.isInteger(gemIndex)||gemIndex<0||gemIndex>=item.installedGems.length)throw new Error("Камень в этом гнезде не найден");
    const [gem]=item.installedGems.splice(gemIndex,1),stoneType=gem.stoneType||gem.stone_type;
@@ -1318,10 +1318,10 @@
   function refine(characterId,itemId,settings){
    settings=settings||{};
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
-   if(!item)throw new Error("Equipment not found");
-   if(item.refine>=balance.equipment.refine_max)throw new Error("Maximum refinement reached");
+   if(!item)throw new Error("Предмет экипировки не найден");
+   if(item.refine>=balance.equipment.refine_max)throw new Error("Достигнут максимальный уровень заточки");
    const tier=balance.equipment.refine_tiers.find(entry=>item.refine>=entry.from&&item.refine<=entry.to);
-   if(!tier)throw new Error("No refinement tier configured");
+   if(!tier)throw new Error("Для предмета не настроен уровень заточки");
    const refineStone=character.bag.find(entry=>entry.type==="refine_stone"&&Number(entry.quantity??1)>0);
    if(!refineStone)throw new Error("В рюкзаке нет камня заточки");
    const safeItem=character.bag.find(entry=>(entry.type==="safe_refine"||entry.type==="refine_guard")&&Number(entry.quantity??1)>0);
@@ -1346,50 +1346,50 @@
   }
   function rollEnchantScroll(characterId,itemId){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
-   if(!character.heroic)throw new Error("Enchantment is only available in heroic mode");
-   if(!item)throw new Error("Equipment not found");
+   if(!character.heroic)throw new Error("Зачарование доступно только в героическом режиме");
+   if(!item)throw new Error("Предмет экипировки не найден");
    const weapon=item.slot==="weapon"||item.slot===0;
    const scroll=character.bag.find(entry=>entry.type==="enchant_scroll"&&entry.slot===(weapon?"weapon":"armor"));
-   if(!scroll)throw new Error("No matching enchantment scroll in the backpack");
+   if(!scroll)throw new Error("В рюкзаке нет подходящего свитка зачарования");
    return weapon?["+15% магической атаки","+15% физической атаки","+15% скорости атаки","+15% шанса крита"]:
     ["+5% магического урона","+5% физического урона","+5% магической защиты","+5% физической защиты"];
   }
   function applyEnchant(characterId,itemId,choice,choices){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
-   if(!character.heroic)throw new Error("Enchantment is only available in heroic mode");
-   if(!item||!Array.isArray(choices)||choices.length!==4||!Number.isInteger(choice)||choice<0||choice>=4)throw new Error("Invalid enchantment choice");
+   if(!character.heroic)throw new Error("Зачарование доступно только в героическом режиме");
+   if(!item||!Array.isArray(choices)||choices.length!==4||!Number.isInteger(choice)||choice<0||choice>=4)throw new Error("Неверный выбор зачарования");
    const weapon=item.slot==="weapon"||item.slot===0;
    const scroll=character.bag.find(entry=>entry.type==="enchant_scroll"&&entry.slot===(weapon?"weapon":"armor"));
-   if(!scroll)throw new Error("No matching enchantment scroll in the backpack");
+   if(!scroll)throw new Error("В рюкзаке нет подходящего свитка зачарования");
    character.bag=character.bag.filter(entry=>entry.id!==scroll.id);
    item.enchant=choices[choice];character.stats.enchants_applied=(character.stats.enchants_applied||0)+1;return clone(item);
   }
   function activateItem(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
-   if(!item)throw new Error("Item not found in backpack");
-   if(item.type==="healing_potion")throw new Error("Healing potions can only be used during combat");
+   if(!item)throw new Error("Предмет не найден в рюкзаке");
+   if(item.type==="healing_potion")throw new Error("Лечебные зелья можно использовать только во время боя");
    const key=item.itemId||item.type;
    bindItemOnUse(characterId,itemId);
    if(key==="pvp_talent_reset"){character.talents={};character.bag=character.bag.filter(entry=>entry.id!==itemId);return{activated:key,expiresAt:null};}
    const definition=balance.economy.consumables?.[key];
-   if(!definition)throw new Error("This item has no active effect");
+   if(!definition)throw new Error("У этого предмета нет активного эффекта");
    const expiresAt=now()+(definition.duration_minutes||0)*60000;
    if(["xp","drop","refine","silver"].includes(definition.kind)){
     character.buffs=character.buffs||{};
     character.buffs[definition.kind]={multiplier:definition.multiplier||1,chanceBonus:definition.chance_bonus||0,expiresAt};
    }else if(definition.kind==="repair"){
-    if(character.run.stage)throw new Error("Repair kits can only be used between battles");
+    if(character.run.stage)throw new Error("Наборы для ремонта можно использовать только между боями");
     character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*(definition.heal_fraction||0)));
    }else if(definition.kind==="potion_capacity"){
     character.potionCapacityBonus+=definition.quantity||0;
    }else if(definition.kind==="stone_cache"){
-    if(!character.branch)throw new Error("Choose a specialization before opening this cache");
+    if(!character.branch)throw new Error("Перед открытием тайника выбери специализацию");
     const pool=balance.equipment.stone_types.filter(type=>type.class_id===character.classId&&type.branch_id===character.branch);
-    if(!pool.length)throw new Error("No stones are available for this specialization");
+    if(!pool.length)throw new Error("Для этой специализации нет подходящих камней");
     for(let i=0;i<(definition.quantity||1);i++)character.bag.push({id:id(),type:"enhancement_stone",stoneType:clone(pool[i%pool.length]),level:1});
    }else if(definition.kind==="socket"){
     const target=character.gear.find(entry=>entry&&(entry.socketsAvailable||0)<balance.equipment.max_sockets);
-    if(!target)throw new Error("No equipped item can accept another socket");
+    if(!target)throw new Error("Ни на одном надетом предмете нет места для нового гнезда");
     target.socketsAvailable=(target.socketsAvailable||0)+1;
    }else if(definition.kind==="pity"){
     character.pity.legendaryMisses=Math.max(character.pity.legendaryMisses,balance.drop_tables.boss_pity_misses-1);
@@ -1399,22 +1399,22 @@
     item.type="one_rescue";item.itemId=null;return{activated:key,expiresAt:null};
    }else if(definition.kind==="map_hint"){
     character.buffs.mapHint={expiresAt:now()+86400000};
-   }else throw new Error("Unsupported item effect");
+   }else throw new Error("Эффект этого предмета не поддерживается");
    character.bag=character.bag.filter(entry=>entry.id!==itemId);
    return{activated:key,expiresAt};
   }
   function purchase(characterId,store,catalogItem){
    const character=getChar(characterId),shop=balance.economy[store+"_store"];
-   if(!shop)throw new Error("Unknown shop");
+   if(!shop)throw new Error("Неизвестный магазин");
    let entry=shop[catalogItem],price=entry;
    if(entry===undefined&&Array.isArray(shop.extra))entry=shop.extra.find(item=>item.id===catalogItem);
    if(entry&&typeof entry==="object")price=entry.price;
-   if(!Number.isFinite(price))throw new Error("Unknown shop item");
+   if(!Number.isFinite(price))throw new Error("Неизвестный товар");
    if(store==="silver"){
-    if(character.silver<price)throw new Error("Not enough silver");
+    if(character.silver<price)throw new Error("Недостаточно серебра");
     character.silver-=price;
    }else{
-    if(state.account.diamonds<price)throw new Error("Not enough account diamonds");
+    if(state.account.diamonds<price)throw new Error("На аккаунте недостаточно алмазов");
     state.account.diamonds-=price;
    }
    if(catalogItem.startsWith("heal_")){
@@ -1422,7 +1422,7 @@
     const stack=character.bag.find(item=>item.type==="healing_potion"&&item.healFraction===fraction);
     if(stack&&stack.quantity>=balance.healing.potion_stack_limit+character.potionCapacityBonus){
      if(store==="silver")character.silver+=price;else state.account.diamonds+=price;
-     throw new Error("Healing potion stack is full");
+     throw new Error("Стопка лечебных зелий заполнена");
     }
     if(stack)stack.quantity=Math.min(balance.healing.potion_stack_limit+character.potionCapacityBonus,stack.quantity+1);
     else character.bag.push({id:id(),type:"healing_potion",healFraction:fraction,quantity:1});
@@ -1435,12 +1435,12 @@
   }
   function transferSilver(fromId,toId,amount){
    const donor=getChar(fromId),receiver=getChar(toId),value=Math.floor(Number(amount));
-   if(donor.id===receiver.id)throw new Error("Cannot transfer silver to the same character");
-   if(!Number.isFinite(value)||value<=0||donor.silver<value)throw new Error("Invalid transfer amount or insufficient silver");
+   if(donor.id===receiver.id)throw new Error("Нельзя переводить серебро тому же персонажу");
+   if(!Number.isFinite(value)||value<=0||donor.silver<value)throw new Error("Неверная сумма перевода или недостаточно серебра");
    const date=dayKey(now()),key=donor.id+":"+date;
    const record=state.bank.transfers[key]||{sent:0,startingBalance:donor.silver};
    const limit=Math.floor(record.startingBalance*balance.economy.bank_daily_donor_fraction);
-   if(record.sent+value>limit)throw new Error("Daily transfer limit reached");
+   if(record.sent+value>limit)throw new Error("Достигнут дневной лимит переводов");
    const fee=Math.ceil(value*balance.economy.bank_fee),received=value-fee;
    donor.silver-=value;receiver.silver+=received;state.bank.silver+=fee;
    record.sent+=value;state.bank.transfers[key]=record;
@@ -1448,24 +1448,24 @@
   }
   function chooseBranch(characterId,branchId,price){
    const character=getChar(characterId),available=classTable[character.classId].branches.map(entry=>typeof entry==="string"?entry:entry.id);
-   if(character.level<10)throw new Error("Specialization unlocks at level 10");
-   if(!available.includes(branchId))throw new Error("Invalid specialization");
+   if(character.level<10)throw new Error("Специализация открывается на 10 уровне");
+   if(!available.includes(branchId))throw new Error("Неизвестная специализация");
    if(character.branch===branchId)return branchId;
    const cost=character.branch===null?0:(price===undefined?balance.classes.respec_cost:price);
-   if(character.silver<cost)throw new Error("Not enough silver for specialization change");
+   if(character.silver<cost)throw new Error("Недостаточно серебра для смены специализации");
    const hpBefore=maxHp(character);character.silver-=cost;character.branch=branchId;const hpAfter=maxHp(character);if(character.run&&Number(character.run.playerHp)>0)character.run.playerHp=Math.min(hpAfter,Math.max(0,character.run.playerHp+hpAfter-hpBefore));return branchId;
   }
   function resetTalents(characterId){
    const character=getChar(characterId),cost=balance.classes.talent_reset_cost;
-   if(character.silver<cost)throw new Error("Not enough silver to reset talents");
+   if(character.silver<cost)throw new Error("Недостаточно серебра для сброса талантов");
    character.silver-=cost;character.talents={};return clone(character.talents);
   }
   function useTalentPoint(characterId,talentId,maxRank){
    const character=getChar(characterId),spent=Object.values(character.talents).reduce((sum,value)=>sum+value,0);
    const max=maxRank||3;
-   if(!character.branch)throw new Error("Choose a specialization before spending branch talents");
-   if(spent>=character.talentPoints)throw new Error("No available talent points");
-   if((character.talents[talentId]||0)>=max)throw new Error("Talent rank is already maxed");
+   if(!character.branch)throw new Error("Перед вложением очков в ветку выбери специализацию");
+   if(spent>=character.talentPoints)throw new Error("Нет свободных очков талантов");
+   if((character.talents[talentId]||0)>=max)throw new Error("Талант уже улучшен до максимального уровня");
    character.talents[talentId]=(character.talents[talentId]||0)+1;
    character.stats.talents_spent=(character.stats.talents_spent||0)+1;
    return character.talents[talentId];
@@ -1476,10 +1476,10 @@
    return state.account.pvpDaily;
   }
   function matchmakePvp(characterId){
-   if(!balance.pvp.enabled)throw new Error("PvP is disabled");
+   if(!balance.pvp.enabled)throw new Error("Сражения с игроками отключены");
    const character=getChar(characterId),daily=ensurePvpDaily(),premium=state.account.premiumUntil>now();
    const limit=premium?balance.pvp.daily_duels.premium:balance.pvp.daily_duels.free;
-   if(daily.duels>=limit)throw new Error("Daily PvP duel limit reached");
+   if(daily.duels>=limit)throw new Error("На сегодня лимит дуэлей исчерпан");
    const bp=combatPower(character),tier=tierForBp(bp),tierIndex=balance.bp.tiers.findIndex(item=>item.id===tier.id);
    const valid=state.account.ghosts.filter(ghost=>ghost.expiresAt>now()&&ghost.characterId!==character.id);
    let opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=balance.pvp.matchmaking.tier_window);
@@ -1494,7 +1494,7 @@
   }
   function resolvePvpDuel(characterId,won){
    const character=getChar(characterId),daily=ensurePvpDaily();
-   if(!daily.pending)throw new Error("No PvP duel is active");
+   if(!daily.pending)throw new Error("Сейчас нет активной дуэли");
    character.stats.pvp_duels=(character.stats.pvp_duels||0)+1;
    const reward=won?balance.pvp.win_points:balance.pvp.loss_points;
    state.account.pvpPoints=(state.account.pvpPoints||0)+reward;
@@ -1504,7 +1504,7 @@
   }
   function simulatePvpDuel(characterId){
    const character=getChar(characterId),daily=ensurePvpDaily(),pending=daily.pending;
-   if(!pending?.opponent)throw new Error("No opponent snapshot is available");
+   if(!pending?.opponent)throw new Error("Данные о сопернике недоступны");
    const tier=(balance.bp.tiers||[]).find(x=>x.id===pending.tier)||balance.bp.tiers[0];
    const comboScore=(classId,loadout)=>{const selected=loadout||[];return selected.length*5+(balance.combos.combos||[]).filter(combo=>combo.class===classId&&combo.chain.every(slot=>!!selected[Number(String(slot).replace("slot",""))-1])).reduce((sum,combo)=>sum+combo.chain.length*8,0);};
    const deckScore=(deck,gear)=>{const cards=Array.isArray(deck)?deck:[],rarity={common:1,uncommon:2,rare:4,epic:7,legendary:10,godlike:12,обычная:1,редкая:4,эпическая:7,легендарная:10,богоподобная:12};let score=Math.min(30,cards.length)*1.5,hasPoison=false,hasBleed=false;for(const card of cards){const effects=card?.effects||card?.upgradedEffects||{},tags=Array.isArray(card?.tags)?card.tags:[];score+=rarity[String(card?.rarity||"common").toLowerCase()]||1;if(Number(effects.poison)>0||Number(effects.damagePerPoison)>0||tags.some(tag=>/poison|яд/i.test(String(tag)))||/poison|яд/i.test(String(card?.name||"")))hasPoison=true;if(Number(effects.bleed)>0||Number(effects.damagePerBleed)>0||tags.some(tag=>/bleed|кров/i.test(String(tag)))||/bleed|кров/i.test(String(card?.name||"")))hasBleed=true;}if(hasPoison&&hasBleed)score+=18;for(const item of (gear||[]).filter(Boolean)){score+=Math.max(0,Number(item.refine)||0)*1.5;score+=Math.min(120,Number(item.itemLevel||item.item_level)||0)*.08;score+=({Обычная:1,Редкая:2,Эпическая:4,Легендарная:6,Богоподобная:8}[item.rarity]||0);score+=(Number(item.stats?.attack)||0)*.025+(Number(item.stats?.defense)||0)*.015;}return Math.round(score*10)/10;};
@@ -1521,17 +1521,17 @@
   }
   function purchasePvpItem(characterId,itemId){
    const character=getChar(characterId),item=(balance.pvp_store.items||[]).find(entry=>entry.id===itemId);
-   if(!item)throw new Error("Unknown PvP-store item");
-   if(item.kind==="character_item"&&item.classId!==character.classId)throw new Error("This epic belongs to another class");
-   if(item.kind==="cosmetic"&&(state.account.cosmetics||[]).includes(item.id))throw new Error("Cosmetic already owned");
-   if(item.kind==="account_relic"&&(state.account.relics||[]).includes(item.id))throw new Error("Relic already owned");
-   if(item.kind==="character_item"&&(state.account.classEpics||[]).includes(item.classId))throw new Error("This class epic has already been claimed");
-   if((state.account.pvpPoints||0)<item.price)throw new Error("Not enough PvP points");
+   if(!item)throw new Error("Неизвестный товар магазина дуэлей");
+   if(item.kind==="character_item"&&item.classId!==character.classId)throw new Error("Этот эпический предмет предназначен для другого класса");
+   if(item.kind==="cosmetic"&&(state.account.cosmetics||[]).includes(item.id))throw new Error("Этот облик уже открыт");
+   if(item.kind==="account_relic"&&(state.account.relics||[]).includes(item.id))throw new Error("Эта реликвия уже получена");
+   if(item.kind==="character_item"&&(state.account.classEpics||[]).includes(item.classId))throw new Error("Эпическая награда этого класса уже получена");
+   if((state.account.pvpPoints||0)<item.price)throw new Error("Недостаточно очков дуэлей");
    state.account.pvpPoints-=item.price;
    if(item.kind==="cosmetic"){state.account.cosmetics.push(item.id);return{item:clone(item),account:true,points:state.account.pvpPoints};}
    if(item.kind==="account_relic"){state.account.relics=state.account.relics||[];state.account.relics.push(item.id);return{item:clone(item),account:true,points:state.account.pvpPoints};}
    if(item.kind==="character_item"){
-    if(item.classId!==character.classId)throw new Error("This epic belongs to another class");
+    if(item.classId!==character.classId)throw new Error("Этот эпический предмет предназначен для другого класса");
     const created=createDrop(character,item.rarity,{name:item.name,slot:"weapon",itemLevel:item.itemLevel,stats:{attack:Math.round(getCombatStats(character).attack*.15),defense:Math.round(getCombatStats(character).defense*.1),health:Math.round(maxHp(character)*.1)}});
     state.account.classEpics=state.account.classEpics||[];state.account.classEpics.push(character.classId);
     return{item:created,account:false,points:state.account.pvpPoints};
@@ -1540,42 +1540,42 @@
     character.bag.push({id:id(),type:item.consumableType||item.id,itemId:item.consumableId||item.id,quantity:1});
     return{item:clone(item),account:false,points:state.account.pvpPoints};
    }
-   throw new Error("Unsupported PvP-store item type");
+   throw new Error("Этот тип товара не поддерживается магазином дуэлей");
   }
   function stashDeposit(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
    const rank={Обычная:0,Редкая:1,Эпическая:2,Легендарная:3,Богоподобная:4};
-   if(!item||rank[item.rarity]===undefined||rank[item.rarity]<rank[balance.stash.min_rarity])throw new Error("Only epic or better equipment can enter shared stash");
-   if(item.bound)throw new Error("Bound items cannot be transferred");
-   if(state.stash.length>=balance.stash.slots)throw new Error("Shared stash is full");
+   if(!item||rank[item.rarity]===undefined||rank[item.rarity]<rank[balance.stash.min_rarity])throw new Error("В общий тайник можно положить только эпические и более редкие предметы");
+   if(item.bound)throw new Error("Привязанные предметы нельзя передавать");
+   if(state.stash.length>=balance.stash.slots)throw new Error("Общий тайник заполнен");
    character.bag=character.bag.filter(entry=>entry.id!==itemId);
    state.stash.push({...item,stashOwner:character.id,transfers:0});return clone(item);
   }
   function stashWithdraw(characterId,itemId){
    const character=getChar(characterId),index=state.stash.findIndex(entry=>entry.id===itemId);
-   if(index<0)throw new Error("Stash item not found");
+   if(index<0)throw new Error("Предмет в тайнике не найден");
    const item=state.stash[index],date=dayKey(now());
-   if(item.lastTransferDate===date)throw new Error("This item was already transferred today");
-   if(character.bag.some(entry=>entry.id===item.id)||character.gear.some(entry=>entry?.id===item.id))throw new Error("Item already belongs to this character");
+   if(item.lastTransferDate===date)throw new Error("Этот предмет уже передавали сегодня");
+   if(character.bag.some(entry=>entry.id===item.id)||character.gear.some(entry=>entry?.id===item.id))throw new Error("Предмет уже принадлежит этому персонажу");
    state.stash.splice(index,1);character.bag.push({...item,bound:false,transfers:(item.transfers||0)+1,lastTransferDate:date});
    return clone(item);
   }
   function bindItemOnUse(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId)||character.gear.find(entry=>entry&&entry.id===itemId);
-   if(!item)throw new Error("Item not found");
+   if(!item)throw new Error("Предмет не найден");
    if(item.stashOwner||item.transfers>0)item.bound=true;
    return clone(item);
   }
   function deleteCharacter(characterId,typedName,confirmed){
    const character=getChar(characterId);
-   if(!confirmed||typedName!==character.name)throw new Error("Double confirmation and exact character name are required");
+   if(!confirmed||typedName!==character.name)throw new Error("Для подтверждения введи точное имя персонажа и подтверди действие дважды");
    state.characters=state.characters.filter(entry=>entry.id!==characterId);
    if(state.activeCharacterId===characterId)state.activeCharacterId=state.characters[0]?.id||null;
    return true;
   }
   function resetCharacter(characterId,typedName,confirmed){
    const old=getChar(characterId);
-   if(!confirmed||typedName!==old.name)throw new Error("Double confirmation and exact character name are required");
+   if(!confirmed||typedName!==old.name)throw new Error("Для подтверждения введи точное имя персонажа и подтверди действие дважды");
    const name=old.name,classId=old.classId,difficulty=old.difficulty;
    const index=state.characters.findIndex(entry=>entry.id===characterId);
    state.characters.splice(index,1);
@@ -1587,37 +1587,37 @@
   }
   function tutorialStep(characterId,step){
    const character=getChar(characterId),tutorial=character.tutorial||(character.tutorial={completed:false,step:0,rewardClaimed:false});
-   if(tutorial.completed)throw new Error("Tutorial is already complete");
+   if(tutorial.completed)throw new Error("Обучение уже завершено");
    if(step==="skip"){tutorial.completed=true;tutorial.step=balance.tutorial.steps;return{completed:true,skipped:true};}
    const next=Math.min(balance.tutorial.steps,tutorial.step+1);
-   if(step!==undefined&&Number(step)!==next)throw new Error("Complete tutorial steps in order");
+   if(step!==undefined&&Number(step)!==next)throw new Error("Выполняй шаги обучения по порядку");
    tutorial.step=next;
    if(next>=balance.tutorial.steps)tutorial.completed=true;
    return clone(tutorial);
   }
   function claimTutorialReward(characterId){
    const character=getChar(characterId),tutorial=character.tutorial;
-   if(!tutorial?.completed||tutorial.rewardClaimed)throw new Error("Tutorial reward is unavailable");
+   if(!tutorial?.completed||tutorial.rewardClaimed)throw new Error("Награда за обучение недоступна");
    character.silver+=balance.tutorial.reward.silver;
    character.bag.push({id:id(),type:"healing_potion",quantity:balance.tutorial.reward.healing_potions});
    tutorial.rewardClaimed=true;return{silver:character.silver,reward:clone(balance.tutorial.reward)};
   }
   function claimAchievement(characterId,achievementId){
    const character=getChar(characterId),entry=balance.achievements.achievements.find(item=>item.id===achievementId);
-   if(!entry)throw new Error("Unknown achievement");
+   if(!entry)throw new Error("Неизвестное достижение");
    character.achievements=character.achievements||[];
-   if(character.achievements.includes(achievementId))throw new Error("Achievement already claimed");
+   if(character.achievements.includes(achievementId))throw new Error("Награда за достижение уже получена");
    const derived={highest_stage:character.progress.highestEver||0,lore_read:(character.loreRead||[]).length,paragon_level:character.paragon?.level||0,account_level:accountLevel(),season_clear:character.stats.season_clear||0};
    const progress=derived[entry.metric]??character.stats[entry.metric]??character.progress[entry.metric]??0;
-   if(progress<entry.target)throw new Error("Achievement requirement not reached");
+   if(progress<entry.target)throw new Error("Условие достижения ещё не выполнено");
    character.achievements.push(achievementId);character.silver+=entry.reward.silver||0;
    for(const cosmetic of entry.reward.cosmetic||[])if(!state.account.cosmetics.includes(cosmetic))state.account.cosmetics.push(cosmetic);
    return clone(entry.reward);
   }
   function readLore(characterId,loreId){
    const character=getChar(characterId),entry=balance.lore.entries.find(item=>item.id===loreId);
-   if(!entry)throw new Error("Unknown lore entry");
-   if(character.progress.highestEver<entry.unlock_stage)throw new Error("Lore entry is still locked");
+   if(!entry)throw new Error("Неизвестная запись хроник");
+   if(character.progress.highestEver<entry.unlock_stage)throw new Error("Эта запись хроник ещё недоступна");
    character.loreRead=character.loreRead||[];
    if(character.loreRead.includes(loreId))return{xp:0,alreadyRead:true};
    character.loreRead.push(loreId);character.stats.lore_read=(character.stats.lore_read||0)+1;const reward=awardXp(character,entry.xp_reward||balance.lore.read_xp_reward);
@@ -1636,15 +1636,15 @@
   }
   function assignParagon(characterId,stat){
    const character=getChar(characterId),allowed=balance.paragon.stats;
-   if(character.level<balance.xp_curve.max_level)throw new Error("Paragon unlocks at character level 100");
-   if(!allowed.includes(stat))throw new Error("Unknown paragon stat");
+   if(character.level<balance.xp_curve.max_level)throw new Error("Парагон открывается на 100 уровне персонажа");
+   if(!allowed.includes(stat))throw new Error("Неизвестная характеристика парагона");
    const spent=Object.values(character.paragon.stats||{}).reduce((a,b)=>a+b,0);
-   if(spent>=character.paragon.level)throw new Error("No paragon points available");
+   if(spent>=character.paragon.level)throw new Error("Нет свободных очков парагона");
    character.paragon.stats[stat]=(character.paragon.stats[stat]||0)+1;return clone(character.paragon);
   }
   function resetParagon(characterId){
    const character=getChar(characterId),cost=balance.paragon.reset_cost_silver;
-   if(character.silver<cost)throw new Error("Not enough silver to reset paragon");
+   if(character.silver<cost)throw new Error("Недостаточно серебра для сброса парагона");
    character.silver-=cost;character.paragon.stats={};return clone(character.paragon);
   }
   function equipmentSlotIndex(item){
@@ -1727,10 +1727,10 @@
   }
   function salvageItem(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
-   if(!item||!item.rarity)throw new Error("Only equipment can be salvaged");
-   if(item.bossLoot)throw new Error("Boss loot cannot be salvaged");
+   if(!item||!item.rarity)throw new Error("Разбирать можно только экипировку");
+   if(item.bossLoot)throw new Error("Награду босса нельзя разобрать");
    const quantity=balance.materials.salvage[item.rarity];
-   if(!Number.isFinite(quantity))throw new Error("This rarity cannot be salvaged");
+   if(!Number.isFinite(quantity))throw new Error("Предмет этой редкости нельзя разобрать");
    character.bag=character.bag.filter(entry=>entry.id!==itemId);
    const stack=character.bag.find(entry=>entry.type==="craft_material");
    if(stack)stack.quantity=(stack.quantity||0)+quantity;else character.bag.push({id:id(),type:"craft_material",quantity});
@@ -1759,7 +1759,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   const loaded=await Promise.all(names.map(async name=>{
    const response=await fetch("./configs/balance/"+name+".json?v=12");
-   if(!response.ok)throw new Error("Unable to load balance config: "+name);
+   if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
    return[name,await response.json()];
   }));
   const balance=Object.fromEntries(loaded);
