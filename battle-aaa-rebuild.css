@@ -1165,26 +1165,30 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-no-potion
 
 
 
-/* 2026-12-02 FINAL OVERRIDE: potion left, end-turn flush right inside action plate. */
+/* 2026-12-02 CORRECTED GRID: retain the set-bonus header row and swap only the lower controls. */
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
   transform:none!important;
+  display:grid!important;
   grid-template-columns:38px minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr)!important;
-  grid-template-areas:"potion end"!important;
+  grid-template-rows:14px minmax(0,1fr)!important;
+  grid-template-areas:"badge badge" "potion end"!important;
   align-items:center!important;
-  column-gap:4px!important;
+  column-gap:4px!important;row-gap:2px!important;
+  width:100%!important;height:100%!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-battle-set-mark{
+  grid-area:badge!important;grid-column:1 / -1!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.new-hero-potions{
-  grid-area:potion!important;
-  grid-column:1!important;grid-row:1!important;
+  grid-area:potion!important;grid-column:1!important;grid-row:2!important;
   justify-self:start!important;align-self:center!important;
   box-sizing:border-box!important;width:38px!important;min-width:38px!important;max-width:38px!important;
   height:46px!important;min-height:0!important;max-height:100%!important;
   margin:0!important;padding:0!important;overflow:visible!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-end-turn{
-  grid-area:end!important;
-  grid-column:2!important;grid-row:1!important;
+  grid-area:end!important;grid-column:2!important;grid-row:2!important;
   justify-self:end!important;align-self:center!important;
   box-sizing:border-box!important;width:calc(100% - 2px)!important;min-width:0!important;max-width:100%!important;
   margin:0 2px 0 0!important;
