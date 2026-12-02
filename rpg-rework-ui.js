@@ -1286,8 +1286,8 @@ function beginStage(){
   const attackCard=isAttackCard(card,effects),magicCard=isMagicCard(card,effects),finisher=!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher")));
   const weaponRefine=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineBonus=attackCard?weaponRefine*2:0;
   const weakScale=Number(battle.playerWeakTurns)>0?.75:1,furyScale=Number(battle.playerDamageBuffTurns)>0?1+Math.max(0,Number(battle.playerDamageBuff)||0):1,firstAttackScale=battle.firstAttackDouble?2:1;
-  let classMultiplier=1,classFlat=0;
-  if(c.classId==="destroyer")classFlat=Math.max(0,Number(c.rage)||0);
+  let classMultiplier=1,classFlat=Math.max(0,Number(battle?.strength)||0);
+  if(c.classId==="destroyer")classFlat+=Math.max(0,Number(c.rage)||0);
   if(c.classId==="bishop"&&attackCard)classFlat+=Math.max(0,Number(c.faith)||0)*3;
   if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0)classMultiplier*=1+Math.min(3,Number(c.combo)||0)*.5;
   if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3)classMultiplier*=3;
@@ -1455,7 +1455,7 @@ function beginStage(){
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus"];
+ const PERSISTED_BATTLE_FIELDS=["strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus"];
  function save(){try{
   if(!engine||!engine.state)throw new Error('Игровое состояние ещё загружается');
   for(const character of engine.state.characters||[]){character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);}
@@ -2194,8 +2194,8 @@ function enemyTurn(enemy){
   const stats=engine.getCombatStats(c),scale=Math.max(.1,Number(stats.damageMultiplier)||1),weakScale=Number(battle.playerWeakTurns)>0?.75:1;
   const furyScale=(Number(battle.playerDamageBuffTurns)>0)?1+Math.max(0,Number(battle.playerDamageBuff)||0):1;
   const attackCard=isAttackCard(card,effects),magicCard=isMagicCard(card,effects),finisher=!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher"))),element=cardElement(card,effects),magicChargeSpent=c.classId==="elemental"&&magicCard&&Number(c.magicCharge)>0;
-  let classMultiplier=1,classFlat=0;
-  if(c.classId==="destroyer")classFlat=Math.max(0,Number(c.rage)||0);
+  let classMultiplier=1,classFlat=Math.max(0,Number(battle?.strength)||0);
+  if(c.classId==="destroyer")classFlat+=Math.max(0,Number(c.rage)||0);
   if(c.classId==="bishop"&&attackCard){classFlat+=Math.max(0,Number(c.faith)||0)*3;c.faith=0;}
   if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0){classMultiplier*=1+Math.min(3,Number(c.combo)||0)*.5;c.combo=0;}
   if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3){classMultiplier*=3;c.charges=Math.max(0,Number(c.charges)-3);}
@@ -2209,7 +2209,9 @@ function enemyTurn(enemy){
   if(c.run.playerHp<=0){endFromDamage();return;}
   if(singleDamage>0||areaDamage>0){if(battle.firstAttackDouble){battle.firstAttackDouble=false;if(c.run.stage)c.run.stage.relicFirstAttackConsumed=true;}battle.nextAttackDamageBonus=0;}const leechRate=Math.min(.03,Math.max(0,Number(treeCache.lifestealPercent)||0));if(cardDamageDealt>0&&leechRate>0){const beforeLeech=c.run.playerHp,leech=Math.max(0,Math.round(cardDamageDealt*leechRate));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+leech);const gained=c.run.playerHp-beforeLeech;if(gained>0){showFloatingText("player","+"+gained+" ПОГЛОЩЕНИЕ","#70dca0");pulseCombatActor("player","heal");logCombatEvent("ВАМПИРИЗМ · восстановлено "+gained+" здоровья","#70dca0");}}
   battle.actionIsSkill=false;battle.actionIsPrimaryHit=false;if(c.run.playerHp<=0){endFromDamage();return;}
-  if(Number(effects.block)>0){const block=Math.max(0,Math.round(Number(effects.block)*(1+Math.max(0,Number(stats.defense)||0)/100)+armorRefine*3+getCardBlockTalentBonus(c)+Math.max(0,Number(battle.relicBlockBonus)||0)));battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");triggerAncientRelicProc("block");}
+  if(Number(effects.strength)){battle.strength=Math.max(0,(Number(battle.strength)||0)+Number(effects.strength));showFloatingText("player","СИЛА +"+Number(effects.strength),"#ff9b5c");logCombatEvent("Сила: +"+Number(effects.strength)+" к урону до конца боя","#ff9b5c");}
+  if(Number(effects.dexterity)){battle.dexterity=(Number(battle.dexterity)||0)+Number(effects.dexterity);showFloatingText("player","ЛОВКОСТЬ +"+Number(effects.dexterity),"#78c9ff");logCombatEvent("Ловкость: +"+Number(effects.dexterity)+" к броне до конца боя","#78c9ff");}
+  if(Number(effects.block)>0){const block=Math.max(0,Math.round(Number(effects.block)*(1+Math.max(0,Number(stats.defense)||0)/100)+armorRefine*3+getCardBlockTalentBonus(c)+Math.max(0,Number(battle.relicBlockBonus)||0)+(Number(battle.dexterity)||0)));battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");triggerAncientRelicProc("block");}
   if(Number(combo?.blockBonus)>0){const bonus=Math.round(combo.blockBonus*(1+Math.max(0,Number(stats.defense)||0)/100));battle.cardBlock=(Number(battle.cardBlock)||0)+bonus;showFloatingText("player","КОМБО ЩИТ +"+bonus,"#78c9ff");}
   if(combo?.consume.length&&target)for(const key of combo.consume)target[key]=0;
   if(Number(effects.heal)>0||Number(effects.healPerBleed)>0||(Number(treeCache.bleedHealPerStack)||0)>0){const before=c.run.playerHp,bleedStacks=target?Math.max(0,Number(target.bleed)||0):0,healing=(Math.max(0,Number(effects.heal)||0)+bleedStacks*(Math.max(0,Number(effects.healPerBleed)||0)+(Number(treeCache.bleedHealPerStack)||0)))*(1+(Number(treeCache.healPercent)||0));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+Math.max(1,Math.round(healing)));const overheal=combo?.overhealToBlock?Math.max(0,Math.round(before+healing-engine.maxHp(c))):0;if(overheal>0)battle.cardBlock=(Number(battle.cardBlock)||0)+overheal;showFloatingText("player","+"+(c.run.playerHp-before),"#58e38b");pulseCombatActor("player","heal");if(c.classId==="bishop")c.faith=Math.min(5,(Number(c.faith)||0)+1);if(c.classId==="shaman"){battle.shamanBuffCount=(Number(battle.shamanBuffCount)||0)+1;const proc=balance.procs.shaman;if(battle.shamanBuffCount>=Number(proc.buffs_required||3)){battle.shamanBuffCount=0;battle.poisonStacks=0;battle.playerBleed=0;battle.playerWeakTurns=0;notify(proc.name+" · отрицательные эффекты сняты");}}}

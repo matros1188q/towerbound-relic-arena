@@ -42,7 +42,7 @@ assert.match(sw,/towerbound-v[0-9]+/,'offline cache is invalidated');
 assert.ok(ui.includes('if(target.shield>0){const absorbed='),'ignore armor still respects shields');
 assert.ok(!ui.includes('if(!options.ignoreArmor&&target.shield>0'),'ignore armor does not bypass shields');
 assert.ok(ui.includes('hits=Math.max(1,Math.floor(Number(effects.hits)||1))'),'multi-hit preview includes every hit');
-assert.match(ui,/function cardPreviewDamage[\s\S]*?classMultiplier=1,classFlat=0[\s\S]*?c\.classId==="assassin"&&attackCard&&Number\(c\.combo\)>0[\s\S]*?c\.classId==="duelist"&&attackCard&&finisher/,'card damage preview includes class-specific combo and finisher multipliers');
+assert.match(ui,/function cardPreviewDamage[\s\S]*?classMultiplier=1,classFlat=Math\.max\(0,Number\(battle\?\.strength\)\|\|0\)[\s\S]*?c\.classId==="assassin"&&attackCard&&Number\(c\.combo\)>0[\s\S]*?c\.classId==="duelist"&&attackCard&&finisher/,'card damage preview includes class-specific combo and finisher multipliers');
 assert.match(ui,/function cardPreviewDamage[\s\S]*?used=Number\(battle\.actionDamageLedger\?\.\[target\.index\]\)\|\|0,totalDamage=0/,'multi-hit boss preview accounts for damage already dealt in the current action');
 
 assert.ok(ui.includes('type=effects.damageType||card.damageType||"physical"'),'preview and runtime share default damage type');
