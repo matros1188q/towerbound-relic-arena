@@ -715,11 +715,11 @@ html body #tbRpg .tb-v2 .tb-bottom-nav button>small{
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{min-width:0!important;overflow:hidden!important}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card .card-name{
- font:700 clamp(8px,2.15vw,9px)/1.14 var(--tb-font-ui)!important;
+ font:700 clamp(8.5px,2.3vw,9.5px)/1.14 var(--tb-font-ui)!important;
  white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card .card-desc{
- font:500 clamp(7.5px,1.95vw,8.5px)/1.18 var(--tb-font-ui)!important;
+ font:500 clamp(8.5px,2.15vw,9.5px)/1.18 var(--tb-font-ui)!important;
  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
  -webkit-line-clamp:4!important;line-clamp:4;
 }

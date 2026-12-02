@@ -2301,7 +2301,7 @@ function talentBonusDescription(talent,rank){
  const TREE_COLORS={crit:"#e65b64",bleed:"#d94d58",poison:"#5dbb78",exorcism:"#d9c16e",healing:"#65cfa0",blessing:"#78a9e8",fire:"#ed754b",ice:"#76c9ed",void:"#a58be8",fists:"#e47752",greatsword:"#d8b46a",arcane:"#7d9be8",darkness:"#a58be8",water:"#65bfe0",earth:"#b5a16b",dual:"#e4bb64",shield:"#72a9d9",rapier:"#c47de1",spirits:"#75c9a0",gods:"#a78be2",nature:"#83b86a",core:"#f0d18a"};
  let talentTreeConfig=null,treeCamera={scale:1.08,x:0,y:0},treePointers=new Map(),treePinch=null,treeDrag=null,treeTouchPoints=new Map(),treeTouchPinch=null,treeTouchDrag=null,treeTouchTap=null,treeDrawn=[];
   const treeIconCache=new Map();
- fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);}).catch(e=>console.warn("Talent tree config",e));
+ fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);}).catch(e=>console.warn("Конфигурация дерева талантов",e));
  function treePointsEarned(level){const n=Math.max(1,Number(level)||1);return n<10?0:Math.min(101,n-9)+Math.max(0,Math.floor((n-110)/10));}
  function ensureTalentTreeState(c){if(!c.talentTree||typeof c.talentTree!=="object")c.talentTree={ranks:{}};if(!c.talentTree.ranks||typeof c.talentTree.ranks!=="object")c.talentTree.ranks={};return c.talentTree;}
  function treeNodes(c){return(talentTreeConfig?.nodes||[]).filter(n=>n.classId===c.classId);}
@@ -3027,21 +3027,21 @@ root.addEventListener("change",event=>{
   };
   window.TowerboundBalanceQA={
    createCharacter:(name,classId)=>{
-    if(!engine)throw new Error("Game engine is not ready");
-    if(engine.state.characters.length)throw new Error("A balance attempt must use a fresh isolated browser context");
+    if(!engine)throw new Error("Игровой модуль ещё не готов");
+    if(engine.state.characters.length)throw new Error("Проверка баланса должна выполняться в новом изолированном сеансе браузера");
     selectedClass=classId;const created=engine.createCharacter(name,classId);selectedId=created.id;engine.state.activeCharacterId=created.id;
     screen="map";selectedStage=1;ensureCardDeck(live());syncEquipmentCards(live());const character=live();character.run.mapEvents=character.run.mapEvents&&typeof character.run.mapEvents==="object"?character.run.mapEvents:{};for(let stage=1;stage<=balance.map.total_stages;stage++){if(stage%balance.map.boss_every===0||Object.prototype.hasOwnProperty.call(character.run.mapEvents,stage))continue;character.run.mapEvents[stage]=gameRandom()<.2?["altar","chest","wanderer"][Math.floor(gameRandom()*3)]:null;}save();return created.id;
    },
    chooseBranch:(branchId)=>{
-    const c=live();if(!c)throw new Error("Character is missing");
+    const c=live();if(!c)throw new Error("Персонаж не найден");
     engine.chooseBranch(c.id,branchId,0);const cardsAdded=grantSpecializationCards(c,branchId);save();return{branch:c.branch,cardsAdded};
    },
    chooseBestRunModifier:()=>{const c=live();if(!c)return null;const options=engine.runModifierOptions(c.id)||[];const score=m=>(Number(m.player_damage_multiplier||1)-1)*2-(Number(m.enemy_damage_multiplier||1)-1)*2-(Number(m.all_enemies_shield_fraction)||0)*1.5+(Number(m.low_hp_damage_multiplier||1)-1)*1.5+(Number(m.reward_xp_multiplier||1)-1)*.2+(Number(m.elite_loot_multiplier||1)-1)*.1+(Number(m.skill_cooldown_multiplier||1)<1?.15:0);const best=options.slice().sort((x,y)=>score(y)-score(x))[0];if(!best)return null;engine.setRunModifier(c.id,best.id);return best.id;},
    chooseBestRunModifier:()=>{const c=live();if(!c)return null;const options=engine.runModifierOptions(c.id)||[];const score=m=>(Number(m.player_damage_multiplier||1)-1)*2-(Number(m.enemy_damage_multiplier||1)-1)*2-(Number(m.all_enemies_shield_fraction)||0)*1.5+(Number(m.low_hp_damage_multiplier||1)-1)*1.5+(Number(m.reward_xp_multiplier||1)-1)*.2+(Number(m.elite_loot_multiplier||1)-1)*.1+(Number(m.skill_cooldown_multiplier||1)<1?.15:0);const best=options.slice().sort((x,y)=>score(y)-score(x))[0];if(!best)return null;engine.setRunModifier(c.id,best.id);return best.id;},
    allocateTalents:allocateBalanceTalents,
    startStage:(stage)=>{
-    if(battle)throw new Error("Previous battle is still active");
-    const c=live();if(!c)throw new Error("Character is missing");
+    if(battle)throw new Error("Предыдущий бой ещё не завершён");
+    const c=live();if(!c)throw new Error("Персонаж не найден");
     selectedStage=Number(stage)||Number(c.progress.currentStage)||1;routeChoice="standard";beginStage();
     return balanceSnapshot();
    },
@@ -3049,12 +3049,12 @@ root.addEventListener("change",event=>{
    playCard:(index)=>{if(!battle||battle.actor?.type!=="player")return false;resolveCardPlay(Number(index));return !!battle;},
    endTurn:()=>{if(!battle||battle.actor?.type!=="player")return false;endPlayerTurn();return !!battle;},
    prepareSpecialization:(branchId,targetLevel=10)=>{
-    const c=live();if(!c)throw new Error("Character is missing");
+    const c=live();if(!c)throw new Error("Персонаж не найден");
     const level=Math.max(10,Math.min(100,Number(targetLevel)||10));
     const required=Array.from({length:level-1},(_,index)=>engine.requiredXp(index+1)).reduce((sum,value)=>sum+value,0);
     c.xp=Math.max(Number(c.xp)||0,required);engine.recalcLevel(c);
-    if(c.level<10)throw new Error("Unable to prepare level 10 specialization test");
-    if(c.branch&&c.branch!==branchId)throw new Error("Character already has a different branch");
+    if(c.level<10)throw new Error("Не удалось подготовить проверку специализации для 10 уровня");
+    if(c.branch&&c.branch!==branchId)throw new Error("У персонажа уже выбрана другая ветвь развития");
     if(!c.branch){engine.chooseBranch(c.id,branchId,0);grantSpecializationCards(c,branchId);}
     ensureCardDeck(c);syncEquipmentCards(c);allocateBalanceTalents();
     c.progress.currentStage=1;c.progress.highestEver=0;c.progress.checkpoints=[];
