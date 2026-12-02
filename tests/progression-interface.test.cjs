@@ -41,10 +41,11 @@ assert.doesNotMatch(progression,/healthBonus/,'runeword health is not duplicated
 assert.match(engineSource,/permanentXpBonus/,'core XP multiplier owns permanent XP bonus application');
 assert.match(engineSource,/runeHealth=.*progression\.runewords/,'core max HP calculation owns runeword health application');
 assert.match(engineSource,/function assignParagon\([\s\S]*?paragon\.stats\[stat\]=/,'Paragon points are recorded by the core engine');
+const paragonHealthSource=engineSource.slice(engineSource.indexOf('function maxHp('),engineSource.indexOf('function getCombatStats('));
 const paragonCombatSource=engineSource.slice(engineSource.indexOf('function getCombatStats('),engineSource.indexOf('function getRefinementGlow('));
 assert.match(engineSource,/function recalcParagon\(/,'Paragon points are derived from lifetime XP without duplicate awards');
 assert.match(paragonCombatSource,/paragon\.attack/,'Paragon attack allocation increases combat damage');
-assert.match(paragonCombatSource,/paragon\.health/,'Paragon health allocation increases maximum health');
+assert.match(paragonHealthSource,/paragon\.health/,'Paragon health allocation increases maximum HP');
 assert.match(paragonCombatSource,/paragon\.defense/,'Paragon defense allocation increases defense');
 assert.match(paragonCombatSource,/paragon\.critical/,'Paragon critical allocation increases critical chance');
 assert.match(paragonCombatSource,/paragon\.resistance/,'Paragon resistance allocation reduces incoming damage');

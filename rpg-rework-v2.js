@@ -406,7 +406,7 @@
      if(spent<=available)break;
     }
    }
-   character.stats=character.stats||{};character.stats.paragon_level=earned;character.stats.paragon_xp=paragon.xp;
+   character.stats=character.stats||{};
    return paragon;
   }
   function maxHp(character){
