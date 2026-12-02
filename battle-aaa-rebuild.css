@@ -1025,7 +1025,7 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul>l
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul>li b{color:#f0c77e!important;font-weight:900!important;}
 
 
-/* 2026-12-02 battle controls alignment: second adjustment, all classes. */
-html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{transform:translateX(-20px)!important;}
-html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{transform:translate(-20px,3px)!important;}
-html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-set-mark.is-gathering{position:relative!important;top:-5px!important;}
+/* 2026-12-02 battle controls alignment: third adjustment, all classes. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{transform:translateX(-27px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{transform:translate(-27px,3px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-set-mark.is-gathering{position:relative!important;top:-8px!important;}
