@@ -393,9 +393,9 @@ if(balance.combat.turn_based?.enabled){
  assert.deepEqual(balance.settings.languages,['ru','en']);
  assert.equal(balance.stash.slots,20);
  assert.equal(balance.stash.transfer_limit_per_item_per_day,1);
- assert.equal(balance.paragon.xp_per_point,500000);
+ assert.equal(balance.paragon.xp_per_point,50000);
  assert.equal(balance.paragon.max_level,100);
- live.level=100;live.paragon={level:1,xp:500000,stats:{attack:1}};live.silver=5000;
+ live.level=100;live.paragon={level:1,xp:50000,stats:{attack:1}};live.silver=5000;
  e.resetParagon(c.id);assert.deepEqual(live.paragon.stats,{});
  e.logCombatEvent(c.id,'test event');assert.equal(live.combatLog.length,1);
  e.tutorialStep(c.id,'skip');e.claimTutorialReward(c.id);
