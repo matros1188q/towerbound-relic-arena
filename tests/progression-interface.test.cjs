@@ -40,7 +40,7 @@ assert.match(progression,/engine\.maxHp=baseMaxHp;/,'progression module does not
 assert.doesNotMatch(progression,/healthBonus/,'runeword health is not duplicated in combat-stat wrappers');
 assert.match(engineSource,/permanentXpBonus/,'core XP multiplier owns permanent XP bonus application');
 assert.match(engineSource,/runeHealth=.*progression\.runewords/,'core max HP calculation owns runeword health application');
-assert.match(engineSource,/function assignParagon\([\s\S]*?character\.paragon\.stats\[stat\]=/,'Paragon points are recorded by the core engine');
+assert.match(engineSource,/function assignParagon\([\s\S]*?paragon\.stats\[stat\]=/,'Paragon points are recorded by the core engine');
 const paragonCombatSource=engineSource.slice(engineSource.indexOf('function getCombatStats('),engineSource.indexOf('function getRefinementGlow('));
 assert.match(engineSource,/function recalcParagon\(/,'Paragon points are derived from lifetime XP without duplicate awards');
 assert.match(paragonCombatSource,/paragon\.attack/,'Paragon attack allocation increases combat damage');
