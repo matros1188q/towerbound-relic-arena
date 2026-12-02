@@ -1070,3 +1070,45 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
   font-size:8px!important;line-height:15px!important;letter-spacing:0!important;
   font-variant-numeric:tabular-nums!important;z-index:3!important;
 }
+
+
+/* 2026-12-02 healing potion rebuilt inside the hero information panel. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+  gap:3px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:4px 0 0!important;padding:0!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-potion-cooldown{
+  display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:center!important;
+  font-size:7px!important;line-height:10px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+  display:grid!important;grid-template-columns:16px minmax(0,1fr) auto!important;align-items:center!important;justify-items:stretch!important;
+  gap:4px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:25px!important;min-height:25px!important;max-height:25px!important;margin:0!important;padding:2px 5px!important;
+  overflow:hidden!important;border:1px solid rgba(201,166,99,.75)!important;border-radius:6px!important;
+  background:linear-gradient(110deg,rgba(49,34,25,.96),rgba(17,24,28,.98))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-icon,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion img{
+  display:block!important;width:16px!important;height:18px!important;min-width:0!important;max-width:16px!important;object-fit:contain!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-label{
+  display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:7px!important;line-height:10px!important;font-weight:900!important;text-align:left!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
+  position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:auto!important;min-width:15px!important;max-width:24px!important;height:15px!important;
+  margin:0!important;padding:0 3px!important;overflow:hidden!important;white-space:nowrap!important;
+  border-radius:4px!important;background:rgba(222,181,105,.18)!important;color:#ffe0a2!important;
+  font-size:8px!important;line-height:15px!important;font-variant-numeric:tabular-nums!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions .tb-no-potions{
+  display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;text-align:center!important;font-size:7px!important;
+}
