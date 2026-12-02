@@ -891,3 +891,19 @@ html body #tbRpg .tb-v2 .tb-paragon-footer button{flex:0 0 auto;min-height:34px;
 html body #tbRpg .tb-v2 .tb-paragon-footer button:disabled{opacity:.45}
 @media(max-width:760px){html body #tbRpg .tb-v2 .tb-paragon-nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html body #tbRpg .tb-v2 .tb-paragon-nodes:before,html body #tbRpg .tb-v2 .tb-paragon-node:before{display:none}html body #tbRpg .tb-v2 .tb-paragon-core{position:relative;left:auto;width:max-content;max-width:100%;margin:0 auto 12px;transform:none}html body #tbRpg .tb-v2 .tb-paragon-tree{padding-top:0}html body #tbRpg .tb-v2 .tb-paragon-node:last-child{grid-column:1/-1;width:calc(50% - 4px);justify-self:center}html body #tbRpg .tb-v2 .tb-paragon-footer{align-items:stretch;flex-direction:column}html body #tbRpg .tb-v2 .tb-paragon-footer button{width:100%}}
 @media(max-width:390px){html body #tbRpg .tb-v2 .tb-paragon-heading{align-items:flex-start}html body #tbRpg .tb-v2 .tb-paragon-level{min-width:76px;padding:8px}html body #tbRpg .tb-v2 .tb-paragon-node{padding:8px;min-height:178px}html body #tbRpg .tb-v2 .tb-paragon-node h3{font-size:10px}}
+
+/* Pre-run difficulty disclosure and lock state */
+html body #tbRpg .tb-v2 .tb-run-difficulty{display:grid;gap:8px;margin:12px 0;padding:11px 13px;border:1px solid rgba(202,166,103,.38);border-radius:11px;background:linear-gradient(145deg,rgba(37,39,35,.96),rgba(12,18,22,.96));box-shadow:inset 0 1px rgba(255,235,194,.04)}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head>div{display:grid;gap:3px}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head small{color:#c7a86c;font-size:8px;font-weight:900;letter-spacing:.15em}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head b{color:#f0dcad;font:800 12px/1.2 var(--tb-font-display,Georgia,serif);letter-spacing:.07em}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head label{display:flex;align-items:center;gap:7px;color:#c5baa4;font-size:8px;font-weight:900;letter-spacing:.08em}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head select{min-width:118px;min-height:32px;padding:5px 25px 5px 9px;border:1px solid rgba(215,181,116,.48);border-radius:7px;background:#111719;color:#f1dfbd;font:800 10px/1.2 var(--tb-font-ui,Inter,system-ui,sans-serif)}
+html body #tbRpg .tb-v2 .tb-run-difficulty-head select:disabled{opacity:.68;color:#b5aa93}
+html body #tbRpg .tb-v2 .tb-run-difficulty p{margin:0;color:#d4c9b4;font-size:10px;line-height:1.45}
+html body #tbRpg .tb-v2 .tb-run-difficulty p strong{color:#edce8f}
+html body #tbRpg .tb-v2 .tb-run-difficulty-foot{display:flex;flex-wrap:wrap;gap:6px}
+html body #tbRpg .tb-v2 .tb-run-difficulty-foot span{padding:4px 7px;border:1px solid rgba(190,166,119,.2);border-radius:6px;background:#070d10a8;color:#c3b28e;font-size:8px;font-weight:800}
+html body #tbRpg .tb-v2 .tb-run-difficulty>small{color:#9e9c92;font-size:8px;line-height:1.35}
+@media(max-width:420px){html body #tbRpg .tb-v2 .tb-run-difficulty{padding:9px}html body #tbRpg .tb-v2 .tb-run-difficulty-head label{width:100%;justify-content:space-between}html body #tbRpg .tb-v2 .tb-run-difficulty-head select{flex:1;max-width:180px}}

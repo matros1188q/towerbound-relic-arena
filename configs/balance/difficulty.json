@@ -11,8 +11,8 @@
     },
     "normal": {
       "lives": 1,
-      "xp_loss_fraction": 0.3,
-      "item_loss_chance": 0.3,
+      "xp_loss_fraction": 0.2,
+      "item_loss_chance": 0.1,
       "auto_battle": true,
       "potion_belt": true,
       "checkpoints": true

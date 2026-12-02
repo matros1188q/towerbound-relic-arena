@@ -17,6 +17,9 @@ assert.ok(equipmentCss.includes('data-slot-index="0"]{grid-column:1!important;gr
 assert.match(equipmentCss,/transform:scale\(1\.55\)!important/,'hero portrait is enlarged inside the paper-doll silhouette');
 assert.match(characterUi,/data-item-select=/,'equipment item detail interaction remains available');
 assert.match(progression,/data-progress-dashboard/,'progress tab uses the redesigned dashboard');
+assert.doesNotMatch(progression,/\blang\b/,'Russian-only progression has no stale global language reference');
+assert.match(characterUi,/tb-run-difficulty/,'tower map displays run difficulty and death consequences');
+assert.match(characterUi,/data-setting="difficulty"/,'difficulty selector is connected to the engine handler');
 assert.match(progression,/tbp-floor-markers/,'progress dashboard shows five chapter milestones');
 assert.match(progression,/data-tbp="calendar"/,'daily reward action remains wired');
 assert.match(progression,/data-tbp="prestige"/,'prestige action remains wired');

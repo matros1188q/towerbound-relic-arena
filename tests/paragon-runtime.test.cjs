@@ -21,9 +21,12 @@ const paragon=balance.paragon,threshold=Array.from({length:paragon.unlock_level-
 const pointsXp=paragon.xp_per_point;
 
 assert.equal(live.level,1,'new hero starts at level one');
-engine.awardXp(live,threshold+5*pointsXp+12345);
+engine.awardXp(live,threshold);
 assert.equal(live.level,100,'cumulative hero XP reaches level 100');
-assert.equal(live.paragon.level,5,'five complete Paragon points are awarded after level 100');
+assert.equal(live.paragon.level,1,'one Paragon point unlocks immediately at level 100');
+assert.equal(live.paragon.xp,0,'unlocking the first point does not require extra XP');
+engine.awardXp(live,4*pointsXp+12345);
+assert.equal(live.paragon.level,5,'four additional Paragon points are awarded at the configured XP cadence');
 assert.equal(live.paragon.xp,12345,'Paragon keeps the exact partial XP remainder');
 
 engine.awardXp(live,pointsXp-12345);

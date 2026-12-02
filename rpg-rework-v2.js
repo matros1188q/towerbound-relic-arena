@@ -391,8 +391,10 @@
    const perPoint=Math.max(1,Number(config.xp_per_point)||500000),unlock=Math.max(1,Number(config.unlock_level)||100),maxPoints=Math.max(0,Number(config.max_level)||100);
    const threshold=Array.from({length:Math.max(0,unlock-1)},(_,index)=>requiredXp(index+1)).reduce((sum,value)=>sum+value,0);
    const totalXp=Number(character.level||0)>=unlock?Math.max(0,(Number(character.xp)||0)-threshold):0;
-   const earned=Math.min(maxPoints,Math.floor(totalXp/perPoint));
-   paragon.level=earned;paragon.xp=earned>=maxPoints?0:totalXp-earned*perPoint;
+   const unlockPoints=Number(character.level||0)>=unlock?Math.max(0,Number(config.points_on_unlock)||0):0;
+   const earned=Math.min(maxPoints,unlockPoints+Math.floor(totalXp/perPoint));
+   const earnedByXp=Math.max(0,earned-unlockPoints);
+   paragon.level=earned;paragon.xp=earned>=maxPoints?0:totalXp-earnedByXp*perPoint;
    const allowed=Array.isArray(config.stats)?config.stats:[];
    for(const key of Object.keys(paragon.stats))if(!allowed.includes(key))delete paragon.stats[key];
    const perStatCap=Math.max(0,Number(config.max_points_per_stat)||100),pointsPerLevel=Math.max(1,Number(config.points_per_level)||1);
