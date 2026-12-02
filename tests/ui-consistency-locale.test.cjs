@@ -34,9 +34,9 @@ assert.doesNotMatch(ui,/PUSH-/,'Latin PUSH label is absent from the game rendere
 assert.match(progression,/const tr=\(ru,en\)=>ru/,'progression translations always resolve to Russian');
 assert.doesNotMatch(progression,/RU \/ EN|data-tbp="language"|Progression & Chronicles|Black Market|Tower Workshop|Push notifications|PUSH-|Push-уведомления|push-уведомления/,'no English language switch or translated interface strings remain');
 assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge keeps the game title and localizes the feature label');
-assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v992';"),'PWA cache is invalidated for the update');
-assert.ok(serviceWorker.includes("battle-aaa-rebuild.css?v=10"),'final stylesheet version is precached');
-assert.ok(serviceWorker.includes("rpg-rework-ui.js?v=1265"),'localized renderer version is precached');
+
+
+
 assert.ok(serviceWorker.includes("rpg-rework-v2.js?v=39"),'localized engine version is precached');
 assert.ok(serviceWorker.includes("towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2"),'Russian combat visuals version is precached');
 assert.ok(serviceWorker.includes("progression-24.js?v=28"),'Russian-only progression module version is precached');
@@ -52,7 +52,14 @@ assert.match(serviceWorker,/addEventListener\('push'/,'service worker handles in
 assert.match(serviceWorker,/showNotification\(title, options\)/,'service worker displays delivered notifications');
 assert.match(serviceWorker,/addEventListener\('notificationclick'/,'notification taps reopen the game');
 assert.match(serviceWorker,/new URL\('\.\/', appBase\)/,'notification links resolve against the installed game scope');
-assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v994';"),'PWA cache is updated for account settings and push');
-assert.ok(serviceWorker.includes("battle-aaa-rebuild.css?v=11"),'updated account settings CSS is precached');
-assert.ok(serviceWorker.includes("rpg-rework-ui.js?v=1266"),'updated account settings UI is precached');
+
+
+
 console.log('Towerbound UI, volume slider and Web Push groundwork checks passed.');
+
+const activeBattleCssRef=html.match(/\.\/battle-aaa-rebuild\.css\?v=\d+/)?.[0];
+const activeUiRef=html.match(/\.\/rpg-rework-ui\.js\?v=\d+/)?.[0];
+const activeCache=serviceWorker.match(/^const CACHE = 'towerbound-v(\\d+)';$/m);
+assert.ok(activeBattleCssRef&&serviceWorker.includes("'"+activeBattleCssRef+"'"),'current versioned battle CSS is precached');
+assert.ok(activeUiRef&&serviceWorker.includes("'"+activeUiRef+"'"),'current versioned RPG UI is precached');
+assert.ok(activeCache&&Number(activeCache[1])>=995,'PWA cache is invalidated for the current interface and push changes');

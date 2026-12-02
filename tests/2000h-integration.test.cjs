@@ -28,8 +28,8 @@ const beginTestStage=(engine,characterId,stage)=>{
  assert.equal(revived.price,5,'revive price at stage 1 is clamped to 5');
  assert.equal(revived.hp,Math.round(e.maxHp(c)*0.5));
  e.state.characters[0].run.playerHp=0;
- assert.throws(()=>e.reviveFromDeath(c.id),/already used/);
- assert.throws(()=>e.setRunModifier(c.id,'elite_bounty'),/before starting a run/);
+ assert.throws(()=>e.reviveFromDeath(c.id),/уже использовано/);
+ assert.throws(()=>e.setRunModifier(c.id,'elite_bounty'),/Перед началом забега/);
 }
 {
  const e=make(),c=e.createCharacter('Weekly QA','bishop');
@@ -44,7 +44,7 @@ const beginTestStage=(engine,characterId,stage)=>{
  const reward=e.claimWeeklyQuest(c.id,'elite');
  assert.equal(reward.diamonds,2);
  assert.equal(e.state.account.diamonds,2);
- assert.throws(()=>e.claimWeeklyQuest(c.id,'elite'),/not ready/);
+ assert.throws(()=>e.claimWeeklyQuest(c.id,'elite'),/пока недоступно/);
 }
 {
  const e=make(),created=e.createCharacter('Salvage QA','assassin'),c=e.state.characters.find(x=>x.id===created.id);

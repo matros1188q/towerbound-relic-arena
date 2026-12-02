@@ -40,9 +40,10 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
  assert.equal(e.accountLevel(),1);
  e.awardXp(live,2_000_000);
  assert.equal(e.accountLevel(),2);
- for(let i=0;i<5;i++)makeCharacter(e,'Extra '+i,'bishop');
-  assert.equal(e.state.characters.length,6,'an account can create six independent characters');
-  assert.throws(()=>makeCharacter(e,'Seventh Hero','bishop'),/Maximum of 6/,'the seventh character is rejected');
+ for(let i=0;i<6;i++)makeCharacter(e,'Extra '+i,'bishop');
+  assert.equal(e.state.characters.length,7,'an account can create seven independent characters');
+  assert.equal(balance.account.max_characters,7,'all seven playable classes fit on one account');
+  assert.throws(()=>makeCharacter(e,'Eighth Hero','bishop'),/максимум: 7/,'the eighth character is rejected after all seven classes fit on one account');
  assert.equal(balance.account.level_cap,50);
  assert.equal(balance.account.xp_per_level,2_000_000);
  assert.equal(balance.account.xp_silver_bonus_per_level,0.01);
@@ -61,7 +62,7 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
   e.setSpeed2(c.id,true,20);
   assert.equal(e.combatIntervalMs(c.id),1250);
   assert.equal(e.xpMultiplier(e.getChar(c.id),20,{speed2:true}),0.4);
-  assert.throws(()=>e.xpMultiplier(e.getChar(c.id),21,{speed2:true}),/disabled/);
+  assert.throws(()=>e.xpMultiplier(e.getChar(c.id),21,{speed2:true}),/недоступно/);
   assert.equal(balance.combat.combat_speed_base,0.5);
   assert.equal(balance.combat.speed_2x_multiplier,2);
   assert.equal(balance.combat.speed_2x_experience_multiplier,0.8);
@@ -254,13 +255,13 @@ if(balance.combat.turn_based?.enabled){
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
  e.setDifficulty(c.id,'hardcore');
- assert.throws(()=>e.assignPotionBelt(c.id,0,live.bag[0].id),/Hardcore/);
- assert.throws(()=>e.autoBattle(c.id),/Hardcore/);
- assert.throws(()=>e.checkpointHeal(c.id),/Hardcore/);
+ assert.throws(()=>e.assignPotionBelt(c.id,0,live.bag[0].id),/Хардкор/);
+ assert.throws(()=>e.autoBattle(c.id),/Хардкор/);
+ assert.throws(()=>e.checkpointHeal(c.id),/Хардкор/);
  e.setDifficulty(c.id,'easy');assert.equal(live.run.lives,3);
  e.setDifficulty(c.id,'normal');assert.equal(live.run.lives,1);
  e.beginStage(c.id,1);
- assert.throws(()=>e.setDifficulty(c.id,'easy'),/between runs/);
+ assert.throws(()=>e.setDifficulty(c.id,'easy'),/между забегами/);
  assert.equal(balance.difficulty.modes.easy.xp_loss_fraction,0.1);
  assert.equal(balance.difficulty.modes.normal.xp_loss_fraction,0.3);
  assert.equal(balance.difficulty.modes.hardcore.xp_loss_fraction,0.5);
@@ -368,7 +369,7 @@ if(balance.combat.turn_based?.enabled){
  e.state.account.pvpPoints=6000;
  assert.equal(e.purchasePvpItem(c.id,'class_epic_assassin').item.itemLevel,120);
  assert.deepEqual(e.state.account.classEpics,['assassin']);
- assert.throws(()=>e.purchasePvpItem(c.id,'class_epic_assassin'),/already been claimed/);
+ assert.throws(()=>e.purchasePvpItem(c.id,'class_epic_assassin'),/уже получена/);
  assert.equal(balance.pvp_store.consumables.talent_reset,300);
  assert.equal(balance.pvp_store.consumables.xp_potion,100);
 }
@@ -411,11 +412,11 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(e.state.stash.length,1);
  e.stashWithdraw(c.id,'epic-stash');
  assert.equal(e.bindItemOnUse(c.id,'epic-stash').bound,true);
- assert.throws(()=>e.stashWithdraw(c.id,'epic-stash'),/Stash item not found/);
+ assert.throws(()=>e.stashWithdraw(c.id,'epic-stash'),/в тайнике не найден/);
 }
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
- live.run.active=true;assert.throws(()=>e.setDifficulty(c.id,'easy'),/between runs/);
+ live.run.active=true;assert.throws(()=>e.setDifficulty(c.id,'easy'),/между забегами/);
  live.run.active=false;e.deleteCharacter(c.id,live.name,true);
  assert.equal(e.state.characters.length,0);
 }
@@ -444,7 +445,7 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(enemy.attackIntervalMs,Math.round(baseInterval/factor),'daily and seasonal attack-speed modifiers reach live combat');
  live.run.dailyModifier={id:'boss_no_heal',boss_no_potion:true};
  live.run.stage.mobs[live.run.stage.enemyIndex]={type:'boss'};
- assert.throws(()=>e.useHealingPotion(c.id),/modifier disables potions/,'daily boss-no-potion rule is enforced');
+ assert.throws(()=>e.useHealingPotion(c.id),/запрещает зелья/,'daily boss-no-potion rule is enforced');
 }
 {
  const e=makeEngine(()=>0.9),c=makeCharacter(e),live=e.state.characters[0];
