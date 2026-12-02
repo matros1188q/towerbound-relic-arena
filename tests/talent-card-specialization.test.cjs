@@ -5,7 +5,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const tree=JSON.parse(fs.readFileSync(path.join(root,'configs/talents_tree.json'),'utf8'));
 const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-const cardStart=ui.indexOf('const CARD_DATABASE=Object.freeze(');
+const cardStart=ui.indexOf('const CARD_DATABASE_BASE=Object.freeze(');
 const cardEnd=ui.indexOf('const CARD_ART_ROOT',cardStart);
 assert.ok(cardStart>=0&&cardEnd>cardStart,'card database boundaries exist');
 const cardIds=new Set([...ui.slice(cardStart,cardEnd).matchAll(/^\s*[a-z0-9_]+:\{id:"([^"]+)"/gm)].map(m=>m[1]));

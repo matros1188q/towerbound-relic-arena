@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
-const db=ui.slice(ui.indexOf('const CARD_DATABASE=Object.freeze({'),ui.indexOf('const ART_MAPPING'));
+const db=ui.slice(ui.indexOf('const CARD_DATABASE_BASE=Object.freeze({'),ui.indexOf('const ART_MAPPING'));
 const classes={assassin:['bleed','poison','execution'],bishop:['exorcism','healing','buffs'],dragonkin:['fire_dragon','ice_dragon','black_dragon'],destroyer:['fists','greatsword','wand_shield'],elemental:['darkness','water','earth'],duelist:['dual_swords','sword_shield','rapier'],shaman:['spirits','dark_gods','nature']};
 const entries=[...db.matchAll(/^\s*([a-z0-9_]+):\{id:"[^"]+",name:"[^"]+",classId:"([^"]+)",branchId:"([^"]+)"[^\n]*?effects:\{([^}]*)\}/gm)];
 for(const [classId,branches] of Object.entries(classes))for(const branch of branches){const cards=entries.filter(m=>m[2]===classId&&m[3]===branch);assert.ok(cards.length>=1,classId+'/'+branch+' has cards');assert.ok(cards.some(m=>/(?:damage|damageAll|damagePerPoison|damagePerBleed|damageMissingHp)\s*":?\s*\d/.test(m[4])),classId+'/'+branch+' has damage');assert.ok(cards.some(m=>/(?:poison|bleed|burn|weak|vulnerable|fury)\s*":?\s*\d/.test(m[4])),classId+'/'+branch+' has profile status');}

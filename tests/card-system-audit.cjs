@@ -27,15 +27,18 @@ function extractObject(source,marker){
  throw new Error('Unclosed object literal: '+marker);
 }
 const ui=read('rpg-rework-ui.js');
-const cards=vm.runInNewContext('('+extractObject(ui,'const CARD_DATABASE=Object.freeze(')+')');
+const baseCards=vm.runInNewContext('('+extractObject(ui,'const CARD_DATABASE_BASE=Object.freeze(')+')');
+const expansion=require('../cards-expansion.js');
+const cards={...baseCards,...expansion.cards};
 const art=vm.runInNewContext('('+extractObject(ui,'const ART_MAPPING=Object.freeze(')+')');
 const manifest=readJson('assets/cards/art-manifest.json');
 const classes=readJson('configs/balance/classes.json').classes;
-const cardEntries=Object.entries(cards);
+const cardEntries=Object.entries(baseCards),expansionEntries=Object.entries(expansion.cards);
 assert.equal(manifest.total,126,'card artwork manifest declares 126 cards');
 assert.equal(cardEntries.length,126,'runtime card database contains 126 cards');
 assert.equal(manifest.cards.length,126,'manifest has 126 concrete card records');
 assert.equal(new Set(cardEntries.map(([key])=>key)).size,126,'runtime card IDs are unique');
+assert.equal(Object.keys(cards).length,126+expansion.count,'expansion IDs do not collide with base cards');
 assert.equal(new Set(manifest.cards.map(card=>card.id)).size,126,'manifest card IDs are unique');
 const manifestById=new Map(manifest.cards.map(card=>[card.id,card]));
 const allowedTypes=new Set(['attack','defense','skill','curse','status']);
@@ -44,7 +47,7 @@ const allowedEffects=new Set([
  'damage','damageAll','damagePerEnergy','damagePerPoison','damagePerBleed','damageMissingHp',
  'block','heal','healPerBleed','draw','energy','poison','bleed','burn','weak','vulnerable',
  'conditionalBleed','playerWeak','fury','spellPower','nextAttackDamage','hits','ignoreArmor',
- 'finisher','unplayable','endTurnPlayerWeak','selfDiscard','bonusDamageIfBlock','damageType','statuses'
+ 'finisher','unplayable','endTurnPlayerWeak','selfDiscard','bonusDamageIfBlock','damageType','statuses','strength','dexterity'
 ]);
 const byClass=Object.fromEntries(Object.keys(classes).map(id=>[id,0]));
 for(const [key,card] of cardEntries){
@@ -71,8 +74,8 @@ for(const [key,card] of cardEntries){
  assert.ok(fs.existsSync(path.join(root,'assets/cards',record.file)),'card art file exists: '+record.file);
  assert.ok(fs.statSync(path.join(root,'assets/cards',record.file)).size>1024,'card art file is not an empty placeholder: '+record.file);
 }
-assert.equal(Object.keys(art).length,126,'runtime art mapping covers every card exactly once');
-assert.deepEqual([...manifestById.keys()].sort(),Object.keys(cards).sort(),'manifest and runtime card database contain the same IDs');
+assert.equal(Object.keys(art).length,126,'runtime art mapping covers every base card exactly once');
+assert.deepEqual([...manifestById.keys()].sort(),Object.keys(baseCards).sort(),'manifest and runtime base card database contain the same IDs');
 for(const [classId,count] of Object.entries(byClass))assert.ok(count>0,classId+' has class-specific cards');
 for(const id of ['strike','defend','dash'])assert.ok(cards[id]&&cards[id].classId==='common','all accounts retain the three base cards: '+id);
 const starterDeckSource=ui.slice(ui.indexOf('function makeStarterDeck('),ui.indexOf('function ',ui.indexOf('function makeStarterDeck(')+20));
@@ -102,4 +105,25 @@ assert.match(ui,/if\(\(battle\.playerDamageBuffTurns\|\|0\)>0\)battle\.playerDam
 assert.match(ui,/if\(\(battle\.enemyDamageReductionTurns\|\|0\)>0\)battle\.enemyDamageReductionTurns--/,'temporary enemy damage reduction expires after its turns');
 assert.match(ui,/if\(\(battle\.playerWeakTurns\|\|0\)>0\)battle\.playerWeakTurns--/,'temporary player weakness expires after its turns');
 
-console.log('CARD SYSTEM AUDIT PASS: 126 unique cards, 126 matching art files, 7 class rosters, 21 specialization routing, supported effects/statuses, draw/discard/exhaust/retain and enemy turn queue.');
+
+// Expansion cards: structure, effect handlers and placeholder art.
+const perBranch={};
+for(const [key,card] of expansionEntries){
+ assert.equal(card.id,key,'expansion key matches id: '+key);
+ assert.ok(card.name&&card.description&&card.upgradedDescription,'expansion card has text: '+key);
+ assert.ok(allowedTypes.has(card.type)&&allowedRarities.has(card.rarity),'expansion type and rarity are supported: '+key);
+ assert.ok(Number.isFinite(Number(card.cost))&&Number(card.cost)>=0,'expansion card has a valid cost: '+key);
+ for(const effectKey of Object.keys(card.effects))assert.ok(allowedEffects.has(effectKey),'expansion effect has a handler: '+key+' / '+effectKey);
+ for(const effectKey of Object.keys(card.upgradedEffects))assert.ok(allowedEffects.has(effectKey),'expansion upgraded effect has a handler: '+key+' / '+effectKey);
+ assert.ok(classes[card.classId],'expansion card belongs to a playable class: '+key);
+ assert.ok(classes[card.classId].branches.map(branch=>typeof branch==='string'?branch:branch.id).includes(card.branchId),'expansion card branch exists for its class: '+key);
+ const imagePath=card.image.replace('./','');
+ assert.ok(fs.existsSync(path.join(root,imagePath)),'expansion card art or placeholder exists: '+imagePath);
+ assert.ok(card.placeholderArt===imagePath.endsWith('.svg'),'placeholderArt flag matches the image: '+key);
+ perBranch[card.branchId]=(perBranch[card.branchId]||0)+1;
+}
+for(const [classId,classData] of Object.entries(classes))for(const branch of classData.branches){const id=typeof branch==='string'?branch:branch.id;assert.ok(perBranch[id]>=22,id+' has at least 22 expansion cards');}
+const baseNames=new Set(cardEntries.map(([,card])=>card.name)),expansionNames=new Set(expansionEntries.map(([,card])=>card.name));
+assert.equal(expansionNames.size,expansionEntries.length,'expansion card names are unique');
+for(const name of expansionNames)assert.ok(!baseNames.has(name),'expansion card name does not repeat a base card: '+name);
+console.log('CARD SYSTEM AUDIT PASS: 126 base cards and '+expansion.count+' expansion cards, 126 matching art files, 7 class rosters, 21 specialization routing, supported effects/statuses, draw/discard/exhaust/retain and enemy turn queue.');
