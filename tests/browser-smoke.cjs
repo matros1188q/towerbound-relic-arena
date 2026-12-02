@@ -186,11 +186,11 @@ async function journey(type,name,viewport,url){
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
    await page.locator('[data-action="bottom-profile"]').click();
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),11,name+' renders all eleven current profile destinations including Paragon');
-   for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
+   for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','paragon','speedrun']){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){try{await page.waitForFunction(()=>{const shell=document.querySelector('.tb-tree-shell'),c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!shell&&!!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>{const shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas'),rect=el=>{const r=el?.getBoundingClientRect();return r?{width:r.width,height:r.height,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}:null};return{screen:document.querySelector('.tb-v2')?.dataset.screen,treeShell:rect(shell),canvas:rect(canvas),canvasStyle:canvas?.getAttribute('style'),text:shell?.innerText?.slice(0,500),root:!!document.querySelector('#tbRpg')}});throw new Error(name+' talent tree canvas did not become visible: '+JSON.stringify(diagnostic)+'; '+error.message);}await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.locator('[data-action="tree-close"]').click();await page.waitForSelector('.tb-profile-hub');}
+    else if(tab==='talents'){try{await page.waitForFunction(()=>{const shell=document.querySelector('.tb-tree-shell'),c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!shell&&!!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>{const shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas'),rect=el=>{const r=el?.getBoundingClientRect();return r?{width:r.width,height:r.height,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}:null};return{screen:document.querySelector('.tb-v2')?.dataset.screen,treeShell:rect(shell),canvas:rect(canvas),canvasStyle:canvas?.getAttribute('style'),text:shell?.innerText?.slice(0,500),root:!!document.querySelector('#tbRpg')}});throw new Error(name+' talent tree canvas did not become visible: '+JSON.stringify(diagnostic)+'; '+error.message);}await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.locator('.tb-tree-shell .tb-tree-close').waitFor({state:'visible',timeout:5000});await page.locator('.tb-tree-shell .tb-tree-close').click({force:true});await page.waitForSelector('.tb-profile-hub');}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
     if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
@@ -326,7 +326,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.reload();
   await page.waitForSelector('.tb-hero-roster [data-pick]',{timeout:15000});
   assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns to character selection before exposing a saved battle');
-  await page.locator('.fix-char-actions [data-action="play"]').click();
+  await page.locator('.tb-selected-hero-panel .tb-enter-tower[data-action="play"]').click();
   await page.waitForSelector('[data-action="start"]',{timeout:10000});
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('.new-battle-wrap',{timeout:15000});
