@@ -17,7 +17,7 @@
   state.account.unlockedCards=Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[];
   state.bank=state.bank||{silver:0,transfers:{}};
   state.characters=state.characters||[];
-  state.characters.forEach(character=>{character.gear=Array.isArray(character.gear)?character.gear:[];character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag=Array.isArray(character.bag)?character.bag:[];character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);});
+  state.characters.forEach(character=>{character.gear=Array.isArray(character.gear)?character.gear:[];character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag=Array.isArray(character.bag)?character.bag:[];character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
@@ -377,30 +377,62 @@
    }
    return result;
   }
+  function paragonBonusTotals(character){
+   const config=balance.paragon||{},rates=config.bonuses||{},allocated=character?.paragon?.stats||{},allowed=Array.isArray(config.stats)?config.stats:[];
+   const cap=Math.max(0,Number(config.max_points_per_stat)||100),unlocked=levelForXp(Number(character?.xp)||0)>=Number(config.unlock_level||100),points={};
+   for(const stat of allowed)points[stat]=unlocked?clamp(Math.floor(Number(allocated[stat])||0),0,cap):0;
+   const spent=Object.values(points).reduce((sum,value)=>sum+value,0),available=Math.max(0,(Number(character?.paragon?.level)||0)*Math.max(1,Number(config.points_per_level)||1)-spent);
+   const bonus=(key,stat)=>points[stat]*Math.max(0,Number(rates[key])||0);
+   return{points,spent,available,attack:bonus("attack_per_point","attack"),health:bonus("health_per_point","health"),defense:bonus("defense_per_point","defense"),critical:bonus("critical_per_point","critical"),resistance:bonus("resistance_per_point","resistance")};
+  }
+  function recalcParagon(character){
+   const config=balance.paragon||{},paragon=character.paragon||(character.paragon={level:0,xp:0,stats:{}});
+   paragon.stats=paragon.stats&&typeof paragon.stats==="object"&&!Array.isArray(paragon.stats)?paragon.stats:{};
+   const perPoint=Math.max(1,Number(config.xp_per_point)||500000),unlock=Math.max(1,Number(config.unlock_level)||100),maxPoints=Math.max(0,Number(config.max_level)||100);
+   const threshold=Array.from({length:Math.max(0,unlock-1)},(_,index)=>requiredXp(index+1)).reduce((sum,value)=>sum+value,0);
+   const totalXp=Number(character.level||0)>=unlock?Math.max(0,(Number(character.xp)||0)-threshold):0;
+   const earned=Math.min(maxPoints,Math.floor(totalXp/perPoint));
+   paragon.level=earned;paragon.xp=earned>=maxPoints?0:totalXp-earned*perPoint;
+   const allowed=Array.isArray(config.stats)?config.stats:[];
+   for(const key of Object.keys(paragon.stats))if(!allowed.includes(key))delete paragon.stats[key];
+   const perStatCap=Math.max(0,Number(config.max_points_per_stat)||100),pointsPerLevel=Math.max(1,Number(config.points_per_level)||1);
+   let spent=0;
+   for(const stat of allowed){const rank=clamp(Math.floor(Number(paragon.stats[stat])||0),0,perStatCap);if(rank>0)paragon.stats[stat]=rank;else delete paragon.stats[stat];spent+=rank;}
+   const available=earned*pointsPerLevel;
+   if(spent>available){
+    for(const stat of allowed.slice().reverse()){
+     const rank=Number(paragon.stats[stat])||0,remove=Math.min(rank,spent-available);
+     if(remove>0){const next=rank-remove;if(next>0)paragon.stats[stat]=next;else delete paragon.stats[stat];spent-=remove;}
+     if(spent<=available)break;
+    }
+   }
+   character.stats=character.stats||{};character.stats.paragon_level=earned;character.stats.paragon_xp=paragon.xp;
+   return paragon;
+  }
   function maxHp(character){
    const stats=balance.classes.base_stats,gear=equipmentTotals(character),talent=talentBonusTotals(character);
    const curve=balance.character_curves.level_to_stage_anchors;
    const base=curve?.length?interpolation(curve,character.level,"level","hp")/(balance.character_curves.base_divisor||1.5):
     stats.base_health+Math.max(0,character.level-1)*stats.health_per_level;
-   const progression=character.progression||{},runeHealth=(progression.runewords||[]).reduce((value,word)=>value*(1+(word.health||0)),1);
-   const sets=setBonusTotals(character),branchKey=character.classId+"."+(character.branch||""),branchHp=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.max_hp_multiplier||1);return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+sets.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
+   const progression=character.progression||{},runeHealth=(progression.runewords||[]).reduce((value,word)=>value*(1+(word.health||0)),1),paragon=paragonBonusTotals(character);
+   const sets=setBonusTotals(character),branchKey=character.classId+"."+(character.branch||""),branchHp=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.max_hp_multiplier||1);return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+sets.health)*(1+paragon.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
   }
   function getCombatStats(characterOrId){
    const character=typeof characterOrId==="string"?getChar(characterOrId):characterOrId;
-   const stats=balance.classes.base_stats,gear=equipmentTotals(character),talent=talentBonusTotals(character),sets=setBonusTotals(character);
+   const stats=balance.classes.base_stats,gear=equipmentTotals(character),talent=talentBonusTotals(character),sets=setBonusTotals(character),paragon=paragonBonusTotals(character);
    const anchors=balance.character_curves.level_to_stage_anchors;
    const baseDps=anchors?.length?interpolation(anchors,character.level,"level","dps")/(balance.character_curves.base_divisor||1.5):
     stats.base_attack+(character.level-1)*stats.attack_per_level;
-   const dps=Math.max(1,(baseDps*(1+gear.itemLevelBonus)+gear.attack)*(1+talent.attack));
+   const dps=Math.max(1,(baseDps*(1+gear.itemLevelBonus)+gear.attack)*(1+talent.attack)*(1+paragon.attack));
    const attack=Math.max(1,Math.round(dps*balance.combat.attack_interval*(1+sets.attack)*(1+Math.max(0,Number(character.guildBuffs?.attack)||0)*.02)));
-   const branchStats=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")]||{},defense=Math.round((stats.base_defense+(character.level-1)*stats.defense_per_level+gear.defense)*(1+talent.defense)*(1+sets.defense)*Number(branchStats.defense_multiplier||1)*(1+Math.max(0,Number(character.guildBuffs?.defense)||0)*.02));
-   const critChance=clamp((balance.combat.player_damage.crit_chance||0)+gear.crit+talent.crit+sets.crit+Math.max(0,Number(character.guildBuffs?.crit_chance)||0)*.01,0,0.05+(balance.combat.player_damage.gear_crit_chance_bonus_cap||0.25));
+   const branchStats=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")]||{},defense=Math.round((stats.base_defense+(character.level-1)*stats.defense_per_level+gear.defense)*(1+talent.defense)*(1+sets.defense)*(1+paragon.defense)*Number(branchStats.defense_multiplier||1)*(1+Math.max(0,Number(character.guildBuffs?.defense)||0)*.02));
+   const critChance=clamp((balance.combat.player_damage.crit_chance||0)+gear.crit+talent.crit+sets.crit+Math.max(0,Number(character.guildBuffs?.crit_chance)||0)*.01+paragon.critical,0,0.05+(balance.combat.player_damage.gear_crit_chance_bonus_cap||0.25)+paragon.critical);
    const critMultiplier=(balance.combat.player_damage.crit_multiplier||1.5)+Math.min(balance.combat.player_damage.crit_damage_bonus_cap||0.5,gear.critDamage)+Math.max(0,Number(character.guildBuffs?.crit_damage)||0)*.05;
    const earlyBonus=balance.combat.early_branch_bonuses||{},earlyTargets=earlyBonus.targets?.[character.classId]||[],bonusBranch=character.branch||character.simBranch,isEarlyBonusTarget=character.level<=Number(earlyBonus.max_level||0)&&(earlyTargets.includes(bonusBranch)||(!character.branch&&(earlyBonus.pre_branch_classes||[]).includes(character.classId)));
    const branchOverride=earlyBonus.branch_overrides?.[character.classId]?.[bonusBranch]||{},branchDamageBonus=isEarlyBonusTarget?Number(branchOverride.skill_damage_multiplier??earlyBonus.skill_damage_multiplier??1):1,basicAttackDamageMultiplier=isEarlyBonusTarget?Number(branchOverride.basic_attack_multiplier??earlyBonus.basic_attack_multiplier??1):1,branchKey=character.classId+"."+(character.branch||""),branchDamageMultiplier=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.damage_multiplier||1);
    return{attack,dps,defense,armor:defense,maxHp:maxHp(character),healingMultiplier:Number(branchStats.healing_multiplier||1),critChance,critMultiplier,
     speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
-    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,fireDamage:gear.fireDamage,
+    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,fireDamage:gear.fireDamage,
     iceDamage:gear.iceDamage,darkDamage:gear.darkDamage,resists:{fire:gear.fireResist,ice:gear.iceResist,dark:gear.darkResist,physical:gear.physicalResist},
     setPieces:clone(gear.setPieces),glow:getRefinementGlow(character),itemLevelBonus:gear.itemLevelBonus};
   }
@@ -421,8 +453,8 @@
     const itemStatPower=Math.max(1,Math.round((stats.attack||0)*.25+(stats.defense||0)*.35+(stats.health||0)*.015+(stats.crit||0)*75+(stats.critDamage||0)*30+(stats.spellPower||0)*.2));
     return sum+rarityPower+itemLevelPower+itemStatPower;
    },0);
-   const talents=talentBonusTotals(character);
-   const talentWeight=talents.attack*.5+talents.health*.35+talents.defense*.5+talents.crit*2+talents.attackSpeed*.8+talents.skillPower*.6;
+   const talents=talentBonusTotals(character),paragon=paragonBonusTotals(character);
+   const talentWeight=talents.attack*.5+talents.health*.35+talents.defense*.5+talents.crit*2+talents.attackSpeed*.8+talents.skillPower*.6+paragon.attack*.5+paragon.health*.35+paragon.defense*.5+paragon.critical*2+paragon.resistance;
    const talentPower=Math.round(base*Math.max(0,talentWeight));
    return Math.round(base+gear+talentPower);
   }
@@ -439,13 +471,8 @@
     }
    }
    if(character.level<10)character.branch=null;
-   character.paragon=character.paragon||{level:0,xp:0,stats:{}};
-   if(character.level>=balance.xp_curve.max_level){
-    const p=balance.paragon,threshold=Array.from({length:balance.xp_curve.max_level-1},(_,i)=>requiredXp(i+1)).reduce((a,b)=>a+b,0);
-    character.paragon.xp=Math.max(0,character.xp-threshold);
-    character.paragon.level=Math.min(p.max_level,Math.floor(character.paragon.xp/p.xp_per_point));
-   }
-   return{previous,level:character.level,lost:Math.max(0,previous-character.level),talentPoints:character.talentPoints,paragon:character.paragon.level};
+   const paragon=recalcParagon(character);
+   return{previous,level:character.level,lost:Math.max(0,previous-character.level),talentPoints:character.talentPoints,paragon:paragon.level};
   }
   function createCharacter(name,classId){
    const classData=classTable[classId];
@@ -734,11 +761,6 @@
    state.account.xp=Math.max(0,(state.account.xp||0)+value);
    recalcLevel(character);
    const paragon=character.paragon||(character.paragon={level:0,xp:0,stats:{}});
-   if(character.level>=balance.paragon.unlock_level&&paragon.level<balance.paragon.max_level){
-    paragon.xp=(paragon.xp||0)+value;
-    while(paragon.xp>=balance.paragon.xp_per_point&&paragon.level<balance.paragon.max_level){paragon.xp-=balance.paragon.xp_per_point;paragon.level++;}
-    character.stats.paragon_level=paragon.level;
-   }
    character.stats.account_level=accountLevel();
    const levelUp=character.level>before,gainedTalentPoints=Math.max(0,(Number(character.talentPoints)||0)-beforeTalentPoints);
    if(levelUp&&typeof window!=="undefined"&&typeof window.TowerboundLevelUpModal==="function")window.TowerboundLevelUpModal(character.level,gainedTalentPoints);
@@ -1635,12 +1657,15 @@
    state.account.settings={...(state.account.settings||{}),...values};return clone(state.account.settings);
   }
   function assignParagon(characterId,stat){
-   const character=getChar(characterId),allowed=balance.paragon.stats;
-   if(character.level<balance.xp_curve.max_level)throw new Error("Парагон открывается на 100 уровне персонажа");
+   const character=getChar(characterId),config=balance.paragon||{},allowed=config.stats||[];
+   if(character.level<(Number(config.unlock_level)||100))throw new Error("Парагон открывается на 100 уровне персонажа");
    if(!allowed.includes(stat))throw new Error("Неизвестная характеристика парагона");
-   const spent=Object.values(character.paragon.stats||{}).reduce((a,b)=>a+b,0);
-   if(spent>=character.paragon.level)throw new Error("Нет свободных очков парагона");
-   character.paragon.stats[stat]=(character.paragon.stats[stat]||0)+1;return clone(character.paragon);
+   const paragon=recalcParagon(character),pointsPerLevel=Math.max(1,Number(config.points_per_level)||1);
+   const spent=Object.values(paragon.stats||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+   if(spent>=paragon.level*pointsPerLevel)throw new Error("Нет свободных очков парагона");
+   const rank=Math.max(0,Number(paragon.stats[stat])||0),cap=Math.max(0,Number(config.max_points_per_stat)||100);
+   if(rank>=cap)throw new Error("Достигнут предел вложения в эту характеристику");
+   paragon.stats[stat]=rank+1;return clone(paragon);
   }
   function resetParagon(characterId){
    const character=getChar(characterId),cost=balance.paragon.reset_cost_silver;

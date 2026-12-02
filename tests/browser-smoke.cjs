@@ -324,7 +324,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
   });
   await page.reload();
-  await page.waitForSelector('.fix-char-grid [data-pick]',{timeout:15000});
+  await page.waitForSelector('.tb-hero-roster [data-pick]',{timeout:15000});
   assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns to character selection before exposing a saved battle');
   await page.locator('.fix-char-actions [data-action="play"]').click();
   await page.waitForSelector('[data-action="start"]',{timeout:10000});

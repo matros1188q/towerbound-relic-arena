@@ -41,7 +41,16 @@ assert.doesNotMatch(progression,/healthBonus/,'runeword health is not duplicated
 assert.match(engineSource,/permanentXpBonus/,'core XP multiplier owns permanent XP bonus application');
 assert.match(engineSource,/runeHealth=.*progression\.runewords/,'core max HP calculation owns runeword health application');
 assert.match(engineSource,/function assignParagon\([\s\S]*?character\.paragon\.stats\[stat\]=/,'Paragon points are recorded by the core engine');
-assert.doesNotMatch(engineSource.slice(engineSource.indexOf('function getCombatStats('),engineSource.indexOf('function getRefinementGlow(')),/paragon\.stats/,'Paragon allocation currently has no combat-stat application');
+const paragonCombatSource=engineSource.slice(engineSource.indexOf('function getCombatStats('),engineSource.indexOf('function getRefinementGlow('));
+assert.match(engineSource,/function recalcParagon\(/,'Paragon points are derived from lifetime XP without duplicate awards');
+assert.match(paragonCombatSource,/paragon\.attack/,'Paragon attack allocation increases combat damage');
+assert.match(paragonCombatSource,/paragon\.health/,'Paragon health allocation increases maximum health');
+assert.match(paragonCombatSource,/paragon\.defense/,'Paragon defense allocation increases defense');
+assert.match(paragonCombatSource,/paragon\.critical/,'Paragon critical allocation increases critical chance');
+assert.match(paragonCombatSource,/paragon\.resistance/,'Paragon resistance allocation reduces incoming damage');
+assert.match(characterUi,/profileTab==="paragon"/,'Paragon has a dedicated character development screen');
+assert.match(characterUi,/data-paragon-assign/,'Paragon screen exposes point allocation controls');
+assert.match(characterUi,/data-paragon-reset/,'Paragon screen exposes a paid respec control');
 const balanceDir=path.join(root,'configs/balance');
 const balance=Object.fromEntries(fs.readdirSync(balanceDir).filter(name=>name.endsWith('.json')).map(name=>[name.slice(0,-5),JSON.parse(fs.readFileSync(path.join(balanceDir,name),'utf8'))]));
 const bonusEngine=createEngine(balance,{random:()=>0.25,now:()=>Date.UTC(2026,10,25)});
