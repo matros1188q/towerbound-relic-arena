@@ -34,11 +34,11 @@ assert.doesNotMatch(ui,/PUSH-/,'Latin PUSH label is absent from the game rendere
 assert.match(progression,/const tr=\(ru,en\)=>ru/,'progression translations always resolve to Russian');
 assert.doesNotMatch(progression,/RU \/ EN|data-tbp="language"|Progression & Chronicles|Black Market|Tower Workshop|Push notifications|PUSH-|Push-уведомления|push-уведомления/,'no English language switch or translated interface strings remain');
 assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge keeps the game title and localizes the feature label');
-assert.match(serviceWorker,/const CACHE = 'towerbound-v992';/,'PWA cache is invalidated for the update');
-assert.match(serviceWorker,/battle-aaa-rebuild\.css\?v=10/,'final stylesheet version is precached');
-assert.match(serviceWorker,/rpg-rework-ui\.js\?v=1265/,'localized renderer version is precached');
-assert.match(serviceWorker,/rpg-rework-v2\\.js\\?v=39/,'localized engine version is precached');
-assert.match(serviceWorker,/towerbound-engine\\.js\\?v=combat-choreography-stage5-assets-1-russian-hit-text-2/,'Russian combat visuals version is precached');
-assert.match(serviceWorker,/progression-24\.js\?v=28/,'Russian-only progression module version is precached');
+assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v992';"),'PWA cache is invalidated for the update');
+assert.ok(serviceWorker.includes("battle-aaa-rebuild.css?v=10"),'final stylesheet version is precached');
+assert.ok(serviceWorker.includes("rpg-rework-ui.js?v=1265"),'localized renderer version is precached');
+assert.ok(serviceWorker.includes("rpg-rework-v2.js?v=39"),'localized engine version is precached');
+assert.ok(serviceWorker.includes("towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2"),'Russian combat visuals version is precached');
+assert.ok(serviceWorker.includes("progression-24.js?v=28"),'Russian-only progression module version is precached');
 assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
 console.log('Towerbound UI consistency and Russian-only localization checks passed.');
