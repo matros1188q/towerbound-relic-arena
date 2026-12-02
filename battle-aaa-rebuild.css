@@ -1023,3 +1023,9 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin>summary{cu
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul{display:grid!important;position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 5px)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 10px!important;box-sizing:border-box!important;margin:0!important;padding:9px 11px!important;list-style:none!important;border:1px solid rgba(218,180,112,.82)!important;border-radius:10px!important;background:linear-gradient(145deg,rgba(13,25,31,.99),rgba(3,8,12,.99))!important;box-shadow:0 8px 24px #000d!important;color:#e8dfd0!important;font:600 8px/1.25 Inter,system-ui,sans-serif!important;z-index:50!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul>li{min-width:0!important;margin:0!important;padding:0!important;white-space:normal!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul>li b{color:#f0c77e!important;font-weight:900!important;}
+
+
+/* 2026-12-02 battle controls alignment: all classes. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{transform:translateX(-10px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{transform:translate(-10px,3px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-set-mark.is-gathering{position:relative!important;top:-2px!important;}
