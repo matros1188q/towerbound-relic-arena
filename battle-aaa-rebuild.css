@@ -1049,3 +1049,24 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
   padding:0 2px!important;white-space:nowrap!important;overflow:visible!important;
   font-size:8px!important;line-height:14px!important;
 }
+
+
+/* 2026-12-02 potion stock badge: keep both digits fully inside the button on narrow iPhones. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{
+  box-sizing:border-box!important;min-width:38px!important;width:38px!important;max-width:38px!important;
+  overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+  box-sizing:border-box!important;min-width:38px!important;width:38px!important;max-width:38px!important;
+  overflow:visible!important;position:relative!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
+  box-sizing:border-box!important;position:absolute!important;
+  right:3px!important;left:auto!important;top:-2px!important;bottom:auto!important;
+  display:grid!important;place-items:center!important;
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:15px!important;padding:0!important;margin:0!important;
+  white-space:nowrap!important;overflow:visible!important;
+  font-size:8px!important;line-height:15px!important;letter-spacing:0!important;
+  font-variant-numeric:tabular-nums!important;z-index:3!important;
+}
