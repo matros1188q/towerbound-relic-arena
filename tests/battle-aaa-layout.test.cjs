@@ -15,7 +15,7 @@ assert.ok(battleCssRef,'cinematic battle stylesheet is versioned');
 assert.ok(rendererRef,'active battle renderer uses a versioned build');
 assert.ok(injectedCssRef&&html.indexOf(injectedCssRef)<html.indexOf(battleCssRef),'final battle stylesheet loads after dynamically injected legacy styles');
 assert.ok(sw.includes("'"+battleCssRef+"'")&&sw.includes("'"+rendererRef+"'"),'service worker precaches the active battle renderer and stylesheet');
-assert.match(sw,/^const CACHE = 'towerbound-v\\d+';$/m,'battle composition advances the service worker cache');
+assert.match(sw,/^const CACHE = 'towerbound-v\d+';$/m,'battle composition advances the service worker cache');
 assert.ok(ui.includes('tb-character-select-shell')&&ui.includes('tb-selected-hero'),'character selection uses the featured hero layout');
 assert.ok(ui.includes('tb-hero-roster')&&ui.includes('data-pick=')&&ui.includes('tb-hero-slot-empty'),'character roster keeps selectable heroes and empty create slots');
 assert.ok(ui.includes('data-action="play"')&&ui.includes('data-action="new"'),'character selection keeps play and create actions');

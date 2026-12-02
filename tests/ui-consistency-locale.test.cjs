@@ -59,7 +59,7 @@ console.log('Towerbound UI, volume slider and Web Push groundwork checks passed.
 
 const activeBattleCssRef=html.match(/\.\/battle-aaa-rebuild\.css\?v=\d+/)?.[0];
 const activeUiRef=html.match(/\.\/rpg-rework-ui\.js\?v=\d+/)?.[0];
-const activeCache=serviceWorker.match(/^const CACHE = 'towerbound-v(\\d+)';$/m);
+const activeCache=serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m);
 assert.ok(activeBattleCssRef&&serviceWorker.includes("'"+activeBattleCssRef+"'"),'current versioned battle CSS is precached');
 assert.ok(activeUiRef&&serviceWorker.includes("'"+activeUiRef+"'"),'current versioned RPG UI is precached');
 assert.ok(activeCache&&Number(activeCache[1])>=995,'PWA cache is invalidated for the current interface and push changes');

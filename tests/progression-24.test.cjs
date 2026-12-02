@@ -14,7 +14,7 @@ for(const [name,re] of [
  ['bulk potions',/for\(let i=0;i<10;i\+\+\)/],['configured potion SKU',/heal_25/],['x3 farm',/engine\.saveSettings\(\{farm_speed_multiplier:p\.speed3\?3:1\}\)/],
  ['offline silver',/h\*100/],['authenticated cloud sync',/await cloud\.syncNow\(\)/],
  ['push permission',/Notification\.requestPermission/],['hardcore telegraphs',/disable_telegraphs/],
- ['language',/tb-progression-lang/],['energy saving',/tbp-low-effects/],
+ ['Russian-only language resolution',/const tr=\(ru,en\)=>ru/],['energy saving',/tbp-low-effects/],
  ['elite notes',/enemy\.type==='elite'/],['chapter palette',/palettes=\[/],['secret room chance',/Math\.random\(\)<\.01/]
 ])assert.match(fx,re,name);
 assert.match(fx,/engine\.purchase\(c\.id,'silver','heal_25'\)/);assert.doesNotMatch(fx,/heal_40/);
