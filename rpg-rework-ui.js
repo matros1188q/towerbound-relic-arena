@@ -395,7 +395,7 @@
   if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena)applyArenaBackground(arena,battle.stage);}
   if(screen==="profile"&&profileTab==="talents"&&talentTreeConfig)setTimeout(initTalentTreeCanvas,0);
  }
- function render(){return renderWithScrollSave();}
+ function render(){const result=renderWithScrollSave();requestAnimationFrame(flushCombatAnimations);return result;}
  function renderWithScrollSave(){
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
   const restore=()=>{if(oldScreen!==screen||oldTab!==profileTab)return;const next=root.querySelector(".tb-v2");if(next)next.scrollTop=scrollTop;if(screen!=="battle")window.scrollTo(pageX,pageY);};
@@ -447,6 +447,7 @@
   if(dealt>0){const layer=root.querySelector(".tb-fx-layer");if(layer){const number=document.createElement("span"),card=root.querySelector('.tb-target-card[data-target="'+target.index+'"]');number.className="tb-floating-damage";number.textContent="-"+dealt;if(card){const box=card.getBoundingClientRect(),base=layer.getBoundingClientRect();number.style.left=(box.left+box.width/2-base.left)+"px";number.style.top=(box.top-base.top)+"px";}layer.appendChild(number);setTimeout(()=>number.remove(),900);}}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
+  if(dealt>0)queueHitAnimation(target,damageType||"physical");
   return{damage,dealt,multiplier,killed:target.hp<=0};
  }
  function showEchoOfPastScreen(character,stage){
@@ -1783,6 +1784,22 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function showFloatingText(target,label,color='#ffffff',kind=''){
   try{const actor=combatActorElement(target);if(!actor)return;const node=document.createElement('span');node.className='tb-floating-damage'+(kind?' is-'+String(kind).replace(/[^a-z0-9_-]/gi,''):'');node.textContent=String(label??'');node.style.color=String(color||'#fff');node.setAttribute('aria-hidden','true');actor.appendChild(node);setTimeout(()=>node.remove(),1050);}catch(error){console.warn('[Towerbound] floating text skipped',error);}
  }
+ const pendingAnims=[];
+ function queueHitAnimation(target,type){
+  try{const A=window.TowerboundAnim;if(!A||A.reduced())return;const el=combatActorElement(target);if(!el)return;
+   const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const fast=!!battle?.fastBattle;
+   A.impact(el.getBoundingClientRect(),type,crit,fast);
+   pendingAnims.push({target:target==="player"?"player":Number(target.index),kind:crit?"crit":"flinch"});
+   if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
+  }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
+ }
+ function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced())pendingAnims.push({target:attacker==="player"?"player":Number(attacker.index),kind:"lunge",dir});}catch(_){}}
+ function flushCombatAnimations(){
+  try{const A=window.TowerboundAnim;if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
+   for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
+    if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
+  }catch(error){pendingAnims.length=0;}
+ }
  function pulseCombatActor(target,kind='hit'){
   try{const actor=combatActorElement(target);if(!actor)return;const cls='tb-combat-pulse-'+String(kind).replace(/[^a-z0-9_-]/gi,'');actor.classList.remove(cls);void actor.offsetWidth;actor.classList.add(cls);setTimeout(()=>actor.classList.remove(cls),520);}catch(error){console.warn('[Towerbound] combat pulse skipped',error);}
  }
@@ -1794,6 +1811,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function applyEnemyHit(attacker,raw){
   if(!battle||!attacker||attacker.alive!==true||Number(attacker.hp)<=0){if(attacker){attacker.alive=false;attacker.dead=true;attacker.hp=0;attacker.pendingAttack=false;}return;}
+  queueLunge(attacker,"down");
   const c=live(),phase=attacker.type==="boss"?engine.bossPhaseInfo(attacker.hp,attacker.maxHp).phase:0;
   let counterDamageMultiplier=1;
   if(battle.counterPrimed&&!battle.counterConsumed&&(battle.counterTargetIndex===undefined||battle.counterTargetIndex===attacker.index)){
@@ -1830,8 +1848,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   c.run.playerHp=Math.max(0,c.run.playerHp-incoming);const bishopProc=balance.procs.bishop;if(c.classId==="bishop"&&c.run.playerHp<=engine.maxHp(c)*Number(bishopProc.threshold||.3)&&(Number(battle.bishopProcCooldownTurns)||0)<=0){const healed=Math.max(1,Math.round(engine.maxHp(c)*Number(bishopProc.value||.2)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+healed);battle.bishopProcCooldownTurns=3;notify(bishopProc.name+" · восстановлено "+healed+" здоровья");}if(incoming>0)logCombatEvent("Вы получили "+incoming+" урона","#ff7777");if(incoming>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
   if(blockedByCards>0)notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));
   else notify("Враг наносит "+incoming+" урона");
-  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
-  else if(blockedByCards>0)showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");
+  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
+  else if(blockedByCards>0){showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0)endFromDamage();
  }
@@ -2086,6 +2104,7 @@ function enemyTurn(enemy){
   const scheduledBattle=battle,cardNode=root.querySelector('[data-card-play="'+Number(cardIndex)+'"]');if(!live()?.hand?.[Number(cardIndex)])return;
   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}
   scheduledBattle.isCardAnimating=true;if(cardNode)cardNode.classList.add("tb-card-flyout");
+  try{const hc=live()?.hand?.[Number(cardIndex)],kind=hc?.effects?.damageType||hc?.damageType||hc?.element||"physical",dest=combatActorElement(scheduledBattle.enemy)||combatActorElement("player");window.TowerboundAnim?.projectile(cardNode?.getBoundingClientRect(),dest?.getBoundingClientRect(),kind,scheduledBattle.fastBattle);queueLunge("player","right");}catch(_){}
   const delay=scheduledBattle.fastBattle?100:220;
   setTimeout(()=>{
    if(!battle||battle!==scheduledBattle)return;
@@ -2147,7 +2166,7 @@ function enemyTurn(enemy){
   if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3){classMultiplier*=3;c.charges=Math.max(0,Number(c.charges)-3);}
   if(magicChargeSpent){classMultiplier*=1+Math.min(10,Number(c.magicCharge)||0)*.1;c.magicCharge=0;}
   const refineWeapon=(c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0)),weaponRefine=Math.max(0,Number(refineWeapon?.refine)||0),armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
-  const guildCrit=1+Math.max(0,Number(c.guildBuffs?.crit_damage)||0)*.05,guildMagic=magicCard?1+Math.max(0,Number(c.guildBuffs?.magic_attack)||0)*.02:1,treeCritChance=Number(treeCache.critChance)||0,treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||Math.random()<Math.min(.8,Math.max(0,Number(stats.critChance)||0)+treeCritChance));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;if(treeCritBleed>0&&target)target.bleed=Math.max(0,Number(target.bleed)||0)+treeCritBleed;}const spellPower=magicCard?Math.max(0,Number(battle.cardSpellPower)||0):0,nextAttackBonus=Math.max(0,Number(battle.nextAttackDamageBonus)||0);const procMultiplier=(attackCard?Math.max(1,Number(battle.nextHitDamageMultiplier)||1):1)*(magicCard?Math.max(1,Number(battle.nextSkillDamageMultiplier)||1):1),result=Math.max(1,Math.round((base+nextAttackBonus+(attackCard?weaponRefine*2:0)+classFlat)*(1+(Math.max(0,Number(stats.attack)||0)+spellPower)/100)*scale*weakScale*furyScale*classMultiplier*guildMagic*(battle.firstAttackDouble?2:1)*(critical?1.75*guildCrit:1)*procMultiplier));if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
+  const guildCrit=1+Math.max(0,Number(c.guildBuffs?.crit_damage)||0)*.05,guildMagic=magicCard?1+Math.max(0,Number(c.guildBuffs?.magic_attack)||0)*.02:1,treeCritChance=Number(treeCache.critChance)||0,treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||Math.random()<Math.min(.8,Math.max(0,Number(stats.critChance)||0)+treeCritChance));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)target.bleed=Math.max(0,Number(target.bleed)||0)+treeCritBleed;}const spellPower=magicCard?Math.max(0,Number(battle.cardSpellPower)||0):0,nextAttackBonus=Math.max(0,Number(battle.nextAttackDamageBonus)||0);const procMultiplier=(attackCard?Math.max(1,Number(battle.nextHitDamageMultiplier)||1):1)*(magicCard?Math.max(1,Number(battle.nextSkillDamageMultiplier)||1):1),result=Math.max(1,Math.round((base+nextAttackBonus+(attackCard?weaponRefine*2:0)+classFlat)*(1+(Math.max(0,Number(stats.attack)||0)+spellPower)/100)*scale*weakScale*furyScale*classMultiplier*guildMagic*(battle.firstAttackDouble?2:1)*(critical?1.75*guildCrit:1)*procMultiplier));if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
   let killed=false,cardDamageDealt=0;const calculatedDamage=getCardDamageWithTalents(card,c,battle.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=allDamage>0?calculatedDamage:0;
   if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage),damageType,{ignoreArmor:!!effects.ignoreArmor});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);logCombatEvent("Вы сыграли «"+card.name+"» · "+hit.dealt+" урона","#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
   if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage),damageType,{ignoreArmor:!!effects.ignoreArmor});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}const defeatedByArea=(battle.enemies||[]).filter(enemy=>enemy&&Number(enemy.hp)<=0);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
