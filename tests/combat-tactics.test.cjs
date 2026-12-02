@@ -32,4 +32,16 @@ assert.equal(T.shouldSummon({...caller,turnsTaken:2},[caller]),true);
 assert.equal(T.shouldSummon({...caller,turnsTaken:2,summonsUsed:2},[caller]),false,'summons are capped');
 const crowd=Array.from({length:6},(_,index)=>({index,type:'normal',role:'normal'}));
 assert.equal(T.assign(crowd,6).find(m=>m.tactic).tactic,'avenger','a full group cannot get a summoner');
+const mir={index:0,tactic:'mirror',hp:10};
+assert.equal(T.firstHitMultiplier(mir,1,true),.5,'mirror halves the first hit of a round');
+assert.equal(T.firstHitMultiplier(mir,1,true),1,'second hit in the same round is full');
+assert.equal(T.firstHitMultiplier(mir,2,true),.5,'mirror resets each round');
+assert.equal(T.firstHitMultiplier(mir,3,false),1,'secondary hits such as poison ticks do not consume it');
+const sh={index:0,tactic:'shielder',hp:10,turnsTaken:2},weak={index:1,hp:2,maxHp:10},strong={index:2,hp:9,maxHp:10};
+assert.equal(T.shieldTarget(sh,[sh,strong,weak]),weak,'shield goes to the most wounded ally');
+assert.equal(T.shieldTarget({...sh,turnsTaken:1},[sh,weak]),null,'shield only on even turns');
+assert.equal(T.shieldTarget(sh,[sh]),null,'no ally, no shield');
+assert.match(T.onDeath({index:0,tactic:'bomber',hp:0},[{index:0,tactic:'bomber',hp:0},{index:1,hp:5}]),/взорвал/);
+for(let stage=3;stage<80;stage++){const mobs=T.assign([{index:0,type:'normal',role:'healer'},{index:1,type:'normal',role:'poison'},{index:2,type:'normal',role:'tank'}],stage);assert.ok(mobs.every(m=>!m.tactic||T.TACTICS[m.tactic]),'known tactic on floor '+stage);}
+assert.ok(new Set(Array.from({length:T.ORDER.length},(_,i)=>T.assign(group(),3+i).find(m=>m.tactic)?.tactic)).size>=7,'every tactic shows up across consecutive floors');
 console.log('combat tactics checks: OK');

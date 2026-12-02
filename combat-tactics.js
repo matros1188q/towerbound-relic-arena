@@ -7,10 +7,13 @@
   warlord:{icon:"🚩",name:"Знаменосец",hint:"союзники бьют на 30% сильнее; его гибель ослабляет их"},
   avenger:{icon:"💢",name:"Мститель",hint:"+30% урона за каждого павшего союзника"},
   summoner:{icon:"☠️",name:"Призыватель",hint:"каждый 2-й свой ход зовёт прислужника"},
-  executioner:{icon:"🪓",name:"Палач",hint:"+60% урона, если вы отравлены или истекаете кровью"}
+  executioner:{icon:"🪓",name:"Палач",hint:"+60% урона, если вы отравлены или истекаете кровью"},
+  shielder:{icon:"🧱",name:"Щитоносец",hint:"каждый 2-й свой ход даёт щит самому раненому союзнику"},
+  bomber:{icon:"💣",name:"Подрывник",hint:"при гибели взрывается: 10% вашего здоровья (не убивает)"},
+  mirror:{icon:"🪞",name:"Зеркальщик",hint:"первый удар каждого хода по нему слабее на 50%"}
  });
  // Floors introduce one tactic at a time, then repeat; from floor 30 two are combined.
- const ORDER=["guardian","warlord","avenger","summoner","executioner"];
+ const ORDER=["guardian","warlord","avenger","summoner","executioner","shielder","bomber","mirror"];
  const FIRST_STAGE=3,PAIR_STAGE=30,MAX_SUMMONS=2,MAX_ALIVE=6;
  const alive=enemy=>!!enemy&&enemy.alive!==false&&(enemy.hp===undefined||Number(enemy.hp)>0);
  const others=(enemy,enemies)=>(enemies||[]).filter(item=>item&&item!==enemy&&item.index!==enemy.index);
@@ -52,6 +55,7 @@
   const survivors=others(dead,enemies).filter(alive);
   if(!survivors.length)return "";
   if(dead.tactic==="warlord"){for(const item of survivors)item.weak=(Number(item.weak)||0)+2;return "🚩 Знамя пало: враги ослаблены на 2 хода";}
+  if(dead.tactic==="bomber")return "💣 Подрывник взорвался";
   if(dead.tactic==="guardian")return "🛡️ Защитник пал: союзники открыты";
   if(survivors.some(item=>item.tactic==="avenger"))return "💢 Мститель в ярости: его урон растёт";
   return "";
@@ -63,7 +67,24 @@
  function willSummonNext(enemy,enemies){
   return !!enemy&&shouldSummon({...enemy,turnsTaken:(Number(enemy.turnsTaken)||0)+1},enemies);
  }
- const api=Object.freeze({TACTICS,ORDER,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext});
+ // Mirror: the first primary hit of each round is halved. Marks the round when it applies.
+ function firstHitMultiplier(target,round,primary){
+  if(!target||target.tactic!=="mirror"||!primary)return 1;
+  if(target.mirrorRound===round)return 1;
+  target.mirrorRound=round;return .5;
+ }
+ // Shielder: on its 2nd, 4th... turn returns the wounded ally to shield, otherwise null.
+ function shieldTarget(enemy,enemies){
+  if(enemy?.tactic!=="shielder"||Number(enemy.turnsTaken)%2!==0)return null;
+  const allies=others(enemy,enemies).filter(alive);
+  if(!allies.length)return null;
+  return allies.reduce((best,item)=>(Number(item.hp)/Math.max(1,Number(item.maxHp)||1))<(Number(best.hp)/Math.max(1,Number(best.maxHp)||1))?item:best,allies[0]);
+ }
+ function willShieldNext(enemy,enemies){
+  return !!enemy&&!!shieldTarget({...enemy,turnsTaken:(Number(enemy.turnsTaken)||0)+1},enemies);
+ }
+ const BOMB_FRACTION=.1;
+ const api=Object.freeze({TACTICS,ORDER,BOMB_FRACTION,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext});
  root.TowerboundTactics=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

@@ -151,13 +151,13 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
 {
  const e=makeEngine(()=>0.9),c=makeCharacter(e);
  assert.equal(e.stagePlan(c,1).count,5);
- assert.equal(e.stagePlan(c,25).count,5,'no 7-mob gauntlets on 1–50');
- assert.equal(e.stagePlan(c,75).count,7);
- assert.equal(e.stagePlan(c,151).count,5,'no 7-mob gauntlets on non-boss stages 101–199');
- assert.equal(e.stagePlan(c,225).count,7);
+ for(const stage of [21,22,23,24,25,26,27])assert.ok([3,4,5].includes(e.stagePlan(c,stage).count),'no 7-mob gauntlets on 1–50');
+ for(const stage of [71,72,73,74,75,76,77,78,79])assert.ok([3,4,5,7].includes(e.stagePlan(c,stage).count),'51–100 allow 3, 4, 5 or a rare 7');
+ for(const stage of [151,152,153,154,155,156,157])assert.ok([3,4,5].includes(e.stagePlan(c,stage).count),'no 7-mob gauntlets on non-boss stages 101–199');
+ for(const stage of [221,222,223,224,225,226,227])assert.ok([3,4,5,7].includes(e.stagePlan(c,stage).count),'200–250 allow 3, 4, 5 or a rare 7');
  for(const stage of [10,20,30,40,50]){const plan=e.stagePlan(c,stage);assert.equal(plan.count,1);assert.equal(plan.mobs[0].type,'boss');}
- assert.deepEqual(balance.map.gauntlet_ranges.map(range=>range.allowed),[[3,5],[3,5,7],[3,5],[3,5,7]]);
- assert.deepEqual(balance.map.gauntlet_ranges[1].weights,[0.5,0.3,0.2]);
+ assert.deepEqual(balance.map.gauntlet_ranges.map(range=>range.allowed),[[3,4,5],[3,4,5,7],[3,4,5],[3,4,5,7]]);
+ assert.deepEqual(balance.map.gauntlet_ranges[1].weights,[0.45,0.25,0.22,0.08]);
 }
 {
  const e=makeEngine(),c=makeCharacter(e);
@@ -212,7 +212,7 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(balance.healing.potion_heal_fraction,0.4);
 }
 if(balance.combat.turn_based?.enabled){
- const e=makeEngine(()=>0.9),c=makeCharacter(e),live=e.state.characters[0];
+ const e=makeEngine(()=>0.97),c=makeCharacter(e),live=e.state.characters[0];
  live.level=24;equipSix(live);
  const plan=e.stagePlan(live,75);assert.equal(plan.count,7);
  assert.ok(plan.mobs.every(enemy=>enemy.role),'turn-based gauntlet mobs carry their role actions');
