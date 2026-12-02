@@ -1266,6 +1266,10 @@ function beginStage(){
  }
   function styleHintMarkup(c){
   const style=window.TowerboundCombos?.SIGNATURES[c?.branch];if(!style||battle?.guildRaid)return "";
+  if(c?.classId==="assassin"&&c?.branch==="bleed"){
+   const compact=[["Вскрытие ран","3+ кровотечения: снять, +15% урона за заряд"],["Заражённые раны","Яд + кровотечение: +30% урона"],["Добивание","Цель ≤25% здоровья: +25% урона"],["Контрудар","Атака после защиты: +25% урона"],["Натиск","3-я атака подряд: +30% урона"],["Против слабого","Ослабленная цель: +40% брони"]];
+   return '<details class="tb-style-hint tb-style-hint-assassin"><summary>⚡ Приёмы Убийцы · 6 бонусов</summary><ul>'+compact.map(rule=>'<li><b>'+esc(rule[0])+'</b> — '+esc(rule[1])+'</li>').join("")+'</ul></details>';
+  }
   return '<details class="tb-style-hint"><summary>⚡ Твой приём: <b>'+esc(style.name)+'</b></summary><p>'+esc(style.text)+'</p><ul>'+window.TowerboundCombos.COMMON.map(rule=>'<li><b>'+esc(rule.name)+':</b> '+esc(rule.text)+'</li>').join("")+'</ul></details>';
  }
  function combatLogMarkup(){const history=live()?.run?.expeditionLog||battle?.combatLog||[],entries=history.slice(-20);return '<details class="tb-combat-log v2-combat-log" open><summary>📜 ЖУРНАЛ ЭКСПЕДИЦИИ <span>'+history.length+'/40</span></summary><div class="tb-combat-log-list" id="tbCombatLogList">'+entries.map(entry=>'<div class="tb-combat-log-entry" style="color:'+esc(entry.color)+'">'+esc(entry.text)+'</div>').join("")+'</div></details>';}
