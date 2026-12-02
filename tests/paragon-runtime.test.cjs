@@ -13,7 +13,8 @@ const configNames=[
 const balance=Object.fromEntries(configNames.map(name=>[
  name,JSON.parse(fs.readFileSync(path.join(__dirname,'../configs/balance/'+name+'.json'),'utf8'))
 ]));
-const engine=createEngine(balance,{random:()=>0.2,now:()=>Date.UTC(2026,11,2,9)});
+let clock=0;
+const engine=createEngine(balance,{random:()=>0.2,now:()=>Date.UTC(2026,11,2,9)+clock++});
 const hero=engine.createCharacter('Paragon QA','assassin');
 const live=engine.state.characters.find(character=>character.id===hero.id);
 const paragon=balance.paragon,threshold=Array.from({length:paragon.unlock_level-1},(_,index)=>engine.requiredXp(index+1)).reduce((sum,value)=>sum+value,0);
