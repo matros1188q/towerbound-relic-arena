@@ -1161,3 +1161,5 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-no-potion
 
 
 /* 2026-12-02: swap potion/end-turn positions; pin End Turn 2px from plate edge. */
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy{padding:0!important;}
+
