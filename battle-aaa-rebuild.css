@@ -254,8 +254,8 @@
 }
 #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
   grid-column:3!important;grid-row:1!important;position:relative!important;display:grid!important;
-  grid-template-columns:minmax(0,1fr) 46px!important;grid-template-rows:16px minmax(0,1fr)!important;
-  grid-template-areas:"badge badge" "end potion"!important;
+  grid-template-columns:46px minmax(0,1fr)!important;grid-template-rows:16px minmax(0,1fr)!important;
+  grid-template-areas:"badge badge" "potion end"!important;
   align-items:center!important;gap:3px!important;width:132px!important;height:100%!important;
   min-width:0!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:visible!important;
   border:0!important;background:transparent!important;
@@ -273,8 +273,8 @@
 #tbRpg .tb-v2[data-screen="battle"] .tb-battle-set-progress{display:none!important}
 #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-end-turn{
   grid-area:end!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;
-  margin:0!important;padding:3px 5px!important;border:1px solid #f1ce88!important;border-radius:9px!important;
+  justify-self:end!important;width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;
+  margin:0 2px 0 0!important;padding:3px 5px!important;border:1px solid #f1ce88!important;border-radius:9px!important;
   background:linear-gradient(180deg,#e1bc79,#916438)!important;color:#1b130a!important;
   font:900 9px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:.035em!important;text-align:center!important;
   box-shadow:inset 0 1px #fff9,0 4px 9px #0009!important;
@@ -1158,3 +1158,6 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-battle-po
   font-size:8px!important;line-height:15px!important;font-variant-numeric:tabular-nums!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .tb-no-potions{display:none!important;}
+
+
+/* 2026-12-02: swap potion/end-turn positions; pin End Turn 2px from plate edge. */
