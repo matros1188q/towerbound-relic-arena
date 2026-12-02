@@ -37,9 +37,11 @@ assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge kee
 
 
 
-assert.ok(serviceWorker.includes("rpg-rework-v2.js?v=39"),'localized engine version is precached');
+const engineAssetRef=html.match(/rpg-rework-v2\.js\?v=\d+/)?.[0];
+assert.ok(engineAssetRef&&serviceWorker.includes(engineAssetRef),'localized engine version is precached');
 assert.ok(serviceWorker.includes("towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2"),'Russian combat visuals version is precached');
-assert.ok(serviceWorker.includes("progression-24.js?v=28"),'Russian-only progression module version is precached');
+const progressionAssetRef=html.match(/progression-24\.js\?v=\d+/)?.[0];
+assert.ok(progressionAssetRef&&serviceWorker.includes(progressionAssetRef),'Russian-only progression module version is precached');
 assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
 assert.match(ui,/type="range" min="0" max="5" step="1" data-setting="volume_master"/,'account volume uses a 0–5 slider');
 assert.match(ui,/volume_master:level\/5/,'slider changes are converted to real master volume');

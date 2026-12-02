@@ -185,7 +185,7 @@ async function journey(type,name,viewport,url){
    await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].achievements.includes(id),achievementFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
    await page.locator('[data-action="bottom-profile"]').click();
-   assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),10,name+' renders all ten current profile destinations');
+   assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),11,name+' renders all eleven current profile destinations including Paragon');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','speedrun']){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
