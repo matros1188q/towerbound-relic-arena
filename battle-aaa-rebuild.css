@@ -1029,3 +1029,23 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint-assassin[open]>ul>l
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{transform:translateX(-27px)!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{transform:translate(-27px,3px)!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-set-mark.is-gathering{position:relative!important;top:-8px!important;}
+
+/* 2026-12-02 potion control compact fit: keep two-digit stock count inside the hero panel. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+  overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+  box-sizing:border-box!important;width:40px!important;min-width:40px!important;max-width:40px!important;
+  padding:2px 1px!important;overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-icon,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion img{
+  width:19px!important;height:19px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
+  box-sizing:border-box!important;right:1px!important;top:-2px!important;
+  min-width:19px!important;width:auto!important;height:14px!important;
+  padding:0 2px!important;white-space:nowrap!important;overflow:visible!important;
+  font-size:8px!important;line-height:14px!important;
+}
