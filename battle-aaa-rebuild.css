@@ -1305,12 +1305,12 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.new-hero-
 }
 
 
-/* 2026-12-02 FINAL potion geometry: reserve a real 50px grid track; parent actions are already shifted -12px, so +2px here yields a net -10px. */
+/* 2026-12-02 FINAL potion geometry: reserve a real 50px grid track; move the potion another 10px left (net -20px from the original position). */
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
   grid-template-columns:50px minmax(0,1fr)!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.new-hero-potions{
-  position:relative!important;left:2px!important;
+  position:relative!important;left:-8px!important;
   box-sizing:border-box!important;width:50px!important;min-width:50px!important;max-width:50px!important;
   height:48px!important;min-height:48px!important;max-height:48px!important;
   margin:0!important;padding:0!important;overflow:visible!important;
