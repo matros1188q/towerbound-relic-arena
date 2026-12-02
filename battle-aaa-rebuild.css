@@ -1193,3 +1193,32 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-e
   box-sizing:border-box!important;width:calc(100% - 2px)!important;min-width:0!important;max-width:100%!important;
   margin:0 2px 0 0!important;
 }
+
+/* Healing potion compact layout: raised bottle, label beneath, quantity beside it. */
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+  display:grid!important;grid-template-columns:24px 13px!important;grid-template-rows:25px 12px!important;
+  grid-template-areas:"bottle count" "label count"!important;
+  align-items:center!important;justify-items:center!important;align-content:center!important;
+  column-gap:2px!important;row-gap:0!important;
+  width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important;
+  min-height:46px!important;max-height:46px!important;padding:2px!important;overflow:visible!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion img,
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-icon{
+  grid-area:bottle!important;align-self:start!important;justify-self:center!important;
+  width:23px!important;height:25px!important;transform:translateY(-2px)!important;
+  object-fit:contain!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-label{
+  grid-area:label!important;align-self:start!important;justify-self:center!important;
+  display:block!important;width:100%!important;margin:-1px 0 0!important;
+  color:#e7ffeb!important;font:900 6px/1 Inter,system-ui,sans-serif!important;
+  text-align:center!important;white-space:nowrap!important;letter-spacing:-.02em!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
+  grid-area:count!important;position:static!important;align-self:center!important;justify-self:center!important;
+  display:grid!important;place-items:center!important;min-width:13px!important;width:13px!important;height:17px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(255,235,191,.52)!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#e7c982,#b88b4c)!important;color:#181108!important;
+  font:900 9px/1 Inter,system-ui,sans-serif!important;box-shadow:0 2px 4px #0008!important;
+}
