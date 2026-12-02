@@ -41,4 +41,17 @@ assert.ok(serviceWorker.includes("rpg-rework-v2.js?v=39"),'localized engine vers
 assert.ok(serviceWorker.includes("towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2"),'Russian combat visuals version is precached');
 assert.ok(serviceWorker.includes("progression-24.js?v=28"),'Russian-only progression module version is precached');
 assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
-console.log('Towerbound UI consistency and Russian-only localization checks passed.');
+assert.match(ui,/type="range" min="0" max="5" step="1" data-setting="volume_master"/,'account volume uses a 0–5 slider');
+assert.match(ui,/volume_master:level\/5/,'slider changes are converted to real master volume');
+assert.match(ui,/function requestPushNotifications\(\)/,'notification permission flow is implemented');
+assert.match(ui,/navigator\.serviceWorker\.register\("\.\/service-worker\.js"/,'permission action registers the service worker');
+assert.match(ui,/TB_PUSH_VAPID_PUBLIC_KEY/,'push subscription supports a future VAPID public key');
+assert.match(battleCss,/\.tb-account-volume input\[type="range"\]/,'account volume slider has a horizontal visual style');
+assert.match(battleCss,/\.tb-account-push-state/,'notification permission status is visible');
+assert.match(serviceWorker,/addEventListener\('push'/,'service worker handles incoming push events');
+assert.match(serviceWorker,/showNotification\(title, options\)/,'service worker displays delivered notifications');
+assert.match(serviceWorker,/addEventListener\('notificationclick'/,'notification taps reopen the game');
+assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v993';"),'PWA cache is updated for account settings and push');
+assert.ok(serviceWorker.includes("battle-aaa-rebuild.css?v=11"),'updated account settings CSS is precached');
+assert.ok(serviceWorker.includes("rpg-rework-ui.js?v=1266"),'updated account settings UI is precached');
+console.log('Towerbound UI, volume slider and Web Push groundwork checks passed.');

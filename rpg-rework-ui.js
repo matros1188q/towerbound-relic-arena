@@ -850,7 +850,7 @@ function beginStage(){
    case "tower-map-current":selectedStage=live()?.progress.currentStage||1;towerMapOpen=false;render();break;
    case "toggle-fast-battle":if(battle){battle.fastBattle=!battle.fastBattle;save();render();}break;
    case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
-   case "push-notifications":if(!("Notification" in window)){notify("Этот браузер не поддерживает уведомления");break;}Notification.requestPermission().then(permission=>{try{engine.saveSettings({push_notifications:permission==="granted"});save();notify(permission==="granted"?"Разрешение браузера на уведомления получено":"Уведомления браузера не разрешены");}catch(error){notify(error.message||"Не удалось сохранить настройку уведомлений");}}).catch(error=>notify(error.message||"Не удалось запросить разрешение"));break;
+   case "push-notifications":requestPushNotifications();break;
    case "pause":if(battle){battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
    case "potion":try{engine.useHealingPotion(live().id);save();render();notify("Зелье использовано");}catch(error){notify(error.message);}break;
    case "new":if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(engine.state.characters.length>=balance.account.max_characters){notify("Достигнут лимит персонажей");return;}dialogOpen=true;creationStep=1;creationName="";selectedClass="assassin";render();break;
@@ -1644,7 +1644,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function settings(){return engine?.state.account?.settings||{};}
  function playSfx(kind){
   const prefs=settings();if(prefs.sound_enabled===false)return;
-  const volume=Math.max(0,Math.min(1,(prefs.volume_master??0.8)*(prefs.volume_effects??0.8)));
+  const volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??0.8)));
   if(volume<=0)return;
   try{
    const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
@@ -1663,7 +1663,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function syncMusic(){
   if(!audioContext)return;
   const prefs=settings(),enabled=prefs.music_enabled!==false;
-  const volume=Math.max(0,Math.min(1,(prefs.volume_master??.8)*(prefs.volume_music??.7)));
+  const volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7)));
   const now=audioContext.currentTime;
   if(!musicNodes){
    const master=audioContext.createGain();master.gain.value=.0001;master.connect(audioContext.destination);
@@ -2496,9 +2496,79 @@ function profileRelicShopMarkup(c){
   const cards=Object.values(CARD_DATABASE).filter(card=>card&&card.type!=="curse"&&!card.effects?.unplayable&&(card.classId==="common"||!card.classId||card.classId===c.classId)).sort((a,b)=>({common:0,rare:1,epic:2,legendary:3}[a.rarity]??0)-({common:0,rare:1,epic:2,legendary:3}[b.rarity]??0)||String(a.name).localeCompare(String(b.name),"ru"));
   return '<section class="tb-card-merchant-rebuild"><header><div><small>ТОРГОВЕЦ БАШНИ</small><h3>КАРТЫ ДЛЯ КОЛОДЫ</h3><p>Покупай постоянные открытия для своего класса. Уже открытые карты доступны в библиотеке.</p></div><strong>'+Number(c.silver||0)+'<small>СЕРЕБРА</small></strong></header><div class="tb-card-merchant-grid">'+cards.map(card=>{const owned=unlocked.has(card.id),price=cardMerchantPrice(card),image=card.image||CARD_ART_ROOT+(ART_MAPPING[card.id]||"strike.png");return '<article class="tb-card-merchant-item '+(owned?'is-owned':'')+'"><div class="tb-card-merchant-art"><img src="'+esc(image)+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></div><div class="tb-card-merchant-copy"><b>'+esc(card.name)+'</b><small>'+esc(String(card.rarity||"common").toUpperCase())+' · '+esc(card.classId==="common"?"ОБЩАЯ":clsName(c))+'</small><p>'+esc(card.description||"Боевой приём для колоды")+'</p></div><button type="button" data-card-purchase="'+esc(card.id)+'" '+(owned||Number(c.silver)<price?"disabled":"")+'>'+(owned?"УЖЕ ОТКРЫТА":"КУПИТЬ · "+price)+'</button></article>';}).join("")+'</div></section>';
  }
+ function pushPermissionLabel(){
+  if(typeof Notification==="undefined")return "Этот браузер не поддерживает системные уведомления";
+  if(Notification.permission==="granted")return "Разрешение браузера получено";
+  if(Notification.permission==="denied")return "Уведомления запрещены в настройках браузера";
+  return "Разреши уведомления, чтобы получать важные события";
+ }
+ const TB_PUSH_VAPID_PUBLIC_KEY="";
+ function isIosDevice(){
+  const ua=navigator.userAgent||"";
+  return /iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&Number(navigator.maxTouchPoints)>1);
+ }
+ function isInstalledHomeScreenApp(){
+  return navigator.standalone===true||!!window.matchMedia?.("(display-mode: standalone)").matches;
+ }
+ function decodePushApplicationKey(value){
+  const base64=String(value||"").replace(/-/g,"+").replace(/_/g,"/");
+  const padded=base64+"=".repeat((4-base64.length%4)%4);
+  const raw=atob(padded);
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+ }
+ function requestPushNotifications(){
+  if(!window.isSecureContext||typeof Notification==="undefined"||!("serviceWorker" in navigator)){
+   notify("Для уведомлений нужен поддерживающий их браузер и защищённое HTTPS-подключение");
+   return;
+  }
+  if(isIosDevice()&&!isInstalledHomeScreenApp()){
+   notify("На iPhone сначала добавь Towerbound на экран «Домой», открой игру её значком и повтори запрос");
+   return;
+  }
+  if(Notification.permission==="denied"){
+   notify("Уведомления запрещены. Разреши их в системных настройках браузера или приложения");
+   render();
+   return;
+  }
+  const permissionRequest=Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission();
+  permissionRequest.then(async permission=>{
+   if(permission!=="granted"){
+    try{engine.saveSettings({push_notifications:false,push_permission:permission});save();render();}catch(_){}
+    notify("Разрешение на уведомления не получено");
+    return;
+   }
+   try{
+    const registration=await navigator.serviceWorker.register("./service-worker.js",{scope:"./",updateViaCache:"none"});
+    await navigator.serviceWorker.ready;
+    let subscription=null;
+    if(registration.pushManager){
+     subscription=await registration.pushManager.getSubscription();
+     if(!subscription&&TB_PUSH_VAPID_PUBLIC_KEY){
+      subscription=await registration.pushManager.subscribe({
+       userVisibleOnly:true,
+       applicationServerKey:decodePushApplicationKey(TB_PUSH_VAPID_PUBLIC_KEY)
+      });
+     }
+    }
+    const patch={push_notifications:true,push_permission:"granted",push_worker_registered:true};
+    if(subscription)patch.push_subscription=subscription.toJSON();
+    engine.saveSettings(patch);
+    save();
+    render();
+    notify(subscription
+     ?"Уведомления разрешены. Это устройство подписано на получение уведомлений"
+     :"Разрешение получено, фоновый обработчик подключён. Подписку и отправку с сервера настроим отдельно");
+   }catch(error){
+    notify(error?.message||"Не удалось подключить службу уведомлений");
+   }
+  }).catch(error=>notify(error?.message||"Не удалось запросить разрешение на уведомления"));
+ }
  function accountSettingsMarkup(){
-  const prefs=settings(),toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
-  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting"><span><b>Общая громкость</b><small>Уровень звука игры от 0 до 1</small></span><input type="number" min="0" max="1" step="0.05" data-setting="volume_master" value="'+Math.max(0,Math.min(1,Number(prefs.volume_master??1)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">РАЗРЕШИТЬ УВЕДОМЛЕНИЯ БРАУЗЕРА</button>'+'</section>';
+  const prefs=settings(),volumeLevel=Math.round(Math.max(0,Math.min(1,Number(prefs.volume_master??1)))*5);
+  const permission=typeof Notification==="undefined"?"unsupported":Notification.permission;
+  const toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
+  const pushButtonLabel=permission==="granted"?"ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ УВЕДОМЛЕНИЙ":"РАЗРЕШИТЬ УВЕДОМЛЕНИЯ БРАУЗЕРА";
+  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small></section>';
  }
 
  function profileSectionsMarkup(){
@@ -2899,7 +2969,7 @@ function profileRelicShopMarkup(c){
   if(event.key==="Enter"){event.preventDefault();endTurnButton();return;}if(/^[1-6]$/.test(event.key)){event.preventDefault();const slot=Number(event.key);if(slot<=4){const skill=ensureLoadout(live())[slot-1];if(skill)playerAction(skill.id,slot-1);}else if(slot===5)useCounterSkill();else useUltimate();}
  }
  document.addEventListener("keydown",handleBattleKeys);
- root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input)||input.type!=="checkbox")return;try{engine.saveSettings({[input.dataset.setting]:!!input.checked});save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
+ root.addEventListener("input",event=>{const field=event.target?.closest?.('[data-setting="volume_master"]');if(!field||!root.contains(field))return;const level=Math.round(Math.max(0,Math.min(5,Number(field.value)||0)));try{engine.saveSettings({volume_master:level/5});const output=field.closest(".tb-account-volume")?.querySelector("[data-volume-output]");if(output){output.value=level+" / 5";output.textContent=level+" / 5";}syncMusic();}catch(error){notify(error.message||"Не удалось изменить громкость");}}); root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input)||input.type!=="checkbox")return;try{const key=input.dataset.setting;engine.saveSettings({[key]:!!input.checked});if(key==="music_enabled")syncMusic();if(key==="clean_ui")document.body.classList.toggle("tb-clean-ui",!!input.checked);save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
 root.addEventListener("change",event=>{
   const loadoutField=event.target.closest("[data-loadout-slot]");
   if(loadoutField&&live()){
@@ -2912,7 +2982,7 @@ root.addEventListener("change",event=>{
    c.skillLoadout=next.filter(Boolean);save();render();return;
   }
   const field=event.target.closest("[data-setting]");if(!field||!live()||field.type==="checkbox")return;
-  const key=field.dataset.setting,value=field.type==="checkbox"?field.checked:key.startsWith("volume_")?Math.max(0,Math.min(1,Number(field.value)||0)):field.type==="number"?Math.max(1,Math.min(120,Number(field.value)||1)):field.type==="range"?Number(field.value):field.value;
+  const key=field.dataset.setting,value=key==="volume_master"?Math.round(Math.max(0,Math.min(5,Number(field.value)||0)))/5:key.startsWith("volume_")?Math.max(0,Math.min(1,Number(field.value)||0)):field.type==="number"?Math.max(1,Math.min(120,Number(field.value)||1)):field.type==="range"?Number(field.value):field.value;
   try{
    if(key==="difficulty"){engine.setDifficulty(live().id,value);notify("Сложность изменена");}
    else engine.saveSettings({[key]:value});

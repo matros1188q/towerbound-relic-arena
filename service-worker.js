@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v992'
+const CACHE = 'towerbound-v993'
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=1',
@@ -51,14 +51,14 @@ const SHELL = [
   './premium-dark-fantasy.css?v=9',
   './towerbound-ui-fixes.css?v=7',
   './towerbound-screens-reforge.css?v=8',
-  './battle-aaa-rebuild.css?v=10',
+  './battle-aaa-rebuild.css?v=11',
   './towerbound-stage4-6-polish.css?v=4',
   './assets/ui/sections/talents-crystal-tree.jpg',
   './assets/ui/sections/reward-treasure-chest.jpg',
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1008',
-  './rpg-rework-ui.js?v=1265',
+  './rpg-rework-ui.js?v=1266',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=9',
   './progression-24.js?v=28',
@@ -450,4 +450,43 @@ self.addEventListener('fetch', event => {
       return response;
     }).catch(() => Response.error());
   }));
+});
+
+
+/* Web Push: show every delivered push immediately, including for Home Screen apps on iOS. */
+self.addEventListener('push', event => {
+  let payload = {};
+  if (event.data) {
+    const raw = event.data.text();
+    try { payload = JSON.parse(raw); }
+    catch (_) { payload = { body: raw }; }
+  }
+  const title = String(payload.title || 'TowerBound Relic Arena');
+  const body = String(payload.body || 'Новое событие в Башне.');
+  const options = {
+    body,
+    icon: './assets/icons/image.png',
+    badge: './assets/icons/image.png',
+    tag: String(payload.tag || 'towerbound-notification'),
+    data: { url: String(payload.url || './') }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    let destination = new URL('./', self.location.origin);
+    try {
+      const requested = new URL(event.notification.data?.url || './', self.location.origin);
+      if (requested.origin === self.location.origin) destination = requested;
+    } catch (_) {}
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (!client.url || !client.url.startsWith(self.location.origin)) continue;
+      if (typeof client.navigate === 'function') await client.navigate(destination.href);
+      if (typeof client.focus === 'function') return client.focus();
+    }
+    return self.clients.openWindow(destination.href);
+  })());
 });
