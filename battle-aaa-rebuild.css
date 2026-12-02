@@ -907,3 +907,37 @@ html body #tbRpg .tb-v2 .tb-run-difficulty-foot{display:flex;flex-wrap:wrap;gap:
 html body #tbRpg .tb-v2 .tb-run-difficulty-foot span{padding:4px 7px;border:1px solid rgba(190,166,119,.2);border-radius:6px;background:#070d10a8;color:#c3b28e;font-size:8px;font-weight:800}
 html body #tbRpg .tb-v2 .tb-run-difficulty>small{color:#9e9c92;font-size:8px;line-height:1.35}
 @media(max-width:420px){html body #tbRpg .tb-v2 .tb-run-difficulty{padding:9px}html body #tbRpg .tb-v2 .tb-run-difficulty-head label{width:100%;justify-content:space-between}html body #tbRpg .tb-v2 .tb-run-difficulty-head select{flex:1;max-width:180px}}
+
+
+/* 2026-12-02 iPhone battle HUD fit: compact expedition log and reclaim its vertical space. */
+#tbRpg .tb-v2[data-screen="battle"] .new-log-row{
+  box-sizing:border-box!important;height:18px!important;min-height:18px!important;max-height:18px!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-log-row>.v2-combat-log{
+  display:flex!important;box-sizing:border-box!important;flex:0 0 18px!important;
+  width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;
+  margin:0!important;padding:0 3px!important;overflow:hidden!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-log-row>.v2-combat-log>summary{
+  flex:0 0 16px!important;height:16px!important;min-height:16px!important;max-height:16px!important;
+  padding:0 2px!important;overflow:hidden!important;white-space:nowrap!important;
+  font-size:7px!important;line-height:16px!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-log-row>.v2-combat-log>.tb-combat-log-list{
+  display:none!important;
+}
+/* Shorten the HP indicator by 30%; use the freed inner space for the HUD controls. */
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy .new-hp-bar{
+  width:70%!important;max-width:70%!important;min-width:0!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+  transform:translateX(-12px)!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
+  transform:translate(-12px,3px)!important;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions>.tb-hero-end-turn,
+#tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions .new-hero-potions{
+  position:relative!important;top:3px!important;
+}
