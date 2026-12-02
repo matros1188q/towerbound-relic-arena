@@ -138,6 +138,10 @@ async function journey(type,name,viewport,url){
   await page.locator('[data-action="new"]').first().click();
   assert.equal(await page.locator('[data-class]').count(),7,name+' displays seven playable classes');
   await page.locator('[data-class="assassin"]').click();
+  await page.locator('[data-action="create-details"]').click();
+  await page.waitForSelector('.tb-create-paths-overview');
+  assert.equal(await page.locator('.tb-create-path-grid > *').count(),3,name+' previews all three specialization paths without selecting one at creation');
+  await page.locator('[data-action="create-name"]').click();
   await page.locator('#name').fill('Cross QA');
   await page.locator('[data-action="confirm-create"]').click();
   await page.waitForFunction(()=>window.TowerboundRework?.state.characters.length===1);
