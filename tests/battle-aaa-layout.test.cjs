@@ -12,7 +12,7 @@ assert.ok(html.includes('battle-aaa-rebuild.css?v=8'),'cinematic battle styleshe
 assert.ok(html.includes('rpg-rework-ui.js?v=1262'),'active battle renderer uses the current cache-busted build');
 assert.ok(html.indexOf('rpg-rework-ui.css.js?v=1008')<html.indexOf('battle-aaa-rebuild.css?v=8'),'final battle stylesheet loads after dynamically injected legacy styles');
 assert.ok(sw.includes('./battle-aaa-rebuild.css?v=8')&&sw.includes('./rpg-rework-ui.js?v=1262'),'service worker precaches the active battle renderer and stylesheet');
-assert.match(sw,/const CACHE = 'towerbound-v986';/,'battle composition advances the service worker cache');
+assert.match(sw,/const CACHE = 'towerbound-v987';/,'battle composition advances the service worker cache');
 assert.ok(ui.includes('tb-character-select-shell')&&ui.includes('tb-selected-hero'),'character selection uses the featured hero layout');
 assert.ok(ui.includes('tb-hero-roster')&&ui.includes('data-pick=')&&ui.includes('tb-hero-slot-empty'),'character roster keeps selectable heroes and empty create slots');
 assert.ok(ui.includes('data-action="play"')&&ui.includes('data-action="new"'),'character selection keeps play and create actions');

@@ -4850,3 +4850,41 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-map-quick-panel button:disabled{opacity:.7!important}
 #tbRpg .tb-map-quick-panel button:active{transform:scale(.98)}
 #tbRpg .tb-skip-floors-button .tb-skip-hint{display:none!important}
+
+/* Hero select rework: big stage portrait, readable name, thumb-friendly roster */
+#tbRpg .tb-character-select-shell{padding:6px 12px calc(110px + env(safe-area-inset-bottom,0px))!important}
+#tbRpg .tb-character-select-heading{text-align:center!important;padding:10px 0 12px!important}
+#tbRpg .tb-character-select-heading h1{font-size:clamp(26px,8vw,34px)!important;letter-spacing:.06em!important;margin:2px 0!important}
+#tbRpg .tb-character-select-heading span{font-size:10px!important;letter-spacing:.2em!important}
+#tbRpg .tb-character-select-heading p{font-size:13px!important;margin:4px 0 0!important}
+#tbRpg .tb-v2 .tb-selected-hero{display:block!important;position:relative!important;overflow:hidden!important;padding:0!important;border-radius:20px!important;border:1px solid rgba(214,174,106,.7)!important;background:radial-gradient(120% 80% at 50% 28%,#26363a 0%,#101a1f 55%,#070b10 100%)!important;box-shadow:0 12px 34px #000b,inset 0 1px #fff2!important}
+#tbRpg .tb-selected-hero-art{position:relative!important;width:100%!important;height:min(54vh,430px)!important;min-height:300px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+#tbRpg .tb-selected-hero-art img{height:100%!important;width:auto!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 14px 22px #000c)!important}
+#tbRpg .tb-v2 .tb-selected-hero-vignette{position:absolute!important;inset:0!important;background:linear-gradient(180deg,transparent 45%,rgba(7,11,16,.55) 72%,#070b10 100%)!important;pointer-events:none!important;z-index:1}
+#tbRpg .tb-v2 .tb-selected-hero-panel{position:relative!important;z-index:2!important;width:auto!important;margin:-92px 0 0!important;padding:0 14px 16px!important;display:block!important;text-align:center!important;background:none!important}
+#tbRpg .tb-selected-hero-kicker{font-size:10px!important;letter-spacing:.16em!important;color:#d9b777!important}
+#tbRpg .tb-selected-hero-panel h2{font-size:clamp(24px,8.2vw,34px)!important;line-height:1.05!important;margin:4px 0 2px!important;letter-spacing:.04em!important;overflow-wrap:break-word!important;word-break:normal!important;text-shadow:0 3px 14px #000!important}
+#tbRpg .tb-selected-hero-class{font-size:14px!important;letter-spacing:.14em!important;color:#f1d79b!important}
+#tbRpg .tb-selected-hero-branch{display:inline-block!important;margin:6px 0 10px!important;padding:3px 12px!important;border-radius:999px!important;border:1px solid rgba(214,174,106,.5)!important;background:rgba(0,0,0,.45)!important;font-size:12px!important;color:#e9dcc0!important}
+#tbRpg .tb-selected-hero-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+#tbRpg .tb-selected-hero-stats>div{padding:8px 6px!important;border-radius:12px!important;background:rgba(0,0,0,.5)!important;border:1px solid rgba(214,174,106,.3)!important;text-align:center!important}
+#tbRpg .tb-selected-hero-stats small{display:block!important;font-size:9px!important;letter-spacing:.1em!important;white-space:nowrap}
+#tbRpg .tb-selected-hero-stats b{font-size:22px!important}
+#tbRpg .tb-selected-hero-progress{margin:10px 0 14px!important}
+#tbRpg .tb-v2 .tb-selected-hero .tb-enter-tower{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:60px!important;white-space:nowrap!important;font-size:17px!important;letter-spacing:.1em!important;font-weight:800!important;color:#2a1a05!important;border-radius:14px!important;border:1px solid #ffe3a0!important;background:linear-gradient(180deg,#f7cf7a,#c88a2e)!important;box-shadow:0 0 22px rgba(240,170,60,.45),inset 0 1px #fff8!important}
+#tbRpg .tb-enter-tower:active{transform:scale(.98)}
+#tbRpg .tb-hero-roster-section{padding:14px 12px!important}
+#tbRpg .tb-hero-roster{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#tbRpg .tb-hero-slot{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-height:150px!important;padding:0 0 8px!important;overflow:hidden!important;text-align:center!important;border-radius:14px!important;border:1px solid rgba(160,130,86,.5)!important;background:linear-gradient(180deg,#1a2428,#0b1015)!important}
+#tbRpg .tb-hero-slot-art{display:block!important;width:100%!important;height:92px!important;overflow:hidden!important;background:radial-gradient(circle at 50% 30%,#2c3d42,#0d141a)!important}
+#tbRpg .tb-hero-slot-art img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 12%!important}
+#tbRpg .tb-hero-slot-copy{display:block!important;padding:6px 4px 0!important;width:100%!important}
+#tbRpg .tb-hero-slot-copy b{display:block!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#tbRpg .tb-hero-slot-copy small{display:block!important;font-size:10px!important;line-height:1.25!important;color:#cdbf9f!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tbRpg .tb-hero-slot.is-selected{border-color:#f2ce82!important;box-shadow:0 0 16px rgba(240,190,90,.55),inset 0 0 0 1px #f2ce82!important}
+#tbRpg .tb-hero-slot>i{position:absolute!important;right:6px!important;top:6px!important;width:20px;height:20px;border-radius:50%;background:#f2ce82;color:#2a1a05;font-style:normal;font-size:13px;line-height:20px;text-align:center}
+#tbRpg .tb-hero-slot>i:empty{display:none!important}
+#tbRpg .tb-hero-slot-empty{justify-content:center!important;border-style:dashed!important;opacity:.85}
+#tbRpg .tb-hero-slot-empty .tb-hero-slot-plus{font-size:30px;color:#d9b777;line-height:1}
+#tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#tbRpg .tb-v2 .tb-selected-hero .tb-enter-tower>span{color:#2a1a05!important}
