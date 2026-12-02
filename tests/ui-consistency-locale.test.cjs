@@ -51,7 +51,8 @@ assert.match(battleCss,/\.tb-account-push-state/,'notification permission status
 assert.match(serviceWorker,/addEventListener\('push'/,'service worker handles incoming push events');
 assert.match(serviceWorker,/showNotification\(title, options\)/,'service worker displays delivered notifications');
 assert.match(serviceWorker,/addEventListener\('notificationclick'/,'notification taps reopen the game');
-assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v993';"),'PWA cache is updated for account settings and push');
+assert.match(serviceWorker,/new URL\('\.\/', appBase\)/,'notification links resolve against the installed game scope');
+assert.ok(serviceWorker.includes("const CACHE = 'towerbound-v994';"),'PWA cache is updated for account settings and push');
 assert.ok(serviceWorker.includes("battle-aaa-rebuild.css?v=11"),'updated account settings CSS is precached');
 assert.ok(serviceWorker.includes("rpg-rework-ui.js?v=1266"),'updated account settings UI is precached');
 console.log('Towerbound UI, volume slider and Web Push groundwork checks passed.');

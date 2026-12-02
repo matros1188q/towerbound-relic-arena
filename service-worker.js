@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v993'
+const CACHE = 'towerbound-v994'
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=1',
@@ -476,9 +476,10 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
-    let destination = new URL('./', self.location.origin);
+    const appBase = self.registration.scope;
+    let destination = new URL('./', appBase);
     try {
-      const requested = new URL(event.notification.data?.url || './', self.location.origin);
+      const requested = new URL(event.notification.data?.url || './', appBase);
       if (requested.origin === self.location.origin) destination = requested;
     } catch (_) {}
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
