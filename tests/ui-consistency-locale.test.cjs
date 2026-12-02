@@ -21,7 +21,7 @@ assert.doesNotMatch(ui,/THE RELIC ARENA/,'generic English arena slogan is locali
 assert.match(ui,/АРЕНА РЕЛИКВИЙ/,'Russian arena heading is present');
 assert.doesNotMatch(ui,/\bHP\b/,'health abbreviations are localized');
 assert.doesNotMatch(ui,/\bXP\b/,'experience abbreviations are localized');
-assert.match(ui,/ед\. здоровья/,'numeric health labels use Russian wording');
+assert.match(ui,/ОЗ/,'numeric health labels use a Russian abbreviation');
 assert.match(ui,/ОПЫТ/,'experience is labelled in Russian');
 assert.match(ui,/опыта/,'experience amounts use natural Russian declension');
 assert.doesNotMatch(ui,/PUSH-/,'Latin PUSH label is absent from the game renderer');
@@ -30,7 +30,7 @@ assert.doesNotMatch(progression,/RU \/ EN|data-tbp="language"|Progression & Chro
 assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge keeps the game title and localizes the feature label');
 assert.match(serviceWorker,/const CACHE = 'towerbound-v989';/,'PWA cache is invalidated for the update');
 assert.match(serviceWorker,/battle-aaa-rebuild\.css\?v=9/,'final stylesheet version is precached');
-assert.match(serviceWorker,/rpg-rework-ui\.js\?v=1263/,'localized renderer version is precached');
-assert.match(serviceWorker,/progression-24\.js\?v=27/,'Russian-only progression module version is precached');
+assert.match(serviceWorker,/rpg-rework-ui\.js\?v=1264/,'localized renderer version is precached');
+assert.match(serviceWorker,/progression-24\.js\?v=28/,'Russian-only progression module version is precached');
 assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
 console.log('Towerbound UI consistency and Russian-only localization checks passed.');
