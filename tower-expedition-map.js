@@ -17,15 +17,13 @@
   });
 
   const BIOMES = Object.freeze([
-    { id: "forgotten_forest", label: "Забытый лес", subtitle: "Заросшие тропы и древние руины", terrain: ["forest", "ruins", "marsh", "ridge"] },
-    { id: "ashen_depths", label: "Пепельные глубины", subtitle: "Выжженные земли и расколотый камень", terrain: ["ash", "ridge", "ruins"] },
-    { id: "frostbound_keep", label: "Ледяная цитадель", subtitle: "Замёрзшие перевалы и забытые крепости", terrain: ["ridge", "ruins", "frost"] },
-    { id: "sunken_hollows", label: "Затонувшие пустоты", subtitle: "Болота, затопленные залы и тайники", terrain: ["marsh", "ruins", "forest"] },
-    { id: "cinder_forge", label: "Пепельная кузня", subtitle: "Лавовые разломы и древние мастерские", terrain: ["ash", "ridge", "ruins"] },
-    { id: "cursed_necropolis", label: "Проклятый некрополь", subtitle: "Склепы и мёртвые святилища", terrain: ["ruins", "ash", "marsh"] },
-    { id: "storm_peaks", label: "Грозовые пики", subtitle: "Высокие мосты и штормовые уступы", terrain: ["ridge", "ash", "forest"] },
-    { id: "throne_of_ashes", label: "Трон пепла", subtitle: "Последние владения хранителей башни", terrain: ["ash", "ruins", "ridge"] }
+    { id: 1, stages: [1, 50], label: "Порог семи печатей", subtitle: "Первые земли башни", background: "assets/chapters/image_2.jpeg", terrain: ["forest", "ruins", "marsh", "ridge"] },
+    { id: 2, stages: [51, 100], label: "Пепельные владения", subtitle: "Земля вечного пепла", background: "assets/chapters/image_3.jpeg", terrain: ["ash", "ridge", "ruins"] },
+    { id: 3, stages: [101, 150], label: "Затонувший собор", subtitle: "Затопленные залы и древние святыни", background: "assets/chapters/image_4.jpeg", terrain: ["marsh", "ruins", "forest"] },
+    { id: 4, stages: [151, 200], label: "Кузни расколотого неба", subtitle: "Кузни, руны и осколки неба", background: "assets/chapters/image_5.jpeg", terrain: ["ridge", "ash", "ruins"] },
+    { id: 5, stages: [201, 250], label: "Сердце бездны", subtitle: "Последние владения башни", background: "assets/chapters/image.jpeg", terrain: ["ash", "ruins", "ridge"] }
   ]);
+
 
   function hashSeed(value) {
     const text = String(value == null ? "towerbound" : value);
@@ -48,9 +46,29 @@
     };
   }
 
-  function getBiomeForStage(stage) {
+  function getBiomeForStage(stage, chapters) {
     const safeStage = Math.max(1, Math.min(250, Math.floor(Number(stage) || 1)));
-    return BIOMES[Math.min(BIOMES.length - 1, Math.floor((safeStage - 1) / 32))];
+    const source = Array.isArray(chapters) && chapters.length ? chapters : BIOMES;
+    const chapter = source.find(item => Array.isArray(item.stages) && safeStage >= Number(item.stages[0]) && safeStage <= Number(item.stages[1]));
+    const fallback = BIOMES.find(item => safeStage >= item.stages[0] && safeStage <= item.stages[1]) || BIOMES[0];
+    const selected = chapter || fallback;
+    const id = Number(selected.id) || fallback.id;
+    const taglines = {
+      1: "Первые земли башни",
+      2: "Земля вечного пепла",
+      3: "Затопленные залы и древние святыни",
+      4: "Кузни, руны и осколки неба",
+      5: "Последние владения башни"
+    };
+    return {
+      id: "chapter-" + id, chapterId: id,
+      label: String(selected.name || selected.label || fallback.label),
+      subtitle: taglines[id] || fallback.subtitle,
+      background: String(selected.background || fallback.background || ""),
+      lore: String(selected.lore || ""),
+      mobs: Array.isArray(selected.mobs) ? selected.mobs.slice() : [],
+      terrain: (fallback.terrain || ["ruins", "ridge"]).slice()
+    };
   }
 
   function pickWeighted(random, stage, layer, previousType) {
@@ -74,7 +92,7 @@
     options = options || {};
     const actualSeed = String(seed == null ? "towerbound-floor-" + stage : seed);
     const random = randomFrom(actualSeed);
-    const biome = getBiomeForStage(stage);
+    const biome = getBiomeForStage(stage, options.chapters);
     const longest = Math.max(7, Math.min(8, Math.floor(Number(options.eventCount) || (7 + Math.floor(random() * 2)))));
     const bossEvery = Math.max(1, Math.floor(Number(options.bossEvery) || 10));
     const middle = Math.max(5, Math.min(6, Math.round(longest * 0.72)));
@@ -114,7 +132,7 @@
         x = Math.max(0.10, Math.min(0.90, x));
         if (layer && Math.abs(x - previousX) < 0.018) x += x < 0.5 ? -0.035 : 0.035;
         x = Math.max(0.10, Math.min(0.90, x));
-        const y = Math.max(0.09, Math.min(0.91, 0.105 + (layer / Math.max(1, longest - 1)) * 0.79 + (random() - 0.5) * 0.025));
+        const y = Math.max(0.09, Math.min(0.91, 0.105 + (layer / Math.max(1, route.length - 1)) * 0.79 + (random() - 0.5) * 0.025));
         const node = {
           id, layer, slot: layers[layer].length, type, label: def.label,
           routeId: route.id, routeLabel: route.label,
@@ -162,7 +180,7 @@
     };
     return {
       version: VERSION, stage, seed: actualSeed, attempt: Math.max(0, Number(options.attempt) || 0),
-      biome: { id: biome.id, label: biome.label, subtitle: biome.subtitle },
+      biome: { id: biome.id, chapterId: biome.chapterId, label: biome.label, subtitle: biome.subtitle, background: biome.background, lore: biome.lore, mobs: biome.mobs },
       fogOfWar: true, discovered: ["start"].concat(routeFirst),
       eventCount: longest, routeLengths: Object.fromEntries(routes.map(route => [route.id, route.length])),
       currentNodeId: "start", selectedRouteId: null, completed: false,
