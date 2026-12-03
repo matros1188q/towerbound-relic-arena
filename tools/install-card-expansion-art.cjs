@@ -27,7 +27,7 @@ function updateToken(filePath, oldToken, newToken) {
 
 function bumpServiceWorkerCache(filePath) {
   const source = fs.readFileSync(filePath, 'utf8');
-  const match = source.match(/const CACHE = 'towerbound-v(\\d+)';/);
+  const match = source.match(/const CACHE = 'towerbound-v(\d+)';/);
   if (!match) throw new Error('Could not find the numeric Towerbound service-worker cache key');
   const next = Number(match[1]) + 1;
   fs.writeFileSync(filePath, source.replace(match[0], "const CACHE = 'towerbound-v" + next + "';"));
