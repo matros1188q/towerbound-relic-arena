@@ -326,7 +326,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.locator('[data-action="pause"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
   // The expedition final encounter can be a single elite; expand this QA snapshot to two targets for multi-target combat checks.
-  await page.evaluate(()=>{
+  await page.evaluate(async()=>{
    const c=window.TowerboundRework.state.characters[0],stage=c.run.stage,snapshot=stage?.uiBattleSnapshot;
    if(!snapshot||!Array.isArray(snapshot.enemies)||!stage.mobs?.length)throw new Error('Expedition combat snapshot is missing');
    if(snapshot.enemies.length<2){
@@ -350,6 +350,12 @@ await page.locator('[data-action="bottom-progress"]').click();
    const persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'{}');
    const persistedCharacter=persisted.characters?.find(item=>item.id===state.activeCharacterId);
    if(persistedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length!==2)throw new Error('Two-enemy fixture did not persist before reload');
+   sessionStorage.setItem('tb-smoke-expected-enemy-count','2');
+   // In an authenticated browser journey, persist the same synthetic snapshot to the authoritative remote save as well.
+   if(window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady){
+    const flushed=await window.TowerboundCloud.flushSave();
+    if(!flushed)throw new Error('Could not flush the synthetic two-enemy restore fixture to cloud storage');
+   }
   });
   await page.reload();
   await page.waitForSelector('.tb-hero-roster [data-pick]',{timeout:15000});
@@ -367,8 +373,9 @@ await page.locator('[data-action="bottom-progress"]').click();
    const character=window.TowerboundRework?.state?.characters?.find(item=>item.id===window.TowerboundRework.state.activeCharacterId),stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
    if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2){
     let persisted=null;try{persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'null');}catch(_){}
-    const savedCharacter=persisted?.characters?.find(item=>item.id===state?.activeCharacterId);
-    throw new Error('Combat fixture did not expose two live enemies after reload: '+JSON.stringify({stageMobCount:stage?.mobs?.length,stageCount:stage?.count,snapshotEnemyCount:snapshot?.enemies?.length,activeCharacterId:state?.activeCharacterId,persistedMobCount:savedCharacter?.run?.stage?.mobs?.length,persistedEnemyCount:savedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length}));
+    const savedCharacter=persisted?.characters?.find(item=>item.id===character?.id);
+    const expectedEnemyCount=sessionStorage.getItem('tb-smoke-expected-enemy-count');
+    throw new Error('Combat fixture did not expose two live enemies after reload: '+JSON.stringify({stageMobCount:stage?.mobs?.length,stageCount:stage?.count,snapshotEnemyCount:snapshot?.enemies?.length,characterId:character?.id,expectedEnemyCount,persistedMobCount:savedCharacter?.run?.stage?.mobs?.length,persistedEnemyCount:savedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length}));
    }
    for(const enemy of snapshot.enemies){
     enemy.hp=100000;enemy.maxHp=Math.max(100000,Number(enemy.maxHp)||0);enemy.alive=true;enemy.dead=false;
