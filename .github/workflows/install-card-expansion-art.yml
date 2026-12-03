@@ -1,0 +1,96 @@
+name: Install 462 expansion card artworks
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/install-card-expansion-art.yml"
+      - "art-inbox/towerbound_462_separate_cards.zip"
+      - "tools/install-card-expansion-art.cjs"
+      - "tests/card-expansion-art.test.cjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  install-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract and attach all card artwork
+        run: node tools/install-card-expansion-art.cjs
+
+      - name: Verify every card has its correct PNG
+        run: |
+          node --check cards-expansion.js
+          node --check tools/install-card-expansion-art.cjs
+          node tests/card-expansion-art.test.cjs
+          node tests/card-system-audit.cjs
+
+      - name: Commit art assets and generated card data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cards/*.png cards-expansion.js configs/cards/expansion_art_manifest.json index.html service-worker.js
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "All expansion card artwork is already installed."
+          else
+            git commit -m "Add artwork for all 462 expansion cards"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the game to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          name: towerbound-pages-card-art-\${{ github.run_id }}-\${{ github.run_attempt }}
+          retention-days: 1
+
+      - name: Deploy updated game
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: towerbound-pages-card-art-\${{ github.run_id }}-\${{ github.run_attempt }}
+
+      - name: Verify published card data and artwork
+        env:
+          PAGE_URL: \${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="\${PAGE_URL%/}"
+          curl --fail --silent --show-error --location "$base/cards-expansion.js?v=2" -o /tmp/cards-expansion.js
+          grep -q '"placeholderArt":false' /tmp/cards-expansion.js
+          for id in \\
+            bleed_x_atk1 poison_x_atk1 execution_x_atk1 \\
+            exorcism_x_atk1 healing_x_atk1 buffs_x_atk1 \\
+            fire_dragon_x_atk1 ice_dragon_x_atk1 black_dragon_x_atk1 \\
+            fists_x_atk1 greatsword_x_atk1 wand_shield_x_atk1 \\
+            darkness_x_atk1 water_x_atk1 earth_x_atk1 \\
+            dual_swords_x_atk1 sword_shield_x_atk1 rapier_x_atk1 \\
+            spirits_x_atk1 dark_gods_x_atk1 nature_x_atk1; do
+            curl --fail --silent --show-error --location "$base/assets/cards/$id.png" -o /dev/null
+          done
+          echo "Published expansion data and artwork for all 21 branches."
