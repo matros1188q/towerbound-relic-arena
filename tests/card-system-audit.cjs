@@ -31,9 +31,9 @@ const baseCards=vm.runInNewContext('('+extractObject(ui,'const CARD_DATABASE_BAS
 const expansion=require('../cards-expansion.js');
 const cards={...baseCards,...expansion.cards};
 const art=vm.runInNewContext('('+extractObject(ui,'const ART_MAPPING=Object.freeze(')+')');
-assert.match(ui,/function cardArtPath\\(card\\)/,'battle card art resolves through the canonical card database');
-assert.equal((ui.match(/image=cardArtPath\\(card\\)/g)||[]).length,3,'battle hand, card merchant and codex all use the canonical artwork resolver');
-assert.match(ui,/canonical=CARD_DATABASE\\[id\\]/,'saved card instances do not override canonical artwork');
+assert.match(ui,/function cardArtPath\(card\)/,'battle card art resolves through the canonical card database');
+assert.equal((ui.match(/image=cardArtPath\(card\)/g)||[]).length,3,'battle hand, card merchant and codex all use the canonical artwork resolver');
+assert.match(ui,/canonical=CARD_DATABASE\[id\]/,'saved card instances do not override canonical artwork');
 const manifest=readJson('assets/cards/art-manifest.json');
 const classes=readJson('configs/balance/classes.json').classes;
 const cardEntries=Object.entries(baseCards),expansionEntries=Object.entries(expansion.cards);
