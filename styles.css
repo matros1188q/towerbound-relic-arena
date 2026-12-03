@@ -3775,6 +3775,14 @@ body>.tb-card-inspect-overlay{z-index:1000040!important}
   max-width:145px!important;min-height:0!important;object-fit:contain!important;
   object-position:center bottom!important;
 }
+#tbRpg .tb-v2[data-screen="battle"] .new-enemy-img.is-elite{
+  filter:drop-shadow(0 0 5px rgba(226,174,72,.95)) drop-shadow(0 0 13px rgba(157,87,28,.72))!important;
+  transform:scale(1.035);transform-origin:center bottom;
+}
+#tbRpg .tb-v2[data-screen="battle"] .new-enemy-img.is-boss{
+  filter:drop-shadow(0 0 7px rgba(190,72,64,.95)) drop-shadow(0 0 17px rgba(116,25,34,.82))!important;
+  transform:scale(1.055);transform-origin:center bottom;
+}
 #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;gap:5px!important;width:100%!important;
