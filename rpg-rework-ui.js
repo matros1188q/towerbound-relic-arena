@@ -786,12 +786,12 @@ function beginExpeditionBattle(plan){
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
-  const width=560,height=Math.max(440,Math.min(820,(window.innerHeight||800)-158)),top=42,step=(height-92)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const width=560,height=Math.max(440,Math.min(820,(window.innerHeight||800)-158)),top=35,step=(height-70)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss];
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
-   const x=width*(slot+1)/(layer.length+1),y=top+index*step;positions.set(node.id,{x,y});
+   const x=width*(slot+1)/(layer.length+1),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
-  positions.set("start",{x:width/2,y:22});positions.set("boss",{x:width/2,y:height-34});
+  positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
   const terrainKinds=["forest","ridge","marsh","ruins","ash"];
   const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
