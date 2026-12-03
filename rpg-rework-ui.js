@@ -703,36 +703,6 @@ function advancePastCompletedEvent(){
   const c=live();if(!c||battle||!c.run.completedMapEvents?.includes(Number(selectedStage))||Number(c.progress.currentStage)<=Number(selectedStage))return;
   selectedStage=c.progress.currentStage;render();
  }
-function shouldOfferPathChoice(c){
-  const O=window.TowerboundObjectives,stage=Number(selectedStage);
-  if(!O||!c||battle||c.run.stage||c.run.bonusReward||!O.pathChoiceAvailable(stage))return false;
-  if(eventTypeForStage(c,stage)||c.run.pendingTrial?.stage===stage||c.run.pendingChampion?.stage===stage)return false;
-  return !(c.run.pathChoice&&Number(c.run.pathChoice.stage)===stage);
- }
-function showPathChoiceOverlay(){
-  const O=window.TowerboundObjectives,c=live();if(!O||!c)return beginStage();
-  document.querySelector(".tb-map-event-overlay")?.remove();
-  const o=document.createElement("div");o.className="tb-map-event-overlay tb-path-overlay";
-  o.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true" aria-label="Выбор пути"><div class="tb-eyebrow">ЭТАП '+Number(selectedStage)+' · ВЫБЕРИ ПУТЬ</div>'+Object.values(O.PATHS).map(path=>'<button type="button" class="tb-event-choice" data-path-choice="'+esc(path.id)+'"><b>'+esc(path.label)+'</b><br><small>'+esc(path.description)+'</small></button>').join('')+'</section>';
-  document.body.appendChild(o);
- }
-function choosePath(id){
-  const O=window.TowerboundObjectives,c=live();if(!O||!c)return;
-  const path=O.PATHS[id]||O.PATHS.standard;
-  document.querySelector(".tb-path-overlay")?.remove();
-  c.run.pathChoice={stage:Number(selectedStage),id:path.id};
-  if(path.healFraction>0){const before=Number(c.run.playerHp)||0,heal=Math.max(1,Math.round(engine.maxHp(c)*path.healFraction));c.run.playerHp=Math.min(engine.maxHp(c),before+heal);notify("Привал · +"+Math.round(c.run.playerHp-before)+" здоровья");}
-  save();beginStage();
- }
-function applyPathChoice(c,plan){
-  const O=window.TowerboundObjectives,choice=c.run.pathChoice;
-  if(!O||!choice||Number(choice.stage)!==Number(plan.stage)){return null;}
-  c.run.pathChoice=null;
-  const path=O.PATHS[choice.id];if(!path||path.id==="standard")return null;
-  const run=c.run.stage;if(!run?.mobs?.length||run.killedIndices?.length)return null;
-  for(const mob of run.mobs){mob.trialHpMultiplier=(Number(mob.trialHpMultiplier)||1)*path.hpMultiplier;mob.trialDamageMultiplier=(Number(mob.trialDamageMultiplier)||1)*path.damageMultiplier;}
-  plan.mobs=run.mobs;return path;
- }
 function rollBattleObjective(c,plan,path){
   const O=window.TowerboundObjectives;if(!O||!battle)return;
   const stage=Number(plan.stage);
@@ -762,7 +732,7 @@ function beginExpeditionBattle(plan){
   try{
    applyEventEncounter(c,plan);applyTeamTactics(c,plan);
    battle={characterId:c.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-   resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();
+   resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";save();render();
   }catch(error){notify(error.message);console.error("[Towerbound] expedition encounter failed",error);}
  }
  function showExpeditionMap(){
@@ -853,7 +823,7 @@ function beginExpeditionBattle(plan){
  }
  function beginStage(){
   const c=live();if(!c)return;
-  try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);const appliedPath=applyPathChoice(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,appliedPath);screen="battle";save();render();}
+  try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
  }
  // Card choice after a battle: every second floor, plus any floor with an elite or a boss.
@@ -3188,7 +3158,7 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
   if(t.dataset.action==="expedition-back"){event.preventDefault();document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();return;}
   if(t.dataset.action==="map-floor-event"){event.preventDefault();showMapEventOverlay();return;}
@@ -3199,7 +3169,6 @@ function profileRelicShopMarkup(c){
   if(t.dataset.deckViewerClose!==undefined){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.cardInspectClose!==undefined){document.querySelector(".tb-card-inspect-overlay")?.remove();return;}
   if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice);advancePastCompletedEvent();if(!document.querySelector('.tb-map-event-overlay')&&!battle)showExpeditionMap();return;}
-  if(t.dataset.pathChoice!==undefined){choosePath(t.dataset.pathChoice);return;}
   if(t.dataset.trialReward!==undefined){claimTrialReward(t.dataset.trialReward);return;}
   if(t.dataset.starterCard!==undefined){const id=t.dataset.starterCard;if(starterDeckSelection.includes(id))starterDeckSelection=starterDeckSelection.filter(value=>value!==id);else if(starterDeckSelection.length<3&&unlockedCardIds().includes(id))starterDeckSelection.push(id);else notify("Можно выбрать не более трёх открытых карт");renderStarterDeckModal();return;}
   if(t.dataset.starterDeckCancel!==undefined){document.querySelector(".tb-starter-deck-overlay")?.remove();starterDeckSelection=[];return;}

@@ -1,16 +1,9 @@
-// Optional battle objectives and path choice before a floor (Slay-the-Spire style risk/reward).
+// Optional battle objectives with a bonus reward (Slay-the-Spire style risk/reward). Route choice lives in tower-expedition-map.js.
 // Pure logic: the UI owns rendering, rewards and persistence.
 (function(root){
  "use strict";
  const BOSS_EVERY=10;
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
- const PATHS=Object.freeze({
-  standard:{id:"standard",label:"Обычный путь",description:"Без изменений.",hpMultiplier:1,damageMultiplier:1,healFraction:0,reward:false},
-  danger:{id:"danger",label:"Опасная тропа",description:"Враги на 30% здоровее и на 25% сильнее бьют. После победы выбери награду: серебро, редкая карта или реликвия.",hpMultiplier:1.3,damageMultiplier:1.25,healFraction:0,reward:true},
-  rest:{id:"rest",label:"Тихая тропа",description:"Сразу восстанавливает 20% здоровья, но враги бьют на 15% сильнее.",hpMultiplier:1,damageMultiplier:1.15,healFraction:.2,reward:false}
- });
- // Floors where the player picks a path: every second floor from the 3rd, never on boss floors.
- function pathChoiceAvailable(stage){stage=Math.floor(Number(stage)||0);return stage>=3&&stage%2===1&&stage%BOSS_EVERY!==0;}
  // Floors with an optional objective: every third floor, never on boss floors.
  function objectiveAvailable(stage){stage=Math.floor(Number(stage)||0);return stage>=3&&stage%3===0&&stage%BOSS_EVERY!==0;}
  const KINDS=["swift","vitality","economical","potionless"];
@@ -42,7 +35,7 @@
  function objectiveChoices(trialChoices){
   return(Array.isArray(trialChoices)?trialChoices:[]).filter(choice=>choice&&choice.id!=="relic").map(choice=>String(choice.id).startsWith("silver")?{...choice,amount:Math.max(1,Math.round((Number(choice.amount)||0)/2))}:choice);
  }
- const api={PATHS,KINDS,pathChoiceAvailable,objectiveAvailable,roll,failed,progress,lostPercent,objectiveChoices};
+ const api={KINDS,objectiveAvailable,roll,failed,progress,lostPercent,objectiveChoices};
  root.TowerboundObjectives=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
