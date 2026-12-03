@@ -786,12 +786,12 @@ function beginExpeditionBattle(plan){
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
-  const width=560,top=92,step=92,positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const width=560,height=Math.max(440,Math.min(820,(window.innerHeight||800)-158)),top=42,step=(height-92)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss];
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
    const x=width*(slot+1)/(layer.length+1),y=top+index*step;positions.set(node.id,{x,y});
   }));
-  positions.set("start",{x:width/2,y:34});positions.set("boss",{x:width/2,y:top+map.eventCount*step});
+  positions.set("start",{x:width/2,y:22});positions.set("boss",{x:width/2,y:height-34});
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
   const terrainKinds=["forest","ridge","marsh","ruins","ash"];
   const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
@@ -812,9 +812,8 @@ function beginExpeditionBattle(plan){
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const routePrefix=node.layer===0?node.routeLabel+' · ':'';
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+pos.y+'px"><span>'+symbols[node.type]+'</span><small>'+esc(routePrefix+node.label)+'</small></button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+esc(routePrefix+node.label)+'</small></button>';
   }).join("");
-  const height=top+map.eventCount*step+110;
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#f2e3bf"/><stop offset="1" stop-color="#d4bd91"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><path class="tb-atlas-river" d="M28 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 520 812"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
