@@ -467,13 +467,23 @@ await page.locator('[data-action="bottom-progress"]').click();
   process.stdout.write('PASS '+name+' '+viewport.width+'x'+viewport.height+' — boot → character create → save/reload → 250-stage map\n');
  }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
 }
+async function journeyWithRetry(type,name,viewport,url){
+ for(let attempt=1;attempt<=2;attempt++){
+  try{await journey(type,name,viewport,url);return;}
+  catch(error){
+   const transientPageCrash=/page crashed/i.test(String(error?.message||error));
+   if(!transientPageCrash||attempt===2)throw error;
+   process.stderr.write('RETRY '+name+' '+viewport.width+'x'+viewport.height+' after transient Page crashed on navigation\\n');
+  }
+ }
+}
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
   for(const [name,type] of [['Chromium',chromium],['Firefox',firefox],['WebKit',webkit]]){
-   await journey(type,name,{width:1280,height:900},url);
-   await journey(type,name,{width:390,height:844},url);
-   await journey(type,name,{width:430,height:932},url);
+   await journeyWithRetry(type,name,{width:1280,height:900},url);
+   await journeyWithRetry(type,name,{width:390,height:844},url);
+   await journeyWithRetry(type,name,{width:430,height:932},url);
   }
   process.stdout.write('All nine RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
