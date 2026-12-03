@@ -789,14 +789,14 @@ function beginExpeditionBattle(plan){
   const width=560,height=Math.max(440,Math.min(820,(window.innerHeight||800)-158)),top=35,step=(height-70)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss];
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
-   const x=width*(slot+1)/(layer.length+1),y=top+(index+1)*step;positions.set(node.id,{x,y});
+   const laneX={swift:.22,standard:.5,danger:.78},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
   positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
   const terrainKinds=["forest","ridge","marsh","ruins","ash"];
   const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
    const pos=positions.get(node.id),kind=terrainKinds[(seedValue+index*11+node.slot*7)%terrainKinds.length];
-   const offset=node.slot===0?-38:node.slot===1?0:38,x=Math.max(48,Math.min(width-48,pos.x+offset)),y=pos.y+25;
+   const offset=node.routeId==="swift"?-38:node.routeId==="danger"?38:0,x=Math.max(48,Math.min(width-48,pos.x+offset)),y=pos.y+25;
    const glyphs={
     forest:'<path class="tb-atlas-glyph" d="M-25 7l10-19 10 19h-6l8 12h-24l8-12z M13 9l8-15 8 15h-5l6 9H12l6-9z"/>',
     ridge:'<path class="tb-atlas-glyph" d="M-38 12L-17-17 1 8 15-12 38 12 M-25 12l10-13 9 13"/>',
