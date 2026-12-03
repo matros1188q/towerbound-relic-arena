@@ -91,7 +91,7 @@ assert.match(ui, /const EQUIPMENT_UNIQUE_ART=Object\.freeze/);
 assert.match(ui, /"duelist\.unique\.weapon":"01-weapons\/C01_07_rapier\.png"/);
 assert.match(ui, /"assassin\.unique\.weapon":"01-weapons\/C05_03_poison_dagger\.png"/);
 assert.match(ui, /"shaman\.unique\.weapon":"01-weapons\/C04_13_green_grimoire\.png"/);
-assert.match(ui, /const classId=String\(item\.classId\|\|uniqueId\.split\("\."\)\[0\]\|\|"\)\.toLowerCase\(\)/);
+assert.match(ui, /const classId=String\(item\.classId\|\|uniqueId\.split\("\."\)\[0\]\|\|branchClasses\[branch\]\|\|"\)\.toLowerCase\(\)/);\nassert.match(ui, /key==="offhand"&&item\.offhandType!=="shield"/);\nassert.match(ui, /bleed:"assassin".*dark_gods:"shaman"/);
 assert.match(ui, /function syncEquipmentCards/);
 assert.match(ui, /sourceType="equipment"/);
 assert.match(ui, /function getCardDamageWithTalents/);
