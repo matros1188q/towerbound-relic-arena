@@ -9,6 +9,7 @@ const isSaveKey=k=>SAVE_KEYS.has(String(k))||String(k).startsWith('towerbound-pr
 const $=s=>document.querySelector(s);
 let client=null,session=null,revision=0,syncing=false,dirty=false,timer=0,conflict=false,restoring=false,handledSessionKey='',authInitialized=false,authEventSequence=0,ignoreSignedOutEvents=0,sessionGeneration=0,savesReady=false,remoteHasCharacters=false,retryAfter=0,sessionBusy=false,lastCloudError='',cloudRetryCount=0;
 let sessionTask=Promise.resolve();
+const saveWaiters=[];
 let resolveCloudBootstrap;
 const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;});
 const CLOUD_TIMEOUT_MS=15000;
@@ -417,6 +418,9 @@ async function saveLoop(){
   say('Не удалось сохранить прогресс в облако: '+(error?.message||'ошибка сети')+'. Локальная копия сохранена.','error');
  }finally{
   syncing=false;
+  // Let explicit flush requests continue after an in-flight autosave settles.
+  const waiters=saveWaiters.splice(0);
+  for(const resolve of waiters)resolve();
   // Drain the newest snapshot if another action arrived during the RPC.
   if(dirty&&session&&!conflict){clearTimeout(timer);timer=setTimeout(saveLoop,Math.max(80,retryAfter-Date.now()));}
  }
@@ -443,6 +447,11 @@ function queueSave(){
 async function flushSave(){
  if(restoring)return false;
  dirty=true;if(!session||!client||!savesReady||conflict)return false;
+ clearTimeout(timer);
+ // A background autosave may already own the RPC lock. Wait for it to finish,
+ // then flush the newest snapshot instead of reporting a false failure.
+ if(syncing)await new Promise(resolve=>saveWaiters.push(resolve));
+ if(!session||!client||!savesReady||conflict)return false;
  clearTimeout(timer);
  return await saveLoop();
 }
