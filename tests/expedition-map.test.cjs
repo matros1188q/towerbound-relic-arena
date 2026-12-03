@@ -58,6 +58,9 @@ const forkMap = api.createMap(37, 'branch-choice');
 const standardEntry = api.availableNodes(forkMap).find(node => node.routeId === 'standard');
 api.selectNode(forkMap, standardEntry.id);
 api.completeCurrentNode(forkMap);
+const standardSecond = api.availableNodes(forkMap).find(node => node.routeId === 'standard');
+api.selectNode(forkMap, standardSecond.id);
+api.completeCurrentNode(forkMap);
 assert.ok(api.availableNodes(forkMap).some(node => node.routeId === 'danger'), 'player can leave the standard path and choose a dangerous branch');
 
 // Verify real engine progression: intermediate battles pay rewards but do not clear the floor.
