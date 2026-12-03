@@ -55,6 +55,27 @@ async function selectTowerFloor(page,stage){
   button.click();
  },stage);
  await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||!!document.querySelector('.tb-expedition-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+ if(await page.locator('.tb-expedition-overlay').count()){
+  const metrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
+   const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+   const overlay=rect(root),scroll=root.querySelector('.tb-expedition-scroll'),graph=root.querySelector('.tb-expedition-graph'),g=rect(graph),s=rect(scroll);
+   const labels=[...root.querySelectorAll('.tb-expedition-node small')].filter(el=>getComputedStyle(el).display!=='none').map(el=>({el,rect:rect(el)}));
+   const nodes=[...root.querySelectorAll('.tb-expedition-node')].map(el=>({el,rect:rect(el)}));
+   const hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+   let labelOverlap=0,labelHitsNode=0;
+   for(let i=0;i<labels.length;i++){for(let j=i+1;j<labels.length;j++)if(hit(labels[i].rect,labels[j].rect))labelOverlap++;for(const node of nodes)if(node.el!==labels[i].el.parentElement&&hit(labels[i].rect,node.rect))labelHitsNode++;}
+   const labelOverflow=labels.filter(item=>item.rect.left<g.left-1||item.rect.right>g.right+1||item.rect.top<g.top-1||item.rect.bottom>g.bottom+1).length;
+   return{overlay,g,s,labelOverlap,labelHitsNode,labelOverflow,fullScreen:overlay.width>=innerWidth-2&&overlay.height>=innerHeight-2,graphFits:g.top>=s.top-1&&g.bottom<=s.bottom+2};
+  });
+  assert.ok(metrics.fullScreen,'expedition atlas fills the viewport: '+JSON.stringify(metrics));
+  assert.ok(metrics.graphFits,'expedition atlas map fits without scrolling: '+JSON.stringify(metrics));
+  assert.equal(metrics.labelOverlap,0,'expedition labels do not overlap each other: '+JSON.stringify(metrics));
+  assert.equal(metrics.labelHitsNode,0,'expedition labels do not cover other route nodes: '+JSON.stringify(metrics));
+  assert.equal(metrics.labelOverflow,0,'expedition labels stay inside the map: '+JSON.stringify(metrics));
+  const viewport=page.viewportSize(),browserName=page.context().browser()?.browserType().name()||'browser';
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  await page.screenshot({path:path.join(root,'artifacts','expedition-atlas-'+browserName+'-'+viewport.width+'x'+viewport.height+'.png')});
+ }
 }
 
 async function auditTextLayout(page,selector,label){
