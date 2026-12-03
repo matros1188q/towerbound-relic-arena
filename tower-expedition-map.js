@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = 2;
+  const VERSION = 3;
   const EVENT_MIN = 3;
   const EVENT_MAX = 8;
   const NODE_TYPES = Object.freeze({
@@ -100,6 +100,15 @@
       }
       previous.next.push("boss");
     });
+
+    // Keep the quick lane isolated; standard can branch into the dangerous lane.
+    for (let layerIndex = 1; layerIndex < Math.min(middle, longest - 1); layerIndex++) {
+      const standardNode = layers[layerIndex].find(node => node.routeId === "standard");
+      const dangerNext = layers[layerIndex + 1].find(node => node.routeId === "danger");
+      if (!standardNode || !dangerNext || standardNode.next.includes(dangerNext.id)) continue;
+      if (layerIndex === 1 || random() < 0.42) standardNode.next.push(dangerNext.id);
+    }
+
     const startNode = {
       id: "start", layer: -1, slot: 0, type: "start", label: "Вход",
       risk: 0, reward: { xp: 0, loot: 0 }, status: "cleared",

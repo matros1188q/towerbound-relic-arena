@@ -18,6 +18,7 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.ok(map.routeLengths.danger >= 7 && map.routeLengths.danger <= 8, 'danger route has 7–8 events');
   assert.equal(map.eventCount, map.routeLengths.danger);
   assert.equal(map.boss.type, 'boss');
+  assert.ok(map.layers[1].some(node => node.routeId === 'standard' && node.next.some(id => api.getNode(map, id)?.routeId === 'danger')), 'standard route offers a deterministic fork into the dangerous route');
 
   const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
     id: node.id, type: node.type, routeId: node.routeId, next: node.next
@@ -52,6 +53,15 @@ const first = api.availableNodes(sample)[0];
 assert.throws(() => api.selectNode(sample, 'boss'), /недоступна/i);
 api.selectNode(sample, first.id);
 assert.equal(api.getNode(sample, first.id).status, 'current');
+
+const forkMap = api.createMap(37, 'branch-choice');
+const standardEntry = api.availableNodes(forkMap).find(node => node.routeId === 'standard');
+api.selectNode(forkMap, standardEntry.id);
+api.completeCurrentNode(forkMap);
+const standardSecond = api.availableNodes(forkMap).find(node => node.routeId === 'standard');
+api.selectNode(forkMap, standardSecond.id);
+api.completeCurrentNode(forkMap);
+assert.ok(api.availableNodes(forkMap).some(node => node.routeId === 'danger'), 'player can leave the standard path and choose a dangerous branch');
 
 // Verify real engine progression: intermediate battles pay rewards but do not clear the floor.
 const balanceDir = require('node:path').join(__dirname, '../configs/balance');
@@ -88,4 +98,4 @@ assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'inte
 assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.includes('setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor)'), 'only the dedicated boss node marks an expedition encounter as floor-final');
 assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
 assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
-console.log('EXPEDITION MAP PASS: 250 deterministic maps, short/standard/danger routes, intermediate combat, final progression.');
+console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
