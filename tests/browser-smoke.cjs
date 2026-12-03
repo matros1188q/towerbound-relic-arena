@@ -34,7 +34,18 @@ async function openTowerMap(page){
  },null,{timeout:15000});
 }
 async function closeTowerMap(page){
- await page.evaluate(()=>{document.querySelector('.tb-camp-overlay [data-camp-close]')?.click();document.querySelector('.tb-expedition-overlay [data-action="expedition-back"]')?.click();document.querySelector('.tb-tower-map-overlay [data-action="tower-map-close"]')?.click();});
+ if(await page.locator('.tb-camp-overlay [data-camp-close]').count()){
+  await page.locator('.tb-camp-overlay [data-camp-close]').click();
+  await page.waitForFunction(()=>!document.querySelector('.tb-camp-overlay'),null,{timeout:5000});
+ }
+ if(await page.locator('.tb-expedition-overlay [data-action="expedition-back"]').count()){
+  await page.locator('.tb-expedition-overlay [data-action="expedition-back"]').click();
+  await page.waitForFunction(()=>!document.querySelector('.tb-expedition-overlay'),null,{timeout:5000});
+ }
+ if(await page.locator('.tb-tower-map-overlay [data-action="tower-map-close"]').count()){
+  await page.locator('.tb-tower-map-overlay [data-action="tower-map-close"]').click();
+  await page.waitForFunction(()=>!document.querySelector('.tb-tower-map-overlay'),null,{timeout:5000});
+ }
  await page.waitForFunction(()=>!document.querySelector('.tb-tower-map-overlay')&&!document.querySelector('.tb-expedition-overlay')&&!document.querySelector('.tb-camp-overlay'),null,{timeout:10000});
 }
 async function selectTowerFloor(page,stage){
