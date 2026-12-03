@@ -36,7 +36,8 @@ for (let stage = 1; stage <= 250; stage++) {
   while (current !== 'boss' && visited < 9) {
     const choices = api.availableNodes(map);
     assert.ok(choices.length, 'every generated route remains reachable');
-    const node = api.selectNode(map, choices.find(choice => choice.routeId === 'danger')?.id || choices[0].id);
+    const nextDanger = choices.find(choice => choice.routeId === 'danger') || choices.find(choice => choice.type === 'boss');
+    const node = api.selectNode(map, nextDanger.id);
     current = node.id;
     if (node.type !== 'boss') { api.completeCurrentNode(map); visited++; }
   }
