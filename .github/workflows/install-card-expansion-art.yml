@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           base="$(printf '%s' "$PAGE_URL" | sed 's#/$##')"
           curl --fail --silent --show-error --location "$base/cards-expansion.js?v=2" -o /tmp/cards-expansion.js
-          grep -q 'placeholderArt:false' /tmp/cards-expansion.js
+          grep -q '"placeholderArt":false' /tmp/cards-expansion.js
           for id in \
             bleed_x_atk1 poison_x_atk1 execution_x_atk1 \
             exorcism_x_atk1 healing_x_atk1 buffs_x_atk1 \
