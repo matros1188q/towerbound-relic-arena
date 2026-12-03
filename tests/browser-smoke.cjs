@@ -314,6 +314,20 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.evaluate(()=>{const character=window.TowerboundRework?.state?.characters?.[0];if(!character?.run)throw new Error('QA character run was not found before starter deck confirmation');character.run.mapEvents={};});
   await starterDeckConfirm.click();
   await page.waitForSelector('.tb-expedition-overlay',{timeout:10000});
+  // Build the multi-enemy scenario through the same engine API used by the live expedition UI.
+  await page.evaluate(()=>{
+   const engine=window.TowerboundRework,original=engine.setExpeditionEncounter.bind(engine);
+   engine.setExpeditionEncounter=(...args)=>{
+    const plan=original(...args),character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),stage=character?.run?.stage;
+    if(plan?.mobs?.length&&stage){
+     const second=JSON.parse(JSON.stringify(plan.mobs[0]));
+     second.index=1;second.name=(second.name||"Враг")+" · второй";
+     plan.mobs.push(second);plan.count=2;
+     stage.mobs=JSON.parse(JSON.stringify(plan.mobs));stage.count=2;
+    }
+    return plan;
+   };
+  });
   for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
    const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
@@ -322,39 +336,24 @@ await page.locator('[data-action="bottom-progress"]').click();
   }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
-  // Pause first so visibilitychange autosave cannot overwrite the synthetic multi-enemy fixture during reload.
+  assert.equal(await page.locator('.new-enemy-item').count(),2,name+' combat is created with two live enemies through the expedition engine');
+  // Reproduce a legacy save with an arena snapshot intact but empty card piles, without mutating the private battle snapshot.
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters.find(item=>item.id===window.TowerboundRework.state.activeCharacterId);
+   if(!c?.run?.stage?.uiBattleSnapshot||c.run.stage.uiBattleSnapshot.enemies?.length!==2)throw new Error('Live two-enemy battle snapshot was not created');
+   c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+  });
+  // The normal pause action calls the game's save() routine, which snapshots the real in-memory battle and empty legacy card piles.
   await page.locator('[data-action="pause"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
-  // The expedition final encounter can be a single elite; expand this QA snapshot to two targets for multi-target combat checks.
-  await page.evaluate(async()=>{
-   const c=window.TowerboundRework.state.characters[0],stage=c.run.stage,snapshot=stage?.uiBattleSnapshot;
-   if(!snapshot||!Array.isArray(snapshot.enemies)||!stage.mobs?.length)throw new Error('Expedition combat snapshot is missing');
-   if(snapshot.enemies.length<2){
-    const original=snapshot.enemies[0],extra=JSON.parse(JSON.stringify(original));extra.index=1;extra.name=(extra.name||'Враг')+' · второй';
-    const mob=JSON.parse(JSON.stringify(stage.mobs[0]));mob.index=1;
-    snapshot.enemies.push(extra);stage.mobs.push(mob);stage.count=2;
-   }
-  });
-  // Reproduce a legacy save whose arena snapshot survived but whose card piles were lost.
   await page.evaluate(async()=>{
    const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
-   if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
-   c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
-   snapshot.cardState={deck:[],hand:[],discard:[],exhaustPile:[],currentEnergy:0,cardBlock:0,actorType:"player"};
-   // This synthetic fixture is written directly to storage. Stop lifecycle autosaves that could replace it with the private one-enemy battle state.
-   const preserveFixture=event=>event.stopImmediatePropagation();
-   document.addEventListener("visibilitychange",preserveFixture,{capture:true,once:true});
-   window.addEventListener("blur",preserveFixture,{capture:true,once:true});
-   window.addEventListener("pagehide",preserveFixture,{capture:true,once:true});
-   localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
-   const persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'{}');
-   const persistedCharacter=persisted.characters?.find(item=>item.id===state.activeCharacterId);
-   if(persistedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length!==2)throw new Error('Two-enemy fixture did not persist before reload');
+   if(snapshot?.enemies?.length!==2)throw new Error('The normal battle save did not preserve both live enemies');
+   if(snapshot.cardState?.deck?.length||snapshot.cardState?.hand?.length||snapshot.cardState?.discard?.length)throw new Error('Legacy empty card piles were not saved as expected');
    sessionStorage.setItem('tb-smoke-expected-enemy-count','2');
-   // In an authenticated browser journey, persist the same synthetic snapshot to the authoritative remote save as well.
    if(window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady){
     const flushed=await window.TowerboundCloud.flushSave();
-    if(!flushed)throw new Error('Could not flush the synthetic two-enemy restore fixture to cloud storage');
+    if(!flushed)throw new Error('Could not flush the actual two-enemy battle snapshot to cloud storage');
    }
   });
   await page.reload();
@@ -365,6 +364,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('.new-battle-wrap',{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll('#cardHand .v2-card').length===5&&document.querySelector('[data-action="end-turn"]')&&!document.querySelector('[data-action="end-turn"]').disabled,{timeout:10000});
+  assert.equal(await page.locator('.new-enemy-item').count(),2,name+' restores both original enemies instead of creating a one-enemy arena');
   assert.equal(await page.locator('#cardHand .v2-card').count(),5,name+' restores five playable cards when a legacy battle save has an empty hand');
   assert.equal(await page.locator('[data-action="end-turn"]:disabled').count(),0,name+' restores player input for a legacy battle save');
 
