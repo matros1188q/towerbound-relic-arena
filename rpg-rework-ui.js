@@ -777,7 +777,7 @@ function beginExpeditionBattle(plan){
     }
     engine.beginStage(c.id,selectedStage);
     mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
-    if(map.seed!==mapSeed){map=API.createMap(selectedStage,mapSeed);c.run.expeditionMap=map;}
+    if(map.seed!==mapSeed){map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10});c.run.expeditionMap=map;}
     save();
    }
    renderExpeditionMap();
