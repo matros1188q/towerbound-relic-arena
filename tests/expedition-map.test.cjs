@@ -9,6 +9,10 @@ vm.runInNewContext(source, context);
 const api = context.globalThis.TowerboundExpeditionMap;
 assert.ok(api, 'expedition map API is exported');
 
+const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
+  id: node.id, type: node.type, routeId: node.routeId, position: node.position, next: node.next
+})));
+
 for (let stage = 1; stage <= 250; stage++) {
   const seed = 'towerbound-floor-' + stage;
   const map = api.createMap(stage, seed);
@@ -19,7 +23,7 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.equal(map.eventCount, map.routeLengths.danger);
   assert.ok(map.biome && map.biome.id === api.getBiomeForStage(stage).id, 'biome remains tied to the floor');
   assert.ok(map.fogOfWar && map.discovered.includes('start'), 'fog-of-war starts with the entrance discovered');
-  assert.ok(map.routeFirst === undefined || map.discovered.length >= 4, 'the first event choices are revealed');
+  assert.equal(map.discovered.length, 4, 'the entrance and three first event choices are revealed');
   assert.ok(map.nodes.every(node => node.position && node.position.x > 0 && node.position.x < 1 && node.position.y > 0 && node.position.y < 1), 'procedural nodes receive normalized, non-linear positions');
   const alternate = api.createMap(stage, seed + '-alternate');
   assert.notEqual(JSON.stringify(shape(map)), JSON.stringify(shape(alternate)), 'different seeds produce different route geometry');
@@ -27,9 +31,6 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.equal(map.boss.type, 'boss');
   assert.ok(map.layers[1].some(node => node.routeId === 'standard' && node.next.some(id => api.getNode(map, id)?.routeId === 'danger')), 'standard route offers a deterministic fork into the dangerous route');
 
-  const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
-    id: node.id, type: node.type, routeId: node.routeId, position: node.position, next: node.next
-  })));
   assert.equal(JSON.stringify(shape(map)), JSON.stringify(shape(repeat)), 'same seed creates the same map');
 
   for (const routeId of ['swift', 'standard', 'danger']) {
