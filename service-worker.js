@@ -90,7 +90,7 @@ const SHELL = [
   './assets/ui/sections/reward-treasure-chest.jpg',
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
-  './rpg-rework-ui.css.js?v=1008',
+  './rpg-rework-ui.css.js?v=1009',
   './rpg-rework-ui.js?v=1290',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
