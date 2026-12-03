@@ -17,11 +17,18 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.ok(map.routeLengths.standard >= 5 && map.routeLengths.standard <= 6, 'standard route has 5–6 events');
   assert.ok(map.routeLengths.danger >= 7 && map.routeLengths.danger <= 8, 'danger route has 7–8 events');
   assert.equal(map.eventCount, map.routeLengths.danger);
+  assert.ok(map.biome && map.biome.id === api.getBiomeForStage(stage).id, 'biome remains tied to the floor');
+  assert.ok(map.fogOfWar && map.discovered.includes('start'), 'fog-of-war starts with the entrance discovered');
+  assert.ok(map.routeFirst === undefined || map.discovered.length >= 4, 'the first event choices are revealed');
+  assert.ok(map.nodes.every(node => node.position && node.position.x > 0 && node.position.x < 1 && node.position.y > 0 && node.position.y < 1), 'procedural nodes receive normalized, non-linear positions');
+  const alternate = api.createMap(stage, seed + '-alternate');
+  assert.notEqual(JSON.stringify(shape(map)), JSON.stringify(shape(alternate)), 'different seeds produce different route geometry');
+
   assert.equal(map.boss.type, 'boss');
   assert.ok(map.layers[1].some(node => node.routeId === 'standard' && node.next.some(id => api.getNode(map, id)?.routeId === 'danger')), 'standard route offers a deterministic fork into the dangerous route');
 
   const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
-    id: node.id, type: node.type, routeId: node.routeId, next: node.next
+    id: node.id, type: node.type, routeId: node.routeId, position: node.position, next: node.next
   })));
   assert.equal(JSON.stringify(shape(map)), JSON.stringify(shape(repeat)), 'same seed creates the same map');
 
@@ -98,4 +105,6 @@ assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'inte
 assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.includes('setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor)'), 'only the dedicated boss node marks an expedition encounter as floor-final');
 assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
 assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
+assert.ok(ui.includes('run.expeditionMapAttempts') && ui.includes(':attempt:'), 'replaying a cleared floor advances its map seed while retaining the floor theme');
+assert.ok(ui.includes('tb-expedition-fog') && ui.includes('map.discovered'), 'the active atlas renders fog of war from persisted discovery state');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
