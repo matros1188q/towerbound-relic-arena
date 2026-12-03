@@ -596,6 +596,10 @@ const {chromium}=require('playwright');
     }
    }
   }
+  if(!won){
+   const victoryDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0],stage=c?.run?.stage,snapshot=stage?.uiBattleSnapshot;return{battle:!!document.querySelector('.new-battle-wrap'),stage:stage?.stage,playerHp:c?.run?.playerHp,killedIndices:stage?.killedIndices,mobs:stage?.mobs?.map(mob=>({index:mob.index,role:mob.role,hp:mob.hp,alive:mob.alive,dead:mob.dead})),snapshotEnemies:snapshot?.enemies?.map(enemy=>({index:enemy.index,hp:enemy.hp,alive:enemy.alive,dead:enemy.dead,shield:enemy.shield})),round:snapshot?.round,actor:snapshot?.actor,energy:document.querySelector('#energyDisplay')?.textContent,hand:document.querySelectorAll('#cardHand .v2-card').length,combatLog:document.querySelector('.new-log-row')?.innerText?.slice(-500)};});
+   process.stderr.write('VICTORY DIAGNOSTIC '+JSON.stringify(victoryDiagnostic)+'\\n');
+  }
   assert.ok(won,'the player can defeat the final enemy and complete the stage');
   assert.equal(await page.locator('.new-battle-wrap').count(),0,'winning the fight exits the battle screen');
   assert.ok(await page.locator('.tb-map-screen').isVisible(),'victory returns to the current tower map');
