@@ -374,11 +374,12 @@
   const uniqueId=String(item.uniqueId||"");
   let path=EQUIPMENT_UNIQUE_ART[uniqueId]||"";
   if(path)return EQUIPMENT_ART_ROOT+path;
-  const classId=String(item.classId||uniqueId.split(".")[0]||"").toLowerCase();
   const branch=String(item.branchId||item.branch||"").toLowerCase();
+  const branchClasses={bleed:"assassin",poison:"assassin",execution:"assassin",exorcism:"bishop",healing:"bishop",buffs:"bishop",fire_dragon:"dragonkin",ice_dragon:"dragonkin",black_dragon:"dragonkin",fists:"destroyer",greatsword:"destroyer",wand_shield:"destroyer",darkness:"elemental",water:"elemental",earth:"elemental",dual_swords:"duelist",sword_shield:"duelist",rapier:"duelist",spirits:"shaman",dark_gods:"shaman",nature:"shaman"};
+  const classId=String(item.classId||uniqueId.split(".")[0]||branchClasses[branch]||"").toLowerCase();
   const raritySeed=String(item.rarity||"");
   let poolKey="default",pool;
-  if(key==="weapon"){
+  if(key==="weapon"||(key==="offhand"&&item.offhandType==="weapon")){
    if(classId==="assassin")poolKey="assassin";
    else if(classId==="destroyer")poolKey=branch==="fists"?"destroyer_fists":"destroyer_greatsword";
    else if(classId==="duelist")poolKey=branch==="rapier"?"duelist_rapier":"duelist_dual";
