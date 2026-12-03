@@ -6,6 +6,7 @@
   const EVENT_MIN = 3;
   const EVENT_MAX = 8;
   const NODE_TYPES = Object.freeze({
+    passage:  { label: "Тихий проход", risk: 0, xp: 0, loot: 0, weight: 12 },
     battle:   { label: "Сражение", risk: 2, xp: 1, loot: 1, weight: 34 },
     elite:    { label: "Элита", risk: 4, xp: 2, loot: 3, weight: 10 },
     treasure: { label: "Сокровище", risk: 0, xp: 0, loot: 3, weight: 12 },
@@ -73,7 +74,7 @@
         const id = "n" + (++serial);
         let type;
         if (route.id === "swift") {
-          const safe = ["battle", "rest", "treasure", "event"];
+          const safe = ["passage", "passage", "rest", "merchant"];
           type = safe[Math.floor(random() * safe.length)];
         } else if (route.id === "danger") {
           const risky = ["battle", "elite", "elite", "cache", "event", "treasure"];
