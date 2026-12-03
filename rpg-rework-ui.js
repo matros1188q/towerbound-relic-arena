@@ -379,7 +379,7 @@
   const classId=String(item.classId||uniqueId.split(".")[0]||branchClasses[branch]||"").toLowerCase();
   const raritySeed=String(item.rarity||"");
   let poolKey="default",pool;
-  if(key==="weapon"||(key==="offhand"&&item.offhandType==="weapon")){
+  if(key==="weapon"||(key==="offhand"&&item.offhandType!=="shield")){
    if(classId==="assassin")poolKey="assassin";
    else if(classId==="destroyer")poolKey=branch==="fists"?"destroyer_fists":"destroyer_greatsword";
    else if(classId==="duelist")poolKey=branch==="rapier"?"duelist_rapier":"duelist_dual";
