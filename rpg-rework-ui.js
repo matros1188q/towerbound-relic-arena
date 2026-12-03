@@ -320,7 +320,6 @@
   return relicArtFiles.potionStack;
  }
  const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/";
- const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/";
  const EQUIPMENT_ART_VARIANTS=Object.freeze({
   weapon:{
    assassin:["01-weapons/C05_01_knife.png","01-weapons/C05_02_dagger.png","01-weapons/C05_03_poison_dagger.png","01-weapons/C05_04_ceremonial_dagger.png","01-weapons/C05_05_twin_daggers.png","01-weapons/C05_14_chakram.png"],
