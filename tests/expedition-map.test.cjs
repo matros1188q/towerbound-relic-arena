@@ -61,6 +61,9 @@ const first = api.availableNodes(sample)[0];
 assert.throws(() => api.selectNode(sample, 'boss'), /недоступна/i);
 api.selectNode(sample, first.id);
 assert.equal(api.getNode(sample, first.id).status, 'current');
+assert.ok(sample.discovered.includes(first.id), 'the selected location stays revealed');
+assert.ok(api.getNode(sample, first.id).next.every(id => sample.discovered.includes(id)), 'the next choices are revealed after moving');
+
 
 const forkMap = api.createMap(37, 'branch-choice');
 const standardEntry = api.availableNodes(forkMap).find(node => node.routeId === 'standard');
