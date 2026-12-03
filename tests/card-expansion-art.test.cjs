@@ -51,6 +51,6 @@ for (const [branch, count] of branchCounts) {
   assert.equal(count, 22, 'Wrong image count for branch ' + branch);
 }
 assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('./cards-expansion.js?v=2'));
-assert.ok(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8').includes("const CACHE = 'towerbound-v1034';"));
+assert.ok(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8').includes("const CACHE = 'towerbound-v1035';"));
 
 console.log('CARD EXPANSION ART TEST PASS: 462/462 card images resolved, 21 branches, no placeholders.');
