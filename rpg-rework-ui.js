@@ -823,7 +823,7 @@ function beginExpeditionBattle(plan){
     c.run.playerHp=after;message="Привал · восстановлено "+(after-before)+" здоровья";
    }else if(node.type==="merchant"){
     const price=Math.max(35,Math.round(35+Number(map.stage)*2));
-    if(Number(c.silver)>=price){c.silver-=price;c.bag.push({id:"expedition-potion-"+map.stage+"-"+Date.now(),type:"healing_potion",quantity:1,name:"Лечебное зелье"});message="Куплено лечебное зелье · −"+price+" серебра";}
+    if(Number(c.silver)>=price){c.silver-=price;const before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(engine.maxHp(c),before+Math.max(1,Math.round(engine.maxHp(c)*.25)));c.run.playerHp=after;message="Торговец продал эликсир · восстановлено "+(after-before)+" ОЗ · −"+price+" серебра";}
     else message="Торговец ушёл: не хватает серебра";
    }else{
     const reward=engine.grantExpeditionReward(c.id,node.type);
