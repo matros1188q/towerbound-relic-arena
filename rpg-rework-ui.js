@@ -762,7 +762,7 @@ function beginExpeditionBattle(plan){
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
   try{
-   if(!c.run.stage&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))&&c.run.pendingTrial?.stage!==Number(selectedStage)&&c.run.pendingChampion?.stage!==Number(selectedStage)){showMapEventOverlay();return;}
+   
    let map=c.run.expeditionMap;let mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
    if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)||map.completed){
     map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10});
@@ -802,7 +802,7 @@ function beginExpeditionBattle(plan){
   }).join("");
   const height=top+map.eventCount*step+110;
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
  }
  function selectExpeditionNode(id){
@@ -1016,7 +1016,7 @@ function beginExpeditionBattle(plan){
   if(t.hasAttribute("data-camp-upgrade")){const c=live(),stage=Number(campStopStage),entry=collectDeckCards(c).find(item=>item.key===t.dataset.campUpgrade);try{if(!c||!entry||entry.card.isUpgraded)throw new Error("Эта карта уже улучшена или недоступна");if(!engine.canUseCampStop(c.id,stage))throw new Error("Привал уже использован");const upgrade=campCardUpgrade(entry.card);engine.claimCampForge(c.id,stage);entry.card.isUpgraded=true;entry.card.effects=upgrade.effects;entry.card.upgradedEffects=upgrade.effects;entry.card.description=upgrade.description;entry.card.upgradedDescription=upgrade.description;if(upgrade.generateCards){entry.card.generateCards=upgrade.generateCards;entry.card.upgradedGenerateCards=upgrade.generateCards;}save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Карта улучшена · "+String(entry.card.name||"Карта"));}catch(error){notify(error.message||"Не удалось улучшить карту");}return;}
   if(t.hasAttribute("data-camp-remove")){const c=live(),stage=Number(campStopStage),entry=collectDeckCards(c).find(item=>item.key===t.dataset.campRemove);try{if(!c||!entry)throw new Error("Карта больше недоступна");if(Number(c.silver)<50)throw new Error("Нужно 50 серебра");if(!engine.canUseCampStop(c.id,stage))throw new Error("Привал уже использован");const pile=c[entry.pile],index=pile?.findIndex(card=>card===entry.card||card?.instanceId===entry.card.instanceId)??-1;if(index<0)throw new Error("Не удалось найти карту в колоде");engine.claimCampForge(c.id,stage);pile.splice(index,1);c.silver=Math.max(0,Number(c.silver)-50);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Карта удалена · −50 серебра");}catch(error){notify(error.message||"Не удалось удалить карту");}return;}
   if(t.dataset.class){selectedClass=t.dataset.class;render();return;}
-  if(t.dataset.stage){const stage=Number(t.dataset.stage);if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;render();return;}
+  if(t.dataset.stage){const stage=Number(t.dataset.stage);if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;}
   if(t.dataset.tab){if(t.dataset.tab!=="stats")pendingBranchId=null;profileTab=t.dataset.tab;statsOverlayOpen=t.dataset.tab==="stats";screen="profile";render();if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);return;}
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}
   if(t.dataset.talent){try{engine.useTalentPoint(live().id,t.dataset.talent,3);save();render();}catch(e){notify(e.message);}return;}
@@ -1074,6 +1074,8 @@ function beginExpeditionBattle(plan){
    case "tree-center":centerTalentTreeOnCore();break;
    case "equip-best":try{const result=engine.equipBest(live().id);save();render();notify("Автоэкипировка · надето предметов: "+Number(result.equipped||0));}catch(error){notify(error.message);}break;
    case "salvage-gray":{const c=live();if(!c)break;try{const result=engine.salvageGrayItems(c.id);save();render();notify("Разобрано предметов: "+Number(result.count||0)+" · материалов: "+Number(result.materials||0));}catch(error){notify(error.message||"Не удалось разобрать обычное снаряжение");}break;}
+   case "expedition-back":document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();break;
+   case "map-floor-event":showMapEventOverlay();break;
    case "tower-map-focus":towerMapOpen=true;render();break;
    case "tower-map-close":towerMapOpen=false;render();break;
    case "tower-map-current":selectedStage=live()?.progress.currentStage||1;towerMapOpen=false;render();break;
@@ -3165,8 +3167,10 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
+  if(t.dataset.action==="expedition-back"){event.preventDefault();document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();return;}
+  if(t.dataset.action==="map-floor-event"){event.preventDefault();showMapEventOverlay();return;}
   const overlay=t.closest(".tb-expedition-overlay,.card-reward-overlay,.tb-starter-deck-overlay,.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay,.tb-map-event-overlay,.tb-deck-viewer-overlay,.tb-card-inspect-overlay,.tb-loot-overlay");
   if(root.contains(t)&&!overlay)return;
   event.preventDefault();

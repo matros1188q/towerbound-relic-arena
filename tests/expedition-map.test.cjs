@@ -82,6 +82,8 @@ assert.equal(character.progress.currentStage, 2, 'floor progression advances exa
 const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '../rpg-rework-ui.js'), 'utf8');
 assert.ok(ui.includes('function showExpeditionMap()') && ui.includes('function renderExpeditionMap()'), 'floor start opens the parchment route map');
 assert.ok(ui.includes('data-expedition-node') && ui.includes('selectExpeditionNode(t.dataset.expeditionNode)'), 'route nodes are interactive');
+assert.ok(ui.includes('selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;'), 'selecting an accessible floor opens its expedition route map immediately');
+assert.ok(ui.includes('[data-action=\\"expedition-back\\"],[data-action=\\"map-floor-event\\"]') && ui.includes('if(t.dataset.action==="expedition-back")'), 'expedition overlay navigation is delegated from document-level overlays');
 assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'intermediate fights return to the route without clearing the floor');
 assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.includes('setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor)'), 'only the dedicated boss node marks an expedition encounter as floor-final');
 assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
