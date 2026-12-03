@@ -99,6 +99,8 @@ for (const relicId of [
   assert.match(ui, new RegExp(relicId + ':"\\./assets/relics/[a-z]+\\.png"'), `relic ${relicId} has an explicit atlas-art mapping`);
 }
 
+assert.match(ui, /const statusArt=\{poison:\["venom\\.png","Яд"\],bleed:\["bloodpact\\.png","Кровь"\],burn:\["cinder\\.png","Горение"\],weak:\["rune\\.png","Слабость"\],vulnerable:\["oracle\\.png","Уязвимость"\],shield:\["guardian\\.png","Барьер"\]\}/);
+assert.match(ui, /new-enemy-status-icon/);
 assert.match(ui, /data-relic-buy/);
 assert.match(ui, /data-relic-reward-pick/);
 assert.match(ui, /data-unequip/);
