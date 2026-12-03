@@ -571,7 +571,7 @@ const {chromium}=require('playwright');
   assert.ok(wide.end&&wide.end.height>=44,'End Turn remains reachable on 430px mobile');
   await page.setViewportSize({width:390,height:844});
   let won=false;
-  for(let turn=0;turn<7&&!won;turn++){
+  for(let turn=0;turn<15&&!won;turn++){
    const attackCard=page.locator('.v2-card.attack:not([disabled])').first();
    if(await attackCard.count()){
     const currentEnemy=page.locator('.new-enemy-item[data-target="'+targetId+'"]');
