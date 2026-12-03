@@ -811,7 +811,7 @@ function beginExpeditionBattle(plan){
    const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
-    const isBossFloor=Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
+    const isFinalEncounter=node.type==="boss",isBossFloor=isFinalEncounter&&Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,encounterKind=isFinalEncounter?(isBossFloor?"boss":"elite"):node.type==="elite"?"elite":"normal",plan=engine.setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor);
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }

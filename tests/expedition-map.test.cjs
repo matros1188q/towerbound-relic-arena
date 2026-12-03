@@ -83,5 +83,7 @@ const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, 
 assert.ok(ui.includes('function showExpeditionMap()') && ui.includes('function renderExpeditionMap()'), 'floor start opens the parchment route map');
 assert.ok(ui.includes('data-expedition-node') && ui.includes('selectExpeditionNode(t.dataset.expeditionNode)'), 'route nodes are interactive');
 assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'intermediate fights return to the route without clearing the floor');
+assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.includes('setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor)'), 'only the dedicated boss node marks an expedition encounter as floor-final');
+assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
 assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, short/standard/danger routes, intermediate combat, final progression.');

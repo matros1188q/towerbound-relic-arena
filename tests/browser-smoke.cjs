@@ -338,6 +338,8 @@ await page.locator('[data-action="bottom-progress"]').click();
    if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
    c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
    snapshot.cardState={deck:[],hand:[],discard:[],exhaustPile:[],currentEnergy:0,cardBlock:0,actorType:"player"};
+   // Synthetic two-enemy restore fixture: preserve this local snapshot instead of re-saving the private one-enemy battle during pagehide.
+   window.addEventListener("pagehide",event=>event.stopImmediatePropagation(),{capture:true,once:true});
    localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
   });
   await page.reload();
