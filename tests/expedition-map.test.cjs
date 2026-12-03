@@ -110,5 +110,6 @@ assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.include
 assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
 assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
 assert.ok(ui.includes('run.expeditionMapAttempts') && ui.includes(':attempt:'), 'replaying a cleared floor advances its map seed while retaining the floor theme');
+assert.ok(ui.includes('run=c.run;run.expeditionMapAttempts=run.expeditionMapAttempts||{};map=run.expeditionMap;'), 'map generation writes to the live run after beginStage initializes a fresh run');
 assert.ok(ui.includes('tb-expedition-fog') && ui.includes('map.discovered'), 'the active atlas renders fog of war from persisted discovery state');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
