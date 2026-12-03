@@ -66,30 +66,30 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-          name: towerbound-pages-card-art-\${{ github.run_id }}-\${{ github.run_attempt }}
+          name: towerbound-pages-card-art
           retention-days: 1
 
       - name: Deploy updated game
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: towerbound-pages-card-art-\${{ github.run_id }}-\${{ github.run_attempt }}
+          artifact_name: towerbound-pages-card-art
 
       - name: Verify published card data and artwork
         env:
-          PAGE_URL: \${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          base="\${PAGE_URL%/}"
+          base="$(printf '%s' "$PAGE_URL" | sed 's#/$##')"
           curl --fail --silent --show-error --location "$base/cards-expansion.js?v=2" -o /tmp/cards-expansion.js
-          grep -q '"placeholderArt":false' /tmp/cards-expansion.js
-          for id in \\
-            bleed_x_atk1 poison_x_atk1 execution_x_atk1 \\
-            exorcism_x_atk1 healing_x_atk1 buffs_x_atk1 \\
-            fire_dragon_x_atk1 ice_dragon_x_atk1 black_dragon_x_atk1 \\
-            fists_x_atk1 greatsword_x_atk1 wand_shield_x_atk1 \\
-            darkness_x_atk1 water_x_atk1 earth_x_atk1 \\
-            dual_swords_x_atk1 sword_shield_x_atk1 rapier_x_atk1 \\
+          grep -q 'placeholderArt:false' /tmp/cards-expansion.js
+          for id in \
+            bleed_x_atk1 poison_x_atk1 execution_x_atk1 \
+            exorcism_x_atk1 healing_x_atk1 buffs_x_atk1 \
+            fire_dragon_x_atk1 ice_dragon_x_atk1 black_dragon_x_atk1 \
+            fists_x_atk1 greatsword_x_atk1 wand_shield_x_atk1 \
+            darkness_x_atk1 water_x_atk1 earth_x_atk1 \
+            dual_swords_x_atk1 sword_shield_x_atk1 rapier_x_atk1 \
             spirits_x_atk1 dark_gods_x_atk1 nature_x_atk1; do
             curl --fail --silent --show-error --location "$base/assets/cards/$id.png" -o /dev/null
           done
