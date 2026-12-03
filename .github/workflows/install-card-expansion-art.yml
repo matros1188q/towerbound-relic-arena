@@ -11,11 +11,10 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
-  group: pages
+  group: card-art-install
   cancel-in-progress: false
 
 jobs:
@@ -59,38 +58,14 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload the game to GitHub Pages
-        uses: actions/upload-pages-artifact@v3
+      - name: Trigger the standard GitHub Pages deployment
+        uses: actions/github-script@v7
         with:
-          path: .
-          name: towerbound-pages-card-art
-          retention-days: 1
-
-      - name: Deploy updated game
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: towerbound-pages-card-art
-
-      - name: Verify published card data and artwork
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          set -euo pipefail
-          base="$(printf '%s' "$PAGE_URL" | sed 's#/$##')"
-          curl --fail --silent --show-error --location "$base/cards-expansion.js?v=2" -o /tmp/cards-expansion.js
-          grep -q '"placeholderArt":false' /tmp/cards-expansion.js
-          for id in \
-            bleed_x_atk1 poison_x_atk1 execution_x_atk1 \
-            exorcism_x_atk1 healing_x_atk1 buffs_x_atk1 \
-            fire_dragon_x_atk1 ice_dragon_x_atk1 black_dragon_x_atk1 \
-            fists_x_atk1 greatsword_x_atk1 wand_shield_x_atk1 \
-            darkness_x_atk1 water_x_atk1 earth_x_atk1 \
-            dual_swords_x_atk1 sword_shield_x_atk1 rapier_x_atk1 \
-            spirits_x_atk1 dark_gods_x_atk1 nature_x_atk1; do
-            curl --fail --silent --show-error --location "$base/assets/cards/$id.png" -o /dev/null
-          done
-          echo "Published expansion data and artwork for all 21 branches."
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'pages.yml',
+              ref: 'main'
+            });
+            core.info('Queued the standard Pages workflow to publish the committed artwork.');
