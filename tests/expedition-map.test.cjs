@@ -22,7 +22,7 @@ for (let stage = 1; stage <= 250; stage++) {
   const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
     id: node.id, type: node.type, routeId: node.routeId, next: node.next
   })));
-  assert.deepEqual(shape(map), shape(repeat), 'same seed creates the same map');
+  assert.equal(JSON.stringify(shape(map)), JSON.stringify(shape(repeat)), 'same seed creates the same map');
 
   for (const routeId of ['swift', 'standard', 'danger']) {
     const route = map.nodes.filter(node => node.routeId === routeId).sort((x,y) => x.layer-y.layer);
