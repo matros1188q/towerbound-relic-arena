@@ -3167,8 +3167,10 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
+  if(t.dataset.action==="expedition-back"){event.preventDefault();document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();return;}
+  if(t.dataset.action==="map-floor-event"){event.preventDefault();showMapEventOverlay();return;}
   const overlay=t.closest(".tb-expedition-overlay,.card-reward-overlay,.tb-starter-deck-overlay,.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay,.tb-map-event-overlay,.tb-deck-viewer-overlay,.tb-card-inspect-overlay,.tb-loot-overlay");
   if(root.contains(t)&&!overlay)return;
   event.preventDefault();
