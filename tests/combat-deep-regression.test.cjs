@@ -31,7 +31,9 @@ assert.match(ui,/legacyStunTarget=battle\.enemies\.find[\s\S]*?legacyStunTarget\
 assert.match(ui,/decayEnemyDebuffs\(enemy\);notify\("Враг оглушён/,'stun advances debuff durations');
 assert.match(ui,/decayEnemyDebuffs\(enemy\);save\(\);render\(\);return;/,'sabotage advances debuff durations');
 assert.match(ui,/burn:"Горение: в конце хода игрока наносит урон, затем снимается\."/,'burn timing is explained');
-assert.match(ui,/burn:"🔥 Горение"/,"burn is visible in live status");
+assert.match(ui,/burn:\["cinder\.png","Горение"\]/,"burn is visible with its dedicated status icon and label");
+assert.match(ui,/new-enemy-img\x27\+\(target\.type==="boss"\?" is-boss":target\.type==="elite"\?" is-elite":""\)/,"elite and boss portraits receive dedicated visual treatments");
+assert.match(ui,/function enemyPortrait\(target\)[\s\S]*?if\(mobPortraits\[key\]\)return CHARACTER_ART_ROOT\+mobPortraits\[key\]/,"enemy portrait selection prioritizes each enemy ID before role fallback");
 assert.ok(ui.includes('save();savepoint=localStorage.getItem("tb-rpg-v2")'),'card action persists a rollback savepoint before mutation');
 const playCardStart=ui.indexOf("function playCard(cardIndex){"),playCardEnd=ui.indexOf("function resolveCardPlay(",playCardStart),playCardSource=ui.slice(playCardStart,playCardEnd);
 assert.ok(playCardSource.includes('battleBefore=JSON.parse(JSON.stringify(battle))')&&!playCardSource.includes('JSON.parse(JSON.stringify(engine.state))'),'card action snapshots only the live battle, not the full RPG state');
