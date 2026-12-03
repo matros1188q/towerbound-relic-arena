@@ -12,31 +12,36 @@ assert.ok(api, 'expedition map API is exported');
 for (let stage = 1; stage <= 250; stage++) {
   const seed = 'towerbound-floor-' + stage;
   const map = api.createMap(stage, seed);
-  assert.ok(map.eventCount >= 3 && map.eventCount <= 8, 'event count stays within 3..8');
-  assert.equal(map.layers.length, map.eventCount);
-  assert.equal(map.start.next.length, 1);
-  assert.ok(map.boss && map.boss.type === 'boss');
-
   const repeat = api.createMap(stage, seed);
-  const shape = value => value.layers.map(layer => layer.map(node => ({
-    id: node.id, type: node.type, next: node.next
+  assert.ok(map.routeLengths.swift === 3, 'quick route always has 3 events');
+  assert.ok(map.routeLengths.standard >= 5 && map.routeLengths.standard <= 6, 'standard route has 5–6 events');
+  assert.ok(map.routeLengths.danger >= 7 && map.routeLengths.danger <= 8, 'danger route has 7–8 events');
+  assert.equal(map.eventCount, map.routeLengths.danger);
+  assert.equal(map.boss.type, 'boss');
+
+  const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
+    id: node.id, type: node.type, routeId: node.routeId, next: node.next
   })));
   assert.deepEqual(shape(map), shape(repeat), 'same seed creates the same map');
 
-  let current = 'start';
-  let visited = 0;
+  for (const routeId of ['swift', 'standard', 'danger']) {
+    const route = map.nodes.filter(node => node.routeId === routeId).sort((x,y) => x.layer-y.layer);
+    assert.equal(route.length, map.routeLengths[routeId], 'route length matches its metadata');
+    assert.equal(route[route.length-1].next[0], 'boss', 'each route reaches the final battle');
+    assert.ok(route.every((node,index) => index === route.length-1 || node.next.includes(route[index+1].id)), 'route has no dead ends');
+  }
+
+  let current = 'start', visited = 0;
+  const chosenRoute = map.routeLengths.danger;
   while (current !== 'boss' && visited < 9) {
     const choices = api.availableNodes(map);
     assert.ok(choices.length, 'every generated route remains reachable');
-    const node = api.selectNode(map, choices[0].id);
+    const node = api.selectNode(map, choices.find(choice => choice.routeId === 'danger')?.id || choices[0].id);
     current = node.id;
-    if (node.type !== 'boss') {
-      api.completeCurrentNode(map);
-      visited++;
-    }
+    if (node.type !== 'boss') { api.completeCurrentNode(map); visited++; }
   }
   assert.equal(current, 'boss', 'every route reaches the final battle');
-  assert.equal(visited, map.eventCount, 'exactly 3..8 events precede the boss');
+  assert.equal(visited, chosenRoute, 'danger route visits all its events');
   assert.equal(map.completed, true);
 }
 
@@ -45,4 +50,26 @@ const first = api.availableNodes(sample)[0];
 assert.throws(() => api.selectNode(sample, 'boss'), /недоступна/i);
 api.selectNode(sample, first.id);
 assert.equal(api.getNode(sample, first.id).status, 'current');
-console.log('EXPEDITION MAP PASS: 250 floors, deterministic seeds, 3–8 events, no dead ends.');
+
+// Verify real engine progression: intermediate battles pay rewards but do not clear the floor.
+const balanceDir = require('node:path').join(__dirname, '../configs/balance');
+const balance = Object.fromEntries(require('node:fs').readdirSync(balanceDir)
+  .filter(file => file.endsWith('.json'))
+  .map(file => [file.slice(0, -5), JSON.parse(require('node:fs').readFileSync(require('node:path').join(balanceDir, file), 'utf8'))]));
+const { createEngine } = require('../rpg-rework-v2.js');
+const engine = createEngine(balance, { random: () => 0.4, now: () => 1700000000000 });
+engine.createCharacter('Expedition QA', 'assassin');
+const character = engine.state.characters[0];
+const initial = engine.beginStage(character.id, 1);
+assert.ok(initial && character.run.stage, 'floor initializes before route events');
+let encounter = engine.setExpeditionEncounter(character.id, 'normal', false, false);
+let result = engine.finishEnemy(character.id, { targetIndex: 0 });
+assert.equal(result.encounterComplete, true, 'intermediate combat node completes');
+assert.equal(result.stageComplete, false, 'intermediate node does not clear the floor');
+assert.ok(character.run.stage, 'floor remains active between route events');
+encounter = engine.setExpeditionEncounter(character.id, 'elite', true, false);
+result = engine.finishEnemy(character.id, { targetIndex: 0 });
+assert.equal(result.stageComplete, true, 'final encounter completes the floor');
+assert.equal(character.run.stage, null, 'floor state closes only after final encounter');
+assert.equal(character.progress.currentStage, 2, 'floor progression advances exactly once');
+console.log('EXPEDITION MAP PASS: 250 deterministic maps, short/standard/danger routes, intermediate combat, final progression.');
