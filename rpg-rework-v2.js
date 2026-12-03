@@ -633,8 +633,8 @@
    if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
    const templates=stage.expeditionMobTemplates;
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
-   const type=finalBoss?"boss":kind==="elite"?"elite":"normal";
-   const mob={...clone(template),index:0,type,role:finalBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
+   const actualBoss=arguments.length>3?!!arguments[3]:!!finalBoss,type=actualBoss?"boss":kind==="elite"?"elite":"normal";
+   const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
    stage.expedition=true;stage.expeditionFinal=!!finalBoss;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!finalBoss;
