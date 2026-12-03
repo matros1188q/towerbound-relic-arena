@@ -4895,3 +4895,6 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-style-hint summary{cursor:pointer;color:#ffd27a}
 #tbRpg .tb-style-hint p,#tbRpg .tb-style-hint ul{margin:4px 0}
 #tbRpg .tb-style-hint ul{padding-left:14px}
+
+/* Cards changed during this battle (temporary upgrade / bonus) */
+#tbRpg .v2-card.is-battle-modded{box-shadow:0 0 0 2px #7fe0ff99,0 0 14px #7fe0ff66}

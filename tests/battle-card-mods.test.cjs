@@ -1,0 +1,23 @@
+const assert=require('assert');const fs=require('fs');const path=require('path');
+const root=path.join(__dirname,'..');
+const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+const {cards}=require('../cards-battle-mods.js');
+const expansion=require('../cards-expansion.js').cards;
+const ids=Object.keys(cards);
+assert.ok(ids.length>=8,'at least eight in-battle modification cards');
+for(const id of ids){const card=cards[id];
+ assert.equal(card.id,id);assert.equal(card.classId,'common','battle-mod cards are available to every class');
+ assert.ok(card.effects&&card.upgradedEffects&&card.description&&card.upgradedDescription,id+' has effects and descriptions');
+ assert.ok(!expansion[id],id+' does not collide with expansion cards');
+ assert.ok(['attack','defense','skill'].includes(card.type)&&['common','rare','epic'].includes(card.rarity),id+' has valid type and rarity');
+ for(const key of Object.keys({...card.effects,...card.upgradedEffects}))assert.ok(['damage','block','draw','growDamage','growBlock','buffHand','upgradeHand','damagePerCardPlayed'].includes(key),id+' uses supported effect '+key);
+}
+for(const key of ['growDamage','growBlock','buffHand','upgradeHand','damagePerCardPlayed'])assert.ok(ui.includes(key),'UI handles '+key);
+assert.match(ui,/clearBattleCardMods\(combined\)/,'battle-only card changes are cleared when a new battle starts');
+assert.match(ui,/\(card\?\.isUpgraded\|\|card\?\.battleUpgraded\)/,'temporary upgrade changes card effects');
+assert.match(ui,/\.\.\.\(window\.TowerboundBattleModCards\?\.cards\|\|\{\}\)/,'battle-mod cards are merged into the card database');
+assert.ok(html.includes('cards-battle-mods.js')&&sw.includes('cards-battle-mods.js'),'script is registered in index.html and the service worker');
+assert.ok(html.indexOf('cards-battle-mods.js')<html.indexOf('<script src="./rpg-rework-ui.js'),'cards load before the UI');
+console.log('Battle card modification test passed:',ids.length,'cards.');
