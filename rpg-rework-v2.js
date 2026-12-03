@@ -1135,6 +1135,7 @@
      make("dash",0,{block:3,draw:1},"skill"));
    }
    const shuffle=list=>{const out=list.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
+   let battleStrength=0,battleDexterity=0;
    let draw=shuffle(cards),hand=[],discard=[],exhaust=[],synergyProcs=0,energy=Math.max(1,Math.min(6,Number(character.energy)||3)),hp=Math.max(1,Math.min(maxHp(character),Number(character.run.playerHp)||maxHp(character))),block=0,turns=0,cardsPlayed=0,cardDamage=0,statusDamage=0,blockGenerated=0,nextAttackDamage=0,spellPowerBonus=0,potionsUsed=0;
    const enemies=plan.mobs.map((mob,index)=>{const value=getEnemyStats(character.id,stage,mob);return{...mob,index,hp:value.hp,maxHp:value.hp,damage:value.damage,alive:true,poison:0,bleed:0,burn:0,weak:0,vulnerable:0,guardCharges:0,turnsTaken:0,shield:0};});
    const drawCards=count=>{let drawn=0;for(let n=0;n<count;n++){if(hand.length>=10)break;if(!draw.length&&discard.length){draw=shuffle(discard);discard=[];}if(!draw.length)break;hand.push(draw.shift());drawn++;}return drawn;};
@@ -1181,7 +1182,7 @@
      const specializationCard=!!character.branch&&(card.branchId===character.branch||card.specializationId===character.branch);
      const specializationDamage=specializationCard?Math.max(0,Number(stats.specializationDamage)||0):0;
      const specializationPower=specializationCard?Math.max(0,Number(stats.specializationPower)||0):0;
-     const raw=Math.max(0,Math.round((base+classFlat+(attack?nextAttackDamage:0)+(isMagic?spellPowerBonus:0))*(1+Math.max(0,Number(stats.attack)||0)/100)*Math.max(.1,Number(stats.damageMultiplier)||1)*(1+specializationDamage)*(1+specializationPower)*classMultiplier));if(attack)nextAttackDamage=0;
+     const raw=Math.max(0,Math.round((base+classFlat+(base>0?battleStrength:0)+(attack?nextAttackDamage:0)+(isMagic?spellPowerBonus:0))*(1+Math.max(0,Number(stats.attack)||0)/100)*Math.max(.1,Number(stats.damageMultiplier)||1)*(1+specializationDamage)*(1+specializationPower)*classMultiplier));if(attack)nextAttackDamage=0;
      const type=effects.damageType||card.damageType||"physical";
      if(Number(effects.damageAll)>0){for(const enemy of alive())cardDamage+=damage(enemy,raw,type,!!effects.ignoreArmor);}
      else if(raw>0)cardDamage+=damage(target,raw,type,!!effects.ignoreArmor);
@@ -1199,7 +1200,8 @@
      for(const enemy of targets)for(const key of ["poison","bleed","burn","weak","vulnerable"])if(Number(effects[key])>0)enemy[key]=Math.max(0,Number(enemy[key])||0)+Math.floor(Number(effects[key]));
      if(Number(effects.conditionalBleed)>0&&target.poison>0)target.bleed+=Number(effects.conditionalBleed);
      if(Number(effects.stun)>0)target.stun=Math.max(Number(target.stun)||0,Number(effects.stun));
-     if(Number(effects.block)>0){const value=Math.max(0,Math.round(Number(effects.block)*(1+Math.max(0,Number(stats.defense)||0)/100)*(1+specializationPower)));block+=value;blockGenerated+=value;}
+     if(Number(effects.strength)>0)battleStrength+=Math.floor(Number(effects.strength));if(Number(effects.dexterity)>0)battleDexterity+=Math.floor(Number(effects.dexterity));
+     if(Number(effects.block)>0){const value=Math.max(0,Math.round((Number(effects.block)+battleDexterity)*(1+Math.max(0,Number(stats.defense)||0)/100)*(1+specializationPower)));block+=value;blockGenerated+=value;}
      if(Number(effects.heal)>0)hp=Math.min(maxHp(character),hp+Math.max(1,Math.round(Number(effects.heal)*(1+specializationPower))));
      if(Number(effects.energy)>0)energy=Math.min(5,energy+Math.floor(Number(effects.energy)));
      if(Number(effects.draw)>0)drawCards(effects.draw);if(effects.statuses&&typeof effects.statuses==="object")for(const enemy of targets)for(const [key,value] of Object.entries(effects.statuses))if(["poison","bleed","burn","weak","vulnerable"].includes(key)&&Number(value)>0)enemy[key]=(Number(enemy[key])||0)+Math.floor(Number(value));
