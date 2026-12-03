@@ -222,6 +222,48 @@
       "exact_asset_id": "enemy.grave-archer",
       "width": 1024,
       "height": 1024
+    },
+    {
+      "id": "elite-abyss-knight",
+      "name": "Элитный рыцарь бездны",
+      "filename": "elite-abyss-knight.png",
+      "relative_path": "assets/characters/enemies/elite-abyss-knight.png",
+      "image_format": "png",
+      "usage": "elite-gameplay",
+      "exact_asset_id": "enemy.elite-abyss-knight",
+      "mob_id": "abyss-knight",
+      "source_file": "art-inbox/01-characters/1ce15225-7162-4858-8fa7-41363266e71e.jpg",
+      "width": 384,
+      "height": 384,
+      "alpha_channel": true
+    },
+    {
+      "id": "elite-root-colossus",
+      "name": "Элитный корневой исполин",
+      "filename": "elite-root-colossus.png",
+      "relative_path": "assets/characters/enemies/elite-root-colossus.png",
+      "image_format": "png",
+      "usage": "elite-gameplay",
+      "exact_asset_id": "enemy.elite-root-colossus",
+      "mob_id": "root-colossus",
+      "source_file": "art-inbox/01-characters/70524780-ece1-4aa2-ad6b-1e1035c9a136.jpg",
+      "width": 384,
+      "height": 384,
+      "alpha_channel": true
+    },
+    {
+      "id": "elite-soul-harvester",
+      "name": "Элитный собиратель душ",
+      "filename": "elite-soul-harvester.png",
+      "relative_path": "assets/characters/enemies/elite-soul-harvester.png",
+      "image_format": "png",
+      "usage": "elite-gameplay",
+      "exact_asset_id": "enemy.elite-soul-harvester",
+      "mob_id": "soul-harvester",
+      "source_file": "art-inbox/01-characters/be7caee1-03c5-49ca-989c-bbab2c3d2063.jpg",
+      "width": 384,
+      "height": 384,
+      "alpha_channel": true
     }
   ]
 }

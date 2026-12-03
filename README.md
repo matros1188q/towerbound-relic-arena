@@ -799,3 +799,15 @@ All commits below are on `main` and form the account / gem / localization / mobi
 - At the time of this 2026-11-11 catalogue snapshot, `service-worker.js` used cache key `towerbound-v33`; that historical value was superseded by the 2026-11-17 card-art release cache `towerbound-v435` documented above.
 - `assets/*/manifest.json` files record the active formats and source paths. The UI logo remains `assets/ui/logo.jpeg`, outside the migrated art folders.
 
+
+
+## 2026-12-03 — Transparent elite enemy portraits
+
+- Removed the white studio backgrounds from three previously unclassified character images and saved 384px transparent RGBA PNG cutouts in `assets/characters/enemies/`.
+- Mapped the purple axe-wielding abyss knight, root guardian and chain-bound soul reaper to the existing `abyss-knight`, `root-colossus` and `soul-harvester` mob IDs. Dedicated art is selected only when that mob spawns as an elite; normal enemies retain their existing portraits.
+- Registered all three assets in `assets/characters/enemies/manifest.json`, added offline precache entries and bumped the service-worker cache to `towerbound-v1034`.
+- Added regression assertions for the elite-only portrait resolver, RGBA alpha channels and precache paths.
+- Source images remain in `art-inbox/01-characters/` unchanged.
+
+**Implementation branch:** `feat/tower-enemy-portrait-polish` (PR #34).
+**Verification:** `node --check` passed for all edited JavaScript files; `npm run art:check` and `npm run test:polish` passed locally. Local `npm run test:browser` could not start because this checkout has no Playwright package; GitHub browser workflows must verify the pushed commit.
