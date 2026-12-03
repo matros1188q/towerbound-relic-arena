@@ -44,6 +44,8 @@ jobs:
       - run: node --check progression-24.js
       - run: node --check endgame-systems.js
       - run: node --check rpg-rework-ui.js
+      - run: node --check tower-expedition-map.js
+      - run: node tests/expedition-map.test.cjs
       - run: node --check rpg-rework-ui.css.js
       - run: node tests/gamefeel.test.cjs
       - run: node tests/rpg-rework-v2.test.cjs
