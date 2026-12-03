@@ -28,6 +28,11 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.ok(map.fogOfWar && map.discovered.includes('start'), 'fog-of-war starts with the entrance discovered');
   assert.equal(map.discovered.length, 4, 'the entrance and three first event choices are revealed');
   assert.ok(map.nodes.every(node => node.position && node.position.x > 0 && node.position.x < 1 && node.position.y > 0 && node.position.y < 1), 'procedural nodes receive normalized, non-linear positions');
+  assert.ok(map.nodes.filter(node => node.routeId === 'swift').every(node => node.position.x >= 0.09 && node.position.x <= 0.14), 'quick route stays in the left lane with room for labels');
+  assert.ok(map.nodes.filter(node => node.routeId === 'standard').every(node => node.position.x >= 0.46 && node.position.x <= 0.54), 'standard route stays centered');
+  assert.ok(map.nodes.filter(node => node.routeId === 'danger').every(node => node.position.x >= 0.86 && node.position.x <= 0.91), 'danger route stays in the right lane with room for labels');
+  assert.ok(map.nodes.every(node => node.position.y >= 0.12 && node.position.y <= 0.88), 'event rows leave safe space for entrance and boss markers');
+
   const alternate = api.createMap(stage, seed + '-alternate');
   assert.notEqual(JSON.stringify(shape(map)), JSON.stringify(shape(alternate)), 'different seeds produce different route geometry');
 
