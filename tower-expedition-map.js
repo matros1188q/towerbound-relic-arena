@@ -58,6 +58,7 @@
     options = options || {};
     const random = randomFrom(seed == null ? "towerbound-floor-" + stage : seed);
     const longest = Math.max(7, Math.min(8, Math.floor(Number(options.eventCount) || (7 + Math.floor(random() * 2)))));
+    const bossEvery = Math.max(1, Math.floor(Number(options.bossEvery) || 10));
     const middle = Math.max(5, Math.min(6, Math.round(longest * 0.72)));
     const routes = [
       { id: "swift", label: "Быстрый путь", length: 3 },
@@ -106,7 +107,7 @@
     };
     const bossNode = {
       id: "boss", layer: longest, slot: 0, type: "boss",
-      label: stage % 10 === 0 ? "Хранитель этажа" : "Финальное сражение",
+      label: stage % bossEvery === 0 ? "Хранитель этажа" : "Финальное сражение",
       risk: 5, reward: { xp: 3, loot: 3 }, status: "locked", next: []
     };
     return {
