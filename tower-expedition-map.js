@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = 1;
+  const VERSION = 2;
   const EVENT_MIN = 3;
   const EVENT_MAX = 8;
   const NODE_TYPES = Object.freeze({
