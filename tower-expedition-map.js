@@ -105,8 +105,7 @@
     return {
       version: VERSION, stage, seed: String(seed == null ? "towerbound-floor-" + stage : seed),
       eventCount, currentNodeId: "start", completed: false,
-      start, layers, nodes, boss,
-      createdAt: Date.now()
+      start, layers, nodes, boss
     };
   }
 
