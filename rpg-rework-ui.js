@@ -791,7 +791,7 @@ function beginExpeditionBattle(plan){
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
    const laneX={swift:.22,standard:.5,danger:.78},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
-  positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
+  positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top-((window.innerHeight||800)>700?4:0)});
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
   const terrainKinds=["forest","ridge","marsh","ruins","ash"];
   const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
