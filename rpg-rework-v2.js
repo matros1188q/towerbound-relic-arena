@@ -637,7 +637,7 @@
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
-   stage.mobs=[mob];stage.count=1;stage.boss=!!finalBoss;
+   stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
    return clone(stage);
   }
