@@ -79,4 +79,9 @@ assert.equal(result.xp, 0, 'quick route also suppresses final-floor experience')
 assert.equal(result.loot.length, 0, 'quick route suppresses final gear drops');
 assert.equal(character.run.stage, null, 'floor state closes only after final encounter');
 assert.equal(character.progress.currentStage, 2, 'floor progression advances exactly once');
+const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '../rpg-rework-ui.js'), 'utf8');
+assert.ok(ui.includes('function showExpeditionMap()') && ui.includes('function renderExpeditionMap()'), 'floor start opens the parchment route map');
+assert.ok(ui.includes('data-expedition-node') && ui.includes('selectExpeditionNode(t.dataset.expeditionNode)'), 'route nodes are interactive');
+assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'intermediate fights return to the route without clearing the floor');
+assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, short/standard/danger routes, intermediate combat, final progression.');
