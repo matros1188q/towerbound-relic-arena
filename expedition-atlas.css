@@ -77,11 +77,9 @@
 .tb-expedition-fog:after{transform:translateX(9%) scale(1.12);opacity:.56;filter:blur(20px)}
 @media(max-height:700px){.tb-expedition-book header p{display:none}}
 
-/* Biome palettes keep the floor identity stable across randomized replays. */
-.tb-expedition-graph[data-biome="ashen_depths"] svg{filter:sepia(.22) saturate(1.18) hue-rotate(326deg)}
-.tb-expedition-graph[data-biome="frostbound_keep"] svg{filter:saturate(.72) hue-rotate(158deg)}
-.tb-expedition-graph[data-biome="sunken_hollows"] svg{filter:saturate(.9) hue-rotate(22deg)}
-.tb-expedition-graph[data-biome="cinder_forge"] svg{filter:sepia(.28) saturate(1.3) hue-rotate(338deg)}
-.tb-expedition-graph[data-biome="cursed_necropolis"] svg{filter:saturate(1.05) hue-rotate(276deg)}
-.tb-expedition-graph[data-biome="storm_peaks"] svg{filter:saturate(.86) hue-rotate(184deg)}
-.tb-expedition-graph[data-biome="throne_of_ashes"] svg{filter:sepia(.34) saturate(1.24) hue-rotate(318deg)}
+/* Existing five TowerBound chapters keep their own illustrated map palette. */
+.tb-expedition-graph[data-biome="chapter-1"] svg{filter:saturate(.92) hue-rotate(4deg)}
+.tb-expedition-graph[data-biome="chapter-2"] svg{filter:sepia(.28) saturate(1.24) hue-rotate(334deg)}
+.tb-expedition-graph[data-biome="chapter-3"] svg{filter:saturate(.88) hue-rotate(158deg)}
+.tb-expedition-graph[data-biome="chapter-4"] svg{filter:sepia(.25) saturate(1.3) hue-rotate(346deg)}
+.tb-expedition-graph[data-biome="chapter-5"] svg{filter:saturate(1.08) hue-rotate(268deg)}
