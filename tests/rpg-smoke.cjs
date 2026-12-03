@@ -489,7 +489,14 @@ const {chromium}=require('playwright');
    window.saveTowerboundRework();
   });
   await starterDeckConfirmForSmoke.click();
-  const battleStartDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return{runActive:c?.run?.active,stage:c?.run?.stage?.stage,stageMobs:c?.run?.stage?.mobs?.length,mapEvents:c?.run?.mapEvents,completedMapEvents:c?.run?.completedMapEvents,overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.card-reward-overlay,.tb-turn-tutorial')].map(node=>node.className),battleWrap:!!document.querySelector('.new-battle-wrap'),text:document.querySelector('#tbRpg')?.innerText.slice(0,900)};});
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:5000});
+  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   await nextNode.waitFor({state:'visible',timeout:5000});
+   await nextNode.click();
+   await page.waitForTimeout(80);
+  }
+  const battleStartDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return{runActive:c?.run?.active,stage:c?.run?.stage?.stage,stageMobs:c?.run?.stage?.mobs?.length,mapEvents:c?.run?.mapEvents,completedMapEvents:c?.run?.completedMapEvents,overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.tb-expedition-overlay,.card-reward-overlay,.tb-turn-tutorial')].map(node=>node.className),battleWrap:!!document.querySelector('.new-battle-wrap'),text:document.querySelector('#tbRpg')?.innerText.slice(0,900)};});
   console.log('BATTLE START DIAGNOSTIC',JSON.stringify(battleStartDiagnostic));
   await page.waitForSelector('.new-battle-wrap',{timeout:5000});
   const cardArtwork=await page.evaluate(async()=>{
