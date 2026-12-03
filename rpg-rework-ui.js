@@ -762,7 +762,7 @@ function beginExpeditionBattle(plan){
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
   try{
-   const run=c.run;
+   let run=c.run;
    run.expeditionMapAttempts=run.expeditionMapAttempts||{};
    let map=run.expeditionMap;
    if(map&&Number(map.stage)===Number(selectedStage)&&map.completed&&!run.stage&&Number(c.progress?.currentStage||0)>Number(selectedStage)){
@@ -777,6 +777,8 @@ function beginExpeditionBattle(plan){
      map.currentNodeId=previous?.id||"start";map.completed=false;
     }
     engine.beginStage(c.id,selectedStage);
+    // beginStage may replace the run object when it opens a fresh run; keep writes on the live object.
+    run=c.run;run.expeditionMapAttempts=run.expeditionMapAttempts||{};map=run.expeditionMap;
    }
    const attempt=Math.max(0,Number(run.expeditionMapAttempts[String(selectedStage)])||0);
    const mapSeed=String(c.id)+":"+selectedStage+":"+String(run.id||"run")+":attempt:"+attempt;
