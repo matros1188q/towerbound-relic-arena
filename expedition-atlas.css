@@ -83,3 +83,6 @@
 .tb-expedition-graph[data-biome="chapter-3"] svg{filter:saturate(.88) hue-rotate(158deg)}
 .tb-expedition-graph[data-biome="chapter-4"] svg{filter:sepia(.25) saturate(1.3) hue-rotate(346deg)}
 .tb-expedition-graph[data-biome="chapter-5"] svg{filter:saturate(1.08) hue-rotate(268deg)}
+
+/* Keep the entrance label clear of the first row of event nodes. */
+.tb-expedition-node.is-start small{display:none}
