@@ -336,7 +336,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    }
   });
   // Reproduce a legacy save whose arena snapshot survived but whose card piles were lost.
-  await page.evaluate(()=>{
+  await page.evaluate(async()=>{
    const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
    if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
    c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
