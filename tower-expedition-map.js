@@ -56,56 +56,63 @@
     stage = Math.max(1, Math.min(250, Math.floor(Number(stage) || 1)));
     options = options || {};
     const random = randomFrom(seed == null ? "towerbound-floor-" + stage : seed);
-    const eventCount = Math.max(EVENT_MIN, Math.min(EVENT_MAX,
-      Math.floor(Number(options.eventCount) || (EVENT_MIN + Math.floor(random() * (EVENT_MAX - EVENT_MIN + 1))))));
-    const layerCount = eventCount;
-    const layers = [];
+    const longest = Math.max(7, Math.min(8, Math.floor(Number(options.eventCount) || (7 + Math.floor(random() * 2)))));
+    const middle = Math.max(5, Math.min(6, Math.round(longest * 0.72)));
+    const routes = [
+      { id: "swift", label: "Быстрый путь", length: 3 },
+      { id: "standard", label: "Обычный путь", length: middle },
+      { id: "danger", label: "Опасный путь", length: longest }
+    ];
+    const layers = Array.from({ length: longest }, () => []);
     const nodes = [];
     let serial = 0;
-    let previousTypes = [];
-
-    for (let layer = 0; layer < layerCount; layer++) {
-      const remaining = layerCount - layer;
-      const width = layer === 0 || layer === layerCount - 1 ? 1 : 1 + Math.floor(random() * 3);
-      const current = [];
-      for (let slot = 0; slot < width; slot++) {
+    const routeFirst = [];
+    routes.forEach(route => {
+      let previous = null;
+      for (let layer = 0; layer < route.length; layer++) {
         const id = "n" + (++serial);
-        const type = pickWeighted(random, stage, layer, previousTypes[slot] || previousTypes[0]);
+        let type;
+        if (route.id === "swift") {
+          const safe = ["battle", "rest", "treasure", "event"];
+          type = safe[Math.floor(random() * safe.length)];
+        } else if (route.id === "danger") {
+          const risky = ["battle", "elite", "elite", "cache", "event", "treasure"];
+          type = risky[Math.floor(random() * risky.length)];
+          if (stage < 5 && type === "elite") type = "battle";
+        } else {
+          type = pickWeighted(random, stage, layer, layer ? nodes[nodes.length - 1]?.type : null);
+        }
         const def = NODE_TYPES[type];
         const node = {
-          id, layer, slot, type, label: def.label,
+          id, layer, slot: layers[layer].length, type, label: def.label,
+          routeId: route.id, routeLabel: route.label,
           risk: Math.min(5, def.risk + (stage >= 100 && type === "elite" ? 1 : 0)),
           reward: { xp: def.xp, loot: def.loot },
-          status: "locked",
-          next: []
+          status: "locked", next: []
         };
-        current.push(node);
         nodes.push(node);
+        layers[layer].push(node);
+        if (!previous) routeFirst.push(node.id);
+        else previous.next.push(node.id);
+        previous = node;
       }
-      layers.push(current);
-      previousTypes = current.map(node => node.type);
-    }
-
-    for (let layer = 0; layer < layers.length - 1; layer++) {
-      const current = layers[layer], next = layers[layer + 1];
-      current.forEach((node, index) => {
-        const primary = Math.min(next.length - 1, Math.floor((index + 0.5) * next.length / current.length));
-        node.next.push(next[primary].id);
-        if (next.length > 1 && random() > 0.42) {
-          const alternate = (primary + (random() > 0.5 ? 1 : next.length - 1)) % next.length;
-          if (!node.next.includes(next[alternate].id)) node.next.push(next[alternate].id);
-        }
-      });
-    }
-
-    const start = { id: "start", layer: -1, slot: 0, type: "start", label: "Вход", risk: 0, reward: { xp: 0, loot: 0 }, status: "cleared", next: layers[0].map(node => node.id) };
-    const boss = { id: "boss", layer: layerCount, slot: 0, type: "boss", label: stage % 10 === 0 ? "Хранитель этажа" : "Финальное сражение", risk: 5, reward: { xp: 3, loot: 3 }, status: "locked", next: [] };
-    layers[layers.length - 1].forEach(node => node.next.push("boss"));
-
+      previous.next.push("boss");
+    });
+    const startNode = {
+      id: "start", layer: -1, slot: 0, type: "start", label: "Вход",
+      risk: 0, reward: { xp: 0, loot: 0 }, status: "cleared",
+      next: routeFirst
+    };
+    const bossNode = {
+      id: "boss", layer: longest, slot: 0, type: "boss",
+      label: stage % 10 === 0 ? "Хранитель этажа" : "Финальное сражение",
+      risk: 5, reward: { xp: 3, loot: 3 }, status: "locked", next: []
+    };
     return {
       version: VERSION, stage, seed: String(seed == null ? "towerbound-floor-" + stage : seed),
-      eventCount, currentNodeId: "start", completed: false,
-      start, layers, nodes, boss
+      eventCount: longest, routeLengths: Object.fromEntries(routes.map(route => [route.id, route.length])),
+      currentNodeId: "start", completed: false,
+      start: startNode, layers, nodes, boss: bossNode
     };
   }
 
