@@ -574,9 +574,11 @@ const {chromium}=require('playwright');
   for(let turn=0;turn<7&&!won;turn++){
    const attackCard=page.locator('.v2-card.attack:not([disabled])').first();
    if(await attackCard.count()){
-    const currentHp=await page.locator('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text').innerText().catch(()=>null);
+    const currentEnemy=page.locator('.new-enemy-item[data-target="'+targetId+'"]');
+    const currentHp=await currentEnemy.locator('.new-enemy-hp-text').innerText().catch(()=>null);
+    const currentStatuses=await currentEnemy.locator('.new-enemy-statuses').innerText().catch(()=>null);
     await attackCard.click();
-    await page.waitForFunction(({targetId,currentHp})=>{const battle=document.querySelector('.new-battle-wrap'),node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text');return !battle||!node||node.textContent!==currentHp;},{targetId,currentHp},{timeout:6000});
+    await page.waitForFunction(({targetId,currentHp,currentStatuses})=>{const battle=document.querySelector('.new-battle-wrap'),enemy=document.querySelector('.new-enemy-item[data-target="'+targetId+'"]'),hp=enemy?.querySelector('.new-enemy-hp-text')?.textContent,statuses=enemy?.querySelector('.new-enemy-statuses')?.textContent;return !battle||!enemy||hp!==currentHp||statuses!==currentStatuses;},{targetId,currentHp,currentStatuses},{timeout:6000});
     won=!(await page.locator('.new-battle-wrap').count());
    }
    if(!won){
