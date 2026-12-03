@@ -1100,7 +1100,7 @@ function beginExpeditionBattle(plan){
     if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
     if(c?.run?.expeditionMap&&Number(c.run.expeditionMap.stage)===Number(selectedStage)){
      const API=window.TowerboundExpeditionMap,current=API?.getNode(c.run.expeditionMap,c.run.expeditionMap.currentNodeId);
-     if(c.run.stage&&current?.status==="current"&&["battle","elite","boss"].includes(current.type)){beginExpeditionBattle(c.run.stage);break;}
+     if(c.run.stage&&current?.status==="current"&&["battle","elite","boss"].includes(current.type)){if(restoreSavedBattle(c)){screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState)resumeEnemyTurnQueue(250);break;}beginExpeditionBattle(c.run.stage);break;}
      showExpeditionMap();break;
     }
     showExpeditionMap();break;
