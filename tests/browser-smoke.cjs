@@ -341,9 +341,15 @@ await page.locator('[data-action="bottom-progress"]').click();
    if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
    c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
    snapshot.cardState={deck:[],hand:[],discard:[],exhaustPile:[],currentEnergy:0,cardBlock:0,actorType:"player"};
-   // Synthetic two-enemy restore fixture: preserve this local snapshot instead of re-saving the private one-enemy battle during pagehide.
-   window.addEventListener("pagehide",event=>event.stopImmediatePropagation(),{capture:true,once:true});
+   // This synthetic fixture is written directly to storage. Stop lifecycle autosaves that could replace it with the private one-enemy battle state.
+   const preserveFixture=event=>event.stopImmediatePropagation();
+   document.addEventListener("visibilitychange",preserveFixture,{capture:true,once:true});
+   window.addEventListener("blur",preserveFixture,{capture:true,once:true});
+   window.addEventListener("pagehide",preserveFixture,{capture:true,once:true});
    localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
+   const persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'{}');
+   const persistedCharacter=persisted.characters?.find(item=>item.id===state.activeCharacterId);
+   if(persistedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length!==2)throw new Error('Two-enemy fixture did not persist before reload');
   });
   await page.reload();
   await page.waitForSelector('.tb-hero-roster [data-pick]',{timeout:15000});
@@ -359,7 +365,11 @@ await page.locator('[data-action="bottom-progress"]').click();
   // Keep the combat fixture alive across all three browsers: no lethal enemy damage or early poison victory.
   await page.evaluate(()=>{
    const character=window.TowerboundRework?.state?.characters?.find(item=>item.id===window.TowerboundRework.state.activeCharacterId),stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
-   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2)throw new Error('Combat fixture did not expose at least two live enemies');
+   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2){
+    let persisted=null;try{persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'null');}catch(_){}
+    const savedCharacter=persisted?.characters?.find(item=>item.id===state?.activeCharacterId);
+    throw new Error('Combat fixture did not expose two live enemies after reload: '+JSON.stringify({stageMobCount:stage?.mobs?.length,stageCount:stage?.count,snapshotEnemyCount:snapshot?.enemies?.length,activeCharacterId:state?.activeCharacterId,persistedMobCount:savedCharacter?.run?.stage?.mobs?.length,persistedEnemyCount:savedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length}));
+   }
    for(const enemy of snapshot.enemies){
     enemy.hp=100000;enemy.maxHp=Math.max(100000,Number(enemy.maxHp)||0);enemy.alive=true;enemy.dead=false;
     for(const key of Object.keys(enemy))if(/^(damage|attackDamage|damagePerHit|power|dmg)$/i.test(key)&&Number.isFinite(Number(enemy[key])))enemy[key]=0;
