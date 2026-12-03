@@ -627,15 +627,15 @@
    character.run.speed2=false;
    return clone(character.run.stage);
   }
-  function setExpeditionEncounter(characterId,kind,finalBoss){
+  function setExpeditionEncounter(characterId,kind,finalFloor,actualBoss){
    const character=getChar(characterId),stage=character.run?.stage;
    if(!stage)throw new Error("Сначала начни этаж");
    if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
    const templates=stage.expeditionMobTemplates;
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
-   const actualBoss=arguments.length>3?!!arguments[3]:!!finalBoss,type=actualBoss?"boss":kind==="elite"?"elite":"normal";
+   actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
-   stage.expedition=true;stage.expeditionFinal=!!finalBoss;
+   stage.expedition=true;stage.expeditionFinal=!!finalFloor;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!finalBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
