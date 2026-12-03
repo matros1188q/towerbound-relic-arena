@@ -28,6 +28,7 @@ for (let stage = 1; stage <= 250; stage++) {
     const route = map.nodes.filter(node => node.routeId === routeId).sort((x,y) => x.layer-y.layer);
     assert.equal(route.length, map.routeLengths[routeId], 'route length matches its metadata');
     assert.equal(route[route.length-1].next[0], 'boss', 'each route reaches the final battle');
+    if (routeId === 'swift') assert.ok(route.every(node => ['passage','rest','merchant'].includes(node.type)), 'quick route avoids combat and loot nodes');
     assert.ok(route.every((node,index) => index === route.length-1 || node.next.includes(route[index+1].id)), 'route has no dead ends');
   }
 
