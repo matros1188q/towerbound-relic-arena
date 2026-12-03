@@ -1,5 +1,5 @@
 /* Towerbound expedition atlas — full-screen dark-fantasy field map. */
-.tb-expedition-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 35%,#26302c88 0,#080d10f5 72%),#05080b;overscroll-behavior:none}
+.tb-expedition-overlay{position:fixed;inset:0;z-index:2147483000!important;pointer-events:auto;display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 35%,#26302c88 0,#080d10f5 72%),#05080b;overscroll-behavior:none}
 .tb-expedition-book{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(100%,980px);height:100%;min-height:0;overflow:hidden;border:1px solid #b38b4e55;border-radius:0;background:linear-gradient(145deg,#121c1d 0%,#0a1115 58%,#101718 100%);box-shadow:0 20px 70px #000d,inset 0 0 0 1px #e2c17b12;color:#e8dfc9}
 .tb-expedition-book header{position:relative;z-index:4;padding:9px 14px 8px;text-align:center;border-bottom:1px solid #c09a5a44;background:linear-gradient(180deg,#1d2928f5,#111a1cf2);box-shadow:0 7px 22px #0008}
 .tb-expedition-book header>small{display:block;font:800 8px/1.2 Inter,system-ui,sans-serif;letter-spacing:.24em;color:#c5a36a}
