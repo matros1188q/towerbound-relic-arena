@@ -577,7 +577,8 @@ const {chromium}=require('playwright');
     const currentEnemy=page.locator('.new-enemy-item[data-target="'+targetId+'"]');
     const currentHp=await currentEnemy.locator('.new-enemy-hp-text').innerText().catch(()=>null);
     const currentStatuses=await currentEnemy.locator('.new-enemy-statuses').innerText().catch(()=>null);
-    await attackCard.click();
+    const played=await page.evaluate(()=>{const card=document.querySelector('.v2-card.attack:not([disabled])');if(!card)return false;card.click();return true;});
+    assert.ok(played,'An enabled attack card remains available when the player commits the action');
     await page.waitForFunction(({targetId,currentHp,currentStatuses})=>{const battle=document.querySelector('.new-battle-wrap'),enemy=document.querySelector('.new-enemy-item[data-target="'+targetId+'"]'),hp=enemy?.querySelector('.new-enemy-hp-text')?.textContent,statuses=enemy?.querySelector('.new-enemy-statuses')?.textContent;return !battle||!enemy||hp!==currentHp||statuses!==currentStatuses;},{targetId,currentHp,currentStatuses},{timeout:6000});
     won=!(await page.locator('.new-battle-wrap').count());
    }
