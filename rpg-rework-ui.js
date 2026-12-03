@@ -782,7 +782,7 @@ function beginExpeditionBattle(plan){
   positions.set("start",{x:width/2,y:34});positions.set("boss",{x:width/2,y:top+map.eventCount*step});
   const lines=[];
   all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b)lines.push('<path d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'" />');}));
-  const symbols={battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
+  const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const routePrefix=node.layer===0?node.routeLabel+' · ':'';
@@ -804,7 +804,9 @@ function beginExpeditionBattle(plan){
     beginExpeditionBattle(plan);return;
    }
    let message="";
-   if(node.type==="rest"){
+   if(node.type==="passage"){
+    message="Тихий проход · без боя, опыта и добычи";
+   }else if(node.type==="rest"){
     const maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.2)));
     c.run.playerHp=after;message="Привал · восстановлено "+(after-before)+" здоровья";
    }else if(node.type==="merchant"){
