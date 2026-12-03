@@ -158,7 +158,7 @@ try {
   // Bump the actual current cache token instead of assuming an obsolete baseline.
   const serviceWorkerPath = path.join(root, 'service-worker.js');
   const serviceWorker = fs.readFileSync(serviceWorkerPath, 'utf8');
-  const cacheMatch = serviceWorker.match(/^const CACHE = 'towerbound-v(\\d+)';$/m);
+  const cacheMatch = serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m);
   if (!cacheMatch) throw new Error('Could not find the Towerbound service-worker cache version');
   const nextCacheVersion = Number(cacheMatch[1]) + 1;
   fs.writeFileSync(serviceWorkerPath, serviceWorker.replace(
