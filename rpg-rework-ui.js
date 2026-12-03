@@ -769,6 +769,14 @@ function beginExpeditionBattle(plan){
     map=API.createMap(selectedStage,String(c.id)+":"+selectedStage+":"+String(c.run.id||"run"));
     c.run.expeditionMap=map;save();
    }
+   if(!c.run.stage){
+    const current=API.getNode(map,map.currentNodeId);
+    if(current?.status==="current"&&["battle","elite","boss"].includes(current.type)){
+     current.status="locked";
+     const previous=current.layer===0?map.start:current.type==="boss"?(map.nodes.find(node=>node.routeId===map.selectedRouteId&&node.next.includes("boss"))||map.start):map.nodes.find(node=>node.routeId===current.routeId&&node.layer===current.layer-1);
+     map.currentNodeId=previous?.id||"start";map.completed=false;save();
+    }
+   }
    renderExpeditionMap();
   }catch(error){notify(error.message||"Не удалось открыть карту этажа");}
  }
