@@ -703,8 +703,9 @@ function beginStage(){
  function battleScreen(){
   const c=live(),hp=engine.maxHp(live()),arenaBackground=chapterBackgroundPath(battle.stage||selectedStage||1);
   const hpPct=Math.max(0,Math.min(100,(Number(c.run.playerHp)||0)/Math.max(1,hp)*100));
-  const currentPotionStage=Math.max(1,Number(c.progress?.currentStage)||1),lastPotionStage=c.run?.lastPotionStage;
-  const potionCooldown=lastPotionStage===null||lastPotionStage===undefined||!Number.isFinite(Number(lastPotionStage))?0:Math.max(0,5-(currentPotionStage-Number(lastPotionStage)));
+  const currentPotionStage=Math.max(1,Number(c.progress?.currentStage)||1),lastPotionStageRaw=c.run?.lastPotionStage;
+  const lastPotionStage=lastPotionStageRaw===null||lastPotionStageRaw===undefined||!Number.isFinite(Number(lastPotionStageRaw))||Number(lastPotionStageRaw)>currentPotionStage?null:Number(lastPotionStageRaw);
+  const potionCooldown=lastPotionStage===null?0:Math.max(0,5-(currentPotionStage-lastPotionStage));
   const ancientSetPieces=Math.max(0,Math.min(4,Number(battle.ancientSetPieces)||0)),ancientSetAwakened=ancientSetPieces>=2,ancientSetTierClass=ancientSetPieces>=4?"tier-4":ancientSetPieces>=3?"tier-3":ancientSetPieces>=2?"tier-2":"tier-0";
   const ancientSetNames={assassin:"Око Безмолвной Охоты",bishop:"Первый Свет",dragonkin:"Сердце Древнего Дракона",destroyer:"Кулак Прародителя",elemental:"Призма Семи Истоков",duelist:"Зеркало Последнего Выпада",shaman:"Тотем Корней Мира"};
   const ancientSetEffects={assassin:"ПЕРВАЯ АТАКА ×2",bishop:"+8 ЗДОРОВЬЯ",dragonkin:"+14 СТАРТОВОЙ БРОНИ",destroyer:"+2 УРОНА АТАК",elemental:"+2 СИЛЫ МАГИИ",duelist:"+2 БРОНИ ЗАЩИТЫ",shaman:"+1 СЛАБОСТЬ ВСЕМ ВРАГАМ"};

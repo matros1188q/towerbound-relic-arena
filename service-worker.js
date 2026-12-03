@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1031';
+const CACHE = 'towerbound-v1032';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -75,7 +75,7 @@ const SHELL = [
   './assets/icons/ghost.svg?v=1',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
-  './rpg-rework-v2.js?v=42',
+  './rpg-rework-v2.js?v=43',
   './utils.js?v=2',
   './styles.css?v=1151',
   './premium-dark-fantasy.css?v=9',
@@ -88,7 +88,7 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1008',
-  './rpg-rework-ui.js?v=1285',
+  './rpg-rework-ui.js?v=1286',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',

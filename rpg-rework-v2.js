@@ -981,7 +981,12 @@
    const character=getChar(characterId),stage=character.run.stage;
    if(!stage)throw new Error("Лечебное зелье можно использовать только во время боя");
    const currentStage=Math.max(1,Number(character.progress?.currentStage)||1);
-   const lastPotionStage=character.run.lastPotionStage;
+   let lastPotionStage=character.run.lastPotionStage;
+   // If death/checkpoint recovery moved the hero back below the saved potion floor,
+   // discard the stale cooldown marker instead of locking potions until that floor is reached again.
+   if(lastPotionStage!==null&&lastPotionStage!==undefined&&Number.isFinite(Number(lastPotionStage))&&currentStage<Number(lastPotionStage)){
+    character.run.lastPotionStage=null;lastPotionStage=null;
+   }
    if(lastPotionStage!==null&&lastPotionStage!==undefined&&Number.isFinite(Number(lastPotionStage))&&currentStage-Number(lastPotionStage)<5)throw new Error("Зелье можно использовать раз в 5 этажей. Подождите.");
    const targetIndex=stage.targetIndex??stage.enemyIndex,enemy=stage.mobs[targetIndex];
    if(enemy?.type==="boss"&&runModifiers(character).some(modifier=>modifier.boss_no_potion))throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
