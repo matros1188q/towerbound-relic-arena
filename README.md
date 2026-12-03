@@ -811,3 +811,13 @@ All commits below are on `main` and form the account / gem / localization / mobi
 
 **Implementation branch:** `feat/tower-enemy-portrait-polish` (PR #34).
 **Verification:** `node --check` passed for all edited JavaScript files; `npm run art:check` and `npm run test:polish` passed locally. Local `npm run test:browser` could not start because this checkout has no Playwright package; GitHub browser workflows must verify the pushed commit.
+
+
+### 2026-12-03 — Fix card art in the battle hand
+
+- Battle cards now resolve their image from the canonical card database by stable card ID before considering any image path stored in an older save. This prevents stale placeholder paths copied into saved deck/hand instances from overriding the real PNG artwork already used by the collection.
+- The card merchant and codex use the same resolver so battle, collection and purchase previews stay visually consistent; real saved custom artwork remains a fallback when a card is not in the active database.
+- Bumped the RPG UI asset query to v1287 and the service-worker cache to towerbound-v1035.
+- Added a regression assertion for stale placeholder paths in saved card instances.
+
+**Implementation branch:** `feat/tower-enemy-portrait-polish` (PR #34).

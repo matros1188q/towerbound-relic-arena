@@ -32,6 +32,8 @@ const expansion=require('../cards-expansion.js');
 const cards={...baseCards,...expansion.cards};
 const art=vm.runInNewContext('('+extractObject(ui,'const ART_MAPPING=Object.freeze(')+')');
 const manifest=readJson('assets/cards/art-manifest.json');
+assert.match(ui,/function cardArtPath\(card\)[\s\S]*?canonical=CARD_DATABASE\[id\][\s\S]*?placeholder/i,'battle hand and saved deck cards resolve art from the canonical card database instead of stale placeholder paths');
+assert.match(ui,/image=cardArtPath\(card\)/,'battle hand, card merchant and codex share the canonical card art resolver');
 const classes=readJson('configs/balance/classes.json').classes;
 const cardEntries=Object.entries(baseCards),expansionEntries=Object.entries(expansion.cards);
 assert.equal(manifest.total,126,'card artwork manifest declares 126 cards');
