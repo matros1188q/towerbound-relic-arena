@@ -851,7 +851,7 @@ function beginExpeditionBattle(plan){
    }
    if(last?.encounterComplete&&!last.stageComplete){
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
-    if(API&&map){API.completeCurrentNode(map);battle=null;save();render();showExpeditionMap();notify("Событие пройдено · путь открыт");return;}
+    if(API&&map){API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();showExpeditionMap();notify("Событие пройдено · путь открыт");return;}
    }
    if(last?.stageComplete){
     const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
@@ -1088,7 +1088,8 @@ function beginExpeditionBattle(plan){
     if(c?.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);break;}
     if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
     if(c?.run?.expeditionMap&&Number(c.run.expeditionMap.stage)===Number(selectedStage)){
-     if(c.run.stage){beginExpeditionBattle(c.run.stage);break;}
+     const API=window.TowerboundExpeditionMap,current=API?.getNode(c.run.expeditionMap,c.run.expeditionMap.currentNodeId);
+     if(c.run.stage&&current?.status==="current"&&["battle","elite","boss"].includes(current.type)){beginExpeditionBattle(c.run.stage);break;}
      showExpeditionMap();break;
     }
     showExpeditionMap();break;
