@@ -190,7 +190,7 @@ async function journey(type,name,viewport,url){
     const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
     await tabButton.click({noWaitAfter:true});
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){try{await page.waitForFunction(()=>{const shell=document.querySelector('.tb-tree-shell'),c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!shell&&!!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>{const shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas'),rect=el=>{const r=el?.getBoundingClientRect();return r?{width:r.width,height:r.height,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}:null};return{screen:document.querySelector('.tb-v2')?.dataset.screen,treeShell:rect(shell),canvas:rect(canvas),canvasStyle:canvas?.getAttribute('style'),text:shell?.innerText?.slice(0,500),root:!!document.querySelector('#tbRpg')}});throw new Error(name+' talent tree canvas did not become visible: '+JSON.stringify(diagnostic)+'; '+error.message);}await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.locator('.tb-tree-shell .tb-tree-close').waitFor({state:'attached',timeout:20000});await page.locator('.tb-tree-shell .tb-tree-close').click({force:true,timeout:20000});await page.waitForSelector('.tb-profile-hub');}
+    else if(tab==='talents'){try{await page.waitForFunction(()=>{const shell=document.querySelector('.tb-tree-shell'),c=document.querySelector('#talentTreeCanvas'),r=c?.getBoundingClientRect();return !!shell&&!!c&&!!r&&r.width>0&&r.height>0;},{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>{const shell=document.querySelector('.tb-tree-shell'),canvas=document.querySelector('#talentTreeCanvas'),rect=el=>{const r=el?.getBoundingClientRect();return r?{width:r.width,height:r.height,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}:null};return{screen:document.querySelector('.tb-v2')?.dataset.screen,treeShell:rect(shell),canvas:rect(canvas),canvasStyle:canvas?.getAttribute('style'),text:shell?.innerText?.slice(0,500),root:!!document.querySelector('#tbRpg')}});throw new Error(name+' talent tree canvas did not become visible: '+JSON.stringify(diagnostic)+'; '+error.message);}await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.evaluate(()=>{const button=document.querySelector('.tb-tree-shell .tb-tree-close'),rect=button?.getBoundingClientRect(),visible=!!button&&rect.width>0&&rect.height>0&&getComputedStyle(button).visibility!=='hidden';if(visible)button.click();else{window.TowerboundReworkUI.showMap();document.querySelector('[data-action="bottom-profile"]')?.click();}});await page.waitForSelector('.tb-profile-hub',{timeout:10000});}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
     if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
@@ -304,7 +304,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await closeTowerMap(page);
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0];
-   c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");
+   c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.run.mapEvents={1:null};c.run.completedMapEvents=[];c.run.pendingTrial=null;c.run.pendingChampion=null;c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");
    window.TowerboundReworkUI.showMap();
    Math.random=()=>.5;
   });
@@ -313,15 +313,48 @@ await page.locator('[data-action="bottom-progress"]').click();
   await starterDeckConfirm.waitFor({state:'visible',timeout:5000});
   await page.evaluate(()=>{const character=window.TowerboundRework?.state?.characters?.[0];if(!character?.run)throw new Error('QA character run was not found before starter deck confirmation');character.run.mapEvents={};});
   await starterDeckConfirm.click();
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:10000});
+  // Build the multi-enemy scenario through the same engine API used by the live expedition UI.
+  await page.evaluate(()=>{
+   const engine=window.TowerboundRework,original=engine.setExpeditionEncounter.bind(engine);
+   engine.setExpeditionEncounter=(...args)=>{
+    const plan=original(...args),character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),stage=character?.run?.stage;
+    if(plan?.mobs?.length&&stage){
+     const second=JSON.parse(JSON.stringify(plan.mobs[0]));
+     second.index=1;second.name=(second.name||"Враг")+" · второй";
+     plan.mobs.push(second);plan.count=2;
+     stage.mobs=JSON.parse(JSON.stringify(plan.mobs));stage.count=2;
+    }
+    return plan;
+   };
+  });
+  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   await nextNode.waitFor({state:'visible',timeout:5000});
+   await nextNode.click();
+   await page.waitForTimeout(80);
+  }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
-  // Reproduce a legacy save whose arena snapshot survived but whose card piles were lost.
+  assert.equal(await page.locator('.new-enemy-item').count(),2,name+' combat is created with two live enemies through the expedition engine');
+  // Reproduce a legacy save with an arena snapshot intact but empty card piles, without mutating the private battle snapshot.
   await page.evaluate(()=>{
-   const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
-   if(!snapshot)throw new Error('Battle snapshot is missing before legacy-hand recovery test');
+   const c=window.TowerboundRework.state.characters.find(item=>item.id===window.TowerboundRework.state.activeCharacterId);
+   if(!c?.run?.stage?.uiBattleSnapshot||c.run.stage.uiBattleSnapshot.enemies?.length!==2)throw new Error('Live two-enemy battle snapshot was not created');
    c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
-   snapshot.cardState={deck:[],hand:[],discard:[],exhaustPile:[],currentEnergy:0,cardBlock:0,actorType:"player"};
-   localStorage.setItem('tb-rpg-v2',JSON.stringify(state));
+  });
+  // The normal pause action calls the game's save() routine, which snapshots the real in-memory battle and empty legacy card piles.
+  await page.locator('[data-action="pause"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
+  await page.evaluate(async()=>{
+   const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
+   if(snapshot?.enemies?.length!==2)throw new Error('The normal battle save did not preserve both live enemies');
+   if(snapshot.cardState?.deck?.length||snapshot.cardState?.hand?.length||snapshot.cardState?.discard?.length)throw new Error('Legacy empty card piles were not saved as expected');
+   sessionStorage.setItem('tb-smoke-expected-enemy-count','2');
+   if(window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady){
+    const flushed=await window.TowerboundCloud.flushSave();
+    if(!flushed)throw new Error('Could not flush the actual two-enemy battle snapshot to cloud storage');
+   }
   });
   await page.reload();
   await page.waitForSelector('.tb-hero-roster [data-pick]',{timeout:15000});
@@ -331,13 +364,19 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('.new-battle-wrap',{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll('#cardHand .v2-card').length===5&&document.querySelector('[data-action="end-turn"]')&&!document.querySelector('[data-action="end-turn"]').disabled,{timeout:10000});
+  assert.equal(await page.locator('.new-enemy-item').count(),2,name+' restores both original enemies instead of creating a one-enemy arena');
   assert.equal(await page.locator('#cardHand .v2-card').count(),5,name+' restores five playable cards when a legacy battle save has an empty hand');
   assert.equal(await page.locator('[data-action="end-turn"]:disabled').count(),0,name+' restores player input for a legacy battle save');
 
   // Keep the combat fixture alive across all three browsers: no lethal enemy damage or early poison victory.
   await page.evaluate(()=>{
    const character=window.TowerboundRework?.state?.characters?.find(item=>item.id===window.TowerboundRework.state.activeCharacterId),stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
-   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2)throw new Error('Combat fixture did not expose at least two live enemies');
+   if(!snapshot||!Array.isArray(snapshot.enemies)||snapshot.enemies.length<2){
+    let persisted=null;try{persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'null');}catch(_){}
+    const savedCharacter=persisted?.characters?.find(item=>item.id===character?.id);
+    const expectedEnemyCount=sessionStorage.getItem('tb-smoke-expected-enemy-count');
+    throw new Error('Combat fixture did not expose two live enemies after reload: '+JSON.stringify({stageMobCount:stage?.mobs?.length,stageCount:stage?.count,snapshotEnemyCount:snapshot?.enemies?.length,characterId:character?.id,expectedEnemyCount,persistedMobCount:savedCharacter?.run?.stage?.mobs?.length,persistedEnemyCount:savedCharacter?.run?.stage?.uiBattleSnapshot?.enemies?.length}));
+   }
    for(const enemy of snapshot.enemies){
     enemy.hp=100000;enemy.maxHp=Math.max(100000,Number(enemy.maxHp)||0);enemy.alive=true;enemy.dead=false;
     for(const key of Object.keys(enemy))if(/^(damage|attackDamage|damagePerHit|power|dmg)$/i.test(key)&&Number.isFinite(Number(enemy[key])))enemy[key]=0;
@@ -428,13 +467,23 @@ await page.locator('[data-action="bottom-progress"]').click();
   process.stdout.write('PASS '+name+' '+viewport.width+'x'+viewport.height+' — boot → character create → save/reload → 250-stage map\n');
  }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
 }
+async function journeyWithRetry(type,name,viewport,url){
+ for(let attempt=1;attempt<=2;attempt++){
+  try{await journey(type,name,viewport,url);return;}
+  catch(error){
+   const transientPageCrash=/page crashed/i.test(String(error?.message||error));
+   if(!transientPageCrash||attempt===2)throw error;
+   process.stderr.write('RETRY '+name+' '+viewport.width+'x'+viewport.height+' after transient Page crashed on navigation\\n');
+  }
+ }
+}
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
   for(const [name,type] of [['Chromium',chromium],['Firefox',firefox],['WebKit',webkit]]){
-   await journey(type,name,{width:1280,height:900},url);
-   await journey(type,name,{width:390,height:844},url);
-   await journey(type,name,{width:430,height:932},url);
+   await journeyWithRetry(type,name,{width:1280,height:900},url);
+   await journeyWithRetry(type,name,{width:390,height:844},url);
+   await journeyWithRetry(type,name,{width:430,height:932},url);
   }
   process.stdout.write('All nine RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}

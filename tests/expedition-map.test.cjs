@@ -1,0 +1,89 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require.resolve('../tower-expedition-map.js'), 'utf8');
+const context = { globalThis: {}, Math, JSON, Object, String, Number };
+context.window = context.globalThis;
+vm.runInNewContext(source, context);
+const api = context.globalThis.TowerboundExpeditionMap;
+assert.ok(api, 'expedition map API is exported');
+
+for (let stage = 1; stage <= 250; stage++) {
+  const seed = 'towerbound-floor-' + stage;
+  const map = api.createMap(stage, seed);
+  const repeat = api.createMap(stage, seed);
+  assert.ok(map.routeLengths.swift === 3, 'quick route always has 3 events');
+  assert.ok(map.routeLengths.standard >= 5 && map.routeLengths.standard <= 6, 'standard route has 5–6 events');
+  assert.ok(map.routeLengths.danger >= 7 && map.routeLengths.danger <= 8, 'danger route has 7–8 events');
+  assert.equal(map.eventCount, map.routeLengths.danger);
+  assert.equal(map.boss.type, 'boss');
+
+  const shape = value => value.routes || value.layers.map(layer => layer.map(node => ({
+    id: node.id, type: node.type, routeId: node.routeId, next: node.next
+  })));
+  assert.equal(JSON.stringify(shape(map)), JSON.stringify(shape(repeat)), 'same seed creates the same map');
+
+  for (const routeId of ['swift', 'standard', 'danger']) {
+    const route = map.nodes.filter(node => node.routeId === routeId).sort((x,y) => x.layer-y.layer);
+    assert.equal(route.length, map.routeLengths[routeId], 'route length matches its metadata');
+    assert.equal(route[route.length-1].next[0], 'boss', 'each route reaches the final battle');
+    if (routeId === 'swift') assert.ok(route.every(node => ['passage','rest','merchant'].includes(node.type)), 'quick route avoids combat and loot nodes');
+    assert.ok(route.every((node,index) => index === route.length-1 || node.next.includes(route[index+1].id)), 'route has no dead ends');
+  }
+
+  let current = 'start', visited = 0;
+  const chosenRoute = map.routeLengths.danger;
+  while (current !== 'boss' && visited < 9) {
+    const choices = api.availableNodes(map);
+    assert.ok(choices.length, 'every generated route remains reachable');
+    const nextDanger = choices.find(choice => choice.routeId === 'danger') || choices.find(choice => choice.type === 'boss');
+    const node = api.selectNode(map, nextDanger.id);
+    current = node.id;
+    if (node.type !== 'boss') { api.completeCurrentNode(map); visited++; }
+  }
+  assert.equal(current, 'boss', 'every route reaches the final battle');
+  assert.equal(visited, chosenRoute, 'danger route visits all its events');
+  assert.equal(map.completed, true);
+}
+
+const sample = api.createMap(37, 'locked-route', { eventCount: 5 });
+const first = api.availableNodes(sample)[0];
+assert.throws(() => api.selectNode(sample, 'boss'), /недоступна/i);
+api.selectNode(sample, first.id);
+assert.equal(api.getNode(sample, first.id).status, 'current');
+
+// Verify real engine progression: intermediate battles pay rewards but do not clear the floor.
+const balanceDir = require('node:path').join(__dirname, '../configs/balance');
+const balance = Object.fromEntries(require('node:fs').readdirSync(balanceDir)
+  .filter(file => file.endsWith('.json'))
+  .map(file => [file.slice(0, -5), JSON.parse(require('node:fs').readFileSync(require('node:path').join(balanceDir, file), 'utf8'))]));
+const { createEngine } = require('../rpg-rework-v2.js');
+const engine = createEngine(balance, { random: () => 0.4, now: () => 1700000000000 });
+engine.createCharacter('Expedition QA', 'assassin');
+const character = engine.state.characters[0];
+const initial = engine.beginStage(character.id, 1);
+assert.ok(initial && character.run.stage, 'floor initializes before route events');
+character.run.stage.expeditionRoute = 'swift';
+let encounter = engine.setExpeditionEncounter(character.id, 'normal', false, false);
+let result = engine.finishEnemy(character.id, { targetIndex: 0 });
+assert.equal(result.xp, 0, 'quick-route intermediate fights award no experience');
+assert.equal(result.loot.length, 0, 'quick-route intermediate fights drop no gear');
+assert.equal(result.encounterComplete, true, 'intermediate combat node completes');
+assert.equal(result.stageComplete, false, 'intermediate node does not clear the floor');
+assert.ok(character.run.stage, 'floor remains active between route events');
+encounter = engine.setExpeditionEncounter(character.id, 'elite', true, false);
+result = engine.finishEnemy(character.id, { targetIndex: 0 });
+assert.equal(result.stageComplete, true, 'final encounter completes the floor');
+assert.equal(result.xp, 0, 'quick route also suppresses final-floor experience');
+assert.equal(result.loot.length, 0, 'quick route suppresses final gear drops');
+assert.equal(character.run.stage, null, 'floor state closes only after final encounter');
+assert.equal(character.progress.currentStage, 2, 'floor progression advances exactly once');
+const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '../rpg-rework-ui.js'), 'utf8');
+assert.ok(ui.includes('function showExpeditionMap()') && ui.includes('function renderExpeditionMap()'), 'floor start opens the parchment route map');
+assert.ok(ui.includes('data-expedition-node') && ui.includes('selectExpeditionNode(t.dataset.expeditionNode)'), 'route nodes are interactive');
+assert.ok(ui.includes('if(last?.encounterComplete&&!last.stageComplete)'), 'intermediate fights return to the route without clearing the floor');
+assert.ok(ui.includes('const isFinalEncounter=node.type==="boss"') && ui.includes('setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor)'), 'only the dedicated boss node marks an expedition encounter as floor-final');
+assert.ok(ui.includes('node.type==="elite"?"elite":"normal"'), 'ordinary combat nodes use normal encounters and elite nodes retain elite encounters');
+assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route persists with combat save data');
+console.log('EXPEDITION MAP PASS: 250 deterministic maps, short/standard/danger routes, intermediate combat, final progression.');

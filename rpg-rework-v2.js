@@ -627,6 +627,35 @@
    character.run.speed2=false;
    return clone(character.run.stage);
   }
+  function setExpeditionEncounter(characterId,kind,finalFloor,actualBoss){
+   const character=getChar(characterId),stage=character.run?.stage;
+   if(!stage)throw new Error("Сначала начни этаж");
+   if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
+   const templates=stage.expeditionMobTemplates;
+   const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
+   actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
+   const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
+   stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.uiBattleSnapshot;
+   stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
+   stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
+   stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
+   return clone(stage);
+  }
+  function grantExpeditionReward(characterId,kind){
+   const character=getChar(characterId),stage=Math.max(1,Number(character.run?.stage?.stage)||Number(character.progress.currentStage)||1);
+   const elite=kind==="cache"||kind==="elite",enemy={type:elite?"elite":"normal",role:"normal"};
+   const multiplier=xpMultiplier(character,stage,{speed2:false});
+   const baseXp=kind==="treasure"?Math.round(8+stage*1.2):kind==="cache"?Math.round(12+stage*1.8):Math.round(5+stage*.7);
+   const gained=awardXp(character,Math.round(baseXp*multiplier));
+   const silver=Math.max(1,Math.round(stageSilver(stage,elite?"elite":"normal")*(kind==="treasure"?1.5:kind==="cache"?1.2:.5)));
+   character.silver+=silver;
+   let loot=[];
+   if(kind==="treasure"||kind==="cache"){
+    loot=rollLoot(character,enemy,stage,false,false)||[];
+    for(const item of loot){character.bag.push(item);character.run.foundItemIds=character.run.foundItemIds||[];character.run.foundItemIds.push(item.id);if(item.type==="equipment")character.stats.items_found=(character.stats.items_found||0)+1;}
+   }
+   return{xp:gained.amount,silver,loot:clone(loot)};
+  }
   function currentEnemy(character){
    if(!character.run.stage)throw new Error("Сейчас нет активного боя");
    const stage=character.run.stage,killed=new Set(stage.killedIndices||[]);
@@ -872,10 +901,10 @@
    const potionUsed=(stageData.potionUsedTargets||[]).includes(targetIndex);
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
-   const multiplier=xpMultiplier(character,stage,{speed2:use2x});
-   const gained=awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
-   const loot=rollLoot(character,enemy,stage,firstClear,false);
-   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=dropEligibility(enemy,stage,character.heroic);
+   const multiplier=xpMultiplier(character,stage,{speed2:use2x}),quickExpedition=!!stageData.expedition&&stageData.expeditionRoute==="swift";
+   const gained=quickExpedition?{amount:0}:awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
+   const loot=quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
+   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
    const addMaterial=item=>{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);character.stats.items_found=(character.stats.items_found||0)+1;};
    if(eligibility.chisel&&random()<Math.min(1,balance.equipment.chisel_drop_chance*dropMultiplier))
     addMaterial({id:id(),type:"chisel",quantity:1,foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
@@ -909,7 +938,7 @@
     if(effect?.type==="elite_gold_multiplier"&&enemy.type==="elite")return value*Math.max(1,Number(effect.value)||1);
     return value;
    },1);
-   const silverBase=stageSilver(stage,enemy.type),firstClearStageBonus=firstClear&&stageData.killedIndices.length+1>=stageData.mobs.length?stageSilver(stage,"normal")*Math.max(0,Number(balance.economy?.silver_drop?.first_clear_stage_bonus)||0):0;
+   const silverBase=stageSilver(stage,enemy.type),firstClearStageBonus=firstClear&&(!stageData.expedition||!!stageData.expeditionFinal)&&stageData.killedIndices.length+1>=stageData.mobs.length?stageSilver(stage,"normal")*Math.max(0,Number(balance.economy?.silver_drop?.first_clear_stage_bonus)||0):0;
    const silver=Math.round((silverBase+firstClearStageBonus)*accountBonus*(silverBuff?silverBuff.multiplier:1)*rewardMultiplier*relicGoldMultiplier);
    character.silver+=silver;
    if(enemy.type==="elite"){recordDailyProgress(character.id,"elite_kills",1);recordWeeklyProgress(character,"elite_kills",1);}
@@ -918,7 +947,7 @@
    recordWeeklyProgress(character,"kills",1);
    character.resource=Math.min(character.resourceMax,character.resource+(resourceConfig.regeneration?.kill||5));
    stageData.killedIndices.push(targetIndex);
-   const done=stageData.killedIndices.length>=stageData.mobs.length;
+   const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
    const nextTarget=stageData.mobs.findIndex((item,index)=>!stageData.killedIndices.includes(index));
    stageData.enemyIndex=done?stageData.mobs.length:nextTarget;
    if(!done){
@@ -929,7 +958,7 @@
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
     const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
-    var clearAward=awardXp(character,bonus);
+    var clearAward=quickExpedition?{amount:0}:awardXp(character,bonus);
     character.progress.highestEver=Math.max(character.progress.highestEver,stage);
     character.stats.highest_stage=Math.max(character.stats.highest_stage||0,stage);
     if(character.difficulty==="hardcore")character.stats.hardcore_clears=(character.stats.hardcore_clears||0)+1;
@@ -959,7 +988,7 @@
     }
    }
    let relicChoices=[];
-   if(done&&enemy.type==="boss"){
+   if(done&&enemy.type==="boss"&&!quickExpedition){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&(!relic.classId||(relic.classId===character.classId&&relic.branchId===character.branch)));
     let relicSeed=0;
@@ -975,7 +1004,7 @@
    if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!card)return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
-   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices)};
+   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices)};
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
@@ -1777,7 +1806,7 @@
   }
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   getSkillUnlocks,skillAvailable,stagePlan,beginStage,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+   getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,
    rollLoot,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,

@@ -85,6 +85,6 @@ assert.match(ui,/profileTab==="skills"/,"the current Character hub routes the Ca
 assert.match(ui,/function showStarterDeckModal/);
 assert.match(ui,/starterDeckSelection\.length<3/);
 assert.match(ui,/data-starter-deck-confirm/);
-assert.match(ui,/starterDeckSelection=\[\];save\(\);if\(pendingSkipStage\)\{selectedStage=pendingSkipStage;beginStage\(\);\}else if\(eventTypeForStage\(c,selectedStage\)[\s\S]*?showMapEventOverlay\(\);else beginStage\(\)/,'starter-deck confirmation preserves selected-floor skips and map events before starting the stage');
+assert.match(ui,/starterDeckSelection=\[\];save\(\);if\(pendingSkipStage\)\{selectedStage=pendingSkipStage;showExpeditionMap\(\);\}else showExpeditionMap\(\)/,'starter-deck confirmation opens the selected floor expedition map');
 assert.match(worker,/^const CACHE = 'towerbound-v\d+';$/m,'service-worker cache key is versioned');
 console.log('Boss checkpoints, permanent card collection, and new-run deck draft checks passed.');

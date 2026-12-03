@@ -489,7 +489,14 @@ const {chromium}=require('playwright');
    window.saveTowerboundRework();
   });
   await starterDeckConfirmForSmoke.click();
-  const battleStartDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return{runActive:c?.run?.active,stage:c?.run?.stage?.stage,stageMobs:c?.run?.stage?.mobs?.length,mapEvents:c?.run?.mapEvents,completedMapEvents:c?.run?.completedMapEvents,overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.card-reward-overlay,.tb-turn-tutorial')].map(node=>node.className),battleWrap:!!document.querySelector('.new-battle-wrap'),text:document.querySelector('#tbRpg')?.innerText.slice(0,900)};});
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:5000});
+  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   await nextNode.waitFor({state:'visible',timeout:5000});
+   await nextNode.click();
+   await page.waitForTimeout(80);
+  }
+  const battleStartDiagnostic=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0];return{runActive:c?.run?.active,stage:c?.run?.stage?.stage,stageMobs:c?.run?.stage?.mobs?.length,mapEvents:c?.run?.mapEvents,completedMapEvents:c?.run?.completedMapEvents,overlays:[...document.querySelectorAll('.tb-starter-deck-overlay,.tb-map-event-overlay,.tb-expedition-overlay,.card-reward-overlay,.tb-turn-tutorial')].map(node=>node.className),battleWrap:!!document.querySelector('.new-battle-wrap'),text:document.querySelector('#tbRpg')?.innerText.slice(0,900)};});
   console.log('BATTLE START DIAGNOSTIC',JSON.stringify(battleStartDiagnostic));
   await page.waitForSelector('.new-battle-wrap',{timeout:5000});
   const cardArtwork=await page.evaluate(async()=>{
@@ -529,9 +536,9 @@ const {chromium}=require('playwright');
   assert.ok(enemyHitTest.ok,'enemy card must be the topmost tap target: '+JSON.stringify(enemyHitTest));
   await enemy.click();
   assert.ok(await page.locator('.new-enemy-item[data-target="'+targetId+'"]').evaluate(el=>el.classList.contains('selected')),'a real tap selects the enemy target');
-  let hpBefore=await page.locator('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text').innerText();
+  const targetBefore=await page.locator('.new-enemy-item[data-target="'+targetId+'"]').evaluate(el=>({hp:el.querySelector('.new-enemy-hp-text')?.textContent||"",barrier:[...el.querySelectorAll('.new-enemy-status')].find(node=>node.textContent.includes("Барьер"))?.textContent||""}));
   await page.locator('.v2-card.attack:not([disabled])').first().click();
-  await page.waitForFunction(({targetId,hpBefore})=>{const node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"] .new-enemy-hp-text');return node&&node.textContent!==hpBefore;},{targetId,hpBefore},{timeout:5000});
+  await page.waitForFunction(({targetId,targetBefore})=>{const node=document.querySelector('.new-enemy-item[data-target="'+targetId+'"]');if(!node)return false;const hp=node.querySelector('.new-enemy-hp-text')?.textContent||"",barrier=[...node.querySelectorAll('.new-enemy-status')].find(item=>item.textContent.includes("Барьер"))?.textContent||"";return hp!==targetBefore.hp||barrier!==targetBefore.barrier;},{targetId,targetBefore},{timeout:5000});
   assert.match(await page.locator('#energyDisplay').innerText(),/2\/3/,'playing an attack card spends one energy');
   const hpBeforeEnemyPhase=await page.evaluate(()=>window.TowerboundRework.state.characters[0].run.playerHp);
   await page.locator('#endturn').click();
