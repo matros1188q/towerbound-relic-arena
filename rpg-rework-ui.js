@@ -785,11 +785,12 @@ function beginExpeditionBattle(plan){
   const symbols={battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+pos.y+'px"><span>'+symbols[node.type]+'</span><small>'+esc(node.label)+'</small></button>';
+   const routePrefix=node.layer===0?node.routeLabel+' · ':'';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+pos.y+'px"><span>'+symbols[node.type]+'</span><small>'+esc(routePrefix+node.label)+'</small></button>';
   }).join("");
   const height=top+map.eventCount*step+110;
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Выбери дорогу. Чем опаснее события, тем ценнее добыча.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Событий до финала: '+map.eventCount+'</span><b>Финал: Хранитель этажа</b></footer></section>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Выбери дорогу. Чем опаснее события, тем ценнее добыча.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: Хранитель этажа</b></footer></section>';
   document.body.appendChild(overlay);
  }
  function selectExpeditionNode(id){
