@@ -791,13 +791,13 @@ function beginExpeditionBattle(plan){
   }).join("");
   const height=top+map.eventCount*step+110;
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Выбери дорогу. Чем опаснее события, тем ценнее добыча.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: Хранитель этажа</b></footer></section>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: Хранитель этажа</b></footer></section>';
   document.body.appendChild(overlay);
  }
  function selectExpeditionNode(id){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   try{
-   const node=API.selectNode(map,id);save();
+   const node=API.selectNode(map,id);if(node.layer===0)map.selectedRouteId=node.routeId;save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isBossFloor=Number(map.stage)%10===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
@@ -856,7 +856,7 @@ function beginExpeditionBattle(plan){
    if(last?.stageComplete){
     const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
     if(completedBossStage%10===0&&echoEntry){const bossEnemy=(battle.enemies||[]).find(enemy=>enemy?.type==="boss");c.run.pendingEchoStage=completedBossStage;c.run.pendingEchoBossName=String(bossEnemy?.name||battle.enemy?.name||"Страж Башни");}
-    resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);const offerCard=shouldOfferCardReward(completedBossStage,battle.enemies);["deck","hand","discard","exhaustPile"].forEach(pile=>{c[pile]=(c[pile]||[]).filter(card=>!card?.sabotageSource);});logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
+    resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);const offerCard=c.run.expeditionMap?.selectedRouteId!=="swift"&&shouldOfferCardReward(completedBossStage,battle.enemies);["deck","hand","discard","exhaustPile"].forEach(pile=>{c[pile]=(c[pile]||[]).filter(card=>!card?.sabotageSource);});logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
     if(offerCard)offerCardReward(c);
     if(c.run.bonusReward)showBonusRewardOverlay();
     if(relicIds.length)showRelicRewardScreen(relicIds);
