@@ -104,7 +104,8 @@
     const layers = Array.from({ length: longest }, () => []);
     const nodes = [];
     const routeFirst = [];
-    const centers = { swift: 0.18, standard: 0.5, danger: 0.82 };
+    const centers = { swift: 0.12, standard: 0.5, danger: 0.88 };
+    const laneBounds = { swift: [0.09, 0.14], standard: [0.46, 0.54], danger: [0.86, 0.91] };
     let serial = 0;
 
     routes.forEach(route => {
@@ -127,12 +128,11 @@
           type = pickWeighted(random, stage, layer, previousType);
         }
         const def = NODE_TYPES[type];
-        const wave = Math.sin((layer + 1) * 0.82 + phase) * 0.035;
-        let x = centers[route.id] + wave + (random() - 0.5) * 0.13;
-        x = Math.max(0.10, Math.min(0.90, x));
-        if (layer && Math.abs(x - previousX) < 0.018) x += x < 0.5 ? -0.035 : 0.035;
-        x = Math.max(0.10, Math.min(0.90, x));
-        const y = Math.max(0.09, Math.min(0.91, 0.105 + (layer / Math.max(1, route.length - 1)) * 0.79 + (random() - 0.5) * 0.025));
+        const wave = Math.sin((layer + 1) * 0.82 + phase) * 0.012;
+        let x = centers[route.id] + wave + (random() - 0.5) * 0.04;
+        if (layer && Math.abs(x - previousX) < 0.01) x += x < centers[route.id] ? -0.018 : 0.018;
+        x = Math.max(laneBounds[route.id][0], Math.min(laneBounds[route.id][1], x));
+        const y = Math.max(0.12, Math.min(0.88, 0.13 + (layer / Math.max(1, route.length - 1)) * 0.74 + (random() - 0.5) * 0.015));
         const node = {
           id, layer, slot: layers[layer].length, type, label: def.label,
           routeId: route.id, routeLabel: route.label,
@@ -168,14 +168,14 @@
 
     const startNode = {
       id: "start", layer: -1, slot: 0, type: "start", label: "Вход",
-      position: { x: 0.5, y: 0.045 },
+      position: { x: 0.5, y: 0.035 },
       risk: 0, reward: { xp: 0, loot: 0 }, status: "cleared",
       next: routeFirst
     };
     const bossNode = {
       id: "boss", layer: longest, slot: 0, type: "boss",
       label: stage % bossEvery === 0 ? "Хранитель этажа" : "Финальное сражение",
-      position: { x: 0.5, y: 0.955 },
+      position: { x: 0.5, y: 0.965 },
       risk: 5, reward: { xp: 3, loot: 3 }, status: "locked", next: []
     };
     return {
