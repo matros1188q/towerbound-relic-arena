@@ -764,9 +764,9 @@ function beginExpeditionBattle(plan){
   try{
    if(!c.run.stage&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))&&c.run.pendingTrial?.stage!==Number(selectedStage)&&c.run.pendingChampion?.stage!==Number(selectedStage)){showMapEventOverlay();return;}
    if(!c.run.stage)engine.beginStage(c.id,selectedStage);
-   let map=c.run.expeditionMap;
-   if(!map||map.version!==API.VERSION||Number(map.stage)!==Number(selectedStage)||map.completed){
-    map=API.createMap(selectedStage,String(c.id)+":"+selectedStage+":"+String(c.run.id||"run"));
+   let map=c.run.expeditionMap;const mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
+   if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)||map.completed){
+    map=API.createMap(selectedStage,mapSeed);
     c.run.expeditionMap=map;save();
    }
    if(!c.run.stage){
