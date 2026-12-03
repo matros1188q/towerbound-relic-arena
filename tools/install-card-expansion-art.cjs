@@ -153,7 +153,18 @@ try {
 
   updateToken(path.join(root, 'index.html'), './cards-expansion.js?v=1', './cards-expansion.js?v=2');
   updateToken(path.join(root, 'service-worker.js'), './cards-expansion.js?v=1', './cards-expansion.js?v=2');
-  updateToken(path.join(root, 'service-worker.js'), "const CACHE = 'towerbound-v1032';", "const CACHE = 'towerbound-v1033';");
+
+  // The main branch advances the PWA cache independently as features ship.
+  // Bump the actual current cache token instead of assuming an obsolete baseline.
+  const serviceWorkerPath = path.join(root, 'service-worker.js');
+  const serviceWorker = fs.readFileSync(serviceWorkerPath, 'utf8');
+  const cacheMatch = serviceWorker.match(/^const CACHE = 'towerbound-v(\\d+)';$/m);
+  if (!cacheMatch) throw new Error('Could not find the Towerbound service-worker cache version');
+  const nextCacheVersion = Number(cacheMatch[1]) + 1;
+  fs.writeFileSync(serviceWorkerPath, serviceWorker.replace(
+    cacheMatch[0],
+    "const CACHE = 'towerbound-v" + nextCacheVersion + "';"
+  ));
 
   console.log('CARD ART INSTALL PASS: ' + records.length + ' cards, ' + branchCounts.size +
     ' branches, all PNGs 128x192, zero placeholders.');
