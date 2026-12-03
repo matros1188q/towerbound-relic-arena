@@ -1286,7 +1286,7 @@ function beginExpeditionBattle(plan){
   const c=live();if(!c)return;
   document.querySelector(".tb-starter-deck-overlay")?.remove();
   const unlocked=new Set(unlockedCardIds()),rarityOrder={common:0,rare:1,epic:2,legendary:3};
-  const available=Object.values(CARD_DATABASE).filter(card=>unlocked.has(card.id)&&!["strike","defend","dash"].includes(card.id)&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable).sort((a,b)=>(rarityOrder[a.rarity]??0)-(rarityOrder[b.rarity]??0)||a.name.localeCompare(b.name,"ru"));
+  const available=Object.values(CARD_DATABASE).filter(card=>unlocked.has(card.id)&&!["strike","defend","dash"].includes(card.id)&&card.type!=="curse"&&!card.effects?.unplayable).sort((a,b)=>(rarityOrder[a.rarity]??0)-(rarityOrder[b.rarity]??0)||a.name.localeCompare(b.name,"ru"));
   const options=available.length?available.map(card=>{
    const selected=starterDeckSelection.includes(card.id),disabled=starterDeckSelection.length>=3&&!selected;
    const cost=card.costX?"X":Number(card.cost)||0,type=card.type||"skill";
