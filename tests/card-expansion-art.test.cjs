@@ -52,7 +52,7 @@ for (const [branch, count] of branchCounts) {
 }
 assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('./cards-expansion.js?v=2'));
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-const cacheVersion = serviceWorker.match(/^const CACHE = 'towerbound-v(\\d+)';$/m);
+const cacheVersion = serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m);
 assert.ok(cacheVersion && Number(cacheVersion[1]) > 0, 'Service worker must declare a numeric Towerbound cache version');
 
 console.log('CARD EXPANSION ART TEST PASS: 462/462 card images resolved, 21 branches, no placeholders.');
