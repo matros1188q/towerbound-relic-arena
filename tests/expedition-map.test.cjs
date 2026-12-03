@@ -22,6 +22,9 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.ok(map.routeLengths.danger >= 7 && map.routeLengths.danger <= 8, 'danger route has 7–8 events');
   assert.equal(map.eventCount, map.routeLengths.danger);
   assert.ok(map.biome && map.biome.id === api.getBiomeForStage(stage).id, 'biome remains tied to the floor');
+  assert.equal(map.biome.chapterId, Math.ceil(stage / 50), 'floor stays in its existing 50-stage chapter');
+  assert.ok(map.biome.background.startsWith('assets/chapters/'), 'chapter map reuses the existing chapter artwork');
+
   assert.ok(map.fogOfWar && map.discovered.includes('start'), 'fog-of-war starts with the entrance discovered');
   assert.equal(map.discovered.length, 4, 'the entrance and three first event choices are revealed');
   assert.ok(map.nodes.every(node => node.position && node.position.x > 0 && node.position.x < 1 && node.position.y > 0 && node.position.y < 1), 'procedural nodes receive normalized, non-linear positions');
@@ -55,6 +58,17 @@ for (let stage = 1; stage <= 250; stage++) {
   assert.equal(visited, chosenRoute, 'danger route visits all its events');
   assert.equal(map.completed, true);
 }
+
+assert.equal(api.getBiomeForStage(1).id, 'chapter-1');
+assert.equal(api.getBiomeForStage(50).id, 'chapter-1');
+assert.equal(api.getBiomeForStage(51).id, 'chapter-2');
+assert.equal(api.getBiomeForStage(100).id, 'chapter-2');
+assert.equal(api.getBiomeForStage(101).id, 'chapter-3');
+assert.equal(api.getBiomeForStage(150).id, 'chapter-3');
+assert.equal(api.getBiomeForStage(151).id, 'chapter-4');
+assert.equal(api.getBiomeForStage(200).id, 'chapter-4');
+assert.equal(api.getBiomeForStage(201).id, 'chapter-5');
+assert.equal(api.getBiomeForStage(250).id, 'chapter-5');
 
 const sample = api.createMap(37, 'locked-route', { eventCount: 5 });
 const first = api.availableNodes(sample)[0];
