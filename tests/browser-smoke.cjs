@@ -304,7 +304,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await closeTowerMap(page);
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0];
-   c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");
+   c.run.active=false;c.run.stage=null;c.run.campStopsUsed=[];c.run.mapEvents={1:null};c.run.completedMapEvents=[];c.run.pendingTrial=null;c.run.pendingChampion=null;c.silver=100;c.bag=c.bag.filter(item=>item.type!=="antidote");
    window.TowerboundReworkUI.showMap();
    Math.random=()=>.5;
   });
