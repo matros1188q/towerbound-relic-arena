@@ -243,7 +243,27 @@
   bloodstone:"./assets/relics/rune.png",steel_heart:"./assets/relics/heart.png",greed:CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.coin,
   assassin_blade:"./assets/relics/fang.png",scholar_lens:"./assets/relics/oracle.png",phoenix_feather:"./assets/relics/phoenix.png",
   frost_sigil:"./assets/relics/frost.png",war_drums:"./assets/relics/spark.png",mirror_shard:"./assets/relics/mirror.png",
-  arcane_prism:"./assets/relics/stormglass.png",hunter_mark:"./assets/relics/quiver.png",lucky_coin:"./assets/relics/luckycoin.png"
+  arcane_prism:"./assets/relics/stormglass.png",hunter_mark:"./assets/relics/quiver.png",lucky_coin:"./assets/relics/luckycoin.png",
+  // Ancient and specialization relics use their matching existing atlas crops.
+  ancient_destroyer_gauntlet:"./assets/relics/fang.png",
+  ancient_elemental_prism:"./assets/relics/stormglass.png",
+  ancient_duelist_mirror:"./assets/relics/mirror.png",
+  ancient_shaman_totem:"./assets/relics/ironbark.png",
+  assassin_bleed_relic:"./assets/relics/bloodpact.png",
+  assassin_poison_relic:"./assets/relics/venom.png",
+  assassin_execution_relic:"./assets/relics/soulharvest.png",
+  bishop_exorcism_relic:"./assets/relics/riftsigil.png",
+  bishop_buffs_relic:"./assets/relics/starfall.png",
+  dragonkin_ice_relic:"./assets/relics/glacier.png",
+  dragonkin_black_relic:"./assets/relics/void.png",
+  destroyer_fists_relic:"./assets/relics/fang.png",
+  elemental_darkness_relic:"./assets/relics/void.png",
+  elemental_water_relic:"./assets/relics/moon.png",
+  elemental_earth_relic:"./assets/relics/ironbark.png",
+  duelist_dual_swords_relic:"./assets/relics/multishot.png",
+  duelist_rapier_relic:"./assets/relics/swift.png",
+  shaman_spirits_relic:"./assets/relics/echo.png",
+  shaman_dark_gods_relic:"./assets/relics/plague.png"
  });
  function customRelicArtPath(item){
   const id=String(item?.id||"").toLowerCase();
