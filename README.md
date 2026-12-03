@@ -799,3 +799,12 @@ All commits below are on `main` and form the account / gem / localization / mobi
 - At the time of this 2026-11-11 catalogue snapshot, `service-worker.js` used cache key `towerbound-v33`; that historical value was superseded by the 2026-11-17 card-art release cache `towerbound-v435` documented above.
 - `assets/*/manifest.json` files record the active formats and source paths. The UI logo remains `assets/ui/logo.jpeg`, outside the migrated art folders.
 
+
+
+## 2026-12-03 — Battle hand uses canonical card artwork on mainline
+
+- Fixed the active `main` battle renderer: saved card instances could retain an old placeholder image URL, and the hand renderer preferred that stale URL over the real PNG assigned to the card definition.
+- Added one canonical artwork resolver and routed the battle hand, card merchant and codex through it. It prefers the current card database image, then the explicit artwork map, and ignores placeholder SVGs from old saves.
+- Bumped the UI asset URL to `rpg-rework-ui.js?v=1289` and the service-worker cache to `towerbound-v1036` so clients request the corrected renderer.
+- Added regression assertions for the canonical resolver and all three card renderers.
+- Existing saved decks are preserved; no character or card progress reset is required.
