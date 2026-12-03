@@ -84,6 +84,14 @@ assert.deepEqual(bossHero.run.snapshot.relics, bossHero.relics, 'the latest chec
 // Static UI wiring checks guard the client-side bridge.
 const ui = fs.readFileSync(path.join(__dirname, '../rpg-rework-ui.js'), 'utf8');
 const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
+assert.match(ui, /const EQUIPMENT_ART_VARIANTS=Object\.freeze/);
+assert.match(ui, /function equipmentArtHash\(value\)/);
+assert.match(ui, /const variant=equipmentArtHash\(id\+"\\|"+uniqueId\+"\\|"+classId\+"\\|"+branch\+"\\|"+key\+"\\|"+raritySeed\)%pool\.length/);
+assert.match(ui, /const EQUIPMENT_UNIQUE_ART=Object\.freeze/);
+assert.match(ui, /"duelist\.unique\.weapon":"01-weapons\/C01_07_rapier\.png"/);
+assert.match(ui, /"assassin\.unique\.weapon":"01-weapons\/C05_03_poison_dagger\.png"/);
+assert.match(ui, /"shaman\.unique\.weapon":"01-weapons\/C04_13_green_grimoire\.png"/);
+assert.match(ui, /const classId=String\(item\.classId\|\|uniqueId\.split\("\."\)\[0\]\|\|"\)\.toLowerCase\(\)/);
 assert.match(ui, /function syncEquipmentCards/);
 assert.match(ui, /sourceType="equipment"/);
 assert.match(ui, /function getCardDamageWithTalents/);
