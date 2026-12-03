@@ -322,6 +322,9 @@ await page.locator('[data-action="bottom-progress"]').click();
   }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
+  // Pause first so visibilitychange autosave cannot overwrite the synthetic multi-enemy fixture during reload.
+  await page.locator('[data-action="pause"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-action="pause"]')?.getAttribute('aria-label')==='Продолжить бой',{timeout:5000});
   // The expedition final encounter can be a single elite; expand this QA snapshot to two targets for multi-target combat checks.
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0],stage=c.run.stage,snapshot=stage?.uiBattleSnapshot;
