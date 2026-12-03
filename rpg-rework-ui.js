@@ -751,7 +751,73 @@ function resolveBattleObjective(c,stage){
   }
   if(battle.path?.reward)c.run.bonusReward={champion:false,risk:true,label:battle.path.label,choices:buildTrialRewardChoices(c,stage)};
  }
-function beginStage(){
+function beginExpeditionBattle(plan){
+  const c=live();if(!c||!plan)return;
+  try{
+   applyEventEncounter(c,plan);applyTeamTactics(c,plan);
+   battle={characterId:c.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
+   resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();screen="battle";save();render();
+  }catch(error){notify(error.message);console.error("[Towerbound] expedition encounter failed",error);}
+ }
+ function showExpeditionMap(){
+  const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
+  try{
+   if(!c.run.stage)engine.beginStage(c.id,selectedStage);
+   let map=c.run.expeditionMap;
+   if(!map||Number(map.stage)!==Number(selectedStage)||map.completed){
+    map=API.createMap(selectedStage,String(c.id)+":"+selectedStage+":"+String(c.run.id||"run"));
+    c.run.expeditionMap=map;save();
+   }
+   renderExpeditionMap();
+  }catch(error){notify(error.message||"Не удалось открыть карту этажа");}
+ }
+ function renderExpeditionMap(){
+  const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
+  document.querySelector(".tb-expedition-overlay")?.remove();
+  const width=560,top=92,step=92,positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const all=[map.start,...map.nodes,map.boss];
+  map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
+   const x=width*(slot+1)/(layer.length+1),y=top+index*step;positions.set(node.id,{x,y});
+  }));
+  positions.set("start",{x:width/2,y:34});positions.set("boss",{x:width/2,y:top+map.eventCount*step});
+  const lines=[];
+  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b)lines.push('<path d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'" />');}));
+  const symbols={battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
+  const buttons=all.map(node=>{
+   const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+pos.y+'px"><span>'+symbols[node.type]+'</span><small>'+esc(node.label)+'</small></button>';
+  }).join("");
+  const height=top+map.eventCount*step+110;
+  const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Выбери дорогу. Чем опаснее события, тем ценнее добыча.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div></header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Событий до финала: '+map.eventCount+'</span><b>Финал: Хранитель этажа</b></footer></section>';
+  document.body.appendChild(overlay);
+ }
+ function selectExpeditionNode(id){
+  const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
+  try{
+   const node=API.selectNode(map,id);save();
+   if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
+    if(!c.run.stage)engine.beginStage(c.id,selectedStage);
+    const plan=engine.setExpeditionEncounter(c.id,node.type,node.type==="boss");
+    renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
+    beginExpeditionBattle(plan);return;
+   }
+   let message="";
+   if(node.type==="rest"){
+    const maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.2)));
+    c.run.playerHp=after;message="Привал · восстановлено "+(after-before)+" здоровья";
+   }else if(node.type==="merchant"){
+    const price=Math.max(35,Math.round(35+Number(map.stage)*2));
+    if(Number(c.silver)>=price){c.silver-=price;c.bag.push({id:"expedition-potion-"+map.stage+"-"+Date.now(),type:"healing_potion",quantity:1,name:"Лечебное зелье"});message="Куплено лечебное зелье · −"+price+" серебра";}
+    else message="Торговец ушёл: не хватает серебра";
+   }else{
+    const reward=engine.grantExpeditionReward(c.id,node.type);
+    message=(node.type==="treasure"?"Сокровище":node.type==="cache"?"Тайник":"Случайная встреча")+" · +"+reward.xp+" опыта · +"+reward.silver+" серебра";
+   }
+   API.completeCurrentNode(map);save();renderExpeditionMap();notify(message);
+  }catch(error){notify(error.message||"Не удалось пройти эту точку");}
+ }
+ function beginStage(){
   const c=live();if(!c)return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);const appliedPath=applyPathChoice(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,appliedPath);screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
@@ -778,6 +844,10 @@ function beginStage(){
     if(enemy.tactic==="bomber"){const blast=Math.max(1,Math.round(engine.maxHp(c)*(window.TowerboundTactics?.BOMB_FRACTION||.1))),room=Math.max(0,Number(c.run.playerHp||0)-1),dealt=Math.min(blast,room);if(dealt>0){c.run.playerHp-=dealt;showPlayerDamageFlash();showFloatingText("player","-"+dealt,"#ff9b3d");logCombatEvent("Взрыв подрывника · "+dealt+" урона","#ff9b3d");}}
     if(last.relicChoices?.length)relicIds=last.relicChoices.map(item=>typeof item==="string"?item:item.id);
     if(last.stageComplete)break;
+   }
+   if(last?.encounterComplete&&!last.stageComplete){
+    const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
+    if(API&&map){API.completeCurrentNode(map);battle=null;save();render();showExpeditionMap();notify("Событие пройдено · путь открыт");return;}
    }
    if(last?.stageComplete){
     const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
@@ -1013,9 +1083,11 @@ function beginStage(){
     if(c?.run?.bonusReward){showBonusRewardOverlay();break;}
     if(c?.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);break;}
     if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
-    if(c&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))){showMapEventOverlay();break;}
-    if(c&&shouldOfferPathChoice(c)){showPathChoiceOverlay();break;}
-    beginStage();break;
+    if(c?.run?.expeditionMap&&Number(c.run.expeditionMap.stage)===Number(selectedStage)){
+     if(c.run.stage){beginExpeditionBattle(c.run.stage);break;}
+     showExpeditionMap();break;
+    }
+    showExpeditionMap();break;
    }
    case "end-turn":endPlayerTurn();break;
    case "confirm-death":try{engine.confirmDeath(live().id);battle=null;screen="map";selectedStage=live().progress.currentStage;save();render();}catch(e){notify(e.message);}break;
@@ -1226,7 +1298,7 @@ function beginStage(){
   const c=live();if(!c)return;
   prepareStarterDeck(c,starterDeckSelection);
   document.querySelector(".tb-starter-deck-overlay")?.remove();
-  starterDeckSelection=[];save();if(pendingSkipStage){selectedStage=pendingSkipStage;beginStage();}else if(eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage)))showMapEventOverlay();else beginStage();
+  starterDeckSelection=[];save();if(pendingSkipStage){selectedStage=pendingSkipStage;showExpeditionMap();}else showExpeditionMap();
  }
   function skipCardReward(){document.querySelector(".card-reward-overlay")?.remove();const c=live();if(c){c.pendingCardReward=null;save();}render();}
 
@@ -3077,11 +3149,12 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-expedition-node],[data-path-choice],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
-  const overlay=t.closest(".card-reward-overlay,.tb-starter-deck-overlay,.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay,.tb-map-event-overlay,.tb-deck-viewer-overlay,.tb-card-inspect-overlay,.tb-loot-overlay");
+  const overlay=t.closest(".tb-expedition-overlay,.card-reward-overlay,.tb-starter-deck-overlay,.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay,.tb-map-event-overlay,.tb-deck-viewer-overlay,.tb-card-inspect-overlay,.tb-loot-overlay");
   if(root.contains(t)&&!overlay)return;
   event.preventDefault();
+  if(t.dataset.expeditionNode!==undefined){selectExpeditionNode(t.dataset.expeditionNode);return;}
   if(t.dataset.deckViewerClose!==undefined){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.cardInspectClose!==undefined){document.querySelector(".tb-card-inspect-overlay")?.remove();return;}
   if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice);advancePastCompletedEvent();return;}
