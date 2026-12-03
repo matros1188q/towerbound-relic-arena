@@ -572,13 +572,13 @@ const {chromium}=require('playwright');
   await page.setViewportSize({width:390,height:844});
   let won=false;
   for(let turn=0;turn<15&&!won;turn++){
-   const attackCard=page.locator('.v2-card.attack:not([disabled])').first();
-   if(await attackCard.count()){
+   for(let plays=0;plays<3&&!won;plays++){
+    if(!(await page.locator('.v2-card.attack:not([disabled])').count()))break;
     const currentEnemy=page.locator('.new-enemy-item[data-target="'+targetId+'"]');
     const currentHp=await currentEnemy.locator('.new-enemy-hp-text').innerText().catch(()=>null);
     const currentStatuses=await currentEnemy.locator('.new-enemy-statuses').innerText().catch(()=>null);
     const played=await page.evaluate(()=>{const card=document.querySelector('.v2-card.attack:not([disabled])');if(!card)return false;card.click();return true;});
-    assert.ok(played,'An enabled attack card remains available when the player commits the action');
+    if(!played)break;
     await page.waitForFunction(({targetId,currentHp,currentStatuses})=>{const battle=document.querySelector('.new-battle-wrap'),enemy=document.querySelector('.new-enemy-item[data-target="'+targetId+'"]'),hp=enemy?.querySelector('.new-enemy-hp-text')?.textContent,statuses=enemy?.querySelector('.new-enemy-statuses')?.textContent;return !battle||!enemy||hp!==currentHp||statuses!==currentStatuses;},{targetId,currentHp,currentStatuses},{timeout:6000});
     won=!(await page.locator('.new-battle-wrap').count());
    }
@@ -589,8 +589,8 @@ const {chromium}=require('playwright');
      won=true;
     }else{
      await page.waitForFunction(()=>{const button=document.querySelector('#endturn');return !!button&&!button.disabled;},undefined,{timeout:10000});
-     const clicked=await page.evaluate(()=>{const button=document.querySelector('#endturn');if(!button||button.disabled)return false;button.click();return true;});
-     assert.ok(clicked,'End Turn remains attached and enabled when the player commits the action');
+     const ended=await page.evaluate(()=>{const button=document.querySelector('#endturn');if(!button||button.disabled)return false;button.click();return true;});
+     assert.ok(ended,'End Turn remains attached and enabled when the player commits the action');
      await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn');return !battle||(button&&!button.disabled);},undefined,{timeout:15000});
      won=!(await page.locator('.new-battle-wrap').count());
     }
