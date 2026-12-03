@@ -765,7 +765,7 @@ function beginExpeditionBattle(plan){
    if(!c.run.stage&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))&&c.run.pendingTrial?.stage!==Number(selectedStage)&&c.run.pendingChampion?.stage!==Number(selectedStage)){showMapEventOverlay();return;}
    let map=c.run.expeditionMap;let mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
    if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)||map.completed){
-    map=API.createMap(selectedStage,mapSeed);
+    map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10});
     c.run.expeditionMap=map;save();
    }
    if(!c.run.stage){
@@ -811,7 +811,7 @@ function beginExpeditionBattle(plan){
    const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
-    const isBossFloor=Number(map.stage)%10===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
+    const isBossFloor=Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
