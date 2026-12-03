@@ -763,8 +763,7 @@ function beginExpeditionBattle(plan){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
   try{
    if(!c.run.stage&&eventTypeForStage(c,selectedStage)&&!c.run.completedMapEvents?.includes(Number(selectedStage))&&c.run.pendingTrial?.stage!==Number(selectedStage)&&c.run.pendingChampion?.stage!==Number(selectedStage)){showMapEventOverlay();return;}
-   if(!c.run.stage)engine.beginStage(c.id,selectedStage);
-   let map=c.run.expeditionMap;const mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
+   let map=c.run.expeditionMap;let mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
    if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)||map.completed){
     map=API.createMap(selectedStage,mapSeed);
     c.run.expeditionMap=map;save();
@@ -774,8 +773,12 @@ function beginExpeditionBattle(plan){
     if(current?.status==="current"&&["battle","elite","boss"].includes(current.type)){
      current.status="locked";
      const previous=current.layer===0?map.start:current.type==="boss"?(map.nodes.find(node=>node.routeId===map.selectedRouteId&&node.next.includes("boss"))||map.start):map.nodes.find(node=>node.routeId===current.routeId&&node.layer===current.layer-1);
-     map.currentNodeId=previous?.id||"start";map.completed=false;save();
+     map.currentNodeId=previous?.id||"start";map.completed=false;
     }
+    engine.beginStage(c.id,selectedStage);
+    mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
+    if(map.seed!==mapSeed){map=API.createMap(selectedStage,mapSeed);c.run.expeditionMap=map;}
+    save();
    }
    renderExpeditionMap();
   }catch(error){notify(error.message||"Не удалось открыть карту этажа");}
