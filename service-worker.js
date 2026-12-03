@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1033';
+const CACHE = 'towerbound-v1035';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -88,7 +88,7 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1008',
-  './rpg-rework-ui.js?v=1286',
+  './rpg-rework-ui.js?v=1287',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',
@@ -185,6 +185,9 @@ const SHELL = [
   "./assets/characters/enemies/image_18.png",
   "./assets/characters/enemies/image_20.png",
   "./assets/characters/enemies/image.png",
+  "./assets/characters/enemies/elite-abyss-knight.png",
+  "./assets/characters/enemies/elite-root-colossus.png",
+  "./assets/characters/enemies/elite-soul-harvester.png",
   "./assets/characters/enemies/grave-archer.png",
   "./assets/characters/bosses/mirror-executioner.png",
   "./assets/characters/bosses/image_3.png",

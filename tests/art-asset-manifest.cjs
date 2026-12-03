@@ -41,6 +41,10 @@ assert.ok(uiScript.includes('chapterBackgrounds=["image_2.jpeg","image_3.jpeg","
 const sw=source['service-worker.js'];
 assert.ok(sw.includes('./assets/characters/enemies/grave-archer.png'),'Dedicated Grave Archer portrait is cached for offline play');
 assert.ok(uiScript.includes('"grave-archer":"enemies/grave-archer.png"'),'Card RPG uses the dedicated Grave Archer portrait');
+const eliteFiles=['elite-abyss-knight.png','elite-root-colossus.png','elite-soul-harvester.png'];
+for(const file of eliteFiles){const bytes=fs.readFileSync(path.join(root,'assets/characters/enemies',file));assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Elite portrait must be PNG: '+file);assert.equal(bytes.readUInt8(25),6,'Elite portrait must use RGBA with a real alpha channel: '+file);}
+assert.ok(uiScript.includes('target?.type==="elite"&&eliteMobPortraits[key]'),'Elite enemies must resolve their dedicated portrait before the normal mob portrait');
+for(const file of eliteFiles)assert.ok(sw.includes('./assets/characters/enemies/'+file),'Elite portrait must be precached: '+file);
 const css=source['assets/ui/art-sprites.css'];
 assert.ok(css.includes('.sprite-icon{')&&css.includes('../skills/image_17.png'),'Talent atlas uses the dedicated skills PNG');
 for(const name of ['talent-atk','talent-hp','talent-def','talent-agi','talent-crit','shop-potion','shop-premium','shop-refine'])assert.ok(css.includes('.'+name),'Missing sprite crop '+name);
