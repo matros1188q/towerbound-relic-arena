@@ -813,7 +813,7 @@
     const defaultArmorType=["bishop","dragonkin","elemental","shaman"].includes(character.classId)?"mantle":"heavy";
     const twoHanded=slot==="weapon"&&character.classId==="destroyer"&&character.branch==="greatsword";
     const offhandType=slot==="offhand"?((character.branch==="dual_swords"||character.branch==="fists")?"weapon":(["sword_shield","wand_shield","ice_dragon"].includes(character.branch)?"shield":"focus")):null;
-    const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+branchName+" · "+slotNames[slot],rarity,branch:character.branch||null,branchName,setId,uniqueId:options.uniqueId||null,unique:!!options.uniqueId,twoHanded,offhandType,
+    const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+branchName+" · "+slotNames[slot],rarity,classId:character.classId,branch:character.branch||null,branchId:character.branch||null,branchName,setId,uniqueId:options.uniqueId||null,unique:!!options.uniqueId,twoHanded,offhandType,
      itemLevel,slot,weaponType:slot==="weapon"?(options.weaponType||defaultWeaponType):undefined,armorType:["chest","head","legs","hands"].includes(slot)?(options.armorType||defaultArmorType):undefined,
      stats,uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run.id};
     item.cardId=item.cardId||equipmentCardId(item);
