@@ -320,41 +320,81 @@
   return relicArtFiles.potionStack;
  }
  const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/";
- const EQUIPMENT_ART_FILES=Object.freeze({
-  weapons:{
-   C01:["01-weapons/C01_01_bronze_sword.png","01-weapons/C01_03_steel_longsword.png","01-weapons/C01_09_flame_sword.png","01-weapons/C01_15_prism_sword.png","01-weapons/C01_16_ash_sword.png"],
-   C02:["01-weapons/C02_01_hand_axe.png","01-weapons/C02_05_great_axe.png","01-weapons/C02_11_flame_axe.png","01-weapons/C02_15_prism_hammer.png","01-weapons/C02_16_ash_axe.png"],
-   C03:["01-weapons/C03_02_iron_spear.png","01-weapons/C03_06_halberd.png","01-weapons/C03_10_longbow.png","01-weapons/C03_14_spirit_bow.png","01-weapons/C03_15_prism_bow.png"],
-   C04:["01-weapons/C04_01_wooden_staff.png","01-weapons/C04_02_wizard_staff.png","01-weapons/C04_04_fire_staff.png","01-weapons/C04_10_star_staff.png","01-weapons/C04_16_prism_tome.png"],
-   C05:["01-weapons/C05_01_knife.png","01-weapons/C05_02_dagger.png","01-weapons/C05_03_poison_dagger.png","01-weapons/C05_05_twin_daggers.png","01-weapons/C05_14_chakram.png"]
+ const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/";
+ const EQUIPMENT_ART_VARIANTS=Object.freeze({
+  weapon:{
+   assassin:["01-weapons/C05_01_knife.png","01-weapons/C05_02_dagger.png","01-weapons/C05_03_poison_dagger.png","01-weapons/C05_04_ceremonial_dagger.png","01-weapons/C05_05_twin_daggers.png","01-weapons/C05_14_chakram.png"],
+   destroyer_fists:["01-weapons/C02_06_smith_s_hammer.png","01-weapons/C02_07_war_hammer.png","01-weapons/C02_08_flanged_mace.png","01-weapons/C02_09_flail.png","01-weapons/C02_10_stone_maul.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png"],
+   destroyer_greatsword:["01-weapons/C01_03_steel_longsword.png","01-weapons/C01_04_knight_s_sword_with_a_cross_guard.png","01-weapons/C01_06_greatsword.png","01-weapons/C01_14_royal_sword.png","01-weapons/C01_16_ash_sword.png"],
+   duelist_rapier:["01-weapons/C01_07_rapier.png","01-weapons/C01_08_curved_single_edged_blade.png","01-weapons/C01_03_steel_longsword.png"],
+   duelist_dual:["01-weapons/C01_01_bronze_sword.png","01-weapons/C01_02_iron_sword.png","01-weapons/C01_05_scimitar.png","01-weapons/C01_09_flame_sword.png","01-weapons/C01_10_frost_sword.png","01-weapons/C01_11_thunder_sword.png","01-weapons/C01_12_holy_light_sword.png","01-weapons/C01_13_cursed_blade.png","01-weapons/C01_15_prism_sword.png"],
+   bishop:["01-weapons/C04_07_healing_staff.png","01-weapons/C04_11_red_grimoire.png","01-weapons/C04_12_blue_grimoire.png","01-weapons/C04_14_ancient_tome.png","01-weapons/C04_16_prism_tome.png"],
+   dragonkin_fire:["01-weapons/C04_04_fire_staff.png","01-weapons/C04_10_star_staff.png","01-weapons/C04_11_red_grimoire.png"],
+   dragonkin_ice:["01-weapons/C04_05_ice_staff.png","01-weapons/C04_03_crystal_staff.png","01-weapons/C04_12_blue_grimoire.png"],
+   dragonkin_black:["01-weapons/C04_08_shadow_staff.png","01-weapons/C04_15_sealed_book.png","01-weapons/C04_14_ancient_tome.png"],
+   elemental_darkness:["01-weapons/C04_08_shadow_staff.png","01-weapons/C04_15_sealed_book.png","01-weapons/C04_13_green_grimoire.png"],
+   elemental_water:["01-weapons/C04_03_crystal_staff.png","01-weapons/C04_05_ice_staff.png","01-weapons/C04_12_blue_grimoire.png"],
+   elemental_earth:["01-weapons/C04_01_wooden_staff.png","01-weapons/C04_02_wizard_staff.png","01-weapons/C04_10_star_staff.png"],
+   shaman_spirits:["01-weapons/C04_13_green_grimoire.png","01-weapons/C04_02_wizard_staff.png","01-weapons/C04_14_ancient_tome.png"],
+   shaman_dark_gods:["01-weapons/C04_15_sealed_book.png","01-weapons/C04_08_shadow_staff.png","01-weapons/C04_11_red_grimoire.png"],
+   shaman_nature:["01-weapons/C04_01_wooden_staff.png","01-weapons/C04_03_crystal_staff.png","01-weapons/C04_06_thunder_staff.png"],
+   default:["01-weapons/C01_01_bronze_sword.png","01-weapons/C01_03_steel_longsword.png","01-weapons/C01_07_rapier.png","01-weapons/C02_05_great_axe.png","01-weapons/C03_06_halberd.png","01-weapons/C04_02_wizard_staff.png"]
   },
-  head:["03-headwear/C07_01_leather_cap.png","03-headwear/C07_02_iron_helmet.png","03-headwear/C07_03_closed_knight_helmet.png","03-headwear/C07_15_dragon_helmet.png","03-headwear/C07_16_prism_circlet.png"],
-  chest:["04-armor-robes/C08_01_cloth_tunic.png","04-armor-robes/C08_03_leather_armor.png","04-armor-robes/C08_05_iron_breastplate.png","04-armor-robes/C08_13_dragon_scale_armor.png","04-armor-robes/C08_15_prism_robe.png"],
+  chest:{
+   caster:["04-armor-robes/C08_07_wizard_robe.png","04-armor-robes/C08_08_healer_s_robe.png","04-armor-robes/C08_15_prism_robe.png","04-armor-robes/C08_16_ash_armor.png","04-armor-robes/C08_14_golden_armor.png"],
+   assassin:["04-armor-robes/C08_03_leather_armor.png","04-armor-robes/C08_09_thief_garb.png","04-armor-robes/C08_10_dancer_outfit.png","04-armor-robes/C08_02_traveler_s_clothes.png"],
+   dragonkin:["04-armor-robes/C08_13_dragon_scale_armor.png","04-armor-robes/C08_11_fur_coat.png","04-armor-robes/C08_05_iron_breastplate.png","04-armor-robes/C08_16_ash_armor.png"],
+   heavy:["04-armor-robes/C08_05_iron_breastplate.png","04-armor-robes/C08_06_knight_plate_armor.png","04-armor-robes/C08_13_dragon_scale_armor.png","04-armor-robes/C08_14_golden_armor.png","04-armor-robes/C08_16_ash_armor.png"]
+  },
+  head:["03-headwear/C07_01_leather_cap.png","03-headwear/C07_02_iron_helmet.png","03-headwear/C07_03_closed_knight_helmet.png","03-headwear/C07_04_horned_helmet.png","03-headwear/C07_05_feathered_hat.png","03-headwear/C07_06_wizard_hat.png","03-headwear/C07_07_hood.png","03-headwear/C07_08_crown.png","03-headwear/C07_09_tiara.png","03-headwear/C07_10_circlet_with_a_gem.png","03-headwear/C07_11_pirate_hat.png","03-headwear/C07_12_fur_hat.png","03-headwear/C07_13_turban.png","03-headwear/C07_14_masquerade_mask.png","03-headwear/C07_15_dragon_helmet.png","03-headwear/C07_16_prism_circlet.png"],
   legs:["06-boots-cloaks-belts-gloves/C10_01_leather_boots.png","06-boots-cloaks-belts-gloves/C10_02_iron_greaves.png","06-boots-cloaks-belts-gloves/C10_03_winged_boots.png","06-boots-cloaks-belts-gloves/C10_04_snow_boots.png","06-boots-cloaks-belts-gloves/C10_05_sandals.png"],
-  hands:["06-boots-cloaks-belts-gloves/C10_11_leather_gloves.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png"],
-  amulet:["05-jewelry/C09_06_pearl_necklace.png","05-jewelry/C09_07_amulet.png","05-jewelry/C09_08_star_pendant.png","05-jewelry/C09_15_prism_pendant.png","05-jewelry/C09_15_prism_pendant.png"],
-  offhand:["02-shields/C06_01_wooden_shield.png","02-shields/C06_04_kite_shield.png","02-shields/C06_06_knight_s_shield.png","02-shields/C06_07_dragon_scale_shield.png","02-shields/C06_15_prism_shield.png"],
-  ring:["05-jewelry/C09_01_silver_ring.png","05-jewelry/C09_02_gold_ring.png","05-jewelry/C09_03_ruby_ring.png","05-jewelry/C09_04_sapphire_ring.png","05-jewelry/C09_16_ash_ring.png"],
-  belt:["06-boots-cloaks-belts-gloves/C10_09_leather_belt.png","06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png","06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png","06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png","06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png"]
+  hands:["06-boots-cloaks-belts-gloves/C10_11_leather_gloves.png","06-boots-cloaks-belts-gloves/C10_12_gauntlets.png"],
+  amulet:["05-jewelry/C09_06_pearl_necklace.png","05-jewelry/C09_07_amulet.png","05-jewelry/C09_08_star_pendant.png","05-jewelry/C09_09_bracelet.png","05-jewelry/C09_10_leather_bracer.png","05-jewelry/C09_11_gem_brooch.png","05-jewelry/C09_12_earrings.png","05-jewelry/C09_14_bell_charm.png","05-jewelry/C09_15_prism_pendant.png"],
+  offhand:["02-shields/C06_01_wooden_shield.png","02-shields/C06_02_iron_buckler.png","02-shields/C06_03_round_shield.png","02-shields/C06_04_kite_shield.png","02-shields/C06_05_tower_shield.png","02-shields/C06_06_knight_s_shield.png","02-shields/C06_07_dragon_scale_shield.png","02-shields/C06_08_flame_shield.png","02-shields/C06_09_frost_shield.png","02-shields/C06_10_spirit_shield.png","02-shields/C06_11_crystal_shield.png","02-shields/C06_12_turtle_shell_shield.png","02-shields/C06_13_golden_shield.png","02-shields/C06_14_royal_shield.png","02-shields/C06_15_prism_shield.png","02-shields/C06_16_ash_shield.png"],
+  ring:["05-jewelry/C09_01_silver_ring.png","05-jewelry/C09_02_gold_ring.png","05-jewelry/C09_03_ruby_ring.png","05-jewelry/C09_04_sapphire_ring.png","05-jewelry/C09_05_emerald_ring.png","05-jewelry/C09_16_ash_ring.png"],
+  belt:["06-boots-cloaks-belts-gloves/C10_09_leather_belt.png","06-boots-cloaks-belts-gloves/C10_10_belt_with_pouches.png"]
  });
+ const EQUIPMENT_UNIQUE_ART=Object.freeze({
+  "assassin.unique.weapon":"01-weapons/C05_03_poison_dagger.png","assassin.unique.armor":"04-armor-robes/C08_09_thief_garb.png","assassin.unique.charm":"05-jewelry/C09_11_gem_brooch.png",
+  "bishop.unique.weapon":"01-weapons/C04_07_healing_staff.png","bishop.unique.armor":"04-armor-robes/C08_08_healer_s_robe.png","bishop.unique.charm":"05-jewelry/C09_15_prism_pendant.png",
+  "dragonkin.unique.weapon":"01-weapons/C04_10_star_staff.png","dragonkin.unique.armor":"04-armor-robes/C08_13_dragon_scale_armor.png","dragonkin.unique.charm":"05-jewelry/C09_08_star_pendant.png",
+  "destroyer.unique.weapon":"01-weapons/C01_06_greatsword.png","destroyer.unique.armor":"04-armor-robes/C08_06_knight_plate_armor.png","destroyer.unique.charm":"05-jewelry/C09_03_ruby_ring.png",
+  "elemental.unique.weapon":"01-weapons/C04_03_crystal_staff.png","elemental.unique.armor":"04-armor-robes/C08_15_prism_robe.png","elemental.unique.charm":"05-jewelry/C09_07_amulet.png",
+  "duelist.unique.weapon":"01-weapons/C01_07_rapier.png","duelist.unique.armor":"04-armor-robes/C08_10_dancer_outfit.png","duelist.unique.charm":"05-jewelry/C09_02_gold_ring.png",
+  "shaman.unique.weapon":"01-weapons/C04_13_green_grimoire.png","shaman.unique.armor":"04-armor-robes/C08_11_fur_coat.png","shaman.unique.charm":"05-jewelry/C09_14_bell_charm.png"
+ });
+ function equipmentArtHash(value){
+  const text=String(value||"equipment");
+  let hash=2166136261;
+  for(let index=0;index<text.length;index++){hash^=text.charCodeAt(index);hash=Math.imul(hash,16777619);}
+  return hash>>>0;
+ }
  function equipmentArtPath(item,slot){
-  const key=String(slot||item?.slot||"").toLowerCase();
-  const artKey=key==="weapon"?"weapons":key;if(!EQUIPMENT_ART_FILES[artKey])return "";
-  const rarity=String(item?.rarity||"Обычная").toLowerCase();
-  const tier=rarity.includes("бог")||rarity.includes("god")?4:rarity.includes("леген")||rarity.includes("legend")?3:rarity.includes("эпич")||rarity.includes("epic")?2:rarity.includes("редк")||rarity.includes("rare")?1:0;
-  let path="";
+  if(!item||item.type==="cosmetic")return "";
+  const key=String(slot||item.slot||"").toLowerCase(),id=String(item.id||"");
+  const uniqueId=String(item.uniqueId||"");
+  let path=EQUIPMENT_UNIQUE_ART[uniqueId]||"";
+  if(path)return EQUIPMENT_ART_ROOT+path;
+  const classId=String(item.classId||uniqueId.split(".")[0]||"").toLowerCase();
+  const branch=String(item.branchId||item.branch||"").toLowerCase();
+  const raritySeed=String(item.rarity||"");
+  let poolKey="default",pool;
   if(key==="weapon"){
-   const classId=String(item?.classId||item?.class_id||"").toLowerCase();
-   const branchValue=item?.branchId||item?.branch_id||(typeof item?.branch==="object"?item.branch?.id:item?.branch)||"";
-   const branch=String(branchValue).toLowerCase();
-   const family=classId==="assassin"?"C05":classId==="destroyer"?"C02":classId==="duelist"?"C01":classId==="bishop"||classId==="dragonkin"||classId==="elemental"||classId==="shaman"?"C04":"C01";
-   if(/fire|огн/.test(branch))path="01-weapons/C04_04_fire_staff.png";
-   else if(/ice|frost|лед|лёд/.test(branch))path="01-weapons/C04_05_ice_staff.png";
-   else if(/dark|shadow|тьм|мрак/.test(branch))path="01-weapons/C04_08_shadow_staff.png";
-   else if(/heal|healing|исцел|свет|holy/.test(branch))path="01-weapons/C04_07_healing_staff.png";
-   else path=EQUIPMENT_ART_FILES.weapons[family][tier];
-  }else path=EQUIPMENT_ART_FILES[artKey][tier];
-  return path?EQUIPMENT_ART_ROOT+path:"";
+   if(classId==="assassin")poolKey="assassin";
+   else if(classId==="destroyer")poolKey=branch==="fists"?"destroyer_fists":"destroyer_greatsword";
+   else if(classId==="duelist")poolKey=branch==="rapier"?"duelist_rapier":"duelist_dual";
+   else if(classId==="bishop")poolKey="bishop";
+   else if(classId==="dragonkin")poolKey="dragonkin_"+(branch==="ice_dragon"?"ice":branch==="black_dragon"?"black":"fire");
+   else if(classId==="elemental")poolKey="elemental_"+(branch==="water"?"water":branch==="earth"?"earth":"darkness");
+   else if(classId==="shaman")poolKey="shaman_"+(branch==="dark_gods"?"dark_gods":branch==="nature"?"nature":"spirits");
+   pool=EQUIPMENT_ART_VARIANTS.weapon[poolKey]||EQUIPMENT_ART_VARIANTS.weapon.default;
+  }else if(key==="chest"){
+   poolKey=["bishop","elemental","shaman"].includes(classId)?"caster":classId==="assassin"?"assassin":classId==="dragonkin"?"dragonkin":"heavy";
+   pool=EQUIPMENT_ART_VARIANTS.chest[poolKey];
+  }else pool=EQUIPMENT_ART_VARIANTS[key];
+  if(!Array.isArray(pool)||!pool.length)return "";
+  const variant=equipmentArtHash(id+"|"+uniqueId+"|"+classId+"|"+branch+"|"+key+"|"+raritySeed)%pool.length;
+  return EQUIPMENT_ART_ROOT+pool[variant];
  }
  function relicIconHtml(item,slot,extraClass){
   const equipmentArt=equipmentArtPath(item,slot);
