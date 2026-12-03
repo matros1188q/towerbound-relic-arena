@@ -10,6 +10,7 @@ const SHELL = [
   './combat-objectives.js?v=1',
   './tower-expedition-map.js?v=4',
   './expedition-atlas.css?v=2',
+  './card-unlocks.js?v=1',
   './assets/cards/placeholder/assassin-attack.svg',
   './assets/cards/placeholder/assassin-defense.svg',
   './assets/cards/placeholder/assassin-power.svg',
