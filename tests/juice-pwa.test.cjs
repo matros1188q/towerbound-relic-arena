@@ -25,8 +25,8 @@ assert(sw.includes(".catch(() => Response.error())"),'missing offline assets mus
 assert(!ui.includes('TowerboundSkipFloorsOpen'), 'skip floors must use one confirmation workflow, not competing inline/global handlers');
 assert(activeCss.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'), 'skip confirmation must render above the fixed RPG root');
 assert(ui.includes('data-skip-floors-confirm')&&ui.includes('data-skip-floors-close'), 'skip confirmation exposes explicit confirm and cancel actions');
-assert(ui.includes('engine.voluntaryRestart(current.id)')&&ui.includes('selectedStage=latest.targetStage')&&ui.includes('beginStage();'), 'skip confirmation starts the computed floor through the active run engine');
-assert(ui.includes('if(pendingSkipStage){selectedStage=pendingSkipStage;beginStage();}'),'skip flow resumes the selected stage after starter deck confirmation');
+assert(ui.includes('engine.voluntaryRestart(current.id)')&&ui.includes('selectedStage=latest.targetStage')&&ui.includes('showExpeditionMap();'), 'skip confirmation opens the selected floor expedition map through the active run engine');
+assert(ui.includes('if(pendingSkipStage){selectedStage=pendingSkipStage;showExpeditionMap();}'),'skip flow resumes the selected stage through its expedition map');
 console.log('Tower skip start-flow integration checks passed');
 for (const key of ['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35','heal_50','drop_20','drop_50','drop_75','drop_100','repair_kit','silver_charm','potion_case','refine_10','refine_20','refine_guard','stone_cache','extra_socket','pity_token']) {
  assert(ui.includes('"'+key+'":ITEM_ART_BY_ID.'+key), 'shop product must use its dedicated item artwork: '+key);
