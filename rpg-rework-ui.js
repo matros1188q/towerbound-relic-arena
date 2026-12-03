@@ -798,7 +798,7 @@ function beginExpeditionBattle(plan){
    const node=API.selectNode(map,id);save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
-    const plan=engine.setExpeditionEncounter(c.id,node.type,node.type==="boss");
+    const isBossFloor=Number(map.stage)%10===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
