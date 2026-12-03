@@ -797,7 +797,7 @@ function beginExpeditionBattle(plan){
  function selectExpeditionNode(id){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   try{
-   const node=API.selectNode(map,id);if(node.layer===0)map.selectedRouteId=node.routeId;save();
+   const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isBossFloor=Number(map.stage)%10===0,plan=engine.setExpeditionEncounter(c.id,isBossFloor?"boss":"elite",true,isBossFloor);
