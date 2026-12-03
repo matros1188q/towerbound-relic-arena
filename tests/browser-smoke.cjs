@@ -313,8 +313,25 @@ await page.locator('[data-action="bottom-progress"]').click();
   await starterDeckConfirm.waitFor({state:'visible',timeout:5000});
   await page.evaluate(()=>{const character=window.TowerboundRework?.state?.characters?.[0];if(!character?.run)throw new Error('QA character run was not found before starter deck confirmation');character.run.mapEvents={};});
   await starterDeckConfirm.click();
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:10000});
+  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   await nextNode.waitFor({state:'visible',timeout:5000});
+   await nextNode.click();
+   await page.waitForTimeout(80);
+  }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
+  // The expedition final encounter can be a single elite; expand this QA snapshot to two targets for multi-target combat checks.
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0],stage=c.run.stage,snapshot=stage?.uiBattleSnapshot;
+   if(!snapshot||!Array.isArray(snapshot.enemies)||!stage.mobs?.length)throw new Error('Expedition combat snapshot is missing');
+   if(snapshot.enemies.length<2){
+    const original=snapshot.enemies[0],extra=JSON.parse(JSON.stringify(original));extra.index=1;extra.name=(extra.name||'Враг')+' · второй';
+    const mob=JSON.parse(JSON.stringify(stage.mobs[0]));mob.index=1;
+    snapshot.enemies.push(extra);stage.mobs.push(mob);stage.count=2;
+   }
+  });
   // Reproduce a legacy save whose arena snapshot survived but whose card piles were lost.
   await page.evaluate(()=>{
    const state=window.TowerboundRework.state,c=state.characters.find(item=>item.id===state.activeCharacterId),snapshot=c?.run?.stage?.uiBattleSnapshot;
