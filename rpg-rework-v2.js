@@ -901,10 +901,10 @@
    const potionUsed=(stageData.potionUsedTargets||[]).includes(targetIndex);
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
-   const multiplier=xpMultiplier(character,stage,{speed2:use2x});
-   const gained=awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
-   const loot=rollLoot(character,enemy,stage,firstClear,false);
-   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=dropEligibility(enemy,stage,character.heroic);
+   const multiplier=xpMultiplier(character,stage,{speed2:use2x}),quickExpedition=!!stageData.expedition&&stageData.expeditionRoute==="swift";
+   const gained=quickExpedition?{amount:0}:awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
+   const loot=quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
+   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
    const addMaterial=item=>{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);character.stats.items_found=(character.stats.items_found||0)+1;};
    if(eligibility.chisel&&random()<Math.min(1,balance.equipment.chisel_drop_chance*dropMultiplier))
     addMaterial({id:id(),type:"chisel",quantity:1,foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
@@ -958,7 +958,7 @@
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
     const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
-    var clearAward=awardXp(character,bonus);
+    var clearAward=quickExpedition?{amount:0}:awardXp(character,bonus);
     character.progress.highestEver=Math.max(character.progress.highestEver,stage);
     character.stats.highest_stage=Math.max(character.stats.highest_stage||0,stage);
     if(character.difficulty==="hardcore")character.stats.hardcore_clears=(character.stats.hardcore_clears||0)+1;
@@ -988,7 +988,7 @@
     }
    }
    let relicChoices=[];
-   if(done&&enemy.type==="boss"){
+   if(done&&enemy.type==="boss"&&!quickExpedition){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&(!relic.classId||(relic.classId===character.classId&&relic.branchId===character.branch)));
     let relicSeed=0;
