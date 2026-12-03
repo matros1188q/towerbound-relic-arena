@@ -13,7 +13,7 @@ for(const [name,source,re] of [
 ['status popups',fx,/tb:combat-status/],['profile idle',fx,/tb-hero-idle/],['colored hp',fx,/width>60[\s\S]*width>25/],
 ['ultimate dim overlay',fx,/tb-fx-ultimate/],['overkill bonus',core,/flags\.overkillBonus\?1\.1:1/],
 ['card element inference covers all six supported elements',ui,/function cardElement\(card,effects\)[\s\S]*\/fire\|огн\|плам\/[\s\S]*\/ice\|frost\|лёд\|лед\/[\s\S]*\/dark\|shadow\|тьм\/[\s\S]*\/lightning\|storm\|молни\/[\s\S]*\/water\|вод\/[\s\S]*\/earth\|земл\//],
-['card hand uses mapped card artwork with a safe fallback',ui,/image=card\.image\|\|CARD_ART_ROOT\+\(ART_MAPPING\[card\.id\]\|\|"strike\.png"\)/],
+['card hand uses canonical mapped artwork and rejects stale placeholder paths',ui,/function cardArtPath\(card\)[\s\S]*?canonical=CARD_DATABASE\[id\][\s\S]*?placeholder/],
 ['the active map renders its fixed snake route',ui,/tb-tower-route-lines[\s\S]*routePoints\.join\(" "\)/],
 ['completed stages advance progress and clear the active battle',core,/if\(stage>character\.progress\.currentStage-1\)character\.progress\.currentStage=stage\+1;[\s\S]*character\.run\.stage=null/],
 ['current card reward overlay is available after stage rewards',ui,/function showCardRewardScreen[\s\S]*card-reward-overlay/],

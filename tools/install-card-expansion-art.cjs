@@ -25,6 +25,14 @@ function updateToken(filePath, oldToken, newToken) {
     '; old=' + oldCount + ', new=' + newCount);
 }
 
+function bumpServiceWorkerCache(filePath) {
+  const source = fs.readFileSync(filePath, 'utf8');
+  const match = source.match(/const CACHE = 'towerbound-v(\d+)';/);
+  if (!match) throw new Error('Could not find the numeric Towerbound service-worker cache key');
+  const next = Number(match[1]) + 1;
+  fs.writeFileSync(filePath, source.replace(match[0], "const CACHE = 'towerbound-v" + next + "';"));
+}
+
 function inspectPng(buffer, label) {
   if (buffer.length < 1024 || !buffer.subarray(0, 8).equals(pngSignature)) {
     throw new Error('Invalid or too-small PNG: ' + label);
@@ -153,7 +161,7 @@ try {
 
   updateToken(path.join(root, 'index.html'), './cards-expansion.js?v=1', './cards-expansion.js?v=2');
   updateToken(path.join(root, 'service-worker.js'), './cards-expansion.js?v=1', './cards-expansion.js?v=2');
-  updateToken(path.join(root, 'service-worker.js'), "const CACHE = 'towerbound-v1032';", "const CACHE = 'towerbound-v1033';");
+  bumpServiceWorkerCache(path.join(root, 'service-worker.js'));
 
   console.log('CARD ART INSTALL PASS: ' + records.length + ' cards, ' + branchCounts.size +
     ' branches, all PNGs 128x192, zero placeholders.');
