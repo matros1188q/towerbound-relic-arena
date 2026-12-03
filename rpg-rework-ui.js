@@ -792,8 +792,22 @@ function beginExpeditionBattle(plan){
    const x=width*(slot+1)/(layer.length+1),y=top+index*step;positions.set(node.id,{x,y});
   }));
   positions.set("start",{x:width/2,y:34});positions.set("boss",{x:width/2,y:top+map.eventCount*step});
+  const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
+  const terrainKinds=["forest","ridge","marsh","ruins","ash"];
+  const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
+   const pos=positions.get(node.id),kind=terrainKinds[(seedValue+index*11+node.slot*7)%terrainKinds.length];
+   const offset=node.slot===0?-38:node.slot===1?0:38,x=Math.max(48,Math.min(width-48,pos.x+offset)),y=pos.y+25;
+   const glyphs={
+    forest:'<path class="tb-atlas-glyph" d="M-25 7l10-19 10 19h-6l8 12h-24l8-12z M13 9l8-15 8 15h-5l6 9H12l6-9z"/>',
+    ridge:'<path class="tb-atlas-glyph" d="M-38 12L-17-17 1 8 15-12 38 12 M-25 12l10-13 9 13"/>',
+    marsh:'<path class="tb-atlas-glyph" d="M-38-2c12-15 23 14 36 0s25-14 40 0 M-31 12c12-14 23 14 36 0s25-14 34 0"/>',
+    ruins:'<path class="tb-atlas-glyph" d="M-29 13V-9h9v22 M-7 13V-17h10v30 M17 13V-6h9v19 M-32-9h14 M-10-17H6 M14-6h14"/>',
+    ash:'<path class="tb-atlas-glyph" d="M-38 11l13-21 10 12 13-21 12 21 9-11 19 20 M-19 13l8-7 8 7"/>'
+   }[kind];
+   return '<g class="tb-atlas-terrain tb-atlas-'+kind+'" transform="translate('+x+' '+y+')"><path class="tb-atlas-patch" d="M-48 1C-42-18-17-25 2-18S43-16 48 2 23 24 1 19-43 22-48 1Z"/>'+glyphs+'</g>';
+  }).join("")).join("");
   const lines=[];
-  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b)lines.push('<path d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'" />');}));
+  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b){const d='M '+a.x+' '+a.y+' L '+b.x+' '+b.y;lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road" d="'+d+'"/>');}}));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
@@ -802,13 +816,13 @@ function beginExpeditionBattle(plan){
   }).join("");
   const height=top+map.eventCount*step+110;
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines.join("")+'</svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" style="height:'+height+'px"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#f2e3bf"/><stop offset="1" stop-color="#d4bd91"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><path class="tb-atlas-river" d="M28 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 520 812"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
  }
  function selectExpeditionNode(id){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   try{
-   const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}save();
+   const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}else if(node.routeId==="danger"){map.selectedRouteId="danger";if(c.run.stage)c.run.stage.expeditionRoute="danger";}save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isFinalEncounter=node.type==="boss",isBossFloor=isFinalEncounter&&Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,encounterKind=isFinalEncounter?(isBossFloor?"boss":"elite"):node.type==="elite"?"elite":"normal",plan=engine.setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor);
