@@ -112,7 +112,7 @@
  const style=document.createElement("style");
  style.id="tb-expedition-map-style";
  style.textContent=String.raw`
- .tb-expedition-overlay{position:fixed;inset:0;z-index:100500;background:rgba(5,7,9,.92);display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(8px)}
+ .tb-expedition-overlay{position:fixed;inset:0;z-index:1000005;background:rgba(5,7,9,.92);display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(8px)}
  .tb-expedition-book{width:min(760px,100%);height:min(92dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #9a7850;border-radius:9px;background:radial-gradient(ellipse at 18% 12%,#fff4d8 0,#e8d6b2 44%,#cdb58b 100%);color:#4a3524;box-shadow:0 24px 80px #000c,inset 0 0 45px #9a744333;font-family:Georgia,serif}
  .tb-expedition-book header{padding:18px 20px 12px;text-align:center;border-bottom:1px solid #9d805a88;background:linear-gradient(180deg,#fff6dfaa,#e6d2ad55)}
  .tb-expedition-book header>small{letter-spacing:.2em;font-size:10px;color:#8b6746;font-weight:700}
