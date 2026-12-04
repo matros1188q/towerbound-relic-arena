@@ -787,7 +787,7 @@ function beginExpeditionBattle(plan){
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Финал"};
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' data-label-side="'+(pos.x<width/2?"right":"left")+'" style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   const laneHeaders='<div class="tb-expedition-lanes"><span class="swift"><b>БЫСТРЫЙ</b><small>3 события</small></span><span class="standard"><b>ОБЫЧНЫЙ</b><small>'+map.routeLengths.standard+' событий</small></span><span class="danger"><b>ОПАСНЫЙ</b><small>'+map.routeLengths.danger+' событий</small></span></div>';
