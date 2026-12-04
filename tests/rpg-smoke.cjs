@@ -628,7 +628,13 @@ const {chromium}=require('playwright');
   }
   assert.ok(won,'the player can defeat the final enemy and complete the stage');
   assert.equal(await page.locator('.new-battle-wrap').count(),0,'winning the fight exits the battle screen');
-  assert.ok(await page.locator('.tb-map-screen').isVisible(),'victory returns to the current tower map');
+  assert.ok(await page.locator('.tb-expedition-overlay').isVisible(),'winning an expedition encounter returns to the full-screen route map');
+  const routeAfterVictory=await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0],map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap.getNode(map,map.currentNodeId);
+   return{currentStage:c?.progress?.currentStage,runActive:!!c?.run?.active,nodeStatus:node?.status,available:map?window.TowerboundExpeditionMap.availableNodes(map).length:0};
+  });
+  assert.equal(routeAfterVictory.nodeStatus,'cleared','the completed battle node is marked cleared');
+  assert.ok(routeAfterVictory.available>0,'the next expedition route choices are unlocked');
   const rewardDeckSize=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return(c.deck||[]).length;});
   const pendingCardReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return Array.isArray(c.pendingCardReward)&&c.pendingCardReward.length>0;});
   if(pendingCardReward){
@@ -639,7 +645,7 @@ const {chromium}=require('playwright');
   }
   const afterReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{deck:(c.deck||[]).length,currentStage:c.progress.currentStage,runActive:c.run.active};});
   assert.equal(afterReward.deck,rewardDeckSize+(pendingCardReward?1:0),'eligible card rewards are added to the deck when selected');
-  assert.equal(afterReward.currentStage,2,'winning the first tower stage advances progression to stage two');
+  assert.equal(afterReward.currentStage,1,'clearing an individual expedition encounter does not prematurely advance the tower floor');
   assert.equal(afterReward.runActive,true,'victory preserves the active run');
   assert.deepEqual(errors,[],'browser runtime must not throw uncaught errors');
   console.log('V2 RPG smoke passed: character creation, tower stage one, non-blocking guidance, enemy targeting, attack and defense cards, energy, enemy turn handoff, mobile layout, complete victory, reward selection and stage progression.');
