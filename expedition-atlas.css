@@ -40,7 +40,7 @@
 @media(prefers-reduced-motion:no-preference){.tb-expedition-node:not(:disabled):active{transform:translate(-50%,-50%) scale(.94)}}
 
 /* Mobile expedition atlas: use the complete visual viewport and keep route labels out of the path. */
-.tb-expedition-overlay{height:100vh;height:100dvh;min-height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.tb-expedition-overlay{box-sizing:border-box;height:100vh;height:100dvh;min-height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .tb-expedition-book{height:100%;min-height:0;max-height:100%;grid-template-rows:auto minmax(0,1fr) auto}
 .tb-expedition-scroll{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .tb-expedition-graph{flex:1 1 auto;height:100%;min-height:0}
