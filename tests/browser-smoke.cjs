@@ -223,7 +223,9 @@ async function journey(type,name,viewport,url){
     // The talent destination is a full-screen overlay; dispatch the delegated UI click directly
     // so mobile viewport hit-testing/scrolling cannot land on the nested profile-card content.
     if(tab==='talents'){
-     await tabButton.evaluate(button=>button.click());
+     // The profile card's real click path is covered by rpg-smoke.cjs; use the public
+     // navigation entry point here to isolate the cross-engine tree render/layout check.
+     await page.evaluate(value=>window.TowerboundReworkUI.openProfileTab(value),tab);
      await page.locator('.tb-tree-shell').waitFor({state:'attached',timeout:15000});
      await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});
     }else await tabButton.evaluate(button=>button.click());
