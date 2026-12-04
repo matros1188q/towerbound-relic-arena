@@ -3193,6 +3193,21 @@ function profileRelicShopMarkup(c){
  }
  document.addEventListener("click",handleOverlayClick);
 
+ // Profile destinations are switched in capture phase so nested profile cards remain
+ // reliable on touch browsers and cannot be swallowed by other delegated overlays.
+ root.addEventListener("click",event=>{
+  const tab=event.target?.closest?.(".tb-profile-hub [data-tab]");
+  if(!tab||!root.contains(tab))return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(tab.dataset.tab!=="stats")pendingBranchId=null;
+  profileTab=tab.dataset.tab;
+  statsOverlayOpen=tab.dataset.tab==="stats";
+  screen="profile";
+  render();
+  if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);
+ },true);
+
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("input",event=>{const field=event.target;if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
