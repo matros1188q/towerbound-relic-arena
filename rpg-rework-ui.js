@@ -449,6 +449,15 @@
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
+  if(screen==="profile"&&profileTab==="talents"){
+   const viewport=root.querySelector(".tb-tree-shell .tb-tree-viewport");
+   if(viewport&&!viewport.querySelector("#talentTreeCanvas")){
+    const canvas=document.createElement("canvas");
+    canvas.id="talentTreeCanvas";
+    canvas.setAttribute("aria-label","Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами");
+    viewport.appendChild(canvas);
+   }
+  }
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
