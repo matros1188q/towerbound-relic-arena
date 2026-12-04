@@ -1,0 +1,138 @@
+/* Towerbound UI pass 5 — inventory, equipment and merchant consistency.
+   Presentation only: preserve every item id, data-action and existing event handler. */
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-item-grid),
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-bag-items),
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-equipment-screen),
+#tbRpg .tb-shop-panel {
+  color: #eee8dc;
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-item-grid,
+#tbRpg .tb-v2 .tb-profile-content .tb-bag-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(112px,1fr));
+  align-items: stretch;
+  gap: 9px;
+  min-width: 0;
+}
+#tbRpg .tb-v2 .tb-profile-content .tb-bag-item,
+#tbRpg .tb-v2 .tb-profile-content .tb-item-grid > *,
+#tbRpg .tb-shop-panel .tb-shop-content article,
+#tbRpg .tb-shop-panel .tb-shop-content .tb-product,
+#tbRpg .tb-shop-panel .tb-shop-content .tb-shop-product {
+  min-width: 0;
+  border: 1px solid rgba(190,157,98,.32);
+  border-radius: 10px;
+  background: linear-gradient(155deg,rgba(39,46,37,.96),rgba(10,16,14,.98));
+  box-shadow: inset 0 1px rgba(255,255,255,.045),0 8px 18px rgba(0,0,0,.24);
+}
+#tbRpg .tb-v2 .tb-bag-item-art,
+#tbRpg .tb-v2 .tb-product-icon,
+#tbRpg .tb-v2 .tb-gear-slot-art,
+#tbRpg .tb-v2 .tb-paper-slot-art,
+#tbRpg .tb-shop-panel .tb-shop-item-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-width: 0;
+  background: radial-gradient(ellipse,rgba(181,142,72,.19),rgba(5,10,9,.5) 74%);
+}
+#tbRpg .tb-v2 .tb-bag-item-art img,
+#tbRpg .tb-v2 .tb-product-icon img,
+#tbRpg .tb-v2 .tb-gear-slot-art img,
+#tbRpg .tb-v2 .tb-paper-slot-art img,
+#tbRpg .tb-shop-panel .tb-shop-item-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  image-rendering: auto;
+}
+#tbRpg .tb-v2 .tb-bag-item-name,
+#tbRpg .tb-v2 .tb-shop-item-title,
+#tbRpg .tb-v2 .tb-paper-slot > b {
+  min-width: 0;
+  color: #f0dfbd;
+  overflow-wrap: anywhere;
+}
+#tbRpg .tb-v2 .tb-equipment-screen,
+#tbRpg .tb-v2 .tb-item-grid,
+#tbRpg .tb-v2 .tb-bag-items,
+#tbRpg .tb-shop-panel,
+#tbRpg .tb-shop-content {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#tbRpg .tb-shop-panel {
+  width: min(96vw,760px);
+  max-height: min(94dvh,980px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(12px,env(safe-area-inset-bottom));
+}
+#tbRpg .tb-shop-panel .tb-shop-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr));
+  gap: 10px;
+  padding: 12px;
+}
+#tbRpg .tb-shop-panel .tb-shop-content article,
+#tbRpg .tb-shop-panel .tb-shop-content .tb-product,
+#tbRpg .tb-shop-panel .tb-shop-content .tb-shop-product {
+  overflow: hidden;
+}
+#tbRpg .tb-v2 .tb-paper-doll-grid {
+  grid-template-rows: repeat(5,clamp(72px,9vw,88px));
+}
+@media(max-width:600px) {
+  #tbRpg .tb-v2 .tb-profile-content .tb-item-grid,
+  #tbRpg .tb-v2 .tb-profile-content .tb-bag-items {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 7px;
+  }
+  #tbRpg .tb-v2 .tb-profile-content .tb-bag-item {
+    padding: 7px !important;
+  }
+  #tbRpg .tb-shop-panel {
+    width: calc(100vw - 12px);
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 6px auto;
+    border-radius: 12px !important;
+  }
+  #tbRpg .tb-shop-panel .tb-shop-content {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 7px;
+    padding: 8px;
+  }
+  #tbRpg .tb-v2 .tb-equipment-screen {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+}
+@media(max-width:380px) {
+  #tbRpg .tb-v2 .tb-profile-content .tb-item-grid,
+  #tbRpg .tb-v2 .tb-profile-content .tb-bag-items {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #tbRpg .tb-shop-panel .tb-shop-content {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #tbRpg .tb-v2 .tb-paper-doll-grid {
+    grid-template-columns: minmax(0,1fr) minmax(82px,.88fr) minmax(0,1fr) !important;
+    gap: 4px !important;
+    padding: 5px !important;
+  }
+  #tbRpg .tb-v2 .tb-paper-doll-grid > .tb-paper-slot {
+    padding: 4px 2px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #tbRpg .tb-v2 .tb-bag-item,
+  #tbRpg .tb-v2 .tb-item-grid > *,
+  #tbRpg .tb-shop-panel .tb-shop-content > * {
+    transition: none !important;
+  }
+}
