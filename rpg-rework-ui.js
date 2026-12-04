@@ -450,12 +450,16 @@
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
   if(screen==="profile"&&profileTab==="talents"){
-   const viewport=root.querySelector(".tb-tree-shell .tb-tree-viewport");
-   if(viewport&&!viewport.querySelector("#talentTreeCanvas")){
-    const canvas=document.createElement("canvas");
-    canvas.id="talentTreeCanvas";
-    canvas.setAttribute("aria-label","Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами");
-    viewport.appendChild(canvas);
+   const shell=root.querySelector(".tb-tree-shell");
+   if(shell){
+    let viewport=shell.querySelector(".tb-tree-viewport");
+    if(!viewport){viewport=document.createElement("div");viewport.className="tb-tree-viewport";shell.appendChild(viewport);}
+    if(!viewport.querySelector("#talentTreeCanvas")){
+     const canvas=document.createElement("canvas");
+     canvas.id="talentTreeCanvas";
+     canvas.setAttribute("aria-label","Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами");
+     viewport.appendChild(canvas);
+    }
    }
   }
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
