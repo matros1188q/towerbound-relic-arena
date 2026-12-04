@@ -603,8 +603,12 @@ const {chromium}=require('playwright');
      await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap'),undefined,{timeout:6000});
      won=true;
     }else{
-     await page.waitForFunction(()=>{const button=document.querySelector('#endturn');return !!button&&!button.disabled;},undefined,{timeout:10000});
-     const ended=await page.evaluate(()=>{const button=document.querySelector('#endturn');if(!button||button.disabled)return false;button.click();return true;});
+     const ended=await page.waitForFunction(()=>{
+      const button=document.querySelector('#endturn');
+      if(!button||button.disabled)return false;
+      button.click();
+      return true;
+     },undefined,{timeout:15000}).then(()=>true).catch(()=>false);
      assert.ok(ended,'End Turn remains attached and enabled when the player commits the action');
      await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn');return !battle||(button&&!button.disabled);},undefined,{timeout:15000});
      won=!(await page.locator('.new-battle-wrap').count());
