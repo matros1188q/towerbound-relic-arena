@@ -608,7 +608,14 @@ const {chromium}=require('playwright');
       if(!button||button.disabled)return false;
       button.click();
       return true;
-     },undefined,{timeout:15000}).then(()=>true).catch(()=>false);
+     },undefined,{timeout:15000}).then(()=>true).catch(async()=>{
+      const diagnostic=await page.evaluate(()=>{
+       const button=document.querySelector('#endturn'),snapshot=window.TowerboundReworkUI?.inspect?.();
+       return{button:button?{disabled:button.disabled,html:button.outerHTML}:null,battle:snapshot?.battle||null,screen:snapshot?.screen||null};
+      });
+      process.stderr.write('END TURN DISABLED DIAGNOSTIC '+JSON.stringify(diagnostic)+'\\n');
+      return false;
+     });
      assert.ok(ended,'End Turn remains attached and enabled when the player commits the action');
      await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn');return !battle||(button&&!button.disabled);},undefined,{timeout:15000});
      won=!(await page.locator('.new-battle-wrap').count());
