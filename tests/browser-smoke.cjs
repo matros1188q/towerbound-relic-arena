@@ -368,6 +368,9 @@ await page.locator('[data-action="bottom-progress"]').click();
     }
     return plan;
    };
+   const character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),map=character?.run?.expeditionMap,first=map&&window.TowerboundExpeditionMap.availableNodes(map)[0];
+   if(!first)throw new Error('Expedition QA fixture has no reachable first node');
+   first.type='battle';first.label='Сражение';
   });
   for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
    // A rest node is a campfire: pick "rest" to continue along the route.
