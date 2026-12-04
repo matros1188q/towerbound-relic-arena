@@ -118,7 +118,7 @@
 .tb-expedition-book footer b{color:#e6c88d;font:700 8px Cinzel,Georgia,serif;text-align:right;white-space:nowrap}
 body:has(.tb-expedition-overlay){overflow:hidden}
 body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
-@media(max-width:420px){
+@media(max-width:480px){
  .tb-expedition-book{grid-template-rows:70px minmax(0,1fr) 32px}
  .tb-expedition-book header{padding-left:66px;padding-right:66px}
  .tb-expedition-back{left:6px;min-height:29px;padding:5px 6px!important;font-size:7px!important}
