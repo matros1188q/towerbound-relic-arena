@@ -768,20 +768,6 @@ function beginExpeditionBattle(plan){
    const laneX={swift:.17,standard:.5,danger:.83},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
   positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
-  const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
-  const terrainKinds=["forest","ridge","marsh","ruins","ash"];
-  const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
-   const pos=positions.get(node.id),kind=terrainKinds[(seedValue+index*11+node.slot*7)%terrainKinds.length];
-   const offset=node.routeId==="swift"?-38:node.routeId==="danger"?38:0,x=Math.max(48,Math.min(width-48,pos.x+offset)),y=pos.y+25;
-   const glyphs={
-    forest:'<path class="tb-atlas-glyph" d="M-25 7l10-19 10 19h-6l8 12h-24l8-12z M13 9l8-15 8 15h-5l6 9H12l6-9z"/>',
-    ridge:'<path class="tb-atlas-glyph" d="M-38 12L-17-17 1 8 15-12 38 12 M-25 12l10-13 9 13"/>',
-    marsh:'<path class="tb-atlas-glyph" d="M-38-2c12-15 23 14 36 0s25-14 40 0 M-31 12c12-14 23 14 36 0s25-14 34 0"/>',
-    ruins:'<path class="tb-atlas-glyph" d="M-29 13V-9h9v22 M-7 13V-17h10v30 M17 13V-6h9v19 M-32-9h14 M-10-17H6 M14-6h14"/>',
-    ash:'<path class="tb-atlas-glyph" d="M-38 11l13-21 10 12 13-21 12 21 9-11 19 20 M-19 13l8-7 8 7"/>'
-   }[kind];
-   return '<g class="tb-atlas-terrain tb-atlas-'+kind+'" transform="translate('+x+' '+y+')"><path class="tb-atlas-patch" d="M-48 1C-42-18-17-25 2-18S43-16 48 2 23 24 1 19-43 22-48 1Z"/>'+glyphs+'</g>';
-  }).join("")).join("");
   const lines=[];
   all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id),target=API.getNode(map,id);if(a&&b){const midY=(a.y+b.y)/2,d='M '+a.x+' '+a.y+' C '+a.x+' '+midY+' '+b.x+' '+midY+' '+b.x+' '+b.y,route=node.type==="start"?(target?.routeId||"standard"):(node.routeId||"standard");lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road tb-atlas-road-'+route+'" d="'+d+'"/>');}}));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
