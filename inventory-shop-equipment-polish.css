@@ -74,16 +74,35 @@
   padding-bottom: max(12px,env(safe-area-inset-bottom));
 }
 #tbRpg .tb-shop-panel .tb-shop-content {
+  display: block;
+  padding: 12px;
+}
+#tbRpg .tb-shop-panel .tb-shop-group {
+  min-width: 0;
+  margin: 0 0 14px;
+}
+#tbRpg .tb-shop-panel .tb-shop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr));
   gap: 10px;
-  padding: 12px;
 }
-#tbRpg .tb-shop-panel .tb-shop-content article,
-#tbRpg .tb-shop-panel .tb-shop-content .tb-product,
-#tbRpg .tb-shop-panel .tb-shop-content .tb-shop-product {
+#tbRpg .tb-shop-panel .tb-shop-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr);
+  grid-template-areas: "art copy" "buy buy";
+  gap: 9px;
+  min-width: 0;
   overflow: hidden;
+  padding: 10px;
+  border: 1px solid rgba(190,157,98,.32);
+  border-radius: 10px;
+  background: linear-gradient(155deg,rgba(39,46,37,.96),rgba(10,16,14,.98));
 }
+#tbRpg .tb-shop-panel .tb-shop-item-art-frame { grid-area: art; min-width:0; }
+#tbRpg .tb-shop-panel .tb-shop-item-art { width:100%;height:100%;min-height:72px; }
+#tbRpg .tb-shop-panel .tb-shop-item-copy { grid-area:copy;min-width:0; }
+#tbRpg .tb-shop-panel .tb-shop-item-buy { grid-area:buy;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0; }
+#tbRpg .tb-shop-panel .tb-shop-item-buy strong { min-width:0;overflow-wrap:anywhere;color:#f0d69b; }
 #tbRpg .tb-v2 .tb-paper-doll-grid {
   grid-template-rows: repeat(5,clamp(72px,9vw,88px));
 }
@@ -102,11 +121,9 @@
     margin: 6px auto;
     border-radius: 12px !important;
   }
-  #tbRpg .tb-shop-panel .tb-shop-content {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 7px;
-    padding: 8px;
-  }
+  #tbRpg .tb-shop-panel .tb-shop-content { padding: 8px; }
+  #tbRpg .tb-shop-panel .tb-shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  #tbRpg .tb-shop-panel .tb-shop-item { grid-template-columns: 62px minmax(0,1fr); gap: 7px; padding: 8px; }
   #tbRpg .tb-v2 .tb-equipment-screen {
     padding-left: 2px !important;
     padding-right: 2px !important;
@@ -117,9 +134,7 @@
   #tbRpg .tb-v2 .tb-profile-content .tb-bag-items {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
-  #tbRpg .tb-shop-panel .tb-shop-content {
-    grid-template-columns: minmax(0,1fr);
-  }
+  #tbRpg .tb-shop-panel .tb-shop-grid { grid-template-columns: minmax(0,1fr); }
   #tbRpg .tb-v2 .tb-paper-doll-grid {
     grid-template-columns: minmax(0,1fr) minmax(82px,.88fr) minmax(0,1fr) !important;
     gap: 4px !important;
