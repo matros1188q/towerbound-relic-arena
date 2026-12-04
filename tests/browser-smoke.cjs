@@ -219,7 +219,7 @@ async function journey(type,name,viewport,url){
    await page.locator('[data-action="bottom-profile"]').click();
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),11,name+' renders all eleven current profile destinations including Paragon');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','paragon','speedrun']){
-    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
+    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]:visible').first();
     // The talent destination is a full-screen overlay; dispatch the delegated UI click directly
     // so mobile viewport hit-testing/scrolling cannot land on the nested profile-card content.
     if(tab==='talents'){
