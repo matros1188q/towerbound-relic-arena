@@ -495,7 +495,7 @@ const {chromium}=require('playwright');
   // choice a battle so this fixture verifies the real node-selection -> combat transition.
   await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0],map=c.run.expeditionMap,api=window.TowerboundExpeditionMap;
-   for(const node of api.availableNodes(map))if(node.type!=="boss"){node.type="battle";node.label="Бой";}
+   const first=api.availableNodes(map)[0];if(first){first.type="boss";first.label="Финал";}
    window.saveTowerboundRework();
   });
   for(let routeStep=0;routeStep<12&&!await page.locator('.new-battle-wrap').count();routeStep++){
