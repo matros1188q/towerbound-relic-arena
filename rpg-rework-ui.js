@@ -751,51 +751,79 @@ function beginExpeditionBattle(plan){
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
   try{
-   
-   let map=c.run.expeditionMap;let mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
-   if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)||map.completed){
-    map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10});
-    c.run.expeditionMap=map;save();
+   let run=c.run;
+   const previousAttempts=run.expeditionMapAttempts||{};
+   run.expeditionMapAttempts=previousAttempts;
+   let map=run.expeditionMap;
+   if(map&&Number(map.stage)===Number(selectedStage)&&map.completed&&!run.stage&&Number(c.progress?.currentStage||0)>Number(selectedStage)){
+    const key=String(selectedStage);
+    run.expeditionMapAttempts[key]=Math.max(0,Number(run.expeditionMapAttempts[key])||0)+1;
    }
-   if(!c.run.stage){
-    const current=API.getNode(map,map.currentNodeId);
+   if(!run.stage){
+    const current=map&&API.getNode(map,map.currentNodeId);
     if(current?.status==="current"&&["battle","elite","boss"].includes(current.type)){
      current.status="locked";
      const previous=current.layer===0?map.start:current.type==="boss"?(map.nodes.find(node=>node.routeId===map.selectedRouteId&&node.next.includes("boss"))||map.start):map.nodes.find(node=>node.routeId===current.routeId&&node.layer===current.layer-1);
      map.currentNodeId=previous?.id||"start";map.completed=false;
     }
     engine.beginStage(c.id,selectedStage);
-    mapSeed=String(c.id)+":"+selectedStage+":"+String(c.run.id||"run");
-    if(map.seed!==mapSeed){map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10});c.run.expeditionMap=map;}
-    save();
+    // beginStage may replace the run object when it opens a fresh run; keep writes on the live object.
+    run=c.run;run.expeditionMapAttempts=run.expeditionMapAttempts||previousAttempts;map=run.expeditionMap;
    }
-   renderExpeditionMap();
+   const attempt=Math.max(0,Number(run.expeditionMapAttempts[String(selectedStage)])||0);
+   const mapSeed=String(c.id)+":"+selectedStage+":"+String(run.id||"run")+":attempt:"+attempt;
+   if(!map||map.version!==API.VERSION||map.seed!==mapSeed||Number(map.stage)!==Number(selectedStage)){
+    map=API.createMap(selectedStage,mapSeed,{bossEvery:Number(balance.map.boss_every)||10,attempt,chapters:balance.chapters?.chapters});
+    run.expeditionMap=map;
+   }
+   save();renderExpeditionMap();
   }catch(error){notify(error.message||"Не удалось открыть карту этажа");}
  }
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
-  const width=720,height=Math.max(560,Math.min(1200,(window.visualViewport?.height||window.innerHeight||800)-150)),top=58,step=(height-116)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
-  const all=[map.start,...map.nodes,map.boss];
-  map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
-   const laneX={swift:.17,standard:.5,danger:.83},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
-  }));
-  positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
+  const width=640,height=Math.max(460,Math.min(900,(window.innerHeight||800)-156)),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const all=[map.start,...map.nodes,map.boss],discovered=new Set(map.discovered||["start",...available]);
+  all.forEach(node=>{
+   const p=node.position||{x:0.5,y:node.id==="start"?0.045:node.id==="boss"?0.955:(Number(node.layer)+1)/(map.eventCount+1)};
+   positions.set(node.id,{x:Math.max(0.06,Math.min(0.94,p.x))*width,y:Math.max(0.035,Math.min(0.965,p.y))*height});
+  });
+  const visible=all.filter(node=>discovered.has(node.id));
+  const furthest=Math.max(0.08,...visible.map(node=>(positions.get(node.id).y/height)));
+  const fogTop=Math.max(13,Math.min(91,Math.round((furthest*100)+7)));
+  const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
+  const terrainMarkup=visible.filter(node=>node.type!=="start"&&node.type!=="boss").map((node,index)=>{
+   const pos=positions.get(node.id),kind=node.terrain||["forest","ridge","marsh","ruins","ash"][(seedValue+index*11)%5],x=pos.x,y=pos.y+20;
+   const glyphs={
+    forest:'<path class="tb-atlas-glyph" d="M-25 7l10-19 10 19h-6l8 12h-24l8-12z M13 9l8-15 8 15h-5l6 9H12l6-9z"/>',
+    ridge:'<path class="tb-atlas-glyph" d="M-38 12L-17-17 1 8 15-12 38 12 M-25 12l10-13 9 13"/>',
+    marsh:'<path class="tb-atlas-glyph" d="M-38-2c12-15 23 14 36 0s25-14 40 0 M-31 12c12-14 23 14 36 0s25-14 34 0"/>',
+    ruins:'<path class="tb-atlas-glyph" d="M-29 13V-9h9v22 M-7 13V-17h10v30 M17 13V-6h9v19 M-32-9h14 M-10-17H6 M14-6h14"/>',
+    ash:'<path class="tb-atlas-glyph" d="M-38 11l13-21 10 12 13-21 12 21 9-11 19 20 M-19 13l8-7 8 7"/>',
+    frost:'<path class="tb-atlas-glyph" d="M0-22v44 M-19-11l38 22 M-19 11l38-22 M-7-18l7 7 7-7 M-7 18l7-7 7 7"/>'
+   }[kind]||'<path class="tb-atlas-glyph" d="M-28 10L0-16 28 10 M-18 10V-2h36v12"/>';
+   return '<g class="tb-atlas-terrain tb-atlas-'+esc(kind)+'" transform="translate('+x+' '+y+')"><path class="tb-atlas-patch" d="M-48 1C-42-18-17-25 2-18S43-16 48 2 23 24 1 19-43 22-48 1Z"/>'+glyphs+'</g>';
+  }).join("");
   const lines=[];
-  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id),target=API.getNode(map,id);if(a&&b){const midY=(a.y+b.y)/2,d='M '+a.x+' '+a.y+' C '+a.x+' '+midY+' '+b.x+' '+midY+' '+b.x+' '+b.y,route=node.type==="start"?(target?.routeId||"standard"):(node.routeId||"standard");lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road tb-atlas-road-'+route+'" d="'+d+'"/>');}}));
+  visible.forEach(node=>(node.next||[]).forEach(id=>{
+   if(!discovered.has(id))return;
+   const a=positions.get(node.id),b=positions.get(id);if(!a||!b)return;
+   const bend=(b.x-a.x)*0.22,curveX=(a.x+b.x)/2+bend,curveY=(a.y+b.y)/2;
+   const d="M "+a.x+" "+a.y+" Q "+curveX+" "+curveY+" "+b.x+" "+b.y;
+   lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road" d="'+d+'"/>');
+  }));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
-  const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Финал"};
-  const buttons=all.map(node=>{
+  const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
+  const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' data-label-side="'+(pos.x<width/2?"right":"left")+'" style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  const laneHeaders='<div class="tb-expedition-lanes"><span class="swift"><b>БЫСТРЫЙ</b><small>3 события</small></span><span class="standard"><b>ОБЫЧНЫЙ</b><small>'+map.routeLengths.standard+' событий</small></span><span class="danger"><b>ОПАСНЫЙ</b><small>'+map.routeLengths.danger+' событий</small></span></div>';
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ ЭТАЖИ</button><div class="tb-expedition-heading"><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#1a2928"/><stop offset="1" stop-color="#0a1115"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><g class="tb-atlas-lanes"><rect class="lane-swift" x="26" y="0" width="202" height="'+height+'" rx="24"/><rect class="lane-standard" x="259" y="0" width="202" height="'+height+'" rx="24"/><rect class="lane-danger" x="492" y="0" width="202" height="'+height+'" rx="24"/></g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+laneHeaders+buttons+'</div></div><footer><span>Выбери маршрут · награды растут с риском</span><b>Финал · '+esc(map.boss.label)+'</b></footer></section>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+' · '+esc(map.biome?.label||"БАШНЯ")+'</small><h2>'+esc(map.biome?.label||"Путь испытаний")+'</h2><p>'+esc(map.biome?.subtitle||"Выберите следующий участок пути")+'</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>◇ Тайник</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph" data-biome="'+esc(map.biome?.id||"tower")+'"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ead9ad"/><stop offset="1" stop-color="#9c8157"/></linearGradient><pattern id="tbAtlasContours" width="120" height="90" patternUnits="userSpaceOnUse"><path d="M-20 45C10 5 55 5 80 45s70 40 95 0M-20 65C10 25 55 25 80 65s70 40 95 0" fill="none" stroke="#675638" stroke-opacity=".16" stroke-width="1.2"/></pattern></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/>'+(map.biome?.background?'<image href="./'+esc(map.biome.background)+'" x="0" y="0" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid slice" opacity=".13"/>':'')+'<rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasContours)"/><path class="tb-atlas-river" d="M20 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 620 850"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+buttons+'<div class="tb-expedition-fog" style="top:'+fogTop+'%" aria-hidden="true"></div></div></div><footer><span>Открыто: '+visible.filter(node=>node.type!=="start"&&node.type!=="boss").length+' / '+map.nodes.length+' событий</span><b>'+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
   if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
  }
-function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
+ function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
  function finishRestNode(message){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   API.completeCurrentNode(map);save();document.querySelector(".tb-camp-overlay")?.remove();renderExpeditionMap();notify(message);

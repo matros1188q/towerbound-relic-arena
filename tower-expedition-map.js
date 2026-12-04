@@ -1,20 +1,29 @@
-/* TowerBound: deterministic branching expedition maps for every floor. */
+/* TowerBound: deterministic, branching, fog-aware expedition maps. */
 (function (root) {
   "use strict";
 
-  const VERSION = 3;
+  const VERSION = 4;
   const EVENT_MIN = 3;
   const EVENT_MAX = 8;
   const NODE_TYPES = Object.freeze({
-    passage:  { label: "Тихий проход", risk: 0, xp: 0, loot: 0, weight: 12 },
+    passage:  { label: "Тихий проход", risk: 0, xp: 0, loot: 0, weight: 10 },
     battle:   { label: "Сражение", risk: 2, xp: 1, loot: 1, weight: 34 },
-    elite:    { label: "Элита", risk: 4, xp: 2, loot: 3, weight: 10 },
+    elite:    { label: "Элита", risk: 4, xp: 2, loot: 3, weight: 9 },
     treasure: { label: "Сокровище", risk: 0, xp: 0, loot: 3, weight: 12 },
     rest:     { label: "Привал", risk: 0, xp: 0, loot: 0, weight: 10 },
     event:    { label: "Событие", risk: 1, xp: 1, loot: 1, weight: 16 },
     merchant: { label: "Торговец", risk: 0, xp: 0, loot: 0, weight: 8 },
     cache:    { label: "Тайник", risk: 1, xp: 0, loot: 2, weight: 10 }
   });
+
+  const BIOMES = Object.freeze([
+    { id: 1, stages: [1, 50], label: "Порог семи печатей", subtitle: "Первые земли башни", background: "assets/chapters/image_2.jpeg", terrain: ["forest", "ruins", "marsh", "ridge"] },
+    { id: 2, stages: [51, 100], label: "Пепельные владения", subtitle: "Земля вечного пепла", background: "assets/chapters/image_3.jpeg", terrain: ["ash", "ridge", "ruins"] },
+    { id: 3, stages: [101, 150], label: "Затонувший собор", subtitle: "Затопленные залы и древние святыни", background: "assets/chapters/image_4.jpeg", terrain: ["marsh", "ruins", "forest"] },
+    { id: 4, stages: [151, 200], label: "Кузни расколотого неба", subtitle: "Кузни, руны и осколки неба", background: "assets/chapters/image_5.jpeg", terrain: ["ridge", "ash", "ruins"] },
+    { id: 5, stages: [201, 250], label: "Сердце бездны", subtitle: "Последние владения башни", background: "assets/chapters/image.jpeg", terrain: ["ash", "ruins", "ridge"] }
+  ]);
+
 
   function hashSeed(value) {
     const text = String(value == null ? "towerbound" : value);
@@ -37,11 +46,36 @@
     };
   }
 
+  function getBiomeForStage(stage, chapters) {
+    const safeStage = Math.max(1, Math.min(250, Math.floor(Number(stage) || 1)));
+    const source = Array.isArray(chapters) && chapters.length ? chapters : BIOMES;
+    const chapter = source.find(item => Array.isArray(item.stages) && safeStage >= Number(item.stages[0]) && safeStage <= Number(item.stages[1]));
+    const fallback = BIOMES.find(item => safeStage >= item.stages[0] && safeStage <= item.stages[1]) || BIOMES[0];
+    const selected = chapter || fallback;
+    const id = Number(selected.id) || fallback.id;
+    const taglines = {
+      1: "Первые земли башни",
+      2: "Земля вечного пепла",
+      3: "Затопленные залы и древние святыни",
+      4: "Кузни, руны и осколки неба",
+      5: "Последние владения башни"
+    };
+    return {
+      id: "chapter-" + id, chapterId: id,
+      label: String(selected.name || selected.label || fallback.label),
+      subtitle: taglines[id] || fallback.subtitle,
+      background: String(selected.background || fallback.background || ""),
+      lore: String(selected.lore || ""),
+      mobs: Array.isArray(selected.mobs) ? selected.mobs.slice() : [],
+      terrain: (fallback.terrain || ["ruins", "ridge"]).slice()
+    };
+  }
+
   function pickWeighted(random, stage, layer, previousType) {
     const entries = Object.entries(NODE_TYPES).filter(([id]) => {
       if (id === "elite" && (stage < 5 || layer === 0)) return false;
-      if (id === "rest" && previousType === "rest") return false;
       if (id === "merchant" && layer === 0) return false;
+      if (id === previousType) return false;
       return true;
     });
     const total = entries.reduce((sum, [, item]) => sum + item.weight, 0);
@@ -56,7 +90,9 @@
   function createMap(stage, seed, options) {
     stage = Math.max(1, Math.min(250, Math.floor(Number(stage) || 1)));
     options = options || {};
-    const random = randomFrom(seed == null ? "towerbound-floor-" + stage : seed);
+    const actualSeed = String(seed == null ? "towerbound-floor-" + stage : seed);
+    const random = randomFrom(actualSeed);
+    const biome = getBiomeForStage(stage, options.chapters);
     const longest = Math.max(7, Math.min(8, Math.floor(Number(options.eventCount) || (7 + Math.floor(random() * 2)))));
     const bossEvery = Math.max(1, Math.floor(Number(options.bossEvery) || 10));
     const middle = Math.max(5, Math.min(6, Math.round(longest * 0.72)));
@@ -67,10 +103,16 @@
     ];
     const layers = Array.from({ length: longest }, () => []);
     const nodes = [];
-    let serial = 0;
     const routeFirst = [];
+    const centers = { swift: 0.12, standard: 0.5, danger: 0.88 };
+    const laneBounds = { swift: [0.09, 0.14], standard: [0.46, 0.54], danger: [0.86, 0.91] };
+    let serial = 0;
+
     routes.forEach(route => {
       let previous = null;
+      let previousType = null;
+      let previousX = centers[route.id];
+      const phase = random() * Math.PI * 2;
       for (let layer = 0; layer < route.length; layer++) {
         const id = "n" + (++serial);
         let type;
@@ -81,13 +123,21 @@
           const risky = ["battle", "elite", "elite", "cache", "event", "treasure"];
           type = risky[Math.floor(random() * risky.length)];
           if (stage < 5 && type === "elite") type = "battle";
+          if (type === previousType) type = type === "elite" ? "battle" : "event";
         } else {
-          type = pickWeighted(random, stage, layer, layer ? nodes[nodes.length - 1]?.type : null);
+          type = pickWeighted(random, stage, layer, previousType);
         }
         const def = NODE_TYPES[type];
+        const wave = Math.sin((layer + 1) * 0.82 + phase) * 0.012;
+        let x = centers[route.id] + wave + (random() - 0.5) * 0.04;
+        if (layer && Math.abs(x - previousX) < 0.01) x += x < centers[route.id] ? -0.018 : 0.018;
+        x = Math.max(laneBounds[route.id][0], Math.min(laneBounds[route.id][1], x));
+        const y = Math.max(0.12, Math.min(0.88, 0.13 + (layer / Math.max(1, route.length - 1)) * 0.74 + (random() - 0.5) * 0.015));
         const node = {
           id, layer, slot: layers[layer].length, type, label: def.label,
           routeId: route.id, routeLabel: route.label,
+          terrain: biome.terrain[Math.floor(random() * biome.terrain.length)],
+          position: { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) },
           risk: Math.min(5, def.risk + (stage >= 100 && type === "elite" ? 1 : 0)),
           reward: { xp: def.xp, loot: def.loot },
           status: "locked", next: []
@@ -97,32 +147,43 @@
         if (!previous) routeFirst.push(node.id);
         else previous.next.push(node.id);
         previous = node;
+        previousType = type;
+        previousX = x;
       }
       previous.next.push("boss");
     });
 
-    // Keep the quick lane isolated; standard can branch into the dangerous lane.
-    for (let layerIndex = 1; layerIndex < Math.min(middle, longest - 1); layerIndex++) {
-      const standardNode = layers[layerIndex].find(node => node.routeId === "standard");
-      const dangerNext = layers[layerIndex + 1].find(node => node.routeId === "danger");
-      if (!standardNode || !dangerNext || standardNode.next.includes(dangerNext.id)) continue;
-      if (layerIndex === 1 || random() < 0.42) standardNode.next.push(dangerNext.id);
+    // A guaranteed mid-journey fork lets the player leave the ordinary trail for the dangerous one.
+    const standardFork = layers[1].find(node => node.routeId === "standard");
+    const dangerFork = layers[2].find(node => node.routeId === "danger");
+    if (standardFork && dangerFork && !standardFork.next.includes(dangerFork.id)) standardFork.next.push(dangerFork.id);
+    // A second optional crossing makes the graph less predictable without creating a dead end.
+    if (random() < 0.58 && layers[2] && layers[3]) {
+      const standardCrossing = layers[2].find(node => node.routeId === "standard");
+      const dangerCrossing = layers[3].find(node => node.routeId === "danger");
+      if (standardCrossing && dangerCrossing && !standardCrossing.next.includes(dangerCrossing.id)) {
+        standardCrossing.next.push(dangerCrossing.id);
+      }
     }
 
     const startNode = {
       id: "start", layer: -1, slot: 0, type: "start", label: "Вход",
+      position: { x: 0.5, y: 0.035 },
       risk: 0, reward: { xp: 0, loot: 0 }, status: "cleared",
       next: routeFirst
     };
     const bossNode = {
       id: "boss", layer: longest, slot: 0, type: "boss",
       label: stage % bossEvery === 0 ? "Хранитель этажа" : "Финальное сражение",
+      position: { x: 0.5, y: 0.965 },
       risk: 5, reward: { xp: 3, loot: 3 }, status: "locked", next: []
     };
     return {
-      version: VERSION, stage, seed: String(seed == null ? "towerbound-floor-" + stage : seed),
+      version: VERSION, stage, seed: actualSeed, attempt: Math.max(0, Number(options.attempt) || 0),
+      biome: { id: biome.id, chapterId: biome.chapterId, label: biome.label, subtitle: biome.subtitle, background: biome.background, lore: biome.lore, mobs: biome.mobs },
+      fogOfWar: true, discovered: ["start"].concat(routeFirst),
       eventCount: longest, routeLengths: Object.fromEntries(routes.map(route => [route.id, route.length])),
-      currentNodeId: "start", completed: false,
+      currentNodeId: "start", selectedRouteId: null, completed: false,
       start: startNode, layers, nodes, boss: bossNode
     };
   }
@@ -149,6 +210,7 @@
     const previous = getNode(map, map.currentNodeId);
     if (previous && previous.type !== "start") previous.status = "cleared";
     map.currentNodeId = node.id;
+    map.discovered = Array.from(new Set([...(map.discovered || ["start"]), node.id, ...(node.next || [])]));
     if (node.type === "boss") map.completed = true;
     return node;
   }
@@ -165,8 +227,8 @@
   }
 
   root.TowerboundExpeditionMap = Object.freeze({
-    VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES,
-    createMap, getNode, availableNodes, selectNode,
+    VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, BIOMES,
+    getBiomeForStage, createMap, getNode, availableNodes, selectNode,
     completeCurrentNode, snapshot
   });
 })(typeof window !== "undefined" ? window : globalThis);
