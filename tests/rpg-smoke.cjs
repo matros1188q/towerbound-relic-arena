@@ -490,7 +490,14 @@ const {chromium}=require('playwright');
   });
   await starterDeckConfirmForSmoke.click();
   await page.waitForSelector('.tb-expedition-overlay',{timeout:5000});
-  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+  for(let routeStep=0;routeStep<12&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   // A rest node intentionally opens a blocking choice modal; resolve it before selecting the next route node.
+   const restOverlay=page.locator('.tb-rest-node-overlay');
+   if(await restOverlay.count()){
+    await restOverlay.locator('[data-node-rest-heal]').click();
+    await page.waitForTimeout(80);
+    continue;
+   }
    const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
    await nextNode.click();

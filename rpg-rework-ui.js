@@ -762,10 +762,10 @@ function beginExpeditionBattle(plan){
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
-  const width=560,height=Math.max(440,Math.min(820,(window.innerHeight||800)-158)),top=35,step=(height-70)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const width=720,height=Math.max(520,Math.min(1100,(window.visualViewport?.height||window.innerHeight||800)-170)),top=42,step=(height-84)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss];
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
-   const laneX={swift:.22,standard:.5,danger:.78},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
+   const laneX={swift:.17,standard:.5,danger:.83},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
   positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
@@ -783,7 +783,7 @@ function beginExpeditionBattle(plan){
    return '<g class="tb-atlas-terrain tb-atlas-'+kind+'" transform="translate('+x+' '+y+')"><path class="tb-atlas-patch" d="M-48 1C-42-18-17-25 2-18S43-16 48 2 23 24 1 19-43 22-48 1Z"/>'+glyphs+'</g>';
   }).join("")).join("");
   const lines=[];
-  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b){const d='M '+a.x+' '+a.y+' L '+b.x+' '+b.y;lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road" d="'+d+'"/>');}}));
+  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b){const midY=(a.y+b.y)/2,d='M '+a.x+' '+a.y+' C '+a.x+' '+midY+' '+b.x+' '+midY+' '+b.x+' '+b.y;lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road" d="'+d+'"/>');}}));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Финал"};
   const buttons=all.map(node=>{
