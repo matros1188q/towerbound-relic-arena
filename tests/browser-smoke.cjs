@@ -226,6 +226,8 @@ async function journey(type,name,viewport,url){
      // The profile card's real click path is covered by rpg-smoke.cjs; use the public
      // navigation entry point here to isolate the cross-engine tree render/layout check.
      await page.evaluate(value=>window.TowerboundReworkUI.openProfileTab(value),tab);
+     const treeDiagnostic=await page.evaluate(()=>({api:typeof window.TowerboundReworkUI?.openProfileTab,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,active:window.TowerboundRework?.state?.activeCharacterId,characters:window.TowerboundRework?.state?.characters?.length,rootShell:!!document.querySelector('#tbRpg .tb-tree-shell'),canvas:!!document.querySelector('#tbRpg #talentTreeCanvas'),html:document.querySelector('#tbRpg .tb-v2')?.innerHTML.slice(0,500)||null}));
+     process.stdout.write('TREE DIAGNOSTIC '+name+' '+viewport.width+'x'+viewport.height+' '+JSON.stringify(treeDiagnostic)+'\\n');
      await page.locator('#tbRpg .tb-tree-shell').waitFor({state:'attached',timeout:15000});
      await page.locator('#tbRpg #talentTreeCanvas').waitFor({state:'attached',timeout:15000});
     }else await tabButton.evaluate(button=>button.click());
