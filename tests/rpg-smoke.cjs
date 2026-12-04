@@ -490,6 +490,14 @@ const {chromium}=require('playwright');
   });
   await starterDeckConfirmForSmoke.click();
   await page.waitForSelector('.tb-expedition-overlay',{timeout:5000});
+  // Combat-start smoke coverage should not depend on a random safe-route event sequence.
+  // Keep the generated graph and available-node routing intact, but make the first reachable
+  // choice a battle so this fixture verifies the real node-selection -> combat transition.
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0],map=c.run.expeditionMap,api=window.TowerboundExpeditionMap;
+   for(const node of api.availableNodes(map))if(node.type!=="boss"){node.type="battle";node.label="Бой";}
+   window.saveTowerboundRework();
+  });
   for(let routeStep=0;routeStep<12&&!await page.locator('.new-battle-wrap').count();routeStep++){
    // A rest node intentionally opens a blocking choice modal; resolve it before selecting the next route node.
    const restOverlay=page.locator('.tb-rest-node-overlay');
