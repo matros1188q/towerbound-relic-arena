@@ -374,7 +374,9 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForTimeout(250);
    const restAtStart=page.locator('[data-node-rest-heal]');
    if(await restAtStart.count()){await restAtStart.click();await page.waitForTimeout(250);}
-   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   // The first node in DOM order belongs to the intentionally battle-free swift lane.
+   // Select the dangerous route explicitly so this journey reaches a real encounter.
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])[data-route="danger"]').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
    await nextNode.evaluate(button=>button.click());
    await page.waitForTimeout(200);
