@@ -361,10 +361,14 @@ await page.locator('[data-action="bottom-progress"]').click();
    };
   });
   for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
+   // A rest node is a campfire: pick "rest" to continue along the route.
+   await page.waitForTimeout(250);
+   const restAtStart=page.locator('[data-node-rest-heal]');
+   if(await restAtStart.count()){await restAtStart.click();await page.waitForTimeout(250);}
    const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
    await nextNode.click();
-   await page.waitForTimeout(80);
+   await page.waitForTimeout(200);
   }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');

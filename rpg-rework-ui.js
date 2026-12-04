@@ -793,6 +793,26 @@ function beginExpeditionBattle(plan){
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>◇ Тайник</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span><span>» Проход</span><span>☠ Финал</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#263b32"/><stop offset="1" stop-color="#0b1318"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><path class="tb-atlas-river" d="M28 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 520 812"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
+  if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
+ }
+function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
+ function finishRestNode(message){
+  const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
+  API.completeCurrentNode(map);save();document.querySelector(".tb-camp-overlay")?.remove();renderExpeditionMap();notify(message);
+ }
+ function showRestNodeOverlay(view){
+  const c=live();if(!c||!pendingRestNode())return;
+  document.querySelector(".tb-camp-overlay")?.remove();
+  const overlay=document.createElement("div");overlay.className="tb-camp-overlay tb-rest-node-overlay";
+  const maximum=engine.maxHp(c),healAmount=Math.max(1,Math.round(maximum*.2));
+  if(view==="forge"){
+   const cards=collectDeckCards(c).filter(entry=>!entry.card.isUpgraded&&!["curse","status"].includes(entry.card.type));
+   const grid=cards.map(entry=>{const card=entry.card;return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-node-upgrade="'+esc(entry.key)+'"><span class="card-cost">'+((card.costX||card.isXCost)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small></button>';}).join("");
+   overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge" role="dialog" aria-modal="true" aria-label="Кузница"><div class="tb-camp-eyebrow">ПРИВАЛ</div><h2>Кузница карт</h2><p>Выбери одну неулучшенную карту: её эффекты станут сильнее.</p>'+(grid?'<div class="tb-camp-card-grid">'+grid+'</div>':'<p class="tb-camp-empty">Нет карт, которые можно улучшить.</p>')+'<button type="button" data-node-rest-back>‹ Назад</button></section>';
+  }else{
+   overlay.innerHTML='<section class="tb-camp-modal" role="dialog" aria-modal="true" aria-label="Привал"><div class="tb-camp-eyebrow">БЕЗОПАСНОЕ МЕСТО</div><h2>Привал</h2><p>Выбери одно: восстановить силы или улучшить карту.</p><div class="tb-camp-options"><button type="button" class="tb-camp-option" data-node-rest-heal><span>🔥</span><b>Отдохнуть</b><small>+'+healAmount+' ОЗ (20% здоровья)</small></button><button type="button" class="tb-camp-option" data-node-rest-forge><span>⚒</span><b>Закалить карту</b><small>Улучшить одну карту в колоде</small></button></div></section>';
+  }
+  document.body.appendChild(overlay);
  }
  function selectExpeditionNode(id){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
@@ -808,8 +828,7 @@ function beginExpeditionBattle(plan){
    if(node.type==="passage"){
     message="Тихий проход · без боя, опыта и добычи";
    }else if(node.type==="rest"){
-    const maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.2)));
-    c.run.playerHp=after;message="Привал · восстановлено "+(after-before)+" здоровья";
+    showRestNodeOverlay("home");return;
    }else if(node.type==="merchant"){
     const price=Math.max(35,Math.round(35+Number(map.stage)*2));
     if(Number(c.silver)>=price){c.silver-=price;const before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(engine.maxHp(c),before+Math.max(1,Math.round(engine.maxHp(c)*.25)));c.run.playerHp=after;message="Торговец продал эликсир · восстановлено "+(after-before)+" ОЗ · −"+price+" серебра";}
@@ -997,6 +1016,10 @@ function beginExpeditionBattle(plan){
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();return;}
   if(t.dataset.achievementClaim!==undefined){const c=live();try{const reward=engine.claimAchievement(c.id,t.dataset.achievementClaim);save();render();notify("Достижение получено · "+Number(reward.silver||0)+" серебра"+((reward.cosmetic||[]).length?" · косметическая награда":""));}catch(error){notify(error.message||"Достижение ещё не выполнено");}return;}
   if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
+  if(t.hasAttribute("data-node-rest-heal")){const c=live();if(!c||!pendingRestNode())return;const maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.2)));c.run.playerHp=after;finishRestNode("Привал · восстановлено "+(after-before)+" здоровья");return;}
+  if(t.hasAttribute("data-node-rest-forge")){showRestNodeOverlay("forge");return;}
+  if(t.hasAttribute("data-node-rest-back")){showRestNodeOverlay("home");return;}
+  if(t.hasAttribute("data-node-upgrade")){const c=live(),entry=c&&collectDeckCards(c).find(item=>item.key===t.dataset.nodeUpgrade);try{if(!c||!entry||entry.card.isUpgraded||!pendingRestNode())throw new Error("Эта карта уже улучшена или недоступна");const upgrade=campCardUpgrade(entry.card);entry.card.isUpgraded=true;entry.card.effects=upgrade.effects;entry.card.upgradedEffects=upgrade.effects;entry.card.description=upgrade.description;entry.card.upgradedDescription=upgrade.description;if(upgrade.generateCards){entry.card.generateCards=upgrade.generateCards;entry.card.upgradedGenerateCards=upgrade.generateCards;}finishRestNode("Карта улучшена · "+String(entry.card.name||"Карта"));}catch(error){notify(error.message||"Не удалось улучшить карту");}return;}
   if(t.hasAttribute("data-camp-rest")){const c=live(),stage=Number(campStopStage);try{if(!c)throw new Error("Персонаж не найден");const result=engine.useCampRest(c.id,stage);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Привал · восстановлено "+Number(result.restored||0)+" ОЗ");}catch(error){notify(error.message||"Не удалось отдохнуть");}return;}
   if(t.hasAttribute("data-camp-forge")){renderCampStopOverlay(campStopStage,"forge");return;}
   if(t.hasAttribute("data-camp-remove-open")){renderCampStopOverlay(campStopStage,"remove");return;}
@@ -3158,7 +3181,7 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-back],[data-node-upgrade],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
   if(t.dataset.action==="expedition-back"){event.preventDefault();document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();return;}
   if(t.dataset.action==="map-floor-event"){event.preventDefault();showMapEventOverlay();return;}

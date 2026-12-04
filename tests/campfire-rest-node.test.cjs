@@ -1,0 +1,13 @@
+const assert=require('assert');const fs=require('fs');const path=require('path');
+const ui=fs.readFileSync(path.join(__dirname,'..','rpg-rework-ui.js'),'utf8');
+const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+// A rest node on the expedition map is a Slay-the-Spire campfire: heal OR upgrade one card, chosen by the player.
+assert.ok(ui.includes('showRestNodeOverlay("home");return;'),'rest node opens the campfire choice instead of healing automatically');
+assert.ok(!/node\.type==="rest"\)\{\s*const maximum/.test(ui),'rest node no longer auto-heals');
+for(const attr of ['data-node-rest-heal','data-node-rest-forge','data-node-rest-back','data-node-upgrade'])assert.ok(ui.includes(attr),attr+' is rendered and handled');
+assert.ok(ui.includes('[data-expedition-node],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-back],[data-node-upgrade]'),'delegated click handler knows the campfire controls');
+assert.match(ui,/function finishRestNode\(message\)\{[\s\S]*completeCurrentNode\(map\)/,'choosing completes the node so the route can continue');
+assert.match(ui,/pendingRestNode\(\)&&!document\.querySelector\("\.tb-rest-node-overlay"\)\)showRestNodeOverlay/,'an unfinished campfire reopens after a reload');
+assert.match(ui,/data-node-upgrade[\s\S]*pendingRestNode\(\)/,'upgrade is only possible at a pending campfire');
+assert.ok(/\.tb-rest-node-overlay\{z-index:\d+!important\}/.test(css),'campfire sits above the expedition map overlay');
+console.log('Campfire rest node test passed.');
