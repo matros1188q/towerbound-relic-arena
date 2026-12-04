@@ -223,9 +223,9 @@ async function journey(type,name,viewport,url){
     // The talent destination is a full-screen overlay; dispatch the delegated UI click directly
     // so mobile viewport hit-testing/scrolling cannot land on the nested profile-card content.
     if(tab==='talents'){
-     await tabButton.scrollIntoViewIfNeeded();
-     await tabButton.click({timeout:10000,force:true});
-     await page.locator('.tb-tree-shell canvas#talentTreeCanvas').waitFor({state:'attached',timeout:15000});
+     await tabButton.evaluate(button=>button.click());
+     await page.locator('.tb-tree-shell').waitFor({state:'attached',timeout:15000});
+     await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});
     }else await tabButton.evaluate(button=>button.click());
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
     else if(tab==='talents'){await page.locator('.tb-tree-shell').waitFor({state:'attached',timeout:15000});await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});await page.waitForTimeout(100);const canvasMetrics=await page.locator('.tb-tree-shell canvas#talentTreeCanvas').evaluate(canvas=>{const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.evaluate(()=>{const button=document.querySelector('.tb-tree-shell .tb-tree-close'),rect=button?.getBoundingClientRect(),visible=!!button&&rect.width>0&&rect.height>0&&getComputedStyle(button).visibility!=='hidden';if(visible)button.click();else{window.TowerboundReworkUI.showMap();document.querySelector('[data-action="bottom-profile"]')?.click();}});await page.waitForSelector('.tb-profile-hub',{timeout:10000});}
