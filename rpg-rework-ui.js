@@ -449,6 +449,19 @@
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
+  if(screen==="profile"&&profileTab==="talents"){
+   const shell=root.querySelector(".tb-tree-shell");
+   if(shell){
+    let viewport=shell.querySelector(".tb-tree-viewport");
+    if(!viewport){viewport=document.createElement("div");viewport.className="tb-tree-viewport";shell.appendChild(viewport);}
+    if(!viewport.querySelector("#talentTreeCanvas")){
+     const canvas=document.createElement("canvas");
+     canvas.id="talentTreeCanvas";
+     canvas.setAttribute("aria-label","Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами");
+     viewport.appendChild(canvas);
+    }
+   }
+  }
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
@@ -762,36 +775,23 @@ function beginExpeditionBattle(plan){
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
-  const width=720,height=Math.max(520,Math.min(1100,(window.visualViewport?.height||window.innerHeight||800)-170)),top=42,step=(height-84)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
+  const width=720,height=Math.max(560,Math.min(1200,(window.visualViewport?.height||window.innerHeight||800)-150)),top=58,step=(height-116)/(map.eventCount+1),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss];
   map.layers.forEach((layer,index)=>layer.forEach((node,slot)=>{
    const laneX={swift:.17,standard:.5,danger:.83},x=width*(laneX[node.routeId]||.5),y=top+(index+1)*step;positions.set(node.id,{x,y});
   }));
   positions.set("start",{x:width/2,y:top});positions.set("boss",{x:width/2,y:height-top});
-  const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
-  const terrainKinds=["forest","ridge","marsh","ruins","ash"];
-  const terrainMarkup=map.layers.map((layer,index)=>layer.map(node=>{
-   const pos=positions.get(node.id),kind=terrainKinds[(seedValue+index*11+node.slot*7)%terrainKinds.length];
-   const offset=node.routeId==="swift"?-38:node.routeId==="danger"?38:0,x=Math.max(48,Math.min(width-48,pos.x+offset)),y=pos.y+25;
-   const glyphs={
-    forest:'<path class="tb-atlas-glyph" d="M-25 7l10-19 10 19h-6l8 12h-24l8-12z M13 9l8-15 8 15h-5l6 9H12l6-9z"/>',
-    ridge:'<path class="tb-atlas-glyph" d="M-38 12L-17-17 1 8 15-12 38 12 M-25 12l10-13 9 13"/>',
-    marsh:'<path class="tb-atlas-glyph" d="M-38-2c12-15 23 14 36 0s25-14 40 0 M-31 12c12-14 23 14 36 0s25-14 34 0"/>',
-    ruins:'<path class="tb-atlas-glyph" d="M-29 13V-9h9v22 M-7 13V-17h10v30 M17 13V-6h9v19 M-32-9h14 M-10-17H6 M14-6h14"/>',
-    ash:'<path class="tb-atlas-glyph" d="M-38 11l13-21 10 12 13-21 12 21 9-11 19 20 M-19 13l8-7 8 7"/>'
-   }[kind];
-   return '<g class="tb-atlas-terrain tb-atlas-'+kind+'" transform="translate('+x+' '+y+')"><path class="tb-atlas-patch" d="M-48 1C-42-18-17-25 2-18S43-16 48 2 23 24 1 19-43 22-48 1Z"/>'+glyphs+'</g>';
-  }).join("")).join("");
   const lines=[];
-  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id);if(a&&b){const midY=(a.y+b.y)/2,d='M '+a.x+' '+a.y+' C '+a.x+' '+midY+' '+b.x+' '+midY+' '+b.x+' '+b.y;lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road" d="'+d+'"/>');}}));
+  all.forEach(node=>(node.next||[]).forEach(id=>{const a=positions.get(node.id),b=positions.get(id),target=API.getNode(map,id);if(a&&b){const midY=(a.y+b.y)/2,d='M '+a.x+' '+a.y+' C '+a.x+' '+midY+' '+b.x+' '+midY+' '+b.x+' '+b.y,route=node.type==="start"?(target?.routeId||"standard"):(node.routeId||"standard");lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road tb-atlas-road-'+route+'" d="'+d+'"/>');}}));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Финал"};
   const buttons=all.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" '+(enabled?"":"disabled")+' data-label-side="'+(pos.x<width/2?"right":"left")+'" style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
-  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ К ЭТАЖАМ</button><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2><p>Быстрый путь · 3 события без боёв и добычи. Обычный · 5–6 событий. Опасный · 7–8 событий с элитой и лучшими наградами.</p><div class="tb-expedition-legend"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Сокровище</span><span>◇ Тайник</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span><span>» Проход</span><span>☠ Финал</span></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ ЭТАЖА · ОТКРЫТЬ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#263b32"/><stop offset="1" stop-color="#0b1318"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><path class="tb-atlas-river" d="M28 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 520 812"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+buttons+'</div></div><footer><span>Быстрый: 3 · Обычный: '+map.routeLengths.standard+' · Опасный: '+map.routeLengths.danger+'</span><b>Финал: '+esc(map.boss.label)+'</b></footer></section>';
+  const laneHeaders='<div class="tb-expedition-lanes"><span class="swift"><b>БЫСТРЫЙ</b><small>3 события</small></span><span class="standard"><b>ОБЫЧНЫЙ</b><small>'+map.routeLengths.standard+' событий</small></span><span class="danger"><b>ОПАСНЫЙ</b><small>'+map.routeLengths.danger+' событий</small></span></div>';
+  overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ ЭТАЖИ</button><div class="tb-expedition-heading"><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>Путь испытаний</h2></div>'+(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage))?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event">ОСОБОЕ СОБЫТИЕ</button>':'')+'</header><div class="tb-expedition-scroll"><div class="tb-expedition-graph"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#1a2928"/><stop offset="1" stop-color="#0a1115"/></linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/><g class="tb-atlas-lanes"><rect class="lane-swift" x="26" y="0" width="202" height="'+height+'" rx="24"/><rect class="lane-standard" x="259" y="0" width="202" height="'+height+'" rx="24"/><rect class="lane-danger" x="492" y="0" width="202" height="'+height+'" rx="24"/></g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg>'+laneHeaders+buttons+'</div></div><footer><span>Выбери маршрут · награды растут с риском</span><b>Финал · '+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
   if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
  }
@@ -1029,7 +1029,7 @@ function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&wi
   if(t.hasAttribute("data-camp-remove")){const c=live(),stage=Number(campStopStage),entry=collectDeckCards(c).find(item=>item.key===t.dataset.campRemove);try{if(!c||!entry)throw new Error("Карта больше недоступна");if(Number(c.silver)<50)throw new Error("Нужно 50 серебра");if(!engine.canUseCampStop(c.id,stage))throw new Error("Привал уже использован");const pile=c[entry.pile],index=pile?.findIndex(card=>card===entry.card||card?.instanceId===entry.card.instanceId)??-1;if(index<0)throw new Error("Не удалось найти карту в колоде");engine.claimCampForge(c.id,stage);pile.splice(index,1);c.silver=Math.max(0,Number(c.silver)-50);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Карта удалена · −50 серебра");}catch(error){notify(error.message||"Не удалось удалить карту");}return;}
   if(t.dataset.class){selectedClass=t.dataset.class;render();return;}
   if(t.dataset.stage){const stage=Number(t.dataset.stage);if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;}
-  if(t.dataset.tab){if(t.dataset.tab!=="stats")pendingBranchId=null;profileTab=t.dataset.tab;statsOverlayOpen=t.dataset.tab==="stats";screen="profile";render();if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);return;}
+  if(t.dataset.tab){openProfileTab(t.dataset.tab);return;}
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}
   if(t.dataset.talent){try{engine.useTalentPoint(live().id,t.dataset.talent,3);save();render();}catch(e){notify(e.message);}return;}
   if(t.dataset.treeNode!==undefined){purchaseTreeNode(t.dataset.treeNode);return;}
@@ -2895,6 +2895,17 @@ function profileRelicShopMarkup(c){
   return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small></section>';
  }
 
+ function openProfileTab(tab){
+  const next=String(tab||"");
+  if(!next)return false;
+  if(next!=="stats")pendingBranchId=null;
+  profileTab=next;
+  statsOverlayOpen=next==="stats";
+  screen="profile";
+  render();
+  if(next==="talents")setTimeout(initTalentTreeCanvas,0);
+  return true;
+ }
  function profileSectionsMarkup(){
   const icon=(src,alt)=>'<span class="tb-profile-hub-emoji" aria-hidden="true"><img src="./assets/ui/sections/'+src+'" alt="'+alt+'" loading="lazy"></span>';
   return '<section class="tb-profile-sections tb-profile-hub"><header><small>УПРАВЛЕНИЕ ГЕРОЕМ</small><h3>РАЗДЕЛЫ ПЕРСОНАЖА</h3></header><div class="tb-profile-hub-links"><button type="button" class="tb-profile-hub-card" data-tab="stats">'+icon('profile-assassin-closeup.jpg','Портрет героя')+'<span class="tb-profile-hub-copy"><b>ХАРАКТЕРИСТИКИ</b><small>Параметры, специализация и сила героя</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="talents">'+icon('talents-crystal-tree.jpg','Древо талантов')+'<span class="tb-profile-hub-copy"><b>ТАЛАНТЫ</b><small>Древо талантов и развитие способностей</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="skills">'+icon('card-library-floating-cards.jpg','Боевые карты')+'<span class="tb-profile-hub-copy"><b>КОЛОДА</b><small>Библиотека карт и боевые комбинации</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="gear">'+icon('profile-armored-knight.jpg','Экипировка героя')+'<span class="tb-profile-hub-copy"><b>ЭКИПИРОВКА</b><small>Снаряжение героя, каталог предметов, рюкзак и реликвии</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="bag">Рюкзак</span><span role="button" tabindex="0" data-tab="relics">Реликвии</span><span role="button" tabindex="0" data-tab="stash">Стеш</span><span role="button" tabindex="0" data-tab="merchant">Торговец картами</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="craft">'+icon('forge-blacksmith.jpg','Кузница')+'<span class="tb-profile-hub-copy"><b>РАЗВИТИЕ</b><small>Крафт, улучшения и мастерская</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="speedrun">Спидран</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="paragon">'+icon('talents-crystal-tree.jpg','Древо Парагона')+'<span class="tb-profile-hub-copy"><b>ПАРАГОН</b><small>Постоянные бонусы характеристик после 100 уровня</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-shop-open>'+icon('merchant-emerald-coins.jpg','Магазин')+'<span class="tb-profile-hub-copy"><b>МАГАЗИН БАШНИ</b><small>Зелья, усиления, материалы для кузницы и редкие товары</small></span><span class="tb-profile-hub-arrow">›</span></button></div></section>';
@@ -3206,6 +3217,17 @@ function profileRelicShopMarkup(c){
  }
  document.addEventListener("click",handleOverlayClick);
 
+ // Profile destinations are switched in capture phase so nested profile cards remain
+ // reliable on touch browsers and cannot be swallowed by other delegated overlays.
+ root.addEventListener("click",event=>{
+  const tab=event.target?.closest?.(".tb-profile-hub [data-tab]");
+  if(!tab||!root.contains(tab))return;
+  event.preventDefault();
+  event.stopPropagation();
+  const destination=tab.dataset.tab;
+  queueMicrotask(()=>openProfileTab(destination));
+ },true);
+
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("input",event=>{const field=event.target;if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
@@ -3438,7 +3460,7 @@ root.addEventListener("change",event=>{
   }).catch(showFailure);
  }
  boot();
- window.TowerboundReworkUI={showMap:()=>{stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},canStartGuildRaid,startGuildRaid};
+ window.TowerboundReworkUI={showMap:()=>{stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid};
  if(window.__TB_BALANCE_TEST_MODE){
   const balanceSnapshot=()=>{const c=live();return JSON.parse(JSON.stringify({screen,selectedStage,character:c||null,battle:battle||null,postBattleSummary:postBattleSummary||null}));};
   const allocateBalanceTalents=()=>{

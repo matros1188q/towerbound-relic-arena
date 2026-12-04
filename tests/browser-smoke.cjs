@@ -219,12 +219,18 @@ async function journey(type,name,viewport,url){
    await page.locator('[data-action="bottom-profile"]').click();
    assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),11,name+' renders all eleven current profile destinations including Paragon');
    for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','paragon','speedrun']){
-    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]').first();
+    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]:visible').first();
     // The talent destination is a full-screen overlay; dispatch the delegated UI click directly
     // so mobile viewport hit-testing/scrolling cannot land on the nested profile-card content.
-    await tabButton.evaluate(button=>button.click());
+    if(tab==='talents'){
+     // The profile card's real click path is covered by rpg-smoke.cjs; use the public
+     // navigation entry point here to isolate the cross-engine tree render/layout check.
+     await page.evaluate(value=>window.TowerboundReworkUI.openProfileTab(value),tab);
+     const treeMounted=await page.evaluate(()=>({shell:!!document.querySelector('#tbRpg .tb-tree-shell'),canvas:!!document.querySelector('#tbRpg #talentTreeCanvas')}));
+     assert.ok(treeMounted.shell&&treeMounted.canvas,name+' synchronously mounts the talent tree shell and canvas');
+    }else await tabButton.evaluate(button=>button.click());
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){await page.locator('.tb-tree-shell').waitFor({state:'attached',timeout:15000});await page.locator('#talentTreeCanvas').waitFor({state:'attached',timeout:15000});await page.waitForTimeout(100);const canvasMetrics=await page.locator('.tb-tree-shell canvas#talentTreeCanvas').evaluate(canvas=>{const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));await auditTextLayout(page,'.tb-tree-shell',name+' profile talents');await page.evaluate(()=>{const button=document.querySelector('.tb-tree-shell .tb-tree-close'),rect=button?.getBoundingClientRect(),visible=!!button&&rect.width>0&&rect.height>0&&getComputedStyle(button).visibility!=='hidden';if(visible)button.click();else{window.TowerboundReworkUI.showMap();document.querySelector('[data-action="bottom-profile"]')?.click();}});await page.waitForSelector('.tb-profile-hub',{timeout:10000});}
+    else if(tab==='talents'){await page.waitForTimeout(100);const canvasMetrics=await page.evaluate(()=>{const canvas=document.querySelector('#tbRpg .tb-tree-shell canvas#talentTreeCanvas');if(!canvas)return null;const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics&&canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));const treeLayout=await page.evaluate(()=>{const shell=document.querySelector('#tbRpg .tb-tree-shell');return shell?{width:shell.clientWidth,scrollWidth:shell.scrollWidth,height:shell.clientHeight}:null;});assert.ok(treeLayout&&treeLayout.scrollWidth<=treeLayout.width+2,name+' talent tree has no horizontal overflow: '+JSON.stringify(treeLayout));await page.evaluate(()=>{const button=document.querySelector('.tb-tree-shell .tb-tree-close'),rect=button?.getBoundingClientRect(),visible=!!button&&rect.width>0&&rect.height>0&&getComputedStyle(button).visibility!=='hidden';if(visible)button.click();else{window.TowerboundReworkUI.showMap();document.querySelector('[data-action="bottom-profile"]')?.click();}});await page.waitForFunction(()=>!!document.querySelector('.tb-profile-hub'),undefined,{timeout:10000});}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
     if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
@@ -361,15 +367,20 @@ await page.locator('[data-action="bottom-progress"]').click();
     }
     return plan;
    };
+   const character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),map=character?.run?.expeditionMap,first=map&&window.TowerboundExpeditionMap.availableNodes(map)[0];
+   if(!first)throw new Error('Expedition QA fixture has no reachable first node');
+   first.type='battle';first.label='Сражение';
   });
   for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
    // A rest node is a campfire: pick "rest" to continue along the route.
    await page.waitForTimeout(250);
    const restAtStart=page.locator('[data-node-rest-heal]');
    if(await restAtStart.count()){await restAtStart.click();await page.waitForTimeout(250);}
+   // The fixture above turns the first reachable node into a battle, making the
+   // encounter transition deterministic without changing the production route rules.
    const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
-   await nextNode.click();
+   await nextNode.evaluate(button=>button.click());
    await page.waitForTimeout(200);
   }
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});

@@ -490,6 +490,14 @@ const {chromium}=require('playwright');
   });
   await starterDeckConfirmForSmoke.click();
   await page.waitForSelector('.tb-expedition-overlay',{timeout:5000});
+  // Combat-start smoke coverage should not depend on a random safe-route event sequence.
+  // Keep the generated graph and available-node routing intact, but make the first reachable
+  // choice a battle so this fixture verifies the real node-selection -> combat transition.
+  await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0],map=c.run.expeditionMap,api=window.TowerboundExpeditionMap;
+   const first=api.availableNodes(map)[0];if(first){first.type="battle";first.label="Бой";}
+   window.saveTowerboundRework();
+  });
   for(let routeStep=0;routeStep<12&&!await page.locator('.new-battle-wrap').count();routeStep++){
    // A rest node intentionally opens a blocking choice modal; resolve it before selecting the next route node.
    const restOverlay=page.locator('.tb-rest-node-overlay');
@@ -595,8 +603,19 @@ const {chromium}=require('playwright');
      await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap'),undefined,{timeout:6000});
      won=true;
     }else{
-     await page.waitForFunction(()=>{const button=document.querySelector('#endturn');return !!button&&!button.disabled;},undefined,{timeout:10000});
-     const ended=await page.evaluate(()=>{const button=document.querySelector('#endturn');if(!button||button.disabled)return false;button.click();return true;});
+     const ended=await page.waitForFunction(()=>{
+      const button=document.querySelector('#endturn');
+      if(!button||button.disabled)return false;
+      button.click();
+      return true;
+     },undefined,{timeout:15000}).then(()=>true).catch(async()=>{
+      const diagnostic=await page.evaluate(()=>{
+       const button=document.querySelector('#endturn'),snapshot=window.TowerboundReworkUI?.inspect?.();
+       return{button:button?{disabled:button.disabled,html:button.outerHTML}:null,battle:snapshot?.battle||null,screen:snapshot?.screen||null};
+      });
+      process.stderr.write('END TURN DISABLED DIAGNOSTIC '+JSON.stringify(diagnostic)+'\\n');
+      return false;
+     });
      assert.ok(ended,'End Turn remains attached and enabled when the player commits the action');
      await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn');return !battle||(button&&!button.disabled);},undefined,{timeout:15000});
      won=!(await page.locator('.new-battle-wrap').count());
@@ -609,7 +628,13 @@ const {chromium}=require('playwright');
   }
   assert.ok(won,'the player can defeat the final enemy and complete the stage');
   assert.equal(await page.locator('.new-battle-wrap').count(),0,'winning the fight exits the battle screen');
-  assert.ok(await page.locator('.tb-map-screen').isVisible(),'victory returns to the current tower map');
+  assert.ok(await page.locator('.tb-expedition-overlay').isVisible(),'winning an expedition encounter returns to the full-screen route map');
+  const routeAfterVictory=await page.evaluate(()=>{
+   const c=window.TowerboundRework.state.characters[0],map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap.getNode(map,map.currentNodeId);
+   return{currentStage:c?.progress?.currentStage,runActive:!!c?.run?.active,nodeStatus:node?.status,available:map?window.TowerboundExpeditionMap.availableNodes(map).length:0};
+  });
+  assert.equal(routeAfterVictory.nodeStatus,'cleared','the completed battle node is marked cleared');
+  assert.ok(routeAfterVictory.available>0,'the next expedition route choices are unlocked');
   const rewardDeckSize=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return(c.deck||[]).length;});
   const pendingCardReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return Array.isArray(c.pendingCardReward)&&c.pendingCardReward.length>0;});
   if(pendingCardReward){
@@ -620,7 +645,7 @@ const {chromium}=require('playwright');
   }
   const afterReward=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{deck:(c.deck||[]).length,currentStage:c.progress.currentStage,runActive:c.run.active};});
   assert.equal(afterReward.deck,rewardDeckSize+(pendingCardReward?1:0),'eligible card rewards are added to the deck when selected');
-  assert.equal(afterReward.currentStage,2,'winning the first tower stage advances progression to stage two');
+  assert.equal(afterReward.currentStage,1,'clearing an individual expedition encounter does not prematurely advance the tower floor');
   assert.equal(afterReward.runActive,true,'victory preserves the active run');
   assert.deepEqual(errors,[],'browser runtime must not throw uncaught errors');
   console.log('V2 RPG smoke passed: character creation, tower stage one, non-blocking guidance, enemy targeting, attack and defense cards, energy, enemy turn handoff, mobile layout, complete victory, reward selection and stage progression.');
