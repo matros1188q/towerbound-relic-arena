@@ -130,7 +130,8 @@ body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
  .tb-expedition-lanes small{font-size:6px}
  .tb-expedition-node{width:34px;height:34px;border-radius:9px}
  .tb-expedition-node span{font-size:16px}
- .tb-expedition-node small{width:58px;font-size:6px}
+ .tb-expedition-node small{display:none;width:58px;font-size:6px}
+ .tb-expedition-node.is-current small{display:block}
  .tb-expedition-node.is-boss{width:40px;height:40px}
  .tb-expedition-book footer{padding:4px 7px;font-size:7px}
  .tb-expedition-book footer b{font-size:7px}
