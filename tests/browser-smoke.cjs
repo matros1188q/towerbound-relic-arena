@@ -228,7 +228,6 @@ async function journey(type,name,viewport,url){
      await page.evaluate(value=>window.TowerboundReworkUI.openProfileTab(value),tab);
      const treeMounted=await page.evaluate(()=>({shell:!!document.querySelector('#tbRpg .tb-tree-shell'),canvas:!!document.querySelector('#tbRpg #talentTreeCanvas')}));
      assert.ok(treeMounted.shell&&treeMounted.canvas,name+' synchronously mounts the talent tree shell and canvas');
-     assert.ok(treeMounted.shell&&treeMounted.canvas,name+' synchronously mounts the talent tree shell and canvas');
     }else await tabButton.evaluate(button=>button.click());
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
     else if(tab==='talents'){await page.waitForTimeout(100);const canvasMetrics=await page.evaluate(()=>{const canvas=document.querySelector('#tbRpg .tb-tree-shell canvas#talentTreeCanvas');if(!canvas)return null;const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics&&canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));const treeLayout=await page.evaluate(()=>{const shell=document.querySelector('#tbRpg .tb-tree-shell');return shell?{width:shell.clientWidth,scrollWidth:shell.scrollWidth,height:shell.clientHeight}:null;});assert.ok(treeLayout&&treeLayout.scrollWidth<=treeLayout.width+2,name+' talent tree has no horizontal overflow: '+JSON.stringify(treeLayout));await page.evaluate(()=>{const button=document.querySelector('.tb-tree-shell .tb-tree-close'),rect=button?.getBoundingClientRect(),visible=!!button&&rect.width>0&&rect.height>0&&getComputedStyle(button).visibility!=='hidden';if(visible)button.click();else{window.TowerboundReworkUI.showMap();document.querySelector('[data-action="bottom-profile"]')?.click();}});await page.waitForFunction(()=>!!document.querySelector('.tb-profile-hub'),undefined,{timeout:10000});}
@@ -377,9 +376,9 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForTimeout(250);
    const restAtStart=page.locator('[data-node-rest-heal]');
    if(await restAtStart.count()){await restAtStart.click();await page.waitForTimeout(250);}
-   // The first node in DOM order belongs to the intentionally battle-free swift lane.
-   // Select the dangerous route explicitly so this journey reaches a real encounter.
-   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])[data-route="danger"]').first();
+   // The fixture above turns the first reachable node into a battle, making the
+   // encounter transition deterministic without changing the production route rules.
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
    await nextNode.waitFor({state:'visible',timeout:5000});
    await nextNode.evaluate(button=>button.click());
    await page.waitForTimeout(200);
