@@ -91,7 +91,7 @@ async function runAttempt(browser,build,seed,index,startLevel){
     snap=qa.snapshot();lastStage=stage;const cleared=Number(snap.character?.progress?.currentStage||0)>stage||(stage===250&&Number(snap.character?.progress?.highestEver||0)>=250),died=snap.screen==='death'||Number(snap.character?.run?.playerHp||0)<=0;
     if(cleared){
      if(!branchChosen&&snap.character.level>=10&&!snap.character.branch){qa.chooseBranch(branchId);branchChosen=true;}if(snap.character.branch===branchId)qa.allocateTalents();
-     qa.claimBestRelic();if(stage%10===0&&hpNow()/Math.max(1,maxHp())<.65&&qa.useCheckpointHeal())checkpointHeals++;if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5)qa.useCheckpointHeal();
+     const relicClaim=qa.claimBestRelic();if(relicClaim)relicClaims++;if(stage%10===0&&hpNow()/Math.max(1,maxHp())<.65&&qa.useCheckpointHeal())checkpointHeals++;if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5)qa.useCheckpointHeal();
      stageLogs.push({stage,level:snap.character.level,branch:snap.character.branch,hpStart:stageStartHp,hpEnd:snap.character.run.playerHp,maxHp:qa.engine().maxHp(snap.character),turns:stageTurns,cards:stageCards,damageDealt:stageDamage,enemies:stageEnemies,cleared:true});
      qa.clearPostBattle();if(stage===250){reason='cleared-250';break;}
     }else{
