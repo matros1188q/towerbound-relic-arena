@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1069';
+const CACHE = 'towerbound-v1070';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -9,7 +9,7 @@ const SHELL = [
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=2',
   './tower-expedition-map.js?v=5',
-  './expedition-atlas.css?v=7',
+  './expedition-atlas.css?v=8',
   './card-unlocks.js?v=1',
   './assets/cards/placeholder/assassin-attack.svg',
   './assets/cards/placeholder/assassin-defense.svg',
