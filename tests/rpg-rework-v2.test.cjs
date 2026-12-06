@@ -290,6 +290,45 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(live.progress.currentStage,1);
  assert.deepEqual(balance.difficulty.item_loss_by_rarity.map(x=>x.weight),[50,25,15,8,2]);
 }
+// Healing performed at a boss checkpoint must be present in the checkpoint
+// snapshot, otherwise a later death silently discards the camp's healing.
+{
+ const e=makeEngine(()=>0.2),c=makeCharacter(e),live=e.state.characters[0];
+ live.progress.highestEver=9;live.progress.currentStage=10;
+ e.beginStage(c.id,10);
+ const maximum=e.maxHp(live);
+ live.run.playerHp=Math.round(maximum*.2);
+ const boss=e.finishEnemy(c.id,{targetIndex:0});
+ assert.equal(boss.stageComplete,true,'stage 10 boss creates the camp checkpoint');
+ assert.equal(live.run.snapshot.stage,11,'checkpoint resumes at the next floor');
+ const rest=e.useCampRest(c.id,10);
+ assert.ok(rest.restored>0,'camp rest restores health');
+ assert.equal(live.run.snapshot.hp,live.run.playerHp,'camp rest updates the checkpoint HP snapshot');
+ const restoredHp=live.run.playerHp;
+ e.beginStage(c.id,11);
+ live.run.playerHp=0;
+ const death=e.confirmDeath(c.id);
+ assert.equal(death.checkpointRestored,true,'death returns to the boss checkpoint');
+ assert.equal(live.run.playerHp,restoredHp,'checkpoint respawn retains camp healing');
+}
+{
+ const e=makeEngine(()=>0.2),c=makeCharacter(e),live=e.state.characters[0];
+ live.progress.highestEver=49;live.progress.currentStage=50;
+ e.beginStage(c.id,50);
+ const maximum=e.maxHp(live);
+ live.run.playerHp=Math.round(maximum*.2);
+ const boss=e.finishEnemy(c.id,{targetIndex:0});
+ assert.equal(boss.stageComplete,true,'stage 50 boss creates the major checkpoint');
+ const hpBeforeCheckpointHeal=live.run.playerHp;
+ const healed=e.checkpointHeal(c.id);
+ assert.ok(healed.hp>hpBeforeCheckpointHeal,'checkpoint heal increases current HP');
+ assert.equal(live.run.snapshot.hp,healed.hp,'checkpoint heal updates the checkpoint HP snapshot');
+ e.beginStage(c.id,51);
+ live.run.playerHp=0;
+ const death=e.confirmDeath(c.id);
+ assert.equal(death.checkpointRestored,true,'death returns to the stage 50 checkpoint');
+ assert.equal(live.run.playerHp,healed.hp,'checkpoint respawn retains checkpoint healing');
+}
 {
  const e=makeEngine(()=>0),c=makeCharacter(e),live=e.state.characters[0];
  live.branch='bleed';

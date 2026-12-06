@@ -601,24 +601,36 @@ const {chromium}=require('playwright');
     const endTurn=page.locator('#endturn');
     if(!(await endTurn.count())){
      await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap'),undefined,{timeout:6000});
-     won=true;
+     won=(await page.locator('.tb-expedition-overlay').count())>0;
+     if(!won)break;
     }else{
      const ended=await page.waitForFunction(()=>{
+      const battle=document.querySelector('.new-battle-wrap');
+      // Winning the encounter removes the battle and opens the expedition route map.
+      // Treat that terminal state as success instead of timing out while waiting for a button
+      // that is correctly removed together with the completed battle UI.
+      if(!battle)return !!document.querySelector('.tb-expedition-overlay');
       const button=document.querySelector('#endturn');
       if(!button||button.disabled)return false;
       button.click();
       return true;
      },undefined,{timeout:15000}).then(()=>true).catch(async()=>{
       const diagnostic=await page.evaluate(()=>{
-       const button=document.querySelector('#endturn'),snapshot=window.TowerboundReworkUI?.inspect?.();
-       return{button:button?{disabled:button.disabled,html:button.outerHTML}:null,battle:snapshot?.battle||null,screen:snapshot?.screen||null};
+       const button=document.querySelector('#endturn'),snapshot=window.TowerboundReworkUI?.inspect?.(),character=window.TowerboundRework?.state?.characters?.[0];
+       return{button:button?{disabled:button.disabled,html:button.outerHTML}:null,battle:snapshot?.battle||null,screen:snapshot?.screen||null,routeVisible:!!document.querySelector('.tb-expedition-overlay'),playerHp:character?.run?.playerHp};
       });
       process.stderr.write('END TURN DISABLED DIAGNOSTIC '+JSON.stringify(diagnostic)+'\\n');
       return false;
      });
-     assert.ok(ended,'End Turn remains attached and enabled when the player commits the action');
-     await page.waitForFunction(()=>{const battle=document.querySelector('.new-battle-wrap'),button=document.querySelector('#endturn');return !battle||(button&&!button.disabled);},undefined,{timeout:15000});
-     won=!(await page.locator('.new-battle-wrap').count());
+     assert.ok(ended,'End Turn remains attached and enabled when the player commits the action or the encounter returns to the route map');
+     await page.waitForFunction(()=>{
+      const battle=document.querySelector('.new-battle-wrap');
+      if(!battle)return !!document.querySelector('.tb-expedition-overlay')||Number(window.TowerboundRework?.state?.characters?.[0]?.run?.playerHp)<=0;
+      const button=document.querySelector('#endturn');
+      return !!button&&!button.disabled;
+     },undefined,{timeout:15000});
+     won=!(await page.locator('.new-battle-wrap').count())&&(await page.locator('.tb-expedition-overlay').count())>0;
+     if(!won&&!(await page.locator('.new-battle-wrap').count()))break;
     }
    }
   }
