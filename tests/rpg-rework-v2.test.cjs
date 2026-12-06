@@ -329,6 +329,48 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(death.checkpointRestored,true,'death returns to the stage 50 checkpoint');
  assert.equal(live.run.playerHp,healed.hp,'checkpoint respawn retains checkpoint healing');
 }
+// Claimed route rewards after a boss checkpoint must survive a later death.
+// The map node stays completed, so the checkpoint snapshot must advance with it.
+{
+ const e=makeEngine(()=>0.2),c=makeCharacter(e),live=e.state.characters[0];
+ live.progress.highestEver=9;live.progress.currentStage=10;
+ e.beginStage(c.id,10);
+ const boss=e.finishEnemy(c.id,{targetIndex:0});
+ assert.equal(boss.stageComplete,true,'stage 10 boss creates the reward checkpoint');
+ const rewardCard={id:'checkpoint-reward',instanceId:'checkpoint-reward-1',name:'Checkpoint Reward',type:'attack',cost:1,effects:{damage:7}};
+ live.deck.push(rewardCard);
+ const expectedSilver=(Number(live.silver)||0)+123;
+ live.silver=expectedSilver;
+ const relicId=Object.keys(e.RELICS_DATABASE)[0];
+ assert.ok(relicId,'the relic database contains a test relic');
+ live.relics.push(relicId);
+ const rewardGear={id:'checkpoint-reward-gear',name:'Checkpoint Reward Gear',slot:'weapon',rarity:'Редкая',stats:{attack:17}};
+ live.gear[0]=rewardGear;
+ live.run.playerHp=Math.round(e.maxHp(live)*.65);
+ assert.equal(e.syncCheckpointSnapshot(c.id),true,'active checkpoint accepts the claimed reward state');
+ assert.equal(live.run.snapshot.hp,live.run.playerHp,'checkpoint captures reward-state health');
+ assert.equal(live.run.snapshot.silver,expectedSilver,'checkpoint captures earned silver');
+ assert.ok(live.run.snapshot.deck.some(card=>card.instanceId===rewardCard.instanceId),'checkpoint captures a newly claimed card');
+ assert.ok(live.run.snapshot.relics.includes(relicId),'checkpoint captures the new relic');
+ assert.equal(live.run.snapshot.gear[0].id,rewardGear.id,'checkpoint captures upgraded or newly equipped gear');
+ e.beginStage(c.id,11);
+ live.run.playerHp=0;
+ const death=e.confirmDeath(c.id);
+ assert.equal(death.checkpointRestored,true,'death returns to the reward checkpoint');
+ assert.equal(live.silver,expectedSilver,'claimed silver survives checkpoint recovery');
+ assert.ok(live.deck.some(card=>card.instanceId===rewardCard.instanceId),'claimed card survives checkpoint recovery');
+ assert.ok(live.relics.includes(relicId),'claimed relic survives checkpoint recovery');
+ assert.equal(live.gear[0].id,rewardGear.id,'claimed gear survives checkpoint recovery');
+}
+{
+ const e=makeEngine(()=>0),c=makeCharacter(e),live=e.state.characters[0];
+ live.progress.currentStage=11;
+ live.run.snapshot={stage:10,hp:10,silver:25,deck:[],relics:[],gear:[]};
+ live.run.playerHp=777;
+ assert.equal(e.syncCheckpointSnapshot(c.id),false,'stale checkpoint snapshots are not overwritten');
+ assert.equal(live.run.snapshot.hp,10,'stale checkpoint HP remains unchanged');
+ assert.equal(live.run.snapshot.silver,25,'stale checkpoint currency remains unchanged');
+}
 {
  const e=makeEngine(()=>0),c=makeCharacter(e),live=e.state.characters[0];
  live.branch='bleed';
