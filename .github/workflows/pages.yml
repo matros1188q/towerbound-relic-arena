@@ -45,12 +45,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Build and validate clean Pages dist
+        run: node scripts/build-pages.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
           name: towerbound-pages-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
       - name: Wait for Pages artifact indexing
