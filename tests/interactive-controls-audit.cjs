@@ -13,7 +13,9 @@ assert.deepEqual(missingActions,[],'every literal data-action button must map to
 
 assert.ok(!ui.includes('async async function handleModernClick(event){'),'delegated handler has exactly one async modifier');
 assert.ok(ui.includes('root.addEventListener("click",handleModernClick);'),'the active renderer mounts its delegated click handler');
-const delegatedClick=ui.match(/event\.target\?\.closest\?\.\("([^"]+)"\)/);
+const delegatedHandlerStart=ui.indexOf('async function handleModernClick(event){');
+const delegatedHandlerSource=delegatedHandlerStart>=0?ui.slice(delegatedHandlerStart,delegatedHandlerStart+2200):'';
+const delegatedClick=delegatedHandlerSource.match(/event\.target\?\.closest\?\.\("([^"]+)"\)/);
 assert.ok(delegatedClick&&['[data-action]','[data-relic-buy]','[data-stash-deposit]','[data-stash-withdraw]'].every(selector=>delegatedClick[1].includes(selector)),'the delegated handler resolves map, relic and shared-stash actions from the closest actionable control');
 assert.ok(delegatedClick[1].includes('[data-battle-antidote]')&&ui.includes('if(t.dataset.battleAntidote!==undefined)'),'the in-battle antidote control is part of the delegated click flow');
 for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account','skip-floors','daily-chest','stats-close','confirm-branch','cancel-branch','tree-close','tree-center','equip-best','end-turn','account-sync']){
