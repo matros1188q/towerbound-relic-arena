@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1056';
+const CACHE = 'towerbound-v1057';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -88,6 +88,7 @@ const SHELL = [
   './towerbound-screens-reforge.css?v=8',
   './battle-aaa-rebuild.css?v=34',
   './towerbound-stage4-6-polish.css?v=4',
+  './inventory-shop-equipment-polish.css?v=1',
   './assets/ui/sections/talents-crystal-tree.jpg',
   './assets/ui/sections/reward-treasure-chest.jpg',
   './specialization-panel.css?v=1',
