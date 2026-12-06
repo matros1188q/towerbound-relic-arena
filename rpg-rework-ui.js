@@ -790,6 +790,30 @@ function beginExpeditionBattle(plan){
    positions.set(node.id,{x:Math.max(0.10,Math.min(0.90,p.x))*width,y:Math.max(minY,Math.min(maxY,p.y))*height});
   });
   const visible=all.filter(node=>discovered.has(node.id));
+  // Choose each visible label's side against the entire local node layout.
+  // Route lanes are procedural and can converge, so a fixed lane/center rule
+  // can place a caption directly over the entrance or another unlocked node.
+  const labelNodes=visible.filter(node=>node.type!=="start"&&node.type!=="boss"&&(available.has(node.id)||node.status==="current"));
+  const labelSides=new Map(),placedLabels=[];
+  const nodeBounds=node=>{const p=positions.get(node.id),half=node.type==="boss"?23:21;return{left:p.x-half,top:p.y-half,right:p.x+half,bottom:p.y+half};};
+  const overlaps=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+  for(const node of labelNodes){
+   const box=nodeBounds(node);
+   const candidates=[
+    {side:"left",rect:{left:box.left-78,top:positions.get(node.id).y-8,right:box.left-12,bottom:positions.get(node.id).y+8}},
+    {side:"right",rect:{left:box.right+5,top:positions.get(node.id).y-8,right:box.right+71,bottom:positions.get(node.id).y+8}}
+   ];
+   const preferred=positions.get(node.id).x>width/2?"left":"right";
+   const score=candidate=>{
+    let value=candidate.rect.left<0||candidate.rect.right>width||candidate.rect.top<0||candidate.rect.bottom>height?1000000:0;
+    for(const other of visible){if(other.id!==node.id&&overlaps(candidate.rect,nodeBounds(other)))value+=1000;}
+    for(const other of placedLabels)if(overlaps(candidate.rect,other.rect))value+=500;
+    if(candidate.side!==preferred)value+=1;
+    return value;
+   };
+   candidates.sort((a,b)=>score(a)-score(b));
+   labelSides.set(node.id,candidates[0].side);placedLabels.push(candidates[0]);
+  }
   const furthest=Math.max(0.08,...visible.map(node=>(positions.get(node.id).y/height)));
   const fogTop=Math.max(13,Math.min(91,Math.round((furthest*100)+7)));
   const seedValue=Array.from(String(map.seed||"")).reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,17);
@@ -817,9 +841,7 @@ function beginExpeditionBattle(plan){
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   // Keep labels on the inward-facing side of their actual map position.
-   // Procedural routes can bend across lanes, so route identity is not a safe side selector.
-   const labelSide=pos.x>width/2?"left":"right";
+   const labelSide=labelSides.get(node.id)|| (pos.x>width/2?"left":"right");
    const availableClass=enabled?" is-available":"";
    return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
