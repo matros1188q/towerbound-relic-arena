@@ -53,4 +53,18 @@ assert.equal(withdrawn.id,stashItem.id,'another character can withdraw the share
 assert.ok(receiver.bag.some(item=>item.id===stashItem.id),'withdraw adds the item to the receiving character bag');
 assert.throws(()=>restored.stashWithdraw(second.id,stashItem.id),/не найден/i,'the same shared item cannot be withdrawn twice');
 
+receiver.bag.push({id:'potion-cooldown-qa',type:'healing_potion',quantity:2});
+restored.beginStage(second.id,1);
+receiver.run.playerHp=1;
+const firstPotionHp=restored.useHealingPotion(second.id,'potion-cooldown-qa');
+assert.ok(firstPotionHp>1,'healing potion restores health during the first battle');
+assert.throws(()=>restored.useHealingPotion(second.id,'potion-cooldown-qa'),/раз в 5 этажей/i,'potion cooldown blocks a second use before five floors');
+receiver.run.stage=null;receiver.progress.highestEver=5;receiver.progress.currentStage=6;
+restored.beginStage(second.id,6);receiver.run.playerHp=1;
+const sixthFloorPotionHp=restored.useHealingPotion(second.id,'potion-cooldown-qa');
+assert.ok(sixthFloorPotionHp>1,'healing potion becomes available again on the sixth floor');
+const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+assert.ok(battleUi.includes('5-(currentPotionStage-lastPotionStage)')&&battleUi.includes('potionCooldown>0'),'battle potion button follows the same five-floor cooldown as the engine');
+
+
 console.log('SAVE + ECONOMY AUDIT PASS: active-run reload, single-claim enemy rewards, daily chest cooldown, bank fees and daily transfer limits.');
