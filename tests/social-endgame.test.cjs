@@ -31,6 +31,35 @@ assert.ok(!source.includes('Эволюция')&&!source.includes('open-evolution
 assert.ok(source.includes("p.id='socPanel'")&&source.includes('document.body.append(p)')&&source.includes('#socPanel{position:fixed;inset:0;z-index:2147483600'),'community panel is mounted as a body-level overlay above the fixed game root');
 assert.ok(cloud.includes("'tb-endgame-v1'")&&cloud.includes("'tb-social-v1'"),'both social and endgame save keys are included in cloud saves');
 assert.ok(online.includes(".from('leaderboard').select('user_id,nickname,class,battle_power,max_stage,updated_at')"),'live global leaderboard reads the published player rows');
+
+
+const friends=fs.readFileSync('towerbound-friends.js','utf8');
+for(const rpc of ['tb_friend_list','tb_friend_requests_list','tb_friend_gift_inbox','tb_friend_search','tb_friend_request','tb_friend_respond','tb_friend_cancel','tb_friend_remove','tb_friend_send_gift'])assert.ok(friends.includes("rpc('"+rpc+"'"),'friends module must call the authenticated server RPC '+rpc);
+assert.ok(friends.includes("document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-friend-action]')"),'friend actions are delegated from the community panel');
+assert.ok(friends.includes("await cloud().syncNow();const result=await rpc('tb_friend_send_gift'")&&friends.includes('await cloud().reloadAuthoritative()'),'gift delivery syncs the sender save before transfer and reloads the authoritative save after server settlement');
+assert.ok(friends.includes("data-friends-tab")&&friends.includes("state.activeTab='friends'"),'the community friends card opens the real friend, request and gift tabs');
+assert.match(html,/<script src="\.\/towerbound-friends\.js\?v=\d+"><\/script>/,'the authenticated friends module is loaded by the application');
+
+const balanceDir=require('node:path').join(__dirname,'../configs/balance');
+const balance=Object.fromEntries(require('node:fs').readdirSync(balanceDir).filter(file=>file.endsWith('.json')).map(file=>[file.slice(0,-5),JSON.parse(require('node:fs').readFileSync(require('node:path').join(balanceDir,file),'utf8'))]));
+const {createEngine}=require('../rpg-rework-v2.js');
+const pvpEngine=createEngine(balance,{now:()=>Date.UTC(2026,11,6),random:()=>0.75});
+pvpEngine.createCharacter('PvP QA','assassin');
+const player=pvpEngine.state.characters[0],playerStats=pvpEngine.getCombatStats(player);
+const remoteOpponent={id:'remote-pvp-qa',characterId:'remote-pvp-qa',online:true,bot:false,name:'Игрок QA',classId:'bishop',level:player.level,bp:pvpEngine.combatPower(player),tier:'bronze',skillLoadout:[],gear:[],stats:{attack:playerStats.attack,defense:playerStats.defense,maxHp:playerStats.maxHp,normalized:false}};
+const match=pvpEngine.matchmakePvp(player.id,remoteOpponent);
+assert.equal(match.bot,false,'online PvP match must not silently replace a real opponent with a bot');
+assert.equal(match.opponent.id,remoteOpponent.id,'match stores the validated remote opponent');
+assert.throws(()=>pvpEngine.matchmakePvp(player.id,{...remoteOpponent,id:'bot-test',bot:true}),/не прошли проверку/i,'PvP rejects bot opponents from the real-player UI path');
+const duel=pvpEngine.simulatePvpDuel(player.id);
+assert.equal(duel.opponent,'Игрок QA','PvP duel resolves against the selected opponent');
+assert.equal(pvpEngine.state.account.pvpDaily.pending,null,'resolved duel clears the pending opponent');
+assert.equal(pvpEngine.state.account.pvpDaily.duels,1,'matchmaking consumes exactly one daily duel');
+assert.equal(pvpEngine.state.account.pvpPoints,duel.totalPoints,'duel points persist in the account wallet');
+const pvpUi=require('node:fs').readFileSync(require('node:path').join(__dirname,'../rpg-rework-ui.js'),'utf8');
+assert.ok(pvpUi.includes('case "pvp-match":')&&pvpUi.includes('window.TowerboundOnline.findGhost(c,engine)'),'PvP match action searches real online ghosts');
+assert.ok(pvpUi.includes('case "pvp-fight":')&&pvpUi.includes('engine.simulatePvpDuel(c.id)'),'PvP fight action resolves the pending duel');
+
 console.log('social endgame static checks: OK');
 assert.match(fs.readFileSync('rpg-rework-ui.js','utf8'),/bottom-progress[\s\S]*?bottom-community[\s\S]*?bottom-shop/,'community belongs between progress and shop in the primary floating navigation');
 assert.ok(fs.readFileSync('rpg-rework-ui.js','utf8').includes('case "bottom-community":activeNavSection="community";{const social=window.TowerboundSocial;if(social?.open)social.open();'),'community navigation action uses the current guarded social-module API');

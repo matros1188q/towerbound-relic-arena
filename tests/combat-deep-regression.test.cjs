@@ -76,4 +76,11 @@ assert.match(ui,/const treeCache=rebuildTreeCache\(c\)/,'card resolution rebuild
 assert.ok(ui.includes('description:"Урон 9 · Огонь"')&&ui.includes('description:"Урон 8 · Лёд · Слабость 2"'),'Dragonkin fire and ice labels are localized');
 assert.ok(ui.includes('assets/Fon/image_25.jpeg')&&!ui.includes('assets/Fon/image 25.jpeg'),'arena background paths use underscore filenames');
 
-console.log('Deep combat regression passed: boss phases, turn restoration, statuses, card rollback and damage previews.');
+
+const expeditionFinish=ui.slice(ui.indexOf('function finishCurrentEnemy(){'),ui.indexOf('function reconcileBattleCompletion(){'));
+const intermediateEncounter=expeditionFinish.slice(expeditionFinish.indexOf('if(last?.encounterComplete&&!last.stageComplete){'),expeditionFinish.indexOf('if(last?.stageComplete){'));
+assert.ok(intermediateEncounter.includes('resolveBattleObjective(c,Number(battle.stage)||0)'), 'optional objectives resolve when an intermediate expedition encounter ends');
+assert.ok(intermediateEncounter.indexOf('resolveBattleObjective(')<intermediateEncounter.indexOf('battle=null'), 'intermediate objective is evaluated before the battle state is discarded');
+assert.ok(intermediateEncounter.includes('if(c.run.bonusReward)showBonusRewardOverlay()'), 'successful intermediate objectives present their reward choice on the route map');
+
+console.log('Deep combat regression passed: boss phases, turn restoration, statuses, card rollback, damage previews and expedition objective rewards.');

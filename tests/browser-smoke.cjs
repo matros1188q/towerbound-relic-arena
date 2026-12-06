@@ -63,9 +63,17 @@ async function selectTowerFloor(page,stage){
    const nodes=[...root.querySelectorAll('.tb-expedition-node')].map(el=>({el,rect:rect(el)}));
    const hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
    let labelOverlap=0,labelHitsNode=0;
-   for(let i=0;i<labels.length;i++){for(let j=i+1;j<labels.length;j++)if(hit(labels[i].rect,labels[j].rect))labelOverlap++;for(const node of nodes)if(node.el!==labels[i].el.parentElement&&hit(labels[i].rect,node.rect))labelHitsNode++;}
+   const labelHitDetails=[];
+   for(let i=0;i<labels.length;i++){
+    for(let j=i+1;j<labels.length;j++)if(hit(labels[i].rect,labels[j].rect))labelOverlap++;
+    for(const node of nodes)if(node.el!==labels[i].el.parentElement&&hit(labels[i].rect,node.rect)){
+     labelHitsNode++;
+     labelHitDetails.push({label:labels[i].el.textContent.trim(),owner:labels[i].el.parentElement?.dataset.expeditionNode,node:node.el.dataset.expeditionNode,nodeClass:node.el.className,labelRect:labels[i].rect,nodeRect:node.rect});
+    }
+   }
    const labelOverflow=labels.filter(item=>item.rect.left<g.left-1||item.rect.right>g.right+1||item.rect.top<g.top-1||item.rect.bottom>g.bottom+1).length;
-   return{overlay,g,s,labelOverlap,labelHitsNode,labelOverflow,fullScreen:overlay.width>=innerWidth-2&&overlay.height>=innerHeight-2,graphFits:g.top>=s.top-1&&g.bottom<=s.bottom+2};
+   const inactiveVisibleLabels=labels.filter(item=>!item.el.parentElement?.classList.contains('is-available')&&!item.el.parentElement?.classList.contains('is-current')).length;
+   return{overlay,g,s,labelOverlap,labelHitsNode,labelHitDetails:labelHitDetails.slice(0,5),inactiveVisibleLabels,labelOverflow,fullScreen:overlay.width>=innerWidth-2&&overlay.height>=innerHeight-2,graphFits:g.top>=s.top-1&&g.bottom<=s.bottom+2};
   });
   assert.ok(metrics.fullScreen,'expedition atlas fills the viewport: '+JSON.stringify(metrics));
   assert.ok(metrics.graphFits,'expedition atlas map fits without scrolling: '+JSON.stringify(metrics));

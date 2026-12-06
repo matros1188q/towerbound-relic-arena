@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const path=require('node:path');
 const cloud=fs.readFileSync('towerbound-cloud.js','utf8');
 const ui=fs.readFileSync('rpg-rework-ui.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
@@ -17,6 +18,8 @@ assert.ok(ui.includes('window.addEventListener("towerbound-cloud-restore"')&&ui.
 assert.ok(ui.includes('auth restore hydration failed')&&ui.includes('towerbound-auth-change'),'engine state is rehydrated again after the completed authenticated cloud restore');
 assert.ok(cloud.includes('retryLoad:async()=>{if(!session)throw new Error')&&cloud.includes('await onSession(session,true)')&&cloud.includes('if(!savesReady)throw new Error(lastCloudError'),'failed cloud loads can be retried without signing out and retry confirms cloud restoration before continuing');
 assert.ok(ui.includes('Синхронизация сохранения')&&ui.includes('data-action=\"cloud-retry\"'),'empty character list is blocked until cloud loading is confirmed');
+assert.ok(cloud.includes("const isBusy=errorCode==='55P03'||/SAVE_BUSY/.test(errorMessage)")&&cloud.includes("retryAfter=Date.now()+10000+Math.floor(Math.random()*10000);dirty=true;"),'the production SAVE_BUSY lock response is retried with bounded backoff without dropping the dirty local snapshot');
+assert.ok(cloud.includes('Другая запись уже выполняется. Прогресс останется на устройстве; облако повторит сохранение автоматически.'),'concurrent cloud writes expose a safe waiting state instead of reporting data loss');
 assert.ok(cloud.includes('function validateSnapshot(snapshot)'));
 assert.ok(cloud.includes('function backupLocalSnapshot()'));
 assert.ok(/remoteHasCharacters=false/.test(cloud)&&/retryAfter=0/.test(cloud),'remote save and backoff state are declared');
@@ -43,4 +46,15 @@ assert.ok(ui.includes('cloudStatus.remoteHasCharacters&&!engine.state.characters
 assert.ok(ui.includes('Safety net for every in-game button'),'all in-game button actions trigger a local snapshot and cloud save');
 assert.ok(cloud.includes('Math.max(80,retryAfter-Date.now())'),'cloud save is queued promptly after an action');
 assert.ok(cloud.includes('if(dirty&&session&&!conflict){clearTimeout(timer);timer=setTimeout(saveLoop,Math.max(80,retryAfter-Date.now()));}'),'changes made during a cloud write are drained after it completes');
+const allMutationsMigration=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/202612060001_player_save_history_all_mutations.sql'),'utf8');
+assert.ok(allMutationsMigration.includes('create schema if not exists private'));
+assert.ok(allMutationsMigration.includes('create or replace function private.capture_player_save_history()'));
+assert.ok(allMutationsMigration.includes('security definer')&&allMutationsMigration.includes('set search_path = pg_catalog'),'history trigger runs with a fixed search_path');
+assert.ok(allMutationsMigration.includes('revoke all on function private.capture_player_save_history() from public, anon, authenticated, service_role'),'internal history function is not callable through API roles');
+assert.ok(allMutationsMigration.includes('after insert or update of user_id, save_data, revision'),'history trigger covers inserted saves and every direct mutation');
+assert.ok(allMutationsMigration.includes('old.save_data')&&allMutationsMigration.includes('new.save_data')&&allMutationsMigration.includes('old.revision')&&allMutationsMigration.includes('new.revision'),'both sides of each direct update are preserved');
+assert.ok(allMutationsMigration.includes('on conflict (user_id, revision) do nothing'),'save_player_game manual history writes remain idempotent with the trigger');
+assert.ok(allMutationsMigration.toLowerCase().includes('save_revision_required')&&allMutationsMigration.toLowerCase().includes('player_save_owner_immutable'),'changed data cannot silently bypass optimistic revisioning or move between owners');
+assert.ok(allMutationsMigration.toLowerCase().includes('limit 25'),'trigger retains a bounded rolling history');
+assert.ok(allMutationsMigration.includes('insert into public.player_save_history (user_id, revision, save_data, updated_at)')&&allMutationsMigration.includes('from public.player_saves ps'),'current durable save revisions are backfilled once');
 console.log('CLOUD SAVE SAFETY PASS: startup gate, timeouts, validated restore, empty-save guards and 25-revision server history.');

@@ -43,4 +43,35 @@ assert.equal(receiver.silver,transfer.received,'bank transfer credits the receiv
 assert.throws(()=>restored.transferSilver(first.id,second.id,1),/Достигнут дневной лимит переводов|Daily transfer limit reached/i,'bank transfer limit blocks additional same-day transfers');
 assert.throws(()=>restored.transferSilver(first.id,first.id,1),/тому же персонажу|same character/i,'bank rejects self-transfers');
 assert.equal(restored.getChar(first.id).run.stage.killedIndices.filter(index=>index===0).length,1,'saved kill ledger contains no duplicate indices');
+const stashItem={id:'stash-qa-item',type:'equipment',name:'QA Relic Armor',rarity:'Эпическая',itemLevel:12,stats:{attack:4,defense:8,health:10},bound:false};
+donor.bag.push(stashItem);
+const deposited=restored.stashDeposit(first.id,stashItem.id);
+assert.equal(deposited.id,stashItem.id,'eligible equipment is deposited into the shared stash');
+assert.ok(!donor.bag.some(item=>item.id===stashItem.id),'deposit removes the item from the donor bag');
+const withdrawn=restored.stashWithdraw(second.id,stashItem.id);
+assert.equal(withdrawn.id,stashItem.id,'another character can withdraw the shared item');
+assert.ok(receiver.bag.some(item=>item.id===stashItem.id),'withdraw adds the item to the receiving character bag');
+assert.throws(()=>restored.stashWithdraw(second.id,stashItem.id),/не найден/i,'the same shared item cannot be withdrawn twice');
+
+receiver.bag.push({id:'potion-cooldown-qa',type:'healing_potion',quantity:2});
+restored.beginStage(second.id,1);
+receiver.run.playerHp=1;
+const firstPotionHp=restored.useHealingPotion(second.id,'potion-cooldown-qa');
+assert.ok(firstPotionHp>1,'healing potion restores health during the first battle');
+assert.throws(()=>restored.useHealingPotion(second.id,'potion-cooldown-qa'),/раз в 5 этажей/i,'potion cooldown blocks a second use before five floors');
+receiver.run.stage=null;receiver.progress.highestEver=5;receiver.progress.currentStage=6;
+restored.beginStage(second.id,6);receiver.run.playerHp=1;
+const sixthFloorPotionHp=restored.useHealingPotion(second.id,'potion-cooldown-qa');
+assert.ok(sixthFloorPotionHp>1,'healing potion becomes available again on the sixth floor');
+const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+assert.ok(battleUi.includes('5-(currentPotionStage-lastPotionStage)')&&battleUi.includes('potionCooldown>0'),'battle potion button follows the same five-floor cooldown as the engine');
+donor.run.stage=null;donor.run.playerHp=1;donor.progress.highestEver=12;
+restored.voluntaryRestart(first.id);
+assert.equal(donor.progress.currentStage,1,'voluntary tower restart returns the restored character to floor one');
+assert.equal(donor.run.playerHp,restored.maxHp(donor),'voluntary tower restart restores the restored character to the full maximum');
+assert.equal(donor.run.active,false,'voluntary tower restart closes the restored character run');
+assert.equal(donor.progress.highestEver,12,'voluntary tower restart preserves the restored character historical floor record');
+
+
+
 console.log('SAVE + ECONOMY AUDIT PASS: active-run reload, single-claim enemy rewards, daily chest cooldown, bank fees and daily transfer limits.');

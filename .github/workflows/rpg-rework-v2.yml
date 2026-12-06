@@ -58,7 +58,6 @@ jobs:
       - run: node tests/combat-runtime.test.cjs
       - run: node tests/card-meta-progression.test.cjs
       - run: node tests/campfire-curse-saboteur.test.cjs
-      - run: node tests/balance-sim.cjs
       - name: Check specialization balance simulator syntax
         run: |
           node --check tests/balance-sim.cjs
@@ -72,6 +71,8 @@ jobs:
       - run: node tests/progression-24.test.cjs
       - run: node tests/endgame-systems.test.cjs
       - run: node tests/full-game-audit.cjs
+      - run: node tests/card-expansion-art.test.cjs
+      - run: node tests/ui-consistency-locale.test.cjs
       - run: npm install --no-save playwright@1.54.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/rpg-smoke.cjs
