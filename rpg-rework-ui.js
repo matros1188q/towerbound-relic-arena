@@ -815,11 +815,38 @@ function beginExpeditionBattle(plan){
   }));
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
+  const placedLabelRects=[];
+  const labelRadius=node=>node.type==="boss"?23:21;
+  const labelRectFor=(node,side)=>{
+   const pos=positions.get(node.id),radius=labelRadius(node),gap=5,labelWidth=66,labelHeight=11;
+   if(side==="left")return{left:pos.x-radius-gap-labelWidth,right:pos.x-radius-gap,top:pos.y-labelHeight/2,bottom:pos.y+labelHeight/2};
+   if(side==="right")return{left:pos.x+radius+gap,right:pos.x+radius+gap+labelWidth,top:pos.y-labelHeight/2,bottom:pos.y+labelHeight/2};
+   if(side==="top")return{left:pos.x-labelWidth/2,right:pos.x+labelWidth/2,top:pos.y-radius-gap-labelHeight,bottom:pos.y-radius-gap};
+   return{left:pos.x-labelWidth/2,right:pos.x+labelWidth/2,top:pos.y+radius+gap,bottom:pos.y+radius+gap+labelHeight};
+  };
+  const rectsOverlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+  const chooseLabelSide=node=>{
+   const pos=positions.get(node.id),preferred=node.routeId==="danger"?"right":"left";
+   const sides=[preferred,preferred==="left"?"right":"left","bottom","top"];
+   for(const side of sides){
+    const rect=labelRectFor(node,side);
+    if(rect.left<1||rect.top<1||rect.right>width-1||rect.bottom>height-1)continue;
+    const hitsNode=visible.some(other=>{
+     if(other.id===node.id)return false;
+     const otherPos=positions.get(other.id);if(!otherPos)return false;
+     const radius=labelRadius(other)+2;
+     return rectsOverlap(rect,{left:otherPos.x-radius,right:otherPos.x+radius,top:otherPos.y-radius,bottom:otherPos.y+radius});
+    });
+    if(hitsNode||placedLabelRects.some(other=>rectsOverlap(rect,other)))continue;
+    placedLabelRects.push(rect);return side;
+   }
+   const fallback=labelRectFor(node,"bottom");
+   placedLabelRects.push(fallback);return"bottom";
+  };
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":
-    node.routeId==="standard"?"left":"left";
    const availableClass=enabled?" is-available":"";
+   const labelSide=enabled||status==="current"?chooseLabelSide(node):(node.routeId==="danger"?"right":"left");
    return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
