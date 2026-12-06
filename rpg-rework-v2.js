@@ -711,7 +711,9 @@
   }
   function getEnemyStats(characterId,stage,enemy){
    const character=getChar(characterId),floor=Math.max(1,Number(stage)||1);
-   let hp=15+(floor*2),damage=4+(floor*.5);
+   const mobCurve=Array.isArray(balance.mobs.curves)?balance.mobs.curves:[];
+   let hp=mobCurve.length?interpolation(mobCurve,floor,"stage","hp"):15+(floor*2);
+   let damage=mobCurve.length?interpolation(mobCurve,floor,"stage","damage"):4+(floor*.5);
    if(enemy?.type==="elite"){
     hp*=balance.mobs.elite.hp_multiplier;
     const role=String(enemy.role||"normal");
