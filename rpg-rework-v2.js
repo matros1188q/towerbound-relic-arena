@@ -552,10 +552,12 @@
    const character=getChar(characterId),used=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    return campStopEligible(character,stage)&&!used.includes(Number(stage));
   }
-  function syncCheckpointSnapshot(character){
+  function syncCheckpointSnapshot(character,options){
    const snapshot=character.run?.snapshot;
-   if(!snapshot||Number(snapshot.stage)!==Number(character.progress.currentStage))return false;
-   const maximum=maxHp(character),cardPool=[
+   const checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress.currentStage);
+   if(!snapshot||!Number.isFinite(checkpointStage)||!Number.isFinite(progressStage)||checkpointStage>progressStage)return false;
+   const includeHealth=options===true||options?.includeHealth===true;
+   const cardPool=[
     ...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])
    ],seen=new Set();
    const deck=cardPool.filter(card=>{
@@ -564,7 +566,7 @@
     if(seen.has(key))return false;
     seen.add(key);return true;
    });
-   snapshot.hp=Math.max(0,Math.min(maximum,Number(character.run.playerHp)||0));
+   if(includeHealth)snapshot.hp=Math.max(0,Math.min(maxHp(character),Number(character.run.playerHp)||0));
    snapshot.silver=Math.max(0,Number(character.silver)||0);
    snapshot.deck=clone(deck);
    snapshot.relics=clone(character.relics||[]);
@@ -579,7 +581,7 @@
    character.run.playerHp=after;
    character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    character.run.campStopsUsed.push(stageNumber);
-   syncCheckpointSnapshot(character);
+   syncCheckpointSnapshot(character,{includeHealth:true});
    return{stage:stageNumber,restored:after-before,hp:after,maxHp:maximum};
   }
   function claimCampForge(characterId,stage){
@@ -1024,6 +1026,7 @@
    if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!card)return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
+   syncCheckpointSnapshot(character);
    return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices)};
   }
   function useHealingPotion(characterId,stackId){
@@ -1085,7 +1088,7 @@
    if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Штраф к опыту ещё действует");
    if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Лимит лечения на контрольной точке исчерпан");
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*balance.healing.checkpoint_heal_fraction));
-   syncCheckpointSnapshot(character);
+   syncCheckpointSnapshot(character,{includeHealth:true});
    character.run.healingPenaltyFrom=checkpoint===balance.map.total_stages?0:nextStage;
    character.run.healingPenaltyUntil=checkpoint===balance.map.total_stages?0:nextStage+balance.healing.checkpoint_penalty_stages-1;
    character.run.checkpointHeals++;
@@ -1355,7 +1358,7 @@
    if((Number(item.socketsAvailable)||0)<installed)throw new Error("Сначала проверь состояние гнёзд предмета");
    if(Number(chisel.quantity)>1)chisel.quantity=Number(chisel.quantity)-1;
    else character.bag=character.bag.filter(entry=>entry.id!==chisel.id);
-   item.socketsAvailable=(Number(item.socketsAvailable)||0)+1;return clone(item);
+   item.socketsAvailable=(Number(item.socketsAvailable)||0)+1;syncCheckpointSnapshot(character);return clone(item);
   }
   function insertGem(characterId,itemId,stoneId){
    const character=getChar(characterId);
@@ -1382,7 +1385,7 @@
    item.installedGems.push(gem);
    item.sockets=item.installedGems.map(entry=>clone(entry));
    character.bag=character.bag.filter(entry=>entry.id!==stoneId);
-   return clone(item);
+   syncCheckpointSnapshot(character);return clone(item);
   }
   function socketStone(characterId,itemId,stoneId){return insertGem(characterId,itemId,stoneId);}
   function extractGem(characterId,itemId,gemIndex){
@@ -1394,7 +1397,7 @@
    if(!stoneType)throw new Error("Невозможно извлечь камень: данные повреждены");
    item.sockets=item.installedGems.map(entry=>clone(entry));
    const returned={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:Math.max(1,Number(gem.level)||1)};
-   character.bag.push(returned);return clone(returned);
+   character.bag.push(returned);syncCheckpointSnapshot(character);return clone(returned);
   }
   function refine(characterId,itemId,settings){
    settings=settings||{};
@@ -1423,6 +1426,7 @@
     }
    }
    if(!success&&safeItem)consumeOne(safeItem);
+   syncCheckpointSnapshot(character);
    return{success,destroyed:tier.failure==="destroy"&&!success&&!safe,refine:item.refine};
   }
   function rollEnchantScroll(characterId,itemId){
@@ -1443,7 +1447,7 @@
    const scroll=character.bag.find(entry=>entry.type==="enchant_scroll"&&entry.slot===(weapon?"weapon":"armor"));
    if(!scroll)throw new Error("В рюкзаке нет подходящего свитка зачарования");
    character.bag=character.bag.filter(entry=>entry.id!==scroll.id);
-   item.enchant=choices[choice];character.stats.enchants_applied=(character.stats.enchants_applied||0)+1;return clone(item);
+   item.enchant=choices[choice];character.stats.enchants_applied=(character.stats.enchants_applied||0)+1;syncCheckpointSnapshot(character);return clone(item);
   }
   function activateItem(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
@@ -1461,7 +1465,7 @@
    }else if(definition.kind==="repair"){
     if(character.run.stage)throw new Error("Наборы для ремонта можно использовать только между боями");
     character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*(definition.heal_fraction||0)));
-    syncCheckpointSnapshot(character);
+    syncCheckpointSnapshot(character,{includeHealth:true});
    }else if(definition.kind==="potion_capacity"){
     character.potionCapacityBonus+=definition.quantity||0;
    }else if(definition.kind==="stone_cache"){
@@ -1759,7 +1763,7 @@
    item.cardId=item.cardId||equipmentCardId(item);
    bindItemOnUse(characterId,itemId);const old=character.gear[slot];character.gear[slot]=item;character.bag=character.bag.filter(entry=>entry.id!==itemId);if(old){old.cardId=old.cardId||equipmentCardId(old);character.bag.push(old);}
    if(slot===0&&item.twoHanded&&character.gear[6]){character.bag.push(character.gear[6]);character.gear[6]=null;}
-   if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));return clone(item);
+   if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));syncCheckpointSnapshot(character);return clone(item);
   }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
@@ -1784,6 +1788,7 @@
     seen.add(String(item.id));return true;
    });
    if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
+   syncCheckpointSnapshot(character);
    return{equipped:character.gear.filter(Boolean).length,gear:clone(character.gear),bag:character.bag.length};
   }
   function unequipItem(characterId,slotValue){
@@ -1794,6 +1799,7 @@
    item.cardId=item.cardId||equipmentCardId(item);
    character.gear[slot]=null;character.bag=character.bag||[];character.bag.push(item);
    if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
+   syncCheckpointSnapshot(character);
    return clone(item);
   }
   function purchaseRelic(characterId,relicId){
@@ -1803,7 +1809,7 @@
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    if(Number(character.silver)<300)throw new Error("Недостаточно серебра: нужно 300");
    character.silver-=300;character.relics.push(relicId);
-   syncCheckpointSnapshot(character);
+   syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
   function claimRelic(characterId,relicId){
@@ -1813,7 +1819,7 @@
    const relic=RELICS_DATABASE[relicId];if(!relic)throw new Error("Реликвия не найдена");
    if(relic.classId&&(relic.classId!==character.classId||relic.branchId!==character.branch))throw new Error("Эта реликвия предназначена для другой специализации");
    character.relics.push(relicId);character.run.pendingRelicChoices=null;
-   syncCheckpointSnapshot(character);
+   syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
   function salvageGrayItems(characterId){
@@ -1848,7 +1854,7 @@
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
-   syncCheckpointSnapshot:(characterId)=>syncCheckpointSnapshot(getChar(characterId)),
+   syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,buyCosmeticChest,equipCosmetic,chapterForStage};
  }
  return{createEngine};
