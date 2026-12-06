@@ -552,6 +552,12 @@
    const character=getChar(characterId),used=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    return campStopEligible(character,stage)&&!used.includes(Number(stage));
   }
+  function syncCheckpointHealth(character){
+   const snapshot=character.run?.snapshot;
+   if(!snapshot||Number(snapshot.stage)!==Number(character.progress.currentStage))return false;
+   snapshot.hp=Math.max(0,Math.min(maxHp(character),Number(character.run.playerHp)||0));
+   return true;
+  }
   function useCampRest(characterId,stage){
    const character=getChar(characterId),stageNumber=Number(stage);
    if(!canUseCampStop(characterId,stageNumber))throw new Error("Привал на этом этапе недоступен или уже использован");
@@ -560,6 +566,7 @@
    character.run.playerHp=after;
    character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    character.run.campStopsUsed.push(stageNumber);
+   syncCheckpointHealth(character);
    return{stage:stageNumber,restored:after-before,hp:after,maxHp:maximum};
   }
   function claimCampForge(characterId,stage){
@@ -1065,6 +1072,7 @@
    if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Штраф к опыту ещё действует");
    if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Лимит лечения на контрольной точке исчерпан");
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*balance.healing.checkpoint_heal_fraction));
+   syncCheckpointHealth(character);
    character.run.healingPenaltyFrom=checkpoint===balance.map.total_stages?0:nextStage;
    character.run.healingPenaltyUntil=checkpoint===balance.map.total_stages?0:nextStage+balance.healing.checkpoint_penalty_stages-1;
    character.run.checkpointHeals++;
