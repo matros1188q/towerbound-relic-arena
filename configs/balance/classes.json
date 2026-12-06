@@ -3094,23 +3094,23 @@
   },
   "branch_stat_bonuses": {
     "assassin.bleed": {
-      "max_hp_multiplier": 1.05,
-      "damage_multiplier": 1.14
+      "max_hp_multiplier": 1.1,
+      "damage_multiplier": 1.22
     },
     "bishop.healing": {
-      "max_hp_multiplier": 1.2,
-      "damage_multiplier": 1.4,
-      "healing_multiplier": 1.25,
-      "defense_multiplier": 1.2
+      "max_hp_multiplier": 1.25,
+      "damage_multiplier": 1.5,
+      "healing_multiplier": 1.35,
+      "defense_multiplier": 1.22
     },
     "destroyer.fists": {
       "max_hp_multiplier": 1.05,
       "damage_multiplier": 1.34
     },
     "duelist.sword_shield": {
-      "max_hp_multiplier": 1.15,
-      "damage_multiplier": 1.3,
-      "defense_multiplier": 1.1
+      "max_hp_multiplier": 1.18,
+      "damage_multiplier": 1.35,
+      "defense_multiplier": 1.18
     },
     "assassin.poison": {
       "damage_multiplier": 1.8,
@@ -3151,24 +3151,25 @@
       "defense_multiplier": 1.05
     },
     "bishop.buffs": {
-      "damage_multiplier": 1.1,
-      "max_hp_multiplier": 1.08
+      "damage_multiplier": 1.24,
+      "max_hp_multiplier": 1.14,
+      "defense_multiplier": 1.08
     },
     "dragonkin.fire_dragon": {
       "damage_multiplier": 1.15,
       "max_hp_multiplier": 1.08
     },
     "dragonkin.black_dragon": {
-      "damage_multiplier": 1.08,
-      "max_hp_multiplier": 1.05
+      "damage_multiplier": 1.16,
+      "max_hp_multiplier": 1.1
     },
     "elemental.water": {
       "damage_multiplier": 1.12,
       "max_hp_multiplier": 1.1
     },
     "elemental.earth": {
-      "damage_multiplier": 1.12,
-      "max_hp_multiplier": 1.08
+      "damage_multiplier": 1.18,
+      "max_hp_multiplier": 1.12
     },
     "duelist.dual_swords": {
       "damage_multiplier": 1.1,
@@ -3178,6 +3179,16 @@
       "damage_multiplier": 1.35,
       "max_hp_multiplier": 1.18,
       "defense_multiplier": 1.1,
+      "healing_multiplier": 1.1
+    },
+    "elemental.darkness": {
+      "max_hp_multiplier": 1.1,
+      "damage_multiplier": 1.16
+    },
+    "shaman.nature": {
+      "max_hp_multiplier": 1.12,
+      "damage_multiplier": 1.18,
+      "dot_damage_multiplier": 1.08,
       "healing_multiplier": 1.1
     }
   }
