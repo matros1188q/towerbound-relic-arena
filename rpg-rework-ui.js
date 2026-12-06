@@ -817,8 +817,9 @@ function beginExpeditionBattle(plan){
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
-   const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":
-    node.routeId==="standard"?"left":"left";
+   // Keep labels on the inward-facing side of their actual map position.
+   // Procedural routes can bend across lanes, so route identity is not a safe side selector.
+   const labelSide=pos.x>width/2?"left":"right";
    const availableClass=enabled?" is-available":"";
    return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span>'+symbols[node.type]+'</span><small>'+nodeLabels[node.type]+'</small></button>';
   }).join("");
