@@ -898,8 +898,12 @@ function beginExpeditionBattle(plan){
     if(last.stageComplete)break;
    }
    if(last?.encounterComplete&&!last.stageComplete){
+    // Every expedition encounter can carry its own optional objective.
+    // Resolve it before clearing the battle snapshot so a successful objective
+    // is not silently discarded when the player returns to the route map.
+    resolveBattleObjective(c,Number(battle.stage)||0);
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
-    if(API&&map){API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();showExpeditionMap();notify("Событие пройдено · путь открыт");return;}
+    if(API&&map){API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();notify("Событие пройдено · путь открыт");return;}
    }
    if(last?.stageComplete){
     const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
