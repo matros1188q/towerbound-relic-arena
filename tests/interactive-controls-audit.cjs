@@ -35,6 +35,7 @@ assert.ok(ui.includes('if(t.dataset.branch){pendingBranchId=t.dataset.branch===l
 assert.ok(ui.includes('case "confirm-branch":')&&ui.includes('case "cancel-branch":'), 'specialization preview has explicit confirm and cancel actions');
 assert.ok(ui.includes('case "reset-tree":resetTalentTree();break;')&&ui.includes('function resetTalentTree(){'), 'talent tree reset button invokes the paid reset workflow');
 assert.ok(ui.includes('[data-relic-buy],[data-stash-deposit],[data-stash-withdraw]')&&ui.includes('engine.purchaseRelic(c.id,t.dataset.relicBuy)')&&ui.includes('engine.stashDeposit(c.id,t.dataset.stashDeposit)')&&ui.includes('engine.stashWithdraw(c.id,t.dataset.stashWithdraw)'), 'relic shop and shared stash controls invoke their engine transactions');
+assert.ok(ui.includes('[data-run-modifier],[data-eg-launch]')&&ui.includes('engine.setRunModifier(c.id,t.dataset.runModifier)')&&ui.includes('endgame.open(t.dataset.egLaunch||"tower")'), 'run modifier choices and infinite tower launch are wired');
 assert.ok(ui.includes('case "open-season-modifiers":showSeasonModifiersOverlay();break;')&&ui.includes('function showSeasonModifiersOverlay(){'), 'season modifier control opens the active and available modifier details');
 assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('./assets/Fon/image_25.jpeg'),'arena backgrounds resolve from the current chapter map');
 assert.ok(ui.includes('if(nextIndex<0){runEnemyTurnQueue(queue,queue.length,token);return;}'),'the final living mob completes round-end effects before player input returns');
