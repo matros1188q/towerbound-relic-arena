@@ -53,7 +53,7 @@ assert.ok(allMutationsMigration.includes('revoke all on function private.capture
 assert.ok(allMutationsMigration.includes('after insert or update of user_id, save_data, revision'),'history trigger covers inserted saves and every direct mutation');
 assert.ok(allMutationsMigration.includes('old.save_data')&&allMutationsMigration.includes('new.save_data')&&allMutationsMigration.includes('old.revision')&&allMutationsMigration.includes('new.revision'),'both sides of each direct update are preserved');
 assert.ok(allMutationsMigration.includes('on conflict (user_id, revision) do nothing'),'save_player_game manual history writes remain idempotent with the trigger');
-assert.ok(allMutationsMigration.includes('save_revision_required')&&allMutationsMigration.includes('player_save_owner_immutable'),'changed data cannot silently bypass optimistic revisioning or move between owners');
+assert.ok(allMutationsMigration.toLowerCase().includes('save_revision_required')&&allMutationsMigration.toLowerCase().includes('player_save_owner_immutable'),'changed data cannot silently bypass optimistic revisioning or move between owners');
 assert.ok(allMutationsMigration.toLowerCase().includes('limit 25'),'trigger retains a bounded rolling history');
 assert.ok(allMutationsMigration.includes('insert into public.player_save_history (user_id, revision, save_data, updated_at)')&&allMutationsMigration.includes('from public.player_saves ps'),'current durable save revisions are backfilled once');
 console.log('CLOUD SAVE SAFETY PASS: startup gate, timeouts, validated restore, empty-save guards and 25-revision server history.');
