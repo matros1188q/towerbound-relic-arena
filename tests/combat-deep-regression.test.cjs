@@ -93,6 +93,12 @@ assert.deepEqual(combatBalance.turn_based.status_damage,{
 assert.ok(ui.includes('const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims boss relics whether choices are IDs or objects');
 assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
 assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
+const hitStart=ui.indexOf('function applyEnemyHit(attacker,raw){');
+const hitEnd=ui.indexOf('function ',hitStart+30);
+const hitRuntime=ui.slice(hitStart,hitEnd);
+assert.ok(hitRuntime.includes('Number(playerStats.damageReduction)||0')&&hitRuntime.includes('(1-setDamageReduction)'),'real enemy hits apply set, unique-item and paragon damage reduction');
+assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*?playerStats\.damageReduction/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
+
 assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 
 console.log('Deep combat regression passed: boss phases, turn restoration, statuses, card rollback, damage previews and expedition objective rewards.');
