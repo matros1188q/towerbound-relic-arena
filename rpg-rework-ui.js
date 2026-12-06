@@ -627,7 +627,7 @@ function resolveMapEventChoice(choice){
   ||(eventType==="secret"&&["memory","silence","blood"].includes(choice));
  const result=resolveMapEventChoiceCore(choice);
  const c=live();
- if(c&&engine.syncCheckpointSnapshot?.(c.id,{includeHealth}))save();
+ if(c){engine.syncCheckpointSnapshot?.(c.id,{includeHealth});save();}
  return result;
 }
 function showBonusRewardOverlay(){
