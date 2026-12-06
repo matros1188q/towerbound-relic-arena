@@ -39,11 +39,18 @@ async function runAttempt(browser,build,seed,index,startLevel){
    const qa=window.TowerboundBalanceQA;qa.createCharacter('QA'+String(attemptIndex).padStart(2,'0'),classId);
    const prepared=qa.prepareSpecialization(branchId,startLevel);if(prepared.branch!==branchId||prepared.level<startLevel)throw new Error('Specialization preparation failed: '+JSON.stringify(prepared));
    const runModifier=qa.chooseBestRunModifier();
-   const stageLogs=[],deathStages=[],checkpointRetries={},battleEvents=[];let checkpointRestores=0,checkpointHeals=0,antidotesUsed=0,branchChosen=true,totalTurns=0,totalCards=0,totalDamage=0,totalDamageTaken=0,totalHealing=0,reason='stage-limit',lastStage=0;
+   const stageLogs=[],deathStages=[],checkpointRetries={},battleEvents=[];let checkpointRestores=0,checkpointHeals=0,antidotesUsed=0,relicsClaimed=0,branchChosen=true,totalTurns=0,totalCards=0,totalDamage=0,totalDamageTaken=0,totalHealing=0,reason='stage-limit',lastStage=0;
    const hpNow=()=>Number(qa.snapshot().character?.run?.playerHp)||0,maxHp=()=>Number(qa.snapshot().character?qa.engine().maxHp(qa.snapshot().character):1)||1;
    const trackHp=before=>{const after=hpNow();if(after<before)totalDamageTaken+=before-after;else if(after>before)totalHealing+=after-before;};
    const captureBattleEvent=(stage,kind,details={})=>{const state=qa.snapshot(),c=state.character||{},b=state.battle||{},saved=c.run?.stage?.uiBattleSnapshot||{};const enemies=(b.enemies||saved.enemies||[]).map(e=>({index:e.index,name:e.name||e.mobId||e.role,role:e.role,type:e.type,hp:e.hp,maxHp:e.maxHp,alive:e.alive,shield:e.shield,poison:e.poison||0,bleed:e.bleed||0,burn:e.burn||0,weak:e.weak||0,vulnerable:e.vulnerable||0,stunned:!!e.stunned,intent:e.intent||null,phase:e.phase||1,turnsTaken:e.turnsTaken||0}));const hand=(c.hand||saved.cardState?.hand||[]).map(card=>({id:card.id||card.instanceId,name:card.name,cost:card.cost,type:card.type,effects:card.effects||null,upgraded:!!card.isUpgraded,exhaust:!!card.exhaust,retain:!!card.retain}));battleEvents.push({stage,kind,round:b.round||saved.round||0,actor:b.actor?.type||saved.cardState?.actorType||null,player:{hp:Number(c.run?.playerHp)||0,maxHp:c.run?qa.engine().maxHp(c):0,resource:Number(c.resource)||0,energy:Number(c.currentEnergy??saved.cardState?.currentEnergy)||0,block:Number(b.cardBlock??saved.cardState?.cardBlock)||0,poisonStacks:Number(b.poisonStacks)||0,bleedStacks:Number(b.playerBleed)||0,weakTurns:Number(b.playerWeakTurns)||0,damageShield:Number(b.nextDamageShield)||0},classResource:{combo:Number(c.combo)||0,rage:Number(c.rage)||0,charges:Number(c.charges)||0,faith:Number(c.faith)||0,magicCharge:Number(c.magicCharge)||0,totem:Number(c.totem)||0},relics:(c.relics||[]).map(item=>typeof item==='string'?item:item?.id||item?.name).filter(Boolean),gear:(c.gear||[]).filter(Boolean).map(item=>({id:item.id||item.name||null,name:item.name||null,slot:item.slot??null,itemLevel:Number(item.itemLevel??item.item_level)||0,refine:Number(item.refine)||0})),hand,discardSize:(c.discard||saved.cardState?.discard||[]).length,deckSize:(c.deck||saved.cardState?.deck||[]).length,enemies,enemyQueue:b.enemyQueueState||saved.enemyQueueState||null,combatLog:(b.combatLog||c.run?.expeditionLog||[]).slice(-12).map(entry=>({text:entry.text,color:entry.color})),details});};
    const pickTarget=b=>{const living=(b.enemies||[]).filter(enemy=>enemy.alive&&Number(enemy.hp)>0),weight=e=>e.type==='boss'?115:e.role==='healer'?108:e.role==='saboteur'?102:e.role==='poison'?94:e.role==='bleed'?84:e.type==='elite'?76:e.role==='normal'?50:e.role==='tank'?30:40;return living.sort((a,b)=>weight(b)-weight(a)||(a.hp/Math.max(1,a.maxHp))-(b.hp/Math.max(1,b.maxHp)))[0]||null;};
+   const claimPendingBossRelic=()=>{
+    const current=qa.snapshot().character||{},pending=Array.isArray(current.run?.pendingRelicChoices)?current.run.pendingRelicChoices:[];
+    if(!pending.length)return false;
+    const before=(current.relics||[]).length,claimed=qa.claimBestRelic(),after=qa.snapshot().character||{},afterCount=(after.relics||[]).length;
+    if(!claimed||afterCount!==before+1)throw new Error('Boss relic was offered but not claimed for '+classId+'/'+branchId+': '+JSON.stringify({pending,before,afterCount}));
+    relicsClaimed++;return true;
+   };
    const scoreCard=(card,b,c)=>{
     const e=card.effects||{},cost=(card.isXCost||card.costX)?Number(c.currentEnergy)||0:Math.max(0,Number(card.cost)||0);
     if(cost>(Number(c.currentEnergy)||0)||e.unplayable||card.type==='curse'||card.type==='status')return -1;
@@ -60,7 +67,7 @@ async function runAttempt(browser,build,seed,index,startLevel){
     const stageStartHp=hpNow(),event=qa.resolveMapEvent(stage);if(event?.antidotePurchased)antidotesUsed++;snap=qa.snapshot();
     if(event?.cleared&&!snap.battle){
      if(snap.character.branch!==branchId)throw new Error('Specialization missing after floor '+stage);qa.allocateTalents();
-     qa.claimBestRelic();if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5&&qa.useCheckpointHeal())checkpointHeals++;
+     claimPendingBossRelic();if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5&&qa.useCheckpointHeal())checkpointHeals++;
      stageLogs.push({stage,level:snap.character.level,branch:snap.character.branch,hpStart:stageStartHp,hpEnd:snap.character.run.playerHp,maxHp:qa.engine().maxHp(snap.character),turns:0,cards:0,damageDealt:0,enemies:[],event:event.type,eventChoice:event.choice,cleared:true});
      qa.clearPostBattle();if(stage===250){reason='cleared-250';break;}continue;
     }
@@ -91,7 +98,7 @@ async function runAttempt(browser,build,seed,index,startLevel){
     snap=qa.snapshot();lastStage=stage;const cleared=Number(snap.character?.progress?.currentStage||0)>stage||(stage===250&&Number(snap.character?.progress?.highestEver||0)>=250),died=snap.screen==='death'||Number(snap.character?.run?.playerHp||0)<=0;
     if(cleared){
      if(!branchChosen&&snap.character.level>=10&&!snap.character.branch){qa.chooseBranch(branchId);branchChosen=true;}if(snap.character.branch===branchId)qa.allocateTalents();
-     qa.claimBestRelic();if(stage%10===0&&hpNow()/Math.max(1,maxHp())<.65&&qa.useCheckpointHeal())checkpointHeals++;if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5)qa.useCheckpointHeal();
+     claimPendingBossRelic();if(stage%10===0&&hpNow()/Math.max(1,maxHp())<.65&&qa.useCheckpointHeal())checkpointHeals++;if(stage%10===0&&hpNow()<maxHp()*.9)qa.useCampRest(stage);if(stage%50===0&&hpNow()<maxHp()*.5)qa.useCheckpointHeal();
      stageLogs.push({stage,level:snap.character.level,branch:snap.character.branch,hpStart:stageStartHp,hpEnd:snap.character.run.playerHp,maxHp:qa.engine().maxHp(snap.character),turns:stageTurns,cards:stageCards,damageDealt:stageDamage,enemies:stageEnemies,cleared:true});
      qa.clearPostBattle();if(stage===250){reason='cleared-250';break;}
     }else{
@@ -102,7 +109,7 @@ async function runAttempt(browser,build,seed,index,startLevel){
     }
    }
    const final=qa.snapshot(),c=final.character;
-   return{pilot:'card-only',classId,branchId,seed:seedValue,runModifier,cleared:Number(c?.progress?.highestEver)||0,completed:reason==='cleared-250',reason,deathStage:reason==='death'?lastStage:null,deathStages,checkpointRestores,checkpointHeals,antidotesUsed,level:c?.level||1,branchChosen:c?.branch===branchId,branch:c?.branch||null,talentRanks:c?.talents||{},maxHp:qa.engine().maxHp(c),hp:c?.run?.playerHp||0,totalTurns,totalCards,totalDamage,totalDamageTaken,totalHealing,battleEvents,kills:c?.stats?.kills||0,itemsFound:c?.stats?.items_found||0,gear:(c?.gear||[]).filter(Boolean).length,relics:(c?.relics||[]).length,stageLogs,battleEvents};
+   return{pilot:'card-only',classId,branchId,seed:seedValue,runModifier,cleared:Number(c?.progress?.highestEver)||0,completed:reason==='cleared-250',reason,deathStage:reason==='death'?lastStage:null,deathStages,checkpointRestores,checkpointHeals,antidotesUsed,relicsClaimed,level:c?.level||1,branchChosen:c?.branch===branchId,branch:c?.branch||null,talentRanks:c?.talents||{},maxHp:qa.engine().maxHp(c),hp:c?.run?.playerHp||0,totalTurns,totalCards,totalDamage,totalDamageTaken,totalHealing,battleEvents,kills:c?.stats?.kills||0,itemsFound:c?.stats?.items_found||0,gear:(c?.gear||[]).filter(Boolean).length,relics:(c?.relics||[]).length,stageLogs,battleEvents};
   },{classId:build.classId,branchId:build.branchId,seedValue:seed,attemptIndex:index+1,startLevel});
   if(pageErrors.length)result.pageErrors=pageErrors;return result;
  }finally{await context.close();}
@@ -123,4 +130,5 @@ let server,browser;
  assert.ok(results.every(run=>run.branchChosen&&run.branch===run.branchId),'each run must test its requested specialization');
  assert.ok(results.every(run=>run.totalCards>0),'each run must resolve actual cards, not only active skills');
  assert.ok(results.every(run=>run.totalTurns>0),'each run must execute enemy turns, not only scripted kills');
+ assert.ok(results.filter(run=>Number(run.cleared)>=10).every(run=>run.relicsClaimed>0),'every run that clears the first boss must claim its offered relic');
 })().catch(error=>{console.error(error);process.exitCode=1;});
