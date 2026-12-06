@@ -1764,7 +1764,7 @@ function beginExpeditionBattle(plan){
   for(const character of engine.state.characters||[]){character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);}
   // A checkpoint is a recovery point for progress, not a way to refund later
   // purchases or discard permanent rewards when the player dies before the next kill.
-  // Sync permanent fields on every save, but never copy in-combat HP implicitly.
+  // Sync permanent fields on every save, but never overwrite current health from combat.
   for(const character of engine.state.characters||[])engine.syncCheckpointSnapshot?.(character.id);
   const c=live();
   if(c?.run?.stage&&battle){
