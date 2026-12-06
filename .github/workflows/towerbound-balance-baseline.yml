@@ -3,7 +3,7 @@ name: Towerbound real card-combat balance
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'balance/**']
     paths:
       - 'rpg-rework-ui.js'
       - 'rpg-rework-v2.js'
