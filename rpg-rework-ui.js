@@ -3589,6 +3589,27 @@ root.addEventListener("change",event=>{
     const rank=id=>({steel_heart:9,phoenix_feather:8,scholar_lens:8,lucky_coin:7,bloodstone:7,assassin_blade:7,war_drums:6,mirror_shard:6,arcane_prism:6,frost_sigil:6,greed:2,hunter_mark:2}[id]||4);
     const relicId=entry=>typeof entry==="string"?entry:entry?.id;const choice=choices.slice().filter(entry=>relicId(entry)).sort((a,b)=>rank(relicId(b))-rank(relicId(a)))[0];if(!choice)return null;try{return engine.claimRelic(c.id,relicId(choice));}catch(error){return null;}
    },
+   claimBestCardReward:()=>{
+    const c=live(),choices=Array.isArray(c?.pendingCardReward)?c.pendingCardReward:[];
+    if(!c||!choices.length)return null;
+    const rarityWeight={common:1,uncommon:2,rare:4,epic:7,legendary:10,godlike:12,обычная:1,редкая:4,эпическая:7,легендарная:10,богоподобная:12};
+    const score=card=>{
+     const effects=card?.effects||{},branchMatch=!!c.branch&&(card.branchId===c.branch||card.branch===c.branch),classMatch=!!c.classId&&(card.classId===c.classId||card.class_id===c.classId);
+     if(!card||card.type==="curse"||card.type==="status"||effects.unplayable)return -1000;
+     const damage=(Math.max(0,Number(effects.damage)||0)*Math.max(1,Number(effects.hits)||1))+(Math.max(0,Number(effects.damageAll)||0)*2.5)+(Math.max(0,Number(effects.damagePerEnergy)||0)*Math.max(0,Number(card.cost)||0));
+     const status=(Number(effects.poison)||0)*3+(Number(effects.bleed)||0)*2.6+(Number(effects.burn)||0)*2.4+(Number(effects.stun)||0)*6+(Number(effects.weak)||0)*2+(Number(effects.vulnerable)||0)*2;
+     const defence=(Number(effects.block)||0)*1.3+(Number(effects.shield)||0)*1.4+(Number(effects.heal)||0)*2.8;
+     const utility=(Number(effects.draw)||0)*4.5+(Number(effects.energy)||0)*6+(Number(effects.nextAttackDamage)||0)*1.7+(Number(effects.spellPower)||0)*1.5+(Number(effects.fury)||0)*2;
+     const rarity=rarityWeight[String(card.rarity||"common").toLowerCase()]||1;
+     return damage*.9+status+defence+utility+rarity+(branchMatch?24:0)+(classMatch?10:0)-(Math.max(0,Number(card.cost)||0)*1.1)+(card.retain?2:0);
+    };
+    const choice=choices.slice().sort((a,b)=>score(b)-score(a))[0];
+    if(!choice?.id)return null;
+    ensureCardDeck(c);
+    const instance=createCardInstance(choice.id)||choice;
+    c.deck.push(instance);unlockCardPermanently(choice.id);c.pendingCardReward=null;
+    save();return{id:choice.id,name:choice.name};
+   },
    useCampRest:(stage)=>{const c=live();if(!c)return null;try{return engine.useCampRest(c.id,Number(stage));}catch(error){return null;}},
    buyAntidote:(stage)=>{selectedStage=Number(stage);const c=live();if(!c||!c.run.active||selectedStage%13!==0)return false;try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}},
    useCheckpointHeal:()=>{const c=live();if(!c||c.run.stage)return null;try{return engine.checkpointHeal(c.id);}catch(error){return null;}},
