@@ -554,7 +554,7 @@
   }
   function syncCheckpointSnapshot(character,options){
    const snapshot=character.run?.snapshot;
-   const checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress.currentStage);
+   const checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress?.currentStage);
    if(!snapshot||!Number.isFinite(checkpointStage)||!Number.isFinite(progressStage)||checkpointStage>progressStage)return false;
    const includeHealth=options===true||options?.includeHealth===true;
    const cardPool=[
