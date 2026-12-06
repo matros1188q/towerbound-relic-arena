@@ -20,7 +20,8 @@ for (const name of fs.readdirSync(root)) {
     }
     continue;
   }
-  if (name === 'package.json') continue;\n  if (runtimeExtensions.has(path.extname(name).toLowerCase())) {
+  if (name === 'package.json') continue;
+  if (runtimeExtensions.has(path.extname(name).toLowerCase())) {
     fs.copyFileSync(source, path.join(out, name));
   }
 }
