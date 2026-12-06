@@ -1108,6 +1108,7 @@ function beginExpeditionBattle(plan){
    case "cancel-branch":pendingBranchId=null;render();break;
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
    case "tree-center":centerTalentTreeOnCore();break;
+   case "reset-tree":resetTalentTree();break;
    case "equip-best":try{const result=engine.equipBest(live().id);save();render();notify("Автоэкипировка · надето предметов: "+Number(result.equipped||0));}catch(error){notify(error.message);}break;
    case "salvage-gray":{const c=live();if(!c)break;try{const result=engine.salvageGrayItems(c.id);save();render();notify("Разобрано предметов: "+Number(result.count||0)+" · материалов: "+Number(result.materials||0));}catch(error){notify(error.message||"Не удалось разобрать обычное снаряжение");}break;}
    case "expedition-back":document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();break;
