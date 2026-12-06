@@ -1535,20 +1535,32 @@
    if(!state.account.pvpDaily||state.account.pvpDaily.date!==date)state.account.pvpDaily={date,duels:0,pending:null};
    return state.account.pvpDaily;
   }
-  function matchmakePvp(characterId){
+  function matchmakePvp(characterId,externalOpponent){
    if(!balance.pvp.enabled)throw new Error("Сражения с игроками отключены");
    const character=getChar(characterId),daily=ensurePvpDaily(),premium=state.account.premiumUntil>now();
    const limit=premium?balance.pvp.daily_duels.premium:balance.pvp.daily_duels.free;
    if(daily.duels>=limit)throw new Error("На сегодня лимит дуэлей исчерпан");
    const bp=combatPower(character),tier=tierForBp(bp),tierIndex=balance.bp.tiers.findIndex(item=>item.id===tier.id);
-   const valid=state.account.ghosts.filter(ghost=>ghost.expiresAt>now()&&ghost.characterId!==character.id);
-   let opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=balance.pvp.matchmaking.tier_window);
-   let window=balance.pvp.matchmaking.tier_window;
-   if(!opponents.length){window=balance.pvp.matchmaking.expand_to_tier_window;opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=window);}
-   const opponent=opponents.length?clone(opponents[Math.floor(random()*opponents.length)]):{
-    id:"bot-"+id(),bot:true,name:"Страж арены",classId:"bot",bp,level:character.level,tier:tier.id,
-    stats:{...pvpRankStats(tier.id),normalized:true}
-   };
+   let opponent;
+   if(externalOpponent){
+    const stats=externalOpponent.stats||{},opponentBp=Number(externalOpponent.bp);
+    if(!externalOpponent.online||externalOpponent.bot||!externalOpponent.id||externalOpponent.id===character.id||
+      !balance.classes.classes[externalOpponent.classId]||!Number.isFinite(opponentBp)||
+      Math.abs(opponentBp-bp)>Math.max(1,bp*.15)||!Number.isFinite(Number(stats.attack))||
+      !Number.isFinite(Number(stats.maxHp))||!Number.isFinite(Number(stats.defense))){
+     throw new Error("Данные реального соперника не прошли проверку");
+    }
+    opponent=clone(externalOpponent);
+   }else{
+    const valid=state.account.ghosts.filter(ghost=>ghost.expiresAt>now()&&ghost.characterId!==character.id);
+    let opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=balance.pvp.matchmaking.tier_window);
+    let window=balance.pvp.matchmaking.tier_window;
+    if(!opponents.length){window=balance.pvp.matchmaking.expand_to_tier_window;opponents=valid.filter(ghost=>Math.abs(balance.bp.tiers.findIndex(item=>item.id===ghost.tier)-tierIndex)<=window);}
+    opponent=opponents.length?clone(opponents[Math.floor(random()*opponents.length)]):{
+     id:"bot-"+id(),bot:true,name:"Страж арены",classId:"bot",bp,level:character.level,tier:tier.id,
+     stats:{...pvpRankStats(tier.id),normalized:true}
+    };
+   }
    daily.duels++;daily.pending={opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
    return{opponent,duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:!!opponent.bot};
   }
