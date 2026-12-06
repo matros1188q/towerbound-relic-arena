@@ -93,7 +93,7 @@
     "ultimate_dps_multiplier": 6,
     "player_hp_multiplier": 0.5,
     "enemy_hp_multiplier": 0.96,
-    "enemy_damage_multiplier": 0.9,
+    "enemy_damage_multiplier": 0.95,
     "counter_damage_multiplier": 0,
     "resource_regeneration_fraction": 0.2,
     "cooldown_unit": "turns",
