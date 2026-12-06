@@ -65,6 +65,13 @@ const sixthFloorPotionHp=restored.useHealingPotion(second.id,'potion-cooldown-qa
 assert.ok(sixthFloorPotionHp>1,'healing potion becomes available again on the sixth floor');
 const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 assert.ok(battleUi.includes('5-(currentPotionStage-lastPotionStage)')&&battleUi.includes('potionCooldown>0'),'battle potion button follows the same five-floor cooldown as the engine');
+first.run.stage=null;first.run.playerHp=1;first.progress.highestEver=12;
+restored.voluntaryRestart(first.id);
+assert.equal(first.progress.currentStage,1,'voluntary tower restart returns the character to floor one');
+assert.equal(first.run.playerHp,restored.maxHp(first),'voluntary tower restart restores health to the full maximum');
+assert.equal(first.run.active,false,'voluntary tower restart closes the previous run');
+assert.equal(first.progress.highestEver,12,'voluntary tower restart preserves the historical floor record');
+
 
 
 console.log('SAVE + ECONOMY AUDIT PASS: active-run reload, single-claim enemy rewards, daily chest cooldown, bank fees and daily transfer limits.');
