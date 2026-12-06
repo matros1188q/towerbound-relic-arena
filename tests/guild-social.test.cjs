@@ -19,4 +19,9 @@ assert.ok(mode.includes('#tbGuildPanel{position:fixed')&&mode.includes('z-index:
 assert.ok(cloud.includes("'tb-social-v1'")&&cloud.includes("'tb-endgame-v1'"),'social and endgame local state are cloud-save allowlisted');
 assert.match(html,/<script src="\.\/towerbound-guild\.js\?v=\d+"><\/script>/,'guild runtime is loaded from index.html');
 assert.ok(migrationFiles.length>=3,'Supabase migration folder exists; live guild schema is audited separately against Supabase migration history');
+const combatUI=fs.readFileSync('rpg-rework-ui.js','utf8');
+assert.equal([...combatUI.matchAll(/function startGuildRaid\s*\(/g)].length,1,'guild raid has one authoritative start handler; a later declaration must not shadow the implementation');
+assert.match(combatUI,/function startGuildRaid\(info,onFinish\)[\s\S]*?setupTemporaryBossBattle\(c,plan,\{guildRaid:true/,'guild raid starts the isolated three-card boss arena');
+assert.match(combatUI,/function finishGuildRaid\(\)[\s\S]*?s\.onFinish\?\.\(payload\)/,'guild raid restores the normal run and submits the three-card result');
+assert.doesNotMatch(combatUI,/Гильдейские рейды временно отключены/,'active UI must not expose a disabled guild-raid stub');
 console.log('guild social static checks: OK');
