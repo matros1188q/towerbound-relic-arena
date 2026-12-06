@@ -91,6 +91,7 @@ assert.deepEqual(combatBalance.turn_based.status_damage,{
   combined_max_hp_fraction:0.10
 },'poison and bleed damage are reduced and capped together');
 assert.ok(ui.includes('const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims boss relics whether choices are IDs or objects');
+assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
 assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
 assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 
