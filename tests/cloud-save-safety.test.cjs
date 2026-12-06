@@ -50,7 +50,7 @@ const allMutationsMigration=fs.readFileSync(path.join(__dirname,'..','supabase/m
 assert.ok(allMutationsMigration.includes('create schema if not exists private'));
 assert.ok(allMutationsMigration.includes('create or replace function private.capture_player_save_history()'));
 assert.ok(allMutationsMigration.includes('security definer')&&allMutationsMigration.includes('set search_path = pg_catalog'),'history trigger runs with a fixed search_path');
-assert.ok(allMutationsMigration.includes('revoke all on function private.capture_player_save_history() from public, anon, authenticated'),'internal history function is not callable through public API roles');
+assert.ok(allMutationsMigration.includes('revoke all on function private.capture_player_save_history() from public, anon, authenticated, service_role'),'internal history function is not callable through API roles');
 assert.ok(allMutationsMigration.includes('after insert or update of user_id, save_data, revision'),'history trigger covers inserted saves and every direct mutation');
 assert.ok(allMutationsMigration.includes('old.save_data')&&allMutationsMigration.includes('new.save_data')&&allMutationsMigration.includes('old.revision')&&allMutationsMigration.includes('new.revision'),'both sides of each direct update are preserved');
 assert.ok(allMutationsMigration.includes('on conflict (user_id, revision) do nothing'),'save_player_game manual history writes remain idempotent with the trigger');

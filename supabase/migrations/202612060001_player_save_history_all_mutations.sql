@@ -72,7 +72,7 @@ begin
 end;
 $function$;
 
-revoke all on function private.capture_player_save_history() from public, anon, authenticated;
+revoke all on function private.capture_player_save_history() from public, anon, authenticated, service_role;
 
 drop trigger if exists player_saves_capture_history on public.player_saves;
 create trigger player_saves_capture_history
