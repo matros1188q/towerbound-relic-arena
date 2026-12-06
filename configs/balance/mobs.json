@@ -8,32 +8,32 @@
     {
       "stage": 10,
       "hp": 35,
-      "damage": 9
+      "damage": 8.2
     },
     {
       "stage": 50,
       "hp": 115,
-      "damage": 29
+      "damage": 25
     },
     {
       "stage": 100,
       "hp": 215,
-      "damage": 54
+      "damage": 46
     },
     {
       "stage": 150,
       "hp": 315,
-      "damage": 79
+      "damage": 67
     },
     {
       "stage": 200,
       "hp": 415,
-      "damage": 104
+      "damage": 88
     },
     {
       "stage": 250,
       "hp": 515,
-      "damage": 129
+      "damage": 109
     }
   ],
   "elite": {
