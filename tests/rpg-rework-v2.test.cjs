@@ -347,7 +347,7 @@ if(balance.combat.turn_based?.enabled){
  const rewardGear={id:'checkpoint-reward-gear',name:'Checkpoint Reward Gear',slot:'weapon',rarity:'Редкая',stats:{attack:17}};
  live.gear[0]=rewardGear;
  live.run.playerHp=Math.round(e.maxHp(live)*.65);
- assert.equal(e.syncCheckpointSnapshot(c.id),true,'active checkpoint accepts the claimed reward state');
+ assert.equal(e.syncCheckpointSnapshot(c.id,{includeHealth:true}),true,'active checkpoint accepts the claimed reward state');
  assert.equal(live.run.snapshot.hp,live.run.playerHp,'checkpoint captures reward-state health');
  assert.equal(live.run.snapshot.silver,expectedSilver,'checkpoint captures earned silver');
  assert.ok(live.run.snapshot.deck.some(card=>card.instanceId===rewardCard.instanceId),'checkpoint captures a newly claimed card');
@@ -367,9 +367,17 @@ if(balance.combat.turn_based?.enabled){
  live.progress.currentStage=11;
  live.run.snapshot={stage:10,hp:10,silver:25,deck:[],relics:[],gear:[]};
  live.run.playerHp=777;
- assert.equal(e.syncCheckpointSnapshot(c.id),false,'stale checkpoint snapshots are not overwritten');
- assert.equal(live.run.snapshot.hp,10,'stale checkpoint HP remains unchanged');
- assert.equal(live.run.snapshot.silver,25,'stale checkpoint currency remains unchanged');
+ live.silver=99;
+ const rewardCard={id:'post-checkpoint-card',instanceId:'post-checkpoint-card-1',name:'Persisted Card',type:'skill',cost:1,effects:{}};
+ live.deck.push(rewardCard);
+ assert.equal(e.syncCheckpointSnapshot(c.id),true,'a previous checkpoint still accepts persistent rewards');
+ assert.equal(live.run.snapshot.hp,10,'post-checkpoint synchronization does not overwrite checkpoint HP');
+ assert.equal(live.run.snapshot.silver,99,'post-checkpoint silver is preserved');
+ assert.ok(live.run.snapshot.deck.some(card=>card.instanceId===rewardCard.instanceId),'post-checkpoint card is preserved');
+ assert.equal(live.run.snapshot.stage,10,'reward sync never moves the checkpoint floor forward');
+ live.run.snapshot={stage:12,hp:20,silver:25,deck:[],relics:[],gear:[]};
+ assert.equal(e.syncCheckpointSnapshot(c.id),false,'a checkpoint ahead of progression is rejected');
+ assert.equal(live.run.snapshot.hp,20,'future checkpoint HP remains unchanged');
 }
 {
  const e=makeEngine(()=>0),c=makeCharacter(e),live=e.state.characters[0];
