@@ -86,11 +86,12 @@
 .tb-expedition-node span{font-size:clamp(16px,4.6vw,21px);line-height:1;filter:drop-shadow(0 2px 2px #000)}
 .tb-expedition-node small{
  position:absolute;top:50%;left:calc(100% + 5px);right:auto;transform:translateY(-50%);
- display:block;width:66px;max-width:26vw;padding:2px 2px;
+ display:none;width:66px;max-width:26vw;padding:2px 2px;
  border:0;border-radius:3px;background:#0b1215d9;color:#e5d4ae;
  font:700 7px/1.1 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;
  box-shadow:none;pointer-events:none
 }
+.tb-expedition-node.is-available small,.tb-expedition-node.is-current small{display:block}
 .tb-expedition-node[data-label-side="left"] small{left:auto;right:calc(100% + 5px);transform:translateY(-50%)}
 .tb-expedition-node:disabled{opacity:.38;filter:grayscale(.65);cursor:default}
 .tb-expedition-node.is-current{
@@ -131,7 +132,7 @@ body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
  .tb-expedition-node{width:34px;height:34px;border-radius:9px}
  .tb-expedition-node span{font-size:16px}
  .tb-expedition-node small{display:none;width:58px;font-size:6px}
- .tb-expedition-node.is-current small{display:block}
+ .tb-expedition-node.is-available small,.tb-expedition-node.is-current small{display:block}
  .tb-expedition-node.is-boss{width:40px;height:40px}
  .tb-expedition-book footer{padding:4px 7px;font-size:7px}
  .tb-expedition-book footer b{font-size:7px}
