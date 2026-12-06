@@ -2,6 +2,14 @@ name: Towerbound real card-combat balance
 # Card-only baseline: 21 specializations x 3 deterministic seeds; no legacy active abilities.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'rpg-rework-ui.js'
+      - 'rpg-rework-v2.js'
+      - 'configs/balance/**'
+      - 'tests/towerbound-card-balance.cjs'
+      - '.github/workflows/towerbound-balance-baseline.yml'
   push:
     branches: [main]
     paths:
