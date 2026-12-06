@@ -125,4 +125,8 @@ assert.ok(ui.includes('c.run.stage.expeditionRoute=node.routeId'), 'chosen route
 assert.ok(ui.includes('run.expeditionMapAttempts') && ui.includes(':attempt:'), 'replaying a cleared floor advances its map seed');
 assert.ok(ui.includes('previousAttempts') && ui.includes('run.expeditionMapAttempts||previousAttempts'), 'replay attempts survive a fresh run object');
 assert.ok(ui.includes('tb-expedition-fog') && ui.includes('map.discovered'), 'the active atlas renders persisted fog of war');
+const atlasCss = fs.readFileSync(require.resolve('../rpg-rework-ui.css.js'), 'utf8');
+assert.ok(atlasCss.includes('align-items:stretch;justify-content:stretch;padding:0') && atlasCss.includes('width:100%;height:100dvh') && atlasCss.includes('max-height:100dvh'), 'expedition atlas fills the viewport instead of rendering as a constrained modal');
+assert.ok(atlasCss.includes('env(safe-area-inset-top,0px)') && atlasCss.includes('env(safe-area-inset-bottom,0px)'), 'full-screen expedition atlas respects iPhone safe areas');
+
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
