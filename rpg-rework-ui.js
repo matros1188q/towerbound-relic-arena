@@ -3584,10 +3584,24 @@ root.addEventListener("change",event=>{
     const before=Number(c.run.playerHp)||0;try{engine.useHealingPotion(c.id,potion.id);applyTreePotionHealing(c,before);battle.potionUsedThisTurn=true;return true;}catch(error){return false;}
    },
    claimBestRelic:()=>{
-    const c=live(),choices=postBattleSummary?.relicChoices||c?.run?.pendingRelicChoices||[];
-    if(!c||!choices.length)return null;
+    const c=live();if(!c)return null;
+    // An empty post-battle array is truthy: prefer the live boss choices
+    // stored by the engine before falling back to the UI overlay.
+    const summaryChoices=Array.isArray(postBattleSummary?.relicChoices)&&postBattleSummary.relicChoices.length?postBattleSummary.relicChoices:null;
+    const pendingChoices=Array.isArray(c.run?.pendingRelicChoices)&&c.run.pendingRelicChoices.length?c.run.pendingRelicChoices:null;
+    const overlayChoices=Array.from(document.querySelectorAll(".tb-relic-reward-overlay [data-relic-reward-pick]"))
+      .map(button=>button.dataset.relicRewardPick).filter(Boolean);
+    const choices=summaryChoices||pendingChoices||overlayChoices;
+    if(!choices.length)return null;
     const rank=id=>({steel_heart:9,phoenix_feather:8,scholar_lens:8,lucky_coin:7,bloodstone:7,assassin_blade:7,war_drums:6,mirror_shard:6,arcane_prism:6,frost_sigil:6,greed:2,hunter_mark:2}[id]||4);
-    const choice=choices.slice().sort((a,b)=>rank(b.id)-rank(a.id))[0];try{return engine.claimRelic(c.id,choice.id);}catch(error){return null;}
+    const choice=choices.slice().sort((a,b)=>rank(typeof b==="string"?b:b.id)-rank(typeof a==="string"?a:a.id))[0];
+    const relicId=typeof choice==="string"?choice:choice.id;
+    try{
+     const relic=engine.claimRelic(c.id,relicId);
+     document.querySelector(".tb-relic-reward-overlay")?.remove();
+     save();render();
+     return relic;
+    }catch(error){return null;}
    },
    useCampRest:(stage)=>{const c=live();if(!c)return null;try{return engine.useCampRest(c.id,Number(stage));}catch(error){return null;}},
    buyAntidote:(stage)=>{selectedStage=Number(stage);const c=live();if(!c||!c.run.active||selectedStage%13!==0)return false;try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}},
