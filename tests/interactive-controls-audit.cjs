@@ -7,6 +7,10 @@ const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
 
 assert.ok(ui.includes('async function handleModernClick(event){'),'the active RPG renderer owns one delegated click handler');
+const declaredActions=[...ui.matchAll(/data-action=["']([^"']+)["']/g)].map(match=>match[1]);
+const missingActions=[...new Set(declaredActions)].filter(action=>!ui.includes('case "'+action+'":')&&!ui.includes("case '"+action+"':"));
+assert.deepEqual(missingActions,[],'every literal data-action button must map to a click-handler case');
+
 assert.ok(!ui.includes('async async function handleModernClick(event){'),'delegated handler has exactly one async modifier');
 assert.ok(ui.includes('root.addEventListener("click",handleModernClick);'),'the active renderer mounts its delegated click handler');
 assert.ok(ui.includes('event.target?.closest?.("[data-action],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw]'),'the delegated handler resolves map, relic and shared-stash actions from the closest actionable control');
