@@ -552,10 +552,23 @@
    const character=getChar(characterId),used=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    return campStopEligible(character,stage)&&!used.includes(Number(stage));
   }
-  function syncCheckpointHealth(character){
+  function syncCheckpointSnapshot(character){
    const snapshot=character.run?.snapshot;
    if(!snapshot||Number(snapshot.stage)!==Number(character.progress.currentStage))return false;
-   snapshot.hp=Math.max(0,Math.min(maxHp(character),Number(character.run.playerHp)||0));
+   const maximum=maxHp(character),cardPool=[
+    ...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])
+   ],seen=new Set();
+   const deck=cardPool.filter(card=>{
+    if(!card)return false;
+    const key=card.instanceId||String(card.id||"card")+"-"+seen.size;
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+   });
+   snapshot.hp=Math.max(0,Math.min(maximum,Number(character.run.playerHp)||0));
+   snapshot.silver=Math.max(0,Number(character.silver)||0);
+   snapshot.deck=clone(deck);
+   snapshot.relics=clone(character.relics||[]);
+   snapshot.gear=clone(character.gear||[]);
    return true;
   }
   function useCampRest(characterId,stage){
@@ -566,7 +579,7 @@
    character.run.playerHp=after;
    character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    character.run.campStopsUsed.push(stageNumber);
-   syncCheckpointHealth(character);
+   syncCheckpointSnapshot(character);
    return{stage:stageNumber,restored:after-before,hp:after,maxHp:maximum};
   }
   function claimCampForge(characterId,stage){
@@ -1072,7 +1085,7 @@
    if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Штраф к опыту ещё действует");
    if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Лимит лечения на контрольной точке исчерпан");
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*balance.healing.checkpoint_heal_fraction));
-   syncCheckpointHealth(character);
+   syncCheckpointSnapshot(character);
    character.run.healingPenaltyFrom=checkpoint===balance.map.total_stages?0:nextStage;
    character.run.healingPenaltyUntil=checkpoint===balance.map.total_stages?0:nextStage+balance.healing.checkpoint_penalty_stages-1;
    character.run.checkpointHeals++;
@@ -1448,6 +1461,7 @@
    }else if(definition.kind==="repair"){
     if(character.run.stage)throw new Error("Наборы для ремонта можно использовать только между боями");
     character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*(definition.heal_fraction||0)));
+    syncCheckpointSnapshot(character);
    }else if(definition.kind==="potion_capacity"){
     character.potionCapacityBonus+=definition.quantity||0;
    }else if(definition.kind==="stone_cache"){
@@ -1789,6 +1803,7 @@
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    if(Number(character.silver)<300)throw new Error("Недостаточно серебра: нужно 300");
    character.silver-=300;character.relics.push(relicId);
+   syncCheckpointSnapshot(character);
    return clone(relic);
   }
   function claimRelic(characterId,relicId){
@@ -1798,7 +1813,7 @@
    const relic=RELICS_DATABASE[relicId];if(!relic)throw new Error("Реликвия не найдена");
    if(relic.classId&&(relic.classId!==character.classId||relic.branchId!==character.branch))throw new Error("Эта реликвия предназначена для другой специализации");
    character.relics.push(relicId);character.run.pendingRelicChoices=null;
-   if(character.run.snapshot&&Array.isArray(character.run.snapshot.relics))character.run.snapshot.relics=clone(character.relics);
+   syncCheckpointSnapshot(character);
    return clone(relic);
   }
   function salvageGrayItems(characterId){
@@ -1833,6 +1848,7 @@
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
+   syncCheckpointSnapshot:(characterId)=>syncCheckpointSnapshot(getChar(characterId)),
    setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,buyCosmeticChest,equipCosmetic,chapterForStage};
  }
  return{createEngine};
