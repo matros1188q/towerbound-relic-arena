@@ -319,8 +319,9 @@ if(balance.combat.turn_based?.enabled){
  live.run.playerHp=Math.round(maximum*.2);
  const boss=e.finishEnemy(c.id,{targetIndex:0});
  assert.equal(boss.stageComplete,true,'stage 50 boss creates the major checkpoint');
+ const hpBeforeCheckpointHeal=live.run.playerHp;
  const healed=e.checkpointHeal(c.id);
- assert.ok(healed.hp>live.run.snapshot.hp,'checkpoint heal increases current HP');
+ assert.ok(healed.hp>hpBeforeCheckpointHeal,'checkpoint heal increases current HP');
  assert.equal(live.run.snapshot.hp,healed.hp,'checkpoint heal updates the checkpoint HP snapshot');
  e.beginStage(c.id,51);
  live.run.playerHp=0;
