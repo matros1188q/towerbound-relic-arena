@@ -63,7 +63,7 @@ assert.match(ui,/const dealt=Math\.min\(target\.hp,damage\);target\.hp=Math\.max
 assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"\);(?:if\(!battle\)return;)?enemy\.burn=0;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal burn retaliation ends the run immediately');
 assert.match(ui,/applyTargetDamage\(target,dot\.damage,"dark"\);(?:if\(!battle\)return;)?dot\.ticks--;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal dark DoT retaliation ends the run immediately');
 assert.match(ui,/battle\.isPlayerTurn=false;clearPendingTurnTimer\(\);battle\.busy=false;battle\.actionDamageLedger=\{\};battle\.actionIsPrimaryHit=false;battle\.actionIsSkill=false;[\s\S]*?const burnTargets=/,'end-turn status ticks start a fresh damage action and cannot trigger card procs');
-assert.match(ui,/battle\.poisonStacks=Math\.max\(0,stacks-1\)/,'player poison consumes one stack after each end-turn tick');
+assert.ok(ui.includes('battle.poisonStacks=Math.max(0,poisonStacks-1);battle.playerBleed=Math.max(0,bleedStacks-1);'),'poison and bleed each consume one stack after the combined end-turn tick');
 assert.match(ui,/battle\.dots\.push\(\{targetIndex:Number\(target\.index\),damage:dotDamage,ticks\}\)/,"new enemy DOTs persist the exact selected enemy index for isolated ticking and cleansing");
 assert.match(ui,/Number\(x\.index\)===Number\(dot\.targetIndex\)/,'enemy DOTs tick only on the enemy they were applied to');
 assert.match(ui,/findIndex\(dot=>Number\(dot\?\.targetIndex\)===Number\(enemy\.index\)\)/,'tank cleanse removes only its own DOT');
