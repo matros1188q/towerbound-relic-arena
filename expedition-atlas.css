@@ -120,6 +120,10 @@
 body:has(.tb-expedition-overlay){overflow:hidden}
 body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
 @media(max-width:480px){
+ .tb-expedition-node.is-available small,.tb-expedition-node.is-current small{
+  top:calc(100% + 4px);left:50%;right:auto;transform:translateX(-50%);
+  width:58px;max-width:calc(100vw - 16px);text-align:center
+ }
  .tb-expedition-book{grid-template-rows:70px minmax(0,1fr) 32px}
  .tb-expedition-book header{padding-left:66px;padding-right:66px}
  .tb-expedition-back{left:6px;min-height:29px;padding:5px 6px!important;font-size:7px!important}
