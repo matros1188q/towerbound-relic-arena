@@ -1,0 +1,25 @@
+name: Towerbound fast card-build balance matrix
+on:
+  push:
+    branches: ['balance/**']
+    paths:
+      - 'rpg-rework-ui.js'
+      - 'rpg-rework-v2.js'
+      - 'configs/balance/**'
+      - 'tests/card-driven-balance-sim.cjs'
+      - 'tests/balance-sim.cjs'
+      - '.github/workflows/card-build-balance.yml'
+permissions:
+  contents: read
+jobs:
+  card-build-matrix:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout balance branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 21-build x 3-window x 3-seed card matrix
+        run: node tests/card-driven-balance-sim.cjs
