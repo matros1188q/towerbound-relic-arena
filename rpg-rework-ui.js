@@ -785,8 +785,9 @@ function beginExpeditionBattle(plan){
   const width=640,height=Math.max(460,Math.min(900,(window.innerHeight||800)-156)),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss],discovered=new Set(map.discovered||["start",...available]);
   all.forEach(node=>{
-   const p=node.position||{x:0.5,y:node.id==="start"?0.045:node.id==="boss"?0.955:(Number(node.layer)+1)/(map.eventCount+1)};
-   positions.set(node.id,{x:Math.max(0.06,Math.min(0.94,p.x))*width,y:Math.max(0.035,Math.min(0.965,p.y))*height});
+   const p=node.position||{x:0.5,y:node.id==="start"?0.08:node.id==="boss"?0.92:(Number(node.layer)+1)/(map.eventCount+1)};
+   const minY=node.id==="start"?0.08:node.id==="boss"?0.92:0.12,maxY=node.id==="start"?0.08:node.id==="boss"?0.92:0.88;
+   positions.set(node.id,{x:Math.max(0.10,Math.min(0.90,p.x))*width,y:Math.max(minY,Math.min(maxY,p.y))*height});
   });
   const visible=all.filter(node=>discovered.has(node.id));
   const furthest=Math.max(0.08,...visible.map(node=>(positions.get(node.id).y/height)));
