@@ -71,9 +71,10 @@ async function selectTowerFloor(page,stage){
      labelHitDetails.push({label:labels[i].el.textContent.trim(),owner:labels[i].el.parentElement?.dataset.expeditionNode,node:node.el.dataset.expeditionNode,nodeClass:node.el.className,labelRect:labels[i].rect,nodeRect:node.rect});
     }
    }
-   const labelOverflow=labels.filter(item=>item.rect.left<g.left-1||item.rect.right>g.right+1||item.rect.top<g.top-1||item.rect.bottom>g.bottom+1).length;
+   const overflowingLabels=labels.filter(item=>item.rect.left<g.left-1||item.rect.right>g.right+1||item.rect.top<g.top-1||item.rect.bottom>g.bottom+1).map(item=>({label:item.el.textContent.trim(),owner:item.el.parentElement?.dataset.expeditionNode,side:item.el.parentElement?.dataset.labelSide,labelRect:item.rect,nodeRect:rect(item.el.parentElement)}));
+   const labelOverflow=overflowingLabels.length;
    const inactiveVisibleLabels=labels.filter(item=>!item.el.parentElement?.classList.contains('is-available')&&!item.el.parentElement?.classList.contains('is-current')).length;
-   return{overlay,g,s,labelOverlap,labelHitsNode,labelHitDetails:labelHitDetails.slice(0,5),inactiveVisibleLabels,labelOverflow,fullScreen:overlay.width>=innerWidth-2&&overlay.height>=innerHeight-2,graphFits:g.top>=s.top-1&&g.bottom<=s.bottom+2};
+   return{overlay,g,s,labelOverlap,labelHitsNode,labelHitDetails:labelHitDetails.slice(0,5),inactiveVisibleLabels,labelOverflow,overflowingLabels:overflowingLabels.slice(0,5),fullScreen:overlay.width>=innerWidth-2&&overlay.height>=innerHeight-2,graphFits:g.top>=s.top-1&&g.bottom<=s.bottom+2};
   });
   assert.ok(metrics.fullScreen,'expedition atlas fills the viewport: '+JSON.stringify(metrics));
   assert.ok(metrics.graphFits,'expedition atlas map fits without scrolling: '+JSON.stringify(metrics));
