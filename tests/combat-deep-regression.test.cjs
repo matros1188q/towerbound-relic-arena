@@ -83,4 +83,15 @@ assert.ok(intermediateEncounter.includes('resolveBattleObjective(c,Number(battle
 assert.ok(intermediateEncounter.indexOf('resolveBattleObjective(')<intermediateEncounter.indexOf('battle=null'), 'intermediate objective is evaluated before the battle state is discarded');
 assert.ok(intermediateEncounter.includes('if(c.run.bonusReward)showBonusRewardOverlay()'), 'successful intermediate objectives present their reward choice on the route map');
 
+const combatBalance=JSON.parse(fs.readFileSync(path.join(root,'configs/balance/combat.json'),'utf8'));
+assert.equal(combatBalance.turn_based.player_hp_multiplier,0.65,'card combat has a survivable HP baseline');
+assert.deepEqual(combatBalance.turn_based.status_damage,{
+  poison_per_stack_max_hp_fraction:0.02,
+  bleed_per_stack_max_hp_fraction:0.0125,
+  combined_max_hp_fraction:0.10
+},'poison and bleed damage are reduced and capped together');
+assert.ok(ui.includes('const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims boss relics whether choices are IDs or objects');
+assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
+assert.doesNotMatch(ui,/engine\\.maxHp\\(c\\)\\*\\.05\\*stacks|engine\\.maxHp\\(c\\)\\*\\.03\\*battle\\.playerBleed/,'old over-scaled status tick formulas are removed');
+
 console.log('Deep combat regression passed: boss phases, turn restoration, statuses, card rollback, damage previews and expedition objective rewards.');
