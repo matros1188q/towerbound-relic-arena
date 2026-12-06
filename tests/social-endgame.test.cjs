@@ -38,7 +38,7 @@ for(const rpc of ['tb_friend_list','tb_friend_requests_list','tb_friend_gift_inb
 assert.ok(friends.includes("document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-friend-action]')"),'friend actions are delegated from the community panel');
 assert.ok(friends.includes("await cloud().syncNow();const result=await rpc('tb_friend_send_gift'")&&friends.includes('await cloud().reloadAuthoritative()'),'gift delivery syncs the sender save before transfer and reloads the authoritative save after server settlement');
 assert.ok(friends.includes("data-friends-tab")&&friends.includes("state.activeTab='friends'"),'the community friends card opens the real friend, request and gift tabs');
-assert.match(html,/<script src="\.\/towerbound-friends\.js\?v=\\d+"><\\/script>/,'the authenticated friends module is loaded by the application');
+assert.match(html,/<script src="\.\/towerbound-friends\.js\?v=\d+"><\/script>/,'the authenticated friends module is loaded by the application');
 
 const balanceDir=require('node:path').join(__dirname,'../configs/balance');
 const balance=Object.fromEntries(require('node:fs').readdirSync(balanceDir).filter(file=>file.endsWith('.json')).map(file=>[file.slice(0,-5),JSON.parse(require('node:fs').readFileSync(require('node:path').join(balanceDir,file),'utf8'))]));
