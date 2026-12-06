@@ -25,6 +25,13 @@ const baseDecks={
 const windows=[{label:'start',start:1,end:9},{label:'mid',start:91,end:99},{label:'end',start:231,end:239}];
 const classes=Object.entries(balance.classes.classes).flatMap(([classId,definition])=>(definition.branches||[]).map(branch=>({classId,className:definition.name,branchId:branch.id,branchName:branch.name})));
 assert.equal(classes.length,21);
+const scalingProbe=setupBuild('assassin','bleed',250,314159);
+const stageOneEnemy=scalingProbe.engine.getEnemyStats(scalingProbe.character.id,1,{type:'normal',role:'normal'});
+const lateEnemy=scalingProbe.engine.getEnemyStats(scalingProbe.character.id,250,{type:'normal',role:'normal'});
+assert.equal(stageOneEnemy.damage,4,'floor-one enemy damage follows the gentle opening curve');
+assert.equal(lateEnemy.damage,104,'floor-250 enemy damage follows the eased late-game curve');
+assert.ok(lateEnemy.damage<129,'late-game normal damage stays below the former linear spike');
+
 const equipmentCardIds=character=>(character.gear||[]).filter(Boolean).map(item=>{
  const slot=String(item.slot||'');
  const label=[item.name,item.weaponType,item.armorType].filter(Boolean).join(' ').toLowerCase();
