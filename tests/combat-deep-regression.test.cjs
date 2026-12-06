@@ -92,6 +92,9 @@ assert.deepEqual(combatBalance.turn_based.status_damage,{
 },'poison and bleed damage are reduced and capped together');
 assert.ok(ui.includes('const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims boss relics whether choices are IDs or objects');
 assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
+const balancePilot=fs.readFileSync(path.join(root,'tests/towerbound-card-balance.cjs'),'utf8');
+assert.ok(balancePilot.includes('Number(e.damagePerPoison)||0')&&balancePilot.includes('Number(e.damagePerBleed)||0')&&balancePilot.includes('Number(e.damageMissingHp)||0'),'balance pilot values conditional poison, bleed and missing-health damage at the same time as the game');
+
 assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
 const hitStart=ui.indexOf('function applyEnemyHit(attacker,raw){');
 const hitEnd=ui.indexOf('function ',hitStart+30);
