@@ -17,6 +17,8 @@ assert.ok(ui.includes('window.addEventListener("towerbound-cloud-restore"')&&ui.
 assert.ok(ui.includes('auth restore hydration failed')&&ui.includes('towerbound-auth-change'),'engine state is rehydrated again after the completed authenticated cloud restore');
 assert.ok(cloud.includes('retryLoad:async()=>{if(!session)throw new Error')&&cloud.includes('await onSession(session,true)')&&cloud.includes('if(!savesReady)throw new Error(lastCloudError'),'failed cloud loads can be retried without signing out and retry confirms cloud restoration before continuing');
 assert.ok(ui.includes('Синхронизация сохранения')&&ui.includes('data-action=\"cloud-retry\"'),'empty character list is blocked until cloud loading is confirmed');
+assert.ok(cloud.includes("const isBusy=errorCode==='55P03'||/SAVE_BUSY/.test(errorMessage)")&&cloud.includes("retryAfter=Date.now()+10000+Math.floor(Math.random()*10000);dirty=true;"),'the production SAVE_BUSY lock response is retried with bounded backoff without dropping the dirty local snapshot');
+assert.ok(cloud.includes('Другая запись уже выполняется. Прогресс останется на устройстве; облако повторит сохранение автоматически.'),'concurrent cloud writes expose a safe waiting state instead of reporting data loss');
 assert.ok(cloud.includes('function validateSnapshot(snapshot)'));
 assert.ok(cloud.includes('function backupLocalSnapshot()'));
 assert.ok(/remoteHasCharacters=false/.test(cloud)&&/retryAfter=0/.test(cloud),'remote save and backoff state are declared');
