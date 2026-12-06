@@ -128,5 +128,6 @@ assert.ok(ui.includes('tb-expedition-fog') && ui.includes('map.discovered'), 'th
 const atlasCss = fs.readFileSync(require.resolve('../rpg-rework-ui.css.js'), 'utf8');
 assert.ok(atlasCss.includes('align-items:stretch;justify-content:stretch;padding:0') && atlasCss.includes('width:100%;height:100dvh') && atlasCss.includes('max-height:100dvh'), 'expedition atlas fills the viewport instead of rendering as a constrained modal');
 assert.ok(atlasCss.includes('env(safe-area-inset-top,0px)') && atlasCss.includes('env(safe-area-inset-bottom,0px)'), 'full-screen expedition atlas respects iPhone safe areas');
+assert.ok(ui.includes('node.id==="start"?0.08:node.id==="boss"?0.92:0.12')&&ui.includes('Math.max(0.10,Math.min(0.90,p.x))'), 'entrance, boss and outer route nodes remain inside narrow mobile viewports');
 
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
