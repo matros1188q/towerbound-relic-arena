@@ -64,6 +64,10 @@ assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"\);(?:if\(!battle\)return;)
 assert.match(ui,/applyTargetDamage\(target,dot\.damage,"dark"\);(?:if\(!battle\)return;)?dot\.ticks--;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal dark DoT retaliation ends the run immediately');
 assert.match(ui,/battle\.isPlayerTurn=false;clearPendingTurnTimer\(\);battle\.busy=false;battle\.actionDamageLedger=\{\};battle\.actionIsPrimaryHit=false;battle\.actionIsSkill=false;[\s\S]*?const burnTargets=/,'end-turn status ticks start a fresh damage action and cannot trigger card procs');
 assert.match(ui,/battle\.poisonStacks=Math\.max\(0,stacks-1\)/,'player poison consumes one stack after each end-turn tick');
+assert.match(ui,/data-battle-antidote=/,'a poisoned hero with an antidote receives a dedicated in-battle consumable action');
+assert.match(ui,/if\(t\.dataset\.battleAntidote!==undefined\)[\s\S]*?battle\.poisonStacks=0/,'using an antidote clears all accumulated player poison stacks');
+assert.match(ui,/battle\.potionUsedThisTurn=true;[\s\S]*?Противоядие использовано/,'antidote shares the one-consumable-per-turn limit and confirms its use');
+assert.match(ui,/antidote:"В свой ход снимает все накопленные заряды яда/,'antidote description matches its combat effect');
 assert.match(ui,/battle\.dots\.push\(\{targetIndex:Number\(target\.index\),damage:dotDamage,ticks\}\)/,"new enemy DOTs persist the exact selected enemy index for isolated ticking and cleansing");
 assert.match(ui,/Number\(x\.index\)===Number\(dot\.targetIndex\)/,'enemy DOTs tick only on the enemy they were applied to');
 assert.match(ui,/findIndex\(dot=>Number\(dot\?\.targetIndex\)===Number\(enemy\.index\)\)/,'tank cleanse removes only its own DOT');

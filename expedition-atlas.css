@@ -92,7 +92,7 @@
  box-shadow:none;pointer-events:none
 }
 .tb-expedition-node.is-available small,.tb-expedition-node.is-current small{display:block}
-.tb-expedition-node[data-label-side="left"] small{left:auto;right:calc(100% + 5px);transform:translateY(-50%)}
+.tb-expedition-node[data-label-side="left"] small{left:auto;right:calc(100% + 12px);transform:translateY(-50%)}
 .tb-expedition-node:disabled{opacity:.38;filter:grayscale(.65);cursor:default}
 .tb-expedition-node.is-current{
  border-color:#f0c36d;background:linear-gradient(145deg,#bd8b45,#70432a);
