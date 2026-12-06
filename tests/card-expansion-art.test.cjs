@@ -56,5 +56,5 @@ const cacheVersion = serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m
 assert.ok(cacheVersion && Number(cacheVersion[1]) > 0, 'Service worker must declare a numeric Towerbound cache version');
 
 const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-assert.ok(ui.includes('(CARD_DATABASE[card.id]?.expansion&&CARD_DATABASE[card.id]?.image)||card.image||CARD_DATABASE[card.id]?.image'), 'battle renderer must recover art from the card database for persisted card instances missing an image field');
+assert.ok(ui.includes('image=CARD_DATABASE[card.id]?.image||card.image||CARD_ART_ROOT'), 'battle renderer must recover art from the card database for persisted card instances missing an image field');
 console.log('CARD EXPANSION ART TEST PASS: 462/462 card images resolved, 21 branches, no placeholders.');
