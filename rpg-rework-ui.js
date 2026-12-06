@@ -3602,7 +3602,7 @@ root.addEventListener("change",event=>{
     const rank=id=>({steel_heart:9,phoenix_feather:8,scholar_lens:8,lucky_coin:7,bloodstone:7,assassin_blade:7,war_drums:6,mirror_shard:6,arcane_prism:6,frost_sigil:6,greed:2,hunter_mark:2}[id]||4);
     const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);
     const choiceId=relicChoiceIds.sort((a,b)=>rank(b)-rank(a))[0];if(!choiceId)return null;
-    try{return engine.claimRelic(c.id,choiceId);}catch(error){return null;}
+    try{const relic=engine.claimRelic(c.id,choiceId);document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();return relic;}catch(error){return null;}
    },
    useCampRest:(stage)=>{const c=live();if(!c)return null;try{return engine.useCampRest(c.id,Number(stage));}catch(error){return null;}},
    buyAntidote:(stage)=>{selectedStage=Number(stage);const c=live();if(!c||!c.run.active||selectedStage%13!==0)return false;try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}},
