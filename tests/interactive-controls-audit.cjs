@@ -15,6 +15,8 @@ for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account
 }
 assert.ok(ui.includes('case "daily-chest":')&&ui.includes('engine.claimDailyChest(c.id)'),'daily chest claims rewards through the current game engine');
 assert.ok(ui.includes('case "skip-floors":showSkipFloorsModal();'),'skip floors opens its current confirmation flow');
+const resetFlow=ui.slice(ui.indexOf('function resetTowerFloors(){'),ui.indexOf('function showLevelUpModal('));
+assert.ok(resetFlow.includes('engine.voluntaryRestart(c.id)')&&resetFlow.includes('c.progress.currentStage=1')&&resetFlow.includes('c.deck=[]')&&resetFlow.includes('c.run.playerHp=engine.maxHp(c)')&&resetFlow.includes('showStarterDeckModal()'), 'tower reset returns to floor one, restores full health and opens the starter deck selection');
 assert.ok(ui.includes('case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
 assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
 assert.ok(ui.includes('battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)')&&ui.includes('drawCards(5);save();'),'empty player hands recover a draw once per player turn');
