@@ -84,7 +84,7 @@ assert.ok(css.includes('.tb-map-top img{max-height:80px!important'),'map header 
 assert.ok(ui.includes('function header(){')&&!ui.slice(ui.indexOf('function header(){'),ui.indexOf('function characterList()')).includes('ПРОГРЕССИЯ'),'global header has no redundant Progression button or avatar panel');
 
 
-assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*engine\.mitigationMultiplier\(engine\.getCombatStats\(c\)\.defense,battle\.stage\)/,'enemy intent preview includes player defense mitigation');
+assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*playerStats=engine\.getCombatStats\(c\)[\s\S]*engine\.mitigationMultiplier\(playerStats\.defense,battle\.stage\)[\s\S]*playerStats\.damageReduction/,'enemy intent preview includes armor and percentage damage reduction');
 assert.match(ui,/if\(applied&&!battle\.guildRaid\)planEnemyIntents\(\)/,'enemy intent refreshes immediately when a card applies a status outside guild raids');
 assert.match(ui,/root\.addEventListener\("pointerdown",event=>\{const card=event\.target\?\.closest\?\.\("\[data-card-play\]"\);if\(card&&root\.contains\(card\)\)\{startCardDrag\(event,event\.pointerType==="touch"\);showCardDamagePreview\(Number\(card\.dataset\.cardPlay\)\)/,'damage preview and drag start both work on touch press');
 assert.match(ui,/root\.addEventListener\("focusout",event=>\{if\(event\.target\?\.closest\?\.\("\[data-card-play\]"\)\)clearCardDamagePreview\(\)/,'keyboard focus leaving a card clears the old damage preview');
