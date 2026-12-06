@@ -43,4 +43,14 @@ assert.equal(receiver.silver,transfer.received,'bank transfer credits the receiv
 assert.throws(()=>restored.transferSilver(first.id,second.id,1),/Достигнут дневной лимит переводов|Daily transfer limit reached/i,'bank transfer limit blocks additional same-day transfers');
 assert.throws(()=>restored.transferSilver(first.id,first.id,1),/тому же персонажу|same character/i,'bank rejects self-transfers');
 assert.equal(restored.getChar(first.id).run.stage.killedIndices.filter(index=>index===0).length,1,'saved kill ledger contains no duplicate indices');
+const stashItem={id:'stash-qa-item',type:'equipment',name:'QA Relic Armor',rarity:'Эпическая',itemLevel:12,stats:{attack:4,defense:8,health:10},bound:false};
+donor.bag.push(stashItem);
+const deposited=restored.stashDeposit(first.id,stashItem.id);
+assert.equal(deposited.id,stashItem.id,'eligible equipment is deposited into the shared stash');
+assert.ok(!donor.bag.some(item=>item.id===stashItem.id),'deposit removes the item from the donor bag');
+const withdrawn=restored.stashWithdraw(second.id,stashItem.id);
+assert.equal(withdrawn.id,stashItem.id,'another character can withdraw the shared item');
+assert.ok(receiver.bag.some(item=>item.id===stashItem.id),'withdraw adds the item to the receiving character bag');
+assert.throws(()=>restored.stashWithdraw(second.id,stashItem.id),/не найден/i,'the same shared item cannot be withdrawn twice');
+
 console.log('SAVE + ECONOMY AUDIT PASS: active-run reload, single-claim enemy rewards, daily chest cooldown, bank fees and daily transfer limits.');
