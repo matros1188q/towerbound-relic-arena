@@ -1108,6 +1108,8 @@ function beginExpeditionBattle(plan){
    case "cancel-branch":pendingBranchId=null;render();break;
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
    case "tree-center":centerTalentTreeOnCore();break;
+   case "pvp-match":{const c=live();if(!c)break;const searchButton=t;t.disabled=true;try{if(!window.TowerboundOnline?.findGhost)throw new Error("Сервис поиска соперников ещё загружается");const opponent=await window.TowerboundOnline.findGhost(c,engine);const match=engine.matchmakePvp(c.id,opponent);save();render();notify("Найден соперник: "+String(match.opponent.name||"Игрок"));}catch(error){notify(error.message||"Не удалось найти соперника");}finally{if(searchButton?.isConnected)searchButton.disabled=false;}break;}
+   case "pvp-fight":{const c=live();if(!c)break;try{const result=engine.simulatePvpDuel(c.id);save();render();notify((result.won?"Победа":"Поражение")+" в дуэли · "+(result.pointsAwarded>0?"+":"")+result.pointsAwarded+" очков арены");}catch(error){notify(error.message||"Не удалось провести дуэль");}break;}
    case "open-season-modifiers":showSeasonModifiersOverlay();break;
    case "reset-tree":resetTalentTree();break;
    case "equip-best":try{const result=engine.equipBest(live().id);save();render();notify("Автоэкипировка · надето предметов: "+Number(result.equipped||0));}catch(error){notify(error.message);}break;
