@@ -632,7 +632,7 @@ function claimTrialReward(choiceId){
   if(choice.id.startsWith("silver")){c.silver=(Number(c.silver)||0)+Math.max(0,Number(choice.amount)||0);notify("Награда получена · +"+choice.amount+" серебра");}
   else if(choice.id==="card"&&choice.card){c.deck.push({...JSON.parse(JSON.stringify(choice.card)),instanceId:"trial-"+Date.now()+"-"+Math.floor(gameRandom()*100000)});notify("Редкая карта добавлена в колоду");}
   else if(choice.id==="relic"&&choice.relicId){c.relics=Array.isArray(c.relics)?c.relics:[];if(!c.relics.includes(choice.relicId))c.relics.push(choice.relicId);notify("Реликвия получена");}
-  c.run.bonusReward=null;document.querySelector(".tb-map-event-overlay")?.remove();save();render();
+  c.run.bonusReward=null;document.querySelector(".tb-map-event-overlay")?.remove();engine.syncCheckpointSnapshot?.(c.id);save();render();
  }
 function resolveBonusBattle(c,stage,round){
   const trial=c.run.pendingTrial&&Number(c.run.pendingTrial.stage)===stage?c.run.pendingTrial:null;
