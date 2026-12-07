@@ -26,21 +26,23 @@ This does not create private live chat between the ChatGPT and Claude apps. They
 7. A human maintainer merges only after applicable required checks pass and review is complete.
 8. Verify merge commit, Pages deployment, and published critical assets.
 
-## Connect Claude to this repository
-This is a one-time owner action; ChatGPT cannot authorize a third-party Claude account or install an app into that account.
+## Enable Claude's GitHub Actions workflow
+The signed Claude-authored commit currently visible on `main` proves that Claude has had a GitHub write path, but it does not by itself prove that the `@claude` GitHub Actions workflow is installed or that main is protected.
 
-1. Open Anthropic's official Claude Code GitHub integration documentation and follow its GitHub App installation flow.
-2. Select only `matros1188q/towerbound-relic-arena`, not all repositories.
-3. Grant the minimum repository permissions requested by the official integration for reading code and creating/updating task branches and PRs. Do not grant organization administration or unrelated repository access.
-4. Complete Anthropic account authorization and any usage/billing confirmation shown by Claude.
-5. In Claude, start a repository task and ask it to read `AGENTS.md` and `CLAUDE.md`, create an `ai/claude/...` branch, and open a PR. Do not paste GitHub tokens or API keys into chat.
-6. Verify the first PR appears and Actions checks start.
+For the full `@claude` workflow, Anthropic's current setup guide requires:
+1. Install the official Claude GitHub App for this repository only: https://github.com/apps/claude
+2. Add one repository Actions secret:
+   - `CLAUDE_CODE_OAUTH_TOKEN` for a Claude Code subscription token (Pro/Max users can generate it with `claude setup-token` in Claude Code CLI), or
+   - `ANTHROPIC_API_KEY` if choosing API billing.
+3. Add the official `anthropics/claude-code-action@v1` workflow. Its `@claude` trigger should respond to authorized comments on Issues/PRs. Give the job only the required permissions: `contents: write`, `pull-requests: write`, `issues: write`, `id-token: write`, and optionally `actions: read` to inspect CI results.
+4. Test by commenting `@claude review` on a PR or assigning Claude a scoped Issue. Verify it works on a task branch and opens/updates a PR; do not allow direct pushes to `main`.
 
-The Claude GitHub integration is separate from the Claude Pro chat subscription. Authentication and usage options depend on Anthropic's current integration flow. Do not create an Anthropic API key unless the selected official workflow explicitly requires one and the owner chooses API billing.
+Anthropic documents a quick setup command, `/install-github-app`, in Claude Code. It requires repository admin access and performs app installation, credential setup, and workflow creation through a PR. The OAuth token or API key must be saved only as a GitHub Actions secret; never paste it into ChatGPT, an Issue, a PR comment, or a source file. The exact authentication choice and usage charges are shown during Anthropic's setup flow. See the official setup guide: https://github.com/anthropics/claude-code-action/blob/main/docs/setup.md
+
+ChatGPT cannot authorize a third-party Claude account, install the Claude App, or create Anthropic credentials on the owner's behalf.
 
 ## Protect `main`
 The current ChatGPT GitHub connection can read repository settings but cannot change branch protection because it lacks that API permission. The owner must configure this in GitHub:
-
 1. Repository → Settings → Rules → Rulesets (or Branches → Branch protection rules, depending on UI).
 2. Add a rule targeting exact branch `main`.
 3. Require a pull request before merging.
@@ -60,6 +62,6 @@ Until this owner-side rule is enabled, the written policy and PR workflow are co
 
 ## Current limitations / setup status
 - ChatGPT's GitHub connection is available in this working session.
-- Claude has already authored a signed commit on `main`; the owner should confirm the official integration/account connection and stop using direct-to-main writes.
+- Claude has authored a signed commit on `main`; confirm the specific integration and use task branches/PRs rather than direct-to-main writes.
 - `main` branch protection is currently not enabled, and this ChatGPT GitHub connection cannot enable it.
-- Existing Actions include automated asset workflows. Audit workflows that write directly to `main` and convert them to PR-based handoff before enforcing strict branch protection.
+- The card-art and relic-art automation workflows currently write generated assets directly to `main`. They must be migrated to PR-based publishing before strict branch protection is enabled.
