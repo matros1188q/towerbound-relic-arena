@@ -3685,6 +3685,7 @@ root.addEventListener("change",event=>{
     const potion=(c.bag||[]).find(item=>item.type==="healing_potion"&&Number(item.quantity)>0);if(!potion)return false;
     const before=Number(c.run.playerHp)||0;try{engine.useHealingPotion(c.id,potion.id);applyTreePotionHealing(c,before);battle.potionUsedThisTurn=true;return true;}catch(error){return false;}
    },
+   // Keep the engine-owned pending IDs in diagnostics: the UI summary can lag behind boss reward state.
    claimBestRelic:()=>{
     const c=live();if(!c)return{claimed:false,reason:"character-missing"};
     const pending=Array.isArray(c.run?.pendingRelicChoices)?c.run.pendingRelicChoices:[];
