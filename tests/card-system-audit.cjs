@@ -31,9 +31,9 @@ const baseCards=vm.runInNewContext('('+extractObject(ui,'const CARD_DATABASE_BAS
 const expansion=require('../cards-expansion.js');
 const cards={...baseCards,...expansion.cards};
 const art=vm.runInNewContext('('+extractObject(ui,'const ART_MAPPING=Object.freeze(')+')');
-assert.match(ui,/function cardArtPath\\(card\\)/,'canonical resolver ignores stale placeholder image paths');
-assert.equal((ui.match(/image=cardArtPath\\(card\\)/g)||[]).length,3,'battle hand, merchant and codex use the same canonical card-art resolver');
-assert.match(ui,/canonical=CARD_DATABASE\\[id\\]/,'saved card image overrides never outrank canonical database artwork');
+assert.ok(ui.includes('function cardArtPath(card)'),'canonical resolver ignores stale placeholder image paths');
+assert.equal(ui.split('image=cardArtPath(card)').length-1,3,'battle hand, merchant and codex use the same canonical card-art resolver');
+assert.ok(ui.includes('canonical=CARD_DATABASE[id]'),'saved card image overrides never outrank canonical database artwork');
 const manifest=readJson('assets/cards/art-manifest.json');
 const classes=readJson('configs/balance/classes.json').classes;
 const cardEntries=Object.entries(baseCards),expansionEntries=Object.entries(expansion.cards);
