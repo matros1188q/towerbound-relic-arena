@@ -90,7 +90,8 @@ assert.deepEqual(combatBalance.turn_based.status_damage,{
   bleed_per_stack_max_hp_fraction:0.0125,
   combined_max_hp_fraction:0.10
 },'poison and bleed damage are reduced and capped together');
-assert.ok(ui.includes('const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims boss relics whether choices are IDs or objects');
+assert.ok(ui.includes('const pending=Array.isArray(c.run?.pendingRelicChoices)?c.run.pendingRelicChoices:[];')&&ui.includes('const relicChoiceIds=pending.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims only engine-authorized boss relic choices');
+assert.ok(ui.includes('pendingRelicChoices:(c.run?.pendingRelicChoices||[]).slice(),'),'balance QA exposes pending boss relic IDs for deterministic diagnostics');
 assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
 const balancePilot=fs.readFileSync(path.join(root,'tests/towerbound-card-balance.cjs'),'utf8');
 assert.ok(balancePilot.includes('Number(e.damagePerPoison)||0')&&balancePilot.includes('Number(e.damagePerBleed)||0')&&balancePilot.includes('Number(e.damageMissingHp)||0'),'balance pilot values conditional poison, bleed and missing-health damage at the same time as the game');
