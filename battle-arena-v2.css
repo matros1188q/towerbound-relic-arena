@@ -585,3 +585,30 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
  border:0!important;border-radius:0!important;
  background:url("./assets/battle-ui/button-frame.svg") center/100% 100% no-repeat,linear-gradient(145deg,#28644a,#102f25)!important;
 }
+
+
+/* IMG_7467 — live reference-derived ornaments. Dynamic content is never baked into these overlays. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{
+ border:0!important;border-radius:0!important;
+ background-image:url("data:image/webp;base64,UklGRhQEAABXRUJQVlA4WAoAAAAQAAAA6gAAKwAAQUxQSK4AAAABgFtt25rsSb7YDHQsQk1nH+wgFQM5Y7j3jMEI9iYv7u8H/BoRE8AfbNrISkdoIyudEjeMOApZ5ogHlVZTzlalzRwytyutppytyoCjA+IkhC2seFWAsEmmY3kncORUjoJeaChHOXIGTv6UhgNRFWJQENWBFgs2bLxMsPFCifvvv799KEcZr2M9DYN/hIROpQ03lYvDegoW5mzAZThPYkIrMtwlFZ/GjIkNd8Ol2wBWUDggQAMAAFATAJ0BKusALAA+kT6bSSWjIqEp8kygsBIJZwDRpX/4JRArknoi24HPn6YBvRrAK3d3RSb9wvBC8rXcfERWE17a0xdOBY3GLQHr+uxplACTYMR3vXYWCEf/cMvNUjr1XhPk/S9GuNQoInSIkNAi3x87w2LNK+oLoypg5zZSdQR+Gl4hSIK5ghRb0/mtd77xckrVtdluEkhX9HbJAdrPRtY0UoAA/vn4Z+upGXOXSOSRo/jrMpfaRAKX6RjR61vXZ5DYsT3Ze+vTGF0m0Wf58INaFdPF36gYvjEGHd7Sxp/+R1ksgSyo4l+qbXgHLbZAACCL/XLDJxL/puX+Y45MDPR3sDAAQ6I0pprmMiQuo5zjSestROZriBZEJZad9N0/c2t7yFgpVCOoPhQ/jA+d5ZliJQA04Xm72ZS7wsjpz72aidQwXyCL7ldSJ0nwPS5RWrr7612ZHOgClfCFOCLy/VCalJHotM24mxY2rVyRz13Y346woGfH2OLEyy/o5tMjXx1aFKj+/stsMoXvshnUjZv2dfkjLJW3KyLZu1A+Ik5Cb7GkmBaKuMl1GpyflL94TPjBYdC/SOrMv0qVYB3J/FTXHxL54k8Bgj9D89dQNkR6E7jYZ1VoGpR+9y6++Drrl2OCSOYtKFLU3Lbu8K4BykJslxEpaBwrYsbL4/V3wsvmgLZHiIEFdB+SJ3duNaNJuevA3YFYWYRUhHc9whif+4mvoEfMnNtJwwwbo1hLR/XQe27SUSyhRDx4SrN8fDTx1YkOs5RDeI0OlWRh2MDNe2pyLnHYFNWnJbqWfrcQAAAAA9Pr+Wa8GPrdeSfFTq0QBQstIowOzEOTY3V8Srv9M4ADSF74l8et6CFZ7DncRy1DYaSCQG/21ZgcJtV7vbOyuZn7ZB31pgbMllFSofjVePhgx7tUbgwlzRQqbuIglHdqy0T8WWZxt7t3djDojVD3jVYQEImFK7dpRTVxIanUD+b8/Bkq+8Mu4jxYN9arSRi2cZXEJdNFJSYhIROd+vzMQv/VL2ergZAzdMoxqRoO5XwHWquBmlvlOyH5lVdHaMuzR/DAJ+BK7F3Oa2g053RUBOzobcHWCr/e8Ab4/MjrQAA"),linear-gradient(105deg,rgba(24,37,38,.98),rgba(5,13,17,.98) 66%,rgba(15,25,27,.98))!important;
+ background-size:100% 100%,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{
+ border:0!important;border-radius:0!important;
+ background:linear-gradient(160deg,#29383a 0%,#172428 38%,#080e13 100%)!important;
+ box-shadow:0 8px 16px #000d!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+ content:""!important;position:absolute!important;z-index:5!important;inset:0!important;display:block!important;
+ pointer-events:none!important;border:0!important;border-radius:0!important;
+ background:url("data:image/webp;base64,UklGRsAFAABXRUJQVlA4WAoAAAAQAAAALQAAUgAAQUxQSNgCAAABoITtnyFJ+mVEtN09a9tn62Sz3evdk62r7T2NbVVj7aON07Aw9lRGRvwOia78L84RMQGIK+DAnuQpXUcNpg71PjBeSB5d+eWiehMgrqHnbymWk0vbWOs3URfTOGoFM4dhGFYnZaPI3Q4D1OHktbTW+rTEXZu3ZP6TznuOAAonraF1pPult6/35vQjO7qzTmmeztD7fWcoDGykdZw1QbsUOfb8Rue5AReRkee7wP3kK6repKogu8IRv9OR6GWVtg/a4Flu74FCjTWO3UPv8ZC3+2+ChlJT1nEQulYw6K86Yil5H+oAKIz712FqFgR1ZfrYpUpLQFeFHg+T18SUmrKOg9A5dMSuIq9GvTYGz3J7D1Rer9P9eCIA3BfxBSjktYwhd7141dAn5CdQQW4LGP5hSXLf6w06QG4LyeuOf3zRgnuPBwLkt4Bbj0diEEDAfK5rVkZro5Bvhg0dCJB/lvb/AZ3CWsqSFE7Y4T0WSNG4kRExW841jNj2MzdKuZYRD9jCoqQpJWFlcSVha9skFTk/0JA0E0bUrP9lvkcWDylL8t/1ec6WwxUjFDU2LGv0X2+WsAXCnhd2BbSo64RdK2lEWK+wpwRdQ45+KOhmcrQgxmAqOToqaI6w2f8vCqPkNYI+GiVvFPR+gdtPgBLTV+CGFgRiRkZZ7BQ0vJzFDknfsiSKrIhyrHQKUbPIYc9ySyCiDvPIYbr950ILMLhql+Wwd/yxQQW5KRyxltYNkRGfhclLqe7f6Bzv2E4fVc+ErkmQrgxm0Dr/9wlDobOcUHUmXacbZH2b1nl7CvAqbcS7UVM9pas7PqX9Zkbe8TYYU/c1Q7/l4puTe697ZtmChfFFc7/dsXlL4iZ6H/F2aCicEUaeeVsb8h7UAdC4m1EUVZPDsBp3kyG5AAZxjTmcfLVYKcdLK+bMnzdv3tzFrxgVJKig/ZvRQuL4g73Dg4ODA7ee2TGlJxGTBVZQOCDCAgAAsA4AnQEqLgBTAD6RPppKJaMiIac0DbCwEglCGABhtzlGFHycavYtvR30beVPJuvCg+EYp2vxsSuXukTJQK0dYR7Q3DeeHHk6rlO+aacwplJPT2zBO4neGOz5t+7wTtufMfpXk0zoONlXmyReXSpLSiqjmZCyfzTdxiUG1iMAAP70b29lbovOPXVH8f61CzY4c8fCsPIxLx/ourPTGr6GdS0v4rywwjmf67Hgt9rfewY3F/dRZltdhoPJRdTiFEBSR+j9qQdBGHKXL3ci93rWrYZHegSmgutLgG3whFpCPdcM93IRBr3YQJiqGt5Ijym3G7zP9R6O2hoNwE1fhPNc+bSSlgHRY6o9ukxnjTPBZ4kWz+grBGGv4tG5ufbbwqGdPi44MquSNq1g3tR5XpOX9k2UstsATyrPmvA8+3Eb/AM4NPaDHtDCH81mRWH1pa8tXHu/girHIzze5sZtyJ5xE4p+8HYc00InP3i4upwC3xKwx2lLALLQq7MRKplggC/kHj+3j/mEAX0bltz9/E9tkPPFfnrE4nu/IF+l/jJhx38QGI64RJivUFQ1z2/Pnx/GHt4sndVPdlnKijUcfscLGTWUDso6/H/6JAYs00XCxV90Dug08fPwney2iWRAQFclwGjQu5IkFHq9zEGp36mtFS+OAk1ElsVg53G5i4e2imXDJ3DgF4RNdmyN/t+tgkXhfQEpnhIs8DN4vELjylU1HKBgK8Mijg3/gLCVLDvyDaM0zi91L3ftPPVNJrVPKHOMhRPXo9nF42hAV8pzF32hF95riAaSQTMAC/+BAKrO4V+piAl1kX48yCcJd48ZscFwQAzrXBJNer1CFSiwsy0Ss/PyilwrIyot3in4UKSidz/6UTHVBtuOuAkTRok2C76o/qJzFoh6HMrMGSBONgdc8AcMchBzzvpe3UioRp9ywAAAAA") center/100% 100% no-repeat!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+2):before{filter:hue-rotate(70deg) saturate(.9)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+3):before{filter:hue-rotate(185deg) saturate(.8)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+4):before{filter:hue-rotate(205deg) saturate(.85)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n):before{filter:hue-rotate(25deg) saturate(.9)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-cost{
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ color:#fff0c8!important;text-shadow:0 1px 3px #000!important;
+}
