@@ -8,7 +8,7 @@ const html=read('index.html');
 const css=read('battle-arena-v2.css');
 const sw=read('service-worker.js');
 const ui=read('rpg-rework-ui.js');
-assert.match(html,/battle-arena-v2\.css\?v=3/,'reference-match battle skin is versioned and loaded');
+assert.match(html,/battle-arena-v2\.css\?v=4/,'reference-match battle skin is versioned and loaded');
 assert.ok(html.indexOf('battle-arena-v2.css')>html.indexOf('battle-aaa-rebuild.css'),'reference skin loads after the base battle composition');
 assert.match(sw,/towerbound-v1081/,'PWA cache is bumped for the new arena skin');
 assert.match(sw,/battle-arena-v2\.css\?v=3/,'new arena stylesheet is precached');
