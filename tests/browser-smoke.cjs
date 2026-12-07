@@ -80,6 +80,26 @@ async function selectTowerFloor(page,stage){
   assert.equal(metrics.labelOverlap,0,'expedition labels do not overlap each other: '+JSON.stringify(metrics));
   assert.equal(metrics.labelHitsNode,0,'expedition labels do not cover other route nodes: '+JSON.stringify(metrics));
   assert.equal(metrics.labelOverflow,0,'expedition labels stay inside the map: '+JSON.stringify(metrics));
+  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:5000});
+  const iconMetrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
+   const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+   const nodes=[...root.querySelectorAll('.tb-expedition-node img.tb-node-art')].map(img=>{
+    const image=rect(img),plate=rect(img.closest('.tb-expedition-node'));
+    return{loaded:img.complete&&img.naturalWidth>0,centered:Math.abs((image.left+image.right)/2-(plate.left+plate.right)/2)<=2&&Math.abs((image.top+image.bottom)/2-(plate.top+plate.bottom)/2)<=2,inside:image.left>=plate.left-1&&image.top>=plate.top-1&&image.right<=plate.right+1&&image.bottom<=plate.bottom+1};
+   });
+   const legend=[...root.querySelectorAll('.tb-expedition-legend span')].map(item=>{
+    const img=item.querySelector('img.tb-node-art'),r=img?.getBoundingClientRect(),box=item.getBoundingClientRect();
+    return{hasIcon:!!img,loaded:!!img&&img.complete&&img.naturalWidth>0,size:!!r&&Math.abs(r.width-16)<=1&&Math.abs(r.height-16)<=1,top:Math.round(box.top)};
+   });
+   return{nodes,legend,legendRows:new Set(legend.map(item=>item.top)).size};
+  });
+  assert.ok(iconMetrics.nodes.length>0,'expedition nodes render their art icons: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.nodes.filter(icon=>!icon.loaded).length,0,'all node art assets load: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.nodes.filter(icon=>!icon.centered).length,0,'node art is centered on each stone plate: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.nodes.filter(icon=>!icon.inside).length,0,'node art is not cropped by its stone plate: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.legend.length,9,'legend lists all nine node types: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.legend.filter(icon=>!icon.hasIcon||!icon.loaded||!icon.size).length,0,'legend icons load at 16×16: '+JSON.stringify(iconMetrics));
+  assert.equal(iconMetrics.legendRows,1,'legend remains a single horizontal row: '+JSON.stringify(iconMetrics));
   const viewport=page.viewportSize(),browserName=page.context().browser()?.browserType().name()||'browser';
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   await page.screenshot({path:path.join(root,'artifacts','expedition-atlas-'+browserName+'-'+viewport.width+'x'+viewport.height+'.png')});
@@ -120,7 +140,7 @@ async function journey(type,name,viewport,url){
  let context;
  try{
   const mobileEmulation=type===firefox?{}:{isMobile:viewport.width<500,hasTouch:viewport.width<500};
-  context=await browser.newContext({viewport,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
+  context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
   const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
  page.on('dialog',dialog=>dialog.accept());
  page.on('pageerror',error=>errors.push(error.message));
