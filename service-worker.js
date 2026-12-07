@@ -96,6 +96,7 @@ const SHELL = [
   './towerbound-ui-fixes.css?v=7',
   './towerbound-screens-reforge.css?v=8',
   './battle-aaa-rebuild.css?v=34',
+  './battle-arena-v2.css?v=1',
   './towerbound-stage4-6-polish.css?v=4',
   './inventory-shop-equipment-polish.css?v=1',
   './assets/ui/sections/talents-crystal-tree.jpg',
