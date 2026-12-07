@@ -901,8 +901,8 @@ function resolveExpeditionNodeAction(action){
   const overlay=document.querySelector(".tb-map-event-overlay"),c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;
   if(!overlay||!c||!API||!map)return;
   const node=API.getNode(map,map.currentNodeId);
-  if(!node||node.id!==overlay.dataset.expeditionNodeId||node.status!=="current"){overlay.remove();renderExpeditionMap();return;}
   if(action==="continue"){overlay.remove();renderExpeditionMap();return;}
+  if(!node||node.id!==overlay.dataset.expeditionNodeId||node.status!=="current"){overlay.remove();renderExpeditionMap();return;}
   if(action==="leave"){
    API.completeCurrentNode(map);save();
    const title=node.type==="treasure"?"Клад оставлен":node.type==="cache"?"Тайник оставлен":"Торговец не дождался сделки";
@@ -925,7 +925,7 @@ function resolveExpeditionNodeAction(action){
     const wallet=Math.max(0,Number(c.silver)||0),maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0);
     if(before>=maximum){notify("Здоровье уже полностью восстановлено. Покупка не требуется.");return;}
     if(wallet<price){notify("Не хватает серебра: нужно "+price+", у тебя "+wallet+".");return;}
-    const after=Math.min(maximum,before+Math.max(1,Math.round(maximum*(large?.5:.25))));
+    const after=Math.min(maximum,before+Math.max(1,Math.round(maximum*(large ? 0.5 : 0.25))));
     c.silver=wallet-price;c.run.playerHp=after;API.completeCurrentNode(map);save();
     showExpeditionNodeResult(overlay,large?"Большой эликсир куплен":"Малый эликсир куплен",["Потрачено серебра: −"+price,"Восстановлено здоровья: +"+(after-before)+" ОЗ","Осталось серебра: "+c.silver]);return;
    }
