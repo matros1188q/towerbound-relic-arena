@@ -11,7 +11,7 @@ const ui=read('rpg-rework-ui.js');
 assert.match(html,/battle-arena-v2\.css\?v=4/,'reference-match battle skin is versioned and loaded');
 assert.ok(html.indexOf('battle-arena-v2.css')>html.indexOf('battle-aaa-rebuild.css'),'reference skin loads after the base battle composition');
 assert.match(sw,/towerbound-v1081/,'PWA cache is bumped for the new arena skin');
-assert.match(sw,/battle-arena-v2\.css\?v=3/,'new arena stylesheet is precached');
+assert.match(sw,/battle-arena-v2\.css\?v=4/,'new arena stylesheet is precached');
 for(const selector of ['.new-battle-top','.tb-initiative-row','.new-battle-middle','.new-hero-side','.tb-energy-orb','.tb-hero-end-turn','#cardHand .v2-card','.card-cost','.card-img-wrapper','.card-name','.card-desc','.tb-deck-viewer-trigger','.new-log-row','.new-deck-counts']){
  assert.ok(css.includes(selector),'reference skin styles '+selector);
 }
