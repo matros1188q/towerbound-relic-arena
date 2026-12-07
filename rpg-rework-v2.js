@@ -1088,7 +1088,7 @@
    if(character.run.healingPenaltyUntil>=nextStage)throw new Error("Штраф к опыту ещё действует");
    if(character.run.checkpointHeals>=balance.healing.max_checkpoint_heals_per_run)throw new Error("Лимит лечения на контрольной точке исчерпан");
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*balance.healing.checkpoint_heal_fraction));
-   syncCheckpointHealth(character);
+   syncCheckpointSnapshot(character,{includeHealth:true});
    character.run.healingPenaltyFrom=checkpoint===balance.map.total_stages?0:nextStage;
    character.run.healingPenaltyUntil=checkpoint===balance.map.total_stages?0:nextStage+balance.healing.checkpoint_penalty_stages-1;
    character.run.checkpointHeals++;
