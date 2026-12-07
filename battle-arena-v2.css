@@ -540,3 +540,16 @@ html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
  border-color:transparent!important;box-shadow:0 0 0 3px #05090d,0 0 0 5px rgba(213,177,107,.8),0 0 22px rgba(65,174,238,.56),inset 0 0 15px #000c!important;
 }
+
+/* Additional hand-authored portrait, energy and card-title ornaments. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-portrait{
+ border:0!important;border-radius:0!important;padding:4px!important;
+ background:url("./assets/battle-ui/portrait-frame.svg") center/100% 100% no-repeat,radial-gradient(ellipse at 50% 35%,rgba(133,160,148,.24),rgba(3,8,12,.62))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+ border:0!important;border-radius:50%!important;
+ background:url("./assets/battle-ui/energy-orb-rim.svg") center/100% 100% no-repeat,radial-gradient(circle at 35% 25%,#3987b4 0%,#155071 42%,#09243a 73%,#04121e 100%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
+ background:url("./assets/battle-ui/card-title-plaque.svg") center/100% 100% no-repeat!important;
+}
