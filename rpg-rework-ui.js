@@ -3598,12 +3598,25 @@ root.addEventListener("change",event=>{
     const before=Number(c.run.playerHp)||0;try{engine.useHealingPotion(c.id,potion.id);applyTreePotionHealing(c,before);battle.potionUsedThisTurn=true;return true;}catch(error){return false;}
    },
    claimBestRelic:()=>{
-    const c=live(),summaryChoices=Array.isArray(postBattleSummary?.relicChoices)&&postBattleSummary.relicChoices.length?postBattleSummary.relicChoices:null,choices=summaryChoices||c?.run?.pendingRelicChoices||[];
-    if(!c||!choices.length)return null;
+    const c=live();if(!c)return{claimed:false,reason:"character-missing"};
+    // The engine-owned pending IDs are authoritative: summary/UI data can be stale
+    // or contain presentation objects that are not accepted by claimRelic().
+    const pending=Array.isArray(c.run?.pendingRelicChoices)?c.run.pendingRelicChoices:[];
+    const summaryChoices=Array.isArray(postBattleSummary?.relicChoices)?postBattleSummary.relicChoices:[];
+    const summaryIds=summaryChoices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);
+    const relicChoiceIds=pending.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);
+    if(!relicChoiceIds.length)return{claimed:false,reason:"no-pending-relic-choices",summaryChoices:summaryIds};
     const rank=id=>({steel_heart:9,phoenix_feather:8,scholar_lens:8,lucky_coin:7,bloodstone:7,assassin_blade:7,war_drums:6,mirror_shard:6,arcane_prism:6,frost_sigil:6,greed:2,hunter_mark:2}[id]||4);
-    const relicChoiceIds=choices.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);
-    const choiceId=relicChoiceIds.sort((a,b)=>rank(b)-rank(a))[0];if(!choiceId)return null;
-    try{const relic=engine.claimRelic(c.id,choiceId);document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();return relic;}catch(error){return null;}
+    const ordered=relicChoiceIds.slice().sort((a,b)=>rank(b)-rank(a));
+    const errors=[];
+    for(const choiceId of ordered){
+     try{
+      const relic=engine.claimRelic(c.id,choiceId);
+      document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();
+      return{claimed:true,id:relic.id,name:relic.name,pendingChoices:ordered};
+     }catch(error){errors.push({id:choiceId,message:String(error?.message||error)});}
+    }
+    return{claimed:false,reason:errors.map(error=>error.id+": "+error.message).join("; "),pendingChoices:ordered,errors};
    },
    useCampRest:(stage)=>{const c=live();if(!c)return null;try{return engine.useCampRest(c.id,Number(stage));}catch(error){return null;}},
    buyAntidote:(stage)=>{selectedStage=Number(stage);const c=live();if(!c||!c.run.active||selectedStage%13!==0)return false;try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}},
@@ -3616,7 +3629,7 @@ root.addEventListener("change",event=>{
     const c=live(),cardView=card=>({id:card.id,name:card.name,type:card.type,cost:Number(card.cost)||0,effects:cardEffects(card),isUpgraded:!!card.isUpgraded,exhaust:!!card.exhaust,retain:!!card.retain});
     return{
      screen,selectedStage,
-     character:c?{id:c.id,name:c.name,classId:c.classId,level:c.level,xp:c.xp,talentPoints:c.talentPoints,branch:c.branch,talents:{...(c.talents||{})},hp:Number(c.run?.playerHp)||0,maxHp:engine.maxHp(c),currentStage:c.progress?.currentStage||1,highestEver:c.progress?.highestEver||0,runActive:!!c.run?.active,runStage:c.run?.stage?.stage||null,lives:c.run?.lives||0,silver:c.silver||0,deckSize:(c.deck||[]).length,hand:(c.hand||[]).map(cardView),discardSize:(c.discard||[]).length,potions:(c.bag||[]).filter(item=>item.type==="healing_potion").reduce((sum,item)=>sum+(Number(item.quantity)||0),0),gear:(c.gear||[]).filter(Boolean).map(item=>({name:item.name,rarity:item.rarity,slot:item.slot,itemLevel:item.itemLevel,stats:item.stats})),relics:(c.relics||[]).slice(),itemsFound:c.stats?.items_found||0,kills:c.stats?.kills||0,bossKills:c.stats?.boss_kills||0,stageSnapshot:c.run?.stage?.uiBattleSnapshot||null}:null,
+     character:c?{id:c.id,name:c.name,classId:c.classId,level:c.level,xp:c.xp,talentPoints:c.talentPoints,branch:c.branch,talents:{...(c.talents||{})},hp:Number(c.run?.playerHp)||0,maxHp:engine.maxHp(c),currentStage:c.progress?.currentStage||1,highestEver:c.progress?.highestEver||0,runActive:!!c.run?.active,runStage:c.run?.stage?.stage||null,lives:c.run?.lives||0,silver:c.silver||0,deckSize:(c.deck||[]).length,hand:(c.hand||[]).map(cardView),discardSize:(c.discard||[]).length,potions:(c.bag||[]).filter(item=>item.type==="healing_potion").reduce((sum,item)=>sum+(Number(item.quantity)||0),0),pendingRelicChoices:(c.run?.pendingRelicChoices||[]).slice(),gear:(c.gear||[]).filter(Boolean).map(item=>({name:item.name,rarity:item.rarity,slot:item.slot,itemLevel:item.itemLevel,stats:item.stats})),relics:(c.relics||[]).slice(),itemsFound:c.stats?.items_found||0,kills:c.stats?.kills||0,bossKills:c.stats?.boss_kills||0,stageSnapshot:c.run?.stage?.uiBattleSnapshot||null}:null,
      battle:battle?{stage:battle.stage,actorType:battle.actor?.type||null,round:battle.round||1,busy:!!battle.busy,paused:!!battle.paused,energy:c?.currentEnergy||0,cardBlock:battle.cardBlock||0,cardsPlayedThisTurn:battle.cardsPlayedThisTurn||0,targetIndex:battle.targetIndex,enemies:(battle.enemies||[]).map(enemy=>({index:enemy.index,name:enemy.name||enemy.mobId||enemy.role,type:enemy.type,role:enemy.role,hp:enemy.hp,maxHp:enemy.maxHp,alive:enemy.alive,poison:enemy.poison||0,bleed:enemy.bleed||0,weak:enemy.weak||0,vulnerable:enemy.vulnerable||0,intent:enemy.intent||null,phase:enemy.phase||1})),combatLog:(battle.combatLog||[]).slice(-20)}:null,
      summary:postBattleSummary?{ready:!!postBattleSummary.ready,stage:postBattleSummary.stage,xp:postBattleSummary.xp,silver:postBattleSummary.silver,loot:(postBattleSummary.loot||[]).map(item=>({name:item.name,type:item.type,rarity:item.rarity,disposition:item.disposition})),relicChoices:(postBattleSummary.relicChoices||[]).map(item=>({id:item.id,name:item.name}))}:null
     };
