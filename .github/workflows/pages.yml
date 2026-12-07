@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
   actions: read
@@ -37,6 +39,7 @@ jobs:
           done
           exit $failed
   deploy:
+    if: github.event_name != 'pull_request'
     needs: progression-regression
     environment:
       name: github-pages

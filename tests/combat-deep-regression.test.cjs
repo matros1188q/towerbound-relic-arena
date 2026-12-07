@@ -63,7 +63,7 @@ assert.match(ui,/const dealt=Math\.min\(target\.hp,damage\);target\.hp=Math\.max
 assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"\);(?:if\(!battle\)return;)?enemy\.burn=0;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal burn retaliation ends the run immediately');
 assert.match(ui,/applyTargetDamage\(target,dot\.damage,"dark"\);(?:if\(!battle\)return;)?dot\.ticks--;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal dark DoT retaliation ends the run immediately');
 assert.match(ui,/battle\.isPlayerTurn=false;clearPendingTurnTimer\(\);battle\.busy=false;battle\.actionDamageLedger=\{\};battle\.actionIsPrimaryHit=false;battle\.actionIsSkill=false;[\s\S]*?const burnTargets=/,'end-turn status ticks start a fresh damage action and cannot trigger card procs');
-assert.match(ui,/battle\.poisonStacks=Math\.max\(0,stacks-1\)/,'player poison consumes one stack after each end-turn tick');
+assert.ok(ui.includes('battle.poisonStacks=Math.max(0,poisonStacks-1);battle.playerBleed=Math.max(0,bleedStacks-1);'),'poison and bleed each consume one stack after the combined end-turn tick');
 assert.match(ui,/battle\.dots\.push\(\{targetIndex:Number\(target\.index\),damage:dotDamage,ticks\}\)/,"new enemy DOTs persist the exact selected enemy index for isolated ticking and cleansing");
 assert.match(ui,/Number\(x\.index\)===Number\(dot\.targetIndex\)/,'enemy DOTs tick only on the enemy they were applied to');
 assert.match(ui,/findIndex\(dot=>Number\(dot\?\.targetIndex\)===Number\(enemy\.index\)\)/,'tank cleanse removes only its own DOT');
@@ -82,5 +82,32 @@ const intermediateEncounter=expeditionFinish.slice(expeditionFinish.indexOf('if(
 assert.ok(intermediateEncounter.includes('resolveBattleObjective(c,Number(battle.stage)||0)'), 'optional objectives resolve when an intermediate expedition encounter ends');
 assert.ok(intermediateEncounter.indexOf('resolveBattleObjective(')<intermediateEncounter.indexOf('battle=null'), 'intermediate objective is evaluated before the battle state is discarded');
 assert.ok(intermediateEncounter.includes('if(c.run.bonusReward)showBonusRewardOverlay()'), 'successful intermediate objectives present their reward choice on the route map');
+
+const combatBalance=JSON.parse(fs.readFileSync(path.join(root,'configs/balance/combat.json'),'utf8'));
+assert.equal(combatBalance.turn_based.player_hp_multiplier,0.85,'card combat has a survivable HP baseline');
+assert.deepEqual(combatBalance.turn_based.status_damage,{
+  poison_per_stack_max_hp_fraction:0.015,
+  bleed_per_stack_max_hp_fraction:0.01,
+  combined_max_hp_fraction:0.075,
+  poison_max_stacks:4,
+  bleed_max_stacks:3
+},'poison and bleed damage and stack growth are bounded together');
+assert.ok(ui.includes('battle.poisonStacks=Math.min(poisonStackCap,Math.max(0,Number(battle.poisonStacks)||0)+1);'),'poison cannot accumulate beyond the configured stack cap');
+assert.ok(ui.includes('battle.playerBleed=Math.min(bleedStackCap,Math.max(0,Number(battle.playerBleed)||0)+1);'),'bleed cannot accumulate beyond the configured stack cap');
+assert.equal(JSON.parse(fs.readFileSync(path.join(root,'configs/balance/classes.json'),'utf8')).branch_stat_bonuses['shaman.nature'].damage_multiplier,1.25,'underperforming nature specialization receives a targeted damage increase');
+assert.ok(ui.includes('const pending=Array.isArray(c.run?.pendingRelicChoices)?c.run.pendingRelicChoices:[];')&&ui.includes('const relicChoiceIds=pending.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims only engine-authorized boss relic choices');
+assert.ok(ui.includes('pendingRelicChoices:(c.run?.pendingRelicChoices||[]).slice(),'),'balance QA exposes pending boss relic IDs for deterministic diagnostics');
+assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
+const balancePilot=fs.readFileSync(path.join(root,'tests/towerbound-card-balance.cjs'),'utf8');
+assert.ok(balancePilot.includes('Number(e.damagePerPoison)||0')&&balancePilot.includes('Number(e.damagePerBleed)||0')&&balancePilot.includes('Number(e.damageMissingHp)||0'),'balance pilot values conditional poison, bleed and missing-health damage at the same time as the game');
+
+assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
+const hitStart=ui.indexOf('function applyEnemyHit(attacker,raw){');
+const hitEnd=ui.indexOf('function ',hitStart+30);
+const hitRuntime=ui.slice(hitStart,hitEnd);
+assert.ok(hitRuntime.includes('Number(playerStats.damageReduction)||0')&&hitRuntime.includes('(1-setDamageReduction)'),'real enemy hits apply set, unique-item and paragon damage reduction');
+assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*?playerStats\.damageReduction/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
+
+assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 
 console.log('Deep combat regression passed: boss phases, turn restoration, statuses, card rollback, damage previews and expedition objective rewards.');
