@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1078';
+const CACHE = 'towerbound-v1080';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -96,7 +96,20 @@ const SHELL = [
   './towerbound-ui-fixes.css?v=7',
   './towerbound-screens-reforge.css?v=8',
   './battle-aaa-rebuild.css?v=34',
-  './battle-arena-v2.css?v=1',
+  './battle-arena-v2.css?v=3',
+  './assets/battle-ui/panel-frame.svg',
+  './assets/battle-ui/button-frame.svg',
+  './assets/battle-ui/card-frame.svg',
+  './assets/battle-ui/cost-medallion.svg',
+  './assets/battle-ui/portrait-frame.svg',
+  './assets/battle-ui/energy-orb-rim.svg',
+  './assets/battle-ui/card-title-plaque.svg',
+  './assets/battle-ui/divider-plaque.svg',
+  './assets/battle-ui/initiative-ring-active.svg',
+  './assets/battle-ui/initiative-ring.svg',
+  './assets/battle-ui/card-inner-etch.svg',
+  './assets/battle-ui/card-frame-relic.svg',
+  './assets/battle-ui/card-frame-arcane.svg',
   './towerbound-stage4-6-polish.css?v=4',
   './inventory-shop-equipment-polish.css?v=1',
   './assets/ui/sections/talents-crystal-tree.jpg',
