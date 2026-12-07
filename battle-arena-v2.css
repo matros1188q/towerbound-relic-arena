@@ -414,7 +414,7 @@ html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-img-wrapp
 }
 html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-img-wrapper img,
 html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-image{
-  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
   filter:drop-shadow(0 3px 5px #0009)!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
