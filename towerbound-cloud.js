@@ -455,6 +455,11 @@ async function flushSave(){
  clearTimeout(timer);
  return await saveLoop();
 }
+// Any module (engine, endgame, social) may write save keys directly; mark the cloud copy dirty on every such write.
+try{const proto=Storage.prototype,rawSet=proto.setItem,rawRemove=proto.removeItem;
+ proto.setItem=function(k,v){const r=rawSet.apply(this,arguments);try{if(this===window.localStorage&&isSaveKey(k))queueSave();}catch(_){}return r;};
+ proto.removeItem=function(k){const r=rawRemove.apply(this,arguments);try{if(this===window.localStorage&&isSaveKey(k))queueSave();}catch(_){}return r;};
+}catch(e){console.warn('[Towerbound cloud] storage hook skipped',e);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session&&!conflict){clearTimeout(timer);saveLoop();}});
 window.addEventListener('pagehide',()=>{if(session&&!conflict){clearTimeout(timer);flushSave();}});
 window.addEventListener('online',()=>{if(session&&!conflict)queueSave();});

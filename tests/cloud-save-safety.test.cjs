@@ -58,3 +58,4 @@ assert.ok(allMutationsMigration.toLowerCase().includes('save_revision_required')
 assert.ok(allMutationsMigration.toLowerCase().includes('limit 25'),'trigger retains a bounded rolling history');
 assert.ok(allMutationsMigration.includes('insert into public.player_save_history (user_id, revision, save_data, updated_at)')&&allMutationsMigration.includes('from public.player_saves ps'),'current durable save revisions are backfilled once');
 console.log('CLOUD SAVE SAFETY PASS: startup gate, timeouts, validated restore, empty-save guards and 25-revision server history.');
+assert.ok(cloud.includes('proto.setItem=function(k,v)')&&cloud.includes('isSaveKey(k))queueSave()'),'direct writes to save keys by any module mark the cloud copy dirty');

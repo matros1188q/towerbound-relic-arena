@@ -202,3 +202,109 @@ body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
 
 /* Keep the entrance label clear of the first row of event nodes. */
 .tb-expedition-node.is-start small{display:none}
+
+/* ===== Atlas v3 — dark-fantasy night map. Final layer: overrides the parchment layers above. ===== */
+.tb-expedition-overlay{background:#06090c!important}
+.tb-expedition-overlay .tb-expedition-book{
+ display:flex!important;flex-direction:column;grid-template-rows:none;width:min(100%,720px);height:100%!important;max-height:100%!important;align-self:stretch;
+ border:0;border-left:1px solid #c9a35d33;border-right:1px solid #c9a35d33;
+ background:#0a1013;color:#eadfc6;box-shadow:0 0 80px #000
+}
+.tb-expedition-overlay .tb-expedition-book header{
+ position:relative;flex:0 0 auto;display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center;gap:8px;
+ padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;text-align:center;
+ background:linear-gradient(180deg,#1d2b2a 0%,#111a1c 100%);border-bottom:1px solid #c9a35d66;box-shadow:0 6px 20px #000a
+}
+.tb-expedition-overlay .tb-expedition-back{
+ position:static;transform:none;justify-self:start;min-height:34px;padding:7px 11px!important;white-space:nowrap;
+ border:1px solid #c9a35d88!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#2c3d38,#18231f)!important;color:#f0dcae!important;font:800 10px Inter,system-ui,sans-serif!important;letter-spacing:.06em
+}
+.tb-expedition-overlay .tb-expedition-heading{min-width:0}
+.tb-expedition-overlay .tb-expedition-heading small{display:block;color:#c9a35d;font:800 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:.24em}
+.tb-expedition-overlay .tb-expedition-book h2{
+ margin:3px 0 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ font:700 clamp(15px,4.6vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.04em;color:#f6e6bd;text-shadow:0 0 14px #e0a94f55
+}
+.tb-expedition-overlay .tb-expedition-book header p{display:block;margin:3px 0 0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b3a6;font:600 10px/1.3 Inter,system-ui,sans-serif}
+.tb-expedition-floor-badge{
+ justify-self:end;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+ border:1.5px solid #c9a35d;background:radial-gradient(circle at 35% 25%,#3b4f44,#16211e);
+ color:#f6e6bd;font:700 15px Cinzel,Georgia,serif;box-shadow:0 0 0 3px #c9a35d22,0 3px 10px #000a
+}
+.tb-expedition-overlay .tb-expedition-special-event{
+ position:static;transform:none;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;
+ width:calc(100% - 20px);max-width:none;min-height:36px;margin:8px 10px 0;padding:7px 12px!important;
+ border:1px solid #f0c36d!important;border-radius:10px!important;
+ background:linear-gradient(135deg,#8b5b2c,#4b2f22)!important;color:#ffecc4!important;
+ font:800 10px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.08em;box-shadow:0 0 18px #d18d3a44
+}
+.tb-expedition-special-event b{color:#ffd98a;font-weight:800;margin-left:auto}
+.tb-expedition-overlay .tb-expedition-scroll{flex:1 1 auto;min-height:0;margin:8px 8px 0;border:1px solid #c9a35d44;border-radius:14px;overflow:hidden;background:#0b1316}
+.tb-expedition-overlay .tb-expedition-graph{
+ max-width:none;border-radius:14px;
+ background:radial-gradient(ellipse at 50% 18%,#2a4338 0%,transparent 58%),radial-gradient(ellipse at 15% 80%,#3a2a4a55,transparent 50%),linear-gradient(180deg,#14201f 0%,#0b1316 70%,#080d10 100%)
+}
+.tb-expedition-overlay .tb-expedition-graph:before{display:none}
+.tb-expedition-overlay .tb-expedition-graph:after{inset:0;z-index:4;border:0;mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#000a 100%);box-shadow:none}
+.tb-expedition-graph svg rect:first-of-type{fill:#0d1618}
+.tb-expedition-graph svg image{opacity:.2!important}
+.tb-expedition-graph svg .tb-atlas-river{stroke:#3b8f94;opacity:.16;filter:none}
+.tb-atlas-patch{fill:#8fb4a014;stroke:#8fb4a033}
+.tb-atlas-glyph{stroke:#8fb4a0;opacity:.34}
+.tb-atlas-ridge .tb-atlas-patch,.tb-atlas-marsh .tb-atlas-patch,.tb-atlas-ruins .tb-atlas-patch,.tb-atlas-ash .tb-atlas-patch,.tb-atlas-frost .tb-atlas-patch{fill:#8fb4a014;stroke:#8fb4a033}
+.tb-atlas-ridge .tb-atlas-glyph,.tb-atlas-marsh .tb-atlas-glyph,.tb-atlas-ruins .tb-atlas-glyph,.tb-atlas-ash .tb-atlas-glyph,.tb-atlas-frost .tb-atlas-glyph{stroke:#8fb4a0}
+.tb-expedition-graph svg .tb-atlas-road-bed{stroke:#04080a;stroke-width:12;opacity:.9;filter:none}
+.tb-expedition-graph svg .tb-atlas-road{stroke:#e2bf78;stroke-width:3.5;stroke-dasharray:1 0;opacity:1;filter:drop-shadow(0 0 4px #e0a94f99)}
+.tb-atlas-ghost-road{fill:none;stroke:#c9a35d;stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round;opacity:.5}
+.tb-atlas-ghost{fill:#0c1417;stroke:#c9a35d;stroke-width:1.5;stroke-dasharray:2 4;opacity:.6}
+.tb-atlas-ghost-mark{fill:#c9a35d;font:700 11px Cinzel,Georgia,serif;opacity:.7}
+.tb-expedition-graph[data-biome] svg{filter:none}
+.tb-expedition-overlay .tb-expedition-fog{
+ border-top:0;box-shadow:none;backdrop-filter:none;
+ background:linear-gradient(180deg,#0a101300 0%,#0a101373 7%,#0a101380 100%)
+}
+.tb-expedition-overlay .tb-expedition-fog:before,.tb-expedition-overlay .tb-expedition-fog:after{
+ background:radial-gradient(ellipse at 20% 20%,#9fb9b52e 0 10%,transparent 40%),radial-gradient(ellipse at 75% 40%,#9fb9b522 0 12%,transparent 40%);opacity:.7
+}
+/* Nodes: round medallions */
+.tb-expedition-overlay .tb-expedition-node{
+ width:44px;height:44px;border-radius:50%;border:2px solid #c9a35d;
+ background:radial-gradient(circle at 35% 25%,#3f574b,#18251f 75%);color:#f6e6bd;
+ box-shadow:0 0 0 3px #0a1013,0 0 0 4px #c9a35d55,0 5px 12px #000c
+}
+.tb-expedition-overlay .tb-expedition-node span{font-size:19px}
+.tb-expedition-overlay .tb-expedition-node small{
+ border:1px solid #c9a35d55;border-radius:6px;background:#0a1013ee;color:#f0dfb8;font:700 9px/1.2 Inter,system-ui,sans-serif;padding:2px 4px;width:auto;min-width:0;max-width:64px
+}
+.tb-expedition-overlay .tb-expedition-node:disabled{opacity:.55;filter:saturate(.5) brightness(.8)}
+.tb-expedition-overlay .tb-expedition-node.is-available{
+ opacity:1;filter:none;border-color:#ffe3a0;
+ box-shadow:0 0 0 3px #0a1013,0 0 0 5px #f0c36d,0 0 22px #f0c36d99
+}
+.tb-expedition-overlay .tb-expedition-node.is-current{background:radial-gradient(circle at 35% 25%,#e0ad57,#7d4c25 75%);border-color:#fff0bd;box-shadow:0 0 0 3px #0a1013,0 0 0 5px #ffe3a0,0 0 28px #f0b955}
+.tb-expedition-overlay .tb-expedition-node.is-cleared{opacity:.7;background:radial-gradient(circle at 35% 25%,#7e8d74,#37443a 75%);border-color:#a6a07a;color:#e4e0c8}
+.tb-expedition-overlay .tb-expedition-node.is-elite{border-color:#e0845b;background:radial-gradient(circle at 35% 25%,#c4744a,#5a2d28 75%)}
+.tb-expedition-overlay .tb-expedition-node.is-treasure,.tb-expedition-overlay .tb-expedition-node.is-cache{border-color:#e6c25f;background:radial-gradient(circle at 35% 25%,#d8b765,#6e5426 75%)}
+.tb-expedition-overlay .tb-expedition-node.is-rest{border-color:#7fc4a0;background:radial-gradient(circle at 35% 25%,#7fb596,#2c5a46 75%)}
+.tb-expedition-overlay .tb-expedition-node.is-event{border-color:#a99be0;background:radial-gradient(circle at 35% 25%,#7a6fb0,#2e2850 75%)}
+.tb-expedition-overlay .tb-expedition-node.is-merchant{border-color:#d3b86b;background:radial-gradient(circle at 35% 25%,#8d7f4a,#3d3621 75%)}
+.tb-expedition-overlay .tb-expedition-node.is-start{width:34px;height:34px}
+.tb-expedition-overlay .tb-expedition-node.is-boss{width:56px;height:56px;border-color:#e0674a;background:radial-gradient(circle at 35% 25%,#b8503c,#4a1f1f 72%);box-shadow:0 0 0 3px #0a1013,0 0 0 5px #e0674a88,0 0 28px #c5422f99}
+.tb-expedition-overlay .tb-expedition-node.is-boss span{font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+ .tb-expedition-overlay .tb-expedition-node.is-available{animation:tbAtlasPulse 2.2s ease-in-out infinite}
+ @keyframes tbAtlasPulse{0%,100%{box-shadow:0 0 0 3px #0a1013,0 0 0 5px #f0c36d,0 0 14px #f0c36d66}50%{box-shadow:0 0 0 3px #0a1013,0 0 0 6px #f0c36d,0 0 28px #f0c36dcc}}
+}
+/* Legend strip + footer */
+.tb-expedition-overlay .tb-expedition-legend{
+ flex:0 0 auto;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;margin:8px 8px 0;padding:0 0 2px;
+ overflow-x:auto;scrollbar-width:none;color:#d8c9a4;font:700 10px/1 Inter,system-ui,sans-serif
+}
+.tb-expedition-legend::-webkit-scrollbar{display:none}
+.tb-expedition-overlay .tb-expedition-legend span{flex:0 0 auto;padding:6px 9px;border:1px solid #c9a35d44;border-radius:999px;background:#141f20;white-space:nowrap}
+.tb-expedition-overlay .tb-expedition-book footer{
+ flex:0 0 auto;margin-top:6px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));
+ border-top:1px solid #c9a35d44;background:#0d1517;color:#a9b3a6;font:700 10px/1.2 Inter,system-ui,sans-serif
+}
+.tb-expedition-overlay .tb-expedition-book footer b{color:#f0cf8c;font:700 11px Cinzel,Georgia,serif}
