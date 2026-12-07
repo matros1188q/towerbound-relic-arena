@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1077';
+const CACHE = 'towerbound-v1078';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -9,7 +9,7 @@ const SHELL = [
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=2',
   './tower-expedition-map.js?v=5',
-  './expedition-atlas.css?v=11',
+  './expedition-atlas.css?v=12',
   './card-unlocks.js?v=1',
   './assets/cards/placeholder/assassin-attack.svg',
   './assets/cards/placeholder/assassin-defense.svg',
@@ -78,6 +78,15 @@ const SHELL = [
   './assets/ui/art-sprites.css?v=5',
   './assets/skills/fire.png?v=11',
   './assets/icons/ghost.svg?v=1',
+  './assets/map-icons/battle.svg',
+  './assets/map-icons/elite.svg',
+  './assets/map-icons/treasure.svg',
+  './assets/map-icons/cache.svg',
+  './assets/map-icons/rest.svg',
+  './assets/map-icons/event.svg',
+  './assets/map-icons/merchant.svg',
+  './assets/map-icons/passage.svg',
+  './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
   './rpg-rework-v2.js?v=46',
@@ -94,7 +103,7 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1013',
-  './rpg-rework-ui.js?v=1321',
+  './rpg-rework-ui.js?v=1322',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',
