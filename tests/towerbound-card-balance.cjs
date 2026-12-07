@@ -92,8 +92,7 @@ async function runAttempt(browser,build,seed,index,startLevel){
     snap=qa.snapshot();lastStage=stage;const cleared=Number(snap.character?.progress?.currentStage||0)>stage||(stage===250&&Number(snap.character?.progress?.highestEver||0)>=250),died=snap.screen==='death'||Number(snap.character?.run?.playerHp||0)<=0;
     if(cleared){
      if(!branchChosen&&snap.character.level>=10&&!snap.character.branch){qa.chooseBranch(branchId);branchChosen=true;}if(snap.character.branch===branchId)qa.allocateTalents();
-     const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
-     if(stage%bossEvery===0&&stageEnemies.some(enemy=>enemy.type==="boss")){
+     if(stage%10===0&&stageEnemies.some(enemy=>enemy.type==="boss")){
       const beforeRelic=qa.inspect().character||{},offered=(beforeRelic.pendingRelicChoices||[]).slice(),claim=qa.claimBestRelic(),afterRelic=qa.inspect().character||{};
       bossRelicClaims.push({stage,offered,claimed:!!claim?.claimed,relicId:claim?.id||null,reason:claim?.reason||null,relicCount:afterRelic.relics?.length||0,summaryChoices:claim?.summaryChoices||[]});
      }else qa.claimBestRelic();
