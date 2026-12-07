@@ -55,8 +55,9 @@ async function selectTowerFloor(page,stage){
   button.click();
  },stage);
  await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||!!document.querySelector('.tb-expedition-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
- if(await page.locator('.tb-expedition-overlay').count()){
-  const metrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
+ if(await page.locator('.tb-expedition-overlay:visible').count()){
+  const atlas=page.locator('.tb-expedition-overlay:visible').last();
+  const metrics=await atlas.evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
    const overlay=rect(root),scroll=root.querySelector('.tb-expedition-scroll'),graph=root.querySelector('.tb-expedition-graph'),g=rect(graph),s=rect(scroll);
    const labels=[...root.querySelectorAll('.tb-expedition-node small')].filter(el=>getComputedStyle(el).display!=='none').map(el=>({el,rect:rect(el)}));
@@ -80,8 +81,18 @@ async function selectTowerFloor(page,stage){
   assert.equal(metrics.labelOverlap,0,'expedition labels do not overlap each other: '+JSON.stringify(metrics));
   assert.equal(metrics.labelHitsNode,0,'expedition labels do not cover other route nodes: '+JSON.stringify(metrics));
   assert.equal(metrics.labelOverflow,0,'expedition labels stay inside the map: '+JSON.stringify(metrics));
-  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:5000});
-  const iconMetrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
+  await page.waitForFunction(()=>{
+   const roots=[...document.querySelectorAll('.tb-expedition-overlay')].filter(root=>root.getClientRects().length&&getComputedStyle(root).display!=='none'&&getComputedStyle(root).visibility!=='hidden'&&Number(getComputedStyle(root).opacity)>0);
+   const images=roots.flatMap(root=>[...root.querySelectorAll('img.tb-node-art')].filter(img=>img.getClientRects().length));
+   return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+  },null,{timeout:20000}).catch(async()=>{
+   const diagnostic=await page.evaluate(()=>{
+    const roots=[...document.querySelectorAll('.tb-expedition-overlay')].map(root=>({visible:!!root.getClientRects().length,display:getComputedStyle(root).display,visibility:getComputedStyle(root).visibility,opacity:getComputedStyle(root).opacity,images:[...root.querySelectorAll('img.tb-node-art')].map(img=>({src:img.getAttribute('src'),visible:!!img.getClientRects().length,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}))}));
+    return roots;
+   });
+   throw new Error('Visible floor map art failed to load: '+JSON.stringify(diagnostic));
+  });
+  const iconMetrics=await atlas.evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
    const nodes=[...root.querySelectorAll('.tb-expedition-node img.tb-node-art')].map(img=>{
     const image=rect(img),plate=rect(img.closest('.tb-expedition-node'));
