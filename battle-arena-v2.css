@@ -553,3 +553,35 @@ html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
 html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
  background:url("./assets/battle-ui/card-title-plaque.svg") center/100% 100% no-repeat!important;
 }
+
+/* Apply each bespoke ornament to the matching live UI element. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token{
+ border:0!important;background:url("./assets/battle-ui/initiative-ring.svg") center/100% 100% no-repeat,#10191d!important;padding:2px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-active{
+ background-image:url("./assets/battle-ui/initiative-ring-active.svg"),linear-gradient(145deg,#293b3d,#080e12)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+ inset:5px!important;border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/card-inner-etch.svg") center/100% 100% no-repeat!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+2){
+ border-color:transparent!important;
+ background-image:url("./assets/battle-ui/card-frame-arcane.svg"),linear-gradient(160deg,#302c3c,#171c29 42%,#090e16)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+3){
+ border-color:transparent!important;
+ background-image:url("./assets/battle-ui/card-frame-relic.svg"),linear-gradient(160deg,#3b3426,#1d211f 42%,#090e13)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/divider-plaque.svg") center/100% 100% no-repeat,rgba(3,9,13,.72)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/button-frame.svg") center/100% 100% no-repeat,linear-gradient(180deg,#f1d18d 0%,#c18d42 52%,#79501f 100%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/button-frame.svg") center/100% 100% no-repeat,linear-gradient(145deg,#28644a,#102f25)!important;
+}
