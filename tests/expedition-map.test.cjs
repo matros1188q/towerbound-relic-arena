@@ -128,7 +128,7 @@ assert.ok(ui.includes('tb-expedition-fog') && ui.includes('map.discovered'), 'th
 const atlasCss = fs.readFileSync(require.resolve('../rpg-rework-ui.css.js'), 'utf8');
 assert.ok(atlasCss.includes('align-items:stretch;justify-content:stretch;padding:0') && atlasCss.includes('width:100%;height:100dvh') && atlasCss.includes('max-height:100dvh'), 'expedition atlas fills the viewport instead of rendering as a constrained modal');
 assert.ok(atlasCss.includes('env(safe-area-inset-top,0px)') && atlasCss.includes('env(safe-area-inset-bottom,0px)'), 'full-screen expedition atlas respects iPhone safe areas');
-assert.ok(ui.includes('node.id==="start"?0.055:node.id==="boss"?0.935')&&ui.includes('Math.max(0.14,Math.min(0.86,p.x))'), 'entrance, boss and outer route nodes remain inside narrow mobile viewports');
+assert.ok(ui.includes('node.id==="start"?0.055:node.id==="boss"?0.91')&&ui.includes('Math.max(0.14,Math.min(0.86,p.x))'), 'entrance, boss and outer route nodes remain inside narrow mobile viewports');
 
 assert.ok(ui.includes('function showExpeditionNodeOverlay(node)') && ui.includes('function resolveExpeditionNodeAction(action)'), 'treasure, cache and merchant nodes open a dedicated interaction flow');
 assert.ok(ui.includes('if(["treasure","cache","merchant"].includes(node.type)){showExpeditionNodeOverlay(node);return;}'), 'reward and merchant nodes do not auto-resolve when selected');

@@ -364,3 +364,94 @@ body:has(.tb-expedition-overlay) #tbGlobalBottomNav{display:none!important}
 @media(prefers-reduced-motion:no-preference){.tb-expedition-boss-ghost span{animation:tbBossBeat 3s ease-in-out infinite}@keyframes tbBossBeat{50%{box-shadow:0 0 0 3px #0a1013,0 0 0 6px #e0674a88,0 0 44px #e0674acc}}}
 .tb-atlas-ghost{r:14}.tb-atlas-ghost-mark{font-size:16px}
 .tb-expedition-lane-tag{font-size:8px;padding:3px 7px}
+
+/* ===== Atlas v5 — carved stone & gold. Final layer. ===== */
+.tb-expedition-overlay{--gold:#c9a053;--gold-hi:#f1d48a;--gold-lo:#6b4f1f;--stone-hi:#4b4f4c;--stone:#2b2f2f;--stone-lo:#121515;--magic:#5fe3a1}
+/* vignette + fog over the whole map */
+.tb-expedition-overlay .tb-expedition-graph:after{
+ inset:0;z-index:5;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 42%,transparent 38%,#02050699 78%,#020506ee 100%)
+}
+/* roads: cracks in stone / magic threads */
+.tb-expedition-graph svg .tb-atlas-road-bed{stroke:#020405;stroke-width:11;stroke-linecap:round;opacity:.85;filter:none}
+.tb-expedition-graph svg .tb-atlas-road{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:none;opacity:1}
+.tb-expedition-graph svg .tb-atlas-road.is-locked{stroke:#5b6660;stroke-width:3;stroke-dasharray:16 4 5 4 9 6!important;opacity:.55}
+.tb-expedition-graph svg .tb-atlas-road.is-done{stroke:#a98544;stroke-width:3.5;stroke-dasharray:none!important;opacity:.6;filter:drop-shadow(0 0 3px #c9a05366)}
+.tb-expedition-graph svg .tb-atlas-road.is-live{stroke:var(--magic,#5fe3a1);stroke-width:4.5;stroke-dasharray:12 7!important;opacity:1;filter:drop-shadow(0 0 6px #5fe3a1cc) drop-shadow(0 0 14px #2fbf7a88)}
+.tb-expedition-graph svg .tb-atlas-road-core{fill:none;stroke-linecap:round;pointer-events:none}
+.tb-expedition-graph svg .tb-atlas-road-core.is-live{stroke:#e8fff3;stroke-width:1.4;stroke-dasharray:12 7;opacity:.9}
+.tb-expedition-graph svg .tb-atlas-road-core.is-done{stroke:#f1d48a;stroke-width:1;opacity:.35}
+.tb-expedition-graph svg .tb-atlas-road-core.is-locked{stroke:#0000;stroke-width:0}
+@media(prefers-reduced-motion:no-preference){
+ .tb-expedition-graph svg .tb-atlas-road.is-live,.tb-expedition-graph svg .tb-atlas-road-core.is-live{animation:tbRoadFlow 1.2s linear infinite}
+}
+/* nodes: bevelled stone plates in a gold frame */
+.tb-expedition-overlay .tb-expedition-node{
+ width:60px;height:60px;border-radius:14px;border:2px solid var(--gold);padding:0;
+ background:linear-gradient(145deg,var(--stone-hi) 0%,var(--stone) 45%,var(--stone-lo) 100%);
+ box-shadow:
+  0 0 0 2px #05080a,                         /* dark outline */
+  0 0 0 3px #c9a05355,                       /* faint gold halo */
+  0 8px 14px #000d,                          /* drop */
+  inset 0 2px 1px #ffffff40,                 /* top bevel light */
+  inset 0 -3px 5px #000c,                    /* bottom bevel shade */
+  inset 0 0 0 4px #0c1010,                   /* inner groove */
+  inset 0 0 0 5px #c9a05333;
+ transition:all .3s ease
+}
+.tb-expedition-overlay .tb-expedition-node:before{inset:7px;border-radius:9px;border:1px solid #c9a05344;background:radial-gradient(circle at 50% 35%,#ffffff12,transparent 60%)}
+.tb-expedition-overlay .tb-expedition-node .tb-node-glyph{
+ position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;font-size:28px;line-height:1;
+ color:var(--gold-hi);text-shadow:0 0 10px #f1d48aaa,0 2px 2px #000
+}
+.tb-expedition-overlay .tb-expedition-node .tb-node-art{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 0 6px #f1d48a99) drop-shadow(0 2px 2px #000);pointer-events:none}
+.tb-expedition-overlay .tb-expedition-node small{margin-top:5px;border-radius:8px;border:1px solid #c9a05366;background:linear-gradient(180deg,#1b1f1e,#0a0d0d);color:var(--gold-hi);font-size:9px;padding:3px 7px}
+/* type accents (glow of the glyph + frame tint) */
+.tb-expedition-overlay .tb-expedition-node.is-elite{border-color:#e0845b;box-shadow:0 0 0 2px #05080a,0 0 0 3px #e0845b55,0 8px 14px #000d,inset 0 2px 1px #ffffff40,inset 0 -3px 5px #000c,inset 0 0 0 4px #1a0e0c}
+.tb-expedition-overlay .tb-expedition-node.is-elite .tb-node-glyph{color:#ff9d78;text-shadow:0 0 10px #ff6a3dbb,0 2px 2px #000}
+.tb-expedition-overlay .tb-expedition-node.is-rest .tb-node-glyph{color:#8ff0bd;text-shadow:0 0 10px #4be08fbb,0 2px 2px #000}
+.tb-expedition-overlay .tb-expedition-node.is-event .tb-node-glyph{color:#c4b8ff;text-shadow:0 0 10px #8e7cffbb,0 2px 2px #000}
+.tb-expedition-overlay .tb-expedition-node.is-merchant .tb-node-glyph{color:#ffd37a}
+.tb-expedition-overlay .tb-expedition-node.is-battle .tb-node-glyph{color:#e9e3d0}
+.tb-expedition-overlay .tb-expedition-node.is-boss{width:72px;height:72px;border-radius:18px}
+/* states */
+.tb-expedition-overlay .tb-expedition-node.is-available{opacity:1;filter:none;border-color:var(--gold-hi)}
+@media(prefers-reduced-motion:no-preference){
+ .tb-expedition-overlay .tb-expedition-node.is-available{animation:tbPlatePulse 2.2s ease-in-out infinite}
+ @keyframes tbPlatePulse{
+  0%,100%{box-shadow:0 0 0 2px #05080a,0 0 0 3px #5fe3a177,0 0 14px 2px #5fe3a166,0 8px 14px #000d,inset 0 2px 1px #ffffff40,inset 0 -3px 5px #000c,inset 0 0 0 4px #0c1010}
+  50%{box-shadow:0 0 0 2px #05080a,0 0 0 4px #5fe3a1cc,0 0 28px 6px #5fe3a199,0 8px 14px #000d,inset 0 2px 1px #ffffff40,inset 0 -3px 5px #000c,inset 0 0 0 4px #0c1010}
+ }
+ .tb-expedition-overlay .tb-expedition-node.is-current{animation:tbPlateFloat 3s ease-in-out infinite}
+ @keyframes tbPlateFloat{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 4px))}}
+}
+.tb-expedition-overlay .tb-expedition-node.is-current{
+ border-color:#ffe7a6;background:linear-gradient(145deg,#8a6a2c,#4a3414 55%,#241808);
+ box-shadow:0 0 0 2px #05080a,0 0 0 4px #ffe7a6,0 0 30px 4px #f1b955aa,0 10px 16px #000d,inset 0 2px 1px #fff6,inset 0 -3px 5px #000c
+}
+.tb-expedition-overlay .tb-expedition-node.is-cleared{opacity:.5;filter:saturate(.7)}
+.tb-expedition-overlay .tb-expedition-node.is-cleared:after{
+ content:"✓";position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#7be3a8,#2c8a58);border:2px solid #05080a;color:#fff;font:800 12px/1 Inter,system-ui,sans-serif;opacity:1;box-shadow:0 0 8px #5fe3a1aa
+}
+.tb-expedition-overlay .tb-expedition-node:disabled:not(.is-cleared):not(.is-current){opacity:.3}
+@media(hover:hover){.tb-expedition-overlay .tb-expedition-node.is-available:hover{transform:translate(-50%,-50%) scale(1.08)}}
+/* legend badges */
+.tb-expedition-overlay .tb-expedition-legend span{
+ display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:12px;border:1px solid var(--gold);
+ background:linear-gradient(180deg,#232827,#0b0e0e);color:#e8dcbc;
+ box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 3px #000b,0 2px 5px #000a
+}
+.tb-expedition-legend span i{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-style:normal;font-size:13px;color:var(--gold-hi);background:radial-gradient(circle at 35% 25%,#44504a,#161b1a);border:1px solid #c9a05366;text-shadow:0 0 6px #f1d48a99}
+.tb-expedition-legend span i img{width:16px;height:16px;object-fit:contain}
+.tb-expedition-legend span.is-elite i{color:#ff9d78}.tb-expedition-legend span.is-rest i{color:#8ff0bd}.tb-expedition-legend span.is-event i{color:#c4b8ff}
+/* special-event button */
+.tb-expedition-overlay .tb-expedition-special-event{
+ border:2px solid var(--gold)!important;border-radius:12px!important;
+ background:linear-gradient(180deg,#5a3a1c 0%,#2a1a0e 45%,#0b0706 100%)!important;color:var(--gold-hi)!important;
+ box-shadow:inset 0 1px 0 #ffe7a655,inset 0 -3px 6px #000c,0 4px 12px #000b,0 0 18px #c9a05333;text-shadow:0 0 8px #f1b955aa;
+ transition:all .3s ease
+}
+.tb-expedition-overlay .tb-expedition-special-event:hover,.tb-expedition-overlay .tb-expedition-special-event:active{transform:scale(1.02);filter:brightness(1.2);box-shadow:inset 0 1px 0 #ffe7a677,inset 0 -3px 6px #000c,0 4px 16px #000b,0 0 30px #f1b95577}
+.tb-expedition-overlay .tb-expedition-node .tb-node-glyph{font-size:32px}
+.tb-expedition-overlay .tb-expedition-fog{background:linear-gradient(180deg,#0a101300 0%,#0a101322 8%,#0a101366 22%,#0a1013b0 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%);mask-image:linear-gradient(180deg,transparent 0,#000 14%)}
