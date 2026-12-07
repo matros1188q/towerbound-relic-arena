@@ -56,5 +56,8 @@ const cacheVersion = serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m
 assert.ok(cacheVersion && Number(cacheVersion[1]) > 0, 'Service worker must declare a numeric Towerbound cache version');
 
 const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-assert.ok(ui.includes('image=CARD_DATABASE[card.id]?.image||card.image||CARD_ART_ROOT'), 'battle renderer must recover art from the card database for persisted card instances missing an image field');
+assert.ok(ui.includes('function cardArtPath(card)'), 'battle renderer has a canonical card artwork resolver');
+assert.ok(ui.includes('canonical=CARD_DATABASE[id]')&&ui.includes('placeholder.*\\.svg'), 'canonical card art wins over stale placeholder URLs in persisted cards');
+assert.ok(ui.includes('return CARD_ART_ROOT+"strike.png"'), 'missing card artwork falls back to the safe Strike image');
+assert.equal(ui.split('image=cardArtPath(card)').length-1,3, 'battle hand, merchant and codex share the canonical resolver');
 console.log('CARD EXPANSION ART TEST PASS: 462/462 card images resolved, 21 branches, no placeholders.');
