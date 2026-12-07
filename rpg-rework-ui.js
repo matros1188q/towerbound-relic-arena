@@ -846,6 +846,8 @@ function beginExpeditionBattle(plan){
   overlay.innerHTML='<section class="tb-expedition-book" role="dialog" aria-modal="true" aria-label="Карта этажа"><header><button type="button" class="tb-expedition-back" data-action="expedition-back">‹ ЭТАЖИ</button><div class="tb-expedition-heading"><small>БАШНЯ · ЭТАЖ '+Number(map.stage)+'</small><h2>'+esc(map.biome?.label||"Путь испытаний")+'</h2><p>'+esc(map.biome?.subtitle||"Выберите следующий участок пути")+'</p></div><span class="tb-expedition-floor-badge" aria-hidden="true">'+Number(map.stage)+'</span></header>'+(specialEventReady?'<button type="button" class="tb-expedition-special-event" data-action="map-floor-event"><span>✦</span> ОСОБОЕ СОБЫТИЕ ЭТАЖА <b>ОТКРЫТЬ ›</b></button>':'')+'<div class="tb-expedition-scroll"><div class="tb-expedition-graph" data-biome="'+esc(map.biome?.id||"tower")+'"><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tbAtlasPaper" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ead9ad"/><stop offset="1" stop-color="#9c8157"/></linearGradient><pattern id="tbAtlasContours" width="120" height="90" patternUnits="userSpaceOnUse"><path d="M-20 45C10 5 55 5 80 45s70 40 95 0M-20 65C10 25 55 25 80 65s70 40 95 0" fill="none" stroke="#675638" stroke-opacity=".16" stroke-width="1.2"/></pattern></defs><rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasPaper)"/>'+(map.biome?.background?'<image href="./'+esc(map.biome.background)+'" x="0" y="0" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid slice" opacity=".13"/>':'')+'<rect width="'+width+'" height="'+height+'" fill="url(#tbAtlasContours)"/><path class="tb-atlas-river" d="M20 115 C135 165 45 235 156 294 S310 389 240 455 S112 590 254 656 S415 758 620 850"/><g class="tb-atlas-landscape">'+terrainMarkup+'</g><g class="tb-atlas-ghosts">'+ghostLines.join("")+ghostNodes.join("")+'</g><g class="tb-atlas-routes">'+lines.join("")+'</g></svg><div class="tb-expedition-embers" aria-hidden="true">'+embers+'</div>'+laneTags+bossGhost+buttons+'<div class="tb-expedition-fog" style="top:'+fogTop+'%" aria-hidden="true"></div></div></div><div class="tb-expedition-legend" aria-label="Обозначения"><span>⚔ Бой</span><span>♛ Элита</span><span>◆ Клад</span><span>◇ Тайник</span><span>✚ Привал</span><span>? Событие</span><span>♜ Торговец</span></div><footer><span>Открыто: '+visible.filter(node=>node.type!=="start"&&node.type!=="boss").length+' / '+map.nodes.length+' событий</span><b>'+esc(map.boss.label)+'</b></footer></section>';
   document.body.appendChild(overlay);
   if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
+  const pendingNode=window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);
+  if(pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)&&!document.querySelector(".tb-map-event-overlay"))showExpeditionNodeOverlay(pendingNode);
  }
  function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
  function finishRestNode(message){
@@ -866,7 +868,70 @@ function beginExpeditionBattle(plan){
   }
   document.body.appendChild(overlay);
  }
- function selectExpeditionNode(id){
+ function showExpeditionNodeOverlay(node){
+  const c=live(),map=c?.run?.expeditionMap;if(!c||!map||!node)return;
+  document.querySelector(".tb-map-event-overlay")?.remove();
+  const overlay=document.createElement("div");overlay.className="tb-map-event-overlay";
+  overlay.dataset.expeditionNodeId=String(node.id);overlay.dataset.expeditionNodeType=String(node.type);overlay.dataset.expeditionNodeState="offer";
+  const stage=Math.max(1,Number(map.stage)||Number(selectedStage)||1);
+  let title="",description="",choices="";
+  if(node.type==="treasure"){
+   title="Забытый клад";
+   description="Среди обломков найден запечатанный сундук. Открой его, чтобы получить серебро, опыт и шанс найти снаряжение.";
+   choices='<button type="button" class="tb-event-choice" data-expedition-node-action="claim">Открыть клад · забрать награду</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Оставить сундук</button>';
+  }else if(node.type==="cache"){
+   title="Тайник снабжения";
+   description="За осыпавшейся кладкой спрятаны припасы. Можно забрать содержимое или не задерживаться.";
+   choices='<button type="button" class="tb-event-choice" data-expedition-node-action="claim">Забрать припасы</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Оставить тайник</button>';
+  }else if(node.type==="merchant"){
+   const price=Math.max(35,Math.round(35+stage*2)),maximum=engine.maxHp(c),hp=Math.max(0,Number(c.run.playerHp)||0),silver=Math.max(0,Number(c.silver)||0);
+   title="Торговец-кочевник";
+   description="Торговец предлагает лечебные эликсиры. У тебя "+silver+" серебра; здоровье "+hp+" / "+maximum+". Выбери покупку или уйди без сделки.";
+   choices='<button type="button" class="tb-event-choice" data-expedition-node-action="merchant-small">Малый эликсир · '+price+' серебра · до 25% здоровья</button><button type="button" class="tb-event-choice" data-expedition-node-action="merchant-large">Большой эликсир · '+(price*2)+' серебра · до 50% здоровья</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Уйти без покупки</button>';
+  }else return;
+  overlay.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ЭКСПЕДИЦИЯ · ЭТАЖ '+stage+'</div><div style="font-size:36px">'+(node.type==="merchant"?"♜":"◆")+'</div><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p>'+choices+'</section>';
+  document.body.appendChild(overlay);
+}
+function showExpeditionNodeResult(overlay,title,details){
+  if(!overlay)return;
+  overlay.dataset.expeditionNodeState="result";
+  overlay.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">РЕЗУЛЬТАТ ВЗАИМОДЕЙСТВИЯ</div><h2>'+esc(title)+'</h2>'+details.map(line=>'<p>'+esc(line)+'</p>').join("")+'<button type="button" class="tb-event-choice" data-expedition-node-action="continue">Продолжить путь</button></section>';
+}
+function resolveExpeditionNodeAction(action){
+  const overlay=document.querySelector(".tb-map-event-overlay"),c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;
+  if(!overlay||!c||!API||!map)return;
+  const node=API.getNode(map,map.currentNodeId);
+  if(action==="continue"){overlay.remove();renderExpeditionMap();return;}
+  if(!node||node.id!==overlay.dataset.expeditionNodeId||node.status!=="current"){overlay.remove();renderExpeditionMap();return;}
+  if(action==="leave"){
+   API.completeCurrentNode(map);save();
+   const title=node.type==="treasure"?"Клад оставлен":node.type==="cache"?"Тайник оставлен":"Торговец не дождался сделки";
+   showExpeditionNodeResult(overlay,title,["Ты решил не забирать награду. Маршрут продолжается."]);return;
+  }
+  try{
+   if((node.type==="treasure"||node.type==="cache")&&action==="claim"){
+    const reward=engine.grantExpeditionReward(c.id,node.type);
+    API.completeCurrentNode(map);save();
+    const label=node.type==="treasure"?"Содержимое клада":"Содержимое тайника";
+    const details=["Получено опыта: +"+(Number(reward.xp)||0),"Получено серебра: +"+(Number(reward.silver)||0)];
+    const loot=Array.isArray(reward.loot)?reward.loot:[];
+    if(loot.length){
+     loot.forEach(item=>{const extra=[item.rarity,item.slot,item.itemLevel?"ур. "+item.itemLevel:""].filter(Boolean).join(" · ");details.push("Снаряжение: "+String(item.name||item.type||"Предмет")+(extra?" · "+extra:""));});
+    }else details.push("Снаряжение: в этот раз ничего не найдено.");
+    showExpeditionNodeResult(overlay,label,details);return;
+   }
+   if(node.type==="merchant"&&(action==="merchant-small"||action==="merchant-large")){
+    const stage=Math.max(1,Number(map.stage)||Number(selectedStage)||1),basePrice=Math.max(35,Math.round(35+stage*2)),large=action==="merchant-large",price=basePrice*(large?2:1);
+    const wallet=Math.max(0,Number(c.silver)||0),maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0);
+    if(before>=maximum){notify("Здоровье уже полностью восстановлено. Покупка не требуется.");return;}
+    if(wallet<price){notify("Не хватает серебра: нужно "+price+", у тебя "+wallet+".");return;}
+    const after=Math.min(maximum,before+Math.max(1,Math.round(maximum*(large ? 0.5 : 0.25))));
+    c.silver=wallet-price;c.run.playerHp=after;API.completeCurrentNode(map);save();
+    showExpeditionNodeResult(overlay,large?"Большой эликсир куплен":"Малый эликсир куплен",["Потрачено серебра: −"+price,"Восстановлено здоровья: +"+(after-before)+" ОЗ","Осталось серебра: "+c.silver]);return;
+   }
+  }catch(error){notify(error.message||"Не удалось завершить взаимодействие");}
+}
+function selectExpeditionNode(id){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   try{
    const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}else if(node.routeId==="danger"){map.selectedRouteId="danger";if(c.run.stage)c.run.stage.expeditionRoute="danger";}save();
@@ -876,23 +941,20 @@ function beginExpeditionBattle(plan){
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
+   if(["treasure","cache","merchant"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
    let message="";
    if(node.type==="passage"){
     message="Тихий проход · без боя, опыта и добычи";
    }else if(node.type==="rest"){
     showRestNodeOverlay("home");return;
-   }else if(node.type==="merchant"){
-    const price=Math.max(35,Math.round(35+Number(map.stage)*2));
-    if(Number(c.silver)>=price){c.silver-=price;const before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(engine.maxHp(c),before+Math.max(1,Math.round(engine.maxHp(c)*.25)));c.run.playerHp=after;message="Торговец продал эликсир · восстановлено "+(after-before)+" ОЗ · −"+price+" серебра";}
-    else message="Торговец ушёл: не хватает серебра";
    }else{
     const reward=engine.grantExpeditionReward(c.id,node.type);
     message=(node.type==="treasure"?"Сокровище":node.type==="cache"?"Тайник":"Случайная встреча")+" · +"+reward.xp+" опыта · +"+reward.silver+" серебра";
    }
    API.completeCurrentNode(map);save();renderExpeditionMap();notify(message);
   }catch(error){notify(error.message||"Не удалось пройти эту точку");}
- }
- function beginStage(){
+}
+function beginStage(){
   const c=live();if(!c)return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
@@ -3269,7 +3331,7 @@ function profileRelicShopMarkup(c){
 
 
  function handleOverlayClick(event){
-  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-back],[data-node-upgrade],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
+  const t=event.target?.closest?.("[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-expedition-node-action],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-back],[data-node-upgrade],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
   if(t.dataset.action==="expedition-back"){event.preventDefault();document.querySelector(".tb-expedition-overlay")?.remove();screen="map";render();return;}
   if(t.dataset.action==="map-floor-event"){event.preventDefault();showMapEventOverlay();return;}
@@ -3277,6 +3339,7 @@ function profileRelicShopMarkup(c){
   if(root.contains(t)&&!overlay)return;
   event.preventDefault();
   if(t.dataset.expeditionNode!==undefined){selectExpeditionNode(t.dataset.expeditionNode);return;}
+  if(t.dataset.expeditionNodeAction!==undefined){resolveExpeditionNodeAction(t.dataset.expeditionNodeAction);return;}
   if(t.dataset.nodeRestHeal!==undefined){const c=live();if(!c||!pendingRestNode())return;const maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0),after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.2)));c.run.playerHp=after;finishRestNode("Привал · восстановлено "+(after-before)+" здоровья");return;}
   if(t.dataset.nodeRestForge!==undefined){showRestNodeOverlay("forge");return;}
   if(t.dataset.nodeRestBack!==undefined){showRestNodeOverlay("home");return;}
