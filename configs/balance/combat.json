@@ -103,9 +103,11 @@
       "end_turn": true
     },
     "status_damage": {
-      "poison_per_stack_max_hp_fraction": 0.02,
-      "bleed_per_stack_max_hp_fraction": 0.0125,
-      "combined_max_hp_fraction": 0.1
+      "poison_per_stack_max_hp_fraction": 0.015,
+      "bleed_per_stack_max_hp_fraction": 0.01,
+      "combined_max_hp_fraction": 0.075,
+      "poison_max_stacks": 4,
+      "bleed_max_stacks": 3
     }
   },
   "early_branch_bonuses": {

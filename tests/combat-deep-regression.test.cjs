@@ -86,10 +86,15 @@ assert.ok(intermediateEncounter.includes('if(c.run.bonusReward)showBonusRewardOv
 const combatBalance=JSON.parse(fs.readFileSync(path.join(root,'configs/balance/combat.json'),'utf8'));
 assert.equal(combatBalance.turn_based.player_hp_multiplier,0.65,'card combat has a survivable HP baseline');
 assert.deepEqual(combatBalance.turn_based.status_damage,{
-  poison_per_stack_max_hp_fraction:0.02,
-  bleed_per_stack_max_hp_fraction:0.0125,
-  combined_max_hp_fraction:0.10
-},'poison and bleed damage are reduced and capped together');
+  poison_per_stack_max_hp_fraction:0.015,
+  bleed_per_stack_max_hp_fraction:0.01,
+  combined_max_hp_fraction:0.075,
+  poison_max_stacks:4,
+  bleed_max_stacks:3
+},'poison and bleed damage and stack growth are bounded together');
+assert.ok(ui.includes('battle.poisonStacks=Math.min(poisonStackCap,Math.max(0,Number(battle.poisonStacks)||0)+1);'),'poison cannot accumulate beyond the configured stack cap');
+assert.ok(ui.includes('battle.playerBleed=Math.min(bleedStackCap,Math.max(0,Number(battle.playerBleed)||0)+1);'),'bleed cannot accumulate beyond the configured stack cap');
+assert.equal(JSON.parse(fs.readFileSync(path.join(root,'configs/balance/classes.json'),'utf8')).branch_stat_bonuses['shaman.nature'].damage_multiplier,1.25,'underperforming nature specialization receives a targeted damage increase');
 assert.ok(ui.includes('const pending=Array.isArray(c.run?.pendingRelicChoices)?c.run.pendingRelicChoices:[];')&&ui.includes('const relicChoiceIds=pending.map(choice=>typeof choice==="string"?choice:choice?.id).filter(Boolean);'),'balance QA claims only engine-authorized boss relic choices');
 assert.ok(ui.includes('pendingRelicChoices:(c.run?.pendingRelicChoices||[]).slice(),'),'balance QA exposes pending boss relic IDs for deterministic diagnostics');
 assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();'),'balance QA closes the relic modal after claiming a boss reward');
