@@ -1,0 +1,37 @@
+/* Talent tree: vertical tiers I-V, branch tabs on top, selected-talent card at the bottom. Loaded last. */
+html body #tbRpg .tb-tn-screen{display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px 10px 14px!important;box-sizing:border-box!important;max-height:calc(100dvh - 150px)!important;overflow:hidden!important}
+html body #tbRpg .tb-tn-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html body #tbRpg .tb-tn-tab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:46px!important;padding:6px 4px!important;border-radius:10px!important;border:1px solid color-mix(in srgb,var(--branch-color) 70%,#000)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--branch-color) 28%,#15110c),#0b0907)!important;color:#f2dfba!important;cursor:pointer}
+html body #tbRpg .tb-tn-tab b{font:800 10px/1.1 Cinzel,Georgia,serif!important;letter-spacing:.04em!important;text-align:center!important;color:#f2dfba!important}
+html body #tbRpg .tb-tn-tab small{font:700 8px/1 Inter,system-ui,sans-serif!important;color:#b9aa8e!important}
+html body #tbRpg .tb-tn-tab.is-active{box-shadow:0 0 0 2px #e3ba73,0 0 14px color-mix(in srgb,var(--branch-color) 55%,transparent)!important}
+html body #tbRpg .tb-tn-tiers{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding-right:4px!important;-webkit-overflow-scrolling:touch}
+html body #tbRpg .tb-tn-tier{display:flex!important;flex-direction:column!important;gap:6px!important;padding:6px 0 4px!important;border-top:1px solid #6b5630!important}
+html body #tbRpg .tb-tn-tier>header span{font:800 10px/1 Cinzel,Georgia,serif!important;letter-spacing:.14em!important;color:#c9a866!important}
+html body #tbRpg .tb-tn-row{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:12px!important}
+html body #tbRpg .tb-tn{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;background:none!important;border:0!important;padding:0!important;cursor:pointer;width:58px!important}
+html body #tbRpg .tb-tn-ring{width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center!important;overflow:hidden!important;border:2px solid #7a5f33!important;background:radial-gradient(circle,#2a2119,#0b0907)!important;box-shadow:0 2px 8px #000a!important}
+html body #tbRpg .tb-tn-ring img{width:100%!important;height:100%!important;object-fit:cover!important}
+html body #tbRpg .tb-tn-rank{font:800 10px/1 Inter,system-ui,sans-serif!important;color:#f2dfba!important;background:#0b0907!important;border:1px solid #7a5f33!important;border-radius:999px!important;padding:2px 6px!important;margin-top:-10px!important;z-index:1}
+html body #tbRpg .tb-tn-owned .tb-tn-ring,html body #tbRpg .tb-tn-maxed .tb-tn-ring{border-color:#e3ba73!important;box-shadow:0 0 12px #e3ba7366!important}
+html body #tbRpg .tb-tn-maxed .tb-tn-ring{box-shadow:0 0 18px #f5c46a99!important}
+html body #tbRpg .tb-tn-available .tb-tn-ring{border-color:#f5c46a!important;animation:tbTnPulse 2.4s ease-in-out infinite}
+html body #tbRpg .tb-tn-locked{opacity:.45!important;filter:grayscale(.8)!important}
+html body #tbRpg .tb-tn.is-selected .tb-tn-ring{outline:2px solid #fff1cf!important;outline-offset:2px!important}
+html body #tbRpg .tb-tn.is-core .tb-tn-ring{width:60px!important;height:60px!important}
+@keyframes tbTnPulse{0%,100%{box-shadow:0 0 6px #f5c46a55}50%{box-shadow:0 0 16px #f5c46acc}}
+html body #tbRpg .tb-tn-card{display:flex!important;align-items:center!important;gap:10px!important;padding:10px!important;border-radius:14px!important;border:1px solid #b8914f!important;background:linear-gradient(180deg,#1a150f,#0a0806)!important;flex:0 0 auto!important}
+html body #tbRpg .tb-tn-card-icon{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:12px!important;overflow:hidden!important;border:1px solid #7a5f33!important}
+html body #tbRpg .tb-tn-card-icon img{width:100%!important;height:100%!important;object-fit:cover!important}
+html body #tbRpg .tb-tn-card-copy{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:3px!important}
+html body #tbRpg .tb-tn-card-copy b{font:800 13px/1.2 Cinzel,Georgia,serif!important;color:#fff1cf!important}
+html body #tbRpg .tb-tn-card-copy small{font:600 10px/1.3 Inter,system-ui,sans-serif!important;color:#c9b99a!important}
+html body #tbRpg .tb-tn-card-copy ul{margin:0!important;padding:0 0 0 14px!important;font:700 10px/1.35 Inter,system-ui,sans-serif!important;color:#8fd19e!important}
+html body #tbRpg .tb-tn-card-copy em{font:700 9px/1.2 Inter,system-ui,sans-serif!important;font-style:normal!important;color:#b9aa8e!important}
+html body #tbRpg .tb-tn-buy{flex:0 0 auto!important;min-height:44px!important;padding:8px 10px!important;border-radius:999px!important;border:1px solid #f5c46a!important;background:linear-gradient(180deg,#f5c46a,#b8862e)!important;color:#1a1208!important;font:800 9px/1.15 Cinzel,Georgia,serif!important;letter-spacing:.05em!important;cursor:pointer}
+html body #tbRpg .tb-tn-buy:disabled{opacity:.35!important;filter:grayscale(.7)!important;cursor:default!important}
+html body #tbRpg .tb-tn-done{flex:0 0 auto!important;font:800 9px/1 Cinzel,Georgia,serif!important;color:#e3ba73!important;letter-spacing:.08em!important}
+@media (prefers-reduced-motion:reduce){html body #tbRpg .tb-tn-available .tb-tn-ring{animation:none!important}}
+html body #tbRpg .tb-tn-screen .tb-tree-heading small{font:700 8px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;white-space:nowrap!important}
+html body #tbRpg .tb-tn-screen .tb-tree-heading h2{font-size:15px!important;line-height:1.1!important;white-space:nowrap!important;letter-spacing:.04em!important}
+html body #tbRpg .tb-tn-screen .tb-tree-toolbar{padding:10px 12px!important}

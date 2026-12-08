@@ -458,24 +458,10 @@
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
-  if(screen==="profile"&&profileTab==="talents"){
-   const shell=root.querySelector(".tb-tree-shell");
-   if(shell){
-    let viewport=shell.querySelector(".tb-tree-viewport");
-    if(!viewport){viewport=document.createElement("div");viewport.className="tb-tree-viewport";shell.appendChild(viewport);}
-    if(!viewport.querySelector("#talentTreeCanvas")){
-     const canvas=document.createElement("canvas");
-     canvas.id="talentTreeCanvas";
-     canvas.setAttribute("aria-label","Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами");
-     viewport.appendChild(canvas);
-    }
-   }
-  }
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
   if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena)applyArenaBackground(arena,battle.stage);}
-  if(screen==="profile"&&profileTab==="talents"&&talentTreeConfig)setTimeout(initTalentTreeCanvas,0);
  }
  function render(){const result=renderWithScrollSave();requestAnimationFrame(flushCombatAnimations);return result;}
  function renderWithScrollSave(){
@@ -1162,6 +1148,8 @@ function beginStage(){
   if(t.dataset.tab){openProfileTab(t.dataset.tab);return;}
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}
   if(t.dataset.talent){try{engine.useTalentPoint(live().id,t.dataset.talent,3);save();render();}catch(e){notify(e.message);}return;}
+  if(t.dataset.treeBranch!==undefined){treeTierBranch=t.dataset.treeBranch;treeTierSelected=null;render();return;}
+  if(t.dataset.treeSelect!==undefined){treeTierSelected=t.dataset.treeSelect;render();return;}
   if(t.dataset.treeNode!==undefined){purchaseTreeNode(t.dataset.treeNode);return;}
   if(t.dataset.bagFilter!==undefined){bagFilter=t.dataset.bagFilter;selectedItemId=null;renderWithScrollSave();return;}
   if(t.dataset.bagRarity!==undefined){bagRarityFilter=t.dataset.bagRarity;selectedItemId=null;renderWithScrollSave();return;}
@@ -2847,6 +2835,40 @@ function talentBonusDescription(talent,rank){
  function treeBranchSpent(c,branch){const ranks=ensureTalentTreeState(c).ranks;return treeNodes(c).filter(n=>n.branch===branch).reduce((v,n)=>v+(Number(ranks[n.id])||0),0);}
  function treeStatus(c,n){const ranks=ensureTalentTreeState(c).ranks,rank=Number(ranks[n.id])||0;if(rank>=n.maxRank)return"maxed";if(rank)return"owned";const totalSpent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0);return(n.branch==="core"||(n.connections||[]).some(id=>Number(ranks[id])>0))&&totalSpent>=(Number(n.requiredBranchPoints)||0)?"available":"locked";}
  function purchaseTreeNode(id){const c=live();if(!c||!talentTreeConfig)return;const n=treeNodes(c).find(x=>x.id===id);if(!n)return;const state=ensureTalentTreeState(c),rank=Number(state.ranks[id])||0,spent=Object.values(state.ranks).reduce((a,b)=>a+(Number(b)||0),0);if(c.level<10||treePointsEarned(c.level)<=spent||rank>=n.maxRank||treeStatus(c,n)==="locked"){notify("Узел пока недоступен");return;}state.ranks[id]=rank+1;rebuildTreeCache(c);save();render();notify("Талант улучшен: "+n.name);}
+  let treeTierBranch=null,treeTierSelected=null;
+  const TREE_TIER_ROMAN=["I","II","III","IV","V"],TREE_TIER_NAMES=["Основа","Ядро","Разрыв","Преследование","Мастерство"];
+  function treeEffectLabel(key,value){const v=Number(value)||0;const names={bleedStacks:"Стаки кровотечения",poisonStacks:"Стаки яда",damagePercent:"Урон",potionHealingMultiplier:"Лечение зелий"};const pct=/Percent|Multiplier/.test(key);return (names[key]||key)+" "+(v>0?"+":"")+(pct?Math.round(v*100)+"%":v);}
+  function renderTalentTiers(c){
+   const state=ensureTalentTreeState(c),ranks=state.ranks,branches=classData(c).branches||[];
+   const spent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0),free=Math.max(0,treePointsEarned(c.level)-spent);
+   if(!treeTierBranch||!branches.some(b=>b.id===treeTierBranch))treeTierBranch=branches[0]?.id||null;
+   const branch=branches.find(b=>b.id===treeTierBranch)||branches[0]||{id:"",name:""};
+   const source=treeNodes(c),core=source.find(n=>n.branch==="core");
+   const nodes=source.filter(n=>n.branch===branch.id).sort((a,b)=>Number(a.id.split(".").pop())-Number(b.id.split(".").pop()));
+   const dist=n=>Math.hypot((Number(n.x)||0)-1125,(Number(n.y)||0)-1125);
+   const sorted=[...nodes].sort((a,b)=>dist(a)-dist(b));
+   const tierOf=new Map();sorted.forEach((n,i)=>tierOf.set(n.id,Math.min(4,Math.floor(i*5/Math.max(1,sorted.length)))));
+   const tiers=[[],[],[],[],[]];nodes.forEach(n=>tiers[tierOf.get(n.id)].push(n));
+   if(core)tiers[0].unshift(core);
+   const all=core?[core,...nodes]:nodes;
+   const sel=all.find(n=>n.id===treeTierSelected)||core||nodes[0]||null;
+   treeTierSelected=sel?sel.id:null;
+   const tabs=branches.map(b=>'<button type="button" class="tb-tn-tab'+(b.id===branch.id?' is-active':'')+'" data-tree-branch="'+esc(b.id)+'" style="--branch-color:'+(TREE_COLORS[b.id]||"#d8b978")+'"><b>'+esc(b.name)+'</b><small>'+treeBranchSpent(c,b.id)+' очков</small></button>').join("");
+   const tierMarkup=tiers.map((list,i)=>'<section class="tb-tn-tier"><header><span>'+TREE_TIER_ROMAN[i]+' · '+TREE_TIER_NAMES[i].toUpperCase()+'</span></header><div class="tb-tn-row">'+list.map(n=>{
+     const st=treeStatus(c,n),rank=Number(ranks[n.id])||0;
+     return '<button type="button" class="tb-tn tb-tn-'+st+(sel&&sel.id===n.id?' is-selected':'')+(n.branch==="core"?' is-core':'')+'" data-tree-select="'+esc(n.id)+'" aria-label="'+esc(n.name)+'"><span class="tb-tn-ring">'+(n.icon?'<img src="'+esc(n.icon)+'" alt="" loading="lazy">':'')+'</span><b class="tb-tn-rank">'+rank+'/'+n.maxRank+'</b></button>';
+   }).join("")+'</div></section>').join("");
+   let card="";
+   if(sel){
+    const st=treeStatus(c,sel),rank=Number(ranks[sel.id])||0;
+    const effects=Object.entries(sel.effect||{}).map(([k,v])=>'<li>'+esc(treeEffectLabel(k,v))+'</li>').join("");
+    const canBuy=st==="available"&&free>0&&rank<sel.maxRank&&c.level>=10;
+    const lockText=st==="locked"?"Сначала открой связанный талант":"";
+    const action=rank>=sel.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(sel.id)+'"'+(canBuy?'':' disabled')+'>ИЗУЧИТЬ · 1 ОЧКО</button>';
+    card='<div class="tb-tn-card" aria-live="polite"><div class="tb-tn-card-icon">'+(sel.icon?'<img src="'+esc(sel.icon)+'" alt="">':'')+'</div><div class="tb-tn-card-copy"><b>'+esc(sel.name)+'</b><small>'+esc(sel.description||"")+'</small>'+(effects?'<ul>'+effects+'</ul>':'')+'<em>'+rank+' / '+sel.maxRank+(lockText?' · '+lockText:'')+'</em></div>'+action+'</div>';
+   }
+   return '<div class="tb-tree-shell tb-tn-screen" role="dialog" aria-modal="true" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span><button type="button" class="tb-tree-close" data-action="tree-close" aria-label="Вернуться в меню персонажа">×</button></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-tiers">'+tierMarkup+'</div>'+card+'</div>';
+  }
  function showSeasonModifiersOverlay(){
   const c=live();if(!c)return;
   const seasonPool=balance.seasons?.modifiers||[],dailyPool=balance.heroic?.map_modifiers||[],runPool=balance.run_modifiers?.modifiers||[];
@@ -3142,7 +3164,7 @@ function profileRelicShopMarkup(c){
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Нагрудник","Шлем","Поножи","Перчатки","Амулет","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","legs","hands","amulet","offhand","ring","belt"];
   const rarityRank={"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5},setGroups=new Map();(c.gear||[]).filter(item=>item?.setId).forEach(item=>{const group=setGroups.get(item.setId)||{count:0,rarity:item.rarity};group.count++;if((rarityRank[item.rarity]||0)>(rarityRank[group.rarity]||0))group.rarity=item.rarity;setGroups.set(item.setId,group);});const bestEquippedSet=[...setGroups.values()].sort((a,b)=>b.count-a.count||(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0))[0],rarityFrame=bestEquippedSet?.count>=2?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[bestEquippedSet.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
-  if(profileTab==="talents"){return '<div class="tb-tree-shell" role="dialog" aria-modal="true" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span><button type="button" class="tb-tree-close" data-action="tree-close" aria-label="Вернуться в меню персонажа">×</button></div></header><div class="tb-tree-legend" aria-label="Три направления дерева талантов">'+treeBranches.map(branch=>'<span class="tb-tree-legend-item" style="--branch-color:'+(TREE_COLORS[branch.id]||"#d8b978")+'"><i></i><b>'+esc(branch.name)+'</b><small>'+treeBranchSpent(c,branch.id)+' очков</small></span>').join("")+'</div><div class="tb-tree-viewport"><canvas id="talentTreeCanvas" aria-label="Интерактивное древо талантов: перемещай дерево одним пальцем и масштабируй двумя пальцами"></canvas></div><div class="tb-tree-actions"><button type="button" data-action="tree-center" aria-label="Вернуть дерево в центр">⌖ <span>ЦЕНТР</span></button><button type="button" data-action="reset-tree" '+(spent?'':'disabled')+' title="Сбросить изученные таланты за '+Number(balance.classes.talent_reset_cost||0).toLocaleString('ru-RU')+' серебра">↺ <span>СБРОС · '+Number(balance.classes.talent_reset_cost||0).toLocaleString('ru-RU')+' СЕРЕБРА</span></button></div><div class="tb-tree-bottom-hint"><span>✦ Тапни по узлу — изучить талант</span><span>Сведи / разведи два пальца — масштаб</span></div></div>';}
+  if(profileTab==="talents"){return renderTalentTiers(c);}
  
   if(profileTab==="stats"&&statsOverlayOpen){
    const gear=(c.gear||[]).filter(Boolean),gearCount=gear.length,combat=engine.getCombatStats(c),resists=combat.resists||{};
