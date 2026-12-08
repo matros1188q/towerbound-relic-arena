@@ -1,0 +1,145 @@
+'use strict';
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json; charset=utf-8','.woff2':'font/woff2'};
+function startServer(){
+ const server=http.createServer((req,res)=>{
+  try{
+   const url=new URL(req.url,'http://127.0.0.1');
+   const relative=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1));
+   const file=path.resolve(root,relative);
+   if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end('Forbidden');return;}
+   fs.readFile(file,(error,data)=>{
+    if(error){res.writeHead(404).end('Not found');return;}
+    res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
+   });
+  }catch{res.writeHead(400).end('Bad request');}
+ });
+ return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve(server)));
+}
+async function installQaAuth(page){
+ await page.route('https://cdn.jsdelivr.net/**',route=>
+  route.request().url().includes('/npm/@supabase/supabase-js@2')
+   ?route.fulfill({status:200,contentType:'application/javascript',body:'/* isolated screenshot auth adapter */'})
+   :route.abort());
+ await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+ await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+ await page.addInitScript(()=>{
+  const qaAdapter={createClient:()=>{
+   let listener=null;
+   const readSession=()=>{try{return JSON.parse(localStorage.getItem('__tb_qa_auth_session')||'null');}catch(e){return null;}};
+   const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};
+   return{
+    __tbQaStub:true,
+    auth:{
+     onAuthStateChange:cb=>{listener=cb;},
+     getSession:async()=>({data:{session:readSession()},error:null}),
+     signInWithPassword:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}
+    },
+    from:()=>query,
+    rpc:async()=>({data:{revision:1},error:null})
+   };
+  }};
+  Object.freeze(qaAdapter);
+  Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});
+  window.__tbQaSupabaseStub=true;
+ });
+}
+async function prepareCharacter(page){
+ await page.goto(global.__previewUrl,{waitUntil:'domcontentloaded',timeout:30000});
+ await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
+ await page.waitForSelector('#tbRpg .tb-v2',{timeout:15000});
+ await page.evaluate(()=>{
+  localStorage.clear();
+  document.querySelector('#titleScreen')?.classList.add('is-hidden');
+  document.querySelector('#accountDialog')?.classList.remove('open');
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
+ await page.waitForSelector('#tbRpg .tb-login-gate',{timeout:15000});
+ await page.waitForFunction(()=>window.TowerboundCloud?.configured&&window.TowerboundCloud.status?.().text==='АККАУНТ · НУЖЕН ВХОД',{timeout:10000});
+ assert.equal(await page.evaluate(()=>window.TowerboundCloud?.client?.__tbQaStub===true),true,'Uses isolated local QA auth, not live Supabase');
+ await page.locator('#login').fill('BrowserQA');
+ await page.locator('#pass').fill('qa-password');
+ await page.locator('#rememberMe').check();
+ await page.locator('[data-action="empty-login"]').click();
+ await page.waitForFunction(()=>window.TowerboundCloud?.signedIn||!!document.querySelector('.tb-login-message.is-error'),{timeout:12000});
+ assert.equal(await page.evaluate(()=>!!window.TowerboundCloud?.signedIn),true,'QA login succeeds');
+ await page.waitForFunction(()=>window.TowerboundCloud?.savesReady===true,{timeout:15000});
+ await page.waitForSelector('[data-action="new"]',{timeout:10000});
+ await page.locator('[data-action="new"]').first().click();
+ await page.locator('[data-class="assassin"]').click();
+ await page.locator('[data-action="create-details"]').click();
+ await page.waitForSelector('.tb-create-paths-overview',{timeout:10000});
+ await page.locator('[data-action="create-name"]').click();
+ await page.locator('#name').fill('Matroscheg');
+ await page.locator('[data-action="confirm-create"]').click();
+ await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.length===1,{timeout:15000});
+ await page.evaluate(()=>{
+  const engine=window.TowerboundRework,character=engine.state.characters[0],targetLevel=21;
+  let totalXp=0;
+  for(let level=1;level<targetLevel;level++)totalXp+=engine.requiredXp(level);
+  totalXp+=Math.round(engine.requiredXp(targetLevel)*.48);
+  character.xp=totalXp;
+  engine.recalcLevel(character);
+  character.name='Matroscheg';
+  character.progress.highestEver=158;
+  character.progress.currentStage=159;
+  character.progress.checkpoints=Array.isArray(character.progress.checkpoints)?character.progress.checkpoints:[];
+  character.run.active=false;
+  character.run.stage=null;
+  character.run.lives=3;
+  character.run.mapEvents={};
+  character.run.completedMapEvents=[];
+  character.silver=48450;
+  engine.state.account.diamonds=2350;
+  window.TowerboundReworkUI.showMap();
+  localStorage.setItem('tb-rpg-v2',JSON.stringify(engine.state));
+ });
+ await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-masthead',{timeout:15000});
+ await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-stats',{timeout:10000});
+ const assets=await page.evaluate(async()=>{
+  await document.fonts?.ready;
+  const images=[...document.querySelectorAll('#tbRpg .tb-v2[data-screen="map"] img')];
+  await Promise.all(images.map(img=>img.decode?.().catch(()=>null)));
+  return images.map(img=>({src:img.getAttribute('src'),loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth}));
+ });
+ const broken=assets.filter(x=>!x.loaded);
+ assert.equal(broken.length,0,'All visible home-screen image assets load: '+JSON.stringify(broken));
+}
+async function capture(browser,name,viewport){
+ const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,isMobile:viewport.width<500,hasTouch:viewport.width<500,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await installQaAuth(page);
+  await prepareCharacter(page);
+  await page.waitForTimeout(500);
+  const rootBox=await page.locator('#tbRpg .tb-v2[data-screen="map"] .tb-home-masthead').boundingBox();
+  assert.ok(rootBox&&rootBox.width>0&&rootBox.height>0,'Hero masthead is visible');
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  const file=path.join(root,'artifacts','tower-home-screen-'+name+'-'+viewport.width+'x'+viewport.height+'.png');
+  await page.screenshot({path:file,fullPage:true,animations:'disabled'});
+  assert.deepEqual(errors,[],'No uncaught page errors');
+  process.stdout.write('CAPTURED '+file+'\n');
+  await context.close();
+  return file;
+ }catch(error){await context.close().catch(()=>{});throw error;}
+}
+(async()=>{
+ const server=await startServer();
+ global.__previewUrl='http://127.0.0.1:'+server.address().port+'/';
+ const browser=await chromium.launch({headless:true});
+ try{
+  await capture(browser,'mobile',{width:390,height:844});
+  await capture(browser,'desktop',{width:1280,height:900});
+  process.stdout.write('TOWER HOME SCREENSHOTS READY\n');
+ }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
+ finally{await browser.close();server.close();}
+})();
