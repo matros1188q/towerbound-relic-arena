@@ -1,17 +1,22 @@
-# TowerBound — Art drop (work in progress)
+# TowerBound — AAA Premium Dark Fantasy art staging
 
-Staging area for the AAA Premium Dark Fantasy visual overhaul.
+Status: staging only; no runtime/game code changed.
 
-## Ready as separate PNG cutouts
-- Seven class hero portraits (`assets/hero-*-cutout.png`).
-- Four boss portraits (`assets/boss-*-cutout.png`).
-- Eighteen specialization portraits (three for each of Assassin, Bishop, Destroyer, Elemental Lord, Duelist, and Shaman).
-- One legendary relic cutout.
+## Inventory
+- 52 original Firefly source generations preserved under `art/source/`.
+- 142 files in `art/assets/`: 121 PNG and 21 JPG.
+- The authoritative per-file inventory and readiness labels are in [catalog.json](catalog.json).
 
-## Source archive and sheets
-- `source/` preserves the original 52 Firefly renditions.
-- Multi-character, equipment, card, status-icon, UI, and map sheets remain source references until individually segmented and checked.
-- Earlier UI atlas crops remain concept/reference only; they are not final individual sprites.
+## Prepared content
+- Seven class hero portraits and four boss cutouts.
+- Eighteen specialization illustrations across six classes (Dragonkin remains a separate source/branch-art set and is not counted among the eighteen).
+- Status icons, class emblems, one relic, selected equipment and potion cutouts.
+- UI panels, slot frames, map panels and map component references extracted from three atlases.
 
-## Integration status
-No runtime/game code has been changed. Assets are staged on the art-overhaul branch and require mapping to the exact game UI slots, responsive fit checks, and final QA before integration. Generated-art commercial/license status must be confirmed before release.
+## Important readiness rules
+- `prepared-art-needs-game-slot-mapping-and-responsive-qa`: image has been isolated or prepared, but is not yet connected to the game.
+- `reference-only-needs-segmentation`: crop still contains adjacent pieces or grouped elements; do not use as a standalone sprite.
+- Cropped card illustrations are references only until borders and neighboring art are removed cleanly.
+
+## Integration and release
+No runtime files have been changed. Next work is to map assets to existing game slots, verify dimensions/alpha at target UI sizes, then integrate behind a reversible asset mapping. Confirm generated-art commercial/license status before release.

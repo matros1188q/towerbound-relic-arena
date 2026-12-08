@@ -2,14 +2,18 @@
   "title": "TowerBound AAA Premium Dark Fantasy — art staging inventory",
   "status": "staging; not wired into runtime",
   "summary": {
-    "readyTransparentPng": 42,
-    "sourceGenerations": 52
+    "sourceGenerations": 52,
+    "assetFiles": 142,
+    "pngFiles": 121,
+    "jpgFiles": 21
   },
   "notes": [
     "Original Firefly source renditions preserved under art/source/.",
     "All separated PNGs still require game-slot mapping, responsive fit checks and runtime QA.",
     "Multi-character, equipment, card and UI sheets remain references until segmentation is individually verified.",
-    "Generated-art commercial/license status must be confirmed before release."
+    "Generated-art commercial/license status must be confirmed before release.",
+    "See art/catalog.json for the complete current inventory and per-file readiness labels.",
+    "Atlas extractions are references until each element is independently segmented; no runtime integration has been performed."
   ],
   "assets": [
     {
