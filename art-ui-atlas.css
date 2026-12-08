@@ -96,3 +96,8 @@
 #tbRpg .tb-atlas-control-chevron-up{background:url("./art/assets/ui/controls/control-chevron-up.png") center/contain no-repeat}
 #tbRpg .tb-atlas-control-lock-closed{background:url("./art/assets/ui/controls/control-lock-closed.png") center/contain no-repeat}
 .tb-expedition-overlay .tb-expedition-node.is-passage{background-image:linear-gradient(180deg,rgba(6,12,17,.12),rgba(6,12,17,.38)),url("./art/assets/ui/map/map-node-oval.png")!important;background-size:100% 100%,contain!important}
+
+/* Premium specialization art: dedicated transparent 21-branch cutouts. */
+#tbRpg .tb-branch-options>button{display:flex;align-items:center;gap:9px;min-height:54px;text-align:left;}
+#tbRpg .tb-branch-options .tb-branch-art{display:block;flex:0 0 38px;width:38px;height:42px;object-fit:contain;object-position:center;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65));}
+#tbRpg .tb-branch-options .tb-branch-label{min-width:0;line-height:1.2;}
