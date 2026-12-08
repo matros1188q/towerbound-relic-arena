@@ -1,69 +1,150 @@
 {
-  "title": "TowerBound AAA Premium Dark Fantasy — initial art drop",
-  "status": "reference assets only; not yet integrated into runtime",
-  "format_note": "Adobe preview renditions are JPEG files, stored with .jpg extensions. They are not PNG exports.",
+  "title": "TowerBound AAA Premium Dark Fantasy — art staging inventory",
+  "status": "staging; not wired into runtime",
+  "notes": [
+    "Original Firefly source renditions are preserved under art/source/.",
+    "Transparent cutouts are separated assets; review all edge quality and target-size fit before runtime integration.",
+    "Concept sheets remain references until every cell is precisely sliced and validated.",
+    "Generated-art commercial/license status must be confirmed before release."
+  ],
   "assets": [
     {
-      "path": "art/assets/enemy-executioner-knight.jpg",
-      "type": "standalone enemy portrait",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 11364,
-      "source": "Adobe Firefly Board",
-      "integration_status": "candidate standalone art"
+      "path": "art/assets/spec-assassin-bleed.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/enemy-abyssal-wyrm.jpg",
-      "type": "standalone enemy portrait",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 13968,
-      "source": "Adobe Firefly Board",
-      "integration_status": "candidate standalone art"
+      "path": "art/assets/spec-assassin-poison.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/enemy-plague-hierophant.jpg",
-      "type": "standalone enemy portrait",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 10896,
-      "source": "Adobe Firefly Board",
-      "integration_status": "candidate standalone art"
+      "path": "art/assets/spec-assassin-shadow.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/enemy-frostbound-sentinel.jpg",
-      "type": "standalone enemy portrait",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 16768,
-      "source": "Adobe Firefly Board",
-      "integration_status": "candidate standalone art"
+      "path": "art/assets/spec-bishop-banishment.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/ui-frames-concept-sheet.jpg",
-      "type": "unsegmented concept sheet",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 15392,
-      "source": "Adobe Firefly Board",
-      "integration_status": "concept reference; needs slicing/cleanup"
+      "path": "art/assets/spec-bishop-healing.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/ui-controls-concept-sheet.jpg",
-      "type": "unsegmented concept sheet",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 15852,
-      "source": "Adobe Firefly Board",
-      "integration_status": "concept reference; needs slicing/cleanup"
+      "path": "art/assets/spec-bishop-sanctuary.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
     },
     {
-      "path": "art/assets/adventure-map-nodes-concept-sheet.jpg",
-      "type": "unsegmented concept sheet",
-      "mime": "image/jpeg",
-      "preview_base64_chars": 10204,
-      "source": "Adobe Firefly Board",
-      "integration_status": "concept reference; needs slicing/cleanup"
+      "path": "art/assets/spec-destroyer-twohand.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-destroyer-fists.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-destroyer-shield.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-dark.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-water.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-earth.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-duelist-dual-wield.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-duelist-sword-shield.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-duelist-rapier.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-shaman-spirits.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-shaman-dark-gods.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/spec-shaman-nature.png",
+      "type": "transparent specialization character cutout",
+      "mime": "image/png",
+      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+    },
+    {
+      "path": "art/assets/relic-legendary-cutout.png",
+      "type": "transparent legendary relic cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/boss-executioner-knight-cutout.png",
+      "type": "transparent boss cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/boss-abyssal-wyrm-cutout.png",
+      "type": "transparent boss cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/boss-plague-hierophant-cutout.png",
+      "type": "transparent boss cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/boss-frostbound-sentinel-cutout.png",
+      "type": "transparent boss cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
     }
-  ],
-  "notes": [
-    "Generated artwork; commercial/license status has not been independently verified.",
-    "Concept sheets are intentionally retained as source references and must not be used as individual UI sprites.",
-    "Earlier rough panel crops were excluded because some contained adjacent elements.",
-    "No game code or main branch changes are included."
   ]
 }
