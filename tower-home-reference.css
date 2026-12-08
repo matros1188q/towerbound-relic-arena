@@ -1068,3 +1068,17 @@ body>#tbGlobalBottomNav button.active{
 #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row>div+div{border-left-color:rgba(218,180,112,.34)!important}
 #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row i{filter:drop-shadow(0 0 5px rgba(219,175,99,.16))!important}
 }
+
+/* Pass 16 — final responsive fit and safe-area polish */
+
+@media(max-width:520px){
+ #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
+  padding-left:8px!important;padding-right:8px!important;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ }
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar{gap:7px!important;padding:5px 7px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-wallet{gap:5px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-currency{padding:6px 7px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art{object-position:center 45%!important}
+ body>#tbGlobalBottomNav{bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
+}
