@@ -29,3 +29,24 @@
 See [ui-atlas-manifest.json](ui-atlas-manifest.json) for per-file path, dimensions, category, alpha flag and integration status.
 
 Generated-art commercial/license status should be confirmed before commercial release.
+
+
+## Production art pass (branch `art/production-pipeline-49388f6`)
+- The live character selector resolves all seven hero portraits through transparent cutout filenames.
+- All 21 specialization IDs from `configs/balance/classes.json` now have explicit image mappings and render thumbnails in the specialization selector.
+- Four new boss cutouts are mapped by `enemyPortrait()` when the corresponding boss ID/name is encountered.
+- Six separated equipment/consumable cutouts are mapped by the existing equipment and potion resolver.
+- Eight grouped atlas source crops remain quarantined as grouped images; they are not mislabeled or connected as standalone sprites.
+- See `production-catalog.json` for the consolidated asset inventory and readiness states.
+
+
+## Production art pipeline — 2026-12-08
+
+- `production-catalog.json` is the consolidated source of truth for current art readiness.
+- Six new transparent UI frame sprites are isolated and alpha-verified; two are wired into character-path and class-creation cards.
+- One new map panel sprite is isolated; the existing event compass node sprite was refreshed and remains wired.
+- Three enemy cutouts and one additional caged-heart relic cutout are isolated, visually checked and alpha-verified; they remain prepared until assigned final game entity IDs.
+- The 227 staged equipment, consumable and material PNGs are indexed in `item-library-manifest.json`. 161 have exact paths referenced by the runtime art resolver; 66 remain staging-only.
+- All 33 UUID-named character/enemy JPG sources have working visual labels in `character-source-manifest.json`; source images are preserved and still need final game IDs and transparent cutouts.
+- The 35 named relic PNGs are indexed in `relic-library-manifest.json`; 31 are referenced by the current relic/item art resolver and 4 are not.
+- Prepared assets are deliberately not labelled runtime-ready unless a concrete runtime mapping and screen verification exist.

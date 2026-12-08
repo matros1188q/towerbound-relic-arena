@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/relics/",
+  "summary": {
+    "total": 35,
+    "runtimeReferenced": 31,
+    "unreferenced": 4
+  },
+  "notes": [
+    "Named relic PNGs are indexed separately from numbered atlas source files.",
+    "Runtime status is based on exact filename references in rpg-rework-ui.js and assets/Castoms/item-art-manifest.json.",
+    "The new art/assets/relics/relic-caged-heart.png remains a prepared extra cutout and is tracked in art/relic-cutout-manifest.json."
+  ],
+  "assets": [
+    {
+      "id": "bloodmoon",
+      "fileName": "bloodmoon.png",
+      "path": "assets/relics/bloodmoon.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "not-found-in-runtime-manifest"
+    },
+    {
+      "id": "bloodpact",
+      "fileName": "bloodpact.png",
+      "path": "assets/relics/bloodpact.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "cinder",
+      "fileName": "cinder.png",
+      "path": "assets/relics/cinder.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "not-found-in-runtime-manifest"
+    },
+    {
+      "id": "crown",
+      "fileName": "crown.png",
+      "path": "assets/relics/crown.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "echo",
+      "fileName": "echo.png",
+      "path": "assets/relics/echo.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "ember",
+      "fileName": "ember.png",
+      "path": "assets/relics/ember.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "fang",
+      "fileName": "fang.png",
+      "path": "assets/relics/fang.png",
+      "category": "combat-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "frost",
+      "fileName": "frost.png",
+      "path": "assets/relics/frost.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "glacier",
+      "fileName": "glacier.png",
+      "path": "assets/relics/glacier.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "guardian",
+      "fileName": "guardian.png",
+      "path": "assets/relics/guardian.png",
+      "category": "nature-or-defense-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "heart",
+      "fileName": "heart.png",
+      "path": "assets/relics/heart.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "hourglass",
+      "fileName": "hourglass.png",
+      "path": "assets/relics/hourglass.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "ironbark",
+      "fileName": "ironbark.png",
+      "path": "assets/relics/ironbark.png",
+      "category": "nature-or-defense-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "laststand",
+      "fileName": "laststand.png",
+      "path": "assets/relics/laststand.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "luckycoin",
+      "fileName": "luckycoin.png",
+      "path": "assets/relics/luckycoin.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "meteor",
+      "fileName": "meteor.png",
+      "path": "assets/relics/meteor.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "mirror",
+      "fileName": "mirror.png",
+      "path": "assets/relics/mirror.png",
+      "category": "combat-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "moon",
+      "fileName": "moon.png",
+      "path": "assets/relics/moon.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "multishot",
+      "fileName": "multishot.png",
+      "path": "assets/relics/multishot.png",
+      "category": "combat-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "oracle",
+      "fileName": "oracle.png",
+      "path": "assets/relics/oracle.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "phoenix",
+      "fileName": "phoenix.png",
+      "path": "assets/relics/phoenix.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "plague",
+      "fileName": "plague.png",
+      "path": "assets/relics/plague.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "quiver",
+      "fileName": "quiver.png",
+      "path": "assets/relics/quiver.png",
+      "category": "combat-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "riftsigil",
+      "fileName": "riftsigil.png",
+      "path": "assets/relics/riftsigil.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "rune",
+      "fileName": "rune.png",
+      "path": "assets/relics/rune.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "soulchain",
+      "fileName": "soulchain.png",
+      "path": "assets/relics/soulchain.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "not-found-in-runtime-manifest"
+    },
+    {
+      "id": "soulharvest",
+      "fileName": "soulharvest.png",
+      "path": "assets/relics/soulharvest.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "spark",
+      "fileName": "spark.png",
+      "path": "assets/relics/spark.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "starfall",
+      "fileName": "starfall.png",
+      "path": "assets/relics/starfall.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "stormglass",
+      "fileName": "stormglass.png",
+      "path": "assets/relics/stormglass.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "swift",
+      "fileName": "swift.png",
+      "path": "assets/relics/swift.png",
+      "category": "combat-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "thorn",
+      "fileName": "thorn.png",
+      "path": "assets/relics/thorn.png",
+      "category": "nature-or-defense-relic",
+      "format": "PNG",
+      "runtimeStatus": "not-found-in-runtime-manifest"
+    },
+    {
+      "id": "venom",
+      "fileName": "venom.png",
+      "path": "assets/relics/venom.png",
+      "category": "relic-or-curse",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "void",
+      "fileName": "void.png",
+      "path": "assets/relics/void.png",
+      "category": "relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    },
+    {
+      "id": "wildfire",
+      "fileName": "wildfire.png",
+      "path": "assets/relics/wildfire.png",
+      "category": "elemental-relic",
+      "format": "PNG",
+      "runtimeStatus": "referenced-by-relic-or-item-art-resolver"
+    }
+  ]
+}

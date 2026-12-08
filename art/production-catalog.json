@@ -1,0 +1,1739 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "49388f6b6be18d49d025723a6a2feb2c8a9bcf05",
+  "branch": "art/production-pipeline-49388f6",
+  "generatedFrom": "repository tree + source/UI/hero/boss/equipment manifests",
+  "summary": {
+    "trackedArtFiles": 212,
+    "sourceGenerations": 52,
+    "uiAtlasElements": 66,
+    "heroes": 7,
+    "specializations": 21,
+    "bossCutouts": 4,
+    "equipmentCutouts": 6,
+    "unfinishedGroupedAtlasSheets": 8,
+    "isolatedUiFrames": 6,
+    "isolatedMapSprites": 1,
+    "enemyCutouts": 7,
+    "preparedEnemyCutouts": 3,
+    "relicCutouts": 2,
+    "preparedRelicCutouts": 1,
+    "itemLibraryAssets": 227,
+    "itemLibraryCategories": 15,
+    "runtimeConnectedItems": 161,
+    "unmappedStagingItems": 66,
+    "characterSourceImages": 33,
+    "enemySourceImages": 25,
+    "characterCandidates": 8,
+    "classifiedEnemySources": 25,
+    "namedRelicAssets": 35,
+    "runtimeReferencedRelics": 31,
+    "unreferencedRelicAssets": 4
+  },
+  "statusDefinitions": {
+    "runtime": "Used by a live game renderer or asset resolver",
+    "prepared": "Individual image exists and format/transparency has been checked; runtime slot mapping or visual QA remains",
+    "grouped": "Multiple elements still share one image; not safe as a standalone sprite",
+    "reference": "Source/reference image only; not shipped as a game sprite",
+    "needsReview": "Requires visual/slot review before runtime use"
+  },
+  "groups": {
+    "heroes": {
+      "status": "runtime",
+      "count": 7,
+      "items": [
+        {
+          "id": "assassin",
+          "path": "art/assets/hero-assassin-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "bishop",
+          "path": "art/assets/hero-bishop-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "dragonkin",
+          "path": "art/assets/hero-dragonkin-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "destroyer",
+          "path": "art/assets/hero-destroyer-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "elemental",
+          "path": "art/assets/hero-elemental-lord-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "duelist",
+          "path": "art/assets/hero-duelist-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        },
+        {
+          "id": "shaman",
+          "path": "art/assets/hero-shaman-cutout.png",
+          "runtime": "class selection portrait() now resolves to classPortraits"
+        }
+      ]
+    },
+    "specializations": {
+      "status": "runtime",
+      "count": 21,
+      "items": [
+        {
+          "classId": "assassin",
+          "branchId": "bleed",
+          "name": "Кровотечение",
+          "path": "art/assets/spec-assassin-bleed.png",
+          "sha": "df5fc4e2f78ffffe91896029a14e2f67b335a437",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "assassin",
+          "branchId": "poison",
+          "name": "Яды",
+          "path": "art/assets/spec-assassin-poison.png",
+          "sha": "7075ad65e33699fc717dba19288e8b81195013f5",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "assassin",
+          "branchId": "execution",
+          "name": "Уничтожение",
+          "path": "art/assets/spec-assassin-shadow.png",
+          "sha": "398570eb6586745fdb9a4849a206f7edfc4157bf",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "bishop",
+          "branchId": "exorcism",
+          "name": "Изгнание",
+          "path": "art/assets/spec-bishop-banishment.png",
+          "sha": "1dd509ba50760d70db9b4991955e1271fecf0a2f",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "bishop",
+          "branchId": "healing",
+          "name": "Лечение",
+          "path": "art/assets/spec-bishop-healing.png",
+          "sha": "d05ae58a3187626a24a12cbf93e3419bc3bf4090",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "bishop",
+          "branchId": "buffs",
+          "name": "Усиления",
+          "path": "art/assets/spec-bishop-sanctuary.png",
+          "sha": "79127877e28e92e51393d1828d1043ee534dc330",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "dragonkin",
+          "branchId": "fire_dragon",
+          "name": "Огненный дракон",
+          "path": "art/assets/dragonkin-branch-fire.png",
+          "sha": "4e43b425f1757146caf819108bd330a7d3965c1e",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "dragonkin",
+          "branchId": "ice_dragon",
+          "name": "Ледяной дракон",
+          "path": "art/assets/dragonkin-branch-ice.png",
+          "sha": "4c1a6d1bbf9631c0e461122d587840afb397134e",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "dragonkin",
+          "branchId": "black_dragon",
+          "name": "Чёрный дракон",
+          "path": "art/assets/dragonkin-branch-shadow.png",
+          "sha": "dbeb94aa60da4043ca9d2978155034135496d0eb",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "destroyer",
+          "branchId": "fists",
+          "name": "Кастеты",
+          "path": "art/assets/spec-destroyer-fists.png",
+          "sha": "2d11c32c109bcae8e72d31926a878d2121434b55",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "destroyer",
+          "branchId": "greatsword",
+          "name": "Двуручный меч",
+          "path": "art/assets/spec-destroyer-twohand.png",
+          "sha": "d60475a9eba28880adfda3e6bdbd8a4019d1745b",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "destroyer",
+          "branchId": "wand_shield",
+          "name": "Жезл и щит",
+          "path": "art/assets/spec-destroyer-shield.png",
+          "sha": "511d9e0f26da6cf35dd9a9b2702a06dc71da1841",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "duelist",
+          "branchId": "dual_swords",
+          "name": "Парные мечи",
+          "path": "art/assets/spec-duelist-dual-wield.png",
+          "sha": "90fd7fb47d51a59ae5384b79a474b9593a268123",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "duelist",
+          "branchId": "sword_shield",
+          "name": "Меч и щит",
+          "path": "art/assets/spec-duelist-sword-shield.png",
+          "sha": "6ce915f9661f98a2619820f4934acff533c7da74",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "duelist",
+          "branchId": "rapier",
+          "name": "Шпага",
+          "path": "art/assets/spec-duelist-rapier.png",
+          "sha": "c62475b574833c96ab611987ea6bcea6d62dfc18",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "elemental",
+          "branchId": "darkness",
+          "name": "Тьма",
+          "path": "art/assets/spec-elemental-lord-dark.png",
+          "sha": "4422f643639d021700a4a801420ca08aedb790f9",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "elemental",
+          "branchId": "water",
+          "name": "Вода",
+          "path": "art/assets/spec-elemental-lord-water.png",
+          "sha": "ed4f00acd0de16fb78c14a78fae85827dde96c6b",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "elemental",
+          "branchId": "earth",
+          "name": "Земля",
+          "path": "art/assets/spec-elemental-lord-earth.png",
+          "sha": "7768a34346efbc964d50f8f79d699faec0b2916b",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "shaman",
+          "branchId": "spirits",
+          "name": "Сила духов",
+          "path": "art/assets/spec-shaman-spirits.png",
+          "sha": "b86f57b985cfb040cb8d284593195b78335a8bb6",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "shaman",
+          "branchId": "dark_gods",
+          "name": "Тёмные боги",
+          "path": "art/assets/spec-shaman-dark-gods.png",
+          "sha": "e540af96582a36e2da57dd1bce65e250c9c0d532",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        },
+        {
+          "classId": "shaman",
+          "branchId": "nature",
+          "name": "Сила природы",
+          "path": "art/assets/spec-shaman-nature.png",
+          "sha": "bd558977be65950a3be8fc0395074def4fc632a5",
+          "mime": "image/png",
+          "transparent": "source PNG cutout; alpha channel verified by prior asset pass",
+          "runtime": "connected-to-specialization-selector"
+        }
+      ]
+    },
+    "bosses": {
+      "status": "runtime",
+      "count": 4,
+      "items": [
+        {
+          "name": "executioner-knight",
+          "path": "art/assets/boss-executioner-knight-cutout.png",
+          "sha": "459ded31459c50722e991f9d7be2f7df2036d437",
+          "status": "transparent-cutout-verified",
+          "runtime": "enemyPortrait() resolves matching boss IDs/names"
+        },
+        {
+          "name": "abyssal-wyrm",
+          "path": "art/assets/boss-abyssal-wyrm-cutout.png",
+          "sha": "3299b54f3beaebae746c4d84844711059111cc1f",
+          "status": "transparent-cutout-verified",
+          "runtime": "enemyPortrait() resolves matching boss IDs/names"
+        },
+        {
+          "name": "plague-hierophant",
+          "path": "art/assets/boss-plague-hierophant-cutout.png",
+          "sha": "bfb3d8a4868ceac527432904438015617ab47701",
+          "status": "transparent-cutout-verified",
+          "runtime": "enemyPortrait() resolves matching boss IDs/names"
+        },
+        {
+          "name": "frostbound-sentinel",
+          "path": "art/assets/boss-frostbound-sentinel-cutout.png",
+          "sha": "6e7521e0280a342979576cb7128743b23ec0d282",
+          "status": "transparent-cutout-verified",
+          "runtime": "enemyPortrait() resolves matching boss IDs/names"
+        }
+      ]
+    },
+    "equipment": {
+      "status": "runtime",
+      "count": 6,
+      "items": [
+        {
+          "name": "equipment-greatsword",
+          "path": "art/assets/equipment/equipment-greatsword.png",
+          "sha": "0c37f094a33d0109e3ce5c7d118c7559dee974d3",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        },
+        {
+          "name": "equipment-warhammer",
+          "path": "art/assets/equipment/equipment-warhammer.png",
+          "sha": "88223cb9704aecec7eb95a305ded12f28cb43088",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        },
+        {
+          "name": "equipment-chest-armor",
+          "path": "art/assets/equipment/equipment-chest-armor.png",
+          "sha": "1a27a860922a76545cfde76de52be36507e50eaa",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        },
+        {
+          "name": "equipment-cloak",
+          "path": "art/assets/equipment/equipment-cloak.png",
+          "sha": "5cb2ae1a935d7d87b3c8134e6c8c19a844d025e9",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        },
+        {
+          "name": "equipment-potion-red",
+          "path": "art/assets/equipment/equipment-potion-red.png",
+          "sha": "3e1bffe3651c43a39cec58db8ca9c1a994d32cf2",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        },
+        {
+          "name": "equipment-potion-green",
+          "path": "art/assets/equipment/equipment-potion-green.png",
+          "sha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
+          "mime": "image/png",
+          "status": "runtime-integrated-equipment-and-consumable-resolver"
+        }
+      ]
+    },
+    "uiAtlas": {
+      "status": "partial-runtime",
+      "count": 59,
+      "items": [
+        {
+          "path": "art/assets/ui/frames/frame-steel-wide.png",
+          "gitBlobSha": "1c7a87be9159b3fb27fb44b2a731f60e600fdbcc",
+          "category": "frame",
+          "alpha": true,
+          "width": 282,
+          "height": 87,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-steel-double.png",
+          "gitBlobSha": "f676be36495ece23885407a50fee9e7e4be6d484",
+          "category": "frame",
+          "alpha": true,
+          "width": 312,
+          "height": 87,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-bronze-wide.png",
+          "gitBlobSha": "2aedb8f877b444b31098d7214b4fc2679d23bef5",
+          "category": "frame",
+          "alpha": true,
+          "width": 282,
+          "height": 108,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-iron-wide.png",
+          "gitBlobSha": "dbd161ebb485d46f42c7ecd84fe8ed06938d9364",
+          "category": "frame",
+          "alpha": true,
+          "width": 312,
+          "height": 114,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-ornate-left.png",
+          "gitBlobSha": "13b8cee624c6b6731de824acefe216c42ecb7586",
+          "category": "frame",
+          "alpha": true,
+          "width": 276,
+          "height": 132,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-ornate-right.png",
+          "gitBlobSha": "0fb752922f73fb44bc30d280ba725e8d11771d03",
+          "category": "frame",
+          "alpha": true,
+          "width": 324,
+          "height": 138,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/medallion-round.png",
+          "gitBlobSha": "fbded1d3d0fe0a96410523acfb20da5b3e1e6a65",
+          "category": "frame",
+          "alpha": true,
+          "width": 174,
+          "height": 162,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/medallion-octagon.png",
+          "gitBlobSha": "99a856042b28f6bd351909fe7c9622620d31c49e",
+          "category": "frame",
+          "alpha": true,
+          "width": 198,
+          "height": 162,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-panel-steel.png",
+          "gitBlobSha": "50a606caf91089809e6bf1cc067d1161db715241",
+          "category": "control",
+          "alpha": true,
+          "width": 291,
+          "height": 72,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-panel-bronze.png",
+          "gitBlobSha": "2a19a65c45cfc16a621fd2db47eac6d138ea0ff7",
+          "category": "control",
+          "alpha": true,
+          "width": 300,
+          "height": 72,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-bar-steel.png",
+          "gitBlobSha": "125f6d46b2f2e866f34e90504e53fcc005993a09",
+          "category": "control",
+          "alpha": true,
+          "width": 291,
+          "height": 75,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-bar-bronze.png",
+          "gitBlobSha": "464b79b695cd6dbb0eb0dd8348b9c1bc9aaee628",
+          "category": "control",
+          "alpha": true,
+          "width": 300,
+          "height": 75,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-cross.png",
+          "gitBlobSha": "0c4842b2f5e153e70ea26a07e9cd2bcedc55c9ec",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-sword.png",
+          "gitBlobSha": "f50684c6bc341e53521f814a0e999997322e192d",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-shield.png",
+          "gitBlobSha": "36f1f26cac55ea1e6358f68c406772048fc9148a",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-chest.png",
+          "gitBlobSha": "c71cba467273b8ff4e7cc400d460bd66c35d3d84",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-boot.png",
+          "gitBlobSha": "c8e69642276839a7321dcd4d74db631c61e353f6",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-badge.png",
+          "gitBlobSha": "d8d738c97902574bc16881d1a4f62b507a5779da",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-star.png",
+          "gitBlobSha": "4ab5d04113518ca2bc4366cf49bf0859196998e2",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-rune.png",
+          "gitBlobSha": "db1cdd1da8295fa03f3c1095137c26cc66186abf",
+          "category": "control",
+          "alpha": true,
+          "width": 66,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-slot-empty.png",
+          "gitBlobSha": "8938ac8331f1babe3bc51ee71e86179432b9213f",
+          "category": "control",
+          "alpha": true,
+          "width": 69,
+          "height": 66,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-frame-square-03.png",
+          "gitBlobSha": "8f216c1202ba6ace8d43e07ac09553cc69bd8050",
+          "category": "control",
+          "alpha": true,
+          "width": 93,
+          "height": 78,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-flask-slot.png",
+          "gitBlobSha": "e39d1547740ff699a36cd1cdce7cf536ca47495f",
+          "category": "control",
+          "alpha": true,
+          "width": 90,
+          "height": 78,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-orb-bronze-01.png",
+          "gitBlobSha": "22b62a69d67f42fd3f593902e83785b3a551254c",
+          "category": "control",
+          "alpha": true,
+          "width": 102,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-orb-bronze-02.png",
+          "gitBlobSha": "e2d543b719cf37a2c8f385ffcae838348011bcfa",
+          "category": "control",
+          "alpha": true,
+          "width": 102,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-orb-bronze-03.png",
+          "gitBlobSha": "70a4a537278f8c9192f0065979e1720d905e0b3c",
+          "category": "control",
+          "alpha": true,
+          "width": 102,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-shield-crest.png",
+          "gitBlobSha": "9ec9109c6eb92dab0d396d62f7114d16e50b28e9",
+          "category": "control",
+          "alpha": true,
+          "width": 96,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-shield-hex.png",
+          "gitBlobSha": "9fe88337e5be7390407b5b00190ed53b72040a39",
+          "category": "control",
+          "alpha": true,
+          "width": 102,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-shield-angle.png",
+          "gitBlobSha": "42ce83ef86dd6f323dc0be3d2c8f44584a3168fb",
+          "category": "control",
+          "alpha": true,
+          "width": 96,
+          "height": 96,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-node-compass.png",
+          "gitBlobSha": "6deb7b03158b38b2e01302c69f52553566e439f8",
+          "category": "map",
+          "alpha": true,
+          "width": 171,
+          "height": 165,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-node-sigil.png",
+          "gitBlobSha": "9e83471b4ea674d2fe9fa41e278069544d419233",
+          "category": "map",
+          "alpha": true,
+          "width": 156,
+          "height": 165,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-panel-square.png",
+          "gitBlobSha": "1db3afe2c53d1ce07976ce4851a9ddcd9728cb3e",
+          "category": "map",
+          "alpha": true,
+          "width": 171,
+          "height": 174,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-node-gold.png",
+          "gitBlobSha": "0f949f0ac2bd97504f6a1b624b548a56e69cd55a",
+          "category": "map",
+          "alpha": true,
+          "width": 174,
+          "height": 180,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-panel-hex.png",
+          "gitBlobSha": "ac8c6d5021fcb98b222207e07b6595964a13f543",
+          "category": "map",
+          "alpha": true,
+          "width": 180,
+          "height": 198,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-gate-rail.png",
+          "gitBlobSha": "50165dc9770c29d299af3e2f49f5e8841171544d",
+          "category": "map",
+          "alpha": true,
+          "width": 342,
+          "height": 108,
+          "status": "ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-panel-wide.png",
+          "gitBlobSha": "7bd0a7a3a6c29510b5f7393dac0271334ab598b5",
+          "category": "map",
+          "alpha": true,
+          "width": 264,
+          "height": 186,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-01.jpg",
+          "gitBlobSha": "0f5383c74bc6382a061e7fa6dfe59d3ff932eddd",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-02.jpg",
+          "gitBlobSha": "17d882ba1f52eaf9f527f8ccdc25773c770a2418",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-03.jpg",
+          "gitBlobSha": "379bc95c5f0b020766cf66ee9b1b4379fdf0235a",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-04.jpg",
+          "gitBlobSha": "0ee6ce373616f2524f46e5a5347da8f9ab96aeb3",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-05.jpg",
+          "gitBlobSha": "5bd950695041a82a24b466c6a1c202901d77191a",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/cards/card-art-06.jpg",
+          "gitBlobSha": "54b7459d121a30cedda6a2c30a73c5f60c2e6021",
+          "category": "card-illustration",
+          "alpha": false,
+          "width": null,
+          "height": null,
+          "status": "wired",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-greatsword.png",
+          "gitBlobSha": "ef15f492c0f1798afb0ff634bf0860a85339c4aa",
+          "category": "equipment",
+          "alpha": true,
+          "width": 285,
+          "height": 184,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-warhammer.png",
+          "gitBlobSha": "88223cb9704aecec7eb95a305ded12f28cb43088",
+          "category": "equipment",
+          "alpha": true,
+          "width": 219,
+          "height": 154,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-chest-armor.png",
+          "gitBlobSha": "1a27a860922a76545cfde76de52be36507e50eaa",
+          "category": "equipment",
+          "alpha": true,
+          "width": 156,
+          "height": 161,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-cloak.png",
+          "gitBlobSha": "5cb2ae1a935d7d87b3c8134e6c8c19a844d025e9",
+          "category": "equipment",
+          "alpha": true,
+          "width": 177,
+          "height": 188,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-potion-red.png",
+          "gitBlobSha": "3e1bffe3651c43a39cec58db8ca9c1a994d32cf2",
+          "category": "equipment",
+          "alpha": true,
+          "width": 120,
+          "height": 141,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/equipment/equipment-potion-green.png",
+          "gitBlobSha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
+          "category": "equipment",
+          "alpha": true,
+          "width": 93,
+          "height": 141,
+          "status": "runtime-integrated-or-semantic-css-ready",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-flourish-left.png",
+          "gitBlobSha": "fba70af81ac085ce4f432150c4e85a3ca95758e6",
+          "category": "frame",
+          "alpha": true,
+          "width": 126,
+          "height": 87,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-scroll-bar.png",
+          "gitBlobSha": "935a507f8948a8096d4f420eff46193056de5c67",
+          "category": "frame",
+          "alpha": true,
+          "width": 234,
+          "height": 51,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-cylinder-left.png",
+          "gitBlobSha": "897d99c6ba2f25e63fc85ad1d559ce8563937784",
+          "category": "frame",
+          "alpha": true,
+          "width": 177,
+          "height": 54,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-divider-chain.png",
+          "gitBlobSha": "9acb3cb5b9748472a37bc0f0c5089cf3f9f38863",
+          "category": "frame",
+          "alpha": true,
+          "width": 156,
+          "height": 45,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-curl-left.png",
+          "gitBlobSha": "3516972b61fd4e90cb791c9852be0694d96dd600",
+          "category": "frame",
+          "alpha": true,
+          "width": 114,
+          "height": 60,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/frames/frame-curl-right.png",
+          "gitBlobSha": "7b5356fe539682c9ef9b1b5f8be68dc7a77c58bd",
+          "category": "frame",
+          "alpha": true,
+          "width": 117,
+          "height": 60,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-curved-path.png",
+          "gitBlobSha": "71f77ed1a1d5aed20490f46aedf10d20cb5755c4",
+          "category": "map",
+          "alpha": true,
+          "width": 144,
+          "height": 138,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-road-glow.png",
+          "gitBlobSha": "e6679605ca2f0d4e200f3421c5fba8bb6ef749c0",
+          "category": "map",
+          "alpha": true,
+          "width": 312,
+          "height": 96,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/map/map-node-oval.png",
+          "gitBlobSha": "cabf005df622c92b3a6e2adf3eedb48ff463cf7a",
+          "category": "map",
+          "alpha": true,
+          "width": 144,
+          "height": 78,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-chevron-up.png",
+          "gitBlobSha": "ac93dc4a6f09b2c614f135098d03992f77a74c6a",
+          "category": "control",
+          "alpha": true,
+          "width": 81,
+          "height": 69,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        },
+        {
+          "path": "art/assets/ui/controls/control-lock-closed.png",
+          "gitBlobSha": "a45ab06504cf5e2a9c56a7c27c3755ecb3b87b5a",
+          "category": "control",
+          "alpha": true,
+          "width": 78,
+          "height": 69,
+          "status": "runtime-ready-css-utility",
+          "verifiedInAdobe": true
+        }
+      ]
+    },
+    "groupedAtlasSheets": {
+      "status": "grouped",
+      "count": 8,
+      "items": [
+        {
+          "path": "art/assets/frames-steel-and-gold-panels.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/frames-ornate-panels.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/frames-medallions-and-bars.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/frames-ornaments-and-bars.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/controls-buttons-and-badges.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/controls-potions-slots-locks.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/map-nodes-paths-upper.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        },
+        {
+          "path": "art/assets/map-panels-paths-lower.png",
+          "format": "PNG",
+          "status": "grouped-slice; background not removed; individual items still need segmentation"
+        }
+      ]
+    },
+    "sourceGenerations": {
+      "status": "reference-or-needs-review",
+      "count": 52,
+      "items": [
+        {
+          "id": "tb-art-001",
+          "path": "art/source/intro-gate-frame.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "5c5de27468fa15b1d1baf7aee69cd1909103b8ac",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-002",
+          "path": "art/source/intro-armored-knight.jpg",
+          "format": "jpg",
+          "category": "character",
+          "sha": "304384a0c6720464651d861bc1ff7c5e0ea74fc6",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-003",
+          "path": "art/source/arena-crypt.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "c69fe7fb366170931c4ce1d0bca48d1019f9676f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-004",
+          "path": "art/source/assassin-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "5058a5c8929421d2905af7f5916b48b23fb21bb1",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-005",
+          "path": "art/source/bishop-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "ac7816451413633ac13155d64c6a705ba302a90f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-006",
+          "path": "art/source/dragonkin-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "8223ab7ec768c44bf57c4ef452bf580da150941a",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-007",
+          "path": "art/source/destroyer-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "985429206c4c7ca4d57d8b73b841028a3c068fbf",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-008",
+          "path": "art/source/elemental-lord-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "cf9031ba31497343152c0a34a1adc4f7fc36e02f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-009",
+          "path": "art/source/duelist-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "18511395efbf77e77084af648b7d2538ffc66338",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-010",
+          "path": "art/source/shaman-keyart.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "82b6fc7bc32f185ab6eeec3366e880ec1004e4ee",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-011",
+          "path": "art/source/tower-panorama-wide.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "2827e16588c1f0b3ae5203fb28fe7e7ed8b0fa5f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-012",
+          "path": "art/source/tower-panorama-vertical.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "98a155a3bd625081f79a5843d12161ce5cc2505f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-013",
+          "path": "art/source/tower-approach-background.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "8f1dd42a71096b65df3c8492dab1757dc654951a",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-014",
+          "path": "art/source/enemy-executioner-concept.jpg",
+          "format": "jpg",
+          "category": "enemy",
+          "sha": "8d8799c746bf0861a2272a5800ae4403096fc67f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-015",
+          "path": "art/source/relic-frame.jpg",
+          "format": "jpg",
+          "category": "ui-frame",
+          "sha": "a524c13b70f44fb1de950753f23d640c1682906e",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-016",
+          "path": "art/source/legendary-relic.jpg",
+          "format": "jpg",
+          "category": "relic",
+          "sha": "ba06e5103850262287ee8238a9531c6feb11158b",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-017",
+          "path": "art/source/enemy-party-lineup.jpg",
+          "format": "jpg",
+          "category": "enemy-sheet",
+          "sha": "74136809d6f6eb386fc2d169252060ca5f15c07f",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-018",
+          "path": "art/source/biome-ruins-background.jpg",
+          "format": "jpg",
+          "category": "environment",
+          "sha": "640126885f0d7a20d660791439309d85884b7f41",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-019",
+          "path": "art/source/equipment-sheet.jpg",
+          "format": "jpg",
+          "category": "equipment-sheet",
+          "sha": "ada02f439f5cb9544673561a68144aea7853cd30",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-020",
+          "path": "art/source/card-art-sheet.jpg",
+          "format": "jpg",
+          "category": "card-sheet",
+          "sha": "93f6516f727c1dacd71161c43eb7c9f1eaa39499",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-021",
+          "path": "art/source/hero-assassin-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "bd8f24d4c73e38489edad47e64dab895d4447fa8",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-022",
+          "path": "art/source/hero-bishop-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "2c12792c4526950923baccf9343c99fb5c3498f5",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-023",
+          "path": "art/source/hero-dragonkin-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "0878edd02a4716d103831116b9049a6c05ac76c3",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-024",
+          "path": "art/source/hero-destroyer-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "e24cf14840f7041fe694c9a7a2c76b21430cc6ee",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-025",
+          "path": "art/source/hero-elemental-lord-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "6420fbdaab9bb949ce211bfcfff24d7f27a589c5",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-026",
+          "path": "art/source/hero-duelist-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "7e3c7a14421a3101df9427fe633a8715af72506e",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-027",
+          "path": "art/source/hero-shaman-portrait.jpg",
+          "format": "jpg",
+          "category": "hero",
+          "sha": "c7d8567cd15e072627427ca536068633c78b29a4",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-028",
+          "path": "art/source/assassin-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "ad7028ea8ae0e842a14f5a233b3e637eb32cb256",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-029",
+          "path": "art/source/bishop-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "24afdbfece10a626c6f21ca11a1f4f106bb0dd82",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-030",
+          "path": "art/source/destroyer-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "a048a1ed6dc3cd242d7b93cc6ad95f0b628ff2f4",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-031",
+          "path": "art/source/elemental-lord-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "88d9a8f673331a94e1c9557b2b22124047f6776d",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-032",
+          "path": "art/source/duelist-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "bfdef9025e8edd7600a8e3cb6e2f28456d148f54",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-033",
+          "path": "art/source/shaman-specs-sheet.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "ad81c560e8ad4605b492d94b914098286ac8ffb2",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-034",
+          "path": "art/source/assassin-branch-concepts.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "f2f28a15d1e8b04761dfdc0c8ddf14dcef118b78",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-035",
+          "path": "art/source/bishop-branch-concepts.jpg",
+          "format": "jpg",
+          "category": "specialization-sheet",
+          "sha": "709d5de191ba3f626fc069fdf01be8f1204866b2",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-036",
+          "path": "art/source/hero-archetypes-sheet.jpg",
+          "format": "jpg",
+          "category": "hero-sheet",
+          "sha": "a2816d4dda2d23af18c015750207cd840b41c22c",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-037",
+          "path": "art/source/assassin-roster-sheet.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "2f05e13cbd066cb5e92a7941b3fd78bdc9c402f8",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-038",
+          "path": "art/source/bishop-roster-sheet.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "f958699d2acac37a22ed522d02390450a38ee83e",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-039",
+          "path": "art/source/heavy-fighter-roster.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "71fe49cdfe8cd481bceff8f1003f5f9c94270169",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-040",
+          "path": "art/source/mage-archer-roster.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "10e13e219f990701d448c4802ab83ee5b65fa4b2",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-041",
+          "path": "art/source/swordfighter-roster.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "4769285c1233a30a52e60342b677fefb096e896e",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-042",
+          "path": "art/source/spirit-warden-roster.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "62545334c55c6d39bafb45a6dd053cd7b5e6bfbe",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-043",
+          "path": "art/source/reptilian-roster.jpg",
+          "format": "jpg",
+          "category": "character-sheet",
+          "sha": "ec93fdf33e640fde1302061cd9df6dcc110b342c",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-044",
+          "path": "art/source/enemy-lineup-sheet.jpg",
+          "format": "jpg",
+          "category": "enemy-sheet",
+          "sha": "10f83ef9ba643c131517b676e72630c20885b862",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-045",
+          "path": "art/source/status-icons-sheet.jpg",
+          "format": "jpg",
+          "category": "icon-sheet",
+          "sha": "2a4c116d297ab7b942a4a62d4afc0dd038bf1a60",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-046",
+          "path": "art/source/boss-executioner-knight.jpg",
+          "format": "jpg",
+          "category": "boss",
+          "sha": "2b54dd970f1a90c78c9fec59deca64957858c9d8",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-047",
+          "path": "art/source/boss-abyssal-wyrm.jpg",
+          "format": "jpg",
+          "category": "boss",
+          "sha": "811f9bceaad04ab88b3c2c2592c32b2875cdfe0f",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-048",
+          "path": "art/source/boss-plague-hierophant.jpg",
+          "format": "jpg",
+          "category": "boss",
+          "sha": "4cad61072c9c8953b724e4cfa85d62d20f8f32af",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-049",
+          "path": "art/source/boss-frostbound-sentinel.jpg",
+          "format": "jpg",
+          "category": "boss",
+          "sha": "fc68495c7938f24033e27b3004ff21b6178c2944",
+          "status": "source-image-needs-slot-sizing-and-alpha-review"
+        },
+        {
+          "id": "tb-art-050",
+          "path": "art/source/frames-atlas-latest.jpg",
+          "format": "jpg",
+          "category": "ui-atlas",
+          "sha": "6f10920dd06f88dfcebc7353d833fd811ede418b",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-051",
+          "path": "art/source/controls-atlas-latest.jpg",
+          "format": "jpg",
+          "category": "ui-atlas",
+          "sha": "6961c853bc881ed68e82a21b2b988052e71d39ea",
+          "status": "source-sheet-needs-segmentation"
+        },
+        {
+          "id": "tb-art-052",
+          "path": "art/source/map-atlas-latest.jpg",
+          "format": "jpg",
+          "category": "map-atlas",
+          "sha": "ddbb93640cd88c5d6be31198c8386a5b97cfca16",
+          "status": "source-sheet-needs-segmentation"
+        }
+      ]
+    },
+    "uiFrames": {
+      "status": "partially-runtime-wired",
+      "count": 6,
+      "items": [
+        {
+          "id": "frame-ornate-header",
+          "path": "art/assets/ui/frames/frame-ornate-header.png",
+          "width": 596,
+          "height": 201,
+          "transparent": true,
+          "status": "prepared-not-runtime-wired"
+        },
+        {
+          "id": "frame-steel-small",
+          "path": "art/assets/ui/frames/frame-steel-small.png",
+          "width": 273,
+          "height": 77,
+          "transparent": true,
+          "status": "runtime-wired"
+        },
+        {
+          "id": "frame-bronze-ornate",
+          "path": "art/assets/ui/frames/frame-bronze-ornate.png",
+          "width": 270,
+          "height": 106,
+          "transparent": true,
+          "status": "runtime-wired"
+        },
+        {
+          "id": "frame-stone-ornate",
+          "path": "art/assets/ui/frames/frame-stone-ornate.png",
+          "width": 269,
+          "height": 132,
+          "transparent": true,
+          "status": "prepared-not-runtime-wired"
+        },
+        {
+          "id": "frame-medallion-round",
+          "path": "art/assets/ui/frames/frame-medallion-round.png",
+          "width": 114,
+          "height": 114,
+          "transparent": true,
+          "status": "prepared-not-runtime-wired"
+        },
+        {
+          "id": "frame-medallion-octagon",
+          "path": "art/assets/ui/frames/frame-medallion-octagon.png",
+          "width": 128,
+          "height": 125,
+          "transparent": true,
+          "status": "prepared-not-runtime-wired"
+        }
+      ]
+    },
+    "mapSprites": {
+      "status": "prepared-not-runtime-wired",
+      "count": 1,
+      "items": [
+        {
+          "id": "map-panel-octagon",
+          "path": "art/assets/ui/map/map-panel-octagon.png",
+          "width": 149,
+          "height": 147,
+          "transparent": true
+        }
+      ]
+    },
+    "enemySprites": {
+      "status": "prepared-not-runtime-wired",
+      "count": 3,
+      "items": [
+        {
+          "id": "enemy-armored-executioner",
+          "path": "art/assets/enemies/enemy-armored-executioner.png",
+          "width": 125,
+          "height": 298,
+          "transparent": true
+        },
+        {
+          "id": "enemy-wraith-priest",
+          "path": "art/assets/enemies/enemy-wraith-priest.png",
+          "width": 110,
+          "height": 296,
+          "transparent": true
+        },
+        {
+          "id": "enemy-antlered-revenant",
+          "path": "art/assets/enemies/enemy-antlered-revenant.png",
+          "width": 127,
+          "height": 319,
+          "transparent": true
+        }
+      ]
+    },
+    "existingMapSpriteUpdates": {
+      "status": "runtime",
+      "count": 1,
+      "items": [
+        {
+          "id": "map-node-compass",
+          "path": "art/assets/ui/map/map-node-compass.png",
+          "width": 170,
+          "height": 171,
+          "transparent": true,
+          "runtime": "Referenced by art-ui-atlas.css for event map nodes; sprite refreshed from current Adobe atlas"
+        }
+      ]
+    },
+    "relicSprites": {
+      "status": "partially-prepared",
+      "count": 2,
+      "items": [
+        {
+          "id": "relic-legendary-existing",
+          "path": "art/assets/relic-legendary-cutout.png",
+          "status": "prepared"
+        },
+        {
+          "id": "relic-caged-heart",
+          "path": "art/assets/relics/relic-caged-heart.png",
+          "width": 262,
+          "height": 322,
+          "transparent": true,
+          "status": "prepared-not-runtime-wired"
+        }
+      ]
+    },
+    "itemLibrary": {
+      "status": "partially-runtime-connected",
+      "count": 227,
+      "categories": [
+        {
+          "category": "weapon",
+          "count": 66
+        },
+        {
+          "category": "shield",
+          "count": 16
+        },
+        {
+          "category": "headwear",
+          "count": 16
+        },
+        {
+          "category": "armor",
+          "count": 16
+        },
+        {
+          "category": "jewelry",
+          "count": 15
+        },
+        {
+          "category": "accessory",
+          "count": 13
+        },
+        {
+          "category": "potion",
+          "count": 16
+        },
+        {
+          "category": "magic-consumable",
+          "count": 13
+        },
+        {
+          "category": "ore-gem",
+          "count": 16
+        },
+        {
+          "category": "monster-drop",
+          "count": 1
+        },
+        {
+          "category": "crystal",
+          "count": 10
+        },
+        {
+          "category": "key-chest",
+          "count": 13
+        },
+        {
+          "category": "tool",
+          "count": 3
+        },
+        {
+          "category": "document",
+          "count": 6
+        },
+        {
+          "category": "currency-treasure",
+          "count": 7
+        }
+      ],
+      "manifest": "art/item-library-manifest.json",
+      "statusNote": "Exact file references in rpg-rework-ui.js were cross-matched. Runtime-connected files are rendered through deterministic equipment and semantic item-art resolvers; the remaining staging items have no exact runtime path reference.",
+      "runtimeConnected": 161,
+      "unmappedStaging": 66,
+      "categoryRuntimeCoverage": {
+        "weapon": {
+          "total": 66,
+          "connected": 44
+        },
+        "shield": {
+          "total": 16,
+          "connected": 16
+        },
+        "headwear": {
+          "total": 16,
+          "connected": 16
+        },
+        "armor": {
+          "total": 16,
+          "connected": 13
+        },
+        "jewelry": {
+          "total": 15,
+          "connected": 15
+        },
+        "accessory": {
+          "total": 13,
+          "connected": 9
+        },
+        "potion": {
+          "total": 16,
+          "connected": 8
+        },
+        "magic-consumable": {
+          "total": 13,
+          "connected": 8
+        },
+        "ore-gem": {
+          "total": 16,
+          "connected": 13
+        },
+        "monster-drop": {
+          "total": 1,
+          "connected": 1
+        },
+        "crystal": {
+          "total": 10,
+          "connected": 3
+        },
+        "key-chest": {
+          "total": 13,
+          "connected": 8
+        },
+        "tool": {
+          "total": 3,
+          "connected": 2
+        },
+        "document": {
+          "total": 6,
+          "connected": 1
+        },
+        "currency-treasure": {
+          "total": 7,
+          "connected": 4
+        }
+      }
+    },
+    "characterSources": {
+      "status": "visually-classified-source-only",
+      "count": 33,
+      "enemy": 25,
+      "characterCandidates": 8,
+      "manifest": "art/character-source-manifest.json",
+      "cutoutsReady": 0,
+      "runtimeConnected": 0
+    },
+    "namedRelicLibrary": {
+      "status": "mostly-runtime-referenced",
+      "count": 35,
+      "runtimeReferenced": 31,
+      "unreferenced": [
+        "bloodmoon.png",
+        "cinder.png",
+        "soulchain.png",
+        "thorn.png"
+      ],
+      "manifest": "art/relic-library-manifest.json"
+    }
+  },
+  "policy": [
+    "No new generation while existing source assets can satisfy the slot.",
+    "Never mark grouped crops as transparent isolated sprites.",
+    "Do not split overlapping weapons or ornaments using guessed bounds.",
+    "Preserve original Adobe source images and stable file paths."
+  ],
+  "notes": [
+    "Six UI frame sprites were individually cropped from the frames atlas, background-removed in Adobe, visually inspected, and PNG alpha channel verified. They are catalogued as prepared; do not mark as runtime-wired until responsive UI integration and screenshot QA pass.",
+    "Three enemy lineup characters were individually isolated, alpha-verified and catalogued. Two additional figures in the lineup remain grouped; the full enemy sheet is not yet complete.",
+    "Steel and bronze isolated frames now skin the character-path and class-creation cards; the remaining four frame sprites are prepared for future panels.",
+    "The complete 227-PNG item library in art-inbox is now indexed across 15 existing categories; all files are 128×128 RGBA per the prior art-inbox audit. They remain staging-only pending item registry and UI mapping.",
+    "All 33 UUID-named JPGs in art-inbox/01-characters were visually reviewed and given working labels: 25 enemy/elite/boss candidates and 8 hero-like character candidates. They remain source JPGs; game IDs and transparent cutouts are not yet assigned.",
+    "The named relic library contains 35 individual PNGs; 31 filenames are referenced by the relic/item art resolvers and four remain unreferenced. The newly isolated caged-heart cutout is a prepared extra asset, not yet assigned to a relic ID."
+  ]
+}

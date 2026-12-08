@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "source": "art/source/enemy-party-lineup.jpg",
+  "assets": [
+    {
+      "id": "enemy-armored-executioner",
+      "path": "art/assets/enemies/enemy-armored-executioner.png",
+      "category": "enemy",
+      "width": 125,
+      "height": 298,
+      "mime": "image/png",
+      "alpha": true,
+      "status": "prepared-not-runtime-wired"
+    },
+    {
+      "id": "enemy-wraith-priest",
+      "path": "art/assets/enemies/enemy-wraith-priest.png",
+      "category": "enemy",
+      "width": 110,
+      "height": 296,
+      "mime": "image/png",
+      "alpha": true,
+      "status": "prepared-not-runtime-wired"
+    },
+    {
+      "id": "enemy-antlered-revenant",
+      "path": "art/assets/enemies/enemy-antlered-revenant.png",
+      "category": "enemy",
+      "width": 127,
+      "height": 319,
+      "mime": "image/png",
+      "alpha": true,
+      "status": "prepared-not-runtime-wired"
+    }
+  ],
+  "notes": [
+    "Each cutout was individually cropped from the five-enemy lineup, background-removed in Adobe, visually inspected, and PNG alpha channel verified.",
+    "Two figures in the original lineup remain unsegmented; the lineup is not marked complete.",
+    "These are prepared assets only; do not mark as runtime-connected until enemy registry mapping and combat screen QA pass."
+  ]
+}

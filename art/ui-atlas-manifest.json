@@ -30,8 +30,8 @@
     }
   ],
   "summary": {
-    "total": 59,
-    "transparentPng": 53,
+    "total": 66,
+    "transparentPng": 60,
     "opaqueJpg": 6,
     "frames": 14,
     "controls": 23,
@@ -332,11 +332,11 @@
     },
     {
       "path": "art/assets/ui/map/map-node-compass.png",
-      "gitBlobSha": "6deb7b03158b38b2e01302c69f52553566e439f8",
+      "gitBlobSha": "319711a5bfc5ce824aceeed27b354c5ca980d6aa",
       "category": "map",
       "alpha": true,
-      "width": 171,
-      "height": 165,
+      "width": 170,
+      "height": 171,
       "status": "wired",
       "verifiedInAdobe": true
     },
@@ -628,6 +628,69 @@
       "width": 78,
       "height": 69,
       "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-header.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 596,
+      "height": 201,
+      "status": "ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-small.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 273,
+      "height": 77,
+      "status": "wired",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-bronze-ornate.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 270,
+      "height": 106,
+      "status": "wired",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-stone-ornate.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 269,
+      "height": 132,
+      "status": "ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-medallion-round.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 114,
+      "height": 114,
+      "status": "ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-medallion-octagon.png",
+      "category": "frame",
+      "alpha": true,
+      "width": 128,
+      "height": 125,
+      "status": "ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-octagon.png",
+      "category": "map",
+      "alpha": true,
+      "width": 149,
+      "height": 147,
+      "status": "ready",
       "verifiedInAdobe": true
     }
   ],

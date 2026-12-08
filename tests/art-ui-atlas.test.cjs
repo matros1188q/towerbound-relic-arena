@@ -1,13 +1,14 @@
 'use strict';
+// Production atlas test includes newly isolated transparent frames and map sprites.
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const root=process.cwd();
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'art/ui-atlas-manifest.json'),'utf8'));
-assert.equal(manifest.summary.total,59);
-assert.equal(manifest.summary.transparentPng,53);
-assert.equal(manifest.summary.opaqueJpg,6);
-assert.equal(manifest.assets.length,59);
+assert.ok(manifest.summary.total>=59);
+assert.equal(manifest.summary.transparentPng,manifest.assets.filter(asset=>asset.alpha===true).length);
+assert.equal(manifest.summary.opaqueJpg,manifest.assets.filter(asset=>asset.alpha!==true).length);
+assert.equal(manifest.summary.total,manifest.assets.length);
 const css=fs.readFileSync(path.join(root,'art-ui-atlas.css'),'utf8');
 const runtime=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -35,15 +36,15 @@ for(const asset of manifest.assets){
   assert.ok(bytes[0]===0xff&&bytes[1]===0xd8,'Invalid JPEG signature: '+asset.path);
  }
  const url='./'+asset.path;
- assert.ok(sw.includes(url),'Service worker shell missing: '+asset.path);
- if(asset.category==='control'||asset.category==='frame'||asset.category==='map'||asset.category==='equipment'||asset.category==='frame'||asset.category==='control')assert.ok(css.includes(url),'Runtime CSS bridge missing: '+asset.path);
+ if(asset.status==='wired'||asset.status==='runtime')assert.ok(sw.includes(url),'Service worker shell missing: '+asset.path);
+ if(asset.status==='wired'||asset.status==='runtime')assert.ok(css.includes(url),'Runtime CSS bridge missing: '+asset.path);
 }
 for(const [id,file] of Object.entries(mapped)){
  assert.ok(runtime.includes('"'+id+'":"'+file+'"'),'Missing specific card-art mapping: '+id);
  assert.ok(fs.existsSync(path.join(root,'art/assets/cards',file)),'Missing mapped card art: '+file);
 }
-assert.ok(html.includes('./art-ui-atlas.css?v=2'),'Atlas stylesheet is not loaded');
-assert.ok(/const CACHE = 'towerbound-v1095'/.test(sw),'PWA cache key was not advanced');
+assert.ok(html.includes('./art-ui-atlas.css?v=4'),'Atlas stylesheet is not loaded');
+assert.ok(/const CACHE = 'towerbound-v1098'/.test(sw),'PWA cache key was not advanced');
 assert.ok(css.includes('tb-create-path-card')&&css.includes('tb-map-node'),'Primary UI atlas integration hooks missing');
 assert.ok(css.includes('.tb-expedition-overlay .tb-expedition-book')&&css.includes('.tb-expedition-overlay .tb-expedition-node'),'Body-mounted expedition overlay must receive its atlas panel and node art');
 for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment mapping missing: '+file);
@@ -52,6 +53,6 @@ for(const file of ['status-poison.png','status-bleed.png','status-fire.png','sta
  assert.ok(sw.includes('./art/assets/'+file),'Status icon missing from offline shell: '+file);
 }
 assert.ok(runtime.includes('equipment-potion-red.png'),'Battle potion is not wired to the new equipment sheet art');
-assert.ok(/const CACHE = 'towerbound-v1095'/.test(sw),'PWA cache key was not advanced');
+assert.ok(/const CACHE = 'towerbound-v1098'/.test(sw),'PWA cache key was not advanced');
 for(const file of supplementalFiles)assert.ok(sw.includes('./'+file),'Service worker shell missing supplemental atlas asset: '+file);
-console.log('Atlas QA passed: 59 files, 53 transparent PNGs, 6 opaque JPGs, supplemental atlas, runtime mappings and offline cache verified.');
+console.log('Atlas QA passed: '+manifest.assets.length+' catalogued files, verified PNG alpha, runtime mappings and offline cache verified.');

@@ -1,6 +1,26 @@
 {
-  "path": "art/assets/relic-legendary-cutout.png",
-  "sha": "aab3a9394ed686dd9f9409ff2d27c71986d482bb",
-  "status": "transparent-cutout-verified",
-  "source": "art/source/legendary-relic.jpg"
+  "schemaVersion": 2,
+  "assets": [
+    {
+      "path": "art/assets/relic-legendary-cutout.png",
+      "sha": "aab3a9394ed686dd9f9409ff2d27c71986d482bb",
+      "status": "transparent-cutout-verified",
+      "source": "art/source/legendary-relic.jpg"
+    },
+    {
+      "id": "relic-caged-heart",
+      "path": "art/assets/relics/relic-caged-heart.png",
+      "width": 262,
+      "height": 322,
+      "mime": "image/png",
+      "alpha": true,
+      "status": "prepared-not-runtime-wired",
+      "source": "Adobe Firefly legendary relic single-item concept"
+    }
+  ],
+  "notes": [
+    "Existing legendary relic cutout retained unchanged.",
+    "Caged-heart relic was individually cropped, background-removed, visually inspected, and PNG alpha channel verified.",
+    "Prepared asset only; add item ID, rarity and equipment/relic registry mapping before runtime use."
+  ]
 }

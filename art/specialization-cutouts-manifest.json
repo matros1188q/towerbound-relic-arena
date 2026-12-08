@@ -1,34 +1,167 @@
 {
-  "status": "15 isolated transparent class specialization cutouts",
+  "schemaVersion": 2,
+  "description": "Complete 21-branch specialization art map. Each balance branch ID resolves to one dedicated transparent image in the specialization picker. Original source sheets remain preserved under art/source/.",
   "classes": {
+    "assassin": [
+      {
+        "id": "bleed",
+        "name": "Кровотечение",
+        "path": "art/assets/spec-assassin-bleed.png",
+        "sha": "df5fc4e2f78ffffe91896029a14e2f67b335a437",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "poison",
+        "name": "Яды",
+        "path": "art/assets/spec-assassin-poison.png",
+        "sha": "7075ad65e33699fc717dba19288e8b81195013f5",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "execution",
+        "name": "Уничтожение",
+        "path": "art/assets/spec-assassin-shadow.png",
+        "sha": "398570eb6586745fdb9a4849a206f7edfc4157bf",
+        "status": "connected-to-specialization-selector"
+      }
+    ],
     "bishop": [
-      "branch-1",
-      "branch-2",
-      "branch-3"
+      {
+        "id": "exorcism",
+        "name": "Изгнание",
+        "path": "art/assets/spec-bishop-banishment.png",
+        "sha": "1dd509ba50760d70db9b4991955e1271fecf0a2f",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "healing",
+        "name": "Лечение",
+        "path": "art/assets/spec-bishop-healing.png",
+        "sha": "d05ae58a3187626a24a12cbf93e3419bc3bf4090",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "buffs",
+        "name": "Усиления",
+        "path": "art/assets/spec-bishop-sanctuary.png",
+        "sha": "79127877e28e92e51393d1828d1043ee534dc330",
+        "status": "connected-to-specialization-selector"
+      }
+    ],
+    "dragonkin": [
+      {
+        "id": "fire_dragon",
+        "name": "Огненный дракон",
+        "path": "art/assets/dragonkin-branch-fire.png",
+        "sha": "4e43b425f1757146caf819108bd330a7d3965c1e",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "ice_dragon",
+        "name": "Ледяной дракон",
+        "path": "art/assets/dragonkin-branch-ice.png",
+        "sha": "4c1a6d1bbf9631c0e461122d587840afb397134e",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "black_dragon",
+        "name": "Чёрный дракон",
+        "path": "art/assets/dragonkin-branch-shadow.png",
+        "sha": "dbeb94aa60da4043ca9d2978155034135496d0eb",
+        "status": "connected-to-specialization-selector"
+      }
     ],
     "destroyer": [
-      "branch-1",
-      "branch-2",
-      "branch-3"
-    ],
-    "elemental-lord": [
-      "branch-1",
-      "branch-2",
-      "branch-3"
+      {
+        "id": "fists",
+        "name": "Кастеты",
+        "path": "art/assets/spec-destroyer-fists.png",
+        "sha": "2d11c32c109bcae8e72d31926a878d2121434b55",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "greatsword",
+        "name": "Двуручный меч",
+        "path": "art/assets/spec-destroyer-twohand.png",
+        "sha": "d60475a9eba28880adfda3e6bdbd8a4019d1745b",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "wand_shield",
+        "name": "Жезл и щит",
+        "path": "art/assets/spec-destroyer-shield.png",
+        "sha": "511d9e0f26da6cf35dd9a9b2702a06dc71da1841",
+        "status": "connected-to-specialization-selector"
+      }
     ],
     "duelist": [
-      "branch-1",
-      "branch-2",
-      "branch-3"
+      {
+        "id": "dual_swords",
+        "name": "Парные мечи",
+        "path": "art/assets/spec-duelist-dual-wield.png",
+        "sha": "90fd7fb47d51a59ae5384b79a474b9593a268123",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "sword_shield",
+        "name": "Меч и щит",
+        "path": "art/assets/spec-duelist-sword-shield.png",
+        "sha": "6ce915f9661f98a2619820f4934acff533c7da74",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "rapier",
+        "name": "Шпага",
+        "path": "art/assets/spec-duelist-rapier.png",
+        "sha": "c62475b574833c96ab611987ea6bcea6d62dfc18",
+        "status": "connected-to-specialization-selector"
+      }
+    ],
+    "elemental": [
+      {
+        "id": "darkness",
+        "name": "Тьма",
+        "path": "art/assets/spec-elemental-lord-dark.png",
+        "sha": "4422f643639d021700a4a801420ca08aedb790f9",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "water",
+        "name": "Вода",
+        "path": "art/assets/spec-elemental-lord-water.png",
+        "sha": "ed4f00acd0de16fb78c14a78fae85827dde96c6b",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "earth",
+        "name": "Земля",
+        "path": "art/assets/spec-elemental-lord-earth.png",
+        "sha": "7768a34346efbc964d50f8f79d699faec0b2916b",
+        "status": "connected-to-specialization-selector"
+      }
     ],
     "shaman": [
-      "branch-1",
-      "branch-2",
-      "branch-3"
+      {
+        "id": "spirits",
+        "name": "Сила духов",
+        "path": "art/assets/spec-shaman-spirits.png",
+        "sha": "b86f57b985cfb040cb8d284593195b78335a8bb6",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "dark_gods",
+        "name": "Тёмные боги",
+        "path": "art/assets/spec-shaman-dark-gods.png",
+        "sha": "e540af96582a36e2da57dd1bce65e250c9c0d532",
+        "status": "connected-to-specialization-selector"
+      },
+      {
+        "id": "nature",
+        "name": "Сила природы",
+        "path": "art/assets/spec-shaman-nature.png",
+        "sha": "bd558977be65950a3be8fc0395074def4fc632a5",
+        "status": "connected-to-specialization-selector"
+      }
     ]
-  },
-  "dimensions": "204–216 × 322 px",
-  "background": "removed",
-  "source": "three-character specialization concept sheets",
-  "originals": "preserved under art/source/"
+  }
 }
