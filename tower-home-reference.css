@@ -944,3 +944,14 @@ body>#tbGlobalBottomNav button.active{
     height:98px!important;min-height:98px!important;max-height:98px!important;
   }
 }
+
+
+/* Pass 7 — tighten mobile viewport rhythm after screenshot comparison */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
+    padding-top:6px!important;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar{margin-top:0!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-more{margin-top:7px!important}
+}
