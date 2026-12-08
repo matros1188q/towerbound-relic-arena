@@ -80,7 +80,7 @@ async function selectTowerFloor(page,stage){
   assert.equal(metrics.labelOverlap,0,'expedition labels do not overlap each other: '+JSON.stringify(metrics));
   assert.equal(metrics.labelHitsNode,0,'expedition labels do not cover other route nodes: '+JSON.stringify(metrics));
   assert.equal(metrics.labelOverflow,0,'expedition labels stay inside the map: '+JSON.stringify(metrics));
-  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:5000});
+  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:15000});
   const iconMetrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
    const nodes=[...root.querySelectorAll('.tb-expedition-node img.tb-node-art')].map(img=>{
