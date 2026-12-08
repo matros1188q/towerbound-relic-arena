@@ -550,3 +550,52 @@ body:has(#socPanel .soc-window)>#tbGlobalBottomNav{display:none!important;visibi
   #tbRpg .tb-v2[data-screen="map"] .tb-home-profile{grid-template-columns:31px minmax(0,1fr)!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-avatar{width:30px!important;height:30px!important;min-width:30px!important}
 }
+
+/* Override legacy main-menu-art.css grid-area:wallet rule for the new topbar */
+#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 126px!important;
+  grid-template-rows:1fr!important;
+  grid-template-areas:none!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  min-height:61px!important;
+  height:auto!important;
+  max-height:72px!important;
+  gap:4px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar>.tb-home-profile{
+  grid-area:1 / 1 / 2 / 2!important;
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  justify-self:stretch!important;align-self:center!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar>.tb-home-wallet{
+  grid-area:1 / 2 / 2 / 3!important;
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  width:126px!important;min-width:126px!important;max-width:126px!important;
+  margin:0!important;padding:0!important;justify-self:end!important;align-self:center!important;
+  gap:3px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy{
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy>b{
+  display:block!important;width:100%!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy>small{
+  display:block!important;width:100%!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;font-size:7px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy>.tb-home-xp-label{
+  white-space:nowrap!important;font-size:6px!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:370px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar{grid-template-columns:minmax(0,1fr) 116px!important;max-height:68px!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar>.tb-home-wallet{
+    grid-area:1 / 2 / 2 / 3!important;grid-column:2!important;grid-row:1!important;
+    width:116px!important;min-width:116px!important;max-width:116px!important;
+  }
+}
