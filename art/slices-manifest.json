@@ -1,0 +1,46 @@
+{
+  "status": "WIP cropped atlas slices; not final isolated sprites",
+  "files": [
+    {
+      "path": "art/assets/frames-steel-and-gold-panels.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/frames-ornate-panels.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/frames-medallions-and-bars.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/frames-ornaments-and-bars.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/controls-buttons-and-badges.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/controls-potions-slots-locks.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/map-nodes-paths-upper.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    },
+    {
+      "path": "art/assets/map-panels-paths-lower.png",
+      "format": "PNG",
+      "status": "grouped-slice; background not removed; individual items still need segmentation"
+    }
+  ],
+  "note": "These PNGs are transparent-format outputs from geometric crops, but the original sheet background remains. Do not wire them into runtime as standalone UI elements yet. Four enemy PNG cutouts are already separately production candidates."
+}
