@@ -4911,3 +4911,96 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 
 #tbRpg .tb-create-class-copy{position:relative;padding-left:28px}
 #tbRpg .tb-create-class-emblem{position:absolute;left:0;top:1px;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
+
+
+/* TOWERBOUND · FIRELY MAIN HALL ASSET PASS 2026-12-08 */
+#tbRpg .tb-v2 .tb-map-screen{
+  background-image:linear-gradient(180deg,rgba(4,8,16,.12) 0%,rgba(4,8,16,.28) 36%,rgba(4,8,16,.78) 74%,rgba(4,8,16,.94) 100%),url("assets/ui/main-menu/tb-menu-background.jpg")!important;
+  background-size:cover!important;background-position:center 24%!important;background-repeat:no-repeat!important;
+}
+#tbRpg .tb-v2 .tb-map-screen:before{
+  background:linear-gradient(90deg,rgba(3,6,12,.32),transparent 42%,rgba(3,6,12,.26)),linear-gradient(180deg,rgba(3,6,12,.08),transparent 32%,rgba(3,6,12,.48))!important;
+}
+#tbRpg .tb-v2 .tb-map-top{
+  border:0!important;border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("assets/ui/main-menu/main-panel-frame.png")!important;
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+  box-shadow:none!important;padding:14px 22px!important;
+}
+#tbRpg .tb-v2 .tb-tower-hero{
+  position:relative!important;isolation:isolate!important;
+  border:0!important;border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("assets/ui/main-menu/main-panel-frame.png")!important;
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+  box-shadow:none!important;padding:22px 26px!important;
+}
+#tbRpg .tb-v2 .tb-tower-hero:after{
+  content:"";display:block;position:absolute;left:5%;right:5%;bottom:-8px;height:12px;
+  background:url("assets/ui/main-menu/gold-divider.png") center/100% 100% no-repeat;
+  pointer-events:none;opacity:.92;
+}
+#tbRpg .tb-v2 .tb-tower-hero-copy>span{color:#f2d18a!important;text-shadow:0 2px 4px #000!important}
+#tbRpg .tb-v2 .tb-tower-hero-copy>strong{color:#fff0c8!important;text-shadow:0 3px 8px #000!important}
+#tbRpg .tb-v2 .tb-tower-hero-copy>small{color:#e0d5c2!important;text-shadow:0 2px 4px #000!important}
+#tbRpg .tb-v2 .tb-tower-hero-actions button{
+  border:0!important;border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("assets/ui/main-menu/small-button-frame.png")!important;
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+  box-shadow:none!important;color:#f5e4c2!important;text-shadow:0 2px 4px #000!important;
+}
+#tbRpg .tb-v2 .tb-tower-hero-actions button[data-action="start"]{
+  min-height:70px!important;padding:17px 22px!important;
+  background-image:url("assets/ui/main-menu/start-button-frame.png")!important;
+  color:#fff0c4!important;font:900 12px/1.2 Georgia,serif!important;letter-spacing:.08em!important;
+  text-shadow:0 2px 5px #271506,0 0 8px rgba(255,201,96,.4)!important;
+  filter:drop-shadow(0 5px 9px rgba(0,0,0,.62))!important;
+}
+#tbRpg .tb-v2 .tb-tower-hero-actions button[data-action="start"]:before{
+  content:"";display:block;width:30px;height:26px;margin:0 auto 2px;
+  background:url("assets/ui/main-menu/battle-icon.png") center/contain no-repeat;
+}
+#tbRpg .tb-v2 .tb-tower-hero-actions button:disabled{opacity:.52!important;filter:saturate(.55)!important}
+#tbRpg .tb-v2 .tb-run-difficulty,
+#tbRpg .tb-v2 .tb-map-quick-panel,
+#tbRpg .tb-v2 .tb-seasonal-status,
+#tbRpg .tb-v2 .tb-system-card{
+  border-color:rgba(193,151,82,.48)!important;
+  background-color:rgba(9,12,18,.84)!important;
+  box-shadow:inset 0 1px rgba(255,232,185,.07),0 8px 20px rgba(0,0,0,.28)!important;
+}
+#tbGlobalBottomNav{
+  border:0!important;border-radius:0!important;padding:8px 13px!important;
+  background:transparent url("assets/ui/main-menu/main-panel-frame.png") center/100% 100% no-repeat!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#tbGlobalBottomNav button{
+  border:0!important;border-radius:0!important;min-height:58px!important;
+  background:transparent url("assets/ui/main-menu/small-button-frame.png") center/100% 100% no-repeat!important;
+  box-shadow:none!important;padding:4px 1px!important;
+}
+#tbGlobalBottomNav button>span{
+  display:grid!important;place-items:center!important;width:34px!important;height:32px!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#tbGlobalBottomNav button>span img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  filter:drop-shadow(0 2px 3px #000)!important;
+}
+#tbGlobalBottomNav button>small{
+  color:#f2dfbd!important;text-shadow:0 2px 4px #000!important;
+  font:800 clamp(6px,1.6vw,8px)/1.08 Georgia,serif!important;
+}
+#tbGlobalBottomNav button.active{
+  background-image:url("assets/ui/main-menu/start-button-frame.png")!important;
+  filter:drop-shadow(0 0 5px rgba(228,177,89,.55))!important;
+}
+@media(max-width:520px){
+  #tbRpg .tb-v2 .tb-map-top{padding:12px 18px!important}
+  #tbRpg .tb-v2 .tb-tower-hero{padding:19px 21px!important}
+  #tbRpg .tb-v2 .tb-tower-hero-actions button[data-action="start"]{min-height:68px!important}
+  #tbGlobalBottomNav{padding:7px 10px!important}
+  #tbGlobalBottomNav button>span{width:29px!important;height:28px!important}
+}
