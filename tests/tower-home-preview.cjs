@@ -232,6 +232,8 @@ async function capture(browser,name,viewport){
     startButton:rect(root?.querySelector('.tb-home-start-button')),
     floorCardBackground:getComputedStyle(root?.querySelector('.tb-home-floor-card')||document.body).backgroundImage,
     startButtonBackground:getComputedStyle(root?.querySelector('.tb-home-start-button')||document.body).backgroundImage,
+    startButtonLabel:root?.querySelector('.tb-home-start-button b')?.textContent?.trim()||'',
+    startButtonLabelStyle:getComputedStyle(root?.querySelector('.tb-home-start-button b')||document.body).color,
     prestartBackground:getComputedStyle(root?.querySelector('.tb-home-prestart')||document.body).backgroundImage,
     resetBackground:getComputedStyle(root?.querySelector('.tb-home-reset-button')||document.body).backgroundImage,
     difficulty:rect(root?.querySelector('.tb-home-difficulty')),
@@ -247,9 +249,11 @@ async function capture(browser,name,viewport){
   assert.ok(sceneRatio>=1.72&&sceneRatio<=1.84,'The hero scene uses a wide reference-like aspect ratio: '+JSON.stringify({scene:layout.scene,sceneRatio}));
   assert.ok(layout.floorCard&&layout.startButton,'Floor plaque and start button are visible over the scene');
   assert.ok(layout.floorCard.width>=98&&layout.floorCard.height>=96,'Floor plaque has reference-scale dimensions: '+JSON.stringify(layout.floorCard));
-  assert.ok(layout.startButton.width>=layout.scene.width*.78&&layout.startButton.height>=54,'Start control is a broad, prominent scene button: '+JSON.stringify(layout.startButton));
+  assert.ok(layout.startButton.width>=layout.scene.width*.72&&layout.startButton.width<=layout.scene.width*.8+1&&layout.startButton.height>=(viewport.width<370?54:58),'Start control matches the reference-scale gold plate: '+JSON.stringify({button:layout.startButton,scene:layout.scene}));
   assert.ok(layout.floorCardBackground.includes('main-panel-frame.png'),'Floor plaque uses the existing ornamental metal frame: '+layout.floorCardBackground);
   assert.ok(layout.startButtonBackground.includes('start-button-frame.png'),'Start control uses the existing ornate gold frame: '+layout.startButtonBackground);
+  assert.ok(layout.startButtonBackground.includes('radial-gradient'),'Start control has the luminous gold center from the reference: '+layout.startButtonBackground);
+  assert.ok(layout.startButtonLabel.length>0&&layout.startButtonLabelStyle!=='rgb(255, 255, 255)','Start control keeps a clearly styled label');
   assert.ok(layout.floorCard.bottom<=layout.startButton.top-7,'Floor plaque has a clear 7px visual gap above the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
   assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
   assert.equal(layout.quickCards.length,3,'Three quick-access cards are measured');
