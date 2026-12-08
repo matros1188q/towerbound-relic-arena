@@ -175,6 +175,14 @@ async function capture(browser,name,viewport){
   assert.ok(hierarchy.prestart&&hierarchy.prestart.top>=hierarchy.scene.bottom-2,'Pre-start panel follows the scene without overlap');
   assert.ok(hierarchy.quick&&hierarchy.quick.top>=hierarchy.prestart.bottom-2,'Quick actions follow pre-start panel without overlap');
   assert.equal(hierarchy.quickCount,3,'Three quick-access tiles are present');
+  assert.equal(layout.quickCards.length,3,'Three quick-access cards are measured');
+  for(const [idx,card] of layout.quickCards.entries()){
+    assert.ok(card.rect.height>=(viewport.width<370?61:65),'Quick card height is large enough: '+JSON.stringify({idx,card}));
+    assert.ok(card.icon&&card.icon.width>=(viewport.width<370?21:23),'Quick card icon medallion is visible: '+JSON.stringify({idx,card}));
+    assert.ok(card.title&&card.title.fontSize>=7.1,'Quick card heading is readable: '+JSON.stringify({idx,card}));
+    assert.ok(card.status&&card.status.fontSize>=5.6,'Quick card status is readable: '+JSON.stringify({idx,card}));
+    assert.ok(card.title.scrollWidth<=card.title.clientWidth+1,'Quick card heading is not clipped: '+JSON.stringify({idx,card}));
+  }
   assert.ok(hierarchy.nav&&hierarchy.nav.width>0,'Bottom navigation is visible');
   assert.equal(hierarchy.horizontalOverflow,false,'No horizontal viewport overflow: '+JSON.stringify(hierarchy));
 
@@ -185,6 +193,16 @@ async function capture(browser,name,viewport){
     topbar:rect(root?.querySelector('.tb-home-topbar')),brand:rect(root?.querySelector('.tb-home-brand')),
     stats:rect(root?.querySelector('.tb-home-hero-stats')),scene:rect(root?.querySelector('.tb-home-scene')),
     prestart:rect(root?.querySelector('.tb-home-prestart')),quick:rect(root?.querySelector('.tb-home-quick-actions')),
+    quickCards:[...(root?.querySelectorAll('.tb-home-quick-actions>button')||[])].map(el=>{
+      const r=el.getBoundingClientRect(),icon=el.querySelector('i')?.getBoundingClientRect(),
+        title=el.querySelector('b')?.getBoundingClientRect(),status=el.querySelector('small')?.getBoundingClientRect(),
+        titleStyle=el.querySelector('b')?getComputedStyle(el.querySelector('b')):null,
+        statusStyle=el.querySelector('small')?getComputedStyle(el.querySelector('small')):null;
+      return{rect:{left:r.left,right:r.right,width:r.width,height:r.height},
+        icon:icon?{width:icon.width,height:icon.height}:null,
+        title:title?{width:title.width,height:title.height,fontSize:parseFloat(titleStyle.fontSize),scrollWidth:el.querySelector('b').scrollWidth,clientWidth:el.querySelector('b').clientWidth}:null,
+        status:status?{width:status.width,height:status.height,fontSize:parseFloat(statusStyle.fontSize),scrollWidth:el.querySelector('small').scrollWidth,clientWidth:el.querySelector('small').clientWidth}:null};
+    }),
     sceneLoaded:(()=>{const img=root?.querySelector('.tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;})(),
     sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||'',
     floorCard:rect(root?.querySelector('.tb-home-floor-card')),
