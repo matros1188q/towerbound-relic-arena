@@ -2,8 +2,8 @@
   "title": "TowerBound art staging catalog",
   "branch": "art-overhaul/aaa-premium-dark-fantasy",
   "sourceGenerations": 52,
-  "assetFiles": 190,
-  "pngFiles": 163,
+  "assetFiles": 201,
+  "pngFiles": 174,
   "jpgFiles": 27,
   "runtimeIntegrated": false,
   "assets": [
@@ -1004,16 +1004,82 @@
       "gitBlobSha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
       "status": "runtime-integrated",
       "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-flourish-left.png",
+      "gitBlobSha": "fba70af81ac085ce4f432150c4e85a3ca95758e6",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-scroll-bar.png",
+      "gitBlobSha": "935a507f8948a8096d4f420eff46193056de5c67",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-cylinder-left.png",
+      "gitBlobSha": "897d99c6ba2f25e63fc85ad1d559ce8563937784",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-divider-chain.png",
+      "gitBlobSha": "9acb3cb5b9748472a37bc0f0c5089cf3f9f38863",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-left.png",
+      "gitBlobSha": "3516972b61fd4e90cb791c9852be0694d96dd600",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-right.png",
+      "gitBlobSha": "7b5356fe539682c9ef9b1b5f8be68dc7a77c58bd",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-curved-path.png",
+      "gitBlobSha": "71f77ed1a1d5aed20490f46aedf10d20cb5755c4",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-road-glow.png",
+      "gitBlobSha": "e6679605ca2f0d4e200f3421c5fba8bb6ef749c0",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-oval.png",
+      "gitBlobSha": "cabf005df622c92b3a6e2adf3eedb48ff463cf7a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-chevron-up.png",
+      "gitBlobSha": "ac93dc4a6f09b2c614f135098d03992f77a74c6a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-lock-closed.png",
+      "gitBlobSha": "a45ab06504cf5e2a9c56a7c27c3755ecb3b87b5a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
     }
   ],
   "atlasPass": {
     "manifest": "art/ui-atlas-manifest.json",
     "newAssets": 42,
-    "transparentPng": 42,
+    "transparentPng": 53,
     "opaqueJpg": 6,
     "runtimeStylesheet": "art-ui-atlas.css",
     "serviceWorkerCache": "towerbound-v1092",
-    "totalAssets": 48,
+    "totalAssets": 59,
     "equipmentAssets": 6
   }
 }

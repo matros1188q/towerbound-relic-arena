@@ -30,12 +30,12 @@
     }
   ],
   "summary": {
-    "total": 48,
-    "transparentPng": 42,
+    "total": 59,
+    "transparentPng": 53,
     "opaqueJpg": 6,
-    "frames": 8,
-    "controls": 21,
-    "map": 7,
+    "frames": 14,
+    "controls": 23,
+    "map": 10,
     "cardIllustrations": 6,
     "equipment": 6
   },
@@ -518,6 +518,116 @@
       "width": 93,
       "height": 141,
       "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-flourish-left.png",
+      "gitBlobSha": "fba70af81ac085ce4f432150c4e85a3ca95758e6",
+      "category": "frame",
+      "alpha": true,
+      "width": 126,
+      "height": 87,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-scroll-bar.png",
+      "gitBlobSha": "935a507f8948a8096d4f420eff46193056de5c67",
+      "category": "frame",
+      "alpha": true,
+      "width": 234,
+      "height": 51,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-cylinder-left.png",
+      "gitBlobSha": "897d99c6ba2f25e63fc85ad1d559ce8563937784",
+      "category": "frame",
+      "alpha": true,
+      "width": 177,
+      "height": 54,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-divider-chain.png",
+      "gitBlobSha": "9acb3cb5b9748472a37bc0f0c5089cf3f9f38863",
+      "category": "frame",
+      "alpha": true,
+      "width": 156,
+      "height": 45,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-left.png",
+      "gitBlobSha": "3516972b61fd4e90cb791c9852be0694d96dd600",
+      "category": "frame",
+      "alpha": true,
+      "width": 114,
+      "height": 60,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-right.png",
+      "gitBlobSha": "7b5356fe539682c9ef9b1b5f8be68dc7a77c58bd",
+      "category": "frame",
+      "alpha": true,
+      "width": 117,
+      "height": 60,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/map/map-curved-path.png",
+      "gitBlobSha": "71f77ed1a1d5aed20490f46aedf10d20cb5755c4",
+      "category": "map",
+      "alpha": true,
+      "width": 144,
+      "height": 138,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/map/map-road-glow.png",
+      "gitBlobSha": "e6679605ca2f0d4e200f3421c5fba8bb6ef749c0",
+      "category": "map",
+      "alpha": true,
+      "width": 312,
+      "height": 96,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-oval.png",
+      "gitBlobSha": "cabf005df622c92b3a6e2adf3eedb48ff463cf7a",
+      "category": "map",
+      "alpha": true,
+      "width": 144,
+      "height": 78,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-chevron-up.png",
+      "gitBlobSha": "ac93dc4a6f09b2c614f135098d03992f77a74c6a",
+      "category": "control",
+      "alpha": true,
+      "width": 81,
+      "height": 69,
+      "status": "runtime-ready-css-utility",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-lock-closed.png",
+      "gitBlobSha": "a45ab06504cf5e2a9c56a7c27c3755ecb3b87b5a",
+      "category": "control",
+      "alpha": true,
+      "width": 78,
+      "height": 69,
+      "status": "runtime-ready-css-utility",
       "verifiedInAdobe": true
     }
   ],

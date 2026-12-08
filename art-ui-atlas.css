@@ -82,3 +82,17 @@
 #tbRpg .tb-atlas-equipment-potion-red{background:url("./art/assets/equipment/equipment-potion-red.png") center/contain no-repeat}
 #tbRpg .tb-atlas-equipment-potion-green{background:url("./art/assets/equipment/equipment-potion-green.png") center/contain no-repeat}
 #tbRpg .new-enemy-status-icon{object-fit:contain;object-position:center}
+
+/* Extra isolated Adobe frame, map and control details. */
+#tbRpg .tb-atlas-frame-flourish-left{background:url("./art/assets/ui/frames/frame-flourish-left.png") center/contain no-repeat}
+#tbRpg .tb-atlas-frame-scroll-bar{background:url("./art/assets/ui/frames/frame-scroll-bar.png") center/100% 100% no-repeat}
+#tbRpg .tb-atlas-frame-cylinder-left{background:url("./art/assets/ui/frames/frame-cylinder-left.png") center/100% 100% no-repeat}
+#tbRpg .tb-atlas-frame-divider-chain{background:url("./art/assets/ui/frames/frame-divider-chain.png") center/100% 100% no-repeat}
+#tbRpg .tb-atlas-frame-curl-left{background:url("./art/assets/ui/frames/frame-curl-left.png") center/contain no-repeat}
+#tbRpg .tb-atlas-frame-curl-right{background:url("./art/assets/ui/frames/frame-curl-right.png") center/contain no-repeat}
+#tbRpg .tb-atlas-map-curved-path{background:url("./art/assets/ui/map/map-curved-path.png") center/contain no-repeat}
+#tbRpg .tb-atlas-map-road-glow{background:url("./art/assets/ui/map/map-road-glow.png") center/100% 100% no-repeat}
+#tbRpg .tb-atlas-map-node-oval{background:url("./art/assets/ui/map/map-node-oval.png") center/contain no-repeat}
+#tbRpg .tb-atlas-control-chevron-up{background:url("./art/assets/ui/controls/control-chevron-up.png") center/contain no-repeat}
+#tbRpg .tb-atlas-control-lock-closed{background:url("./art/assets/ui/controls/control-lock-closed.png") center/contain no-repeat}
+#tbRpg .tb-expedition-node.is-passage{background-image:linear-gradient(180deg,rgba(6,12,17,.12),rgba(6,12,17,.38)),url("./art/assets/ui/map/map-node-oval.png")!important;background-size:100% 100%,contain!important}

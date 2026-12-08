@@ -3,8 +3,8 @@
   "status": "staging; not wired into runtime",
   "summary": {
     "sourceGenerations": 52,
-    "assetFiles": 190,
-    "pngFiles": 163,
+    "assetFiles": 201,
+    "pngFiles": 174,
     "jpgFiles": 27
   },
   "notes": [
@@ -596,6 +596,72 @@
       "path": "art/assets/equipment/equipment-potion-green.png",
       "type": "transparent equipment cutout",
       "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-flourish-left.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-scroll-bar.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-cylinder-left.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-divider-chain.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-left.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-right.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-curved-path.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-road-glow.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-oval.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-chevron-up.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-lock-closed.png",
+      "type": "transparent atlas cutout",
+      "integration_status": "runtime-ready-css-utility",
       "alpha": true
     }
   ]
