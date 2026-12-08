@@ -1146,3 +1146,26 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row b{font-size:clamp(8px,2.5vw,11px)!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row small{font-size:6px!important}
 }
+
+/* Pass 20 — restore the reference scene balance: open tower view, compact floor plaque */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{
+    overflow:hidden!important;border:1px solid rgba(198,158,91,.76)!important;
+    box-shadow:0 7px 20px #000b,inset 0 0 24px #0009!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art{
+    object-position:47% 48%!important;object-fit:cover!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+    width:clamp(98px,28%,124px)!important;min-height:110px!important;
+    gap:2px!important;padding:8px 6px 7px!important;
+    background:linear-gradient(155deg,rgba(12,13,16,.91),rgba(7,9,12,.84))!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card>b{font-size:14px!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card>strong{font-size:clamp(31px,8vw,40px)!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card>i{font-size:5.5px!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button{
+    width:min(74%,300px)!important;min-height:62px!important;bottom:8px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-cross{font-size:26px!important}
+}
