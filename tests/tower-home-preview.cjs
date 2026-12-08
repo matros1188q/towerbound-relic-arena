@@ -188,13 +188,19 @@ async function capture(browser,name,viewport){
     sceneLoaded:(()=>{const img=root?.querySelector('.tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;})(),
     sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||'',
     floorCard:rect(root?.querySelector('.tb-home-floor-card')),
-    startButton:rect(root?.querySelector('.tb-home-start-button'))};
+    startButton:rect(root?.querySelector('.tb-home-start-button')),
+    floorCardBackground:getComputedStyle(root?.querySelector('.tb-home-floor-card')||document.body).backgroundImage,
+    startButtonBackground:getComputedStyle(root?.querySelector('.tb-home-start-button')||document.body).backgroundImage};
   });
   assert.ok(layout.sceneLoaded,'Firefly scene loaded');
   assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly-wide.jpg'),'The expanded Adobe Firefly hero background is used: '+layout.sceneSource);
   const sceneRatio=layout.scene.width/layout.scene.height;
   assert.ok(sceneRatio>=1.72&&sceneRatio<=1.84,'The hero scene uses a wide reference-like aspect ratio: '+JSON.stringify({scene:layout.scene,sceneRatio}));
   assert.ok(layout.floorCard&&layout.startButton,'Floor plaque and start button are visible over the scene');
+  assert.ok(layout.floorCard.width>=98&&layout.floorCard.height>=96,'Floor plaque has reference-scale dimensions: '+JSON.stringify(layout.floorCard));
+  assert.ok(layout.startButton.width>=layout.scene.width*.78&&layout.startButton.height>=54,'Start control is a broad, prominent scene button: '+JSON.stringify(layout.startButton));
+  assert.ok(layout.floorCardBackground.includes('main-panel-frame.png'),'Floor plaque uses the existing ornamental metal frame: '+layout.floorCardBackground);
+  assert.ok(layout.startButtonBackground.includes('start-button-frame.png'),'Start control uses the existing ornate gold frame: '+layout.startButtonBackground);
   assert.ok(layout.floorCard.bottom<=layout.startButton.top+2,'Floor plaque does not overlap the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
   assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
