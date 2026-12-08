@@ -2089,3 +2089,11 @@ body>#tbGlobalBottomNav button.active{
     font-size:5.9px!important;letter-spacing:-.025em!important;
   }
 }
+
+
+/* Pass 39 — keep the community tab label readable on narrow phones */
+@media(max-width:370px){
+  body>#tbGlobalBottomNav button[data-nav-tab="community"]>small{
+    font-size:6.1px!important;letter-spacing:-.055em!important;
+  }
+}
