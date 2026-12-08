@@ -1833,7 +1833,7 @@ function beginStage(){
 
  const heroFullBody={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
  const heroPortraits={assassin:"hero-assassin.png",bishop:"hero-bishop.png",dragonkin:"hero-dragonkin.png",destroyer:"hero-destroyer.png",elemental:"hero-elemental-lord.png",shaman:"hero-shaman.png",duelist:"hero-duelist.png"};
- function portrait(id){return "./art/assets/"+(heroPortraits[id]||heroPortraits.assassin);}
+ function portrait(id){return id==="assassin"?"./assets/ui/main-menu/hero-assassin-avatar.jpg":"./art/assets/"+(heroPortraits[id]||heroPortraits.assassin);}
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function enemyPortrait(target){
   const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
