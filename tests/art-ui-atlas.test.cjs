@@ -42,7 +42,7 @@ for(const [id,file] of Object.entries(mapped)){
  assert.ok(fs.existsSync(path.join(root,'art/assets/cards',file)),'Missing mapped card art: '+file);
 }
 assert.ok(html.includes('./art-ui-atlas.css?v=1'),'Atlas stylesheet is not loaded');
-assert.ok(/const CACHE = 'towerbound-v1092'/.test(sw),'PWA cache key was not advanced');
+assert.ok(/const CACHE = 'towerbound-v1093'/.test(sw),'PWA cache key was not advanced');
 assert.ok(css.includes('tb-create-path-card')&&css.includes('tb-map-node'),'Primary UI atlas integration hooks missing');
 for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment mapping missing: '+file);
 for(const file of ['status-poison.png','status-bleed.png','status-fire.png','status-weakness.png','status-vulnerability.png','status-armor.png']){
