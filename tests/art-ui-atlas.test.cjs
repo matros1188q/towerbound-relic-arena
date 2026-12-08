@@ -37,7 +37,7 @@ for(const asset of manifest.assets){
  if(asset.category==='control'||asset.category==='frame'||asset.category==='map')assert.ok(css.includes(url),'Runtime CSS bridge missing: '+asset.path);
 }
 for(const [id,file] of Object.entries(mapped)){
- assert.ok(runtime.includes(id+':"'+file+'"'),'Missing specific card-art mapping: '+id);
+ assert.ok(runtime.includes('"'+id+'":"'+file+'"'),'Missing specific card-art mapping: '+id);
  assert.ok(fs.existsSync(path.join(root,'art/assets/cards',file)),'Missing mapped card art: '+file);
 }
 assert.ok(html.includes('./art-ui-atlas.css?v=1'),'Atlas stylesheet is not loaded');
