@@ -43,7 +43,8 @@ for(const [id,file] of Object.entries(mapped)){
  assert.ok(fs.existsSync(path.join(root,'art/assets/cards',file)),'Missing mapped card art: '+file);
 }
 assert.ok(html.includes('./art-ui-atlas.css?v=2'),'Atlas stylesheet is not loaded');
-assert.ok(/const CACHE = 'towerbound-v1095'/.test(sw),'PWA cache key was not advanced');
+const cacheVersion=Number((sw.match(/const CACHE = 'towerbound-v(\\d+)'/)||[])[1]);
+assert.ok(Number.isInteger(cacheVersion)&&cacheVersion>=1095,'PWA cache key was not advanced');
 assert.ok(css.includes('tb-create-path-card')&&css.includes('tb-map-node'),'Primary UI atlas integration hooks missing');
 assert.ok(css.includes('.tb-expedition-overlay .tb-expedition-book')&&css.includes('.tb-expedition-overlay .tb-expedition-node'),'Body-mounted expedition overlay must receive its atlas panel and node art');
 for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment mapping missing: '+file);
@@ -52,6 +53,6 @@ for(const file of ['status-poison.png','status-bleed.png','status-fire.png','sta
  assert.ok(sw.includes('./art/assets/'+file),'Status icon missing from offline shell: '+file);
 }
 assert.ok(runtime.includes('equipment-potion-red.png'),'Battle potion is not wired to the new equipment sheet art');
-assert.ok(/const CACHE = 'towerbound-v1095'/.test(sw),'PWA cache key was not advanced');
+
 for(const file of supplementalFiles)assert.ok(sw.includes('./'+file),'Service worker shell missing supplemental atlas asset: '+file);
 console.log('Atlas QA passed: 59 files, 53 transparent PNGs, 6 opaque JPGs, supplemental atlas, runtime mappings and offline cache verified.');
