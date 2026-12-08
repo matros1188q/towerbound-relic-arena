@@ -136,7 +136,7 @@ async function capture(browser,name,viewport){
   });
   assert.ok(headerMetrics.profile&&headerMetrics.wallet,'Header profile and wallet must both render');
   assert.ok(Math.abs(headerMetrics.profile.top-headerMetrics.wallet.top)<=8,'Profile and currency wallet share the same horizontal row: '+JSON.stringify(headerMetrics));
-  assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+12,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
+  assert.ok(Math.abs(((headerMetrics.wallet.top+headerMetrics.wallet.bottom)/2)-((headerMetrics.profile.top+headerMetrics.profile.bottom)/2))<=2,'Wallet is vertically centered with the profile in the same header row: '+JSON.stringify(headerMetrics));
   assert.ok(headerMetrics.wallet.width>=158,'Currency wallet has enough horizontal room: '+JSON.stringify(headerMetrics));
   assert.equal(headerMetrics.walletCurrencies.length,2,'Two currency counters are visible');
   for(const [index,currency] of headerMetrics.walletCurrencies.entries()){
