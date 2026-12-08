@@ -1822,3 +1822,12 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button b{font-size:14px!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button small{font-size:6.5px!important}
 }
+
+
+/* Pass 34 — separate the floor plaque from the start plate */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{top:3%!important}
+}
+@media(max-width:370px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{top:3%!important}
+}
