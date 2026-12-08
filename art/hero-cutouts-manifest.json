@@ -1,0 +1,62 @@
+{
+  "status": "first processed character pack",
+  "assets": [
+    {
+      "path": "art/assets/hero-assassin.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-bishop.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-dragonkin.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-destroyer.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-elemental-lord.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-duelist.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    },
+    {
+      "path": "art/assets/hero-shaman.png",
+      "format": "PNG",
+      "background": "removed",
+      "source": "matching full-resolution Firefly hero portrait",
+      "dimensions": "600x342 source/output",
+      "alpha": "transparent"
+    }
+  ],
+  "note": "These are initial transparent hero cutouts. Verify crop and fit in each target UI slot before runtime integration."
+}
