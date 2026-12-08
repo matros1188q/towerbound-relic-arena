@@ -1,6 +1,6 @@
 {
   "source": "Firefly UI atlas (asset index 49)",
-  "note": "Only steel single frame is isolated and visually inspected as a standalone sprite. Other crops are preserved as transparent references and must not be integrated as single UI elements without further segmentation.",
+  "note": "Only steel single frame is isolated and visually inspected as a standalone sprite. Other crops are transparent references and must not be integrated as single UI elements without further segmentation.",
   "assets": [
     {
       "name": "ui-frame-steel-single",
