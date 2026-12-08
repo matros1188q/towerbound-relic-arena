@@ -132,6 +132,24 @@ async function capture(browser,name,viewport){
   assert.ok(Math.abs(headerMetrics.profile.top-headerMetrics.wallet.top)<=8,'Profile and currency wallet share the same horizontal row: '+JSON.stringify(headerMetrics));
   assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+12,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
 
+  const hierarchy=await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
+   const rect=selector=>{const el=root?.querySelector(selector),r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+   return{brand:rect('.tb-home-brand'),stats:rect('.tb-home-hero-stats'),scene:rect('.tb-home-scene'),
+    prestart:rect('.tb-home-prestart'),quick:rect('.tb-home-quick-actions'),
+    nav:(()=>{const r=document.querySelector('body>#tbGlobalBottomNav')?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})(),
+    quickCount:root?.querySelectorAll('.tb-home-quick-actions>button').length||0,
+    horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth+1};
+  });
+  assert.ok(hierarchy.brand&&hierarchy.brand.height>0,'Reference brand title is visible');
+  assert.ok(hierarchy.stats&&hierarchy.stats.top>=hierarchy.brand.bottom-2,'Hero stats follow the brand without overlap');
+  assert.ok(hierarchy.scene&&hierarchy.scene.top>=hierarchy.stats.bottom-2,'Tower scene follows hero stats without overlap');
+  assert.ok(hierarchy.prestart&&hierarchy.prestart.top>=hierarchy.scene.bottom-2,'Pre-start panel follows the scene without overlap');
+  assert.ok(hierarchy.quick&&hierarchy.quick.top>=hierarchy.prestart.bottom-2,'Quick actions follow pre-start panel without overlap');
+  assert.equal(hierarchy.quickCount,3,'Three quick-access tiles are present');
+  assert.ok(hierarchy.nav&&hierarchy.nav.width>0,'Bottom navigation is visible');
+  assert.equal(hierarchy.horizontalOverflow,false,'No horizontal viewport overflow: '+JSON.stringify(hierarchy));
+
   const layout=await page.evaluate(()=>{
    const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
    const rect=el=>{const r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
@@ -173,6 +191,7 @@ async function capture(browser,name,viewport){
  const browser=await chromium.launch({headless:true});
  try{
   await capture(browser,'mobile',{width:390,height:844});
+  await capture(browser,'narrow',{width:360,height:800});
   process.stdout.write('TOWER HOME SCREENSHOTS READY\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
  finally{await browser.close();server.close();}
