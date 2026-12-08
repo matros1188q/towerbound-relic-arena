@@ -104,6 +104,8 @@ const SHELL = [
   './assets/ui/main-menu/tb-menu-background.jpg',
   './assets/ui/main-menu/tower-assassin-panorama.jpg',
   './assets/ui/main-menu/tower-assassin-firefly.jpg',
+  './assets/ui/main-menu/hero-assassin-avatar.jpg',
+  './assets/ui/main-menu/tower-assassin-home-firefly-wide.jpg',
   './assets/ui/main-menu/map-icon.png',
   './assets/ui/main-menu/hero-icon.png',
   './assets/ui/main-menu/progress-icon.png',
