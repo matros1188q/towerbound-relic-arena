@@ -97,7 +97,7 @@
   xp_50:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_09_elixir.png",
   xp_100:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_10_rainbow_elixir.png",
   heal_10:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_01_small_healing_potion.png",
-  heal_25:"./art/assets/equipment/equipment-potion-red.png",
+  heal_25:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
   heal_35:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_03_large_healing_potion.png",
   heal_50:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
   healing_potion:"./art/assets/equipment/equipment-potion-red.png",
