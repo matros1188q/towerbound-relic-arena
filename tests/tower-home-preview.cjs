@@ -228,6 +228,8 @@ async function capture(browser,name,viewport){
     }),
     sceneLoaded:(()=>{const img=root?.querySelector('.tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;})(),
     sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||'',
+    avatarSources:[root?.querySelector('.tb-home-avatar img')?.getAttribute('src')||'',root?.querySelector('.tb-home-hero-medallion img')?.getAttribute('src')||''],
+    avatarLoaded:[...(root?.querySelectorAll('.tb-home-avatar img,.tb-home-hero-medallion img')||[])].every(img=>img.complete&&img.naturalWidth>=500),
     floorCard:rect(root?.querySelector('.tb-home-floor-card')),
     startButton:rect(root?.querySelector('.tb-home-start-button')),
     floorCardBackground:getComputedStyle(root?.querySelector('.tb-home-floor-card')||document.body).backgroundImage,
@@ -244,6 +246,9 @@ async function capture(browser,name,viewport){
     prestartActionButtons:[...(root?.querySelectorAll('.tb-home-prestart-actions>button')||[])].map(el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,height:r.height}})};
   });
   assert.ok(layout.sceneLoaded,'Firefly scene loaded');
+  assert.ok(layout.avatarLoaded,'Both Assassin profile portraits load at full resolution');
+  assert.equal(layout.avatarSources.length,2,'Profile and stat medallion use two portrait instances');
+  assert.ok(layout.avatarSources.every(src=>src.includes('hero-assassin-avatar.jpg')),'Both Assassin portrait positions use the dedicated Adobe Firefly headshot: '+JSON.stringify(layout.avatarSources));
   assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly-wide.jpg'),'The expanded Adobe Firefly hero background is used: '+layout.sceneSource);
   const sceneRatio=layout.scene.width/layout.scene.height;
   assert.ok(sceneRatio>=1.72&&sceneRatio<=1.84,'The hero scene uses a wide reference-like aspect ratio: '+JSON.stringify({scene:layout.scene,sceneRatio}));
