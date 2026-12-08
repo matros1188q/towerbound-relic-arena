@@ -110,12 +110,26 @@ async function prepareCharacter(page){
 }
 async function capture(browser,name,viewport){
  const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,isMobile:viewport.width<500,hasTouch:viewport.width<500,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block'});
- const page=await context.newPage(),errors=[];
+ const page=await context.newPage(),errors=[],localHttpErrors=[];
  page.on('pageerror',error=>errors.push(error.message));
+ page.on('response',response=>{
+  if(response.url().startsWith(global.__previewUrl)&&response.status()>=400){
+   localHttpErrors.push({status:response.status(),url:response.url()});
+  }
+ });
  try{
   await installQaAuth(page);
   await prepareCharacter(page);
   await page.waitForTimeout(500);
+  const assetAudit=await page.evaluate(()=>{
+   const elements=[...document.querySelectorAll('#tbRpg .tb-v2[data-screen="map"] img,body>#tbGlobalBottomNav img')];
+   return elements.filter(img=>{
+    const r=img.getBoundingClientRect(),visible=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+    return visible&&(!img.complete||img.naturalWidth<=0);
+   }).map(img=>({src:img.currentSrc||img.src,alt:img.alt}));
+  });
+  assert.deepEqual(assetAudit,[],'Every visible home-screen and navigation image loads');
+  
   const rootBox=await page.locator('#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar').boundingBox();
   assert.ok(rootBox&&rootBox.width>0&&rootBox.height>0,'Hero masthead is visible');
   const headerMetrics=await page.evaluate(()=>{
@@ -274,6 +288,8 @@ async function capture(browser,name,viewport){
   const bottomFile=path.join(root,'artifacts','tower-home-screen-'+name+'-bottom-'+viewport.width+'x'+viewport.height+'.png');
   await page.screenshot({path:bottomFile,fullPage:false,animations:'disabled',timeout:30000});
   assert.deepEqual(errors,[],'No uncaught page errors');
+  assert.deepEqual(localHttpErrors,[],'No local stylesheet, script or image requests return HTTP errors: '+JSON.stringify(localHttpErrors));
+
   process.stdout.write('LAYOUT '+JSON.stringify({top:layout,bottom:bottomLayout})+'\n');
   process.stdout.write('CAPTURED '+topFile+' and '+bottomFile+'\n');
   await context.close();
