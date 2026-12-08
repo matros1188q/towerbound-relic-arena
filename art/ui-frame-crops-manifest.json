@@ -1,0 +1,62 @@
+{
+  "source": "art/source/frames-atlas-latest.jpg",
+  "description": "Eight individually cropped UI frame and medallion references. JPEG renditions; retain as art direction until scale-nine slicing and responsive tests are completed.",
+  "assets": [
+    {
+      "name": "panel-steel-wide",
+      "path": "art/assets/panel-steel-wide.jpg",
+      "sha": "623ace7122565729dfbf5dceba1f4d8759200696",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "panel-steel-double",
+      "path": "art/assets/panel-steel-double.jpg",
+      "sha": "d06221d319b3c0b46ca1476135370a7a758920dd",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "panel-bronze-wide",
+      "path": "art/assets/panel-bronze-wide.jpg",
+      "sha": "62bf225608daa69f54e53c432068bf849b01d099",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "panel-iron-wide",
+      "path": "art/assets/panel-iron-wide.jpg",
+      "sha": "69e9ab1b81ef16165c304b7006cbae30e5ddc2cb",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "panel-ornate-left",
+      "path": "art/assets/panel-ornate-left.jpg",
+      "sha": "5ce9fe6fe58dee2bb95f1955faa10f0e0e5f1a72",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "panel-ornate-right",
+      "path": "art/assets/panel-ornate-right.jpg",
+      "sha": "69c38f2b5a82bba0592bfca1ce0237f1a37bc299",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "medallion-round",
+      "path": "art/assets/medallion-round.jpg",
+      "sha": "98493852ce76437403e1eaeba54649af3b44af6d",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    },
+    {
+      "name": "medallion-octagon",
+      "path": "art/assets/medallion-octagon.jpg",
+      "sha": "23cc7b5c14688da4ea9e82f7ab47eec5e1a5cf78",
+      "format": "jpeg",
+      "status": "cropped-ui-reference"
+    }
+  ]
+}

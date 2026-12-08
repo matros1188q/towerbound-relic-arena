@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "name": "executioner-knight",
+      "path": "art/assets/boss-executioner-knight-cutout.png",
+      "sha": "459ded31459c50722e991f9d7be2f7df2036d437",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "abyssal-wyrm",
+      "path": "art/assets/boss-abyssal-wyrm-cutout.png",
+      "sha": "3299b54f3beaebae746c4d84844711059111cc1f",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "plague-hierophant",
+      "path": "art/assets/boss-plague-hierophant-cutout.png",
+      "sha": "bfb3d8a4868ceac527432904438015617ab47701",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "frostbound-sentinel",
+      "path": "art/assets/boss-frostbound-sentinel-cutout.png",
+      "sha": "6e7521e0280a342979576cb7128743b23ec0d282",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

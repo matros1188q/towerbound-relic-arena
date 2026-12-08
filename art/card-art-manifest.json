@@ -1,0 +1,48 @@
+{
+  "source": "art/source/card-art-sheet.jpg",
+  "description": "Six individually cropped card illustrations. Preview payloads are JPEG renditions; source sheet retained unchanged.",
+  "assets": [
+    {
+      "name": "card-art-01",
+      "path": "art/assets/card-art-01.jpg",
+      "sha": "b5b27f2d24a240be1f1fb0de78cf4e9a3b8050dc",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    },
+    {
+      "name": "card-art-02",
+      "path": "art/assets/card-art-02.jpg",
+      "sha": "a626abaaa5843c9c96c617eea3177e73172e60c6",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    },
+    {
+      "name": "card-art-03",
+      "path": "art/assets/card-art-03.jpg",
+      "sha": "570eaca58041226963a4f81b2284ce409fc68e71",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    },
+    {
+      "name": "card-art-04",
+      "path": "art/assets/card-art-04.jpg",
+      "sha": "c47772a9279ec9f4e287cb28da672bb687e3d120",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    },
+    {
+      "name": "card-art-05",
+      "path": "art/assets/card-art-05.jpg",
+      "sha": "5cc336c3addf6149ac7355156eb6d6d5a753e625",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    },
+    {
+      "name": "card-art-06",
+      "path": "art/assets/card-art-06.jpg",
+      "sha": "c6bf96ddcf75221071b7363137b2291258db6228",
+      "format": "jpeg",
+      "status": "cropped-card-art-reference"
+    }
+  ]
+}

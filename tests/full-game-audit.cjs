@@ -112,8 +112,9 @@ assert.ok(fs.existsSync(crimsonRegent),'Crimson Regent has a dedicated PNG boss 
 assert.ok(fs.statSync(crimsonRegent).size>1024,'Crimson Regent portrait is not an empty placeholder');
 // Native PWA phase-2 release checks: dedicated class/boss art, fixed tab navigation and origin-safe Supabase auth.
 const uiSource=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-for(const [classId,fileName] of Object.entries({assassin:'image-Photoroom.png',bishop:'image_2-Photoroom(1).png',dragonkin:'image_3-Photoroom.png',destroyer:'image_4-Photoroom.png',elemental:'image_5-Photoroom.png',shaman:'image_6-Photoroom.png',duelist:'image_7-Photoroom.png'})){
- assert.ok(uiSource.includes(classId+':"heroes/'+fileName+'"'),classId+' uses its own dedicated class portrait');
+for(const [classId,fileName] of Object.entries({assassin:'hero-assassin-cutout.png',bishop:'hero-bishop-cutout.png',dragonkin:'hero-dragonkin-cutout.png',destroyer:'hero-destroyer-cutout.png',elemental:'hero-elemental-lord-cutout.png',shaman:'hero-shaman-cutout.png',duelist:'hero-duelist-cutout.png'})){
+ assert.ok(uiSource.includes(classId+':"'+fileName+'"'),classId+' uses its own premium class portrait');
+ assert.ok(fs.existsSync(path.join(root,'art/assets',fileName)),classId+' premium portrait file exists');
 }
 assert.ok(uiSource.includes('"crimson-regent":"bosses/image_11.png"'),'Crimson Regent uses a dedicated boss JPG portrait');
 assert.ok(uiSource.includes('function ensureBottomNav()'),'fixed bottom navigation is installed by the RPG UI');

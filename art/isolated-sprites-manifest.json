@@ -1,0 +1,30 @@
+{
+  "status": "first individually isolated transparent UI sprites",
+  "assets": [
+    {
+      "path": "art/assets/ui-frame-gold.png",
+      "format": "PNG",
+      "alpha": "background removed",
+      "review": "previewed"
+    },
+    {
+      "path": "art/assets/ui-medallion-bronze.png",
+      "format": "PNG",
+      "alpha": "background removed",
+      "review": "previewed"
+    },
+    {
+      "path": "art/assets/ui-primary-button.png",
+      "format": "PNG",
+      "alpha": "background removed",
+      "review": "previewed"
+    },
+    {
+      "path": "art/assets/map-node-orange.png",
+      "format": "PNG",
+      "alpha": "background removed",
+      "review": "previewed"
+    }
+  ],
+  "note": "These are initial standalone cutouts from larger concept sheets. Frame and button crops may still include adjacent frame/button pieces; inspect in-game before final sizing and integration."
+}
