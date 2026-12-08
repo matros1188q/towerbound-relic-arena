@@ -1,0 +1,37 @@
+name: Tower home reference preview screenshots
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'rpg-rework-ui.js'
+      - 'tower-home-reference.css'
+      - 'index.html'
+      - 'service-worker.js'
+      - 'assets/ui/main-menu/tower-assassin-firefly.jpg'
+      - 'tests/tower-home-preview.cjs'
+      - '.github/workflows/tower-home-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.54.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capture the reference-matched home screen with an isolated local QA character
+        run: node tests/tower-home-preview.cjs
+      - name: Upload full-page and viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-home-reference-preview
+          path: artifacts/tower-home-screen-*.png
+          if-no-files-found: warn
+          retention-days: 7
