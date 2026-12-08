@@ -2,17 +2,20 @@
   "class": "elemental-lord",
   "assets": [
     {
-      "name": "elemental-lord-dark",
+      "name": "elemental-dark",
+      "path": "art/assets/spec-elemental-dark.png",
       "sha": "4422f643639d021700a4a801420ca08aedb790f9",
       "status": "transparent-cutout-verified"
     },
     {
-      "name": "elemental-lord-water",
+      "name": "elemental-water",
+      "path": "art/assets/spec-elemental-water.png",
       "sha": "ed4f00acd0de16fb78c14a78fae85827dde96c6b",
       "status": "transparent-cutout-verified"
     },
     {
-      "name": "elemental-lord-earth",
+      "name": "elemental-earth",
+      "path": "art/assets/spec-elemental-earth.png",
       "sha": "7768a34346efbc964d50f8f79d699faec0b2916b",
       "status": "transparent-cutout-verified"
     }
