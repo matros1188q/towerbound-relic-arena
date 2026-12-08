@@ -1202,3 +1202,30 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button>b{font-size:7px!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button>small{font-size:6px!important}
 }
+
+/* Pass 22 — make the three quick-access tiles read as one reference-style action strip */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:6px!important;margin:7px 0 9px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button{
+    min-width:0!important;min-height:57px!important;padding:5px 3px!important;
+    display:grid!important;grid-template-rows:22px auto auto!important;
+    align-content:center!important;justify-items:center!important;gap:2px!important;
+    border-radius:5px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>i{
+    display:grid!important;place-items:center!important;width:21px!important;height:21px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>i svg{
+    width:19px!important;height:19px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>b{
+    font-size:clamp(7px,2vw,9px)!important;line-height:1!important;letter-spacing:.02em!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>small{
+    max-width:100%!important;font-size:6px!important;line-height:1.05!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+}
