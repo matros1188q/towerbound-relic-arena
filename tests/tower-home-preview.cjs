@@ -219,7 +219,7 @@ async function capture(browser,name,viewport){
   assert.ok(layout.resetCard&&layout.resetCard.height>=84,'Reset card remains prominent');
   assert.ok(layout.prestartActions&&layout.prestartActionButtons.length>=2,'Pre-start quick actions remain visible');
   for(const [idx,button] of layout.prestartActionButtons.entries()){
-    assert.ok(button.width>=layout.prestartActions.width/layout.prestartActionButtons.length-1,'Pre-start action '+idx+' shares the available row width: '+JSON.stringify({button,actions:layout.prestartActions}));
+    assert.ok(button.width>=layout.prestartActions.width/layout.prestartActionButtons.length-9,'Pre-start action '+idx+' shares the available row width after gaps: '+JSON.stringify({button,actions:layout.prestartActions}));
   }
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const topFile=path.join(root,'artifacts','tower-home-screen-'+name+'-top-'+viewport.width+'x'+viewport.height+'.png');
