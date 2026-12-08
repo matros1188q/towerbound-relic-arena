@@ -219,7 +219,7 @@ jobs:
 
           processed_dir = Path("art-preview/processed")
           for item in all_items:
-              src = processed_dir / item["source"]
+              src = processed_dir / (Path(item["source"]).stem + ".png")
               dst = Path(item["path"])
               if not src.exists():
                   raise SystemExit(f"Missing processed artwork for {item['id']}: {src}")
