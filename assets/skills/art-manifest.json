@@ -1,96 +1,89 @@
 {
-  "pack": "towerbound-ui-art-v1",
+  "pack": "towerbound-png-skill-sprites-v5",
   "category": "skills",
   "assets": [
     {
       "id": "fire",
-      "name": "fire",
-      "path": "assets/skills/fire.png",
+      "name": "Fire",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        84,
-        117,
-        917,
-        920
-      ]
+      "usage": "Skill atlas crop; menu class skill-fire"
     },
     {
       "id": "arcane",
-      "name": "arcane",
-      "path": "assets/skills/arcane.png",
+      "name": "Arcane",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        84,
-        118,
-        917,
-        920
-      ]
+      "usage": "Skill atlas crop; menu class skill-arcane"
     },
     {
       "id": "ice",
-      "name": "ice",
-      "path": "assets/skills/ice.png",
+      "name": "Ice",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        124,
-        149,
-        937,
-        908
-      ]
+      "usage": "Skill atlas crop; menu class skill-ice"
     },
     {
       "id": "lightning",
-      "name": "lightning",
-      "path": "assets/skills/lightning.png",
+      "name": "Lightning",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        178,
-        168,
-        816,
-        842
-      ]
+      "usage": "Skill atlas source; crop preset managed by CSS"
     },
     {
       "id": "nature",
-      "name": "nature",
-      "path": "assets/skills/nature.png",
+      "name": "Nature",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        113,
-        164,
-        931,
-        910
-      ]
+      "usage": "Skill atlas source; crop preset managed by CSS"
     },
     {
       "id": "void",
-      "name": "void",
-      "path": "assets/skills/void.png",
+      "name": "Void",
+      "path": "assets/icons/image_17.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
-      "transparent": true,
-      "alpha_bounds": [
-        196,
-        191,
-        779,
-        827
+      "usage": "Skill atlas source; crop preset managed by CSS"
+    }
+  ],
+  "sprite_sheets": [
+    {
+      "id": "skill-school-icons",
+      "path": "assets/icons/image_17.png",
+      "format": "png",
+      "crop_utility": "assets/ui/art-sprites.css",
+      "classes": [
+        "skill-fire",
+        "skill-ice",
+        "skill-arcane"
+      ]
+    },
+    {
+      "id": "damage-school-icons",
+      "path": "assets/icons/image_13.png",
+      "format": "png",
+      "grid": {
+        "columns": 4,
+        "rows": 3
+      },
+      "crop_utility": "assets/ui/art-sprites.css",
+      "classes": [
+        "skill-poison",
+        "skill-phys"
+      ]
+    },
+    {
+      "id": "talent-attribute-icons",
+      "path": "assets/skills/image_17.png",
+      "format": "png",
+      "crop_utility": "assets/ui/art-sprites.css",
+      "classes": [
+        "talent-atk",
+        "talent-hp",
+        "talent-def",
+        "talent-agi",
+        "talent-crit"
       ]
     }
-  ]
+  ],
+  "note": "Skill and talent atlas references use PNG assets. Talent attribute crops are defined in assets/ui/art-sprites.css."
 }
