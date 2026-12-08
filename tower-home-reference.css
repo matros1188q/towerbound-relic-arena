@@ -955,3 +955,20 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar{margin-top:0!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-more{margin-top:7px!important}
 }
+
+
+/* Pass 8 — give the central artwork more visual priority */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{
+    min-height:68px!important;margin:0 0 3px!important;padding:2px 0 7px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand>b{font-size:clamp(20px,5.2vw,29px)!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{margin-bottom:6px!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{
+    height:clamp(420px,132vw,560px)!important;min-height:420px!important;
+    margin-bottom:8px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+    top:11%!important;right:3%!important;min-height:136px!important;padding:12px 8px 10px!important;
+  }
+}
