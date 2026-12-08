@@ -1082,3 +1082,18 @@ body>#tbGlobalBottomNav button.active{
  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art{object-position:center 45%!important}
  body>#tbGlobalBottomNav{bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Pass 17 — compact the mobile masthead and layer stats into the cinematic scene */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{display:none!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{
+    position:absolute!important;z-index:5!important;top:132px!important;left:8px!important;right:8px!important;
+    width:auto!important;margin:0!important;padding:6px 8px 7px!important;
+    background:linear-gradient(90deg,rgba(5,8,12,.92),rgba(8,10,14,.78))!important;
+    backdrop-filter:blur(5px)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{
+    height:clamp(470px,132vw,560px)!important;min-height:470px!important;margin-top:5px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{top:29%!important}
+}
