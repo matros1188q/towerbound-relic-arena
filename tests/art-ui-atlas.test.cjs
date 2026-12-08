@@ -51,6 +51,6 @@ for(const file of ['status-poison.png','status-bleed.png','status-fire.png','sta
  assert.ok(sw.includes('./art/assets/'+file),'Status icon missing from offline shell: '+file);
 }
 assert.ok(runtime.includes('equipment-potion-red.png'),'Battle potion is not wired to the new equipment sheet art');
-assert.ok(/const CACHE = 'towerbound-v1093'/.test(sw),'PWA cache key was not advanced');
+assert.ok(/const CACHE = 'towerbound-v1094'/.test(sw),'PWA cache key was not advanced');
 for(const file of supplementalFiles)assert.ok(sw.includes('./'+file),'Service worker shell missing supplemental atlas asset: '+file);
 console.log('Atlas QA passed: 59 files, 53 transparent PNGs, 6 opaque JPGs, supplemental atlas, runtime mappings and offline cache verified.');

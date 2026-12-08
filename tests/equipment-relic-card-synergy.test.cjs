@@ -111,7 +111,7 @@ for (const relicId of [
   assert.match(ui, new RegExp(relicId + ':"\\./assets/relics/[a-z]+\\.png"'), `relic ${relicId} has an explicit atlas-art mapping`);
 }
 
-assert.match(ui, /const statusArt=\\{poison:\\["status-poison\\.png","Яд"\\],bleed:\\["status-bleed\\.png","Кровь"\\],burn:\\["status-fire\\.png","Горение"\\],weak:\\["status-weakness\\.png","Слабость"\\],vulnerable:\\["status-vulnerability\\.png","Уязвимость"\\],shield:\\["status-armor\\.png","Барьер"\\]\\}/);
+assert.ok(ui.includes('const statusArt={poison:["status-poison.png","Яд"],bleed:["status-bleed.png","Кровь"],burn:["status-fire.png","Горение"],weak:["status-weakness.png","Слабость"],vulnerable:["status-vulnerability.png","Уязвимость"],shield:["status-armor.png","Барьер"]}'),'live status renderer uses isolated status sprites');
 assert.match(ui, /new-enemy-status-icon/);
 assert.match(ui, /data-relic-buy/);
 assert.match(ui, /data-relic-reward-pick/);
