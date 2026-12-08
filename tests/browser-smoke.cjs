@@ -54,7 +54,23 @@ async function selectTowerFloor(page,stage){
   if(!button)throw new Error('Tower floor '+value+' is missing');
   button.click();
  },stage);
- await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||!!document.querySelector('.tb-expedition-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+ try{
+  await page.waitForFunction(value=>!!document.querySelector('.tb-camp-overlay')||!!document.querySelector('.tb-expedition-overlay')||document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage===String(value),stage,{timeout:7000});
+ }catch(error){
+  const diagnostic=await page.evaluate(value=>{
+   const character=window.TowerboundRework?.state?.characters?.[0];
+   return{requestedStage:value,mapVisible:!!document.querySelector('.tb-tower-map-overlay'),selectedStage:document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node.is-selected')?.dataset.stage||null,
+    floorButton:!!document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node[data-stage="'+value+'"]'),
+    floorDisabled:document.querySelector('.tb-tower-map-overlay .tb-tower-floor-node[data-stage="'+value+'"]')?.disabled??null,
+    expeditionVisible:!!document.querySelector('.tb-expedition-overlay'),campVisible:!!document.querySelector('.tb-camp-overlay'),
+    expeditionApi:!!window.TowerboundExpeditionMap,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen||null,
+    selectedStageState:window.TowerboundReworkUI?.selectedStage??null,
+    run:{active:character?.run?.active,stage:character?.run?.stage?.stage??null,highestEver:character?.progress?.highestEver,currentStage:character?.progress?.currentStage},
+    toast:document.querySelector('#tbRpg .tb-toast')?.textContent||null};
+  },stage);
+  console.error('TOWER FLOOR SELECTION DIAGNOSTIC',JSON.stringify(diagnostic));
+  throw error;
+ }
  if(await page.locator('.tb-expedition-overlay').count()){
   const metrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
@@ -320,6 +336,18 @@ await page.locator('[data-action="bottom-progress"]').click();
    await auditTextLayout(page,'.tb-account-settings',name+' account settings');
    await page.locator('[data-action="bottom-map"]').click();
    await page.waitForSelector('.tb-tower-hero');
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  const towerHomeLayout=await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]'),screen=root?.querySelector('.tb-map-screen');
+   const rect=el=>{const r=el.getBoundingClientRect();return{left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),height:Math.round(r.height)};};
+   const nodes=[...screen?.querySelectorAll('.tb-map-top,.tb-tower-hero,.tb-run-difficulty,.tb-map-quick-panel,.tb-seasonal-status,.tb-system-card,.tb-chapter-card,.tb-run-modifier-panel')||[]];
+   return{viewport:{width:innerWidth,height:innerHeight},screen:screen?rect(screen):null,scrollWidth:screen?.scrollWidth||0,clientWidth:screen?.clientWidth||0,
+    panels:nodes.map(el=>({className:el.className,rect:rect(el),rightOverflow:el.getBoundingClientRect().right>innerWidth+1}))};
+  });
+  console.log('TOWER HOME LAYOUT AUDIT',JSON.stringify(towerHomeLayout));
+  assert.ok(towerHomeLayout.screen&&towerHomeLayout.scrollWidth<=towerHomeLayout.clientWidth+1,name+' tower home renders its screen container');
+  assert.ok(!towerHomeLayout.panels.some(panel=>panel.rightOverflow),name+' tower home panels stay inside viewport');
+  await page.screenshot({path:path.join(root,'artifacts','tower-home-'+name+'-'+viewport.width+'x'+viewport.height+'.png'),fullPage:true,animations:'disabled'});
   // Exercise the map's dynamic antidote purchase button, not just its static handler.
   await page.evaluate(()=>{
    const c=window.TowerboundRework?.state?.characters?.[0];
