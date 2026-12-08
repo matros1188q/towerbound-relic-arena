@@ -373,6 +373,9 @@
  }
  function equipmentArtPath(item,slot){
   if(!item||item.type==="cosmetic")return "";
+  const premiumSlot=String(slot||item.slot||"").toLowerCase(),premiumClass=String(item.classId||"").toLowerCase(),premiumName=String(item.name||item.id||"").toLowerCase();
+  if(premiumSlot==="chest"||premiumSlot==="armor")return EQUIPMENT_ART_ROOT+((["bishop","elemental","shaman"].includes(premiumClass))?"../art/assets/equipment-robe.png":"../art/assets/equipment-chest-armor.png");
+  if(premiumSlot==="weapon"&&/(warhammer|молот|молотобоец)/i.test(premiumName))return "./art/assets/equipment-warhammer.png";
   const key=String(slot||item.slot||"").toLowerCase(),id=String(item.id||"");
   const uniqueId=String(item.uniqueId||"");
   let path=EQUIPMENT_UNIQUE_ART[uniqueId]||"";
