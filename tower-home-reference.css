@@ -899,3 +899,48 @@ body>#tbGlobalBottomNav button.active{
   }
   #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>b{font-size:7px!important}
 }
+
+
+/* Pass 6 — eliminate dead viewport space and stop reset tile stretching */
+#tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-grid{
+  align-items:start!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-reset-button{
+  align-self:start!important;
+  justify-self:stretch!important;
+  height:108px!important;
+  min-height:108px!important;
+  max-height:108px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart{
+  padding-top:9px!important;
+  padding-bottom:9px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart>header{
+  padding-bottom:7px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button{
+  min-height:40px!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-more{
+  margin-bottom:0!important;
+}
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
+    min-height:0!important;
+    padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-reset-button{
+    height:104px!important;min-height:104px!important;max-height:104px!important;
+  }
+}
+@media(max-width:370px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-reset-button{
+    height:98px!important;min-height:98px!important;max-height:98px!important;
+  }
+}
