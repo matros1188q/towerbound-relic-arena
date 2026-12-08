@@ -1826,7 +1826,8 @@ function beginStage(){
  };
  function specializationDescription(classId,branchId){return specializationDescriptions[classId]?.[branchId]||"Уникальная специализация: "+(balance.classes.classes[classId]?.branches||[]).find(b=>b.id===branchId)?.name+". Изучай умения ветки и подбирай экипировку под её стиль.";}
 
- function portrait(id){const file=classPortraits[id]||classPortraits.assassin;return "./art/assets/"+file;}
+ const heroFullBody={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
+ function portrait(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function enemyPortrait(target){
   const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
   if(target?.type==="boss"||target?.role==="boss"){
