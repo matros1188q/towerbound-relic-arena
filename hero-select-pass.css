@@ -1,0 +1,41 @@
+/* Hero select: three columns like the approved reference (roster | full-body hero | stats), phone-first. Loaded last. */
+html body #tbRpg .tb-character-select-shell:has(.tb-selected-hero){
+  display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;
+  grid-template-areas:"head head" "roster art" "roster panel"!important;gap:8px!important;align-items:start!important;
+}
+html body #tbRpg .tb-character-select-heading{grid-area:head!important;text-align:center!important}
+html body #tbRpg .tb-selected-hero{display:contents!important}
+html body #tbRpg .tb-selected-hero-art{grid-area:art!important;min-height:300px!important;height:auto!important;max-height:none!important}
+html body #tbRpg .tb-selected-hero-art img{position:relative!important;width:100%!important;height:auto!important;max-height:520px!important;object-fit:contain!important}
+html body #tbRpg .tb-selected-hero-panel{grid-area:panel!important;padding:10px 8px!important;text-align:center!important;min-width:0!important}
+html body #tbRpg .tb-selected-hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #tbRpg .tb-selected-hero-panel h2{font-size:17px!important;line-height:1.1!important;overflow-wrap:anywhere!important}
+html body #tbRpg .tb-selected-hero-stats{gap:6px!important}
+html body #tbRpg .tb-selected-hero-stats>div{padding:6px!important}
+html body #tbRpg .tb-selected-hero-stats b{font-size:14px!important}
+html body #tbRpg .tb-selected-hero-branch{font-size:10px!important}
+html body #tbRpg .tb-enter-tower{width:100%!important;margin-top:8px!important;font-size:12px!important;min-height:52px!important;padding:6px!important}
+html body #tbRpg .tb-hero-roster-section{grid-area:roster!important;min-width:0!important}
+html body #tbRpg .tb-hero-roster-heading h3{font-size:13px!important}
+html body #tbRpg .tb-hero-roster-heading small{display:none!important}
+html body #tbRpg .tb-hero-roster{display:flex!important;flex-direction:column!important;gap:6px!important}
+html body #tbRpg .tb-hero-slot{width:100%!important;min-height:64px!important;display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;align-items:center!important;gap:6px!important;padding:4px!important;text-align:left!important}
+html body #tbRpg .tb-hero-slot-art{width:44px!important;height:52px!important;overflow:hidden!important;border-radius:8px!important}
+html body #tbRpg .tb-hero-slot-art img{width:100%!important;height:100%!important;object-fit:cover!important}
+html body #tbRpg .tb-hero-slot-copy{min-width:0!important;display:flex!important;flex-direction:column!important;gap:1px!important}
+html body #tbRpg .tb-hero-slot-copy b{font-size:12px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #tbRpg .tb-hero-slot-copy small{font-size:9px!important;line-height:1.2!important}
+html body #tbRpg .tb-hero-slot-empty{grid-template-columns:1fr!important;justify-items:center!important}
+@media (max-width:370px){
+  html body #tbRpg .tb-character-select-shell:has(.tb-selected-hero){grid-template-columns:100px minmax(0,1fr)!important}
+  html body #tbRpg .tb-hero-slot{grid-template-columns:36px minmax(0,1fr)!important}
+  html body #tbRpg .tb-hero-slot-art{width:36px!important;height:44px!important}
+}
+html body #tbRpg .tb-hero-slot{grid-template-columns:1fr!important;justify-items:center!important;min-height:0!important;gap:4px!important;padding:6px 4px!important}
+html body #tbRpg .tb-hero-slot-art{width:72px!important;height:72px!important;border-radius:50%!important}
+html body #tbRpg .tb-hero-slot-copy{align-items:center!important;text-align:center!important;width:100%!important}
+html body #tbRpg .tb-hero-slot-copy small{white-space:normal!important}
+html body #tbRpg .tb-hero-slot-empty{padding:12px 4px!important}
+html body #tbRpg .tb-selected-hero-stats small{font-size:7px!important;letter-spacing:.03em!important;line-height:1.15!important}
+html body #tbRpg .tb-selected-hero-stats>div{min-width:0!important;overflow-wrap:anywhere!important}
+html body #tbRpg .tb-enter-tower{font-size:11px!important;letter-spacing:.02em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}

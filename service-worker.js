@@ -164,6 +164,7 @@ const SHELL = [
   './tower-home-pass2.css?v=1',
   './talent-tiers.css?v=1',
   './expedition-pass3.css?v=1',
+  './hero-select-pass.css?v=1',
   './art/assets/boss-abyssal-wyrm-cutout.png',
   './art/assets/boss-executioner-knight-cutout.png',
   './art/assets/boss-frostbound-sentinel-cutout.png',
