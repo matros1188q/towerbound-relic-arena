@@ -972,3 +972,24 @@ body>#tbGlobalBottomNav button.active{
     top:11%!important;right:3%!important;min-height:136px!important;padding:12px 8px 10px!important;
   }
 }
+
+
+/* Pass 9 — strengthen the pre-run panel hierarchy and material treatment */
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart{
+  border-color:rgba(207,169,105,.82)!important;
+  background:
+    linear-gradient(135deg,rgba(39,30,20,.24),transparent 36%),
+    linear-gradient(180deg,rgba(12,13,16,.985),rgba(7,9,12,.98))!important;
+  box-shadow:inset 0 1px rgba(255,230,184,.1),inset 0 0 0 1px rgba(192,148,82,.12),0 7px 22px #0009!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart>header>small{
+  color:#d5a85f!important;letter-spacing:.17em!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-grid label{
+  color:#d6c29d!important;letter-spacing:.09em!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button{
+  border-color:rgba(198,157,91,.58)!important;
+  background:linear-gradient(180deg,rgba(43,34,25,.96),rgba(10,12,15,.98))!important;
+  box-shadow:inset 0 1px #fff2,0 3px 8px #0008!important;
+}
