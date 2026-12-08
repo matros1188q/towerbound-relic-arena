@@ -150,7 +150,7 @@ async function capture(browser,name,viewport){
 
   const hierarchy=await page.evaluate(()=>{
    const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
-   const rect=selector=>{const el=root?.querySelector(selector),r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+   const rect=selector=>{const el=root?.querySelector(selector),r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}:null;};
    return{brand:rect('.tb-home-brand'),stats:rect('.tb-home-hero-stats'),scene:rect('.tb-home-scene'),
     prestart:rect('.tb-home-prestart'),quick:rect('.tb-home-quick-actions'),
     nav:(()=>{const r=document.querySelector('body>#tbGlobalBottomNav')?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})(),
