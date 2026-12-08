@@ -1290,3 +1290,25 @@ body>#tbGlobalBottomNav button.active{
     text-align:center!important;
   }
 }
+
+/* Pass 25 — use the existing ornamental panel frame instead of another flat gradient */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart{
+    border:0!important;border-radius:0!important;
+    background:
+      linear-gradient(180deg,rgba(8,9,12,.78),rgba(7,8,11,.88)),
+      url("./assets/ui/main-menu/main-panel-frame.png") center/100% 100% no-repeat!important;
+    box-shadow:none!important;
+    padding:13px 15px 12px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart:before{
+    inset:7px!important;border-color:rgba(207,163,91,.34)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{
+    border-color:rgba(220,178,109,.72)!important;
+    background:
+      linear-gradient(100deg,rgba(7,9,12,.93),rgba(18,16,14,.9),rgba(7,9,12,.93)),
+      url("./assets/ui/main-menu/main-panel-frame.png") center/100% 100% no-repeat!important;
+    box-shadow:inset 0 1px rgba(255,230,182,.12),0 4px 12px #0009!important;
+  }
+}
