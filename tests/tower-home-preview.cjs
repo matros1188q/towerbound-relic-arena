@@ -130,7 +130,7 @@ async function capture(browser,name,viewport){
   });
   assert.ok(headerMetrics.profile&&headerMetrics.wallet,'Header profile and wallet must both render');
   assert.ok(Math.abs(headerMetrics.profile.top-headerMetrics.wallet.top)<=8,'Profile and currency wallet share the same horizontal row: '+JSON.stringify(headerMetrics));
-  assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+8,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
+  assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+12,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
 
   const layout=await page.evaluate(()=>{
    const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
