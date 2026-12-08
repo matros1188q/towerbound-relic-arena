@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1134';
+const CACHE = 'towerbound-v1135';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -166,6 +166,7 @@ const SHELL = [
   './expedition-pass3.css?v=1',
   './hero-select-pass.css?v=1',
   './login-pass.css?v=1',
+  './sheet-pass.css?v=1',
   './art/assets/boss-abyssal-wyrm-cutout.png',
   './art/assets/boss-executioner-knight-cutout.png',
   './art/assets/boss-frostbound-sentinel-cutout.png',
