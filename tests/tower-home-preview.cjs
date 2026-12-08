@@ -186,10 +186,17 @@ async function capture(browser,name,viewport){
     stats:rect(root?.querySelector('.tb-home-hero-stats')),scene:rect(root?.querySelector('.tb-home-scene')),
     prestart:rect(root?.querySelector('.tb-home-prestart')),quick:rect(root?.querySelector('.tb-home-quick-actions')),
     sceneLoaded:(()=>{const img=root?.querySelector('.tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;})(),
-    sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||''};
+    sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||'',
+    floorCard:rect(root?.querySelector('.tb-home-floor-card')),
+    startButton:rect(root?.querySelector('.tb-home-start-button'))};
   });
   assert.ok(layout.sceneLoaded,'Firefly scene loaded');
-  assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly.jpg'),'The exact Adobe Firefly hero background is used: '+layout.sceneSource);
+  assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly-wide.jpg'),'The expanded Adobe Firefly hero background is used: '+layout.sceneSource);
+  const sceneRatio=layout.scene.width/layout.scene.height;
+  assert.ok(sceneRatio>=1.72&&sceneRatio<=1.84,'The hero scene uses a wide reference-like aspect ratio: '+JSON.stringify({scene:layout.scene,sceneRatio}));
+  assert.ok(layout.floorCard&&layout.startButton,'Floor plaque and start button are visible over the scene');
+  assert.ok(layout.floorCard.bottom<=layout.startButton.top+2,'Floor plaque does not overlap the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
+  assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const topFile=path.join(root,'artifacts','tower-home-screen-'+name+'-top-'+viewport.width+'x'+viewport.height+'.png');
