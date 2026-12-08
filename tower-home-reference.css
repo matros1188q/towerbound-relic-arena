@@ -1067,7 +1067,6 @@ body>#tbGlobalBottomNav button.active{
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row>div+div{border-left-color:rgba(218,180,112,.34)!important}
 #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row i{filter:drop-shadow(0 0 5px rgba(219,175,99,.16))!important}
-}
 
 /* Pass 16 — final responsive fit and safe-area polish */
 
