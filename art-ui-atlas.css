@@ -25,18 +25,18 @@
 #tbRpg .tb-v2 .tb-map-node.is-champion{
   background-image:linear-gradient(180deg,rgba(35,20,7,.18),rgba(8,8,12,.46)),url("./art/assets/ui/map/map-node-gold.png")!important;
 }
-#tbRpg .tb-expedition-book{
+.tb-expedition-overlay .tb-expedition-book{
   background-image:linear-gradient(180deg,rgba(5,9,14,.42),rgba(5,9,14,.62)),url("./art/assets/ui/map/map-panel-wide.png")!important;
   background-size:cover!important;background-position:center!important;
 }
-#tbRpg .tb-expedition-node{
+.tb-expedition-overlay .tb-expedition-node{
   background-image:linear-gradient(180deg,rgba(8,13,18,.12),rgba(8,13,18,.45)),url("./art/assets/ui/map/map-node-sigil.png")!important;
   background-size:100% 100%,contain!important;background-repeat:no-repeat!important;background-position:center!important;
 }
-#tbRpg .tb-expedition-node.is-boss,
-#tbRpg .tb-expedition-node.is-elite,
-#tbRpg .tb-expedition-node.is-treasure,
-#tbRpg .tb-expedition-node.is-cache{
+.tb-expedition-overlay .tb-expedition-node.is-boss,
+.tb-expedition-overlay .tb-expedition-node.is-elite,
+.tb-expedition-overlay .tb-expedition-node.is-treasure,
+.tb-expedition-overlay .tb-expedition-node.is-cache{
   background-image:linear-gradient(180deg,rgba(25,16,6,.10),rgba(8,8,10,.35)),url("./art/assets/ui/map/map-node-gold.png")!important;
 }
 #tbRpg .tb-atlas-frame-steel-wide{border:12px solid transparent;border-image:url("./art/assets/ui/frames/frame-steel-wide.png") 20 32 fill/12px 16px stretch}
@@ -95,4 +95,4 @@
 #tbRpg .tb-atlas-map-node-oval{background:url("./art/assets/ui/map/map-node-oval.png") center/contain no-repeat}
 #tbRpg .tb-atlas-control-chevron-up{background:url("./art/assets/ui/controls/control-chevron-up.png") center/contain no-repeat}
 #tbRpg .tb-atlas-control-lock-closed{background:url("./art/assets/ui/controls/control-lock-closed.png") center/contain no-repeat}
-#tbRpg .tb-expedition-node.is-passage{background-image:linear-gradient(180deg,rgba(6,12,17,.12),rgba(6,12,17,.38)),url("./art/assets/ui/map/map-node-oval.png")!important;background-size:100% 100%,contain!important}
+.tb-expedition-overlay .tb-expedition-node.is-passage{background-image:linear-gradient(180deg,rgba(6,12,17,.12),rgba(6,12,17,.38)),url("./art/assets/ui/map/map-node-oval.png")!important;background-size:100% 100%,contain!important}
