@@ -161,6 +161,15 @@ async function capture(browser,name,viewport){
     statCount:root?.querySelectorAll('.tb-home-stat-row>div').length||0,
     brandTitleFont:parseFloat(getComputedStyle(root?.querySelector('.tb-home-brand>b')||document.body).fontSize),
     quickCount:root?.querySelectorAll('.tb-home-quick-actions>button').length||0,
+    navButtons:[...(document.querySelectorAll('body>#tbGlobalBottomNav button[data-nav-tab]')||[])].map(el=>{
+      const r=el.getBoundingClientRect(),icon=el.querySelector('span')?.getBoundingClientRect(),
+        label=el.querySelector('small')?.getBoundingClientRect(),style=el.querySelector('small')?getComputedStyle(el.querySelector('small')):null;
+      return{rect:{left:r.left,right:r.right,width:r.width,height:r.height},
+        icon:icon?{width:icon.width,height:icon.height}:null,
+        label:label?{width:label.width,height:label.height,fontSize:parseFloat(style.fontSize),text:el.querySelector('small').textContent.trim(),
+          scrollWidth:el.querySelector('small').scrollWidth,clientWidth:el.querySelector('small').clientWidth}:null,
+        active:el.classList.contains('active')};
+    }),
     horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth+1};
   });
   assert.ok(hierarchy.brand&&hierarchy.brand.height>0,'Reference brand title is visible');
@@ -176,6 +185,14 @@ async function capture(browser,name,viewport){
   assert.ok(hierarchy.quick&&hierarchy.quick.top>=hierarchy.prestart.bottom-2,'Quick actions follow pre-start panel without overlap');
   assert.equal(hierarchy.quickCount,3,'Three quick-access tiles are present');
   assert.ok(hierarchy.nav&&hierarchy.nav.width>0,'Bottom navigation is visible');
+  assert.equal(hierarchy.navButtons.length,6,'Six bottom-navigation tabs are visible');
+  assert.equal(hierarchy.navButtons.filter(item=>item.active).length,1,'Exactly one bottom-navigation tab is active');
+  for(const [idx,item] of hierarchy.navButtons.entries()){
+    assert.ok(item.rect.height>=(viewport.width<370?60:63),'Navigation tab '+idx+' has reference-height: '+JSON.stringify(item));
+    assert.ok(item.icon&&item.icon.width>=(viewport.width<370?27:30),'Navigation tab '+idx+' keeps its image icon visible: '+JSON.stringify(item));
+    assert.ok(item.label&&item.label.fontSize>=(viewport.width<370?6:6.5),'Navigation tab '+idx+' label is legible: '+JSON.stringify(item));
+    assert.ok(item.label.scrollWidth<=item.label.clientWidth+1,'Navigation tab '+idx+' label is not clipped: '+JSON.stringify(item));
+  }
   assert.equal(hierarchy.horizontalOverflow,false,'No horizontal viewport overflow: '+JSON.stringify(hierarchy));
 
   const layout=await page.evaluate(()=>{
