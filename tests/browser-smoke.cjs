@@ -351,6 +351,8 @@ await page.locator('[data-action="bottom-progress"]').click();
   console.log('TOWER HOME LAYOUT AUDIT',JSON.stringify(towerHomeLayout));
   assert.ok(towerHomeLayout.screen&&towerHomeLayout.scrollWidth<=towerHomeLayout.clientWidth+1,name+' tower home renders its screen container');
   assert.ok(!towerHomeLayout.panels.some(panel=>panel.rightOverflow),name+' tower home panels stay inside viewport');
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.waitForTimeout(120);
   await page.screenshot({path:path.join(root,'artifacts','tower-home-'+name+'-'+viewport.width+'x'+viewport.height+'.png'),fullPage:true,animations:'disabled'});
   // Exercise the map's dynamic antidote purchase button, not just its static handler.
   await page.evaluate(()=>{
