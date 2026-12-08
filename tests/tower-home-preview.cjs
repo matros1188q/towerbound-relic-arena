@@ -201,7 +201,7 @@ async function capture(browser,name,viewport){
   assert.ok(layout.startButton.width>=layout.scene.width*.78&&layout.startButton.height>=54,'Start control is a broad, prominent scene button: '+JSON.stringify(layout.startButton));
   assert.ok(layout.floorCardBackground.includes('main-panel-frame.png'),'Floor plaque uses the existing ornamental metal frame: '+layout.floorCardBackground);
   assert.ok(layout.startButtonBackground.includes('start-button-frame.png'),'Start control uses the existing ornate gold frame: '+layout.startButtonBackground);
-  assert.ok(layout.floorCard.bottom<=layout.startButton.top+2,'Floor plaque does not overlap the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
+  assert.ok(layout.floorCard.bottom<=layout.startButton.top-7,'Floor plaque has a clear 7px visual gap above the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
   assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
