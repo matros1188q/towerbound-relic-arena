@@ -255,7 +255,7 @@ jobs:
 
           old_render = """$('enemies').innerHTML='<span class="enemy art-enemy-'+idx+' '+(boss?'boss':'')+'" aria-label="'+(boss?'Босс':archetype.name)+'"></span>'+(boss?'<span class="enemy art-enemy-'+((idx+7)%20)+'"></span>':'')"""
           new_render = """const bossIndex=Math.max(0,Math.min(9,Math.ceil((state.mapStep||1)/7)-1));const bossSrc=TB_BOSS_ART_FILES[bossIndex];const enemySrc=TB_ENEMY_ART_FILES[idx];const renderCharacter=(src,category,label,extra)=>'<span class="enemy tb-character-enemy '+(extra||'')+'" aria-label="'+label+'"><img class="tb-character-sprite" src="./assets/characters/'+category+'/'+src+'" alt="" loading="eager" decoding="async"></span>';const primaryHtml=boss?(bossSrc?renderCharacter(bossSrc,'bosses',bossProfile.name,'boss'):'<span class="enemy art-enemy-'+idx+' boss" aria-label="Босс"></span>'):renderCharacter(enemySrc,'enemies',archetype.name,'');const secondaryHtml=boss?renderCharacter(TB_ENEMY_ART_FILES[(idx+7)%20],'enemies',archetype.name,'tb-character-secondary'):'';$('enemies').innerHTML=primaryHtml+secondaryHtml"""
-          if new_render not in html:
+          if "const renderCharacter=(src,category,label,extra)" not in html:
               if html.count(old_render) != 1:
                   raise SystemExit("Could not safely locate the existing enemy/boss rendering expression")
               html = html.replace(old_render, new_render, 1)
