@@ -1,0 +1,69 @@
+{
+  "title": "TowerBound AAA Premium Dark Fantasy — initial art drop",
+  "status": "reference assets only; not yet integrated into runtime",
+  "format_note": "Adobe preview renditions are JPEG files, stored with .jpg extensions. They are not PNG exports.",
+  "assets": [
+    {
+      "path": "art/assets/enemy-executioner-knight.jpg",
+      "type": "standalone enemy portrait",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 11364,
+      "source": "Adobe Firefly Board",
+      "integration_status": "candidate standalone art"
+    },
+    {
+      "path": "art/assets/enemy-abyssal-wyrm.jpg",
+      "type": "standalone enemy portrait",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 13968,
+      "source": "Adobe Firefly Board",
+      "integration_status": "candidate standalone art"
+    },
+    {
+      "path": "art/assets/enemy-plague-hierophant.jpg",
+      "type": "standalone enemy portrait",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 10896,
+      "source": "Adobe Firefly Board",
+      "integration_status": "candidate standalone art"
+    },
+    {
+      "path": "art/assets/enemy-frostbound-sentinel.jpg",
+      "type": "standalone enemy portrait",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 16768,
+      "source": "Adobe Firefly Board",
+      "integration_status": "candidate standalone art"
+    },
+    {
+      "path": "art/assets/ui-frames-concept-sheet.jpg",
+      "type": "unsegmented concept sheet",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 15392,
+      "source": "Adobe Firefly Board",
+      "integration_status": "concept reference; needs slicing/cleanup"
+    },
+    {
+      "path": "art/assets/ui-controls-concept-sheet.jpg",
+      "type": "unsegmented concept sheet",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 15852,
+      "source": "Adobe Firefly Board",
+      "integration_status": "concept reference; needs slicing/cleanup"
+    },
+    {
+      "path": "art/assets/adventure-map-nodes-concept-sheet.jpg",
+      "type": "unsegmented concept sheet",
+      "mime": "image/jpeg",
+      "preview_base64_chars": 10204,
+      "source": "Adobe Firefly Board",
+      "integration_status": "concept reference; needs slicing/cleanup"
+    }
+  ],
+  "notes": [
+    "Generated artwork; commercial/license status has not been independently verified.",
+    "Concept sheets are intentionally retained as source references and must not be used as individual UI sprites.",
+    "Earlier rough panel crops were excluded because some contained adjacent elements.",
+    "No game code or main branch changes are included."
+  ]
+}
