@@ -2071,3 +2071,21 @@ body>#tbGlobalBottomNav button.active{
   }
   body>#tbGlobalBottomNav button>small{font-size:6.1px!important;letter-spacing:-.01em!important}
 }
+
+
+/* Pass 38 — give the long community tab enough breathing room */
+@media(max-width:520px){
+  body>#tbGlobalBottomNav{
+    width:calc(100vw - 4px)!important;
+    gap:2px!important;padding:4px 3px!important;
+  }
+  body>#tbGlobalBottomNav button[data-nav-tab="community"]>small{
+    font-size:6.7px!important;letter-spacing:-.02em!important;
+  }
+}
+@media(max-width:370px){
+  body>#tbGlobalBottomNav{gap:2px!important;padding:3px!important}
+  body>#tbGlobalBottomNav button[data-nav-tab="community"]>small{
+    font-size:5.9px!important;letter-spacing:-.025em!important;
+  }
+}
