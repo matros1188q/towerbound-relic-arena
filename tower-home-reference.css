@@ -1059,3 +1059,12 @@ body>#tbGlobalBottomNav button.active{
  border-color:rgba(244,207,140,.98)!important;
  box-shadow:0 0 0 3px rgba(7,8,9,.72),inset 0 1px #fff3,0 9px 22px #000d!important;
 }
+
+/* Pass 15 — strengthen combat-stat card hierarchy */
+
+#tbRpg .tb-v2[data-screen="map"] .tb-home-power>b{
+ color:#ffdf9a!important;text-shadow:0 0 12px rgba(221,174,95,.28),0 2px 6px #000!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row>div+div{border-left-color:rgba(218,180,112,.34)!important}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row i{filter:drop-shadow(0 0 5px rgba(219,175,99,.16))!important}
+}
