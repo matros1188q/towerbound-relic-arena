@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
-const runtimeDirs = ['assets', 'configs'];
+const runtimeDirs = ['assets', 'configs', 'art'];
 const excludedArtInboxDirs = new Set(['04-skills', '06-other', '07-unclassified']);
 const excludedArtInboxExtensions = new Set(['.zip']);
 const runtimeExtensions = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.png', '.svg', '.jpg', '.jpeg', '.webp', '.ico', '.woff', '.woff2', '.ttf']);
@@ -76,7 +76,7 @@ for (const match of shellMatch[1].matchAll(/["']([^"']+)["']/g)) {
   checkLocalPath(match[1], 'service-worker.js SHELL');
 }
 
-for (const required of ['index.html', 'manifest.json', 'service-worker.js', 'assets', 'art-inbox', 'art-inbox/08-equipment', 'configs']) {
+for (const required of ['index.html', 'manifest.json', 'service-worker.js', 'assets', 'art', 'art/assets/hero-assassin-cutout.png', 'art-inbox', 'art-inbox/08-equipment', 'configs']) {
   if (!fs.existsSync(path.join(out, required))) missing.add('required runtime entry missing: ' + required);
 }
 for (const forbidden of ['tests', 'docs', 'tools', 'scripts', '.github', 'package.json', 'README.md', 'art-inbox/04-skills', 'art-inbox/06-other', 'art-inbox/07-unclassified']) {
