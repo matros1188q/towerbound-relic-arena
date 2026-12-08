@@ -1,0 +1,1085 @@
+{
+  "title": "TowerBound art staging catalog",
+  "branch": "art-overhaul/aaa-premium-dark-fantasy",
+  "sourceGenerations": 52,
+  "assetFiles": 201,
+  "pngFiles": 174,
+  "jpgFiles": 27,
+  "runtimeIntegrated": false,
+  "assets": [
+    {
+      "path": "art/assets/adventure-map-nodes-concept-sheet.jpg",
+      "gitBlobSha": "afcf628a80d988694eab9c6fedd89403106ab579",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/assassin-branch-bleed.png",
+      "gitBlobSha": "deecea010cd49dcc5e25fd1bdeb26fe8fdd5c77b",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/assassin-branch-destruction.png",
+      "gitBlobSha": "e47b8ee099e74f2919dd965d6ee26315e8436963",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/assassin-branch-poison.png",
+      "gitBlobSha": "11c9703ee407ffd110d80f04a1cb9fc9ab7a1085",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/bishop-branch-1.png",
+      "gitBlobSha": "3e6232038cf6293b81e5e51082fbaec94e2506d2",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/bishop-branch-2.png",
+      "gitBlobSha": "d8a70f28adde9d4100c7304b11d2638ad2d62ec1",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/bishop-branch-3.png",
+      "gitBlobSha": "bbce61b98b44c1d83fddd8490361ec4b0afe9454",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/boss-abyssal-wyrm-cutout.png",
+      "gitBlobSha": "3299b54f3beaebae746c4d84844711059111cc1f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/boss-executioner-knight-cutout.png",
+      "gitBlobSha": "459ded31459c50722e991f9d7be2f7df2036d437",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/boss-frostbound-sentinel-cutout.png",
+      "gitBlobSha": "6e7521e0280a342979576cb7128743b23ec0d282",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/boss-plague-hierophant-cutout.png",
+      "gitBlobSha": "bfb3d8a4868ceac527432904438015617ab47701",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/card-art-01.jpg",
+      "gitBlobSha": "b5b27f2d24a240be1f1fb0de78cf4e9a3b8050dc",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/card-art-02.jpg",
+      "gitBlobSha": "a626abaaa5843c9c96c617eea3177e73172e60c6",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/card-art-03.jpg",
+      "gitBlobSha": "570eaca58041226963a4f81b2284ce409fc68e71",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/card-art-04.jpg",
+      "gitBlobSha": "c47772a9279ec9f4e287cb28da672bb687e3d120",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/card-art-05.jpg",
+      "gitBlobSha": "5cc336c3addf6149ac7355156eb6d6d5a753e625",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/card-art-06.jpg",
+      "gitBlobSha": "c6bf96ddcf75221071b7363137b2291258db6228",
+      "status": "cropped-card-art-reference-needs-clean-isolation"
+    },
+    {
+      "path": "art/assets/class-emblem-arrows.png",
+      "gitBlobSha": "ae8e9b9e30dc608a8303f1a1cc8a6487a81c0299",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/class-emblem-crossed-blades.png",
+      "gitBlobSha": "b00594dd23572c1851420b3754534d2c4b9ad623",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/class-emblem-elements.png",
+      "gitBlobSha": "7f650b3c1c111ee00e0a9d7939aa69b1d25ecf7f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/class-emblem-eye.png",
+      "gitBlobSha": "894635b410238287534e748f8c0f8fc90f6af035",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/class-emblem-fire.png",
+      "gitBlobSha": "6273564a5d87780bdc95e7b89665618e8fc444c8",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/class-emblem-lightning.png",
+      "gitBlobSha": "79a0523412b85387ffd58ab85826a7a6dd98ce8c",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/control-locks-and-orbs-group.png",
+      "gitBlobSha": "cfbbd365619a7a12d8ef83cf3315d4f58b964d67",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/control-panel-iron.png",
+      "gitBlobSha": "db9d2b18a96c1f717c412e0bd33bb3b0d5adefca",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/control-panel-steel.png",
+      "gitBlobSha": "9287f57fbef9c81a4ee6931b26845f0b0fe28e1d",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/control-slot-icons-a.png",
+      "gitBlobSha": "57e105b025dcf6eca893e826dfad4a2f0776690f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/control-slot-icons-b.png",
+      "gitBlobSha": "06743d8c1262affaceb0344842dee05c6a41ae67",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/control-slots-group.png",
+      "gitBlobSha": "40f1222ee3062d2b0784e01d532be592ddb17166",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/controls-buttons-and-badges.png",
+      "gitBlobSha": "e6a0beaa1aee743634828765c3c644ff93471376",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/controls-potions-slots-locks.png",
+      "gitBlobSha": "f0d53a9f848b217d7341152bde483b6bad631c96",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/destroyer-branch-1.png",
+      "gitBlobSha": "ae5b7f1878d06464522dd70e788cf97676faf14b",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/destroyer-branch-2.png",
+      "gitBlobSha": "e57eecadd8a5880baa3511973a3bd4f82ccd1aec",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/destroyer-branch-3.png",
+      "gitBlobSha": "0b7d544c26479a51ed1f55d1e61b632c2f40d5c4",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/dragonkin-branch-fire.png",
+      "gitBlobSha": "4e43b425f1757146caf819108bd330a7d3965c1e",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/dragonkin-branch-ice.png",
+      "gitBlobSha": "4c1a6d1bbf9631c0e461122d587840afb397134e",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/dragonkin-branch-shadow.png",
+      "gitBlobSha": "dbeb94aa60da4043ca9d2978155034135496d0eb",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/duelist-branch-1.png",
+      "gitBlobSha": "fd3adfde240e8d2b28b99c9f23758371e6ecfa3c",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/duelist-branch-2.png",
+      "gitBlobSha": "6f9a587c91352daee8345f0d972b93888b5addf4",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/duelist-branch-3.png",
+      "gitBlobSha": "375322a7e8c7d3309d5f8bdad60d22d45b86a187",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/elemental-lord-branch-1.png",
+      "gitBlobSha": "e3f33d2ff389473f9369e5e99372407e60656f02",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/elemental-lord-branch-2.png",
+      "gitBlobSha": "135bf5d749ad812fc0baf3b2d4f9ac7ee316690c",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/elemental-lord-branch-3.png",
+      "gitBlobSha": "273b2310725e1fdb4c12b3b6f0ce38ec012863d8",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-abyssal-wyrm.jpg",
+      "gitBlobSha": "aaf202d32e39d2175dbada4ee96a0e34f87ecce9",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-abyssal-wyrm.png",
+      "gitBlobSha": "be259ecf20f25db49bbf55df27a82bd598b569bd",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-executioner-knight.jpg",
+      "gitBlobSha": "5587168affd20d0b4c94292e21326ac74c602d44",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-executioner-knight.png",
+      "gitBlobSha": "e218048e86d3e84c58c8338306c3c93728f33576",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-frostbound-sentinel.jpg",
+      "gitBlobSha": "f6b570c5081c4caa2773b3e56c5c189fb00697e6",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-frostbound-sentinel.png",
+      "gitBlobSha": "05885e715b9ffd510c2fb739ebe7ce6b7077711f",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-plague-hierophant.jpg",
+      "gitBlobSha": "16953914d61ed6740a5d62aa094e8e301f1d4de8",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/enemy-plague-hierophant.png",
+      "gitBlobSha": "a36822bda0753f20fa2e095c043bc48e005a74ac",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/equipment-chest-armor.png",
+      "gitBlobSha": "400805dab447709517179ae8ff8d325c488bbe00",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/equipment-potion.png",
+      "gitBlobSha": "119fc12c6465c8a2a241ea136d6f5295a06a0599",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/equipment-robe.png",
+      "gitBlobSha": "a4c45dd9767efdf999436955ac163d0af45b00f6",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/equipment-swords-group.png",
+      "gitBlobSha": "f046114b1770c4d0c29d26dd4948c41233d3b32d",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/equipment-warhammer.png",
+      "gitBlobSha": "567c9c968d100bc51fe1f166d6b2c240257f5df9",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/frames-medallions-and-bars.png",
+      "gitBlobSha": "242b46334d16e7a5f6ffcb60678a3c7dd1d84d03",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/frames-ornaments-and-bars.png",
+      "gitBlobSha": "175e49d30975ffb4d636af77191a93015dc8998e",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/frames-ornate-panels.png",
+      "gitBlobSha": "05247183e1e55f2532d7eec8135a542f9cc18828",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/frames-steel-and-gold-panels.png",
+      "gitBlobSha": "3c98d53736a6eef813eefae1ebb2a0074b7d283d",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/hero-assassin-cutout.png",
+      "gitBlobSha": "7a8254291cf6f5f8653535f8ae8f4e21b2c2f83f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-assassin.png",
+      "gitBlobSha": "7a8254291cf6f5f8653535f8ae8f4e21b2c2f83f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-bishop-cutout.png",
+      "gitBlobSha": "6b0e55c4f66c2b5c94aea9e5e17e8c8a123757d4",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-bishop.png",
+      "gitBlobSha": "6b0e55c4f66c2b5c94aea9e5e17e8c8a123757d4",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-destroyer-cutout.png",
+      "gitBlobSha": "3ac9773194efbd0f868d193da79a73f96753ad55",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-destroyer.png",
+      "gitBlobSha": "3ac9773194efbd0f868d193da79a73f96753ad55",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-dragonkin-cutout.png",
+      "gitBlobSha": "8c9bf4296e303cc4f6cc17272901e029a7d3fb37",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-dragonkin.png",
+      "gitBlobSha": "8c9bf4296e303cc4f6cc17272901e029a7d3fb37",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-duelist-cutout.png",
+      "gitBlobSha": "735bd6eb34f3ee6c57d74a9d4652695dfe4edd11",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-duelist.png",
+      "gitBlobSha": "735bd6eb34f3ee6c57d74a9d4652695dfe4edd11",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-elemental-lord-cutout.png",
+      "gitBlobSha": "fa86ba0ed7e1bc362eb671acc541c07e6f3f5d33",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-elemental-lord.png",
+      "gitBlobSha": "fa86ba0ed7e1bc362eb671acc541c07e6f3f5d33",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-shaman-cutout.png",
+      "gitBlobSha": "33c99a5137940ac996456b7356f154395124e559",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/hero-shaman.png",
+      "gitBlobSha": "33c99a5137940ac996456b7356f154395124e559",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/map-badge-top-center.png",
+      "gitBlobSha": "7c153e678c0c776080682cdbe95d144e57c4ac3b",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/map-bars-bottom.png",
+      "gitBlobSha": "fe26cca6a77973793deaf6252abaf413c5764933",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/map-emblem-top-left.png",
+      "gitBlobSha": "25b2d513b5c2cc783d1272225da05a23dfa6bbef",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/map-node-middle-center.png",
+      "gitBlobSha": "f238e425fe1330d7c9e05a2d8e98b42f468d734d",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/map-node-orange.png",
+      "gitBlobSha": "92f957c21c8644400ab7df801c6afad608ee732b",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/map-nodes-paths-upper.png",
+      "gitBlobSha": "c239982f059d603ea4fb93533b123c64c3d0fb8f",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/map-panel-middle-left.png",
+      "gitBlobSha": "65fc1158aba78fa0abc96b5d478c2387bfcd4373",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/map-panel-middle-right.png",
+      "gitBlobSha": "5d1ff2787bd10b7ed50d45996516df428d86cf65",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/map-panels-paths-lower.png",
+      "gitBlobSha": "2bcc244d4d4356ae02b53093ebe230d04d95f4a7",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/map-path-top-right.png",
+      "gitBlobSha": "55738b01e5bc6ad710b5759c56ff29386dffe047",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/medallion-octagon.jpg",
+      "gitBlobSha": "23cc7b5c14688da4ea9e82f7ab47eec5e1a5cf78",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/medallion-round.jpg",
+      "gitBlobSha": "98493852ce76437403e1eaeba54649af3b44af6d",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-bronze-wide.jpg",
+      "gitBlobSha": "62bf225608daa69f54e53c432068bf849b01d099",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-iron-wide.jpg",
+      "gitBlobSha": "69e9ab1b81ef16165c304b7006cbae30e5ddc2cb",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-ornate-left.jpg",
+      "gitBlobSha": "5ce9fe6fe58dee2bb95f1955faa10f0e0e5f1a72",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-ornate-right.jpg",
+      "gitBlobSha": "69c38f2b5a82bba0592bfca1ce0237f1a37bc299",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-steel-double.jpg",
+      "gitBlobSha": "d06221d319b3c0b46ca1476135370a7a758920dd",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/panel-steel-wide.jpg",
+      "gitBlobSha": "623ace7122565729dfbf5dceba1f4d8759200696",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/relic-legendary-cutout.png",
+      "gitBlobSha": "aab3a9394ed686dd9f9409ff2d27c71986d482bb",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/shaman-branch-1.png",
+      "gitBlobSha": "5175a92453a768e3ccff6ba7c4ced2a3aa107b5f",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/shaman-branch-2.png",
+      "gitBlobSha": "6599ae0a75d33816e7b59973c4fd5c642ff6f339",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/shaman-branch-3.png",
+      "gitBlobSha": "5e3ef19564ffaf4bcd42a464dbaf102886f383e5",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/spec-assassin-bleed.png",
+      "gitBlobSha": "df5fc4e2f78ffffe91896029a14e2f67b335a437",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-assassin-poison.png",
+      "gitBlobSha": "7075ad65e33699fc717dba19288e8b81195013f5",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-assassin-shadow.png",
+      "gitBlobSha": "398570eb6586745fdb9a4849a206f7edfc4157bf",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-bishop-banishment.png",
+      "gitBlobSha": "1dd509ba50760d70db9b4991955e1271fecf0a2f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-bishop-healing.png",
+      "gitBlobSha": "d05ae58a3187626a24a12cbf93e3419bc3bf4090",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-bishop-sanctuary.png",
+      "gitBlobSha": "79127877e28e92e51393d1828d1043ee534dc330",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-destroyer-fists.png",
+      "gitBlobSha": "2d11c32c109bcae8e72d31926a878d2121434b55",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-destroyer-shield.png",
+      "gitBlobSha": "511d9e0f26da6cf35dd9a9b2702a06dc71da1841",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-destroyer-twohand.png",
+      "gitBlobSha": "d60475a9eba28880adfda3e6bdbd8a4019d1745b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-duelist-dual-wield.png",
+      "gitBlobSha": "90fd7fb47d51a59ae5384b79a474b9593a268123",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-duelist-rapier.png",
+      "gitBlobSha": "c62475b574833c96ab611987ea6bcea6d62dfc18",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-duelist-sword-shield.png",
+      "gitBlobSha": "6ce915f9661f98a2619820f4934acff533c7da74",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-dark.png",
+      "gitBlobSha": "4422f643639d021700a4a801420ca08aedb790f9",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-earth.png",
+      "gitBlobSha": "7768a34346efbc964d50f8f79d699faec0b2916b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-dark.png",
+      "gitBlobSha": "4422f643639d021700a4a801420ca08aedb790f9",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-earth.png",
+      "gitBlobSha": "7768a34346efbc964d50f8f79d699faec0b2916b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-water.png",
+      "gitBlobSha": "ed4f00acd0de16fb78c14a78fae85827dde96c6b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-elemental-water.png",
+      "gitBlobSha": "ed4f00acd0de16fb78c14a78fae85827dde96c6b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-shaman-dark-gods.png",
+      "gitBlobSha": "e540af96582a36e2da57dd1bce65e250c9c0d532",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-shaman-nature.png",
+      "gitBlobSha": "bd558977be65950a3be8fc0395074def4fc632a5",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/spec-shaman-spirits.png",
+      "gitBlobSha": "b86f57b985cfb040cb8d284593195b78335a8bb6",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-armor.png",
+      "gitBlobSha": "68a7b374a19b71713bda87d1f459049be2b6dc0a",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-bleed.png",
+      "gitBlobSha": "4fb62fd1b2fc70f2ff99a9f70b2339a0fe694da8",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-curse.png",
+      "gitBlobSha": "8aa78f3c1169921c310c759d2361088f86e6828b",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-defense.png",
+      "gitBlobSha": "203471f6f535f8bd5576f7712b92b4fdfbed93ee",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-energy.png",
+      "gitBlobSha": "dc48bab309acb6c3113e1bb345dc781c8c66156d",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-fire.png",
+      "gitBlobSha": "abdce4cebdc0ecaff20204900ea8969af4134290",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-frost.png",
+      "gitBlobSha": "e3dcc2405fe155626ab1c6b66cfde220c5c15ed8",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-ice.png",
+      "gitBlobSha": "d6c444f3f72ed5b533daf4177af514d34202ebe3",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-nature.png",
+      "gitBlobSha": "a28b7a209ef13f7bcf378d1edff0a2fabc94afd0",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-poison.png",
+      "gitBlobSha": "62425f6b679d94a8350080b0189d5495c32fd63f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-vulnerability.png",
+      "gitBlobSha": "6a03efe310f79c06ada29a96182c185252813c71",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/status-weakness.png",
+      "gitBlobSha": "3c0ae9b52de54af63cf8c724408238329a716a6f",
+      "status": "prepared-art-needs-game-slot-mapping-and-responsive-qa"
+    },
+    {
+      "path": "art/assets/ui-controls-concept-sheet.jpg",
+      "gitBlobSha": "131c7fef278459fc2d3b3f7ad7ce7a1e9403ff28",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-frame-bronze-and-ornate-mixed.png",
+      "gitBlobSha": "fbca2128ee10b32d6f0c1aec0281dc20a66ae89d",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-frame-gold.png",
+      "gitBlobSha": "582c6e81dcf3c8cb1997ae8a3140e4ff49719482",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui-frame-ornate-partial.png",
+      "gitBlobSha": "ed4adf3b23917ad3261564a470e95e01731fb77d",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-frame-steel-double-mixed.png",
+      "gitBlobSha": "5fe631f88921adcedab00f1b686eddfe5ead301a",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-frame-steel-single.png",
+      "gitBlobSha": "b2e2690af18b0b46d7ee50279464b0059cc311a1",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui-frames-concept-sheet.jpg",
+      "gitBlobSha": "e5acd5652d3d27c78b943bc4d7c0fdcb61b3db5c",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-medallion-and-bar-mixed.png",
+      "gitBlobSha": "305f410469bef18061133a2d2e1a92b8f7b128b9",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-medallion-bronze.png",
+      "gitBlobSha": "73d91b8ea241c91c3f98bd9e6d73413b320ac285",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui-medallion-partial.png",
+      "gitBlobSha": "0d6f2bbdf0f734a95582ae49475edf4ac7c9a3a2",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-octagon-and-line-mixed.png",
+      "gitBlobSha": "563fa26e6dbfc06bdfb27340c409a9a2c2eb8952",
+      "status": "reference-only-needs-segmentation"
+    },
+    {
+      "path": "art/assets/ui-ornament-pair.png",
+      "gitBlobSha": "fe06c079332058aadbca8c3d4efe35ee022b1f8e",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui-primary-button.png",
+      "gitBlobSha": "cfac7da21253990c1c910b1aecba69ebdc7e8b99",
+      "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-wide.png",
+      "gitBlobSha": "1c7a87be9159b3fb27fb44b2a731f60e600fdbcc",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-double.png",
+      "gitBlobSha": "f676be36495ece23885407a50fee9e7e4be6d484",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-bronze-wide.png",
+      "gitBlobSha": "2aedb8f877b444b31098d7214b4fc2679d23bef5",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-iron-wide.png",
+      "gitBlobSha": "dbd161ebb485d46f42c7ecd84fe8ed06938d9364",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-left.png",
+      "gitBlobSha": "13b8cee624c6b6731de824acefe216c42ecb7586",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-right.png",
+      "gitBlobSha": "0fb752922f73fb44bc30d280ba725e8d11771d03",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-round.png",
+      "gitBlobSha": "fbded1d3d0fe0a96410523acfb20da5b3e1e6a65",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-octagon.png",
+      "gitBlobSha": "99a856042b28f6bd351909fe7c9622620d31c49e",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-steel.png",
+      "gitBlobSha": "50a606caf91089809e6bf1cc067d1161db715241",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-bronze.png",
+      "gitBlobSha": "2a19a65c45cfc16a621fd2db47eac6d138ea0ff7",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-steel.png",
+      "gitBlobSha": "125f6d46b2f2e866f34e90504e53fcc005993a09",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-bronze.png",
+      "gitBlobSha": "464b79b695cd6dbb0eb0dd8348b9c1bc9aaee628",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-cross.png",
+      "gitBlobSha": "0c4842b2f5e153e70ea26a07e9cd2bcedc55c9ec",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-sword.png",
+      "gitBlobSha": "f50684c6bc341e53521f814a0e999997322e192d",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-shield.png",
+      "gitBlobSha": "36f1f26cac55ea1e6358f68c406772048fc9148a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-chest.png",
+      "gitBlobSha": "c71cba467273b8ff4e7cc400d460bd66c35d3d84",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-boot.png",
+      "gitBlobSha": "c8e69642276839a7321dcd4d74db631c61e353f6",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-badge.png",
+      "gitBlobSha": "d8d738c97902574bc16881d1a4f62b507a5779da",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-star.png",
+      "gitBlobSha": "4ab5d04113518ca2bc4366cf49bf0859196998e2",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-rune.png",
+      "gitBlobSha": "db1cdd1da8295fa03f3c1095137c26cc66186abf",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-empty.png",
+      "gitBlobSha": "8938ac8331f1babe3bc51ee71e86179432b9213f",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-frame-square-03.png",
+      "gitBlobSha": "8f216c1202ba6ace8d43e07ac09553cc69bd8050",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-flask-slot.png",
+      "gitBlobSha": "e39d1547740ff699a36cd1cdce7cf536ca47495f",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-01.png",
+      "gitBlobSha": "22b62a69d67f42fd3f593902e83785b3a551254c",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-02.png",
+      "gitBlobSha": "e2d543b719cf37a2c8f385ffcae838348011bcfa",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-03.png",
+      "gitBlobSha": "70a4a537278f8c9192f0065979e1720d905e0b3c",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-crest.png",
+      "gitBlobSha": "9ec9109c6eb92dab0d396d62f7114d16e50b28e9",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-hex.png",
+      "gitBlobSha": "9fe88337e5be7390407b5b00190ed53b72040a39",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-angle.png",
+      "gitBlobSha": "42ce83ef86dd6f323dc0be3d2c8f44584a3168fb",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-compass.png",
+      "gitBlobSha": "6deb7b03158b38b2e01302c69f52553566e439f8",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-sigil.png",
+      "gitBlobSha": "9e83471b4ea674d2fe9fa41e278069544d419233",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-square.png",
+      "gitBlobSha": "1db3afe2c53d1ce07976ce4851a9ddcd9728cb3e",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-gold.png",
+      "gitBlobSha": "0f949f0ac2bd97504f6a1b624b548a56e69cd55a",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-hex.png",
+      "gitBlobSha": "ac8c6d5021fcb98b222207e07b6595964a13f543",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-gate-rail.png",
+      "gitBlobSha": "50165dc9770c29d299af3e2f49f5e8841171544d",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-wide.png",
+      "gitBlobSha": "7bd0a7a3a6c29510b5f7393dac0271334ab598b5",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/cards/card-art-01.jpg",
+      "gitBlobSha": "0f5383c74bc6382a061e7fa6dfe59d3ff932eddd",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-02.jpg",
+      "gitBlobSha": "17d882ba1f52eaf9f527f8ccdc25773c770a2418",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-03.jpg",
+      "gitBlobSha": "379bc95c5f0b020766cf66ee9b1b4379fdf0235a",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-04.jpg",
+      "gitBlobSha": "0ee6ce373616f2524f46e5a5347da8f9ab96aeb3",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-05.jpg",
+      "gitBlobSha": "5bd950695041a82a24b466c6a1c202901d77191a",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-06.jpg",
+      "gitBlobSha": "54b7459d121a30cedda6a2c30a73c5f60c2e6021",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/equipment/equipment-greatsword.png",
+      "gitBlobSha": "ef15f492c0f1798afb0ff634bf0860a85339c4aa",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-warhammer.png",
+      "gitBlobSha": "88223cb9704aecec7eb95a305ded12f28cb43088",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-chest-armor.png",
+      "gitBlobSha": "1a27a860922a76545cfde76de52be36507e50eaa",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-cloak.png",
+      "gitBlobSha": "5cb2ae1a935d7d87b3c8134e6c8c19a844d025e9",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-red.png",
+      "gitBlobSha": "3e1bffe3651c43a39cec58db8ca9c1a994d32cf2",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-green.png",
+      "gitBlobSha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-flourish-left.png",
+      "gitBlobSha": "fba70af81ac085ce4f432150c4e85a3ca95758e6",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-scroll-bar.png",
+      "gitBlobSha": "935a507f8948a8096d4f420eff46193056de5c67",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-cylinder-left.png",
+      "gitBlobSha": "897d99c6ba2f25e63fc85ad1d559ce8563937784",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-divider-chain.png",
+      "gitBlobSha": "9acb3cb5b9748472a37bc0f0c5089cf3f9f38863",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-left.png",
+      "gitBlobSha": "3516972b61fd4e90cb791c9852be0694d96dd600",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-curl-right.png",
+      "gitBlobSha": "7b5356fe539682c9ef9b1b5f8be68dc7a77c58bd",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-curved-path.png",
+      "gitBlobSha": "71f77ed1a1d5aed20490f46aedf10d20cb5755c4",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-road-glow.png",
+      "gitBlobSha": "e6679605ca2f0d4e200f3421c5fba8bb6ef749c0",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-oval.png",
+      "gitBlobSha": "cabf005df622c92b3a6e2adf3eedb48ff463cf7a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-chevron-up.png",
+      "gitBlobSha": "ac93dc4a6f09b2c614f135098d03992f77a74c6a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-lock-closed.png",
+      "gitBlobSha": "a45ab06504cf5e2a9c56a7c27c3755ecb3b87b5a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    }
+  ],
+  "atlasPass": {
+    "manifest": "art/ui-atlas-manifest.json",
+    "newAssets": 42,
+    "transparentPng": 53,
+    "opaqueJpg": 6,
+    "runtimeStylesheet": "art-ui-atlas.css",
+    "serviceWorkerCache": "towerbound-v1092",
+    "totalAssets": 59,
+    "equipmentAssets": 6
+  }
+}

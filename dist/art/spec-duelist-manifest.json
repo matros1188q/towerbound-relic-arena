@@ -1,0 +1,20 @@
+{
+  "class": "duelist",
+  "assets": [
+    {
+      "name": "duelist-dual-wield",
+      "sha": "90fd7fb47d51a59ae5384b79a474b9593a268123",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "duelist-sword-shield",
+      "sha": "6ce915f9661f98a2619820f4934acff533c7da74",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "duelist-rapier",
+      "sha": "c62475b574833c96ab611987ea6bcea6d62dfc18",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

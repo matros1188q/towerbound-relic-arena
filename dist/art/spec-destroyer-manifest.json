@@ -1,0 +1,20 @@
+{
+  "class": "destroyer",
+  "assets": [
+    {
+      "name": "destroyer-twohand",
+      "sha": "d60475a9eba28880adfda3e6bdbd8a4019d1745b",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "destroyer-fists",
+      "sha": "2d11c32c109bcae8e72d31926a878d2121434b55",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "destroyer-shield",
+      "sha": "511d9e0f26da6cf35dd9a9b2702a06dc71da1841",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

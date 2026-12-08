@@ -1,0 +1,97 @@
+{
+  "pack": "towerbound-png-relic-art-v2",
+  "category": "relics",
+  "assets": [
+    {
+      "id": "helmet",
+      "name": "Шлем",
+      "path": "assets/relics/image_2.png"
+    },
+    {
+      "id": "chest",
+      "name": "Нагрудник",
+      "path": "assets/relics/image_3.png"
+    },
+    {
+      "id": "ring",
+      "name": "Кольцо",
+      "path": "assets/relics/image_4.png"
+    },
+    {
+      "id": "amulet",
+      "name": "Амулет",
+      "path": "assets/relics/image_12.png"
+    },
+    {
+      "id": "weapon",
+      "name": "Меч",
+      "path": "assets/relics/image_10.png"
+    },
+    {
+      "id": "gloves",
+      "name": "Перчатки",
+      "path": "assets/relics/image_12.png"
+    },
+    {
+      "id": "healing-potion",
+      "name": "Зелье лечения",
+      "path": "assets/relics/image_5.png"
+    },
+    {
+      "id": "enchant-scroll",
+      "name": "Свиток зачарования",
+      "path": "assets/relics/image_9.png"
+    },
+    {
+      "id": "red-socket",
+      "name": "Красный камень",
+      "path": "assets/relics/image_7.png"
+    },
+    {
+      "id": "blue-socket",
+      "name": "Синий камень",
+      "path": "assets/relics/image_8.png"
+    },
+    {
+      "id": "potion-stack",
+      "name": "Стопка зелий",
+      "path": "assets/relics/image_5.png"
+    },
+    {
+      "id": "bundle",
+      "name": "Набор сундука и зелий",
+      "path": "assets/relics/rune.png"
+    },
+    {
+      "id": "craft-material",
+      "name": "Материал для крафта",
+      "path": "assets/relics/image_6.png"
+    }
+  ],
+  "sprite_crops": [
+    {
+      "id": "gloves",
+      "path": "assets/relics/image_12.png",
+      "columns": 3,
+      "rows": 1,
+      "column": 1,
+      "row": 1
+    },
+    {
+      "id": "amulet",
+      "path": "assets/relics/image_12.png",
+      "columns": 3,
+      "rows": 1,
+      "column": 3,
+      "row": 1
+    },
+    {
+      "id": "bundle",
+      "path": "assets/relics/image_18.png",
+      "columns": 4,
+      "rows": 3,
+      "column": 1,
+      "row": 3
+    }
+  ]
+}

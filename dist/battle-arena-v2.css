@@ -1,0 +1,614 @@
+/* TowerBound Battle Arena — reference-match skin.
+   Visual-only layer: keeps the live combat DOM, card actions, enemy targeting and save model intact. */
+html body #tbRpg .tb-v2[data-screen="battle"]{
+  --br-gold:#d7b46d;--br-gold-hi:#f8df9b;--br-gold-low:#76552a;
+  --br-ink:#05090d;--br-panel:#101a20;--br-panel-2:#1a292d;
+  --br-text:#f2e4c9;--br-muted:#c9b99a;
+  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
+  min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+  background:#03080d!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{
+  position:relative!important;isolation:isolate!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:56px minmax(0,1fr) 204px!important;
+  gap:5px!important;width:100%!important;max-width:1120px!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0 auto!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;color:var(--br-text)!important;
+  background:
+    linear-gradient(180deg,rgba(2,7,11,.16) 0%,rgba(2,7,11,.04) 38%,rgba(2,7,11,.35) 62%,rgba(1,5,9,.96) 100%),
+    radial-gradient(ellipse at 50% 46%,rgba(46,111,125,.18),transparent 58%),
+    var(--tb-arena-background,linear-gradient(180deg,#0c1922,#05090d)) center/cover no-repeat!important;
+  box-shadow:inset 0 0 90px rgba(0,0,0,.42)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-bg-layer{
+  position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+  background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+  opacity:1!important;filter:saturate(.88) contrast(1.05)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-bg-layer:after{
+  content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;
+  background:linear-gradient(180deg,rgba(2,7,11,.46),rgba(2,7,11,.08) 30%,rgba(2,7,11,.08) 58%,rgba(1,5,8,.84)),
+    radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.55) 100%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-top{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap>*:not(.tb-arena-bg-layer):not(.tb-fx-layer){
+  position:relative!important;z-index:1!important;min-width:0!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap :where(*){
+  box-sizing:border-box!important;writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+}
+
+/* Top rail: round label, circular initiative portraits and four compact command buttons. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:14px 29px!important;grid-template-areas:"round actions" "initiative initiative"!important;
+  align-items:center!important;align-content:center!important;gap:3px 7px!important;
+  width:100%!important;height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0!important;padding:4px 8px!important;overflow:hidden!important;
+  border:1px solid rgba(226,193,126,.86)!important;border-radius:13px!important;
+  background:linear-gradient(105deg,rgba(19,31,34,.97),rgba(5,12,17,.96) 72%,rgba(12,21,24,.97))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.17),inset 0 0 0 2px rgba(4,8,10,.75),0 5px 16px #000b!important;
+  backdrop-filter:blur(9px)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-round-label{
+  grid-area:round!important;display:block!important;align-self:center!important;min-width:0!important;
+  margin:0!important;color:var(--br-gold-hi)!important;font:800 9px/1 Cinzel,Georgia,serif!important;
+  letter-spacing:.075em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  text-shadow:0 1px 5px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions{
+  grid-area:actions!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+  justify-content:flex-end!important;gap:4px!important;margin:0!important;padding:0!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{
+  display:grid!important;place-items:center!important;flex:0 0 31px!important;
+  width:31px!important;min-width:31px!important;height:30px!important;min-height:30px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(235,202,139,.82)!important;border-radius:8px!important;
+  background:linear-gradient(145deg,#394a4b,#121e23 62%,#080e13)!important;color:#f8e5bd!important;
+  font:900 12px/1 Inter,system-ui,sans-serif!important;
+  box-shadow:inset 0 1px #ffffff30,inset 0 -2px 4px #000a,0 3px 6px #0009!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button:active{transform:translateY(1px)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-row{
+  grid-area:initiative!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:6px!important;width:100%!important;height:29px!important;
+  min-height:29px!important;max-height:29px!important;margin:0!important;padding:1px 2px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-row::-webkit-scrollbar{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token{
+  position:relative!important;display:block!important;flex:0 0 27px!important;width:27px!important;height:27px!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(205,183,145,.65)!important;
+  border-radius:50%!important;background:linear-gradient(145deg,#293b3d,#080e12)!important;opacity:.76!important;
+  box-shadow:0 2px 5px #000b!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 22%!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-active{
+  flex-basis:34px!important;width:34px!important;height:34px!important;opacity:1!important;
+  border:2px solid var(--br-gold-hi)!important;box-shadow:0 0 0 2px #513c20,0 0 14px rgba(255,211,119,.75)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-enemy{border-color:rgba(167,103,87,.75)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-relics{display:none!important}
+
+/* Cinematic combat field. Keep current hero/enemy art and their live target interactions. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{
+  position:relative!important;display:grid!important;grid-template-columns:minmax(94px,29%) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) 92px!important;grid-template-areas:"stage enemies" "hero hero"!important;
+  gap:3px!important;align-items:stretch!important;align-content:stretch!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(180deg,transparent 58%,rgba(2,7,10,.48))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage{
+  grid-area:stage!important;position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-end!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:8px 0 22px!important;overflow:visible!important;
+  background:radial-gradient(ellipse at 50% 88%,rgba(74,135,150,.22),transparent 66%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-aura{
+  position:absolute!important;left:0!important;right:0!important;bottom:15px!important;height:25%!important;
+  border-radius:50%!important;background:radial-gradient(ellipse,rgba(0,0,0,.85),transparent 68%)!important;
+  filter:blur(7px)!important;pointer-events:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-img{
+  position:relative!important;z-index:1!important;display:block!important;flex:1 1 auto!important;
+  width:100%!important;height:clamp(150px,34dvh,360px)!important;max-width:220px!important;max-height:100%!important;
+  min-height:0!important;margin:0 auto!important;object-fit:contain!important;object-position:center bottom!important;
+  transform:scale(1.1)!important;transform-origin:center bottom!important;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.9))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-name{
+  position:absolute!important;z-index:2!important;left:2px!important;right:2px!important;bottom:2px!important;
+  color:#f3dfbb!important;font:800 8px/1.1 Cinzel,Georgia,serif!important;letter-spacing:.07em!important;
+  text-align:center!important;text-shadow:0 2px 6px #000!important;white-space:nowrap!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-hero-bars{
+  position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;
+  display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;grid-template-rows:8px 15px!important;
+  align-items:center!important;gap:2px 5px!important;margin:0!important;padding:0 2px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-level{
+  grid-row:1/3!important;display:grid!important;place-items:center!important;width:29px!important;height:29px!important;
+  border:1px solid var(--br-gold)!important;border-radius:50%!important;background:linear-gradient(145deg,#4c4938,#111719)!important;
+  color:#f7dfaa!important;font:800 10px/1 Cinzel,Georgia,serif!important;box-shadow:0 2px 6px #000b!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-hp{
+  display:block!important;width:100%!important;height:7px!important;overflow:hidden!important;
+  border:1px solid rgba(225,183,142,.9)!important;border-radius:99px!important;background:#18080a!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-hp i{
+  display:block!important;height:100%!important;border-radius:99px!important;background:linear-gradient(90deg,#8f202a,#df514b,#ffae73)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-arena-hero-bars small{
+  display:block!important;color:#f2e4cb!important;font:800 9px/1 Inter,system-ui,sans-serif!important;
+  text-shadow:0 2px 5px #000!important;white-space:nowrap!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side{
+  grid-area:enemies!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;align-content:center!important;align-items:end!important;
+  justify-content:center!important;justify-items:stretch!important;gap:4px!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:8px 1px 5px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  scrollbar-width:none!important;overscroll-behavior:contain!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side::-webkit-scrollbar{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-end!important;gap:3px!important;width:100%!important;min-width:0!important;max-width:none!important;
+  height:100%!important;min-height:0!important;margin:0!important;padding:4px 2px!important;overflow:visible!important;
+  cursor:pointer!important;border:1px solid transparent!important;border-radius:10px!important;
+  background:linear-gradient(180deg,transparent 56%,rgba(2,7,10,.32))!important;box-shadow:none!important;
+  color:var(--br-text)!important;text-align:center!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item:after{
+  content:""!important;position:absolute!important;left:8%!important;right:8%!important;bottom:0!important;height:23%!important;
+  z-index:-1!important;pointer-events:none!important;border-radius:50%!important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.78),transparent 70%)!important;filter:blur(5px)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected{
+  border-color:rgba(242,204,137,.62)!important;
+  background:radial-gradient(ellipse at 50% 78%,rgba(225,177,91,.16),transparent 68%)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,228,175,.12),0 0 18px rgba(218,173,91,.13)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected:before{
+  content:"ЦЕЛЬ"!important;position:absolute!important;top:3px!important;left:50%!important;transform:translateX(-50%)!important;
+  padding:2px 6px!important;border:1px solid rgba(241,203,132,.6)!important;border-radius:99px!important;
+  background:rgba(13,19,21,.82)!important;color:#f5d99e!important;font:800 6px/1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-img{
+  display:block!important;flex:1 1 auto!important;width:100%!important;height:clamp(90px,21dvh,230px)!important;
+  min-height:0!important;max-height:100%!important;max-width:180px!important;margin:0 auto!important;
+  object-fit:contain!important;object-position:center bottom!important;transform:scale(1.08)!important;
+  transform-origin:center bottom!important;filter:drop-shadow(0 9px 10px rgba(0,0,0,.86))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected .new-enemy-img{
+  filter:drop-shadow(0 0 10px rgba(238,193,111,.34)) drop-shadow(0 9px 10px rgba(0,0,0,.86))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-name{
+  display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;margin:1px 0!important;
+  color:#f6e5c7!important;font:800 clamp(8px,2.4vw,12px)/1.12 Cinzel,Georgia,serif!important;
+  text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:0 2px 6px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] :is(.new-enemy-threat,.new-enemy-tactic,.new-enemy-countdown,.tb-boss-phase,.new-enemy-intent){
+  display:block!important;max-width:100%!important;margin:0!important;padding:1px 2px!important;
+  color:#ead9bb!important;font:700 7px/1.12 Inter,system-ui,sans-serif!important;text-align:center!important;
+  text-shadow:0 2px 5px #000!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-threat{color:#f0c77f!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-statuses{
+  display:flex!important;flex:0 0 auto!important;flex-flow:row wrap!important;justify-content:center!important;gap:2px!important;
+  width:100%!important;max-width:100%!important;max-height:22px!important;margin:0!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-status{
+  display:inline-flex!important;align-items:center!important;margin:0!important;padding:2px 3px!important;
+  border:1px solid rgba(219,180,118,.38)!important;border-radius:5px!important;
+  background:rgba(7,13,17,.84)!important;color:#efdfc3!important;font:700 6px/1.1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-hp-bar{
+  display:block!important;flex:0 0 5px!important;width:88%!important;height:5px!important;min-height:5px!important;
+  margin:1px auto 0!important;overflow:hidden!important;border:1px solid rgba(226,174,136,.7)!important;
+  border-radius:99px!important;background:rgba(12,5,7,.9)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-hp-bar>div{
+  height:100%!important;border-radius:99px!important;background:linear-gradient(90deg,#7f242c,#d9514c,#f09a69)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-enemy-hp-text{
+  display:block!important;margin:0!important;color:#f4e2c6!important;
+  font:800 8px/1.1 Cinzel,Georgia,serif!important;text-shadow:0 2px 5px #000!important;white-space:nowrap!important;
+}
+
+/* Hero control plate: portrait + vitals + glowing energy core + actions. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{
+  grid-area:hero!important;position:relative!important;display:grid!important;
+  grid-template-columns:48px minmax(0,1fr) 68px 112px!important;grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"pic copy orb act"!important;align-items:center!important;align-content:center!important;
+  gap:6px!important;width:100%!important;height:92px!important;min-height:92px!important;max-height:92px!important;
+  margin:0!important;padding:6px 8px!important;overflow:hidden!important;
+  border:1px solid rgba(235,202,139,.92)!important;border-radius:15px!important;
+  background:linear-gradient(105deg,rgba(28,43,43,.98),rgba(7,16,20,.98) 66%,rgba(15,26,28,.98))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.17),inset 0 0 0 3px rgba(4,9,11,.78),
+    inset 0 0 0 4px rgba(214,177,107,.24),0 7px 18px #000b!important;
+  backdrop-filter:blur(8px)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-portrait{
+  grid-area:pic!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:46px!important;height:70px!important;min-height:0!important;margin:0!important;overflow:hidden!important;
+  border:1px solid rgba(231,195,126,.84)!important;border-radius:9px!important;
+  background:radial-gradient(ellipse at 50% 35%,rgba(133,160,148,.24),rgba(3,8,12,.62))!important;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.6),0 3px 8px #0009!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:70px!important;
+  margin:0!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 5px 7px #000d)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-copy{
+  grid-area:copy!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:4px!important;width:100%!important;height:auto!important;min-width:0!important;
+  max-height:100%!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-name{
+  display:block!important;width:100%!important;margin:0!important;color:#f6e5c5!important;
+  font:800 11px/1.1 Cinzel,Georgia,serif!important;text-align:left!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;text-shadow:0 2px 6px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hp-bar{
+  display:block!important;width:100%!important;height:8px!important;min-height:8px!important;margin:0!important;
+  overflow:hidden!important;border:1px solid rgba(240,189,158,.88)!important;border-radius:99px!important;
+  background:#18090d!important;box-shadow:inset 0 1px 3px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hp-bar>div{
+  height:100%!important;border-radius:99px!important;background:linear-gradient(90deg,#8c252e,#df514e 58%,#ffb16e)!important;
+  box-shadow:0 0 10px rgba(239,93,76,.5)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] :is(.new-hero-hp-text,.new-hero-resource-text){
+  display:block!important;width:100%!important;margin:0!important;color:#e9ddc9!important;
+  font:700 8px/1.12 Inter,system-ui,sans-serif!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-resource-text{color:#d5c091!important;font-size:7px!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-warning{
+  display:block!important;width:100%!important;max-width:100%!important;max-height:14px!important;
+  margin:0!important;padding:1px 3px!important;overflow:hidden!important;border:1px solid rgba(229,115,91,.58)!important;
+  border-radius:4px!important;background:rgba(82,25,27,.82)!important;color:#ffd9c9!important;font:800 6px/1.1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+  grid-area:orb!important;position:relative!important;display:grid!important;place-items:center!important;align-content:center!important;
+  width:66px!important;height:66px!important;margin:0!important;border:2px solid #9edcf2!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,#3987b4 0%,#155071 42%,#09243a 73%,#04121e 100%)!important;
+  box-shadow:0 0 0 3px #05090d,0 0 0 5px rgba(213,177,107,.8),0 0 22px rgba(65,174,238,.56),
+    inset 0 0 15px #000c,inset 0 0 0 2px rgba(255,255,255,.18)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb:before{
+  content:""!important;position:absolute!important;inset:5px!important;border:1px solid rgba(196,235,255,.38)!important;border-radius:50%!important;
+  box-shadow:inset 0 0 12px rgba(132,208,255,.22)!important;pointer-events:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb-value{
+  position:relative!important;z-index:1!important;color:#f2fbff!important;font:800 22px/1 Cinzel,Georgia,serif!important;
+  text-shadow:0 0 12px #8fd0ffcc!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb small{
+  position:relative!important;z-index:1!important;margin-top:3px!important;color:#c5edff!important;
+  font:800 6px/1 Inter,system-ui,sans-serif!important;letter-spacing:.07em!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{
+  grid-area:act!important;display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;
+  grid-template-rows:1fr!important;grid-template-areas:"potion end"!important;align-items:center!important;
+  gap:4px!important;width:112px!important;height:100%!important;min-width:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:visible!important;border:0!important;background:transparent!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{
+  grid-area:potion!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;height:48px!important;min-width:42px!important;max-width:42px!important;margin:0!important;padding:0!important;
+  gap:1px!important;border:0!important;background:transparent!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-potion-cooldown{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:0!important;width:40px!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+  margin:0!important;padding:2px!important;border:1px solid rgba(133,211,163,.9)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#28644a,#102f25)!important;color:#edfff1!important;
+  box-shadow:inset 0 1px #ffffff25,0 3px 8px #0009!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion img,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-icon{
+  display:block!important;width:23px!important;height:25px!important;object-fit:contain!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion .tb-potion-label{
+  display:block!important;color:#e7ffeb!important;font:900 6px/1 Inter,system-ui,sans-serif!important;white-space:nowrap!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion b{
+  position:absolute!important;top:-4px!important;right:-4px!important;display:grid!important;place-items:center!important;
+  min-width:15px!important;height:15px!important;padding:0 3px!important;border:1px solid #f4d79b!important;border-radius:99px!important;
+  background:#e2bf78!important;color:#181108!important;font:900 8px/1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-no-potions{font:800 6px/1 Inter,system-ui,sans-serif!important;color:#a8b5a9!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn{
+  grid-area:end!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;width:100%!important;min-width:0!important;height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0!important;padding:3px 2px!important;border:2px solid #f2d18a!important;border-radius:10px!important;
+  background:linear-gradient(180deg,#f1d18d 0%,#c18d42 52%,#79501f 100%)!important;color:#2a1a06!important;
+  font:900 8px/1.05 Cinzel,Georgia,serif!important;letter-spacing:.015em!important;text-align:center!important;
+  box-shadow:inset 0 1px #fff9,inset 0 -3px 5px #0005,0 5px 12px #000a!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn span{display:block!important;white-space:nowrap!important;line-height:1.05!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn:disabled{filter:grayscale(.45) brightness(.8)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-ancient-orbit{pointer-events:none!important}
+
+/* Hand of cards: larger readable cards, framed like collectible relics, using the existing art. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{
+  position:relative!important;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+  grid-template-rows:minmax(0,1fr) 34px!important;grid-template-areas:"hand hand hand" "deck log counts"!important;
+  gap:4px 6px!important;width:100%!important;height:204px!important;min-height:204px!important;max-height:204px!important;
+  margin:0!important;padding:3px 0 0!important;overflow:hidden!important;border:0!important;border-top:1px solid rgba(230,197,137,.6)!important;
+  border-radius:13px 13px 0 0!important;background:linear-gradient(180deg,rgba(13,25,30,.97),rgba(2,7,11,.99))!important;
+  box-shadow:0 -7px 22px rgba(0,0,0,.52)!important;backdrop-filter:blur(9px)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-stats-row,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-controls{display:contents!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-energy-summary,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-style-hint{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row{
+  grid-area:hand!important;display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  justify-content:center!important;gap:5px!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:5px 2px 4px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  border:0!important;border-radius:0!important;background:transparent!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row::-webkit-scrollbar{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{
+  position:relative!important;isolation:isolate!important;display:flex!important;flex:0 0 clamp(62px,18.1vw,86px)!important;
+  flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;
+  width:clamp(62px,18.1vw,86px)!important;min-width:clamp(62px,18.1vw,86px)!important;max-width:86px!important;
+  height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:6px 5px 5px!important;
+  overflow:hidden!important;border:1px solid rgba(224,190,128,.94)!important;border-radius:12px!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.12),transparent 22%),
+    linear-gradient(160deg,#29383a 0%,#172428 38%,#080e13 100%)!important;
+  color:#f5e7cc!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.22),inset 0 0 0 2px rgba(3,8,11,.88),
+    inset 0 0 0 3px rgba(218,179,108,.22),0 5px 12px #000c!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+  content:""!important;position:absolute!important;z-index:4!important;inset:3px!important;pointer-events:none!important;
+  border:1px solid rgba(237,207,151,.27)!important;border-radius:8px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 18%,transparent 78%,rgba(228,184,106,.08))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:after{
+  content:""!important;position:absolute!important;z-index:4!important;top:4px!important;right:4px!important;
+  width:9px!important;height:9px!important;border-top:1px solid rgba(255,225,164,.8)!important;
+  border-right:1px solid rgba(255,225,164,.8)!important;pointer-events:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+2){border-color:rgba(186,151,213,.92)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+2):before{border-color:rgba(218,188,238,.3)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+3){border-color:rgba(202,177,128,.95)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:not(:disabled):active,
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card.selected{
+  transform:translateY(-8px)!important;border-color:var(--br-gold-hi)!important;
+  box-shadow:inset 0 1px #fff4,0 0 0 1px rgba(255,221,157,.55),0 0 18px rgba(246,192,99,.48),0 8px 16px #000d!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:disabled{filter:saturate(.72) brightness(.83)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-cost{
+  position:absolute!important;z-index:6!important;top:4px!important;left:4px!important;
+  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;min-width:24px!important;
+  margin:0!important;padding:0!important;border:1px solid #f5dfaa!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,#55513d,#171a18 74%)!important;color:#fff0c8!important;
+  font:900 12px/1 Cinzel,Georgia,serif!important;text-shadow:0 1px 3px #000!important;
+  box-shadow:0 2px 6px #000c,inset 0 1px #ffffff30!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .tb-combo-badge{
+  position:absolute!important;z-index:6!important;top:5px!important;right:5px!important;max-width:calc(100% - 34px)!important;
+  padding:2px 4px!important;border:1px solid rgba(247,214,139,.72)!important;border-radius:5px!important;
+  background:rgba(8,15,17,.9)!important;color:#ffe7ac!important;font:800 6px/1 Inter,system-ui,sans-serif!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-img-wrapper{
+  position:relative!important;display:flex!important;flex:0 0 66px!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:66px!important;min-height:66px!important;max-height:66px!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;border:1px solid rgba(231,198,139,.55)!important;border-radius:7px!important;
+  background:linear-gradient(145deg,#0a1217,#1a282b)!important;box-shadow:inset 0 0 10px #000b!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-img-wrapper img,
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-image{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+  filter:drop-shadow(0 3px 5px #0009)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:26px!important;max-height:31px!important;margin:0!important;padding:3px 2px!important;
+  overflow:hidden!important;border:1px solid rgba(222,185,119,.42)!important;border-radius:5px!important;
+  background:linear-gradient(180deg,rgba(54,58,48,.98),rgba(16,21,20,.98))!important;
+  color:#f5e5c4!important;font:800 8px/1.12 Cinzel,Georgia,serif!important;text-align:center!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:0 1px 3px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-desc{
+  display:-webkit-box!important;flex:1 1 auto!important;width:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:2px 1px 0!important;overflow:hidden!important;
+  color:#d8d0c0!important;font:600 7px/1.2 Inter,system-ui,sans-serif!important;text-align:center!important;
+  -webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-deck-viewer-trigger{
+  grid-area:deck!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 9px!important;
+  border:1px solid rgba(226,193,126,.9)!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#35464a,#111d22)!important;color:#f1d69b!important;
+  font:900 9px/1 Inter,system-ui,sans-serif!important;white-space:nowrap!important;
+  box-shadow:inset 0 1px #ffffff24,0 3px 8px #0009!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-deck-viewer-trigger b{
+  display:grid!important;place-items:center!important;min-width:19px!important;height:19px!important;
+  border-radius:50%!important;background:#d9b36f!important;color:#17120c!important;font:900 9px/1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{
+  grid-area:log!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:32px!important;min-height:32px!important;max-height:32px!important;margin:0!important;padding:2px 6px!important;
+  overflow:hidden!important;border:1px solid rgba(210,179,122,.35)!important;border-radius:8px!important;
+  background:rgba(3,9,13,.82)!important;color:#e7d8ba!important;font:600 7px/1.1 Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .tb-combat-log{
+  display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row summary{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .tb-combat-log-list{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;height:18px!important;max-height:18px!important;
+  overflow:hidden!important;padding:0!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .tb-combat-log-entry{
+  overflow:hidden!important;color:#e7d8ba!important;text-align:center!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;font:700 7px/18px Inter,system-ui,sans-serif!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-counts{
+  grid-area:counts!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  min-width:0!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 7px!important;
+  border:1px solid rgba(226,193,126,.82)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#35464a,#111d22)!important;color:#e8dcbc!important;
+  font:800 7px/1.1 Inter,system-ui,sans-serif!important;text-align:center!important;white-space:nowrap!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-counts b{color:#f8e4b7!important;font-weight:900!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-fx-layer{
+  position:absolute!important;inset:0!important;z-index:5!important;pointer-events:none!important;
+}
+@media(max-height:760px){
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{grid-template-rows:52px minmax(0,1fr) 178px!important;gap:4px!important;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{height:52px!important;min-height:52px!important;max-height:52px!important;grid-template-rows:13px 27px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{grid-template-rows:minmax(0,1fr) 82px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{height:82px!important;min-height:82px!important;max-height:82px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{height:178px!important;min-height:178px!important;max-height:178px!important;grid-template-rows:minmax(0,1fr) 30px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-img-wrapper{flex-basis:55px!important;height:55px!important;min-height:55px!important;max-height:55px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-counts,
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-deck-viewer-trigger,
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{height:28px!important;min-height:28px!important}
+}
+@media(max-width:360px){
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{grid-template-columns:42px minmax(0,1fr) 58px 98px!important;gap:4px!important;padding:5px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-portrait{width:40px!important;height:62px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{width:56px!important;height:56px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb-value{font-size:19px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-actions{width:98px!important;grid-template-columns:38px minmax(0,1fr)!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-potions{width:38px!important;min-width:38px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{width:36px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn{font-size:7px!important}
+  html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{flex-basis:61px!important;width:61px!important;min-width:61px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #tbRpg .tb-v2[data-screen="battle"] *{animation:none!important;transition:none!important}
+}
+
+/* Original hand-crafted SVG art pack: ornamental frames and metal plates. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{
+ border:0!important;border-radius:0!important;
+ background-image:url("./assets/battle-ui/panel-frame.svg"),linear-gradient(110deg,rgba(23,36,39,.97),rgba(4,12,17,.98) 66%,rgba(19,30,31,.97))!important;
+ background-size:100% 100%,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{padding:5px 10px!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{padding:8px 11px!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{border-top:0!important;background-image:url("./assets/battle-ui/panel-frame.svg"),linear-gradient(180deg,rgba(13,25,30,.97),rgba(2,7,11,.99))!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-deck-viewer-trigger,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-counts,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+ border:0!important;border-radius:0!important;background-image:url("./assets/battle-ui/button-frame.svg"),linear-gradient(145deg,#4a4840,#182328 58%,#0a1116)!important;
+ background-size:100% 100%,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{
+ border:0!important;border-radius:0!important;padding:9px 7px 8px!important;
+ background:url("./assets/battle-ui/card-frame.svg") center/100% 100% no-repeat,linear-gradient(160deg,#29383a 0%,#172428 38%,#080e13 100%)!important;
+ box-shadow:0 8px 16px #000d!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+ inset:5px!important;border:0!important;border-radius:0!important;
+ background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 20%,transparent 80%,rgba(228,184,106,.07))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:after{display:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+2){filter:hue-rotate(35deg) saturate(.9)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-cost{
+ border:0!important;background:url("./assets/battle-ui/cost-medallion.svg") center/100% 100% no-repeat!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
+ border:0!important;border-radius:0!important;padding:5px 3px!important;
+ background:linear-gradient(180deg,rgba(74,61,39,.98),rgba(15,21,21,.98))!important;
+ box-shadow:inset 0 1px rgba(255,230,173,.4),inset 0 -1px rgba(194,148,77,.55)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+ border-color:transparent!important;box-shadow:0 0 0 3px #05090d,0 0 0 5px rgba(213,177,107,.8),0 0 22px rgba(65,174,238,.56),inset 0 0 15px #000c!important;
+}
+
+/* Additional hand-authored portrait, energy and card-title ornaments. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-portrait{
+ border:0!important;border-radius:0!important;padding:4px!important;
+ background:url("./assets/battle-ui/portrait-frame.svg") center/100% 100% no-repeat,radial-gradient(ellipse at 50% 35%,rgba(133,160,148,.24),rgba(3,8,12,.62))!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+ border:0!important;border-radius:50%!important;
+ background:url("./assets/battle-ui/energy-orb-rim.svg") center/100% 100% no-repeat,radial-gradient(circle at 35% 25%,#3987b4 0%,#155071 42%,#09243a 73%,#04121e 100%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-name{
+ background:url("./assets/battle-ui/card-title-plaque.svg") center/100% 100% no-repeat!important;
+}
+
+/* Apply each bespoke ornament to the matching live UI element. */
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token{
+ border:0!important;background:url("./assets/battle-ui/initiative-ring.svg") center/100% 100% no-repeat,#10191d!important;padding:2px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-active{
+ background-image:url("./assets/battle-ui/initiative-ring-active.svg"),linear-gradient(145deg,#293b3d,#080e12)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+ inset:5px!important;border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/card-inner-etch.svg") center/100% 100% no-repeat!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+2){
+ border-color:transparent!important;
+ background-image:url("./assets/battle-ui/card-frame-arcane.svg"),linear-gradient(160deg,#302c3c,#171c29 42%,#090e16)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(3n+3){
+ border-color:transparent!important;
+ background-image:url("./assets/battle-ui/card-frame-relic.svg"),linear-gradient(160deg,#3b3426,#1d211f 42%,#090e13)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/divider-plaque.svg") center/100% 100% no-repeat,rgba(3,9,13,.72)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/button-frame.svg") center/100% 100% no-repeat,linear-gradient(180deg,#f1d18d 0%,#c18d42 52%,#79501f 100%)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+ border:0!important;border-radius:0!important;
+ background:url("./assets/battle-ui/button-frame.svg") center/100% 100% no-repeat,linear-gradient(145deg,#28644a,#102f25)!important;
+}
+
+
+/* IMG_7467 — live reference-derived ornaments. Dynamic content is never baked into these overlays. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{
+ border:0!important;border-radius:0!important;
+ background-image:url("data:image/webp;base64,UklGRhQEAABXRUJQVlA4WAoAAAAQAAAA6gAAKwAAQUxQSK4AAAABgFtt25rsSb7YDHQsQk1nH+wgFQM5Y7j3jMEI9iYv7u8H/BoRE8AfbNrISkdoIyudEjeMOApZ5ogHlVZTzlalzRwytyutppytyoCjA+IkhC2seFWAsEmmY3kncORUjoJeaChHOXIGTv6UhgNRFWJQENWBFgs2bLxMsPFCifvvv799KEcZr2M9DYN/hIROpQ03lYvDegoW5mzAZThPYkIrMtwlFZ/GjIkNd8Ol2wBWUDggQAMAAFATAJ0BKusALAA+kT6bSSWjIqEp8kygsBIJZwDRpX/4JRArknoi24HPn6YBvRrAK3d3RSb9wvBC8rXcfERWE17a0xdOBY3GLQHr+uxplACTYMR3vXYWCEf/cMvNUjr1XhPk/S9GuNQoInSIkNAi3x87w2LNK+oLoypg5zZSdQR+Gl4hSIK5ghRb0/mtd77xckrVtdluEkhX9HbJAdrPRtY0UoAA/vn4Z+upGXOXSOSRo/jrMpfaRAKX6RjR61vXZ5DYsT3Ze+vTGF0m0Wf58INaFdPF36gYvjEGHd7Sxp/+R1ksgSyo4l+qbXgHLbZAACCL/XLDJxL/puX+Y45MDPR3sDAAQ6I0pprmMiQuo5zjSestROZriBZEJZad9N0/c2t7yFgpVCOoPhQ/jA+d5ZliJQA04Xm72ZS7wsjpz72aidQwXyCL7ldSJ0nwPS5RWrr7612ZHOgClfCFOCLy/VCalJHotM24mxY2rVyRz13Y346woGfH2OLEyy/o5tMjXx1aFKj+/stsMoXvshnUjZv2dfkjLJW3KyLZu1A+Ik5Cb7GkmBaKuMl1GpyflL94TPjBYdC/SOrMv0qVYB3J/FTXHxL54k8Bgj9D89dQNkR6E7jYZ1VoGpR+9y6++Drrl2OCSOYtKFLU3Lbu8K4BykJslxEpaBwrYsbL4/V3wsvmgLZHiIEFdB+SJ3duNaNJuevA3YFYWYRUhHc9whif+4mvoEfMnNtJwwwbo1hLR/XQe27SUSyhRDx4SrN8fDTx1YkOs5RDeI0OlWRh2MDNe2pyLnHYFNWnJbqWfrcQAAAAA9Pr+Wa8GPrdeSfFTq0QBQstIowOzEOTY3V8Srv9M4ADSF74l8et6CFZ7DncRy1DYaSCQG/21ZgcJtV7vbOyuZn7ZB31pgbMllFSofjVePhgx7tUbgwlzRQqbuIglHdqy0T8WWZxt7t3djDojVD3jVYQEImFK7dpRTVxIanUD+b8/Bkq+8Mu4jxYN9arSRi2cZXEJdNFJSYhIROd+vzMQv/VL2ergZAzdMoxqRoO5XwHWquBmlvlOyH5lVdHaMuzR/DAJ+BK7F3Oa2g053RUBOzobcHWCr/e8Ab4/MjrQAA"),linear-gradient(105deg,rgba(24,37,38,.98),rgba(5,13,17,.98) 66%,rgba(15,25,27,.98))!important;
+ background-size:100% 100%,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card{
+ border:0!important;border-radius:0!important;
+ background:linear-gradient(160deg,#29383a 0%,#172428 38%,#080e13 100%)!important;
+ box-shadow:0 8px 16px #000d!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:before{
+ content:""!important;position:absolute!important;z-index:5!important;inset:0!important;display:block!important;
+ pointer-events:none!important;border:0!important;border-radius:0!important;
+ background:url("data:image/webp;base64,UklGRsAFAABXRUJQVlA4WAoAAAAQAAAALQAAUgAAQUxQSNgCAAABoITtnyFJ+mVEtN09a9tn62Sz3evdk62r7T2NbVVj7aON07Aw9lRGRvwOia78L84RMQGIK+DAnuQpXUcNpg71PjBeSB5d+eWiehMgrqHnbymWk0vbWOs3URfTOGoFM4dhGFYnZaPI3Q4D1OHktbTW+rTEXZu3ZP6TznuOAAonraF1pPult6/35vQjO7qzTmmeztD7fWcoDGykdZw1QbsUOfb8Rue5AReRkee7wP3kK6repKogu8IRv9OR6GWVtg/a4Flu74FCjTWO3UPv8ZC3+2+ChlJT1nEQulYw6K86Yil5H+oAKIz712FqFgR1ZfrYpUpLQFeFHg+T18SUmrKOg9A5dMSuIq9GvTYGz3J7D1Rer9P9eCIA3BfxBSjktYwhd7141dAn5CdQQW4LGP5hSXLf6w06QG4LyeuOf3zRgnuPBwLkt4Bbj0diEEDAfK5rVkZro5Bvhg0dCJB/lvb/AZ3CWsqSFE7Y4T0WSNG4kRExW841jNj2MzdKuZYRD9jCoqQpJWFlcSVha9skFTk/0JA0E0bUrP9lvkcWDylL8t/1ec6WwxUjFDU2LGv0X2+WsAXCnhd2BbSo64RdK2lEWK+wpwRdQ45+KOhmcrQgxmAqOToqaI6w2f8vCqPkNYI+GiVvFPR+gdtPgBLTV+CGFgRiRkZZ7BQ0vJzFDknfsiSKrIhyrHQKUbPIYc9ySyCiDvPIYbr950ILMLhql+Wwd/yxQQW5KRyxltYNkRGfhclLqe7f6Bzv2E4fVc+ErkmQrgxm0Dr/9wlDobOcUHUmXacbZH2b1nl7CvAqbcS7UVM9pas7PqX9Zkbe8TYYU/c1Q7/l4puTe697ZtmChfFFc7/dsXlL4iZ6H/F2aCicEUaeeVsb8h7UAdC4m1EUVZPDsBp3kyG5AAZxjTmcfLVYKcdLK+bMnzdv3tzFrxgVJKig/ZvRQuL4g73Dg4ODA7ee2TGlJxGTBVZQOCDCAgAAsA4AnQEqLgBTAD6RPppKJaMiIac0DbCwEglCGABhtzlGFHycavYtvR30beVPJuvCg+EYp2vxsSuXukTJQK0dYR7Q3DeeHHk6rlO+aacwplJPT2zBO4neGOz5t+7wTtufMfpXk0zoONlXmyReXSpLSiqjmZCyfzTdxiUG1iMAAP70b29lbovOPXVH8f61CzY4c8fCsPIxLx/ourPTGr6GdS0v4rywwjmf67Hgt9rfewY3F/dRZltdhoPJRdTiFEBSR+j9qQdBGHKXL3ci93rWrYZHegSmgutLgG3whFpCPdcM93IRBr3YQJiqGt5Ijym3G7zP9R6O2hoNwE1fhPNc+bSSlgHRY6o9ukxnjTPBZ4kWz+grBGGv4tG5ufbbwqGdPi44MquSNq1g3tR5XpOX9k2UstsATyrPmvA8+3Eb/AM4NPaDHtDCH81mRWH1pa8tXHu/girHIzze5sZtyJ5xE4p+8HYc00InP3i4upwC3xKwx2lLALLQq7MRKplggC/kHj+3j/mEAX0bltz9/E9tkPPFfnrE4nu/IF+l/jJhx38QGI64RJivUFQ1z2/Pnx/GHt4sndVPdlnKijUcfscLGTWUDso6/H/6JAYs00XCxV90Dug08fPwney2iWRAQFclwGjQu5IkFHq9zEGp36mtFS+OAk1ElsVg53G5i4e2imXDJ3DgF4RNdmyN/t+tgkXhfQEpnhIs8DN4vELjylU1HKBgK8Mijg3/gLCVLDvyDaM0zi91L3ftPPVNJrVPKHOMhRPXo9nF42hAV8pzF32hF95riAaSQTMAC/+BAKrO4V+piAl1kX48yCcJd48ZscFwQAzrXBJNer1CFSiwsy0Ss/PyilwrIyot3in4UKSidz/6UTHVBtuOuAkTRok2C76o/qJzFoh6HMrMGSBONgdc8AcMchBzzvpe3UioRp9ywAAAAA") center/100% 100% no-repeat!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+2):before{filter:hue-rotate(70deg) saturate(.9)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+3):before{filter:hue-rotate(185deg) saturate(.8)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n+4):before{filter:hue-rotate(205deg) saturate(.85)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card:nth-child(5n):before{filter:hue-rotate(25deg) saturate(.9)!important}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand .v2-card .card-cost{
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ color:#fff0c8!important;text-shadow:0 1px 3px #000!important;
+}
