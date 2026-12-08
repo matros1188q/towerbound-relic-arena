@@ -126,11 +126,24 @@ async function capture(browser,name,viewport){
     profileRow:getComputedStyle(profile||document.body).gridRowStart,
     walletGridArea:getComputedStyle(wallet||document.body).gridArea,
     walletColumn:getComputedStyle(wallet||document.body).gridColumnStart,
-    profileName:profile?.querySelector('b')?.getBoundingClientRect().width??0};
+    profileName:profile?.querySelector('b')?.getBoundingClientRect().width??0,
+    walletCurrencies:[...(wallet?.querySelectorAll('.tb-home-currency')||[])].map(item=>{
+      const icon=item.querySelector('i')?.getBoundingClientRect(),amount=item.querySelector('b')?.getBoundingClientRect(),box=rect(item);
+      return{box,icon:icon?{top:icon.top,left:icon.left,width:icon.width,height:icon.height}:null,
+        amount:amount?{top:amount.top,left:amount.left,width:amount.width,height:amount.height}:null,
+        display:getComputedStyle(item).display,flexDirection:getComputedStyle(item).flexDirection};
+    })};
   });
   assert.ok(headerMetrics.profile&&headerMetrics.wallet,'Header profile and wallet must both render');
   assert.ok(Math.abs(headerMetrics.profile.top-headerMetrics.wallet.top)<=8,'Profile and currency wallet share the same horizontal row: '+JSON.stringify(headerMetrics));
   assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+12,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
+  assert.ok(headerMetrics.wallet.width>=158,'Currency wallet has enough horizontal room: '+JSON.stringify(headerMetrics));
+  assert.equal(headerMetrics.walletCurrencies.length,2,'Two currency counters are visible');
+  for(const [index,currency] of headerMetrics.walletCurrencies.entries()){
+    assert.ok(currency.box.width>=58&&currency.box.height>=26,'Currency counter is a horizontal framed tile: '+JSON.stringify({index,currency}));
+    assert.ok(currency.icon&&currency.amount&&Math.abs(currency.icon.top-currency.amount.top)<=5,'Currency icon and balance sit on one line: '+JSON.stringify({index,currency}));
+    assert.ok(currency.amount.left>currency.icon.left,'Currency balance follows its icon: '+JSON.stringify({index,currency}));
+  }
 
   const hierarchy=await page.evaluate(()=>{
    const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
