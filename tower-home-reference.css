@@ -1027,3 +1027,13 @@ body>#tbGlobalBottomNav button.active{
  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{border-radius:6px!important}
  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{border-radius:6px!important}
 }
+
+/* Pass 12 — improve small-screen typography and value contrast */
+
+@media(max-width:390px){
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy>b{font-size:15px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-profile-copy>small{font-size:8px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row b{font-size:13px!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row small{font-size:7px!important;color:#cbb990!important}
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button>small{font-size:7px!important}
+}
