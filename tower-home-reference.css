@@ -1082,17 +1082,33 @@ body>#tbGlobalBottomNav button.active{
  body>#tbGlobalBottomNav{bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
 }
 
-/* Pass 17 — compact the mobile masthead and layer stats into the cinematic scene */
+/* Pass 17 retained as history; its overlapping mobile overrides are superseded by Pass 18. */
+
+/* Pass 18 — restore the reference title and the intended top-to-bottom hierarchy */
 @media(max-width:520px){
-  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{display:none!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{
+    display:grid!important;
+    min-height:72px!important;
+    margin:3px 0 6px!important;
+    padding:5px 0 9px!important;
+  }
   #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{
-    position:absolute!important;z-index:5!important;top:132px!important;left:8px!important;right:8px!important;
-    width:auto!important;margin:0!important;padding:6px 8px 7px!important;
-    background:linear-gradient(90deg,rgba(5,8,12,.92),rgba(8,10,14,.78))!important;
-    backdrop-filter:blur(5px)!important;
+    position:relative!important;z-index:1!important;top:auto!important;left:auto!important;right:auto!important;
+    width:100%!important;margin:0 0 7px!important;padding:8px 10px!important;
+    background:linear-gradient(100deg,rgba(7,10,14,.98),rgba(24,22,19,.95),rgba(7,10,14,.98))!important;
+    backdrop-filter:none!important;
   }
   #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{
-    height:clamp(470px,132vw,560px)!important;min-height:470px!important;margin-top:5px!important;
+    height:clamp(245px,64vw,310px)!important;min-height:245px!important;margin-top:0!important;
   }
-  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{top:29%!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+    top:12%!important;right:3%!important;min-height:118px!important;padding:9px 7px 8px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button{
+    bottom:10px!important;width:min(82%,340px)!important;min-height:66px!important;padding:8px 12px!important;
+  }
+}
+@media(max-width:370px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand>b{font-size:clamp(19px,5.2vw,24px)!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{height:245px!important;min-height:245px!important}
 }
