@@ -1,3 +1,4 @@
 Art inbox preview trigger.
 This file only exists to generate a visual contact sheet for the uploaded character images.
 Re-run full character, enemy, boss, synergy and skill cutout integration for main.
+Full art processing rerun after idempotent renderer guard fix (2026-12-08).
