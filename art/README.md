@@ -1,22 +1,31 @@
-# TowerBound — AAA Premium Dark Fantasy art staging
+# TowerBound — AAA Premium Dark Fantasy art
 
-Status: staging only; no runtime/game code changed.
+Status: active staging and partial runtime integration.
 
 ## Inventory
-- 52 original Firefly source generations preserved under `art/source/`.
-- 142 files in `art/assets/`: 121 PNG and 21 JPG.
-- The authoritative per-file inventory and readiness labels are in [catalog.json](catalog.json).
+- 52 original Firefly source generations are preserved under `art/source/`.
+- The original art drop contained 142 prepared asset files; the atlas pass adds 42 individually catalogued assets (36 transparent PNG sprites and 6 opaque JPG card illustrations).
+- Original Firefly source files remain unchanged.
 
-## Prepared content
-- Seven class hero portraits and four boss cutouts.
-- Eighteen specialization illustrations across six classes (Dragonkin remains a separate source/branch-art set and is not counted among the eighteen).
-- Status icons, class emblems, one relic, selected equipment and potion cutouts.
-- UI panels, slot frames, map panels and map component references extracted from three atlases.
+## Atlas pass
+- UI frame atlas: 8 standalone transparent elements.
+- Controls atlas: 21 standalone transparent panels, buttons, slot plates, orbs and crests.
+- Map atlas: 7 standalone transparent nodes and panels.
+- Card-art sheet: 6 separate opaque illustrations.
+- Full per-file paths, dimensions and alpha/readiness flags: [ui-atlas-manifest.json](ui-atlas-manifest.json).
 
-## Important readiness rules
-- `prepared-art-needs-game-slot-mapping-and-responsive-qa`: image has been isolated or prepared, but is not yet connected to the game.
-- `reference-only-needs-segmentation`: crop still contains adjacent pieces or grouped elements; do not use as a standalone sprite.
-- Cropped card illustrations are references only until borders and neighboring art are removed cleanly.
+## Runtime integration
+- New UI atlas stylesheet is loaded after the existing UI styles.
+- Map node variants and class/specialization selection frames now use the new isolated art.
+- Six card illustrations are mapped to six named base cards; the rest of the existing card-art mapping is unchanged.
+- All 42 new files are included in the service-worker shell cache for offline use.
+- Remaining control sprites are exposed through reusable atlas CSS classes and can be assigned to individual controls without using mixed atlas crops.
 
-## Integration and release
-No runtime files have been changed. Next work is to map assets to existing game slots, verify dimensions/alpha at target UI sizes, then integrate behind a reversible asset mapping. Confirm generated-art commercial/license status before release.
+## Transparency and quality
+- PNG UI/map sprites were cut out in Adobe and visually inspected on contrasting previews.
+- Card illustrations remain opaque by design; no background removal was applied to pictorial scenes.
+- Grouped or partial trial crops were excluded from the release manifest and runtime.
+- Original Firefly files and previously shipped assets are not modified.
+
+## Release note
+Generated-art commercial/license status should be confirmed before commercial release.

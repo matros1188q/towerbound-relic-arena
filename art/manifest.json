@@ -3,9 +3,9 @@
   "status": "staging; not wired into runtime",
   "summary": {
     "sourceGenerations": 52,
-    "assetFiles": 142,
-    "pngFiles": 121,
-    "jpgFiles": 21
+    "assetFiles": 184,
+    "pngFiles": 157,
+    "jpgFiles": 27
   },
   "notes": [
     "Original Firefly source renditions preserved under art/source/.",
@@ -267,6 +267,300 @@
       "type": "transparent specialization cutout",
       "mime": "image/png",
       "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-wide.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-double.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-bronze-wide.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-iron-wide.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-left.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-right.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-round.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-octagon.png",
+      "type": "frame",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-steel.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-bronze.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-steel.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-bronze.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-cross.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-sword.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-shield.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-chest.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-boot.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-badge.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-star.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-rune.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-empty.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-frame-square-03.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-flask-slot.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-01.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-02.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-03.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-crest.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-hex.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-angle.png",
+      "type": "control",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-compass.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-sigil.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-square.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-gold.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-hex.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-gate-rail.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "ready-through-atlas-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-wide.png",
+      "type": "map",
+      "mime": "image/png",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/cards/card-art-01.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-02.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-03.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-04.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-05.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-06.jpg",
+      "type": "card-illustration",
+      "mime": "image/jpeg",
+      "integration_status": "runtime-integrated",
+      "alpha": false
     }
   ]
 }

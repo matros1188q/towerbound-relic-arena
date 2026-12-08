@@ -2,9 +2,9 @@
   "title": "TowerBound art staging catalog",
   "branch": "art-overhaul/aaa-premium-dark-fantasy",
   "sourceGenerations": 52,
-  "assetFiles": 142,
-  "pngFiles": 121,
-  "jpgFiles": 21,
+  "assetFiles": 184,
+  "pngFiles": 157,
+  "jpgFiles": 27,
   "runtimeIntegrated": false,
   "assets": [
     {
@@ -716,6 +716,266 @@
       "path": "art/assets/ui-primary-button.png",
       "gitBlobSha": "cfac7da21253990c1c910b1aecba69ebdc7e8b99",
       "status": "source-or-legacy-crop-review"
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-wide.png",
+      "gitBlobSha": "1c7a87be9159b3fb27fb44b2a731f60e600fdbcc",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-steel-double.png",
+      "gitBlobSha": "f676be36495ece23885407a50fee9e7e4be6d484",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-bronze-wide.png",
+      "gitBlobSha": "2aedb8f877b444b31098d7214b4fc2679d23bef5",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-iron-wide.png",
+      "gitBlobSha": "dbd161ebb485d46f42c7ecd84fe8ed06938d9364",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-left.png",
+      "gitBlobSha": "13b8cee624c6b6731de824acefe216c42ecb7586",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/frame-ornate-right.png",
+      "gitBlobSha": "0fb752922f73fb44bc30d280ba725e8d11771d03",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-round.png",
+      "gitBlobSha": "fbded1d3d0fe0a96410523acfb20da5b3e1e6a65",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/frames/medallion-octagon.png",
+      "gitBlobSha": "99a856042b28f6bd351909fe7c9622620d31c49e",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-steel.png",
+      "gitBlobSha": "50a606caf91089809e6bf1cc067d1161db715241",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-panel-bronze.png",
+      "gitBlobSha": "2a19a65c45cfc16a621fd2db47eac6d138ea0ff7",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-steel.png",
+      "gitBlobSha": "125f6d46b2f2e866f34e90504e53fcc005993a09",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-bar-bronze.png",
+      "gitBlobSha": "464b79b695cd6dbb0eb0dd8348b9c1bc9aaee628",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-cross.png",
+      "gitBlobSha": "0c4842b2f5e153e70ea26a07e9cd2bcedc55c9ec",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-sword.png",
+      "gitBlobSha": "f50684c6bc341e53521f814a0e999997322e192d",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-shield.png",
+      "gitBlobSha": "36f1f26cac55ea1e6358f68c406772048fc9148a",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-chest.png",
+      "gitBlobSha": "c71cba467273b8ff4e7cc400d460bd66c35d3d84",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-boot.png",
+      "gitBlobSha": "c8e69642276839a7321dcd4d74db631c61e353f6",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-badge.png",
+      "gitBlobSha": "d8d738c97902574bc16881d1a4f62b507a5779da",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-star.png",
+      "gitBlobSha": "4ab5d04113518ca2bc4366cf49bf0859196998e2",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-rune.png",
+      "gitBlobSha": "db1cdd1da8295fa03f3c1095137c26cc66186abf",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-slot-empty.png",
+      "gitBlobSha": "8938ac8331f1babe3bc51ee71e86179432b9213f",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-frame-square-03.png",
+      "gitBlobSha": "8f216c1202ba6ace8d43e07ac09553cc69bd8050",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-flask-slot.png",
+      "gitBlobSha": "e39d1547740ff699a36cd1cdce7cf536ca47495f",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-01.png",
+      "gitBlobSha": "22b62a69d67f42fd3f593902e83785b3a551254c",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-02.png",
+      "gitBlobSha": "e2d543b719cf37a2c8f385ffcae838348011bcfa",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-orb-bronze-03.png",
+      "gitBlobSha": "70a4a537278f8c9192f0065979e1720d905e0b3c",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-crest.png",
+      "gitBlobSha": "9ec9109c6eb92dab0d396d62f7114d16e50b28e9",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-hex.png",
+      "gitBlobSha": "9fe88337e5be7390407b5b00190ed53b72040a39",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/controls/control-shield-angle.png",
+      "gitBlobSha": "42ce83ef86dd6f323dc0be3d2c8f44584a3168fb",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-compass.png",
+      "gitBlobSha": "6deb7b03158b38b2e01302c69f52553566e439f8",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-sigil.png",
+      "gitBlobSha": "9e83471b4ea674d2fe9fa41e278069544d419233",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-square.png",
+      "gitBlobSha": "1db3afe2c53d1ce07976ce4851a9ddcd9728cb3e",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-node-gold.png",
+      "gitBlobSha": "0f949f0ac2bd97504f6a1b624b548a56e69cd55a",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-hex.png",
+      "gitBlobSha": "ac8c6d5021fcb98b222207e07b6595964a13f543",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-gate-rail.png",
+      "gitBlobSha": "50165dc9770c29d299af3e2f49f5e8841171544d",
+      "status": "runtime-ready-css-utility",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/ui/map/map-panel-wide.png",
+      "gitBlobSha": "7bd0a7a3a6c29510b5f7393dac0271334ab598b5",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/cards/card-art-01.jpg",
+      "gitBlobSha": "0f5383c74bc6382a061e7fa6dfe59d3ff932eddd",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-02.jpg",
+      "gitBlobSha": "17d882ba1f52eaf9f527f8ccdc25773c770a2418",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-03.jpg",
+      "gitBlobSha": "379bc95c5f0b020766cf66ee9b1b4379fdf0235a",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-04.jpg",
+      "gitBlobSha": "0ee6ce373616f2524f46e5a5347da8f9ab96aeb3",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-05.jpg",
+      "gitBlobSha": "5bd950695041a82a24b466c6a1c202901d77191a",
+      "status": "runtime-integrated",
+      "alpha": false
+    },
+    {
+      "path": "art/assets/cards/card-art-06.jpg",
+      "gitBlobSha": "54b7459d121a30cedda6a2c30a73c5f60c2e6021",
+      "status": "runtime-integrated",
+      "alpha": false
     }
-  ]
+  ],
+  "atlasPass": {
+    "manifest": "art/ui-atlas-manifest.json",
+    "newAssets": 42,
+    "transparentPng": 36,
+    "opaqueJpg": 6,
+    "runtimeStylesheet": "art-ui-atlas.css",
+    "serviceWorkerCache": "towerbound-v1092"
+  }
 }
