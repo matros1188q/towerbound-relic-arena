@@ -372,12 +372,14 @@ jobs:
                   raise SystemExit("Could not safely locate synergyArt(); refusing to patch index.html")
               html=html.replace(old_fn,new_fn,1)
           old_icon='<span class="tb-syn-card-icon tb-syn-atlas tb-syn-atlas-'
-          if html.count(old_icon)!=1:
-              raise SystemExit("Could not safely locate the synergy progress icon")
           if old_icon in html:
+              if html.count(old_icon)!=1:
+                  raise SystemExit("Ambiguous legacy synergy progress icon; refusing to patch")
               start=html.index(old_icon)
               end=html.index(' aria-hidden="true"></span>',start)+len(' aria-hidden="true"></span>')
               html=html[:start]+'<img class="tb-syn-icon tb-syn-progress-icon" src="'+ "'+synergyArt(d.name)+'" +'" alt="" loading="lazy" decoding="async">'+html[end:]
+          elif 'tb-syn-progress-icon' not in html:
+              raise SystemExit("Could not locate a safe synergy progress icon insertion point")
           for name in ["fire","arcane","ice","lightning","nature","void"]:
               html=html.replace("./assets/skills/"+name+".svg","./assets/skills/"+name+".png")
           style_id='id="tb-synergy-skill-art-v1"'
