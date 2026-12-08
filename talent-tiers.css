@@ -35,3 +35,8 @@ html body #tbRpg .tb-tn-done{flex:0 0 auto!important;font:800 9px/1 Cinzel,Georg
 html body #tbRpg .tb-tn-screen .tb-tree-heading small{font:700 8px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;white-space:nowrap!important}
 html body #tbRpg .tb-tn-screen .tb-tree-heading h2{font-size:15px!important;line-height:1.1!important;white-space:nowrap!important;letter-spacing:.04em!important}
 html body #tbRpg .tb-tn-screen .tb-tree-toolbar{padding:10px 12px!important}
+html body #tbRpg .tb-tn-screen .tb-tree-heading{flex:1 1 0!important;min-width:0!important}
+html body #tbRpg .tb-tn-screen .tb-tree-heading h2{font-size:13px!important;white-space:normal!important}
+html body #tbRpg .tb-tn-screen .tb-tree-points{padding:4px 8px!important;min-width:0!important}
+html body #tbRpg .tb-tn-screen .tb-tree-points b{font-size:15px!important}
+html body #tbRpg .tb-tn-screen .tb-tree-points small{font-size:7px!important;white-space:nowrap!important}
