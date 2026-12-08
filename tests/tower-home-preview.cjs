@@ -154,10 +154,22 @@ async function capture(browser,name,viewport){
    return{brand:rect('.tb-home-brand'),stats:rect('.tb-home-hero-stats'),scene:rect('.tb-home-scene'),
     prestart:rect('.tb-home-prestart'),quick:rect('.tb-home-quick-actions'),
     nav:(()=>{const r=document.querySelector('body>#tbGlobalBottomNav')?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})(),
+    brandTitle:rect('.tb-home-brand>b'),brandOrnament:rect('.tb-home-brand-ornament'),
+    identity:rect('.tb-home-hero-identity'),medallion:rect('.tb-home-hero-medallion'),
+    identityName:rect('.tb-home-hero-identity>div>b'),identityClass:rect('.tb-home-hero-identity>div>small'),
+    statRow:rect('.tb-home-stat-row'),statsChevron:rect('.tb-home-stats-chevron'),
+    statCount:root?.querySelectorAll('.tb-home-stat-row>div').length||0,
+    brandTitleFont:parseFloat(getComputedStyle(root?.querySelector('.tb-home-brand>b')||document.body).fontSize),
     quickCount:root?.querySelectorAll('.tb-home-quick-actions>button').length||0,
     horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth+1};
   });
   assert.ok(hierarchy.brand&&hierarchy.brand.height>0,'Reference brand title is visible');
+  assert.ok(hierarchy.brandTitle&&hierarchy.brandTitle.height>=28&&hierarchy.brandTitleFont>=28,'Brand title has reference scale: '+JSON.stringify(hierarchy));
+  assert.ok(hierarchy.brandOrnament&&hierarchy.brandOrnament.height>=6,'Gold logo ornament is visible: '+JSON.stringify(hierarchy));
+  assert.ok(hierarchy.identity&&hierarchy.identity.width>0&&hierarchy.medallion&&hierarchy.medallion.width>=29,'Hero crest is visible in the stat strip: '+JSON.stringify(hierarchy));
+  assert.ok(hierarchy.identityName&&hierarchy.identityClass&&hierarchy.identityName.width>0&&hierarchy.identityClass.width>0,'Hero name and class are visible in the stat strip: '+JSON.stringify(hierarchy));
+  assert.ok(hierarchy.statRow&&hierarchy.statsChevron&&hierarchy.statsChevron.width>=14&&hierarchy.statCount===3,'Three combat stats and the right chevron are visible: '+JSON.stringify(hierarchy));
+  assert.ok(hierarchy.identity.right<=hierarchy.statRow.left+2&&hierarchy.statRow.right<=hierarchy.statsChevron.left+2,'Hero identity, combat values and chevron share one row without overlap: '+JSON.stringify(hierarchy));
   assert.ok(hierarchy.stats&&hierarchy.stats.top>=hierarchy.brand.bottom-2,'Hero stats follow the brand without overlap');
   assert.ok(hierarchy.scene&&hierarchy.scene.top>=hierarchy.stats.bottom-2,'Tower scene follows hero stats without overlap');
   assert.ok(hierarchy.prestart&&hierarchy.prestart.top>=hierarchy.scene.bottom-2,'Pre-start panel follows the scene without overlap');
