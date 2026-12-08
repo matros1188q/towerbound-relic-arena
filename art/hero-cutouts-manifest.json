@@ -1,62 +1,55 @@
 {
-  "status": "first processed character pack",
+  "schemaVersion": 1,
+  "description": "Transparent character cutouts derived from the seven standalone class hero portrait generations. Source JPEGs remain preserved under art/source.",
   "assets": [
     {
-      "path": "art/assets/hero-assassin.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "assassin",
+      "path": "art/assets/hero-assassin-cutout.png",
+      "sha": "7a8254291cf6f5f8653535f8ae8f4e21b2c2f83f",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-bishop.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "bishop",
+      "path": "art/assets/hero-bishop-cutout.png",
+      "sha": "6b0e55c4f66c2b5c94aea9e5e17e8c8a123757d4",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-dragonkin.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "dragonkin",
+      "path": "art/assets/hero-dragonkin-cutout.png",
+      "sha": "8c9bf4296e303cc4f6cc17272901e029a7d3fb37",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-destroyer.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "destroyer",
+      "path": "art/assets/hero-destroyer-cutout.png",
+      "sha": "3ac9773194efbd0f868d193da79a73f96753ad55",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-elemental-lord.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "elemental-lord",
+      "path": "art/assets/hero-elemental-lord-cutout.png",
+      "sha": "fa86ba0ed7e1bc362eb671acc541c07e6f3f5d33",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-duelist.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "duelist",
+      "path": "art/assets/hero-duelist-cutout.png",
+      "sha": "735bd6eb34f3ee6c57d74a9d4652695dfe4edd11",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     },
     {
-      "path": "art/assets/hero-shaman.png",
-      "format": "PNG",
-      "background": "removed",
-      "source": "matching full-resolution Firefly hero portrait",
-      "dimensions": "600x342 source/output",
-      "alpha": "transparent"
+      "name": "shaman",
+      "path": "art/assets/hero-shaman-cutout.png",
+      "sha": "33c99a5137940ac996456b7356f154395124e559",
+      "mime": "image/png",
+      "status": "transparent-cutout-verified"
     }
-  ],
-  "note": "These are initial transparent hero cutouts. Verify crop and fit in each target UI slot before runtime integration."
+  ]
 }
