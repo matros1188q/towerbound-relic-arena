@@ -113,18 +113,23 @@ const {chromium}=require('playwright');
  try{
   await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   try{await page.waitForSelector('#tbRpg .tb-login-gate',{timeout:30000});}catch(error){const startup=await page.evaluate(()=>({rootExists:!!document.querySelector('#tbRpg'),rootText:document.querySelector('#tbRpg')?.innerText?.slice(0,1200),rootHtml:document.querySelector('#tbRpg')?.innerHTML?.slice(0,2400),ready:!!window.TowerboundReworkReady,engine:!!window.TowerboundRework,loadError:window.TowerboundReworkLoadError?.message,cloud:!!window.TowerboundCloud,cloudSignedIn:window.TowerboundCloud?.signedIn,bodyText:document.body.innerText.slice(0,1600)}));console.error('LOGIN GATE STARTUP DIAGNOSTIC',JSON.stringify({startup,errors,consoleErrors}));throw error;}
+  await page.waitForSelector('.tb-login-gate [data-action="empty-login"]',{timeout:20000});
   assert.equal(await page.locator('.tb-login-gate h2').innerText(),'Вход в игру','unauthenticated launch shows the centered login form');
   assert.equal(await page.locator('.tb-login-gate #login').count(),1,'login field is in the character selection screen');
   assert.equal(await page.locator('.tb-login-gate #pass').count(),1,'password field is in the character selection screen');
   assert.equal(await page.locator('.tb-login-gate [data-action="empty-login"]').count(),1,'main login button is clickable');
   assert.equal(await page.locator('.tb-login-gate [data-action="empty-register"]').count(),1,'registration link is present');
   assert.equal(await page.locator('.tb-header .tb-account-button').count(),0,'redundant header account button is removed');
+  await page.waitForLoadState('networkidle');
+  await page.waitForSelector('.tb-brand img.game-logo',{timeout:20000});
   const brandLogo=page.locator('.tb-brand img.game-logo');
   assert.equal(await brandLogo.count(),1,'character selection header renders the new JPG TowerBound logo');
   const logoLayout=await brandLogo.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,fit:getComputedStyle(el).objectFit,complete:el.complete&&el.naturalWidth>0}));
   assert.ok(logoLayout.width<=300.5,'TowerBound logo respects the 300px maximum width');
   assert.equal(logoLayout.fit,'contain','TowerBound logo preserves its aspect ratio');
   assert.ok(logoLayout.complete,'TowerBound logo JPG has loaded successfully');
+  await page.waitForFunction(()=>window.TowerboundCloud?.configured===true,undefined,{timeout:20000});
+  await page.waitForTimeout(400);
   await page.locator('.tb-character-login #login').fill('Test123');
   await page.locator('.tb-character-login #pass').fill('123456');
   await page.locator('[data-action="empty-register"]').click();
@@ -228,7 +233,7 @@ const {chromium}=require('playwright');
   await page.locator('[data-action="play"]').click();
   assert.equal(await page.locator('.tb-map-node').count(),250,'all 250 map stages render');
   const mapArtwork=await page.evaluate(async()=>{
-   const node=document.querySelector('.tb-map-screen'),css=node?getComputedStyle(node).backgroundImage:'';
+   const node=document.querySelector('.tb-home-reference-screen')||document.querySelector('.tb-map-screen'),css=node?getComputedStyle(node).backgroundImage:'';
    const match=[...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].pop();
    if(!match)return{url:'',width:0,height:0,background:css};
    const image=new Image();image.src=match[1];
@@ -239,7 +244,7 @@ const {chromium}=require('playwright');
   // Validate both supported iPhone portrait sizes on the map and its compact stage toolbar.
   for(const viewport of [{width:390,height:844},{width:430,height:932}]){
    await page.setViewportSize(viewport);
-   const layout=await page.evaluate(()=>({width:innerWidth,docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,stageTop:document.querySelector('.tb-tower-hero')?.getBoundingClientRect().top,mapTop:document.querySelector('.tb-map-quick-panel')?.getBoundingClientRect().top,navBottom:document.querySelector('.tb-bottom-nav')?.getBoundingClientRect().bottom,viewportHeight:innerHeight}));
+   const layout=await page.evaluate(()=>({width:innerWidth,docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,stageTop:(document.querySelector('.tb-home-scene')||document.querySelector('.tb-tower-hero'))?.getBoundingClientRect().top,mapTop:document.querySelector('.tb-map-quick-panel')?.getBoundingClientRect().top,navBottom:document.querySelector('.tb-bottom-nav')?.getBoundingClientRect().bottom,viewportHeight:innerHeight}));
    assert.ok(layout.docWidth<=layout.width&&layout.bodyWidth<=layout.width,'no horizontal page overflow at '+viewport.width+'x'+viewport.height);
    console.log('MAP VIEWPORT LAYOUT:',JSON.stringify(layout));
    assert.ok(layout.stageTop<layout.mapTop,'tower stage controls stay above the map quick actions at '+viewport.width+'px');

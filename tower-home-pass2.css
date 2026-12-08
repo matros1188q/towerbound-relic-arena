@@ -26,7 +26,7 @@ html body #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>i{
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button{display:inline-flex!important;grid-template-columns:none!important;grid-template-rows:none!important;align-content:center!important;line-height:1.1!important}
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>b{display:inline!important;margin:0!important}
 /* Ambient backdrop: same scene image under a heavy dark veil so the screen keeps its background artwork reference. */
-html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen{
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
   background-image:linear-gradient(180deg,rgba(7,6,5,.9),rgba(7,6,5,.97)),url("./assets/ui/main-menu/tower-assassin-home-firefly-wide.jpg")!important;
   background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
 }
