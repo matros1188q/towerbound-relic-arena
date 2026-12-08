@@ -21,6 +21,7 @@ for(const [classId,definition] of Object.entries(classes)){
   assert.ok(fs.existsSync(asset),'missing specialization art '+asset);
   assert.ok(ui.includes(branch.id+':"'+file+'"'),'runtime map missing '+classId+'/'+branch.id);
   assert.ok(ui.includes('specializationArtPath(c.classId,b.id)'),'branch selector must resolve art from actual balance branch IDs');
+  assert.ok(sw.includes('./'+asset),'specialization art must be precached for offline play: '+asset);
   branchCount++;
  }
 }
@@ -41,7 +42,7 @@ for(const file of ['equipment-greatsword.png','equipment-warhammer.png','equipme
 assert.ok(css.includes('.tb-branch-art'),'specialization art CSS hook missing');
 assert.ok(ui.includes('class="tb-branch-art"'),'specialization selector does not render art');
 assert.ok(html.includes('./art-ui-atlas.css?v=3'),'updated atlas stylesheet query missing');
-assert.ok(/const CACHE = 'towerbound-v1096'/.test(sw),'service worker cache version missing');
+assert.ok(/const CACHE = 'towerbound-v1097'/.test(sw),'service worker cache version missing');
 const slices=JSON.parse(read('art/slices-manifest.json'));
 assert.equal(slices.files.length,8,'eight grouped atlas sheets must remain explicitly tracked');
 for(const item of slices.files)assert.ok(item.status.includes('grouped-slice'),'grouped source must not be mislabeled as isolated sprite');
