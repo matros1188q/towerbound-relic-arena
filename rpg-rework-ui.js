@@ -71,7 +71,7 @@
   if(image.complete&&image.naturalWidth>0)apply();
   preloadArenaChapter(location);
  }
- const classPortraits={assassin:"heroes/image-Photoroom.png",bishop:"heroes/image_2-Photoroom(1).png",dragonkin:"heroes/image_3-Photoroom.png",destroyer:"heroes/image_4-Photoroom.png",elemental:"heroes/image_5-Photoroom.png",shaman:"heroes/image_6-Photoroom.png",duelist:"heroes/image_7-Photoroom.png"};
+ const classPortraits={assassin:"hero-assassin-cutout.png",bishop:"hero-bishop-cutout.png",dragonkin:"hero-dragonkin-cutout.png",destroyer:"hero-destroyer-cutout.png",elemental:"hero-elemental-lord-cutout.png",shaman:"hero-shaman-cutout.png",duelist:"hero-duelist-cutout.png"};
  const mobPortraits={"swamp-reaper":"enemies/image_2.png","cursed-knight":"enemies/image_3.png","shadow-goblin":"enemies/image_4.png","phantom-duelist":"enemies/image_5.png","abyss-knight":"enemies/image_6.png","ash-wolf":"enemies/image_7.png","rune-golem":"enemies/image_8.png","crimson-executioner":"enemies/image_9.png","plague-witch":"enemies/image_10.png","ash-imp":"enemies/image_11.png","forest-horror":"enemies/image_12.png","bone-warden":"enemies/image_13.png","spider-matron":"enemies/image_14.png","soul-harvester":"enemies/image_15.png","void-hunter":"enemies/image_16.png","blind-monk":"enemies/image_17.png","stone-minotaur":"enemies/image_18.png","cursed-alchemist":"enemies/image_20.png","root-colossus":"enemies/image.png","grave-archer":"enemies/grave-archer.png"};
  const rolePortraits={healer:"enemies/image_17.png",poison:"enemies/image_10.png",tank:"enemies/image_8.png",normal:"enemies/image_4.png"};
  const bossPortraitsById={"abyss-queen":"bosses/abyss-queen.png","ash-patriarch":"bosses/image_3.png","bone-colossus":"bosses/bone-colossus.png","heart-of-tower":"bosses/image_12.png","ice-abbot":"bosses/image_4.png","mirror-executioner":"bosses/mirror-executioner.png","root-titan":"bosses/root-titan.png","soul-devourer":"bosses/soul-devourer.png","void-hunter-boss":"bosses/void-hunter-boss.png","crimson-regent":"bosses/image_11.png"};
@@ -1820,7 +1820,7 @@ function beginStage(){
  };
  function specializationDescription(classId,branchId){return specializationDescriptions[classId]?.[branchId]||"Уникальная специализация: "+(balance.classes.classes[classId]?.branches||[]).find(b=>b.id===branchId)?.name+". Изучай умения ветки и подбирай экипировку под её стиль.";}
 
- function portrait(id){return CHARACTER_ART_ROOT+(classPortraits[id]||classPortraits.assassin);}
+ function portrait(id){const file=classPortraits[id]||classPortraits.assassin;return "./art/assets/"+file;}
  function enemyPortrait(target){
   const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
   if(target?.type==="boss"||target?.role==="boss"){
