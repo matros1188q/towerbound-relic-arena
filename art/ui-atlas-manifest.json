@@ -22,16 +22,22 @@
       "category": "card-illustrations",
       "source": "Adobe Firefly card art sheet",
       "url": "https://at.adobe.com/5oBa2RX05n4AzxwD"
+    },
+    {
+      "category": "equipment",
+      "source": "Adobe Firefly equipment sheet",
+      "url": "https://at.adobe.com/58Ix6bYPMGkJuF9V"
     }
   ],
   "summary": {
-    "total": 42,
-    "transparentPng": 36,
+    "total": 48,
+    "transparentPng": 42,
     "opaqueJpg": 6,
     "frames": 8,
     "controls": 21,
     "map": 7,
-    "cardIllustrations": 6
+    "cardIllustrations": 6,
+    "equipment": 6
   },
   "assets": [
     {
@@ -453,6 +459,66 @@
       "height": null,
       "status": "wired",
       "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-greatsword.png",
+      "gitBlobSha": "ef15f492c0f1798afb0ff634bf0860a85339c4aa",
+      "category": "equipment",
+      "alpha": true,
+      "width": 285,
+      "height": 184,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-warhammer.png",
+      "gitBlobSha": "88223cb9704aecec7eb95a305ded12f28cb43088",
+      "category": "equipment",
+      "alpha": true,
+      "width": 219,
+      "height": 154,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-chest-armor.png",
+      "gitBlobSha": "1a27a860922a76545cfde76de52be36507e50eaa",
+      "category": "equipment",
+      "alpha": true,
+      "width": 156,
+      "height": 161,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-cloak.png",
+      "gitBlobSha": "5cb2ae1a935d7d87b3c8134e6c8c19a844d025e9",
+      "category": "equipment",
+      "alpha": true,
+      "width": 177,
+      "height": 188,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-red.png",
+      "gitBlobSha": "3e1bffe3651c43a39cec58db8ca9c1a994d32cf2",
+      "category": "equipment",
+      "alpha": true,
+      "width": 120,
+      "height": 141,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-green.png",
+      "gitBlobSha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
+      "category": "equipment",
+      "alpha": true,
+      "width": 93,
+      "height": 141,
+      "status": "runtime-integrated-or-semantic-css-ready",
+      "verifiedInAdobe": true
     }
   ],
   "cardMappings": {
@@ -467,6 +533,7 @@
     "Grouped map road-bar trial crop: retained adjacent path component; excluded from runtime.",
     "Map oval trial crop: included adjacent panel piece; excluded from runtime.",
     "Experimental partial controls row crops: excluded from runtime.",
-    "Card scene artwork is kept opaque; background removal was not applied."
+    "Card scene artwork is kept opaque; background removal was not applied.",
+    "Three short blades on the equipment sheet overlap in their crop bounds; retained as a source reference rather than publishing clipped standalone cutouts."
   ]
 }

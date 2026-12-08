@@ -72,3 +72,13 @@
 #tbRpg .tb-atlas-map-panel-square{background:url("./art/assets/ui/map/map-panel-square.png") center/contain no-repeat}
 #tbRpg .tb-atlas-map-panel-hex{background:url("./art/assets/ui/map/map-panel-hex.png") center/contain no-repeat}
 #tbRpg .tb-atlas-map-gate-rail{background:url("./art/assets/ui/map/map-gate-rail.png") center/100% 100% no-repeat}
+
+/* Isolated equipment sheet cutouts: transparent PNGs preserve original proportions. */
+#tbRpg .tb-atlas-equipment-icon{display:inline-block;width:64px;height:64px;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.68))}
+#tbRpg .tb-atlas-equipment-greatsword{background:url("./art/assets/equipment/equipment-greatsword.png") center/contain no-repeat}
+#tbRpg .tb-atlas-equipment-warhammer{background:url("./art/assets/equipment/equipment-warhammer.png") center/contain no-repeat}
+#tbRpg .tb-atlas-equipment-armor{background:url("./art/assets/equipment/equipment-chest-armor.png") center/contain no-repeat}
+#tbRpg .tb-atlas-equipment-cloak{background:url("./art/assets/equipment/equipment-cloak.png") center/contain no-repeat}
+#tbRpg .tb-atlas-equipment-potion-red{background:url("./art/assets/equipment/equipment-potion-red.png") center/contain no-repeat}
+#tbRpg .tb-atlas-equipment-potion-green{background:url("./art/assets/equipment/equipment-potion-green.png") center/contain no-repeat}
+#tbRpg .new-enemy-status-icon{object-fit:contain;object-position:center}

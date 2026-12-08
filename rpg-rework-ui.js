@@ -97,10 +97,11 @@
   xp_50:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_09_elixir.png",
   xp_100:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_10_rainbow_elixir.png",
   heal_10:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_01_small_healing_potion.png",
-  heal_25:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
+  heal_25:"./art/assets/equipment/equipment-potion-red.png",
   heal_35:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_03_large_healing_potion.png",
   heal_50:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
-  healing_potion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
+  healing_potion:"./art/assets/equipment/equipment-potion-red.png",
+  mana_potion:"./art/assets/equipment/equipment-potion-green.png",
   drop_20:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_04_copper_coin.png",
   drop_50:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_03_silver_coin.png",
   drop_75:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_01_gold_coin.png",
@@ -135,7 +136,8 @@
   premium_30d:NEW_ITEM_ART_ROOT+"08-equipment/03-headwear/C07_08_crown.png"
  });
  const NEW_ITEM_ART=Object.freeze({
-  healingPotion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_02_healing_potion.png",
+  healingPotion:"./art/assets/equipment/equipment-potion-red.png",
+  manaPotion:"./art/assets/equipment/equipment-potion-green.png",
   smallHealingPotion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_01_small_healing_potion.png",
   largeHealingPotion:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_03_large_healing_potion.png",
   antidote:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_07_antidote.png",
@@ -374,8 +376,9 @@
  function equipmentArtPath(item,slot){
   if(!item||item.type==="cosmetic")return "";
   const premiumSlot=String(slot||item.slot||"").toLowerCase(),premiumClass=String(item.classId||"").toLowerCase(),premiumName=String(item.name||item.id||"").toLowerCase();
-  if(premiumSlot==="chest"||premiumSlot==="armor")return "./art/assets/"+((["bishop","elemental","shaman"].includes(premiumClass))?"equipment-robe.png":"equipment-chest-armor.png");
-  if(premiumSlot==="weapon"&&/(warhammer|молот|молотобоец)/i.test(premiumName))return "./art/assets/equipment-warhammer.png";
+  if(premiumSlot==="chest"||premiumSlot==="armor")return "./art/assets/equipment/"+((["bishop","elemental","shaman"].includes(premiumClass))?"equipment-cloak.png":"equipment-chest-armor.png");
+  if(premiumSlot==="weapon"&&/(warhammer|молот|молотобоец)/i.test(premiumName))return "./art/assets/equipment/equipment-warhammer.png";
+  if(premiumSlot==="weapon"&&/(greatsword|great sword|двуручн|двуручный меч)/i.test(premiumName))return "./art/assets/equipment/equipment-greatsword.png";
   const key=String(slot||item.slot||"").toLowerCase(),id=String(item.id||"");
   const uniqueId=String(item.uniqueId||"");
   let path=EQUIPMENT_UNIQUE_ART[uniqueId]||"";
@@ -1048,8 +1051,8 @@ function beginStage(){
    const countdownMarkup=(target.type==="boss"||target.type==="elite")?'<div class="new-enemy-countdown">Атака через: '+attackCountdown+'</div>':"";
    const phaseMarkup=target.type==="boss"?'<div class="tb-boss-phase">ФАЗА '+Math.min(target.maxPhases||4,target.phase||1)+' / '+(target.maxPhases||4)+'</div>':"";
    const threatMarkup=target.type==="boss"?'<div class="new-enemy-threat boss">☠ БОСС · ВЫСОКАЯ УГРОЗА</div>':target.champion?'<div class="new-enemy-threat elite">♛ ЧЕМПИОН БАШНИ · ОСОБАЯ МЕХАНИКА</div>':target.type==="elite"?'<div class="new-enemy-threat elite">✦ ЭЛИТНЫЙ ПРОТИВНИК</div>':"";
-   const statusArt={poison:["venom.png","Яд"],bleed:["bloodpact.png","Кровь"],burn:["cinder.png","Горение"],weak:["rune.png","Слабость"],vulnerable:["oracle.png","Уязвимость"],shield:["guardian.png","Барьер"]};
-   const statuses=["poison","bleed","burn","weak","vulnerable","shield"].filter(key=>Number(target[key])>0).map(key=>'<span class="new-enemy-status"><img class="new-enemy-status-icon" src="./assets/relics/'+statusArt[key][0]+'" alt=""> '+statusArt[key][1]+' '+target[key]+'</span>').join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status">🪞 Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status">✧ Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status">☠ Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status">🔥 Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status">☠ Ядовитые атаки</span>':"");
+   const statusArt={poison:["status-poison.png","Яд"],bleed:["status-bleed.png","Кровь"],burn:["status-fire.png","Горение"],weak:["status-weakness.png","Слабость"],vulnerable:["status-vulnerability.png","Уязвимость"],shield:["status-armor.png","Барьер"]};
+   const statuses=["poison","bleed","burn","weak","vulnerable","shield"].filter(key=>Number(target[key])>0).map(key=>'<span class="new-enemy-status"><img class="new-enemy-status-icon" src="./art/assets/'+statusArt[key][0]+'" alt=""> '+statusArt[key][1]+' '+target[key]+'</span>').join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status">🪞 Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status">✧ Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status">☠ Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status">🔥 Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status">☠ Ядовитые атаки</span>':"");
    const tactic=window.TowerboundTactics?.TACTICS[target.tactic],tacticMarkup=tactic?'<div class="new-enemy-tactic"><b>'+tactic.icon+' '+esc(tactic.name)+'</b><small>'+esc(tactic.hint)+'</small></div>':"";
    return '<div class="new-enemy-item'+(targetIndex===battle.targetIndex?" selected":"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(target.name||"Враг")+'">'+
@@ -1073,7 +1076,7 @@ function beginStage(){
   const initiativeMarkup=initiativeActors.map(actor=>{const enemy=actor.type==="enemy"?(battle.enemies||[]).find(item=>item.index===actor.index):null;const active=actor.type===battle.actor?.type&&(actor.type==="player"||actor.index===battle.actor?.index);const src=actor.type==="player"?portrait(c.classId):(enemy?enemyPortrait(enemy):"");return '<span class="tb-initiative-token '+(active?"is-active":"")+(actor.type==="player"?" is-player":" is-enemy")+'" title="'+esc(actor.name||"Участник")+'"><img src="'+esc(src)+'" alt=""></span>';}).join("");
   const healingStacks=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0);
   const healingPotions=healingStacks.length?[{...healingStacks[0],quantity:healingStacks.reduce((sum,item)=>sum+Number(item.quantity),0)}]:[];
-  const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="./art-inbox/09-consumables/01-potions/C11_02_healing_potion.png" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
+  const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="./art/assets/equipment/equipment-potion-red.png" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
   const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>ЗАВЕРШИТЬ</span><span>ХОД</span>':'<span>ХОД</span><span>ПРОТИВНИКА…</span>')+'</button>';
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
    '<div class="new-battle-top"><span class="new-round-label">'+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'РАУНД '+battle.round+' · ИНИЦИАТИВА</span><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1092';
+const CACHE = 'towerbound-v1093';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -211,6 +211,12 @@ const SHELL = [
   './art/assets/status-poison.png',
   './art/assets/status-vulnerability.png',
   './art/assets/status-weakness.png',
+  './art/assets/equipment/equipment-greatsword.png',
+  './art/assets/equipment/equipment-warhammer.png',
+  './art/assets/equipment/equipment-chest-armor.png',
+  './art/assets/equipment/equipment-cloak.png',
+  './art/assets/equipment/equipment-potion-red.png',
+  './art/assets/equipment/equipment-potion-green.png',
   './assets/battle-ui/panel-frame.svg',
   './assets/battle-ui/button-frame.svg',
   './assets/battle-ui/card-frame.svg',

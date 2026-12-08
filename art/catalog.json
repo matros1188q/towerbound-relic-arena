@@ -2,8 +2,8 @@
   "title": "TowerBound art staging catalog",
   "branch": "art-overhaul/aaa-premium-dark-fantasy",
   "sourceGenerations": 52,
-  "assetFiles": 184,
-  "pngFiles": 157,
+  "assetFiles": 190,
+  "pngFiles": 163,
   "jpgFiles": 27,
   "runtimeIntegrated": false,
   "assets": [
@@ -968,14 +968,52 @@
       "gitBlobSha": "54b7459d121a30cedda6a2c30a73c5f60c2e6021",
       "status": "runtime-integrated",
       "alpha": false
+    },
+    {
+      "path": "art/assets/equipment/equipment-greatsword.png",
+      "gitBlobSha": "ef15f492c0f1798afb0ff634bf0860a85339c4aa",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-warhammer.png",
+      "gitBlobSha": "88223cb9704aecec7eb95a305ded12f28cb43088",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-chest-armor.png",
+      "gitBlobSha": "1a27a860922a76545cfde76de52be36507e50eaa",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-cloak.png",
+      "gitBlobSha": "5cb2ae1a935d7d87b3c8134e6c8c19a844d025e9",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-red.png",
+      "gitBlobSha": "3e1bffe3651c43a39cec58db8ca9c1a994d32cf2",
+      "status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-green.png",
+      "gitBlobSha": "9b921684d9e9158f02e468b576478bc7998d4cf0",
+      "status": "runtime-integrated",
+      "alpha": true
     }
   ],
   "atlasPass": {
     "manifest": "art/ui-atlas-manifest.json",
     "newAssets": 42,
-    "transparentPng": 36,
+    "transparentPng": 42,
     "opaqueJpg": 6,
     "runtimeStylesheet": "art-ui-atlas.css",
-    "serviceWorkerCache": "towerbound-v1092"
+    "serviceWorkerCache": "towerbound-v1092",
+    "totalAssets": 48,
+    "equipmentAssets": 6
   }
 }

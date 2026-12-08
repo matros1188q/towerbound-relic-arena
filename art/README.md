@@ -1,31 +1,35 @@
 # TowerBound — AAA Premium Dark Fantasy art
 
-Status: active staging and partial runtime integration.
+Status: active atlas preparation and runtime integration.
 
 ## Inventory
-- 52 original Firefly source generations are preserved under `art/source/`.
-- The original art drop contained 142 prepared asset files; the atlas pass adds 42 individually catalogued assets (36 transparent PNG sprites and 6 opaque JPG card illustrations).
-- Original Firefly source files remain unchanged.
+- 52 original Firefly source generations remain preserved under `art/source/`.
+- The art inventory contains 190 prepared asset files (163 PNG and 27 JPG).
+- The atlas pass contains 48 individually catalogued files: 42 transparent PNG sprites and 6 opaque card illustrations.
+- Original source images in Adobe and `art/source/` are unchanged.
 
-## Atlas pass
-- UI frame atlas: 8 standalone transparent elements.
-- Controls atlas: 21 standalone transparent panels, buttons, slot plates, orbs and crests.
-- Map atlas: 7 standalone transparent nodes and panels.
-- Card-art sheet: 6 separate opaque illustrations.
-- Full per-file paths, dimensions and alpha/readiness flags: [ui-atlas-manifest.json](ui-atlas-manifest.json).
+## Segmented sheets
+- UI frame atlas: 8 isolated frames, medallions and panels.
+- Controls atlas: 21 isolated panels, bars, slots, emblems and orbs.
+- Map atlas: 7 isolated nodes and panels.
+- Card-art sheet: 6 separate opaque illustrations, mapped to six specific base cards.
+- Equipment sheet: 6 isolated transparent items — greatsword, warhammer, chest armor, cloak and two potions.
+- Three short blades overlap within the equipment sheet crop bounds; they remain a source reference rather than being presented as three clean standalone cutouts.
 
 ## Runtime integration
-- New UI atlas stylesheet is loaded after the existing UI styles.
-- Map node variants and class/specialization selection frames now use the new isolated art.
-- Six card illustrations are mapped to six named base cards; the rest of the existing card-art mapping is unchanged.
-- All 42 new files are included in the service-worker shell cache for offline use.
-- Remaining control sprites are exposed through reusable atlas CSS classes and can be assigned to individual controls without using mixed atlas crops.
+- Isolated frames are used by class and specialization selection cards.
+- Map node plates and the expedition-book panel use the new isolated map artwork.
+- Six card illustrations are mapped to six named base cards; all other card mappings are unchanged.
+- Equipment armor, cloak, warhammer and greatsword paths use the new equipment cutouts.
+- The battle healing potion and healing-potion item art use the new red flask; the green flask is included as a reusable asset.
+- Six status effects use the prepared status icon PNGs.
+- All 48 atlas/equipment files are included in the service-worker shell cache for offline use.
+- Reusable CSS classes expose the remaining standalone control, map and equipment sprites.
 
 ## Transparency and quality
-- PNG UI/map sprites were cut out in Adobe and visually inspected on contrasting previews.
-- Card illustrations remain opaque by design; no background removal was applied to pictorial scenes.
-- Grouped or partial trial crops were excluded from the release manifest and runtime.
-- Original Firefly files and previously shipped assets are not modified.
+- PNG UI, map and equipment sprites were exported from Adobe with background removal and visually inspected.
+- The six card illustrations remain opaque by design; no destructive background removal was applied.
+- Grouped or partial crops were excluded from the release manifest and runtime.
+- See [ui-atlas-manifest.json](ui-atlas-manifest.json) for source, dimensions, category, alpha and runtime status.
 
-## Release note
 Generated-art commercial/license status should be confirmed before commercial release.

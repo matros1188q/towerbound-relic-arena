@@ -3,8 +3,8 @@
   "status": "staging; not wired into runtime",
   "summary": {
     "sourceGenerations": 52,
-    "assetFiles": 184,
-    "pngFiles": 157,
+    "assetFiles": 190,
+    "pngFiles": 163,
     "jpgFiles": 27
   },
   "notes": [
@@ -561,6 +561,42 @@
       "mime": "image/jpeg",
       "integration_status": "runtime-integrated",
       "alpha": false
+    },
+    {
+      "path": "art/assets/equipment/equipment-greatsword.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-warhammer.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-chest-armor.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-cloak.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-red.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
+    },
+    {
+      "path": "art/assets/equipment/equipment-potion-green.png",
+      "type": "transparent equipment cutout",
+      "integration_status": "runtime-integrated",
+      "alpha": true
     }
   ]
 }
