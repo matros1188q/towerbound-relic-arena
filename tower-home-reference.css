@@ -2020,3 +2020,54 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>b{font-size:7.2px!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-quick-actions>button>small{font-size:5.7px!important}
 }
+
+
+/* Pass 37 — enlarge the six-tab navigation without clipping labels */
+@media(max-width:520px){
+  body>#tbGlobalBottomNav{
+    width:calc(100vw - 8px)!important;
+    gap:4px!important;padding:5px 6px!important;
+    bottom:max(3px,env(safe-area-inset-bottom,0px))!important;
+    border-color:rgba(224,187,123,.92)!important;
+    background:linear-gradient(180deg,rgba(39,33,26,.99),rgba(4,6,9,.998))!important;
+    box-shadow:0 8px 24px #000e,inset 0 1px rgba(255,235,194,.22),
+      inset 0 0 0 1px rgba(157,117,62,.18)!important;
+  }
+  body>#tbGlobalBottomNav button{
+    min-height:64px!important;height:64px!important;
+    padding:4px 1px!important;gap:3px!important;
+    border-color:rgba(199,157,92,.62)!important;border-radius:4px!important;
+    background:linear-gradient(180deg,rgba(39,34,27,.99),rgba(7,9,13,.99))!important;
+    box-shadow:inset 0 1px rgba(255,238,200,.12),0 2px 6px #0008!important;
+  }
+  body>#tbGlobalBottomNav button>span{
+    width:31px!important;height:31px!important;min-width:31px!important;
+    filter:drop-shadow(0 2px 3px #0009)!important;
+  }
+  body>#tbGlobalBottomNav button>small{
+    width:100%!important;padding:0 1px!important;
+    color:#e0cca8!important;font-size:clamp(6.6px,1.8vw,7.2px)!important;
+    font-weight:850!important;line-height:1.04!important;letter-spacing:0!important;
+    text-align:center!important;white-space:nowrap!important;
+  }
+  body>#tbGlobalBottomNav button.active{
+    border-color:#f5d38c!important;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(246,205,126,.36),transparent 66%),
+      linear-gradient(180deg,rgba(119,79,34,.99),rgba(30,19,12,.995))!important;
+    box-shadow:inset 0 0 0 1px rgba(255,230,177,.4),
+      inset 0 0 18px rgba(227,177,90,.32),
+      0 0 14px rgba(213,166,83,.32),0 3px 8px #000a!important;
+  }
+  body>#tbGlobalBottomNav button.active>small{color:#fff0c9!important}
+}
+@media(max-width:370px){
+  body>#tbGlobalBottomNav{gap:3px!important;padding:4px!important}
+  body>#tbGlobalBottomNav button{
+    min-height:61px!important;height:61px!important;padding:3px 0!important;gap:2px!important;
+  }
+  body>#tbGlobalBottomNav button>span{
+    width:28px!important;height:28px!important;min-width:28px!important;
+  }
+  body>#tbGlobalBottomNav button>small{font-size:6.1px!important;letter-spacing:-.01em!important}
+}
