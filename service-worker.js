@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1097';
+const CACHE = 'towerbound-v1100';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -91,7 +91,7 @@ const SHELL = [
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
   './rpg-rework-v2.js?v=46',
   './utils.js?v=2',
-  './styles.css?v=1154',
+  './styles.css?v=1155',
   './premium-dark-fantasy.css?v=9',
   './towerbound-ui-fixes.css?v=7',
   './towerbound-screens-reforge.css?v=8',
@@ -99,6 +99,22 @@ const SHELL = [
   './battle-arena-v2.css?v=4',
   './art-runtime-overrides.css?v=2',
   './art-ui-atlas.css?v=2',
+  './main-menu-art.css?v=1',
+  './assets/ui/main-menu/tb-menu-background.jpg',
+  './assets/ui/main-menu/map-icon.png',
+  './assets/ui/main-menu/hero-icon.png',
+  './assets/ui/main-menu/progress-icon.png',
+  './assets/ui/main-menu/community-icon.png',
+  './assets/ui/main-menu/chest-icon.png',
+  './assets/ui/main-menu/account-icon.png',
+  './assets/ui/main-menu/battle-icon.png',
+  './assets/ui/main-menu/skull-icon.png',
+  './assets/ui/main-menu/trophy-icon.png',
+  './assets/ui/main-menu/start-button-frame.png',
+  './assets/ui/main-menu/main-panel-frame.png',
+  './assets/ui/main-menu/portrait-panel-frame.png',
+  './assets/ui/main-menu/gold-divider.png',
+  './assets/ui/main-menu/small-button-frame.png',
   './art/assets/ui/frames/frame-steel-wide.png',
   './art/assets/ui/frames/frame-steel-double.png',
   './art/assets/ui/frames/frame-bronze-wide.png',
@@ -248,7 +264,7 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=4',
   './rpg-rework-ui.css.js?v=1013',
-  './rpg-rework-ui.js?v=1330',
+  './rpg-rework-ui.js?v=1331',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',
