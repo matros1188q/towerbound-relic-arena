@@ -1,124 +1,128 @@
 {
   "title": "TowerBound AAA Premium Dark Fantasy — art staging inventory",
   "status": "staging; not wired into runtime",
+  "summary": {
+    "readyTransparentPng": 42,
+    "sourceGenerations": 52
+  },
   "notes": [
-    "Original Firefly source renditions are preserved under art/source/.",
-    "Transparent cutouts are separated assets; review all edge quality and target-size fit before runtime integration.",
-    "Concept sheets remain references until every cell is precisely sliced and validated.",
+    "Original Firefly source renditions preserved under art/source/.",
+    "All separated PNGs still require game-slot mapping, responsive fit checks and runtime QA.",
+    "Multi-character, equipment, card and UI sheets remain references until segmentation is individually verified.",
     "Generated-art commercial/license status must be confirmed before release."
   ],
   "assets": [
     {
-      "path": "art/assets/spec-assassin-bleed.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-poison.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-assassin-poison.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-bleed.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-assassin-shadow.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-weakness.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-bishop-banishment.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-vulnerability.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-bishop-healing.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-frost.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-bishop-sanctuary.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-fire.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-destroyer-twohand.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-energy.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-destroyer-fists.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-ice.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-destroyer-shield.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-curse.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-elemental-lord-dark.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-armor.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-elemental-lord-water.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-nature.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-elemental-lord-earth.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/status-defense.png",
+      "type": "transparent status icon",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "cutout prepared; requires status-to-game mapping and size review"
     },
     {
-      "path": "art/assets/spec-duelist-dual-wield.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-assassin-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/spec-duelist-sword-shield.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-bishop-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/spec-duelist-rapier.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-dragonkin-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/spec-shaman-spirits.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-destroyer-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/spec-shaman-dark-gods.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-elemental-lord-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/spec-shaman-nature.png",
-      "type": "transparent specialization character cutout",
+      "path": "art/assets/hero-duelist-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
-      "integration_status": "cutout prepared; requires in-game slot mapping and visual fit review"
+      "integration_status": "prepared; requires slot mapping"
     },
     {
-      "path": "art/assets/relic-legendary-cutout.png",
-      "type": "transparent legendary relic cutout",
+      "path": "art/assets/hero-shaman-cutout.png",
+      "type": "transparent hero cutout",
       "mime": "image/png",
       "integration_status": "prepared; requires slot mapping"
     },
@@ -143,6 +147,120 @@
     {
       "path": "art/assets/boss-frostbound-sentinel-cutout.png",
       "type": "transparent boss cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/relic-legendary-cutout.png",
+      "type": "transparent relic cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-assassin-bleed.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-assassin-poison.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-assassin-shadow.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-bishop-banishment.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-bishop-healing.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-bishop-sanctuary.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-destroyer-twohand.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-destroyer-fists.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-destroyer-shield.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-dark.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-water.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-elemental-lord-earth.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-duelist-dual-wield.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-duelist-sword-shield.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-duelist-rapier.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-shaman-spirits.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-shaman-dark-gods.png",
+      "type": "transparent specialization cutout",
+      "mime": "image/png",
+      "integration_status": "prepared; requires slot mapping"
+    },
+    {
+      "path": "art/assets/spec-shaman-nature.png",
+      "type": "transparent specialization cutout",
       "mime": "image/png",
       "integration_status": "prepared; requires slot mapping"
     }
