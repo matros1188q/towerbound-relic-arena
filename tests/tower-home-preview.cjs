@@ -1,0 +1,179 @@
+'use strict';
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json; charset=utf-8','.woff2':'font/woff2'};
+function startServer(){
+ const server=http.createServer((req,res)=>{
+  try{
+   const url=new URL(req.url,'http://127.0.0.1');
+   const relative=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1));
+   const file=path.resolve(root,relative);
+   if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end('Forbidden');return;}
+   fs.readFile(file,(error,data)=>{
+    if(error){res.writeHead(404).end('Not found');return;}
+    res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
+   });
+  }catch{res.writeHead(400).end('Bad request');}
+ });
+ return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve(server)));
+}
+async function installQaAuth(page){
+ await page.route('https://cdn.jsdelivr.net/**',route=>
+  route.request().url().includes('/npm/@supabase/supabase-js@2')
+   ?route.fulfill({status:200,contentType:'application/javascript',body:'/* isolated screenshot auth adapter */'})
+   :route.abort());
+ await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+ await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+ await page.addInitScript(()=>{
+  const qaAdapter={createClient:()=>{
+   let listener=null;
+   const readSession=()=>{try{return JSON.parse(localStorage.getItem('__tb_qa_auth_session')||'null');}catch(e){return null;}};
+   const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};
+   return{
+    __tbQaStub:true,
+    auth:{
+     onAuthStateChange:cb=>{listener=cb;},
+     getSession:async()=>({data:{session:readSession()},error:null}),
+     signInWithPassword:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
+     signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}
+    },
+    from:()=>query,
+    rpc:async()=>({data:{revision:1},error:null})
+   };
+  }};
+  Object.freeze(qaAdapter);
+  Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});
+  window.__tbQaSupabaseStub=true;
+ });
+}
+async function prepareCharacter(page){
+ await page.goto(global.__previewUrl,{waitUntil:'domcontentloaded',timeout:30000});
+ await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
+ await page.waitForSelector('#tbRpg .tb-v2',{timeout:15000});
+ await page.evaluate(()=>{
+  localStorage.clear();
+  document.querySelector('#titleScreen')?.classList.add('is-hidden');
+  document.querySelector('#accountDialog')?.classList.remove('open');
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.TowerboundReworkReady&&!!window.TowerboundRework,{timeout:20000});
+ await page.waitForSelector('#tbRpg .tb-login-gate',{timeout:15000});
+ await page.waitForFunction(()=>window.TowerboundCloud?.configured&&window.TowerboundCloud.status?.().text==='АККАУНТ · НУЖЕН ВХОД',{timeout:10000});
+ assert.equal(await page.evaluate(()=>window.TowerboundCloud?.client?.__tbQaStub===true),true,'Uses isolated local QA auth, not live Supabase');
+ await page.locator('#login').fill('BrowserQA');
+ await page.locator('#pass').fill('qa-password');
+ await page.locator('#rememberMe').check();
+ await page.locator('[data-action="empty-login"]').click();
+ await page.waitForFunction(()=>window.TowerboundCloud?.signedIn||!!document.querySelector('.tb-login-message.is-error'),{timeout:12000});
+ assert.equal(await page.evaluate(()=>!!window.TowerboundCloud?.signedIn),true,'QA login succeeds');
+ await page.waitForFunction(()=>window.TowerboundCloud?.savesReady===true,{timeout:15000});
+ await page.waitForSelector('[data-action="new"]',{timeout:10000});
+ await page.locator('[data-action="new"]').first().click();
+ await page.locator('[data-class="assassin"]').click();
+ await page.locator('[data-action="create-details"]').click();
+ await page.waitForSelector('.tb-create-paths-overview',{timeout:10000});
+ await page.locator('[data-action="create-name"]').click();
+ await page.locator('#name').fill('Matroscheg');
+ await page.locator('[data-action="confirm-create"]').click();
+ await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.length===1,{timeout:15000});
+ await page.evaluate(()=>{
+  const engine=window.TowerboundRework,character=engine.state.characters[0],targetLevel=21;
+  let totalXp=0;
+  for(let level=1;level<targetLevel;level++)totalXp+=engine.requiredXp(level);
+  totalXp+=Math.round(engine.requiredXp(targetLevel)*.48);
+  character.xp=totalXp;
+  engine.recalcLevel(character);
+  character.name='Matroscheg';
+  character.progress.highestEver=158;
+  character.progress.currentStage=159;
+  character.progress.checkpoints=Array.isArray(character.progress.checkpoints)?character.progress.checkpoints:[];
+  character.run.active=false;
+  character.run.stage=null;
+  character.run.lives=3;
+  character.run.mapEvents={};
+  character.run.completedMapEvents=[];
+  character.silver=48450;
+  engine.state.account.diamonds=2350;
+  window.TowerboundReworkUI.showMap();
+  localStorage.setItem('tb-rpg-v2',JSON.stringify(engine.state));
+ });
+ await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar',{timeout:15000});
+ await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats',{timeout:10000});
+ await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art',{timeout:10000});
+ await page.waitForFunction(()=>{const img=document.querySelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;},{timeout:12000});
+ await page.waitForTimeout(450);
+}
+async function capture(browser,name,viewport){
+ const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,isMobile:viewport.width<500,hasTouch:viewport.width<500,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await installQaAuth(page);
+  await prepareCharacter(page);
+  await page.waitForTimeout(500);
+  const rootBox=await page.locator('#tbRpg .tb-v2[data-screen="map"] .tb-home-topbar').boundingBox();
+  assert.ok(rootBox&&rootBox.width>0&&rootBox.height>0,'Hero masthead is visible');
+  const headerMetrics=await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
+   const header=root?.querySelector('.tb-home-topbar'),profile=header?.querySelector('.tb-home-profile'),wallet=header?.querySelector('.tb-home-wallet');
+   const rect=el=>{const r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}:null;};
+   return{header:rect(header),profile:rect(profile),wallet:rect(wallet),
+    profileRow:getComputedStyle(profile||document.body).gridRowStart,
+    walletGridArea:getComputedStyle(wallet||document.body).gridArea,
+    walletColumn:getComputedStyle(wallet||document.body).gridColumnStart,
+    profileName:profile?.querySelector('b')?.getBoundingClientRect().width??0};
+  });
+  assert.ok(headerMetrics.profile&&headerMetrics.wallet,'Header profile and wallet must both render');
+  assert.ok(Math.abs(headerMetrics.profile.top-headerMetrics.wallet.top)<=8,'Profile and currency wallet share the same horizontal row: '+JSON.stringify(headerMetrics));
+  assert.ok(headerMetrics.wallet.top<=headerMetrics.header.top+8,'Wallet does not drop to a second row: '+JSON.stringify(headerMetrics));
+
+  const layout=await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
+   const rect=el=>{const r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+   return{rootClientHeight:root?.clientHeight,rootScrollHeight:root?.scrollHeight,rootScrollTop:root?.scrollTop,
+    topbar:rect(root?.querySelector('.tb-home-topbar')),brand:rect(root?.querySelector('.tb-home-brand')),
+    stats:rect(root?.querySelector('.tb-home-hero-stats')),scene:rect(root?.querySelector('.tb-home-scene')),
+    prestart:rect(root?.querySelector('.tb-home-prestart')),quick:rect(root?.querySelector('.tb-home-quick-actions')),
+    sceneLoaded:(()=>{const img=root?.querySelector('.tb-home-scene-art');return !!img&&img.complete&&img.naturalWidth>300;})()};
+  });
+  assert.ok(layout.sceneLoaded,'Firefly scene loaded');
+  assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  const topFile=path.join(root,'artifacts','tower-home-screen-'+name+'-top-'+viewport.width+'x'+viewport.height+'.png');
+  await page.screenshot({path:topFile,fullPage:false,animations:'disabled',timeout:30000});
+  await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
+   if(root)root.scrollTop=root.scrollHeight;
+  });
+  await page.waitForTimeout(250);
+  const bottomLayout=await page.evaluate(()=>{
+   const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]');
+   const prestart=root?.querySelector('.tb-home-prestart'),quick=root?.querySelector('.tb-home-quick-actions'),details=root?.querySelector('.tb-home-more');
+   const rect=el=>{const r=el?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+   return{rootScrollTop:root?.scrollTop,rootScrollHeight:root?.scrollHeight,rootClientHeight:root?.clientHeight,
+    prestart:rect(prestart),quick:rect(quick),details:rect(details)};
+  });
+  const bottomFile=path.join(root,'artifacts','tower-home-screen-'+name+'-bottom-'+viewport.width+'x'+viewport.height+'.png');
+  await page.screenshot({path:bottomFile,fullPage:false,animations:'disabled',timeout:30000});
+  assert.deepEqual(errors,[],'No uncaught page errors');
+  process.stdout.write('LAYOUT '+JSON.stringify({top:layout,bottom:bottomLayout})+'\n');
+  process.stdout.write('CAPTURED '+topFile+' and '+bottomFile+'\n');
+  await context.close();
+  return {topFile,bottomFile,layout,bottomLayout};
+ }catch(error){await context.close().catch(()=>{});throw error;}
+}
+(async()=>{
+ const server=await startServer();
+ global.__previewUrl='http://127.0.0.1:'+server.address().port+'/';
+ const browser=await chromium.launch({headless:true});
+ try{
+  await capture(browser,'mobile',{width:390,height:844});
+  process.stdout.write('TOWER HOME SCREENSHOTS READY\n');
+ }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
+ finally{await browser.close();server.close();}
+})();
