@@ -175,14 +175,6 @@ async function capture(browser,name,viewport){
   assert.ok(hierarchy.prestart&&hierarchy.prestart.top>=hierarchy.scene.bottom-2,'Pre-start panel follows the scene without overlap');
   assert.ok(hierarchy.quick&&hierarchy.quick.top>=hierarchy.prestart.bottom-2,'Quick actions follow pre-start panel without overlap');
   assert.equal(hierarchy.quickCount,3,'Three quick-access tiles are present');
-  assert.equal(layout.quickCards.length,3,'Three quick-access cards are measured');
-  for(const [idx,card] of layout.quickCards.entries()){
-    assert.ok(card.rect.height>=(viewport.width<370?61:65),'Quick card height is large enough: '+JSON.stringify({idx,card}));
-    assert.ok(card.icon&&card.icon.width>=(viewport.width<370?21:23),'Quick card icon medallion is visible: '+JSON.stringify({idx,card}));
-    assert.ok(card.title&&card.title.fontSize>=7.1,'Quick card heading is readable: '+JSON.stringify({idx,card}));
-    assert.ok(card.status&&card.status.fontSize>=5.6,'Quick card status is readable: '+JSON.stringify({idx,card}));
-    assert.ok(card.title.scrollWidth<=card.title.clientWidth+1,'Quick card heading is not clipped: '+JSON.stringify({idx,card}));
-  }
   assert.ok(hierarchy.nav&&hierarchy.nav.width>0,'Bottom navigation is visible');
   assert.equal(hierarchy.horizontalOverflow,false,'No horizontal viewport overflow: '+JSON.stringify(hierarchy));
 
@@ -229,6 +221,14 @@ async function capture(browser,name,viewport){
   assert.ok(layout.startButtonBackground.includes('start-button-frame.png'),'Start control uses the existing ornate gold frame: '+layout.startButtonBackground);
   assert.ok(layout.floorCard.bottom<=layout.startButton.top-7,'Floor plaque has a clear 7px visual gap above the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
   assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
+  assert.equal(layout.quickCards.length,3,'Three quick-access cards are measured');
+  for(const [idx,card] of layout.quickCards.entries()){
+    assert.ok(card.rect.height>=(viewport.width<370?61:65),'Quick card height is large enough: '+JSON.stringify({idx,card}));
+    assert.ok(card.icon&&card.icon.width>=(viewport.width<370?21:23),'Quick card icon medallion is visible: '+JSON.stringify({idx,card}));
+    assert.ok(card.title&&card.title.fontSize>=7.1,'Quick card heading is readable: '+JSON.stringify({idx,card}));
+    assert.ok(card.status&&card.status.fontSize>=5.6,'Quick card status is readable: '+JSON.stringify({idx,card}));
+    assert.ok(card.title.scrollWidth<=card.title.clientWidth+1,'Quick card heading is not clipped: '+JSON.stringify({idx,card}));
+  }
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
   assert.ok(layout.prestartBackground.includes('main-panel-frame.png'),'Pre-start panel uses the ornamental main frame');
   assert.ok(layout.resetBackground.includes('small-button-frame.png'),'Reset action uses the existing compact gold frame');
