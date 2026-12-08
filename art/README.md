@@ -29,3 +29,12 @@
 See [ui-atlas-manifest.json](ui-atlas-manifest.json) for per-file path, dimensions, category, alpha flag and integration status.
 
 Generated-art commercial/license status should be confirmed before commercial release.
+
+
+## Production art pass (branch `art/production-pipeline-49388f6`)
+- The live character selector resolves all seven hero portraits through transparent cutout filenames.
+- All 21 specialization IDs from `configs/balance/classes.json` now have explicit image mappings and render thumbnails in the specialization selector.
+- Four new boss cutouts are mapped by `enemyPortrait()` when the corresponding boss ID/name is encountered.
+- Six separated equipment/consumable cutouts are mapped by the existing equipment and potion resolver.
+- Eight grouped atlas source crops remain quarantined as grouped images; they are not mislabeled or connected as standalone sprites.
+- See `production-catalog.json` for the consolidated asset inventory and readiness states.
