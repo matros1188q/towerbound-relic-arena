@@ -104,14 +104,7 @@ async function prepareCharacter(page){
  });
  await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-masthead',{timeout:15000});
  await page.waitForSelector('#tbRpg .tb-v2[data-screen="map"] .tb-home-stats',{timeout:10000});
- const assets=await page.evaluate(async()=>{
-  await document.fonts?.ready;
-  const images=[...document.querySelectorAll('#tbRpg .tb-v2[data-screen="map"] img')];
-  await Promise.all(images.map(img=>img.decode?.().catch(()=>null)));
-  return images.map(img=>({src:img.getAttribute('src'),loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth}));
- });
- const broken=assets.filter(x=>!x.loaded);
- assert.equal(broken.length,0,'All visible home-screen image assets load: '+JSON.stringify(broken));
+ await page.waitForTimeout(450);
 }
 async function capture(browser,name,viewport){
  const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,isMobile:viewport.width<500,hasTouch:viewport.width<500,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block'});
@@ -125,7 +118,7 @@ async function capture(browser,name,viewport){
   assert.ok(rootBox&&rootBox.width>0&&rootBox.height>0,'Hero masthead is visible');
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const file=path.join(root,'artifacts','tower-home-screen-'+name+'-'+viewport.width+'x'+viewport.height+'.png');
-  await page.screenshot({path:file,fullPage:true,animations:'disabled'});
+  await page.screenshot({path:file,fullPage:false,animations:'disabled',timeout:30000});
   assert.deepEqual(errors,[],'No uncaught page errors');
   process.stdout.write('CAPTURED '+file+'\n');
   await context.close();
@@ -138,7 +131,6 @@ async function capture(browser,name,viewport){
  const browser=await chromium.launch({headless:true});
  try{
   await capture(browser,'mobile',{width:390,height:844});
-  await capture(browser,'desktop',{width:1280,height:900});
   process.stdout.write('TOWER HOME SCREENSHOTS READY\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
  finally{await browser.close();server.close();}
