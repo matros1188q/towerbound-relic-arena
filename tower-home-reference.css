@@ -1112,3 +1112,37 @@ body>#tbGlobalBottomNav button.active{
   #tbRpg .tb-v2[data-screen="map"] .tb-home-brand>b{font-size:clamp(19px,5.2vw,24px)!important}
   #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{height:245px!important;min-height:245px!important}
 }
+
+
+/* Pass 19 — match the reference's single-row hero identity and three combat values */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)!important;
+    align-items:center!important;gap:7px!important;padding:7px 8px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-identity{
+    grid-template-columns:34px minmax(0,1fr)!important;gap:6px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-medallion{
+    width:32px!important;height:32px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-identity>div>b{
+    font-size:clamp(10px,2.9vw,13px)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-identity>div>small{
+    font-size:7px!important;line-height:1.15!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-power{display:none!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:2px!important;margin:0!important;padding:0!important;border:0!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row>div{
+    display:grid!important;grid-template-columns:15px minmax(0,1fr)!important;
+    align-items:center!important;gap:3px!important;min-width:0!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row svg{width:14px!important;height:14px!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row b{font-size:clamp(8px,2.5vw,11px)!important}
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row small{font-size:6px!important}
+}
