@@ -128,9 +128,10 @@ async function capture(browser,name,viewport){
     walletColumn:getComputedStyle(wallet||document.body).gridColumnStart,
     profileName:profile?.querySelector('b')?.getBoundingClientRect().width??0,
     walletCurrencies:[...(wallet?.querySelectorAll('.tb-home-currency')||[])].map(item=>{
-      const icon=item.querySelector('i')?.getBoundingClientRect(),amount=item.querySelector('b')?.getBoundingClientRect(),box=rect(item);
-      return{box,icon:icon?{top:icon.top,left:icon.left,width:icon.width,height:icon.height}:null,
-        amount:amount?{top:amount.top,left:amount.left,width:amount.width,height:amount.height}:null,
+      const icon=item.querySelector('i')?.getBoundingClientRect(),amount=item.querySelector('b')?.getBoundingClientRect(),plus=item.querySelector('.tb-home-currency-plus')?.getBoundingClientRect(),box=rect(item);
+      return{box,icon:icon?{top:icon.top,bottom:icon.bottom,left:icon.left,width:icon.width,height:icon.height}:null,
+        amount:amount?{top:amount.top,bottom:amount.bottom,left:amount.left,width:amount.width,height:amount.height}:null,
+        plus:plus?{top:plus.top,bottom:plus.bottom,left:plus.left,width:plus.width,height:plus.height}:null,
         display:getComputedStyle(item).display,flexDirection:getComputedStyle(item).flexDirection};
     })};
   });
@@ -143,6 +144,8 @@ async function capture(browser,name,viewport){
     assert.ok(currency.box.width>=58&&currency.box.height>=26,'Currency counter is a horizontal framed tile: '+JSON.stringify({index,currency}));
     assert.ok(currency.icon&&currency.amount&&Math.abs(currency.icon.top-currency.amount.top)<=5,'Currency icon and balance sit on one line: '+JSON.stringify({index,currency}));
     assert.ok(currency.amount.left>currency.icon.left,'Currency balance follows its icon: '+JSON.stringify({index,currency}));
+    assert.ok(currency.plus&&currency.plus.left>currency.amount.left,'Reference plus mark follows the currency value: '+JSON.stringify({index,currency}));
+    assert.ok(Math.abs((currency.plus.top+currency.plus.bottom)/2-(currency.box.top+currency.box.bottom)/2)<=3,'Reference plus mark is vertically centered in the currency tile: '+JSON.stringify({index,currency}));
   }
 
   const hierarchy=await page.evaluate(()=>{
