@@ -1049,3 +1049,13 @@ body>#tbGlobalBottomNav button.active{
  border-color:rgba(212,174,109,.62)!important;
  background:linear-gradient(180deg,rgba(43,35,26,.96),rgba(8,10,13,.98))!important;
 }
+
+/* Pass 14 — deepen scene atmosphere and improve floor-card separation */
+
+#tbRpg .tb-v2[data-screen="map"] .tb-home-scene:before{
+ background:linear-gradient(180deg,rgba(3,5,8,.02),transparent 34%,rgba(4,6,9,.28) 67%,rgba(4,6,9,.84) 100%)!important;
+}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+ border-color:rgba(244,207,140,.98)!important;
+ box-shadow:0 0 0 3px rgba(7,8,9,.72),inset 0 1px #fff3,0 9px 22px #000d!important;
+}
