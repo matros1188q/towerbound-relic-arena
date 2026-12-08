@@ -190,7 +190,15 @@ async function capture(browser,name,viewport){
     floorCard:rect(root?.querySelector('.tb-home-floor-card')),
     startButton:rect(root?.querySelector('.tb-home-start-button')),
     floorCardBackground:getComputedStyle(root?.querySelector('.tb-home-floor-card')||document.body).backgroundImage,
-    startButtonBackground:getComputedStyle(root?.querySelector('.tb-home-start-button')||document.body).backgroundImage};
+    startButtonBackground:getComputedStyle(root?.querySelector('.tb-home-start-button')||document.body).backgroundImage,
+    prestartBackground:getComputedStyle(root?.querySelector('.tb-home-prestart')||document.body).backgroundImage,
+    resetBackground:getComputedStyle(root?.querySelector('.tb-home-reset-button')||document.body).backgroundImage,
+    difficulty:rect(root?.querySelector('.tb-home-difficulty')),
+    modeSelect:rect(root?.querySelector('.tb-home-difficulty .tb-run-difficulty-head select')),
+    riskNote:rect(root?.querySelector('.tb-home-difficulty .tb-run-difficulty>p')),
+    resetCard:rect(root?.querySelector('.tb-home-reset-button')),
+    prestartActions:rect(root?.querySelector('.tb-home-prestart-actions')),
+    prestartActionButtons:[...(root?.querySelectorAll('.tb-home-prestart-actions>button')||[])].map(el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,height:r.height}})};
   });
   assert.ok(layout.sceneLoaded,'Firefly scene loaded');
   assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly-wide.jpg'),'The expanded Adobe Firefly hero background is used: '+layout.sceneSource);
@@ -204,6 +212,15 @@ async function capture(browser,name,viewport){
   assert.ok(layout.floorCard.bottom<=layout.startButton.top-7,'Floor plaque has a clear 7px visual gap above the start button: '+JSON.stringify({floorCard:layout.floorCard,startButton:layout.startButton}));
   assert.ok(layout.startButton.bottom<=layout.scene.bottom+1,'Start button remains inside the scene frame: '+JSON.stringify({scene:layout.scene,startButton:layout.startButton}));
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
+  assert.ok(layout.prestartBackground.includes('main-panel-frame.png'),'Pre-start panel uses the ornamental main frame');
+  assert.ok(layout.resetBackground.includes('small-button-frame.png'),'Reset action uses the existing compact gold frame');
+  assert.ok(layout.modeSelect&&layout.modeSelect.height>=29,'Difficulty selector remains clearly visible');
+  assert.ok(layout.riskNote&&layout.riskNote.height>=30,'Death-risk explanation is fully displayed: '+JSON.stringify(layout.riskNote));
+  assert.ok(layout.resetCard&&layout.resetCard.height>=84,'Reset card remains prominent');
+  assert.ok(layout.prestartActions&&layout.prestartActionButtons.length>=2,'Pre-start quick actions remain visible');
+  for(const [idx,button] of layout.prestartActionButtons.entries()){
+    assert.ok(button.width>=layout.prestartActions.width/layout.prestartActionButtons.length-1,'Pre-start action '+idx+' shares the available row width: '+JSON.stringify({button,actions:layout.prestartActions}));
+  }
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const topFile=path.join(root,'artifacts','tower-home-screen-'+name+'-top-'+viewport.width+'x'+viewport.height+'.png');
   await page.screenshot({path:topFile,fullPage:false,animations:'disabled',timeout:30000});
