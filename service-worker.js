@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1096';
+const CACHE = 'towerbound-v1097';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -184,6 +184,9 @@ const SHELL = [
   './art/assets/spec-bishop-banishment.png',
   './art/assets/spec-bishop-healing.png',
   './art/assets/spec-bishop-sanctuary.png',
+  './art/assets/dragonkin-branch-fire.png',
+  './art/assets/dragonkin-branch-ice.png',
+  './art/assets/dragonkin-branch-shadow.png',
   './art/assets/spec-destroyer-fists.png',
   './art/assets/spec-destroyer-shield.png',
   './art/assets/spec-destroyer-twohand.png',
