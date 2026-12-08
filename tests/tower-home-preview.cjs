@@ -190,7 +190,7 @@ async function capture(browser,name,viewport){
   for(const [idx,item] of hierarchy.navButtons.entries()){
     assert.ok(item.rect.height>=(viewport.width<370?60:63),'Navigation tab '+idx+' has reference-height: '+JSON.stringify(item));
     assert.ok(item.icon&&item.icon.width>=(viewport.width<370?27:30),'Navigation tab '+idx+' keeps its image icon visible: '+JSON.stringify(item));
-    assert.ok(item.label&&item.label.fontSize>=(viewport.width<370?6:6.5),'Navigation tab '+idx+' label is legible: '+JSON.stringify(item));
+    assert.ok(item.label&&item.label.fontSize>=(viewport.width<370?6.05:6.5),'Navigation tab '+idx+' label is legible: '+JSON.stringify(item));
     assert.ok(item.label.scrollWidth<=item.label.clientWidth+1,'Navigation tab '+idx+' label is not clipped: '+JSON.stringify(item));
   }
   assert.equal(hierarchy.horizontalOverflow,false,'No horizontal viewport overflow: '+JSON.stringify(hierarchy));
