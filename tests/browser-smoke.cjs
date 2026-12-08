@@ -80,12 +80,12 @@ async function selectTowerFloor(page,stage){
   assert.equal(metrics.labelOverlap,0,'expedition labels do not overlap each other: '+JSON.stringify(metrics));
   assert.equal(metrics.labelHitsNode,0,'expedition labels do not cover other route nodes: '+JSON.stringify(metrics));
   assert.equal(metrics.labelOverflow,0,'expedition labels stay inside the map: '+JSON.stringify(metrics));
-  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].filter(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight;}).every(img=>img.complete&&img.naturalWidth>0),null,{timeout:10000});
+  await page.waitForFunction(()=>[...document.querySelectorAll('.tb-expedition-overlay img.tb-node-art')].filter(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight;}).every(img=>img.complete),null,{timeout:10000});
   const iconMetrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
    const nodes=[...root.querySelectorAll('.tb-expedition-node img.tb-node-art')].filter(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight;}).map(img=>{
     const image=rect(img),plate=rect(img.closest('.tb-expedition-node'));
-    return{loaded:img.complete&&img.naturalWidth>0,centered:Math.abs((image.left+image.right)/2-(plate.left+plate.right)/2)<=2&&Math.abs((image.top+image.bottom)/2-(plate.top+plate.bottom)/2)<=2,inside:image.left>=plate.left-1&&image.top>=plate.top-1&&image.right<=plate.right+1&&image.bottom<=plate.bottom+1};
+    return{src:img.currentSrc||img.src,loaded:img.complete&&img.naturalWidth>0,centered:Math.abs((image.left+image.right)/2-(plate.left+plate.right)/2)<=2&&Math.abs((image.top+image.bottom)/2-(plate.top+plate.bottom)/2)<=2,inside:image.left>=plate.left-1&&image.top>=plate.top-1&&image.right<=plate.right+1&&image.bottom<=plate.bottom+1};
    });
    const legend=[...root.querySelectorAll('.tb-expedition-legend span')].map(item=>{
     const img=item.querySelector('img.tb-node-art'),r=img?.getBoundingClientRect(),box=item.getBoundingClientRect();
