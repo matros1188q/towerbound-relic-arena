@@ -189,7 +189,7 @@ async function capture(browser,name,viewport){
     sceneSource:root?.querySelector('.tb-home-scene-art')?.getAttribute('src')||''};
   });
   assert.ok(layout.sceneLoaded,'Firefly scene loaded');
-  assert.match(layout.sceneSource,/tower-assassin-home-firefly\\.jpg/,'The exact Adobe Firefly hero background is used: '+layout.sceneSource);
+  assert.ok(layout.sceneSource.includes('tower-assassin-home-firefly.jpg'),'The exact Adobe Firefly hero background is used: '+layout.sceneSource);
   assert.ok(layout.prestart&&layout.prestart.height>0,'Pre-start setup panel exists');
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const topFile=path.join(root,'artifacts','tower-home-screen-'+name+'-top-'+viewport.width+'x'+viewport.height+'.png');
