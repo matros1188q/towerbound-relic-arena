@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Install Playwright Node package (browser is preinstalled in the container)
+        run: npm install --no-save --no-audit --no-fund playwright@1.54.2
       - name: Verify header alignment and capture the main screen
         run: node tests/tower-home-preview.cjs
       - name: Upload top and bottom mobile screenshots
