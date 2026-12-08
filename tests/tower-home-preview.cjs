@@ -177,3 +177,5 @@ async function capture(browser,name,viewport){
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
  finally{await browser.close();server.close();}
 })();
+
+// Screenshot runner uses the prebuilt Playwright container image; no browser install step.
