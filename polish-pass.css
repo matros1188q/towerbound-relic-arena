@@ -61,3 +61,18 @@ html body>.card-reward-overlay .card-reward-skip{min-height:42px!important;borde
 /* card reward screen: show card art above the text */
 html body>.card-reward-overlay .card-reward-grid .card-img-wrapper{position:static!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:4 / 3!important;margin:0!important;border-radius:8px!important;overflow:hidden!important;border:1px solid rgba(201,162,92,.55)!important;background:#0b0c0a!important}
 html body>.card-reward-overlay .card-reward-grid .card-image{position:static!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center top!important;margin:0!important}
+
+/* relic reward after a boss: one readable row per relic */
+html body>.tb-relic-reward-overlay .tb-relic-reward-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-card{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;column-gap:12px!important;row-gap:8px!important;align-items:center!important;text-align:left!important;height:auto!important;min-height:0!important;padding:12px!important;border:1px solid rgba(201,162,92,.55)!important;border-radius:12px!important;background:linear-gradient(180deg,#1f2019,#0e0f0c)!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-card>span:first-child{grid-row:1 / span 2!important;width:76px!important;height:76px!important;overflow:hidden!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-card b{text-align:left!important;font:700 16px/1.2 Cinzel,Georgia,serif!important;color:#f3e4bd!important;letter-spacing:.2px!important;white-space:normal!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-card small{text-align:left!important;display:block!important;font-size:13px!important;line-height:1.4!important;color:#d6cdb9!important;white-space:normal!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-card strong{grid-column:1 / -1!important;justify-self:stretch!important;text-align:center!important;padding:9px 10px!important;border:1px solid #e2bd6a!important;border-radius:8px!important;background:linear-gradient(180deg,#9a2129,#5a0f15)!important;color:#fff1cf!important;font-size:12px!important;letter-spacing:.8px!important}
+html body>.tb-relic-reward-overlay .tb-relic-reward-modal p{font-size:13px!important;line-height:1.45!important}
+
+/* echo of the past: readable lore text */
+html body>.tb-echo-past-overlay .tb-echo-past-card p{font-size:13px!important;line-height:1.55!important;color:#d6cdb9!important}
+
+/* starter deck: button labels fit on one or two clean lines */
+html body>.tb-starter-deck-overlay button{letter-spacing:.2px!important;font-size:12px!important;line-height:1.25!important}
