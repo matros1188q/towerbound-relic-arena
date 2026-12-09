@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Extract arena UI asset pack for regression checks
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Run all static and engine tests
         # Browser tests need Playwright and run in their own workflows.
         # rpg-expansion-static targets the removed rpg-expansion.js.
@@ -48,8 +50,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Extract arena UI asset pack
-        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Build and validate clean Pages dist
         run: node scripts/build-pages.mjs
       - name: Configure Pages
