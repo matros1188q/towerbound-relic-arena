@@ -14,7 +14,7 @@ const skills=Object.values(skillCatalog);
 const skillById=new Map(skills.map(skill=>[skill.id,skill]));
 const classIds=['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman'];
 assert.deepEqual(Object.keys(classes).sort(),classIds.slice().sort(),'exactly seven playable classes are configured');
-assert.equal(Object.keys(balance).length,40,'all 40 runtime balance files are loaded');
+assert.equal(Object.keys(balance).length,41,'all 41 runtime balance files are loaded');
 assert.equal(skillManifest.total_skills,420,'skill manifest declares 420 skills');
 assert.equal(skills.length,420,'420 skill records are present');
 assert.equal(new Set(skills.map(s=>s.id)).size,420,'skill IDs are unique');
@@ -173,7 +173,7 @@ assert.ok(achievements.length>=30,'achievement catalogue is populated');
 assert.equal(read('configs/balance/tutorial.json').steps_data.length,6,'six tutorial steps exist');
 assert.equal(read('configs/balance/death.json').lives_per_run,1,'base death config is consistent; difficulty overrides are tested separately');
 assert.deepEqual(read('configs/balance/equipment.json').set_bonus_thresholds,[2,3,5]);
-console.log('FULL GAME AUDIT PASS: 40 balance configs; 7 classes; 21 specializations; 210 talents/ranks; 420 skill records + 420 individual files; 1,750 stage plans; 175 boss plans; save/restore for every class; 31 dedicated character PNG assets checked; relic assets; achievements, tutorial, death and equipment config.');
+console.log('FULL GAME AUDIT PASS: 41 balance configs; 7 classes; 21 specializations; 210 talents/ranks; 420 skill records + 420 individual files; 1,750 stage plans; 175 boss plans; save/restore for every class; 31 dedicated character PNG assets checked; relic assets; achievements, tutorial, death and equipment config.');
 
 // UI/UX navigation release checks.
 assert.ok(uiSource.includes('["ГЕРОЙ"')&&uiSource.includes('["КОЛОДА"')&&uiSource.includes('["КОЛЛЕКЦИЯ"')&&uiSource.includes('["РАЗВИТИЕ"'),'profile navigation is grouped into four logical categories');
