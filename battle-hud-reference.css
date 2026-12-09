@@ -254,3 +254,31 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .tb-combat-log{height
 /* let the hand define its own height so the log bar is never covered by the fan */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{height:auto!important;min-height:0!important;max-height:none!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row{height:auto!important;min-height:150px!important;max-height:none!important;padding-top:10px!important;}
+
+/* combat log: a single gold bar; the entry list opens upward on tap */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{overflow:visible!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row>.v2-combat-log{position:relative!important;display:block!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  height:100%!important;min-height:30px!important;list-style:none!important;cursor:pointer!important;
+  font-family:Georgia,"Times New Roman",serif!important;font-size:11px!important;letter-spacing:.06em!important;
+  color:#e9cd8a!important;text-transform:uppercase!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary::-webkit-details-marker{display:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary span{color:#f3d795!important;font-weight:700!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .tb-combat-log-list{
+  position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 6px)!important;
+  max-height:180px!important;overflow-y:auto!important;padding:8px 10px!important;
+  background:rgba(8,6,4,.96)!important;border:1px solid #b98a4a!important;border-radius:8px!important;
+  font-size:12px!important;line-height:1.35!important;color:#e8d7a6!important;text-align:left!important;
+  box-shadow:0 -8px 20px rgba(0,0,0,.6)!important;z-index:6!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hand-row{margin-top:14px!important;}
+
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary{position:static!important;inset:auto!important;transform:none!important;width:100%!important;}
+
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row>.v2-combat-log{width:100%!important;max-width:100%!important;overflow:visible!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;width:100%!important;}
+
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary span{white-space:nowrap!important;font-size:10px!important;display:inline!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row .v2-combat-log>summary{font-size:10px!important;letter-spacing:.04em!important;}
