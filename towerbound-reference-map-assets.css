@@ -1,0 +1,202 @@
+/* TowerBound floor-map reference asset skin. UI art only; the biome image remains the live map background. */
+.tb-expedition-overlay{
+  position:fixed!important;inset:0!important;z-index:1000005!important;
+  display:flex!important;align-items:stretch!important;justify-content:center!important;
+  padding:0!important;overflow:hidden!important;background:#03070b!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.tb-expedition-overlay .tb-expedition-book{
+  position:relative!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:917px!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0 auto!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+  color:#f4e5c7!important;background:linear-gradient(180deg,#050a0e,#091117 62%,#04080c)!important;
+  box-shadow:inset 0 0 0 1px rgba(195,151,88,.22)!important;
+  font-family:Inter,system-ui,sans-serif!important;
+}
+.tb-expedition-header{
+  position:relative!important;z-index:10!important;flex:0 0 auto!important;
+  padding:calc(4px + env(safe-area-inset-top,0px)) 9px 4px!important;
+  border:0!important;text-align:center!important;
+  background:linear-gradient(180deg,rgba(2,5,8,.98),rgba(6,13,18,.96))!important;
+  box-shadow:0 5px 15px #0009!important;
+}
+.tb-expedition-brand{display:flex!important;justify-content:center!important;align-items:center!important;height:32px!important;margin:0 0 1px!important}
+.tb-expedition-brand img{display:block!important;width:min(260px,66vw)!important;height:auto!important;max-height:32px!important;object-fit:contain!important}
+.tb-expedition-toprow{
+  display:grid!important;grid-template-columns:minmax(62px,1fr) minmax(0,3.25fr) minmax(62px,1fr)!important;
+  align-items:center!important;gap:5px!important;width:100%!important;min-height:78px!important;
+}
+.tb-expedition-back{
+  display:grid!important;place-items:center!important;justify-self:center!important;
+  width:100%!important;max-width:104px!important;min-width:0!important;height:65px!important;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.tb-expedition-back img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.tb-expedition-heading{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;gap:1px!important}
+.tb-expedition-ribbon{position:relative!important;width:min(100%,310px)!important;aspect-ratio:402/60!important;margin:0 auto 1px!important}
+.tb-expedition-ribbon>img{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important}
+.tb-expedition-ribbon>span{
+  position:absolute!important;left:17%!important;right:17%!important;top:19%!important;bottom:19%!important;
+  display:grid!important;place-items:center!important;padding:0 2px!important;
+  color:#f7e4b6!important;background:linear-gradient(90deg,rgba(13,15,16,.97),rgba(22,19,15,.96),rgba(13,15,16,.97))!important;
+  font:800 clamp(8px,2.05vw,11px)/1 Cinzel,Georgia,serif!important;letter-spacing:.13em!important;white-space:nowrap!important;
+  text-shadow:0 1px 3px #000!important;
+}
+.tb-expedition-heading h2{
+  max-width:100%!important;margin:1px 0 0!important;padding:0 3px!important;
+  color:#f2d69c!important;font:800 clamp(17px,4.7vw,30px)/1.02 Cinzel,Georgia,serif!important;
+  text-align:center!important;text-shadow:0 2px 0 #392719,0 4px 10px #000,0 0 15px rgba(218,165,82,.2)!important;
+}
+.tb-expedition-heading p{
+  max-width:100%!important;margin:2px 0 0!important;padding:0 3px!important;
+  color:#e7dcc6!important;font:500 clamp(9px,2.45vw,13px)/1.15 Spectral,Georgia,serif!important;
+  text-align:center!important;text-shadow:0 2px 5px #000!important;
+}
+.tb-expedition-floor-badge{
+  position:relative!important;display:grid!important;place-items:center!important;justify-self:center!important;
+  width:min(100%,78px)!important;aspect-ratio:172/166!important;min-width:0!important;
+  color:#ffebc0!important;font:800 clamp(17px,4.5vw,27px)/1 Cinzel,Georgia,serif!important;
+  text-shadow:0 2px 5px #000,0 0 10px rgba(245,200,113,.3)!important;
+}
+.tb-expedition-floor-badge img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.tb-expedition-floor-badge b{position:relative!important;z-index:1!important}
+.tb-expedition-special-event{
+  position:relative!important;z-index:10!important;display:block!important;flex:0 0 auto!important;
+  width:calc(100% - 16px)!important;max-width:903px!important;height:auto!important;min-height:0!important;
+  margin:2px auto 5px!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:0 4px 10px #0009!important;line-height:0!important;
+}
+.tb-expedition-special-event img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important}
+.tb-expedition-scroll{
+  position:relative!important;z-index:1!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;min-height:0!important;width:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;padding:0 8px!important;
+}
+.tb-expedition-graph{
+  position:relative!important;isolation:isolate!important;display:block!important;flex:0 0 auto!important;
+  width:100%!important;max-width:917px!important;height:auto!important;min-width:0!important;
+  aspect-ratio:917/1055!important;margin:0 auto!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;background:#07131a!important;
+  box-shadow:0 0 18px #000b!important;
+}
+.tb-expedition-graph>svg{
+  position:absolute!important;z-index:0!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;overflow:hidden!important;
+}
+.tb-expedition-graph .tb-atlas-landscape,.tb-expedition-graph .tb-atlas-river{display:none!important}
+.tb-expedition-graph .tb-atlas-road-bed{
+  fill:none!important;stroke:#02070a!important;stroke-width:15!important;stroke-linecap:round!important;
+  stroke-dasharray:none!important;opacity:.88!important;filter:drop-shadow(0 2px 5px #000)!important;
+}
+.tb-expedition-graph .tb-atlas-road,.tb-expedition-graph .tb-atlas-road-core{
+  fill:none!important;stroke-width:7!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:12 12!important;filter:drop-shadow(0 0 5px currentColor)!important;opacity:.92!important;
+}
+.tb-expedition-graph .tb-atlas-road-core{stroke-width:3.5!important;stroke-dasharray:5 12!important;opacity:.96!important}
+.tb-expedition-graph .tb-atlas-road.is-route-swift,.tb-expedition-graph .tb-atlas-road-core.is-route-swift{stroke:#70e9d5!important;color:#70e9d5!important}
+.tb-expedition-graph .tb-atlas-road.is-route-standard,.tb-expedition-graph .tb-atlas-road-core.is-route-standard{stroke:#ffe0a0!important;color:#ffe0a0!important}
+.tb-expedition-graph .tb-atlas-road.is-route-danger,.tb-expedition-graph .tb-atlas-road-core.is-route-danger{stroke:#ff786d!important;color:#ff786d!important}
+.tb-expedition-graph .tb-atlas-road.is-locked,.tb-expedition-graph .tb-atlas-road-core.is-locked{opacity:.24!important}
+.tb-expedition-graph .tb-atlas-road.is-done,.tb-expedition-graph .tb-atlas-road-core.is-done{opacity:.86!important}
+.tb-expedition-graph .tb-atlas-ghost-road{fill:none!important;stroke:#c7b68f!important;stroke-width:3!important;stroke-dasharray:4 12!important;opacity:.24!important}
+.tb-expedition-graph .tb-atlas-ghost{fill:#101c23!important;stroke:#b29a6e!important;stroke-width:1.6!important;opacity:.58!important}
+.tb-expedition-graph .tb-atlas-ghost-mark{fill:#d7c8a7!important;font:700 13px Cinzel,Georgia,serif!important}
+.tb-expedition-frame{
+  position:absolute!important;z-index:9!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;object-fit:fill!important;pointer-events:none!important;
+  filter:drop-shadow(0 2px 5px #000c)!important;
+}
+.tb-expedition-embers{position:absolute!important;z-index:1!important;inset:0!important;overflow:hidden!important;pointer-events:none!important}
+.tb-expedition-ember{opacity:.48!important;filter:drop-shadow(0 0 4px #f1a253)!important}
+.tb-expedition-lane-tag{
+  position:absolute!important;z-index:4!important;display:block!important;
+  width:clamp(82px,19%,174px)!important;height:auto!important;transform:translate(-50%,-50%)!important;
+  padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;line-height:0!important;
+}
+.tb-expedition-lane-tag img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;filter:drop-shadow(0 3px 5px #000c)!important}
+.tb-expedition-boss-ghost{
+  position:absolute!important;z-index:5!important;display:block!important;width:37%!important;height:auto!important;
+  transform:translate(-50%,-55%)!important;pointer-events:none!important;line-height:0!important;
+}
+.tb-expedition-boss-ghost img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;filter:drop-shadow(0 0 13px rgba(246,135,90,.42))!important}
+.tb-expedition-node{
+  position:absolute!important;z-index:6!important;display:block!important;box-sizing:border-box!important;
+  width:clamp(48px,13.4%,124px)!important;height:auto!important;min-height:0!important;
+  padding:0!important;transform:translate(-50%,-50%)!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;color:#f8e7c7!important;
+  box-shadow:none!important;filter:none!important;cursor:pointer!important;line-height:0!important;
+}
+.tb-expedition-node .tb-node-glyph{display:block!important;width:100%!important;height:auto!important;font-size:0!important;line-height:0!important}
+.tb-expedition-node .tb-node-art{
+  display:block!important;width:100%!important;height:auto!important;max-width:none!important;
+  object-fit:contain!important;filter:drop-shadow(0 4px 7px #000d)!important;
+}
+.tb-expedition-node .tb-node-accessible-label{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.tb-expedition-node:disabled{opacity:.72!important;filter:saturate(.72)!important;cursor:default!important}
+.tb-expedition-node.is-available .tb-node-art{filter:drop-shadow(0 0 8px rgba(240,204,137,.4)) drop-shadow(0 4px 7px #000c)!important}
+.tb-expedition-node.is-current .tb-node-art{filter:drop-shadow(0 0 11px rgba(91,234,202,.82)) drop-shadow(0 4px 7px #000c)!important}
+.tb-expedition-node.is-boss{width:37%!important;transform:translate(-50%,-55%)!important}
+.tb-expedition-node.is-boss .tb-node-art{filter:drop-shadow(0 0 15px rgba(249,111,89,.5)) drop-shadow(0 5px 8px #000d)!important}
+.tb-expedition-fog{
+  position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;
+  pointer-events:none!important;background:linear-gradient(180deg,rgba(5,10,14,0),rgba(5,10,14,.08) 25%,rgba(5,10,14,.22))!important;
+}
+.tb-expedition-legend{
+  position:relative!important;z-index:10!important;display:flex!important;flex:0 0 auto!important;
+  align-items:center!important;justify-content:center!important;width:100%!important;max-width:917px!important;
+  margin:2px auto 0!important;padding:1px 5px 0!important;border:0!important;background:transparent!important;
+  color:transparent!important;line-height:0!important;
+}
+.tb-expedition-legend img{display:block!important;width:100%!important;height:auto!important;max-height:68px!important;object-fit:contain!important}
+.tb-expedition-footer{
+  position:relative!important;z-index:10!important;display:block!important;flex:0 0 auto!important;
+  width:calc(100% - 12px)!important;max-width:917px!important;height:clamp(54px,11vw,78px)!important;
+  min-height:54px!important;margin:2px auto calc(3px + env(safe-area-inset-bottom,0px))!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#f5e6c9!important;font:700 clamp(10px,2.5vw,15px)/1 Cinzel,Georgia,serif!important;
+}
+.tb-expedition-footer-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center bottom!important;pointer-events:none!important}
+.tb-expedition-progress-copy,.tb-expedition-boss-copy{
+  position:absolute!important;top:20%!important;display:flex!important;align-items:center!important;
+  height:48%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  background:linear-gradient(90deg,rgba(5,14,19,.98),rgba(6,17,22,.94))!important;
+  text-shadow:0 2px 4px #000!important;
+}
+.tb-expedition-progress-copy{left:4%!important;width:34%!important;justify-content:flex-start!important;padding-left:2%!important;color:#e6e2d7!important}
+.tb-expedition-boss-copy{right:4%!important;width:35%!important;justify-content:flex-end!important;padding-right:2%!important;color:#f4ce7b!important;text-align:right!important}
+.tb-expedition-overlay .tb-expedition-node:focus-visible,
+.tb-expedition-overlay .tb-expedition-special-event:focus-visible,
+.tb-expedition-overlay .tb-expedition-back:focus-visible{outline:2px solid #ffe4a7!important;outline-offset:3px!important}
+@media(max-width:430px){
+  .tb-expedition-header{padding-left:5px!important;padding-right:5px!important}
+  .tb-expedition-brand{height:29px!important}
+  .tb-expedition-brand img{max-height:29px!important}
+  .tb-expedition-toprow{grid-template-columns:minmax(54px,1fr) minmax(0,3.15fr) minmax(54px,1fr)!important;min-height:71px!important;gap:2px!important}
+  .tb-expedition-back{height:57px!important;max-width:90px!important}
+  .tb-expedition-floor-badge{width:min(100%,68px)!important}
+  .tb-expedition-ribbon{width:min(100%,275px)!important}
+  .tb-expedition-heading h2{font-size:clamp(16px,4.35vw,24px)!important}
+  .tb-expedition-heading p{font-size:clamp(8px,2.15vw,11px)!important}
+  .tb-expedition-special-event{width:calc(100% - 10px)!important;margin:1px auto 3px!important}
+  .tb-expedition-scroll{padding-left:5px!important;padding-right:5px!important}
+  .tb-expedition-node{width:clamp(43px,13.7%,92px)!important}
+  .tb-expedition-node.is-boss{width:38%!important}
+  .tb-expedition-boss-ghost{width:38%!important}
+  .tb-expedition-legend{padding-left:2px!important;padding-right:2px!important}
+  .tb-expedition-legend img{max-height:58px!important}
+  .tb-expedition-footer{height:58px!important;min-height:58px!important}
+  .tb-expedition-progress-copy{font-size:clamp(8px,2.3vw,10px)!important}
+  .tb-expedition-boss-copy{font-size:clamp(8px,2.3vw,11px)!important}
+}
+@media(max-width:360px){
+  .tb-expedition-toprow{grid-template-columns:48px minmax(0,1fr) 48px!important;min-height:64px!important}
+  .tb-expedition-back{height:51px!important}
+  .tb-expedition-floor-badge{width:46px!important}
+  .tb-expedition-heading h2{font-size:15px!important}
+  .tb-expedition-footer{height:51px!important;min-height:51px!important}
+}
+@media(prefers-reduced-motion:reduce){.tb-expedition-ember{animation:none!important}}
