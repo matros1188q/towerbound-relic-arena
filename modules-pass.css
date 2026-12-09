@@ -132,3 +132,81 @@ html body #tbProgressionOverlay .tbp-modal nav[role="tablist"] button[aria-selec
   border-color:#e2bd6a !important;
   color:#fff3d6 !important;
 }
+
+/* ---------- progression cards in the character-sheet language ---------- */
+/* hero banner */
+html body #tbProgressionOverlay .tbp-overview-hero{
+  position:relative;overflow:hidden;
+  border:1px solid #c9a24b !important;border-radius:4px !important;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 0 0 2px rgba(8,7,9,.9),0 0 0 3px rgba(201,162,75,.25) !important;
+}
+html body #tbProgressionOverlay .tbp-overview-hero::before,
+html body #tbProgressionOverlay .tbp-overview-hero::after{
+  content:"";position:absolute;width:16px;height:16px;border:2px solid #e2bd6a;pointer-events:none;z-index:2;
+}
+html body #tbProgressionOverlay .tbp-overview-hero::before{top:-5px;left:-5px;border-right:0;border-bottom:0}
+html body #tbProgressionOverlay .tbp-overview-hero::after{bottom:-5px;right:-5px;border-left:0;border-top:0}
+html body #tbProgressionOverlay .tbp-overview-copy h3,
+html body #tbProgressionOverlay .tbp-overview-copy strong{
+  font-family:Georgia,"Times New Roman",serif;color:#f1d18d;text-shadow:0 2px 0 #2a0a0a,0 0 16px rgba(200,40,30,.35);
+}
+html body #tbProgressionOverlay .tbp-overview-bar{
+  border:1px solid rgba(201,162,75,.55) !important;border-radius:3px !important;background:#0b0909 !important;
+}
+html body #tbProgressionOverlay .tbp-overview-bar>*{
+  background:linear-gradient(90deg,#8a1d22,#e2bd6a) !important;
+  box-shadow:0 0 10px rgba(226,189,106,.35);
+}
+
+/* stat tiles */
+html body #tbProgressionOverlay .tbp-overview-stats,
+html body #tbProgressionOverlay .tbp-grid{
+  display:grid;gap:8px;
+}
+html body #tbProgressionOverlay .tbp-overview-stats>*,
+html body #tbProgressionOverlay .tbp-grid>*{
+  border:1px solid rgba(201,162,75,.35) !important;border-radius:4px !important;
+  background:linear-gradient(180deg,rgba(18,15,17,.92),rgba(8,7,9,.95)) !important;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.5);
+}
+html body #tbProgressionOverlay .tbp-overview-stats strong,
+html body #tbProgressionOverlay .tbp-grid strong{
+  font-family:Georgia,"Times New Roman",serif;color:#fff3d6;font-size:22px;
+}
+html body #tbProgressionOverlay .tbp-overview-stats small,
+html body #tbProgressionOverlay .tbp-grid small{
+  color:#a89d88;letter-spacing:1px;text-transform:uppercase;font-size:10px;
+}
+
+/* chapter route */
+html body #tbProgressionOverlay .tbp-progress-dashboard{
+  border:1px solid rgba(201,162,75,.4) !important;border-radius:4px !important;
+  background:linear-gradient(180deg,rgba(16,13,15,.94),rgba(8,7,9,.96)) !important;
+}
+html body #tbProgressionOverlay .tbp-floor-track{
+  border:1px solid rgba(201,162,75,.25) !important;border-radius:3px !important;background:#0b0909 !important;
+}
+html body #tbProgressionOverlay .tbp-floor-route{
+  border:1px solid rgba(201,162,75,.35) !important;border-radius:4px !important;
+  background:linear-gradient(180deg,rgba(22,18,20,.92),rgba(9,8,10,.95)) !important;
+}
+html body #tbProgressionOverlay .tbp-floor-track>*{
+  background:linear-gradient(90deg,#8a1d22,#e2bd6a) !important;box-shadow:0 0 8px rgba(226,189,106,.35);
+}
+html body #tbProgressionOverlay .tbp-floor-marker{
+  border:1px solid rgba(201,162,75,.5) !important;background:#120e10 !important;color:#b8ad98 !important;
+  border-radius:4px !important;
+}
+html body #tbProgressionOverlay .tbp-floor-marker.is-cleared{
+  border-color:#e2bd6a !important;color:#fbe9c0 !important;
+  box-shadow:0 0 10px rgba(226,189,106,.3);
+}
+html body #tbProgressionOverlay .tbp-floor-marker.is-current-chapter{
+  background:linear-gradient(180deg,#a3232a,#5e1014) !important;border-color:#e2bd6a !important;
+}
+
+/* feature cards keep the same frame */
+html body #tbProgressionOverlay .tbp-feature-card{
+  border:1px solid rgba(201,162,75,.35) !important;border-radius:4px !important;overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,18,20,.92),rgba(9,8,10,.95)) !important;
+}
