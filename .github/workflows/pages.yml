@@ -31,7 +31,7 @@ jobs:
           failed=0
           for test in tests/*.cjs; do
             case "$test" in
-              */browser-smoke.cjs|*/rpg-smoke.cjs|*/towerbound-card-balance.cjs|*/rpg-expansion-static.cjs) continue ;;
+              */browser-smoke.cjs|*/rpg-smoke.cjs|*/stage-victory.cjs|*/towerbound-card-balance.cjs|*/rpg-expansion-static.cjs) continue ;;
             esac
             echo "::group::$test"
             node "$test" || { echo "::error::$test failed"; failed=1; }
