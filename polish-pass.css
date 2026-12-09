@@ -57,3 +57,7 @@ html body>.card-reward-overlay .card-reward-skip{min-height:42px!important;borde
 .tb-victory-loot li small{color:#b9a27a;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
 .tb-victory-loot li.is-empty{justify-content:center;color:#9d9274}
 .tb-victory-overlay .tb-victory-continue{width:100%!important;min-height:46px!important;border-radius:9px!important;border:1px solid #e2bd6a!important;background:linear-gradient(180deg,#9a2129,#5a0f15)!important;color:#fff1cf;font-weight:800;letter-spacing:.6px;font-size:14px;box-shadow:0 0 12px rgba(170,30,30,.4);cursor:pointer}
+
+/* card reward screen: show card art above the text */
+html body>.card-reward-overlay .card-reward-grid .card-img-wrapper{position:static!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:4 / 3!important;margin:0!important;border-radius:8px!important;overflow:hidden!important;border:1px solid rgba(201,162,92,.55)!important;background:#0b0c0a!important}
+html body>.card-reward-overlay .card-reward-grid .card-image{position:static!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center top!important;margin:0!important}
