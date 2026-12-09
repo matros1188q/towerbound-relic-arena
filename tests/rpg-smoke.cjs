@@ -615,7 +615,7 @@ const {chromium}=require('playwright');
       // Winning the encounter removes the battle and opens the expedition route map.
       // Treat that terminal state as success instead of timing out while waiting for a button
       // that is correctly removed together with the completed battle UI.
-      if(!battle)return !!document.querySelector('.tb-expedition-overlay');
+      if(!battle)return !!document.querySelector('.tb-expedition-overlay')||!!document.querySelector('.tb-victory-overlay');
       const button=document.querySelector('#endturn');
       if(!button||button.disabled)return false;
       button.click();
@@ -631,10 +631,12 @@ const {chromium}=require('playwright');
      assert.ok(ended,'End Turn remains attached and enabled when the player commits the action or the encounter returns to the route map');
      await page.waitForFunction(()=>{
       const battle=document.querySelector('.new-battle-wrap');
-      if(!battle)return !!document.querySelector('.tb-expedition-overlay')||Number(window.TowerboundRework?.state?.characters?.[0]?.run?.playerHp)<=0;
+      if(!battle)return !!document.querySelector('.tb-expedition-overlay')||!!document.querySelector('.tb-victory-overlay')||Number(window.TowerboundRework?.state?.characters?.[0]?.run?.playerHp)<=0;
       const button=document.querySelector('#endturn');
       return !!button&&!button.disabled;
      },undefined,{timeout:15000});
+     await page.waitForFunction(()=>!!document.querySelector('[data-victory-continue]')||(!document.querySelector('.new-battle-wrap')&&!!document.querySelector('.tb-expedition-overlay')),undefined,{timeout:8000}).catch(()=>{});
+     if(await page.locator('[data-victory-continue]').count()){await page.evaluate(()=>document.querySelector('[data-victory-continue]').click());await page.waitForTimeout(300);}
      won=!(await page.locator('.new-battle-wrap').count())&&(await page.locator('.tb-expedition-overlay').count())>0;
      if(!won&&!(await page.locator('.new-battle-wrap').count()))break;
     }
@@ -646,6 +648,7 @@ const {chromium}=require('playwright');
   }
   assert.ok(won,'the player can defeat the final enemy and complete the stage');
   assert.equal(await page.locator('.new-battle-wrap').count(),0,'winning the fight exits the battle screen');
+  await page.waitForSelector('.tb-expedition-overlay',{state:'visible',timeout:8000}).catch(()=>{});
   assert.ok(await page.locator('.tb-expedition-overlay').isVisible(),'winning an expedition encounter returns to the full-screen route map');
   const routeAfterVictory=await page.evaluate(()=>{
    const c=window.TowerboundRework.state.characters[0],map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap.getNode(map,map.currentNodeId);

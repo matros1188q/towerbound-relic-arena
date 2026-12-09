@@ -31,3 +31,29 @@ html body #tbRpg .tb-v2 button[data-pvp-buy]:disabled{background:linear-gradient
 
 /* tower map close button uses the same gold frame as other overlays */
 html body #tbRpg .tb-v2 .tb-tower-map-overlay button[data-action="tower-map-close"]{width:40px!important;height:40px!important;min-width:40px!important;border-radius:8px!important;border:1px solid #c9a25c!important;background:linear-gradient(180deg,#2a2519,#15130e)!important;color:#f3e4bd!important;font-size:18px!important}
+
+/* card reward screen: readable cards with no overlapping cost/name/text */
+html body>.card-reward-overlay .card-reward-modal{background:linear-gradient(180deg,#1b1d1a,#0d0e0c)!important;border:1px solid #c9a25c!important;border-radius:14px!important;max-width:min(94vw,420px)!important}
+html body>.card-reward-overlay .card-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start!important}
+html body>.card-reward-overlay .card-reward-grid>.v2-card:last-child:nth-child(odd){grid-column:1 / -1!important;justify-self:center!important;width:min(100%,calc(50% - 5px))!important}
+html body>.card-reward-overlay .card-reward-grid .v2-card{aspect-ratio:auto!important;height:auto!important;min-height:150px!important;padding:12px 11px 12px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;text-align:left!important;overflow:hidden!important;background:linear-gradient(180deg,#25281f,#121410)!important;border:1px solid #8a7444!important;border-radius:10px!important;transform:none!important}
+html body>.card-reward-overlay .card-reward-grid .card-cost{position:static!important;align-self:flex-start!important;min-width:26px!important;height:26px!important;padding:0 7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important;border:1px solid #e2bd6a!important;background:#0b0c0a!important;color:#f3e4bd!important;font:800 13px/1 Cinzel,Georgia,serif!important}
+html body>.card-reward-overlay .card-reward-grid .card-name{position:static!important;display:block!important;padding:0!important;margin:0!important;color:#f1e2bd!important;font:700 13px/1.25 Cinzel,Georgia,serif!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;text-shadow:none!important}
+html body>.card-reward-overlay .card-reward-grid .card-type{position:static!important;display:block!important;color:#d4b77e!important;font-size:9.5px!important;letter-spacing:.6px!important;font-weight:700!important;white-space:normal!important}
+html body>.card-reward-overlay .card-reward-grid .card-desc{position:static!important;display:block!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;overflow:visible!important;color:#cfc6b2!important;font-size:11.5px!important;line-height:1.35!important;margin:0!important}
+html body>.card-reward-overlay .card-reward-skip{min-height:42px!important;border:1px solid #c9a25c!important;border-radius:9px!important;background:linear-gradient(180deg,#2a2519,#15130e)!important;color:#ecd9a4!important;font-weight:800!important;letter-spacing:.4px!important;width:min(100%,260px)!important}
+
+/* victory screen after a won fight */
+.tb-victory-overlay{position:fixed;inset:0;z-index:1000012;background:rgba(3,3,5,.86);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.tb-victory-modal{width:min(100%,380px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:22px 18px 18px;border:1px solid #c9a25c;border-radius:14px;background:radial-gradient(circle at 50% 0,rgba(170,30,30,.25),transparent 60%),linear-gradient(180deg,#1d1c18,#0c0c0a);box-shadow:0 0 28px rgba(226,189,106,.25);text-align:center;color:#f1e2bd}
+.tb-victory-eyebrow{font-size:10px;letter-spacing:2.4px;color:#c9a25c;font-weight:700}
+.tb-victory-modal h2{margin:6px 0 14px;font:700 26px/1.15 Cinzel,Georgia,serif;color:#f6e3b0;text-shadow:0 0 14px rgba(226,189,106,.35)}
+.tb-victory-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tb-victory-stats>div{padding:10px 6px;border:1px solid rgba(201,162,92,.45);border-radius:9px;background:rgba(0,0,0,.4)}
+.tb-victory-stats small,.tb-victory-loot-title{display:block;font-size:9.5px;letter-spacing:1.6px;color:#b9a27a;font-weight:700}
+.tb-victory-stats b{display:block;margin-top:4px;font:800 22px/1 Cinzel,Georgia,serif;color:#f6e3b0}
+.tb-victory-loot{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:6px;text-align:left}
+.tb-victory-loot li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(201,162,92,.3);border-radius:8px;background:rgba(0,0,0,.35);font-size:13px}
+.tb-victory-loot li small{color:#b9a27a;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.tb-victory-loot li.is-empty{justify-content:center;color:#9d9274}
+.tb-victory-overlay .tb-victory-continue{width:100%!important;min-height:46px!important;border-radius:9px!important;border:1px solid #e2bd6a!important;background:linear-gradient(180deg,#9a2129,#5a0f15)!important;color:#fff1cf;font-weight:800;letter-spacing:.6px;font-size:14px;box-shadow:0 0 12px rgba(170,30,30,.4);cursor:pointer}
