@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1153';
+const CACHE = 'towerbound-v1154';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -98,6 +98,23 @@ const SHELL = [
   './battle-aaa-rebuild.css?v=34',
   './battle-arena-v2.css?v=4',
   './battle-hud-reference.css?v=1',
+  './battle-reference-assets.css?v=1',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_title_plaque.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_pause.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/top_controls_strip.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_slot_active_frame.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_settings.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_bar_empty_portrait_slots.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_speed.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_home.png',
+  './art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_slot_frame.png',
+  './art/assets/TowerBound_Arena_UI_Assets/03_command_panel/potion_button_blank_count.png',
+  './art/assets/TowerBound_Arena_UI_Assets/03_command_panel/energy_orb_blank.png',
+  './art/assets/TowerBound_Arena_UI_Assets/03_command_panel/hero_portrait_frame_only.png',
+  './art/assets/TowerBound_Arena_UI_Assets/03_command_panel/button_end_turn.png',
+  './art/assets/TowerBound_Arena_UI_Assets/03_command_panel/combat_command_panel_blank.png',
+  './art/assets/TowerBound_Arena_UI_Assets/04_bottom_controls/event_message_plate_blank.png',
+  './art/assets/TowerBound_Arena_UI_Assets/04_bottom_controls/deck_button_no_count.png',
   './art-runtime-overrides.css?v=2',
   './art-ui-atlas.css?v=2',
   './main-menu-art.css?v=4',
