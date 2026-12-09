@@ -122,7 +122,7 @@
 .tb-expedition-boss-ghost img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;filter:drop-shadow(0 0 13px rgba(246,135,90,.42))!important}
 .tb-expedition-node{
   position:absolute!important;z-index:6!important;display:block!important;box-sizing:border-box!important;
-  width:clamp(58px,13.4%,124px)!important;height:auto!important;min-height:0!important;
+  width:clamp(48px,13.4%,124px)!important;height:auto!important;min-height:0!important;
   padding:0!important;transform:translate(-50%,-50%)!important;overflow:visible!important;
   border:0!important;border-radius:0!important;background:transparent!important;color:#f8e7c7!important;
   box-shadow:none!important;filter:none!important;cursor:pointer!important;line-height:0!important;
@@ -183,7 +183,7 @@
   .tb-expedition-heading p{font-size:clamp(8px,2.15vw,11px)!important}
   .tb-expedition-special-event{width:calc(100% - 10px)!important;margin:1px auto 3px!important}
   .tb-expedition-scroll{padding-left:5px!important;padding-right:5px!important}
-  .tb-expedition-node{width:clamp(54px,13.7%,92px)!important}
+  .tb-expedition-node{width:clamp(43px,13.7%,92px)!important}
   .tb-expedition-node.is-boss{width:38%!important}
   .tb-expedition-boss-ghost{width:38%!important}
   .tb-expedition-legend{padding-left:2px!important;padding-right:2px!important}
