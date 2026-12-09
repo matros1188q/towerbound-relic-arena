@@ -161,8 +161,8 @@
 }
 .tb-expedition-footer-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center bottom!important;pointer-events:none!important}
 .tb-expedition-progress-copy,.tb-expedition-boss-copy{
-  position:absolute!important;top:37%!important;display:flex!important;align-items:center!important;
-  height:30%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  position:absolute!important;top:20%!important;display:flex!important;align-items:center!important;
+  height:48%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
   background:linear-gradient(90deg,rgba(5,14,19,.98),rgba(6,17,22,.94))!important;
   text-shadow:0 2px 4px #000!important;
 }
