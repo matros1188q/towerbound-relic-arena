@@ -114,11 +114,13 @@ const {chromium}=require('playwright');
   await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   try{await page.waitForSelector('#tbRpg .tb-login-gate',{timeout:30000});}catch(error){const startup=await page.evaluate(()=>({rootExists:!!document.querySelector('#tbRpg'),rootText:document.querySelector('#tbRpg')?.innerText?.slice(0,1200),rootHtml:document.querySelector('#tbRpg')?.innerHTML?.slice(0,2400),ready:!!window.TowerboundReworkReady,engine:!!window.TowerboundRework,loadError:window.TowerboundReworkLoadError?.message,cloud:!!window.TowerboundCloud,cloudSignedIn:window.TowerboundCloud?.signedIn,bodyText:document.body.innerText.slice(0,1600)}));console.error('LOGIN GATE STARTUP DIAGNOSTIC',JSON.stringify({startup,errors,consoleErrors}));throw error;}
   await page.waitForSelector('.tb-login-gate [data-action="empty-login"]',{timeout:20000});
-  assert.equal(await page.locator('.tb-login-gate h2').innerText(),'Вход в игру','unauthenticated launch shows the centered login form');
-  assert.equal(await page.locator('.tb-login-gate #login').count(),1,'login field is in the character selection screen');
-  assert.equal(await page.locator('.tb-login-gate #pass').count(),1,'password field is in the character selection screen');
-  assert.equal(await page.locator('.tb-login-gate [data-action="empty-login"]').count(),1,'main login button is clickable');
-  assert.equal(await page.locator('.tb-login-gate [data-action="empty-register"]').count(),1,'registration link is present');
+  // The gate can re-render while startup finishes, so read all its controls in one atomic check.
+  const gate=await (await page.waitForFunction(()=>{const g=document.querySelector('.tb-login-gate');if(!g)return null;const ok=['#login','#pass','[data-action="empty-login"]','[data-action="empty-register"]'].every(sel=>g.querySelector(sel));return ok?{h2:g.querySelector('h2')?.innerText||'',login:g.querySelectorAll('#login').length,pass:g.querySelectorAll('#pass').length,loginButton:g.querySelectorAll('[data-action="empty-login"]').length,register:g.querySelectorAll('[data-action="empty-register"]').length}:null;},undefined,{timeout:10000})).jsonValue();
+  assert.equal(gate.h2,'Вход в игру','unauthenticated launch shows the centered login form');
+  assert.equal(gate.login,1,'login field is in the character selection screen');
+  assert.equal(gate.pass,1,'password field is in the character selection screen');
+  assert.equal(gate.loginButton,1,'main login button is clickable');
+  assert.equal(gate.register,1,'registration link is present');
   assert.equal(await page.locator('.tb-header .tb-account-button').count(),0,'redundant header account button is removed');
   await page.waitForLoadState('networkidle');
   await page.waitForSelector('.tb-brand img.game-logo',{timeout:20000});
@@ -636,7 +638,13 @@ const {chromium}=require('playwright');
       return !!button&&!button.disabled;
      },undefined,{timeout:15000});
      await page.waitForFunction(()=>!!document.querySelector('[data-victory-continue]')||(!document.querySelector('.new-battle-wrap')&&!!document.querySelector('.tb-expedition-overlay')),undefined,{timeout:8000}).catch(()=>{});
-     if(await page.locator('[data-victory-continue]').count()){await page.evaluate(()=>document.querySelector('[data-victory-continue]').click());await page.waitForTimeout(300);}
+     if(!(await page.locator('.new-battle-wrap').count())){
+      // The victory screen can appear a moment after the last hit; wait for it, dismiss it,
+      // then wait for the route map it leads to before judging the outcome.
+      await page.waitForFunction(()=>!!document.querySelector('.tb-expedition-overlay')||!!document.querySelector('[data-victory-continue]'),undefined,{timeout:8000}).catch(()=>{});
+      if(await page.locator('[data-victory-continue]').count()){await page.evaluate(()=>document.querySelector('[data-victory-continue]').click());}
+      await page.waitForFunction(()=>!!document.querySelector('.tb-expedition-overlay'),undefined,{timeout:8000}).catch(()=>{});
+     }
      won=!(await page.locator('.new-battle-wrap').count())&&(await page.locator('.tb-expedition-overlay').count())>0;
      if(!won&&!(await page.locator('.new-battle-wrap').count()))break;
     }
