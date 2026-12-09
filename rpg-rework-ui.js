@@ -449,7 +449,7 @@ let treeTierBranch=null,treeTierSelected=null;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
  function renderView(){
   if(!engine)return;
-  const statsOpen=screen==="profile"&&profileTab==="stats"&&statsOverlayOpen;
+  const statsOpen=false; /* character tabs share one screen with the bottom navigation visible */
   document.documentElement.classList.toggle("tb-stats-open",statsOpen);
   document.body.classList.toggle("tb-stats-open",statsOpen);
   document.documentElement.classList.remove("tb-shop-open");
@@ -1188,7 +1188,7 @@ function beginStage(){
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
-   case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;screen="profile";render();break;
+   case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
    case "bottom-progress":activeNavSection="progress";if(window.TowerboundProgression?.open)window.TowerboundProgression.open();else notify("Модуль прогрессии ещё загружается");break;
    case "bottom-community":activeNavSection="community";{const social=window.TowerboundSocial;if(social?.open)social.open();else notify("Сообщество ещё загружается");break;}
    case "bottom-shop":activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
@@ -1198,7 +1198,7 @@ function beginStage(){
    case "auto-battle":try{ensureCardDeck(live());syncEquipmentCards(live());const result=engine.autoBattle(live().id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;
    case "daily-chest":{const c=live();if(!c)break;try{const reward=engine.claimDailyChest(c.id);save();render();notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
    case "daily-boss":startDailyBoss();break;
-   case "stats-close":statsOverlayOpen=false;profileTab="stats";pendingBranchId=null;screen="profile";render();break;
+   case "stats-close":statsOverlayOpen=false;profileTab="stats";pendingBranchId=null;activeNavSection="map";screen="map";render();break;
    case "confirm-branch":{const c=live(),branchId=pendingBranchId;if(!c||!branchId)break;try{engine.chooseBranch(c.id,branchId);grantSpecializationCards(c,branchId);pendingBranchId=null;save();render();notify("Специализация выбрана");}catch(error){notify(error.message);}break;}
    case "cancel-branch":pendingBranchId=null;render();break;
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
@@ -3168,7 +3168,7 @@ function profileRelicShopMarkup(c){
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
   if(profileTab==="talents"){return sheetTabsMarkup("talents")+renderTalentTiers(c);}
  
-  if(profileTab==="stats"&&statsOverlayOpen){
+  if(profileTab==="stats"){
    const gear=(c.gear||[]).filter(Boolean),gearCount=gear.length,combat=engine.getCombatStats(c),resists=combat.resists||{};
    const pct=v=>(Math.max(0,Number(v)||0)*100).toFixed(1).replace(/\.0$/,"")+"%";
    const number=v=>Math.round(Number(v)||0).toLocaleString("ru-RU");
@@ -3218,7 +3218,7 @@ function profileRelicShopMarkup(c){
    const leftCol='<aside class="tb-sheet-col-left">'+identity+'<section class="tb-sheet-block"><h4>Основные характеристики</h4>'+sheetRow("health","Здоровье",number(engine.maxHp(c)))+sheetRow("attack","Атака",number(combat.attack))+sheetRow("defense","Защита",number(combat.defense))+'</section><section class="tb-sheet-block"><h4>Дополнительные</h4>'+sheetRow("crit","Крит. шанс",pct(combat.critChance))+sheetRow("critdamage","Крит. урон",Math.round((Number(combat.critMultiplier)||1)*100)+"%")+sheetRow("speed","Скорость",Number(combat.speed||1).toFixed(2).replace(/\.00$/,""))+sheetRow("","Сопротивление",pct(resistAvg))+'</section></aside>';
    const dollCol='<section class="tb-sheet-col-right"><div class="tb-sheet-doll"><div class="tb-sheet-slots tb-sheet-slots-left">'+slotBtn(2,"Шлем")+slotBtn(1,"Нагрудник")+slotBtn(4,"Перчатки")+slotBtn(8,"Пояс")+'</div><div class="tb-sheet-art" style="--tb-sheet-art:url('+esc(portrait(c.classId))+')"><img src="'+esc(portrait(c.classId))+'" alt="'+esc(clsName(c))+'" loading="eager"></div><div class="tb-sheet-slots tb-sheet-slots-right">'+slotBtn(0,"Оружие")+slotBtn(5,"Амулет")+slotBtn(7,"Кольцо")+slotBtn(3,"Поножи")+'</div><div class="tb-sheet-slot-offhand">'+slotBtn(6,"Вторая рука")+'</div></div>'+'<button type="button" class="tb-sheet-relics" data-tab="relics"><small>РЕЛИКВИИ · '+relicIds.length+' / 5</small><span class="tb-sheet-relic-row">'+relicSlots+'</span></button>'+'<section class="tb-sheet-block tb-sheet-features"><h4>Особенности класса</h4><div class="tb-sheet-feature-row"><div><b>Специализация</b><small>'+esc(branch?.name||"не выбрана")+'</small></div><div><b>Экипировка</b><small>'+gearCount+' из 9</small></div><div><b>Таланты</b><small>'+spentTalents+' рангов</small></div></div></section></section>';
    const sourcesBlock='<section class="tb-stats-section tb-stats-sources"><div class="tb-stats-section-heading"><div><small>ИСТОЧНИКИ МОЩИ</small><h3>Из чего складывается сила</h3></div></div><div class="tb-stats-source-list"><article class="tb-stats-source-item"><div class="tb-stats-source-copy"><b>Экип.</b><small>Занятые слоты снаряжения из девяти доступных</small></div><strong>'+gearCount+' <i>/ 9</i></strong></article><article class="tb-stats-source-item"><div class="tb-stats-source-copy"><b>Реликвии</b><small>Реликвии, собранные и хранящиеся у героя</small></div><strong>'+(Array.isArray(c.relics)?c.relics.length:0)+'</strong></article><article class="tb-stats-source-item"><div class="tb-stats-source-copy"><b>Таланты</b><small>Суммарное количество вложенных рангов талантов</small></div><strong>'+spentTalents+'</strong></article></div></section>';
-   const moreBlock='<details class="tb-sheet-more" open><summary>Подробнее: ветка, боевые показатели и разделы</summary>'+branchMarkup+sourcesBlock+'<section class="tb-stats-section"><div class="tb-stats-section-heading"><div><small>ТОНКАЯ НАСТРОЙКА</small><h3>Боевые показатели</h3></div></div><div class="tb-stats-detail-list">'+detailStats+'</div></section><section class="tb-stats-section"><div class="tb-stats-section-heading"><div><small>ЗАЩИТА ОТ СТИХИЙ</small><h3>Сопротивления</h3></div></div><div class="tb-stats-detail-list">'+resistanceRows+'</div></section>'+profileSectionsMarkup()+'</details>';
+   const moreBlock='<details class="tb-sheet-more" open><summary>Подробнее: ветка, боевые показатели и разделы</summary>'+branchMarkup+sourcesBlock+'<section class="tb-stats-section"><div class="tb-stats-section-heading"><div><small>ТОНКАЯ НАСТРОЙКА</small><h3>Боевые показатели</h3></div></div><div class="tb-stats-detail-list">'+detailStats+'</div></section><section class="tb-stats-section"><div class="tb-stats-section-heading"><div><small>ЗАЩИТА ОТ СТИХИЙ</small><h3>Сопротивления</h3></div></div><div class="tb-stats-detail-list">'+resistanceRows+'</div></section>'+profileSectionsMarkup().replace(/<button type="button" class="tb-profile-hub-card" data-tab="(stats|talents|gear|bag|craft)"[\s\S]*?<\/button>/g,'')+'</details>';
    const battleFooter='<footer class="tb-sheet-footer"><button type="button" class="tb-sheet-battle" data-action="play">⚔ В бой!</button></footer>';
    return '<section class="tb-stats-screen tb-sheet" role="dialog" aria-modal="true" aria-label="Характеристики персонажа"><header class="tb-stats-toolbar"><button type="button" class="tb-stats-back" data-action="stats-close" aria-label="Назад">‹</button><div><small>ДОСЬЕ ГЕРОЯ · '+esc(clsName(c)).toUpperCase()+'</small><h2>ХАРАКТЕРИСТИКИ</h2></div><span class="tb-stats-level">УР. '+c.level+'</span></header>'+sheetTabs+'<div class="tb-stats-scroll"><div class="tb-sheet-body">'+leftCol+dollCol+'</div>'+moreBlock+'</div>'+battleFooter+'</section>';
   }
@@ -3316,7 +3316,10 @@ function profileRelicShopMarkup(c){
 
   }
    const upgradeModal="";
-  return header("Профиль героя",c.name+" · "+clsName(c))+sheetTabsMarkup(profileTab)+'<section class="tb-profile tb-profile-hub"><div class="tb-profile-hero"><div class="tb-profile-hero-art"><img src="' + fullBody(c.classId) + '" alt="' + esc(clsName(c)) + " — " + esc(c.name) + '" loading="eager"></div><div class="tb-profile-hero-info"><div class="tb-eyebrow">ПЕРСОНАЖ</div><h1>'+esc(c.name)+'</h1><p>'+esc(clsName(c))+' · Уровень '+c.level+'</p><div class="tb-profile-power">⚔️ <strong>'+engine.combatPower(c)+'</strong><span>МОЩЬ</span></div><div class="tb-profile-hero-stats"><span>❤️ '+engine.maxHp(c)+'<small>Здоровье</small></span><span>⚔️ '+combatStats.attack+'<small>Атака</small></span><span>🛡️ '+combatStats.defense+'<small>Защита</small></span><span>✨ '+Math.round(combatStats.critChance*100)+'%<small>Крит</small></span></div></div></div>'+profileSectionsMarkup()+'<div class="tb-profile-content">'+body+'</div></section>';
+  const sheetSubnav=(items)=>'<nav class="tb-profile-hub-subnav tb-sheet-subnav" aria-label="Разделы">'+items.map(([k,l])=>'<span role="button" tabindex="0" data-tab="'+k+'"'+(profileTab===k?' class="is-active" aria-current="page"':'')+'>'+l+'</span>').join("")+'</nav>';
+  if(profileTab==="gear")body=sheetSubnav([["bag","Рюкзак"],["relics","Реликвии"],["stash","Общий стеш"],["merchant","Торговец картами"]])+body;
+  if(profileTab==="craft")body=sheetSubnav([["speedrun","Спидран"],["paragon","Парагон"]])+body;
+  return header("Профиль героя",c.name+" · "+clsName(c))+sheetTabsMarkup(profileTab)+'<section class="tb-profile tb-sheet-tab-shell"><div class="tb-profile-content">'+body+'</div></section>';
  }
  const SHOP_PRODUCT_META=Object.freeze({
   xp_10:{name:"Настой знания",description:"+10% к получаемому опыту на 60 минут",group:"Эликсиры опыта"},
