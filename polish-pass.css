@@ -1,0 +1,22 @@
+/* survey polish: bag filters, account buttons, difficulty select, locked map buttons */
+
+/* bag filter chips: size to their words, wrap by chip instead of by letter */
+html body #tbRpg .tb-v2 .tb-bag-filters{display:flex!important;flex-wrap:wrap!important;gap:6px!important;width:100%!important}
+html body #tbRpg .tb-v2 .tb-bag-filters>button{flex:0 0 auto!important;min-width:0!important;min-height:36px!important;padding:7px 11px!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;letter-spacing:.2px!important;font-size:10.5px!important}
+
+/* account and settings buttons: gold-framed dark buttons instead of flat grey */
+html body #tbRpg .tb-v2 .tb-account-auth button:not(.tb-primary),
+html body #tbRpg .tb-v2 .tb-account-settings button,
+html body #tbRpg .tb-v2 [data-action="account-logout"],
+html body #tbRpg .tb-v2 [data-action="toggle-mute"]{background:linear-gradient(180deg,#2a2519,#15130e)!important;border:1px solid rgba(201,162,92,.6)!important;color:#ecd9a4!important;box-shadow:inset 0 1px 0 rgba(255,236,190,.08)!important;font-weight:700!important;letter-spacing:.3px!important;min-height:40px!important}
+html body #tbRpg .tb-v2 .tb-account-auth button:not(.tb-primary):hover,
+html body #tbRpg .tb-v2 .tb-account-settings button:hover{border-color:#e2bd6a!important;color:#fff3d6!important}
+
+/* difficulty select on the map: gold frame, custom chevron */
+html body #tbRpg .tb-v2 select[data-setting="difficulty"]{-webkit-appearance:none!important;appearance:none!important;min-height:40px!important;padding:8px 34px 8px 12px!important;border:1px solid #c9a25c!important;border-radius:8px!important;background:linear-gradient(180deg,#1d1b16,#0c0b09) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e2bd6a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px!important;color:#f3e4bd!important;font-weight:700!important;font-size:13px!important;letter-spacing:.3px!important;box-shadow:inset 0 0 10px rgba(0,0,0,.6)!important}
+html body #tbRpg .tb-v2 select[data-setting="difficulty"]:disabled{opacity:.7!important}
+
+/* locked map buttons read as locked, not as broken grey boxes */
+html body #tbRpg .tb-v2 button[data-action="skip-floors"]:disabled,
+html body #tbRpg .tb-v2 button[data-action="daily-chest"]:disabled{opacity:.85!important;filter:saturate(.55) brightness(.9)!important;border-color:rgba(201,162,92,.45)!important}
+html body #tbRpg .tb-v2 button[data-action="skip-floors"]:disabled small{color:#cdbb8f!important;opacity:1!important}
