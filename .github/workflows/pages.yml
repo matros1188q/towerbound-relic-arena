@@ -50,6 +50,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Extract arena UI asset pack for Pages deploy
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Build and validate clean Pages dist
         run: node scripts/build-pages.mjs
       - name: Configure Pages
