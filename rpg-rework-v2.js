@@ -1862,12 +1862,22 @@
 if(typeof window!=="undefined"){
  window.TowerboundReworkReady=(async()=>{
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
-  const loaded=await Promise.all(names.map(async name=>{
-   const response=await fetch("./configs/balance/"+name+".json?v=12");
-   if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
-   return[name,await response.json()];
-  }));
-  const balance=Object.fromEntries(loaded);
+  let balance;
+  try{
+   const response=await fetch("./configs/balance/bundle.json?v=1");
+   if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
+   const payload=await response.json();
+   if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");
+   balance=payload.configs;
+  }catch(bundleError){
+   console.warn("[Towerbound] bundled balance unavailable; using individual files",bundleError);
+   const loaded=await Promise.all(names.map(async name=>{
+    const response=await fetch("./configs/balance/"+name+".json?v=12");
+    if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
+    return[name,await response.json()];
+   }));
+   balance=Object.fromEntries(loaded);
+  }
   const persisted=(()=>{
    try{
     const current=JSON.parse(localStorage.getItem("tb-rpg-v2")||"null");
