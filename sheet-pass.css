@@ -121,3 +121,12 @@ html body #tbRpg .tb-v2 .tb-stats-screen.tb-sheet .tb-sheet-battle{
 /* slot captions must never clip or wrap */
 html body #tbRpg .tb-v2 .tb-sheet-slot{overflow:visible}
 html body #tbRpg .tb-v2 .tb-sheet-slot small{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;line-height:1.2}
+
+/* sub-navigation chips inside gear / craft tabs share the sheet tab look */
+html body #tbRpg .tb-v2 .tb-sheet-subnav{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;scrollbar-width:none;margin:0 0 10px!important;padding:2px 0 4px!important}
+html body #tbRpg .tb-v2 .tb-sheet-subnav::-webkit-scrollbar{display:none}
+html body #tbRpg .tb-v2 .tb-sheet-subnav>span{flex:0 0 auto!important;display:inline-flex!important;align-items:center;min-height:30px;padding:6px 12px!important;border:1px solid rgba(201,162,92,.55)!important;border-radius:7px!important;background:linear-gradient(180deg,#1b1a20,#0e0e13)!important;color:#d9c49a!important;font-size:11px!important;font-weight:700!important;letter-spacing:.3px;white-space:nowrap!important;cursor:pointer}
+html body #tbRpg .tb-v2 .tb-sheet-subnav>span.is-active{background:linear-gradient(180deg,#8f1d24,#5a0f15)!important;border-color:#e2bd6a!important;color:#fff3d6!important;box-shadow:0 0 10px rgba(170,30,30,.4)}
+
+/* slot captions stay on one line, whatever the generic small rules say */
+html body #tbRpg .tb-v2 .tb-sheet-slot small{width:max-content!important;min-width:max-content!important;max-width:none!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;white-space:nowrap!important}
