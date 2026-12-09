@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="941" height="1672" viewBox="0 0 941 1672">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+  <path d="M480 414 C420 430 318 490 194 572" stroke="#66ead6" stroke-width="7" stroke-dasharray="13 13"/>
+  <path d="M480 414 C545 430 647 490 746 572" stroke="#ff756a" stroke-width="7" stroke-dasharray="13 13"/>
+  <path d="M194 626 L194 728 L194 878 L194 1006 C194 1083 294 1160 415 1238" stroke="#ffe1a0" stroke-width="5.5" stroke-dasharray="8 12"/>
+  <path d="M470 626 L470 726 L470 878 L470 1004 C470 1090 470 1160 470 1238" stroke="#ffe1a0" stroke-width="5.5" stroke-dasharray="8 12"/>
+  <path d="M746 626 L746 728 L746 878 L746 1006 C746 1083 646 1160 525 1238" stroke="#ffe1a0" stroke-width="5.5" stroke-dasharray="8 12"/>
+</g></svg>
