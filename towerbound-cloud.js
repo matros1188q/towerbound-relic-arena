@@ -212,8 +212,18 @@ function restoreLocal(snapshot){
 }
 async function withAccountDbLock(task){
  const userId=session?.user?.id;
- if(!userId||!navigator.locks?.request)return await task();
- return await navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive'},task);
+ if(!userId||!navigator.locks?.request||typeof AbortController==='undefined')return await task();
+ // Safari can leave a tab waiting indefinitely for a Web Lock held by another
+ // suspended game tab. Abort the queued request so cloud bootstrap cannot spin
+ // forever; the caller will show a recoverable error and keep local saves intact.
+ const controller=new AbortController();
+ const lockTimer=setTimeout(()=>controller.abort(),12000);
+ try{
+  return await navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive',signal:controller.signal},task);
+ }catch(error){
+  if(error?.name==='AbortError')throw new Error('Ожидание другого подключения к облаку превысило 12 секунд. Закрой игру в других вкладках и повтори загрузку. Локальный прогресс не затронут.');
+  throw error;
+ }finally{clearTimeout(lockTimer);}
 }
 async function readRemote(){
  const userId=session?.user?.id;
