@@ -1,0 +1,95 @@
+/* TowerBound Arena reference UI assets — extracted from the approved arena reference.
+   Decorative layers only: gameplay markup, character/enemy art and card illustrations remain untouched. */
+:root{
+ --tb-arena-ui-assets:"./art/assets/TowerBound_Arena_UI_Assets/";
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{
+ background:linear-gradient(180deg,rgba(7,9,12,.18),rgba(7,9,12,.78)),
+ url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/top_controls_strip.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:5px 8px 7px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-round-label{
+ min-height:29px!important;padding:7px 18px 6px!important;
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_title_plaque.png") center/100% 100% no-repeat!important;
+ color:#f2dca8!important;font-family:Cinzel,Georgia,serif!important;
+ font-size:clamp(9px,2.4vw,12px)!important;text-align:center!important;
+ text-shadow:0 2px 4px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-row{
+ min-height:43px!important;padding:2px 8px!important;
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_bar_empty_portrait_slots.png") center/100% 100% no-repeat!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token{
+ width:36px!important;height:36px!important;flex-basis:36px!important;
+ border:0!important;border-radius:50%!important;
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_slot_frame.png") center/100% 100% no-repeat!important;
+ box-shadow:none!important;padding:3px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-active{
+ background-image:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_slot_active_frame.png")!important;
+ box-shadow:0 0 10px rgba(238,193,111,.5)!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{
+ width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+ border:0!important;border-radius:0!important;padding:0!important;
+ background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;
+ box-shadow:none!important;font-size:0!important;color:transparent!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions .tb-battle-map-btn{
+ background-image:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_home.png")!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions .tb-fast-battle-btn{
+ background-image:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_speed.png")!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions .new-pause-btn:not(.tb-mute-btn){
+ background-image:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_pause.png")!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions .tb-mute-btn{
+ background-image:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/button_settings.png")!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side{
+ background:
+  url("./art/assets/TowerBound_Arena_UI_Assets/03_command_panel/combat_command_panel_blank.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-hero-portrait{
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/03_command_panel/hero_portrait_frame_only.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:5px!important;overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb{
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/03_command_panel/energy_orb_blank.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb-value,
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb small{
+ color:#fff1c8!important;text-shadow:0 2px 4px #000!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-hero-end-turn{
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/03_command_panel/button_end_turn.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#271707!important;text-shadow:0 1px #ffe4a3!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .tb-battle-potion{
+ width:42px!important;height:61px!important;padding:4px!important;
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/03_command_panel/potion_button_blank_count.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-controls .tb-deck-viewer-trigger{
+ min-height:36px!important;padding:4px 30px 4px 28px!important;
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/04_bottom_controls/deck_button_no_count.png") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;color:#f3dfb8!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{
+ background:url("./art/assets/TowerBound_Arena_UI_Assets/04_bottom_controls/event_message_plate_blank.png") center/100% 100% no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-hero-end-turn span{
+ color:#2b1a08!important;text-shadow:0 1px rgba(255,235,180,.55)!important;
+}
+@media(max-width:390px){
+ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{padding-left:4px!important;padding-right:4px!important}
+ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions{gap:2px!important}
+ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important}
+}
