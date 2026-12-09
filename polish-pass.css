@@ -76,3 +76,14 @@ html body>.tb-echo-past-overlay .tb-echo-past-card p{font-size:13px!important;li
 
 /* starter deck: button labels fit on one or two clean lines */
 html body>.tb-starter-deck-overlay button{letter-spacing:.2px!important;font-size:12px!important;line-height:1.25!important}
+
+/* PvP shop in the map's extra systems: readable items, visible disabled buttons */
+html body>#tbRpg .tb-v2 .tb-map-pvp img{width:64px!important;height:64px!important;object-fit:cover!important;border-radius:8px!important;border:1px solid rgba(201,162,92,.5)!important}
+html body>#tbRpg .tb-v2 .tb-map-pvp button:disabled{opacity:1!important;color:#d8c596!important;border:1px solid rgba(201,162,92,.45)!important;background:linear-gradient(180deg,#24211b,#141310)!important;font-weight:700!important;letter-spacing:.3px!important}
+html body>#tbRpg .tb-v2 .tb-map-pvp b{font-size:13px!important;line-height:1.25!important;color:#f0e0b8!important}
+
+/* skip floors on the map: locked but still readable */
+html body>#tbRpg .tb-v2 button[data-action="skip-floors"]:disabled{opacity:1!important;filter:none!important;background:linear-gradient(180deg,#221f18,#100f0c)!important;border:1px solid rgba(201,162,92,.5)!important}
+html body>#tbRpg .tb-v2 button[data-action="skip-floors"]:disabled b{color:#e6d4a6!important}
+html body>#tbRpg .tb-v2 button[data-action="skip-floors"]:disabled small{color:#c4b28a!important;opacity:1!important}
+html body>#tbRpg .tb-v2[data-screen="map"] .tb-home-prestart-actions>button[data-action="skip-floors"]:disabled{opacity:1!important;filter:none!important;background:linear-gradient(180deg,#221f18,#100f0c)!important;border:1px solid rgba(201,162,92,.5)!important}
