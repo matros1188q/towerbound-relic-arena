@@ -779,6 +779,7 @@ function beginExpeditionBattle(plan){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
   const specialEventReady=!!(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage)));
+  const assetBase="./art/assets/TowerBound_UI_Assets/";
   const width=640,height=Math.round(width*(1055/917)),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss],discovered=new Set(map.discovered||["start",...available]);
   all.forEach(node=>{
@@ -829,7 +830,6 @@ function beginExpeditionBattle(plan){
    const pos=positions.get(first.id);return '<span class="tb-expedition-lane-tag is-'+id+'" style="left:'+((pos.x/width)*100)+'%;top:'+(Math.max(0.1,(pos.y/height)-0.075)*100)+'%"><img src="'+assetBase+'difficulty/'+file+'" alt="'+label+'"></span>';
   }).join("");
   const embers=Array.from({length:14},(_,i)=>'<i class="tb-expedition-ember" style="left:'+((seedValue*(i+3)*7)%100)+'%;animation-delay:'+(-(i*1.7)).toFixed(1)+'s;animation-duration:'+(9+((seedValue+i*13)%9))+'s"></i>').join("");
-  const assetBase="./art/assets/TowerBound_UI_Assets/";
   const nodeIconArt={start:assetBase+"nodes/types/selected_marker.png",passage:assetBase+"nodes/types/passage.png",battle:assetBase+"nodes/types/battle.png",elite:assetBase+"nodes/types/elite.png",treasure:assetBase+"nodes/types/treasure.png",cache:assetBase+"nodes/types/secret.png",rest:assetBase+"nodes/types/rest.png",event:assetBase+"nodes/types/event.png",merchant:assetBase+"nodes/types/merchant.png",boss:assetBase+"nodes/types/final_battle.png"};
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
