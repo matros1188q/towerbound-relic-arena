@@ -1,3 +1,4 @@
 artifacts/
 card-combat-chromium-*.png
 dist/
+node_modules/
