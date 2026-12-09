@@ -20,3 +20,14 @@ html body #tbRpg .tb-v2 select[data-setting="difficulty"]:disabled{opacity:.7!im
 html body #tbRpg .tb-v2 button[data-action="skip-floors"]:disabled,
 html body #tbRpg .tb-v2 button[data-action="daily-chest"]:disabled{opacity:.85!important;filter:saturate(.55) brightness(.9)!important;border-color:rgba(201,162,92,.45)!important}
 html body #tbRpg .tb-v2 button[data-action="skip-floors"]:disabled small{color:#cdbb8f!important;opacity:1!important}
+
+/* purchase buttons in the card merchant, relic shop and PvP shop: crimson when available, muted when not */
+html body #tbRpg .tb-v2 button[data-card-purchase],
+html body #tbRpg .tb-v2 button[data-relic-buy],
+html body #tbRpg .tb-v2 button[data-pvp-buy]{min-height:40px!important;border-radius:8px!important;font-weight:800!important;letter-spacing:.4px!important;color:#fff1cf!important;background:linear-gradient(180deg,#9a2129,#5a0f15)!important;border:1px solid #e2bd6a!important;box-shadow:0 0 10px rgba(170,30,30,.35)!important}
+html body #tbRpg .tb-v2 button[data-card-purchase]:disabled,
+html body #tbRpg .tb-v2 button[data-relic-buy]:disabled,
+html body #tbRpg .tb-v2 button[data-pvp-buy]:disabled{background:linear-gradient(180deg,#24211b,#131210)!important;border:1px solid rgba(201,162,92,.4)!important;color:#a9977a!important;box-shadow:none!important}
+
+/* tower map close button uses the same gold frame as other overlays */
+html body #tbRpg .tb-v2 .tb-tower-map-overlay button[data-action="tower-map-close"]{width:40px!important;height:40px!important;min-width:40px!important;border-radius:8px!important;border:1px solid #c9a25c!important;background:linear-gradient(180deg,#2a2519,#15130e)!important;color:#f3e4bd!important;font-size:18px!important}
