@@ -1116,9 +1116,9 @@ function beginStage(){
    '<div class="new-battle-bottom">'+
    '<div class="new-stats-row"><div class="new-energy-summary">'+classResourceMarkup(c)+'</div>'+
    '<div class="new-deck-controls"><button type="button" class="tb-deck-viewer-trigger" data-deck-viewer>▤ КОЛОДА <b id="deckViewerCount">'+collectDeckCards(c).length+'</b></button>'+
-   '<span class="new-deck-counts">ДОБОР: <b id="deckCount">'+c.deck.length+'</b> · СБРОС: <b id="discardCount">'+c.discard.length+'</b></span></div></div>'+
+   '<span class="new-deck-counts">ДОБОР: <b id="deckCount">'+c.deck.length+'</b> · СБРОС: <b id="discardCount">'+c.discard.length+'</b></span></div>'+'<div class="new-log-row">'+combatLogMarkup()+'</div></div>'+
    styleHintMarkup(c)+
-   '<div class="new-hand-row" id="cardHand">'+handMarkup+'</div><div class="new-log-row">'+combatLogMarkup()+'</div>'+
+   '<div class="new-hand-row" id="cardHand">'+handMarkup+'</div>'+
    (battle.guildRaid?'<div class="new-end-turn tb-raid-card-count" aria-live="polite">КАРТЫ РЕЙДА · '+Number(battle.cardsPlayedThisTurn||0)+' / 3</div>':'')+'</div>'+
    '<div class="tb-fx-layer" aria-hidden="true"></div></div>';
  }
