@@ -3707,6 +3707,8 @@ body.tb-tower-map-lock #tbRpg,body.tb-tower-map-lock #tbRpg .tb-v2{position:fixe
 body>.tb-starter-deck-overlay,body>.tb-map-event-overlay,body>.tb-relic-reward-overlay,body>.tb-relic-acquired-overlay,body>.tb-ancient-awakening-overlay{z-index:1000010!important}
 body>.card-reward-overlay{z-index:1000005!important}
 body>.tb-level-up-overlay{z-index:1000020!important}
+/* Level-up / polish dialogs (towerbound-polish.js) were at z-index 100510, below the full-screen #tbRpg root, so their button was hidden and could not be pressed. */
+body>.tb-polish-backdrop{z-index:1000050!important}
 body>.tb-deck-viewer-overlay{z-index:1000030!important}
 body>.tb-card-inspect-overlay{z-index:1000040!important}
 
