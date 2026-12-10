@@ -1107,7 +1107,7 @@ function beginStage(){
   const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>ЗАВЕРШИТЬ</span><span>ХОД</span>':'<span>ХОД</span><span>ПРОТИВНИКА…</span>')+'</button>';
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
    '<div class="new-battle-top"><span class="new-round-label">'+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'РАУНД '+battle.round+' · ИНИЦИАТИВА</span><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
-   '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="bottom-map" aria-label="Вернуться к карте" title="Вернуться к карте">⌂</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle">'+(battle.fastBattle?"⚡ ×2":"⚡ ×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="toggle-mute" aria-label="'+(settings().sound_enabled===false?"Включить звук":"Выключить звук")+'" aria-pressed="'+(settings().sound_enabled===false?"true":"false")+'">'+(settings().sound_enabled===false?"🔇":"🔊")+'</button></div></div>'+
+   '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="bottom-map" aria-label="Вернуться к карте" title="Вернуться к карте">⌂</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle">'+(battle.fastBattle?"⚡ ×2":"⚡ ×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="battle-settings" aria-label="'+(settings().sound_enabled===false?"Включить звук":"Выключить звук")+'" aria-pressed="'+(settings().sound_enabled===false?"true":"false")+'">'+(settings().sound_enabled===false?"🔇":"🔊")+'</button></div></div>'+
    '<div class="new-battle-middle"><div class="new-hero-stage" aria-label="Герой на арене"><div class="new-hero-stage-aura" aria-hidden="true"></div><img src="'+esc(fullBody(c.classId))+'" class="new-hero-stage-img" alt="'+esc(c.name)+'"><div class="new-hero-stage-name">'+esc(c.name)+'</div><div class="tb-arena-hero-bars" aria-hidden="true"><span class="tb-arena-level">'+(Number(c.level)||1)+'</span><div class="tb-arena-hp"><i style="width:'+hpPct+'%"></i></div><small>'+Math.ceil(c.run.playerHp)+' / '+hp+'</small></div></div><section class="new-hero-side'+(ancientSetAwakened?' tb-ancient-awakened tb-ancient-'+ancientSetTierClass+' tb-ancient-'+esc(c.classId):'')+'"><span class="tb-ancient-orbit" aria-hidden="true"></span><div class="tb-battle-hero-portrait"><img src="'+esc(portrait(c.classId))+'" class="new-hero-img" alt=""></div>'+
    '<div class="tb-battle-hero-copy"><div class="new-hero-name">'+esc(c.name)+'</div><div class="new-hp-bar"><div style="width:'+hpPct+'%"></div></div>'+
    '<div class="new-hero-hp-text">'+Math.ceil(c.run.playerHp)+' / '+hp+' ОЗ</div><div class="new-hero-resource-text">'+esc(classData(c).resource)+' · '+Math.round(c.resource)+' / '+Math.round(c.resourceMax)+'</div>'+hpWarningMarkup+'</div>'+
@@ -1255,6 +1255,7 @@ function beginStage(){
    case "tower-map-close":towerMapOpen=false;render();break;
    case "tower-map-current":selectedStage=live()?.progress.currentStage||1;towerMapOpen=false;render();break;
    case "toggle-fast-battle":if(battle){battle.fastBattle=!battle.fastBattle;save();render();}break;
+   case "battle-settings":openBattleSettings();break;
    case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
    case "push-notifications":requestPushNotifications();break;
    case "pause":if(battle){battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
@@ -3187,7 +3188,24 @@ function profileRelicShopMarkup(c){
    }
   }).catch(error=>notify(error?.message||"Не удалось запросить разрешение на уведомления"));
  }
- function accountSettingsMarkup(){
+ function openBattleSettings(){
+  const open=document.getElementById("tbBattleSettings");
+  if(open){open.remove();return;}
+  const sound=settings().sound_enabled!==false;
+  const node=document.createElement("div");
+  node.id="tbBattleSettings";node.className="tb-battle-settings-backdrop";
+  node.innerHTML='<section class="tb-battle-settings-card" role="dialog" aria-label="Настройки боя"><h3>НАСТРОЙКИ БОЯ</h3><button type="button" data-bs="sound">Звук: '+(sound?"включён":"выключен")+'</button><button type="button" data-bs="speed">Скорость: '+(battle?.fastBattle?"×2":"×1")+'</button><button type="button" data-bs="close">Закрыть</button></section>';
+  node.addEventListener("click",event=>{
+    const button=event.target.closest("[data-bs]");
+    if(!button){if(event.target===node)node.remove();return;}
+    const kind=button.dataset.bs;
+    node.remove();
+    if(kind==="sound"){engine.saveSettings({sound_enabled:!sound});save();render();notify(sound?"Звук выключен":"Звук включён");}
+    else if(kind==="speed"&&battle){battle.fastBattle=!battle.fastBattle;save();render();}
+  });
+  document.body.appendChild(node);
+}
+function accountSettingsMarkup(){
   const prefs=settings(),volumeLevel=Math.round(Math.max(0,Math.min(1,Number(prefs.volume_master??1)))*5);
   const permission=typeof Notification==="undefined"?"unsupported":Notification.permission;
   const toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
