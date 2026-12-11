@@ -56,7 +56,7 @@ function equipReferenceSet(character,stage){
 function allocateTalents(character,branch){
  let points=Math.max(0,Number(character.level)-1);
  character.talents={};
- const priority={attack:0,skill_power:0,critical:1,defense:2,health:3,attack_speed:4};
+ const priority={attack:0,skill_power:0,crit_damage:1,critical:1,lifesteal:1,defense:2,potion_power:2,health:3,card_draw:4};
  const talents=(branch.talents||[]).slice().sort((a,b)=>
   (priority[a.effect_template]??5)-(priority[b.effect_template]??5));
  for(const talent of talents){

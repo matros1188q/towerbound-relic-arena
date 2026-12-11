@@ -45,9 +45,9 @@
             },
             {
               "id": "bleed.talent.5",
-              "name": "Кровотечение · Добор карт",
+              "name": "Кровотечение · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             },
             {
               "id": "bleed.talent.6",
@@ -69,15 +69,15 @@
             },
             {
               "id": "bleed.talent.9",
-              "name": "Кровотечение · Воля",
+              "name": "Кровотечение · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "bleed.talent.10",
-              "name": "Кровотечение · Совершенство",
+              "name": "Кровотечение · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -149,9 +149,9 @@
             },
             {
               "id": "poison.talent.5",
-              "name": "Яды · Добор карт",
+              "name": "Яды · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "poison.talent.6",
@@ -173,15 +173,15 @@
             },
             {
               "id": "poison.talent.9",
-              "name": "Яды · Воля",
+              "name": "Яды · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "poison.talent.10",
-              "name": "Яды · Совершенство",
+              "name": "Яды · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -253,9 +253,9 @@
             },
             {
               "id": "execution.talent.5",
-              "name": "Уничтожение · Добор карт",
+              "name": "Уничтожение · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             },
             {
               "id": "execution.talent.6",
@@ -277,15 +277,15 @@
             },
             {
               "id": "execution.talent.9",
-              "name": "Уничтожение · Воля",
+              "name": "Уничтожение · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "crit_damage"
             },
             {
               "id": "execution.talent.10",
-              "name": "Уничтожение · Совершенство",
+              "name": "Уничтожение · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -486,9 +486,9 @@
             },
             {
               "id": "exorcism.talent.5",
-              "name": "Изгнание · Добор карт",
+              "name": "Изгнание · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "exorcism.talent.6",
@@ -516,9 +516,9 @@
             },
             {
               "id": "exorcism.talent.10",
-              "name": "Изгнание · Совершенство",
+              "name": "Изгнание · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -590,9 +590,9 @@
             },
             {
               "id": "healing.talent.5",
-              "name": "Лечение · Добор карт",
+              "name": "Лечение · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "healing.talent.6",
@@ -614,15 +614,15 @@
             },
             {
               "id": "healing.talent.9",
-              "name": "Лечение · Воля",
+              "name": "Лечение · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "healing.talent.10",
-              "name": "Лечение · Совершенство",
+              "name": "Лечение · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -724,9 +724,9 @@
             },
             {
               "id": "buffs.talent.10",
-              "name": "Усиления · Совершенство",
+              "name": "Усиления · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -918,9 +918,9 @@
             },
             {
               "id": "fire_dragon.talent.4",
-              "name": "Огненный дракон · Стойкость",
+              "name": "Огненный дракон · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "crit_damage"
             },
             {
               "id": "fire_dragon.talent.5",
@@ -948,15 +948,15 @@
             },
             {
               "id": "fire_dragon.talent.9",
-              "name": "Огненный дракон · Воля",
+              "name": "Огненный дракон · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "crit_damage"
             },
             {
               "id": "fire_dragon.talent.10",
-              "name": "Огненный дракон · Совершенство",
+              "name": "Огненный дракон · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -1022,9 +1022,9 @@
             },
             {
               "id": "ice_dragon.talent.4",
-              "name": "Ледяной дракон · Стойкость",
+              "name": "Ледяной дракон · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "ice_dragon.talent.5",
@@ -1052,15 +1052,15 @@
             },
             {
               "id": "ice_dragon.talent.9",
-              "name": "Ледяной дракон · Воля",
+              "name": "Ледяной дракон · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "ice_dragon.talent.10",
-              "name": "Ледяной дракон · Совершенство",
+              "name": "Ледяной дракон · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             }
           ],
           "set": {
@@ -1126,9 +1126,9 @@
             },
             {
               "id": "black_dragon.talent.4",
-              "name": "Чёрный дракон · Стойкость",
+              "name": "Чёрный дракон · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "black_dragon.talent.5",
@@ -1156,15 +1156,15 @@
             },
             {
               "id": "black_dragon.talent.9",
-              "name": "Чёрный дракон · Воля",
+              "name": "Чёрный дракон · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "black_dragon.talent.10",
-              "name": "Чёрный дракон · Совершенство",
+              "name": "Чёрный дракон · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             }
           ],
           "set": {
@@ -1363,9 +1363,9 @@
             },
             {
               "id": "fists.talent.5",
-              "name": "Кастеты · Добор карт",
+              "name": "Кастеты · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             },
             {
               "id": "fists.talent.6",
@@ -1393,9 +1393,9 @@
             },
             {
               "id": "fists.talent.10",
-              "name": "Кастеты · Совершенство",
+              "name": "Кастеты · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -1467,9 +1467,9 @@
             },
             {
               "id": "greatsword.talent.5",
-              "name": "Двуручный меч · Добор карт",
+              "name": "Двуручный меч · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             },
             {
               "id": "greatsword.talent.6",
@@ -1491,15 +1491,15 @@
             },
             {
               "id": "greatsword.talent.9",
-              "name": "Двуручный меч · Воля",
+              "name": "Двуручный меч · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "crit_damage"
             },
             {
               "id": "greatsword.talent.10",
-              "name": "Двуручный меч · Совершенство",
+              "name": "Двуручный меч · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             }
           ],
           "set": {
@@ -1571,9 +1571,9 @@
             },
             {
               "id": "wand_shield.talent.5",
-              "name": "Жезл и щит · Добор карт",
+              "name": "Жезл и щит · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "wand_shield.talent.6",
@@ -1601,9 +1601,9 @@
             },
             {
               "id": "wand_shield.talent.10",
-              "name": "Жезл и щит · Совершенство",
+              "name": "Жезл и щит · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -1796,9 +1796,9 @@
             },
             {
               "id": "darkness.talent.4",
-              "name": "Тьма · Стойкость",
+              "name": "Тьма · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "darkness.talent.5",
@@ -1826,15 +1826,15 @@
             },
             {
               "id": "darkness.talent.9",
-              "name": "Тьма · Воля",
+              "name": "Тьма · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "darkness.talent.10",
-              "name": "Тьма · Совершенство",
+              "name": "Тьма · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             }
           ],
           "set": {
@@ -1900,9 +1900,9 @@
             },
             {
               "id": "water.talent.4",
-              "name": "Вода · Стойкость",
+              "name": "Вода · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "water.talent.5",
@@ -1930,15 +1930,15 @@
             },
             {
               "id": "water.talent.9",
-              "name": "Вода · Воля",
+              "name": "Вода · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "water.talent.10",
-              "name": "Вода · Совершенство",
+              "name": "Вода · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -2010,9 +2010,9 @@
             },
             {
               "id": "earth.talent.5",
-              "name": "Земля · Добор карт",
+              "name": "Земля · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             },
             {
               "id": "earth.talent.6",
@@ -2040,9 +2040,9 @@
             },
             {
               "id": "earth.talent.10",
-              "name": "Земля · Совершенство",
+              "name": "Земля · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -2241,9 +2241,9 @@
             },
             {
               "id": "dual_swords.talent.5",
-              "name": "Парные мечи · Добор карт",
+              "name": "Парные мечи · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             },
             {
               "id": "dual_swords.talent.6",
@@ -2265,15 +2265,15 @@
             },
             {
               "id": "dual_swords.talent.9",
-              "name": "Парные мечи · Воля",
+              "name": "Парные мечи · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "crit_damage"
             },
             {
               "id": "dual_swords.talent.10",
-              "name": "Парные мечи · Совершенство",
+              "name": "Парные мечи · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -2345,9 +2345,9 @@
             },
             {
               "id": "sword_shield.talent.5",
-              "name": "Меч и щит · Добор карт",
+              "name": "Меч и щит · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "sword_shield.talent.6",
@@ -2375,9 +2375,9 @@
             },
             {
               "id": "sword_shield.talent.10",
-              "name": "Меч и щит · Совершенство",
+              "name": "Меч и щит · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -2449,9 +2449,9 @@
             },
             {
               "id": "rapier.talent.5",
-              "name": "Шпага · Добор карт",
+              "name": "Шпага · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             },
             {
               "id": "rapier.talent.6",
@@ -2473,15 +2473,15 @@
             },
             {
               "id": "rapier.talent.9",
-              "name": "Шпага · Воля",
+              "name": "Шпага · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "rapier.talent.10",
-              "name": "Шпага · Совершенство",
+              "name": "Шпага · Смертельный удар",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "crit_damage"
             }
           ],
           "set": {
@@ -2704,15 +2704,15 @@
             },
             {
               "id": "spirits.talent.9",
-              "name": "Сила духов · Воля",
+              "name": "Сила духов · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "spirits.talent.10",
-              "name": "Сила духов · Совершенство",
+              "name": "Сила духов · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -2808,15 +2808,15 @@
             },
             {
               "id": "dark_gods.talent.9",
-              "name": "Тёмные боги · Воля",
+              "name": "Тёмные боги · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "dark_gods.talent.10",
-              "name": "Тёмные боги · Совершенство",
+              "name": "Тёмные боги · Кровопийца",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "lifesteal"
             }
           ],
           "set": {
@@ -2882,15 +2882,15 @@
             },
             {
               "id": "nature.talent.4",
-              "name": "Сила природы · Стойкость",
+              "name": "Сила природы · Кровопийца",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "lifesteal"
             },
             {
               "id": "nature.talent.5",
-              "name": "Сила природы · Добор карт",
+              "name": "Сила природы · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             },
             {
               "id": "nature.talent.6",
@@ -2912,15 +2912,15 @@
             },
             {
               "id": "nature.talent.9",
-              "name": "Сила природы · Воля",
+              "name": "Сила природы · Целебный настой",
               "max_rank": 3,
-              "effect_template": "defense"
+              "effect_template": "potion_power"
             },
             {
               "id": "nature.talent.10",
-              "name": "Сила природы · Совершенство",
+              "name": "Сила природы · Целебный настой",
               "max_rank": 3,
-              "effect_template": "card_draw"
+              "effect_template": "potion_power"
             }
           ],
           "set": {
@@ -3090,7 +3090,10 @@
     "crit_chance_per_rank": 0.005,
     "defense_per_rank": 0.02,
     "skill_power_per_rank": 0.01,
-    "card_draw_per_rank": 0.3333333333333333
+    "card_draw_per_rank": 0.3333333333333333,
+    "crit_damage_per_rank": 0.08,
+    "lifesteal_per_rank": 0.006,
+    "potion_power_per_rank": 0.1
   },
   "branch_stat_bonuses": {
     "assassin.bleed": {

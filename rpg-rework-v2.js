@@ -364,7 +364,7 @@
   }
     function getSetBonuses(characterId){return clone(setBonusTotals(getChar(characterId)));}
   function talentBonusTotals(character){
-   const result={attack:0,health:0,crit:0,defense:0,attackSpeed:0,cardDraw:0,skillPower:0};
+   const result={attack:0,health:0,crit:0,defense:0,cardDraw:0,skillPower:0,critDamage:0,lifesteal:0,potionPower:0};
    const values=balance.classes.talent_bonuses||{},branch=(classTable[character.classId].branches||[]).find(entry=>entry.id===character.branch);
    for(const talent of branch?.talents||[]){
     const ranks=character.talents?.[talent.id]||0,key=talent.effect_template;
@@ -374,7 +374,9 @@
     if(key==="defense")result.defense+=ranks*(values.defense_per_rank||0);
     if(key==="card_draw")result.cardDraw+=ranks*(values.card_draw_per_rank||0);
     if(key==="skill_power")result.skillPower+=ranks*(values.skill_power_per_rank||0);
-    if(key==="attack_speed")result.attackSpeed+=ranks*(values.attack_speed_per_rank||0);
+    if(key==="crit_damage")result.critDamage+=ranks*(values.crit_damage_per_rank||0);
+    if(key==="lifesteal")result.lifesteal+=ranks*(values.lifesteal_per_rank||0);
+    if(key==="potion_power")result.potionPower+=ranks*(values.potion_power_per_rank||0);
    }
    return result;
   }
@@ -430,11 +432,11 @@
    const attack=Math.max(1,Math.round(dps*balance.combat.attack_interval*(1+sets.attack)*(1+Math.max(0,Number(character.guildBuffs?.attack)||0)*.02)));
    const branchStats=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")]||{},defense=Math.round((stats.base_defense+(character.level-1)*stats.defense_per_level+gear.defense)*(1+talent.defense)*(1+sets.defense)*(1+paragon.defense)*Number(branchStats.defense_multiplier||1)*(1+Math.max(0,Number(character.guildBuffs?.defense)||0)*.02));
    const critChance=clamp((balance.combat.player_damage.crit_chance||0)+gear.crit+talent.crit+sets.crit+Math.max(0,Number(character.guildBuffs?.crit_chance)||0)*.01+paragon.critical,0,0.05+(balance.combat.player_damage.gear_crit_chance_bonus_cap||0.25)+paragon.critical);
-   const critMultiplier=(balance.combat.player_damage.crit_multiplier||1.5)+Math.min(balance.combat.player_damage.crit_damage_bonus_cap||0.5,gear.critDamage)+Math.max(0,Number(character.guildBuffs?.crit_damage)||0)*.05;
+   const critMultiplier=(balance.combat.player_damage.crit_multiplier||1.5)+Math.min(balance.combat.player_damage.crit_damage_bonus_cap||0.5,gear.critDamage)+Math.max(0,Number(character.guildBuffs?.crit_damage)||0)*.05+talent.critDamage;
    const earlyBonus=balance.combat.early_branch_bonuses||{},earlyTargets=earlyBonus.targets?.[character.classId]||[],bonusBranch=character.branch||character.simBranch,isEarlyBonusTarget=character.level<=Number(earlyBonus.max_level||0)&&(earlyTargets.includes(bonusBranch)||(!character.branch&&(earlyBonus.pre_branch_classes||[]).includes(character.classId)));
    const branchOverride=earlyBonus.branch_overrides?.[character.classId]?.[bonusBranch]||{},branchDamageBonus=isEarlyBonusTarget?Number(branchOverride.skill_damage_multiplier??earlyBonus.skill_damage_multiplier??1):1,basicAttackDamageMultiplier=isEarlyBonusTarget?Number(branchOverride.basic_attack_multiplier??earlyBonus.basic_attack_multiplier??1):1,branchKey=character.classId+"."+(character.branch||""),branchDamageMultiplier=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.damage_multiplier||1);
-   return{attack,dps,defense,armor:defense,maxHp:maxHp(character),healingMultiplier:Number(branchStats.healing_multiplier||1),critChance,critMultiplier,
-    speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
+   return{attack,dps,defense,armor:defense,maxHp:maxHp(character),potionPower:talent.potionPower,healingMultiplier:Number(branchStats.healing_multiplier||1),critChance,critMultiplier,
+    speed:1+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
     damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,fireDamage:gear.fireDamage,
     iceDamage:gear.iceDamage,darkDamage:gear.darkDamage,resists:{fire:gear.fireResist,ice:gear.iceResist,dark:gear.darkResist,physical:gear.physicalResist},
     setPieces:clone(gear.setPieces),glow:getRefinementGlow(character),itemLevelBonus:gear.itemLevelBonus};
@@ -457,7 +459,7 @@
     return sum+rarityPower+itemLevelPower+itemStatPower;
    },0);
    const talents=talentBonusTotals(character),paragon=paragonBonusTotals(character);
-   const talentWeight=talents.attack*.5+talents.health*.35+talents.defense*.5+talents.crit*2+talents.attackSpeed*.8+talents.skillPower*.6+paragon.attack*.5+paragon.health*.35+paragon.defense*.5+paragon.critical*2+paragon.resistance;
+   const talentWeight=talents.attack*.5+talents.health*.35+talents.defense*.5+talents.crit*2+talents.skillPower*.6+paragon.attack*.5+paragon.health*.35+paragon.defense*.5+paragon.critical*2+paragon.resistance;
    const talentPower=Math.round(base*Math.max(0,talentWeight));
    return Math.round(base+gear+talentPower);
   }
@@ -809,6 +811,7 @@
    else if(["destroyer","assassin","duelist"].includes(classId))fraction=balance.combat.vampirism?.damage_dealer_fraction??0.0175;
    else if(classId==="dragonkin"&&character.branch==="ice_dragon")fraction=balance.combat.vampirism?.ice_tank_fraction??0.01;
    const branchFraction=balance.combat.vampirism?.by_branch?.[classId]?.[character.branch];if(Number.isFinite(Number(branchFraction)))fraction=Number(branchFraction);
+   fraction+=talentBonusTotals(character).lifesteal;
    const healed=Math.max(0,Math.floor(Math.max(0,damage)*fraction));
    const before=character.run.playerHp;character.run.playerHp=Math.min(maxHp(character),before+healed);
    return{healed:character.run.playerHp-before,hp:character.run.playerHp,fraction};
@@ -1070,7 +1073,7 @@
    const potion=character.bag.find(item=>(!stackId||item.id===stackId)&&item.type==="healing_potion"&&item.quantity>0);
    if(!potion)throw new Error("Нет доступных лечебных зелий");
    potion.quantity--;stage.potionUsedTargets.push(targetIndex);stage.potionSlotUsed=true;
-   const healFraction=balance.healing.potion_heal_fraction;
+   const healFraction=balance.healing.potion_heal_fraction*(1+talentBonusTotals(character).potionPower);
    character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.round(maxHp(character)*healFraction));
    character.resource=Math.min(character.resourceMax,character.resource+(resourceConfig.regeneration?.potion||25));
    character.bag=character.bag.filter(item=>item.quantity!==0);
@@ -1230,7 +1233,7 @@
     const potion=character.bag.find(item=>item.type==="healing_potion"&&Number(item.quantity)>0);
     if(!potion)return false;
     potion.quantity--;if(potion.quantity<=0)character.bag=character.bag.filter(item=>item.id!==potion.id);
-    hp=Math.min(maxHp(character),hp+Math.round(maxHp(character)*balance.healing.potion_heal_fraction));
+    hp=Math.min(maxHp(character),hp+Math.round(maxHp(character)*balance.healing.potion_heal_fraction*(1+talentBonusTotals(character).potionPower)));
     character.run.lastPotionStage=stage;potionsUsed++;return true;
    };
    drawCards(Math.max(5,Number(character.cardDrawPerTurn)||5));
