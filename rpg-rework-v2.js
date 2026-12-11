@@ -374,6 +374,7 @@
     if(key==="defense")result.defense+=ranks*(values.defense_per_rank||0);
     if(key==="card_draw")result.cardDraw+=ranks*(values.card_draw_per_rank||0);
     if(key==="skill_power")result.skillPower+=ranks*(values.skill_power_per_rank||0);
+    if(key==="attack_speed")result.attackSpeed+=ranks*(values.attack_speed_per_rank||0);
    }
    return result;
   }

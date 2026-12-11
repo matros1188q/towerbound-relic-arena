@@ -2863,6 +2863,7 @@ function talentBonusDescription(talent,rank){
    critical:{value:Number(values.crit_chance_per_rank||0)*100,label:"к шансу критического удара",unit:" п.п.",detail:"Повышает вероятность критического попадания и дополнительного урона."},
    defense:{value:Number(values.defense_per_rank||0)*100,label:"к Защите",unit:"%",detail:"Снижает входящий урон благодаря более высокой защите героя."},
    card_draw:{value:Number(values.card_draw_per_rank||0)*100,label:"к добору карт",unit:"%",detail:"Каждые три ранга дают +1 карту в начале хода."},
+   attack_speed:{value:Number(values.attack_speed_per_rank||0)*100,label:"к скорости действий",unit:"%",detail:"Герой быстрее действует в бою: чаще успевает ударить до ответа врага."},
    skill_power:{value:Number(values.skill_power_per_rank||0)*100,label:"к силе умений",unit:"%",detail:"Усиливает урон и полезные эффекты боевых умений."}
   };
   const spec=specs[key];
