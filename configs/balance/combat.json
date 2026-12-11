@@ -16,6 +16,17 @@
     "elite_multiplier": 1.25,
     "boss_multiplier": 2
   },
+  "enemy_scaling": {
+    "mode": "player_power",
+    "full_power_level": 20,
+    "normal_hp_basic_hits": 20,
+    "normal_hit_max_hp_ratio": 0.02,
+    "stage_ramp_per_stage": 0.004,
+    "boss_hp_basic_hits": 26,
+    "boss_hit_max_hp_ratio": 0.08,
+    "boss_summon_hp_multiplier": 0.4,
+    "boss_summon_damage_multiplier": 0.4
+  },
   "player_damage": {
     "attack_multiplier": 0.5,
     "skill_multiplier": 2.5,

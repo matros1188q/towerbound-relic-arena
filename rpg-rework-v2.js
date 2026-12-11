@@ -545,8 +545,8 @@
    })};
   }
   function campStopEligible(character,stageValue){
-   const stage=Number(stageValue),bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
-   return Number.isInteger(stage)&&stage>0&&stage<=character.progress.highestEver&&!character.run.stage&&(stage%bossEvery===0||stage%50===0);
+   const stage=Number(stageValue),campEvery=Math.max(1,Number(balance.map.camp_every)||Number(balance.map.boss_every)||10);
+   return Number.isInteger(stage)&&stage>0&&stage<=character.progress.highestEver&&!character.run.stage&&(stage%campEvery===0||stage%50===0);
   }
   function canUseCampStop(characterId,stage){
    const character=getChar(characterId),used=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
@@ -727,13 +727,34 @@
   function getEnemyStats(characterId,stage,enemy){
    const character=getChar(characterId),floor=Math.max(1,Number(stage)||1);
    let hp=15+(floor*2),damage=4+(floor*.5);
+   const scaling=balance.combat.enemy_scaling;
+   // Auto-battle card fights keep stage-based enemies: their card damage does not follow basic-attack power.
+   const playerPowerScaling=scaling?.mode==="player_power"&&enemy?.scaling!=="stage";
+   if(playerPowerScaling){
+    // Enemies scale from the hero's own power so a fight keeps its target length at any level.
+    const ramp=1+Math.max(0,Number(scaling.stage_ramp_per_stage)||0)*(floor-1);
+    const isBoss=enemy?.type==="boss";
+    const playerMaxHp=maxHp(character),basicDamage=Math.max(1,basicAttackStats(characterId).damage);
+    const powerHp=Math.max(1,(isBoss?Number(scaling.boss_hp_basic_hits):Number(scaling.normal_hp_basic_hits))*basicDamage)*ramp;
+    const powerDamage=Math.max(1,(isBoss?Number(scaling.boss_hit_max_hp_ratio):Number(scaling.normal_hit_max_hp_ratio))*playerMaxHp)*ramp;
+    // Early levels blend from the stage-based curve so new heroes are not crushed before they have gear and XP.
+    const rampLevels=Math.max(1,Number(scaling.full_power_level)||1);
+    const blend=Math.min(1,Math.max(0,(Number(character.level)||1)-1)/Math.max(1,rampLevels-1));
+    hp=hp+(powerHp-hp)*blend;
+    damage=damage+(powerDamage-damage)*blend;
+   }
    if(enemy?.type==="elite"){
     hp*=balance.mobs.elite.hp_multiplier;
     const role=String(enemy.role||"normal");
     const roleMultiplier=balance.mobs.elite.role_damage_multipliers?.[role];
     damage*=Number.isFinite(Number(roleMultiplier))?Number(roleMultiplier):balance.mobs.elite.damage_multiplier;
    }
-   if(enemy?.type==="boss"){
+   if(enemy?.summoned&&scaling){
+    // Boss-summoned helpers are weaker than regular mobs so the boss stays the real threat.
+    hp*=Math.max(.05,Number(scaling.boss_summon_hp_multiplier)||1);
+    damage*=Math.max(.05,Number(scaling.boss_summon_damage_multiplier)||1);
+   }
+   if(enemy?.type==="boss"&&!playerPowerScaling){
     hp*=balance.bosses.hp_multiplier;damage*=balance.bosses.damage_multiplier;
     if(stage<=balance.bosses.newbie_exception.max_stage)damage*=Math.max(1,Number(balance.bosses.newbie_exception.damage_multiplier)||1);
    }
@@ -1195,7 +1216,7 @@
    const shuffle=list=>{const out=list.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
    let battleStrength=0,battleDexterity=0;
    let draw=shuffle(cards),hand=[],discard=[],exhaust=[],synergyProcs=0,energy=Math.max(1,Math.min(6,Number(character.energy)||3)),hp=Math.max(1,Math.min(maxHp(character),Number(character.run.playerHp)||maxHp(character))),block=0,turns=0,cardsPlayed=0,cardDamage=0,statusDamage=0,blockGenerated=0,nextAttackDamage=0,spellPowerBonus=0,potionsUsed=0;
-   const enemies=plan.mobs.map((mob,index)=>{const value=getEnemyStats(character.id,stage,mob);return{...mob,index,hp:value.hp,maxHp:value.hp,damage:value.damage,alive:true,poison:0,bleed:0,burn:0,weak:0,vulnerable:0,guardCharges:0,turnsTaken:0,shield:0};});
+   const enemies=plan.mobs.map((mob,index)=>{const value=getEnemyStats(character.id,stage,{...mob,scaling:"stage"});return{...mob,index,hp:value.hp,maxHp:value.hp,damage:value.damage,alive:true,poison:0,bleed:0,burn:0,weak:0,vulnerable:0,guardCharges:0,turnsTaken:0,shield:0};});
    const drawCards=count=>{let drawn=0;for(let n=0;n<count;n++){if(hand.length>=10)break;if(!draw.length&&discard.length){draw=shuffle(discard);discard=[];}if(!draw.length)break;hand.push(draw.shift());drawn++;}return drawn;};
    const damage=(target,raw,type,ignoreArmor)=>{if(!target?.alive||target.hp<=0)return 0;let value=Math.max(0,Math.round(raw*damageTypeMultiplier(target,type||"physical")*(target.vulnerable>0?1.5:1)));if(!ignoreArmor&&target.role==="tank"&&target.guardCharges>0){value=Math.round(value*(1-(balance.mobs.roles.tank.shield_fraction||.1)));target.guardCharges--;}if(target.type==="boss")value=capBossDamage(target,value,0);const dealt=Math.min(target.hp,value);target.hp=Math.max(0,target.hp-value);if(target.hp<=0)target.alive=false;if(dealt>0){if(target.role==="healer")target.provoked=true;character.run.playerHp=hp;applyVampirism(character.id,dealt);hp=character.run.playerHp;}return dealt;};
    const alive=()=>enemies.filter(enemy=>enemy.alive&&enemy.hp>0);
@@ -1864,7 +1885,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=1");
+   const response=await fetch("./configs/balance/bundle.json?v=2");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");

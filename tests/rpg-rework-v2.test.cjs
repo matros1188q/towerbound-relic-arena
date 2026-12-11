@@ -161,17 +161,25 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
 }
 {
  const e=makeEngine(),c=makeCharacter(e);
+ e.state.characters.find(x=>x.id===c.id).level=20; // full player-power scaling; levels below 20 blend from the stage curve
  const normal=e.getEnemyStats(c.id,50,{type:'normal'});
  const elite=e.getEnemyStats(c.id,50,{type:'elite'});
  const boss=e.getEnemyStats(c.id,50,{type:'boss'});
  if(balance.combat.turn_based?.enabled){
-  assert.deepEqual([normal.hp,normal.damage],[104,20]);
-  assert.deepEqual([elite.hp,elite.damage],[259,25]);
-  assert.deepEqual([boss.hp,boss.damage],[621,41]);
+  // Enemies scale from the hero's power (combat.json enemy_scaling): check the formula, not frozen numbers.
+  const scaling=balance.combat.enemy_scaling,ramp=1+scaling.stage_ramp_per_stage*49,basicDamage=e.basicAttackStats(c.id).damage;
+  const maxHpValue=e.maxHp(e.state.characters.find(x=>x.id===c.id)),enemyHpMultiplier=balance.combat.turn_based?.enemy_hp_multiplier??1,enemyDamageMultiplier=balance.combat.turn_based?.enemy_damage_multiplier??1;
+  const near=(actual,expected,label)=>assert.ok(Math.abs(actual-expected)<=Math.max(2,expected*.02),label+': got '+actual+', expected about '+Math.round(expected));
+  const normalHp=scaling.normal_hp_basic_hits*basicDamage*ramp*enemyHpMultiplier;
+  near(normal.hp,normalHp,'normal HP');
+  near(normal.damage,scaling.normal_hit_max_hp_ratio*maxHpValue*ramp*enemyDamageMultiplier,'normal hit');
+  near(elite.hp,normalHp*balance.mobs.elite.hp_multiplier,'elite HP');
+  near(boss.hp,scaling.boss_hp_basic_hits*basicDamage*ramp*enemyHpMultiplier,'boss HP');
+  near(boss.damage,scaling.boss_hit_max_hp_ratio*maxHpValue*ramp*enemyDamageMultiplier,'boss hit');
   assert.equal(normal.attackInterval,1);
   assert.equal(boss.attackIntervalMs,1000);
   const newbieBoss=e.getEnemyStats(c.id,10,{type:'boss'});
-  assert.equal(newbieBoss.damage,13,'map10 newbie boss keeps the configured damage exception and card-combat scaling');
+  near(newbieBoss.damage,balance.combat.enemy_scaling.boss_hit_max_hp_ratio*e.maxHp(e.state.characters.find(x=>x.id===c.id))*(1+balance.combat.enemy_scaling.stage_ramp_per_stage*9)*(balance.combat.turn_based?.enemy_damage_multiplier??1),'map10 boss hit follows the player-power formula');
  }else{
   assert.deepEqual([normal.hp,normal.damage],[115,29]);
   assert.deepEqual([elite.hp,elite.damage],[288,36]);
@@ -181,7 +189,7 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
   const newbieBoss=e.getEnemyStats(c.id,10,{type:'boss'});
   assert.equal(newbieBoss.damage,18,'map10 boss uses the configured newbie exception');
  }
- assert.equal(balance.mobs.elite.hp_multiplier,2.5);
+ assert.equal(balance.mobs.elite.hp_multiplier,2);
  assert.equal(balance.mobs.elite.damage_multiplier,1.25);
  assert.equal(balance.bosses.hp_multiplier,6);
  assert.equal(balance.bosses.damage_multiplier,2);

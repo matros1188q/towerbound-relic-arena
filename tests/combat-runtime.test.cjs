@@ -112,13 +112,21 @@ for(const classId of classes){
 }
 {
  const character=engine.createCharacter('Combat QA 2','assassin');
+ engine.state.characters.find(x=>x.id===character.id).level=20; // full player-power scaling; levels below 20 blend from the stage curve
  const normal=engine.getEnemyStats(character.id,50,{type:'normal'});
  const elite=engine.getEnemyStats(character.id,50,{type:'elite'});
  const boss=engine.getEnemyStats(character.id,50,{type:'boss'});
  if(balance.combat.turn_based?.enabled){
-  assert.deepEqual([normal.hp,normal.damage],[104,20]);
-  assert.deepEqual([elite.hp,elite.damage],[259,25]);
-  assert.deepEqual([boss.hp,boss.damage],[621,41]);
+  // Enemies scale from the hero's power (combat.json enemy_scaling): check the formula, not frozen numbers.
+  const scaling=balance.combat.enemy_scaling,ramp=1+scaling.stage_ramp_per_stage*49,basicDamage=engine.basicAttackStats(character.id).damage;
+  const maxHpValue=engine.maxHp(engine.state.characters.find(x=>x.id===character.id)),enemyHpMultiplier=balance.combat.turn_based?.enemy_hp_multiplier??1,enemyDamageMultiplier=balance.combat.turn_based?.enemy_damage_multiplier??1;
+  const near=(actual,expected,label)=>assert.ok(Math.abs(actual-expected)<=Math.max(2,expected*.02),label+': got '+actual+', expected about '+Math.round(expected));
+  const normalHp=scaling.normal_hp_basic_hits*basicDamage*ramp*enemyHpMultiplier;
+  near(normal.hp,normalHp,'normal HP');
+  near(normal.damage,scaling.normal_hit_max_hp_ratio*maxHpValue*ramp*enemyDamageMultiplier,'normal hit');
+  near(elite.hp,normalHp*balance.mobs.elite.hp_multiplier,'elite HP');
+  near(boss.hp,scaling.boss_hp_basic_hits*basicDamage*ramp*enemyHpMultiplier,'boss HP');
+  near(boss.damage,scaling.boss_hit_max_hp_ratio*maxHpValue*ramp*enemyDamageMultiplier,'boss hit');
  }else{
   assert.deepEqual([normal.hp,normal.damage],[550,150]);
   assert.deepEqual([elite.hp,elite.damage],[1650,225]);

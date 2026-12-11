@@ -179,7 +179,7 @@ function maybeSummonBossAdds(fight){
  ];
  for(const definition of additions){
   const index=fight.targets.length;
-  const mob={index,type:definition.type,role:definition.role,weakness:damageTypes[(fight.stage+index)%damageTypes.length],resistance:damageTypes[(fight.stage+index+2)%damageTypes.length],statMultiplier:1};
+  const mob={index,type:definition.type,role:definition.role,summoned:true,weakness:damageTypes[(fight.stage+index)%damageTypes.length],resistance:damageTypes[(fight.stage+index+2)%damageTypes.length],statMultiplier:1};
   const stats=fight.engine.getEnemyStats(fight.character.id,fight.stage,mob);
   const target={...mob,hp:stats.hp,maxHp:stats.hp,alive:true,dead:false,shield:0,guardCharges:0,turnsTaken:0,provoked:false,attackStats:stats};
   fight.targets.push(target);
@@ -453,7 +453,7 @@ function playerTurn(fight){
  if(fight.hot?.ticks>0&&fight.hp>0){/* HoT is applied at the next round boundary in decrementTurnEffects. */}
  if(fight.type==='boss'){
   const boss=fight.targets.find(enemy=>enemy.type==='boss');
-  if(boss&&boss.alive&&fight.bossPhase4At!==null&&fight.turn-fight.bossPhase4At>=4){
+  if(boss&&boss.alive&&fight.bossPhase4At!==null&&fight.turn-fight.bossPhase4At>=(Number(balance.bosses.phases.find(phase=>phase.phase===4)?.player_turn_deadline)||4)){
    fight.hp=0;character.run.playerHp=0;
   }
  }
@@ -520,16 +520,26 @@ function run(){
   row.name,row.stage,row.type,row.winRate.toFixed(1),row.avgTurns.toFixed(2),row.avgHpPct.toFixed(1),
   row.avgPotions.toFixed(2),row.bossAddsPct.toFixed(1)
  ].join('\\t'));
- const stage250Boss=rows.filter(row=>row.stage===250&&row.type==='boss');
- const stage250Elite=rows.filter(row=>row.stage===250&&row.type==='elite');
- const failures=stage250Boss.filter(row=>row.winRate<90).concat(stage250Elite.filter(row=>row.winRate<90));
- if(failures.length){
-  console.error('BUILD MATRIX FAILURES AT STAGE 250:');
-  for(const row of failures)console.error(row.name+' · '+row.type+' · win '+row.winRate.toFixed(1)+'% · avg turns '+row.avgTurns.toFixed(2));
+ // Target bands from the 100-level balance report. A fully solved build matrix (100% wins, one-turn fights) must fail here.
+ const mean=(list,key)=>list.reduce((sum,row)=>sum+row[key],0)/list.length;
+ const normalRows=rows.filter(row=>row.type==='normal');
+ const eliteRows=rows.filter(row=>row.type==='elite');
+ const bossRows=rows.filter(row=>row.type==='boss');
+ assert.equal(bossRows.length,classes.length*checkpoints.length,'Every specialization must have a boss result at every checkpoint.');
+ const bandChecks=[
+  ['normal fights last 3–5 turns',mean(normalRows,'avgTurns'),3,5],
+  // Band is per single fight: a stage has about three normal mobs and camps restore 30% only every 10 stages, so each fight must stay cheap.
+  ['normal fights cost 2–10% of player HP',100-mean(normalRows,'avgHpPct'),2,10],
+  ['elite fights last 6–10 turns',mean(eliteRows,'avgTurns'),6,10],
+  ['boss win rate is 40–60%',mean(bossRows,'winRate'),40,60],
+ ];
+ const bandFailures=bandChecks.filter(([,value,low,high])=>value<low||value>high);
+ if(bandFailures.length){
+  console.error('BALANCE BAND FAILURES:');
+  for(const [label,value,low,high] of bandFailures)console.error(label+' · measured '+value.toFixed(2)+' · target '+low+'–'+high);
  }
- assert.equal(stage250Boss.length,21,'Every specialization must have a stage-250 boss result.');
- assert.equal(stage250Elite.length,21,'Every specialization must have a stage-250 elite result.');
- assert.ok(!failures.length,'All 21 specializations must win at least 90% of stage-250 elite and boss simulations.');
+ assert.ok(!bandFailures.length,'Balance must land inside the target bands for normal, elite and boss fights.');
+ assert.ok(normalRows.every(row=>row.winRate>=95),'Normal fights must be won in nearly every simulation.');
  console.log('BUILD MATRIX PASS: '+classes.length+' specializations × '+checkpoints.length+' checkpoints × '+enemyTypes.length+' encounter types × '+trials+' deterministic trials.');
  return rows;
 }

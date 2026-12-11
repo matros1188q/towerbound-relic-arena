@@ -1,6 +1,7 @@
 {
   "total_stages": 250,
   "boss_every": 10,
+  "camp_every": 5,
   "boss_mob_count": 1,
   "normal_mob_count": 3,
   "five_mob_every": null,

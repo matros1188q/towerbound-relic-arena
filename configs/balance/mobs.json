@@ -37,7 +37,7 @@
     }
   ],
   "elite": {
-    "hp_multiplier": 2.5,
+    "hp_multiplier": 2,
     "damage_multiplier": 1.25,
     "role_damage_multipliers": {
       "healer": 1.25,
