@@ -133,3 +133,75 @@ html body #tbRpg .tb-delete-hero-open{
   border-image-width:14px !important;
   background:none !important;
 }
+
+/* Fit the whole screen on a phone: compact portrait tiles in one column, no overflow.
+   Names are already shown in the selected-hero panel, so tiles keep only the portrait. */
+html body #tbRpg .tb-v2 .tb-character-select-heading p,
+html body #tbRpg .tb-v2 .tb-hero-roster-heading > div:first-child{
+  display:none !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster-heading{
+  display:flex !important;
+  justify-content:center !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster-section{
+  display:flex !important;
+  flex-direction:column !important;
+  gap:6px !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster-actions small{
+  display:none !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  gap:8px !important;
+  grid-template-columns:none !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
+  position:relative !important;
+  width:64px !important;
+  height:64px !important;
+  min-height:0 !important;
+  min-width:0 !important;
+  padding:0 !important;
+  flex:0 0 auto !important;
+  overflow:hidden !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-copy,
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-plus b,
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-plus small{
+  display:none !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-art{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-art img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot > i{
+  position:absolute !important;
+  top:2px !important;
+  right:2px !important;
+  width:16px !important;
+  height:16px !important;
+  font-size:10px !important;
+  line-height:16px !important;
+  text-align:center !important;
+  z-index:2 !important;
+}
+html body #tbRpg .tb-v2 .tb-delete-hero-open{
+  width:64px !important;
+  min-height:0 !important;
+  height:40px !important;
+  padding:0 !important;
+  font-size:9px !important;
+  line-height:1.1 !important;
+  white-space:normal !important;
+}
