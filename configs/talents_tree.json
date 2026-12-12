@@ -2953,8 +2953,8 @@
     {
       "id": "dragonkin.fire.01",
       "classId": "dragonkin",
-      "name": "Пламя · Начало",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Искра дракона",
+      "description": "Урон +1%.",
       "branch": "fire_dragon",
       "x": -221.4,
       "y": 822.6,
@@ -2972,8 +2972,8 @@
     {
       "id": "dragonkin.fire.02",
       "classId": "dragonkin",
-      "name": "Пылающий укус",
-      "description": "«Пламенный укус» наносит ещё 2% урона за ранг.",
+      "name": "Огненный след",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "fire_dragon",
       "x": -257.4,
       "y": 750.6,
@@ -2981,7 +2981,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_dragonkin_fire_dragon_edge": 0.02
       },
       "connections": [
@@ -2992,8 +2992,8 @@
     {
       "id": "dragonkin.fire.03",
       "classId": "dragonkin",
-      "name": "Пламя · Практика",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Жар в жилах",
+      "description": "Урон +1,6%.",
       "branch": "fire_dragon",
       "x": -279,
       "y": 685.8,
@@ -3011,8 +3011,8 @@
     {
       "id": "dragonkin.fire.04",
       "classId": "dragonkin",
-      "name": "Раскалённые клыки",
-      "description": "«Пламенный укус» накладывает +1 горение за ранг.",
+      "name": "Тлеющий коготь",
+      "description": "Урон +1%. Карты ветви «Начало» поджигают цель.",
       "branch": "fire_dragon",
       "x": -300.6,
       "y": 606.6,
@@ -3031,8 +3031,8 @@
     {
       "id": "dragonkin.fire.05",
       "classId": "dragonkin",
-      "name": "Пламя · Порыв",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Пламенный порыв",
+      "description": "Урон +1,3%.",
       "branch": "fire_dragon",
       "x": -307.8,
       "y": 534.6,
@@ -3040,7 +3040,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.fire.04"
@@ -3050,8 +3050,8 @@
     {
       "id": "dragonkin.fire.06",
       "classId": "dragonkin",
-      "name": "Пламя · Фокус",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Выдох · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "fire_dragon",
       "x": -322.2,
       "y": 455.4,
@@ -3069,8 +3069,8 @@
     {
       "id": "dragonkin.fire.07",
       "classId": "dragonkin",
-      "name": "Драконье дыхание",
-      "description": "«Дыхание дракона» наносит ещё 2% урона за ранг.",
+      "name": "Раскалённая чешуя",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "fire_dragon",
       "x": -329.4,
       "y": 383.4,
@@ -3089,8 +3089,8 @@
     {
       "id": "dragonkin.fire.08",
       "classId": "dragonkin",
-      "name": "Пламя · Начало",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Угольный жар",
+      "description": "Урон +1,3%.",
       "branch": "fire_dragon",
       "x": -329.4,
       "y": 297,
@@ -3098,7 +3098,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.fire.07"
@@ -3108,8 +3108,8 @@
     {
       "id": "dragonkin.fire.09",
       "classId": "dragonkin",
-      "name": "Дыхание испепеления",
-      "description": "«Дыхание дракона» накладывает +1 горение за ранг.",
+      "name": "Пылающий клык",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» поджигают цель.",
       "branch": "fire_dragon",
       "x": -1452.6,
       "y": 541.8,
@@ -3128,8 +3128,8 @@
     {
       "id": "dragonkin.fire.10",
       "classId": "dragonkin",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Дыхание дракона",
+      "description": "Правило: каждая третья карта за ход наносит на 40% больше урона. Урон +5%.",
       "branch": "fire_dragon",
       "x": -1467,
       "y": 426.6,
@@ -3137,7 +3137,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleEveryThirdBonusPercent": 0.4
       },
       "connections": [
         "dragonkin.fire.09"
@@ -3147,8 +3148,8 @@
     {
       "id": "dragonkin.fire.11",
       "classId": "dragonkin",
-      "name": "Пламя · Мастерство",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Жар · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "fire_dragon",
       "x": -1474.2,
       "y": 304.2,
@@ -3156,7 +3157,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.fire.10",
@@ -3167,8 +3168,8 @@
     {
       "id": "dragonkin.fire.12",
       "classId": "dragonkin",
-      "name": "Испепеление",
-      "description": "«Огненный плевок» накладывает +1 горение за ранг.",
+      "name": "Пламя ядра",
+      "description": "Урон +1,6%. Карты ветви «Основа» поджигают цель.",
       "branch": "fire_dragon",
       "x": -1474.2,
       "y": 189,
@@ -3187,8 +3188,8 @@
     {
       "id": "dragonkin.fire.13",
       "classId": "dragonkin",
-      "name": "Пламя · Фокус",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Огненный выдох",
+      "description": "Урон +1%.",
       "branch": "fire_dragon",
       "x": -1467,
       "y": 66.6,
@@ -3206,8 +3207,8 @@
     {
       "id": "dragonkin.fire.14",
       "classId": "dragonkin",
-      "name": "Пламя изнутри",
-      "description": "«Огненный плевок» наносит на 4% больше урона за ранг.",
+      "name": "Горн дракона",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "fire_dragon",
       "x": -1452.6,
       "y": -63,
@@ -3215,7 +3216,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_dragonkin_fire_dragon_core": 0.04
       },
       "connections": [
@@ -3226,8 +3227,8 @@
     {
       "id": "dragonkin.fire.15",
       "classId": "dragonkin",
-      "name": "Пламя · Начало",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Жар · Начало",
+      "description": "Урон +1,6%.",
       "branch": "fire_dragon",
       "x": -1431,
       "y": -178.2,
@@ -3245,8 +3246,8 @@
     {
       "id": "dragonkin.fire.16",
       "classId": "dragonkin",
-      "name": "Пламя · Отточенность",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Углистый шаг",
+      "description": "Урон +1%.",
       "branch": "fire_dragon",
       "x": -1409.4,
       "y": -307.8,
@@ -3264,8 +3265,8 @@
     {
       "id": "dragonkin.fire.17",
       "classId": "dragonkin",
-      "name": "Раскалённый выпад",
-      "description": "«Пылающая чешуя» усиливает следующую атаку ещё на 1 за ранг.",
+      "name": "Огненный замах",
+      "description": "Урон +1,3%. Карты «Поддержки» дают следующей атаке +1 урона.",
       "branch": "fire_dragon",
       "x": -2683.8,
       "y": 261,
@@ -3273,7 +3274,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardNextAttackDamage_dragonkin_fire_dragon_utility": 1
       },
       "connections": [
@@ -3284,8 +3285,8 @@
     {
       "id": "dragonkin.fire.18",
       "classId": "dragonkin",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Пожирающее пламя",
+      "description": "Правило: урон по врагам ниже 30% ОЗ +30%. Урон +5,6%.",
       "branch": "fire_dragon",
       "x": -2683.8,
       "y": 88.2,
@@ -3293,7 +3294,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleExecuteBonusPercent": 0.3
       },
       "connections": [
         "dragonkin.fire.17"
@@ -3303,8 +3305,8 @@
     {
       "id": "dragonkin.fire.19",
       "classId": "dragonkin",
-      "name": "Жаростойкая чешуя",
-      "description": "«Пылающая чешуя» даёт +2 брони за ранг.",
+      "name": "Чешуйчатый щит",
+      "description": "Урон +1%. Карты «Поддержки» дают 2 блока.",
       "branch": "fire_dragon",
       "x": -2676.6,
       "y": -70.2,
@@ -3324,8 +3326,8 @@
     {
       "id": "dragonkin.fire.20",
       "classId": "dragonkin",
-      "name": "Пламя · Фокус",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Выдох · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "fire_dragon",
       "x": -2655,
       "y": -235.8,
@@ -3333,7 +3335,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.fire.19"
@@ -3343,8 +3345,8 @@
     {
       "id": "dragonkin.fire.21",
       "classId": "dragonkin",
-      "name": "Пламя · Совершенство",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Жар · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "fire_dragon",
       "x": -2619,
       "y": -408.6,
@@ -3362,8 +3364,8 @@
     {
       "id": "dragonkin.fire.22",
       "classId": "dragonkin",
-      "name": "Пламя · Начало",
-      "description": "Усиливает направление «Пламя».",
+      "name": "Пепел",
+      "description": "Урон +1%.",
       "branch": "fire_dragon",
       "x": -2590.2,
       "y": -581.4,
@@ -3381,8 +3383,8 @@
     {
       "id": "dragonkin.fire.23",
       "classId": "dragonkin",
-      "name": "Поглощение жара",
-      "description": "Огненные карты восстанавливают 1,5% нанесённого ими урона в виде здоровья.",
+      "name": "Пожар за пожаром",
+      "description": "Правило: за каждого врага, убитого картой, тянешь карту. Урон +5,3%, вампиризм +1,5%.",
       "branch": "fire_dragon",
       "x": -2532.6,
       "y": -739.8,
@@ -3390,8 +3392,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "lifestealPercent": 0.015
+        "damagePercent": 0.053,
+        "lifestealPercent": 0.015,
+        "ruleKillDraw": 1
       },
       "connections": [
         "dragonkin.fire.22"
@@ -3401,8 +3404,8 @@
     {
       "id": "dragonkin.ice.01",
       "classId": "dragonkin",
-      "name": "Лёд · Начало",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Морозное дыхание",
+      "description": "Урон +1%, блок +1.",
       "branch": "ice_dragon",
       "x": 930.6,
       "y": -106.2,
@@ -3421,8 +3424,8 @@
     {
       "id": "dragonkin.ice.02",
       "classId": "dragonkin",
-      "name": "Ледяное пробитие",
-      "description": "«Ледяное копьё» наносит ещё 2% урона за ранг.",
+      "name": "Ледяной след",
+      "description": "Урон +1,3%, блок +1. Карты ветви «Начало» наносят +2% урона.",
       "branch": "ice_dragon",
       "x": 988.2,
       "y": -149.4,
@@ -3430,7 +3433,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1,
         "cardDamagePercent_dragonkin_ice_dragon_edge": 0.02
       },
@@ -3442,8 +3445,8 @@
     {
       "id": "dragonkin.ice.03",
       "classId": "dragonkin",
-      "name": "Лёд · Практика",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Иней на чешуе",
+      "description": "Урон +1,6%, блок +1.",
       "branch": "ice_dragon",
       "x": 1038.6,
       "y": -199.8,
@@ -3462,8 +3465,8 @@
     {
       "id": "dragonkin.ice.04",
       "classId": "dragonkin",
-      "name": "Леденящий наконечник",
-      "description": "«Ледяное копьё» накладывает +1 слабость за ранг.",
+      "name": "Ледяной коготь",
+      "description": "Урон +1%, блок +1. Карты ветви «Начало» накладывают слабость.",
       "branch": "ice_dragon",
       "x": 1096.2,
       "y": -243,
@@ -3483,8 +3486,8 @@
     {
       "id": "dragonkin.ice.05",
       "classId": "dragonkin",
-      "name": "Лёд · Порыв",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Стылый порыв",
+      "description": "Урон +1,3%, блок +1.",
       "branch": "ice_dragon",
       "x": 1161,
       "y": -286.2,
@@ -3492,7 +3495,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1
       },
       "connections": [
@@ -3503,8 +3506,8 @@
     {
       "id": "dragonkin.ice.06",
       "classId": "dragonkin",
-      "name": "Лёд · Фокус",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Холод · Фокус",
+      "description": "Урон +1,6%, блок +1.",
       "branch": "ice_dragon",
       "x": 1225.8,
       "y": -329.4,
@@ -3523,8 +3526,8 @@
     {
       "id": "dragonkin.ice.07",
       "classId": "dragonkin",
-      "name": "Холодный приговор",
-      "description": "«Панцирь вечной мерзлоты» накладывает ещё +1 слабость за ранг.",
+      "name": "Вечный лёд",
+      "description": "Урон +1%, блок +1. Карты ветви «Мастерство» накладывают слабость.",
       "branch": "ice_dragon",
       "x": 1297.8,
       "y": -365.4,
@@ -3544,8 +3547,8 @@
     {
       "id": "dragonkin.ice.08",
       "classId": "dragonkin",
-      "name": "Лёд · Начало",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Снежный покров",
+      "description": "Урон +1,3%, блок +1.",
       "branch": "ice_dragon",
       "x": 1362.6,
       "y": -394.2,
@@ -3553,7 +3556,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1
       },
       "connections": [
@@ -3564,8 +3567,8 @@
     {
       "id": "dragonkin.ice.09",
       "classId": "dragonkin",
-      "name": "Вечная мерзлота",
-      "description": "«Панцирь вечной мерзлоты» даёт +2 брони за ранг.",
+      "name": "Ледяной панцирь",
+      "description": "Урон +1,6%, блок +1. Карты ветви «Мастерство» дают 2 блока.",
       "branch": "ice_dragon",
       "x": 750.6,
       "y": -1215,
@@ -3585,8 +3588,8 @@
     {
       "id": "dragonkin.ice.10",
       "classId": "dragonkin",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Ледяной покров",
+      "description": "Правило: каждая сыгранная карта даёт 1 блок. Урон +5%, блок +1.",
       "branch": "ice_dragon",
       "x": 858.6,
       "y": -1279.8,
@@ -3595,7 +3598,8 @@
       "requiredBranchPoints": 30,
       "effect": {
         "damagePercent": 0.05,
-        "blockFlat": 1
+        "blockFlat": 1,
+        "ruleCardBlockFlat": 1
       },
       "connections": [
         "dragonkin.ice.09"
@@ -3605,8 +3609,8 @@
     {
       "id": "dragonkin.ice.11",
       "classId": "dragonkin",
-      "name": "Лёд · Мастерство",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Холод · Мастерство",
+      "description": "Урон +1,3%, блок +1.",
       "branch": "ice_dragon",
       "x": 966.6,
       "y": -1323,
@@ -3614,7 +3618,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1
       },
       "connections": [
@@ -3626,8 +3630,8 @@
     {
       "id": "dragonkin.ice.12",
       "classId": "dragonkin",
-      "name": "Ледяная хватка",
-      "description": "«Ледяной панцирь» накладывает ещё +1 слабость за ранг.",
+      "name": "Сердце мерзлоты",
+      "description": "Урон +1,6%, блок +1. Карты ветви «Основа» накладывают слабость.",
       "branch": "ice_dragon",
       "x": 1074.6,
       "y": -1380.6,
@@ -3647,8 +3651,8 @@
     {
       "id": "dragonkin.ice.13",
       "classId": "dragonkin",
-      "name": "Лёд · Фокус",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Ледяное дыхание",
+      "description": "Урон +1%, блок +1.",
       "branch": "ice_dragon",
       "x": 1182.6,
       "y": -1423.8,
@@ -3667,8 +3671,8 @@
     {
       "id": "dragonkin.ice.14",
       "classId": "dragonkin",
-      "name": "Ледяной бастион",
-      "description": "«Ледяной панцирь» даёт +2 брони за ранг.",
+      "name": "Ледяная броня",
+      "description": "Урон +1,3%, блок +1. Карты ветви «Основа» дают 2 блока.",
       "branch": "ice_dragon",
       "x": 1297.8,
       "y": -1452.6,
@@ -3676,7 +3680,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1,
         "cardBlock_dragonkin_ice_dragon_core": 2
       },
@@ -3688,8 +3692,8 @@
     {
       "id": "dragonkin.ice.15",
       "classId": "dragonkin",
-      "name": "Лёд · Начало",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Холод · Начало",
+      "description": "Урон +1,6%, блок +1.",
       "branch": "ice_dragon",
       "x": 1420.2,
       "y": -1488.6,
@@ -3708,8 +3712,8 @@
     {
       "id": "dragonkin.ice.16",
       "classId": "dragonkin",
-      "name": "Лёд · Отточенность",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Хрупкий иней",
+      "description": "Урон +1%, блок +1.",
       "branch": "ice_dragon",
       "x": 1549.8,
       "y": -1517.4,
@@ -3728,8 +3732,8 @@
     {
       "id": "dragonkin.ice.17",
       "classId": "dragonkin",
-      "name": "Морозная острота",
-      "description": "«Морозное копьё» наносит ещё 2% урона за ранг.",
+      "name": "Ледяной удар",
+      "description": "Урон +1,3%, блок +1. Карты «Поддержки» наносят +2% урона.",
       "branch": "ice_dragon",
       "x": 577.8,
       "y": -2338.2,
@@ -3737,7 +3741,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1,
         "cardDamagePercent_dragonkin_ice_dragon_utility": 0.02
       },
@@ -3749,8 +3753,8 @@
     {
       "id": "dragonkin.ice.18",
       "classId": "dragonkin",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Ледяной ход",
+      "description": "Правило: за каждого врага, убитого картой, +1 энергия. Урон +5,6%, блок +1.",
       "branch": "ice_dragon",
       "x": 729,
       "y": -2403,
@@ -3759,7 +3763,8 @@
       "requiredBranchPoints": 60,
       "effect": {
         "damagePercent": 0.056,
-        "blockFlat": 1
+        "blockFlat": 1,
+        "ruleKillEnergy": 1
       },
       "connections": [
         "dragonkin.ice.17"
@@ -3769,8 +3774,8 @@
     {
       "id": "dragonkin.ice.19",
       "classId": "dragonkin",
-      "name": "Морозная рана",
-      "description": "«Морозное копьё» накладывает +1 слабость за ранг.",
+      "name": "Морозный капкан",
+      "description": "Урон +1%, блок +1. Карты «Поддержки» накладывают слабость.",
       "branch": "ice_dragon",
       "x": 887.4,
       "y": -2460.6,
@@ -3791,8 +3796,8 @@
     {
       "id": "dragonkin.ice.20",
       "classId": "dragonkin",
-      "name": "Лёд · Фокус",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Холод · Фокус",
+      "description": "Урон +1,3%, блок +1.",
       "branch": "ice_dragon",
       "x": 1038.6,
       "y": -2511,
@@ -3800,7 +3805,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "blockFlat": 1
       },
       "connections": [
@@ -3811,8 +3816,8 @@
     {
       "id": "dragonkin.ice.21",
       "classId": "dragonkin",
-      "name": "Лёд · Совершенство",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Холод · Совершенство",
+      "description": "Урон +1,6%, блок +1.",
       "branch": "ice_dragon",
       "x": 1211.4,
       "y": -2554.2,
@@ -3831,8 +3836,8 @@
     {
       "id": "dragonkin.ice.22",
       "classId": "dragonkin",
-      "name": "Лёд · Начало",
-      "description": "Усиливает направление «Лёд».",
+      "name": "Иней",
+      "description": "Урон +1%, блок +1.",
       "branch": "ice_dragon",
       "x": 1377,
       "y": -2590.2,
@@ -3851,8 +3856,8 @@
     {
       "id": "dragonkin.ice.23",
       "classId": "dragonkin",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Вечная мерзлота",
+      "description": "Правило: каждая сыгранная карта даёт 2 блока. Урон +5,3%, блок +1.",
       "branch": "ice_dragon",
       "x": 1549.8,
       "y": -2619,
@@ -3860,8 +3865,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "blockFlat": 1
+        "damagePercent": 0.053,
+        "blockFlat": 1,
+        "ruleCardBlockFlat": 2
       },
       "connections": [
         "dragonkin.ice.22"
@@ -3871,8 +3877,8 @@
     {
       "id": "dragonkin.void.01",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Начало",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тень крыла",
+      "description": "Урон +1%.",
       "branch": "black_dragon",
       "x": 2176.2,
       "y": 455.4,
@@ -3890,8 +3896,8 @@
     {
       "id": "dragonkin.void.02",
       "classId": "dragonkin",
-      "name": "Голод бездны",
-      "description": "«Теневая пасть» наносит ещё 2% урона за ранг.",
+      "name": "Чёрный коготь",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "black_dragon",
       "x": 2241,
       "y": 491.4,
@@ -3899,7 +3905,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_dragonkin_black_dragon_edge": 0.02
       },
       "connections": [
@@ -3910,8 +3916,8 @@
     {
       "id": "dragonkin.void.03",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Практика",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Холод тьмы",
+      "description": "Урон +1,6%.",
       "branch": "black_dragon",
       "x": 2305.8,
       "y": 520.2,
@@ -3929,8 +3935,8 @@
     {
       "id": "dragonkin.void.04",
       "classId": "dragonkin",
-      "name": "Пасть бездны",
-      "description": "«Теневая пасть» накладывает +1 уязвимость за ранг.",
+      "name": "Обнажённая чешуя",
+      "description": "Урон +1%. Карты ветви «Начало» делают цель уязвимой.",
       "branch": "black_dragon",
       "x": 2370.6,
       "y": 556.2,
@@ -3949,8 +3955,8 @@
     {
       "id": "dragonkin.void.05",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Порыв",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Пустой порыв",
+      "description": "Урон +1,3%.",
       "branch": "black_dragon",
       "x": 2435.4,
       "y": 599.4,
@@ -3958,7 +3964,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.void.04"
@@ -3968,8 +3974,8 @@
     {
       "id": "dragonkin.void.06",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Фокус",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тьма · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "black_dragon",
       "x": 2500.2,
       "y": 642.6,
@@ -3987,8 +3993,8 @@
     {
       "id": "dragonkin.void.07",
       "classId": "dragonkin",
-      "name": "Поглощённая мощь",
-      "description": "«Поглощение пустоты» наносит ещё 2% урона за ранг.",
+      "name": "Теневая чешуя",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "black_dragon",
       "x": 2565,
       "y": 693,
@@ -4007,8 +4013,8 @@
     {
       "id": "dragonkin.void.08",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Начало",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Сумрак",
+      "description": "Урон +1,3%.",
       "branch": "black_dragon",
       "x": 2629.8,
       "y": 750.6,
@@ -4016,7 +4022,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.void.07"
@@ -4026,8 +4032,8 @@
     {
       "id": "dragonkin.void.09",
       "classId": "dragonkin",
-      "name": "Поглощённая жизнь",
-      "description": "«Поглощение пустоты» лечит ещё на 1 за ранг.",
+      "name": "Поглощающий клык",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» лечат.",
       "branch": "black_dragon",
       "x": 3133.8,
       "y": -149.4,
@@ -4046,8 +4052,8 @@
     {
       "id": "dragonkin.void.10",
       "classId": "dragonkin",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Поглощение тьмы",
+      "description": "Правило: за каждого врага, убитого картой, лечишься на 5% макс. ОЗ. Урон +5%.",
       "branch": "black_dragon",
       "x": 3220.2,
       "y": -70.2,
@@ -4055,7 +4061,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleKillHealPercent": 0.05
       },
       "connections": [
         "dragonkin.void.09"
@@ -4065,8 +4072,8 @@
     {
       "id": "dragonkin.void.11",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Мастерство",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тьма · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "black_dragon",
       "x": 3321,
       "y": 1.8,
@@ -4074,7 +4081,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.void.10",
@@ -4085,8 +4092,8 @@
     {
       "id": "dragonkin.void.12",
       "classId": "dragonkin",
-      "name": "Тень разрывает броню",
-      "description": "«Укус пустоты» накладывает ещё +1 уязвимость за ранг.",
+      "name": "Сердце бездны",
+      "description": "Урон +1,6%. Карты ветви «Основа» делают цель уязвимой.",
       "branch": "black_dragon",
       "x": 3407.4,
       "y": 81,
@@ -4105,8 +4112,8 @@
     {
       "id": "dragonkin.void.13",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Фокус",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тёмное дыхание",
+      "description": "Урон +1%.",
       "branch": "black_dragon",
       "x": 3493.8,
       "y": 167.4,
@@ -4124,8 +4131,8 @@
     {
       "id": "dragonkin.void.14",
       "classId": "dragonkin",
-      "name": "Укус пустоты",
-      "description": "«Укус пустоты» накладывает +1 слабость за ранг.",
+      "name": "Угасающий свет",
+      "description": "Урон +1,3%. Карты ветви «Основа» накладывают слабость.",
       "branch": "black_dragon",
       "x": 3565.8,
       "y": 261,
@@ -4133,7 +4140,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardWeak_dragonkin_black_dragon_core": 1
       },
       "connections": [
@@ -4144,8 +4151,8 @@
     {
       "id": "dragonkin.void.15",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Начало",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тьма · Начало",
+      "description": "Урон +1,6%.",
       "branch": "black_dragon",
       "x": 3645,
       "y": 361.8,
@@ -4163,8 +4170,8 @@
     {
       "id": "dragonkin.void.16",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Отточенность",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Бездонный шаг",
+      "description": "Урон +1%.",
       "branch": "black_dragon",
       "x": 3717,
       "y": 469.8,
@@ -4182,8 +4189,8 @@
     {
       "id": "dragonkin.void.17",
       "classId": "dragonkin",
-      "name": "Пожирание защиты",
-      "description": "«Поглощение души» накладывает +1 уязвимость за ранг.",
+      "name": "Теневой надрез",
+      "description": "Урон +1,3%. Карты «Поддержки» делают цель уязвимой.",
       "branch": "black_dragon",
       "x": 4098.6,
       "y": -754.2,
@@ -4191,7 +4198,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardVulnerable_dragonkin_black_dragon_utility": 1
       },
       "connections": [
@@ -4202,8 +4209,8 @@
     {
       "id": "dragonkin.void.18",
       "classId": "dragonkin",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Кровь тьмы",
+      "description": "Правило: кровотечение, которое ты наносишь врагам, лечит тебя на 30% своего урона. Урон +5,6%.",
       "branch": "black_dragon",
       "x": 4213.8,
       "y": -631.8,
@@ -4211,7 +4218,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleBleedLifestealPercent": 0.3
       },
       "connections": [
         "dragonkin.void.17"
@@ -4221,8 +4229,8 @@
     {
       "id": "dragonkin.void.19",
       "classId": "dragonkin",
-      "name": "Пожирание души",
-      "description": "«Поглощение души» лечит ещё на 2 за ранг.",
+      "name": "Чёрный дар",
+      "description": "Урон +1%. Карты «Поддержки» лечат.",
       "branch": "black_dragon",
       "x": 4321.8,
       "y": -516.6,
@@ -4242,8 +4250,8 @@
     {
       "id": "dragonkin.void.20",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Фокус",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тьма · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "black_dragon",
       "x": 4429.8,
       "y": -387,
@@ -4251,7 +4259,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "dragonkin.void.19"
@@ -4261,8 +4269,8 @@
     {
       "id": "dragonkin.void.21",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Совершенство",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Тьма · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "black_dragon",
       "x": 4537.8,
       "y": -257.4,
@@ -4280,8 +4288,8 @@
     {
       "id": "dragonkin.void.22",
       "classId": "dragonkin",
-      "name": "Чёрная магия · Начало",
-      "description": "Усиливает направление «Чёрная магия».",
+      "name": "Безмолвие",
+      "description": "Урон +1%.",
       "branch": "black_dragon",
       "x": 4638.6,
       "y": -113.4,
@@ -4299,8 +4307,8 @@
     {
       "id": "dragonkin.void.23",
       "classId": "dragonkin",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Пир тьмы",
+      "description": "Правило: за каждого врага, убитого картой, лечишься на 3% макс. ОЗ и получаешь 1 энергию. Урон +5,3%.",
       "branch": "black_dragon",
       "x": 4732.2,
       "y": 37.8,
@@ -4308,7 +4316,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005
+        "damagePercent": 0.053,
+        "ruleKillHealPercent": 0.03,
+        "ruleKillEnergy": 1
       },
       "connections": [
         "dragonkin.void.22"
