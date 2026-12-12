@@ -1161,7 +1161,7 @@ function beginStage(){
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
  async function handleModernClick(event){
-  const t=event.target?.closest?.("[data-action],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
+  const t=event.target?.closest?.("[data-action],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.hasAttribute("data-shaman-free-mode")){const c=live();if(!c||!battle||c.classId!=="shaman"||Number(c.totem)<3||battle.actor?.type!=="player"||battle.paused||battle.busy){notify("Бесплатная карта доступна шаману при трёх тотемах в свой ход");return;}battle.shamanFreeMode=!battle.shamanFreeMode;save();render();notify(battle.shamanFreeMode?"Следующая карта бесплатна · 3 тотема":"Бесплатный режим отменён");return;}
   if(t.dataset.runModifier!==undefined){const c=live();if(!c)return;try{const modifier=engine.setRunModifier(c.id,t.dataset.runModifier);save();render();notify("Модификатор выбран: "+String(modifier.name||"Условие забега"));}catch(error){notify(error.message||"Не удалось выбрать модификатор");}return;}
@@ -1174,6 +1174,18 @@ function beginStage(){
   if(t.dataset.battlePotion){try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,t.dataset.battlePotion);applyTreePotionHealing(c,beforeHp);battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");}catch(error){notify(error.message||"Не удалось использовать зелье");}return;}
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
   if(t.hasAttribute("data-deck-viewer-close")){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
+  if(t.dataset.deletePick){deleteHeroPickId=t.dataset.deletePick;render();return;}
+  if(t.dataset.action==="delete-hero-open"){deleteHeroMode=true;deleteHeroPickId=null;render();return;}
+  if(t.dataset.action==="delete-hero-cancel"){deleteHeroMode=false;deleteHeroPickId=null;render();return;}
+  if(t.dataset.action==="delete-hero-confirm"){
+   const target=engine.state.characters.find(item=>item.id===deleteHeroPickId);
+   if(!target){notify("Сначала выбери героя для удаления");return;}
+   try{engine.deleteCharacter(target.id,target.name,true);}catch(error){notify(error.message);return;}
+   if(selectedId===target.id)selectedId=null;
+   deleteHeroMode=false;deleteHeroPickId=null;
+   notify("Герой «"+target.name+"» удалён");
+   save();render();return;
+  }
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();return;}
   if(t.dataset.achievementClaim!==undefined){const c=live();try{const reward=engine.claimAchievement(c.id,t.dataset.achievementClaim);save();render();notify("Достижение получено · "+Number(reward.silver||0)+" серебра"+((reward.cosmetic||[]).length?" · косметическая награда":""));}catch(error){notify(error.message||"Достижение ещё не выполнено");}return;}
   if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
@@ -1296,6 +1308,7 @@ function beginStage(){
  }
  let shopOverlayCurrency="silver";
  let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,creationStep=1,creationName="",battle=null,postBattleSummary=null,bagFilter="all",bagRarityFilter="all",bagPurposeFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
+let deleteHeroMode=false,deleteHeroPickId=null;
   let loginFormDraft={login:"",password:"",remember:false};
 
  const CARD_DATABASE_BASE=Object.freeze({
@@ -1939,10 +1952,15 @@ function beginStage(){
       '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
      '</div>'+
     '</section>'+
-    '<section class="tb-hero-roster-section"><div class="tb-hero-roster-heading"><div><span>ТВОЯ КОЛЛЕКЦИЯ</span><h3>ГЕРОИ</h3></div><small>'+chars.length+' ИЗ '+max+' СЛОТОВ</small></div><div class="tb-hero-roster">'+roster+'</div></section>'+
+    '<section class="tb-hero-roster-section"><div class="tb-hero-roster-heading"><div><span>ТВОЯ КОЛЛЕКЦИЯ</span><h3>ГЕРОИ</h3></div><div class="tb-hero-roster-actions"><small>'+chars.length+' ИЗ '+max+' СЛОТОВ</small><button type="button" class="tb-delete-hero-open" data-action="delete-hero-open">УДАЛИТЬ ГЕРОЯ</button></div></div><div class="tb-hero-roster">'+roster+'</div></section>'+(deleteHeroMode?deleteHeroPanel(chars):'')+
    '</main>'+createDialog();
  }
 
+function deleteHeroPanel(chars){
+ const picked=chars.find(item=>item.id===deleteHeroPickId);
+ const list=chars.map(item=>{const data=balance.classes.classes[item.classId];return '<button type="button" class="tb-delete-hero-pick '+(item.id===deleteHeroPickId?'is-picked':'')+'" data-delete-pick="'+esc(item.id)+'" aria-pressed="'+(item.id===deleteHeroPickId?'true':'false')+'"><b>'+esc(item.name)+'</b><small>'+esc(data?.name||item.classId)+' · ур. '+Number(item.level||1)+'</small></button>';}).join("");
+ return '<section class="tb-delete-hero-panel" role="dialog" aria-label="Удаление героя"><div class="tb-delete-hero-head"><h3>УДАЛЕНИЕ ГЕРОЯ</h3><p>Выбери героя и подтверди. Удаление необратимо.</p></div><div class="tb-delete-hero-list">'+list+'</div><div class="tb-delete-hero-actions"><button type="button" class="tb-delete-hero-cancel" data-action="delete-hero-cancel">ОТМЕНА</button><button type="button" class="tb-delete-hero-confirm" data-action="delete-hero-confirm"'+(picked?'':' disabled')+'>ПОДТВЕРДИТЬ'+(picked?': '+esc(picked.name):'')+'</button></div></section>';
+}
 function createDialog(){
   if(!dialogOpen)return "";
   const classes=Object.entries(balance.classes.classes);

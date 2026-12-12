@@ -1,0 +1,16 @@
+/* Delete-hero control on the character select screen. */
+#tbRpg .tb-hero-roster-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tbRpg .tb-delete-hero-open{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,89,107,.55);background:rgba(255,89,107,.12);color:#ff9aa6;font-weight:800;letter-spacing:.04em;cursor:pointer}
+#tbRpg .tb-delete-hero-open:active{transform:scale(.98)}
+#tbRpg .tb-delete-hero-panel{margin:14px 0 0;padding:16px;border-radius:14px;border:1px solid rgba(255,89,107,.45);background:rgba(18,10,12,.92);color:#f2e6e8;display:grid;gap:12px}
+#tbRpg .tb-delete-hero-head h3{margin:0 0 4px;font-size:16px;letter-spacing:.06em;color:#ff9aa6}
+#tbRpg .tb-delete-hero-head p{margin:0;font-size:13px;opacity:.8}
+#tbRpg .tb-delete-hero-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#tbRpg .tb-delete-hero-pick{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+#tbRpg .tb-delete-hero-pick small{opacity:.75}
+#tbRpg .tb-delete-hero-pick.is-picked{border-color:#ff596b;background:rgba(255,89,107,.22);box-shadow:0 0 0 1px rgba(255,89,107,.6) inset}
+#tbRpg .tb-delete-hero-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#tbRpg .tb-delete-hero-cancel,#tbRpg .tb-delete-hero-confirm{min-height:40px;padding:0 16px;border-radius:10px;font-weight:800;cursor:pointer}
+#tbRpg .tb-delete-hero-cancel{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit}
+#tbRpg .tb-delete-hero-confirm{border:1px solid #ff596b;background:#ff596b;color:#fff}
+#tbRpg .tb-delete-hero-confirm:disabled{opacity:.4;cursor:not-allowed}
