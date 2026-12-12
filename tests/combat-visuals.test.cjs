@@ -53,7 +53,7 @@ for(const [name,source,re] of [
 ['collection cards use compact five-column square grid',css,/\.tb-collection-grid\{display:grid!important;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important;gap:4px!important;width:100%!important[\s\S]*?\.tb-collection-item\{aspect-ratio:1\/1!important;min-height:60px!important;max-height:70px!important;padding:2px!important;overflow:hidden!important[\s\S]*?\.tb-collection-item b,#tbRpg \.tb-v2 \.tb-collection-item small,#tbRpg \.tb-v2 \.tb-collection-item span\{font-size:8px!important/],
 ['checkpoint heal gating preserved',ui,/healReady=balance\.map\.checkpoints\.includes\(cp\)&&c\.run\.healingPenaltyUntil/],
 ['enemy statuses initialize poison bleed weak and vulnerable',ui,/poison:0,bleed:0,weak:0,vulnerable:0/],
-['poison and bleed tick at enemy turn start',ui,/const poison=Math\.max\(0,Number\(enemy\.poison\)[\s\S]*enemy\.poison=Math\.max\(0,poison-1\)/],
+['poison and bleed tick at enemy turn start',ui,/const poison=Math\.max\(0,Number\(enemy\.poison\)[\s\S]*enemy\.poison=treeEffect\(c,"rulePoisonLinger"\)>0\?poison:Math\.max\(0,poison-1\)/],
 ['vulnerable increases incoming enemy damage by fifty percent',ui,/target\.vulnerable\)>0\?1\.5:1/],
 ['weak reduces enemy outgoing damage by twenty-five percent',ui,/Number\(enemy\.weak\)>0\?\.75:1/],
 ['enemy intents are planned before player action',ui,/function planEnemyIntents\([\s\S]*enemy\.intent=intent[\s\S]*planEnemyIntents\(\)/],
