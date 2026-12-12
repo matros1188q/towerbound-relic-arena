@@ -165,13 +165,13 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
  const elite=e.getEnemyStats(c.id,50,{type:'elite'});
  const boss=e.getEnemyStats(c.id,50,{type:'boss'});
  if(balance.combat.turn_based?.enabled){
-  assert.deepEqual([normal.hp,normal.damage],[104,20]);
-  assert.deepEqual([elite.hp,elite.damage],[259,25]);
-  assert.deepEqual([boss.hp,boss.damage],[621,41]);
+  assert.deepEqual([normal.hp,normal.damage],[104,61]); // enemy damage ramp: stage 50 is 3x base
+  assert.deepEqual([elite.hp,elite.damage],[259,76]);
+  assert.deepEqual([boss.hp,boss.damage],[621,122]);
   assert.equal(normal.attackInterval,1);
   assert.equal(boss.attackIntervalMs,1000);
   const newbieBoss=e.getEnemyStats(c.id,10,{type:'boss'});
-  assert.equal(newbieBoss.damage,13,'map10 newbie boss keeps the configured damage exception and card-combat scaling');
+  assert.equal(newbieBoss.damage,18,'map10 newbie boss keeps the configured damage exception and card-combat scaling');
  }else{
   assert.deepEqual([normal.hp,normal.damage],[115,29]);
   assert.deepEqual([elite.hp,elite.damage],[288,36]);

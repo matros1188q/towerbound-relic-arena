@@ -94,6 +94,10 @@
     "player_hp_multiplier": 0.85,
     "enemy_hp_multiplier": 0.9,
     "enemy_damage_multiplier": 0.7,
+    "enemy_damage_ramp": {
+      "max_stage": 250,
+      "multiplier_at_max_stage": 11
+    },
     "counter_damage_multiplier": 0,
     "resource_regeneration_fraction": 0.2,
     "cooldown_unit": "turns",

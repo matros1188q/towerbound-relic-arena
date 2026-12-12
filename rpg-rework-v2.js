@@ -747,7 +747,8 @@
    const heroic=character.heroic?balance.heroic.mob_stat_multiplier:1;
    const modifiers=runModifiers(character);
    hp=Math.max(1,Math.round(hp*heroic*(balance.combat.turn_based?.enemy_hp_multiplier??1)));
-   damage=Math.max(1,Math.round(damage*heroic*(balance.combat.turn_based?.enemy_damage_multiplier??1)));
+   const rampConfig=balance.combat.turn_based?.enemy_damage_ramp;const rampTop=Math.max(1,Number(rampConfig?.max_stage)||1),rampPeak=Math.max(1,Number(rampConfig?.multiplier_at_max_stage)||1);const rampFactor=1+(Math.min(floor,rampTop)/rampTop)*(rampPeak-1);
+   damage=Math.max(1,Math.round(damage*heroic*(balance.combat.turn_based?.enemy_damage_multiplier??1)*rampFactor));
    for(const modifier of modifiers){
     if(modifier.enemy_damage_multiplier)damage=Math.round(damage*modifier.enemy_damage_multiplier);
     if(modifier.id==="cursed_levels"&&stage%10===5){hp=Math.round(hp*modifier.cursed_stage_multiplier);damage=Math.round(damage*modifier.cursed_stage_multiplier);}
