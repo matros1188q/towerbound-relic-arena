@@ -13,7 +13,7 @@ assert.deepEqual(missingActions,[],'every literal data-action button must map to
 
 assert.ok(!ui.includes('async async function handleModernClick(event){'),'delegated handler has exactly one async modifier');
 assert.ok(ui.includes('root.addEventListener("click",handleModernClick);'),'the active renderer mounts its delegated click handler');
-assert.ok(ui.includes('event.target?.closest?.("[data-action],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw]'),'the delegated handler resolves map, relic and shared-stash actions from the closest actionable control');
+const delegatedClosest=[...ui.matchAll(/event\.target\?\.closest\?\.\("([^"]+)"\)/g)].map(m=>m[1]).find(x=>x.includes("[data-action]"))||"";assert.ok(["[data-action]","[data-relic-buy]","[data-stash-deposit]","[data-stash-withdraw]"].every(sel=>delegatedClosest.includes(sel)),'the delegated handler resolves map, relic and shared-stash actions from the closest actionable control');
 for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account','skip-floors','daily-chest','stats-close','confirm-branch','cancel-branch','tree-close','tree-center','equip-best','end-turn','account-sync']){
  assert.ok(ui.includes('case "'+action+'"'), 'active RPG handler supports '+action);
 }

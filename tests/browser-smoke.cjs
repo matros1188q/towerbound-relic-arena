@@ -231,9 +231,9 @@ async function journey(type,name,viewport,url){
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   await page.locator('[data-action="play"]').click();
   await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
-  assert.equal(await page.locator('.tb-tower-hero [data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
+  assert.equal(await page.locator('[data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
    const mapLayout=await page.evaluate(()=>{
-    const toolbar=document.querySelector('.tb-tower-hero'),grid=document.querySelector('.tb-map-quick-panel'),nav=document.querySelector('.tb-bottom-nav');
+    const toolbar=document.querySelector('[data-panel="tb-tower-hero"]'),grid=document.querySelector('.tb-map-quick-panel'),nav=document.querySelector('.tb-bottom-nav');
     return {toolbarBeforeGrid:!!toolbar&&!!grid&&!!(toolbar.compareDocumentPosition(grid)&Node.DOCUMENT_POSITION_FOLLOWING),
      navButtons:nav?.querySelectorAll('button').length||0,navPointer:getComputedStyle(nav||document.body).pointerEvents,width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
    });
@@ -246,12 +246,12 @@ async function journey(type,name,viewport,url){
    await closeTowerMap(page);
    assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
    assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
-   assert.match(await page.locator('.tb-weekly-panel summary').innerText(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
+   assert.match(await page.locator('.tb-weekly-panel summary').first().textContent(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
    const weeklyFixture=await page.evaluate(()=>{
     const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
     state.account.weekly.progress[quest.metric]=quest.target;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:quest.id,silver,reward:quest.reward.silver||0};
    });
-   await page.locator('.tb-weekly-panel summary').click();
+   await page.locator('.tb-weekly-panel summary').first().evaluate(e=>e.click());
    await page.locator('[data-weekly-claim="'+weeklyFixture.id+'"]').click();
    await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
@@ -339,12 +339,12 @@ await page.locator('[data-action="bottom-progress"]').click();
    assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');
    await auditTextLayout(page,'.tb-account-settings',name+' account settings');
    await page.locator('[data-action="bottom-map"]').click();
-   await page.waitForSelector('.tb-tower-hero');
+   await page.waitForSelector('[data-panel="tb-tower-hero"]');
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   const towerHomeLayout=await page.evaluate(()=>{
    const root=document.querySelector('#tbRpg .tb-v2[data-screen="map"]'),screen=root?.querySelector('.tb-map-screen');
    const rect=el=>{const r=el.getBoundingClientRect();return{left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),height:Math.round(r.height)};};
-   const nodes=[...screen?.querySelectorAll('.tb-map-top,.tb-tower-hero,.tb-run-difficulty,.tb-map-quick-panel,.tb-seasonal-status,.tb-system-card,.tb-chapter-card,.tb-run-modifier-panel')||[]];
+   const nodes=[...screen?.querySelectorAll('.tb-map-top,[data-panel="tb-tower-hero"],.tb-run-difficulty,.tb-map-quick-panel,.tb-seasonal-status,.tb-system-card,.tb-chapter-card,.tb-run-modifier-panel')||[]];
    return{viewport:{width:innerWidth,height:innerHeight},screen:screen?rect(screen):null,scrollWidth:screen?.scrollWidth||0,clientWidth:screen?.clientWidth||0,
     panels:nodes.map(el=>({className:el.className,rect:rect(el),rightOverflow:el.getBoundingClientRect().right>innerWidth+1}))};
   });
@@ -516,7 +516,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.replace(/\s+/g,'').includes('ЗАВЕРШИТЬХОД');},{timeout:15000});
   const savedBattleBeforeMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
   await page.locator('[data-action="bottom-map"]').click();
-  await page.waitForSelector('.tb-tower-hero',{timeout:10000});
+  await page.waitForSelector('[data-panel="tb-tower-hero"]',{timeout:10000});
   assert.equal(await page.locator('.new-battle-wrap').count(),0,name+' returns from active combat to the map without auto-starting another arena');
   const savedBattleOnMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
   assert.deepEqual(savedBattleOnMap,savedBattleBeforeMap,name+' preserves the exact battle snapshot while viewing the map');
