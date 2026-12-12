@@ -130,3 +130,6 @@ html body #tbRpg .tb-v2 .tb-sheet-subnav>span.is-active{background:linear-gradie
 
 /* slot captions stay on one line, whatever the generic small rules say */
 html body #tbRpg .tb-v2 .tb-sheet-slot small{width:max-content!important;min-width:max-content!important;max-width:none!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;white-space:nowrap!important}
+
+/* Character sheet nickname: never clip the name, and give the plate a clear heading treatment instead of plain text. */
+html body #tbRpg .tb-v2 .tb-sheet-id-copy h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;font-size:clamp(18px,5vw,24px)!important;letter-spacing:.04em!important;text-shadow:0 2px 0 #3a2a16,0 0 12px rgba(218,165,82,.25)!important;padding-bottom:6px!important;border-bottom:1px solid rgba(218,165,82,.45)!important;display:inline-block!important;max-width:100%!important}
