@@ -4349,8 +4349,8 @@
     {
       "id": "destroyer.fists.01",
       "classId": "destroyer",
-      "name": "Кулаки · Начало",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Первый кулак",
+      "description": "Урон +1%.",
       "branch": "fists",
       "x": -221.4,
       "y": 822.6,
@@ -4358,8 +4358,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "cardCostReduction": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "destroyer.heart"
@@ -4369,8 +4368,8 @@
     {
       "id": "destroyer.fists.02",
       "classId": "destroyer",
-      "name": "Ударная волна",
-      "description": "«Град кулаков» наносит ещё 2% урона за ранг.",
+      "name": "Костяшки в крови",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "fists",
       "x": -257.4,
       "y": 750.6,
@@ -4378,7 +4377,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_destroyer_fists_edge": 0.02
       },
       "connections": [
@@ -4389,8 +4388,8 @@
     {
       "id": "destroyer.fists.03",
       "classId": "destroyer",
-      "name": "Кулаки · Практика",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Удар с плеча",
+      "description": "Урон +1,6%.",
       "branch": "fists",
       "x": -279,
       "y": 685.8,
@@ -4408,8 +4407,8 @@
     {
       "id": "destroyer.fists.04",
       "classId": "destroyer",
-      "name": "Ударная связка",
-      "description": "«Град кулаков» наносит на 4% больше урона за ранг.",
+      "name": "Хук ярости",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают уязвимость.",
       "branch": "fists",
       "x": -300.6,
       "y": 606.6,
@@ -4418,7 +4417,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardDamagePercent_destroyer_fists_edge": 0.04
+        "cardVulnerable_destroyer_fists_edge": 1
       },
       "connections": [
         "destroyer.fists.03"
@@ -4428,8 +4427,8 @@
     {
       "id": "destroyer.fists.05",
       "classId": "destroyer",
-      "name": "Кулаки · Порыв",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулачный порыв",
+      "description": "Урон +1,3%.",
       "branch": "fists",
       "x": -307.8,
       "y": 534.6,
@@ -4437,7 +4436,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.fists.04"
@@ -4447,8 +4446,8 @@
     {
       "id": "destroyer.fists.06",
       "classId": "destroyer",
-      "name": "Кулаки · Фокус",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Железный кулак",
+      "description": "Урон +1,6%.",
       "branch": "fists",
       "x": -322.2,
       "y": 455.4,
@@ -4466,8 +4465,8 @@
     {
       "id": "destroyer.fists.07",
       "classId": "destroyer",
-      "name": "Собранная мощь",
-      "description": "«Несокрушимая стойка» усиливает следующую атаку ещё на 1 за ранг.",
+      "name": "Разбитые суставы",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "fists",
       "x": -329.4,
       "y": 383.4,
@@ -4476,7 +4475,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardNextAttackDamage_destroyer_fists_mastery": 1
+        "cardDamagePercent_destroyer_fists_mastery": 0.02
       },
       "connections": [
         "destroyer.fists.06"
@@ -4486,8 +4485,8 @@
     {
       "id": "destroyer.fists.08",
       "classId": "destroyer",
-      "name": "Кулаки · Начало",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Тяжёлая поступь",
+      "description": "Урон +1,3%.",
       "branch": "fists",
       "x": -329.4,
       "y": 297,
@@ -4495,8 +4494,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardCostReduction": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.fists.07"
@@ -4506,8 +4504,8 @@
     {
       "id": "destroyer.fists.09",
       "classId": "destroyer",
-      "name": "Несокрушимая стойка",
-      "description": "«Несокрушимая стойка» даёт +2 брони за ранг.",
+      "name": "Кулак мастера",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» дают блок.",
       "branch": "fists",
       "x": -1452.6,
       "y": 541.8,
@@ -4516,7 +4514,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "cardBlock_destroyer_fists_mastery": 2
+        "cardBlock_destroyer_fists_mastery": 1
       },
       "connections": [
         "destroyer.fists.08"
@@ -4526,8 +4524,8 @@
     {
       "id": "destroyer.fists.10",
       "classId": "destroyer",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Кулаки ярости",
+      "description": "Правило: когда твоё ОЗ ниже 50%, урон +30%. Урон +5%.",
       "branch": "fists",
       "x": -1467,
       "y": 426.6,
@@ -4535,7 +4533,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleLowHpDamagePercent": 0.3
       },
       "connections": [
         "destroyer.fists.09"
@@ -4545,8 +4544,8 @@
     {
       "id": "destroyer.fists.11",
       "classId": "destroyer",
-      "name": "Кулаки · Мастерство",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулак · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "fists",
       "x": -1474.2,
       "y": 304.2,
@@ -4554,7 +4553,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.fists.10",
@@ -4565,8 +4564,8 @@
     {
       "id": "destroyer.fists.12",
       "classId": "destroyer",
-      "name": "Шквал без паузы",
-      "description": "«Шквал ударов» наносит ещё 2% урона за ранг.",
+      "name": "Сердце кулака",
+      "description": "Урон +1,6%. Карты ветви «Основа» наносят +2% урона.",
       "branch": "fists",
       "x": -1474.2,
       "y": 189,
@@ -4585,8 +4584,8 @@
     {
       "id": "destroyer.fists.13",
       "classId": "destroyer",
-      "name": "Кулаки · Фокус",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулачный шаг",
+      "description": "Урон +1%.",
       "branch": "fists",
       "x": -1467,
       "y": 66.6,
@@ -4604,8 +4603,8 @@
     {
       "id": "destroyer.fists.14",
       "classId": "destroyer",
-      "name": "Шквал стали",
-      "description": "«Шквал ударов» наносит на 4% больше урона за ранг.",
+      "name": "Сокрушающий удар",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "fists",
       "x": -1452.6,
       "y": -63,
@@ -4613,7 +4612,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_destroyer_fists_core": 0.04
       },
       "connections": [
@@ -4624,8 +4623,8 @@
     {
       "id": "destroyer.fists.15",
       "classId": "destroyer",
-      "name": "Кулаки · Начало",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулак · Начало",
+      "description": "Урон +1,6%.",
       "branch": "fists",
       "x": -1431,
       "y": -178.2,
@@ -4633,8 +4632,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "cardCostReduction": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "destroyer.fists.14"
@@ -4644,8 +4642,8 @@
     {
       "id": "destroyer.fists.16",
       "classId": "destroyer",
-      "name": "Кулаки · Отточенность",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Тугие бинты",
+      "description": "Урон +1%.",
       "branch": "fists",
       "x": -1409.4,
       "y": -307.8,
@@ -4663,8 +4661,8 @@
     {
       "id": "destroyer.fists.17",
       "classId": "destroyer",
-      "name": "Железная стойка",
-      "description": "«Стойка бойца» даёт ещё 1 броню за ранг.",
+      "name": "Звериная хватка",
+      "description": "Урон +1,3%. Карты «Поддержки» дают блок.",
       "branch": "fists",
       "x": -2683.8,
       "y": 261,
@@ -4672,7 +4670,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardBlock_destroyer_fists_utility": 1
       },
       "connections": [
@@ -4683,8 +4681,8 @@
     {
       "id": "destroyer.fists.18",
       "classId": "destroyer",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Тройной удар",
+      "description": "Правило: каждая третья карта за ход наносит на 40% больше урона. Урон +5,6%.",
       "branch": "fists",
       "x": -2683.8,
       "y": 88.2,
@@ -4692,7 +4690,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleEveryThirdBonusPercent": 0.4
       },
       "connections": [
         "destroyer.fists.17"
@@ -4702,8 +4701,8 @@
     {
       "id": "destroyer.fists.19",
       "classId": "destroyer",
-      "name": "Боевая стойка",
-      "description": "«Стойка бойца» даёт +1 ярость за ранг.",
+      "name": "Бешеный темп",
+      "description": "Урон +1%. Карты «Поддержки» дают ярость.",
       "branch": "fists",
       "x": -2676.6,
       "y": -70.2,
@@ -4723,8 +4722,8 @@
     {
       "id": "destroyer.fists.20",
       "classId": "destroyer",
-      "name": "Кулаки · Фокус",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулак · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "fists",
       "x": -2655,
       "y": -235.8,
@@ -4732,7 +4731,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.fists.19"
@@ -4742,8 +4741,8 @@
     {
       "id": "destroyer.fists.21",
       "classId": "destroyer",
-      "name": "Кулаки · Совершенство",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулак · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "fists",
       "x": -2619,
       "y": -408.6,
@@ -4761,8 +4760,8 @@
     {
       "id": "destroyer.fists.22",
       "classId": "destroyer",
-      "name": "Кулаки · Начало",
-      "description": "Усиливает направление «Кулаки».",
+      "name": "Кулак · Начало",
+      "description": "Урон +1%.",
       "branch": "fists",
       "x": -2590.2,
       "y": -581.4,
@@ -4770,8 +4769,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "cardCostReduction": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "destroyer.fists.21"
@@ -4781,8 +4779,8 @@
     {
       "id": "destroyer.fists.23",
       "classId": "destroyer",
-      "name": "Неостановимый натиск",
-      "description": "Карты кулачного боя восстанавливают 1,5% нанесённого ими урона в виде здоровья.",
+      "name": "Хватка смерти",
+      "description": "Правило: за каждого врага, убитого картой, лечишься на 4% макс. ОЗ. Урон +5,3%, вампиризм +1,5%.",
       "branch": "fists",
       "x": -2532.6,
       "y": -739.8,
@@ -4790,8 +4788,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "lifestealPercent": 0.015
+        "damagePercent": 0.053,
+        "lifestealPercent": 0.015,
+        "ruleKillHealPercent": 0.04
       },
       "connections": [
         "destroyer.fists.22"
@@ -4801,8 +4800,8 @@
     {
       "id": "destroyer.greatsword.01",
       "classId": "destroyer",
-      "name": "Двуручный меч · Начало",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Широкий замах",
+      "description": "Урон +1%.",
       "branch": "greatsword",
       "x": 930.6,
       "y": -106.2,
@@ -4820,8 +4819,8 @@
     {
       "id": "destroyer.greatsword.02",
       "classId": "destroyer",
-      "name": "Разлом защиты",
-      "description": "«Рассекающий разлом» накладывает +1 уязвимость за ранг.",
+      "name": "Длинный рез",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "greatsword",
       "x": 988.2,
       "y": -149.4,
@@ -4829,8 +4828,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardVulnerable_destroyer_greatsword_edge": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_destroyer_greatsword_edge": 0.02
       },
       "connections": [
         "destroyer.greatsword.01"
@@ -4840,8 +4839,8 @@
     {
       "id": "destroyer.greatsword.03",
       "classId": "destroyer",
-      "name": "Двуручный меч · Практика",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Сталь в руках",
+      "description": "Урон +1,6%.",
       "branch": "greatsword",
       "x": 1038.6,
       "y": -199.8,
@@ -4859,8 +4858,8 @@
     {
       "id": "destroyer.greatsword.04",
       "classId": "destroyer",
-      "name": "Рассекающая мощь",
-      "description": "«Рассекающий разлом» наносит на 4% больше урона за ранг.",
+      "name": "Раскол брони",
+      "description": "Урон +1%. Карты ветви «Начало» делают цель уязвимой.",
       "branch": "greatsword",
       "x": 1096.2,
       "y": -243,
@@ -4869,7 +4868,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardDamagePercent_destroyer_greatsword_edge": 0.04
+        "cardVulnerable_destroyer_greatsword_edge": 1
       },
       "connections": [
         "destroyer.greatsword.03"
@@ -4879,8 +4878,8 @@
     {
       "id": "destroyer.greatsword.05",
       "classId": "destroyer",
-      "name": "Двуручный меч · Порыв",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Размашистый удар",
+      "description": "Урон +1,3%.",
       "branch": "greatsword",
       "x": 1161,
       "y": -286.2,
@@ -4888,7 +4887,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.greatsword.04"
@@ -4898,8 +4897,8 @@
     {
       "id": "destroyer.greatsword.06",
       "classId": "destroyer",
-      "name": "Двуручный меч · Фокус",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Тяжёлый клинок",
+      "description": "Урон +1,6%.",
       "branch": "greatsword",
       "x": 1225.8,
       "y": -329.4,
@@ -4917,8 +4916,8 @@
     {
       "id": "destroyer.greatsword.07",
       "classId": "destroyer",
-      "name": "Титанический гнев",
-      "description": "«Гнев титана» наносит ещё 2% урона за ранг.",
+      "name": "Заточка палача",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "greatsword",
       "x": 1297.8,
       "y": -365.4,
@@ -4937,8 +4936,8 @@
     {
       "id": "destroyer.greatsword.08",
       "classId": "destroyer",
-      "name": "Двуручный меч · Начало",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Стальной ритм",
+      "description": "Урон +1,3%.",
       "branch": "greatsword",
       "x": 1362.6,
       "y": -394.2,
@@ -4946,7 +4945,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.greatsword.07"
@@ -4956,8 +4955,8 @@
     {
       "id": "destroyer.greatsword.09",
       "classId": "destroyer",
-      "name": "Гнев титана",
-      "description": "«Гнев титана» даёт +1 ярость за ранг.",
+      "name": "Ярость клинка",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» дают ярость.",
       "branch": "greatsword",
       "x": 750.6,
       "y": -1215,
@@ -4976,8 +4975,8 @@
     {
       "id": "destroyer.greatsword.10",
       "classId": "destroyer",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Палаческий замах",
+      "description": "Правило: урон по врагам ниже 30% ОЗ +40%. Урон +5%.",
       "branch": "greatsword",
       "x": 858.6,
       "y": -1279.8,
@@ -4985,7 +4984,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleExecuteBonusPercent": 0.4
       },
       "connections": [
         "destroyer.greatsword.09"
@@ -4995,8 +4995,8 @@
     {
       "id": "destroyer.greatsword.11",
       "classId": "destroyer",
-      "name": "Двуручный меч · Мастерство",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Клинок · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "greatsword",
       "x": 966.6,
       "y": -1323,
@@ -5004,7 +5004,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.greatsword.10",
@@ -5015,8 +5015,8 @@
     {
       "id": "destroyer.greatsword.12",
       "classId": "destroyer",
-      "name": "Широкий надлом",
-      "description": "«Широкий размах» накладывает +1 слабость за ранг.",
+      "name": "Сердце стали",
+      "description": "Урон +1,6%. Карты ветви «Основа» накладывают слабость.",
       "branch": "greatsword",
       "x": 1074.6,
       "y": -1380.6,
@@ -5035,8 +5035,8 @@
     {
       "id": "destroyer.greatsword.13",
       "classId": "destroyer",
-      "name": "Двуручный меч · Фокус",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Двуручный шаг",
+      "description": "Урон +1%.",
       "branch": "greatsword",
       "x": 1182.6,
       "y": -1423.8,
@@ -5054,8 +5054,8 @@
     {
       "id": "destroyer.greatsword.14",
       "classId": "destroyer",
-      "name": "Широкая дуга",
-      "description": "«Широкий размах» наносит на 4% больше урона за ранг.",
+      "name": "Удар сплеча",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "greatsword",
       "x": 1297.8,
       "y": -1452.6,
@@ -5063,7 +5063,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_destroyer_greatsword_core": 0.04
       },
       "connections": [
@@ -5074,8 +5074,8 @@
     {
       "id": "destroyer.greatsword.15",
       "classId": "destroyer",
-      "name": "Двуручный меч · Начало",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Клинок · Начало",
+      "description": "Урон +1,6%.",
       "branch": "greatsword",
       "x": 1420.2,
       "y": -1488.6,
@@ -5093,8 +5093,8 @@
     {
       "id": "destroyer.greatsword.16",
       "classId": "destroyer",
-      "name": "Двуручный меч · Отточенность",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Выверенный хват",
+      "description": "Урон +1%.",
       "branch": "greatsword",
       "x": 1549.8,
       "y": -1517.4,
@@ -5112,8 +5112,8 @@
     {
       "id": "destroyer.greatsword.17",
       "classId": "destroyer",
-      "name": "Раскол до основания",
-      "description": "«Раскол брони» наносит ещё 2% урона за ранг.",
+      "name": "Косой рубящий",
+      "description": "Урон +1,3%. Карты «Поддержки» наносят +4% урона.",
       "branch": "greatsword",
       "x": 577.8,
       "y": -2338.2,
@@ -5121,8 +5121,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardDamagePercent_destroyer_greatsword_utility": 0.02
+        "damagePercent": 0.013,
+        "cardDamagePercent_destroyer_greatsword_utility": 0.04
       },
       "connections": [
         "destroyer.greatsword.16"
@@ -5132,8 +5132,8 @@
     {
       "id": "destroyer.greatsword.18",
       "classId": "destroyer",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Палаческий круг",
+      "description": "Правило: за каждого врага, убитого картой, тянешь карту. Урон +5,6%.",
       "branch": "greatsword",
       "x": 729,
       "y": -2403,
@@ -5141,7 +5141,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleKillDraw": 1
       },
       "connections": [
         "destroyer.greatsword.17"
@@ -5151,8 +5152,8 @@
     {
       "id": "destroyer.greatsword.19",
       "classId": "destroyer",
-      "name": "Раскол защиты",
-      "description": "«Раскол брони» накладывает +1 уязвимость за ранг.",
+      "name": "Рассекающий след",
+      "description": "Урон +1%. Карты «Поддержки» делают цель уязвимой.",
       "branch": "greatsword",
       "x": 887.4,
       "y": -2460.6,
@@ -5172,8 +5173,8 @@
     {
       "id": "destroyer.greatsword.20",
       "classId": "destroyer",
-      "name": "Двуручный меч · Фокус",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Клинок · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "greatsword",
       "x": 1038.6,
       "y": -2511,
@@ -5181,7 +5182,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.greatsword.19"
@@ -5191,8 +5192,8 @@
     {
       "id": "destroyer.greatsword.21",
       "classId": "destroyer",
-      "name": "Двуручный меч · Совершенство",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Клинок · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "greatsword",
       "x": 1211.4,
       "y": -2554.2,
@@ -5210,8 +5211,8 @@
     {
       "id": "destroyer.greatsword.22",
       "classId": "destroyer",
-      "name": "Двуручный меч · Начало",
-      "description": "Усиливает направление «Двуручный меч».",
+      "name": "Клинок · Начало",
+      "description": "Урон +1%.",
       "branch": "greatsword",
       "x": 1377,
       "y": -2590.2,
@@ -5229,8 +5230,8 @@
     {
       "id": "destroyer.greatsword.23",
       "classId": "destroyer",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Сокрушитель",
+      "description": "Правило: когда твоё ОЗ ниже 50%, урон +50%. Урон +5,3%.",
       "branch": "greatsword",
       "x": 1549.8,
       "y": -2619,
@@ -5238,7 +5239,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005
+        "damagePercent": 0.053,
+        "ruleLowHpDamagePercent": 0.5
       },
       "connections": [
         "destroyer.greatsword.22"
@@ -5248,8 +5250,8 @@
     {
       "id": "destroyer.arcane.01",
       "classId": "destroyer",
-      "name": "Жезл и щит · Начало",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезловый импульс",
+      "description": "Урон +1%.",
       "branch": "wand_shield",
       "x": 2176.2,
       "y": 455.4,
@@ -5267,8 +5269,8 @@
     {
       "id": "destroyer.arcane.02",
       "classId": "destroyer",
-      "name": "Арканный барьер",
-      "description": "«Чародейский заслон» даёт +1 силы магии за ранг.",
+      "name": "Руна обороны",
+      "description": "Урон +1,3%. Карты ветви «Начало» дают силу магии +1.",
       "branch": "wand_shield",
       "x": 2241,
       "y": 491.4,
@@ -5276,7 +5278,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardSpellPower_destroyer_wand_shield_edge": 1
       },
       "connections": [
@@ -5287,8 +5289,8 @@
     {
       "id": "destroyer.arcane.03",
       "classId": "destroyer",
-      "name": "Жезл и щит · Практика",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Щитовой удар",
+      "description": "Урон +1,6%.",
       "branch": "wand_shield",
       "x": 2305.8,
       "y": 520.2,
@@ -5306,8 +5308,8 @@
     {
       "id": "destroyer.arcane.04",
       "classId": "destroyer",
-      "name": "Чародейский заслон",
-      "description": "«Чародейский заслон» даёт +2 брони за ранг.",
+      "name": "Жезл с гравировкой",
+      "description": "Урон +1%. Карты ветви «Начало» дают блок.",
       "branch": "wand_shield",
       "x": 2370.6,
       "y": 556.2,
@@ -5316,7 +5318,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardBlock_destroyer_wand_shield_edge": 2
+        "cardBlock_destroyer_wand_shield_edge": 1
       },
       "connections": [
         "destroyer.arcane.03"
@@ -5326,8 +5328,8 @@
     {
       "id": "destroyer.arcane.05",
       "classId": "destroyer",
-      "name": "Жезл и щит · Порыв",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Магический порыв",
+      "description": "Урон +1,3%.",
       "branch": "wand_shield",
       "x": 2435.4,
       "y": 599.4,
@@ -5335,7 +5337,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.arcane.04"
@@ -5345,8 +5347,8 @@
     {
       "id": "destroyer.arcane.06",
       "classId": "destroyer",
-      "name": "Жезл и щит · Фокус",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Щит · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "wand_shield",
       "x": 2500.2,
       "y": 642.6,
@@ -5364,8 +5366,8 @@
     {
       "id": "destroyer.arcane.07",
       "classId": "destroyer",
-      "name": "Бастионный ответ",
-      "description": "«Контрудар бастиона» даёт ещё 1 броню за ранг.",
+      "name": "Укреплённый щит",
+      "description": "Урон +1%. Карты ветви «Мастерство» дают блок.",
       "branch": "wand_shield",
       "x": 2565,
       "y": 693,
@@ -5384,8 +5386,8 @@
     {
       "id": "destroyer.arcane.08",
       "classId": "destroyer",
-      "name": "Жезл и щит · Начало",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Ровный шаг",
+      "description": "Урон +1,3%.",
       "branch": "wand_shield",
       "x": 2629.8,
       "y": 750.6,
@@ -5393,7 +5395,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.arcane.07"
@@ -5403,8 +5405,8 @@
     {
       "id": "destroyer.arcane.09",
       "classId": "destroyer",
-      "name": "Ответ бастиона",
-      "description": "«Контрудар бастиона» усиливает следующую атаку ещё на 2 за ранг.",
+      "name": "Заряд жезла",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» дают следующей атаке +1 урона.",
       "branch": "wand_shield",
       "x": 3133.8,
       "y": -149.4,
@@ -5413,7 +5415,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "cardNextAttackDamage_destroyer_wand_shield_mastery": 2
+        "cardNextAttackDamage_destroyer_wand_shield_mastery": 1
       },
       "connections": [
         "destroyer.arcane.08"
@@ -5423,8 +5425,8 @@
     {
       "id": "destroyer.arcane.10",
       "classId": "destroyer",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Руна щита",
+      "description": "Правило: каждая сыгранная карта даёт 1 блок. Урон +5%.",
       "branch": "wand_shield",
       "x": 3220.2,
       "y": -70.2,
@@ -5432,7 +5434,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleCardBlockFlat": 1
       },
       "connections": [
         "destroyer.arcane.09"
@@ -5442,8 +5445,8 @@
     {
       "id": "destroyer.arcane.11",
       "classId": "destroyer",
-      "name": "Жезл и щит · Мастерство",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезл · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "wand_shield",
       "x": 3321,
       "y": 1.8,
@@ -5451,7 +5454,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.arcane.10",
@@ -5462,8 +5465,8 @@
     {
       "id": "destroyer.arcane.12",
       "classId": "destroyer",
-      "name": "Щит мастера",
-      "description": "«Щит арканиста» даёт ещё 1 броню за ранг.",
+      "name": "Сердце жезла",
+      "description": "Урон +1,6%. Карты ветви «Основа» дают блок.",
       "branch": "wand_shield",
       "x": 3407.4,
       "y": 81,
@@ -5482,8 +5485,8 @@
     {
       "id": "destroyer.arcane.13",
       "classId": "destroyer",
-      "name": "Жезл и щит · Фокус",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Искра жезла",
+      "description": "Урон +1%.",
       "branch": "wand_shield",
       "x": 3493.8,
       "y": 167.4,
@@ -5501,8 +5504,8 @@
     {
       "id": "destroyer.arcane.14",
       "classId": "destroyer",
-      "name": "Щит арканиста",
-      "description": "«Щит арканиста» даёт +1 силы магии за ранг.",
+      "name": "Гравированная сила",
+      "description": "Урон +1,3%. Карты ветви «Основа» дают +1 к силе магии.",
       "branch": "wand_shield",
       "x": 3565.8,
       "y": 261,
@@ -5510,7 +5513,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardSpellPower_destroyer_wand_shield_core": 1
       },
       "connections": [
@@ -5521,8 +5524,8 @@
     {
       "id": "destroyer.arcane.15",
       "classId": "destroyer",
-      "name": "Жезл и щит · Начало",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезл · Начало",
+      "description": "Урон +1,6%.",
       "branch": "wand_shield",
       "x": 3645,
       "y": 361.8,
@@ -5540,8 +5543,8 @@
     {
       "id": "destroyer.arcane.16",
       "classId": "destroyer",
-      "name": "Жезл и щит · Отточенность",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Прочный хват",
+      "description": "Урон +1%.",
       "branch": "wand_shield",
       "x": 3717,
       "y": 469.8,
@@ -5559,8 +5562,8 @@
     {
       "id": "destroyer.arcane.17",
       "classId": "destroyer",
-      "name": "Разряд возмездия",
-      "description": "«Ответный разряд» наносит ещё 2% урона за ранг.",
+      "name": "Щитовой натиск",
+      "description": "Урон +1,3%. Карты «Поддержки» наносят +2% урона.",
       "branch": "wand_shield",
       "x": 4098.6,
       "y": -754.2,
@@ -5568,7 +5571,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_destroyer_wand_shield_utility": 0.02
       },
       "connections": [
@@ -5579,8 +5582,8 @@
     {
       "id": "destroyer.arcane.18",
       "classId": "destroyer",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Руна энергии",
+      "description": "Правило: за каждого врага, убитого картой, +1 энергия. Урон +5,6%.",
       "branch": "wand_shield",
       "x": 4213.8,
       "y": -631.8,
@@ -5588,7 +5591,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleKillEnergy": 1
       },
       "connections": [
         "destroyer.arcane.17"
@@ -5598,8 +5602,8 @@
     {
       "id": "destroyer.arcane.19",
       "classId": "destroyer",
-      "name": "Ответный разряд",
-      "description": "«Ответный разряд» накладывает +1 слабость за ранг.",
+      "name": "Слабящий жезл",
+      "description": "Урон +1%. Карты «Поддержки» накладывают слабость.",
       "branch": "wand_shield",
       "x": 4321.8,
       "y": -516.6,
@@ -5619,8 +5623,8 @@
     {
       "id": "destroyer.arcane.20",
       "classId": "destroyer",
-      "name": "Жезл и щит · Фокус",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезл · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "wand_shield",
       "x": 4429.8,
       "y": -387,
@@ -5628,7 +5632,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "destroyer.arcane.19"
@@ -5638,8 +5642,8 @@
     {
       "id": "destroyer.arcane.21",
       "classId": "destroyer",
-      "name": "Жезл и щит · Совершенство",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезл · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "wand_shield",
       "x": 4537.8,
       "y": -257.4,
@@ -5657,8 +5661,8 @@
     {
       "id": "destroyer.arcane.22",
       "classId": "destroyer",
-      "name": "Жезл и щит · Начало",
-      "description": "Усиливает направление «Жезл и щит».",
+      "name": "Жезл · Начало",
+      "description": "Урон +1%.",
       "branch": "wand_shield",
       "x": 4638.6,
       "y": -113.4,
@@ -5676,8 +5680,8 @@
     {
       "id": "destroyer.arcane.23",
       "classId": "destroyer",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Руна разрушения",
+      "description": "Правило: каждая сыгранная карта лечит 1% макс. ОЗ. Урон +5,3%.",
       "branch": "wand_shield",
       "x": 4732.2,
       "y": 37.8,
@@ -5685,7 +5689,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005
+        "damagePercent": 0.053,
+        "ruleCardHealPercent": 0.01
       },
       "connections": [
         "destroyer.arcane.22"
