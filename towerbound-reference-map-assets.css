@@ -200,3 +200,9 @@
   .tb-expedition-footer{height:51px!important;min-height:51px!important}
 }
 @media(prefers-reduced-motion:reduce){.tb-expedition-ember{animation:none!important}}
+
+/* Expedition map footer: keep the progress and boss labels on one line each and clear of each other; leave room on the right for the side tab so the last legend button is not hidden under it. */
+html body #tbRpg .tb-expedition-legend{padding-right:34px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #tbRpg .tb-expedition-progress-copy{max-width:46%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(10px,3vw,13px)!important}
+html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(10px,3vw,13px)!important;text-align:right!important}
+
