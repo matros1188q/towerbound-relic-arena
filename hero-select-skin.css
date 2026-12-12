@@ -1,0 +1,56 @@
+/* Hero select skin: frames, plates and buttons cut from the Relic Arena UI sheet.
+   Loaded last; only restyles the hero selection screen. Logic and markup are unchanged. */
+
+html body #tbRpg .tb-selected-hero-panel{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/panel_card_dark.png") 48 fill stretch !important;
+  border-image-width:26px !important;
+  background:none !important;
+}
+
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-enter-tower{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/btn_gold_wide.png") 0 62 fill stretch !important;
+  border-image-width:0 14px !important;
+  background:none !important;
+  padding:0 8px !important;
+  font-size:14px !important;
+  letter-spacing:.03em !important;
+  white-space:nowrap !important;
+  color:#fff4d6 !important;
+  text-shadow:0 1px 2px #000 !important;
+  box-shadow:none !important;
+  font-weight:800 !important;
+}
+
+html body #tbRpg .tb-hero-slot{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/frame_plain_a.png") 30 fill stretch !important;
+  border-image-width:12px !important;
+  background:none !important;
+}
+
+html body #tbRpg .tb-hero-slot.is-selected{
+  border-image:url("assets/ui/hero-select/frame_red_glow.png") 30 fill stretch !important;
+  border-image-width:12px !important;
+}
+
+html body #tbRpg .tb-delete-hero-open{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/frame_plain_b.png") 30 fill stretch !important;
+  border-image-width:12px !important;
+  background:none !important;
+}
+
+html body #tbRpg .tb-character-select-heading{
+  position:relative;
+}
+
+html body #tbRpg .tb-character-select-heading::after{
+  content:"";
+  display:block;
+  width:min(78%,300px);
+  height:18px;
+  margin:10px auto 0;
+  background:url("assets/ui/hero-select/divider_top.png") center/contain no-repeat;
+}
