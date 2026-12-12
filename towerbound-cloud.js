@@ -64,7 +64,7 @@ const say=(m,kind='info')=>{const node=$('#tbCloudMessage');node.textContent=m||
 const AUTH_EMAIL_DOMAIN='towerbound.com';
 const authEmail=login=>String(login||'').trim().toLowerCase()+'@'+AUTH_EMAIL_DOMAIN;
 function localizedAuthError(error,fallback='Ошибка авторизации'){const message=String(error?.message||error||'');if(/Invalid login credentials/i.test(message))return 'Неверный логин или пароль';if(/Email address.*is invalid|invalid email/i.test(message))return 'Ошибка регистрации. Попробуйте другой логин';if(/User already registered|already registered/i.test(message))return 'Этот логин уже занят';if(/Password should be at least 6 characters|password.{0,30}at least 6 characters/i.test(message))return 'Пароль должен быть не менее 6 символов';return message||fallback;}
-const setStatus=(textValue,kind)=>{status.text=textValue;status.kind=kind;button.textContent=textValue;button.dataset.state=kind;document.querySelectorAll('.tb-account-button').forEach(node=>{const login=session?.user?.email?String(session.user.email).split('@')[0]:'',label=login||((kind==='online')?'В СЕТИ':'АККАУНТ');node.textContent=label.toUpperCase();});};
+const setStatus=(textValue,kind)=>{status.text=textValue;status.kind=kind;if(kind!=='error')status.detail=null;button.textContent=textValue;button.dataset.state=kind;document.querySelectorAll('.tb-account-button').forEach(node=>{const login=session?.user?.email?String(session.user.email).split('@')[0]:'',label=login||((kind==='online')?'В СЕТИ':'АККАУНТ');node.textContent=label.toUpperCase();});};
 const open=()=>{overlay.classList.add('open');overlay.style.display='grid';overlay.style.visibility='visible';},close=()=>{if(!overlay.classList.contains('login-required')){overlay.classList.remove('open');overlay.style.display='none';overlay.style.visibility='hidden';}};
 const rememberKey='tb-remember-me',remembered=()=>{try{return localStorage.getItem(rememberKey)==='true';}catch(e){return false;}};
 const setRemember=value=>{try{localStorage.setItem(rememberKey,value?'true':'false');}catch(e){}};
@@ -424,7 +424,7 @@ async function saveLoop(){
    retryAfter=Date.now()+Math.min(120000,15000*Math.pow(2,cloudRetryCount-1))+Math.floor(Math.random()*5000);
   }else retryAfter=Date.now()+15000;
   console.error('[Towerbound cloud] save failed',error);
-  setStatus('ОБЛАКО · ОШИБКА СОХРАНЕНИЯ','error');
+  status.detail=errorMessage;setStatus('ОБЛАКО · ОШИБКА СОХРАНЕНИЯ','error');
   say('Не удалось сохранить прогресс в облако: '+(error?.message||'ошибка сети')+'. Локальная копия сохранена.','error');
  }finally{
   syncing=false;

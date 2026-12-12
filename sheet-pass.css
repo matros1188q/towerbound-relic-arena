@@ -133,3 +133,6 @@ html body #tbRpg .tb-v2 .tb-sheet-slot small{width:max-content!important;min-wid
 
 /* Character sheet nickname: never clip the name, and give the plate a clear heading treatment instead of plain text. */
 html body #tbRpg .tb-v2 .tb-sheet-id-copy h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;font-size:clamp(18px,5vw,24px)!important;letter-spacing:.04em!important;text-shadow:0 2px 0 #3a2a16,0 0 12px rgba(218,165,82,.25)!important;padding-bottom:6px!important;border-bottom:1px solid rgba(218,165,82,.45)!important;display:inline-block!important;max-width:100%!important}
+
+/* Equipment doll plate: show the full nickname and level, wrapped, instead of an ellipsis. */
+html body #tbRpg .tb-paper-hero small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.2!important;font-size:11px!important;text-align:center!important;max-width:100%!important;display:block!important;padding:4px 6px!important;letter-spacing:.03em!important;text-shadow:0 1px 0 #000}
