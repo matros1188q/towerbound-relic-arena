@@ -54,3 +54,26 @@ html body #tbRpg .tb-character-select-heading::after{
   margin:10px auto 0;
   background:url("assets/ui/hero-select/divider_top.png") center/contain no-repeat;
 }
+
+/* Stone set (second UI sheet) + choose-hero background. Matches the approved reference. */
+html body #tbRpg .tb-character-select-shell{
+  background:url("assets/ui/hero-select/choose_hero_bg.jpg") center top/cover no-repeat !important;
+}
+
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/stone_frame_large_a.png") 120 stretch !important;
+  border-image-width:26px !important;
+  background:none !important;
+}
+
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats > div{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/stone_slot_square_orange.png") 60 fill stretch !important;
+  border-image-width:12px !important;
+  background:none !important;
+}
+
+html body #tbRpg .tb-character-select-heading::after{
+  background:url("assets/ui/hero-select/stone_divider_center.png") center/contain no-repeat !important;
+}
