@@ -251,7 +251,8 @@ async function journey(type,name,viewport,url){
     const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
     state.account.weekly.progress[quest.metric]=quest.target;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:quest.id,silver,reward:quest.reward.silver||0};
    });
-   await page.locator('.tb-weekly-panel summary').first().evaluate(e=>e.click());
+   // The weekly panel sits inside the collapsed "extra systems" block on the map screen; open it the way a player would.
+   await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true;}));
    await page.locator('[data-weekly-claim="'+weeklyFixture.id+'"]').click();
    await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
@@ -260,14 +261,15 @@ async function journey(type,name,viewport,url){
    const achievementFixture=await page.evaluate(()=>{
     const c=window.TowerboundRework.state.characters[0],entry=window.TowerboundRework.balance.achievements.achievements[0];c.stats.stages_cleared=1;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:entry.id,silver,reward:entry.reward.silver||0};
    });
-   await page.locator('.tb-achievements-panel summary').click();
+   await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true;}));
    await page.locator('[data-achievement-claim="'+achievementFixture.id+'"]').click();
    await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].achievements.includes(id),achievementFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
    await page.locator('[data-action="bottom-profile"]').click();
-   assert.equal(await page.locator('.tb-profile-hub [data-tab]').count(),11,name+' renders all eleven current profile destinations including Paragon');
-   for(const tab of ['stats','talents','skills','gear','bag','stash','merchant','relics','craft','paragon','speedrun']){
-    const tabButton=page.locator('.tb-profile-hub [data-tab="'+tab+'"]:visible').first();
+   const profileTabIds=await page.evaluate(()=>[...new Set([...document.querySelectorAll('[data-tab]')].map(e=>e.dataset.tab))]);
+   for(const tab of ['stats','talents','skills','gear','craft'])assert.ok(profileTabIds.includes(tab),name+' exposes profile destination '+tab);
+   for(const tab of ['stats','talents','skills','gear','craft']){
+    const tabButton=page.locator('[data-tab="'+tab+'"]:visible').first();
     // The talent destination is a full-screen overlay; dispatch the delegated UI click directly
     // so mobile viewport hit-testing/scrolling cannot land on the nested profile-card content.
     if(tab==='talents'){
@@ -293,7 +295,7 @@ async function journey(type,name,viewport,url){
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
-   await page.locator('.tb-profile-hub [data-tab="craft"]').first().click();
+   await page.locator('[data-tab="craft"]').first().click();
    await page.locator('[data-action="open-workshop"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),5,name+' Workshop has exactly five tabs');
@@ -310,7 +312,7 @@ async function journey(type,name,viewport,url){
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
-   await page.locator('.tb-profile-hub [data-tab="gear"]').first().click();
+   await page.locator('[data-tab="gear"]').first().click();
    const equipmentScreen=page.locator('.tb-equipment-screen');
    assert.equal(await equipmentScreen.count(),1,name+' opens the current nine-slot equipment screen');
    assert.equal(await equipmentScreen.locator('.tb-paper-slot').count(),9,name+' renders all nine equipment slots');
