@@ -459,7 +459,7 @@ let treeTierBranch=null,treeTierSelected=null;
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
-  if(screen==="profile"&&profileTab==="talents")setTimeout(initTalentTreeCanvas,0);
+  if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
@@ -2928,7 +2928,7 @@ function talentBonusDescription(talent,rank){
  const TREE_COLORS={crit:"#e65b64",bleed:"#d94d58",poison:"#5dbb78",exorcism:"#d9c16e",healing:"#65cfa0",blessing:"#78a9e8",fire:"#ed754b",ice:"#76c9ed",void:"#a58be8",fists:"#e47752",greatsword:"#d8b46a",arcane:"#7d9be8",darkness:"#a58be8",water:"#65bfe0",earth:"#b5a16b",dual:"#e4bb64",shield:"#72a9d9",rapier:"#c47de1",spirits:"#75c9a0",gods:"#a78be2",nature:"#83b86a",core:"#f0d18a"};
  let talentTreeConfig=null,treeCamera={scale:1.08,x:0,y:0},treePointers=new Map(),treePinch=null,treeDrag=null,treeTouchPoints=new Map(),treeTouchPinch=null,treeTouchDrag=null,treeTouchTap=null,treeDrawn=[];
   const treeIconCache=new Map();
- fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents")setTimeout(initTalentTreeCanvas,0);}).catch(e=>console.warn("Конфигурация дерева талантов",e));
+ fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents")setTimeout(drawTierLinks,0);}).catch(e=>console.warn("Конфигурация дерева талантов",e));
  function treePointsEarned(level){const n=Math.max(1,Number(level)||1);return n<10?0:Math.min(101,n-9)+Math.max(0,Math.floor((n-110)/10));}
  function ensureTalentTreeState(c){if(!c.talentTree||typeof c.talentTree!=="object")c.talentTree={ranks:{}};if(!c.talentTree.ranks||typeof c.talentTree.ranks!=="object")c.talentTree.ranks={};return c.talentTree;}
  function treeNodes(c){return(talentTreeConfig?.nodes||[]).filter(n=>n.classId===c.classId);}
@@ -2946,6 +2946,22 @@ function talentBonusDescription(talent,rank){
    const ranks=ensureTalentTreeState(c).ranks,spent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0),free=Math.max(0,treePointsEarned(c.level)-spent);
    return sheetTabsMarkup("talents")+'<section class="tb-talent-graph" aria-label="Древо талантов"><header class="tb-talent-graph-head"><div><small>ПУТЬ МАСТЕРСТВА</small><b>ДРЕВО ТАЛАНТОВ</b></div><span>'+free+' свободн. очк.</span></header><div class="tb-tree-viewport tb-talent-graph-viewport"><canvas id="talentTreeCanvas" aria-label="Граф талантов"></canvas><div id="talentTreeTooltip" class="tb-tree-tooltip" hidden></div></div><p class="tb-talent-graph-hint">Тяни, чтобы двигать, щипай, чтобы масштабировать. Нажми на талант, чтобы увидеть описание.</p></section>';
   }
+  function drawTierLinks(){
+   const host=root.querySelector(".tb-tn-tiers");const c=live();if(!host||!c)return;
+   if(!window.__tbTierResize){window.__tbTierResize=true;window.addEventListener("resize",()=>{if(profileTab==="talents")setTimeout(drawTierLinks,0);});}
+   const NS="http://www.w3.org/2000/svg";let svg=host.querySelector(":scope>svg.tb-tn-links");
+   if(!svg){svg=document.createElementNS(NS,"svg");svg.setAttribute("class","tb-tn-links");host.prepend(svg);}
+   const hr=host.getBoundingClientRect(),W=host.scrollWidth,H=host.scrollHeight;
+   svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML="";
+   const pos=new Map();
+   host.querySelectorAll("[data-tree-select]").forEach(el=>{const r=el.getBoundingClientRect();pos.set(el.dataset.treeSelect,{x:r.left-hr.left+host.scrollLeft+r.width/2,y:r.top-hr.top+host.scrollTop+r.height/2});});
+   const ranks=ensureTalentTreeState(c).ranks,byId=new Map(treeNodes(c).map(n=>[n.id,n])),drawn=new Set();
+   for(const id of pos.keys()){const n=byId.get(id);if(!n)continue;
+    for(const o of new Set(n.connections||[])){if(!pos.has(o))continue;const key=[id,o].sort().join("|");if(drawn.has(key))continue;drawn.add(key);
+     const a=pos.get(id),b=pos.get(o),ra=Number(ranks[id])||0,rb=Number(ranks[o])||0;
+     const line=document.createElementNS(NS,"line");line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);
+     line.setAttribute("class",ra>0&&rb>0?"is-learned":(ra>0||rb>0)?"is-active":"is-locked");svg.appendChild(line);}}
+  }
   function renderTalentTiers(c){
    const state=ensureTalentTreeState(c),ranks=state.ranks,branches=classData(c).branches||[];
    const spent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0),free=Math.max(0,treePointsEarned(c.level)-spent);
@@ -2953,10 +2969,8 @@ function talentBonusDescription(talent,rank){
    const branch=branches.find(b=>b.id===treeTierBranch)||branches[0]||{id:"",name:""};
    const source=treeNodes(c),core=source.find(n=>n.branch==="core");
    const nodes=source.filter(n=>n.branch===branch.id).sort((a,b)=>Number(a.id.split(".").pop())-Number(b.id.split(".").pop()));
-   const dist=n=>Math.hypot((Number(n.x)||0)-1125,(Number(n.y)||0)-1125);
-   const sorted=[...nodes].sort((a,b)=>dist(a)-dist(b));
-   const tierOf=new Map();sorted.forEach((n,i)=>tierOf.set(n.id,Math.min(4,Math.floor(i*5/Math.max(1,sorted.length)))));
-   const tiers=[[],[],[],[],[]];nodes.forEach(n=>tiers[tierOf.get(n.id)].push(n));
+   const tierOf=n=>{const i=Number(String(n.id).split(".").pop());return i<=6?0:i<=10?1:i<=17?2:i<=22?3:4;};
+   const tiers=[[],[],[],[],[]];nodes.forEach(n=>tiers[tierOf(n)].push(n));
    if(core)tiers[0].unshift(core);
    const all=core?[core,...nodes]:nodes;
    const sel=all.find(n=>n.id===treeTierSelected)||core||nodes[0]||null;
@@ -2971,11 +2985,11 @@ function talentBonusDescription(talent,rank){
     const st=treeStatus(c,sel),rank=Number(ranks[sel.id])||0;
     const effects=Object.entries(sel.effect||{}).map(([k,v])=>'<li>'+esc(treeEffectLabel(k,v))+'</li>').join("");
     const canBuy=st==="available"&&free>0&&rank<sel.maxRank&&c.level>=10;
-    const lockText=st==="locked"?"Сначала открой связанный талант":"";
+    const linked=sel.branch==="core"||(sel.connections||[]).some(id=>Number(ranks[id])>0);const lockText=st==="locked"?(linked?"Нужно "+(Number(sel.requiredBranchPoints)||0)+" очков в древе (сейчас "+spent+")":"Сначала открой связанный талант"):"";
     const action=rank>=sel.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(sel.id)+'"'+(canBuy?'':' disabled')+'>ИЗУЧИТЬ · 1 ОЧКО</button>';
     card='<div class="tb-tn-card" aria-live="polite"><div class="tb-tn-card-icon">'+(sel.icon?'<img src="'+esc(sel.icon)+'" alt="">':'')+'</div><div class="tb-tn-card-copy"><b>'+esc(sel.name)+'</b><small>'+esc(sel.description||"")+'</small>'+(effects?'<ul>'+effects+'</ul>':'')+'<em>'+rank+' / '+sel.maxRank+(lockText?' · '+lockText:'')+'</em></div>'+action+'</div>';
    }
-   return '<div class="tb-tree-shell tb-tn-screen" role="dialog" aria-modal="true" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span><button type="button" class="tb-tree-close" data-action="tree-close" aria-label="Вернуться в меню персонажа">×</button></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-tiers">'+tierMarkup+'</div>'+card+'</div>';
+   return sheetTabsMarkup("talents")+'<section class="tb-tn-screen tb-talent-tiers" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-tiers">'+tierMarkup+'</div>'+card+'</section>';
   }
  function showSeasonModifiersOverlay(){
   const c=live();if(!c)return;
@@ -3276,7 +3290,7 @@ function accountSettingsMarkup(){
   statsOverlayOpen=next==="stats";
   screen="profile";
   render();
-  if(next==="talents")setTimeout(initTalentTreeCanvas,0);
+  if(next==="talents")setTimeout(drawTierLinks,0);
   return true;
  }
  function sheetTabsMarkup(active){const tabs=[["stats","Характеристики"],["talents","Таланты"],["gear","Снаряжение"],["bag","Рюкзак"],["craft","Развитие"]];return '<nav class="tb-sheet-tabs" aria-label="Разделы персонажа">'+tabs.map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(k===active?'is-active':'')+'"'+(k===active?' aria-current="page"':'')+'>'+l+'</button>').join("")+'</nav>';}
@@ -3290,7 +3304,7 @@ function accountSettingsMarkup(){
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Нагрудник","Шлем","Поножи","Перчатки","Амулет","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","legs","hands","amulet","offhand","ring","belt"];
   const rarityRank={"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5},setGroups=new Map();(c.gear||[]).filter(item=>item?.setId).forEach(item=>{const group=setGroups.get(item.setId)||{count:0,rarity:item.rarity};group.count++;if((rarityRank[item.rarity]||0)>(rarityRank[group.rarity]||0))group.rarity=item.rarity;setGroups.set(item.setId,group);});const bestEquippedSet=[...setGroups.values()].sort((a,b)=>b.count-a.count||(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0))[0],rarityFrame=bestEquippedSet?.count>=2?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[bestEquippedSet.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
-  if(profileTab==="talents"){return renderTalentGraph(c);}
+  if(profileTab==="talents"){return renderTalentTiers(c);}
  
   if(profileTab==="stats"){
    const gear=(c.gear||[]).filter(Boolean),gearCount=gear.length,combat=engine.getCombatStats(c),resists=combat.resists||{};
