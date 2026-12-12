@@ -1,7 +1,7 @@
 {
-  "normal_item_chance": 0.4,
-  "normal_rare_weight": 0.12,
-  "elite_epic_chance": 0.35,
+  "normal_item_chance": 0.15,
+  "normal_rare_weight": 0.2,
+  "elite_epic_chance": 0.25,
   "boss_legendary_chance": 0.05,
   "heroic_godlike_chance": 0.05,
   "boss_pity_misses": 5,
@@ -28,5 +28,10 @@
       "weight": 2
     }
   ],
-  "guaranteed_boss_rare_epic_from_stage": 3
+  "guaranteed_boss_rare_epic_from_stage": 3,
+  "class_branch_distribution": {
+    "same_branch": 0.5,
+    "same_class_other_branch": 0.4,
+    "other_class": 0.1
+  }
 }

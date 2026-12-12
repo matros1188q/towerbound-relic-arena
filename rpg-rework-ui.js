@@ -1236,6 +1236,7 @@ function beginStage(){
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
+   case "delete-hero-open":case "delete-hero-cancel":case "delete-hero-confirm":break;// handled above, before the switch
    case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}

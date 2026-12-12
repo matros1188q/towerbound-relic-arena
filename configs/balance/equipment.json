@@ -791,5 +791,12 @@
     "boss"
   ],
   "chisel_source": "any_enemy_any_stage",
-  "item_level_config": "item_level.json"
+  "item_level_config": "item_level.json",
+  "set_rarity_scale": {
+    "common": 0.35,
+    "rare": 0.6,
+    "epic": 1,
+    "legendary": 1.35,
+    "godlike": 1.7
+  }
 }

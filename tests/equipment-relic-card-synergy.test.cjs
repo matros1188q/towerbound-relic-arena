@@ -86,7 +86,7 @@ const ui = fs.readFileSync(path.join(__dirname, '../rpg-rework-ui.js'), 'utf8');
 const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
 const engineSource = fs.readFileSync(path.join(__dirname, '../rpg-rework-v2.js'), 'utf8');
 assert.match(ui, /const EQUIPMENT_ART_VARIANTS=Object\.freeze/);
-assert.match(engineSource, /classId:character\.classId,branch:character\.branch\|\|null,branchId:character\.branch\|\|null/);
+assert.match(engineSource, /classId:target\.classId,branch:target\.branch\|\|null,branchId:target\.branch\|\|null/);
 assert.match(ui, /function equipmentArtHash\(value\)/);
 assert.match(ui, /const variant=equipmentArtHash/);
 assert.match(ui, /const EQUIPMENT_UNIQUE_ART=Object\.freeze/);
