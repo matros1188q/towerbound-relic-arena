@@ -77,3 +77,12 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats > div{
 html body #tbRpg .tb-character-select-heading::after{
   background:url("assets/ui/hero-select/stone_divider_center.png") center/contain no-repeat !important;
 }
+
+/* The art block paints a hard-edged dark box over the hero figure; let the figure sit on the background. */
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art{
+  background:none !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-vignette{
+  background:linear-gradient(180deg,transparent 55%,rgba(8,10,12,.55)) !important;
+}
