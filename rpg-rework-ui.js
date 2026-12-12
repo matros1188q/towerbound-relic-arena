@@ -925,6 +925,10 @@ function beginExpeditionBattle(plan){
    title="Торговец-кочевник";
    description="Торговец предлагает лечебные эликсиры. У тебя "+silver+" серебра; здоровье "+hp+" / "+maximum+". Выбери покупку или уйди без сделки.";
    choices='<button type="button" class="tb-event-choice" data-expedition-node-action="merchant-small">Малый эликсир · '+price+' серебра · до 25% здоровья</button><button type="button" class="tb-event-choice" data-expedition-node-action="merchant-large">Большой эликсир · '+(price*2)+' серебра · до 50% здоровья</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Уйти без покупки</button>';
+  }else if(node.type==="event"){
+   title="Загадочное событие";
+   description="Среди руин что-то шевелится. Можно рискнуть и узнать, что там, или пройти мимо.";
+   choices='<button type="button" class="tb-event-choice" data-expedition-node-action="investigate">Исследовать · награда, лечение или ловушка</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Пройти мимо</button>';
   }else return;
   overlay.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ЭКСПЕДИЦИЯ · ЭТАЖ '+stage+'</div><div style="font-size:36px">'+(node.type==="merchant"?"♜":"◆")+'</div><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p>'+choices+'</section>';
   document.body.appendChild(overlay);
@@ -942,10 +946,17 @@ function resolveExpeditionNodeAction(action){
   if(!node||node.id!==overlay.dataset.expeditionNodeId||node.status!=="current"){overlay.remove();renderExpeditionMap();return;}
   if(action==="leave"){
    API.completeCurrentNode(map);save();
-   const title=node.type==="treasure"?"Клад оставлен":node.type==="cache"?"Тайник оставлен":"Торговец не дождался сделки";
+   const title=node.type==="treasure"?"Клад оставлен":node.type==="cache"?"Тайник оставлен":node.type==="event"?"Событие пройдено мимо":"Торговец не дождался сделки";
    showExpeditionNodeResult(overlay,title,["Ты решил не забирать награду. Маршрут продолжается."]);return;
   }
   try{
+   if(node.type==="event"&&action==="investigate"){
+    const roll=gameRandom(),maximum=engine.maxHp(c),before=Math.max(0,Number(c.run.playerHp)||0);let title,line;
+    if(roll<.4){const reward=engine.grantExpeditionReward(c.id,"cache");title="Находка";line="Ты нашёл припасы · +"+reward.xp+" опыта · +"+reward.silver+" серебра";}
+    else if(roll<.7){const after=Math.min(maximum,before+Math.max(1,Math.round(maximum*.15)));c.run.playerHp=after;title="Целебный источник";line=after>before?"Вода из источника восстановила "+(after-before)+" здоровья":"Здоровье уже полное, источник остался нетронутым";}
+    else{const after=Math.max(1,before-Math.max(1,Math.round(maximum*.1)));c.run.playerHp=after;title="Ловушка";line="Механизм ударил на "+(before-after)+" здоровья, но ты выбрался";}
+    API.completeCurrentNode(map);save();showExpeditionNodeResult(overlay,title,[line]);return;
+   }
    if((node.type==="treasure"||node.type==="cache")&&action==="claim"){
     const reward=engine.grantExpeditionReward(c.id,node.type);
     API.completeCurrentNode(map);save();
@@ -978,7 +989,7 @@ function selectExpeditionNode(id){
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
-   if(["treasure","cache","merchant"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
+   if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
    let message="";
    if(node.type==="passage"){
     message="Тихий проход · без боя, опыта и добычи";

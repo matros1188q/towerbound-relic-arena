@@ -131,7 +131,7 @@ assert.ok(atlasCss.includes('env(safe-area-inset-top,0px)') && atlasCss.includes
 assert.ok(ui.includes('node.id==="start"?0.055:node.id==="boss"?0.91')&&ui.includes('Math.max(0.14,Math.min(0.86,p.x))'), 'entrance, boss and outer route nodes remain inside narrow mobile viewports');
 
 assert.ok(ui.includes('function showExpeditionNodeOverlay(node)') && ui.includes('function resolveExpeditionNodeAction(action)'), 'treasure, cache and merchant nodes open a dedicated interaction flow');
-assert.ok(ui.includes('if(["treasure","cache","merchant"].includes(node.type)){showExpeditionNodeOverlay(node);return;}'), 'reward and merchant nodes do not auto-resolve when selected');
+assert.ok(ui.includes('if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}'), 'reward, merchant and event nodes do not auto-resolve when selected');
 assert.ok(ui.includes('engine.grantExpeditionReward(c.id,node.type)'), 'treasure and cache rewards use the expedition reward engine');
 assert.ok(ui.includes('Получено опыта: +') && ui.includes('Получено серебра: +') && ui.includes('Снаряжение: в этот раз ничего не найдено.'), 'the reward receipt reports XP, silver and missing or found equipment');
 assert.ok(ui.includes('data-expedition-node-action="merchant-small"') && ui.includes('data-expedition-node-action="merchant-large"'), 'merchant offers distinct small and large healing purchases');
