@@ -15,8 +15,9 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-enter-tower{
   background:none !important;
   padding:0 8px !important;
   font-size:14px !important;
-  letter-spacing:.03em !important;
-  white-space:nowrap !important;
+  letter-spacing:.02em !important;
+  white-space:normal !important;
+  line-height:1.15 !important;
   color:#fff4d6 !important;
   text-shadow:0 1px 2px #000 !important;
   box-shadow:none !important;
@@ -104,4 +105,31 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{
   padding-left:16px !important;
   padding-right:16px !important;
   padding-top:36px !important;
+}
+
+/* Stats: smaller labels that do not split words; figure sits higher; stone plates for pill and delete button. */
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats small{
+  font-size:9px !important;
+  letter-spacing:.02em !important;
+  white-space:normal !important;
+  line-height:1.15 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats b{
+  font-size:19px !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art img{
+  max-height:78% !important;
+  margin-top:-6% !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-branch{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/stone_plate_scroll_a.png") 60 stretch !important;
+  border-image-width:8px !important;
+  background:none !important;
+}
+html body #tbRpg .tb-delete-hero-open{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/stone_frame_mid_c.png") 60 stretch !important;
+  border-image-width:14px !important;
+  background:none !important;
 }
