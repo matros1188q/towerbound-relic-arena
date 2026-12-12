@@ -342,10 +342,9 @@ const {chromium}=require('playwright');
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].gear[0]?.id),'qa-weapon','manual equip still replaces the equipped weapon');
   await page.locator('.tb-item-detail-close').click();
   await page.locator('#tbRpg .tb-sheet-tabs [data-tab="talents"]').click();
-  await page.locator('#tbRpg [data-tree-select="assassin.heart"]').click();
-  await page.locator('#tbRpg .tb-tn-buy[data-tree-node="assassin.heart"]').click();
+  {const box=await page.locator('#talentTreeCanvas').boundingBox();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);}
+  await page.locator('#tbRpg [data-tree-node="assassin.heart"]').click();
   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].talentTree.ranks['assassin.heart']),1,'tier talent tree applies an available core talent point');
-  await page.locator('[data-action="tree-close"]').click();
   await page.locator('#tbRpg .tb-sheet-tabs [data-tab="gear"]').click();
   const equipmentScreen=page.locator('.tb-equipment-screen');
   assert.equal(await equipmentScreen.count(),1,'gear opens the current paper-doll equipment screen');
