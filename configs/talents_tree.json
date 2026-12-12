@@ -7117,8 +7117,8 @@
     {
       "id": "duelist.dual.01",
       "classId": "duelist",
-      "name": "Парные клинки · Начало",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Первый клинок",
+      "description": "Урон +1%.",
       "branch": "dual_swords",
       "x": -221.4,
       "y": 822.6,
@@ -7126,8 +7126,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "cardCostReduction": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.heart"
@@ -7137,8 +7136,8 @@
     {
       "id": "duelist.dual.02",
       "classId": "duelist",
-      "name": "Два пореза",
-      "description": "«Двойной разрез» накладывает +1 кровотечение за ранг.",
+      "name": "Двойной финт",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "dual_swords",
       "x": -257.4,
       "y": 750.6,
@@ -7146,8 +7145,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardBleed_duelist_dual_swords_edge": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_duelist_dual_swords_edge": 0.02
       },
       "connections": [
         "duelist.dual.01"
@@ -7157,8 +7156,8 @@
     {
       "id": "duelist.dual.03",
       "classId": "duelist",
-      "name": "Парные клинки · Практика",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Быстрый разрез",
+      "description": "Урон +1,6%.",
       "branch": "dual_swords",
       "x": -279,
       "y": 685.8,
@@ -7176,8 +7175,8 @@
     {
       "id": "duelist.dual.04",
       "classId": "duelist",
-      "name": "Двойная острота",
-      "description": "«Двойной разрез» наносит на 4% больше урона за ранг.",
+      "name": "Кровавый выпад",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают кровотечение.",
       "branch": "dual_swords",
       "x": -300.6,
       "y": 606.6,
@@ -7186,7 +7185,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardDamagePercent_duelist_dual_swords_edge": 0.04
+        "cardBleed_duelist_dual_swords_edge": 1
       },
       "connections": [
         "duelist.dual.03"
@@ -7196,8 +7195,8 @@
     {
       "id": "duelist.dual.05",
       "classId": "duelist",
-      "name": "Парные клинки · Порыв",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Вихревой порыв",
+      "description": "Урон +1,3%.",
       "branch": "dual_swords",
       "x": -307.8,
       "y": 534.6,
@@ -7205,7 +7204,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.dual.04"
@@ -7215,8 +7214,8 @@
     {
       "id": "duelist.dual.06",
       "classId": "duelist",
-      "name": "Парные клинки · Фокус",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "dual_swords",
       "x": -322.2,
       "y": 455.4,
@@ -7234,8 +7233,8 @@
     {
       "id": "duelist.dual.07",
       "classId": "duelist",
-      "name": "Танец ран",
-      "description": "«Танец клинков» накладывает +1 кровотечение за ранг.",
+      "name": "Парная заточка",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "dual_swords",
       "x": -329.4,
       "y": 383.4,
@@ -7244,7 +7243,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardBleed_duelist_dual_swords_mastery": 1
+        "cardDamagePercent_duelist_dual_swords_mastery": 0.02
       },
       "connections": [
         "duelist.dual.06"
@@ -7254,8 +7253,8 @@
     {
       "id": "duelist.dual.08",
       "classId": "duelist",
-      "name": "Парные клинки · Начало",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Лёгкий шаг",
+      "description": "Урон +1,3%.",
       "branch": "dual_swords",
       "x": -329.4,
       "y": 297,
@@ -7263,8 +7262,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardCostReduction": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.dual.07"
@@ -7274,8 +7272,8 @@
     {
       "id": "duelist.dual.09",
       "classId": "duelist",
-      "name": "Танец клинков",
-      "description": "«Танец клинков» наносит на 4% больше урона за ранг.",
+      "name": "Режущий ритм",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» накладывают кровотечение.",
       "branch": "dual_swords",
       "x": -1452.6,
       "y": 541.8,
@@ -7284,7 +7282,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "cardDamagePercent_duelist_dual_swords_mastery": 0.04
+        "cardBleed_duelist_dual_swords_mastery": 1
       },
       "connections": [
         "duelist.dual.08"
@@ -7294,8 +7292,8 @@
     {
       "id": "duelist.dual.10",
       "classId": "duelist",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Перекрёстный ритм",
+      "description": "Правило: каждая третья карта за ход наносит на 40% больше урона. Урон +5%.",
       "branch": "dual_swords",
       "x": -1467,
       "y": 426.6,
@@ -7303,7 +7301,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleEveryThirdBonusPercent": 0.4
       },
       "connections": [
         "duelist.dual.09"
@@ -7313,8 +7312,8 @@
     {
       "id": "duelist.dual.11",
       "classId": "duelist",
-      "name": "Парные клинки · Мастерство",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "dual_swords",
       "x": -1474.2,
       "y": 304.2,
@@ -7322,7 +7321,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.dual.10",
@@ -7333,8 +7332,8 @@
     {
       "id": "duelist.dual.12",
       "classId": "duelist",
-      "name": "Парная рана",
-      "description": "«Парный выпад» накладывает +1 кровотечение за ранг.",
+      "name": "Сердце танца",
+      "description": "Урон +1,6%. Карты ветви «Основа» накладывают кровотечение.",
       "branch": "dual_swords",
       "x": -1474.2,
       "y": 189,
@@ -7353,8 +7352,8 @@
     {
       "id": "duelist.dual.13",
       "classId": "duelist",
-      "name": "Парные клинки · Фокус",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Резкий поворот",
+      "description": "Урон +1%.",
       "branch": "dual_swords",
       "x": -1467,
       "y": 66.6,
@@ -7372,8 +7371,8 @@
     {
       "id": "duelist.dual.14",
       "classId": "duelist",
-      "name": "Парный ритм",
-      "description": "«Парный выпад» наносит на 4% больше урона за ранг.",
+      "name": "Сдвоенный удар",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "dual_swords",
       "x": -1452.6,
       "y": -63,
@@ -7381,7 +7380,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_duelist_dual_swords_core": 0.04
       },
       "connections": [
@@ -7392,8 +7391,8 @@
     {
       "id": "duelist.dual.15",
       "classId": "duelist",
-      "name": "Парные клинки · Начало",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Начало",
+      "description": "Урон +1,6%.",
       "branch": "dual_swords",
       "x": -1431,
       "y": -178.2,
@@ -7401,8 +7400,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "cardCostReduction": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "duelist.dual.14"
@@ -7412,8 +7410,8 @@
     {
       "id": "duelist.dual.16",
       "classId": "duelist",
-      "name": "Парные клинки · Отточенность",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Скользящий шаг",
+      "description": "Урон +1%.",
       "branch": "dual_swords",
       "x": -1409.4,
       "y": -307.8,
@@ -7431,8 +7429,8 @@
     {
       "id": "duelist.dual.17",
       "classId": "duelist",
-      "name": "Смертельный ритм",
-      "description": "«Смертельный выпад» наносит ещё 2% урона за ранг.",
+      "name": "Вращение лезвий",
+      "description": "Урон +1,3%. Карты «Поддержки» наносят +4% урона.",
       "branch": "dual_swords",
       "x": -2683.8,
       "y": 261,
@@ -7440,8 +7438,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardDamagePercent_duelist_dual_swords_utility": 0.02
+        "damagePercent": 0.013,
+        "cardDamagePercent_duelist_dual_swords_utility": 0.04
       },
       "connections": [
         "duelist.dual.16"
@@ -7451,8 +7449,8 @@
     {
       "id": "duelist.dual.18",
       "classId": "duelist",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Кровавый шквал",
+      "description": "Правило: кровотечение, которое ты наносишь врагам, лечит тебя на 30% своего урона. Урон +5,6%.",
       "branch": "dual_swords",
       "x": -2683.8,
       "y": 88.2,
@@ -7460,7 +7458,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleBleedLifestealPercent": 0.3
       },
       "connections": [
         "duelist.dual.17"
@@ -7470,8 +7469,8 @@
     {
       "id": "duelist.dual.19",
       "classId": "duelist",
-      "name": "Смертельный танец",
-      "description": "«Смертельный выпад» накладывает +1 кровотечение за ранг.",
+      "name": "Лезвия без пощады",
+      "description": "Урон +1%. Карты «Поддержки» накладывают кровотечение.",
       "branch": "dual_swords",
       "x": -2676.6,
       "y": -70.2,
@@ -7491,8 +7490,8 @@
     {
       "id": "duelist.dual.20",
       "classId": "duelist",
-      "name": "Парные клинки · Фокус",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "dual_swords",
       "x": -2655,
       "y": -235.8,
@@ -7500,7 +7499,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.dual.19"
@@ -7510,8 +7509,8 @@
     {
       "id": "duelist.dual.21",
       "classId": "duelist",
-      "name": "Парные клинки · Совершенство",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "dual_swords",
       "x": -2619,
       "y": -408.6,
@@ -7529,8 +7528,8 @@
     {
       "id": "duelist.dual.22",
       "classId": "duelist",
-      "name": "Парные клинки · Начало",
-      "description": "Усиливает направление «Парные клинки».",
+      "name": "Клинки · Начало",
+      "description": "Урон +1%.",
       "branch": "dual_swords",
       "x": -2590.2,
       "y": -581.4,
@@ -7538,8 +7537,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "cardCostReduction": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.dual.21"
@@ -7549,8 +7547,8 @@
     {
       "id": "duelist.dual.23",
       "classId": "duelist",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Танец клинков",
+      "description": "Правило: за каждого врага, убитого картой, тянешь карту. Урон +5,3%.",
       "branch": "dual_swords",
       "x": -2532.6,
       "y": -739.8,
@@ -7558,7 +7556,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005
+        "damagePercent": 0.053,
+        "ruleKillDraw": 1
       },
       "connections": [
         "duelist.dual.22"
@@ -7568,8 +7567,8 @@
     {
       "id": "duelist.shield.01",
       "classId": "duelist",
-      "name": "Меч и щит · Начало",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щитовой толчок",
+      "description": "Урон +1%.",
       "branch": "sword_shield",
       "x": 930.6,
       "y": -106.2,
@@ -7577,8 +7576,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "blockFlat": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.heart"
@@ -7588,8 +7586,8 @@
     {
       "id": "duelist.shield.02",
       "classId": "duelist",
-      "name": "Контратака в брешь",
-      "description": "«Стальная контратака» накладывает +1 уязвимость за ранг.",
+      "name": "Прикрытие",
+      "description": "Урон +1,3%. Карты ветви «Начало» дают блок.",
       "branch": "sword_shield",
       "x": 988.2,
       "y": -149.4,
@@ -7597,9 +7595,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1,
-        "cardVulnerable_duelist_sword_shield_edge": 1
+        "damagePercent": 0.013,
+        "cardBlock_duelist_sword_shield_edge": 1
       },
       "connections": [
         "duelist.shield.01"
@@ -7609,8 +7606,8 @@
     {
       "id": "duelist.shield.03",
       "classId": "duelist",
-      "name": "Меч и щит · Практика",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Выставленный клинок",
+      "description": "Урон +1,6%.",
       "branch": "sword_shield",
       "x": 1038.6,
       "y": -199.8,
@@ -7618,8 +7615,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "blockFlat": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "duelist.shield.02"
@@ -7629,8 +7625,8 @@
     {
       "id": "duelist.shield.04",
       "classId": "duelist",
-      "name": "Стальная контратака",
-      "description": "«Стальная контратака» даёт +2 брони за ранг.",
+      "name": "Удар по защите",
+      "description": "Урон +1%. Карты ветви «Начало» делают цель уязвимой.",
       "branch": "sword_shield",
       "x": 1096.2,
       "y": -243,
@@ -7639,8 +7635,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "blockFlat": 1,
-        "cardBlock_duelist_sword_shield_edge": 2
+        "cardVulnerable_duelist_sword_shield_edge": 1
       },
       "connections": [
         "duelist.shield.03"
@@ -7650,8 +7645,8 @@
     {
       "id": "duelist.shield.05",
       "classId": "duelist",
-      "name": "Меч и щит · Порыв",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щитовой порыв",
+      "description": "Урон +1,3%.",
       "branch": "sword_shield",
       "x": 1161,
       "y": -286.2,
@@ -7659,8 +7654,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.shield.04"
@@ -7670,8 +7664,8 @@
     {
       "id": "duelist.shield.06",
       "classId": "duelist",
-      "name": "Меч и щит · Фокус",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "sword_shield",
       "x": 1225.8,
       "y": -329.4,
@@ -7679,8 +7673,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "blockFlat": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "duelist.shield.05"
@@ -7690,8 +7683,8 @@
     {
       "id": "duelist.shield.07",
       "classId": "duelist",
-      "name": "Ответный выпад",
-      "description": "«Стена клинков» усиливает следующую атаку ещё на 1 за ранг.",
+      "name": "Укреплённая рука",
+      "description": "Урон +1%. Карты ветви «Мастерство» дают блок.",
       "branch": "sword_shield",
       "x": 1297.8,
       "y": -365.4,
@@ -7700,8 +7693,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "blockFlat": 1,
-        "cardNextAttackDamage_duelist_sword_shield_mastery": 1
+        "cardBlock_duelist_sword_shield_mastery": 1
       },
       "connections": [
         "duelist.shield.06"
@@ -7711,8 +7703,8 @@
     {
       "id": "duelist.shield.08",
       "classId": "duelist",
-      "name": "Меч и щит · Начало",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Стойкая стойка",
+      "description": "Урон +1,3%.",
       "branch": "sword_shield",
       "x": 1362.6,
       "y": -394.2,
@@ -7720,8 +7712,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.shield.07"
@@ -7731,8 +7722,8 @@
     {
       "id": "duelist.shield.09",
       "classId": "duelist",
-      "name": "Стена клинков",
-      "description": "«Стена клинков» даёт +2 брони за ранг.",
+      "name": "Ответный рывок",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» дают следующей атаке +1 урона.",
       "branch": "sword_shield",
       "x": 750.6,
       "y": -1215,
@@ -7741,8 +7732,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "blockFlat": 1,
-        "cardBlock_duelist_sword_shield_mastery": 2
+        "cardNextAttackDamage_duelist_sword_shield_mastery": 1
       },
       "connections": [
         "duelist.shield.08"
@@ -7752,8 +7742,8 @@
     {
       "id": "duelist.shield.10",
       "classId": "duelist",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Контрудар щитом",
+      "description": "Правило: каждая сыгранная карта даёт 1 блок. Урон +5%.",
       "branch": "sword_shield",
       "x": 858.6,
       "y": -1279.8,
@@ -7762,7 +7752,7 @@
       "requiredBranchPoints": 30,
       "effect": {
         "damagePercent": 0.05,
-        "blockFlat": 1
+        "ruleCardBlockFlat": 1
       },
       "connections": [
         "duelist.shield.09"
@@ -7772,8 +7762,8 @@
     {
       "id": "duelist.shield.11",
       "classId": "duelist",
-      "name": "Меч и щит · Мастерство",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "sword_shield",
       "x": 966.6,
       "y": -1323,
@@ -7781,8 +7771,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.shield.10",
@@ -7793,8 +7782,8 @@
     {
       "id": "duelist.shield.12",
       "classId": "duelist",
-      "name": "Удар с опорой",
-      "description": "«Удар щитом» наносит ещё 2% урона за ранг.",
+      "name": "Сердце стены",
+      "description": "Урон +1,6%. Карты ветви «Основа» дают блок.",
       "branch": "sword_shield",
       "x": 1074.6,
       "y": -1380.6,
@@ -7803,8 +7792,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "blockFlat": 1,
-        "cardDamagePercent_duelist_sword_shield_core": 0.02
+        "cardBlock_duelist_sword_shield_core": 1
       },
       "connections": [
         "duelist.shield.11"
@@ -7814,8 +7802,8 @@
     {
       "id": "duelist.shield.13",
       "classId": "duelist",
-      "name": "Меч и щит · Фокус",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Прочный шаг",
+      "description": "Урон +1%.",
       "branch": "sword_shield",
       "x": 1182.6,
       "y": -1423.8,
@@ -7823,8 +7811,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "blockFlat": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.shield.12"
@@ -7834,8 +7821,8 @@
     {
       "id": "duelist.shield.14",
       "classId": "duelist",
-      "name": "Удар щитом",
-      "description": "«Удар щитом» даёт +2 брони за ранг.",
+      "name": "Выпад из-за щита",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "sword_shield",
       "x": 1297.8,
       "y": -1452.6,
@@ -7843,9 +7830,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1,
-        "cardBlock_duelist_sword_shield_core": 2
+        "damagePercent": 0.013,
+        "cardDamagePercent_duelist_sword_shield_core": 0.04
       },
       "connections": [
         "duelist.shield.13"
@@ -7855,8 +7841,8 @@
     {
       "id": "duelist.shield.15",
       "classId": "duelist",
-      "name": "Меч и щит · Начало",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Начало",
+      "description": "Урон +1,6%.",
       "branch": "sword_shield",
       "x": 1420.2,
       "y": -1488.6,
@@ -7864,8 +7850,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "blockFlat": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "duelist.shield.14"
@@ -7875,8 +7860,8 @@
     {
       "id": "duelist.shield.16",
       "classId": "duelist",
-      "name": "Меч и щит · Отточенность",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Выверенная защита",
+      "description": "Урон +1%.",
       "branch": "sword_shield",
       "x": 1549.8,
       "y": -1517.4,
@@ -7884,8 +7869,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "blockFlat": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.shield.15"
@@ -7895,8 +7879,8 @@
     {
       "id": "duelist.shield.17",
       "classId": "duelist",
-      "name": "Непробиваемая защита",
-      "description": "«Рипостный заслон» даёт ещё 1 броню за ранг.",
+      "name": "Тяжёлый удар щитом",
+      "description": "Урон +1,3%. Карты «Поддержки» дают блок.",
       "branch": "sword_shield",
       "x": 577.8,
       "y": -2338.2,
@@ -7904,8 +7888,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1,
+        "damagePercent": 0.013,
         "cardBlock_duelist_sword_shield_utility": 1
       },
       "connections": [
@@ -7916,8 +7899,8 @@
     {
       "id": "duelist.shield.18",
       "classId": "duelist",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Щитовая поддержка",
+      "description": "Правило: каждая сыгранная карта лечит 1% макс. ОЗ. Урон +5,6%.",
       "branch": "sword_shield",
       "x": 729,
       "y": -2403,
@@ -7926,7 +7909,7 @@
       "requiredBranchPoints": 60,
       "effect": {
         "damagePercent": 0.056,
-        "blockFlat": 1
+        "ruleCardHealPercent": 0.01
       },
       "connections": [
         "duelist.shield.17"
@@ -7936,8 +7919,8 @@
     {
       "id": "duelist.shield.19",
       "classId": "duelist",
-      "name": "Рипостный заслон",
-      "description": "«Рипостный заслон» усиливает следующую атаку ещё на 2 за ранг.",
+      "name": "Опора",
+      "description": "Урон +1%. Карты «Поддержки» дают следующей атаке +1 урона.",
       "branch": "sword_shield",
       "x": 887.4,
       "y": -2460.6,
@@ -7946,8 +7929,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "blockFlat": 1,
-        "cardNextAttackDamage_duelist_sword_shield_utility": 2
+        "cardNextAttackDamage_duelist_sword_shield_utility": 1
       },
       "connections": [
         "duelist.shield.18",
@@ -7958,8 +7940,8 @@
     {
       "id": "duelist.shield.20",
       "classId": "duelist",
-      "name": "Меч и щит · Фокус",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "sword_shield",
       "x": 1038.6,
       "y": -2511,
@@ -7967,8 +7949,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "blockFlat": 1
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.shield.19"
@@ -7978,8 +7959,8 @@
     {
       "id": "duelist.shield.21",
       "classId": "duelist",
-      "name": "Меч и щит · Совершенство",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "sword_shield",
       "x": 1211.4,
       "y": -2554.2,
@@ -7987,8 +7968,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "blockFlat": 1
+        "damagePercent": 0.016
       },
       "connections": [
         "duelist.shield.20"
@@ -7998,8 +7978,8 @@
     {
       "id": "duelist.shield.22",
       "classId": "duelist",
-      "name": "Меч и щит · Начало",
-      "description": "Усиливает направление «Меч и щит».",
+      "name": "Щит · Начало",
+      "description": "Урон +1%.",
       "branch": "sword_shield",
       "x": 1377,
       "y": -2590.2,
@@ -8007,8 +7987,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "blockFlat": 1
+        "damagePercent": 0.01
       },
       "connections": [
         "duelist.shield.21"
@@ -8018,8 +7997,8 @@
     {
       "id": "duelist.shield.23",
       "classId": "duelist",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Непробиваемый строй",
+      "description": "Правило: каждая сыгранная карта даёт 2 блока. Урон +5,3%.",
       "branch": "sword_shield",
       "x": 1549.8,
       "y": -2619,
@@ -8027,8 +8006,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "blockFlat": 1
+        "damagePercent": 0.053,
+        "ruleCardBlockFlat": 2
       },
       "connections": [
         "duelist.shield.22"
@@ -8038,8 +8017,8 @@
     {
       "id": "duelist.rapier.01",
       "classId": "duelist",
-      "name": "Рапира · Начало",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Лёгкий укол",
+      "description": "Урон +1%.",
       "branch": "rapier",
       "x": 2176.2,
       "y": 455.4,
@@ -8057,8 +8036,8 @@
     {
       "id": "duelist.rapier.02",
       "classId": "duelist",
-      "name": "Точный надрез",
-      "description": "«Укол в уязвимость» накладывает +1 слабость за ранг.",
+      "name": "Укол в слабость",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "rapier",
       "x": 2241,
       "y": 491.4,
@@ -8066,8 +8045,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardWeak_duelist_rapier_edge": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_duelist_rapier_edge": 0.02
       },
       "connections": [
         "duelist.rapier.01"
@@ -8077,8 +8056,8 @@
     {
       "id": "duelist.rapier.03",
       "classId": "duelist",
-      "name": "Рапира · Практика",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Точная пята",
+      "description": "Урон +1,6%.",
       "branch": "rapier",
       "x": 2305.8,
       "y": 520.2,
@@ -8096,8 +8075,8 @@
     {
       "id": "duelist.rapier.04",
       "classId": "duelist",
-      "name": "Точный прокол",
-      "description": "«Укол в уязвимость» наносит на 4% больше урона за ранг.",
+      "name": "Паутина клинка",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают слабость.",
       "branch": "rapier",
       "x": 2370.6,
       "y": 556.2,
@@ -8106,7 +8085,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardDamagePercent_duelist_rapier_edge": 0.04
+        "cardWeak_duelist_rapier_edge": 1
       },
       "connections": [
         "duelist.rapier.03"
@@ -8116,8 +8095,8 @@
     {
       "id": "duelist.rapier.05",
       "classId": "duelist",
-      "name": "Рапира · Порыв",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Стремительный выпад",
+      "description": "Урон +1,3%.",
       "branch": "rapier",
       "x": 2435.4,
       "y": 599.4,
@@ -8125,7 +8104,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.rapier.04"
@@ -8135,8 +8114,8 @@
     {
       "id": "duelist.rapier.06",
       "classId": "duelist",
-      "name": "Рапира · Фокус",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "rapier",
       "x": 2500.2,
       "y": 642.6,
@@ -8154,8 +8133,8 @@
     {
       "id": "duelist.rapier.07",
       "classId": "duelist",
-      "name": "Парирование темпа",
-      "description": "«Идеальное парирование» накладывает ещё +1 слабость за ранг.",
+      "name": "Игольное острие",
+      "description": "Урон +1%. Карты ветви «Мастерство» накладывают слабость.",
       "branch": "rapier",
       "x": 2565,
       "y": 693,
@@ -8174,8 +8153,8 @@
     {
       "id": "duelist.rapier.08",
       "classId": "duelist",
-      "name": "Рапира · Начало",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Ровный рывок",
+      "description": "Урон +1,3%.",
       "branch": "rapier",
       "x": 2629.8,
       "y": 750.6,
@@ -8183,7 +8162,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.rapier.07"
@@ -8193,8 +8172,8 @@
     {
       "id": "duelist.rapier.09",
       "classId": "duelist",
-      "name": "Идеальное парирование",
-      "description": "«Идеальное парирование» даёт +2 брони за ранг.",
+      "name": "Защитный выпад",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» дают блок.",
       "branch": "rapier",
       "x": 3133.8,
       "y": -149.4,
@@ -8203,7 +8182,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "cardBlock_duelist_rapier_mastery": 2
+        "cardBlock_duelist_rapier_mastery": 1
       },
       "connections": [
         "duelist.rapier.08"
@@ -8213,8 +8192,8 @@
     {
       "id": "duelist.rapier.10",
       "classId": "duelist",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Точный выпад",
+      "description": "Правило: урон по врагам ниже 30% ОЗ +40%. Урон +5%.",
       "branch": "rapier",
       "x": 3220.2,
       "y": -70.2,
@@ -8222,7 +8201,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleExecuteBonusPercent": 0.4
       },
       "connections": [
         "duelist.rapier.09"
@@ -8232,8 +8212,8 @@
     {
       "id": "duelist.rapier.11",
       "classId": "duelist",
-      "name": "Рапира · Мастерство",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "rapier",
       "x": 3321,
       "y": 1.8,
@@ -8241,7 +8221,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.rapier.10",
@@ -8252,8 +8232,8 @@
     {
       "id": "duelist.rapier.12",
       "classId": "duelist",
-      "name": "Игла судьбы",
-      "description": "«Точный укол» наносит ещё 2% урона за ранг.",
+      "name": "Сердце укола",
+      "description": "Урон +1,6%. Карты ветви «Основа» наносят +2% урона.",
       "branch": "rapier",
       "x": 3407.4,
       "y": 81,
@@ -8272,8 +8252,8 @@
     {
       "id": "duelist.rapier.13",
       "classId": "duelist",
-      "name": "Рапира · Фокус",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Лёгкий шаг",
+      "description": "Урон +1%.",
       "branch": "rapier",
       "x": 3493.8,
       "y": 167.4,
@@ -8291,8 +8271,8 @@
     {
       "id": "duelist.rapier.14",
       "classId": "duelist",
-      "name": "Точность рапиры",
-      "description": "«Точный укол» наносит на 4% больше урона за ранг.",
+      "name": "Прямой выпад",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "rapier",
       "x": 3565.8,
       "y": 261,
@@ -8300,7 +8280,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardDamagePercent_duelist_rapier_core": 0.04
       },
       "connections": [
@@ -8311,8 +8291,8 @@
     {
       "id": "duelist.rapier.15",
       "classId": "duelist",
-      "name": "Рапира · Начало",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Начало",
+      "description": "Урон +1,6%.",
       "branch": "rapier",
       "x": 3645,
       "y": 361.8,
@@ -8330,8 +8310,8 @@
     {
       "id": "duelist.rapier.16",
       "classId": "duelist",
-      "name": "Рапира · Отточенность",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Холодный расчёт клинка",
+      "description": "Урон +1%.",
       "branch": "rapier",
       "x": 3717,
       "y": 469.8,
@@ -8349,8 +8329,8 @@
     {
       "id": "duelist.rapier.17",
       "classId": "duelist",
-      "name": "Уходящий выпад",
-      "description": "«Отводящий выпад» даёт ещё 1 броню за ранг.",
+      "name": "Сбивающий укол",
+      "description": "Урон +1,3%. Карты «Поддержки» накладывают слабость.",
       "branch": "rapier",
       "x": 4098.6,
       "y": -754.2,
@@ -8358,8 +8338,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardBlock_duelist_rapier_utility": 1
+        "damagePercent": 0.013,
+        "cardWeak_duelist_rapier_utility": 1
       },
       "connections": [
         "duelist.rapier.16"
@@ -8369,8 +8349,8 @@
     {
       "id": "duelist.rapier.18",
       "classId": "duelist",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Укол в сердце",
+      "description": "Правило: за каждого врага, убитого картой, лечишься на 3% макс. ОЗ. Урон +5,6%.",
       "branch": "rapier",
       "x": 4213.8,
       "y": -631.8,
@@ -8378,7 +8358,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleKillHealPercent": 0.03
       },
       "connections": [
         "duelist.rapier.17"
@@ -8388,8 +8369,8 @@
     {
       "id": "duelist.rapier.19",
       "classId": "duelist",
-      "name": "Отводящий выпад",
-      "description": "«Отводящий выпад» накладывает +1 слабость за ранг.",
+      "name": "Ловушка для рук",
+      "description": "Урон +1%. Карты «Поддержки» дают блок.",
       "branch": "rapier",
       "x": 4321.8,
       "y": -516.6,
@@ -8398,7 +8379,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardWeak_duelist_rapier_utility": 1
+        "cardBlock_duelist_rapier_utility": 1
       },
       "connections": [
         "duelist.rapier.18",
@@ -8409,8 +8390,8 @@
     {
       "id": "duelist.rapier.20",
       "classId": "duelist",
-      "name": "Рапира · Фокус",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "rapier",
       "x": 4429.8,
       "y": -387,
@@ -8418,7 +8399,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "duelist.rapier.19"
@@ -8428,8 +8409,8 @@
     {
       "id": "duelist.rapier.21",
       "classId": "duelist",
-      "name": "Рапира · Совершенство",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "rapier",
       "x": 4537.8,
       "y": -257.4,
@@ -8447,8 +8428,8 @@
     {
       "id": "duelist.rapier.22",
       "classId": "duelist",
-      "name": "Рапира · Начало",
-      "description": "Усиливает направление «Рапира».",
+      "name": "Шпага · Начало",
+      "description": "Урон +1%.",
       "branch": "rapier",
       "x": 4638.6,
       "y": -113.4,
@@ -8467,7 +8448,7 @@
       "id": "duelist.rapier.23",
       "classId": "duelist",
       "name": "Кровь дуэлянта",
-      "description": "Карты рапиры восстанавливают 1,5% нанесённого ими урона в виде здоровья.",
+      "description": "Правило: каждая третья карта за ход наносит на 60% больше урона. Вампиризм 1,5%. Урон +5,3%.",
       "branch": "rapier",
       "x": 4732.2,
       "y": 37.8,
@@ -8475,8 +8456,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "lifestealPercent": 0.015
+        "damagePercent": 0.053,
+        "lifestealPercent": 0.015,
+        "ruleEveryThirdBonusPercent": 0.6
       },
       "connections": [
         "duelist.rapier.22"
@@ -8507,8 +8489,8 @@
     {
       "id": "shaman.spirits.01",
       "classId": "shaman",
-      "name": "Духи · Начало",
-      "description": "Усиливает направление «Духи».",
+      "name": "Зов духа",
+      "description": "Урон +1%.",
       "branch": "spirits",
       "x": -221.4,
       "y": 822.6,
@@ -8516,8 +8498,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.heart"
@@ -8527,8 +8508,8 @@
     {
       "id": "shaman.spirits.02",
       "classId": "shaman",
-      "name": "Зов силы",
-      "description": "«Зов предков» наносит ещё 2% урона за ранг.",
+      "name": "Шёпот предков",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "spirits",
       "x": -257.4,
       "y": 750.6,
@@ -8536,8 +8517,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
+        "damagePercent": 0.013,
         "cardDamagePercent_shaman_spirits_edge": 0.02
       },
       "connections": [
@@ -8548,8 +8528,8 @@
     {
       "id": "shaman.spirits.03",
       "classId": "shaman",
-      "name": "Духи · Практика",
-      "description": "Усиливает направление «Духи».",
+      "name": "Дыхание духов",
+      "description": "Урон +1,6%.",
       "branch": "spirits",
       "x": -279,
       "y": 685.8,
@@ -8557,8 +8537,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.spirits.02"
@@ -8568,8 +8547,8 @@
     {
       "id": "shaman.spirits.04",
       "classId": "shaman",
-      "name": "Яд предков",
-      "description": "«Зов предков» накладывает +1 яд за ранг.",
+      "name": "Духовный яд",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают яд.",
       "branch": "spirits",
       "x": -300.6,
       "y": 606.6,
@@ -8578,7 +8557,6 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
         "cardPoison_shaman_spirits_edge": 1
       },
       "connections": [
@@ -8589,8 +8567,8 @@
     {
       "id": "shaman.spirits.05",
       "classId": "shaman",
-      "name": "Духи · Порыв",
-      "description": "Усиливает направление «Духи».",
+      "name": "Духовный порыв",
+      "description": "Урон +1,3%.",
       "branch": "spirits",
       "x": -307.8,
       "y": 534.6,
@@ -8598,8 +8576,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.spirits.04"
@@ -8610,7 +8587,7 @@
       "id": "shaman.spirits.06",
       "classId": "shaman",
       "name": "Духи · Фокус",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1,6%.",
       "branch": "spirits",
       "x": -322.2,
       "y": 455.4,
@@ -8618,8 +8595,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.spirits.05"
@@ -8629,8 +8605,8 @@
     {
       "id": "shaman.spirits.07",
       "classId": "shaman",
-      "name": "Духовный щит",
-      "description": "«Духовный резонанс» даёт ещё 1 броню за ранг.",
+      "name": "Охранный дух",
+      "description": "Урон +1%. Карты ветви «Мастерство» дают блок.",
       "branch": "spirits",
       "x": -329.4,
       "y": 383.4,
@@ -8639,7 +8615,6 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
         "cardBlock_shaman_spirits_mastery": 1
       },
       "connections": [
@@ -8650,8 +8625,8 @@
     {
       "id": "shaman.spirits.08",
       "classId": "shaman",
-      "name": "Духи · Начало",
-      "description": "Усиливает направление «Духи».",
+      "name": "Тихий зов",
+      "description": "Урон +1,3%.",
       "branch": "spirits",
       "x": -329.4,
       "y": 297,
@@ -8659,8 +8634,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.spirits.07"
@@ -8670,8 +8644,8 @@
     {
       "id": "shaman.spirits.09",
       "classId": "shaman",
-      "name": "Резонанс жизни",
-      "description": "«Духовный резонанс» лечит ещё на 2 за ранг.",
+      "name": "Целительный дух",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» лечат.",
       "branch": "spirits",
       "x": -1452.6,
       "y": 541.8,
@@ -8680,8 +8654,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "healPercent": 0.01,
-        "cardHeal_shaman_spirits_mastery": 2
+        "cardHeal_shaman_spirits_mastery": 1
       },
       "connections": [
         "shaman.spirits.08"
@@ -8691,8 +8664,8 @@
     {
       "id": "shaman.spirits.10",
       "classId": "shaman",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Призыв духов исцеления",
+      "description": "Правило: за каждого врага, убитого картой, лечишься на 3% макс. ОЗ. Урон +5%.",
       "branch": "spirits",
       "x": -1467,
       "y": 426.6,
@@ -8701,7 +8674,7 @@
       "requiredBranchPoints": 30,
       "effect": {
         "damagePercent": 0.05,
-        "healPercent": 0.01
+        "ruleKillHealPercent": 0.03
       },
       "connections": [
         "shaman.spirits.09"
@@ -8712,7 +8685,7 @@
       "id": "shaman.spirits.11",
       "classId": "shaman",
       "name": "Духи · Мастерство",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1,3%.",
       "branch": "spirits",
       "x": -1474.2,
       "y": 304.2,
@@ -8720,8 +8693,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.spirits.10",
@@ -8732,8 +8704,8 @@
     {
       "id": "shaman.spirits.12",
       "classId": "shaman",
-      "name": "Удар духов",
-      "description": "«Удар предков» наносит ещё 2% урона за ранг.",
+      "name": "Сердце предков",
+      "description": "Урон +1,6%. Карты ветви «Основа» накладывают яд.",
       "branch": "spirits",
       "x": -1474.2,
       "y": 189,
@@ -8742,8 +8714,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "healPercent": 0.01,
-        "cardDamagePercent_shaman_spirits_core": 0.02
+        "cardPoison_shaman_spirits_core": 1
       },
       "connections": [
         "shaman.spirits.11"
@@ -8753,8 +8724,8 @@
     {
       "id": "shaman.spirits.13",
       "classId": "shaman",
-      "name": "Духи · Фокус",
-      "description": "Усиливает направление «Духи».",
+      "name": "Духовный шаг",
+      "description": "Урон +1%.",
       "branch": "spirits",
       "x": -1467,
       "y": 66.6,
@@ -8762,8 +8733,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.spirits.12"
@@ -8773,8 +8743,8 @@
     {
       "id": "shaman.spirits.14",
       "classId": "shaman",
-      "name": "Удар духов",
-      "description": "«Удар предков» накладывает +1 яд за ранг.",
+      "name": "Удар предков",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "spirits",
       "x": -1452.6,
       "y": -63,
@@ -8782,9 +8752,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
-        "cardPoison_shaman_spirits_core": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_shaman_spirits_core": 0.04
       },
       "connections": [
         "shaman.spirits.13"
@@ -8795,7 +8764,7 @@
       "id": "shaman.spirits.15",
       "classId": "shaman",
       "name": "Духи · Начало",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1,6%.",
       "branch": "spirits",
       "x": -1431,
       "y": -178.2,
@@ -8803,8 +8772,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.spirits.14"
@@ -8814,8 +8782,8 @@
     {
       "id": "shaman.spirits.16",
       "classId": "shaman",
-      "name": "Духи · Отточенность",
-      "description": "Усиливает направление «Духи».",
+      "name": "Духовная нить",
+      "description": "Урон +1%.",
       "branch": "spirits",
       "x": -1409.4,
       "y": -307.8,
@@ -8823,8 +8791,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.spirits.15"
@@ -8834,8 +8801,8 @@
     {
       "id": "shaman.spirits.17",
       "classId": "shaman",
-      "name": "Ядовитый покров",
-      "description": "«Духовный покров» накладывает +1 яд за ранг.",
+      "name": "Духовный заряд",
+      "description": "Урон +1,3%. Карты «Поддержки» накладывают яд.",
       "branch": "spirits",
       "x": -2683.8,
       "y": 261,
@@ -8843,8 +8810,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
+        "damagePercent": 0.013,
         "cardPoison_shaman_spirits_utility": 1
       },
       "connections": [
@@ -8855,8 +8821,8 @@
     {
       "id": "shaman.spirits.18",
       "classId": "shaman",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Духовная связь",
+      "description": "Правило: каждая сыгранная карта лечит 0,8% макс. ОЗ. Урон +5,6%.",
       "branch": "spirits",
       "x": -2683.8,
       "y": 88.2,
@@ -8865,7 +8831,7 @@
       "requiredBranchPoints": 60,
       "effect": {
         "damagePercent": 0.056,
-        "healPercent": 0.01
+        "ruleCardHealPercent": 0.008
       },
       "connections": [
         "shaman.spirits.17"
@@ -8875,8 +8841,8 @@
     {
       "id": "shaman.spirits.19",
       "classId": "shaman",
-      "name": "Духовный покров",
-      "description": "«Духовный покров» лечит ещё на 1 за ранг.",
+      "name": "Лечебная песня",
+      "description": "Урон +1%. Карты «Поддержки» лечат.",
       "branch": "spirits",
       "x": -2676.6,
       "y": -70.2,
@@ -8885,7 +8851,6 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
         "cardHeal_shaman_spirits_utility": 1
       },
       "connections": [
@@ -8898,7 +8863,7 @@
       "id": "shaman.spirits.20",
       "classId": "shaman",
       "name": "Духи · Фокус",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1,3%.",
       "branch": "spirits",
       "x": -2655,
       "y": -235.8,
@@ -8906,8 +8871,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.spirits.19"
@@ -8918,7 +8882,7 @@
       "id": "shaman.spirits.21",
       "classId": "shaman",
       "name": "Духи · Совершенство",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1,6%.",
       "branch": "spirits",
       "x": -2619,
       "y": -408.6,
@@ -8926,8 +8890,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.spirits.20"
@@ -8938,7 +8901,7 @@
       "id": "shaman.spirits.22",
       "classId": "shaman",
       "name": "Духи · Начало",
-      "description": "Усиливает направление «Духи».",
+      "description": "Урон +1%.",
       "branch": "spirits",
       "x": -2590.2,
       "y": -581.4,
@@ -8946,8 +8909,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.spirits.21"
@@ -8957,8 +8919,8 @@
     {
       "id": "shaman.spirits.23",
       "classId": "shaman",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Гнев предков",
+      "description": "Правило: когда твоё ОЗ ниже 50%, урон +40%. Урон +5,3%.",
       "branch": "spirits",
       "x": -2532.6,
       "y": -739.8,
@@ -8966,8 +8928,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "healPercent": 0.01
+        "damagePercent": 0.053,
+        "ruleLowHpDamagePercent": 0.4
       },
       "connections": [
         "shaman.spirits.22"
@@ -8977,8 +8939,8 @@
     {
       "id": "shaman.gods.01",
       "classId": "shaman",
-      "name": "Тёмные боги · Начало",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Знак богов",
+      "description": "Урон +1%.",
       "branch": "dark_gods",
       "x": 930.6,
       "y": -106.2,
@@ -8996,8 +8958,8 @@
     {
       "id": "shaman.gods.02",
       "classId": "shaman",
-      "name": "Проклятие богов",
-      "description": "«Шёпот древних» накладывает +1 уязвимость за ранг.",
+      "name": "Тень жертвы",
+      "description": "Урон +1,3%. Карты ветви «Начало» делают цель уязвимой.",
       "branch": "dark_gods",
       "x": 988.2,
       "y": -149.4,
@@ -9005,7 +8967,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardVulnerable_shaman_dark_gods_edge": 1
       },
       "connections": [
@@ -9016,8 +8978,8 @@
     {
       "id": "shaman.gods.03",
       "classId": "shaman",
-      "name": "Тёмные боги · Практика",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Тёмное знамение",
+      "description": "Урон +1,6%.",
       "branch": "dark_gods",
       "x": 1038.6,
       "y": -199.8,
@@ -9035,8 +8997,8 @@
     {
       "id": "shaman.gods.04",
       "classId": "shaman",
-      "name": "Шёпот слабости",
-      "description": "«Шёпот древних» накладывает +1 слабость за ранг.",
+      "name": "Шёпот проклятия",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают слабость.",
       "branch": "dark_gods",
       "x": 1096.2,
       "y": -243,
@@ -9055,8 +9017,8 @@
     {
       "id": "shaman.gods.05",
       "classId": "shaman",
-      "name": "Тёмные боги · Порыв",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Мрачный порыв",
+      "description": "Урон +1,3%.",
       "branch": "dark_gods",
       "x": 1161,
       "y": -286.2,
@@ -9064,7 +9026,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.gods.04"
@@ -9074,8 +9036,8 @@
     {
       "id": "shaman.gods.06",
       "classId": "shaman",
-      "name": "Тёмные боги · Фокус",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Фокус",
+      "description": "Урон +1,6%.",
       "branch": "dark_gods",
       "x": 1225.8,
       "y": -329.4,
@@ -9093,8 +9055,8 @@
     {
       "id": "shaman.gods.07",
       "classId": "shaman",
-      "name": "Жертва силы",
-      "description": "«Жертва во имя бога» наносит ещё 2% урона за ранг.",
+      "name": "Алтарь",
+      "description": "Урон +1%. Карты ветви «Мастерство» наносят +2% урона.",
       "branch": "dark_gods",
       "x": 1297.8,
       "y": -365.4,
@@ -9113,8 +9075,8 @@
     {
       "id": "shaman.gods.08",
       "classId": "shaman",
-      "name": "Тёмные боги · Начало",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Тёмный ритуал",
+      "description": "Урон +1,3%.",
       "branch": "dark_gods",
       "x": 1362.6,
       "y": -394.2,
@@ -9122,7 +9084,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.gods.07"
@@ -9132,8 +9094,8 @@
     {
       "id": "shaman.gods.09",
       "classId": "shaman",
-      "name": "Жертва во имя бога",
-      "description": "«Жертва во имя бога» накладывает +1 уязвимость за ранг.",
+      "name": "Печать уязвимости",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» делают цель уязвимой.",
       "branch": "dark_gods",
       "x": 750.6,
       "y": -1215,
@@ -9152,8 +9114,8 @@
     {
       "id": "shaman.gods.10",
       "classId": "shaman",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Шёпот богов",
+      "description": "Правило: каждая третья карта за ход наносит на 35% больше урона. Урон +5%.",
       "branch": "dark_gods",
       "x": 858.6,
       "y": -1279.8,
@@ -9161,7 +9123,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 30,
       "effect": {
-        "damagePercent": 0.05
+        "damagePercent": 0.05,
+        "ruleEveryThirdBonusPercent": 0.35
       },
       "connections": [
         "shaman.gods.09"
@@ -9171,8 +9134,8 @@
     {
       "id": "shaman.gods.11",
       "classId": "shaman",
-      "name": "Тёмные боги · Мастерство",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Мастерство",
+      "description": "Урон +1,3%.",
       "branch": "dark_gods",
       "x": 966.6,
       "y": -1323,
@@ -9180,7 +9143,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.gods.10",
@@ -9191,8 +9154,8 @@
     {
       "id": "shaman.gods.12",
       "classId": "shaman",
-      "name": "Глас уязвимости",
-      "description": "«Глас бездны» накладывает +1 уязвимость за ранг.",
+      "name": "Сердце тьмы богов",
+      "description": "Урон +1,6%. Карты ветви «Основа» делают цель уязвимой.",
       "branch": "dark_gods",
       "x": 1074.6,
       "y": -1380.6,
@@ -9211,8 +9174,8 @@
     {
       "id": "shaman.gods.13",
       "classId": "shaman",
-      "name": "Тёмные боги · Фокус",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Мрачный шаг",
+      "description": "Урон +1%.",
       "branch": "dark_gods",
       "x": 1182.6,
       "y": -1423.8,
@@ -9230,8 +9193,8 @@
     {
       "id": "shaman.gods.14",
       "classId": "shaman",
-      "name": "Глас бездны",
-      "description": "«Глас бездны» накладывает +1 слабость за ранг.",
+      "name": "Проклятый удар",
+      "description": "Урон +1,3%. Карты ветви «Основа» накладывают слабость.",
       "branch": "dark_gods",
       "x": 1297.8,
       "y": -1452.6,
@@ -9239,7 +9202,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
+        "damagePercent": 0.013,
         "cardWeak_shaman_dark_gods_core": 1
       },
       "connections": [
@@ -9250,8 +9213,8 @@
     {
       "id": "shaman.gods.15",
       "classId": "shaman",
-      "name": "Тёмные боги · Начало",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Начало",
+      "description": "Урон +1,6%.",
       "branch": "dark_gods",
       "x": 1420.2,
       "y": -1488.6,
@@ -9269,8 +9232,8 @@
     {
       "id": "shaman.gods.16",
       "classId": "shaman",
-      "name": "Тёмные боги · Отточенность",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Тёмный отблеск",
+      "description": "Урон +1%.",
       "branch": "dark_gods",
       "x": 1549.8,
       "y": -1517.4,
@@ -9288,8 +9251,8 @@
     {
       "id": "shaman.gods.17",
       "classId": "shaman",
-      "name": "Обряд разрушения",
-      "description": "«Жертвенный обряд» наносит ещё 2% урона за ранг.",
+      "name": "Кара богов",
+      "description": "Урон +1,3%. Карты «Поддержки» делают цель уязвимой.",
       "branch": "dark_gods",
       "x": 577.8,
       "y": -2338.2,
@@ -9297,8 +9260,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "cardDamagePercent_shaman_dark_gods_utility": 0.02
+        "damagePercent": 0.013,
+        "cardVulnerable_shaman_dark_gods_utility": 1
       },
       "connections": [
         "shaman.gods.16"
@@ -9308,8 +9271,8 @@
     {
       "id": "shaman.gods.18",
       "classId": "shaman",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Пожирание душ",
+      "description": "Правило: за каждого врага, убитого картой, тянешь карту. Урон +5,6%.",
       "branch": "dark_gods",
       "x": 729,
       "y": -2403,
@@ -9317,7 +9280,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056
+        "damagePercent": 0.056,
+        "ruleKillDraw": 1
       },
       "connections": [
         "shaman.gods.17"
@@ -9327,8 +9291,8 @@
     {
       "id": "shaman.gods.19",
       "classId": "shaman",
-      "name": "Жертвенный обряд",
-      "description": "«Жертвенный обряд» наносит на 4% больше урона за ранг.",
+      "name": "Чёрный подарок",
+      "description": "Урон +1%. Карты «Поддержки» дают ярость.",
       "branch": "dark_gods",
       "x": 887.4,
       "y": -2460.6,
@@ -9337,7 +9301,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "cardDamagePercent_shaman_dark_gods_utility": 0.04
+        "cardFury_shaman_dark_gods_utility": 1
       },
       "connections": [
         "shaman.gods.18",
@@ -9348,8 +9312,8 @@
     {
       "id": "shaman.gods.20",
       "classId": "shaman",
-      "name": "Тёмные боги · Фокус",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Фокус",
+      "description": "Урон +1,3%.",
       "branch": "dark_gods",
       "x": 1038.6,
       "y": -2511,
@@ -9357,7 +9321,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.gods.19"
@@ -9367,8 +9331,8 @@
     {
       "id": "shaman.gods.21",
       "classId": "shaman",
-      "name": "Тёмные боги · Совершенство",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Совершенство",
+      "description": "Урон +1,6%.",
       "branch": "dark_gods",
       "x": 1211.4,
       "y": -2554.2,
@@ -9386,8 +9350,8 @@
     {
       "id": "shaman.gods.22",
       "classId": "shaman",
-      "name": "Тёмные боги · Начало",
-      "description": "Усиливает направление «Тёмные боги».",
+      "name": "Боги · Начало",
+      "description": "Урон +1%.",
       "branch": "dark_gods",
       "x": 1377,
       "y": -2590.2,
@@ -9405,8 +9369,8 @@
     {
       "id": "shaman.gods.23",
       "classId": "shaman",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Тёмное пророчество",
+      "description": "Правило: когда отравленный враг умирает, половина его яда переходит на соседа. Урон +5,3%.",
       "branch": "dark_gods",
       "x": 1549.8,
       "y": -2619,
@@ -9414,7 +9378,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005
+        "damagePercent": 0.053,
+        "rulePoisonContagionPercent": 0.5
       },
       "connections": [
         "shaman.gods.22"
@@ -9424,8 +9389,8 @@
     {
       "id": "shaman.nature.01",
       "classId": "shaman",
-      "name": "Природа · Начало",
-      "description": "Усиливает направление «Природа».",
+      "name": "Росток",
+      "description": "Урон +1%.",
       "branch": "nature",
       "x": 2176.2,
       "y": 455.4,
@@ -9433,8 +9398,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.heart"
@@ -9444,8 +9408,8 @@
     {
       "id": "shaman.nature.02",
       "classId": "shaman",
-      "name": "Корни сковывают",
-      "description": "«Корни-ловушки» накладывают +1 слабость за ранг.",
+      "name": "Колючий побег",
+      "description": "Урон +1,3%. Карты ветви «Начало» наносят +2% урона.",
       "branch": "nature",
       "x": 2241,
       "y": 491.4,
@@ -9453,9 +9417,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
-        "cardWeak_shaman_nature_edge": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_shaman_nature_edge": 0.02
       },
       "connections": [
         "shaman.nature.01"
@@ -9465,8 +9428,8 @@
     {
       "id": "shaman.nature.03",
       "classId": "shaman",
-      "name": "Природа · Практика",
-      "description": "Усиливает направление «Природа».",
+      "name": "Живая сила",
+      "description": "Урон +1,6%.",
       "branch": "nature",
       "x": 2305.8,
       "y": 520.2,
@@ -9474,8 +9437,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.nature.02"
@@ -9485,8 +9447,8 @@
     {
       "id": "shaman.nature.04",
       "classId": "shaman",
-      "name": "Ядовитые корни",
-      "description": "«Корни-ловушки» накладывают +1 яд за ранг.",
+      "name": "Ядовитый шип",
+      "description": "Урон +1%. Карты ветви «Начало» накладывают слабость.",
       "branch": "nature",
       "x": 2370.6,
       "y": 556.2,
@@ -9495,8 +9457,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
-        "cardPoison_shaman_nature_edge": 1
+        "cardWeak_shaman_nature_edge": 1
       },
       "connections": [
         "shaman.nature.03"
@@ -9506,8 +9467,8 @@
     {
       "id": "shaman.nature.05",
       "classId": "shaman",
-      "name": "Природа · Порыв",
-      "description": "Усиливает направление «Природа».",
+      "name": "Лесной порыв",
+      "description": "Урон +1,3%.",
       "branch": "nature",
       "x": 2435.4,
       "y": 599.4,
@@ -9515,8 +9476,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.nature.04"
@@ -9527,7 +9487,7 @@
       "id": "shaman.nature.06",
       "classId": "shaman",
       "name": "Природа · Фокус",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1,6%.",
       "branch": "nature",
       "x": 2500.2,
       "y": 642.6,
@@ -9535,8 +9495,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.nature.05"
@@ -9546,8 +9505,8 @@
     {
       "id": "shaman.nature.07",
       "classId": "shaman",
-      "name": "Природная защита",
-      "description": "«Живительный тотем» даёт ещё 1 броню за ранг.",
+      "name": "Древесная кора",
+      "description": "Урон +1%. Карты ветви «Мастерство» дают блок.",
       "branch": "nature",
       "x": 2565,
       "y": 693,
@@ -9556,7 +9515,6 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
         "cardBlock_shaman_nature_mastery": 1
       },
       "connections": [
@@ -9567,8 +9525,8 @@
     {
       "id": "shaman.nature.08",
       "classId": "shaman",
-      "name": "Природа · Начало",
-      "description": "Усиливает направление «Природа».",
+      "name": "Тихий лес",
+      "description": "Урон +1,3%.",
       "branch": "nature",
       "x": 2629.8,
       "y": 750.6,
@@ -9576,8 +9534,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.nature.07"
@@ -9587,8 +9544,8 @@
     {
       "id": "shaman.nature.09",
       "classId": "shaman",
-      "name": "Живительный тотем",
-      "description": "«Живительный тотем» лечит ещё на 2 за ранг.",
+      "name": "Целебный корень",
+      "description": "Урон +1,6%. Карты ветви «Мастерство» лечат.",
       "branch": "nature",
       "x": 3133.8,
       "y": -149.4,
@@ -9597,8 +9554,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "healPercent": 0.01,
-        "cardHeal_shaman_nature_mastery": 2
+        "cardHeal_shaman_nature_mastery": 1
       },
       "connections": [
         "shaman.nature.08"
@@ -9608,8 +9564,8 @@
     {
       "id": "shaman.nature.10",
       "classId": "shaman",
-      "name": "Мастерство",
-      "description": "Ключевой талант направления.",
+      "name": "Корни-ловушки",
+      "description": "Правило: яд не спадает в конце хода врага. Урон +5%.",
       "branch": "nature",
       "x": 3220.2,
       "y": -70.2,
@@ -9618,7 +9574,7 @@
       "requiredBranchPoints": 30,
       "effect": {
         "damagePercent": 0.05,
-        "healPercent": 0.01
+        "rulePoisonLinger": 1
       },
       "connections": [
         "shaman.nature.09"
@@ -9629,7 +9585,7 @@
       "id": "shaman.nature.11",
       "classId": "shaman",
       "name": "Природа · Мастерство",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1,3%.",
       "branch": "nature",
       "x": 3321,
       "y": 1.8,
@@ -9637,8 +9593,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.nature.10",
@@ -9649,8 +9604,8 @@
     {
       "id": "shaman.nature.12",
       "classId": "shaman",
-      "name": "Ядовитый шип",
-      "description": "«Ядовитые корни» наносят ещё 2% урона за ранг.",
+      "name": "Сердце леса",
+      "description": "Урон +1,6%. Карты ветви «Основа» накладывают яд.",
       "branch": "nature",
       "x": 3407.4,
       "y": 81,
@@ -9659,8 +9614,7 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.016,
-        "healPercent": 0.01,
-        "cardDamagePercent_shaman_nature_core": 0.02
+        "cardPoison_shaman_nature_core": 1
       },
       "connections": [
         "shaman.nature.11"
@@ -9670,8 +9624,8 @@
     {
       "id": "shaman.nature.13",
       "classId": "shaman",
-      "name": "Природа · Фокус",
-      "description": "Усиливает направление «Природа».",
+      "name": "Лесной шаг",
+      "description": "Урон +1%.",
       "branch": "nature",
       "x": 3493.8,
       "y": 167.4,
@@ -9679,8 +9633,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.nature.12"
@@ -9690,8 +9643,8 @@
     {
       "id": "shaman.nature.14",
       "classId": "shaman",
-      "name": "Корни отравы",
-      "description": "«Ядовитые корни» накладывают +1 яд за ранг.",
+      "name": "Корень удара",
+      "description": "Урон +1,3%. Карты ветви «Основа» наносят +4% урона.",
       "branch": "nature",
       "x": 3565.8,
       "y": 261,
@@ -9699,9 +9652,8 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
-        "cardPoison_shaman_nature_core": 1
+        "damagePercent": 0.013,
+        "cardDamagePercent_shaman_nature_core": 0.04
       },
       "connections": [
         "shaman.nature.13"
@@ -9712,7 +9664,7 @@
       "id": "shaman.nature.15",
       "classId": "shaman",
       "name": "Природа · Начало",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1,6%.",
       "branch": "nature",
       "x": 3645,
       "y": 361.8,
@@ -9720,8 +9672,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.nature.14"
@@ -9731,8 +9682,8 @@
     {
       "id": "shaman.nature.16",
       "classId": "shaman",
-      "name": "Природа · Отточенность",
-      "description": "Усиливает направление «Природа».",
+      "name": "Густая листва",
+      "description": "Урон +1%.",
       "branch": "nature",
       "x": 3717,
       "y": 469.8,
@@ -9740,8 +9691,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.nature.15"
@@ -9751,8 +9701,8 @@
     {
       "id": "shaman.nature.17",
       "classId": "shaman",
-      "name": "Тотем отравления",
-      "description": "«Живой тотем» накладывает +1 яд за ранг.",
+      "name": "Лоза",
+      "description": "Урон +1,3%. Карты «Поддержки» накладывают яд.",
       "branch": "nature",
       "x": 4098.6,
       "y": -754.2,
@@ -9760,8 +9710,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01,
+        "damagePercent": 0.013,
         "cardPoison_shaman_nature_utility": 1
       },
       "connections": [
@@ -9772,8 +9721,8 @@
     {
       "id": "shaman.nature.18",
       "classId": "shaman",
-      "name": "Глубокое понимание",
-      "description": "Ключевой талант направления.",
+      "name": "Живой щит",
+      "description": "Правило: каждая сыгранная карта даёт 1 блок. Урон +1,6%.",
       "branch": "nature",
       "x": 4213.8,
       "y": -631.8,
@@ -9781,8 +9730,8 @@
       "maxRank": 1,
       "requiredBranchPoints": 60,
       "effect": {
-        "damagePercent": 0.056,
-        "healPercent": 0.01
+        "damagePercent": 0.016,
+        "ruleCardBlockFlat": 1
       },
       "connections": [
         "shaman.nature.17"
@@ -9792,8 +9741,8 @@
     {
       "id": "shaman.nature.19",
       "classId": "shaman",
-      "name": "Живой тотем",
-      "description": "«Живой тотем» лечит ещё на 1 за ранг.",
+      "name": "Питательный сок",
+      "description": "Урон +1%. Карты «Поддержки» лечат.",
       "branch": "nature",
       "x": 4321.8,
       "y": -516.6,
@@ -9802,7 +9751,6 @@
       "requiredBranchPoints": 0,
       "effect": {
         "damagePercent": 0.01,
-        "healPercent": 0.01,
         "cardHeal_shaman_nature_utility": 1
       },
       "connections": [
@@ -9815,7 +9763,7 @@
       "id": "shaman.nature.20",
       "classId": "shaman",
       "name": "Природа · Фокус",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1,3%.",
       "branch": "nature",
       "x": 4429.8,
       "y": -387,
@@ -9823,8 +9771,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.013000000000000001,
-        "healPercent": 0.01
+        "damagePercent": 0.013
       },
       "connections": [
         "shaman.nature.19"
@@ -9835,7 +9782,7 @@
       "id": "shaman.nature.21",
       "classId": "shaman",
       "name": "Природа · Совершенство",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1,6%.",
       "branch": "nature",
       "x": 4537.8,
       "y": -257.4,
@@ -9843,8 +9790,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.016,
-        "healPercent": 0.01
+        "damagePercent": 0.016
       },
       "connections": [
         "shaman.nature.20"
@@ -9855,7 +9801,7 @@
       "id": "shaman.nature.22",
       "classId": "shaman",
       "name": "Природа · Начало",
-      "description": "Усиливает направление «Природа».",
+      "description": "Урон +1%.",
       "branch": "nature",
       "x": 4638.6,
       "y": -113.4,
@@ -9863,8 +9809,7 @@
       "maxRank": 3,
       "requiredBranchPoints": 0,
       "effect": {
-        "damagePercent": 0.01,
-        "healPercent": 0.01
+        "damagePercent": 0.01
       },
       "connections": [
         "shaman.nature.21"
@@ -9874,8 +9819,8 @@
     {
       "id": "shaman.nature.23",
       "classId": "shaman",
-      "name": "Вершина пути",
-      "description": "Ключевой талант направления.",
+      "name": "Древо жизни",
+      "description": "Правило: каждая сыгранная карта лечит 1,5% макс. ОЗ. Зелья лечат на 25% сильнее. Урон +5,3%.",
       "branch": "nature",
       "x": 4732.2,
       "y": 37.8,
@@ -9883,8 +9828,9 @@
       "maxRank": 1,
       "requiredBranchPoints": 90,
       "effect": {
-        "damagePercent": 0.053000000000000005,
-        "healPercent": 0.01
+        "damagePercent": 0.053,
+        "ruleCardHealPercent": 0.015,
+        "potionHealingMultiplier": 0.25
       },
       "connections": [
         "shaman.nature.22"
