@@ -86,3 +86,22 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art{
 html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-vignette{
   background:linear-gradient(180deg,transparent 55%,rgba(8,10,12,.55)) !important;
 }
+
+/* Stone ring for roster cards (stretches along the edges, keeps the corner ornaments). */
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
+  border:0 !important;
+  border-image:url("assets/ui/hero-select/stone_frame_mid_a.png") 60 stretch !important;
+  border-image-width:18px !important;
+  background:none !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot.is-selected{
+  border-image:url("assets/ui/hero-select/stone_frame_mid_b.png") 60 stretch !important;
+  border-image-width:18px !important;
+}
+
+/* Keep the kicker and name clear of the stone ring. */
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{
+  padding-left:16px !important;
+  padding-right:16px !important;
+  padding-top:36px !important;
+}
