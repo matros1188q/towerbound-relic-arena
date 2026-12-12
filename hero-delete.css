@@ -14,3 +14,10 @@
 #tbRpg .tb-delete-hero-cancel{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit}
 #tbRpg .tb-delete-hero-confirm{border:1px solid #ff596b;background:#ff596b;color:#fff}
 #tbRpg .tb-delete-hero-confirm:disabled{opacity:.4;cursor:not-allowed}
+
+/* Character select: keep button and roster labels horizontal (they were stacking letter by letter in narrow flex boxes) and let hero names wrap instead of truncating. */
+#tbRpg .tb-delete-hero-open{white-space:nowrap!important;writing-mode:horizontal-tb!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;letter-spacing:.06em!important}
+#tbRpg .tb-hero-roster-actions>small{white-space:nowrap!important;writing-mode:horizontal-tb!important}
+#tbRpg .tb-hero-roster-heading>div{min-width:0!important}
+#tbRpg .tb-hero-roster-heading>div>span{white-space:nowrap!important;writing-mode:horizontal-tb!important;display:block!important}
+#tbRpg .tb-hero-slot-copy b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}

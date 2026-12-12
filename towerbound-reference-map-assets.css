@@ -36,9 +36,9 @@
 .tb-expedition-ribbon{position:relative!important;width:min(100%,310px)!important;aspect-ratio:402/60!important;margin:0 auto 1px!important}
 .tb-expedition-ribbon>img{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important}
 .tb-expedition-ribbon>span{
-  position:absolute!important;left:17%!important;right:17%!important;top:19%!important;bottom:19%!important;
+  position:absolute!important;left:12%!important;right:12%!important;top:17%!important;bottom:17%!important;overflow:hidden!important;
   display:grid!important;place-items:center!important;padding:0 2px!important;
-  color:#f7e4b6!important;background:linear-gradient(90deg,rgba(13,15,16,.97),rgba(22,19,15,.96),rgba(13,15,16,.97))!important;
+  color:#f7e4b6!important;background:#0f1514!important;
   font:800 clamp(8px,2.05vw,11px)/1 Cinzel,Georgia,serif!important;letter-spacing:.13em!important;white-space:nowrap!important;
   text-shadow:0 1px 3px #000!important;
 }
