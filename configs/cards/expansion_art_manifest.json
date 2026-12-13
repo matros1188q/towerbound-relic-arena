@@ -23,7 +23,7 @@
       "image": "./assets/cards/bleed_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "7978636252527a1cf14550c70ed4b80c3fc01ced932957417d0aa89162147272"
+      "sha256": "56e14ca0ee310eb921591cf40e4a2a04834b497764020bdf1bf21ed5c568602b"
     },
     {
       "id": "bleed_x_atk2",
@@ -37,7 +37,7 @@
       "image": "./assets/cards/bleed_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "f40c769dd7849aeae34c6e0c613291889eccd86036131f6487d3bf417af28a3d"
+      "sha256": "539b58ce0f3101809ccc9fa1ba0436c6f44694a887894d8f22900c2af0b85d57"
     },
     {
       "id": "bleed_x_cheap",
@@ -51,7 +51,7 @@
       "image": "./assets/cards/bleed_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "3e41781f66d919dca3a77a3839150d9e422fb0ee3b6053c2c5b1010c1e8a3289"
+      "sha256": "ca41edf1cc7f12b832ec216d32d474465d65fb72633103c1ee5fa62774f21803"
     },
     {
       "id": "bleed_x_apply",
@@ -65,7 +65,7 @@
       "image": "./assets/cards/bleed_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "d215d2fde4206c1ae42c462165d0c5344774b27af0b0b72603e87983b571856b"
+      "sha256": "6d3dfbbe74520140b1ce89e7f53dd3406a051da0762b88911b97621849fc119c"
     },
     {
       "id": "bleed_x_aoe",
@@ -79,7 +79,7 @@
       "image": "./assets/cards/bleed_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "2632a5aef6a6cd732309646317225b3cf9aaedb563667e78efde34e8cd68e6dc"
+      "sha256": "c88368ea18b3533727ca0c7e36e97fe10f76a60787bae4c190a881977fffd1a0"
     },
     {
       "id": "bleed_x_heavy",
@@ -93,7 +93,7 @@
       "image": "./assets/cards/bleed_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "2addc2c356ad72f3045eef1bb3b58b403a4131db5bd83c12de30211fb60df30d"
+      "sha256": "0e627f32c7135a12a65bda64bb339f91a8b25066fafe1ece6fb4e037012ee93b"
     },
     {
       "id": "bleed_x_vuln",
@@ -107,7 +107,7 @@
       "image": "./assets/cards/bleed_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "274e5d447ca53c3d575708a8697619496da89812fc6a36be1e207164ab2f783d"
+      "sha256": "2760ab4c4e37bcafb45830c1dd3e379f456d1780b2b0f91d8831801529861a4b"
     },
     {
       "id": "bleed_x_scaler",
@@ -121,7 +121,7 @@
       "image": "./assets/cards/bleed_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "230f62466b89847849971d229558b67c0eca46118aecc10a84178730c9012e8a"
+      "sha256": "ad44c8624663341abb04e775812ea4f37cbf4de4707bb67bc162ba435e7cb3d4"
     },
     {
       "id": "bleed_x_armed",
@@ -135,7 +135,7 @@
       "image": "./assets/cards/bleed_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "d46134f9e04bfa06540837755373146c1e1fbabfc7b227f9669a17983a60e275"
+      "sha256": "ff8df16e3a2a0ac955289e329d9d17ff44854805124ec88baff17a6ff6397dcc"
     },
     {
       "id": "bleed_x_multi",
@@ -149,7 +149,7 @@
       "image": "./assets/cards/bleed_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "c0760fef9fc78b6a24d0b23558f9498414420ddc406ce7a9134336740ef3a6ba"
+      "sha256": "d941c839b8ee3e6225750198629e2a24a252933aede859bccc607f99ce255141"
     },
     {
       "id": "bleed_x_finish",
@@ -163,7 +163,7 @@
       "image": "./assets/cards/bleed_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "a3b71a7635ba3f58f7af064f1f99d97810e7fed3222b7509c2b8c73a64d4dda3"
+      "sha256": "8c7892154bdbba78af9fd6f1922368ed85afdf2fac0d066406b6fbbfecd5587e"
     },
     {
       "id": "bleed_x_xcost",
@@ -177,7 +177,7 @@
       "image": "./assets/cards/bleed_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "58e2ef7b9b005dd002c5fe296d581d7a7c3d1f7c132e29a27913857783469720"
+      "sha256": "128440efc4e2787baa75b66ebbd0abd54fb140dc400769ae42121996ff3e5af3"
     },
     {
       "id": "bleed_x_bigaoe",
@@ -191,7 +191,7 @@
       "image": "./assets/cards/bleed_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "1ad845b4c8417d4c9f807970f0cdbd687152aa92f5ac4d2f1d00b310ef48c59c"
+      "sha256": "b39ba17c49c44a8c3f46997be6f8763a4538413174b5fee0bf579c00a8cf52a4"
     },
     {
       "id": "bleed_x_block1",
@@ -205,7 +205,7 @@
       "image": "./assets/cards/bleed_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "228c923f3bb1b80c3047e2cd4b08ee79e1271f45061c6e621b5a47920f8c548f"
+      "sha256": "b6af0bb41178af9a28f921b6d7f2f16281dd298606d7ba46af3449a1c70314f7"
     },
     {
       "id": "bleed_x_blockdraw",
@@ -219,7 +219,7 @@
       "image": "./assets/cards/bleed_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "6535abba5657859f5ff2498f18c318a9593eb8674666e44d22a0a2b73d65c80a"
+      "sha256": "c495f39372b308c2be54309ed77b7f407f535175f71a280aca8144e3d2e9c526"
     },
     {
       "id": "bleed_x_heal",
@@ -233,7 +233,7 @@
       "image": "./assets/cards/bleed_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "973141d0f8c12ce8269d49b0632a95c7cbae2040ec16c046d9b237edc18ef6ed"
+      "sha256": "0c70503ff42a6e74a1c1ff0bc07b3dafbb33ab1a545bd766422a677ae694523d"
     },
     {
       "id": "bleed_x_retain",
@@ -247,7 +247,7 @@
       "image": "./assets/cards/bleed_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "04bd0cb085a52f24d9b342ccdf5f9001536e0cb5f20a0375d0e0501167fce470"
+      "sha256": "8efcbe6a1683c7d127aa66cfb3569dc260e41b706638714497ff7db6740b32a9"
     },
     {
       "id": "bleed_x_weaken",
@@ -261,7 +261,7 @@
       "image": "./assets/cards/bleed_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "17638df30f8f588a2864428b6c0e4bbf38d05989abe1316b09289686eda70821"
+      "sha256": "a2ff61c4b0c51dee15202e89e94a89c2a662109d508018f132f071414ecb8fa7"
     },
     {
       "id": "bleed_x_draw",
@@ -275,7 +275,7 @@
       "image": "./assets/cards/bleed_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "88af45f9157144835105480866f22afbfc08090a08ad247203e49905322d5f94"
+      "sha256": "36d2156e637881c2af86ad3857740bd0a786071e4fd86c803bdcf3df313ad14d"
     },
     {
       "id": "bleed_x_energy",
@@ -289,7 +289,7 @@
       "image": "./assets/cards/bleed_x_energy.png",
       "width": 128,
       "height": 192,
-      "sha256": "0f1685878fb7d2b8c91128cbf1df49127253ddc981ab606d70b183276fb017d6"
+      "sha256": "2f08e58585f0d57392462461845e2faa16edb68a90d98fde03f89fc94852eb25"
     },
     {
       "id": "bleed_x_strength",
@@ -303,7 +303,7 @@
       "image": "./assets/cards/bleed_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "1a0bc1db15dcc4dc12e99e713fc1751cfe79b0eaa0aac90fcc6e390bd5dcaab3"
+      "sha256": "d992e3afa26f670916363a2acc4e49454525ef80c5e8da240aafdaf06e07ab7d"
     },
     {
       "id": "bleed_x_dexterity",
@@ -317,7 +317,7 @@
       "image": "./assets/cards/bleed_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "29adf16c0b1d214e2e72d38f668a8c33ffcc8f3e66e9774784cbf6185ea34323"
+      "sha256": "8196d139a934978c3fc454c0a48a662c619eaaac25340d20d003e2b6f26e995e"
     },
     {
       "id": "poison_x_atk1",
@@ -639,7 +639,7 @@
       "image": "./assets/cards/execution_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "d4e59a80c2a54a8d34d406a63c596f74fce1953d4b89ae200ecc2191bd223bb6"
+      "sha256": "e1101df82b6556803fc0c36c352a6447001a10bbb2dbd0376785429a5aecd8d9"
     },
     {
       "id": "execution_x_atk2",
@@ -653,7 +653,7 @@
       "image": "./assets/cards/execution_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "03f34437c88c67cb3d18fe7ff0602a1dcfbbca5ada3387073b54d057c0843bf9"
+      "sha256": "f7974e2226ae8b05a9723d125943a494d94eccd949fce119809950b37deec860"
     },
     {
       "id": "execution_x_cheap",
@@ -667,7 +667,7 @@
       "image": "./assets/cards/execution_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "429518b747ccfcfc5d37400c9e14c8019b8bd51a2db6869edbf0a1abe75b13f1"
+      "sha256": "57c7dc6ae455ca9a1d826144b7efd0a7b6fc295115707845e19d5ab78f24dda5"
     },
     {
       "id": "execution_x_apply",
@@ -681,7 +681,7 @@
       "image": "./assets/cards/execution_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "4423c5458b051af7c449150bde1b03b741475d6adf539b8c3b8ee0922ac8bef8"
+      "sha256": "055d1e5246ea11874561d84c162e2aec12587aa8b10a545cfcdaffb454e295a7"
     },
     {
       "id": "execution_x_aoe",
@@ -695,7 +695,7 @@
       "image": "./assets/cards/execution_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "19c2e7f0020a8c5fbe72c328a596766ea8a9adc76dcaddb3aac2173fafb66e57"
+      "sha256": "584b0c405ff3f48780509ac0287c0f5175cf8ae0ef6c40593852cdebf9d6616e"
     },
     {
       "id": "execution_x_heavy",
@@ -709,7 +709,7 @@
       "image": "./assets/cards/execution_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "5efb00f139092f5e565832905847da041585d02a5b86e7ba61426b32b5f3c1f6"
+      "sha256": "1caa318d3e5c9788ff6451a95def2f071e189a8ac53eb2e59d94795ef3d02ab1"
     },
     {
       "id": "execution_x_vuln",
@@ -723,7 +723,7 @@
       "image": "./assets/cards/execution_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "c9b89dcd60f26fb8466efb0aeb7df7a26935b009c8ae6448840dbc7269359518"
+      "sha256": "a787cfdc71ae6dabe00faf3046c3108c92c484be5f09f4020f884d4253bcb579"
     },
     {
       "id": "execution_x_scaler",
@@ -737,7 +737,7 @@
       "image": "./assets/cards/execution_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "6bd179eac5b23efa804571318cce2f8ea0927af8fe5f1a93854ccdef65340b57"
+      "sha256": "ac69c1bb816e302fab527044de7c8fa5f2db39d4aaf15b7c1180b82e721b95f4"
     },
     {
       "id": "execution_x_armed",
@@ -751,7 +751,7 @@
       "image": "./assets/cards/execution_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "19c528f411fb29f3dceb099daeca2c899f3da5d4520626948ebde9c5229e5005"
+      "sha256": "5ebbab93b47e67c00d22696449693da501a183f0abb90e82992c9d9817015bee"
     },
     {
       "id": "execution_x_multi",
@@ -765,7 +765,7 @@
       "image": "./assets/cards/execution_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "630c89e1a1c1028b655cc09d79dcf665ee6f1f16788852779a19c4a4d2091e7d"
+      "sha256": "5967ea7a0e563f8d0d8d96080ad603e2c1dcfe3fc37e556a0a9065e01bf32e11"
     },
     {
       "id": "execution_x_finish",
@@ -779,7 +779,7 @@
       "image": "./assets/cards/execution_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "83a20ad4c7863af51ff5aaeb48abe04898bffb12b362bcf6a3adb590601b5d7f"
+      "sha256": "c117b097d05e1deede3add31edbed7351df70cdadb288b39a91ca74eb103342b"
     },
     {
       "id": "execution_x_xcost",
@@ -793,7 +793,7 @@
       "image": "./assets/cards/execution_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "2854b07ab4116be9c4ab987fb0df5b78995ac205d0171f06e49337837009c087"
+      "sha256": "ea40ce0b6e4dec1b213c6eebe6dfc339b6e2c4e1bb8628872532bfe690831d37"
     },
     {
       "id": "execution_x_bigaoe",
@@ -807,7 +807,7 @@
       "image": "./assets/cards/execution_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "aec3afcbc4b417e953daa212fb994c414355a9b0f4cfe143d71dfaed142f13e0"
+      "sha256": "c7f02661165a2ef02942ccb7f9fcc1eade50f8d502782ebbbb65a460424aa935"
     },
     {
       "id": "execution_x_block1",
@@ -821,7 +821,7 @@
       "image": "./assets/cards/execution_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "cde224e029f2692b068f7e499ac1e8240e366d67a3b3a73d99ef4f0bda9f0d3b"
+      "sha256": "834c3cdadf3f2fc7ec4a7cfb5c88f6fedabab60fdd0c5a7ee33518b19134ae2e"
     },
     {
       "id": "execution_x_blockdraw",
@@ -835,7 +835,7 @@
       "image": "./assets/cards/execution_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "7a86e26f19cf36880e1ce15c141974e874416bf41d7d560cb88ab62f13a9ba25"
+      "sha256": "41349aee8383de14780fc81d2f0e952ef0f61f36833b0b5b3ca99b3385de2111"
     },
     {
       "id": "execution_x_heal",
@@ -849,7 +849,7 @@
       "image": "./assets/cards/execution_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "005758fc3c9509f51177516b509f3943fd8df7f7cfe6278f16fc76fde878c89e"
+      "sha256": "68cd37eae5813e7ce7da7cc57acdbfa7c47f5b08b77d4043f6a94b0682024a36"
     },
     {
       "id": "execution_x_retain",
@@ -863,7 +863,7 @@
       "image": "./assets/cards/execution_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "1dfdaaa0d27a2d1a16aaa3d5b7294f214401149b770ca2f1f65dac20c1ed8ada"
+      "sha256": "b98f429f003cf3b1370b9c7a5506dc43d171ece356fbcc8c9475e01e1386d760"
     },
     {
       "id": "execution_x_weaken",
@@ -877,7 +877,7 @@
       "image": "./assets/cards/execution_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "c9b01d9292ef0ad2d4cc774c6a58256dfe5cb29b4c6de4619d50154624bb7596"
+      "sha256": "1348a2af9b22b4d4a810971a08055ec5625680714eb1a00c8b8168c9160ed48b"
     },
     {
       "id": "execution_x_draw",
@@ -891,7 +891,7 @@
       "image": "./assets/cards/execution_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "e15f3f53abafc3601408e2bc8fe4191d82aee2be9085bdfc3a44d8b66e929c92"
+      "sha256": "faa8e2ad6fe8b2e4c7a644a28727ab6ef286c0b736e208169aea2e5e729a8eb7"
     },
     {
       "id": "execution_x_energy",
@@ -919,7 +919,7 @@
       "image": "./assets/cards/execution_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "8d93e1cf982207057035cc65e5f8aeef58e0b35177cfb6ded816bb81b2bd95ba"
+      "sha256": "615be1c3a02356b165461e249df80e913f1ff821aa1ce0f09783bccedad2dd30"
     },
     {
       "id": "execution_x_dexterity",
@@ -933,7 +933,7 @@
       "image": "./assets/cards/execution_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "4f55354758007b8d5aabef35098f9d6e7bbe16f60db0858ea9618f050abf2799"
+      "sha256": "e9aae3a16bee0bce21d25698b0ef0a164e3d8f8f9b2115c1c820a76e2de90fc6"
     },
     {
       "id": "exorcism_x_atk1",
