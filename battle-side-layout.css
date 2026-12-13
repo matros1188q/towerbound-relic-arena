@@ -1,0 +1,61 @@
+/* Battle layout: hero on the left, enemies on the right.
+   The main target sits in the middle of the enemy column; summoned enemies sit above and below it.
+   The enemy order is set in rpg-rework-ui.js (main target in the middle). Loaded last and most specific,
+   so it overrides the older battle layers. Everything fits the screen with no cropping. */
+
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle{
+  display:grid!important;
+  grid-template-columns:minmax(0,38%) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto!important;
+  grid-template-areas:"stage enemies" "hero hero"!important;
+  gap:6px!important;
+  align-items:stretch!important;align-content:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+
+/* hero: full figure in the left column */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-hero-stage{
+  grid-area:stage!important;position:relative!important;inset:auto!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;
+  margin:0!important;padding:0 0 4px!important;overflow:hidden!important;z-index:0!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-stage-img{
+  position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:50px!important;
+  flex:none!important;min-height:0!important;
+  width:100%!important;max-width:100%!important;height:auto!important;max-height:100%!important;
+  margin:0!important;object-fit:contain!important;object-position:center bottom!important;
+  transform:none!important;filter:drop-shadow(0 10px 12px rgba(0,0,0,.9))!important;
+}
+
+/* enemies: right column, main target in the middle, adds above and below */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-enemies-side{
+  grid-area:enemies!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;
+  left:auto!important;right:auto!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  justify-content:center!important;align-items:stretch!important;align-content:center!important;
+  grid-template-columns:none!important;grid-auto-rows:auto!important;
+  gap:4px!important;padding:2px 2px!important;margin:0!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;z-index:1!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-enemies-side>.new-enemy-item{
+  flex:1 1 0!important;min-height:0!important;max-height:none!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-enemies-side>.new-enemy-item.selected{
+  flex-grow:1.8!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-enemies-side>.new-enemy-item .new-enemy-img{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important;
+}
+
+/* bottom hero panel keeps full width under both columns */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle>.new-hero-side{
+  grid-area:hero!important;position:relative!important;min-width:0!important;z-index:1!important;
+}

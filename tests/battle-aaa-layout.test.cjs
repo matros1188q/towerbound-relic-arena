@@ -23,7 +23,7 @@ assert.ok(ui.includes('tb-slay-spire-battle'),'active battle wrapper opts into t
 assert.ok(ui.includes('tb-battle-hero-portrait')&&ui.includes('tb-battle-hero-copy')&&ui.includes('tb-battle-hero-actions'),'hero HUD retains portrait, health/resource and actions');
 assert.ok(ui.includes('new-hero-stage-img')&&ui.includes('new-hero-stage-name'),'hero artwork hook remains available without taking an arena column');
 assert.ok(ui.includes('data-action="bottom-map"')&&ui.includes('aria-label="Вернуться к карте"'),'compact map-return action remains available');
-assert.ok(ui.includes('class="new-enemies-side">')&&ui.includes('data-target="')&&ui.includes('data-battle-potion='),'enemy targeting and healing potion actions remain connected');
+assert.ok(ui.includes('class="new-enemies-side')&&ui.includes('data-target="')&&ui.includes('data-battle-potion='),'enemy targeting and healing potion actions remain connected');
 assert.ok(ui.includes('data-action="end-turn"')&&ui.includes('data-deck-viewer')&&ui.includes('id="cardHand"'),'turn ending, deck inspection and card hand remain connected');
 assert.ok(css.includes('The arena is the main event'),'enemy art is staged directly into the environment rather than boxed cards');
 assert.ok(css.includes('.tb-arena-top{display:none!important'),'decorative stage label cannot create an empty implicit grid row');

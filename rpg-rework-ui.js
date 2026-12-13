@@ -1081,7 +1081,7 @@ function beginStage(){
   const ancientSetEffects={assassin:"ПЕРВАЯ АТАКА ×2",bishop:"+8 ЗДОРОВЬЯ",dragonkin:"+14 СТАРТОВОЙ БРОНИ",destroyer:"+2 УРОНА АТАК",elemental:"+2 СИЛЫ МАГИИ",duelist:"+2 БРОНИ ЗАЩИТЫ",shaman:"+1 СЛАБОСТЬ ВСЕМ ВРАГАМ"};
   const ancientSetMarkup=ancientSetPieces>0?'<div class="tb-battle-set-mark '+(ancientSetAwakened?'is-awakened '+ancientSetTierClass:'is-gathering')+'"><span class="tb-battle-set-sigil">'+(ancientSetPieces>=4?'✦':ancientSetPieces===3?'✧':'◇')+'</span><span class="tb-battle-set-copy"><b>'+(ancientSetPieces>=4?'ПОЛНОЕ ПРОБУЖДЕНИЕ':ancientSetPieces===3?'РЕЗОНАНС · II СТУПЕНЬ':'РЕЗОНАНС · I СТУПЕНЬ')+'</b><small>'+ancientSetPieces+'/4</small><span class="tb-battle-set-progress" aria-label="'+ancientSetPieces+' из 4 реликвий">'+[1,2,3,4].map(n=>'<i class="'+(n<=ancientSetPieces?'is-lit':'')+'"></i>').join("")+'</span></span></div>':'';
   ensureLoadout(c);
-  const enemies=battle.enemies.filter(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
+  const enemies=(()=>{const alive=battle.enemies.filter(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);const main=alive.find(enemy=>(Number.isInteger(enemy.index)?enemy.index:battle.enemies.indexOf(enemy))===battle.targetIndex);if(!main)return alive;const rest=alive.filter(enemy=>enemy!==main);rest.splice(Math.floor(rest.length/2),0,main);return rest;})();
   let summonedVisualIndex=0;
   const enemyMarkup=enemies.map(target=>{
    const isSummonedMob=String(target.id||"").startsWith("boss-add-")||String(target.id||"").startsWith("tactic-add-");
