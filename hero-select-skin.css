@@ -205,3 +205,96 @@ html body #tbRpg .tb-v2 .tb-delete-hero-open{
   line-height:1.1 !important;
   white-space:normal !important;
 }
+
+/* ---- Layout v2 (phone): roster stretches down the left, hero in the middle, description pinned to the bottom.
+   No dark boxes behind the hero or the roster: figures sit directly on the arena background. */
+html body #tbRpg .tb-v2 .tb-character-select-shell.tb-character-select-shell{
+  display:grid !important;
+  grid-template-columns:118px minmax(0,1fr) !important;
+  grid-template-rows:auto minmax(0,1fr) auto !important;
+  grid-template-areas:
+    "head head"
+    "roster art"
+    "roster panel" !important;
+  column-gap:8px !important;
+  row-gap:6px !important;
+  min-height:calc(100dvh - 64px) !important;
+  align-content:space-between !important;
+}
+html body #tbRpg .tb-v2 .tb-character-select-shell > .tb-character-select-heading{ grid-area:head !important; }
+html body #tbRpg .tb-v2 .tb-character-select-shell > .tb-selected-hero{
+  display:contents !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art{
+  grid-area:art !important;
+  position:relative !important;
+  align-self:center !important;
+  min-height:0 !important;
+  height:clamp(200px,33vh,320px) !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art img{
+  position:absolute !important;
+  left:50% !important;
+  top:0 !important;
+  transform:translateX(-50%) !important;
+  height:100% !important;
+  width:auto !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  margin:0 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-panel{
+  grid-area:panel !important;
+  margin:0 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero-art .tb-selected-hero-vignette{ display:none !important; }
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art{
+  border:0 !important;
+  border-image:none !important;
+  outline:none !important;
+  box-shadow:none !important;
+  background:none !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art::before,
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art::after{ content:none !important; display:none !important; }
+
+/* Roster: one tall column, tiles share the height and widen with the column. */
+html body #tbRpg .tb-v2 .tb-hero-roster-section{
+  grid-area:roster !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  min-height:0 !important;
+  height:100% !important;
+  padding:0 !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster{
+  flex:1 1 0 !important;
+  min-height:0 !important;
+  height:auto !important;
+  width:100% !important;
+  align-items:stretch !important;
+  gap:5px !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
+  flex:1 1 0 !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:64px !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot .tb-hero-slot-art img{
+  object-position:50% 12% !important;
+}
+
+/* Delete-hero dialog is an overlay, not a grid cell. */
+html body #tbRpg .tb-v2 .tb-delete-hero-panel{
+  position:fixed !important;
+  inset:0 !important;
+  z-index:60 !important;
+  overflow:auto !important;
+}
