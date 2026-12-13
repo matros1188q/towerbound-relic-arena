@@ -204,8 +204,8 @@
     {
       "id": "root-colossus",
       "name": "Корневой исполин",
-      "filename": "image.png",
-      "relative_path": "assets/characters/enemies/image.png",
+      "filename": "root-colossus.png",
+      "relative_path": "assets/characters/enemies/root-colossus.png",
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "enemy.root-colossus",
