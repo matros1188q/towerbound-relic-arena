@@ -1130,7 +1130,7 @@ function beginStage(){
    '<div class="tb-battle-hero-copy"><div class="new-hero-name">'+esc(c.name)+'</div><div class="new-hp-bar"><div style="width:'+hpPct+'%"></div></div>'+
    '<div class="new-hero-hp-text">'+Math.ceil(c.run.playerHp)+' / '+hp+' ОЗ</div><div class="new-hero-resource-text">'+esc(classData(c).resource)+' · '+Math.round(c.resource)+' / '+Math.round(c.resourceMax)+'</div>'+hpWarningMarkup+'</div>'+
    '<div class="tb-energy-orb" aria-label="Энергия '+c.currentEnergy+' из '+c.energy+'"><span class="tb-energy-orb-value" id="energyDisplay">'+(battle.guildRaid?Number(battle.cardsPlayedThisTurn||0):c.currentEnergy+'/'+c.energy)+'</span><small>'+(battle.guildRaid?"КАРТЫ":"ЭНЕРГИЯ")+(battle.guildRaid?"":' · '+c.energy)+'</small></div><div class="tb-battle-hero-actions">'+ancientSetMarkup+'<div class="new-hero-potions"><span class="tb-potion-cooldown">'+(potionCooldown>0?'Через '+potionCooldown+' этажей':'Готово')+'</span>'+potionMarkup+'</div>'+endTurnMarkup+'</div></section>'+
-   '<div class="new-enemies-side">'+enemyMarkup+'</div></div>'+
+   '<div class="new-enemies-side'+(battle.bossAddsSummoned||(battle.enemies||[]).some(enemy=>Number(enemy?.summonsUsed)>0)?' tb-summon-arc':'')+'">'+enemyMarkup+'</div></div>'+
    '<div class="new-battle-bottom">'+
    '<div class="new-stats-row"><div class="new-energy-summary">'+classResourceMarkup(c)+'</div>'+
    '<div class="new-deck-controls"><button type="button" class="tb-deck-viewer-trigger" data-deck-viewer>▤ КОЛОДА <b id="deckViewerCount">'+collectDeckCards(c).length+'</b></button>'+
