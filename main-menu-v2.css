@@ -140,3 +140,23 @@ html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div::before{
 html body #tbRpg .tb-v2 section.tb-home-quick-actions button::before,
 html body #tbRpg .tb-v2 section.tb-home-quick-actions button::after{content:none !important;display:none !important}
 html body #tbRpg .tb-v2 section.tb-home-quick-actions button{outline:none !important;border-image:none !important}
+
+/* "Начать забег" button cut from the reference screen (text and swords are part of the art). */
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button.tb-home-start-button--new{
+  width:94% !important;
+  min-height:0 !important;
+  height:auto !important;
+  aspect-ratio:686/192 !important;
+  padding:0 !important;
+  margin:0 auto !important;
+  border:0 !important;
+  border-image:none !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/start-capsule-reference.png") center/100% 100% no-repeat !important;
+  box-shadow:none !important;
+  filter:drop-shadow(0 0 12px rgba(255,170,60,.45));
+}
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button.tb-home-start-button--new>*{
+  visibility:hidden !important;
+  font-size:0 !important;
+}
