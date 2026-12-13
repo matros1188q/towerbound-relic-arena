@@ -11,30 +11,30 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.mirror-executioner",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "ash-patriarch",
       "name": "Пепельный патриарх",
-      "filename": "image_3.png",
-      "relative_path": "assets/characters/bosses/image_3.png",
+      "filename": "ash-patriarch.png",
+      "relative_path": "assets/characters/bosses/ash-patriarch.png",
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.ash-patriarch",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "ice-abbot",
       "name": "Ледяной аббат",
-      "filename": "image_4.png",
-      "relative_path": "assets/characters/bosses/image_4.png",
+      "filename": "ice-abbot.png",
+      "relative_path": "assets/characters/bosses/ice-abbot.png",
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.ice-abbot",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "crimson-regent",
@@ -50,13 +50,13 @@
     {
       "id": "heart-of-tower",
       "name": "Сердце Башни",
-      "filename": "image_12.png",
-      "relative_path": "assets/characters/bosses/image_12.png",
+      "filename": "heart-of-tower.png",
+      "relative_path": "assets/characters/bosses/heart-of-tower.png",
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.heart-of-tower",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "abyss-queen",
@@ -66,8 +66,8 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.abyss-queen",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "bone-colossus",
@@ -77,8 +77,8 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.bone-colossus",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "root-titan",
@@ -88,8 +88,8 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.root-titan",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "soul-devourer",
@@ -99,8 +99,8 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.soul-devourer",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     },
     {
       "id": "void-hunter-boss",
@@ -110,8 +110,8 @@
       "image_format": "png",
       "usage": "gameplay",
       "exact_asset_id": "boss.void-hunter-boss",
-      "width": 1024,
-      "height": 1024
+      "width": 1792,
+      "height": 2304
     }
   ]
 }
