@@ -298,3 +298,10 @@ html body #tbRpg .tb-v2 .tb-delete-hero-panel{
   z-index:60 !important;
   overflow:auto !important;
 }
+
+/* Raise the hero, roster and description by the overflow (the heading stays put; the space above the hero and the delete button is used). */
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art,
+html body #tbRpg .tb-v2 .tb-hero-roster-section,
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-panel{
+  margin-top:-62px !important;
+}
