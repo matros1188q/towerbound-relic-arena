@@ -7,7 +7,7 @@
 
 /* ---- frame: rows are fixed, the arena takes what is left ---- */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:84px minmax(0,1fr) auto!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:84px calc((100dvh - 84px - 236px) * 0.85) minmax(0,1fr)!important;
   gap:0!important;padding:0!important;margin:0!important;box-sizing:border-box!important;
   width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
 }
@@ -93,8 +93,8 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item .
   display:block!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;
   object-fit:contain!important;object-position:center bottom!important;transform:none!important;animation:none!important;zoom:1!important;
 }
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item.selected .new-enemy-img{max-height:clamp(130px,27dvh,230px)!important;}
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item:not(.selected) .new-enemy-img{max-height:clamp(64px,12dvh,104px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item.selected .new-enemy-img{max-height:clamp(118px,24dvh,205px)!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item:not(.selected) .new-enemy-img{max-height:clamp(58px,11dvh,94px)!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item .new-enemy-name{font-size:9px!important;line-height:1.1!important;}
 
 /* ---- hero panel: transparent, four columns that fit the width exactly ---- */
@@ -153,21 +153,21 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-energy-summa
 
 /* ---- bottom block: hand on top, deck / log / discard under it ---- */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-bottom{
-  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)!important;grid-template-rows:150px 36px!important;gap:4px!important;
-  height:auto!important;min-height:0!important;max-height:none!important;padding:0 4px 6px!important;margin:0!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 36px!important;gap:4px!important;
+  height:100%!important;min-height:0!important;max-height:none!important;padding:0 2px 6px!important;margin:0!important;box-sizing:border-box!important;
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-bottom>.new-stats-row{display:contents!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-end-turn{display:none!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row{
   grid-column:1 / -1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;
-  display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:3px!important;
-  height:164px!important;min-height:164px!important;max-height:164px!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:1px!important;
+  height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;
   background:none!important;border:0!important;overflow:hidden!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card{
-  position:relative!important;transform:none!important;animation:none!important;flex:0 0 74px!important;
-  width:74px!important;min-width:74px!important;max-width:74px!important;height:156px!important;min-height:156px!important;max-height:156px!important;
+  position:relative!important;transform:none!important;animation:none!important;flex:0 0 76px!important;
+  width:76px!important;min-width:76px!important;max-width:76px!important;height:clamp(176px,25dvh,214px)!important;min-height:176px!important;max-height:214px!important;
   margin:0!important;padding:4px 3px!important;overflow:hidden!important;zoom:1!important;box-sizing:border-box!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-name{font-size:9px!important;line-height:1.1!important;max-height:22px!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important;padding:0 2px!important;text-align:center!important;}
@@ -175,7 +175,9 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2
   font-size:8px!important;line-height:1.15!important;display:-webkit-box!important;-webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
   width:100%!important;box-sizing:border-box!important;max-height:37px!important;margin:0!important;padding:0 5px!important;overflow-wrap:anywhere!important;text-align:center!important;
 }
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-img-wrapper{height:62px!important;min-height:0!important;width:100%!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-img-wrapper{height:84px!important;min-height:0!important;width:100%!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-name{font-size:9.5px!important;max-height:26px!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-desc{font-size:8.5px!important;-webkit-line-clamp:5!important;max-height:52px!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-type{font-size:7px!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls{
   grid-column:1!important;grid-row:2!important;position:relative!important;inset:auto!important;transform:none!important;
@@ -246,3 +248,17 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-ro
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row::before,
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row::after{display:none!important;content:none!important;}
+
+/* ---- deck button: one label. The baked "Колода" art behind the button is removed. ---- */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls .tb-deck-viewer-trigger{background:linear-gradient(180deg,#2a2330,#15121a)!important;background-image:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls .tb-deck-viewer-trigger::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls .tb-deck-viewer-trigger::after{display:none!important;content:none!important;background:none!important;}
+
+/* ---- hand cards: size set here wins over the #cardHand rule in battle-hud-reference.css ---- */
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row .v2-card:nth-child(n){
+  width:76px!important;min-width:76px!important;max-width:76px!important;
+  height:clamp(176px,25dvh,214px)!important;min-height:176px!important;max-height:214px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row{
+  height:100%!important;min-height:0!important;max-height:none!important;align-items:flex-end!important;
+}
