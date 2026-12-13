@@ -1871,7 +1871,7 @@
       "image": "./assets/cards/fire_dragon_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "4209250b6f52aa20b9161ca572a98dad2d6b8a4a7c9127d206fd45254915f751"
+      "sha256": "4f26763a64309288483c78f326d8197a642351370d80289267491562ff1f3104"
     },
     {
       "id": "fire_dragon_x_atk2",
@@ -1885,7 +1885,7 @@
       "image": "./assets/cards/fire_dragon_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "4e49139357df6f20735f3f4e8e9b0adb760428f417a596f9f0b47a8762cf8fa3"
+      "sha256": "248ba01520bbec12bfa977ff91f100a00a69e60f96742e343414d96bee43118c"
     },
     {
       "id": "fire_dragon_x_cheap",
@@ -1899,7 +1899,7 @@
       "image": "./assets/cards/fire_dragon_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "dd55dfcde6768af5c33549f80b2eac6d641e5f66969b20a9c276fc219566d624"
+      "sha256": "ae3687db56c3e7af4a70043a3e51a3735f4b412490691d5f28f9f88378808f8b"
     },
     {
       "id": "fire_dragon_x_apply",
@@ -1913,7 +1913,7 @@
       "image": "./assets/cards/fire_dragon_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "167df9ee93c329704126bb9de1109f5efdc7126b2ac38aea1aedcf19c46cd38a"
+      "sha256": "9c5123e4b9938cce2ad6f3d91cf20815763c3995e73ced2eff60f7a3170c696f"
     },
     {
       "id": "fire_dragon_x_aoe",
@@ -1927,7 +1927,7 @@
       "image": "./assets/cards/fire_dragon_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "9f9c395fc5e8f421ab8eb27500c4cd697badebdb94669ef8b4633a8a85878b30"
+      "sha256": "2267b8bb36c207502203473e900f88aaaeba4ff65bff23f08fafa5b785a16080"
     },
     {
       "id": "fire_dragon_x_heavy",
@@ -1941,7 +1941,7 @@
       "image": "./assets/cards/fire_dragon_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "df78e1bcf339f03bcd53008401941a8b8e32db2e1a5ee8557a3d0f7a4b699fc0"
+      "sha256": "fd4369449d902d5c215acc8ddd3715985ce509c78955146fd5d43cb54739b5d9"
     },
     {
       "id": "fire_dragon_x_vuln",
@@ -1955,7 +1955,7 @@
       "image": "./assets/cards/fire_dragon_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "f6bc4106826c5f04fe4d74c20e69767cc3d44de7ddfe17acc8e1ad01fe0f7a5a"
+      "sha256": "0e9fc4c86e20b2e0a88da298de7a8552a873e1d01a1d7a3df899673adef8e417"
     },
     {
       "id": "fire_dragon_x_scaler",
@@ -1969,7 +1969,7 @@
       "image": "./assets/cards/fire_dragon_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "874ff266c7d4e01a2415f85ed66b14350c460eeac9355a231238e7d2959a385a"
+      "sha256": "463cfa82ff8ecbc4bdc68218a42cdcc4098c43698cc21acc8be591fab7050504"
     },
     {
       "id": "fire_dragon_x_armed",
@@ -1983,7 +1983,7 @@
       "image": "./assets/cards/fire_dragon_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "395ba799acaed26ddcc069b1cf580241c1c50e4a8292d881d963a94d239d685b"
+      "sha256": "6c772b64af121f9a50f4c2f70fc4caf4021c9e0373847e33d2f552c91a67a5e8"
     },
     {
       "id": "fire_dragon_x_multi",
@@ -1997,7 +1997,7 @@
       "image": "./assets/cards/fire_dragon_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "a3d6f22492ad275f6732367134d4071cea5f8309bee8cc3c4af3acf526fc8dfb"
+      "sha256": "cded46b85edf5ea27010b5a287e4e945d48135029839fd0c8edf8b4b2abb60ab"
     },
     {
       "id": "fire_dragon_x_finish",
@@ -2011,7 +2011,7 @@
       "image": "./assets/cards/fire_dragon_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "98cf203b54298e880a52e2f8cd9b4610d34d3ecefcf22d10c7a663a57b8d53bc"
+      "sha256": "2318b44de22db674086792370fa7322b955ca31f16bf2fd03093bc9dd0c83e5a"
     },
     {
       "id": "fire_dragon_x_xcost",
@@ -2025,7 +2025,7 @@
       "image": "./assets/cards/fire_dragon_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "560e4ea68c87c9d7e8384d83f91ae5961180fb55017e032fdc030150f7f7fccb"
+      "sha256": "3a26c336cf2823802c679f641188daa462b458be702e76ef4689436a30f4ac00"
     },
     {
       "id": "fire_dragon_x_bigaoe",
@@ -2039,7 +2039,7 @@
       "image": "./assets/cards/fire_dragon_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "1243946597c7c3dd3662ec489d9efc94e723190203cdecedeeb0ad9b70c243a0"
+      "sha256": "62718a9cc179450b70346b51c63b5092d4e4ce72483a6d4ef84bdf54b457f120"
     },
     {
       "id": "fire_dragon_x_block1",
@@ -2053,7 +2053,7 @@
       "image": "./assets/cards/fire_dragon_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "3bb1736384c89b765307904464916acfdc544138ceea796f2e0aab77d521bab0"
+      "sha256": "4acfb13cbb63d5144b6c30da5d63971efb499676d2d49f1f65883c58cff779b8"
     },
     {
       "id": "fire_dragon_x_blockdraw",
@@ -2067,7 +2067,7 @@
       "image": "./assets/cards/fire_dragon_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "9dfa7cb112139c39e638c253ac71411520bba380202307202910390b24ae8544"
+      "sha256": "5cd8190f7f69686dc5bb58fe741ba77b9335fa09c701fd64199b6a7aab411246"
     },
     {
       "id": "fire_dragon_x_heal",
@@ -2081,7 +2081,7 @@
       "image": "./assets/cards/fire_dragon_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "a18a9e1887b07624151093bc9cb7d49e50587d40ce2aa8c4ce4c54172308ecd2"
+      "sha256": "3164b165d1775b43a5e94e389e69f3f5f69f66fb1ccc4e53bd298ad055835247"
     },
     {
       "id": "fire_dragon_x_retain",
@@ -2095,7 +2095,7 @@
       "image": "./assets/cards/fire_dragon_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "588cfb2ffc8384722f9694977cded8a2f6adad7c02c63c86caeed8786b577576"
+      "sha256": "fb70a0eb61f38b31f8c7043a5979306c1a3adc0e7da36cfe083177c4cca35073"
     },
     {
       "id": "fire_dragon_x_weaken",
@@ -2109,7 +2109,7 @@
       "image": "./assets/cards/fire_dragon_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "86c9e647c9da35b1a43c9ab7508caafe370e858f523714b83303b08336a6bf39"
+      "sha256": "9483a7c6e6cb13a9ab8600cb94c2e88f9a80181bc42d130b6822d27d3b5c5919"
     },
     {
       "id": "fire_dragon_x_draw",
@@ -2123,7 +2123,7 @@
       "image": "./assets/cards/fire_dragon_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "7b4a06b4e2c4cf5b87bb2a765620f53c6514ae3f44536f2721fdf5463f38d797"
+      "sha256": "2dd304df5f6ec1506cabc9b93ed98670cc87bbdbd646767b856c28cd4b594d62"
     },
     {
       "id": "fire_dragon_x_energy",
@@ -2137,7 +2137,7 @@
       "image": "./assets/cards/fire_dragon_x_energy.png",
       "width": 128,
       "height": 192,
-      "sha256": "92b5774dcb47e838f2d3b07f46915a6fc2d6f98e208fc10565893aa1794e16d4"
+      "sha256": "d935dc1f1df95b58e14c5e2c5104cfcc3aedaa90168ee9de897d8ede90656cf5"
     },
     {
       "id": "fire_dragon_x_strength",
@@ -2151,7 +2151,7 @@
       "image": "./assets/cards/fire_dragon_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "bcd83801d57b440f49e9c75d638cfcdee7aa3e19afb5b441ae8ded3f74c6f03e"
+      "sha256": "1e99458c2a1b82327bd66132ef0afd58d7d082d47140c81fe0906e2c59854d84"
     },
     {
       "id": "fire_dragon_x_dexterity",
@@ -2165,7 +2165,7 @@
       "image": "./assets/cards/fire_dragon_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "93cdf65508e0e554d00e4e1ee167a006c40251e5e81af5ec49c396c1b3dc23df"
+      "sha256": "cc06483204a62be3b6a2bf1d64265c82f7eba817f3099825c65cb0cb0b8e243c"
     },
     {
       "id": "ice_dragon_x_atk1",
@@ -2179,7 +2179,7 @@
       "image": "./assets/cards/ice_dragon_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "ec869b94f1ed13027d27bc38c15107baf476bd77c2fcf980c9a3a8e4707a94c6"
+      "sha256": "c03df7eeab6a322c79d8be59511c7f24274d54658fa71a2c5adb049de691571a"
     },
     {
       "id": "ice_dragon_x_atk2",
@@ -2193,7 +2193,7 @@
       "image": "./assets/cards/ice_dragon_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "e57d32e279d930cf71413eb311b44e950238bf32d51616f2a71b9c6dcc76484f"
+      "sha256": "692db6da52e9831d2c952226e6e202ec799a99291d4bd6259619521982da3b8a"
     },
     {
       "id": "ice_dragon_x_cheap",
@@ -2207,7 +2207,7 @@
       "image": "./assets/cards/ice_dragon_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "0979c2fcee653a500f35e41bd324f32c20e04d4664c678c682fb6c72fce04b86"
+      "sha256": "dd07df974491b98b7f12cfccf720bce4a563330eca66d5dd7b5b2bc6fb42ce28"
     },
     {
       "id": "ice_dragon_x_apply",
@@ -2221,7 +2221,7 @@
       "image": "./assets/cards/ice_dragon_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "9af004a2d0fde136fe181953d9ab71543d575ef82f16aa408d7b993614f5f9f4"
+      "sha256": "b0b5440e0ebf178053222bc7af8c4640bf42c736643985fbf63f8b493a24fa85"
     },
     {
       "id": "ice_dragon_x_aoe",
@@ -2235,7 +2235,7 @@
       "image": "./assets/cards/ice_dragon_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "5ef824cf3de27e50ba0f220e6c5d255ad170c7cf06635c7481ec4620bd6f6596"
+      "sha256": "5932747b82d94c4baf46ab1734809fbf13abce8bca2c307e7bfecc383f7fa454"
     },
     {
       "id": "ice_dragon_x_heavy",
@@ -2249,7 +2249,7 @@
       "image": "./assets/cards/ice_dragon_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "6a2e37444c980ff632968fcd1b68f9c559ed858ecf099b3fac97af29bd42cf10"
+      "sha256": "bcd6e9e505600dfb27d3d0bea0113a88362974b2ed786346c7bd63627e0f2109"
     },
     {
       "id": "ice_dragon_x_vuln",
@@ -2263,7 +2263,7 @@
       "image": "./assets/cards/ice_dragon_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "4dc363bbc4dd0a939a6752e11e7373df65d1c609fc8dca753fcc6c923ab66e8e"
+      "sha256": "3a314009a199be5c76376df1c372683056696d50e0a3a27bfbd0e3a770c0a8ef"
     },
     {
       "id": "ice_dragon_x_scaler",
@@ -2277,7 +2277,7 @@
       "image": "./assets/cards/ice_dragon_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "f8db843023deb42f728e6a4153e4d16ed0a82f6d80b96a51514ca67579b0cc1e"
+      "sha256": "16f17e5f9449b9c654d3eb3c5fae18a2439b84b3befe78f2e5697db31140a614"
     },
     {
       "id": "ice_dragon_x_armed",
@@ -2291,7 +2291,7 @@
       "image": "./assets/cards/ice_dragon_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "476cec0bec148b7cfebe09892fe9c4def3e4d47d06ee62ce4855727fa5e456fb"
+      "sha256": "80996355f1560ee2419dd22c62501b80a7028c6e8a9458eff8fa2a6a5adcf56c"
     },
     {
       "id": "ice_dragon_x_multi",
@@ -2305,7 +2305,7 @@
       "image": "./assets/cards/ice_dragon_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "9edfd364029713d0fbed11adddebef9c9f5f4660ae44af522f0418a3231bd526"
+      "sha256": "9cecbe05f1a370f927484ff88c41c8f4e00ed61ad7ee377e52ed78f2de6f3a9b"
     },
     {
       "id": "ice_dragon_x_finish",
@@ -2319,7 +2319,7 @@
       "image": "./assets/cards/ice_dragon_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "30121e2c262ae1102cc4de9e9a7932e623dc79e806933a50f047bf2ad8773658"
+      "sha256": "6aed733768d978a2f71408bbf69cc7fcb335aca7fe08a93301481e9c9df68984"
     },
     {
       "id": "ice_dragon_x_xcost",
@@ -2333,7 +2333,7 @@
       "image": "./assets/cards/ice_dragon_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "ca3f7d24daf641988c542b0c7d8b8dd6394332ee4d06cc209d984ae7560d3db1"
+      "sha256": "f3c39f9626ceab4bb3714f67ddb084bbc30ee9ec435212913ffb1aa417947476"
     },
     {
       "id": "ice_dragon_x_bigaoe",
@@ -2347,7 +2347,7 @@
       "image": "./assets/cards/ice_dragon_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "066cc429f30545c7fe58f345e6db443cfeceed9404947dda41a90764b07ecedd"
+      "sha256": "62048902846e83c9d6c34526368f7fe5ac12e046f0a1efe81fcfdb4dc03b1055"
     },
     {
       "id": "ice_dragon_x_block1",
@@ -2361,7 +2361,7 @@
       "image": "./assets/cards/ice_dragon_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "7032a6868f289307dbd036ec7782ad1e3490d228d3e827d0c6bd993f35c4504c"
+      "sha256": "42ddc9f2cea4e907e8c8b5e0edb53a2917a14f6afe1732dd9ab592a625f73a4a"
     },
     {
       "id": "ice_dragon_x_blockdraw",
@@ -2375,7 +2375,7 @@
       "image": "./assets/cards/ice_dragon_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "05871c786d38d1c2b468757a8051892bfa470fbb6c242d149cd3b2c975e941c3"
+      "sha256": "bbfd078fb6e699e34ee62df82b958e8a1c7048b0a0b94582b44be2363567f73f"
     },
     {
       "id": "ice_dragon_x_heal",
@@ -2389,7 +2389,7 @@
       "image": "./assets/cards/ice_dragon_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "47366eec3a3afbf797550b7a6a5e851b975f14714c9a403965b31aceffb5b0d8"
+      "sha256": "5d10145357505d38d941ee3e26f7b619ea05937762a731df324b9c3707fb883c"
     },
     {
       "id": "ice_dragon_x_retain",
@@ -2403,7 +2403,7 @@
       "image": "./assets/cards/ice_dragon_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "f027d610c5c92745c68510e0631e25425e6dab6eb4de9f27675f7d4c69015f54"
+      "sha256": "5ba356e487a6ee3c3b6be14dde4a427c9db1aa74bd61916fe576bd8de46ea666"
     },
     {
       "id": "ice_dragon_x_weaken",
@@ -2417,7 +2417,7 @@
       "image": "./assets/cards/ice_dragon_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "e7637705882f07cba071328003ae1a5880fed583a65b2de0f4c2cf9e7e201f56"
+      "sha256": "20135fa2a5efbfb2093f6e18a7a7e49e3ac28cfc6be6eefd0b6e009b0509a2c6"
     },
     {
       "id": "ice_dragon_x_draw",
@@ -2431,7 +2431,7 @@
       "image": "./assets/cards/ice_dragon_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "ec1aafee6a4b68854f7b89d21f3ef26a2e1f426c51ff3e734e5f55dbb0e5a33f"
+      "sha256": "3222af7e0debfe0a38f00c2be21afa95edf51befbc6b8b981c1c9cc80bf2e516"
     },
     {
       "id": "ice_dragon_x_energy",
@@ -2445,7 +2445,7 @@
       "image": "./assets/cards/ice_dragon_x_energy.png",
       "width": 128,
       "height": 192,
-      "sha256": "9f137a6cd138b242d073e0f45292accee801b78194ce0a52a6e1864215916632"
+      "sha256": "17f32bff6783fe331bad7c3c2bae5e785a60314ff6e68c13e201d5cee9603ada"
     },
     {
       "id": "ice_dragon_x_strength",
@@ -2459,7 +2459,7 @@
       "image": "./assets/cards/ice_dragon_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "d56967725031d5fb4d91fe3f18d1cd57735d4400bdc45f904881bd3c01f1ec3b"
+      "sha256": "6b71e711fd1d9671552f054d99f86c993f6de818ca3cfcf43a47a8e25dc48304"
     },
     {
       "id": "ice_dragon_x_dexterity",
@@ -2473,7 +2473,7 @@
       "image": "./assets/cards/ice_dragon_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "dc6c7cb3b142fceee621044043b3c6c07f1b84a6f7b47742c79bfd1e24ea6bdd"
+      "sha256": "bbfd4cdd44b8750dcc87db116ced9a572d3ef6ad7b4f12a416bcb4aecc8eb788"
     },
     {
       "id": "black_dragon_x_atk1",
@@ -2487,7 +2487,7 @@
       "image": "./assets/cards/black_dragon_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "e4839b2f7af7e1cb0369c98e299c83dfc8c047d368b8280611e9c7a9452f5e58"
+      "sha256": "a0ef94db4acfdc0b9da5ed3d9c04c50ace0cfb78d0414fac4e95fb03505d3091"
     },
     {
       "id": "black_dragon_x_atk2",
@@ -2501,7 +2501,7 @@
       "image": "./assets/cards/black_dragon_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "b471c72e58b5177d6d075b393b7f46e9e3ed8d7963c5699617fb14d9f964862e"
+      "sha256": "7da6fdcaa28d0e16a93d69df86bd3876fc6b785a28af7c9ac59c9b0fa81b7bf1"
     },
     {
       "id": "black_dragon_x_cheap",
@@ -2515,7 +2515,7 @@
       "image": "./assets/cards/black_dragon_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "395476eaa32136812503e2573b68340832f6cbdcf14c3c09ff0d0bb341fa6fb7"
+      "sha256": "f72802c37de414715813260bb5731b5adb65932a6b622a6c93971fe17d93a1e4"
     },
     {
       "id": "black_dragon_x_apply",
@@ -2529,7 +2529,7 @@
       "image": "./assets/cards/black_dragon_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "a0e18e13807a796aff5791ba410bef64364cbc38378f48103167ea2a0c41316e"
+      "sha256": "0bed0fdaf3cee29bf9c1617322246fc9e92f7cbd38f64aa0fc7332d93f8466b7"
     },
     {
       "id": "black_dragon_x_aoe",
@@ -2543,7 +2543,7 @@
       "image": "./assets/cards/black_dragon_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "c37dc3c6137fcbe6edfd9cedb7cf829c281c4d9d02c4bbce5ff980280a2dc268"
+      "sha256": "59e501c301cb92c7431055cc7758af2f2c120a81ae087b5173b8ee8634e23238"
     },
     {
       "id": "black_dragon_x_heavy",
@@ -2557,7 +2557,7 @@
       "image": "./assets/cards/black_dragon_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "3899241e6905cbdc7d983e9bf8959235dd19f6b69c0778c92560dafd42eb5d3b"
+      "sha256": "5ba628ca05372e3e286a074268d467c39a2106cb6fddef1a12e4df8a6c3db453"
     },
     {
       "id": "black_dragon_x_vuln",
@@ -2571,7 +2571,7 @@
       "image": "./assets/cards/black_dragon_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "126394be6e6a78409f72e6b8f62069fb1f6557996b62d366e38735c6557dd84c"
+      "sha256": "bf3508d91d7563f5f8c94fcb3b0280d586428fe2f4508efc109bfeef6dff5d3a"
     },
     {
       "id": "black_dragon_x_scaler",
@@ -2585,7 +2585,7 @@
       "image": "./assets/cards/black_dragon_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "1f93dab682bea4c13c39f3c05e18d7690be59ab3025544954398ccd52ae6d8f9"
+      "sha256": "0d112e6b3e0e4c2e0737efcc2225d34ee121018c618c86b3809cd811845bd2af"
     },
     {
       "id": "black_dragon_x_armed",
@@ -2599,7 +2599,7 @@
       "image": "./assets/cards/black_dragon_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "27138c47204c2bf83f3f14e09f009322935a8f204a77e63e82db243759cecb15"
+      "sha256": "55d06ee031a64e5cee85074ac59ce09dbbb6c2e8e751e2a530299bdfc13b9f0d"
     },
     {
       "id": "black_dragon_x_multi",
@@ -2613,7 +2613,7 @@
       "image": "./assets/cards/black_dragon_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "5f12f12760c015ada72ec92333fdee66a181fcbbeb6fb6d8cb9eefe91db5e425"
+      "sha256": "3edffa2c60c29830e11788a600907f6f1ca80b08d21ae468972974801cae61b8"
     },
     {
       "id": "black_dragon_x_finish",
@@ -2627,7 +2627,7 @@
       "image": "./assets/cards/black_dragon_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "9c7de847198140a16d66d61bfadd5b6e50be424d9b224acd4ceb8e6b924a7cd3"
+      "sha256": "1ca4705d12c9ee74dbef44015b5c78dabf8731d9cd8cd34a8b87268d01a49820"
     },
     {
       "id": "black_dragon_x_xcost",
@@ -2641,7 +2641,7 @@
       "image": "./assets/cards/black_dragon_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "131fbd5e5b44c6f1078da72f9be539d0d9e9cf09afd161c0ea55e1f376aaeb58"
+      "sha256": "0a0e40542a6e0ca55f0a80ed204c010faa4a8530fc08ce30927dc93218ee4377"
     },
     {
       "id": "black_dragon_x_bigaoe",
@@ -2655,7 +2655,7 @@
       "image": "./assets/cards/black_dragon_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "dbe04f5e8814213411fbfc5e7a52bba26d98ab60600a6ec9bb1afadf9be3428a"
+      "sha256": "80f2ff71a1b61d36a52369cae877b1e4b0c0f7c3db9818611c20c07931897497"
     },
     {
       "id": "black_dragon_x_block1",
@@ -2669,7 +2669,7 @@
       "image": "./assets/cards/black_dragon_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "2be991907cdc952e8428fa8f36b7deecbf1327b79ea7a90e86b2c986d807f9ff"
+      "sha256": "21cfc3f1e1e9d43ce7dd1371bcff6bdf406d7f703b1e20745ac9451fa3839c35"
     },
     {
       "id": "black_dragon_x_blockdraw",
@@ -2683,7 +2683,7 @@
       "image": "./assets/cards/black_dragon_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "dc54f3dcdda9d2cae552a9d00e6c363f15a94a5f977da5b719f8b747aa382974"
+      "sha256": "8b9c9b2ebe957e3a80df39c4a66ea83ef0fbf693256fa98faeb5159cc5990f53"
     },
     {
       "id": "black_dragon_x_heal",
@@ -2697,7 +2697,7 @@
       "image": "./assets/cards/black_dragon_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "79d0dbe55f3aeed1c7a8ee2c660c728ec69fc8d8fd23ff3c2b585ccfaf99fee5"
+      "sha256": "52cfe5606318805d2d112c4ad5ab3ebf81c45a723fb6e19deb2c76766ecfaed9"
     },
     {
       "id": "black_dragon_x_retain",
@@ -2711,7 +2711,7 @@
       "image": "./assets/cards/black_dragon_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "4335db53ad307f835061c1dff988c2aed43da6a81b93b40bec4987d286941f74"
+      "sha256": "77e0b80ae12661d37501bb0d231eb8d0f84e5b610eb302c41d07ae50094ed326"
     },
     {
       "id": "black_dragon_x_weaken",
@@ -2725,7 +2725,7 @@
       "image": "./assets/cards/black_dragon_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "e7c9a1ff66b05a2bb353465c01d91dddfdb8fee31bebd5eb3f2d98e6694670f2"
+      "sha256": "1dcc5b1479167af17740541b26eb115757e18f11a7c0da0343c30d75e439b275"
     },
     {
       "id": "black_dragon_x_draw",
@@ -2739,7 +2739,7 @@
       "image": "./assets/cards/black_dragon_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "9198730b6c4e2a58ae21e8d23c7409ed0b75f5d848417aa4b64ba08d2319e018"
+      "sha256": "53862c58c6d1a47bed789048364fc6d6222ff754cdc1eb58016d850a7f0f1ef3"
     },
     {
       "id": "black_dragon_x_energy",
@@ -2753,7 +2753,7 @@
       "image": "./assets/cards/black_dragon_x_energy.png",
       "width": 128,
       "height": 192,
-      "sha256": "454e703e7fb0ae1f53a31c793e69cc1e2e8e74bb8db2fd9bf290e64f7ab0bb15"
+      "sha256": "a3fe152c6860abba63d229c94141d1dc2216527f16e2dd9503ea2e70d89e1c48"
     },
     {
       "id": "black_dragon_x_strength",
@@ -2767,7 +2767,7 @@
       "image": "./assets/cards/black_dragon_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "f027d98079c4cdff450a9ab66920c5c7d4e7d4ec276ffbd576c801d3bd2eda45"
+      "sha256": "f63b5d423af79cb178baedf886daf15bc37d0fdcf39da2a3b60d4e2eec7c1fc1"
     },
     {
       "id": "black_dragon_x_dexterity",
@@ -2781,7 +2781,7 @@
       "image": "./assets/cards/black_dragon_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "471d7ca3e93ed58ae0924d455bce7887952c929b36feb90c50628868fe551de6"
+      "sha256": "f0f9d816bc5c8b0b2068aa60bcfed9f1a561f81e1d10782467b7aa594de84841"
     },
     {
       "id": "fists_x_atk1",
