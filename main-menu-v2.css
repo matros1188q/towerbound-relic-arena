@@ -160,3 +160,15 @@ html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button.tb-home-start-butto
   visibility:hidden !important;
   font-size:0 !important;
 }
+
+/* Nav labels sit under the framed icon, not on its bottom border. */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-end !important;
+  align-items:center !important;
+  padding:0 0 3px !important;
+  background-size:100% 74% !important;
+  background-position:center top !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]{font-size:9px !important;line-height:1.1 !important}
