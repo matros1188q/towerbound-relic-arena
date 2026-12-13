@@ -435,3 +435,23 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc .t
     gap:2px 0!important;padding:5px 2px!important;
   }
 }
+
+@media(max-height:760px){
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc .tb-summoned-mob .new-enemy-img{
+    height:clamp(36px,9vh,58px)!important;
+    max-height:58px!important;
+  }
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc .tb-summoner-main .new-enemy-img{
+    height:clamp(72px,16vh,108px)!important;
+    max-height:108px!important;
+  }
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc .new-enemy-name{
+    font-size:7px!important;line-height:1!important;margin:1px 0!important;
+  }
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc :is(.new-enemy-intent,.new-enemy-hp-text,.new-enemy-threat,.tb-boss-phase,.new-enemy-countdown){
+    font-size:6px!important;line-height:1!important;padding:0!important;
+  }
+  html body #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-summon-arc .new-enemy-statuses{
+    max-height:12px!important;
+  }
+}
