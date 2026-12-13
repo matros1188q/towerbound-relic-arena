@@ -679,7 +679,7 @@ function captureTemporaryCombat(c){
   const mob=JSON.parse(JSON.stringify(template));mob.type="boss";mob.role="normal";mob.name=String(o.name||"Страж Башни");delete mob.trialHpMultiplier;delete mob.trialDamageMultiplier;
   const base=engine.getEnemyStats(c.id,stage,mob),hp=Math.max(1,Math.floor(Number(o.hp)||2400)),damage=Math.max(1,Number(o.damage)||1);
   mob.trialHpMultiplier=hp/Math.max(1,Number(base.hp)||1);mob.trialDamageMultiplier=damage/Math.max(1,Number(base.damage)||1);
-  c.run.stage={...plan,stage,mobs:[mob],count:1,killedIndices:[],targetIndex:0,enemyIndex:0,potionUsedTargets:[],potionSlotUsed:false};
+  c.run.stage={...plan,stage,mobs:[mob],count:1,killedIndices:[],targetIndex:0,enemyIndex:0,potionUsedTargets:[],potionSlotUsed:false,temporaryEncounterType:o.guildRaid?"guildRaid":o.dailyBoss?"dailyBoss":null};
   battle={characterId:c.id,stage,count:1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null,guildRaid:!!o.guildRaid,dailyBoss:!!o.dailyBoss};
   resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy(0);
   if(!battle?.enemies?.length)throw new Error("Не удалось создать арену босса");
@@ -1922,11 +1922,11 @@ let deleteHeroMode=false,deleteHeroPickId=null;
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["cardFloorBefore","objective","objectiveStats","path","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus"];
+ const PERSISTED_BATTLE_FIELDS=["guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","path","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus"];
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
-  if(guildRaid)return;
+  if(guildRaid||dailyBossSession)return;
   if(!engine||!engine.state)throw new Error('Игровое состояние ещё загружается');
   for(const character of engine.state.characters||[]){character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);engine.syncCheckpointSnapshot?.(character.id);}
   const c=live();
@@ -3809,7 +3809,20 @@ root.addEventListener("change",event=>{
  function restoreSavedBattle(character){
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(!stage||!snapshot||!Array.isArray(snapshot.enemies)||!snapshot.enemies.length)return false;
-  const card=snapshot.cardState||{},combat=snapshot.combatState||{},state={actorType:card.actorType==="enemy"?"enemy":"player"},actorType=state.actorType;
+  const card=snapshot.cardState||{},combat=snapshot.combatState||{};
+  const map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
+  const legacyGuildRaid=snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||"")))||
+   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
+  if(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||legacyGuildRaid){
+   // Older builds could persist a temporary guild boss as the active Tower battle.
+   // Discard only that temporary stage; keep the character, progress, and expedition map intact.
+   character.run.stage=null;
+   character.run.active=true;
+   save();
+   notify("Временная битва гильдии очищена · возвращаемся к карте Башни");
+   return false;
+  }
+  const state={actorType:card.actorType==="enemy"?"enemy":"player"},actorType=state.actorType;
   if(Array.isArray(card.deck))character.deck=JSON.parse(JSON.stringify(card.deck));
   if(Array.isArray(card.hand))character.hand=JSON.parse(JSON.stringify(card.hand));
   if(Array.isArray(card.discard))character.discard=JSON.parse(JSON.stringify(card.discard));
