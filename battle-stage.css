@@ -161,22 +161,22 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-botto
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-end-turn{display:none!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row{
   grid-column:1 / -1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;
-  display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:6px!important;
-  height:150px!important;min-height:150px!important;max-height:150px!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:3px!important;
+  height:164px!important;min-height:164px!important;max-height:164px!important;padding:0!important;margin:0!important;
   background:none!important;border:0!important;overflow:hidden!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card{
-  position:relative!important;transform:none!important;animation:none!important;flex:0 0 72px!important;
-  width:72px!important;min-width:72px!important;max-width:72px!important;height:140px!important;min-height:140px!important;max-height:140px!important;
-  margin:0!important;padding:4px 3px!important;overflow:hidden!important;zoom:1!important;
+  position:relative!important;transform:none!important;animation:none!important;flex:0 0 74px!important;
+  width:74px!important;min-width:74px!important;max-width:74px!important;height:156px!important;min-height:156px!important;max-height:156px!important;
+  margin:0!important;padding:4px 3px!important;overflow:hidden!important;zoom:1!important;box-sizing:border-box!important;
 }
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-name{font-size:9px!important;line-height:1.05!important;max-height:22px!important;overflow:hidden!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-name{font-size:9px!important;line-height:1.1!important;max-height:22px!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important;padding:0 2px!important;text-align:center!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-desc{
-  font-size:8px!important;line-height:1.12!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
-  max-height:30px!important;margin:0!important;
+  font-size:8px!important;line-height:1.15!important;display:-webkit-box!important;-webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+  width:100%!important;box-sizing:border-box!important;max-height:37px!important;margin:0!important;padding:0 5px!important;overflow-wrap:anywhere!important;text-align:center!important;
 }
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-img-wrapper{height:48px!important;min-height:0!important;}
-html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-type{font-size:7px!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-img-wrapper{height:62px!important;min-height:0!important;width:100%!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-type{font-size:7px!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls{
   grid-column:1!important;grid-row:2!important;position:relative!important;inset:auto!important;transform:none!important;
   display:flex!important;align-items:center!important;justify-content:stretch!important;gap:4px!important;
@@ -237,6 +237,7 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-hero-a
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-hero-actions::after{display:none!important;content:none!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion{background:none!important;box-shadow:none!important;border:0!important;}
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion>*{filter:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-battle-middle .new-hero-side .new-hero-potions .tb-battle-potion{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;}
 
 /* ---- initiative rail: plain frame, the tokens are the only art (the baked rail had its own slots) ---- */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row{

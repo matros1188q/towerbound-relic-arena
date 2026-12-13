@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1227';
+const CACHE = 'towerbound-v1228';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -297,7 +297,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1013',
   './rpg-rework-ui.js?v=1361',
   './portrait-fit.css?v=1',
-  './battle-stage.css?v=9',
+  './battle-stage.css?v=10',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',
@@ -305,7 +305,7 @@ const SHELL = [
   './social-endgame.js?v=18',
   './towerbound-friends.js?v=7',
   './endgame-systems.js?v=229',
-  './juice-pwa.js?v=6',
+  './juice-pwa.js?v=7',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=47',
   './towerbound-online.js?v=2',
@@ -638,7 +638,6 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(CORE.map(path => new Request(path, { cache: 'reload' }))))
-      .then(() => self.skipWaiting())
   );
 });
 

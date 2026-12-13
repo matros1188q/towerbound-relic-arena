@@ -24,11 +24,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  const UPDATE_CHECK_MS=60*60*1000;
  let updateToast=null,registrationRef=null,controllerReloading=false;
+ const JUST_UPDATED_KEY='tb-pwa-just-updated';
+ let justUpdated=false;
+ try{justUpdated=sessionStorage.getItem(JUST_UPDATED_KEY)==='1';sessionStorage.removeItem(JUST_UPDATED_KEY)}catch(_){}
+ const markUpdatedAndReload=()=>{try{sessionStorage.setItem(JUST_UPDATED_KEY,'1')}catch(_){}window.location.reload()};
  // When a new worker activates, reload once so the player immediately sees the new game version.
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(controllerReloading)return;
   controllerReloading=true;
-  window.location.reload();
+  markUpdatedAndReload();
  });
  function offerReload(){
   if(updateToast||!document.body)return;
@@ -50,20 +54,24 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
      waiting.postMessage({type:'TB_SKIP_WAITING'});
      button.textContent='Применяем обновление…';
      // controllerchange can be skipped when the worker already took over: reload anyway after a short wait
-     setTimeout(()=>window.location.reload(),2500);
+     setTimeout(markUpdatedAndReload,2500);
      return;
     }
     if(registrationRef?.installing){
      button.textContent='Загружаем новую версию…';
      const installing=registrationRef.installing;
-     installing.addEventListener('statechange',()=>{
-      if(installing.state==='installed'&&registrationRef.waiting){
+     const activateWhenReady=()=>{
+      if(registrationRef.waiting){
        registrationRef.waiting.postMessage({type:'TB_SKIP_WAITING'});
+       button.textContent='Применяем обновление…';
+       setTimeout(markUpdatedAndReload,2500);
       }
-     });
+     };
+     installing.addEventListener('statechange',activateWhenReady);
+     activateWhenReady();
      return;
     }
-    window.location.reload();
+    markUpdatedAndReload();
    }catch(error){
     console.warn('Towerbound update activation:',error);
     button.disabled=false;button.textContent='Повторить обновление';
@@ -78,13 +86,15 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  async function registerPwaWorker(){
   try{
    registrationRef=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});
+   // A new worker can reach "installed" before this listener is attached, so check the waiting slot right away too.
+   const offerIfWaiting=()=>{if(registrationRef?.waiting&&navigator.serviceWorker.controller)offerReload()};
    registrationRef.addEventListener('updatefound',()=>{
-    const installing=registrationRef.installing;if(!installing)return;
-    installing.addEventListener('statechange',()=>{
-     if(installing.state==='installed'&&navigator.serviceWorker.controller)offerReload();
-    });
+    const installing=registrationRef.installing;
+    if(installing)installing.addEventListener('statechange',offerIfWaiting);
+    offerIfWaiting();
    });
-   if(registrationRef.waiting&&navigator.serviceWorker.controller)offerReload();
+   // Right after an update reload, a leftover waiting worker must not bring the banner back.
+   if(registrationRef.waiting&&navigator.serviceWorker.controller&&!justUpdated)offerReload();
    checkForUpdate();
    setInterval(checkForUpdate,UPDATE_CHECK_MS);
    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate()});
