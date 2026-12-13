@@ -1,0 +1,63 @@
+/* Main (home) screen v2: ornate frames cut from the "Главный" art sheets.
+   Visual only: markup, ids and data-actions are unchanged. */
+
+/* Floor card and pre-start panel: the dark gold frame. */
+html body #tbRpg .tb-v2 .tb-home-floor-card,
+html body #tbRpg .tb-v2 .tb-home-prestart{
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Wallet chips and quick action buttons: small gold plates. */
+html body #tbRpg .tb-v2 .tb-home-currency{
+  background:url("./assets/ui/main-menu/v2/plate-small.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-home-more-buttons button,
+html body #tbRpg .tb-v2 .tb-home-quick-actions button{
+  background:url("./assets/ui/main-menu/v2/plate-ornate.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Reset floor: brown plate. */
+html body #tbRpg .tb-v2 .tb-home-reset-button{
+  background:url("./assets/ui/main-menu/v2/plate-brown.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Difficulty select: chevron plate. */
+html body #tbRpg .tb-v2 .tb-home-difficulty select,
+html body #tbRpg .tb-v2 .tb-home-difficulty button{
+  background:url("./assets/ui/main-menu/v2/plate-chevron.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+}
+
+/* Settings: round medallion behind the gear. */
+html body #tbRpg .tb-v2 .tb-home-settings{
+  background:url("./assets/ui/main-menu/v2/medal-cross.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Bottom navigation: framed tiles with their own icons. */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]>span{
+  background-image:none !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab="map"]{background:url("./assets/ui/main-menu/v2/tile-map-gold.png") center/100% 100% no-repeat !important}
+html body #tbGlobalBottomNav button[data-nav-tab="profile"]{background:url("./assets/ui/main-menu/v2/tile-hero-steel.png") center/100% 100% no-repeat !important}
+html body #tbGlobalBottomNav button[data-nav-tab="progress"]{background:url("./assets/ui/main-menu/v2/tile-progress-a.png") center/100% 100% no-repeat !important}
+html body #tbGlobalBottomNav button[data-nav-tab="community"]{background:url("./assets/ui/main-menu/v2/tile-community-steel.png") center/100% 100% no-repeat !important}
+html body #tbGlobalBottomNav button[data-nav-tab="shop"]{background:url("./assets/ui/main-menu/v2/tile-shop-steel.png") center/100% 100% no-repeat !important}
+
+/* Icons are part of the framed tiles now; labels stay as text. */
+html body #tbGlobalBottomNav button[data-nav-tab]>span{display:none !important}
+html body #tbGlobalBottomNav button[data-nav-tab="account"]{background:url("./assets/ui/main-menu/v2/tile-hero-steel.png") center/100% 100% no-repeat !important}
