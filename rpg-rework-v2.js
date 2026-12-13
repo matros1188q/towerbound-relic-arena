@@ -531,6 +531,13 @@
    const eliteChance=Math.min(1,map.elite_chance*modifiers.reduce((multiplier,modifier)=>multiplier*(modifier.elite_chance_multiplier||1),1));
    const eliteIndex=!boss&&random()<eliteChance?Math.floor(random()*count):-1;
    const roleConfig=balance.mobs.roles||{},roleOrder=roleConfig.guaranteed_order||["healer","poison","tank"],chapter=chapterForStage(stage),chapterMobs=chapter?.mob_pool||chapter?.mobs||[];
+   // Every mob of the chapter appears on the floor at least once (shuffled first), extra slots are random.
+   const floorMobIds=[];
+   if(chapterMobs.length){
+    const shuffled=[...chapterMobs];
+    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    for(let index=0;index<count;index++)floorMobIds.push(index<shuffled.length?shuffled[index]:chapterMobs[Math.floor(random()*chapterMobs.length)]);
+   }
    return{stage,boss,count,mobs:Array.from({length:count},(_,index)=>{
     const baseRole=boss?"boss":roleOrder[index]||roleConfig.normal_remainder||"normal";
     let role=baseRole;
@@ -543,7 +550,7 @@
     const weakness=damageTypes[(stage+index)%damageTypes.length],resistance=damageTypes[(stage+index+(roleConfig.assignment_resistance_offset||2))%damageTypes.length];
     return{
      index,type:boss?"boss":index===eliteIndex?"elite":"normal",
-     mobId:chapterMobs.length?chapterMobs[Math.floor(random()*chapterMobs.length)]:null,
+     mobId:floorMobIds[index]??null,
      role,heroicTrait:character.heroic?(role==="healer"?"medic":role==="tank"?"reflector":role==="poison"?"volatile":null):null,runShieldFraction:runModifiers(character).reduce((v,m)=>Math.max(v,m.all_enemies_shield_fraction||0),0),roleIcon:roleConfig[role]?.icon||"",speed:roleConfig[role]?.speed||1,
      mechanic:index===eliteIndex?map.elite_mechanics[Math.floor(random()*map.elite_mechanics.length)]:null,
      weakness,resistance,

@@ -89,7 +89,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
-  './rpg-rework-v2.js?v=49',
+  './rpg-rework-v2.js?v=50',
   './utils.js?v=2',
   './styles.css?v=1156',
   './premium-dark-fantasy.css?v=9',
