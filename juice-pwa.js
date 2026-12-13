@@ -49,6 +49,8 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
     if(waiting){
      waiting.postMessage({type:'TB_SKIP_WAITING'});
      button.textContent='Применяем обновление…';
+     // controllerchange can be skipped when the worker already took over: reload anyway after a short wait
+     setTimeout(()=>window.location.reload(),2500);
      return;
     }
     if(registrationRef?.installing){

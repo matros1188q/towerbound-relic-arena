@@ -216,3 +216,32 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .n
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side>.tb-battle-hero-copy{flex:0 0 112px!important;width:112px!important;}
 /* deck and discard: text on one line, no icon crowding */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-deck-controls>*{font-size:8px!important;letter-spacing:0!important;}
+
+/* ---- energy orb: framed by the arena sprite a2-10 (round gold frame), no dashed ring, no glow ---- */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb{
+  background:url("./assets/ui/battle-arena/a2-10.png") center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb::after,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb *::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb *::after{display:none!important;content:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-energy-orb>*{position:relative!important;z-index:1!important;}
+
+/* ---- potion: one image, no pseudo-element frames or extra overlays ---- */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-potions::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-potions::after,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion::after,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-hero-actions::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-hero-actions::after{display:none!important;content:none!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion{background:none!important;box-shadow:none!important;border:0!important;}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-battle-potion>*{filter:none!important;}
+
+/* ---- initiative rail: plain frame, the tokens are the only art (the baked rail had its own slots) ---- */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row{
+  background:linear-gradient(180deg,#0a0f14,#05080b)!important;border-top:1px solid #9b7a45!important;border-bottom:1px solid #9b7a45!important;
+  border-radius:4px!important;
+}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row::before,
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .tb-initiative-row::after{display:none!important;content:none!important;}
