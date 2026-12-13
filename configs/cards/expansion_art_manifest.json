@@ -331,7 +331,7 @@
       "image": "./assets/cards/poison_x_atk1.png",
       "width": 128,
       "height": 192,
-      "sha256": "9a09dbd9ca6a25d680cf7f98d255fd49156bca24902c378a2a360167c96be3cd"
+      "sha256": "bd0ba4c7edd10875adea42d20ec7238115b1b8b59513ca9b37fc14a5c4134b36"
     },
     {
       "id": "poison_x_atk2",
@@ -345,7 +345,7 @@
       "image": "./assets/cards/poison_x_atk2.png",
       "width": 128,
       "height": 192,
-      "sha256": "7785d0301d8d2a0949deb26121a395c5f8be542f2827e2c8b219a22e510d1786"
+      "sha256": "18c7472abe95c78a972d3953d20690841886967c1fb15be418a5e0d6f8f9376e"
     },
     {
       "id": "poison_x_cheap",
@@ -359,7 +359,7 @@
       "image": "./assets/cards/poison_x_cheap.png",
       "width": 128,
       "height": 192,
-      "sha256": "b90bec328dc6f3735e4946c420ffc4dece59c36040ba06fe0d2933448ed8ce7b"
+      "sha256": "2bccc25697c030d729c7e0867686a87c3f130fa1c59c7eff19c318c2eb624242"
     },
     {
       "id": "poison_x_apply",
@@ -373,7 +373,7 @@
       "image": "./assets/cards/poison_x_apply.png",
       "width": 128,
       "height": 192,
-      "sha256": "143729cae82ec0fce1052589595eeb08e3493d75f0d5b5bfdf5a42719603e80a"
+      "sha256": "9b77282953c67b010c0b42c1e7a9dbb7af3132ce56110b4d291f5a546ad6acc8"
     },
     {
       "id": "poison_x_aoe",
@@ -387,7 +387,7 @@
       "image": "./assets/cards/poison_x_aoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "daf6cee3523b4b9fc669cf08659029eda59cf3412258cbfa6a0e81bbac33a45e"
+      "sha256": "8fbabacdc3cb3c66790c4c9f2285131fc29b1e84f764946bcf5741e9d8cdc948"
     },
     {
       "id": "poison_x_heavy",
@@ -401,7 +401,7 @@
       "image": "./assets/cards/poison_x_heavy.png",
       "width": 128,
       "height": 192,
-      "sha256": "a80065cf2707c9a48c6a0625e130ea609240815375a6ba505649bdb390488059"
+      "sha256": "80054fcfb51f42b1ec36bfdd8f758eb99af643414ea1bbee8a483376e6de6d12"
     },
     {
       "id": "poison_x_vuln",
@@ -415,7 +415,7 @@
       "image": "./assets/cards/poison_x_vuln.png",
       "width": 128,
       "height": 192,
-      "sha256": "4389c74f40ef62972afe5d5e9cd81328045cc8bc723e7df2797bdf6f368f0380"
+      "sha256": "dd6dd5fedd585031f358c223eefb7cd497384e77d4ec34542227c3585750d685"
     },
     {
       "id": "poison_x_scaler",
@@ -429,7 +429,7 @@
       "image": "./assets/cards/poison_x_scaler.png",
       "width": 128,
       "height": 192,
-      "sha256": "b7f6b80a026fe3e1cb7f12e1357a6013a5b04c3b766cda2d8678366dcaabfa66"
+      "sha256": "b4b7a68131022b95774a3adf0010cf9f926f90e83f2a85223090ab0e06319d24"
     },
     {
       "id": "poison_x_armed",
@@ -443,7 +443,7 @@
       "image": "./assets/cards/poison_x_armed.png",
       "width": 128,
       "height": 192,
-      "sha256": "71611d1174bc9055b4101828746005e295779cfb2a1fded577c672b286c65105"
+      "sha256": "e8342517e53831fd5b07c470fb14ec7aa677e3a77cfc00208ce66bff7cd84e01"
     },
     {
       "id": "poison_x_multi",
@@ -457,7 +457,7 @@
       "image": "./assets/cards/poison_x_multi.png",
       "width": 128,
       "height": 192,
-      "sha256": "b5dae2aa1e5894e62694a4a274e36aebff594faac8048d07fa1ff5ab2d3ff26a"
+      "sha256": "e9046f8a74ce7feb13677bf839884b724e6dc82d9a973932ef353c689a5558b2"
     },
     {
       "id": "poison_x_finish",
@@ -471,7 +471,7 @@
       "image": "./assets/cards/poison_x_finish.png",
       "width": 128,
       "height": 192,
-      "sha256": "37110aa742f170a1597d45cb0e93ca31449bea1926ae25b97688ee63bdfabfc0"
+      "sha256": "9cfce462d574122ed26c9bcd3be78cff05916e7bcb1dbabd543db9f83b172f1e"
     },
     {
       "id": "poison_x_xcost",
@@ -485,7 +485,7 @@
       "image": "./assets/cards/poison_x_xcost.png",
       "width": 128,
       "height": 192,
-      "sha256": "767546e540483ce027ad50850209e95147d65e4c334cc6cd29d0f34eaab86ec9"
+      "sha256": "d388c4108620a7e71bcde787fed7d54b0b2c29026e6f82ce884b50c50ce9b648"
     },
     {
       "id": "poison_x_bigaoe",
@@ -499,7 +499,7 @@
       "image": "./assets/cards/poison_x_bigaoe.png",
       "width": 128,
       "height": 192,
-      "sha256": "3adde936345171a762bf973bc1a6ae647e823af6ed25e47b63597215b8d63b7a"
+      "sha256": "38d4110583a768e075f2448ee4a683aeacb1dce23607df4820358676045c71dd"
     },
     {
       "id": "poison_x_block1",
@@ -513,7 +513,7 @@
       "image": "./assets/cards/poison_x_block1.png",
       "width": 128,
       "height": 192,
-      "sha256": "22e1bcec5ab0e45a833d8c329ac39f13b5a80d72d3b5174e246e1f59acd209c6"
+      "sha256": "342be21d5c4e65806d1a81202710e69568a508bfc97956ecf3045ac1ce4c6d95"
     },
     {
       "id": "poison_x_blockdraw",
@@ -527,7 +527,7 @@
       "image": "./assets/cards/poison_x_blockdraw.png",
       "width": 128,
       "height": 192,
-      "sha256": "f119975283da27c30983d9679260ae95c0eba274bc1eef8e5ceb68bbaf72fc77"
+      "sha256": "56833fea8b425aa6d4dad7a95468f7f8e4efca58136b96d5a234d2c83c1758cd"
     },
     {
       "id": "poison_x_heal",
@@ -541,7 +541,7 @@
       "image": "./assets/cards/poison_x_heal.png",
       "width": 128,
       "height": 192,
-      "sha256": "9d15431bbd032105a22d697b3961b75aa971d740f45c7cde5ba293b60d1712cd"
+      "sha256": "83e0991a08188a83aa49f9304806226e2d9340303a15e7eb03213c51772098c4"
     },
     {
       "id": "poison_x_retain",
@@ -555,7 +555,7 @@
       "image": "./assets/cards/poison_x_retain.png",
       "width": 128,
       "height": 192,
-      "sha256": "13d9250b232cf0b19f7e71fbc126ff1dd3a1f35c85d363fb707fee092b4874a4"
+      "sha256": "7b860a7a867257b44308d1b731731bca0c617286ac990b662a4e37e33d041d49"
     },
     {
       "id": "poison_x_weaken",
@@ -569,7 +569,7 @@
       "image": "./assets/cards/poison_x_weaken.png",
       "width": 128,
       "height": 192,
-      "sha256": "5d11c51c52d40c035415ee983bef38442f92eb3d3dc0c2b4b08a2d7212906bdb"
+      "sha256": "141c404942786f241ad56efff888cb6eace203d36cecb1da90ac16c295177a33"
     },
     {
       "id": "poison_x_draw",
@@ -583,7 +583,7 @@
       "image": "./assets/cards/poison_x_draw.png",
       "width": 128,
       "height": 192,
-      "sha256": "6f9c14d2dc6280e4409b6e2e6ca5394fafc1f657fa3569ce0a95fb8c4fa01dc1"
+      "sha256": "80b16eb5c389c2f9b4e5ae392e8c8a6938a5f408d866e8b0522c318dfaa62e6f"
     },
     {
       "id": "poison_x_energy",
@@ -597,7 +597,7 @@
       "image": "./assets/cards/poison_x_energy.png",
       "width": 128,
       "height": 192,
-      "sha256": "67a85190477fc821444f494c64d2b8d005148f9e5ac3adeefe5d767748cf016e"
+      "sha256": "dfe07fad09f61ef672e5ac7f3519444ccc1add3703ef1e404c1509d5e51f3603"
     },
     {
       "id": "poison_x_strength",
@@ -611,7 +611,7 @@
       "image": "./assets/cards/poison_x_strength.png",
       "width": 128,
       "height": 192,
-      "sha256": "8efbd0ecb79f97d164e68c9ebdabc22514dcd95769040aeae8a5afff5e91907b"
+      "sha256": "ff6e68f80521b4b8fc14f99d552d8e8d63a1d385a29125fb8fbb07777553cdac"
     },
     {
       "id": "poison_x_dexterity",
@@ -625,7 +625,7 @@
       "image": "./assets/cards/poison_x_dexterity.png",
       "width": 128,
       "height": 192,
-      "sha256": "2e542c3873e7c6f3054a79300914bd09301cd2ac0985569b2c1426bdd3b5c789"
+      "sha256": "231c6eda3ec63173b514be3e6b0f34d1048ddbc5d0b9b4c4ab42642c9101776f"
     },
     {
       "id": "execution_x_atk1",
