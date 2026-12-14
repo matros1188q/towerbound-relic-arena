@@ -1,10 +1,9 @@
-/* Rating screen: ornate reference frame behind the ranking list and champion card (labels stay live). */
-#socPanel .soc-ranks{
-  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat;
-  padding:34px 30px 26px;
+/* Rating screen: ornate reference frames as 9-slice borders (no stretching); labels stay live. */
+#socPanel .soc-ranks,
+#socPanel .leaderboard-champion{
+  border:30px solid transparent;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 30px / 0 stretch;
+  background:none;
+  padding:20px 16px;
 }
 #socPanel .soc-ranks>div{border-bottom-color:#d8b66b22}
-#socPanel .leaderboard-champion{
-  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat;
-  padding:34px 30px 26px;
-}
