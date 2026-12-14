@@ -38,3 +38,23 @@
   pointer-events:none;
 }
 #socPanel .eg-endgame-hero>*{position:relative;z-index:1}
+
+/* v5: live Endgame hero (.soc-endgame-hero) uses the reference knight scene (no baked text). */
+#socPanel .soc-endgame-hero{
+  position:relative;
+  overflow:hidden;
+  border:22px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 22px / 0 stretch !important;
+  background:none !important;
+  box-shadow:none !important;
+  padding:14px !important;
+}
+#socPanel .soc-endgame-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("./assets/ui/reference-v3/parts/co2/endgame-scene.png") center 30%/cover no-repeat;
+  opacity:.35;
+  pointer-events:none;
+}
+#socPanel .soc-endgame-hero>*{position:relative;z-index:1}
