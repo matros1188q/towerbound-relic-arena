@@ -1,0 +1,11 @@
+/* Guild screen: blank reference title ribbon behind the dynamic guild name. */
+#socPanel .tbg-head h3{
+  display:inline-block;
+  margin:0;
+  padding:9px 30px 8px;
+  background:url("./assets/ui/reference-v3/guild-ribbon-blank.png") center/100% 100% no-repeat;
+  color:#f7ecd5;
+  font-size:17px;
+  line-height:1.2;
+}
+#socPanel .tbg-head h3 span{color:#f1d18a}
