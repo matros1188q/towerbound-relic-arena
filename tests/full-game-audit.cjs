@@ -178,7 +178,7 @@ console.log('FULL GAME AUDIT PASS: 41 balance configs; 7 classes; 21 specializat
 // UI/UX navigation release checks.
 assert.ok(uiSource.includes('["ГЕРОЙ"')&&uiSource.includes('["КОЛОДА"')&&uiSource.includes('["КОЛЛЕКЦИЯ"')&&uiSource.includes('["РАЗВИТИЕ"'),'profile navigation is grouped into four logical categories');
 assert.ok(uiSource.includes('["stash","Общий стеш"]')&&uiSource.includes('["merchant","Торговец картами"]')&&uiSource.includes('["relics","Реликвии"]'),'stash, card merchant and relics are grouped under Collection');
-assert.ok(uiSource.includes('data-action="daily-chest"')&&uiSource.includes('tb-map-quick-panel'),'daily chest is available from the map quick actions');
+assert.ok(uiSource.includes('data-action="open-rewards"')&&uiSource.includes('data-action="claim-reward"')&&uiSource.includes('tb-map-quick-panel'),'daily chest is claimable from the map quick-action Rewards screen');
 assert.ok(uiSource.includes('ИСПЫТАНИЕ СКОРОСТИ'),'speedrun is displayed on the Progress screen');
 assert.ok(!uiSource.includes('<div class="tb-map-actions">'),'map no longer renders duplicate global navigation buttons');
 assert.ok(!uiSource.includes('ОТКРЫТЬ ГЛОБАЛЬНЫЙ ТОП-100'),'global leaderboard navigation is not duplicated inside account');
