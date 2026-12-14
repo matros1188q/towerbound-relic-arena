@@ -11,7 +11,7 @@
 #socPanel .tbg-head h3 span{color:#f1d18a}
 
 /* v2: reference gold frames on guild cards; the reference lion banner sits in the hero card. Live text. */
-#socPanel .tbg-card{
+#socPanel .tbg-shell .tbg-card{
   border:30px solid transparent !important;
   border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 30px / 0 stretch !important;
   background:none !important;
@@ -19,35 +19,35 @@
   padding:12px !important;
   border-radius:0 !important;
 }
-#socPanel .tbg-hero{position:relative;padding-left:118px !important;min-height:170px}
-#socPanel .tbg-hero::before{
+#socPanel .tbg-shell .tbg-hero.tbg-card{position:relative;padding-left:140px !important;min-height:170px}
+#socPanel .tbg-shell .tbg-hero.tbg-card::before{
   content:"";
   position:absolute;
-  left:10px;
-  top:12px;
+  left:18px;
+  top:14px;
   width:96px;
   height:152px;
   background:url("./assets/ui/reference-v3/parts/co2/guild-banner.png") center/contain no-repeat;
 }
 
 /* v3: reference red action buttons and gold metric plates in the guild screen (labels live). */
-#socPanel .tbg-primary,
-#socPanel .tbg-chat-form button,
-#socPanel .tbg-input-row button,
-#socPanel .tbg-buff button,
-#socPanel .tbg-guild-list-row button{
+#socPanel .tbg-shell .tbg-primary,
+#socPanel .tbg-shell .tbg-chat-form button,
+#socPanel .tbg-shell .tbg-input-row button,
+#socPanel .tbg-shell .tbg-buff button,
+#socPanel .tbg-shell .tbg-guild-list-row button{
   border:1px solid #d8a85a !important;
   border-radius:6px !important;
   background:linear-gradient(180deg,#8a1d1d,#3e0b0b) !important;
   color:#fff1cf !important;
   box-shadow:inset 0 1px #ffffff1f,0 0 6px #d8b66b44 !important;
 }
-#socPanel .tbg-metrics>div,
-#socPanel .tbg-wallet>div{
+#socPanel .tbg-shell .tbg-metrics>div,
+#socPanel .tbg-shell .tbg-wallet>div{
   border:1px solid #8a6a3a !important;
   border-radius:6px !important;
   background:linear-gradient(180deg,#1f1712,#0c0907) !important;
 }
-#socPanel .tbg-metrics b,
-#socPanel .tbg-wallet b{color:#f5d995 !important}
-#socPanel .tbg-rank>strong{color:#f3d68f !important}
+#socPanel .tbg-shell .tbg-metrics b,
+#socPanel .tbg-shell .tbg-wallet b{color:#f5d995 !important}
+#socPanel .tbg-shell .tbg-rank>strong{color:#f3d68f !important}
