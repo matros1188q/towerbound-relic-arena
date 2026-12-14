@@ -447,7 +447,7 @@ let treeTierBranch=null,treeTierSelected=null;
  const tabGroups=[["ГЕРОЙ",[["stats","Характеристики"],["talents","Древо талантов"]]],["КОЛОДА",[["skills","Библиотека карт"]]],["КОЛЛЕКЦИЯ",[["gear","Экипировка"],["bag","Рюкзак"],["stash","Общий стеш"],["merchant","Торговец картами"],["relics","Реликвии"]]],["РАЗВИТИЕ",[["craft","Крафт"],["paragon","Парагон"],["speedrun","Спидран"]]]];const tabs=tabGroups.flatMap(group=>group[1]);
  const SKILL_UPGRADE_LEVELS=Object.freeze({1:1,2:20,3:50});
  let pendingSkillUpgradeId=null;
- let engine=null,balance=null,skills=[],screen="characters",activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
+ let engine=null,balance=null,skills=[],screen="characters",activityScreen=null,activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
  function renderView(){
   if(!engine)return;
@@ -459,7 +459,7 @@ let treeTierBranch=null,treeTierSelected=null;
   const isBattle=screen==="battle"&&!!battle;
   document.body.classList.toggle("tb-battle-lock",isBattle);
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
-  const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
+  const markup=activityScreen?activityScreenMarkup():screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
   if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
@@ -1254,6 +1254,13 @@ function beginStage(){
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
   switch(t.dataset.action){
+   case "open-rewards":activityScreen="rewards";render();break;
+   case "open-daily-boss":activityScreen="boss";render();break;
+   case "open-pvp":activityScreen="pvp";render();break;
+   case "close-activity":activityScreen=null;render();break;
+   case "claim-reward":{activityScreen=null;const c=live();if(!c)break;try{const reward=engine.claimDailyChest(c.id);save();render();notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
+   case "start-daily-boss":activityScreen=null;startDailyBoss();break;
+   case "open-pvp-store":activityScreen=null;activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
    case "delete-hero-open":case "delete-hero-cancel":case "delete-hero-confirm":break;// handled above, before the switch
    case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
@@ -2025,6 +2032,20 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const rows=dailyChallengeLeaderboard().slice(0,5);
   return '<section class="tb-daily-challenge-board"><h3>ЛОКАЛЬНЫЙ РЕЙТИНГ · ЕЖЕДНЕВНЫЙ ВЫЗОВ</h3>'+(rows.length?rows.map((row,index)=>'<div class="tb-daily-challenge-row"><b>#'+(index+1)+' '+esc(row.name)+'</b><span>'+esc(row.className)+' · этап '+row.stage+' · '+row.xp+' опыта</span></div>').join(""):'<small>Пока нет завершённых вызовов.</small>')+'</section>';
  }
+ function activityScreenMarkup(){
+  const c=live();if(!c)return characterList();
+  const account=engine.state.account||{},chest=engine.dailyChestSnapshot(c.id);
+  const title=activityScreen==="rewards"?"НАГРАДЫ":activityScreen==="boss"?"ДНЕВНОЙ БОСС":"PvP-АРЕНА";
+  const subtitle=activityScreen==="rewards"?"Ежедневные награды и достижения":activityScreen==="boss"?"Ежедневное испытание Башни":"Сражения с другими героями";
+  const content=activityScreen==="rewards"?
+   '<section class="tb-fullscreen-feature"><div class="tb-feature-emblem">♜</div><small>ЕЖЕДНЕВНАЯ НАГРАДА</small><h2>СУНДУК НАГРАД</h2><p>'+(chest.available?"Награда готова к получению":"Следующая награда через "+Math.floor(chest.remainingMs/3600000)+" ч "+Math.floor(chest.remainingMs/60000)%60+" мин")+'</p><button class="tb-feature-primary" data-action="claim-reward" '+(chest.available?"":"disabled")+'>'+(chest.available?"ОТКРЫТЬ СУНДУК":"НАГРАДА ПОЛУЧЕНА")+'</button></section>'+
+   '<section class="tb-feature-info"><h3>ДОСТИЖЕНИЯ</h3><p>Выполняй задания, покоряй этажи и получай постоянные награды.</p><div class="tb-feature-metrics"><span>Получено достижений <b>'+(c.achievements||[]).length+'</b></span><span>Этаж Башни <b>'+(c.progress.currentStage||1)+'</b></span></div></section>':
+   activityScreen==="boss"?
+   '<section class="tb-fullscreen-feature tb-boss-feature"><div class="tb-feature-emblem">♛</div><small>ОСОБОЕ ЕЖЕДНЕВНОЕ ИСПЫТАНИЕ</small><h2>СТРАЖ ДНЯ</h2><p>Сразись с могущественным противником и получи награду за победу.</p><div class="tb-feature-metrics"><span>Статус <b>'+(c.daily?.boss?.completed?"ПОБЕЖДЁН":c.daily?.boss?.started?"ПОПЫТКА ИСПОЛЬЗОВАНА":"ДОСТУПЕН")+'</b></span><span>Уровень героя <b>'+(c.level||1)+'</b></span></div><button class="tb-feature-primary" data-action="start-daily-boss" '+(c.daily?.boss?.started?"disabled":"")+'>НАЧАТЬ БОЙ</button></section>':
+   '<section class="tb-fullscreen-feature tb-pvp-feature"><div class="tb-feature-emblem">⚔</div><small>АРЕНА СОПЕРНИКОВ</small><h2>ДОКАЖИ СВОЁ ПРЕВОСХОДСТВО</h2><p>Найди соперника, проведи дуэль и зарабатывай очки арены.</p><div class="tb-feature-metrics"><span>Очки арены <b>'+(Number(account.pvpPoints)||0)+'</b></span><span>Статус дуэли <b>'+(account.pvpDaily?.pending?"ЕСТЬ ВЫЗОВ":"ГОТОВ")+'</b></span></div><button class="tb-feature-primary" data-action="'+(account.pvpDaily?.pending?"pvp-fight":"pvp-match")+'">'+(account.pvpDaily?.pending?"ПРИНЯТЬ ВЫЗОВ":"НАЙТИ СОПЕРНИКА")+'</button></section>'+
+   '<section class="tb-feature-info"><h3>МАГАЗИН АРЕНЫ</h3><p>Трать очки арены на редкие предметы и косметические награды.</p><button class="tb-feature-secondary" data-action="open-pvp-store">ОТКРЫТЬ НАГРАДЫ АРЕНЫ</button></section>';
+  return '<main class="tb-activity-screen tb-activity-'+activityScreen+'"><header class="tb-activity-header"><button type="button" data-action="close-activity" aria-label="Назад">‹</button><div><small>TOWERBOUND · RELIC ARENA</small><h1>'+title+'</h1><p>'+subtitle+'</p></div></header><div class="tb-activity-content">'+content+'</div></main>';
+ }
  function mapScreen(){
   const c=live();if(!c)return characterList();
   const daily=engine.dailySnapshot(c.id),chapter=engine.chapterForStage(selectedStage||c.progress.currentStage),modifierChoices=engine.runModifierOptions(c.id),weekly=engine.weeklySnapshot(c.id),account=engine.state.account||{};
@@ -2115,9 +2136,9 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-home-prestart-actions"><button type="button" data-action="skip-floors" '+(highestFloor<10?'disabled title="Откроется после 10 пройденных этажей"':"")+'><b>ПРОПУСК ЭТАЖЕЙ</b><small>'+(highestFloor<10?'Доступно после 10-го этажа':'Выбрать стартовый этаж')+'</small></button>'+
    '<button type="button" data-action="tower-map-focus"><b>ВСЕ ЭТАЖИ</b><small>Открыть карту Башни</small></button>'+(campAvailable?'<button type="button" data-action="open-camp"><b>ПРИВАЛ</b><small>Услуги лагеря</small></button>':"")+'</div></section>';
   const quickActions='<section class="tb-home-quick-actions tb-map-quick-panel" aria-label="Быстрый доступ">'+
-   '<button type="button" data-action="daily-chest" '+(chest.available?"":"disabled")+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 5h18v4H3zM10 5h4v15h-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 5c-2-3 3-4 4 0M16 5c2-3-3-4-4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></i><b>НАГРАДЫ</b><small>'+(chest.available?"СУНДУК ГОТОВ":chestLabel.replace("🎁 ",""))+'</small></button>'+
-   '<button type="button" data-action="daily-boss" '+(daily.boss.started?"disabled":"")+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8 5 4l5 2h4l5-2-2 4 1 6-3 5h-6l-3-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/><path d="M9 15h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></i><b>ДНЕВНОЙ БОСС</b><small>'+(daily.boss.started?"ПОПЫТКА ИСПОЛЬЗОВАНА":"ЕЖЕДНЕВНЫЙ ВЫЗОВ")+'</small></button>'+
-   '<button type="button" data-action="'+(pendingPvp?"pvp-fight":"pvp-match")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 20 13-13m-2-3 5 5M3 8l13 13m-6-13 3-3 6 6-3 3M5 18l-2 3 3-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>PvP-АРЕНА</b><small>'+(pendingPvp?"ПРОДОЛЖИТЬ ДУЭЛЬ":"НАЙТИ СОПЕРНИКА")+'</small></button></section>';
+   '<button type="button" data-action="open-rewards" '+(chest.available?"":"disabled")+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 5h18v4H3zM10 5h4v15h-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 5c-2-3 3-4 4 0M16 5c2-3-3-4-4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></i><b>НАГРАДЫ</b><small>'+(chest.available?"СУНДУК ГОТОВ":chestLabel.replace("🎁 ",""))+'</small></button>'+
+   '<button type="button" data-action="open-daily-boss" '+(daily.boss.started?"disabled":"")+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8 5 4l5 2h4l5-2-2 4 1 6-3 5h-6l-3-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/><path d="M9 15h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></i><b>ДНЕВНОЙ БОСС</b><small>'+(daily.boss.started?"ПОПЫТКА ИСПОЛЬЗОВАНА":"ЕЖЕДНЕВНЫЙ ВЫЗОВ")+'</small></button>'+
+   '<button type="button" data-action="open-pvp"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 20 13-13m-2-3 5 5M3 8l13 13m-6-13 3-3 6 6-3 3M5 18l-2 3 3-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>PvP-АРЕНА</b><small>'+(pendingPvp?"ПРОДОЛЖИТЬ ДУЭЛЬ":"НАЙТИ СОПЕРНИКА")+'</small></button></section>';
   const seasonalMarkup=(activeSeason||activeDaily)?'<section id="tbSeasonalStatus" class="tb-seasonal-status" data-season-modifier="'+esc(activeSeason?.id||"")+'"><div><b>СЕЗОННЫЙ МОДИФИКАТОР</b><p>'+esc(activeSeason?.name||"Нет активного модификатора")+'</p><small>Фиксируется при старте забега · сезон '+balance.seasons.season_length_days+' дней</small></div><div><b>МОДИФИКАТОР ДНЯ</b><p>'+esc(activeDaily?.name||"Нет ежедневного модификатора")+'</p><small>Обновляется ежедневно в 00:00 UTC</small></div></section>':"";
   const modifierPanel='<section class="tb-run-modifier-panel"><div class="tb-daily-heading"><div><div class="tb-eyebrow">НОВЫЙ ЗАБЕГ</div><h3>Выбери модификатор · 1 из 3</h3></div><span>◆ '+engine.state.account.diamonds+' алмазов</span></div>'+(c.run.active?'<p>Активен: '+esc((balance.run_modifiers.modifiers.find(x=>x.id===c.run.runModifierId)||{}).name||"без модификатора")+'</p>':modifierChoices.map(m=>'<button data-run-modifier="'+m.id+'" class="'+(c.run.runModifierId===m.id?"active":"")+'"><b>'+esc(m.name)+'</b><small>'+esc(m.description)+'</small></button>').join(""))+'</section>';
   const weeklyPanel='<details class="tb-system-card tb-weekly-panel"><summary><b>ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ</b><span>'+weekly.filter(q=>q.complete).length+'/'+weekly.length+' выполнено · обновление в понедельник</span></summary><div class="tb-weekly-tasks">'+weeklyRows+'</div></details>';
