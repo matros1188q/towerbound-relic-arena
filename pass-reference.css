@@ -88,3 +88,27 @@
   white-space:nowrap;
 }
 #socPanel .soc-pass-quest button:disabled{opacity:.5;background:linear-gradient(180deg,#2a1d12,#120c08)}
+
+/* v7: reference reward slots on the live pass milestones (gold plates, red buttons; labels live). */
+#socPanel .soc-pass-milestone{
+  border:1px solid #8a6a3a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#1b1410,#0b0908) !important;
+  padding:8px !important;
+}
+#socPanel .soc-pass-milestone.is-unlocked{border-color:#d8a85a !important}
+#socPanel .soc-pass-reward-card{
+  border:1px solid #8a6a3a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#241b14,#0d0a08) !important;
+}
+#socPanel .soc-pass-reward-card.is-premium{border-color:#7b4fa0 !important}
+#socPanel .soc-pass-reward-card.is-claimed{opacity:.6}
+#socPanel .soc-pass-reward-card button{
+  border:1px solid #d8a85a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#8a1d1d,#3e0b0b) !important;
+  color:#fff1cf !important;
+  box-shadow:inset 0 1px #ffffff1f !important;
+}
+#socPanel .soc-pass-reward-card button:disabled{opacity:.5;background:linear-gradient(180deg,#2a1d12,#120c08) !important}
