@@ -1,0 +1,7 @@
+/* Character screen: ornate reference frame behind each stat block (labels stay live). */
+html body #tbRpg .tb-v2 .tb-sheet-block{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:34px 30px 26px !important;
+}
