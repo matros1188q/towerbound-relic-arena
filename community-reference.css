@@ -1,0 +1,24 @@
+/* Community hub: reference tiles with baked labels (3 per row). */
+#socPanel .soc-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
+#socPanel .soc-hub-card{
+  min-height:0 !important;
+  aspect-ratio:132 / 124;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  background-color:transparent !important;
+  color:transparent !important;
+  font-size:0 !important;
+  overflow:visible !important;
+}
+#socPanel .soc-hub-card:before{display:none !important}
+#socPanel .soc-hub-card>*{visibility:hidden !important}
+#socPanel .soc-hub-card{background-size:100% 100% !important;background-repeat:no-repeat !important;background-position:center !important}
+#socPanel .soc-hub-friends{background-image:url("./assets/ui/reference-v3/comm-friends.png") !important}
+#socPanel .soc-hub-guild{background-image:url("./assets/ui/reference-v3/comm-guild.png") !important}
+#socPanel .soc-hub-pass{background-image:url("./assets/ui/reference-v3/comm-pass.png") !important}
+#socPanel .soc-hub-rating{background-image:url("./assets/ui/reference-v3/comm-rating.png") !important}
+#socPanel .soc-hub-endgame{background-image:url("./assets/ui/reference-v3/comm-endgame.png") !important}
+#socPanel .soc-hub-tower{background-image:url("./assets/ui/reference-v3/comm-tower.png") !important}
+#socPanel .soc-hub-card:after{display:none !important;background:none !important}
