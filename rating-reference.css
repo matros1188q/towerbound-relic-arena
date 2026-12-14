@@ -1,0 +1,10 @@
+/* Rating screen: ornate reference frame behind the ranking list and champion card (labels stay live). */
+#socPanel .soc-ranks{
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat;
+  padding:34px 30px 26px;
+}
+#socPanel .soc-ranks>div{border-bottom-color:#d8b66b22}
+#socPanel .leaderboard-champion{
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat;
+  padding:34px 30px 26px;
+}
