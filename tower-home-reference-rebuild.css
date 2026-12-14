@@ -249,3 +249,64 @@
  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row b{font-size:8px!important}
  #tbRpg .tb-v2[data-screen="map"] .tb-home-stat-row small{font-size:6px!important}
 }
+
+
+/* Reference alignment pass 3 — tighten the mobile composition to the supplied screen.
+   Presentation only: preserve the scene artwork, game actions, account state and saves. */
+@media(max-width:520px){
+  #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{
+    gap:0!important;
+    padding-top:7px!important;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{
+    min-height:112px!important;
+    margin:0 0 7px!important;
+    justify-content:center!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-hero-stats{
+    margin-bottom:7px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene{
+    height:clamp(390px,104vw,470px)!important;
+    min-height:390px!important;
+    margin-bottom:8px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-scene-art{
+    object-position: center 48%!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+    top:38%!important;
+    right:2.5%!important;
+    width:30%!important;
+    min-width:106px!important;
+    min-height:108px!important;
+    padding:7px 5px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card>strong{
+    font-size:clamp(43px,13vw,54px)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button{
+    width:78%!important;
+    min-height:64px!important;
+    bottom:9px!important;
+    gap:7px!important;
+    padding:7px 9px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button b{
+    font-size:clamp(18px,5.4vw,23px)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-button small{
+    font-size:clamp(9px,2.7vw,11px)!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-start-cross{
+    width:39px!important;height:39px!important;flex-basis:39px!important;
+  }
+  #tbRpg .tb-v2[data-screen="map"] .tb-home-prestart{
+    margin-top:0!important;
+  }
+  #tbGlobalBottomNav{
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    min-height:70px!important;
+  }
+}
