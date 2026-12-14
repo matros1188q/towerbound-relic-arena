@@ -58,3 +58,20 @@
   pointer-events:none;
 }
 #socPanel .soc-endgame-hero>*{position:relative;z-index:1}
+
+/* v6: reference icons for the live Endgame activities (infinity, trophy, swords); glyphs hidden, labels stay live. */
+#socPanel .soc-window .soc-endgame-icon{
+  font-size:0 !important;
+  background-color:transparent !important;
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:inline-block;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  mix-blend-mode:screen;
+}
+#socPanel .soc-window .soc-endgame-link:nth-child(3) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-infinity.png") !important}
+#socPanel .soc-window .soc-endgame-link:nth-child(4) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png") !important}
+#socPanel .soc-window .soc-endgame-link:nth-child(5) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-swords.png") !important}
