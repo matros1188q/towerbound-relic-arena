@@ -1,0 +1,8 @@
+/* Endgame screen: ornate reference frames on the hero and summary blocks (live labels). */
+#socPanel .eg-endgame-hero,
+#socPanel .eg-endgame-summary{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:20px 20px !important;
+}
