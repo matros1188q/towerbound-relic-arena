@@ -459,8 +459,9 @@ let treeTierBranch=null,treeTierSelected=null;
   const isBattle=screen==="battle"&&!!battle;
   document.body.classList.toggle("tb-battle-lock",isBattle);
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
-  const markup=activityScreen?activityScreenMarkup():screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
-  root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+markup+'</div>';
+  const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
+  const finalMarkup=activityScreen?activityScreenMarkup():markup;
+  root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+finalMarkup+'</div>';
   if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
@@ -1253,6 +1254,7 @@ function beginStage(){
   if(t.dataset.shopBuy){try{engine.purchase(live().id,t.dataset.shopStore,t.dataset.shopBuy);save();render();notify("Покупка совершена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticBuy){try{engine.buyCosmeticChest(t.dataset.cosmeticBuy);save();render();notify("Косметика получена");}catch(e){notify(e.message);}return;}
   if(t.dataset.cosmeticEquip){try{engine.equipCosmetic(t.dataset.cosmeticEquip);save();render();notify("Косметика применена");}catch(e){notify(e.message);}return;}
+  if(String(t.dataset.action||"").startsWith("bottom-"))activityScreen=null;
   switch(t.dataset.action){
    case "open-rewards":activityScreen="rewards";render();break;
    case "open-daily-boss":activityScreen="boss";render();break;
@@ -1262,15 +1264,15 @@ function beginStage(){
    case "start-daily-boss":activityScreen=null;startDailyBoss();break;
    case "open-pvp-store":activityScreen=null;activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
    case "delete-hero-open":case "delete-hero-cancel":case "delete-hero-confirm":break;// handled above, before the switch
-   case "bottom-map":activityScreen=null;activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
+   case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
    case "buy-antidote":{const c=live();if(!c||!c.run.active||Number(selectedStage)%13!==0){notify("Противоядие доступно только перед этапом с ловушкой");break;}try{engine.purchase(c.id,"silver","antidote");save();render();notify("Противоядие куплено и добавлено в рюкзак");}catch(error){notify(error.message||"Не удалось купить противоядие");}break;}
-   case "bottom-profile":activityScreen=null;activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
-   case "bottom-progress":activityScreen=null;activeNavSection="progress";if(window.TowerboundProgression?.open)window.TowerboundProgression.open();else notify("Модуль прогрессии ещё загружается");break;
-   case "bottom-community":activityScreen=null;activeNavSection="community";{const social=window.TowerboundSocial;if(social?.open)social.open();else notify("Сообщество ещё загружается");break;}
-   case "bottom-shop":activityScreen=null;activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
-   case "bottom-account":activityScreen=null;activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
+   case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
+   case "bottom-progress":activeNavSection="progress";if(window.TowerboundProgression?.open)window.TowerboundProgression.open();else notify("Модуль прогрессии ещё загружается");break;
+   case "bottom-community":activeNavSection="community";{const social=window.TowerboundSocial;if(social?.open)social.open();else notify("Сообщество ещё загружается");break;}
+   case "bottom-shop":activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
+   case "bottom-account":activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
    case "skip-floors":showSkipFloorsModal();break;
    case "reset-floors":resetTowerFloors();break;
    case "auto-battle":try{ensureCardDeck(live());syncEquipmentCards(live());const result=engine.autoBattle(live().id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;
