@@ -141,3 +141,12 @@ html body #tbRpg .tb-paper-hero small{white-space:normal!important;overflow:visi
 html body #tbRpg .tb-v2 .tb-paper-slot > small{font-size:8.5px!important;letter-spacing:.06em!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere!important}
 html body #tbRpg .tb-v2 .tb-paper-slot > b{font-size:10.5px!important;line-height:1.15!important;-webkit-line-clamp:3!important}
 html body #tbRpg .tb-v2 .tb-paper-slot > em{display:block!important;font-size:8.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+
+/* "В бой!" must read as an active red action on every sheet, not as a disabled green block. */
+html body #tbRpg .tb-v2 .tb-sheet-footer .tb-sheet-battle,
+html body #tbRpg .tb-v2 button.tb-sheet-battle{
+  background:linear-gradient(180deg,#b3262a,#7a1116) !important;
+  color:#fbe9c0 !important;
+  opacity:1 !important;
+  border:1px solid #e2bd6a !important;
+}
