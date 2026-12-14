@@ -9,3 +9,20 @@
   padding:20px !important;
   margin:10px 0 !important;
 }
+
+/* v3: the live tower screen uses .soc-tower-* classes; reference frames and red enter button there (labels live). */
+#socPanel .soc-tower-record-panel,
+#socPanel .soc-tower-rules{
+  border:22px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 22px / 0 stretch !important;
+  background:none !important;
+  box-shadow:none !important;
+  padding:14px !important;
+}
+#socPanel .soc-tower-enter{
+  border:1px solid #d8a85a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#8a1d1d,#3e0b0b) !important;
+  color:#fff1cf !important;
+  box-shadow:inset 0 1px #ffffff1f,0 0 6px #d8b66b44 !important;
+}

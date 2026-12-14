@@ -8,3 +8,18 @@
   box-shadow:none !important;
   padding:20px !important;
 }
+
+/* v3: reference plates for the endgame mode cards and red action buttons (labels live). */
+#socPanel .eg-feature-card{
+  border:1px solid #8a6a3a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#1f1712,#0c0907) !important;
+}
+#socPanel .eg-feature-card button,
+#socPanel .eg-endgame-hero button{
+  border:1px solid #d8a85a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#8a1d1d,#3e0b0b) !important;
+  color:#fff1cf !important;
+  box-shadow:inset 0 1px #ffffff1f !important;
+}
