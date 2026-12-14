@@ -57,3 +57,28 @@
   background:linear-gradient(180deg,#2a1d12,#120c08) !important;
   color:#e6cf9a !important;
 }
+
+/* v3: thinner reference frame, compact rows (avatar, name, actions on one line). */
+#socPanel .tbf-card{
+  border-width:22px !important;
+  padding:10px !important;
+}
+#socPanel .tbf-heading{margin:4px 0 8px}
+#socPanel .tbf-profile{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  gap:8px;
+}
+#socPanel .tbf-profile>button,
+#socPanel .tbf-profile>.tbf-actions{flex:0 0 auto;margin-left:auto}
+#socPanel .tbf-row>.tbf-gift-row{margin-top:6px}
+#socPanel .tbf-avatar{
+  border:2px solid #d8b66b !important;
+  box-shadow:0 0 6px #d8b66b55;
+}
+#socPanel .tbf-person b{font-size:13px !important}
+#socPanel .tbf-card{box-sizing:border-box !important;width:100%;max-width:100%}
+#socPanel .tbf-list{box-sizing:border-box;width:100%;min-width:0}
+#socPanel .tbf-row{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+#socPanel .tbf-card{padding:16px 16px 14px !important}
