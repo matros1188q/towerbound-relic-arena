@@ -51,15 +51,9 @@ html body #tbGlobalBottomNav button[data-nav-tab]{
 html body #tbGlobalBottomNav button[data-nav-tab]>span{
   background-image:none !important;
 }
-html body #tbGlobalBottomNav button[data-nav-tab="map"]{background:url("./assets/ui/main-menu/v2/tile-map-gold.png") center/100% 100% no-repeat !important}
-html body #tbGlobalBottomNav button[data-nav-tab="profile"]{background:url("./assets/ui/main-menu/v2/tile-hero-steel.png") center/100% 100% no-repeat !important}
-html body #tbGlobalBottomNav button[data-nav-tab="progress"]{background:url("./assets/ui/main-menu/v2/tile-progress-a.png") center/100% 100% no-repeat !important}
-html body #tbGlobalBottomNav button[data-nav-tab="community"]{background:url("./assets/ui/main-menu/v2/tile-community-steel.png") center/100% 100% no-repeat !important}
-html body #tbGlobalBottomNav button[data-nav-tab="shop"]{background:url("./assets/ui/main-menu/v2/tile-shop-steel.png") center/100% 100% no-repeat !important}
 
 /* Icons are part of the framed tiles now; labels stay as text. */
 html body #tbGlobalBottomNav button[data-nav-tab]>span{display:none !important}
-html body #tbGlobalBottomNav button[data-nav-tab="account"]{background:url("./assets/ui/main-menu/v2/tile-hero-steel.png") center/100% 100% no-repeat !important}
 
 /* Wordmark cut from the reference screen. */
 html body #tbRpg .tb-v2 .tb-home-brand{
@@ -172,3 +166,18 @@ html body #tbGlobalBottomNav button[data-nav-tab]{
   background-position:center top !important;
 }
 html body #tbGlobalBottomNav button[data-nav-tab]{font-size:9px !important;line-height:1.1 !important}
+
+/* Bottom nav: reference tiles with their own baked labels (6 tabs). */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  padding:0 !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]>small{visibility:hidden !important;font-size:0 !important}
+html body #tbGlobalBottomNav button[data-nav-tab="map"]{background-image:url("./assets/ui/reference-v3/nav-map.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="profile"]{background-image:url("./assets/ui/reference-v3/nav-hero.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="progress"]{background-image:url("./assets/ui/reference-v3/nav-progress.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="community"]{background-image:url("./assets/ui/reference-v3/nav-community.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="shop"]{background-image:url("./assets/ui/reference-v3/nav-shop.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="account"]{background-image:url("./assets/ui/reference-v3/nav-settings.png") !important}
