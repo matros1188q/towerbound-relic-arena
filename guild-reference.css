@@ -9,3 +9,23 @@
   line-height:1.2;
 }
 #socPanel .tbg-head h3 span{color:#f1d18a}
+
+/* v2: reference gold frames on guild cards; the reference lion banner sits in the hero card. Live text. */
+#socPanel .tbg-card{
+  border:30px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 30px / 0 stretch !important;
+  background:none !important;
+  box-shadow:none !important;
+  padding:12px !important;
+  border-radius:0 !important;
+}
+#socPanel .tbg-hero{position:relative;padding-left:118px !important;min-height:170px}
+#socPanel .tbg-hero::before{
+  content:"";
+  position:absolute;
+  left:10px;
+  top:12px;
+  width:96px;
+  height:152px;
+  background:url("./assets/ui/reference-v3/parts/co2/guild-banner.png") center/contain no-repeat;
+}
