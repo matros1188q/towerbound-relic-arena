@@ -1,0 +1,9 @@
+/* Tower screen: ornate reference frames on the record panel and rules block (labels stay live). */
+#socPanel .tower-record-panel,
+#socPanel .tower-rules{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:34px 30px 26px !important;
+  margin:10px 0 !important;
+}
