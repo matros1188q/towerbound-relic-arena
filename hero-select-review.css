@@ -1,0 +1,57 @@
+/* Hero select review fixes: whole roster visible and larger, kicker inside its plate,
+   stat tiles with equal height, centered content and no broken numbers. */
+html body #tbRpg .tb-v2 .tb-character-select-shell:not(:has(.tb-login-gate)){
+  grid-template-columns:176px minmax(0,1fr) !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster-section{
+  height:auto !important;
+  min-height:0 !important;
+  overflow:visible !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster{
+  flex:none !important;
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+  padding-bottom:10px !important;
+}
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
+  min-height:84px !important;
+  height:auto !important;
+}
+
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-kicker{
+  font-size:8.5px !important;
+  letter-spacing:.1em !important;
+  line-height:1.35 !important;
+  padding:0 18px !important;
+  white-space:normal !important;
+  text-align:center !important;
+}
+
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats > div{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:center !important;
+  gap:3px !important;
+  min-height:84px !important;
+  padding:6px 4px !important;
+  text-align:center !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats b{
+  font-size:20px !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats > div > *{
+  margin:0 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats small{
+  font-size:8px !important;
+  letter-spacing:.02em !important;
+  line-height:1.2 !important;
+  word-break:normal !important;
+  overflow-wrap:normal !important;
+  hyphens:none !important;
+}
