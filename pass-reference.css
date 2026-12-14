@@ -1,0 +1,13 @@
+/* Pass screen: ornate reference frames behind the pass hero and track cards. */
+#socPanel .eg-pass-hero{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:22px 22px !important;
+}
+#socPanel .eg-pass-track{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:14px 12px !important;
+}
