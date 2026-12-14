@@ -7,3 +7,26 @@
   padding:20px 16px;
 }
 #socPanel .soc-ranks>div{border-bottom-color:#d8b66b22}
+
+/* v3: the live rating screen uses .soc-rating-* classes; apply the reference frame and rows there (labels live). */
+#socPanel .soc-rating-hero{
+  border:22px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 22px / 0 stretch !important;
+  background:none !important;
+  box-shadow:none !important;
+  padding:14px !important;
+}
+#socPanel .soc-rating-list{
+  border-top:1px solid #8a6a3a55;
+  margin-top:6px;
+}
+#socPanel .soc-rating-row{
+  border-bottom:1px solid #8a6a3a33 !important;
+  padding:8px 2px !important;
+  background:transparent !important;
+}
+#socPanel .soc-rating-podium-card{
+  border:1px solid #8a6a3a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#1f1712,#0c0907) !important;
+}
