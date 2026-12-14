@@ -1,0 +1,21 @@
+/* Talent tree review fixes: readable disabled buy button, no clipped label, neutral inactive tabs. */
+html body #tbRpg .tb-tn-buy{
+  white-space:nowrap !important;
+  min-width:max-content !important;
+  padding:8px 12px !important;
+  font-size:10px !important;
+}
+html body #tbRpg .tb-tn-buy:disabled{
+  opacity:1 !important;
+  filter:none !important;
+  background:linear-gradient(180deg,#4a3d2c,#2a2118) !important;
+  border-color:#8a7140 !important;
+  color:#e6d3a3 !important;
+}
+html body #tbRpg .tb-tn-card{min-width:0 !important;max-width:100% !important}
+html body #tbRpg .tb-tn-card .tb-tn-card-copy{min-width:0 !important}
+html body #tbRpg .tb-tn-tab:not(.is-active){
+  background:linear-gradient(180deg,#221d17,#100e0b) !important;
+  border-color:#5a4a33 !important;
+  opacity:.9 !important;
+}
