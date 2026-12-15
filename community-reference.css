@@ -22,3 +22,10 @@
 #socPanel .soc-hub-endgame{background-image:url("./assets/ui/reference-v3/parts/co2/hub-endgame.png") !important}
 #socPanel .soc-hub-tower{background-image:url("./assets/ui/reference-v3/parts/co2/hub-tower.png") !important}
 #socPanel .soc-hub-card:after{display:none !important;background:none !important}
+
+/* v5: community panel sits between the game's top bar and bottom menu, as on the reference screens. */
+html body #socPanel{
+  inset:84px 0 84px 0 !important;
+}
+/* Bottom menu stays visible under the community panel (reference: every community screen shows it). */
+body:has(#socPanel .soc-window) > #tbGlobalBottomNav{display:grid !important;visibility:visible !important;pointer-events:auto !important}
