@@ -112,3 +112,68 @@
   box-shadow:inset 0 1px #ffffff1f !important;
 }
 #socPanel .soc-pass-reward-card button:disabled{opacity:.5;background:linear-gradient(180deg,#2a1d12,#120c08) !important}
+
+/* v8: pass hero matches the reference: emblem on the left, timer under the kicker, red purchase button, six reward glyphs strip. */
+#socPanel .soc-window .soc-pass-hero-art{
+  display:flex !important;
+  align-items:center !important;
+  gap:14px !important;
+}
+#socPanel .soc-window .soc-pass-badge{
+  flex:0 0 96px !important;
+  width:96px !important;
+  height:96px !important;
+  object-fit:contain !important;
+  filter:drop-shadow(0 0 10px rgba(255,170,60,.35)) !important;
+}
+#socPanel .soc-window .soc-pass-timer{
+  display:block !important;
+  margin-top:4px !important;
+  font-size:12px !important;
+  color:#e7c977 !important;
+}
+#socPanel .soc-window .soc-pass-buy{
+  background:linear-gradient(180deg,#b3262a,#6e1214) !important;
+  border:1px solid #d9b66b !important;
+  color:#fff3d6 !important;
+  box-shadow:0 0 12px rgba(200,40,40,.45) !important;
+}
+#socPanel .soc-window .soc-pass-strip{
+  display:grid !important;
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:6px !important;
+  margin:0 0 12px !important;
+}
+#socPanel .soc-window .soc-pass-strip-item{
+  display:grid !important;
+  justify-items:center !important;
+  gap:4px !important;
+  padding:8px 2px !important;
+  border:1px solid #c8a96a55 !important;
+  border-radius:12px !important;
+  background:#0c0a07 !important;
+  opacity:.55 !important;
+}
+#socPanel .soc-window .soc-pass-strip-item.is-open{
+  opacity:1 !important;
+  border-color:#e7c977 !important;
+}
+#socPanel .soc-window .soc-pass-strip-item span{
+  display:grid !important;
+  place-items:center !important;
+  width:30px !important;
+  height:30px !important;
+  border-radius:50% !important;
+  border:1px solid #d9b66b88 !important;
+  color:#f3d88f !important;
+  font-size:14px !important;
+  line-height:1 !important;
+}
+#socPanel .soc-window .soc-pass-strip-item small{
+  font-size:10px !important;
+  letter-spacing:.08em !important;
+  color:#d8c9a4 !important;
+}
+#socPanel .soc-window .soc-pass-hero-art .soc-pass-season-label{display:none !important}
+#socPanel .soc-window .soc-pass-hero-art .soc-pass-hero-copy{flex:1 1 auto !important;min-width:0 !important}
+#socPanel .soc-window .soc-pass-hero-art{padding-top:4px !important}

@@ -29,3 +29,5 @@ html body #socPanel{
 }
 /* Bottom menu stays visible under the community panel (reference: every community screen shows it). */
 body:has(#socPanel .soc-window) > #tbGlobalBottomNav{display:grid !important;visibility:visible !important;pointer-events:auto !important}
+/* v7: the hub opens straight on the six tiles, as in the reference (the intro card is removed). */
+#socPanel .soc-hub-intro{display:none !important}
