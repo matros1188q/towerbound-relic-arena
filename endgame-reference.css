@@ -157,3 +157,11 @@
 #socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link small{display:none !important}
 #socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link b{font-size:12px !important;line-height:1.2 !important;white-space:normal !important}
 #socPanel .soc-window .soc-endgame-tiles>h3{grid-column:1/-1 !important}
+
+/* Tower: per-floor rewards row (reference "Награды за этаж") */
+#socPanel .soc-tower-floor-rewards{display:grid;gap:8px;padding:12px;border:1px solid rgba(197,167,96,.35);border-radius:12px;background:rgba(0,0,0,.28);text-align:center}
+#socPanel .soc-tower-floor-rewards>small{color:#d7b46a;letter-spacing:.1em;font-size:11px}
+#socPanel .soc-tower-floor-rewards>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#socPanel .soc-tower-floor-rewards>div>span{display:grid;gap:2px;justify-items:center;min-width:0}
+#socPanel .soc-tower-floor-rewards i{font-style:normal;color:#f0c76a;font-size:16px}
+#socPanel .soc-tower-floor-rewards b{font-size:13px;color:#f1dfae;font-weight:600}

@@ -88,3 +88,17 @@
 #socPanel .tbf-card>h4{margin:14px 0 6px !important;font-size:12px !important;letter-spacing:.12em !important;color:#d8b66b !important;text-transform:uppercase !important}
 #socPanel .tbf-tabs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important}
 #socPanel .tbf-tabs button{min-width:0 !important;padding:10px 4px !important;font-size:11px !important;letter-spacing:.02em !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+
+/* Gift form moved into one card under the friends list */
+#socPanel .tbf-gift-card{display:grid;gap:8px;padding:12px;border:1px solid rgba(197,167,96,.35);border-radius:12px;background:rgba(0,0,0,.25)}
+#socPanel .tbf-gift-card>h4{margin:0;color:#d7b46a;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#socPanel .tbf-gift-card .tbf-gift-row{display:grid;grid-template-columns:1fr 1fr 58px;gap:6px;align-items:center}
+#socPanel .tbf-gift-card .tbf-gift-row select{min-width:0;width:100%}
+#socPanel .tbf-gift-card .tbf-gift-row button{grid-column:1/-1;width:100%}
+
+/* Compact friend rows (reference: ~60px rows with status and actions) */
+#socPanel .tbf-card .tbf-list .tbf-row{padding:8px 10px!important;gap:10px;min-height:0}
+#socPanel .tbf-card .tbf-row .tbf-avatar{width:40px;height:40px;font-size:16px}
+#socPanel .tbf-card .tbf-row .tbf-person b{font-size:15px;line-height:1.1}
+#socPanel .tbf-card .tbf-row .tbf-person small{font-size:11px;line-height:1.2}
+#socPanel .tbf-card .tbf-row .tbf-icon{width:32px;height:32px;min-width:32px}

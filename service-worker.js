@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1286';
+const CACHE = 'towerbound-v1287';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -121,9 +121,9 @@ const SHELL = [
   './main-menu-v2.css?v=4',
   './community-reference.css?v=4',
   './guild-reference.css?v=5',
-  './friends-reference.css?v=7',
+  './friends-reference.css?v=9',
   './pass-reference.css?v=7',
-  './endgame-reference.css?v=11',
+  './endgame-reference.css?v=12',
   './character-reference.css?v=7',
   './talent-review.css?v=1',
   './bag-review.css?v=1',
@@ -319,8 +319,8 @@ const SHELL = [
   './combat-animations.js?v=4',
   './progression-24.js?v=31',
   './social-endgame.js?v=21',
-  './towerbound-friends.js?v=9',
-  './endgame-systems.js?v=234',
+  './towerbound-friends.js?v=10',
+  './endgame-systems.js?v=235',
   './juice-pwa.js?v=7',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=47',
