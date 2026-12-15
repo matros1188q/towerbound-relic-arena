@@ -1,0 +1,22 @@
+/* Tower battle: enemies by floor track, enemy chants, guard, cooldown, bleed, combat log */
+html body #socPanel .soc-tower-battle .soc-floor-track{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin:4px 0 10px;scroll-snap-type:x mandatory}
+html body #socPanel .soc-floor-card{scroll-snap-align:start;display:grid;justify-items:center;gap:2px;padding:7px 4px;border-radius:10px;border:1px solid rgba(197,167,96,.28);background:rgba(0,0,0,.35);text-align:center;min-width:0}
+html body #socPanel .soc-floor-card small{font-size:9px;letter-spacing:.08em;color:#cdbf98}
+html body #socPanel .soc-floor-card i{font-style:normal;font-size:18px;color:#f0c76a;line-height:1.1}
+html body #socPanel .soc-floor-card b{font-size:11px;line-height:1.15;color:#f1e3b8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body #socPanel .soc-floor-card em{font-style:normal;font-size:8.5px;letter-spacing:.08em;color:#9fb39f}
+html body #socPanel .soc-floor-card.is-elite{border-color:rgba(120,170,230,.45)}
+html body #socPanel .soc-floor-card.is-boss{border-color:rgba(214,70,70,.6);background:rgba(60,0,0,.35)}
+html body #socPanel .soc-floor-card.is-boss em{color:#e07a7a}
+html body #socPanel .soc-floor-card.is-current{box-shadow:0 0 0 2px #c9a24b inset;background:rgba(90,60,10,.35)}
+html body #socPanel .soc-chant{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:#f0b4a8;font-style:italic}
+html body #socPanel .soc-battle-tags{display:flex;gap:6px;flex-wrap:wrap;min-height:4px;margin:6px 0}
+html body #socPanel .soc-bleed-tag,html body #socPanel .soc-guard-tag{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid}
+html body #socPanel .soc-bleed-tag{color:#ff9a8a;border-color:#a2352c}
+html body #socPanel .soc-guard-tag{color:#9fd3ff;border-color:#2f6a9c}
+html body #socPanel .soc-battle-actions{grid-template-columns:1fr 1fr}
+html body #socPanel .soc-battle-actions>.soc-primary-action{grid-column:1/-1}
+html body #socPanel .soc-battle-actions button:disabled{opacity:.45;cursor:not-allowed}
+html body #socPanel .soc-battle-log{list-style:none;margin:10px 0 0;padding:8px 10px;max-height:150px;overflow:auto;border-radius:10px;background:rgba(0,0,0,.4);border:1px solid rgba(197,167,96,.22)}
+html body #socPanel .soc-battle-log li{font-size:12px;line-height:1.35;color:#d8cba6;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+html body #socPanel .soc-battle-log li:first-child{color:#f1e3b8}
