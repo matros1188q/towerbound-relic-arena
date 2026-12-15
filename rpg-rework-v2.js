@@ -753,7 +753,9 @@
    }
    const heroic=character.heroic?balance.heroic.mob_stat_multiplier:1;
    const modifiers=runModifiers(character);
-   hp=Math.max(1,Math.round(hp*heroic*(balance.combat.turn_based?.enemy_hp_multiplier??1)));
+   // Campaign difficulty: +2% enemy HP per stage above 1 (about x4.6 at stage 185, x5.9 at 250). Damage is unchanged. Raw lookups (enemy.raw) skip it.
+   const difficulty=enemy?.raw?1:1+0.02*(floor-1);
+   hp=Math.max(1,Math.round(hp*heroic*difficulty*(balance.combat.turn_based?.enemy_hp_multiplier??1)));
    const rampConfig=balance.combat.turn_based?.enemy_damage_ramp;const rampTop=Math.max(1,Number(rampConfig?.max_stage)||1),rampPeak=Math.max(1,Number(rampConfig?.multiplier_at_max_stage)||1);const rampFactor=1+(Math.min(floor,rampTop)/rampTop)*(rampPeak-1);
    damage=Math.max(1,Math.round(damage*heroic*(balance.combat.turn_based?.enemy_damage_multiplier??1)*rampFactor));
    for(const modifier of modifiers){

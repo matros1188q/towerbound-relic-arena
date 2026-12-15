@@ -116,9 +116,9 @@ for(const classId of classes){
  const elite=engine.getEnemyStats(character.id,50,{type:'elite'});
  const boss=engine.getEnemyStats(character.id,50,{type:'boss'});
  if(balance.combat.turn_based?.enabled){
-  assert.deepEqual([normal.hp,normal.damage],[104,61]); // enemy damage ramp: stage 50 is 3x base
-  assert.deepEqual([elite.hp,elite.damage],[259,76]);
-  assert.deepEqual([boss.hp,boss.damage],[621,122]);
+  assert.deepEqual([normal.hp,normal.damage],[205,61]); // enemy damage ramp: stage 50 is 3x base
+  assert.deepEqual([elite.hp,elite.damage],[512,76]);
+  assert.deepEqual([boss.hp,boss.damage],[1230,122]);
  }else{
   assert.deepEqual([normal.hp,normal.damage],[550,150]);
   assert.deepEqual([elite.hp,elite.damage],[1650,225]);

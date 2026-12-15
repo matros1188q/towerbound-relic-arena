@@ -20,9 +20,9 @@ assert.equal(balance.combat.turn_based.cooldown_unit,'turns');
 const normal=engine.getEnemyStats(hero.id,50,{type:'normal'});
 const elite=engine.getEnemyStats(hero.id,50,{type:'elite'});
 const boss=engine.getEnemyStats(hero.id,50,{type:'boss'});
-assert.deepEqual([normal.hp,normal.damage],[104,61]); // enemy damage ramp: stage 50 is 3x base
-assert.deepEqual([elite.hp,elite.damage],[259,76]);
-assert.deepEqual([boss.hp,boss.damage],[621,122]);
+assert.deepEqual([normal.hp,normal.damage],[205,61]); // enemy damage ramp: stage 50 is 3x base
+assert.deepEqual([elite.hp,elite.damage],[512,76]);
+assert.deepEqual([boss.hp,boss.damage],[1230,122]);
 assert.equal(balance.mobs.roles.healer.heal_fraction,.2);
 assert.equal(balance.mobs.roles.healer.every_n_turns,2);
 assert.equal(balance.mobs.roles.poison.damage_fraction_per_turn,.01);
