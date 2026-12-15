@@ -20,3 +20,4 @@ html body #socPanel .soc-battle-actions button:disabled{opacity:.45;cursor:not-a
 html body #socPanel .soc-battle-log{list-style:none;margin:10px 0 0;padding:8px 10px;max-height:150px;overflow:auto;border-radius:10px;background:rgba(0,0,0,.4);border:1px solid rgba(197,167,96,.22)}
 html body #socPanel .soc-battle-log li{font-size:12px;line-height:1.35;color:#d8cba6;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 html body #socPanel .soc-battle-log li:first-child{color:#f1e3b8}
+html body #socPanel .soc-floor-card u{text-decoration:none;display:block;font-size:9.5px;line-height:1.25;color:#e9d9a8}
