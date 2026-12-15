@@ -12,3 +12,6 @@ html body #tbRpg .tb-v2 .tb-sheet-block .tb-sheet-row b{padding-right:6px !impor
 /* Stat medallions from the main menu; the dark shield needs a lift to read on the sheet. */
 html body #tbRpg .tb-v2 .tb-stat-medal{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
 html body #tbRpg .tb-v2 .tb-stat-medal[src*="shield"]{filter:brightness(1.9) saturate(1.2)}
+
+/* v7: rows without a medal (Сопротивление) keep their label aligned with the rest. */
+html body #tbRpg .tb-v2 .tb-sheet-row:not(:has(.tb-sheet-ico))>span{padding-left:34px !important}
