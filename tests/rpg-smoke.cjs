@@ -254,7 +254,7 @@ const {chromium}=require('playwright');
   }
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-action="bottom-profile"]:visible').click();
-   assert.equal(await page.locator('.tb-sheet-tabs [data-tab]').count(),5,'character sheet exposes exactly the five tabs: stats, talents, gear, bag, development');
+   assert.equal(await page.locator('.tb-sheet-tabs [data-tab]').count(),7,'character sheet exposes exactly the seven tabs: stats, talents, gear, bag, development, deck, extra');
    await page.locator('.tb-sheet-tabs [data-tab="gear"]').click();
    assert.equal(await page.locator('.tb-profile-hub-subnav [data-tab]').count(),4,'equipment tab exposes bag, relics, stash and merchant sub-sections');
    await page.locator('.tb-profile-hub-subnav [data-tab="stash"]').click();
