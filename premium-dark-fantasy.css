@@ -312,7 +312,6 @@
   min-height: 70px !important;
   border: 1px solid rgba(210,176,112,.35) !important;
   border-radius: 7px !important;
-  background: rgba(6,11,10,.60) !important;
   color: #e5c88c;
 }
 #tbRpg .tb-v2 .tb-profile-hub .tb-profile-hub-copy>b {
@@ -390,9 +389,6 @@
   overflow: hidden;
   border: 1px solid rgba(211,176,111,.48);
   border-radius: 12px;
-  background:
-    linear-gradient(90deg,rgba(7,12,11,.96),rgba(8,13,12,.80) 54%,rgba(8,13,12,.44)),
-    url("./assets/ui/sections/community/tower-cathedral.webp") center 42%/cover !important;
   box-shadow: 0 12px 34px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.05);
 }
 #tbRpg .tb-v2 .tb-tower-hero-copy,
@@ -415,7 +411,6 @@
   background: rgba(0,0,0,.42);
 }
 #tbRpg .tb-v2 .tb-tower-progress i {
-  background: linear-gradient(90deg,#526f59,#b89a5c,#ead29b) !important;
   box-shadow: 0 0 12px rgba(211,176,111,.36);
 }
 #tbRpg .tb-v2 .tb-map-quick-panel {
@@ -476,7 +471,6 @@
 
 /* Shop: the merchant artwork is a real header, not a decorative placeholder */
 #tbRpg .tb-shop-overlay {
-  background: rgba(3,6,6,.86) !important;
   backdrop-filter: blur(10px);
 }
 #tbRpg .tb-shop-panel {
@@ -485,7 +479,6 @@
   overscroll-behavior: contain;
   border: 1px solid rgba(208,174,111,.58) !important;
   border-radius: 14px !important;
-  background: linear-gradient(180deg,#141b17,#090e0d) !important;
   box-shadow: 0 24px 80px rgba(0,0,0,.72), inset 0 1px rgba(255,255,255,.06);
 }
 #tbRpg .tb-shop-hero {
@@ -572,7 +565,6 @@
 }
 #socPanel .tbg-shell .tbg-card {
   border-color: rgba(196,162,103,.25) !important;
-  background: linear-gradient(145deg,rgba(32,40,32,.94),rgba(11,17,15,.96)) !important;
 }
 #socPanel .tbg-shell .tbg-nav button.is-active,
 #socPanel .tbg-shell .tbg-nav .tbg-primary {
@@ -582,7 +574,6 @@
 }
 #socPanel .tbg-shell .tbg-metrics>div,
 #socPanel .tbg-shell .tbg-wallet>div {
-  background: rgba(7,12,10,.82) !important;
   border: 1px solid rgba(196,162,103,.16);
 }
 
@@ -608,13 +599,11 @@
 #tbRpg .tb-v2 .tb-bottom-nav button {
   min-width: 0;
   border-color: transparent !important;
-  background: transparent !important;
   color: #aaa99d !important;
   box-shadow: none;
 }
 #tbRpg .tb-v2 .tb-bottom-nav button.active {
   border-color: rgba(211,176,111,.32) !important;
-  background: linear-gradient(180deg,rgba(121,91,47,.32),rgba(41,35,23,.22)) !important;
   color: #f0d69b !important;
 }
 
@@ -1571,9 +1560,6 @@
   padding: 14px !important;
   border: 1px solid rgba(198,164,103,.35) !important;
   border-radius: 10px !important;
-  background:
-    linear-gradient(100deg,rgba(7,12,10,.93),rgba(7,12,10,.80)),
-    url("./assets/ui/sections/forge-workshop-wide.jpg") center/cover !important;
 }
 #tbRpg .tb-v2 .tb-craft-main-card h3 {
   color: #f0d7a2 !important;
@@ -1764,9 +1750,9 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice>span:last-child{grid-colum
 body>.tb-starter-deck-overlay .tb-starter-card-choice.is-selected{border-color:#e4c78e!important;box-shadow:0 0 0 1px rgba(230,197,135,.22),0 0 18px rgba(198,164,103,.15)}
 body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
 #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{border:1px solid rgba(198,164,103,.32)!important;border-radius:12px!important;box-shadow:0 20px 55px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.04)}
-#tbRpg .tb-v2[data-screen="battle"] .new-battle-top{border:1px solid rgba(198,164,103,.26)!important;border-radius:8px!important;background:linear-gradient(90deg,rgba(10,16,13,.92),rgba(17,24,19,.78))!important}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-top{border:1px solid rgba(198,164,103,.26)!important;border-radius:8px!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-round-label{color:#e8d1a1!important;font:800 9px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.10em!important}
-#tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{min-width:34px!important;min-height:34px!important;border-color:rgba(203,169,109,.38)!important;background:linear-gradient(180deg,rgba(46,53,43,.98),rgba(12,18,16,.98))!important;color:#e9d8b8!important}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-actions button{min-width:34px!important;min-height:34px!important;border-color:rgba(203,169,109,.38)!important;color:#e9d8b8!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-hero-side,
 #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item{border:1px solid rgba(192,159,99,.27)!important;border-radius:10px!important;background:linear-gradient(160deg,rgba(25,34,28,.90),rgba(7,13,11,.93))!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 9px 22px rgba(0,0,0,.26)}
 #tbRpg .tb-v2[data-screen="battle"] .new-hero-img,
@@ -1780,10 +1766,10 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
 #tbRpg .tb-v2[data-screen="battle"] .new-enemy-hp-bar{overflow:hidden!important;border:1px solid rgba(205,170,111,.22)!important;border-radius:6px!important;background:rgba(0,0,0,.52)!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-hp-bar>div,
 #tbRpg .tb-v2[data-screen="battle"] .new-enemy-hp-bar>div{background:linear-gradient(90deg,#6e3a32,#bd6a4e)!important}
-#tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{border-top:1px solid rgba(202,169,109,.30)!important;background:linear-gradient(180deg,rgba(16,23,19,.97),rgba(5,10,8,.99))!important}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-bottom{border-top:1px solid rgba(202,169,109,.30)!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-stats-row{color:#e9d7b4!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-deck-controls button{border-color:rgba(203,169,109,.42)!important;color:#e6d3ac!important}
-#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{border:1px solid rgba(194,160,103,.50)!important;border-radius:8px!important;background:linear-gradient(160deg,rgba(44,50,40,.98),rgba(9,15,13,.99))!important;box-shadow:0 7px 16px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.07)}
+#tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card{border:1px solid rgba(194,160,103,.50)!important;border-radius:8px!important;box-shadow:0 7px 16px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.07)}
 #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .v2-card.is-disabled{filter:saturate(.50) brightness(.78)}
 #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-img-wrapper{background:radial-gradient(ellipse,rgba(191,151,78,.15),transparent 75%)!important}
 #tbRpg .tb-v2[data-screen="battle"] .new-hand-row .card-img-wrapper img{object-fit:contain!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.44))}
@@ -1808,11 +1794,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
 /* TOWER AND PROGRESSION REFORGE · Stage 5
    The 250-floor route, 10×25 snake, unlock rules and reward actions are untouched.
 */
-#tbRpg .tb-v2[data-screen="map"] {
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(126,97,51,.14),transparent 42%),
-    linear-gradient(180deg,#0b100e,#070b0a) !important;
-}
 #tbRpg .tb-v2[data-screen="map"] .tb-map-screen {
   gap: 10px !important;
   padding: clamp(8px,2vw,16px) !important;
@@ -1830,7 +1811,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 10px 12px !important;
   border-color: rgba(209,174,110,.30) !important;
   border-radius: 9px !important;
-  background: linear-gradient(100deg,rgba(7,12,10,.94),rgba(17,25,20,.86)) !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-map-identity {
   display: grid !important;
@@ -1870,9 +1850,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   min-height: 158px !important;
   padding: clamp(14px,3vw,24px) !important;
   border-color: rgba(218,184,119,.62) !important;
-  background:
-    linear-gradient(90deg,rgba(5,10,8,.97),rgba(6,11,9,.80) 54%,rgba(6,11,9,.36)),
-    url("./assets/ui/sections/community/tower-cathedral.webp") center 42%/cover !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-copy {
   display: flex !important;
@@ -1898,13 +1875,11 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   margin-top: 6px !important;
   border: 1px solid rgba(218,184,119,.42) !important;
   border-radius: 9px !important;
-  background: rgba(0,0,0,.62) !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-tower-progress>i {
   display: block !important;
   height: 100% !important;
   border-radius: inherit !important;
-  background: linear-gradient(90deg,#526f59,#b89a5c,#efcf8e) !important;
   box-shadow: 0 0 14px rgba(211,176,111,.42);
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-tower-hero-actions {
@@ -2020,7 +1995,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 11px 12px !important;
   cursor: pointer !important;
   list-style: none !important;
-  background: linear-gradient(90deg,rgba(37,44,34,.88),rgba(12,18,15,.88)) !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-system-card>summary::-webkit-details-marker {
   display: none !important;
@@ -2096,7 +2070,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 8px 10px !important;
   border: 1px solid rgba(196,162,103,.22) !important;
   border-radius: 8px !important;
-  background: rgba(5,10,8,.65) !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-progressline>span {
   flex: 1 1 110px !important;
@@ -2237,7 +2210,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 10px !important;
   border: 1px solid rgba(191,157,96,.30) !important;
   border-radius: 8px !important;
-  background: linear-gradient(150deg,rgba(45,51,39,.96),rgba(8,14,12,.98)) !important;
   text-align: left !important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-run-modifier-panel>[data-run-modifier]>b {
@@ -3083,9 +3055,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 12px 15px !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(206,172,111,.34) !important;
-  background:
-    linear-gradient(90deg,rgba(5,10,8,.97),rgba(5,10,8,.72)),
-    url("./assets/ui/sections/community/friends-tavern.webp") center 35%/cover !important;
 }
 #socPanel .soc-window>header small {
   color: #d7b77d !important;
@@ -3277,7 +3246,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   z-index: 0 !important;
   inset: 0 !important;
   pointer-events: none !important;
-  background: linear-gradient(180deg,rgba(4,8,6,.04) 0%,rgba(4,8,6,.24) 38%,rgba(4,8,6,.94) 100%) !important;
 }
 #socPanel .soc-hub-card .soc-hub-art {
   position: absolute !important;
@@ -3873,11 +3841,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
 #socPanel .soc-window .soc-pass-reward-card.is-claimed {
   opacity: .62 !important;
 }
-#socPanel .soc-window .soc-rating-hero {
-  background:
-    linear-gradient(180deg,rgba(5,10,8,.89),rgba(5,10,8,.96)),
-    url("./assets/ui/sections/community/leaderboard-champion.webp") center/cover !important;
-}
 #socPanel .soc-window .soc-rating-heading {
   display: flex !important;
   align-items: flex-start !important;
@@ -3936,7 +3899,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 10px 5px !important;
   border: 1px solid rgba(197,163,103,.28) !important;
   border-radius: 7px !important;
-  background: linear-gradient(180deg,rgba(49,44,31,.70),rgba(5,10,8,.82)) !important;
   text-align: center !important;
 }
 #socPanel .soc-window .soc-rating-podium-card.place-1 {
@@ -4199,7 +4161,6 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 5px !important;
   border: 1px solid rgba(197,163,103,.26) !important;
   border-radius: 8px !important;
-  background: rgba(5,10,8,.92) !important;
 }
 #socPanel .tbf-tabs button {
   min-width: 0 !important;
@@ -4207,13 +4168,11 @@ body>.tb-starter-deck-overlay .tb-starter-card-choice:disabled{opacity:.42}
   padding: 6px 3px !important;
   border: 1px solid rgba(196,162,103,.22) !important;
   border-radius: 6px !important;
-  background: linear-gradient(145deg,rgba(43,50,40,.94),rgba(8,14,11,.98)) !important;
   color: #d8cfbe !important;
   font: 800 7px/1.2 Inter,system-ui,sans-serif !important;
 }
 #socPanel .tbf-tabs button.is-active {
   border-color: #dfc28c !important;
-  background: linear-gradient(135deg,#d9bd82,#89643b) !important;
   color: #1b160d !important;
 }
 #socPanel .tbf-card,

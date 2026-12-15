@@ -1,7 +1,8 @@
 /* Hero select review fixes: whole roster visible and larger, kicker inside its plate,
    stat tiles with equal height, centered content and no broken numbers. */
 html body #tbRpg .tb-v2 .tb-character-select-shell:not(:has(.tb-login-gate)){
-  grid-template-columns:176px minmax(0,1fr) !important;
+  grid-template-columns:164px minmax(0,1fr) !important;
+  padding-bottom:16px !important;
 }
 html body #tbRpg .tb-v2 .tb-hero-roster-section{
   height:auto !important;
@@ -16,7 +17,7 @@ html body #tbRpg .tb-v2 .tb-hero-roster{
   padding-bottom:10px !important;
 }
 html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
-  min-height:84px !important;
+  min-height:68px !important;
   height:auto !important;
 }
 
@@ -110,4 +111,30 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats small{
   line-height:1.15 !important;
   letter-spacing:.03em !important;
   white-space:normal !important;
+}
+
+/* Narrow phones: keep the hero name on one line and the specialization label split by words, not mid-word. */
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel h2{
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-branch{
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+  hyphens:none !important;
+}
+@media (max-width:380px){
+  html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel h2{
+    font-size:14px !important;
+    letter-spacing:.03em !important;
+  }
+  html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-class{
+    font-size:12px !important;
+    letter-spacing:.12em !important;
+  }
+  html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-branch{
+    font-size:9px !important;
+    padding-left:6px !important;
+    padding-right:6px !important;
+  }
 }

@@ -10,8 +10,8 @@ html body #tbRpg .tb-selected-hero-panel{
 
 html body #tbRpg .tb-v2 .tb-selected-hero .tb-enter-tower{
   border:0 !important;
-  border-image:url("assets/ui/hero-select/btn_gold_wide.png") 0 62 fill stretch !important;
-  border-image-width:0 14px !important;
+  border-image:url("assets/ui/hero-select/btn_gold_wide.png") 40 62 fill stretch !important;
+  border-image-width:10px 14px !important;
   background:none !important;
   padding:0 8px !important;
   font-size:14px !important;
@@ -40,7 +40,6 @@ html body #tbRpg .tb-delete-hero-open{
   border:0 !important;
   border-image:url("assets/ui/hero-select/frame_plain_b.png") 30 fill stretch !important;
   border-image-width:12px !important;
-  background:none !important;
 }
 
 html body #tbRpg .tb-character-select-heading{
@@ -53,7 +52,6 @@ html body #tbRpg .tb-character-select-heading::after{
   width:min(78%,300px);
   height:18px;
   margin:10px auto 0;
-  background:url("assets/ui/hero-select/divider_top.png") center/contain no-repeat;
 }
 
 /* Stone set (second UI sheet) + choose-hero background. Matches the approved reference. */
@@ -197,13 +195,15 @@ html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot > i{
   z-index:2 !important;
 }
 html body #tbRpg .tb-v2 .tb-delete-hero-open{
-  width:64px !important;
-  min-height:0 !important;
-  height:40px !important;
-  padding:0 !important;
-  font-size:9px !important;
-  line-height:1.1 !important;
-  white-space:normal !important;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:36px !important;
+  height:auto !important;
+  padding:0 14px !important;
+  font-size:10px !important;
+  line-height:1 !important;
+  letter-spacing:.06em !important;
+  white-space:nowrap !important;
 }
 
 /* ---- Layout v2 (phone): roster stretches down the left, hero in the middle, description pinned to the bottom.
@@ -234,7 +234,6 @@ html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art{
   align-self:center !important;
   min-height:0 !important;
   height:clamp(200px,33vh,320px) !important;
-  background:none !important;
   box-shadow:none !important;
 }
 html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art img{
@@ -300,9 +299,11 @@ html body #tbRpg .tb-v2 .tb-delete-hero-panel{
 }
 
 /* Raise the hero and roster by the overflow (the heading stays put; the space above the hero and the delete button is used). */
-html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art,
+html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-art{
+  margin-top:-44px !important;
+}
 html body #tbRpg .tb-v2 .tb-hero-roster-section{
-  margin-top:-62px !important;
+  margin-top:-14px !important;
 }
 /* Info frame (name, class, floor) sits lower, clear of the hero art. */
 html body #tbRpg .tb-v2 .tb-selected-hero > .tb-selected-hero-panel{

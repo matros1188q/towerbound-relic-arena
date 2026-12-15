@@ -4,26 +4,21 @@
  --tb-arena-ui-assets:"./art/assets/TowerBound_Arena_UI_Assets/";
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-top{
- background:linear-gradient(180deg,rgba(7,9,12,.18),rgba(7,9,12,.78)),
- url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/top_controls_strip.png") center/100% 100% no-repeat!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;
  padding:5px 8px 7px!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-round-label{
  min-height:29px!important;padding:7px 18px 6px!important;
- background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_title_plaque.png") center/100% 100% no-repeat!important;
  color:#f2dca8!important;font-family:Cinzel,Georgia,serif!important;
  font-size:clamp(9px,2.4vw,12px)!important;text-align:center!important;
  text-shadow:0 2px 4px #000!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-row{
  min-height:43px!important;padding:2px 8px!important;
- background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_bar_empty_portrait_slots.png") center/100% 100% no-repeat!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token{
  width:36px!important;height:36px!important;flex-basis:36px!important;
  border:0!important;border-radius:50%!important;
- background:url("./art/assets/TowerBound_Arena_UI_Assets/01_initiative/initiative_slot_frame.png") center/100% 100% no-repeat!important;
  box-shadow:none!important;padding:3px!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .tb-initiative-token.is-active{
@@ -82,7 +77,6 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-deck-controls .tb-deck-viewer
  border:0!important;border-radius:0!important;box-shadow:none!important;color:#f3dfb8!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-log-row{
- background:url("./art/assets/TowerBound_Arena_UI_Assets/04_bottom_controls/event_message_plate_blank.png") center/100% 100% no-repeat!important;
  border:0!important;box-shadow:none!important;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-hero-end-turn span{
