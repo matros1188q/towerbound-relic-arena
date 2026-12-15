@@ -41,3 +41,7 @@
   pointer-events:none;
 }
 #socPanel .soc-tower-cover>*{position:relative;z-index:1}
+
+/* v6: tower screen: rating shortcut under the record, enter button in the reference red. */
+#socPanel .soc-window .soc-tower-rating{width:100% !important;margin:0 0 12px !important;background:linear-gradient(180deg,#3a2a18,#1a1208) !important;border:1px solid #d9b66b !important;color:#f4e7c6 !important}
+#socPanel .soc-window .soc-tower-enter:not(:disabled){background:linear-gradient(180deg,#b3262a,#6e1214) !important;border:1px solid #d9b66b !important;color:#fff3d6 !important}

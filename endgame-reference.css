@@ -139,3 +139,21 @@
   align-items:center !important;
   justify-content:center !important;
 }
+
+/* v10: endgame home follows the reference: raid block with a red button, then three icon tiles in one row. */
+#socPanel .soc-window .soc-raid-card{text-align:center !important;padding:16px !important}
+#socPanel .soc-window .soc-raid-card h3{margin:6px 0 4px !important;font-size:20px !important}
+#socPanel .soc-window .soc-raid-card p{margin:0 auto 12px !important;font-size:12px !important;max-width:30ch !important}
+#socPanel .soc-window .soc-raid-card button{background:linear-gradient(180deg,#b3262a,#6e1214) !important;border:1px solid #d9b66b !important;color:#fff3d6 !important;width:100% !important;max-width:320px !important}
+#socPanel .soc-window .soc-endgame-tiles{padding:14px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-card-eyebrow{grid-column:1/-1 !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{display:flex !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{flex-direction:column !important;align-items:center !important;text-align:center !important;gap:6px !important;padding:12px 6px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link>i{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link>span:nth-child(2){align-items:center !important;text-align:center !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link em{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link small{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link b{font-size:12px !important;line-height:1.2 !important;white-space:normal !important}
+#socPanel .soc-window .soc-endgame-tiles>h3{grid-column:1/-1 !important}
