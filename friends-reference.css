@@ -82,3 +82,9 @@
 #socPanel .tbf-list{box-sizing:border-box;width:100%;min-width:0}
 #socPanel .tbf-row{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
 #socPanel .tbf-card{padding:16px 16px 14px !important}
+
+/* v6: remove button as a round X icon; gift history sits under the friends list. */
+#socPanel .tbf-icon{width:34px !important;height:34px !important;min-width:34px !important;padding:0 !important;border:1px solid #d9b66b88 !important;border-radius:50% !important;background:#140e08 !important;color:#e7c977 !important;font-size:14px !important;line-height:1 !important;display:grid !important;place-items:center !important;cursor:pointer}
+#socPanel .tbf-card>h4{margin:14px 0 6px !important;font-size:12px !important;letter-spacing:.12em !important;color:#d8b66b !important;text-transform:uppercase !important}
+#socPanel .tbf-tabs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important}
+#socPanel .tbf-tabs button{min-width:0 !important;padding:10px 4px !important;font-size:11px !important;letter-spacing:.02em !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
