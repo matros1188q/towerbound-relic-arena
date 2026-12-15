@@ -1977,10 +1977,10 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
     '<section class="tb-selected-hero" aria-label="Выбранный персонаж">'+
      '<div class="tb-selected-hero-art"><div class="tb-selected-hero-vignette"></div><img src="'+characterArt(selected)+'" alt="'+esc(selectedData?.name||"Герой")+'" fetchpriority="high"></div>'+
      '<div class="tb-selected-hero-panel">'+
-      '<div class="tb-selected-hero-kicker">ИЗБРАННЫЙ ГЕРОЙ · '+esc(selectedData?.role||"ПУТЬ БАШНИ")+'</div>'+
       '<h2>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class">'+esc(selectedData?.name||selected.classId)+'</div>'+
       '<div class="tb-selected-hero-branch">'+esc(branch)+'</div>'+
-      '<div class="tb-selected-hero-stats"><div><small>УРОВЕНЬ</small><b>'+Number(selected.level||1)+'</b></div><div><small>БОЕВАЯ МОЩЬ</small><b>'+engine.combatPower(selected)+'</b></div><div><small>ЭТАЖ БАШНИ</small><b>'+stage+'<em> / 250</em></b></div></div>'+
+      '<div class="tb-selected-hero-level">Уровень '+Number(selected.level||1)+'</div>'+
+      '<div class="tb-selected-hero-stats"><div><small>БОЕВАЯ МОЩЬ</small><b>'+engine.combatPower(selected)+'</b></div><div><small>ЭТАЖ БАШНИ</small><b>'+stage+'</b><em>из 250</em></div></div>'+
       '<div class="tb-selected-hero-progress"><span style="width:'+Math.max(1,Math.min(100,stage/250*100))+'%"></span></div>'+
       '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
      '</div>'+

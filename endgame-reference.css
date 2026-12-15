@@ -75,3 +75,46 @@
 #socPanel .soc-window .soc-endgame-link:nth-child(3) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-infinity.png") !important}
 #socPanel .soc-window .soc-endgame-link:nth-child(4) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png") !important}
 #socPanel .soc-window .soc-endgame-link:nth-child(5) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-swords.png") !important}
+
+/* v8: cosmetics cards stacked (icon, name, price, button) in three columns so names no longer break into letters on phones. */
+#socPanel .soc-window .soc-skins{
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px !important;
+}
+#socPanel .soc-window .soc-skins>div{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:4px !important;
+  padding:12px 6px 10px !important;
+  text-align:center !important;
+  min-width:0 !important;
+}
+#socPanel .soc-window .soc-skins>div>b{
+  font-size:22px !important;
+  line-height:1 !important;
+  grid-row:auto !important;
+  margin:0 0 2px !important;
+}
+#socPanel .soc-window .soc-skins>div>strong{
+  font-size:12px !important;
+  line-height:1.25 !important;
+  white-space:normal !important;
+  overflow-wrap:normal !important;
+  word-break:normal !important;
+  hyphens:auto !important;
+}
+#socPanel .soc-window .soc-skins>div>small{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+#socPanel .soc-window .soc-skins>div>button{
+  grid-column:auto !important;
+  grid-row:auto !important;
+  width:100% !important;
+  margin-top:4px !important;
+  font-size:10px !important;
+  padding:7px 4px !important;
+}

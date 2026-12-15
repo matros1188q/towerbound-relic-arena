@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1283';
+const CACHE = 'towerbound-v1284';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -123,12 +123,12 @@ const SHELL = [
   './guild-reference.css?v=4',
   './friends-reference.css?v=5',
   './pass-reference.css?v=6',
-  './endgame-reference.css?v=7',
-  './character-reference.css?v=5',
+  './endgame-reference.css?v=8',
+  './character-reference.css?v=6',
   './talent-review.css?v=1',
   './bag-review.css?v=1',
-  './hero-select-review.css?v=2',
-  './continue-run-reference.css?v=3',
+  './hero-select-review.css?v=3',
+  './continue-run-reference.css?v=4',
   './assets/ui/main-menu/v2/start-capsule-blank.png',
   './rating-reference.css?v=6',
   './tower-reference.css?v=5',
@@ -311,13 +311,13 @@ const SHELL = [
   './specialization-panel.css?v=1',
   './talent-tree-mobile.css?v=6',
   './rpg-rework-ui.css.js?v=1013',
-  './rpg-rework-ui.js?v=1366',
+  './rpg-rework-ui.js?v=1367',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=12',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=4',
-  './progression-24.js?v=30',
+  './progression-24.js?v=31',
   './social-endgame.js?v=19',
   './towerbound-friends.js?v=8',
   './endgame-systems.js?v=230',

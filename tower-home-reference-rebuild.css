@@ -47,7 +47,7 @@
 #tbRpg .tb-v2[data-screen="map"] .tb-home-brand{
   position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
   min-height:130px!important;margin:2px 0 8px!important;padding:14px 0 12px!important;gap:5px!important;
-  background:radial-gradient(ellipse at 50% 58%,rgba(193,133,54,.13),transparent 64%)!important;
+  background:url("./assets/ui/main-menu/v2/wordmark-towerbound.png") center/contain no-repeat,radial-gradient(ellipse at 50% 58%,rgba(193,133,54,.13),transparent 64%)!important;
 }
 #tbRpg .tb-v2[data-screen="map"] .tb-home-brand>b{
   color:#f4d18c!important;font:700 clamp(38px,8.6vw,61px)/.94 Cinzel,Georgia,serif!important;letter-spacing:.035em!important;
@@ -370,3 +370,43 @@
  #tbRpg .tb-fullscreen-feature{min-height:clamp(300px,48vh,420px)!important;padding:22px 14px!important}
  #tbRpg .tb-feature-info{min-height:160px!important;padding:18px!important}
 }
+
+/* Quick actions (Награды / Дневной босс / PvP-арена): compact rows with a small icon, label fits. */
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:8px !important;
+  padding:8px !important;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions>button{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  min-height:58px !important;
+  height:auto !important;
+  padding:8px 16px !important;
+  border-radius:14px !important;
+  text-align:left !important;
+  font-size:12px !important;
+  letter-spacing:.1em !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions>button>i{
+  flex:0 0 34px !important;
+  width:34px !important;
+  height:34px !important;
+  display:grid !important;
+  place-items:center !important;
+  margin:0 !important;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions>button>i svg{
+  width:22px !important;
+  height:22px !important;
+  display:block !important;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions{justify-items:stretch !important}
+#tbRpg .tb-v2[data-screen="map"] section.tb-home-quick-actions>button{width:100% !important;justify-self:stretch !important}

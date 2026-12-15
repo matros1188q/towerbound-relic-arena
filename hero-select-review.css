@@ -55,3 +55,59 @@ html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats small{
   overflow-wrap:normal !important;
   hyphens:none !important;
 }
+
+/* v3: kicker removed; name, class, branch and level stack in the panel;
+   two larger stat plates (power and floor) fit their text. Roster slots slightly smaller so the whole roster and the panel fit. */
+html body #tbRpg .tb-v2 .tb-hero-roster .tb-hero-slot{
+  min-height:70px !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-level{
+  margin:4px 0 8px !important;
+  font-size:14px !important;
+  line-height:1.2 !important;
+  letter-spacing:.06em !important;
+  color:#e7c977 !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{
+  margin-top:-34px !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:8px !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats > div{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:center !important;
+  gap:4px !important;
+  min-width:0 !important;
+  min-height:68px !important;
+  padding:8px 8px !important;
+  text-align:center !important;
+  overflow:visible !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats b{
+  font-size:26px !important;
+  line-height:1.05 !important;
+  white-space:nowrap !important;
+  letter-spacing:0 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats em{
+  display:inline !important;
+  margin-left:6px !important;
+  font-style:normal !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+  opacity:.8 !important;
+}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-stats small{
+  font-size:10.5px !important;
+  line-height:1.15 !important;
+  letter-spacing:.03em !important;
+  white-space:normal !important;
+}
