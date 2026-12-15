@@ -51,3 +51,11 @@
 #socPanel .tbg-shell .tbg-metrics b,
 #socPanel .tbg-shell .tbg-wallet b{color:#f5d995 !important}
 #socPanel .tbg-shell .tbg-rank>strong{color:#f3d68f !important}
+
+/* Guild join hero for players without a guild (reference: "Вступить в гильдию") */
+#socPanel .tbg-shell .tbg-join-hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px 20px!important}
+#socPanel .tbg-shell .tbg-join-hero>small{color:#d7b46a;letter-spacing:.14em;font-size:11px}
+#socPanel .tbg-shell .tbg-join-hero>h3{margin:0;font-size:24px;color:#f1dfae}
+#socPanel .tbg-shell .tbg-join-hero>p{margin:0;font-size:13px;line-height:1.4;color:#cbbd9b}
+#socPanel .tbg-shell .tbg-join-hero .tbg-metrics{width:100%}
+#socPanel .tbg-shell .tbg-join-hero .tbg-join-btn{width:100%;max-width:320px;margin-top:6px}
