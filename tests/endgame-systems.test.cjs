@@ -19,7 +19,7 @@ function has(text, needle, label) {
   ['function startTower()', 'Endless Tower entry'],
   ['(c.level||0)<50', 'Tower unlock at character level 50'],
   ['engine.stagePlan(s.character,10)', 'stage 10 base enemy stats'],
-  ['engine.getEnemyStats(s.character.id,10', 'stage 10 enemy stat lookup'],
+  ['engine.getEnemyStats(s.character.id,tower?TOWER_BASE_FLOOR:10', 'stage 10 enemy stat lookup'],
   ['Math.pow(1.05,Math.max(0,floor-1))', '5% scaling starts after the base floor'],
   ['eliteChance=Math.min(.8', 'season-adjusted elite spawn chance'],
   ['normalLimit=1-eliteChance-.1', 'normal, elite and boss encounter distribution'],
