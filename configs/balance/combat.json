@@ -114,6 +114,18 @@
       "bleed_max_stacks": 3
     }
   },
+  "turn_length": {
+    "normal_hp_multiplier": 2,
+    "elite_hp_multiplier": 2.2,
+    "boss_hp_multiplier": 2.8,
+    "normal_damage_multiplier": 0.65,
+    "elite_damage_multiplier": 0.7,
+    "boss_damage_multiplier": 0.75,
+    "enrage_start_turn": 4,
+    "enrage_every": 2,
+    "enrage_step": 0.08,
+    "boss_enrage_step": 0.05
+  },
   "early_branch_bonuses": {
     "max_level": 15,
     "basic_attack_multiplier": 1.5,
