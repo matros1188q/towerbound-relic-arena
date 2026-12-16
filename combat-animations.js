@@ -11,6 +11,12 @@
 .fx-ring{border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px currentColor}
 .fx-dot{width:10px;height:10px;border-radius:50%}
 .fx-flash{border-radius:50%;filter:blur(3px)}
+.fx-arrow{height:5px;border-radius:3px;background:linear-gradient(90deg,#6b4a2b,#c9a46a 55%,#f4f1e6);box-shadow:0 0 6px #fff9}
+.fx-arrow::after{content:"";position:absolute;right:-7px;top:-4px;border-left:9px solid #e8e8ef;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent}
+.fx-orb{border-radius:50%}
+.fx-beam{border-radius:8px;background:linear-gradient(90deg,transparent,#fff6c8 40%,#ffd34e 50%,#fff6c8 60%,transparent);box-shadow:0 0 18px #ffd34e}
+.fx-bolt{height:4px;border-radius:4px;background:#fff;box-shadow:0 0 10px #9be,0 0 20px #5cc8ff}
+.fx-splat{border-radius:50%}
 .tb-lunge-r{animation:tbLungeR .34s cubic-bezier(.2,.8,.3,1)}
 .tb-lunge-l{animation:tbLungeL .34s cubic-bezier(.2,.8,.3,1)}
 .tb-lunge-d{animation:tbLungeD .34s cubic-bezier(.2,.8,.3,1)}
@@ -111,5 +117,42 @@
   try{const a=v.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:1700});a.onfinish=()=>v.remove();}catch(_){v.remove();}
   setTimeout(()=>v.remove(),1900);banner("☠ "+String(name).toUpperCase(),"boss",1600);
  }
- root.TowerboundAnim=Object.freeze({bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ // Where a projectile starts (just outside the caster) and stops (just before the target).
+ function route(a,b,startInset,endInset){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;const s={x:a.x+ux*startInset,y:a.y+uy*startInset},e={x:b.x-ux*endInset,y:b.y-uy*endInset};return{s,ux,uy,ang:Math.atan2(uy,ux)*180/Math.PI,tx:e.x-s.x,ty:e.y-s.y,len:Math.max(1,Math.hypot(e.x-s.x,e.y-s.y))};}
+ const FLIGHT={arrow:320,dark:380,arcane:380,light:260,fire:340,ice:320,poison:360,lightning:200};
+ const ORB={dark:["#c49bff","#6a2bd6"],arcane:["#d7c4ff","#5b6bff"],fire:["#ffe08a","#ff5a1c"],ice:["#e6f7ff","#3fb6ff"],poison:["#c9ffd6","#2bdb75"]};
+ // Ranged attack: the visual leaves the caster and reaches the target. Returns flight time in ms.
+ function strike(fromRect,toRect,style,fast){
+  if(reduced()||!fromRect||!toRect||!FLIGHT[style])return 0;
+  const s=speed(fast),a=center(fromRect),b=center(toRect),dur=Math.round(FLIGHT[style]*s);
+  if(style==="light"){spawn("fx-beam",b.x,b.y/2,16,Math.max(40,b.y),[{transform:"scaleY(0)",opacity:1},{transform:"scaleY(1)",opacity:1,offset:.45},{transform:"scaleY(1)",opacity:0}],dur+160);return dur;}
+  if(style==="lightning"){const r=route(a,b,30,20),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;spawn("fx-bolt",mx,my,r.len,4,[{opacity:1},{opacity:.15,offset:.3},{opacity:1,offset:.5},{opacity:.3,offset:.7},{opacity:0}],Math.round(220*s),{transform:`rotate(${r.ang}deg)`});return Math.round(120*s);}
+  const r=route(a,b,30,22);
+  spawn("fx-flash",r.s.x,r.s.y,26,26,[{transform:"scale(.3)",opacity:.9},{transform:"scale(1.3)",opacity:0}],Math.round(170*s),{background:(ORB[style]||PALETTE.physical)[0]});
+  if(style==="arrow"){spawn("fx-arrow",r.s.x,r.s.y,56,5,[{transform:`translate(0,0) rotate(${r.ang}deg)`,opacity:1},{transform:`translate(${r.tx}px,${r.ty}px) rotate(${r.ang}deg)`,opacity:1}],dur);return dur;}
+  const col=ORB[style]||PALETTE.physical;
+  for(let i=0;i<3;i++){setTimeout(()=>{spawn("fx-orb",r.s.x,r.s.y,(24-i*5)*(style==="fire"?1.2:1),(24-i*5)*(style==="fire"?1.2:1),[{transform:"translate(0,0) scale(.8)",opacity:.25},{transform:`translate(${r.tx}px,${r.ty}px) scale(1)`,opacity:.25,offset:.85},{transform:`translate(${r.tx}px,${r.ty}px) scale(1.4)`,opacity:0}],dur,{background:`radial-gradient(circle,#fff 0%,${col[0]} 30%,${col[1]} 60%,transparent 72%)`,filter:"blur(1px)"});},i*40*s);}
+  spawn("fx-orb",r.s.x,r.s.y,30,30,[{transform:"translate(0,0) scale(.7)",opacity:1},{transform:`translate(${r.tx}px,${r.ty}px) scale(1)`,opacity:1,offset:.85},{transform:`translate(${r.tx}px,${r.ty}px) scale(1.5)`,opacity:0}],dur,{background:`radial-gradient(circle,#fff 0%,${col[0]} 35%,${col[1]} 65%,transparent 75%)`,boxShadow:"0 0 22px "+col[1]});
+  return dur;
+ }
+ // Splashes for hits that are not a projectile: bleed, arrow stick, poison, fire and dark damage over time.
+ function splash(kind,p,fast){
+  if(reduced()||!p)return;const s=speed(fast);
+  if(kind==="bleed"){burst(p,{c:["#ff3347","#8e0f22"],gravity:46},12,50,Math.round(620*s),7);spawn("fx-splat",p.x,p.y,74,48,[{transform:"scale(.2)",opacity:.95},{transform:"scale(1.1)",opacity:.6,offset:.35},{transform:"scale(1.3)",opacity:0}],Math.round(700*s),{background:"radial-gradient(ellipse,#b0182d 0%,#6a0a18 45%,transparent 72%)"});}
+  else if(kind==="arrow"){burst(p,{c:["#fff","#d9c08a"]},6,28,Math.round(260*s),5);}
+  else if(kind==="poison"){burst(p,{c:["#7dff9b","#2bdb75"],gravity:-18},10,40,Math.round(700*s),12);}
+  else if(kind==="fire"){burst(p,{c:["#ffcf5a","#ff7a1c"],gravity:-20},8,40,Math.round(520*s),8);}
+  else if(kind==="dark"){burst(p,{c:["#c49bff","#6a2bd6"],gravity:-26},8,36,Math.round(700*s),11);}
+ }
+ // One hit: the attack visual (if any), then the impact on the target.
+ function hitFx(toRect,fromRect,o,critical,fast){
+  if(reduced()||!toRect)return;
+  const type=(o&&o.type)||"physical",style=(o&&o.style)||"",p=center(toRect);
+  if(style.indexOf("dot-")===0){splash(style.slice(4),p,fast);return;}
+  if(style==="bleed"){impact(toRect,"bleed",critical,fast);splash("bleed",p,fast);return;}
+  if(style==="arrow"){const f=strike(fromRect,toRect,"arrow",fast);if(f)setTimeout(()=>splash("arrow",p,fast),f);else splash("arrow",p,fast);return;}
+  const flight=style?strike(fromRect,toRect,style,fast):0;
+  if(flight)setTimeout(()=>impact(toRect,type,critical,fast),flight);else impact(toRect,type,critical,fast);
+ }
+ root.TowerboundAnim=Object.freeze({hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);

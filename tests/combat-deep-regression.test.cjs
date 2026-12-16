@@ -60,7 +60,7 @@ assert.match(ui,/for\(const enemy of list\)\{for\(let hit=0;hit<3&&enemy\.hp>0&&
 assert.match(ui,/if\(!battle\)return true;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return true;\}/,"ultimate reflection death resolves the run immediately");
 assert.match(ui,/for\(const enemy of selected\)\{if\(c\.run\.playerHp<=0\)break;/,"area skills stop after lethal reflection");
 assert.match(ui,/const dealt=Math\.min\(target\.hp,damage\);target\.hp=Math\.max\(0,target\.hp-damage\);/,"enemy HP is clamped at zero and cannot be revived by damage handling");
-assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"\);(?:if\(!battle\)return;)?enemy\.burn=0;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal burn retaliation ends the run immediately');
+assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"(?:,\{fx:"dot-fire"\})?\);(?:if\(!battle\)return;)?enemy\.burn=0;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal burn retaliation ends the run immediately');
 assert.match(ui,/applyTargetDamage\(target,dot\.damage,"dark"\);(?:if\(!battle\)return;)?dot\.ticks--;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal dark DoT retaliation ends the run immediately');
 assert.match(ui,/battle\.isPlayerTurn=false;clearPendingTurnTimer\(\);battle\.busy=false;battle\.actionDamageLedger=\{\};battle\.actionIsPrimaryHit=false;battle\.actionIsSkill=false;[\s\S]*?const burnTargets=/,'end-turn status ticks start a fresh damage action and cannot trigger card procs');
 assert.ok(ui.includes('battle.poisonStacks=Math.max(0,poisonStacks-1);battle.playerBleed=Math.max(0,bleedStacks-1);'),'poison and bleed each consume one stack after the combined end-turn tick');
