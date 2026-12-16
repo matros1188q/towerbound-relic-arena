@@ -1,0 +1,98 @@
+/* Единый «Инвентарь» (экипировка + рюкзак) по референсу: панель снаряжения, сетка предметов, док выбранного предмета */
+html body #tbRpg .tb-v2 .tb-inventory{--gold:#c9984f;--gold-dim:#7a5a2a;--panel:linear-gradient(180deg,#17120e,#0b0807);display:flex;flex-direction:column;gap:10px;padding:2px 0 10px;color:#e8d9bd;font-family:Georgia,'Times New Roman',serif}
+html body #tbRpg .tb-v2 .tb-inventory *{box-sizing:border-box}
+.tb-inventory .tb-inv-head{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #000a}
+.tb-inventory .tb-inv-head small{display:block;color:#a98d5c;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.tb-inventory .tb-inv-head h2{margin:2px 0 0;font:700 24px/1.1 Georgia,serif;letter-spacing:.08em;color:#f3dfb2;text-shadow:0 2px 10px #000}
+.tb-inventory .tb-inv-head-actions{display:flex;gap:6px}
+.tb-inventory .tb-inv-head-actions button{flex:1 1 0;min-height:36px;padding:6px 4px;border:1px solid var(--gold-dim);border-radius:8px;background:linear-gradient(180deg,#2a1d12,#120c07);color:#e9cf9a;font:700 10px/1.15 Georgia,serif;letter-spacing:.04em;cursor:pointer}
+.tb-inventory .tb-inv-head-actions button:first-child{background:linear-gradient(180deg,#7b1f16,#3a0c08);border-color:#c9984f;color:#ffe9b8}
+.tb-inventory .tb-inv-head-actions button:disabled{opacity:.45}
+/* панель снаряжения */
+.tb-inventory .tb-inv-hero{position:relative;padding:0 8px 10px;border:1px solid var(--gold-dim);border-radius:14px;background:radial-gradient(120% 80% at 50% 35%,#2a1b17 0,#120c0b 55%,#090606 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 26px #000c}
+.tb-inventory .tb-inv-ribbon{margin:0 0 6px;text-align:left}
+.tb-inventory .tb-inv-ribbon span{display:inline-block;margin-left:-9px;padding:6px 22px 6px 16px;font:700 14px/1 Georgia,serif;color:#f3dfb2;border:1px solid var(--gold);border-left:0;border-radius:0 18px 18px 0;background:linear-gradient(180deg,#2c2117,#120d09);box-shadow:0 3px 8px #000a}
+.tb-inventory .tb-inv-doll{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:8px;align-items:stretch;min-height:306px}
+.tb-inventory .tb-inv-col{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.tb-inventory .tb-inv-col:last-child{justify-content:flex-start;gap:6px}
+.tb-inventory .tb-inv-figure{display:flex;align-items:center;justify-content:center;min-width:0;overflow:visible}
+.tb-inventory .tb-inv-figure img{width:100%;max-height:300px;object-fit:contain;filter:drop-shadow(0 10px 16px #000)}
+.tb-inventory .tb-inv-slot,.tb-inventory .tb-inv-tile{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;padding:3px;border:2px solid #4a3a26;border-radius:8px;background:linear-gradient(180deg,#1b1511,#0c0907);box-shadow:inset 0 0 0 1px #000,inset 0 0 12px #000a;cursor:pointer;color:inherit;overflow:hidden}
+.tb-inventory .tb-inv-slot.is-empty{opacity:.75;cursor:default}
+.tb-inventory .tb-inv-slot-ghost{width:70%;height:70%;object-fit:contain;opacity:.35;filter:grayscale(1)}
+.tb-inventory .tb-inv-slot em{position:absolute;left:2px;top:1px;font:700 10px/1 Georgia,serif;color:#ffe08a;font-style:normal;text-shadow:0 1px 2px #000}
+.tb-inventory .tb-item-art-wrap,.tb-inventory .tb-inv-slot>*:not(em):not(.tb-inv-slot-ghost),.tb-inventory .tb-inv-tile>.tb-item-art-wrap{max-width:100%;max-height:100%}
+.tb-inventory .tb-inv-slot .tb-item-art-wrap,.tb-inventory .tb-inv-tile .tb-item-art-wrap,.tb-inventory .tb-inv-tile img,.tb-inventory .tb-inv-slot img:not(.tb-inv-slot-ghost){width:100%!important;height:100%!important;object-fit:contain!important;min-height:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.tb-inventory .rarity-rare{border-color:#3f86d6;box-shadow:inset 0 0 0 1px #000,inset 0 0 14px #3f86d655}
+.tb-inventory .rarity-epic{border-color:#a05bdc;box-shadow:inset 0 0 0 1px #000,inset 0 0 14px #a05bdc66}
+.tb-inventory .rarity-legendary{border-color:#e69a2e;box-shadow:inset 0 0 0 1px #000,inset 0 0 16px #e69a2e77}
+.tb-inventory .rarity-godlike{border-color:#e5493d;box-shadow:inset 0 0 0 1px #000,inset 0 0 16px #e5493d88}
+.tb-inventory .is-selected{outline:2px solid #ffe08a;outline-offset:1px}
+.tb-inventory .tb-inv-power{display:flex;flex-direction:column;align-items:center;gap:3px;margin:8px auto 0;padding:7px 16px;max-width:300px;border:1px solid var(--gold);border-radius:30px;background:linear-gradient(180deg,#1d1510,#0b0807)}
+.tb-inventory .tb-inv-power span{display:flex;align-items:baseline;gap:10px}
+.tb-inventory .tb-inv-power small{font-size:12px;color:#c9b48a}
+.tb-inventory .tb-inv-power b{font:700 24px/1 Georgia,serif;color:#ffd77a;text-shadow:0 0 12px #e0902a66}
+.tb-inventory .tb-inv-power em{font-style:normal;font-size:10px;color:#9d8a66;letter-spacing:.04em}
+.tb-inventory .tb-inv-set{border:1px solid var(--gold-dim);border-radius:10px;background:#0c0907}
+.tb-inventory .tb-inv-set summary{padding:9px 12px;font:700 12px/1 Georgia,serif;color:#d9b97a;cursor:pointer;list-style:none}
+.tb-inventory .tb-inv-set summary::-webkit-details-marker{display:none}
+.tb-inventory .tb-inv-set .tb-equipment-set-panel{margin:0 8px 8px}
+/* панель предметов */
+.tb-inventory .tb-inv-items{padding:8px;border:1px solid var(--gold-dim);border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px #000}
+.tb-inventory .tb-inv-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:8px;border-bottom:1px solid #7a5a2a66}
+.tb-inventory .tb-inv-tabs button{min-height:40px;padding:4px 1px;border:1px solid #5a4528;border-radius:8px;background:linear-gradient(180deg,#1c1510,#0c0907);color:#c4ad80;font:700 9.5px/1.1 Georgia,serif;letter-spacing:0;cursor:pointer;overflow-wrap:anywhere}
+.tb-inventory .tb-inv-tabs button.is-active{background:linear-gradient(180deg,#9a2a1e,#4a0f0a);border-color:#e0a050;color:#fff0c8;box-shadow:0 0 10px #c8372a55}
+.tb-inventory .tb-inv-toolbar{display:flex;justify-content:space-between;align-items:center;margin:8px 2px;font-size:11px;color:#a89570}
+.tb-inventory .tb-inv-toolbar b{color:#ecd7a6}
+.tb-inventory .tb-inv-toolbar .tb-bag-sort{width:auto!important;min-height:0!important;margin:0!important;padding:5px 9px!important;border:1px solid #5a4528!important;border-radius:7px!important;background:#16100c!important;color:#d9b97a!important;font:700 10px/1 Georgia,serif!important}
+.tb-inventory .tb-inv-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tb-inventory .tb-inv-tile.is-plain{border-color:#3d3322}
+.tb-inventory .tb-inv-qty{position:absolute;right:3px;bottom:2px;font:700 11px/1 Georgia,serif;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
+.tb-inventory .tb-inv-qty.is-level{font-size:9px;color:#e8d29a}
+.tb-inventory .tb-inv-up{position:absolute;left:3px;top:1px;font-style:normal;font-size:10px;color:#6fe08a;text-shadow:0 1px 2px #000}
+.tb-inventory .tb-inv-lock{position:absolute;right:3px;top:2px;width:11px;height:11px;color:#ffd77a}
+.tb-inventory .tb-inv-lock svg{width:100%;height:100%;display:block}
+.tb-inventory .tb-inv-empty{grid-column:1/-1;margin:14px 0;text-align:center;color:#8d7b58}
+/* док выбранного предмета: прижат к низу, над нижней навигацией */
+.tb-inventory .tb-inv-dock{position:sticky;bottom:104px;z-index:6;max-height:46vh;overflow:auto;padding:10px 34px 10px 10px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,#1c140e,#0a0706);box-shadow:0 -8px 22px #000d,inset 0 0 0 1px #000}
+.tb-inventory .tb-inv-dock.is-empty{position:static;max-height:none;padding:12px;text-align:center;color:#8d7b58;font-size:12px;font-style:italic}
+.tb-inventory .tb-inv-dock.is-empty p{margin:0}
+.tb-inventory .tb-inv-dock-main{display:flex;gap:10px}
+.tb-inventory .tb-inv-dock-art{flex:0 0 64px;width:64px;height:64px;padding:3px;border:2px solid #4a3a26;border-radius:8px;background:#0b0807}
+.tb-inventory .tb-inv-dock.rarity-rare .tb-inv-dock-art{border-color:#3f86d6}
+.tb-inventory .tb-inv-dock.rarity-epic .tb-inv-dock-art{border-color:#a05bdc}
+.tb-inventory .tb-inv-dock.rarity-legendary .tb-inv-dock-art{border-color:#e69a2e}
+.tb-inventory .tb-inv-dock.rarity-godlike .tb-inv-dock-art{border-color:#e5493d}
+.tb-inventory .tb-inv-dock-art .tb-item-art-wrap,.tb-inventory .tb-inv-dock-art img{width:100%!important;height:100%!important;object-fit:contain!important;border:0!important;background:none!important;margin:0!important}
+.tb-inventory .tb-inv-dock-info{min-width:0;flex:1}
+.tb-inventory .tb-inv-dock-info h4{margin:0;font:700 15px/1.2 Georgia,serif;color:#f3dfb2}
+.tb-inventory .tb-inv-dock-rarity{margin:2px 0 4px;font-size:11px;color:#e69a2e}
+.tb-inventory .tb-inv-dock.rarity-common .tb-inv-dock-rarity{color:#b9b09c}.tb-inventory .tb-inv-dock.rarity-rare .tb-inv-dock-rarity{color:#6fa8ee}.tb-inventory .tb-inv-dock.rarity-epic .tb-inv-dock-rarity{color:#c08af0}.tb-inventory .tb-inv-dock.rarity-godlike .tb-inv-dock-rarity{color:#ff7a6e}
+.tb-inventory .tb-inv-dock .tb-item-stats{display:flex;flex-wrap:wrap;gap:3px 10px;margin:0;font-size:11px}
+.tb-inventory .tb-inv-dock .tb-item-stats span{color:#cdbb92}
+.tb-inventory .tb-inv-dock .tb-item-stats .is-better{color:#7be08f}.tb-inventory .tb-inv-dock .tb-item-stats .is-worse{color:#e57a6c}
+.tb-inventory .tb-inv-dock-desc{margin:4px 0 0;font-size:11px;font-style:italic;color:#a99a7a}
+.tb-inventory .tb-inv-dock-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tb-inventory .tb-inv-dock-actions button{flex:1 1 30%;min-height:36px;padding:6px 8px;border:1px solid var(--gold-dim);border-radius:8px;background:linear-gradient(180deg,#2a1d12,#120c07);color:#e9cf9a;font:700 11px/1.15 Georgia,serif;cursor:pointer}
+.tb-inventory .tb-inv-dock-actions button[data-equip]{background:linear-gradient(180deg,#8a2418,#3e0d08);border-color:var(--gold);color:#ffe9b8}
+.tb-inventory .tb-inv-dock-actions button:disabled{opacity:.4}
+.tb-inventory .tb-inv-dock-actions small{flex:1 1 100%;font-size:10px;color:#8d7b58}
+.tb-inventory .tb-inv-dock-close{position:absolute;right:6px;top:6px;width:26px;height:26px;border:1px solid #5a4528;border-radius:50%;background:#120c08;color:#d9b97a;font-size:16px;line-height:1;cursor:pointer}
+@media(max-width:360px){.tb-inventory .tb-inv-doll{grid-template-columns:50px minmax(0,1fr) 50px}.tb-inventory .tb-inv-tabs button{font-size:8.5px}}
+/* перекрываем глобальные стили кнопок */
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-head-actions button{font:700 10px/1.15 Georgia,serif!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:38px!important;padding:6px 3px!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;background:linear-gradient(180deg,#2a1d12,#120c07)!important;border:1px solid #7a5a2a!important;border-radius:8px!important;color:#e9cf9a!important;width:auto!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-head-actions button:first-child{background:linear-gradient(180deg,#8a2418,#3e0d08)!important;border-color:#c9984f!important;color:#ffe9b8!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-tabs button{font:700 10px/1.1 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;min-height:38px!important;padding:4px 1px!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;background:linear-gradient(180deg,#1c1510,#0c0907)!important;border:1px solid #5a4528!important;border-radius:8px!important;color:#c4ad80!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-tabs button.is-active{background:linear-gradient(180deg,#9a2a1e,#4a0f0a)!important;border-color:#e0a050!important;color:#fff0c8!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-toolbar .tb-bag-sort{display:inline-flex!important;width:auto!important;min-height:0!important;margin:0!important;padding:5px 9px!important;font:700 10px/1 Georgia,serif!important;letter-spacing:.03em!important;background:#16100c!important;border:1px solid #5a4528!important;border-radius:7px!important;color:#d9b97a!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-toolbar .tb-bag-sort::after,html body #tbRpg .tb-v2 .tb-inventory .tb-inv-toolbar .tb-bag-sort::before{content:none!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-dock-actions button{font:700 11px/1.15 Georgia,serif!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:36px!important;padding:6px 8px!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;flex:1 1 28%!important;width:auto!important;background:linear-gradient(180deg,#2a1d12,#120c07)!important;border:1px solid #7a5a2a!important;border-radius:8px!important;color:#e9cf9a!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-dock-actions button[data-equip]{background:linear-gradient(180deg,#8a2418,#3e0d08)!important;border-color:#c9984f!important;color:#ffe9b8!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-dock-close{width:26px!important;height:26px!important;min-height:0!important;padding:0!important;font:400 16px/1 Georgia,serif!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-dock-info h4{font:700 14px/1.2 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-slot,html body #tbRpg .tb-v2 .tb-inventory .tb-inv-tile{min-height:0!important;width:100%!important;padding:3px!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-slot.is-empty{background:linear-gradient(180deg,#1d1712,#0d0a08)!important;border-color:#4a3a26!important;opacity:1!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-slot-ghost{opacity:.6!important;filter:sepia(.6) brightness(1.3)!important}
+html body #tbRpg .tb-v2 .tb-inventory .tb-inv-head small{font-size:11px!important}
+html body #tbRpg .tb-v2 .tb-inventory~.tb-sheet-subnav,html body #tbRpg .tb-v2 .tb-profile-content .tb-inventory+.tb-sheet-subnav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important;margin-top:10px!important}
+html body #tbRpg .tb-v2 .tb-inventory~.tb-sheet-subnav>span{white-space:normal!important;text-align:center!important}
