@@ -43,7 +43,11 @@
 #tbRpg .tb-v2 .tb-equipment-bag{grid-area:bag!important;padding:8px 6px!important;border:1px solid #7a5a2a55!important;border-radius:12px!important;background:linear-gradient(180deg,#16100a,#0a0704)!important}
 #tbRpg .tb-v2 .tb-equipment-bag h3{margin:0 0 8px!important;font:700 13px/1 Georgia,serif!important;letter-spacing:.06em!important;color:#f3d9a0!important;text-transform:uppercase!important}
 #tbRpg .tb-v2 .tb-equipment-bag h3 span{color:#ffe2a6!important;font-weight:900!important}
-#tbRpg .tb-v2 .tb-equipment-bag .tb-bag-item{display:block!important;margin:0 0 6px!important}
+#tbRpg .tb-v2 .tb-equipment-bag .tb-bag-item{display:block!important;margin:0!important}
+#tbRpg .tb-v2 .tb-equipment-bag{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}
+#tbRpg .tb-v2 .tb-equipment-bag>h3{grid-column:1/-1!important}
+#tbRpg .tb-v2 .tb-equipment-bag .tb-equipment-choice{display:grid!important;place-items:center!important;aspect-ratio:1/1!important;padding:4px!important;border:1px solid #7a5a2a55!important;border-radius:10px!important;background:linear-gradient(180deg,#22190f,#0e0a06)!important;cursor:pointer!important}
+#tbRpg .tb-v2 .tb-equipment-bag .tb-equipment-choice-art{width:70%!important;height:70%!important}
 #tbRpg .tb-v2 .tb-bag-item .tb-item-tile-open{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:8px!important;align-items:center!important;padding:6px!important;border:1px solid #7a5a2a55!important;border-radius:10px!important;background:linear-gradient(180deg,#22190f,#0e0a06)!important;cursor:pointer!important}
 #tbRpg .tb-v2 .tb-bag-item-art{width:64px!important;height:64px!important;flex:0 0 64px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:8px!important;background:url("./assets/ui/inventory/slot-frame.png") center/contain no-repeat!important}
 #tbRpg .tb-v2 .tb-bag-item-art img,#tbRpg .tb-v2 .tb-bag-item-art .tb-relic-icon{width:70%!important;height:70%!important;object-fit:contain!important}
@@ -51,8 +55,8 @@
 #tbRpg .tb-v2 .tb-bag-item-description{display:block!important;color:#b9a07a!important;font:400 11px/1.2 Georgia,serif!important;margin-top:2px!important}
 #tbRpg .tb-v2 .tb-bag-item small{display:block!important;color:#c9a66a!important;font:600 10px/1 Georgia,serif!important;margin-top:2px!important}
 #tbRpg .tb-v2 .tb-equipment-open-bag{grid-area:open!important;justify-self:end!important;border:1px solid #8a6a30!important;border-radius:999px!important;padding:6px 14px!important;background:linear-gradient(180deg,#3a2612,#140d06)!important;color:#ffe2a6!important;font:700 11px/1 Georgia,serif!important;cursor:pointer!important}
-#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-overlay{position:fixed!important;inset:0!important;z-index:1000005!important;display:grid!important;place-items:center!important;background:rgba(0,0,0,.72)!important}
-#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet{width:min(420px,92vw)!important;padding:16px!important;border:1px solid #7a5a2a!important;border-radius:14px!important;background:linear-gradient(180deg,#1a130d,#0c0906)!important;box-shadow:0 12px 36px #000!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-overlay{position:fixed!important;inset:auto 0 0 0!important;z-index:1000005!important;display:grid!important;place-items:end center!important;background:rgba(0,0,0,.55)!important;padding:0 10px 10px!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet{width:min(960px,96vw)!important;padding:16px!important;border:1px solid #7a5a2a!important;border-radius:14px 14px 0 0!important;background:linear-gradient(180deg,#1a130d,#0c0906)!important;box-shadow:0 -12px 36px #000!important}
 #tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet h3{margin:0 0 6px!important;font:700 18px/1.1 Georgia,serif!important;color:#f3d9a0!important}
 #tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet p{margin:4px 0!important;color:#d8c8a0!important;font:400 12px/1.3 Georgia,serif!important}
 #tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet button{border:1px solid #8a6a30!important;border-radius:999px!important;padding:6px 12px!important;background:linear-gradient(180deg,#3a2612,#140d06)!important;color:#ffe2a6!important;font:700 11px/1 Georgia,serif!important;cursor:pointer!important;margin:4px 4px 0 0!important}
