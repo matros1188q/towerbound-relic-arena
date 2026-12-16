@@ -26,6 +26,7 @@ html body #tbProgressionOverlay .tbp-modal.tbp-meta::before{
   z-index:0!important;
 }
 html body #tbProgressionOverlay .tbp-modal.tbp-meta>*{position:relative!important;z-index:1!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-sr-title{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 
 /* ---- Top bar ---- */
 html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-topbar{

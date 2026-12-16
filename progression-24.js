@@ -38,7 +38,7 @@ function metaTopBar(c){
  let before=0;for(let l=1;l<lv&&l<maxLv;l++)before+=Number(engine.requiredXp(l))||0;
  const atCap=lv>=maxLv,need=atCap?0:Math.max(1,Number(engine.requiredXp(lv))||1),into=atCap?0:Math.max(0,total-before),pct=atCap?100:Math.max(0,Math.min(100,into/need*100));
  const coin=Number(c.silver||0).toLocaleString('ru-RU'),gem=Number(engine?.state?.account?.diamonds||0).toLocaleString('ru-RU');
- return '<header class="tbp-topbar" aria-label="Профиль и ресурсы">'+
+ return '<header class="tbp-topbar" aria-label="Профиль и ресурсы"><h2 id="tbp-title" class="tbp-sr-title">ПРОГРЕСС ГЕРОЯ</h2>'+
   '<div class="tbp-top-profile"><span class="tbp-top-avatar"><img src="'+portraitFor(c.classId)+'" alt="'+esc(c.name)+'" loading="eager" decoding="async"><i>Lv. '+lv+'</i></span>'+
   '<div class="tbp-top-copy"><b>'+esc(c.name)+'</b><div class="tbp-top-xp" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct.toFixed(2)+'%"></i></div></div></div>'+
   '<div class="tbp-top-wallet"><span class="tbp-top-cur"><i class="tbp-top-coin" aria-hidden="true">◉</i><b>'+coin+'</b><em aria-hidden="true">+</em></span><span class="tbp-top-cur"><i class="tbp-top-gem" aria-hidden="true">◆</i><b>'+gem+'</b><em aria-hidden="true">+</em></span>'+
