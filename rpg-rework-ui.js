@@ -677,14 +677,14 @@ function captureTemporaryCombat(c){
  }
  function setupTemporaryBossBattle(c,plan,o){
   const stage=Math.max(1,Number(plan.stage)||Number(c.progress?.currentStage)||1),template=Array.isArray(plan.mobs)&&plan.mobs.length?plan.mobs[0]:{id:"temporary-boss",role:"normal"};
-  const mob=JSON.parse(JSON.stringify(template));mob.type="boss";mob.role="normal";mob.name=String(o.name||"Страж Башни");delete mob.trialHpMultiplier;delete mob.trialDamageMultiplier;
+  const mob=JSON.parse(JSON.stringify(template));mob.type=o.mobType||"boss";mob.role="normal";mob.name=String(o.name||"Страж Башни");delete mob.trialHpMultiplier;delete mob.trialDamageMultiplier;
   const base=engine.getEnemyStats(c.id,stage,mob),hp=Math.max(1,Math.floor(Number(o.hp)||2400)),damage=Math.max(1,Number(o.damage)||1);
   mob.trialHpMultiplier=hp/Math.max(1,Number(base.hp)||1);mob.trialDamageMultiplier=damage/Math.max(1,Number(base.damage)||1);
   c.run.stage={...plan,stage,mobs:[mob],count:1,killedIndices:[],targetIndex:0,enemyIndex:0,potionUsedTargets:[],potionSlotUsed:false,temporaryEncounterType:o.guildRaid?"guildRaid":o.dailyBoss?"dailyBoss":null};
   battle={characterId:c.id,stage,count:1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null,guildRaid:!!o.guildRaid,dailyBoss:!!o.dailyBoss};
   resetCardBattle(c);c.currentEnergy=Math.max(1,Number(c.energy)||3);drawCards(5);loadBattleEnemy(0);
   if(!battle?.enemies?.length)throw new Error("Не удалось создать арену босса");
-  battle.enemyMax=hp;battle.enemyHp=hp;battle.enemies[0].maxHp=hp;battle.enemies[0].hp=hp;battle.enemyStats=engine.getEnemyStats(c.id,stage,mob);battle.enemy=battle.enemies[0];battle.bossDeadlineTurns=null;screen="battle";
+  battle.enemyMax=hp;battle.enemyHp=hp;battle.enemies[0].maxHp=hp;battle.enemies[0].hp=hp;battle.enemyStats=engine.getEnemyStats(c.id,stage,mob);battle.enemy=battle.enemies[0];battle.bossDeadlineTurns=null;battle.towerFloor=o.towerFloor||null;screen="battle";
  }
  function finishDailyBoss(won){
   if(!dailyBossSession||!battle?.dailyBoss||dailyBossSession.finishing)return;const s=dailyBossSession,c=live();if(!c)return;s.finishing=true;
@@ -697,6 +697,25 @@ function captureTemporaryCombat(c){
   const c=live();if(!c){notify("Сначала выбери персонажа");return;}if(battle||screen==="battle"||guildRaid||dailyBossSession){notify("Сначала заверши текущий бой и вернись на карту");return;}
   const s=captureTemporaryCombat(c);let config=null;try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage);config=engine.startDailyBoss(c.id,"silver");dailyBossSession={...s,config};setupTemporaryBossBattle(c,plan,{dailyBoss:true,name:config?.name||"Страж Дня",hp:config?.health||2400,damage:config?.attack||38});save();render();notify("Дневной босс · попытка началась");}
   catch(e){if(config){if(config.currency==="diamonds")engine.state.account.diamonds+=Number(config.cost)||0;else c.silver=(Number(c.silver)||0)+(Number(config.cost)||0);if(c.daily?.boss)c.daily.boss={date:c.daily.date,progress:c.daily.progress||{},claimed:c.daily.claimed||[],boss:{started:false,completed:false}};}restoreTemporaryCombat(c,s);dailyBossSession=null;battle=null;screen="map";save();render();notify(e.message||"Не удалось начать бой с дневным боссом");}
+ }
+ let towerFloorSession=null;
+ function startTowerFloor(info){
+  const c=live();if(!c){notify("Сначала выбери персонажа");return false;}if(battle||screen==="battle"||guildRaid||dailyBossSession||towerFloorSession){notify("Сначала заверши текущий бой и вернись на карту");return false;}
+  const s=captureTemporaryCombat(c);
+  try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage);towerFloorSession={...s,info,finishing:false};
+   c.run.playerHp=Math.max(1,Math.min(engine.maxHp(c),Math.round(Number(info.playerHp)||engine.maxHp(c))));
+   const kind=info.kind==="boss"||info.kind==="elite"?info.kind:"normal";
+   setupTemporaryBossBattle(c,plan,{towerFloor:info.floor,mobType:kind,name:info.name,hp:info.hp,damage:info.damage});
+   save();render();notify("Этаж "+info.floor+" башни · бой начался");return true;}
+  catch(e){restoreTemporaryCombat(c,s);towerFloorSession=null;battle=null;screen="map";save();render();notify(e.message||"Не удалось начать бой на этаже башни");return false;}
+ }
+ function finishTowerFloor(won,options={}){
+  if(!towerFloorSession||towerFloorSession.finishing)return;const s=towerFloorSession,c=live();if(!c)return;s.finishing=true;
+  const hpLeft=Math.max(0,Math.round(Number(c.run?.playerHp)||0));
+  stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;towerFloorSession=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
+  const endgame=window.TowerboundEndgame;
+  if(options.abort){endgame?.towerFloorAbort?.(hpLeft);return;}
+  endgame?.towerFloorResult?.(!!won,hpLeft);
  }
  function canStartGuildRaid(){const c=live();return!!c&&!battle&&screen!=="battle"&&!dailyBossSession&&!guildRaid;}
  function startGuildRaid(info,onFinish){
@@ -1017,6 +1036,7 @@ function beginStage(){
   showCardRewardScreen(c.pendingCardReward);
  }
  function finishCurrentEnemy(){
+  if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(true);return;}
   if(battle?.dailyBoss){finishDailyBoss(true);return;}
   if(!battle||battle.finishingEnemy)return;battle.finishingEnemy=true;clearPendingTurnTimer();
   const c=live();if(!c){battle.finishingEnemy=false;return;}
@@ -1070,7 +1090,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(){if(battle?.dailyBoss){finishDailyBoss(false);return;}clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
+ function endFromDamage(){if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
  function battleScreen(){
   const c=live(),hp=engine.maxHp(live()),arenaBackground=chapterBackgroundPath(battle.stage||selectedStage||1);
   const hpPct=Math.max(0,Math.min(100,(Number(c.run.playerHp)||0)/Math.max(1,hp)*100));
@@ -1938,7 +1958,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
-  if(guildRaid||dailyBossSession)return;
+  if(guildRaid||dailyBossSession||towerFloorSession)return;
   if(!engine||!engine.state)throw new Error('Игровое состояние ещё загружается');
   for(const character of engine.state.characters||[]){character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);engine.syncCheckpointSnapshot?.(character.id);}
   const c=live();
@@ -3967,7 +3987,7 @@ root.addEventListener("change",event=>{
   }).catch(showFailure);
  }
  boot();
- window.TowerboundReworkUI={showMap:()=>{stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid};
+ window.TowerboundReworkUI={showMap:()=>{if(towerFloorSession&&!towerFloorSession.finishing)finishTowerFloor(false,{abort:true});stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid,startTowerFloor};
  if(window.__TB_BALANCE_TEST_MODE){
   const balanceSnapshot=()=>{const c=live();return JSON.parse(JSON.stringify({screen,selectedStage,character:c||null,battle:battle||null,postBattleSummary:postBattleSummary||null}));};
   const allocateBalanceTalents=()=>{
