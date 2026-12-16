@@ -28,3 +28,8 @@ html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button 
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button small{color:#fbe7b5!important;-webkit-text-fill-color:#fbe7b5!important;opacity:1!important;visibility:visible!important;font:600 9.5px/1.1 Georgia,serif!important;letter-spacing:.02em!important;text-shadow:0 1px 0 #3a1a03!important;text-align:center!important;white-space:nowrap!important}
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button{padding:0!important}
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button.tb-home-start-button--run{padding:0!important;padding-left:0!important}
+
+/* Start capsule: only "В БОЙ!", centred in the space between the swords and the right end of the golden bar (percent of the capsule art). */
+html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button small{display:none!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button>span:not(.tb-home-start-cross){position:absolute!important;inset:0!important;display:block!important;margin:0!important;width:auto!important;height:auto!important;padding:0!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button b{position:absolute!important;left:61%!important;top:54%!important;transform:translate(-50%,-50%)!important;margin:0!important;width:auto!important;text-align:center!important;white-space:nowrap!important;line-height:1!important;font-size:clamp(15px,4.2vw,19px)!important}
