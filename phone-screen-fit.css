@@ -1,6 +1,6 @@
 /* Hero select fit (phone): raise hero and plaque so the enter button sits inside the arena; centre button label. */
-html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art img{translate:0 -40px!important}
-html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{translate:0 -72px!important;padding-top:22px!important;padding-bottom:10px!important}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art img{translate:0 0!important}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel{translate:0 -14px!important;align-self:start!important;margin-top:0!important;margin-bottom:0!important;padding-top:22px!important;padding-bottom:10px!important}
 html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-panel h2{margin:0 0 2px!important;line-height:1.05!important}
 html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-class{margin:0!important}
 html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-branch{margin:4px 0!important}
@@ -33,3 +33,9 @@ html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button.
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button small{display:none!important}
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button>span:not(.tb-home-start-cross){position:absolute!important;inset:0!important;display:block!important;margin:0!important;width:auto!important;height:auto!important;padding:0!important}
 html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button b{position:absolute!important;left:61%!important;top:54%!important;transform:translate(-50%,-50%)!important;margin:0!important;width:auto!important;text-align:center!important;white-space:nowrap!important;line-height:1!important;font-size:clamp(15px,4.2vw,19px)!important}
+
+/* Start label: the wrapper span (width forced by other rules in the continuing-run state) is removed from layout, so the label is placed against the capsule itself. */
+html body #tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button.tb-home-start-button>span:not(.tb-home-start-cross){display:contents!important}
+html body #tbRpg .tb-v2 .tb-character-select-shell.tb-character-select-shell.tb-character-select-shell{align-content:start!important}
+html body #tbRpg .tb-v2 .tb-character-select-shell.tb-character-select-shell.tb-character-select-shell{grid-template-rows:auto 228px auto!important}
+html body #tbRpg .tb-v2 .tb-selected-hero .tb-selected-hero-art img{max-height:228px!important;width:auto!important}
