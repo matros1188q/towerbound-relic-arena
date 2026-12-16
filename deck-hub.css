@@ -1,0 +1,76 @@
+/* Вкладка «Колода»: активные навыки, библиотека карт, фильтры, окно карты (по референсу) */
+html body #tbRpg .tb-v2 .tb-deck-hub{display:flex;flex-direction:column;gap:10px;padding:2px 0 10px;color:#e8d9bd;font-family:Georgia,'Times New Roman',serif}
+html body #tbRpg .tb-v2 .tb-deck-hub *{box-sizing:border-box}
+.tb-deck-hub .tb-dk-head{flex-direction:row!important;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #7a5a2a;border-radius:12px;background:linear-gradient(180deg,#17120e,#0b0807);box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #000a}
+.tb-deck-hub .tb-dk-head small{display:block;color:#a98d5c;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.tb-deck-hub .tb-dk-head h2{margin:2px 0 0;font:700 24px/1.1 Georgia,serif;letter-spacing:.08em;color:#f3dfb2}
+.tb-deck-hub .tb-dk-total{display:flex;flex-direction:column;align-items:flex-end;color:#ffd77a;font-weight:700}
+.tb-deck-hub .tb-dk-total b{font:700 24px/1 Georgia,serif}
+.tb-deck-hub .tb-dk-total small{font-size:10px;color:#a98d5c;text-transform:none;letter-spacing:0}
+.tb-deck-hub .tb-dk-panel{position:relative;padding:0 8px 10px;border:1px solid #7a5a2a;border-radius:14px;background:radial-gradient(120% 80% at 50% 0,#241915 0,#100b0a 60%,#090606 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 26px #000c}
+.tb-deck-hub .tb-inv-ribbon{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;text-align:left}
+.tb-deck-hub .tb-inv-ribbon span{display:inline-block;margin-left:-9px;padding:6px 22px 6px 16px;font:700 14px/1 Georgia,serif;color:#f3dfb2;border:1px solid #c9984f;border-left:0;border-radius:0 18px 18px 0;background:linear-gradient(180deg,#2c2117,#120d09);box-shadow:0 3px 8px #000a}
+.tb-deck-hub .tb-inv-ribbon em{font:700 13px/1 Georgia,serif;font-style:normal;color:#d9b97a;padding-right:6px}
+.tb-deck-hub .tb-dk-skills{display:flex;flex-direction:column;gap:6px}
+.tb-deck-hub .tb-dk-skill{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 10px;border:1px solid #5a4528;border-radius:10px;background:linear-gradient(180deg,#1c1510,#0d0907);color:inherit;text-align:left;cursor:pointer}
+.tb-deck-hub .tb-dk-skill i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #c9984f;border-radius:50%;background:radial-gradient(#4a2a14,#1a0f08);font:700 14px/1 Georgia,serif;font-style:normal;color:#ffe0a0}
+.tb-deck-hub .tb-dk-skill span{min-width:0}
+.tb-deck-hub .tb-dk-skill b{display:block;font:700 13px/1.2 Georgia,serif;color:#f3dfb2}
+.tb-deck-hub .tb-dk-skill small{display:block;margin-top:2px;font-size:10.5px;line-height:1.25;color:#a99a7a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tb-deck-hub .tb-dk-skill em{font:700 9.5px/1 Georgia,serif;font-style:normal;color:#e9cf9a;padding:6px 8px;border:1px solid #7a5a2a;border-radius:7px;background:#120c07}
+.tb-deck-hub .tb-dk-skill.is-empty b{color:#8d7b58}
+.tb-deck-hub .tb-dk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tb-deck-hub .tb-dk-card{position:relative;display:block;aspect-ratio:3/4.2;width:100%;min-height:0;padding:0;border:2px solid #4a3a26;border-radius:9px;background:#0b0807;overflow:hidden;cursor:pointer;color:inherit;box-shadow:0 4px 10px #000a}
+.tb-deck-hub .tb-dk-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.tb-deck-hub .tb-dk-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#000d 100%);pointer-events:none}
+.tb-deck-hub .tb-dk-name{position:absolute;left:4px;right:4px;bottom:4px;z-index:2;text-align:center;font:700 10.5px/1.15 Georgia,serif;color:#fff1cf;text-shadow:0 1px 3px #000,0 0 6px #000}
+.tb-deck-hub .tb-dk-cost{position:absolute;left:4px;top:4px;z-index:3;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:1.5px solid #d9b97a;border-radius:7px;transform:rotate(45deg) scale(.82);background:linear-gradient(135deg,#2f6fc4,#0e2a66);box-shadow:0 2px 6px #000}
+.tb-deck-hub .tb-dk-cost{font:700 14px/1 Georgia,serif;color:#fff}
+.tb-deck-hub .tb-dk-card.rarity-rare{border-color:#3f86d6}.tb-deck-hub .tb-dk-card.rarity-epic{border-color:#a05bdc}.tb-deck-hub .tb-dk-card.rarity-legendary{border-color:#e69a2e;box-shadow:0 0 12px #e69a2e66,0 4px 10px #000a}
+.tb-deck-hub .tb-dk-card.is-locked img{filter:grayscale(1) brightness(.35)}
+.tb-deck-hub .tb-dk-card.is-locked{border-color:#3a3126}
+.tb-deck-hub .tb-dk-lock{position:absolute;left:50%;top:42%;z-index:3;width:24px;height:24px;margin:-12px 0 0 -12px;color:#d9b97a}
+.tb-deck-hub .tb-dk-lock svg{width:100%;height:100%;display:block}
+.tb-deck-hub .is-selected{outline:2px solid #ffe08a;outline-offset:1px}
+.tb-deck-hub .tb-dk-filters{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #7a5a2a;border-radius:14px;background:linear-gradient(180deg,#17120e,#0b0807)}
+.tb-deck-hub .tb-dk-filter-label{display:flex;align-items:center;gap:8px;font:700 12px/1 Georgia,serif;color:#d9b97a}
+.tb-deck-hub .tb-dk-filter-label svg{width:16px;height:16px}
+.tb-deck-hub .tb-dk-filters>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tb-deck-hub .tb-dk-filters button{min-height:36px;padding:4px 2px;border:1px solid #5a4528;border-radius:8px;background:linear-gradient(180deg,#1c1510,#0c0907);color:#c4ad80;font:700 11px/1.1 Georgia,serif;cursor:pointer;text-transform:none;letter-spacing:0}
+.tb-deck-hub .tb-dk-filters button.is-active{background:linear-gradient(180deg,#9a2a1e,#4a0f0a);border-color:#e0a050;color:#fff0c8}
+.tb-deck-hub .tb-dk-filters .tb-dk-sort{width:100%;min-height:38px;text-align:left;padding:8px 12px;font-weight:400;color:#a99a7a}
+.tb-deck-hub .tb-dk-sort b{color:#f3dfb2}
+/* окно карты */
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-inv-pop{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:14px}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-inv-pop-bg{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#000b}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail{position:relative;z-index:1;display:grid;grid-template-columns:116px minmax(0,1fr);gap:6px 14px;width:100%;max-width:360px;max-height:86vh;overflow:auto;padding:14px 38px 14px 14px;border:1px solid #c9984f;border-radius:14px;background:linear-gradient(180deg,#1c140e,#0a0706);box-shadow:0 10px 40px #000}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail .tb-inv-dock-close{position:absolute;right:8px;top:8px;width:26px;height:26px;min-height:0;padding:0;border:1px solid #5a4528;border-radius:50%;background:#120c08;color:#d9b97a;font:400 16px/1 Georgia,serif}
+.tb-deck-hub .tb-dk-detail-card{position:relative;aspect-ratio:3/4.2;border:2px solid #4a3a26;border-radius:9px;overflow:hidden;background:#0b0807}
+.tb-deck-hub .tb-dk-detail-card img{width:100%;height:100%;object-fit:cover}
+.tb-deck-hub .tb-dk-detail-card.is-locked img{filter:grayscale(1) brightness(.35)}
+.tb-deck-hub .tb-dk-detail-card.rarity-rare{border-color:#3f86d6}.tb-deck-hub .tb-dk-detail-card.rarity-epic{border-color:#a05bdc}.tb-deck-hub .tb-dk-detail-card.rarity-legendary{border-color:#e69a2e}
+.tb-deck-hub .tb-dk-detail-info h4{margin:0;font:700 18px/1.15 Georgia,serif;color:#f3dfb2}
+.tb-deck-hub .tb-dk-rar{margin:3px 0 8px;font-size:12px;color:#b9b09c}
+.tb-deck-hub .tb-dk-detail.rarity-rare .tb-dk-rar{color:#6fa8ee}.tb-deck-hub .tb-dk-detail.rarity-epic .tb-dk-rar{color:#c880f5}.tb-deck-hub .tb-dk-detail.rarity-legendary .tb-dk-rar{color:#f0a030}
+.tb-deck-hub .tb-dk-desc{margin:0;font-size:12.5px;line-height:1.35;color:#d8c9a6}
+.tb-deck-hub .tb-dk-facts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:6px 0 0;padding-top:10px;border-top:1px solid #7a5a2a55}
+.tb-deck-hub .tb-dk-facts dt{font-size:10.5px;color:#a98d5c}
+.tb-deck-hub .tb-dk-facts dd{display:flex;align-items:center;gap:6px;margin:2px 0 0;font:700 13px/1.2 Georgia,serif;color:#f3dfb2}
+.tb-deck-hub .tb-dk-facts dd img{width:20px;height:20px;border-radius:50%}
+.tb-deck-hub .tb-dk-locked-note{grid-column:1/-1;margin:6px 0 0;text-align:center;color:#8d7b58;font-style:italic}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-total{align-items:flex-end!important;text-align:right!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-head h2{font:700 24px/1.1 Georgia,serif!important;letter-spacing:.08em!important;text-align:left!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-head small{font-size:11px!important;text-align:left!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-total b{font:700 24px/1 Georgia,serif!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-total small{font-size:10px!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill{display:grid!important;text-align:left!important;justify-items:start!important;text-transform:none!important;letter-spacing:0!important;min-height:0!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill span,html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill b,html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill small{text-align:left!important;letter-spacing:0!important;text-transform:none!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill b{font:700 13px/1.2 Georgia,serif!important;color:#f3dfb2!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill small{font:400 10.5px/1.25 Georgia,serif!important;color:#a99a7a!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill em{font:700 9.5px/1 Georgia,serif!important;text-transform:uppercase!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-name{font:700 10.5px/1.15 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-cost{transform:none!important;width:28px!important;height:30px!important;border:0!important;border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#d9b97a,#7a5a2a)!important;box-shadow:none!important;font:700 14px/1 Georgia,serif!important;color:#fff!important;text-shadow:0 1px 2px #000;position:absolute}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-cost::before{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#2f6fc4,#0e2a66);z-index:-1}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-cost{z-index:3;isolation:isolate}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-filters{position:sticky;bottom:104px;z-index:5;box-shadow:0 -8px 20px #000c}

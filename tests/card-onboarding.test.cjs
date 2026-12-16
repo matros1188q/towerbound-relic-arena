@@ -11,8 +11,8 @@ assert.match(ui,/\["strike","defend","dash"\]\.forEach/,'base cards are permanen
 assert.match(ui,/character\.unlockedCards\.forEach/,'legacy character unlocks migrate into account collection');
 assert.match(ui,/НАЧАТЬ С БАЗОВОЙ КОЛОДОЙ/,'starter deck can be confirmed without bonus selections');
 assert.match(ui,/makeStarterDeck\(c\.classId,c\.run\?\.starterCardChoices\|\|\[\]\)/,'empty saved decks recover to a valid class starter deck');
-assert.match(ui,/tb-card-pill cost/,'redesigned card library displays energy cost');
-assert.match(ui,/tb-card-effect/,'redesigned card library displays combat values');
+assert.match(ui,/tb-dk-cost/,'redesigned card library displays energy cost');
+assert.match(ui,/tb-dk-facts/,'redesigned card library displays combat values');
 assert.match(codexCss,/object-fit:cover/,'rebuilt card art fills the premium card frame');
 assert.match(codexCss,/tb-codex-grid[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)/,'card library uses a polished two-column grid');
 assert.match(codexCss,/@media\(max-width:380px\)[\s\S]*?tb-codex-grid/,'small iPhone screens receive dedicated compact card spacing');

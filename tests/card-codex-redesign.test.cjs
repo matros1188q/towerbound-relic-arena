@@ -4,10 +4,10 @@ const ui=fs.readFileSync('rpg-rework-ui.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('card-codex.css','utf8');
 for(const [source,needle,label] of [
- [ui,'tb-codex-page','card library root'],
- [ui,'tb-codex-grid','card library grid'],
- [ui,'tb-codex-card','card library entries'],
- [ui,'tb-codex-art','card artwork frame'],
+ [ui,'tb-deck-hub','card library root'],
+ [ui,'tb-dk-grid','card library grid'],
+ [ui,'tb-dk-card','card library entries'],
+ [ui,'tb-dk-detail-card','card artwork frame'],
  [html,'card-codex.css?v=1','stylesheet link'],
  [css,'tb-codex-art','card art styling'],
  [css,'@media(max-width:380px)','small-screen layout']
