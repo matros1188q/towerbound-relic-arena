@@ -222,8 +222,8 @@ html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art::before{
   background:radial-gradient(circle,rgba(224,48,32,.34) 0%,rgba(120,20,24,.14) 46%,transparent 68%)!important;pointer-events:none!important;
 }
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art>img{
-  position:absolute!important;left:50%!important;bottom:-1%!important;z-index:2!important;display:block!important;
-  width:262%!important;max-width:none!important;height:auto!important;max-height:none!important;min-width:0!important;
+  position:absolute!important;left:50%!important;bottom:-6%!important;z-index:2!important;display:block!important;
+  width:auto!important;max-width:none!important;height:116%!important;max-height:none!important;min-width:0!important;
   transform:translateX(-50%)!important;object-fit:contain!important;object-position:bottom center!important;
   filter:drop-shadow(0 6px 10px #000d) drop-shadow(0 0 12px rgba(190,24,22,.4))!important;pointer-events:none!important;
 }
@@ -385,7 +385,7 @@ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-talent-tiers{padding-bottom:c
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-slots{gap:7px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-slot{width:60px!important;height:66px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art{min-height:412px!important}
-  html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art>img{width:136%!important}
+  html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art>img{height:116%!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-offhand .tb-hs-slot{width:54px!important;height:58px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-class{grid-template-columns:46px minmax(0,1fr) auto!important;gap:10px!important;padding:8px 10px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-class-emblem{width:46px!important;height:58px!important}
@@ -432,7 +432,7 @@ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-talent-tiers{padding-bottom:c
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-slots{gap:2px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-slot{width:36px!important;height:40px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art{min-height:204px!important}
-  html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art>img{width:252%!important}
+  html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-art>img{height:116%!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-offhand .tb-hs-slot{width:32px!important;height:35px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-class{grid-template-columns:24px minmax(0,1fr) auto!important;gap:4px!important;padding:4px!important}
   html body #tbRpg .tb-v2[data-screen="profile"] .tb-hs-class-emblem{width:24px!important;height:33px!important}
