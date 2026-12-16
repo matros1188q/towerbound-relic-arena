@@ -1,0 +1,65 @@
+/* Inventory / equipment screen rebuilt after the reference:
+   two columns (hero with equipment slots on the left, item grid and details on the right),
+   dark stone panels, golden frames using the cut-out slot frame asset. */
+
+#tbRpg .tb-v2 .tb-equipment-screen{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;
+  grid-template-areas:
+    "head head"
+    "overview overview"
+    "doll bag"
+    "doll bag"
+    "set bag"
+    "open open"!important;
+  gap:10px 14px!important;
+  max-width:1120px!important;margin:0 auto 24px!important;padding:12px 14px 20px!important;
+  color:#f0e4c8!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(190,130,50,.12),transparent 55%),
+    linear-gradient(180deg,#1a130d 0%,#0c0906 100%)!important;
+  border:1px solid #7a5a2a!important;border-radius:14px!important;
+  box-shadow:0 10px 30px #000a,inset 0 0 0 1px #d4a85a22!important;
+}
+#tbRpg .tb-v2 .tb-equipment-screen>*{min-width:0!important}
+#tbRpg .tb-v2 .tb-equipment-screen>header.tb-equipment-heading{grid-area:head!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:6px 8px 8px!important;border-bottom:1px solid #7a5a2a66!important}
+#tbRpg .tb-v2 .tb-equipment-screen>header.tb-equipment-heading h2{margin:0!important;font:700 22px/1 Georgia,serif!important;letter-spacing:.04em!important;color:#f3d9a0!important;text-shadow:0 2px 4px #000!important}
+#tbRpg .tb-v2 .tb-equipment-screen>header.tb-equipment-heading small{display:block!important;color:#c9a66a!important;font:600 11px/1.2 Georgia,serif!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+#tbRpg .tb-v2 .tb-equipment-screen>header.tb-equipment-heading button{border:1px solid #8a6a30!important;border-radius:999px!important;padding:6px 12px!important;background:linear-gradient(180deg,#3a2612,#140d06)!important;color:#ffe2a6!important;font:700 11px/1 Georgia,serif!important;cursor:pointer!important}
+#tbRpg .tb-v2 .tb-equipment-overview{grid-area:overview!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:8px 6px!important}
+#tbRpg .tb-v2 .tb-equipment-overview>div{padding:6px 8px!important;border:1px solid #7a5a2a55!important;border-radius:10px!important;background:linear-gradient(180deg,#22190f,#0e0a06)!important;text-align:center!important}
+#tbRpg .tb-v2 .tb-equipment-overview small{display:block!important;color:#b9955a!important;font:600 10px/1 Georgia,serif!important;letter-spacing:.06em!important}
+#tbRpg .tb-v2 .tb-equipment-overview b{display:block!important;color:#ffe2a6!important;font:700 16px/1.1 Georgia,serif!important}
+#tbRpg .tb-v2 .tb-paper-doll-grid{grid-area:doll!important;display:grid!important;grid-template-columns:minmax(64px,1fr) minmax(0,1.6fr) minmax(64px,1fr)!important;gap:6px!important;padding:10px!important;border:1px solid #7a5a2a55!important;border-radius:12px!important;background:linear-gradient(180deg,#16100a,#0a0704)!important;align-content:start!important}
+#tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-slot{
+  position:relative!important;display:grid!important;place-items:center!important;
+  aspect-ratio:1/1!important;min-height:0!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:10px!important;background:url("./assets/ui/inventory/slot-frame.png") center/contain no-repeat!important;
+  box-shadow:none!important;overflow:hidden!important;cursor:pointer!important;
+}
+#tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-slot>img,#tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-slot .tb-relic-icon{width:72%!important;height:72%!important;object-fit:contain!important}
+#tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-hero{grid-column:2!important;display:grid!important;place-items:center!important;min-height:0!important}
+#tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-hero img{max-width:100%!important;max-height:320px!important;object-fit:contain!important;filter:drop-shadow(0 6px 12px #000)!important}
+#tbRpg .tb-v2 .tb-equipment-bag{grid-area:bag!important;padding:8px 6px!important;border:1px solid #7a5a2a55!important;border-radius:12px!important;background:linear-gradient(180deg,#16100a,#0a0704)!important}
+#tbRpg .tb-v2 .tb-equipment-bag h3{margin:0 0 8px!important;font:700 13px/1 Georgia,serif!important;letter-spacing:.06em!important;color:#f3d9a0!important;text-transform:uppercase!important}
+#tbRpg .tb-v2 .tb-equipment-bag h3 span{color:#ffe2a6!important;font-weight:900!important}
+#tbRpg .tb-v2 .tb-equipment-bag .tb-bag-item{display:block!important;margin:0 0 6px!important}
+#tbRpg .tb-v2 .tb-bag-item .tb-item-tile-open{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:8px!important;align-items:center!important;padding:6px!important;border:1px solid #7a5a2a55!important;border-radius:10px!important;background:linear-gradient(180deg,#22190f,#0e0a06)!important;cursor:pointer!important}
+#tbRpg .tb-v2 .tb-bag-item-art{width:64px!important;height:64px!important;flex:0 0 64px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:8px!important;background:url("./assets/ui/inventory/slot-frame.png") center/contain no-repeat!important}
+#tbRpg .tb-v2 .tb-bag-item-art img,#tbRpg .tb-v2 .tb-bag-item-art .tb-relic-icon{width:70%!important;height:70%!important;object-fit:contain!important}
+#tbRpg .tb-v2 .tb-bag-item-name{display:block!important;color:#f0e4c8!important;font:700 13px/1.1 Georgia,serif!important}
+#tbRpg .tb-v2 .tb-bag-item-description{display:block!important;color:#b9a07a!important;font:400 11px/1.2 Georgia,serif!important;margin-top:2px!important}
+#tbRpg .tb-v2 .tb-bag-item small{display:block!important;color:#c9a66a!important;font:600 10px/1 Georgia,serif!important;margin-top:2px!important}
+#tbRpg .tb-v2 .tb-equipment-open-bag{grid-area:open!important;justify-self:end!important;border:1px solid #8a6a30!important;border-radius:999px!important;padding:6px 14px!important;background:linear-gradient(180deg,#3a2612,#140d06)!important;color:#ffe2a6!important;font:700 11px/1 Georgia,serif!important;cursor:pointer!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-overlay{position:fixed!important;inset:0!important;z-index:1000005!important;display:grid!important;place-items:center!important;background:rgba(0,0,0,.72)!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet{width:min(420px,92vw)!important;padding:16px!important;border:1px solid #7a5a2a!important;border-radius:14px!important;background:linear-gradient(180deg,#1a130d,#0c0906)!important;box-shadow:0 12px 36px #000!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet h3{margin:0 0 6px!important;font:700 18px/1.1 Georgia,serif!important;color:#f3d9a0!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet p{margin:4px 0!important;color:#d8c8a0!important;font:400 12px/1.3 Georgia,serif!important}
+#tbRpg .tb-v2 .tb-equipment-screen .tb-item-detail-sheet button{border:1px solid #8a6a30!important;border-radius:999px!important;padding:6px 12px!important;background:linear-gradient(180deg,#3a2612,#140d06)!important;color:#ffe2a6!important;font:700 11px/1 Georgia,serif!important;cursor:pointer!important;margin:4px 4px 0 0!important}
+
+/* narrow screens: single column */
+@media(max-width:760px){
+  #tbRpg .tb-v2 .tb-equipment-screen{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"head" "overview" "doll" "bag" "set" "open"!important}
+  #tbRpg .tb-v2 .tb-paper-doll-grid{grid-template-columns:minmax(52px,1fr) minmax(0,1.6fr) minmax(52px,1fr)!important}
+  #tbRpg .tb-v2 .tb-paper-doll-grid>.tb-paper-hero img{max-height:240px!important}
+}

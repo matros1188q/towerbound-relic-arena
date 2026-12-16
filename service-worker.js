@@ -138,6 +138,7 @@ const SHELL = [
   './tower-reference.css?v=6',
   './progress-reference.css?v=2',
   './progress-rebuild.css?v=3',
+  './inventory-rebuild.css?v=1',
   './assets/ui/reference-v3/guild-ribbon-blank.png',
   './tower-home-reference.css?v=20',
   './assets/ui/main-menu/tb-menu-background.jpg',
