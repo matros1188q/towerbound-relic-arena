@@ -76,7 +76,7 @@
   return applied;
  }
  function rewardWeight(card,character){
-  if(!card||!character)return 1;const{counts}=evaluateDeck(character),tags=tagsForCard(card);let weight=1;
+  if(!card||!character)return 1;const{counts}=evaluateDeck(character),tags=tagsForCard(card);let weight=card.signature?1.6:1;
   for(const id of tags){const tag=TAG_MAP[id],count=counts[id]||0;if(!tag)continue;if(count>0)weight+=.5;if(count+1===tag.thresholds[0]||count+1===tag.thresholds[1])weight+=1.25;}
   return weight;
  }
@@ -90,6 +90,49 @@
   const items=summary(character);if(!items.length)return '<p class="tb-synergy-empty">Собери 3 карты одного тега, чтобы включить синергию колоды.</p>';
   return '<div class="tb-synergy-summary">'+items.map(item=>'<span class="tb-synergy-chip '+(item.tier?'is-active':'')+'"><b>'+item.icon+' '+item.label+' '+item.count+(item.next?' / '+item.next:'')+'</b>'+(item.text?'<small>'+item.text+'</small>':'<small>Синергия активна</small>')+'</span>').join("")+'</div>';
  }
+
+ // Card roles: quick read of what the card does for the deck.
+ function cardRole(card){
+  if(!card)return{id:"utility",label:"Утилита",icon:"✦"};
+  const e=card.effects||{},u=card.upgradedEffects||{};
+  const has=(k)=>num(e[k])>0||num(u[k])>0;
+  if(String(card.type)==="curse"||e.unplayable)return{id:"curse",label:"Проклятие",icon:"☠"};
+  if(has("heal")||has("healPerBleed"))return{id:"support",label:"Поддержка",icon:"💚"};
+  if(has("draw")||has("energy")||has("nextAttackDamage")||has("spellPower")||has("fury"))return{id:"engine",label:"Движок",icon:"⚙"};
+  if(has("damagePerPoison")||has("damagePerBleed")||has("damageMissingHp")||has("damagePerEnergy")||card.finisher)return{id:"payoff",label:"Выключатель",icon:"💥"};
+  if(has("bleed")||has("poison")||has("burn")||has("weak")||has("vulnerable")||has("hits"))return{id:"enabler",label:"Включатель",icon:"✴"};
+  if(has("block")||String(card.type)==="defense")return{id:"defense",label:"Защита",icon:"🛡"};
+  if(has("damage")||has("damageAll"))return{id:"attack",label:"Атака",icon:"⚔"};
+  return{id:"utility",label:"Утилита",icon:"✦"};
+ }
+ function roleBadge(card){const r=cardRole(card);return '<span class="tb-card-role role-'+r.id+'">'+r.icon+' '+r.label+'</span>';}
+ // Signature cards: one rule-changing branch card per specialization.
+ const SIG=(id,name,classId,branchId,cost,type,description,effects,rarity)=>({id,name,classId,branchId,type,rarity:rarity||"legendary",cost,description,upgradedDescription:description,effects,upgradedEffects:effects,signature:true,image:"./assets/cards/strike.png"});
+ const SIGNATURE_CARDS={
+  sig_bleed:SIG("sig_bleed","Багровая клятва","assassin","bleed",2,"attack","8 урона дважды · 5 кровотечения",{damage:8,hits:2,bleed:5,damageType:"dark"}),
+  sig_poison:SIG("sig_poison","Тысяча доз","assassin","poison",2,"attack","7 урона · 5 яда · +2 урона за каждый стак яда",{damage:7,poison:5,damagePerPoison:2,damageType:"dark"}),
+  sig_execution:SIG("sig_execution","Приговор без права","assassin","execution",2,"attack","11 урона · 2 уязвимости · игнорирует броню",{damage:11,vulnerable:2,ignoreArmor:true,damageType:"dark"}),
+  sig_exorcism:SIG("sig_exorcism","Соборный свет","bishop","exorcism",2,"attack","9 урона всем · 2 слабости",{damageAll:9,weak:2,damageType:"light"}),
+  sig_healing:SIG("sig_healing","Источник благодати","bishop","healing",2,"skill","9 лечения · 8 брони",{heal:9,block:8}),
+  sig_buffs:SIG("sig_buffs","Небесный хор","bishop","buffs",1,"skill","+2 энергии · добор 2 · +4 к следующей атаке",{energy:2,draw:2,nextAttackDamage:4}),
+  sig_fire:SIG("sig_fire","Алое дыхание","dragonkin","fire_dragon",2,"attack","8 урона всем · 4 горения",{damageAll:8,burn:4,damageType:"fire"}),
+  sig_ice:SIG("sig_ice","Вечная мерзлота","dragonkin","ice_dragon",2,"defense","14 брони · 2 слабости · +4 к следующей атаке",{block:14,weak:2,nextAttackDamage:4}),
+  sig_black:SIG("sig_black","Пасть бездны","dragonkin","black_dragon",2,"attack","10 урона · 2 уязвимости · 5 лечения",{damage:10,vulnerable:2,heal:5,damageType:"dark"}),
+  sig_fists:SIG("sig_fists","Град тысячи рук","destroyer","fists",2,"attack","4 урона четыре раза",{damage:4,hits:4}),
+  sig_greatsword:SIG("sig_greatsword","Раскол мира","destroyer","greatsword",3,"attack","16 урона · игнорирует броню",{damage:16,ignoreArmor:true}),
+  sig_wand_shield:SIG("sig_wand_shield","Бастион арканы","destroyer","wand_shield",2,"defense","12 брони · +6 к следующей атаке · +2 силы магии",{block:12,nextAttackDamage:6,spellPower:2}),
+  sig_darkness:SIG("sig_darkness","Затмение","elemental","darkness",2,"attack","8 урона всем · 2 слабости · 2 уязвимости",{damageAll:8,weak:2,vulnerable:2,damageType:"dark"}),
+  sig_water:SIG("sig_water","Великий круговорот","elemental","water",1,"skill","добор 3 · +1 энергия · 6 брони · 4 лечения",{draw:3,energy:1,block:6,heal:4}),
+  sig_earth:SIG("sig_earth","Сердце горы","elemental","earth",2,"defense","12 брони · 2 слабости · +1 энергия",{block:12,weak:2,energy:1}),
+  sig_dual_swords:SIG("sig_dual_swords","Вихрь клинков","duelist","dual_swords",2,"attack","5 урона дважды · 3 кровотечения · добор 1",{damage:5,hits:2,bleed:3,draw:1}),
+  sig_sword_shield:SIG("sig_sword_shield","Несокрушимый ответ","duelist","sword_shield",2,"defense","10 брони · 6 урона · +5 к следующей атаке",{block:10,damage:6,nextAttackDamage:5}),
+  sig_rapier:SIG("sig_rapier","Укол в сердце","duelist","rapier",2,"attack","9 урона · 2 уязвимости · игнорирует броню · добор 1",{damage:9,vulnerable:2,ignoreArmor:true,draw:1}),
+  sig_spirits:SIG("sig_spirits","Хоровод духов","shaman","spirits",2,"attack","7 урона · 3 яда · 3 кровотечения · 3 лечения",{damage:7,poison:3,bleed:3,heal:3}),
+  sig_dark_gods:SIG("sig_dark_gods","Жертвенный залп","shaman","dark_gods",3,"attack","10 урона всем · 2 уязвимости · 1 слабость",{damageAll:10,vulnerable:2,weak:1,damageType:"dark"}),
+  sig_nature:SIG("sig_nature","Цветение яда","shaman","nature",2,"skill","4 яда · 2 слабости · 5 лечения · 6 брони",{poison:4,weak:2,heal:5,block:6})
+ };
+ function signatureForClass(classId,branchId){return Object.values(SIGNATURE_CARDS).filter(card=>(!classId||card.classId===classId)&&(!branchId||card.branchId===branchId));}
+
  // Starter doctrines: 3 cards per branch, replacing the last 3 slots of the class starter.
  const DOCTRINES={
   assassin:[
@@ -133,7 +176,7 @@
   return list.map(doc=>({...doc,cards:doc.cards.filter(id=>!!db[id])})).filter(doc=>doc.cards.length>0);
  }
  // Longer fights: more enemy HP, lower enemy damage, enrage after turn 4.
- const DEFAULT_TUNING={normal_hp_multiplier:2,elite_hp_multiplier:2.2,boss_hp_multiplier:2.8,normal_damage_multiplier:.65,elite_damage_multiplier:.7,boss_damage_multiplier:.75,enrage_start_turn:4,enrage_every:2,enrage_step:.08,boss_enrage_step:.05};
+ const DEFAULT_TUNING={normal_hp_multiplier:2.8,elite_hp_multiplier:2.2,boss_hp_multiplier:2.8,normal_damage_multiplier:.65,elite_damage_multiplier:.7,boss_damage_multiplier:.75,enrage_start_turn:4,enrage_every:2,enrage_step:.08,boss_enrage_step:.05};
  function configFor(balance){return{...DEFAULT_TUNING,...(balance?.combat?.turn_length||{})};}
  function enemyHpMultiplier(balance,enemy){const cfg=configFor(balance),type=String(enemy?.type||"normal");if(type==="boss")return Number(cfg.boss_hp_multiplier)||1;if(type==="elite")return Number(cfg.elite_hp_multiplier)||1;return Number(cfg.normal_hp_multiplier)||1;}
  function enemyDamageMultiplier(balance,enemy){const cfg=configFor(balance),type=String(enemy?.type||"normal");if(type==="boss")return Number(cfg.boss_damage_multiplier)||1;if(type==="elite")return Number(cfg.elite_damage_multiplier)||1;return Number(cfg.normal_damage_multiplier)||1;}
@@ -144,7 +187,7 @@
   let step=Number(cfg.enrage_step)||0;if(enemyType==="boss")step=Number(cfg.boss_enrage_step)||step;if(maxAlive>=3)step*=.6;
   return 1+steps*step;
  }
- const api=Object.freeze({TAGS,tagsForCard,countsForCards,evaluateDeck,applyCardBonuses,rewardWeight,summary,summaryHtml,doctrines,DEFAULT_TUNING,configFor,enemyHpMultiplier,enemyDamageMultiplier,enrageMultiplier});
+ const api=Object.freeze({TAGS,tagsForCard,countsForCards,evaluateDeck,applyCardBonuses,rewardWeight,summary,summaryHtml,doctrines,cardRole,roleBadge,SIGNATURE_CARDS,signatureForClass,DEFAULT_TUNING,configFor,enemyHpMultiplier,enemyDamageMultiplier,enrageMultiplier});
  root.TowerboundDeckSynergy=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

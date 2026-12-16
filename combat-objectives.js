@@ -6,12 +6,13 @@
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  // Floors with an optional objective: every third floor, never on boss floors.
  function objectiveAvailable(stage){stage=Math.floor(Number(stage)||0);return stage>=3&&stage%3===0&&stage%BOSS_EVERY!==0;}
- const KINDS=["swift","vitality","economical","potionless"];
+ const KINDS=["swift","vitality","economical","potionless","flawless"];
  function roll(stage,enemyCount,random){
   const count=clamp(Math.floor(Number(enemyCount)||1),1,7),rnd=typeof random==="function"?random:Math.random,kind=KINDS[Math.floor(rnd()*KINDS.length)%KINDS.length];
   if(kind==="swift"){const limit=clamp(3+count,4,8);return{id:"swift",label:"Быстрая победа",limit,description:"Победи за "+limit+" раундов или быстрее."};}
   if(kind==="vitality"){return{id:"vitality",label:"Почти без ран",limit:20,description:"Потеряй не больше 20% здоровья за бой."};}
   if(kind==="economical"){const limit=6+2*count;return{id:"economical",label:"Экономный бой",limit,description:"Сыграй не больше "+limit+" карт за бой."};}
+  if(kind==="flawless")return{id:"flawless",label:"Безупречный бой",limit:0,description:"Не получи ни одного урона за бой."};
   return{id:"potionless",label:"Без зелий",limit:0,description:"Победи, не используя лечебные зелья."};
  }
  // stats: {round,hpStart,hpNow,maxHp,cardsPlayed,potionUsed}
@@ -22,6 +23,7 @@
   if(objective.id==="vitality")return lostPercent(stats)>objective.limit;
   if(objective.id==="economical")return(Number(stats?.cardsPlayed)||0)>objective.limit;
   if(objective.id==="potionless")return!!stats?.potionUsed;
+  if(objective.id==="flawless")return lostPercent(stats)>0;
   return false;
  }
  function progress(objective,stats){
@@ -29,6 +31,7 @@
   if(objective.id==="swift")return"раунд "+(Number(stats?.round)||1)+"/"+objective.limit;
   if(objective.id==="vitality")return"потеряно "+lostPercent(stats)+"%/"+objective.limit+"%";
   if(objective.id==="economical")return"карт "+(Number(stats?.cardsPlayed)||0)+"/"+objective.limit;
+  if(objective.id==="flawless")return lostPercent(stats)===0?"без урона":"урон получен";
   return stats?.potionUsed?"зелье использовано":"зелья не тронуты";
  }
  // Reward choices for an objective: no relic, half the trial silver.
