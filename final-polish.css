@@ -52,3 +52,15 @@ html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-reb
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild>.tb-system-card p{font-size:12px!important;line-height:1.4!important}
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-system-row{padding:8px 10px!important;gap:10px!important}
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-system-row button{min-height:36px!important;padding:7px 12px!important;font-size:11px!important}
+
+/* Deck / card collection: keep first and last rows clear of header and bottom menu, hide side arrows on touch widths */
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub{padding-top:10px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid{padding:4px 2px 6px!important}
+html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub){scroll-padding-top:12px!important;scroll-padding-bottom:96px!important}
+html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub)>.tb-profile.tb-sheet-tab-shell{padding-top:8px!important;padding-bottom:24px!important}
+html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub)>.tb-profile.tb-sheet-tab-shell .tb-deck-hub{padding-bottom:28px!important}
+@media(max-width:760px){
+ html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub){bottom:84px!important;box-shadow:0 84px 0 0 #0a0807!important}
+ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-grid-wrap .tb-dk-nav{display:none!important}
+ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-grid{gap:7px!important}
+}
