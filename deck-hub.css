@@ -7,6 +7,11 @@ html body #tbRpg .tb-v2 .tb-deck-hub *{box-sizing:border-box}
  html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub)>.tb-profile.tb-sheet-tab-shell{max-width:1200px!important}
  html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub)>.tb-profile.tb-sheet-tab-shell{padding-left:8px!important;padding-right:8px!important}
 }
+/* нижнее меню игры не перекрывает контент: область прокрутки заканчивается над ним, фон продолжается под меню */
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub){bottom:76px!important;height:auto!important;min-height:0!important;max-height:none!important;box-shadow:0 76px 0 0 #0a0807!important}
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]:has(.tb-deck-hub)>.tb-profile.tb-sheet-tab-shell{padding-bottom:12px!important}
+@media(min-width:1000px){
+}
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:10px;align-items:stretch}
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-decks,
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-main,

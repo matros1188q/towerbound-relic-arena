@@ -6,6 +6,11 @@ html body #tbRpg .tb-v2 .tb-inventory *{box-sizing:border-box}
  html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-inventory)>.tb-sheet-tabs,
  html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-inventory)>.tb-profile.tb-sheet-tab-shell{max-width:1200px!important}
  html body #tbRpg .tb-v2[data-screen="profile"]:has(.tb-inventory)>.tb-profile.tb-sheet-tab-shell{padding-left:8px!important;padding-right:8px!important}
+}
+/* нижнее меню игры не перекрывает контент: область прокрутки заканчивается над ним, фон продолжается под меню */
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]:has(.tb-inventory){bottom:76px!important;height:auto!important;min-height:0!important;max-height:none!important;box-shadow:0 76px 0 0 #0a0807!important}
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]:has(.tb-inventory)>.tb-profile.tb-sheet-tab-shell{padding-bottom:12px!important}
+@media(min-width:1000px){
  html body #tbRpg .tb-v2 .tb-inventory .tb-inv-doll{grid-template-columns:62px minmax(0,1fr) 62px!important;min-height:330px!important}
  html body #tbRpg .tb-v2 .tb-inventory .tb-inv-figure img{max-height:322px!important}
  html body #tbRpg .tb-v2 .tb-inventory .tb-inv-col{flex:1 1 auto}
