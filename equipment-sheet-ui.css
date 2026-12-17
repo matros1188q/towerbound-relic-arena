@@ -75,17 +75,20 @@
 }
 
 /* Draw transparent frame art above card illustrations without reloading the cards. */
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card,
+html body #tbRpg .tb-v2 .tb-deck-hub button.tb-dk-card[data-deck-card],
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card{
-  isolation:isolate;background-color:#0b0807!important;background-image:none!important
+  isolation:isolate;border:0!important;border-radius:0!important;
+  background-color:#0b0807!important;background-image:none!important
 }
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card img,
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card img{
-  position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;object-fit:cover
+html body #tbRpg .tb-v2 .tb-deck-hub button.tb-dk-card[data-deck-card]>img,
+html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card>img{
+  position:absolute!important;inset:7% 11% 40%!important;z-index:2!important;
+  display:block!important;width:78%!important;height:53%!important;
+  object-fit:cover!important;border-radius:0!important
 }
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::before,
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card::before{
-  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background-position:center;background-size:100% 100%;background-repeat:no-repeat
 }
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::before,
@@ -106,9 +109,33 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-legendary::before
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-godlike::before{
   background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")
 }
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::after{z-index:1}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::after{z-index:3}
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card .tb-dk-cost,
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card .tb-dk-copies{z-index:3}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card .tb-dk-copies{z-index:5}
+html body #tbRpg .tb-v2 .tb-deck-hub button.tb-dk-card[data-deck-card] .tb-dk-name,
+html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card .tb-dk-name{
+  position:absolute;left:13%;right:13%;top:64%;z-index:4;display:-webkit-box!important;
+  height:12%;overflow:hidden;
+  color:#2b1d10!important;font:700 clamp(5px,1.6vw,8px)/1 Georgia,serif!important;
+  letter-spacing:0!important;text-align:center;text-transform:none!important;
+  white-space:normal!important;overflow-wrap:anywhere;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical
+}
+html body #tbRpg .tb-v2 .tb-deck-hub button.tb-dk-card[data-deck-card] .tb-dk-description,
+html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card .tb-dk-description{
+  position:absolute;left:13%;right:13%;top:76%;bottom:15%;z-index:4;display:-webkit-box;
+  overflow:hidden;color:#e6d9c4!important;font:500 clamp(4px,1.1vw,6px)/1.05 Georgia,serif!important;
+  letter-spacing:0!important;text-align:center;text-transform:none!important;
+  white-space:normal!important;overflow-wrap:anywhere;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical
+}
+html body #tbRpg .tb-v2 .tb-deck-hub button.tb-dk-card[data-deck-card] .tb-dk-copies,
+html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card .tb-dk-copies{
+  left:50%!important;right:auto!important;top:auto!important;bottom:1%!important;
+  transform:translateX(-50%)!important;z-index:5!important;padding:1px 4px!important;
+  font-size:clamp(5px,1.35vw,7px)!important
+}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-lock{top:35%!important;z-index:5}
 
 /* First-sheet navigation: each tile keeps the original baked Russian label. */
 html body #tbGlobalBottomNav>button[data-nav-tab="map"]{
