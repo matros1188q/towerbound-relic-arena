@@ -74,45 +74,41 @@
  #tbRpg .tb-v2 .tb-inv-dock-actions button[data-salvage]{min-height:34px!important}
 }
 
-/* First-sheet card frames: the live deck builder uses .tb-deck-hub/.tb-dk-card,
-   not the older .tb-deck-viewer-overlay/.tb-deck-card markup. */
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card{
-  border:0!important;
-  background-color:#0b0807!important;
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_01_bronze.png")!important;
-  background-position:center!important;
-  background-size:100% 100%!important;
-  background-repeat:no-repeat!important;
-  box-shadow:0 4px 10px #000a!important;
-}
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-common{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_01_bronze.png")!important;
-}
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-rare{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_02_silver.png")!important;
-}
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-epic{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_03_purple.png")!important;
-}
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-legendary,
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-godlike{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")!important;
-}
+/* Draw transparent frame art above card illustrations without reloading the cards. */
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card,
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card{
-  border:0!important;
-  background:#0b0807 url("./assets/ui/equipment-sheet/cards/card_frame_01_bronze.png") center/100% 100% no-repeat!important;
-  box-shadow:0 4px 12px #000b!important;
+  isolation:isolate;background-color:#0b0807!important;background-image:none!important
 }
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-rare{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_02_silver.png")!important;
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card img,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card img{
+  position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;object-fit:cover
 }
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-epic{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_03_purple.png")!important;
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat
 }
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-legendary,
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-godlike{
-  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")!important;
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card::before{
+  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_01_bronze.png")
 }
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-rare::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-rare::before{
+  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_02_silver.png")
+}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-epic::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-epic::before{
+  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_03_purple.png")
+}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-legendary::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.rarity-godlike::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-legendary::before,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-godlike::before{
+  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")
+}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card::after{z-index:1}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card .tb-dk-cost,
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card .tb-dk-copies{z-index:3}
 
 /* First-sheet navigation: each tile keeps the original baked Russian label. */
 html body #tbGlobalBottomNav>button[data-nav-tab="map"]{
