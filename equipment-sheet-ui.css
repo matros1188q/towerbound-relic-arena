@@ -1,0 +1,75 @@
+/* TowerBound UI asset sheet integration · 2026-12-17
+   Visual-only layer. Keeps existing controls, labels, data attributes and game logic intact. */
+:root{--tb-sheet-ui:"./assets/ui/equipment-sheet/";}
+#tbRpg .tb-v2 .tb-inv-slot,
+#tbRpg .tb-v2 .tb-inv-tile{
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  border-color:transparent!important;
+  box-shadow:inset 0 0 0 1px #d6b77a22,0 5px 12px #0008!important;
+}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-common,
+#tbRpg .tb-v2 .tb-inv-tile.rarity-common{background-image:url("./assets/ui/equipment-sheet/frames/frame_01_gray.png"),linear-gradient(145deg,#28231d,#0c0b0b)!important}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-rare,
+#tbRpg .tb-v2 .tb-inv-tile.rarity-rare{background-image:url("./assets/ui/equipment-sheet/frames/frame_04_blue.png"),linear-gradient(145deg,#182c3b,#080d14)!important}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-epic,
+#tbRpg .tb-v2 .tb-inv-tile.rarity-epic{background-image:url("./assets/ui/equipment-sheet/frames/frame_05_purple.png"),linear-gradient(145deg,#30203f,#100b19)!important}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,
+#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary{background-image:url("./assets/ui/equipment-sheet/frames/frame_06_legendary.png"),linear-gradient(145deg,#483018,#170d08)!important}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,
+#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike{background-image:url("./assets/ui/equipment-sheet/frames/frame_07_dark.png"),url("./assets/ui/equipment-sheet/frames/frame_06_legendary.png"),linear-gradient(145deg,#302018,#0a0808)!important}
+#tbRpg .tb-v2 .tb-inv-slot{background-color:transparent!important;padding:5px!important}
+#tbRpg .tb-v2 .tb-inv-slot .tb-item-art-wrap,
+#tbRpg .tb-v2 .tb-inv-tile .tb-item-art-wrap{position:relative;z-index:1}
+#tbRpg .tb-v2 .tb-inv-slot.is-empty{background-image:url("./assets/ui/equipment-sheet/frames/frame_08_dark_small.png")!important;opacity:.72}
+#tbRpg .tb-v2 .tb-inv-dock{border:1px solid #b99455!important;box-shadow:0 -6px 24px #000d,0 0 0 1px #000,inset 0 0 18px #b58b3b18!important}
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-equip],
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-salvage]{
+  position:relative!important;min-height:36px!important;border:0!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
+  color:transparent!important;text-shadow:none!important;font-size:0!important;
+  filter:drop-shadow(0 2px 3px #0009);
+}
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-equip]{background-image:url("./assets/ui/equipment-sheet/buttons/equip.png")!important}
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-salvage]{background-image:url("./assets/ui/equipment-sheet/buttons/dismantle.png")!important}
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-equip]::after,
+#tbRpg .tb-v2 .tb-inv-dock-actions button[data-salvage]::after{
+  content:"";position:absolute;inset:0;pointer-events:none
+}
+#tbRpg .tb-v2 .tb-inv-power{position:relative}
+#tbRpg .tb-v2 .tb-inv-power>span:first-child{padding-left:30px}
+#tbRpg .tb-v2 .tb-inv-power>span:first-child::before{
+  content:"";position:absolute;left:0;top:50%;width:26px;height:26px;transform:translateY(-50%);
+  background:url("./assets/ui/equipment-sheet/badges/crossed_swords.png") center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px #000)
+}
+/* Item detail art uses the same rarity frame language without replacing item illustrations. */
+#tbRpg .tb-v2 .tb-inv-dock-art{background:url("./assets/ui/equipment-sheet/frames/frame_08_dark_small.png") center/100% 100% no-repeat!important;border:0!important}
+#tbRpg .tb-v2 .tb-inv-dock.rarity-rare .tb-inv-dock-art{background-image:url("./assets/ui/equipment-sheet/frames/frame_04_blue.png")!important}
+#tbRpg .tb-v2 .tb-inv-dock.rarity-epic .tb-inv-dock-art{background-image:url("./assets/ui/equipment-sheet/frames/frame_05_purple.png")!important}
+#tbRpg .tb-v2 .tb-inv-dock.rarity-legendary .tb-inv-dock-art{background-image:url("./assets/ui/equipment-sheet/frames/frame_06_legendary.png")!important}
+#tbRpg .tb-v2 .tb-inv-dock.rarity-godlike .tb-inv-dock-art{background-image:url("./assets/ui/equipment-sheet/frames/frame_07_dark.png")!important}
+/* Card frames are limited to the collection/deck viewer, never the active combat hand. */
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card{
+  position:relative!important;isolation:isolate;overflow:hidden!important;
+  border:0!important;border-radius:0!important;
+  background-image:url("./assets/ui/equipment-sheet/cards/card_frame_01_bronze.png")!important;
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+  padding:15px 11px 13px!important;box-shadow:none!important
+}
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card.rarity-rare{background-image:url("./assets/ui/equipment-sheet/cards/card_frame_02_silver.png")!important}
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card.rarity-epic{background-image:url("./assets/ui/equipment-sheet/cards/card_frame_03_purple.png")!important}
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card.rarity-legendary,
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card.rarity-godlike{background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")!important}
+#tbRpg .tb-deck-viewer-overlay .tb-deck-card>*{position:relative;z-index:1}
+#tbRpg .tb-shop-overlay .tb-shop-wallet b img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 3px #000)}
+#tbRpg .tb-shop-overlay .tb-shop-item-buy strong img{width:19px;height:19px;object-fit:contain}
+#tbRpg .tb-shop-overlay .tb-shop-item-art-frame{border-color:#9c7945!important;background:url("./assets/ui/equipment-sheet/frames/frame_08_dark_small.png") center/100% 100% no-repeat!important}
+#tbRpg .tb-shop-overlay .tb-shop-item{border-color:#a27b43!important;box-shadow:inset 0 0 18px #c08b3b0d,0 8px 18px #0008!important}
+#tbRpg .tb-shop-overlay .tb-shop-item-buy button{border-color:#b99050!important;box-shadow:inset 0 1px #fff2,0 3px 8px #0008!important}
+#tbRpg .tb-v2 .tb-inv-tabs button.active{border-color:#d6b16d!important;box-shadow:inset 0 0 12px #bd8c3d22,0 0 10px #c3924522!important}
+@media(max-width:600px){
+ #tbRpg .tb-v2 .tb-inv-slot{padding:3px!important}
+ #tbRpg .tb-v2 .tb-inv-dock-actions button[data-equip],
+ #tbRpg .tb-v2 .tb-inv-dock-actions button[data-salvage]{min-height:34px!important}
+}
