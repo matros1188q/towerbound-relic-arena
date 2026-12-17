@@ -1,0 +1,54 @@
+/* Финальный слой единого оформления: ширина листов, типографика, безопасные отступы над нижним меню. */
+/* 1. Область прокрутки профиля заканчивается над нижним меню игры (все вкладки). */
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]{bottom:76px!important;height:auto!important;min-height:0!important;max-height:none!important;box-shadow:0 76px 0 0 #0a0807!important}
+html body.rpg-open #tbRpg .tb-v2[data-screen="profile"]>.tb-profile.tb-sheet-tab-shell{padding-bottom:12px!important}
+/* 2. Карта этажа: книга карты заканчивается над меню, низ легенды и подписи видны. */
+html body .tb-expedition-overlay .tb-expedition-book{height:calc(100dvh - 76px)!important;max-height:calc(100dvh - 76px)!important}
+html body .tb-expedition-overlay .tb-expedition-header{padding-top:max(6px,env(safe-area-inset-top,0px))!important}
+/* 3. Бой: арена занимает широкий экран, а не прижата к левому краю. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap{max-width:min(100%,1440px)!important;margin:0 auto!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-name{font-size:10.5px!important;line-height:1.15!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hand-row .v2-card .card-desc{font-size:9px!important;line-height:1.24!important}
+/* 4. Нижние листы на телефоне не прячут последнюю кнопку под меню. */
+@media(max-width:900px){
+ html body .tb-starter-deck-overlay,
+ html body .tb-camp-overlay,
+ html body .tb-deck-viewer-overlay,
+ html body .tb-map-event-overlay{padding-bottom:84px!important}
+ html body .tb-starter-deck-modal,
+ html body .tb-camp-modal,
+ html body .tb-deck-viewer-modal{max-height:calc(100dvh - 104px)!important}
+}
+/* 5. Единая ширина листов и вкладок на широких экранах. */
+@media(min-width:1000px){
+ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-sheet-tabs{max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}
+ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-profile.tb-sheet-tab-shell{width:100%!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important;padding-left:8px!important;padding-right:8px!important}
+ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-tn-screen{width:100%!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important;padding:12px 6px 14px!important}
+ html body #tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet{width:100%!important;max-width:1200px!important;margin:0 auto!important;padding:0 6px 12px!important}
+ html body #tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-stats-scroll.tb-hs-scroll{padding-bottom:12px!important}
+ html body #tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-tabs{width:100%!important;max-width:100%!important}
+ html body #tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-battle{width:100%!important;max-width:210px!important;align-self:center!important;margin:2px auto 0!important}
+ html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen{max-width:1000px!important}
+}
+/* 6. Карта героя: читаемые подписи вместо 6–8px. */
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen small{font-size:9.5px!important;line-height:1.25!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-home-xp-label{font-size:8.5px!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-home-floor-info{font-size:11px!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-home-floor-card>i{font-size:10px!important;line-height:1.3!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-run-difficulty label>span,
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-run-difficulty strong{font-size:10px!important;line-height:1.3!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-run-difficulty button{font-size:10.5px!important;line-height:1.25!important}
+html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen .tb-home-quick-actions button b{font-size:10px!important;line-height:1.2!important}
+/* 7. Развитие: блок крафта после исправления разметки — единые отступы и читаемый текст. */
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-system-actions button{min-height:40px!important;padding:9px 14px!important;font:700 11px/1.2 Georgia,serif!important;letter-spacing:.04em!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild{padding:12px!important;gap:12px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-main-card{padding:14px 16px 16px!important;gap:10px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-main-card h3{font-size:18px!important;line-height:1.2!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-material-count{font-size:12px!important;line-height:1.35!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-forge-button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;margin:2px 0 0!important;padding:10px 14px!important;font:700 12px/1.25 Georgia,serif!important;letter-spacing:.03em!important;text-align:center!important;white-space:normal!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild>.tb-system-card{padding:12px 14px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild>.tb-system-card h3{font-size:15px!important;line-height:1.25!important;margin:0 0 8px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild>.tb-system-card small,
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-craft-rebuild>.tb-system-card p{font-size:12px!important;line-height:1.4!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-system-row{padding:8px 10px!important;gap:10px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-system-row button{min-height:36px!important;padding:7px 12px!important;font-size:11px!important}
