@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1336';
+const CACHE = 'towerbound-v1337';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -648,6 +648,44 @@ const SHELL = [
   './assets/ui/sections/community/leaderboard-champion.webp',
   './assets/ui/sections/community/endgame-infinity.webp',
   './assets/ui/sections/community/tower-cathedral.webp',
+  './assets/ui/equipment-sheet/frames/frame_01_gray.png',
+  './assets/ui/equipment-sheet/frames/frame_02_bronze.png',
+  './assets/ui/equipment-sheet/frames/frame_03_gold.png',
+  './assets/ui/equipment-sheet/frames/frame_04_blue.png',
+  './assets/ui/equipment-sheet/frames/frame_05_purple.png',
+  './assets/ui/equipment-sheet/frames/frame_06_legendary.png',
+  './assets/ui/equipment-sheet/frames/frame_07_dark.png',
+  './assets/ui/equipment-sheet/frames/frame_08_dark_small.png',
+  './assets/ui/equipment-sheet/buttons/enter_tower.png',
+  './assets/ui/equipment-sheet/buttons/equip.png',
+  './assets/ui/equipment-sheet/buttons/dismantle.png',
+  './assets/ui/equipment-sheet/buttons/sell.png',
+  './assets/ui/equipment-sheet/buttons/add.png',
+  './assets/ui/equipment-sheet/buttons/buy_pass.png',
+  './assets/ui/equipment-sheet/cards/card_frame_01_bronze.png',
+  './assets/ui/equipment-sheet/cards/card_frame_02_silver.png',
+  './assets/ui/equipment-sheet/cards/card_frame_03_purple.png',
+  './assets/ui/equipment-sheet/cards/card_frame_04_gold.png',
+  './assets/ui/equipment-sheet/badges/level_45.png',
+  './assets/ui/equipment-sheet/badges/badge_small.png',
+  './assets/ui/equipment-sheet/badges/star_badge.png',
+  './assets/ui/equipment-sheet/badges/crossed_swords.png',
+  './assets/ui/equipment-sheet/resources/gold_coin.png',
+  './assets/ui/equipment-sheet/resources/blue_crystal.png',
+  './assets/ui/equipment-sheet/resources/purple_shard.png',
+  './assets/ui/equipment-sheet/resources/coin_stack.png',
+  './assets/ui/equipment-sheet/resources/metal_ingot.png',
+  './assets/ui/equipment-sheet/resources/leather.png',
+  './assets/ui/equipment-sheet/resources/bones.png',
+  './assets/ui/equipment-sheet/resources/feather.png',
+  './assets/ui/equipment-sheet/navigation/home.png',
+  './assets/ui/equipment-sheet/navigation/map.png',
+  './assets/ui/equipment-sheet/navigation/character.png',
+  './assets/ui/equipment-sheet/navigation/inventory.png',
+  './assets/ui/equipment-sheet/navigation/quests.png',
+  './assets/ui/equipment-sheet/navigation/shop.png',
+  './assets/ui/equipment-sheet/navigation/achievements.png',
+  './assets/ui/equipment-sheet/navigation/settings.png',
 ];
 
 // Only the app code is downloaded at install time. Images and other media (tens of MB)

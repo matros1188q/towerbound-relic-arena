@@ -113,3 +113,52 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-legendary,
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-card.rarity-godlike{
   background-image:url("./assets/ui/equipment-sheet/cards/card_frame_04_gold.png")!important;
 }
+
+/* First-sheet navigation: each tile keeps the original baked Russian label. */
+html body #tbGlobalBottomNav>button[data-nav-tab="map"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/map.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab="profile"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/character.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab="progress"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/quests.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab="community"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/achievements.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab="shop"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/shop.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab="account"]{
+  background-image:url("./assets/ui/equipment-sheet/navigation/settings.png")!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab]{
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important
+}
+html body #tbGlobalBottomNav>button[data-nav-tab]::after{content:none!important}
+
+/* First-sheet action art for the two live entry actions. */
+#tbRpg .tb-v2 .tb-enter-tower,
+.soc-primary-action.soc-tower-enter{
+  border:0!important;color:transparent!important;text-shadow:none!important;font-size:0!important;
+  background:url("./assets/ui/equipment-sheet/buttons/enter_tower.png") center/100% 100% no-repeat!important;
+  min-height:48px!important;filter:drop-shadow(0 4px 6px #0009)
+}
+.soc-primary-action.soc-pass-buy{
+  border:0!important;color:transparent!important;text-shadow:none!important;font-size:0!important;
+  background:url("./assets/ui/equipment-sheet/buttons/buy_pass.png") center/100% 100% no-repeat!important;
+  min-height:44px!important
+}
+
+/* First-sheet resource art replaces the shop silver and diamond counters. */
+#tbRpg .tb-shop-overlay .tb-shop-wallet b img[src$="/coin.png"],
+#tbRpg .tb-shop-overlay .tb-shop-item-buy strong img[src$="/coin.png"],
+#tbRpg .tb-shop-overlay .tb-shop-wallet b img[src*="screens-rebuild/coin"]{
+  content:url("./assets/ui/equipment-sheet/resources/gold_coin.png")!important
+}
+#tbRpg .tb-shop-overlay .tb-shop-wallet b img[src$="/gem.png"],
+#tbRpg .tb-shop-overlay .tb-shop-item-buy strong img[src$="/gem.png"],
+#tbRpg .tb-shop-overlay .tb-shop-wallet b img[src*="screens-rebuild/gem"]{
+  content:url("./assets/ui/equipment-sheet/resources/purple_shard.png")!important
+}
