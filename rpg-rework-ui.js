@@ -3759,34 +3759,67 @@ function accountSettingsMarkup(){
   if(id==="pity_token")return "ДО ГАРАНТИИ";
   return "РАЗОВЫЙ ЭФФЕКТ";
  }
+ let shopStoreId="regular",shopCat="all",shopTimerStarted=false;
+ const SHOP_RARITY={heal_10:"Обычный",heal_25:"Обычный",antidote:"Обычный",xp_10:"Обычный",repair_kit:"Обычный",heal_35:"Редкий",xp_20:"Редкий",drop_20:"Редкий",silver_charm:"Редкий",refine_10:"Редкий",potion_case:"Редкий",drop_50:"Редкий",heal_50:"Эпический",xp_50:"Эпический",drop_75:"Эпический",refine_20:"Эпический",stone_cache:"Эпический",extra_socket:"Эпический",xp_100:"Легендарный",drop_100:"Легендарный",pity_token:"Легендарный",refine_guard:"Легендарный"};
+ const SHOP_KEY_IDS=new Set(["stone_cache","extra_socket","pity_token","refine_guard"]);
+ const SHOP_EXCHANGE=[[1,150],[10,1650],[50,9000]];
+ function shopCompact(value){const n=Number(value)||0;if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,"")+"M";if(n>=1e4)return (n/1e3).toFixed(1).replace(/\.0$/,"")+"K";return n.toLocaleString("ru-RU");}
+ function shopTickTimer(){
+  const now=new Date(),next=new Date(now);next.setHours(24,0,0,0);
+  const left=Math.max(0,Math.floor((next-now)/1000)),pad=n=>String(n).padStart(2,"0"),text=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
+  document.querySelectorAll("[data-sx-timer]").forEach(el=>{el.textContent=text;});
+ }
  function shopOverlayMarkup(){
   const c=live();if(!c)return "";
-  const store=shopOverlayCurrency,cfg=balance.economy?.[store+"_store"]||{},money=store==="silver"?(Number(c.silver)||0):(Number(engine.state.account?.diamonds)||0);
-  const entries=Object.entries(cfg).filter(([,value])=>typeof value==="number").concat((cfg.extra||[]).map(item=>[item.id,item]));
-  const grouped={};
-  entries.forEach(([id,entry])=>{
-   const meta=SHOP_PRODUCT_META[id],price=typeof entry==="number"?entry:Number(entry?.price),art=SHOP_PRODUCT_ART[id];
-   if(!SHOP_ACTIVE_IDS.has(id)||!meta||!art||!Number.isFinite(price))return;
-   const healing=id.startsWith("heal_"),fraction=healing?Number(id.split("_")[1])/100:0,stack=healing?(c.bag||[]).find(item=>item.type==="healing_potion"&&Number(item.healFraction||0)===fraction):null;
-   const stackFull=!!(stack&&Number(stack.quantity||1)>=Number(balance.healing.potion_stack_limit||1)+Number(c.potionCapacityBonus||0));
-   (grouped[meta.group]||(grouped[meta.group]=[])).push({id,meta,price,art,stackFull});
-  });
-  const groupDescriptions={
-   "Зелья лечения":"Запас здоровья для сложных боёв",
-   "Эликсиры опыта":"Ускоряют развитие героя на ограниченное время",
-   "Благословения добычи":"Повышают шанс добычи и приближают гарантированную легендарную награду",
-   "Мастерская кузнеца":"Материалы и защита для улучшения экипировки",
-   "Подготовка к походу":"Полезные улучшения для следующих этажей",
+  const account=engine.state.account||{},silver=Number(c.silver)||0,diamonds=Number(account.diamonds)||0,points=Number(account.pvpPoints)||0;
+  if(shopOverlayCurrency==="diamond"&&shopStoreId==="regular")shopStoreId="vip";
+  shopOverlayCurrency=shopStoreId==="vip"?"diamond":"silver";
+  const rows=[];
+  const addProducts=(store,currency)=>{
+   const cfg=balance.economy?.[store+"_store"]||{},entries=Object.entries(cfg).filter(([,value])=>typeof value==="number").concat((cfg.extra||[]).map(item=>[item.id,item]));
+   entries.forEach(([id,entry])=>{
+    const meta=SHOP_PRODUCT_META[id],price=typeof entry==="number"?entry:Number(entry?.price),art=SHOP_PRODUCT_ART[id];
+    if(!SHOP_ACTIVE_IDS.has(id)||!meta||!art||!Number.isFinite(price))return;
+    const healing=id.startsWith("heal_"),fraction=healing?Number(id.split("_")[1])/100:0,stack=healing?(c.bag||[]).find(item=>item.type==="healing_potion"&&Number(item.healFraction||0)===fraction):null;
+    const stackFull=!!(stack&&Number(stack.quantity||1)>=Number(balance.healing.potion_stack_limit||1)+Number(c.potionCapacityBonus||0));
+    rows.push({store:currency==="silver"?"regular":"vip",cat:SHOP_KEY_IDS.has(id)?"keys":"items",name:meta.name,desc:meta.description,rarity:SHOP_RARITY[id]||"Обычный",art:shopProductIconHtml({id,type:id}),qty:id==="stone_cache"?3:1,price,currency,buy:'data-shop-buy="'+esc(id)+'" data-shop-store="'+store+'"',full:stackFull});
+   });
   };
-  const groupOrder=["Зелья лечения","Эликсиры опыта","Благословения добычи","Мастерская кузнеца","Подготовка к походу"];
-  const groups=Object.keys(grouped).sort((a,b)=>groupOrder.indexOf(a)-groupOrder.indexOf(b)).map(group=>{
-   const items=grouped[group];
-   return '<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>'+esc(group)+'</h3><p>'+esc(groupDescriptions[group]||"Товары торговой лавки")+'</p></div><small>'+items.length+' '+(items.length===1?'ТОВАР':items.length<5?'ТОВАРА':'ТОВАРОВ')+'</small></div><div class="tb-shop-grid">'+items.map(item=>'<article class="tb-shop-item"><div class="tb-shop-item-art-frame">'+shopProductIconHtml({id:item.id,type:item.id})+'</div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(item.meta.name)+'</b><span class="tb-shop-item-tag">'+esc(shopProductTag(item.id))+'</span></div><p>'+esc(item.meta.description)+'</p></div><div class="tb-shop-item-buy"><strong>'+item.price.toLocaleString("ru-RU")+' '+(store==="silver"?"серебра":"алмазов")+'</strong><button type="button" data-shop-buy="'+esc(item.id)+'" data-shop-store="'+store+'" '+(money<item.price||item.stackFull?"disabled":"")+'>'+(item.stackFull?"СТОПКА ПОЛНА":money<item.price?"НЕ ХВАТАЕТ":"КУПИТЬ")+'</button></div></article>').join("")+'</div></section>';
-  }).join("");
-  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="Магазин Башни"><div class="tb-shop-panel"><header class="tb-shop-hero"><div><small>ТОРГОВАЯ ЛАВКА · TOWERBOUND</small><h2>МАГАЗИН БАШНИ</h2><p>Подготовь героя к следующему восхождению</p></div><button type="button" data-shop-close aria-label="Закрыть магазин">×</button></header><div class="tb-shop-wallet"><span>ТВОЙ БАЛАНС</span><b>'+money.toLocaleString("ru-RU")+' '+(store==="silver"?"серебра":"алмазов")+'</b></div><nav class="tb-shop-currencies"><button type="button" data-shop-currency="silver" class="'+(store==="silver"?"active":"")+'">СЕРЕБРО · '+(Number(c.silver)||0).toLocaleString("ru-RU")+'</button><button type="button" data-shop-currency="diamond" class="'+(store==="diamond"?"active":"")+'">АЛМАЗЫ · '+(Number(engine.state.account?.diamonds)||0).toLocaleString("ru-RU")+'</button></nav><div class="tb-shop-content">'+(groups||'<p class="tb-shop-empty">В этой лавке пока нет доступных товаров.</p>')+(store==="diamond"?cosmeticStoreMarkup():"")+'</div><footer class="tb-shop-footer">Зелья и усиления попадают в рюкзак — активируй их перед боем или заточкой. Материалы кузницы открывают реальные улучшения экипировки.</footer></div></div>';
+  addProducts("silver","silver");addProducts("diamond","diamond");
+  const owned=new Set(c.relics||[]);
+  Object.values(engine.RELICS_DATABASE||{}).filter(relic=>!relic.classId||(relic.classId===c.classId&&relic.branchId===c.branch)).forEach(relic=>{
+   rows.push({store:"regular",cat:"relics",name:relic.name||"Неизвестная реликвия",desc:relic.description||"Пассивный артефакт для карточной колоды.",rarity:"Эпический",art:customRelicArtPath(relic)?customItemImageHtml(customRelicArtPath(relic),"tb-shop-item-art"):'<span class="tb-shop-art-fallback">'+esc(relic.icon||"✦")+'</span>',qty:1,price:300,currency:"silver",buy:'data-relic-buy="'+esc(relic.id)+'"',have:owned.has(relic.id)});
+  });
+  const cosmetics=balance.cosmetics||{},chests=Array.isArray(cosmetics.chests)?cosmetics.chests:[],cItems=Array.isArray(cosmetics.items)?cosmetics.items:[],ownedCos=account.cosmetics||[];
+  const chestArt={weapon:"cosmetic_chest_weapon",frame:"cosmetic_chest_frame",death:"cosmetic_chest_death"};
+  chests.forEach(chest=>{
+   const pool=cItems.filter(item=>chest.pool.includes(item.id)),remaining=pool.filter(item=>!ownedCos.includes(item.id)).length;
+   rows.push({store:"vip",cat:"keys",name:chest.name,desc:"Случайный косметический предмет · доступно "+remaining+" из "+pool.length,rarity:"Редкий",art:shopProductIconHtml({id:chestArt[chest.id]||"cosmetic_chest_weapon",type:chestArt[chest.id]}),qty:1,price:Number(chest.price),currency:"diamond",buy:'data-cosmetic-buy="'+esc(chest.id)+'"',have:remaining===0,haveLabel:"Собрано"});
+  });
+  const pvpOwned={cos:account.cosmetics||[],relics:account.relics||[],epics:account.classEpics||[]};
+  (balance.pvp_store?.items||[]).forEach(item=>{
+   const other=item.kind==="character_item"&&item.classId!==c.classId,have=(item.kind==="character_item"&&pvpOwned.epics.includes(item.classId))||(item.kind==="cosmetic"&&pvpOwned.cos.includes(item.id))||(item.kind==="account_relic"&&pvpOwned.relics.includes(item.id));
+   if(other)return;
+   rows.push({store:"events",cat:"events",name:item.name,desc:item.kind==="character_item"?"Эпическая награда арены · уровень предмета "+(item.itemLevel||120):item.id==="pvp_talent_reset"?"Позволяет заново распределить таланты":"+10% к получаемому опыту на 60 минут",rarity:item.rarity==="Эпическая"?"Эпический":"Редкий",art:shopProductIconHtml({id:item.id,type:item.id}),qty:1,price:Number(item.price),currency:"pvp",buy:'data-pvp-buy="'+esc(item.id)+'"',have,haveLabel:"Получено"});
+  });
+  const catDefs=[["all","Все",0],["items","Предметы",1],["relics","Реликвии",2],["keys","Ключи",3],["premium","Премиум",4],["events","События",5]];
+  const inStore=rows.filter(row=>row.store===shopStoreId);
+  const visible=shopStoreId==="exchange"?[]:inStore.filter(row=>shopCat==="all"||(shopCat==="premium"?(row.currency==="diamond"||row.store==="vip"):row.cat===shopCat));
+  const money={silver,diamond:diamonds,pvp:points},unit={silver:"coin",diamond:"gem",pvp:"pvp"};
+  const priceIcon=cur=>cur==="pvp"?'<i class="sx-pvp">⚔</i>':'<img src="./assets/ui/shop/'+(cur==="diamond"?"gem":"coin")+'.png" alt="">';
+  const rowMarkup=row=>{
+   const afford=money[row.currency]>=row.price,disabled=row.have||row.full||!afford,label=row.have?(row.haveLabel||"Уже есть"):row.full?"Стопка полна":!afford?"Не хватает":"Купить",rar={"Обычный":"common","Редкий":"rare","Эпический":"epic","Легендарный":"legendary"}[row.rarity]||"common";
+   return '<article class="sx-row sx-'+rar+'"><div class="sx-art"><span>'+row.art+'</span><em>x'+row.qty+'</em></div><div class="sx-info"><h4>'+esc(row.name)+'</h4><p>'+esc(row.desc)+'</p></div><span class="sx-tag">'+esc(row.rarity)+'</span><div class="sx-buy"><span class="sx-price">'+priceIcon(row.currency)+row.price.toLocaleString("ru-RU")+'</span><button type="button" class="sx-btn" '+row.buy+' '+(disabled?"disabled":"")+'>'+label+'</button></div></article>';
+  };
+  const exchangeMarkup=SHOP_EXCHANGE.map(([gems,coins])=>'<article class="sx-row sx-rare"><div class="sx-art"><span><img class="sx-ex-art" src="./assets/ui/shop/gem.png" alt=""></span><em>x'+gems+'</em></div><div class="sx-info"><h4>Алмазы в серебро</h4><p>Обменяй '+gems+' алмазов на '+coins.toLocaleString("ru-RU")+' серебра</p></div><span class="sx-tag">Обмен</span><div class="sx-buy"><span class="sx-price"><img src="./assets/ui/shop/coin.png" alt="">'+coins.toLocaleString("ru-RU")+'</span><button type="button" class="sx-btn" data-sx-exchange="'+gems+':'+coins+'" '+(diamonds<gems?"disabled":"")+'>'+(diamonds<gems?"Не хватает":"Обменять")+'</button></div></article>').join("");
+  const stores=[["regular","Обычный магазин"],["events","Магазин событий"],["vip","VIP магазин"],["exchange","Обмен ресурсов"]];
+  const storeNav=stores.map(([id,label],n)=>'<button type="button" class="sx-store'+(shopStoreId===id?' is-active':'')+'" data-sx-store="'+id+'" aria-label="'+label+'"><img src="./assets/ui/shop/store'+n+'.png" alt=""><span>'+label+'</span></button>').join("");
+  const tabNav=catDefs.map(([id,label,n])=>'<button type="button" class="sx-tab'+(shopCat===id?' is-active':'')+'" data-sx-cat="'+id+'"><img src="./assets/ui/shop/tab'+n+'.png" alt=""><span>'+label+'</span></button>').join("");
+  const list=shopStoreId==="exchange"?exchangeMarkup:(visible.length?visible.map(rowMarkup).join(""):'<p class="sx-empty">В этой категории пока нет товаров.</p>');
+  if(!shopTimerStarted){shopTimerStarted=true;setInterval(shopTickTimer,1000);}
+  setTimeout(shopTickTimer,0);
+  return '<div class="tb-shop-overlay sx-overlay" role="dialog" aria-modal="true" aria-label="Магазин"><div class="sx"><header class="sx-top"><img class="sx-logo" src="./assets/ui/shop/logo.png" alt="TowerBound Relic Arena"><div class="sx-wallet"><span class="sx-chip"><img src="./assets/ui/shop/coin.png" alt=""><b>'+shopCompact(silver)+'</b><button type="button" data-sx-store="exchange" aria-label="Обмен">+</button></span><span class="sx-chip"><img src="./assets/ui/shop/gem.png" alt=""><b>'+shopCompact(diamonds)+'</b><button type="button" data-sx-store="vip" aria-label="VIP магазин">+</button></span><button type="button" class="sx-gear" data-shop-close aria-label="Закрыть магазин"><img src="./assets/ui/shop/gear.png" alt=""></button></div></header><div class="sx-title"><img src="./assets/ui/shop/title.png" alt="Магазин"></div><nav class="sx-tabs">'+tabNav+'</nav><div class="sx-body"><aside class="sx-stores">'+storeNav+'</aside><section class="sx-main"><div class="sx-refresh"><span class="sx-timer"><img src="./assets/ui/shop/refresh.png" alt="">Обновление через: <b data-sx-timer>--:--:--</b></span><button type="button" class="sx-refresh-btn" data-sx-refresh="1"><img src="./assets/ui/shop/refresh-btn.png" alt="Обновить"></button></div><div class="sx-list">'+list+'</div></section></div></div></div>';
  }
-
-
  function handleOverlayClick(event){
   const t=event.target?.closest?.("[data-victory-continue],[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-expedition-node-action],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-back],[data-node-upgrade],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-start],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
   if(!t)return;
@@ -3880,9 +3913,13 @@ function accountSettingsMarkup(){
   queueMicrotask(()=>{if(engine?.state&&root.isConnected)save();});
  });
  root.addEventListener("click",event=>{
-  const target=event.target?.closest?.("[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
+  const target=event.target?.closest?.("[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-sx-store],[data-sx-cat],[data-sx-refresh],[data-sx-exchange],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
   if(!target)return;
-  if(target.hasAttribute("data-shop-open")){shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
+  if(target.dataset.sxStore!==undefined){shopStoreId=target.dataset.sxStore;shopCat="all";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
+  if(target.dataset.sxCat!==undefined){shopCat=target.dataset.sxCat;const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
+  if(target.dataset.sxRefresh!==undefined){notify("Ассортимент обновляется раз в сутки");return;}
+  if(target.dataset.sxExchange!==undefined){const c=live(),[gems,coins]=String(target.dataset.sxExchange).split(":").map(Number),acc=engine.state.account;if(!c||!acc||!(Number(acc.diamonds)>=gems)){notify("Не хватает алмазов");return;}acc.diamonds-=gems;c.silver=(Number(c.silver)||0)+coins;save();const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();notify("Обмен выполнен: +"+coins.toLocaleString("ru-RU")+" серебра");return;}
+  if(target.hasAttribute("data-shop-open")){shopOverlayCurrency="silver";shopStoreId="regular";shopCat="all";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
   if(target.hasAttribute("data-shop-close")){root.querySelector(".tb-shop-overlay")?.remove();return;}
   if(target.dataset.shopCurrency){shopOverlayCurrency=target.dataset.shopCurrency==="diamond"?"diamond":"silver";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
   if(target.dataset.cosmeticBuy){
