@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -50,6 +50,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Extract equipment item archive into a separate repository folder
+        run: |
+          set -euo pipefail
+          DEST="art-inbox/08-equipment/towerbound_equipment_items"
+          mkdir -p "$DEST"
+          unzip -o art-inbox/08-equipment/towerbound_equipment_items.zip -d "$DEST"
+          printf '\nExtracted from towerbound_equipment_items.zip; original archive retained.\n' > "$DEST/EXTRACTION_INFO.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract equipment items into separate folder"
+            git push origin HEAD:main
+          fi
       - name: Extract arena UI asset pack for Pages deploy
         run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Extract first-sheet UI assets for Pages deploy
