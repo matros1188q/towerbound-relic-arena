@@ -1,0 +1,33 @@
+name: Inspect equipment image archives
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/equipment-archive-inspect.yml'
+      - 'art-inbox/08-equipment/Towerbound_Equipment_all.zip'
+      - 'art-inbox/08-equipment/Towerbound_Equipment_step1.zip'
+      - 'art-inbox/08-equipment/Towerbound_Equipment_step2.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List archive contents and validate extraction
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='art-inbox/08-equipment'
+          for archive in Towerbound_Equipment_all.zip Towerbound_Equipment_step1.zip Towerbound_Equipment_step2.zip; do
+            file="$base/$archive"
+            echo "::group::$archive"
+            if [[ ! -f "$file" ]]; then echo "MISSING $file"; exit 1; fi
+            unzip -t "$file" | tail -n 2
+            echo "FILES: $(unzip -Z1 "$file" | wc -l)"
+            unzip -Z1 "$file" | sed -n '1,300p'
+            echo "::endgroup::"
+          done
