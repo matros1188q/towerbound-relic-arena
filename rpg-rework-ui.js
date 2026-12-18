@@ -2164,23 +2164,21 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    const c=chars[i];
    if(!c)return '<button type="button" class="tb-hero-slot tb-hero-slot-empty" data-action="new" aria-label="Создать персонажа, слот '+(i+1)+'"><span class="tb-hero-slot-plus">+</span><b>СОЗДАТЬ</b><small>СЛОТ '+(i+1)+'</small></button>';
    const data=balance.classes.classes[c.classId],isSelected=c.id===selected.id;
-   return '<button type="button" class="tb-hero-slot '+(isSelected?'is-selected':'')+'" data-pick="'+esc(c.id)+'" aria-pressed="'+(isSelected?'true':'false')+'"><span class="tb-hero-slot-art"><img src="'+portrait(c.classId)+'" alt="" loading="eager"></span><span class="tb-hero-slot-copy"><b>'+esc(c.name)+'</b><small>'+esc(data?.name||c.classId)+' · ур. '+Number(c.level||1)+'</small><small>ЭТАЖ '+(Number(c.progress?.highestEver)||1)+'</small></span><i>'+(isSelected?'✓':'')+'</i></button>';
+   return '<button type="button" class="tb-hero-slot '+(isSelected?'is-selected':'')+'" data-pick="'+esc(c.id)+'" aria-pressed="'+(isSelected?'true':'false')+'"><span class="tb-hero-slot-art"><img src="'+portrait(c.classId)+'" alt="" loading="eager"></span><span class="tb-hero-slot-copy"><b>'+esc(c.name)+'</b></span><i>'+(isSelected?'<img src="./assets/ui/hero-select/icon_checkmark_gold.png" alt="">':'')+'</i></button>';
   }).join("");
   return header()+
    '<main class="tb-character-select-shell">'+
-    '<div class="tb-character-select-heading"><span>АРЕНА РЕЛИКВИЙ · '+chars.length+' / '+max+'</span><h1>ВЫБОР ГЕРОЯ</h1><p>Выбери того, кто продолжит восхождение</p></div>'+
+    '<div class="tb-character-select-heading"><span>АРЕНА РЕЛИКВИЙ • '+chars.length+' / '+max+'</span><h1>ВЫБОР ГЕРОЯ</h1><button type="button" class="tb-delete-hero-open tb-hs-trash" data-action="delete-hero-open" aria-label="Удалить героя"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.6v-8H10zm3.4 0v8H15v-8h-1.6z" fill="currentColor"/></svg><span>Удалить</span></button></div>'+
     '<section class="tb-selected-hero" aria-label="Выбранный персонаж">'+
      '<div class="tb-selected-hero-art"><div class="tb-selected-hero-vignette"></div><img src="'+characterArt(selected)+'" alt="'+esc(selectedData?.name||"Герой")+'" fetchpriority="high"></div>'+
      '<div class="tb-selected-hero-panel">'+
-      '<h2>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class">'+esc(selectedData?.name||selected.classId)+'</div>'+
-      '<div class="tb-selected-hero-branch">'+esc(branch)+'</div>'+
-      '<div class="tb-selected-hero-level">Уровень '+Number(selected.level||1)+'</div>'+
-      '<div class="tb-selected-hero-stats"><div><small>БОЕВАЯ МОЩЬ</small><b>'+engine.combatPower(selected)+'</b></div><div><small>ЭТАЖ БАШНИ</small><b>'+stage+'</b><em>из 250</em></div></div>'+
-      '<div class="tb-selected-hero-progress"><span style="width:'+Math.max(1,Math.min(100,stage/250*100))+'%"></span></div>'+
+      '<h2>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class"><i></i><span>'+esc(selectedData?.name||selected.classId)+' • Уровень '+Number(selected.level||1)+'</span><i></i></div>'+
+      (selected?.branch?'<div class="tb-selected-hero-branch"><img src="./assets/ui/hero-select/icon_effect_bleed.png" alt="" width="18" height="17"><span>'+esc(branch)+'</span></div>':'')+
+      '<div class="tb-selected-hero-stats"><div><img src="./assets/ui/hero-select/icon_class_duelist.png" alt="" width="40" height="44"><span><small>БОЕВАЯ МОЩЬ:</small><b>'+engine.combatPower(selected)+'</b></span></div><div><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3 3h3v2h2V3h3v2h2V3h3v2h2V3h3v7l-2 2v8h3v2H2v-2h3v-8L3 10V3zm7 11v6h4v-6a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span><small>ЭТАЖ БАШНИ:</small><b>'+stage+'</b></span></div></div>'+
       '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
      '</div>'+
     '</section>'+
-    '<section class="tb-hero-roster-section"><div class="tb-hero-roster-heading"><div><span>ТВОЯ КОЛЛЕКЦИЯ</span><h3>ГЕРОИ</h3></div><div class="tb-hero-roster-actions"><small>'+chars.length+' ИЗ '+max+' СЛОТОВ</small><button type="button" class="tb-delete-hero-open" data-action="delete-hero-open">УДАЛИТЬ ГЕРОЯ</button></div></div><div class="tb-hero-roster">'+roster+'</div></section>'+(deleteHeroMode?deleteHeroPanel(chars):'')+
+    '<section class="tb-hero-roster-section"><div class="tb-hero-roster">'+roster+'</div></section>'+(deleteHeroMode?deleteHeroPanel(chars):'')+
    '</main>'+createDialog();
  }
 
