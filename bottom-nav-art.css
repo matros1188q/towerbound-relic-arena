@@ -11,7 +11,7 @@
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
   gap:0!important;
   width:min(100vw,760px)!important;
-  height:clamp(72px,18.5vw,140px)!important;
+  height:clamp(110px,33.333vw,253px)!important;
   max-width:760px!important;
   min-width:0!important;
   margin:0!important;
@@ -22,7 +22,7 @@
   background-color:transparent!important;
   background-image:url("./assets/ui/main-menu/bottom-navigation-gothic.png")!important;
   background-position:center center!important;
-  background-size:100% auto!important;
+  background-size:100% 100%!important;
   background-repeat:no-repeat!important;
   box-shadow:none!important;
   backdrop-filter:none!important;
@@ -52,7 +52,7 @@
   position:absolute!important;
   left:1px!important;
   right:1px!important;
-  bottom:12.5%!important;
+  bottom:25%!important;
   display:block!important;
   width:auto!important;
   max-width:none!important;
@@ -60,7 +60,7 @@
   margin:0!important;
   padding:0!important;
   color:#ffe4a8!important;
-  font:900 clamp(6px,1.18vw,9px)/1 Georgia,serif!important;
+  font:900 clamp(6px,2.1vw,10px)/1 Georgia,serif!important;
   letter-spacing:.015em!important;
   line-height:1!important;
   text-align:center!important;
@@ -83,7 +83,7 @@
   outline-offset:-12px!important;
 }
 #tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)){
-  padding-bottom:calc(clamp(72px,18.5vw,140px) + 10px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(clamp(110px,33.333vw,253px) + 10px + env(safe-area-inset-bottom,0px))!important;
 }
 @media(hover:hover){
   #tbGlobalBottomNav.tb-bottom-nav>button:hover{
