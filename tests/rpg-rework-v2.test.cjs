@@ -18,9 +18,9 @@ const baseTime=Date.UTC(2026,10,3,9);
 const now=()=>baseTime+(tick++);
 const makeEngine=(random=()=>0.2)=>createEngine(balance,{now,random});
 const makeCharacter=(engine,name='QA Hero',classId='assassin')=>engine.createCharacter(name,classId);
-const equipSix=(character,rarity='Эпическая')=>{
- character.gear=['weapon','chest','head','legs','hands','accessory'].map((slot,index)=>({
-  id:'qa-'+slot+'-'+index,slot,itemLevel:120,rarity,stats:{attack:0,defense:0,health:0},
+const equipNine=(character,rarity='Эпическая')=>{
+ character.gear=['weapon','chest','head','boots','hands','amulet','offhand','ring','belt'].map((slot,index)=>({
+  id:'qa-'+slot+'-'+index,type:'equipment',classId:character.classId,slot,itemLevel:120,rarity,stats:{attack:0,defense:0,health:0},
   refine:0,sockets:[],socketsAvailable:0
  }));
 };
@@ -73,40 +73,38 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
  const turnHpScale=balance.combat.turn_based?.player_hp_multiplier??1;
  assert.ok(Math.abs(e.maxHp(live)-Math.round(balance.character_curves.level_to_stage_anchors[0].hp/balance.character_curves.base_divisor*turnHpScale))<=1);
- live.level=75;equipSix(live,'Эпическая');
- const stats=e.getCombatStats(live);
- const expectedLevel75Hp=Math.round(balance.character_curves.level_to_stage_anchors.find(anchor=>anchor.level===75).hp/balance.character_curves.base_divisor*(1+balance.item_level.full_set_level_120_bonus)*turnHpScale);
- assert.ok(Math.abs(stats.maxHp-expectedLevel75Hp)<200,`gear-inclusive HP curve respects the selected combat mode (actual ${stats.maxHp}, expected about ${expectedLevel75Hp})`);
- assert.ok(Math.abs(stats.dps-4400)<20,'gear-inclusive DPS curve restored by six ilvl120 items');
- assert.equal(e.combatPower(live),25586);
- live.level=100;equipSix(live,'Легендарная');
- assert.equal(e.combatPower(live),65446);
- assert.equal(balance.item_level.max,120);
- assert.equal(balance.item_level.stat_bonus_per_level,0.0007);
- assert.equal(balance.item_level.full_set_level_120_bonus,0.504);
+ live.level=75;equipNine(live,'Эпическая');
+ const stats=e.getCombatStats(live),itemLevelSetBonus=9*120*balance.item_level.stat_bonus_per_level,anchor75=balance.character_curves.level_to_stage_anchors.find(anchor=>anchor.level===75);
+ const expectedLevel75Hp=Math.round(anchor75.hp/balance.character_curves.base_divisor*(1+itemLevelSetBonus)*turnHpScale);
+ const expectedLevel75Dps=Math.round(anchor75.dps/balance.character_curves.base_divisor*(1+itemLevelSetBonus));
+ assert.ok(Math.abs(stats.maxHp-expectedLevel75Hp)<200,`nine-slot gear-inclusive HP curve respects the selected combat mode (actual ${stats.maxHp}, expected about ${expectedLevel75Hp})`);
+ assert.ok(Math.abs(stats.dps-expectedLevel75Dps)<20,`nine-slot gear-inclusive DPS follows level scaling (actual ${stats.dps}, expected about ${expectedLevel75Dps})`);
+ const level75Power=e.combatPower(live);
+ live.level=100;equipNine(live,'Легендарная');
+ assert.ok(e.combatPower(live)>level75Power,'legendary nine-piece gear raises combat power at level 100');
+ assert.equal(balance.item_level.max,250);
+ assert.equal(balance.item_level.stat_bonus_per_level,0.0003);
+ assert.equal(balance.item_level.full_set_level_250_bonus,0.675);
  assert.equal(balance.character_curves.base_divisor,1.5);
 }
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
  live.level=20;live.branch="bleed";live.talents={};
- const slots=["weapon","chest","head","legs","hands","accessory","offhand","ring","belt"];
- const makePiece=index=>({id:"set-piece-"+index,type:"equipment",slot:slots[index],branch:"bleed",setId:"assassin.bleed.set.legendary",rarity:"Легендарная",itemLevel:0,stats:{attack:0,defense:0,health:0}});
- live.gear=Array(9).fill(null);live.gear[0]=makePiece(0);live.gear[1]=makePiece(1);
+ const slots=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
+ const makePiece=(index,rarity)=>({id:"set-piece-"+index,type:"equipment",classId:"assassin",slot:slots[index],branch:"bleed",setId:"assassin.set."+({Эпическая:"epic",Легендарная:"legendary"}[rarity]),rarity,itemLevel:0,stats:{attack:0,defense:0,health:0}});
+ live.gear=slots.map((slot,index)=>makePiece(index,index===8?"Эпическая":"Легендарная"));
  let set=e.getSetBonuses(c.id),stats=e.getCombatStats(live);
- assert.equal(set.pieces,2,"two matching specialization pieces activate the first set threshold");
- assert.ok(Math.abs(set.specializationDamage-.05*1.35)<1e-9,"2-piece legendary set adds 5% specialization damage scaled by rarity (x1.35)");
- assert.ok(Math.abs(stats.specializationDamage-.05*1.35)<1e-9,"2-piece bonus is exposed to live card combat");
- live.gear[2]=makePiece(2);live.gear[3]=makePiece(3);
- set=e.getSetBonuses(c.id);stats=e.getCombatStats(live);
- assert.equal(set.pieces,4,"four matching specialization pieces activate the second threshold");
- assert.ok(Math.abs(set.damageReduction-.1*1.35)<1e-9,"4-piece bonus grants 10% incoming damage reduction");
- assert.ok(Math.abs(stats.damageReduction-.1*1.35)<1e-9,"4-piece reduction is exposed to combat calculations");
- live.gear[4]=makePiece(4);live.gear[5]=makePiece(5);
- set=e.getSetBonuses(c.id);stats=e.getCombatStats(live);
- assert.equal(set.pieces,6,"six matching specialization pieces activate the final threshold");
- assert.ok(Math.abs(set.specializationPower-.15*1.35)<1e-9,"6-piece bonus grants 15% specialization power");
- assert.ok(Math.abs(stats.specializationPower-.15*1.35)<1e-9,"6-piece power is exposed to live card combat");
- assert.match(fs.readFileSync(path.join(__dirname,"../rpg-rework-v2.js"),"utf8"),/specializationCard[\s\S]*specializationDamage[\s\S]*specializationPower/,"auto-battle applies specialization set bonuses to tagged cards");
+ assert.equal(set.pieces,9,"a complete class set has nine different slots");
+ assert.equal(set.complete,true,"the class set bonus opens only after all nine slots are equipped");
+ assert.equal(set.rarity,"Эпическая","one epic item makes eight legendary items count as an epic set");
+ assert.ok(Math.abs(set.damage-balance.equipment.set_bonus_by_rarity.epic.damage)<1e-9,"mixed set damage bonus uses the weakest equipped rarity");
+ assert.ok(Math.abs(set.health-balance.equipment.set_bonus_by_rarity.epic.health)<1e-9,"mixed set HP bonus uses the weakest equipped rarity");
+ assert.ok(Math.abs(stats.damageReduction-set.damageReduction)<1e-9,"the full-set bonus is exposed to live combat stats");
+ live.gear[8]=null;
+ set=e.getSetBonuses(c.id);
+ assert.equal(set.pieces,8,"the incomplete set reports its eight occupied slots");
+ assert.equal(set.complete,false,"eight pieces do not activate the full set bonus");
+ assert.equal(set.damage,0,"incomplete set gives no full-set damage bonus");
 }
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
@@ -196,7 +194,7 @@ if(balance.combat.turn_based?.enabled){
  assert.equal(balance.healing.potion_heal_fraction,0.35);
 }else{
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
- live.level=16;equipSix(live);
+ live.level=16;equipNine(live);
  const stats=e.getCombatStats(live),boss=e.getEnemyStats(c.id,50,{type:'boss'});
  const strikes=Math.ceil(boss.hp/stats.attack);
  const incoming=Math.round(boss.damage*e.mitigationMultiplier(stats.defense,50));
@@ -213,12 +211,12 @@ if(balance.combat.turn_based?.enabled){
 }
 if(balance.combat.turn_based?.enabled){
  const e=makeEngine(()=>0.97),c=makeCharacter(e),live=e.state.characters[0];
- live.level=24;equipSix(live);
+ live.level=24;equipNine(live);
  const plan=e.stagePlan(live,75);assert.equal(plan.count,7);
  assert.ok(plan.mobs.every(enemy=>enemy.role),'turn-based gauntlet mobs carry their role actions');
 }else{
  const e=makeEngine(()=>0.9),c=makeCharacter(e),live=e.state.characters[0];
- live.level=24;equipSix(live);
+ live.level=24;equipNine(live);
  const plan=e.stagePlan(live,75);assert.equal(plan.count,7);
  const stats=e.getCombatStats(live);let hp=stats.maxHp;
  for(const enemy of plan.mobs){
@@ -435,9 +433,9 @@ if(balance.combat.turn_based?.enabled){
 }
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
- live.level=75;equipSix(live,'Эпическая');
+ live.level=75;equipNine(live,'Эпическая');
  assert.equal(e.combatPower(live),25586);
- live.level=100;equipSix(live,'Легендарная');
+ live.level=100;equipNine(live,'Легендарная');
  assert.equal(e.combatPower(live),65446);
  assert.deepEqual(balance.bp.tiers.map(t=>[t.min,t.max]),[[0,1999],[2000,7999],[8000,19999],[20000,44999],[45000,null]]);
  assert.equal(balance.bp.heroic_min_bp,15000);

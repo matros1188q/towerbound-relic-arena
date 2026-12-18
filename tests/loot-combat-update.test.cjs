@@ -23,11 +23,11 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  assert.equal(normal.length,1,'a forced normal drop produces one equipment item');
  const item=normal[0];
  assert.equal(item.type,'equipment','gear is explicitly typed as equipment');
- assert.ok(['weapon','chest','head','accessory'].includes(item.slot),'drop uses a real gear slot');
+ assert.ok(['weapon','chest','head','boots','hands','amulet','offhand','ring','belt'].includes(item.slot),'drop uses one of the nine real gear slots');
  assert.ok(item.rarity&&item.itemLevel>=1,'equipment has rarity and item level');
  assert.ok(Object.values(item.stats).some(value=>value>0),'equipment has non-zero stats');
  assert.ok(!/трофей/i.test(item.name),'equipment name is not the generic trophy placeholder');
- assert.match(item.name,/Кровавый клинок/,'generated equipment name includes its selected specialization set');
+ assert.equal(item.setId,'assassin.set.epic','gear belongs to the single class set shared by all three specializations');
  const boss=e.rollLoot(live,{type:'boss'},10,true,false);
  assert.ok(boss.some(drop=>drop.type==='equipment'&&drop.slot==='weapon'),'first-clear boss reward is a real weapon');
 }

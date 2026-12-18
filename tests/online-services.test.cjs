@@ -106,8 +106,8 @@ assert.ok(css.includes('flex:1 1 0')&&css.includes('hyphens:none')&&css.includes
 const core=require('../rpg-rework-v2.js');
 const classConfig=JSON.parse(fs.readFileSync('configs/balance/classes.json','utf8'));
 function gemEngine(overrides={}){
- const hero={id:'gem-test-hero',classId:'dragonkin',branch:'fire_dragon',
-  gear:[{id:'gem-test-sword',slot:'weapon',socketsAvailable:1,sockets:[],installedGems:[]}],
+ const hero={id:'gem-test-hero',classId:'dragonkin',branch:'fire_dragon',equipmentSystemVersion:3,
+  gear:[{id:'gem-test-sword',type:'equipment',classId:'dragonkin',slot:'weapon',socketsAvailable:1,sockets:[],installedGems:[]}],
   bag:[{id:'gem-test-ruby',type:'enhancement_stone',level:1,stoneType:{id:'dragonkin.fire_dragon.weapon',class_id:'dragonkin',branch_id:'fire_dragon',slot:'weapon',name:'Рубин',fire_damage_per_level:.05,description:'+5% к урону огнём'}}],
   ...(overrides.hero||{})};
  return{hero,engine:core.createEngine({combat:{},xp_curve:{},map:{},classes:classConfig,mobs:{}},{state:{account:{},characters:[hero],activeCharacterId:hero.id}})};

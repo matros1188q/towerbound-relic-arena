@@ -34,7 +34,7 @@ character.progress.currentStage=11;
 const plan=engine.beginStage(character.id,10);
 assert.equal(plan.mobs[0].type,'boss','stage 10 is a boss for the deterministic loot test');
 const result=engine.finishEnemy(character.id,{targetIndex:0});
-assert.ok(result.loot.some(item=>['Редкая','Эпическая'].includes(item.rarity)),'boss on a replayed stage >=3 guarantees rare or epic loot');
+assert.ok(!result.loot.some(item=>['Редкая','Эпическая'].includes(item.rarity)),'replayed floor 10 cannot drop rare or epic equipment before their floor gates');
 
 const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
 const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
