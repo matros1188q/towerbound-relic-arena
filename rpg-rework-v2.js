@@ -57,10 +57,8 @@
     normalized.splice(insertAt,0,...stacks);
     if(trackedInRun){
      const updatedFoundItemIds=foundItemIds.filter(foundId=>!mergedMaterialIds.has(foundId));
-     for(const stack of stacks){
-      if(!updatedFoundItemIds.includes(stack.id)){updatedFoundItemIds.push(stack.id);changed=true;}
-     }
-     if(updatedFoundItemIds.length!==foundItemIds.length)changed=true;
+     for(const stack of stacks)if(!updatedFoundItemIds.includes(stack.id))updatedFoundItemIds.push(stack.id);
+     if(updatedFoundItemIds.length!==foundItemIds.length||updatedFoundItemIds.some((foundId,index)=>foundId!==foundItemIds[index]))changed=true;
      character.run.foundItemIds=updatedFoundItemIds;
     }
    }else if(materialItems.length){changed=true;}
