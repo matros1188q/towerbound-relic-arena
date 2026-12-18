@@ -440,6 +440,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
  let pendingSkillUpgradeId=null;
  let invDetailOpen=false,deckFilter="all",deckSort="rarity",deckSelectedCard=null,deckView="deck";
  let engine=null,balance=null,skills=[],screen="characters",activityScreen=null,activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
+ let expeditionBattleStarting=false;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
  function renderView(){
   if(!engine)return;
@@ -761,12 +762,26 @@ function resolveBattleObjective(c,stage){
   if(battle.path?.reward)c.run.bonusReward={champion:false,risk:true,label:battle.path.label,choices:buildTrialRewardChoices(c,stage)};
  }
 function beginExpeditionBattle(plan){
-  const c=live();if(!c||!plan)return;
-  try{
-   applyEventEncounter(c,plan);applyTeamTactics(c,plan);
-   battle={characterId:c.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-   resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";save();render();
-  }catch(error){notify(error.message);console.error("[Towerbound] expedition encounter failed",error);}
+  const c=live();if(!c||!plan||expeditionBattleStarting)return;
+  expeditionBattleStarting=true;
+  // Let the event/map overlay finish closing and paint before building the full battle UI.
+  // On mobile Safari, replacing both large screens in the same click task can leave a stale
+  // overlay on top of a correctly-created battle until the page is refreshed.
+  const start=()=>{
+   try{
+    const current=live();if(!current||current.id!==c.id)return;
+    clearPendingTurnTimer();
+    applyEventEncounter(current,plan);applyTeamTactics(current,plan);
+    battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(5);loadBattleEnemy();rollBattleObjective(current,plan,null);screen="battle";save();render();
+   }catch(error){
+    battle=null;screen="map";
+    try{render();}catch(renderError){console.error("[Towerbound] expedition fallback render failed",renderError);}
+    notify(error?.message||"Не удалось открыть новый бой");
+    console.error("[Towerbound] expedition encounter failed",error);
+   }finally{expeditionBattleStarting=false;}
+  };
+  requestAnimationFrame(()=>setTimeout(start,0));
  }
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
