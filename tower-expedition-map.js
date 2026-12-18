@@ -2,19 +2,26 @@
 (function (root) {
   "use strict";
 
-  const VERSION = 4;
+  const VERSION = 5;
   const EVENT_MIN = 3;
   const EVENT_MAX = 8;
   const NODE_TYPES = Object.freeze({
     passage:  { label: "Тихий проход", risk: 0, xp: 0, loot: 0, weight: 10 },
     battle:   { label: "Сражение", risk: 2, xp: 1, loot: 1, weight: 34 },
     elite:    { label: "Элита", risk: 4, xp: 2, loot: 3, weight: 9 },
-    treasure: { label: "Сокровище", risk: 0, xp: 0, loot: 3, weight: 12 },
+    treasure: { label: "Проклятый сундук", risk: 0, xp: 0, loot: 3, weight: 12 },
     rest:     { label: "Привал", risk: 0, xp: 0, loot: 0, weight: 10 },
     event:    { label: "Событие", risk: 1, xp: 1, loot: 1, weight: 16 },
     merchant: { label: "Торговец", risk: 0, xp: 0, loot: 0, weight: 8 },
     cache:    { label: "Тайник", risk: 1, xp: 0, loot: 2, weight: 10 }
   });
+
+  const EVENT_KINDS = Object.freeze([
+    { id: "healing", label: "Целебный источник" },
+    { id: "trap", label: "Ловушка" },
+    { id: "seal_portal", label: "Запечатать портал" },
+    { id: "destroy_portal", label: "Разрушить портал" }
+  ]);
 
   const BIOMES = Object.freeze([
     { id: 1, stages: [1, 50], label: "Порог семи печатей", subtitle: "Первые земли башни", background: "assets/chapters/image_2.jpeg", terrain: ["forest", "ruins", "marsh", "ridge"] },
@@ -128,13 +135,14 @@
           type = pickWeighted(random, stage, layer, previousType);
         }
         const def = NODE_TYPES[type];
+        const eventKind = type === "event" ? EVENT_KINDS[Math.floor(random() * EVENT_KINDS.length)] : null;
         const wave = Math.sin((layer + 1) * 0.82 + phase) * 0.012;
         let x = centers[route.id] + wave + (random() - 0.5) * 0.04;
         if (layer && Math.abs(x - previousX) < 0.01) x += x < centers[route.id] ? -0.018 : 0.018;
         x = Math.max(laneBounds[route.id][0], Math.min(laneBounds[route.id][1], x));
         const y = Math.max(0.12, Math.min(0.88, 0.13 + (layer / Math.max(1, route.length - 1)) * 0.74 + (random() - 0.5) * 0.015));
         const node = {
-          id, layer, slot: layers[layer].length, type, label: def.label,
+          id, layer, slot: layers[layer].length, type, label: eventKind ? eventKind.label : def.label, eventKind: eventKind ? eventKind.id : null,
           routeId: route.id, routeLabel: route.label,
           terrain: biome.terrain[Math.floor(random() * biome.terrain.length)],
           position: { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) },
@@ -227,7 +235,7 @@
   }
 
   root.TowerboundExpeditionMap = Object.freeze({
-    VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, BIOMES,
+    VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, EVENT_KINDS, BIOMES,
     getBiomeForStage, createMap, getNode, availableNodes, selectNode,
     completeCurrentNode, snapshot
   });
