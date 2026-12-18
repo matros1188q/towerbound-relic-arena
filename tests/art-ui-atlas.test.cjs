@@ -13,7 +13,7 @@ const runtime=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
 const mapped=manifest.cardMappings;
-const equipmentFiles=['equipment-greatsword.png','equipment-warhammer.png','equipment-chest-armor.png','equipment-cloak.png','equipment-potion-red.png','equipment-potion-green.png'];
+const equipmentFiles=['equipment-potion-red.png','equipment-potion-green.png'];
 const supplementalFiles=["art/assets/ui/frames/frame-flourish-left.png","art/assets/ui/frames/frame-scroll-bar.png","art/assets/ui/frames/frame-cylinder-left.png","art/assets/ui/frames/frame-divider-chain.png","art/assets/ui/frames/frame-curl-left.png","art/assets/ui/frames/frame-curl-right.png","art/assets/ui/map/map-curved-path.png","art/assets/ui/map/map-road-glow.png","art/assets/ui/map/map-node-oval.png","art/assets/ui/controls/control-chevron-up.png","art/assets/ui/controls/control-lock-closed.png"];
 for(const asset of manifest.assets){
  const full=path.join(root,asset.path);
@@ -48,6 +48,9 @@ assert.ok(Number.isInteger(cacheVersion)&&cacheVersion>=1095,'PWA cache key was 
 assert.ok(css.includes('tb-create-path-card')&&css.includes('tb-map-node'),'Primary UI atlas integration hooks missing');
 assert.ok(css.includes('.tb-expedition-overlay .tb-expedition-book')&&css.includes('.tb-expedition-overlay .tb-expedition-node'),'Body-mounted expedition overlay must receive its atlas panel and node art');
 for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment mapping missing: '+file);
+assert.ok(runtime.includes('const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/unpacked-classified/"'),'Class and rarity equipment PNG pack is active');
+assert.ok(runtime.includes('const EQUIPMENT_ART_CLASS_FILES=Object.freeze'),'Equipment art availability is class-specific');
+assert.ok(runtime.includes('const EQUIPMENT_ART_RARITY=Object.freeze'),'Equipment art is mapped by rarity');
 for(const file of ['status-poison.png','status-bleed.png','status-fire.png','status-weakness.png','status-vulnerability.png','status-armor.png']){
  assert.ok(runtime.includes(file),'Status icon mapping missing: '+file);
  assert.ok(sw.includes('./art/assets/'+file),'Status icon missing from offline shell: '+file);
