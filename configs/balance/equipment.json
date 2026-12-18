@@ -1048,9 +1048,9 @@
       "min_stage": 150,
       "max_stage": 250,
       "chance": {
-        "normal": 0.001,
-        "elite": 0.02,
-        "boss": 0.07
+        "normal": 0.0005,
+        "elite": 0.006,
+        "boss": 0.03
       },
       "guaranteed_stages": []
     },

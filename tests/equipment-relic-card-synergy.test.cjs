@@ -42,8 +42,28 @@ assert.ok(droppedEquipment.every(item => typeof item.cardId === 'string' && item
 const progressionEngine = makeEngine();
 const progressionData = progressionEngine.createCharacter('Equipment Progress QA', 'assassin');
 const progressionHero = progressionEngine.state.characters.find(character => character.id === progressionData.id);
-assert.equal(progressionHero.equipmentSystemVersion, 2);
+assert.equal(progressionHero.equipmentSystemVersion, 3);
 assert.equal(progressionHero.gear.filter(Boolean).length, 0);
+assert.equal(progressionHero.gear.length, 9);
+const legacyStateEngine = makeEngine();
+const legacyStateCharacter = legacyStateEngine.createCharacter('Legacy Gear QA', 'assassin');
+const legacyCharacter = legacyStateEngine.state.characters.find(character => character.id === legacyStateCharacter.id);
+legacyCharacter.equipmentSystemVersion = 2;
+legacyCharacter.gear[0] = { id: 'legacy-equipped', type: 'equipment', classId: 'assassin', slot: 'weapon', rarity: 'Легендарная', stats: { attack: 99 } };
+legacyCharacter.bag.push(
+  { id: 'legacy-bag', type: 'equipment', classId: 'assassin', slot: 'head', rarity: 'Эпическая', stats: { health: 99 } },
+  { id: 'keep-material', type: 'craft_material', quantity: 3 }
+);
+legacyCharacter.run.snapshot = { gear: [{ id: 'stale-snapshot-gear' }], marker: 'preserve-snapshot-data' };
+const restoredLegacyState = createEngine(balance, { state: JSON.parse(JSON.stringify(legacyStateEngine.state)), now: () => Date.UTC(2026, 10, 16), random: () => 0.999999 });
+const restoredLegacy = restoredLegacyState.state.characters.find(character => character.id === legacyStateCharacter.id);
+assert.equal(restoredLegacy.equipmentSystemVersion, 3, 'old accounts migrate to the current equipment system');
+assert.equal(restoredLegacy.gear.filter(Boolean).length, 0, 'old worn equipment is removed from heroes');
+assert.equal(restoredLegacy.bag.some(item => item.type === 'equipment'), false, 'old equipment inventory is removed too');
+assert.equal(restoredLegacy.legacyEquipmentArchive.length, 2, 'old equipment is archived without changing other account data');
+assert.ok(restoredLegacy.bag.some(item => item.id === 'keep-material'), 'non-equipment inventory is preserved');
+assert.deepEqual(restoredLegacy.run.snapshot.gear, Array(9).fill(null), 'saved run snapshots cannot restore retired gear');
+assert.equal(restoredLegacy.run.snapshot.marker, 'preserve-snapshot-data', 'unrelated snapshot data is preserved');
 const guaranteedTiers = [
   ['Обычная', [1, 4, 7, 10, 13, 16, 19, 21, 24]],
   ['Редкая', [22, 25, 28, 31, 34, 37, 40, 43, 46]],
@@ -58,8 +78,24 @@ for (const [rarity, floors] of guaranteedTiers) {
   const collected = progressionHero.bag.filter(item => item.type === 'equipment' && item.rarity === rarity);
   assert.equal(collected.length, 9, rarity + ' set has nine pieces');
   assert.equal(new Set(collected.map(item => item.slot)).size, 9, rarity + ' set has nine unique slots');
+  if (rarity === 'Обычная') {
+    const bySlot = Object.fromEntries(collected.map(item => [item.slot, item]));
+    assert.ok(bySlot.weapon.stats.attack > 0, 'assassin weapon has flat physical damage');
+    for (const slot of ['head','chest','hands','boots','belt']) {
+      assert.ok(bySlot[slot].stats.health > 0 && bySlot[slot].stats.defense > 0, slot + ' grants flat HP and defense');
+    }
+    assert.ok(bySlot.ring.stats.critDamage > 0 && bySlot.ring.stats.damageBonus > 0, 'ring grants critical damage and damage percent');
+    assert.ok(bySlot.amulet.stats.crit > 0 && bySlot.amulet.stats.healthPercent > 0, 'amulet grants critical chance and HP percent');
+  }
 }
 assert.deepEqual(progressionEngine.rollLoot(progressionHero, { type: 'boss' }, 150, true, false), [], 'legendary is not a guaranteed drop');
+let legendaryRoll = 0.0001;
+const legendaryFarmEngine = createEngine(balance, { now: () => Date.UTC(2026, 10, 16), random: () => legendaryRoll });
+const legendaryFarmData = legendaryFarmEngine.createCharacter('Legendary Farm QA', 'assassin');
+const legendaryFarmHero = legendaryFarmEngine.state.characters.find(character => character.id === legendaryFarmData.id);
+const replayLegendary = legendaryFarmEngine.rollLoot(legendaryFarmHero, { type: 'boss' }, 150, false, false);
+assert.equal(replayLegendary.length, 1, 'replaying floor 150 can farm legendary gear');
+assert.equal(replayLegendary[0].rarity, 'Легендарная', 'legendary drops are not limited to first clears');
 assert.deepEqual(progressionEngine.rollEndlessEquipmentDrop(progressionHero.id, 299, 'boss'), null, 'godlike gear is locked before floor 300');
 
 // The set tier is determined by its weakest equipped item; only the selected branch is enhanced.
@@ -83,6 +119,13 @@ assert.equal(weakestSet.rarity, 'Эпическая', 'one epic item makes the f
 const bleedBonus = branchEngine.getEquipmentCardBonus(branchHero.id, { classId: 'assassin', branchId: 'bleed' });
 assert.ok(bleedBonus && bleedBonus.amount > 0, 'selected bleed branch receives its equipment card bonus');
 assert.equal(branchEngine.getEquipmentCardBonus(branchHero.id, { classId: 'assassin', branchId: 'poison' }), null, 'inactive branches do not receive equipment card bonuses');
+for (const [classId, classData] of Object.entries(balance.classes.classes)) {
+  const branchBonuses = balance.equipment.branch_card_bonuses[classId] || {};
+  for (const branch of classData.branches || []) {
+    assert.ok(branchBonuses[branch.id], classId + '/' + branch.id + ' has an equipment card bonus');
+    assert.ok(Number(branchBonuses[branch.id].per_item) > 0, classId + '/' + branch.id + ' bonus scales per epic item');
+  }
+}
 
 // Godlike probability is checked only in the endless tower, and can roll from floor 300.
 let endlessRoll = 0.999999;
@@ -181,6 +224,9 @@ assert.match(worker, /^const CACHE = 'towerbound-v\d+';$/m);
 assert.match(engineSource, /function rollEndlessEquipmentDrop/);
 assert.match(engineSource, /function equipmentCardBonusTotals/);
 assert.match(engineSource, /equipmentSystemVersion/);
+assert.ok(engineSource.includes('equipmentSystemVersion)||0)<3'), 'version 3 migration retires older equipment');
+assert.ok(ui.includes('fractionalStackChance>0&&gameRandom()<fractionalStackChance'), 'fractional branch status bonuses can proc an extra stack');
+assert.ok(ui.includes('fractionalDrawChance>0&&gameRandom()<fractionalDrawChance'), 'fractional branch draw bonuses can proc an extra card');
 assert.match(ui, /function prepareEquipmentEnergyForBattle/);
 assert.match(ui, /gameRandom\(\)<\.10/);
 assert.match(ui, /gameRandom\(\)<\.33/);
