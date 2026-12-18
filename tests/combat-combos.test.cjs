@@ -35,4 +35,5 @@ assert.equal(run({branch:'black_dragon',used:{black_dragon:true},target:{...targ
 assert.equal(run({branch:'poison',others:0,cardPoison:3,target:{...target,poison:9}}).spreads.length,0);
 assert.equal(run({kind:'skill',target:null,history:['defense']}).damageBonus,0);
 assert.match(C.label(run({branch:'greatsword'})),/Тяжёлый замах · \+50%/);
+assert.match(C.describe(run({branch:'greatsword'})),/Атака первой картой хода/);
 console.log('combat combos checks: OK');
