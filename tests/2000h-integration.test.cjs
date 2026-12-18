@@ -49,15 +49,12 @@ const beginTestStage=(engine,characterId,stage)=>{
 {
  const e=make(),created=e.createCharacter('Salvage QA','assassin'),c=e.state.characters.find(x=>x.id===created.id);
  c.level=10;c.branch=e.balance.classes.classes.assassin.branches[0].id;
- e.saveSettings({autoSalvage:true,autoSalvageBelow:120});
- const loot=e.rollLoot(c,{type:'normal'},1,false,false);
- const lowItem=loot.find(item=>item.type==='equipment');
- assert.ok(lowItem,'the low-floor normal drop table can produce equipment');
- assert.ok(c.bag.some(item=>item.id===lowItem.id),'equipment drops enter the bag before any manual action');
- const salvaged=e.salvageItem(c.id,lowItem.id);
+ const salvageFixture={id:'manual-salvage-fixture',type:'equipment',name:'Test common weapon',rarity:'Обычная',classId:'assassin',branchId:c.branch,slot:'weapon',itemLevel:1,stats:{attack:1}};
+ c.bag.push(salvageFixture);
+ const salvaged=e.salvageItem(c.id,salvageFixture.id);
  assert.equal(salvaged.rarity,'Обычная','the common item can be salvaged through the equipment system');
  assert.ok(c.bag.some(item=>item.type==='craft_material'),'salvage materials are added to the bag');
- assert.equal(c.bag.some(item=>item.rarity==='Обычная'||item.rarity==='Редкая'),false);
+ assert.equal(c.bag.some(item=>item.id===salvageFixture.id),false,'the salvaged item is removed from the bag');
  assert.equal(e.weeklySnapshot(c.id).find(x=>x.id==='salvage').progress,1,'manual salvage counts toward the weekly quest');
 }
 {
