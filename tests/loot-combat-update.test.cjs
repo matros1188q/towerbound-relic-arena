@@ -85,7 +85,7 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
 }
 
 {
- const e=make(),created=e.createCharacter('Material stack migration QA','assassin');
+ const e=make(),created=e.createCharacter('Core Stack QA','assassin');
  const live=e.state.characters.find(character=>character.id===created.id);
  live.bag.push({id:'overfull-core',type:'craft_material',quantity:2510});
  const restored=createEngine(balance,{state:JSON.parse(JSON.stringify(e.state)),now,random:()=>0});
@@ -98,7 +98,7 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  const stackBalance=JSON.parse(JSON.stringify(balance));
  stackBalance.materials.salvage['Обычная']=750;
  const e=createEngine(stackBalance,{now,random:()=>0});
- const created=e.createCharacter('Material overflow QA','assassin'),live=e.state.characters.find(character=>character.id===created.id);
+ const created=e.createCharacter('Core Overflow QA','assassin'),live=e.state.characters.find(character=>character.id===created.id);
  live.bag.push({id:'existing-core',type:'craft_material',quantity:10});
  for(let index=0;index<3;index++)live.bag.push({id:'gray-core-source-'+index,type:'equipment',slot:['head','chest','hands'][index],rarity:'Обычная',stats:{defense:1}});
  const result=e.salvageGrayItems(created.id);
