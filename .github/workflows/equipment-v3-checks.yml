@@ -5,6 +5,9 @@ on:
     paths:
       - 'rpg-rework-v2.js'
       - 'rpg-rework-ui.js'
+      - 'styles.css'
+      - 'index.html'
+      - 'service-worker.js'
       - 'configs/balance/equipment.json'
       - 'configs/balance/item_level.json'
       - 'tests/equipment-relic-card-synergy.test.cjs'
