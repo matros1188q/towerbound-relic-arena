@@ -13,11 +13,57 @@
   const random=options.random||(typeof window!=="undefined"&&window.TowerboundDailyRandom)||Math.random;
   const now=options.now||Date.now;
   const state=options.state||{account:{diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[]},bank:{silver:0,transfers:{}},characters:[],activeCharacterId:null};
+  const id=()=>"tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);
+  const CRAFT_MATERIAL_STACK_LIMIT=1000;
+  function normalizeCraftMaterialStacks(character){
+   const source=Array.isArray(character.bag)?character.bag:[],normalized=[];
+   character.run=character.run||{};
+   character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];
+   for(const item of source){
+    if(!item||item.type!=="craft_material"){normalized.push(item);continue;}
+    let remaining=Math.max(0,Math.floor(Number(item.quantity)||1));
+    if(!remaining)continue;
+    if(!item.id)item.id=id();
+    item.quantity=Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining);
+    normalized.push(item);remaining-=item.quantity;
+    while(remaining>0){
+     const overflow={...clone(item),id:id(),quantity:Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining)};
+     normalized.push(overflow);
+     if((character.run.foundItemIds.includes(item.id)||item.foundRunId&&item.foundRunId===character.run.id)&&!character.run.foundItemIds.includes(overflow.id))character.run.foundItemIds.push(overflow.id);
+     remaining-=overflow.quantity;
+    }
+   }
+   character.bag=normalized;
+  }
+  function addCraftMaterialStack(character,amount,metadata){
+   const total=Math.max(0,Math.floor(Number(amount)||0));
+   if(!total)return[];
+   character.bag=Array.isArray(character.bag)?character.bag:[];
+   let remaining=total;const changes=[];
+   for(const stack of character.bag){
+    if(!stack||stack.type!=="craft_material")continue;
+    const current=Math.max(0,Math.floor(Number(stack.quantity)||0));
+    const space=CRAFT_MATERIAL_STACK_LIMIT-current;
+    if(space<=0)continue;
+    const added=Math.min(space,remaining);
+    stack.quantity=current+added;remaining-=added;
+    if(metadata?.bossLoot)stack.bossLoot=true;
+    changes.push({item:stack,added});
+    if(!remaining)break;
+   }
+   while(remaining>0){
+    const added=Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining),item={id:id(),type:"craft_material",quantity:added};
+    if(metadata?.foundRunId)item.foundRunId=metadata.foundRunId;
+    if(metadata?.bossLoot)item.bossLoot=true;
+    character.bag.push(item);changes.push({item,added});remaining-=added;
+   }
+   return changes;
+  }
   state.account={diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[],unlockedCards:[],xp:0,pvpPoints:0,ghosts:[],pvpDaily:null,starterPackClaimed:false,equipmentCollection:{},...(state.account||{})};state.account.equipmentCollection=state.account.equipmentCollection&&typeof state.account.equipmentCollection==="object"&&!Array.isArray(state.account.equipmentCollection)?state.account.equipmentCollection:{};
   state.account.unlockedCards=Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[];
   state.bank=state.bank||{silver:0,transfers:{}};
   state.characters=state.characters||[];
-  state.characters.forEach(character=>{const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
+  state.characters.forEach(character=>{const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];normalizeCraftMaterialStacks(character);if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
   
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
@@ -190,7 +236,6 @@
    character.dailyChest=character.dailyChest||{lastOpenedAt:0};
    return character;
   };
-  const id=()=>"tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);
   function activeBuff(character,kind){
    const value=character.buffs&&character.buffs[kind];
    return value&&value.expiresAt>now()?value:null;
@@ -231,11 +276,7 @@
     if(stack)stack.quantity=(stack.quantity||1)+1;
     else character.bag.push({id:id(),type:"healing_potion",quantity:1});
    }
-   if(reward.type==="materials"){
-    const stack=character.bag.find(item=>item.type==="craft_material");
-    if(stack)stack.quantity=(stack.quantity||0)+reward.amount;
-    else character.bag.push({id:id(),type:"craft_material",quantity:reward.amount});
-   }
+   if(reward.type==="materials")addCraftMaterialStack(character,reward.amount);
    character.dailyChest={lastOpenedAt:now(),lastReward:clone(reward)};
    return{...clone(reward),...dailyChestSnapshot(characterId)};
   }
@@ -970,7 +1011,14 @@
    const gained=quickExpedition?{amount:0}:awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
    const loot=quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
    const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
-   const addMaterial=item=>{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);character.stats.items_found=(character.stats.items_found||0)+1;};
+   const addMaterial=item=>{
+    if(item.type==="craft_material"){
+     const chunks=addCraftMaterialStack(character,item.quantity,{foundRunId:character.run.id,bossLoot:item.bossLoot});
+     character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];
+     for(const chunk of chunks){if(!character.run.foundItemIds.includes(chunk.item.id))character.run.foundItemIds.push(chunk.item.id);materials.push({...clone(chunk.item),quantity:chunk.added});}
+    }else{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);}
+    character.stats.items_found=(character.stats.items_found||0)+1;
+   };
    if(eligibility.chisel&&random()<Math.min(1,balance.equipment.chisel_drop_chance*dropMultiplier))
     addMaterial({id:id(),type:"chisel",quantity:1,foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
    if(eligibility.enhancementStone&&character.branch&&random()<Math.min(1,balance.equipment.stone_drop_chance*dropMultiplier)){
@@ -1869,7 +1917,7 @@
    const character=getChar(characterId),gray=(character.bag||[]).filter(item=>item.stats&&item.rarity==="Обычная"&&!item.bossLoot),quantity=gray.reduce((sum,item)=>sum+(balance.materials.salvage[item.rarity]||0),0);
    if(!gray.length)return{count:0,materials:0};
    const ids=new Set(gray.map(item=>item.id));character.bag=character.bag.filter(item=>!ids.has(item.id));
-   const stack=character.bag.find(item=>item.type==="craft_material");if(stack)stack.quantity=(stack.quantity||0)+quantity;else character.bag.push({id:id(),type:"craft_material",quantity});
+   addCraftMaterialStack(character,quantity);
    character.stats.items_salvaged=(character.stats.items_salvaged||0)+gray.length;recordWeeklyProgress(character,"items_salvaged",gray.length);return{count:gray.length,materials:quantity};
   }
   function salvageItem(characterId,itemId){
@@ -1879,8 +1927,7 @@
    const quantity=balance.materials.salvage[item.rarity];
    if(!Number.isFinite(quantity))throw new Error("Предмет этой редкости нельзя разобрать");
    character.bag=character.bag.filter(entry=>entry.id!==itemId);
-   const stack=character.bag.find(entry=>entry.type==="craft_material");
-   if(stack)stack.quantity=(stack.quantity||0)+quantity;else character.bag.push({id:id(),type:"craft_material",quantity});
+   addCraftMaterialStack(character,quantity);
    character.stats.items_salvaged=(character.stats.items_salvaged||0)+1;recordWeeklyProgress(character,"items_salvaged",1);
    return{quantity,rarity:item.rarity};
   }

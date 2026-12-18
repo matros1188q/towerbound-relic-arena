@@ -1291,7 +1291,7 @@ function beginStage(){
   if(t.dataset.deckView!==undefined){deckView=t.dataset.deckView==="all"?"all":"deck";renderWithScrollSave();return;}
   if(t.dataset.deckPick!==undefined||t.dataset.deckNew!==undefined||t.dataset.deckRename!==undefined||t.dataset.deckDelete!==undefined||t.dataset.deckAdd!==undefined||t.dataset.deckRemove!==undefined||t.dataset.deckReset!==undefined||t.dataset.deckInfo!==undefined){deckAction(t);return;}
   if(t.dataset.invDetail!==undefined){invDetailOpen=true;renderWithScrollSave();return;}
-  if(t.hasAttribute("data-item-select")){selectedItemId=t.dataset.itemSelect||null;stonePickerItemId=null;invDetailOpen=false;renderWithScrollSave();return;}
+  if(t.hasAttribute("data-item-select")){selectedItemId=t.dataset.itemSelect||null;stonePickerItemId=null;invDetailOpen=!!selectedItemId;renderWithScrollSave();return;}
   if(t.dataset.stonePicker){stonePickerItemId=stonePickerItemId===t.dataset.stonePicker?null:t.dataset.stonePicker;selectedItemId=t.dataset.stonePicker;renderWithScrollSave();return;}
   if(t.dataset.stoneChoice){try{const c=live();if(!c)throw new Error("Персонаж не найден");engine.insertGem(c.id,t.dataset.stoneItem,t.dataset.stoneChoice);selectedItemId=t.dataset.stoneItem;stonePickerItemId=null;save();renderWithScrollSave();notify("Камень установлен в гнездо");}catch(error){notify(error.message);}return;}
   if(t.dataset.extractGem!==undefined){try{const returned=engine.extractGem(live().id,t.dataset.extractGem,Number(t.dataset.gemIndex));selectedItemId=t.dataset.extractGem;save();renderWithScrollSave();notify("Камень извлечён: "+(returned.stoneType?.name||"камень")+" · возвращён в рюкзак");}catch(error){notify(error.message);}return;}
@@ -3482,7 +3482,8 @@ function accountSettingsMarkup(){
  function openProfileTab(tab){
   const next=String(tab||"");
   if(!next)return false;
-  if(next==="bag"){selectedItemId=null;if(bagPurposeFilter==="salvage")bagPurposeFilter="all";}
+  invDetailOpen=false;
+  if(next==="bag"){selectedItemId=null;stonePickerItemId=null;if(bagPurposeFilter==="salvage")bagPurposeFilter="all";}
   if(next==="gear"&&bagPurposeFilter!=="salvage")bagPurposeFilter="all";
   if(next!=="stats")pendingBranchId=null;
   profileTab=next;
@@ -3720,7 +3721,7 @@ function deckCardDetailMarkup(c,pick){
    const filterButton=(attribute,value,label,current)=>'<button type="button" data-'+attribute+'="'+value+'" class="'+(current===value?"active":"")+'">'+label+'</button>';
    const filters='<div class="tb-bag-filter-panel"><div class="tb-bag-filter-group"><small>ТИП ПРЕДМЕТА</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-filter","all","ВСЁ",bagFilter)+filterButton("bag-filter","consumables","РАСХОДНИКИ",bagFilter)+filterButton("bag-filter","materials","МАТЕРИАЛЫ",bagFilter)+filterButton("bag-filter","upgrades","УЛУЧШЕНИЯ",bagFilter)+filterButton("bag-filter","relics","РЕЛИКВИИ",bagFilter)+'</div></div><div class="tb-bag-filter-group"><small>РЕДКОСТЬ</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-rarity","all","ВСЕ",bagRarityFilter)+filterButton("bag-rarity","обычная","ОБЫЧНАЯ",bagRarityFilter)+filterButton("bag-rarity","редкая","РЕДКАЯ",bagRarityFilter)+filterButton("bag-rarity","эпическая","ЭПИЧЕСКАЯ",bagRarityFilter)+filterButton("bag-rarity","легендарная","ЛЕГЕНДАРНАЯ",bagRarityFilter)+filterButton("bag-rarity","богоподобная","БОГОПОДОБНАЯ",bagRarityFilter)+'</div></div><div class="tb-bag-filter-group"><small>НАЗНАЧЕНИЕ</small><div class="tb-gear-filter tb-bag-filters">'+filterButton("bag-purpose","all","ЛЮБОЕ",bagPurposeFilter)+filterButton("bag-purpose","use","ИСПОЛЬЗОВАТЬ",bagPurposeFilter)+filterButton("bag-purpose","craft","КРАФТ",bagPurposeFilter)+'</div></div></div>';
    const sortNames={power:"ПО СИЛЕ",upgrade:"УЛУЧШЕНИЯ ПЕРВЫМИ",rarity:"ПО РЕДКОСТИ",level:"ПО УРОВНЮ",name:"ПО НАЗВАНИЮ"},sortControl='<button type="button" class="tb-bag-sort" data-bag-sort="cycle">СОРТИРОВКА · '+sortNames[bagSort]+'</button>'
-   const selected=visibleBag.find(item=>item.id===selectedItemId)||(selectedItemId===null&&visibleBag.length?visibleBag[0]:null);
+   const selected=selectedItemId?visibleBag.find(item=>item.id===selectedItemId):null;
    const selectedStones=selected&&isEquipment(selected)?matchingStonesForItem(c,selected):[];
    const selectedSockets=selected&&isEquipment(selected)?installedGemsOf(selected):[];
    const hasOpenSocket=!!(selected&&isEquipment(selected)&&Math.max(0,Number(selected.socketsAvailable)||0)>selectedSockets.length);

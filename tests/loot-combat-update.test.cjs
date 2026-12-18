@@ -85,6 +85,37 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
 }
 
 {
+ const e=make(),created=e.createCharacter('Material stack migration QA','assassin');
+ const live=e.state.characters.find(character=>character.id===created.id);
+ live.bag.push({id:'overfull-core',type:'craft_material',quantity:2510});
+ const restored=createEngine(balance,{state:JSON.parse(JSON.stringify(e.state)),now,random:()=>0});
+ const restoredHero=restored.state.characters.find(character=>character.id===created.id);
+ const restoredStacks=restoredHero.bag.filter(item=>item.type==='craft_material').map(item=>item.quantity);
+ assert.deepEqual(restoredStacks,[1000,1000,510],'existing overfull monster-core stacks split without losing material');
+ assert.ok(restoredStacks.every(quantity=>quantity>0&&quantity<=1000),'every persisted core stack is capped at 1000');
+}
+{
+ const stackBalance=JSON.parse(JSON.stringify(balance));
+ stackBalance.materials.salvage['Обычная']=750;
+ const e=createEngine(stackBalance,{now,random:()=>0});
+ const created=e.createCharacter('Material overflow QA','assassin'),live=e.state.characters.find(character=>character.id===created.id);
+ live.bag.push({id:'existing-core',type:'craft_material',quantity:10});
+ for(let index=0;index<3;index++)live.bag.push({id:'gray-core-source-'+index,type:'equipment',slot:['head','chest','hands'][index],rarity:'Обычная',stats:{defense:1}});
+ const result=e.salvageGrayItems(created.id);
+ const stacks=live.bag.filter(item=>item.type==='craft_material').map(item=>item.quantity);
+ assert.equal(result.materials,2250,'bulk salvage grants the full material total');
+ assert.deepEqual(stacks,[1000,1000,260],'material overflow is split into additional full-size stacks');
+ assert.equal(stacks.reduce((sum,quantity)=>sum+quantity,0),2260,'existing and newly salvaged materials are all retained');
+ assert.ok(stacks.every(quantity=>quantity<=1000),'no crafting-material slot exceeds 1000');
+}
+{
+ const uiSource=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
+ assert.ok(uiSource.includes('const selected=selectedItemId?visibleBag.find(item=>item.id===selectedItemId):null;'),'opening the backpack does not auto-select the first item');
+ assert.ok(uiSource.includes('invDetailOpen=!!selectedItemId;'),'tapping an item explicitly opens its description modal');
+ assert.ok(uiSource.includes('class="tb-item-detail-close" data-item-select=""'),'the modal close control clears the current item selection');
+}
+ 
+{
  const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
  const css=fs.readFileSync(path.join(__dirname,'../native-pwa.css'),'utf8');
  assert.match(ui,/data-card-play/,'battle UI renders and routes cards from the hand');
