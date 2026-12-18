@@ -43,6 +43,22 @@ assert.match(ui, /function playCard\(cardIndex\)/);
 assert.match(ui, /CARD_DATABASE/);
 assert.match(css, /v2-card[\s\S]*?height:120px/);
 assert.match(css, /tb-map-grid[\s\S]*?min-width:374px/);
+
+const deckUi=ui;
+const resetDeckFlow=deckUi.slice(deckUi.indexOf("function resetTowerFloors()"),deckUi.indexOf("function showLevelUpModal",deckUi.indexOf("function resetTowerFloors()")));
+assert.ok(!resetDeckFlow.includes("showStarterDeckModal()"),"resetting floors no longer opens the legacy starter deck modal");
+assert.ok(deckUi.includes("equipped:null"),"new deck libraries start without silently choosing a combat deck");
+assert.ok(deckUi.includes("function validateCardDeck(c,deck)"),"combat deck selection validates the full deck before it can be equipped");
+assert.ok(deckUi.includes('data-deck-equip="'+esc(deck.id)+'"'),"the deck builder exposes an explicit choose-for-run action");
+assert.ok(deckUi.includes("d.equipped=chosen.id;d.active=chosen.id"),"the chosen combat loadout is stored separately from draft navigation");
+assert.ok(deckUi.includes("return selected.valid?selected.deck.cards.slice():null"),"combat deck generation reads the explicitly equipped loadout");
+assert.ok(deckUi.includes("c.deck=selected.deck.cards.map(createCardInstance)"),"starting a new run copies the exact chosen card list into the battle deck");
+assert.ok(deckUi.includes("if(!prepareBattleDeckForNewRun(c))return;"),"floor combat is blocked until a valid combat deck is selected");
+assert.ok(deckUi.includes("if(!prepareBattleDeckForNewRun(c))return;")&&deckUi.includes("if(!prepareBattleDeckForNewRun(c))return false;"),"daily, expedition and endless-tower combat use the same deck gate");
+assert.ok(deckUi.includes('case "start":{')&&deckUi.includes('if(c&&!c.run.active&&!c.run.stage){showExpeditionMap();break;}'),"starting a fresh run opens the map flow instead of the legacy modal");
+assert.ok(!deckUi.includes("starterDeck:()=>showStarterDeckModal()"),"the obsolete starter deck modal is no longer exposed by the preview bridge");
+assert.ok(deckUi.includes('case "auto-battle":{const c=live();if(!c||!prepareBattleDeckForNewRun(c))break;'),"auto-battle cannot bypass required deck selection");
+
 console.log('UI polish regression checks passed.');
 
 assert.ok(css.includes('font:600 12px/1.2 system-ui,sans-serif'),'card descriptions use 12px text');

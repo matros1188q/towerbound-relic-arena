@@ -148,3 +148,20 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-skill.is-empty b{color:#8d7b58}
  html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-detail-info h4{font-size:19px}
  html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-desc{font-size:12.5px}
 }
+
+/* 2026-12-18 · Explicit combat deck selection */
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-deck.is-equipped{border-color:#c99b50!important;background:linear-gradient(145deg,#30200f,#17100a)!important;box-shadow:inset 0 0 0 1px #c99b5044,0 0 16px #c99b5018!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-deck.is-equipped:after{content:"В БОЮ";align-self:flex-start;margin-left:auto;padding:3px 6px;border:1px solid #a47d3f;border-radius:4px;background:#3a2811;color:#ffdfa0;font:800 8px/1 Georgia,serif;letter-spacing:.08em}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 0 12px;padding:12px 14px;border:1px solid #76582e;border-radius:10px;background:linear-gradient(115deg,#25180d 0%,#15100b 62%,#1b130b 100%);box-shadow:inset 0 1px #d8b66a18,0 8px 22px #0005}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout.is-equipped{border-color:#b88e49;background:linear-gradient(115deg,#32230f 0%,#1b1309 70%,#24180c 100%)}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout-copy small{font:800 9px/1.2 Georgia,serif;letter-spacing:.14em;color:#c7a66c}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout-copy b{font:700 15px/1.2 Georgia,serif;color:#f2dfb7}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout-copy span{font:400 11px/1.4 Georgia,serif;color:#aa9a7e}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip{flex:0 0 auto;min-height:42px;padding:0 16px;border:1px solid #d0a75d;border-radius:7px;background:linear-gradient(180deg,#e2bd72,#a87532 72%,#70461c);color:#241609;font:900 10px/1.2 Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 1px #fff7,0 5px 14px #0005;cursor:pointer}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip:disabled{border-color:#68583f;background:linear-gradient(180deg,#5d503c,#383025);color:#b4a58a;box-shadow:none;cursor:default;opacity:.9}
+@media(max-width:640px){
+ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout{align-items:stretch;flex-direction:column;gap:10px;padding:11px}
+ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip{width:100%;min-height:44px}
+}

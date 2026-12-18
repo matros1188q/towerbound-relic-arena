@@ -572,7 +572,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
  function resetTowerFloors(){
   const c=live();if(!c)return;
   const best=Math.max(0,Number(c.progress?.highestEver)||0);
-  const message="Начать Башню заново с 1-го этажа?\n\nТекущий забег и его колода будут сброшены. После подтверждения ты соберёшь новую колоду: базовые карты + до 3 карт из постоянной коллекции.\n\nУровень, опыт персонажа, таланты, экипировка, инвентарь и открытые карты сохранятся. Здоровье восстановится до 100%. Исторический рекорд этажей ("+best+") останется.";
+  const message="Начать Башню заново с 1-го этажа?\n\nТекущий забег и боевая колода будут сброшены. Твои сохранённые сборки в разделе Персонаж → Колода останутся. Перед новым боем нужно будет назначить одну из них для забега.\n\nУровень, опыт персонажа, таланты, экипировка, инвентарь и открытые карты сохранятся. Здоровье восстановится до 100%. Исторический рекорд этажей ("+best+") останется.";
   if(!window.confirm(message))return;
   try{
    clearPendingTurnTimer();
@@ -592,7 +592,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
    c.pendingCardReward=null;c.currentEnergy=Number(c.energy)||3;
    c.run.playerHp=engine.maxHp(c);
    selectedStage=1;screen="map";
-   save();render();showStarterDeckModal();
+   save();render();
   }catch(error){notify(error.message||"Не удалось сбросить этажи");}
  }
 
@@ -687,12 +687,14 @@ function captureTemporaryCombat(c){
  }
  function startDailyBoss(){
   const c=live();if(!c){notify("Сначала выбери персонажа");return;}if(battle||screen==="battle"||guildRaid||dailyBossSession){notify("Сначала заверши текущий бой и вернись на карту");return;}
+  if(!prepareBattleDeckForNewRun(c))return;
   const s=captureTemporaryCombat(c);let config=null;try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage);config=engine.startDailyBoss(c.id,"silver");dailyBossSession={...s,config};setupTemporaryBossBattle(c,plan,{dailyBoss:true,name:config?.name||"Страж Дня",hp:config?.health||2400,damage:config?.attack||38});save();render();notify("Дневной босс · попытка началась");}
   catch(e){if(config){if(config.currency==="diamonds")engine.state.account.diamonds+=Number(config.cost)||0;else c.silver=(Number(c.silver)||0)+(Number(config.cost)||0);if(c.daily?.boss)c.daily.boss={date:c.daily.date,progress:c.daily.progress||{},claimed:c.daily.claimed||[],boss:{started:false,completed:false}};}restoreTemporaryCombat(c,s);dailyBossSession=null;battle=null;screen="map";save();render();notify(e.message||"Не удалось начать бой с дневным боссом");}
  }
  let towerFloorSession=null;
  function startTowerFloor(info){
   const c=live();if(!c){notify("Сначала выбери персонажа");return false;}if(battle||screen==="battle"||guildRaid||dailyBossSession||towerFloorSession){notify("Сначала заверши текущий бой и вернись на карту");return false;}
+  if(!prepareBattleDeckForNewRun(c))return false;
   const s=captureTemporaryCombat(c);
   try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage);towerFloorSession={...s,info,finishing:false};
    c.run.playerHp=Math.max(1,Math.min(engine.maxHp(c),Math.round(Number(info.playerHp)||engine.maxHp(c))));
@@ -715,7 +717,7 @@ function captureTemporaryCombat(c){
   }
   function canStartGuildRaid(){const c=live();return!!c&&!battle&&screen!=="battle"&&!dailyBossSession&&!guildRaid;}
  function startGuildRaid(info,onFinish){
-  const c=live();if(!canStartGuildRaid())throw new Error("Сначала заверши текущий бой и вернись на карту");const s=captureTemporaryCombat(c),b=info?.boss&&typeof info.boss==="object"?info.boss:(info||{});
+  const c=live();if(!canStartGuildRaid())throw new Error("Сначала заверши текущий бой и вернись на карту");if(!prepareBattleDeckForNewRun(c))return false;const s=captureTemporaryCombat(c),b=info?.boss&&typeof info.boss==="object"?info.boss:(info||{});
   try{const stage=Math.max(1,Number(c.progress?.currentStage)||1),plan=engine.beginStage(c.id,stage),maxHp=Math.max(1,Number(b.max_hp??b.maxHp??info?.boss_max_hp??info?.max_hp)||50000000),hp=Math.max(1,Math.min(maxHp,Number(b.hp??b.current_hp??info?.boss_hp??info?.hp)||maxHp));guildRaid={...s,cards:[],damage:0,onFinish};setupTemporaryBossBattle(c,plan,{guildRaid:true,name:b.boss_name||b.name||info?.boss_name||"Древний Пожиратель",hp,damage:1});save();render();return true;}
   catch(e){restoreTemporaryCombat(c,s);guildRaid=null;battle=null;screen="map";throw e;}
  }
@@ -765,6 +767,7 @@ function beginExpeditionBattle(plan){
  }
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
+  if(!prepareBattleDeckForNewRun(c))return;
   try{
    let run=c.run;
    const previousAttempts=run.expeditionMapAttempts||{};
@@ -1002,6 +1005,7 @@ function selectExpeditionNode(id){
   try{
    const node=API.selectNode(map,id);if(node.layer===0){map.selectedRouteId=node.routeId;if(c.run.stage)c.run.stage.expeditionRoute=node.routeId;}else if(node.routeId==="danger"){map.selectedRouteId="danger";if(c.run.stage)c.run.stage.expeditionRoute="danger";}save();
    if(node.type==="battle"||node.type==="elite"||node.type==="boss"){
+    if(!c.run.stage&&!prepareBattleDeckForNewRun(c))return;
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isFinalEncounter=node.type==="boss",isBossFloor=isFinalEncounter&&Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,encounterKind=isFinalEncounter?(isBossFloor?"boss":"elite"):node.type==="elite"?"elite":"normal",plan=engine.setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor);
     renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
@@ -1022,6 +1026,7 @@ function selectExpeditionNode(id){
 }
 function beginStage(){
   const c=live();if(!c)return;
+  if(!prepareBattleDeckForNewRun(c))return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";save();render();}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
  }
@@ -1197,7 +1202,7 @@ function beginStage(){
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
  async function handleModernClick(event){
-  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
+  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
 
   if(t.dataset.collectionClass!==undefined){equipmentCollectionClassFilter=t.dataset.collectionClass;render();return;}
@@ -1289,7 +1294,7 @@ function beginStage(){
   }
   if(t.dataset.deckScroll!==undefined){const g=root.querySelector(".tb-dk-grid");if(g)g.scrollBy({left:Number(t.dataset.deckScroll)*Math.max(160,g.clientWidth*.7),behavior:"smooth"});return;}
   if(t.dataset.deckView!==undefined){deckView=t.dataset.deckView==="all"?"all":"deck";renderWithScrollSave();return;}
-  if(t.dataset.deckPick!==undefined||t.dataset.deckNew!==undefined||t.dataset.deckRename!==undefined||t.dataset.deckDelete!==undefined||t.dataset.deckAdd!==undefined||t.dataset.deckRemove!==undefined||t.dataset.deckReset!==undefined||t.dataset.deckInfo!==undefined){deckAction(t);return;}
+  if(t.dataset.deckPick!==undefined||t.dataset.deckEquip!==undefined||t.dataset.deckNew!==undefined||t.dataset.deckRename!==undefined||t.dataset.deckDelete!==undefined||t.dataset.deckAdd!==undefined||t.dataset.deckRemove!==undefined||t.dataset.deckReset!==undefined||t.dataset.deckInfo!==undefined){deckAction(t);return;}
   if(t.dataset.invDetail!==undefined){invDetailOpen=true;renderWithScrollSave();return;}
   if(t.hasAttribute("data-item-select")){selectedItemId=t.dataset.itemSelect||null;stonePickerItemId=null;invDetailOpen=!!selectedItemId;renderWithScrollSave();return;}
   if(t.dataset.stonePicker){stonePickerItemId=stonePickerItemId===t.dataset.stonePicker?null:t.dataset.stonePicker;selectedItemId=t.dataset.stonePicker;renderWithScrollSave();return;}
@@ -1330,7 +1335,7 @@ function beginStage(){
    case "bottom-account":activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
    case "skip-floors":showSkipFloorsModal();break;
    case "reset-floors":resetTowerFloors();break;
-   case "auto-battle":try{ensureCardDeck(live());syncEquipmentCards(live());const result=engine.autoBattle(live().id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;
+   case "auto-battle":{const c=live();if(!c||!prepareBattleDeckForNewRun(c))break;try{ensureCardDeck(c);syncEquipmentCards(c);const result=engine.autoBattle(c.id);save();render();notify("Автобой завершён · этапов: "+Number(result.cleared||0)+" · карт сыграно: "+Number(result.cardsPlayed||0));}catch(error){notify(error.message||"Автобой недоступен");}break;}
    case "daily-chest":{const c=live();if(!c)break;try{const reward=engine.claimDailyChest(c.id);save();render();notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
    case "daily-boss":startDailyBoss();break;
    case "stats-close":statsOverlayOpen=false;profileTab="stats";pendingBranchId=null;activeNavSection="map";screen="map";render();break;
@@ -1368,7 +1373,7 @@ function beginStage(){
    case "profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
    case "start":{
     const c=live();
-    if(c&&!c.run.active&&!c.run.stage){showStarterDeckModal();break;}
+    if(c&&!c.run.active&&!c.run.stage){showExpeditionMap();break;}
     if(c?.run?.bonusReward){showBonusRewardOverlay();break;}
     if(c?.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);break;}
     if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
@@ -1777,16 +1782,80 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
  const DECK_MIN=10,DECK_MAX=15,DECK_SLOTS=5;
  function defaultDeckIds(classId){const lists={assassin:["strike","strike","strike","defend","defend","dash","assassin_poison_blade","assassin_bleed","assassin_shadow","precise_shot"],bishop:["strike","strike","defend","defend","defend","dash","dash","bishop_prayer","bishop_divine_shield","bishop_smite"],dragonkin:["strike","strike","defend","defend","defend","dash","dash","dragonkin_flame","dragonkin_frost","rampage"],destroyer:["strike","strike","strike","strike","defend","defend","dash","destroyer_crush","destroyer_warcry","heavy_blow"],elemental:["strike","strike","defend","defend","dash","dash","elemental_chain","elemental_storm","elemental_meditation","inspiration"],duelist:["strike","strike","strike","strike","defend","defend","dash","duelist_parry","duelist_riposte","backstab"],shaman:["strike","strike","defend","defend","defend","dash","dash","shaman_totem","shaman_spirit","shaman_nature"]};return(lists[classId]||lists.assassin).slice();}
  function deckCardLimit(card){if(!card)return 0;if(["strike","defend","dash"].includes(card.id))return 5;return card.rarity==="legendary"?1:2;}
- function ensureCardDecks(c){if(!c)return null;if(!c.cardDecks||!Array.isArray(c.cardDecks.list)||!c.cardDecks.list.length)c.cardDecks={active:"deck-1",list:[{id:"deck-1",name:"Основная колода",icon:0,cards:defaultDeckIds(c.classId)}]};const d=c.cardDecks;d.list.forEach(deck=>{deck.cards=(Array.isArray(deck.cards)?deck.cards:defaultDeckIds(c.classId)).filter(id=>CARD_DATABASE[id]);});if(!d.list.some(deck=>deck.id===d.active))d.active=d.list[0].id;return d;}
+ function ensureCardDecks(c){
+  if(!c)return null;
+  if(!c.cardDecks||!Array.isArray(c.cardDecks.list)||!c.cardDecks.list.length)c.cardDecks={active:"deck-1",equipped:null,list:[{id:"deck-1",name:"Основная колода",icon:0,cards:defaultDeckIds(c.classId)}]};
+  const d=c.cardDecks;
+  d.list=d.list.filter(Boolean);
+  if(!d.list.length)d.list=[{id:"deck-1",name:"Основная колода",icon:0,cards:defaultDeckIds(c.classId)}];
+  d.list.forEach(deck=>{deck.cards=(Array.isArray(deck.cards)?deck.cards:defaultDeckIds(c.classId)).filter(id=>CARD_DATABASE[id]);});
+  if(!d.list.some(deck=>deck.id===d.active))d.active=d.list[0]?.id||null;
+  if(!d.list.some(deck=>deck.id===d.equipped))d.equipped=null;
+  return d;
+ }
  function activeCardDeck(c){const d=ensureCardDecks(c);return d?d.list.find(deck=>deck.id===d.active):null;}
- function customDeckIds(classId){try{const c=live();if(!c||(classId&&c.classId!==classId))return null;const deck=activeCardDeck(c);if(!deck||deck.cards.length<DECK_MIN||deck.cards.length>DECK_MAX)return null;const unlocked=new Set([...unlockedCardIds(),...defaultDeckIds(c.classId)]);if(!deck.cards.every(id=>unlocked.has(id)))return null;return deck.cards.slice();}catch(_){return null;}}
+ function validateCardDeck(c,deck){
+  if(!deck)return{valid:false,reason:"Колода для боя ещё не выбрана."};
+  const cards=Array.isArray(deck.cards)?deck.cards:[];
+  if(cards.length<DECK_MIN||cards.length>DECK_MAX)return{valid:false,reason:"В сборке должно быть от "+DECK_MIN+" до "+DECK_MAX+" карт."};
+  const unlocked=new Set([...unlockedCardIds(),...defaultDeckIds(c.classId)]),counts=new Map();
+  for(const cardId of cards){
+   const card=CARD_DATABASE[cardId];
+   if(!card)return{valid:false,reason:"В сборке есть неизвестная карта."};
+   if(!unlocked.has(cardId))return{valid:false,reason:"В сборке есть закрытая карта: "+String(card.name||"карта")+"."};
+   const count=(counts.get(cardId)||0)+1;counts.set(cardId,count);
+   if(count>deckCardLimit(card))return{valid:false,reason:"Слишком много копий карты: "+String(card.name||cardId)+"."};
+  }
+  return{valid:true,reason:""};
+ }
+ function equippedCardDeckState(c){
+  const decks=ensureCardDecks(c),deck=decks?.list.find(entry=>entry.id===decks.equipped)||null;
+  return{decks,deck,...validateCardDeck(c,deck)};
+ }
+ function openDeckBuilderForSelection(message){
+  pendingBranchId=null;profileTab="skills";statsOverlayOpen=false;screen="profile";render();
+  notify(message||"Сначала выбери колоду в разделе Персонаж → Колода.");
+ }
+ function prepareBattleDeckForNewRun(c){
+  if(!c)return false;
+  if(c.run?.active||c.run?.stage)return true;
+  const selected=equippedCardDeckState(c);
+  if(!selected.valid){
+   openDeckBuilderForSelection(selected.reason==="Колода для боя ещё не выбрана."?"Для входа в бой выбери колоду в Персонаж → Колода. "+selected.reason:selected.reason);
+   return false;
+  }
+  c.deck=selected.deck.cards.map(createCardInstance).filter(Boolean);
+  if(c.deck.length!==selected.deck.cards.length){
+   openDeckBuilderForSelection("Не удалось собрать выбранную колоду. Проверь карты в редакторе.");
+   return false;
+  }
+  c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
+  c.run=c.run||{};c.run.starterCardChoices=[];c.run.runDoctrine="";
+  c.energy=Math.max(1,Math.min(6,Number(c.energy)||3));c.currentEnergy=c.energy;
+  return true;
+ }
+ function customDeckIds(classId){
+  try{
+   const c=live();if(!c||(classId&&c.classId!==classId))return null;
+   const selected=equippedCardDeckState(c);
+   return selected.valid?selected.deck.cards.slice():null;
+  }catch(_){return null;}
+ }
  function deckAction(t){
   const c=live();if(!c)return;const d=ensureCardDecks(c),deck=activeCardDeck(c);
-  if(t.dataset.deckInfo!==undefined){notify("Колода: от "+DECK_MIN+" до "+DECK_MAX+" карт. Копий: до 2 (легендарные 1, базовые до 5). Активная колода берётся в забег.");return;}
+  if(t.dataset.deckEquip!==undefined){
+   const chosen=d.list.find(entry=>entry.id===t.dataset.deckEquip);
+   if(!chosen){notify("Эта колода больше не существует");return;}
+   const validation=validateCardDeck(c,chosen);
+   if(!validation.valid){notify(validation.reason);return;}
+   d.equipped=chosen.id;d.active=chosen.id;
+   save();renderWithScrollSave();notify("Колода «"+chosen.name+"» выбрана для новых забегов");return;
+  }
+  if(t.dataset.deckInfo!==undefined){notify("Колода для забега выбирается отдельно от редактирования. Собери 10–15 карт и нажми «Выбрать для забега».");return;}
   if(t.dataset.deckPick!==undefined){d.active=t.dataset.deckPick;deckSelectedCard=null;save();renderWithScrollSave();return;}
   if(t.dataset.deckNew!==undefined){if(d.list.length>=DECK_SLOTS){notify("Максимум колод: "+DECK_SLOTS);return;}const id="deck-"+Date.now().toString(36);d.list.push({id,name:"Колода "+(d.list.length+1),icon:d.list.length%4,cards:defaultDeckIds(c.classId)});d.active=id;deckSelectedCard=null;save();renderWithScrollSave();return;}
   if(t.dataset.deckRename!==undefined){const name=String(window.prompt("Название колоды",deck.name)||"").trim().slice(0,24);if(name){deck.name=name;save();renderWithScrollSave();}return;}
-  if(t.dataset.deckDelete!==undefined){if(d.list.length<2){notify("Нельзя удалить последнюю колоду");return;}d.list=d.list.filter(x=>x.id!==deck.id);d.active=d.list[0].id;deckSelectedCard=null;save();renderWithScrollSave();notify("Колода удалена");return;}
+  if(t.dataset.deckDelete!==undefined){if(d.list.length<2){notify("Нельзя удалить последнюю колоду");return;}if(d.equipped===deck.id)d.equipped=null;d.list=d.list.filter(x=>x.id!==deck.id);d.active=d.list[0].id;deckSelectedCard=null;save();renderWithScrollSave();notify("Колода удалена"+(d.equipped===null?" · выбери другую для новых забегов":""));return;}
   if(t.dataset.deckReset!==undefined){deck.cards=defaultDeckIds(c.classId);save();renderWithScrollSave();notify("Колода сброшена к базовой");return;}
   const id=t.dataset.deckAdd||t.dataset.deckRemove,card=CARD_DATABASE[id];if(!card)return;
   if(t.dataset.deckAdd){
@@ -3632,17 +3701,17 @@ function deckCardDetailMarkup(c,pick){
     const groupOf=card=>card.type==="attack"?"attack":card.type==="defense"?"defense":(card.type==="skill"||card.type==="power")?"skill":"special";
     const costOf=card=>card.costX?"X":Number(card.cost)||0;
     const owned=new Set([...unlocked,...defaultDeckIds(c.classId)]),decks=ensureCardDecks(c),deck=activeCardDeck(c),inDeck={};deck.cards.forEach(id=>{inDeck[id]=(inDeck[id]||0)+1;});
-    const deckOk=deck.cards.length>=DECK_MIN&&deck.cards.length<=DECK_MAX;
+    const deckValidation=validateCardDeck(c,deck),deckOk=deckValidation.valid,deckEquipped=decks.equipped===deck.id;
     const pool=deckView==="all"?allCards:allCards.filter(card=>inDeck[card.id]);
     let shown=pool.filter(card=>deckFilter==="all"||groupOf(card)===deckFilter);
     shown=shown.slice().sort((x,y)=>{const ux=owned.has(x.id)?0:1,uy=owned.has(y.id)?0:1;if(deckSort==="cost")return ux-uy||(x.costX?9:Number(x.cost)||0)-(y.costX?9:Number(y.cost)||0)||String(x.name).localeCompare(String(y.name),"ru");if(deckSort==="name")return String(x.name).localeCompare(String(y.name),"ru");return ux-uy||(rarityOrder[y.rarity]??0)-(rarityOrder[x.rarity]??0)||String(x.name).localeCompare(String(y.name),"ru");});
     const sortLabel={rarity:"По редкости",cost:"По стоимости",name:"По названию"}[deckSort];
-    const deckList=decks.list.map(entry=>'<button type="button" class="tb-dk-deck'+(entry.id===deck.id?' is-active':'')+'" data-deck-pick="'+esc(entry.id)+'"><img src="./assets/ui/deck-icon-'+(Number(entry.icon)||0)%4+'.png" alt=""><span><b>'+esc(entry.name)+'</b><small>'+entry.cards.length+' карт</small></span></button>').join("")+(decks.list.length<DECK_SLOTS?'<button type="button" class="tb-dk-deck tb-dk-deck-new" data-deck-new="1"><i>+</i><span><b>Создать колоду</b></span></button>':'');
+    const deckList=decks.list.map(entry=>'<button type="button" class="tb-dk-deck'+(entry.id===deck.id?' is-active':'')+(entry.id===decks.equipped?' is-equipped':'')+'" data-deck-pick="'+esc(entry.id)+'"><img src="./assets/ui/deck-icon-'+(Number(entry.icon)||0)%4+'.png" alt=""><span><b>'+esc(entry.name)+'</b><small>'+entry.cards.length+' карт'+(entry.id===decks.equipped?' · ДЛЯ БОЯ':'')+'</small></span></button>').join("")+(decks.list.length<DECK_SLOTS?'<button type="button" class="tb-dk-deck tb-dk-deck-new" data-deck-new="1"><i>+</i><span><b>Создать колоду</b></span></button>':'');
     const deckTile=card=>{const known=owned.has(card.id),image=cardArtPath(card),n=inDeck[card.id]||0;return '<button type="button" class="tb-dk-card rarity-'+esc(card.rarity||"common")+(known?'':' is-locked')+((deckSelectedCard?deckSelectedCard===card.id:pick&&pick.id===card.id)?' is-selected':'')+'" data-deck-card="'+esc(card.id)+'" aria-label="'+esc(known?card.name:"Не открыта")+'"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+costOf(card)+'</b>'+(n?'<em class="tb-dk-copies">×'+n+'</em>':'')+'<span class="tb-dk-name">'+curvedDeckNameMarkup(known?card.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(card.description||"Без описания."):"Не открыта")+'</small>'+(known?'':'<i class="tb-dk-lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg></i>')+'</button>';};
     const pick=(deckSelectedCard&&CARD_DATABASE[deckSelectedCard])||(!deckSelectedCard&&shown.length?CARD_DATABASE[shown[0].id]:null);
     const detail=deckCardDetailMarkup(c,pick);
     const skillList=activeSkillSlots.map((skill,index)=>'<button type="button" class="tb-dk-skill'+(skill?'':' is-empty')+'" data-replace-skill="'+index+'"><i>'+(index+1)+'</i><span><b>'+(skill?esc(skill.name):"Пустой слот")+'</b><small>'+(skill?esc(humanSkillDescription(profileSkillDetails(skill,c))):"Выбери доступное умение")+'</small></span><em>'+(skill?"ЗАМЕНИТЬ":"ВЫБРАТЬ")+'</em></button>').join("");
-    body='<section class="tb-deck-hub tb-dkx"><div class="tb-dk-layout"><section class="tb-dk-decks"><header><h3>Мои колоды</h3><button type="button" class="tb-dk-info" data-deck-info="1" aria-label="Правила колоды">i</button></header><div class="tb-dk-decklist">'+deckList+'</div></section><section class="tb-dk-main"><header class="tb-dk-main-head"><h3>'+esc(deck.name)+'</h3><button type="button" class="tb-dk-edit" data-deck-rename="1" aria-label="Переименовать">✎</button>'+(decks.list.length>1?'<button type="button" class="tb-dk-trash" data-deck-delete="1" aria-label="Удалить колоду">✕</button>':'')+'<strong class="'+(deckOk?'':'is-bad')+'"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="11" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="2" width="11" height="14" rx="2" fill="#120c08" stroke="currentColor" stroke-width="1.6"/></svg>'+deck.cards.length+' / '+DECK_MAX+'</strong></header><div class="tb-dk-seg"><button type="button" data-deck-view="deck" class="'+(deckView==="deck"?'is-active':'')+'">В колоде</button><button type="button" data-deck-view="all" class="'+(deckView==="all"?'is-active':'')+'">Коллекция '+allCards.filter(card=>owned.has(card.id)).length+' / '+allCards.length+'</button></div>'+(deckOk?'':'<p class="tb-dk-warn">В колоде должно быть от '+DECK_MIN+' до '+DECK_MAX+' карт, иначе в забеге будет базовая колода.</p>')+'<div class="tb-dk-grid-wrap"><button type="button" class="tb-dk-nav tb-dk-nav-prev" data-deck-scroll="-1" aria-label="Прокрутить влево">‹</button><div class="tb-dk-grid">'+(shown.length?shown.map(deckTile).join(""):'<p class="tb-inv-empty">Здесь пока нет карт.</p>')+'</div><button type="button" class="tb-dk-nav tb-dk-nav-next" data-deck-scroll="1" aria-label="Прокрутить вправо">›</button></div></section></div>'+detail+'<section class="tb-dk-filters"><span class="tb-dk-filter-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16l-6 7v6l-4 2v-8Z" fill="currentColor"/></svg>Фильтр</span><div>'+[["all","Все"],["attack","Атака"],["defense","Защита"],["skill","Навык"],["special","Особая"]].map(([k,l])=>'<button type="button" data-deck-filter="'+k+'" class="'+(deckFilter===k?"is-active":"")+'">'+l+'</button>').join("")+'</div><button type="button" class="tb-dk-sort" data-deck-sort="1">Сортировка: <b>'+sortLabel+'</b></button></section><details class="tb-dk-skills-box"><summary>Активные навыки · '+activeSkillSlots.filter(Boolean).length+' / 6</summary><div class="tb-dk-skills">'+skillList+'</div></details></section>';
+    body='<section class="tb-deck-hub tb-dkx"><div class="tb-dk-layout"><section class="tb-dk-decks"><header><h3>Мои колоды</h3><button type="button" class="tb-dk-info" data-deck-info="1" aria-label="Правила колоды">i</button></header><div class="tb-dk-decklist">'+deckList+'</div></section><section class="tb-dk-main"><header class="tb-dk-main-head"><h3>'+esc(deck.name)+'</h3><button type="button" class="tb-dk-edit" data-deck-rename="1" aria-label="Переименовать">✎</button>'+(decks.list.length>1?'<button type="button" class="tb-dk-trash" data-deck-delete="1" aria-label="Удалить колоду">✕</button>':'')+'<strong class="'+(deckOk?'':'is-bad')+'"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="11" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="2" width="11" height="14" rx="2" fill="#120c08" stroke="currentColor" stroke-width="1.6"/></svg>'+deck.cards.length+' / '+DECK_MAX+'</strong></header><section class="tb-dk-loadout'+(deckEquipped&&deckOk?' is-equipped':'')+'"><div class="tb-dk-loadout-copy"><small>КОЛОДА ДЛЯ БОЯ</small><b>'+(deckEquipped&&deckOk?'Назначена для забега':deckEquipped?'Назначена · требует исправления':'Не выбрана для боя')+'</b><span>'+(deckOk?(deckEquipped?'В следующих новых забегах будут использоваться именно эти '+deck.cards.length+' карт.':'Сборка готова · '+deck.cards.length+' из '+DECK_MAX+' карт. Назначь её отдельно.') : esc(deckValidation.reason))+'</span></div><button type="button" class="tb-dk-equip" data-deck-equip="'+esc(deck.id)+'" '+(!deckOk||deckEquipped?'disabled':'')+'>'+(deckEquipped&&deckOk?'✓ ВЫБРАНА ДЛЯ ЗАБЕГА':'ВЫБРАТЬ ДЛЯ ЗАБЕГА')+'</button></section><div class="tb-dk-seg"><button type="button" data-deck-view="deck" class="'+(deckView==="deck"?'is-active':'')+'">В колоде</button><button type="button" data-deck-view="all" class="'+(deckView==="all"?'is-active':'')+'">Коллекция '+allCards.filter(card=>owned.has(card.id)).length+' / '+allCards.length+'</button></div>'+(deckOk?'':'<p class="tb-dk-warn">'+esc(deckValidation.reason)+'</p>')+'<div class="tb-dk-grid-wrap"><button type="button" class="tb-dk-nav tb-dk-nav-prev" data-deck-scroll="-1" aria-label="Прокрутить влево">‹</button><div class="tb-dk-grid">'+(shown.length?shown.map(deckTile).join(""):'<p class="tb-inv-empty">Здесь пока нет карт.</p>')+'</div><button type="button" class="tb-dk-nav tb-dk-nav-next" data-deck-scroll="1" aria-label="Прокрутить вправо">›</button></div></section></div>'+detail+'<section class="tb-dk-filters"><span class="tb-dk-filter-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16l-6 7v6l-4 2v-8Z" fill="currentColor"/></svg>Фильтр</span><div>'+[["all","Все"],["attack","Атака"],["defense","Защита"],["skill","Навык"],["special","Особая"]].map(([k,l])=>'<button type="button" data-deck-filter="'+k+'" class="'+(deckFilter===k?"is-active":"")+'">'+l+'</button>').join("")+'</div><button type="button" class="tb-dk-sort" data-deck-sort="1">Сортировка: <b>'+sortLabel+'</b></button></section><details class="tb-dk-skills-box"><summary>Активные навыки · '+activeSkillSlots.filter(Boolean).length+' / 6</summary><div class="tb-dk-skills">'+skillList+'</div></details></section>';
  }else if(profileTab==="craft"){
    const materials=(c.bag||[]).filter(item=>item.type==="craft_material").reduce((sum,item)=>sum+(Number(item.quantity)||1),0);
    const stones=(c.bag||[]).filter(item=>item.type==="enhancement_stone");
@@ -4301,6 +4370,6 @@ root.addEventListener("change",event=>{
   };
  }
  window.skipCardReward=skipCardReward;
- window.TowerboundPreview={characters:()=>{screen="characters";render();},death:()=>{screen="death";render();},relicReward:(ids)=>showRelicRewardScreen(ids),relicAcquired:(relic,source)=>showRelicAcquiredScreen(relic,source),starterDeck:()=>showStarterDeckModal(),awakening:(tier,classId)=>showAncientSetAwakeningScreen(tier,classId),echo:(stage)=>showEchoOfPastScreen(live(),stage),bonusReward:()=>showBonusRewardOverlay(),mapEvent:()=>showMapEventOverlay()};
+ window.TowerboundPreview={characters:()=>{screen="characters";render();},death:()=>{screen="death";render();},relicReward:(ids)=>showRelicRewardScreen(ids),relicAcquired:(relic,source)=>showRelicAcquiredScreen(relic,source),awakening:(tier,classId)=>showAncientSetAwakeningScreen(tier,classId),echo:(stage)=>showEchoOfPastScreen(live(),stage),bonusReward:()=>showBonusRewardOverlay(),mapEvent:()=>showMapEventOverlay()};
 window.TowerboundCards={database:CARD_DATABASE,generateReward:generateCardReward,showReward:showCardRewardScreen,showVictory:showVictoryScreen,addToDeck:(id)=>addCardToDeck(live(),id),upgrade:(instanceId)=>{const ok=upgradeCardInDeck(live(),instanceId);if(ok){save();render();}return ok;},guildSnapshot:()=>{const c=live();if(!c)return null;ensureCardDeck(c);return {character:{id:c.id,name:c.name,classId:c.classId,level:c.level,branch:c.branch, specialization:c.specialization,deck:JSON.parse(JSON.stringify(c.deck||[])),hand:JSON.parse(JSON.stringify(c.hand||[])),discard:JSON.parse(JSON.stringify(c.discard||[])),gear:JSON.parse(JSON.stringify(c.gear||[])),relics:JSON.parse(JSON.stringify(c.relics||[])),talents:JSON.parse(JSON.stringify(c.talents||{})),silver:c.silver},stats:JSON.parse(JSON.stringify(engine.getCombatStats(c)||{}))};}};
 })();
