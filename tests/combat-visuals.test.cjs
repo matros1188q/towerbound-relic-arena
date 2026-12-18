@@ -35,7 +35,7 @@ for(const [name,source,re] of [
 ['card reward overlay offers explicit pick and skip controls',ui,/data-card-reward-pick[\s\S]*data-card-reward-skip/],
 ['current card reward overlay is available after stage rewards',ui,/function showCardRewardScreen[\s\S]*card-reward-overlay/],
 ['battle screen returns the active new battle wrapper',ui,/return '<div class="new-battle-wrap tb-arena/],
-['fresh battle resets the deck and draws the opening hand before loading enemies',ui,/resetCardBattle\(c\);c\.currentEnergy=Math\.max\(1,Number\(c\.energy\)\|\|3\);drawCards\(5\);loadBattleEnemy\(\)/],
+['fresh battle resets the deck and draws the opening hand before loading enemies',ui,/resetCardBattle\(c\);prepareEquipmentEnergyForBattle\(c\);drawCards\(5\);loadBattleEnemy\(0\)/],
 ['card draw bonus is derived from card draw talent ranks',ui,/function cardDrawBonus\(character\)[\s\S]*effect_template==="card_draw"/],
 ['fresh turn moves innate cards into hand and applies the current card draw bonus',ui,/const innate=c\.deck\.filter\(card=>card\.innate\);[\s\S]*cardDrawBonus\(c\)/],
 ['resumed card battle clears the pending relic starting draw exactly once',ui,/if\(battle\.cardResume\)\{battle\.cardResume=false;battle\.relicStartingDraw=0;/],
