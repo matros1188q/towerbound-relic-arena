@@ -3462,8 +3462,8 @@ function accountSettingsMarkup(){
     const chars=[...line],n=chars.length||1;
     const html=chars.map((ch,i)=>{
       if(ch===" ")return '<i class="is-space"></i>';
-      const p=n>1?(i/(n-1))*2-1:0;
-      const up=-(1-p*p)*0.34,rot=p*7.5;
+      const fs=lines.length>1?Math.min(124/maxLen,8.6):Math.min(122/maxLen,12.4),x=(i-(n-1)/2)*0.56*fs,K=3.4,A=40,
+        up=-K*(1-(x*x)/(A*A))/fs,rot=Math.atan(2*K*x/(A*A))*180/Math.PI;
       return '<i style="transform:translateY('+up.toFixed(3)+'em) rotate('+rot.toFixed(1)+'deg)">'+escChar(ch)+'</i>';
     }).join("");
     return '<span class="tb-dk-name-line" aria-hidden="true">'+html+'</span>';
