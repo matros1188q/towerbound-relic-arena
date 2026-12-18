@@ -4,10 +4,10 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-grid button.tb-dk-card[data-deck-car
 html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card{container-type:inline-size;aspect-ratio:3/4.55!important}
 /* name: follows the ribbon arc, centred on the beige band */
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-grid button.tb-dk-card[data-deck-card] .tb-dk-name,
-html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card .tb-dk-name{left:18%!important;right:18%!important;top:61.8%!important;height:12.2%!important;align-items:center!important;justify-content:center!important;color:#2a1305!important;
+html body #tbRpg .tb-v2 .tb-deck-hub div.tb-dk-detail-card .tb-dk-name{left:10%!important;right:10%!important;top:61.8%!important;height:12.2%!important;align-items:center!important;justify-content:center!important;color:#2a1305!important;
   text-shadow:0 1px 0 #fff3d0cc,0 0 2px #fff0c455!important}
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-name-arc{gap:.12em!important;width:100%!important}
-html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-name-line{height:auto!important;font-size:clamp(7px,calc(122cqw / var(--len,10)),12.4cqw)!important;line-height:1.02!important;font-weight:800!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-name-line{height:auto!important;font-size:clamp(5.6cqw,calc(138cqw / var(--len,10)),12cqw)!important;letter-spacing:-.01em!important;line-height:1.02!important;font-weight:800!important}
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-name-arc.is-two-line .tb-dk-name-line{font-size:clamp(6.6px,calc(124cqw / var(--len,10)),9.4cqw)!important;height:auto!important;line-height:1!important}
 /* description zone under the ribbon */
 html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-grid button.tb-dk-card[data-deck-card] .tb-dk-description,

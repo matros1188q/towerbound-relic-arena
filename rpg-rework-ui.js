@@ -3448,21 +3448,13 @@ function accountSettingsMarkup(){
  function curvedDeckNameMarkup(text){
   const raw=String(text==null?"":text);
   const escChar=ch=>ch==="&"?"&amp;":ch==="<"?"&lt;":ch===">"?"&gt;":ch==='"'?"&quot;":ch==="'"?"&#39;":ch;
-  let lines=[raw];
-  if(raw.length>13){
-    const words=raw.split(/\s+/).filter(Boolean);
-    if(words.length>1){
-      let best=null;
-      for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");const m=Math.max(a.length,b.length);if(m<=14&&(!best||m<best.m))best={a,b,m};}
-      if(best)lines=[best.a,best.b];
-    }
-  }
+  const lines=[raw];
   const maxLen=Math.max(...lines.map(l=>[...l].length||1));
   const linesHtml=lines.map(line=>{
     const chars=[...line],n=chars.length||1;
     const html=chars.map((ch,i)=>{
       if(ch===" ")return '<i class="is-space"></i>';
-      const fs=lines.length>1?Math.min(124/maxLen,8.6):Math.min(122/maxLen,12.4),x=(i-(n-1)/2)*0.56*fs,K=3.4,A=40,
+      const fs=Math.max(5.6,Math.min(138/maxLen,12)),x=(i-(n-1)/2)*0.56*fs,K=3.4,A=40,
         up=-K*(1-(x*x)/(A*A))/fs,rot=Math.atan(2*K*x/(A*A))*180/Math.PI;
       return '<i style="transform:translateY('+up.toFixed(3)+'em) rotate('+rot.toFixed(1)+'deg)">'+escChar(ch)+'</i>';
     }).join("");
