@@ -827,10 +827,12 @@
      const classId=String(item.classId||item.class_id||character.classId||""),slot=equipmentSlotKey(item.slot);
      if(!classId||!classTable[classId]||!slot)return false;
      const key=[classId,item.rarity,slot].join("|"),collection=state.account.equipmentCollection||(state.account.equipmentCollection={});
-     const entry=collection[key]||(collection[key]={key,classId,rarity:item.rarity,slot,firstFoundAt:now(),name:String(item.name||""),variants:[]});
+     const entry=collection[key]||(collection[key]={key,classId,rarity:item.rarity,slot,firstFoundAt:now(),name:String(item.name||""),variants:[],branchIds:[]});
      const variant=slot==="offhand"?String(item.offhandType||"standard"):slot==="weapon"?String(item.weaponType||"standard"):"standard";
      if(!Array.isArray(entry.variants))entry.variants=[];
      if(!entry.variants.includes(variant))entry.variants.push(variant);
+     if(!Array.isArray(entry.branchIds))entry.branchIds=[];
+     const branchId=String(item.branchId||item.branch||"");if(branchId&&!entry.branchIds.includes(branchId))entry.branchIds.push(branchId);
      if(!entry.name&&item.name)entry.name=String(item.name);
      entry.lastFoundAt=now();
      return true;
