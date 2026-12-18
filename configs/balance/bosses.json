@@ -36,7 +36,10 @@
       "telegraph": true,
       "summon_count": 2,
       "patterns": [
-        "strong_hit"
+        "double",
+        "guard",
+        "poison",
+        "heavy"
       ]
     },
     {
@@ -46,7 +49,10 @@
       "telegraph": false,
       "immediate_attack": true,
       "patterns": [
-        "strong_hit"
+        "quake",
+        "hex",
+        "drain",
+        "heavy"
       ]
     },
     {
@@ -58,7 +64,10 @@
       "lethal": true,
       "player_turn_deadline": 4,
       "patterns": [
-        "strong_hit"
+        "heavy",
+        "double",
+        "mirror",
+        "bleed"
       ]
     }
   ],
