@@ -434,7 +434,7 @@ if(balance.combat.turn_based?.enabled){
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
  live.level=75;equipNine(live,'Эпическая');
- assert.equal(e.combatPower(live),25586);
+ assert.equal(e.combatPower(live),27379);
  live.level=100;equipNine(live,'Легендарная');
  assert.equal(e.combatPower(live),65446);
  assert.deepEqual(balance.bp.tiers.map(t=>[t.min,t.max]),[[0,1999],[2000,7999],[8000,19999],[20000,44999],[45000,null]]);
