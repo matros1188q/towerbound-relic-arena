@@ -4036,7 +4036,7 @@ function deckCardDetailMarkup(c,pick){
     const restored=window.TowerboundSaveManager.load();
     if(restored&&Array.isArray(restored.characters)){
      for(const key of Object.keys(engine.state))delete engine.state[key];
-     Object.assign(engine.state,restored);
+     Object.assign(engine.state,restored);engine.normalizeCraftMaterialStacks?.();
      selectedId=engine.state.activeCharacterId||engine.state.characters[0]?.id||null;
      if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
     }
@@ -4055,7 +4055,7 @@ function deckCardDetailMarkup(c,pick){
    const restored=window.TowerboundSaveManager.load();
    if(!restored||!Array.isArray(restored.characters))throw new Error("Восстановленное сохранение не содержит список персонажей");
    for(const key of Object.keys(engine.state))delete engine.state[key];
-   Object.assign(engine.state,restored);
+   Object.assign(engine.state,restored);engine.normalizeCraftMaterialStacks?.();
    selectedId=engine.state.activeCharacterId||engine.state.characters[0]?.id||null;
    if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
    if(screen==="battle"){stopBattleStatusLoop();clearPendingTurnTimer();battle=null;screen="map";}
@@ -4170,7 +4170,7 @@ root.addEventListener("change",event=>{
    // Start from local data immediately. Cloud auth and remote-save hydration continue in parallel;
    // towerbound-auth-change / towerbound-cloud-restore rehydrate this state when the cloud is ready.
    engine=value;balance=engine.balance;
-   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);}}catch(error){console.error('[Towerbound] local save hydration failed',error);}
+   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);engine.normalizeCraftMaterialStacks?.();}}catch(error){console.error('[Towerbound] local save hydration failed',error);}
    const unlockedBefore=Array.isArray(engine.state.account?.unlockedCards)?engine.state.account.unlockedCards.length:0;unlockedCardIds();if(engine.state.account.unlockedCards.length!==unlockedBefore)save();window.TowerboundLevelUpModal=(level,points)=>{if(!window.__TB_BALANCE_TEST_MODE)showLevelUpModal(level,points);};
    skills=[]; // Card-first combat: legacy skill catalogue is not loaded into the active UI.
    let active=null,resumedBattle=false;

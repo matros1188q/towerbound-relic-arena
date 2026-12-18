@@ -93,6 +93,11 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  const restoredStacks=restoredHero.bag.filter(item=>item.type==='craft_material').map(item=>item.quantity);
  assert.deepEqual(restoredStacks,[1000,1000,510],'existing overfull monster-core stacks split without losing material');
  assert.ok(restoredStacks.every(quantity=>quantity>0&&quantity<=1000),'every persisted core stack is capped at 1000');
+ const cloudRestored=e.createCharacter('Cloud Stack QA','assassin');
+ const cloudHero=e.state.characters.find(character=>character.id===cloudRestored.id);
+ cloudHero.bag.push({id:'cloud-overflow-core',type:'craft_material',quantity:2050});
+ e.normalizeCraftMaterialStacks();
+ assert.deepEqual(cloudHero.bag.filter(item=>item.type==='craft_material').map(item=>item.quantity),[1000,1000,50],'cloud hydration can normalize overfull inventory after engine initialization');
 }
 {
  const stackBalance=JSON.parse(JSON.stringify(balance));
