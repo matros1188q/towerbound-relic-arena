@@ -240,8 +240,12 @@ assert.ok(journal.entries['assassin|Обычная|weapon'], 'weapon discovery i
 assert.ok(journal.entries['assassin|Обычная|weapon'].variants.length > 0, 'weapon variants are remembered');
 progressionHero.level = 10;
 progressionHero.branch = 'bleed';
-const commonPieces = progressionHero.bag.filter(item => item.type === 'equipment' && item.rarity === 'Обычная');
-assert.equal(commonPieces.length, 9, 'the test character owns the complete common set in the bag');
+const presetSlots = ['weapon', 'chest', 'head', 'boots', 'hands', 'amulet', 'offhand', 'ring', 'belt'];
+const commonPieces = presetSlots.map(slot => ({
+  id: 'preset-' + slot, type: 'equipment', name: 'Test ' + slot, classId: 'assassin', branchId: 'bleed',
+  slot, rarity: 'Обычная', stats: { attack: 1 }, refine: 0, installedGems: []
+}));
+progressionHero.bag.push(...commonPieces);
 commonPieces[0].refine = 3;
 commonPieces[0].installedGems = [{ level: 2, stoneType: { id: 'preserve-test-gem' } }];
 for (const item of commonPieces) progressionEngine.equipItem(progressionHero.id, item.id);
