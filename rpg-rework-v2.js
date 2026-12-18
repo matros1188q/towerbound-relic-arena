@@ -18,7 +18,7 @@
   state.bank=state.bank||{silver:0,transfers:{}};
   state.characters=state.characters||[];
   state.characters.forEach(character=>{const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
-  state.characters.forEach(character=>{for(const item of [...(character.bag||[]),...(character.gear||[]).filter(Boolean)])if(item&&item.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(character,item);});
+  
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
@@ -900,7 +900,9 @@
      const presets=equipmentPresetsFor(getChar(characterId)),index=presets.findIndex(entry=>String(entry.id)===String(presetId));
      if(index<0)throw new Error("Набор экипировки не найден");
      return clone(presets.splice(index,1)[0]);
-    }   function createDrop(character,rarity,options){
+    }
+    state.characters.forEach(character=>{for(const item of [...(character.bag||[]),...(character.gear||[]).filter(Boolean)])if(item&&item.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(character,item);});
+    function createDrop(character,rarity,options){
     options=options||{};const target=options.target||pickDropTarget(character),itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1),slots=missingEquipmentSlots(character,rarity);
     const slot=options.slot&&slots.includes(equipmentSlotKey(options.slot))?equipmentSlotKey(options.slot):slots[Math.floor(random()*slots.length)];if(!slot)return null;
     const rarityScale={"Обычная":1,"Редкая":1.4,"Эпическая":1.9,"Легендарная":2.6,"Богоподобная":3.4}[rarity]||1,physicalWeapon=(8+itemLevel*.3)*rarityScale,magicWeapon=(10+itemLevel*.28)*rarityScale;
