@@ -119,11 +119,12 @@ for(const [classId,fileName] of Object.entries({assassin:'hero-assassin-cutout.p
 assert.ok(uiSource.includes('"crimson-regent":"bosses/image_11.png"'),'Crimson Regent uses a dedicated boss JPG portrait');
 assert.ok(uiSource.includes('function ensureBottomNav()'),'fixed bottom navigation is installed by the RPG UI');
 assert.ok(uiSource.includes('if(!live()||host.dataset.screen==="battle"||["characters","death","battle"].includes(screen)){nav?.remove();return;}')&&!uiSource.includes("tb-turn-tutorial"),'bottom navigation is hidden during combat; obsolete turn tutorial overlay is removed');
-assert.ok(uiSource.includes('screen==="battle"?"КАРТА":"БОЙ / КАРТА"'),'map navigation is explicitly labelled as a return to the map during combat');
+assert.ok(uiSource.includes('data-action="bottom-map"')&&uiSource.includes('<small>КАРТА</small>'),'map navigation uses the requested compact label');
 for(const action of ['bottom-map','bottom-profile','bottom-progress','bottom-shop','bottom-account'])assert.ok(uiSource.includes('data-action="'+action+'"'),action+' navigation tab exists');
 assert.ok(uiSource.includes('data-action="bottom-progress"'),'progression remains available in the bottom navigation, outside the brand header');
 assert.ok(uiSource.includes('data-nav-tab="progress"'),'progression remains accessible from the main navigation');
-for(const label of ['БОЙ / КАРТА','ПЕРСОНАЖ','ПРОГРЕСС','МАГАЗИН','АККАУНТ'])assert.ok(uiSource.includes(label),'bottom navigation label exists: '+label);
+for(const label of ['КАРТА','ПЕРСОНАЖ','ПРОГРЕСС','СООБЩЕСТВО','МАГАЗИН','НАСТРОЙКИ'])assert.ok(uiSource.includes(label),'bottom navigation label exists: '+label);
+assert.ok(uiSource.includes('title="НАСТРОЙКИ · АККАУНТ"'),'settings tab retains account context for accessibility');
 const cloudSource=fs.readFileSync(path.join(root,'towerbound-cloud.js'),'utf8');
 assert.ok(cloudSource.includes('emailRedirectTo:window.location.origin+window.location.pathname'),'email confirmation redirect follows the current deployment URL');
 assert.ok(cloudSource.includes('redirectTo:window.location.origin+window.location.pathname'),'OAuth redirect follows the current deployment URL');
