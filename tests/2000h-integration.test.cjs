@@ -64,7 +64,9 @@ const beginTestStage=(engine,characterId,stage)=>{
  const heir=e.state.characters.find(x=>x.name==='Legacy Heir');
  assert.equal(heir.legacyBonus,0.5);
  assert.equal(heir.legacyBonusUntil,50);
- assert.equal(heir.gear.filter(Boolean).length,6,'legacy character receives a full epic set');
+ assert.equal(heir.equipmentSystemVersion,3,'new heirs use the current nine-slot equipment system');
+ assert.equal(heir.gear.filter(Boolean).length,0,'legacy XP eligibility does not restore retired six-slot gear');
+ assert.equal(heir.bag.some(item=>item.type==='equipment'),false,'new heirs do not start with retired equipment items');
  const gained=e.awardXp(heir,100);
  assert.equal(gained.amount,150,'legacy XP is boosted by 50% below level 50');
 }
