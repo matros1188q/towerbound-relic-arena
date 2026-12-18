@@ -52,7 +52,7 @@
   for(const rule of rules){
    if(rule.once&&ctx.used[rule.id])continue;
    const hit=rule.run(ctx);if(!hit)continue;
-   result.list.push({id:rule.id,name:rule.name,signature:!!rule.signature});
+   result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature});
    result.damageBonus+=num(hit.damageBonus);result.blockBonus+=num(hit.blockBonus);
    for(const [key,value] of Object.entries(hit.add||{}))result.add[key]=num(result.add[key])+value;
    result.consume.push(...(hit.consume||[]));
@@ -71,7 +71,8 @@
   const more=result.list.length>1?" +"+(result.list.length-1):"";
   return main.name+more+(result.damageBonus>0?" · +"+pct(result.damageBonus)+"%":"");
  }
- const api=Object.freeze({COMMON,SIGNATURES,evaluate,label});
+ function describe(result){if(!result?.list?.length)return "";return result.list.map(item=>item.text||item.name).join(" · ");}
+ const api=Object.freeze({COMMON,SIGNATURES,evaluate,label,describe});
  root.TowerboundCombos=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
