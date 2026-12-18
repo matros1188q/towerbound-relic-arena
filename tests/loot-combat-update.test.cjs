@@ -85,6 +85,19 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
 }
 
 {
+ const e=make(),created=e.createCharacter('Core Merge QA','assassin');
+ const live=e.state.characters.find(character=>character.id===created.id);
+ for(let index=0;index<10;index++)live.bag.push({id:'old-core-stack-'+index,type:'craft_material',quantity:10});
+ live.run.foundItemIds.push('old-core-stack-7');
+ e.normalizeCraftMaterialStacks();
+ const stacks=live.bag.filter(item=>item.type==='craft_material');
+ assert.deepEqual(stacks.map(item=>item.quantity),[100],'ten existing stacks of ten monster cores merge into one stack of one hundred');
+ assert.equal(stacks.reduce((sum,item)=>sum+item.quantity,0),100,'merging old stacks preserves every material');
+ assert.ok(live.run.foundItemIds.includes(stacks[0].id),'the merged stack remains tracked as run loot');
+ assert.ok(!live.run.foundItemIds.includes('old-core-stack-7'),'obsolete merged stack ids are replaced in run loot tracking');
+}
+
+{
  const e=make(),created=e.createCharacter('Core Stack QA','assassin');
  const live=e.state.characters.find(character=>character.id===created.id);
  live.bag.push({id:'overfull-core',type:'craft_material',quantity:2510});

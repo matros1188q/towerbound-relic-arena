@@ -19,18 +19,35 @@
    const source=Array.isArray(character.bag)?character.bag:[],normalized=[];
    character.run=character.run||{};
    character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];
+   const foundItemIds=character.run.foundItemIds,mergedMaterialIds=new Set();
+   let firstMaterial=null,insertAt=-1,total=0,hasBossLoot=false,trackedInRun=false;
    for(const item of source){
     if(!item||item.type!=="craft_material"){normalized.push(item);continue;}
-    let remaining=Math.max(0,Math.floor(Number(item.quantity)||1));
-    if(!remaining)continue;
+    const quantity=Math.max(0,Math.floor(Number(item.quantity)||1));
+    if(!quantity)continue;
     if(!item.id)item.id=id();
-    item.quantity=Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining);
-    normalized.push(item);remaining-=item.quantity;
+    if(!firstMaterial){firstMaterial=item;insertAt=normalized.length;}
+    mergedMaterialIds.add(item.id);
+    total+=quantity;
+    hasBossLoot=hasBossLoot||!!item.bossLoot;
+    if(foundItemIds.includes(item.id)||(item.foundRunId&&item.foundRunId===character.run.id))trackedInRun=true;
+   }
+   if(firstMaterial&&total>0){
+    const stacks=[];
+    let remaining=total;
     while(remaining>0){
-     const overflow={...clone(item),id:id(),quantity:Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining)};
-     normalized.push(overflow);
-     if((character.run.foundItemIds.includes(item.id)||item.foundRunId&&item.foundRunId===character.run.id)&&!character.run.foundItemIds.includes(overflow.id))character.run.foundItemIds.push(overflow.id);
-     remaining-=overflow.quantity;
+     const quantity=Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining);
+     const stack=stacks.length?{...clone(firstMaterial),id:id()}:firstMaterial;
+     stack.quantity=quantity;
+     if(hasBossLoot)stack.bossLoot=true;else delete stack.bossLoot;
+     if(trackedInRun&&character.run.id)stack.foundRunId=character.run.id;
+     stacks.push(stack);
+     remaining-=quantity;
+    }
+    normalized.splice(insertAt,0,...stacks);
+    if(trackedInRun){
+     character.run.foundItemIds=foundItemIds.filter(foundId=>!mergedMaterialIds.has(foundId));
+     for(const stack of stacks)if(!character.run.foundItemIds.includes(stack.id))character.run.foundItemIds.push(stack.id);
     }
    }
    character.bag=normalized;
