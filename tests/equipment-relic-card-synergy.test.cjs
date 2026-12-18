@@ -32,10 +32,67 @@ assert.ok(hero.bag.some(item => item.id === 'synergy-staff'), 'unequipped item r
 // Drops carry cardId before they enter a bag or become auto-equipped.
 hero.level = 10;
 hero.branch = balance.classes.classes.assassin.branches[0].id;
-const dropped = engine.rollLoot(hero, { type: 'boss' }, 10, true, false);
+const dropped = engine.rollLoot(hero, { type: 'boss' }, 1, true, false);
 const droppedEquipment = dropped.filter(item => item.type === 'equipment');
 assert.ok(droppedEquipment.length > 0, 'the boss drop table produced equipment');
 assert.ok(droppedEquipment.every(item => typeof item.cardId === 'string' && item.cardId.length > 0), 'each equipment drop declares its cardId');
+ 
+// The new class gear system gives each rarity exactly nine unique slots and
+// guarantees the starter tiers by the requested progression checkpoints.
+const progressionEngine = makeEngine();
+const progressionData = progressionEngine.createCharacter('Equipment Progress QA', 'assassin');
+const progressionHero = progressionEngine.state.characters.find(character => character.id === progressionData.id);
+assert.equal(progressionHero.equipmentSystemVersion, 2);
+assert.equal(progressionHero.gear.filter(Boolean).length, 0);
+const guaranteedTiers = [
+  ['Обычная', [1, 4, 7, 10, 13, 16, 19, 21, 24]],
+  ['Редкая', [22, 25, 28, 31, 34, 37, 40, 43, 46]],
+  ['Эпическая', [60, 70, 80, 90, 100, 110, 120, 130, 140]]
+];
+for (const [rarity, floors] of guaranteedTiers) {
+  for (const floor of floors) {
+    const reward = progressionEngine.rollLoot(progressionHero, { type: 'normal' }, floor, true, false);
+    assert.equal(reward.length, 1, rarity + ' guaranteed at floor ' + floor);
+    assert.equal(reward[0].rarity, rarity);
+  }
+  const collected = progressionHero.bag.filter(item => item.type === 'equipment' && item.rarity === rarity);
+  assert.equal(collected.length, 9, rarity + ' set has nine pieces');
+  assert.equal(new Set(collected.map(item => item.slot)).size, 9, rarity + ' set has nine unique slots');
+}
+assert.deepEqual(progressionEngine.rollLoot(progressionHero, { type: 'boss' }, 150, true, false), [], 'legendary is not a guaranteed drop');
+assert.deepEqual(progressionEngine.rollEndlessEquipmentDrop(progressionHero.id, 299, 'boss'), null, 'godlike gear is locked before floor 300');
+
+// The set tier is determined by its weakest equipped item; only the selected branch is enhanced.
+const branchEngine = makeEngine();
+const branchData = branchEngine.createCharacter('Equipment Branch QA', 'assassin');
+const branchHero = branchEngine.state.characters.find(character => character.id === branchData.id);
+branchHero.branch = 'bleed';
+const gearSlots = ['weapon', 'chest', 'head', 'boots', 'hands', 'amulet', 'offhand', 'ring', 'belt'];
+branchHero.gear = gearSlots.map((slot, index) => ({
+  id: 'set-qa-' + slot,
+  type: 'equipment',
+  rarity: index === 0 ? 'Эпическая' : 'Легендарная',
+  classId: 'assassin',
+  slot,
+  stats: {}
+}));
+const weakestSet = branchEngine.getSetBonuses(branchHero.id);
+assert.equal(weakestSet.complete, true);
+assert.equal(weakestSet.pieces, 9);
+assert.equal(weakestSet.rarity, 'Эпическая', 'one epic item makes the full set epic');
+const bleedBonus = branchEngine.getEquipmentCardBonus(branchHero.id, { classId: 'assassin', branchId: 'bleed' });
+assert.ok(bleedBonus && bleedBonus.amount > 0, 'selected bleed branch receives its equipment card bonus');
+assert.equal(branchEngine.getEquipmentCardBonus(branchHero.id, { classId: 'assassin', branchId: 'poison' }), null, 'inactive branches do not receive equipment card bonuses');
+
+// Godlike probability is checked only in the endless tower, and can roll from floor 300.
+let endlessRoll = 0.999999;
+const endlessEngine = createEngine(balance, { now: () => Date.UTC(2026, 10, 16), random: () => endlessRoll });
+const endlessData = endlessEngine.createCharacter('Endless Equipment QA', 'assassin');
+assert.equal(endlessEngine.rollEndlessEquipmentDrop(endlessData.id, 300, 'normal'), null, 'very rare godlike roll can fail');
+endlessRoll = 0.0001;
+const godlikeReward = endlessEngine.rollEndlessEquipmentDrop(endlessData.id, 300, 'normal');
+assert.equal(godlikeReward.rarity, 'Богоподобная');
+
 
 // Relic shop charges exactly 300 silver and prevents duplicate ownership.
 hero.silver = 500;
@@ -121,4 +178,12 @@ assert.match(ui, /function triggerAncientRelicProc\(trigger\)/, 'card proc dispa
 assert.match(ui, /ancientSetPieces:Math\.max\(0,Math\.min\(4,Number\(c\.run\.stage\?\.relicSetPieces\)\|\|0\)\)/, 'ancient set count is reflected when a new battle starts');
 assert.match(ui, /ancientSetPieces:Math\.max\(0,Math\.min\(4,Number\(stage\.relicSetPieces\)\|\|0\)\)/, 'ancient set count survives saved battle restoration');
 assert.match(worker, /^const CACHE = 'towerbound-v\d+';$/m);
-console.log('Equipment-to-card links, relic passives/rewards/shop, and talent-scaled card combat passed.');
+assert.match(engineSource, /function rollEndlessEquipmentDrop/);
+assert.match(engineSource, /function equipmentCardBonusTotals/);
+assert.match(engineSource, /equipmentSystemVersion/);
+assert.match(ui, /function prepareEquipmentEnergyForBattle/);
+assert.match(ui, /gameRandom\(\)<\.10/);
+assert.match(ui, /gameRandom\(\)<\.33/);
+assert.match(ui, /rollEndlessEquipmentDrop\(c\.id,s\.info\.floor/);
+assert.match(ui, /КОМПЛЕКТ КЛАССА/);
+console.log('Nine-slot class equipment, tier guarantees, weakest-piece sets, branch card bonuses, and endless godlike rolls passed.');

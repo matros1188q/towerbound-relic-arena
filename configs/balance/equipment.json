@@ -798,5 +798,273 @@
     "epic": 1,
     "legendary": 1.35,
     "godlike": 1.7
+  },
+  "set_bonus_by_rarity": {
+    "common": {
+      "damage": 0.02,
+      "health": 0.03,
+      "defense": 0.03
+    },
+    "rare": {
+      "damage": 0.04,
+      "health": 0.055,
+      "defense": 0.045
+    },
+    "epic": {
+      "damage": 0.06,
+      "health": 0.08,
+      "defense": 0.065,
+      "skillPower": 0.04
+    },
+    "legendary": {
+      "damage": 0.09,
+      "health": 0.12,
+      "defense": 0.09,
+      "skillPower": 0.06,
+      "crit": 0.02
+    },
+    "godlike": {
+      "damage": 0.12,
+      "health": 0.16,
+      "defense": 0.12,
+      "skillPower": 0.08,
+      "crit": 0.035,
+      "damageReduction": 0.03
+    }
+  },
+  "card_bonus_rarity_scale": {
+    "Эпическая": 1,
+    "Легендарная": 1.5,
+    "Богоподобная": 2
+  },
+  "branch_card_bonuses": {
+    "assassin": {
+      "bleed": {
+        "effect": "bleed",
+        "per_item": 0.15,
+        "label": "Кровотечение",
+        "description": "Карты ветки накладывают больше кровотечения."
+      },
+      "poison": {
+        "effect": "poison",
+        "per_item": 0.15,
+        "label": "Яд",
+        "description": "Карты ветки накладывают больше яда."
+      },
+      "execution": {
+        "effect": "damage",
+        "per_item": 0.5,
+        "label": "Урон казни",
+        "description": "Карты ветки наносят больше прямого урона."
+      }
+    },
+    "bishop": {
+      "exorcism": {
+        "effect": "weak",
+        "per_item": 0.15,
+        "label": "Ослабление",
+        "description": "Карты изгнания сильнее ослабляют врагов."
+      },
+      "healing": {
+        "effect": "heal",
+        "per_item": 0.4,
+        "label": "Лечение",
+        "description": "Карты лечения восстанавливают больше здоровья."
+      },
+      "buffs": {
+        "effect": "fury",
+        "per_item": 0.15,
+        "label": "Усиление",
+        "description": "Карты усиления дают больше ярости."
+      }
+    },
+    "dragonkin": {
+      "fire_dragon": {
+        "effect": "burn",
+        "per_item": 0.15,
+        "label": "Горение",
+        "description": "Карты огненного дракона накладывают больше горения."
+      },
+      "ice_dragon": {
+        "effect": "block",
+        "per_item": 0.45,
+        "label": "Броня",
+        "description": "Защитные карты ледяного дракона дают больше брони."
+      },
+      "black_dragon": {
+        "effect": "damage",
+        "per_item": 0.5,
+        "label": "Тёмный урон",
+        "description": "Карты чёрного дракона наносят больше урона."
+      }
+    },
+    "destroyer": {
+      "fists": {
+        "effect": "damage",
+        "per_item": 0.4,
+        "label": "Урон ударов",
+        "description": "Карты кастетов усиливают каждый приём."
+      },
+      "greatsword": {
+        "effect": "damage",
+        "per_item": 0.6,
+        "label": "Урон двуручного меча",
+        "description": "Карты двуручного меча наносят больше урона."
+      },
+      "wand_shield": {
+        "effect": "block",
+        "per_item": 0.45,
+        "label": "Магический барьер",
+        "description": "Карты жезла и щита дают больше брони."
+      }
+    },
+    "elemental": {
+      "darkness": {
+        "effect": "vulnerable",
+        "per_item": 0.15,
+        "label": "Уязвимость",
+        "description": "Карты тьмы сильнее раскрывают уязвимость врага."
+      },
+      "water": {
+        "effect": "draw",
+        "per_item": 0.15,
+        "label": "Добор",
+        "description": "Карты воды позволяют добирать больше карт."
+      },
+      "earth": {
+        "effect": "block",
+        "per_item": 0.5,
+        "label": "Каменная защита",
+        "description": "Карты земли дают больше брони."
+      }
+    },
+    "duelist": {
+      "dual_swords": {
+        "effect": "damage",
+        "per_item": 0.4,
+        "label": "Урон парных мечей",
+        "description": "Карты парных мечей наносят больше урона."
+      },
+      "sword_shield": {
+        "effect": "block",
+        "per_item": 0.45,
+        "label": "Броня меча и щита",
+        "description": "Карты меча и щита дают больше брони."
+      },
+      "rapier": {
+        "effect": "damage",
+        "per_item": 0.55,
+        "label": "Точность шпаги",
+        "description": "Карты шпаги наносят больше урона."
+      }
+    },
+    "shaman": {
+      "spirits": {
+        "effect": "poison",
+        "per_item": 0.15,
+        "label": "Духовный яд",
+        "description": "Карты духов накладывают больше яда."
+      },
+      "dark_gods": {
+        "effect": "damage",
+        "per_item": 0.5,
+        "label": "Тёмная сила",
+        "description": "Карты тёмных богов наносят больше урона."
+      },
+      "nature": {
+        "effect": "poison",
+        "per_item": 0.15,
+        "label": "Ядовитые корни",
+        "description": "Карты природы накладывают больше яда."
+      }
+    }
+  },
+  "drop_rules": {
+    "common": {
+      "rarity": "Обычная",
+      "min_stage": 1,
+      "max_stage": 200,
+      "chance": {
+        "normal": 0.12,
+        "elite": 0.28,
+        "boss": 0.45
+      },
+      "guaranteed_stages": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        21,
+        24
+      ]
+    },
+    "rare": {
+      "rarity": "Редкая",
+      "min_stage": 20,
+      "max_stage": 210,
+      "chance": {
+        "normal": 0.025,
+        "elite": 0.08,
+        "boss": 0.18
+      },
+      "guaranteed_stages": [
+        22,
+        25,
+        28,
+        31,
+        34,
+        37,
+        40,
+        43,
+        46
+      ]
+    },
+    "epic": {
+      "rarity": "Эпическая",
+      "min_stage": 50,
+      "max_stage": 250,
+      "chance": {
+        "normal": 0.006,
+        "elite": 0.05,
+        "boss": 0.16
+      },
+      "guaranteed_stages": [
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140
+      ]
+    },
+    "legendary": {
+      "rarity": "Легендарная",
+      "min_stage": 150,
+      "max_stage": 250,
+      "chance": {
+        "normal": 0.001,
+        "elite": 0.02,
+        "boss": 0.07
+      },
+      "guaranteed_stages": []
+    },
+    "godlike": {
+      "rarity": "Богоподобная",
+      "min_stage": 300,
+      "max_stage": null,
+      "endless_only": true,
+      "chance": {
+        "normal": 0.0008,
+        "elite": 0.004,
+        "boss": 0.012
+      },
+      "guaranteed_stages": []
+    }
   }
 }

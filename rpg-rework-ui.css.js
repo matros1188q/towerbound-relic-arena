@@ -137,3 +137,36 @@
  `;
  document.head.appendChild(style);
 })();
+
+/* Equipment set progression — nine class-bound slots and branch card bonuses. */
+(()=>{
+ const style=document.createElement("style");
+ style.id="tb-equipment-set-rework";
+ style.textContent=String.raw`
+ #tbRpg .tb-equipment-set-panel,#tbRpg .tb-equipment-card-bonus{box-sizing:border-box;width:100%;margin:12px 0;padding:13px;border:1px solid rgba(188,151,87,.36);border-radius:12px;background:linear-gradient(145deg,rgba(29,31,34,.97),rgba(12,15,19,.98));color:#eee4d0;box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 18px rgba(0,0,0,.2)}
+ #tbRpg .tb-equipment-set-panel>header,#tbRpg .tb-equipment-card-bonus>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ #tbRpg .tb-equipment-set-panel header small,#tbRpg .tb-equipment-card-bonus header small{display:block;color:#b79a6c;font-size:9px;font-weight:800;letter-spacing:.13em}
+ #tbRpg .tb-equipment-set-panel h3{margin:4px 0;color:#f2e4c9;font:700 15px/1.2 system-ui,sans-serif}
+ #tbRpg .tb-equipment-set-panel header p,#tbRpg .tb-equipment-card-bonus p{margin:5px 0 0;color:#c6b99f;font-size:11px;line-height:1.4}
+ #tbRpg .tb-equipment-set-panel header>strong{flex:0 0 auto;color:#e0bc79;font-size:23px;text-align:right}
+ #tbRpg .tb-equipment-set-panel header>strong small{margin-top:2px;color:#a89b84;font-size:8px;letter-spacing:.08em}
+ #tbRpg .tb-equipment-set-progress{height:6px;margin:12px 0 10px;overflow:hidden;border-radius:20px;background:#07090d;box-shadow:inset 0 1px 3px #000}
+ #tbRpg .tb-equipment-set-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8a6134,#d6b36f);box-shadow:0 0 10px #d6b36f55}
+ #tbRpg .tb-equipment-set-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #tbRpg .tb-equipment-set-milestone{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px 7px;border:1px solid #ffffff12;border-radius:8px;background:#070a0e88}
+ #tbRpg .tb-equipment-set-milestone>span{color:#a99b84;font-size:10px;font-weight:800}
+ #tbRpg .tb-equipment-set-milestone b{display:block;color:#d4c7b0;font-size:9px;line-height:1.2}
+ #tbRpg .tb-equipment-set-milestone small{display:block;margin-top:3px;color:#9d927f;font-size:8px;line-height:1.25}
+ #tbRpg .tb-equipment-set-milestone strong{margin-top:auto;color:#777064;font-size:7px;letter-spacing:.07em}
+ #tbRpg .tb-equipment-set-milestone.is-active{border-color:#aa834d88;background:linear-gradient(145deg,#5b452322,#17130d88)}
+ #tbRpg .tb-equipment-set-milestone.is-active>span,#tbRpg .tb-equipment-set-milestone.is-active strong{color:#d8b576}
+ #tbRpg .tb-equipment-set-active-bonuses{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+ #tbRpg .tb-equipment-set-active-bonuses span{padding:5px 8px;border:1px solid #b18b4d66;border-radius:6px;background:#8b642622;color:#e6c88f;font-size:10px;font-weight:700}
+ #tbRpg .tb-equipment-set-locked-copy{margin:10px 0 0;color:#a99f8c;font-size:10px;line-height:1.45}
+ #tbRpg .tb-equipment-card-bonus{border-color:#79639c55;background:linear-gradient(145deg,#211b2a,#11121a)}
+ #tbRpg .tb-equipment-card-bonus header b{display:block;margin-top:4px;color:#d7c6f0;font-size:13px}
+ #tbRpg .tb-equipment-card-bonus header>strong{color:#d1b3fa;font-size:21px}
+ @media(max-width:390px){#tbRpg .tb-equipment-set-panel,#tbRpg .tb-equipment-card-bonus{padding:10px}#tbRpg .tb-equipment-set-milestones{gap:4px}#tbRpg .tb-equipment-set-milestone{padding:6px 5px}}
+ `;
+ document.head.appendChild(style);
+})();

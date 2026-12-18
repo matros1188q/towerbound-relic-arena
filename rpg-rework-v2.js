@@ -17,7 +17,7 @@
   state.account.unlockedCards=Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[];
   state.bank=state.bank||{silver:0,transfers:{}};
   state.characters=state.characters||[];
-  state.characters.forEach(character=>{character.gear=Array.isArray(character.gear)?character.gear:[];character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag=Array.isArray(character.bag)?character.bag:[];character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
+  state.characters.forEach(character=>{const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<2){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-90);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=2;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
@@ -293,83 +293,47 @@
    while(level<balance.xp_curve.max_level&&remaining>=requiredXp(level)){remaining-=requiredXp(level);level++;}
    return level;
   }
-  function equipmentTotals(character){
-   const result={attack:0,defense:0,health:0,crit:0,critDamage:0,spellPower:0,fireDamage:0,iceDamage:0,darkDamage:0,fireResist:0,iceResist:0,darkResist:0,physicalResist:0,attackSpeed:0,setPieces:{},itemLevelBonus:0,uniqueSpecializationDamage:0,uniqueSpecializationPower:0,uniqueDamageReduction:0};
-   for(const item of character.gear||[]){
-    if(!item)continue;
-    result.itemLevelBonus+=Math.min(balance.item_level.max,item.itemLevel||item.item_level||0)*balance.item_level.stat_bonus_per_level;
-    const refineMultiplier=1+Math.max(0,Number(item.refine)||0)*0.05;
-    for(const key of ["attack","defense","health","crit","critDamage","spellPower","fireDamage","iceDamage","darkDamage","fireResist","iceResist","darkResist","physicalResist"]){
-     const base=Number(item.stats?.[key])||0;
-     result[key]+=((key==="attack"||key==="defense"||key==="health")?base*refineMultiplier:base);
-    }
-    for(const socket of ((Array.isArray(item.installedGems)&&item.installedGems.length)?item.installedGems:(item.sockets||[]))){
-     const stone=socket.stoneType||socket.stone_type||{},level=socket.level||1;
-     result.attack+=(stone.attack_per_level||0)*level;result.defense+=(stone.defense_per_level||0)*level;
-     result.health+=(stone.health_per_level||0)*level;result.crit+=(stone.crit_per_level||0)*level;
-     result.spellPower+=(stone.spell_power_per_level||0)*level;result.fireDamage+=(stone.fire_damage_per_level||0)*level;
-     result.iceDamage+=(stone.ice_damage_per_level||0)*level;result.darkDamage+=(stone.dark_damage_per_level||0)*level;
-    }
-    if(item.enchant){
-     const weapon=item.slot==="weapon"||item.slot===0;
-     const labels=weapon?["+15% магической атаки","+15% физической атаки","+15% скорости атаки","+15% шанса крита"]:
-      ["+5% магического урона","+5% физического урона","+5% магической защиты","+5% физической защиты"];
-     const bonus=(balance.equipment.enchant_bonuses?.[weapon?"weapon":"armor"]||[])[labels.indexOf(item.enchant)]||{};
-     result.attack+=Math.round((item.stats?.attack||0)*((bonus.magic_attack||0)+(bonus.physical_attack||0)));
-     result.attackSpeed+=bonus.attack_speed||0;result.crit+=bonus.critical_chance||0;
-     result.critDamage+=bonus.critical_damage||0;result.fireDamage+=bonus.magic_damage||0;result.iceDamage+=bonus.physical_damage||0;
-     result.defense+=Math.round((item.stats?.defense||0)*((bonus.magic_defense||0)+(bonus.physical_defense||0)));
-    }
-    if(item.uniqueId){
-     const effects=item.uniqueEffects||item.effects||{};
-     result.uniqueSpecializationDamage+=Math.max(0,Number(effects.specializationDamage)||0);
-     result.uniqueSpecializationPower+=Math.max(0,Number(effects.specializationPower)||0);
-     result.uniqueDamageReduction+=Math.max(0,Number(effects.damageReduction)||0);
-    }
-    if(item.setId)result.setPieces[item.setId]=(result.setPieces[item.setId]||0)+1;
+  const equipmentSlotNames=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
+   function equipmentSlotKey(value){const slot=Number.isInteger(value)?equipmentSlotNames[value]:String(value||"").toLowerCase();return slot==="legs"?"boots":slot==="accessory"?"amulet":equipmentSlotNames.includes(slot)?slot:null;}
+   function equipmentTotals(character){
+    const result={attack:0,defense:0,health:0,crit:0,critDamage:0,damageBonus:0,healthPercent:0,spellPower:0,fireDamage:0,iceDamage:0,darkDamage:0,fireResist:0,iceResist:0,darkResist:0,physicalResist:0,attackSpeed:0,setPieces:{},itemLevelBonus:0,uniqueSpecializationDamage:0,uniqueSpecializationPower:0,uniqueDamageReduction:0};
+    for(const item of character.gear||[]){
+     if(!item||item.legacyEquipment)continue;
+     result.itemLevelBonus+=Math.min(balance.item_level.max,item.itemLevel||item.item_level||0)*balance.item_level.stat_bonus_per_level;
+     const refineMultiplier=1+Math.max(0,Number(item.refine)||0)*.05;
+     for(const key of ["attack","defense","health","crit","critDamage","damageBonus","healthPercent","spellPower","fireDamage","iceDamage","darkDamage","fireResist","iceResist","darkResist","physicalResist"]){const base=Number(item.stats?.[key])||0;result[key]+=((key==="attack"||key==="defense"||key==="health")?base*refineMultiplier:base);}
+     for(const socket of ((Array.isArray(item.installedGems)&&item.installedGems.length)?item.installedGems:(item.sockets||[]))){const stone=socket.stoneType||socket.stone_type||{},level=socket.level||1;result.attack+=(stone.attack_per_level||0)*level;result.defense+=(stone.defense_per_level||0)*level;result.health+=(stone.health_per_level||0)*level;result.crit+=(stone.crit_per_level||0)*level;result.spellPower+=(stone.spell_power_per_level||0)*level;result.fireDamage+=(stone.fire_damage_per_level||0)*level;result.iceDamage+=(stone.ice_damage_per_level||0)*level;result.darkDamage+=(stone.dark_damage_per_level||0)*level;}
+     if(item.enchant){const weapon=item.slot==="weapon"||item.slot===0,labels=weapon?["+15% магической атаки","+15% физической атаки","+15% скорости атаки","+15% шанса крита"]:["+5% магического урона","+5% физического урона","+5% магической защиты","+5% физической защиты"],bonus=(balance.equipment.enchant_bonuses?.[weapon?"weapon":"armor"]||[])[labels.indexOf(item.enchant)]||{};result.attack+=Math.round((item.stats?.attack||0)*((bonus.magic_attack||0)+(bonus.physical_attack||0)));result.attackSpeed+=bonus.attack_speed||0;result.crit+=bonus.critical_chance||0;result.critDamage+=bonus.critical_damage||0;result.fireDamage+=bonus.magic_damage||0;result.iceDamage+=bonus.physical_damage||0;result.defense+=Math.round((item.stats?.defense||0)*((bonus.magic_defense||0)+(bonus.physical_defense||0)));}
+     if(item.uniqueId){const effects=item.uniqueEffects||item.effects||{};result.uniqueSpecializationDamage+=Math.max(0,Number(effects.specializationDamage)||0);result.uniqueSpecializationPower+=Math.max(0,Number(effects.specializationPower)||0);result.uniqueDamageReduction+=Math.max(0,Number(effects.damageReduction)||0);}
+     if(item.setId)result.setPieces[item.setId]=(result.setPieces[item.setId]||0)+1;
+    }return result;
    }
-   return result;
-  }
-  function setBonusTotals(character){
-   const rarityRank={"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5};
-   const ownSetId=rarity=>character.classId+"."+character.branch+".set."+rarityKey(rarity);
-   const groups=new Map();
-   (character.gear||[]).forEach(item=>{
-    if(!item||!character.branch||!rarityRank[item.rarity]||item.setId!==ownSetId(item.rarity))return;
-    const group=groups.get(item.setId)||{count:0,rarity:item.rarity};group.count++;groups.set(item.setId,group);
-   });
-   const best=[...groups.values()].sort((a,b)=>b.count-a.count||rarityRank[b.rarity]-rarityRank[a.rarity])[0];
-   const tier=best&&best.count>=2?best.rarity:null;
-   const pieces=tier?best.count:0;
-   const total={damage:0,damageReduction:0,skillPower:0,specializationDamage:0,specializationPower:0,attack:0,health:0,defense:0,crit:0,attackSpeed:0,pieces,rarity:tier,branch:character.branch,bonuses:[]};
-   if(!tier)return total;
-   const branchId=character.branch,scale=Number(balance.equipment.set_rarity_scale?.[rarityKey(tier)])||1;
-   const attackBranches=["bleed","poison","execution","fire_dragon","greatsword","dual_swords","nature","exorcism"];
-   const defenseBranches=["wand_shield","sword_shield","ice_dragon","earth"];
-   const healthBranches=["healing","spirits"];
-   const critBranches=["rapier"];
-   const speedBranches=["water"];
-   const magicBranches=["black_dragon","darkness","dark_gods","buffs"];
-   const keyStat=attackBranches.includes(branchId)?"attack":defenseBranches.includes(branchId)?"defense":healthBranches.includes(branchId)?"health":critBranches.includes(branchId)?"crit":speedBranches.includes(branchId)?"attackSpeed":magicBranches.includes(branchId)?"skillPower":"attack";
-   const activeTier=pieces>=6?{pieces:6,value:.20}:pieces>=4?{pieces:4,value:.10}:pieces>=2?{pieces:2,value:.05}:null;
-   if(activeTier){
-    const value=activeTier.value*scale;
-    total[keyStat]=value;
-    if(keyStat==="attack"||keyStat==="skillPower")total.damage=value;
-    total.bonuses.push({pieces:activeTier.pieces,value,keyStat,rarity:tier,effect:activeTier.pieces===6?"Уникальный эффект специализации":null});
+   function setBonusTotals(character){
+    const rarityRank={"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5},rarityNames=["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"];
+    const items=(character.gear||[]).filter(item=>item&&!item.legacyEquipment&&item.type!=="cosmetic"&&(item.classId||item.class_id)===character.classId),bySlot=new Map();
+    for(const item of items){const slot=equipmentSlotKey(item.slot);if(slot&&!bySlot.has(slot))bySlot.set(slot,item);}
+    const pieces=bySlot.size,complete=equipmentSlotNames.every(slot=>bySlot.has(slot)),branch=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
+    const total={damage:0,damageReduction:0,skillPower:0,specializationDamage:0,specializationPower:0,attack:0,health:0,defense:0,crit:0,attackSpeed:0,pieces,requiredPieces:9,complete,rarity:null,classId:character.classId,branch,bonuses:[]};
+    if(!complete)return total;const weakest=Math.min(...equipmentSlotNames.map(slot=>rarityRank[bySlot.get(slot)?.rarity]||0)),tier=rarityNames[weakest-1];if(!tier)return total;
+    const config=balance.equipment.set_bonus_by_rarity?.[rarityKey(tier)];if(!config)return total;
+    total.rarity=tier;total.setId=character.classId+".set."+rarityKey(tier);
+    for(const [key,value] of Object.entries(config)){if(!(key in total))continue;total[key]=Math.max(0,Number(value)||0);total.bonuses.push({key,value:total[key],rarity:tier,label:({damage:"Урон",health:"Здоровье",defense:"Защита",skillPower:"Сила карт",crit:"Шанс критического удара",damageReduction:"Снижение входящего урона"})[key]||key});}
+    total.specialEffect="Полный комплект "+tier+" · редкость комплекта определяется самым слабым предметом";return total;
    }
-   const branchConfig=(classTable[character.classId]?.branches||[]).find(item=>item.id===branchId),configuredBonuses=branchConfig?.set?.bonuses||[];
-   for(const bonus of configuredBonuses){if(pieces<Number(bonus.pieces||0))continue;const value=Math.max(0,Number(bonus.value)||0)*scale;
-    if(bonus.effect==="specialization_damage")total.specializationDamage=Math.max(total.specializationDamage,value);
-    if(bonus.effect==="incoming_damage_reduction")total.damageReduction=Math.max(total.damageReduction,value);
-    if(bonus.effect==="specialization_power")total.specializationPower=Math.max(total.specializationPower,value);
-    total.bonuses.push({pieces:Number(bonus.pieces)||0,value,rarity:tier,effect:bonus.effect});
+   function equipmentCardBonusTotals(character){
+    const branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch,config=balance.equipment.branch_card_bonuses?.[character.classId]?.[branchId];
+    if(!config)return{branch:branchId||null,label:null,effect:null,amount:0,pieces:0,description:"Выбери специализацию, чтобы открыть бонусы карт."};
+    const rarityScale=balance.equipment.card_bonus_rarity_scale||{},items=(character.gear||[]).filter(item=>item&&!item.legacyEquipment&&(item.classId||item.class_id)===character.classId&&["Эпическая","Легендарная","Богоподобная"].includes(item.rarity));
+    const amount=Number(items.reduce((sum,item)=>sum+(Number(config.per_item)||0)*(Number(rarityScale[item.rarity])||0),0).toFixed(2));
+    return{branch:branchId,label:config.label||"Бонус карт",effect:config.effect||null,amount,pieces:items.length,description:config.description||""};
    }
-   if(pieces>=6)total.specialEffect="Полный комплект специализации ("+tier+"): активированы все бонусы сета";
-   total.setId=ownSetId(tier);
-   return total;
-  }
-    function getSetBonuses(characterId){return clone(setBonusTotals(getChar(characterId)));}
+   function equipmentCardBonusForCard(character,card){
+    const branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch;
+    if(!branchId||String(card?.branchId||card?.branch_id||"")!==String(branchId))return null;
+    if(card?.classId&&card.classId!=="common"&&card.classId!==character.classId)return null;
+    const bonus=equipmentCardBonusTotals(character);return bonus.amount>0&&bonus.effect?bonus:null;
+   }
+   function getSetBonuses(characterId){return clone(setBonusTotals(getChar(characterId)));}function getEquipmentCardBonuses(characterId){return clone(equipmentCardBonusTotals(getChar(characterId)));}function getEquipmentCardBonus(characterId,card){return clone(equipmentCardBonusForCard(getChar(characterId),card));}
   function talentBonusTotals(character){
    const result={attack:0,health:0,crit:0,defense:0,attackSpeed:0,cardDraw:0,skillPower:0};
    const values=balance.classes.talent_bonuses||{},branch=(classTable[character.classId].branches||[]).find(entry=>entry.id===character.branch);
@@ -424,7 +388,7 @@
    const base=curve?.length?interpolation(curve,character.level,"level","hp")/(balance.character_curves.base_divisor||1.5):
     stats.base_health+Math.max(0,character.level-1)*stats.health_per_level;
    const progression=character.progression||{},runeHealth=(progression.runewords||[]).reduce((value,word)=>value*(1+(word.health||0)),1),paragon=paragonBonusTotals(character);
-   const sets=setBonusTotals(character),branchKey=character.classId+"."+(character.branch||""),branchHp=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.max_hp_multiplier||1);return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+sets.health)*(1+paragon.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
+   const sets=setBonusTotals(character),branchKey=character.classId+"."+(character.branch||""),branchHp=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.max_hp_multiplier||1);return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+gear.healthPercent)*(1+sets.health)*(1+paragon.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
   }
   function getCombatStats(characterOrId){
    const character=typeof characterOrId==="string"?getChar(characterOrId):characterOrId;
@@ -440,8 +404,8 @@
    const earlyBonus=balance.combat.early_branch_bonuses||{},earlyTargets=earlyBonus.targets?.[character.classId]||[],bonusBranch=character.branch||character.simBranch,isEarlyBonusTarget=character.level<=Number(earlyBonus.max_level||0)&&(earlyTargets.includes(bonusBranch)||(!character.branch&&(earlyBonus.pre_branch_classes||[]).includes(character.classId)));
    const branchOverride=earlyBonus.branch_overrides?.[character.classId]?.[bonusBranch]||{},branchDamageBonus=isEarlyBonusTarget?Number(branchOverride.skill_damage_multiplier??earlyBonus.skill_damage_multiplier??1):1,basicAttackDamageMultiplier=isEarlyBonusTarget?Number(branchOverride.basic_attack_multiplier??earlyBonus.basic_attack_multiplier??1):1,branchKey=character.classId+"."+(character.branch||""),branchDamageMultiplier=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.damage_multiplier||1);
    return{attack,dps,defense,armor:defense,maxHp:maxHp(character),healingMultiplier:Number(branchStats.healing_multiplier||1),critChance,critMultiplier,
-    speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
-    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,fireDamage:gear.fireDamage,
+    speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+gear.damageBonus+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
+    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,weaponDamage:gear.attack,magicDamage:gear.spellPower,fireDamage:gear.fireDamage,
     iceDamage:gear.iceDamage,darkDamage:gear.darkDamage,resists:{fire:gear.fireResist,ice:gear.iceResist,dark:gear.darkResist,physical:gear.physicalResist},
     setPieces:clone(gear.setPieces),glow:getRefinementGlow(character),itemLevelBonus:gear.itemLevelBonus};
   }
@@ -459,7 +423,7 @@
     const rarityPower=rarity[rarityKey(item.rarity)]||rarity[item.rarity]||0;
     const itemLevelPower=Math.min(balance.item_level.max,item.itemLevel||item.item_level||0)*weight;
     const stats=item.stats||{};
-    const itemStatPower=Math.max(1,Math.round((stats.attack||0)*.25+(stats.defense||0)*.35+(stats.health||0)*.015+(stats.crit||0)*75+(stats.critDamage||0)*30+(stats.spellPower||0)*.2));
+    const itemStatPower=Math.max(1,Math.round((stats.attack||0)*.25+(stats.defense||0)*.35+(stats.health||0)*.015+(stats.crit||0)*75+(stats.damageBonus||0)*1000+(stats.healthPercent||0)*100+(stats.critDamage||0)*30+(stats.spellPower||0)*.2));
     return sum+rarityPower+itemLevelPower+itemStatPower;
    },0);
    const talents=talentBonusTotals(character),paragon=paragonBonusTotals(character);
@@ -495,13 +459,13 @@
     id:id(),name:nickname,classId,level:1,xp:0,talentPoints:0,branch:null,talents:{},skillUpgrades:{},unlockedSkills:(classData.base_skills||[]).filter(skill=>skill.type==="active"&&skill.unlock_level<=1).map(skill=>skill.id),activeSkillId:(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1)?.id||null,skillLoadout:(()=>{const first=(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1);return first?[first.id]:[];})(),deck:[],hand:[],discard:[],energy:3,currentEnergy:3,cardDeckVersion:0,combo:0,rage:0,charges:0,faith:0,element:"fire",magicCharge:0,totem:0,resource:0,resourceMax:resourceConfig.max_resource_by_class?.[classId]||classTable[classId].resource_max||100,legacyBonus:legacyEligible?0.5:0,legacyBonusUntil:legacyEligible?50:0,legacyGranted:legacyEligible,
     silver:balance.account.starter_pack.silver??balance.economy.starting_silver,
     bag:[{id:id(),type:"healing_potion",quantity:balance.economy.starting_potions??balance.account.starter_pack.healing_potions??3}],
-    gear:Array(9).fill(null),relics:[],heroic:false,buffs:{},potionCapacityBonus:0,daily:null,difficulty:balance.difficulty.default,
+    gear:Array(9).fill(null),equipmentSystemVersion:2,equipmentGuaranteedAtStage:{},relics:[],heroic:false,buffs:{},potionCapacityBonus:0,daily:null,difficulty:balance.difficulty.default,
     potionBelt:Array(balance.healing.potion_belt_slots).fill(null),dailyChest:{lastOpenedAt:0},achievements:[],loreRead:[],tutorial:{completed:false,step:0,rewardClaimed:false},
     progress:{highestEver:0,currentStage:1,checkpoints:[]},
     run:{active:false,id:null,experience:0,foundItemIds:[],stage:null,playerHp:0,snapshot:null,pendingRelicChoices:null,campStopsUsed:[],checkpointHeals:0,healingPenaltyFrom:0,healingPenaltyUntil:0,lastPotionStage:null,speed2:false,lives:mode.lives,buffs:{}},
     paragon:{level:0,xp:0,stats:{}},pity:{legendaryMisses:0,godlikeMisses:0},stats:{kills:0,elapsedMs:0,completionMs:0,pvpWins:0}
    };
-   if(legacyEligible)character.gear=["weapon","chest","head","legs","hands","accessory"].map((slot,i)=>({id:"legacy-"+character.id+"-"+slot,name:"Наследие · "+slot,slot,itemLevel:50,rarity:"Эпическая",stats:{attack:i===0?18:4,defense:i===0?2:8,health:18},refine:0,sockets:[],socketsAvailable:0,bossLoot:false}));
+   
    character.run.playerHp=maxHp(character);
    state.characters.push(character);state.activeCharacterId=character.id;
    if(starter){
@@ -845,109 +809,71 @@
    return amount*(stage<=15?(balance.xp_curve.early_mob_xp_multiplier||1):1);
   }
   function equipmentCardId(item){
-   const slot=Number.isInteger(item?.slot)?(["weapon","chest","head","legs","hands","accessory"][item.slot]||""):String(item?.slot||"");
+   const slot=Number.isInteger(item?.slot)?(["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"][item.slot]||""):String(item?.slot||"");
    const label=[item?.name,item?.weaponType,item?.armorType,item?.typeName].filter(Boolean).join(" ").toLowerCase();
    if(slot==="weapon")return item?.weaponType==="staff"||/посох|жезл|staff|wand/.test(label)||Number(item?.stats?.spellPower)>0?"gear_staff_bolt":"gear_sword_cleave";
-   if(["chest","head","legs","hands"].includes(slot))return item?.armorType==="mantle"||/мантия|robe|mantle|одеяни/.test(label)?"gear_evasion":"gear_iron_wall";
+   if(["chest","head","legs","boots","hands"].includes(slot))return item?.armorType==="mantle"||/мантия|robe|mantle|одеяни/.test(label)?"gear_evasion":"gear_iron_wall";
    if(["amulet","accessory","ring","belt"].includes(slot))return "gear_power_surge";
    if(slot==="offhand")return item?.offhandType==="weapon"?"gear_sword_cleave":"gear_iron_wall";
    return null;
   }
-  function pickDropTarget(character){
-   const dist=balance.drop_tables.class_branch_distribution||{same_branch:1,same_class_other_branch:0,other_class:0};
-   const own={classId:character.classId,branch:character.branch};
-   const roll=random();
-   if(roll<dist.same_branch)return own;
-   if(roll<dist.same_branch+dist.same_class_other_branch){
-    const others=(classTable[character.classId]?.branches||[]).filter(entry=>entry.id!==character.branch);
-    if(others.length)return{classId:character.classId,branch:others[Math.floor(random()*others.length)].id};
-    return own;
+  function pickDropTarget(character){return{classId:character.classId,branch:typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null};}
+   function equipmentOwnedItems(character){return[...(character.bag||[]),...(character.gear||[]).filter(Boolean)].filter(item=>item&&item.type==="equipment"&&!item.legacyEquipment&&(item.classId||item.class_id)===character.classId);}
+   function missingEquipmentSlots(character,rarity){const owned=new Set(equipmentOwnedItems(character).filter(item=>item.rarity===rarity).map(item=>equipmentSlotKey(item.slot)).filter(Boolean));return equipmentSlotNames.filter(slot=>!owned.has(slot));}
+   function createDrop(character,rarity,options){
+    options=options||{};const target=options.target||pickDropTarget(character),itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1),slots=missingEquipmentSlots(character,rarity);
+    const slot=options.slot&&slots.includes(equipmentSlotKey(options.slot))?equipmentSlotKey(options.slot):slots[Math.floor(random()*slots.length)];if(!slot)return null;
+    const rarityScale={"Обычная":1,"Редкая":1.4,"Эпическая":1.9,"Легендарная":2.6,"Богоподобная":3.4}[rarity]||1,physicalWeapon=(8+itemLevel*.3)*rarityScale,magicWeapon=(10+itemLevel*.28)*rarityScale;
+    const slotNames={weapon:"Оружие",chest:"Броня",head:"Шлем",boots:"Ботинки",legs:"Ботинки",hands:"Перчатки",amulet:"Ожерелье",offhand:"Вторая рука",ring:"Кольцо",belt:"Пояс",accessory:"Ожерелье"},rarityNames={"Обычная":"Обычный","Редкая":"Редкий","Эпическая":"Эпический","Легендарная":"Легендарный","Богоподобная":"Богоподобный"};
+    const className=classTable[target.classId]?.name||target.classId,branch=(classTable[target.classId]?.branches||[]).find(entry=>entry.id===target.branch),branchName=branch?.name||"Путь героя";
+    const magic=["bishop","elemental","shaman"].includes(target.classId)||["fire_dragon","ice_dragon","black_dragon","wand_shield"].includes(target.branch);
+    const twoHanded=slot==="weapon"&&target.classId==="destroyer"&&target.branch==="greatsword",offhandType=slot==="offhand"?((target.branch==="dual_swords"||target.branch==="fists")?"weapon":(["sword_shield","wand_shield","ice_dragon"].includes(target.branch)?"shield":"focus")):null;
+    const armorWeights={chest:{hp:1.55,def:1.35},head:{hp:1,def:1},hands:{hp:.8,def:.85},boots:{hp:1.05,def:1},belt:{hp:1.2,def:.9},offhand:{hp:.72,def:.78}},armor=armorWeights[slot],stats={};
+    if(slot==="weapon"||(slot==="offhand"&&offhandType==="weapon"))stats[magic?"spellPower":"attack"]=Math.max(1,Math.round((magic?magicWeapon:physicalWeapon)*(slot==="offhand"?.48:1)));
+    else if(armor){stats.health=Math.max(1,Math.round((12+itemLevel*.75)*rarityScale*armor.hp));stats.defense=Math.max(1,Math.round((2+itemLevel*.12)*rarityScale*armor.def));}
+    else if(slot==="ring"){stats.critDamage={"Обычная":.025,"Редкая":.035,"Эпическая":.05,"Легендарная":.07,"Богоподобная":.09}[rarity]||.025;stats.damageBonus={"Обычная":.02,"Редкая":.03,"Эпическая":.045,"Легендарная":.06,"Богоподобная":.08}[rarity]||.02;}
+    else if(slot==="amulet"){stats.crit={"Обычная":.01,"Редкая":.015,"Эпическая":.02,"Легендарная":.025,"Богоподобная":.035}[rarity]||.01;stats.healthPercent={"Обычная":.025,"Редкая":.035,"Эпическая":.05,"Легендарная":.07,"Богоподобная":.09}[rarity]||.025;}
+    const setId=target.classId+".set."+rarityKey(rarity);
+    const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+className+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,equipmentSet:true,equipmentVersion:2,twoHanded,offhandType,itemLevel,slot,
+     weaponType:slot==="weapon"?(options.weaponType||(magic?"staff":"sword")):undefined,armorType:["chest","head","hands","boots"].includes(slot)?(options.armorType||(["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy")):undefined,
+     stats:{...stats,...(options.stats||{})},uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run?.id||null};
+    item.cardId=item.cardId||equipmentCardId(item);character.bag=character.bag||[];character.bag.push(item);character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
    }
-   const classIds=Object.keys(classTable).filter(id=>id!==character.classId);
-   if(!classIds.length)return own;
-   const classId=classIds[Math.floor(random()*classIds.length)];
-   const branches=classTable[classId]?.branches||[];
-   if(!branches.length)return own;
-   return{classId,branch:branches[Math.floor(random()*branches.length)].id};
-  }
-  function createDrop(character,rarity,options){
-    options=options||{};
-    const target=options.target||{classId:character.classId,branch:character.branch};
-    const itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1);
-    const slots=["weapon","chest","head","legs","hands","amulet","offhand","ring","belt"],slot=options.slot||slots[Math.floor(random()*slots.length)];
-    const rarityScale={"Обычная":1,"Редкая":1.35,"Эпическая":1.8,"Легендарная":2.4,"Богоподобная":3.2}[rarity]||1;
-    const scale=(2+itemLevel*.65)*rarityScale;
-    const statProfiles={
-     weapon:{attack:Math.max(1,Math.round(scale*1.8)),crit:rarityScale>=1.8?.01:0},
-     chest:{defense:Math.max(1,Math.round(scale*1.1)),health:Math.max(5,Math.round(scale*6))},
-     head:{defense:Math.max(1,Math.round(scale*.8)),health:Math.max(3,Math.round(scale*2.5))},
-     legs:{defense:Math.max(1,Math.round(scale*.65)),health:Math.max(4,Math.round(scale*3.2))},
-     hands:{attack:Math.max(1,Math.round(scale*.55)),defense:Math.max(1,Math.round(scale*.3)),crit:rarityScale>=1.8?.008:0},
-     amulet:{health:Math.max(2,Math.round(scale*1.5)),spellPower:Math.max(1,Math.round(scale*.8)),crit:Math.min(.08,.005*rarityScale)},
-     offhand:{defense:Math.max(1,Math.round(scale*.8)),health:Math.max(4,Math.round(scale*2.2))},
-     ring:{attack:Math.max(1,Math.round(scale*.65)),crit:Math.min(.1,.006*rarityScale),critDamage:Math.max(0,scale*.012)},
-     belt:{health:Math.max(5,Math.round(scale*3)),defense:Math.max(1,Math.round(scale*.45))},
-     accessory:{attack:Math.max(1,Math.round(scale*.8)),health:Math.max(2,Math.round(scale*1.5)),crit:Math.min(.08,.005*rarityScale),spellPower:Math.max(0,Math.round(scale*.45))}
-    };
-    const slotNames={weapon:"Оружие",chest:"Нагрудник",head:"Шлем",legs:"Поножи",hands:"Перчатки",amulet:"Амулет",offhand:"Вторая рука",ring:"Кольцо",belt:"Пояс",accessory:"Амулет"};
-    const rarityNames={"Обычная":"Обычный","Редкая":"Редкий","Эпическая":"Эпический","Легендарная":"Легендарный","Богоподобная":"Богоподобный"};
-    const branch=(classTable[target.classId]?.branches||[]).find(entry=>entry.id===target.branch);
-    const branchName=branch?.set?.name||branch?.theme||branch?.name||"Специализация";
-    const stats={...(options.stats||statProfiles[slot]||statProfiles.accessory)};
-    const setId=target.branch?target.classId+"."+target.branch+".set."+rarityKey(rarity):null;
-    const defaultWeaponType=["bishop","elemental","shaman"].includes(target.classId)?"staff":"sword";
-    const defaultArmorType=["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy";
-    const twoHanded=slot==="weapon"&&target.classId==="destroyer"&&target.branch==="greatsword";
-    const offhandType=slot==="offhand"?((target.branch==="dual_swords"||target.branch==="fists")?"weapon":(["sword_shield","wand_shield","ice_dragon"].includes(target.branch)?"shield":"focus")):null;
-    const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+branchName+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,uniqueId:options.uniqueId||null,unique:!!options.uniqueId,twoHanded,offhandType,
-     itemLevel,slot,weaponType:slot==="weapon"?(options.weaponType||defaultWeaponType):undefined,armorType:["chest","head","legs","hands"].includes(slot)?(options.armorType||defaultArmorType):undefined,
-     stats,uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run.id};
-    item.cardId=item.cardId||equipmentCardId(item);
-    const prefs=state.account.settings||{},threshold=Number(prefs.autoSalvageBelow||0),auto=!!prefs.autoSalvage&&["Обычная","Редкая"].includes(rarity)&&itemLevel<threshold&&!item.bossLoot;
-    if(auto){const quantity=balance.materials.salvage[rarity]||0,stack=character.bag.find(x=>x.type==="craft_material");if(stack)stack.quantity=(stack.quantity||0)+quantity;else character.bag.push({id:id(),type:"craft_material",quantity});character.stats.items_salvaged=(character.stats.items_salvaged||0)+1;item.autoSalvaged=true;item.type="auto_salvage";item.quantity=quantity;item.name="Авто-разбор · "+rarity;recordWeeklyProgress(character,"items_salvaged",1);}else character.bag.push(item);
-    character.run.foundItemIds.push(item.id);character.stats.items_found=(character.stats.items_found||0)+1;
-    if(item.uniqueId)character.stats.unique_items=(character.stats.unique_items||0)+1;
-    return item;
+   function rollLoot(character,enemy,stage,firstClear,automatic){
+     if(automatic||!character?.classId)return[];
+     const rules=balance.equipment.drop_rules||{},dropBuff=activeBuff(character,"drop");
+     const dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02)*runModifiers(character).reduce((v,m)=>v*(enemy?.type==="elite"?(m.elite_loot_multiplier||1):m.normal_loot_multiplier||1),1);
+     const floor=Math.max(1,Math.floor(Number(stage)||1)),kind=["normal","elite","boss"].includes(enemy?.type)?enemy.type:"normal";
+     character.equipmentGuaranteedAtStage=character.equipmentGuaranteedAtStage&&typeof character.equipmentGuaranteedAtStage==="object"?character.equipmentGuaranteedAtStage:{};
+     const order=["godlike","legendary","epic","rare","common"];let chosen=null,guaranteed=false;
+     if(firstClear){
+      for(const key of order){
+       const rule=rules[key],scheduled=rule?.guaranteed_stages||[],catchUpFloor=scheduled.length?scheduled[scheduled.length-1]:Infinity;
+       if(!rule||rule.endless_only||floor<Number(rule.min_stage)||floor>Number(rule.max_stage)||!(scheduled.includes(floor)||floor>=catchUpFloor))continue;
+       if(Number(character.equipmentGuaranteedAtStage[key])===floor||!missingEquipmentSlots(character,rule.rarity).length)continue;
+       chosen=key;guaranteed=true;break;
+      }
+     }
+     if(!chosen){
+      for(const key of order){
+       const rule=rules[key];if(!rule||rule.endless_only||floor<Number(rule.min_stage)||floor>Number(rule.max_stage)||!missingEquipmentSlots(character,rule.rarity).length)continue;
+       const chance=Math.max(0,Number(rule.chance?.[kind])||0);
+       if(chance>0&&random()<Math.min(1,chance*dropMultiplier)){chosen=key;break;}
+      }
+     }
+     if(!chosen)return[];
+     const rule=rules[chosen],missing=missingEquipmentSlots(character,rule.rarity),slot=missing[Math.floor(random()*missing.length)];
+     const item=createDrop(character,rule.rarity,{bossLoot:kind==="boss",itemLevel:floor,slot,target:pickDropTarget(character)});
+     if(item&&firstClear&&guaranteed)character.equipmentGuaranteedAtStage[chosen]=floor;
+     return item?[item]:[];
+    }
+    function rollEndlessEquipmentDrop(characterId,floor,enemyType){
+    const character=getChar(characterId),rule=balance.equipment.drop_rules?.godlike,stage=Math.floor(Number(floor)||0),kind=["normal","elite","boss"].includes(enemyType)?enemyType:"normal";
+    if(!rule||stage<Number(rule.min_stage)||!rule.endless_only)return null;const missing=missingEquipmentSlots(character,rule.rarity);if(!missing.length)return null;
+    const chance=Math.max(0,Number(rule.chance?.[kind])||0);if(random()>=chance)return null;
+    const slot=missing[Math.floor(random()*missing.length)],item=createDrop(character,rule.rarity,{bossLoot:true,itemLevel:stage,slot,target:pickDropTarget(character)});return item?clone(item):null;
    }
-  function rollLoot(character,enemy,stage,firstClear,automatic){
-   if(automatic||character.level<10||!character.branch)return[];
-   const drops=balance.drop_tables,items=[],buff=activeBuff(character,"drop"),dropMultiplier=(buff?buff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02)*runModifiers(character).reduce((v,m)=>v*(enemy.type==="elite"?(m.elite_loot_multiplier||1):enemy.type==="normal"?(m.normal_loot_multiplier||1):1),1);
-   const dropTarget=()=>pickDropTarget(character);
-   const uniqueBossDrop=rarity=>{
-    const configured=classTable[character.classId].unique_items||[];
-    const owned=new Set([...(character.bag||[]),...(character.gear||[]).filter(Boolean)].map(item=>item.uniqueId).filter(Boolean));
-    const available=configured.filter(item=>!owned.has(item.id));
-    if(!available.length)return createDrop(character,rarity,{bossLoot:true,itemLevel:stage});
-    const item=available[Math.floor(random()*available.length)];
-    return createDrop(character,rarity,{bossLoot:true,uniqueId:item.id,name:item.name,slot:item.slot,stats:item.stats,effects:item.effects,itemLevel:stage});
-   };
-   if(enemy.type==="boss"){
-    if(firstClear&&drops.guaranteed_epic_first_clear_boss)items.push(createDrop(character,"Эпическая",{bossLoot:true,itemLevel:stage,slot:"weapon",target:dropTarget()}));
-    const guaranteedFrom=drops.guaranteed_boss_rare_epic_from_stage??3;
-    if(stage>=guaranteedFrom&&!items.some(item=>["Редкая","Эпическая"].includes(item.rarity))){
-     const guaranteedRarity=random()<0.5?"Редкая":"Эпическая";
-     items.push(createDrop(character,guaranteedRarity,{bossLoot:true,itemLevel:stage,target:dropTarget()}));
-    }
-    if(character.heroic){
-     const guaranteed=character.pity.godlikeMisses>=drops.boss_pity_misses;
-     if(guaranteed||random()<Math.min(1,drops.heroic_godlike_chance*dropMultiplier)){items.push(uniqueBossDrop("Богоподобная"));character.pity.godlikeMisses=0;}
-     else character.pity.godlikeMisses++;
-    }else{
-     const guaranteed=character.pity.legendaryMisses>=drops.boss_pity_misses;
-     if(guaranteed||random()<Math.min(1,drops.boss_legendary_chance*dropMultiplier)){items.push(uniqueBossDrop("Легендарная"));character.pity.legendaryMisses=0;}
-     else character.pity.legendaryMisses++;
-    }
-   }else if(enemy.type==="elite"){
-    if(random()<Math.min(1,drops.elite_epic_chance*dropMultiplier)){
-     const slot=["weapon","chest","head","accessory"][Math.floor(random()*4)];
-     items.push(createDrop(character,"Эпическая",{slot,itemLevel:stage,target:dropTarget()}));
-    }
-   }else if(random()<Math.min(1,drops.normal_item_chance*dropMultiplier)){
-    items.push(createDrop(character,random()<drops.normal_rare_weight?"Редкая":"Обычная",{itemLevel:stage,target:dropTarget()}));
-   }
-   return items;
-  }
-  function finishEnemy(characterId,flags){
+   function finishEnemy(characterId,flags){
    flags=flags||{};
    const character=getChar(characterId),stageData=character.run?.stage;
    if(!stageData||!Array.isArray(stageData.mobs))throw new Error("Нет активного этапа для завершения");
@@ -1665,7 +1591,7 @@
    if(item.kind==="account_relic"){state.account.relics=state.account.relics||[];state.account.relics.push(item.id);return{item:clone(item),account:true,points:state.account.pvpPoints};}
    if(item.kind==="character_item"){
     if(item.classId!==character.classId)throw new Error("Этот эпический предмет предназначен для другого класса");
-    const created=createDrop(character,item.rarity,{name:item.name,slot:"weapon",itemLevel:item.itemLevel,stats:{attack:Math.round(getCombatStats(character).attack*.15),defense:Math.round(getCombatStats(character).defense*.1),health:Math.round(maxHp(character)*.1)}});
+    const created=createDrop(character,item.rarity,{name:item.name,slot:"weapon",itemLevel:item.itemLevel});
     state.account.classEpics=state.account.classEpics||[];state.account.classEpics.push(character.classId);
     return{item:created,account:false,points:state.account.pvpPoints};
    }
@@ -1785,14 +1711,14 @@
   }
   function equipmentSlotIndex(item){
    if(Number.isInteger(item?.slot))return Math.max(0,Math.min(8,item.slot));
-   return ({weapon:0,chest:1,head:2,legs:3,hands:4,accessory:5,amulet:5,offhand:6,ring:7,belt:8})[item?.slot]??-1;
+   return ({weapon:0,chest:1,head:2,legs:3,boots:3,hands:4,accessory:5,amulet:5,offhand:6,ring:7,belt:8})[item?.slot]??-1;
   }
   function equipmentScore(item){
-   const s=item?.stats||{};return (s.attack||0)+(s.defense||0)*1.5+(s.health||0)*.08+(s.crit||0)*100+(s.critDamage||0)*30+(s.spellPower||0)*1.1+(s.fireDamage||0)+(s.iceDamage||0)+(s.darkDamage||0)+((s.fireResist||0)+(s.iceResist||0)+(s.darkResist||0)+(s.physicalResist||0))*.5;
+   const s=item?.stats||{};return (s.attack||0)+(s.defense||0)*1.5+(s.health||0)*.08+(s.crit||0)*100+(s.critDamage||0)*30+(s.damageBonus||0)*500+(s.healthPercent||0)*100+(s.spellPower||0)*1.1+(s.fireDamage||0)+(s.iceDamage||0)+(s.darkDamage||0)+((s.fireResist||0)+(s.iceResist||0)+(s.darkResist||0)+(s.physicalResist||0))*.5;
   }
   function equipItem(characterId,itemId){
    const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
-   if(!item||!item.stats||!item.rarity)throw new Error("Этот предмет нельзя надеть");
+   if(!item||!item.stats||!item.rarity)throw new Error("Этот предмет нельзя надеть");if(item.legacyEquipment)throw new Error("Старое снаряжение выведено из игры");if(item.classId&&item.classId!==character.classId)throw new Error("Этот предмет предназначен для другого класса");
    const slot=equipmentSlotIndex(item);if(slot<0)throw new Error("Неизвестный слот экипировки");
    if(slot===6&&character.gear[0]?.twoHanded)throw new Error("Двуручное оружие занимает вторую руку");
    item.cardId=item.cardId||equipmentCardId(item);
@@ -1802,10 +1728,10 @@
   }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
-   const character=getChar(characterId),branch=typeof character.branch==="object"?character.branch?.id:character.branch;
-   const isGear=item=>{const itemBranch=typeof item?.branch==="object"?(item.branch?.id||item.branch?.branchId):(item?.branch||item?.branchId),itemClass=item?.classId||item?.class_id;return !!(item&&item.stats&&item.rarity&&equipmentSlotIndex(item)>=0&&(!itemBranch||itemBranch===branch)&&(!itemClass||itemClass===character.classId));};
-   if(character.level<10||!branch)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
-   const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(isGear)],chosen=new Map();
+    const character=getChar(characterId);
+    const isGear=item=>{const itemClass=item?.classId||item?.class_id;return !!(item&&item.stats&&item.rarity&&!item.legacyEquipment&&equipmentSlotIndex(item)>=0&&(!itemClass||itemClass===character.classId));};
+    if(character.level<10)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
+    const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(isGear)],chosen=new Map();
    for(let slot=0;slot<9;slot++){
     const options=candidates.filter(item=>equipmentSlotIndex(item)===slot).sort((a,b)=>
      equipmentScore(b)-equipmentScore(a)||equipmentRarityScore(b)-equipmentRarityScore(a)||
@@ -1884,7 +1810,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,
-   rollLoot,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
@@ -1899,7 +1825,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=1");
+   const response=await fetch("./configs/balance/bundle.json?v=2");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");
@@ -1907,7 +1833,7 @@ if(typeof window!=="undefined"){
   }catch(bundleError){
    console.warn("[Towerbound] bundled balance unavailable; using individual files",bundleError);
    const loaded=await Promise.all(names.map(async name=>{
-    const response=await fetch("./configs/balance/"+name+".json?v=12");
+    const response=await fetch("./configs/balance/"+name+".json?v=13");
     if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
     return[name,await response.json()];
    }));
