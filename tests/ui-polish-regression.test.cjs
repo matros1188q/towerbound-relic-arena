@@ -49,7 +49,7 @@ const resetDeckFlow=deckUi.slice(deckUi.indexOf("function resetTowerFloors()"),d
 assert.ok(!resetDeckFlow.includes("showStarterDeckModal()"),"resetting floors no longer opens the legacy starter deck modal");
 assert.ok(deckUi.includes("equipped:null"),"new deck libraries start without silently choosing a combat deck");
 assert.ok(deckUi.includes("function validateCardDeck(c,deck)"),"combat deck selection validates the full deck before it can be equipped");
-assert.ok(deckUi.includes('data-deck-equip="'+esc(deck.id)+'"'),"the deck builder exposes an explicit choose-for-run action");
+assert.ok(deckUi.includes("data-deck-equip=\"'+esc(deck.id)+'\""),"the deck builder exposes an explicit choose-for-run action");
 assert.ok(deckUi.includes("d.equipped=chosen.id;d.active=chosen.id"),"the chosen combat loadout is stored separately from draft navigation");
 assert.ok(deckUi.includes("return selected.valid?selected.deck.cards.slice():null"),"combat deck generation reads the explicitly equipped loadout");
 assert.ok(deckUi.includes("c.deck=selected.deck.cards.map(createCardInstance)"),"starting a new run copies the exact chosen card list into the battle deck");

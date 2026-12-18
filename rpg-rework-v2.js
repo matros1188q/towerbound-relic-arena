@@ -1449,13 +1449,22 @@
    return result;
   }
     function mergeStones(characterId,stoneType,level){
-   const character=getChar(characterId),count=balance.equipment.stone_merge_count;
-   if(level>=balance.equipment.stone_max_level)throw new Error("Достигнут максимальный уровень камня усиления");
-   const stones=character.bag.filter(item=>item.type==="enhancement_stone"&&item.level===level&&JSON.stringify(item.stoneType)===JSON.stringify(stoneType));
-   if(stones.length<count)throw new Error("Недостаточно подходящих камней усиления");
-   const remove=new Set(stones.slice(0,count).map(item=>item.id));
-   character.bag=character.bag.filter(item=>!remove.has(item.id));
-   const result={id:id(),type:"enhancement_stone",stoneType,level:level+1};
+   const character=getChar(characterId),count=balance.equipment.stone_merge_count,targetLevel=Number(level)||1;
+   if(targetLevel>=balance.equipment.stone_max_level)throw new Error("Достигнут максимальный уровень камня усиления");
+   const keyOf=value=>{if(value==null)return "";if(typeof value!=="object")return String(value);return String(value.id||[value.class_id||value.classId||"",value.branch_id||value.branchId||"",value.slot||""].join("|"));};
+   const typeKey=keyOf(stoneType);
+   const stones=character.bag.filter(item=>item.type==="enhancement_stone"&&(Number(item.level)||1)===targetLevel&&keyOf(item.stoneType)===typeKey);
+   const total=stones.reduce((sum,item)=>sum+Math.max(1,Number(item.quantity)||1),0);
+   if(total<count)throw new Error("Недостаточно подходящих камней усиления");
+   let remaining=count;
+   for(const stone of stones){
+    if(remaining<=0)break;
+    const quantity=Math.max(1,Number(stone.quantity)||1),used=Math.min(remaining,quantity);
+    remaining-=used;
+    if(used>=quantity)character.bag=character.bag.filter(item=>item!==stone);
+    else stone.quantity=quantity-used;
+   }
+   const result={id:id(),type:"enhancement_stone",stoneType:clone(stones[0].stoneType||stoneType),level:targetLevel+1};
    character.bag.push(result);return clone(result);
   }
   function craftStone(characterId,stoneType){
