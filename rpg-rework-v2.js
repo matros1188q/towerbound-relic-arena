@@ -858,7 +858,7 @@
      return clone(equipmentPresetsFor(character).map(preset=>({...preset,ready:Array.from({length:9},(_,index)=>!preset.slots?.[index]||items.some(item=>String(item?.id)===String(preset.slots[index])))})));
     }
     function saveEquipmentPreset(characterId,name){
-     const character=getChar(characterId),label=String(name||"").trim().replace(/\\s+/g," ");
+     const character=getChar(characterId),label=String(name||"").trim().replace(/\s+/g," ");
      if(character.level<10)throw new Error("Наборы экипировки открываются после 10 уровня");
      if(label.length<2||label.length>22)throw new Error("Название набора должно содержать от 2 до 22 символов");
      const presets=equipmentPresetsFor(character),branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
