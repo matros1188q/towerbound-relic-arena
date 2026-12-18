@@ -20,7 +20,7 @@ assert.ok(O.progress(swift,{round:3}).includes('3/6'));
 const choices=O.objectiveChoices([{id:'silver',amount:200},{id:'card'},{id:'relic'}]);
 assert.deepEqual(choices.map(item=>item.id),['silver','card']);assert.equal(choices[0].amount,100);
 // UI wiring
-for(const needle of ['loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle"','resolveBattleObjective(c,completedBossStage)','"objective","objectiveStats","path"','battle.objectiveStats.potionUsed=true'])assert.ok(ui.includes(needle),'UI wiring: '+needle);
+for(const needle of ['loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle"','resolveBattleObjective(c,completedBossStage)','"objective","objectiveStats","prisonerRescue","path"','battle.objectiveStats.potionUsed=true'])assert.ok(ui.includes(needle),'UI wiring: '+needle);
 assert.ok(html.includes('combat-objectives.js')&&sw.includes('combat-objectives.js'));
 assert.ok(html.indexOf('combat-objectives.js')<html.indexOf('<script src="./rpg-rework-ui.js'));
 const rescue={id:'rescue',limit:5};assert.ok(!O.failed(rescue,{round:5})&&O.failed(rescue,{round:6}));assert.match(O.progress(rescue,{round:2}),/освободить/);
