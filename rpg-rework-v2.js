@@ -13,11 +13,12 @@
   const random=options.random||(typeof window!=="undefined"&&window.TowerboundDailyRandom)||Math.random;
   const now=options.now||Date.now;
   const state=options.state||{account:{diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[]},bank:{silver:0,transfers:{}},characters:[],activeCharacterId:null};
-  state.account={diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[],unlockedCards:[],xp:0,pvpPoints:0,ghosts:[],pvpDaily:null,starterPackClaimed:false,...(state.account||{})};
+  state.account={diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[],unlockedCards:[],xp:0,pvpPoints:0,ghosts:[],pvpDaily:null,starterPackClaimed:false,equipmentCollection:{},...(state.account||{})};state.account.equipmentCollection=state.account.equipmentCollection&&typeof state.account.equipmentCollection==="object"&&!Array.isArray(state.account.equipmentCollection)?state.account.equipmentCollection:{};
   state.account.unlockedCards=Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[];
   state.bank=state.bank||{silver:0,transfers:{}};
   state.characters=state.characters||[];
   state.characters.forEach(character=>{const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);recalcParagon(character);});
+  state.characters.forEach(character=>{for(const item of [...(character.bag||[]),...(character.gear||[]).filter(Boolean)])if(item&&item.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(character,item);});
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
@@ -820,7 +821,84 @@
   function pickDropTarget(character){return{classId:character.classId,branch:typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null};}
    function equipmentOwnedItems(character){return[...(character.bag||[]),...(character.gear||[]).filter(Boolean)].filter(item=>item&&item.type==="equipment"&&!item.legacyEquipment&&(item.classId||item.class_id)===character.classId);}
    function missingEquipmentSlots(character,rarity){const owned=new Set(equipmentOwnedItems(character).filter(item=>item.rarity===rarity).map(item=>equipmentSlotKey(item.slot)).filter(Boolean));return equipmentSlotNames.filter(slot=>!owned.has(slot));}
-   function createDrop(character,rarity,options){
+
+    function recordEquipmentCollection(character,item){
+     if(!character||!item||item.type!=="equipment"||!item.rarity)return false;
+     const classId=String(item.classId||item.class_id||character.classId||""),slot=equipmentSlotKey(item.slot);
+     if(!classId||!classTable[classId]||!slot)return false;
+     const key=[classId,item.rarity,slot].join("|"),collection=state.account.equipmentCollection||(state.account.equipmentCollection={});
+     const entry=collection[key]||(collection[key]={key,classId,rarity:item.rarity,slot,firstFoundAt:now(),name:String(item.name||""),variants:[]});
+     const variant=slot==="offhand"?String(item.offhandType||"standard"):slot==="weapon"?String(item.weaponType||"standard"):"standard";
+     if(!Array.isArray(entry.variants))entry.variants=[];
+     if(!entry.variants.includes(variant))entry.variants.push(variant);
+     if(!entry.name&&item.name)entry.name=String(item.name);
+     entry.lastFoundAt=now();
+     return true;
+    }
+    function equipmentCollectionSnapshot(characterId){
+     const character=getChar(characterId),entries=state.account.equipmentCollection||{},rarities=["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"],classes={};
+     let collected=0;
+     for(const classId of Object.keys(classTable)){
+      const slots={};
+      for(const rarity of rarities){
+       const found=[];
+       for(const slot of equipmentSlotNames){const key=[classId,rarity,slot].join("|");if(entries[key]){found.push(slot);collected++;}}
+       slots[rarity]={collected:found.length,total:equipmentSlotNames.length,found};
+      }
+      classes[classId]={name:classTable[classId]?.name||classId,slots};
+     }
+     return{classId:character.classId,entries:clone(entries),classes,rarities,slotNames:clone(equipmentSlotNames),collected,total:Object.keys(classTable).length*rarities.length*equipmentSlotNames.length,variants:Object.values(entries).reduce((sum,entry)=>sum+(Array.isArray(entry.variants)?entry.variants.length:0),0)};
+    }
+    function equipmentPresetsFor(character){
+     character.equipmentPresets=Array.isArray(character.equipmentPresets)?character.equipmentPresets:[];
+     return character.equipmentPresets;
+    }
+    function getEquipmentPresets(characterId){
+     const character=getChar(characterId),items=[...(character.gear||[]).filter(Boolean),...(character.bag||[])];
+     return clone(equipmentPresetsFor(character).map(preset=>({...preset,ready:Array.from({length:9},(_,index)=>!preset.slots?.[index]||items.some(item=>String(item?.id)===String(preset.slots[index])))})));
+    }
+    function saveEquipmentPreset(characterId,name){
+     const character=getChar(characterId),label=String(name||"").trim().replace(/\\s+/g," ");
+     if(character.level<10)throw new Error("Наборы экипировки открываются после 10 уровня");
+     if(label.length<2||label.length>22)throw new Error("Название набора должно содержать от 2 до 22 символов");
+     const presets=equipmentPresetsFor(character),branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
+     const slots=Array.from({length:9},(_,index)=>character.gear?.[index]?.id||null);
+     const existing=presets.find(p=>p.branchId===branchId&&p.name.toLocaleLowerCase("ru")===label.toLocaleLowerCase("ru"));
+     if(existing){existing.slots=slots;existing.updatedAt=now();return clone(existing);}
+     if(presets.length>=5)throw new Error("Можно хранить не более пяти наборов экипировки на персонажа");
+     const preset={id:id(),name:label,classId:character.classId,branchId,slots,createdAt:now(),updatedAt:now()};
+     presets.push(preset);
+     return clone(preset);
+    }
+    function applyEquipmentPreset(characterId,presetId){
+     const character=getChar(characterId),presets=equipmentPresetsFor(character),preset=presets.find(entry=>String(entry.id)===String(presetId));
+     if(!preset)throw new Error("Набор экипировки не найден");
+     const branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
+     if(preset.classId&&preset.classId!==character.classId)throw new Error("Этот набор предназначен для другого класса");
+     if((preset.branchId||null)!==branchId)throw new Error("Набор сохранён для другой специализации. Сначала переключи специализацию героя.");
+     const available=new Map([...(character.gear||[]).filter(Boolean),...(character.bag||[])].filter(item=>item&&item.type==="equipment"&&!item.legacyEquipment).map(item=>[String(item.id),item]));
+     const selected=Array.from({length:9},(_,index)=>{
+      const itemId=preset.slots?.[index];if(!itemId)return null;
+      const item=available.get(String(itemId));
+      if(!item)throw new Error("Не хватает предмета из набора: "+(index+1)+" слот");
+      if(equipmentSlotIndex(item)!==index)throw new Error("Слот предмета в наборе не совпадает. Набор не применён.");
+      if(item.classId&&item.classId!==character.classId)throw new Error("В наборе найден предмет другого класса");
+      return item;
+     });
+     if(selected[0]?.twoHanded&&selected[6])throw new Error("Двуручное оружие конфликтует со второй рукой. Набор не применён.");
+     const selectedIds=new Set(selected.filter(Boolean).map(item=>String(item.id))),oldGear=(character.gear||[]).filter(Boolean),bag=(character.bag||[]).filter(item=>!selectedIds.has(String(item?.id)));
+     const merged=[...bag,...oldGear.filter(item=>!selectedIds.has(String(item.id)))],seen=new Set();
+     character.bag=merged.filter(item=>{const key=String(item?.id||"");if(!item||!key||seen.has(key))return false;seen.add(key);return true;});
+     character.gear=selected;
+     if(character.run?.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
+     syncCheckpointSnapshot(character);
+     return{preset:clone(preset),gear:clone(character.gear),equipped:character.gear.filter(Boolean).length};
+    }
+    function deleteEquipmentPreset(characterId,presetId){
+     const presets=equipmentPresetsFor(getChar(characterId)),index=presets.findIndex(entry=>String(entry.id)===String(presetId));
+     if(index<0)throw new Error("Набор экипировки не найден");
+     return clone(presets.splice(index,1)[0]);
+    }   function createDrop(character,rarity,options){
     options=options||{};const target=options.target||pickDropTarget(character),itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1),slots=missingEquipmentSlots(character,rarity);
     const slot=options.slot&&slots.includes(equipmentSlotKey(options.slot))?equipmentSlotKey(options.slot):slots[Math.floor(random()*slots.length)];if(!slot)return null;
     const rarityScale={"Обычная":1,"Редкая":1.4,"Эпическая":1.9,"Легендарная":2.6,"Богоподобная":3.4}[rarity]||1,physicalWeapon=(8+itemLevel*.3)*rarityScale,magicWeapon=(10+itemLevel*.28)*rarityScale;
@@ -837,7 +915,7 @@
     const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+className+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,equipmentSet:true,equipmentVersion:3,twoHanded,offhandType,itemLevel,slot,
      weaponType:slot==="weapon"?(options.weaponType||(magic?"staff":"sword")):undefined,armorType:["chest","head","hands","boots"].includes(slot)?(options.armorType||(["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy")):undefined,
      stats:{...stats,...(options.stats||{})},uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run?.id||null};
-    item.cardId=item.cardId||equipmentCardId(item);character.bag=character.bag||[];character.bag.push(item);character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
+    item.cardId=item.cardId||equipmentCardId(item);recordEquipmentCollection(character,item);character.bag=character.bag||[];character.bag.push(item);character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
    }
    function rollLoot(character,enemy,stage,firstClear,automatic){
      if(automatic||!character?.classId)return[];
@@ -1810,7 +1888,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
