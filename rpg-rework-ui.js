@@ -3371,7 +3371,7 @@ function profileRelicShopMarkup(c){
    const classTabs=ids.map(id=>'<button type="button" data-collection-class="'+esc(id)+'" class="'+(id===selected?'is-active':'')+'">'+esc(classes[id]?.name||id)+'</button>').join("");
    const rows=rarities.map(rarity=>{
     const cells=slots.map(([slot,label])=>{
-     const key=[selected,rarity,slot].join("|"),entry=snapshot.entries?.[key],item=entry?{...entry,id:"journal-"+key,type:"equipment",classId:selected,rarity,slot,stats:{}}:null;
+     const key=[selected,rarity,slot].join("|"),entry=snapshot.entries?.[key],item=entry?{...entry,id:"journal-"+key,type:"equipment",classId:selected,branchId:entry.branchIds?.[0]||null,rarity,slot,weaponType:entry.variants?.[0]||undefined,offhandType:entry.variants?.[0]||undefined,stats:{}}:null;
      return '<article class="tb-equip-journal-cell '+(entry?'is-found':'is-hidden')+' rarity-'+rarityClass(rarity)+'"><span class="tb-equip-journal-art">'+(item?inventoryIconHtml(item,true):'<b>?</b>')+'</span><span class="tb-equip-journal-copy"><b>'+label+'</b><small>'+rarity+'</small><em>'+(entry?'ОТКРЫТО':'НЕ НАЙДЕНО')+'</em></span>'+(entry&&entry.variants?.length>1?'<i class="tb-equip-journal-variants">'+entry.variants.length+' вида</i>':'')+'</article>';
     }).join("");
     const progress=Number(classData.slots?.[rarity]?.collected)||0;
