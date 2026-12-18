@@ -1,0 +1,95 @@
+/* TowerBound · Gothic six-section floating dock
+   Uses the original six-icon transparent PNG as one continuous artwork strip. */
+#tbGlobalBottomNav.tb-bottom-nav{
+  position:fixed!important;
+  z-index:2147483601!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;
+  transform:translateX(-50%)!important;
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:0!important;
+  width:min(100vw,760px)!important;
+  height:clamp(72px,18.5vw,140px)!important;
+  max-width:760px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("./art-inbox/06-other/%D0%93%D0%BE%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BF%D0%B0%D0%BD%D0%B5%D0%BB%D1%8C%20%D0%B8%D0%B3%D1%80%D0%BE%D0%B2%D1%8B%D1%85%20%D0%B8%D0%BA%D0%BE%D0%BD%D0%BE%D0%BA.png")!important;
+  background-position:center center!important;
+  background-size:100% auto!important;
+  background-repeat:no-repeat!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  overflow:visible!important;
+}
+#tbGlobalBottomNav.tb-bottom-nav>button{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#ffe7b5!important;
+  overflow:visible!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#tbGlobalBottomNav.tb-bottom-nav>button>span{display:none!important}
+#tbGlobalBottomNav.tb-bottom-nav>button>small{
+  position:absolute!important;
+  left:1px!important;
+  right:1px!important;
+  bottom:12.5%!important;
+  display:block!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  color:#ffe4a8!important;
+  font:900 clamp(6px,1.18vw,9px)/1 Georgia,serif!important;
+  letter-spacing:.015em!important;
+  line-height:1!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+  overflow:visible!important;
+  text-shadow:0 1px 2px #260b06,0 0 4px #000,0 0 7px rgba(0,0,0,.9)!important;
+  pointer-events:none!important;
+}
+#tbGlobalBottomNav.tb-bottom-nav>button.active{
+  filter:drop-shadow(0 0 7px rgba(255,207,112,.72))!important;
+  transform:translateY(-1px)!important;
+}
+#tbGlobalBottomNav.tb-bottom-nav>button.active>small{
+  color:#fff5d5!important;
+  text-shadow:0 0 5px rgba(255,205,111,.8),0 1px 2px #260b06!important;
+}
+#tbGlobalBottomNav.tb-bottom-nav>button:focus-visible{
+  outline:2px solid #ffdc94!important;
+  outline-offset:-12px!important;
+}
+#tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)){
+  padding-bottom:calc(clamp(72px,18.5vw,140px) + 10px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(hover:hover){
+  #tbGlobalBottomNav.tb-bottom-nav>button:hover{
+    filter:drop-shadow(0 0 7px rgba(255,218,148,.65))!important;
+  }
+}
+@media(max-width:370px){
+  #tbGlobalBottomNav.tb-bottom-nav>button>small{font-size:6px!important;letter-spacing:0!important}
+}
