@@ -1,6 +1,6 @@
 (function(){
  "use strict";
-let treeTierBranch=null,treeTierSelected=null;
+let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=null;
  let root=document.getElementById("tbRpg");
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
@@ -1206,8 +1206,28 @@ function beginStage(){
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
  async function handleModernClick(event){
-  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
+  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
+
+  if(t.dataset.collectionClass!==undefined){equipmentCollectionClassFilter=t.dataset.collectionClass;render();return;}
+  if(t.dataset.presetSave!==undefined){
+   const c=live(),input=root.querySelector("[data-preset-name]");if(!c)return;
+   try{const preset=engine.saveEquipmentPreset(c.id,input?.value);if(input)input.value="";save();render();notify("Набор сохранён: "+preset.name);}
+   catch(error){notify(error.message||"Не удалось сохранить набор");}
+   return;
+  }
+  if(t.dataset.presetApply!==undefined){
+   const c=live();if(!c)return;
+   try{const result=engine.applyEquipmentPreset(c.id,t.dataset.presetApply);selectedItemId=null;save();render();notify("Надет набор: "+result.preset.name);}
+   catch(error){notify(error.message||"Не удалось надеть набор");}
+   return;
+  }
+  if(t.dataset.presetDelete!==undefined){
+   const c=live();if(!c)return;
+   try{const preset=engine.deleteEquipmentPreset(c.id,t.dataset.presetDelete);save();render();notify("Набор удалён: "+preset.name);}
+   catch(error){notify(error.message||"Не удалось удалить набор");}
+   return;
+  }
   if(t.hasAttribute("data-shaman-free-mode")){const c=live();if(!c||!battle||c.classId!=="shaman"||Number(c.totem)<3||battle.actor?.type!=="player"||battle.paused||battle.busy){notify("Бесплатная карта доступна шаману при трёх тотемах в свой ход");return;}battle.shamanFreeMode=!battle.shamanFreeMode;save();render();notify(battle.shamanFreeMode?"Следующая карта бесплатна · 3 тотема":"Бесплатный режим отменён");return;}
   if(t.dataset.runModifier!==undefined){const c=live();if(!c)return;try{const modifier=engine.setRunModifier(c.id,t.dataset.runModifier);save();render();notify("Модификатор выбран: "+String(modifier.name||"Условие забега"));}catch(error){notify(error.message||"Не удалось выбрать модификатор");}return;}
   if(t.dataset.egLaunch!==undefined){const endgame=window.TowerboundEndgame;if(endgame?.open)endgame.open(t.dataset.egLaunch||"tower");else notify("Бесконечная Башня ещё загружается");return;}
@@ -3342,7 +3362,34 @@ function profileRelicShopMarkup(c){
   if(parts)return{gearDetail,setPanel,cardBonusPanel,setPieces,slots,names};
   return '<section class="tb-equipment-screen"><header class="tb-equipment-heading"><div><small>Экипировка класса</small><h2>ЭКИПИРОВКА</h2><p>Нажми на предмет вокруг героя, чтобы улучшить его</p></div><button type="button" data-action="equip-best" '+(c.level<10?"disabled":"")+'>АВТОЭКИПИРОВКА</button></header><div class="tb-equipment-overview"><div><small>БОЕВАЯ МОЩЬ</small><b>'+Number(engine.combatPower(c)||0).toLocaleString('ru-RU')+'</b></div><div><small>НАДЕТО</small><b>'+slots.filter(Boolean).length+' / 9</b></div><div><small>КОМПЛЕКТ</small><b>'+setPieces+' / 9</b></div></div><div class="tb-paper-doll-grid">'+slotMarkup+heroMarkup+'</div>'+setPanel+cardBonusPanel+'<section class="tb-equipment-bag"><h3>ПРЕДМЕТЫ ДЛЯ ЭКИПИРОВКИ <span>'+candidates.length+'</span></h3>'+bagMarkup+'</section><button type="button" class="tb-equipment-open-bag" data-tab="bag">ОТКРЫТЬ ВЕСЬ РЮКЗАК</button>'+gearDetail+'</section>';
  }
- function cardMerchantPrice(card){return ({common:100,rare:180,epic:300,legendary:500})[String(card?.rarity||"common").toLowerCase()]||100;}
+ 
+  function equipmentCollectionJournalMarkup(c){
+   const snapshot=engine.getEquipmentCollection(c.id),classes=balance.classes.classes||{},ids=Object.keys(classes),selected=ids.includes(equipmentCollectionClassFilter)?equipmentCollectionClassFilter:c.classId;
+   equipmentCollectionClassFilter=selected;
+   const rarities=snapshot.rarities||["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"],slots=[["weapon","Оружие"],["chest","Броня"],["head","Шлем"],["boots","Ботинки"],["hands","Перчатки"],["amulet","Амулет"],["offhand","Вторая рука"],["ring","Кольцо"],["belt","Пояс"]];
+   const classData=snapshot.classes?.[selected]||{name:classes[selected]?.name||selected,slots:{}},found=rarities.reduce((sum,rarity)=>sum+(Number(classData.slots?.[rarity]?.collected)||0),0),max=rarities.length*slots.length;
+   const classTabs=ids.map(id=>'<button type="button" data-collection-class="'+esc(id)+'" class="'+(id===selected?'is-active':'')+'">'+esc(classes[id]?.name||id)+'</button>').join("");
+   const rows=rarities.map(rarity=>{
+    const cells=slots.map(([slot,label])=>{
+     const key=[selected,rarity,slot].join("|"),entry=snapshot.entries?.[key],item=entry?{...entry,id:"journal-"+key,type:"equipment",classId:selected,rarity,slot,stats:{}}:null;
+     return '<article class="tb-equip-journal-cell '+(entry?'is-found':'is-hidden')+' rarity-'+rarityClass(rarity)+'"><span class="tb-equip-journal-art">'+(item?inventoryIconHtml(item,true):'<b>?</b>')+'</span><span class="tb-equip-journal-copy"><b>'+label+'</b><small>'+rarity+'</small><em>'+(entry?'ОТКРЫТО':'НЕ НАЙДЕНО')+'</em></span>'+(entry&&entry.variants?.length>1?'<i class="tb-equip-journal-variants">'+entry.variants.length+' вида</i>':'')+'</article>';
+    }).join("");
+    const progress=Number(classData.slots?.[rarity]?.collected)||0;
+    return '<section class="tb-equip-journal-tier"><header><b>'+rarity+'</b><span>'+progress+' / 9</span></header><div class="tb-equip-journal-grid">'+cells+'</div></section>';
+   }).join("");
+   const total=Number(snapshot.collected)||0,grand=Number(snapshot.total)||315,percent=grand?Math.floor(total/grand*100):0;
+   return '<section class="tb-equip-journal"><header class="tb-equip-journal-head"><div><small>АРХИВ СОБРАННОГО СНАРЯЖЕНИЯ</small><h2>КОЛЛЕКЦИЯ ЭКИПИРОВКИ</h2><p>Запись остаётся в журнале, даже если предмет разобран или больше не хранится в рюкзаке.</p></div><strong>'+total+'<small> / '+grand+'</small><em>'+percent+'%</em></strong></header><div class="tb-equip-journal-progress"><i style="width:'+percent+'%"></i></div><nav class="tb-equip-journal-classes">'+classTabs+'</nav><div class="tb-equip-journal-class-progress"><b>'+esc(classData.name||selected)+'</b><span>'+found+' / '+max+' предметов по редкости</span></div>'+rows+'</section>';
+  }
+  function equipmentPresetsMarkup(c){
+   const presets=engine.getEquipmentPresets(c.id)||[],branchId=typeof c.branch==="object"?(c.branch?.id||c.branch?.branchId):c.branch,branchName=(classData(c).branches||[]).find(entry=>entry.id===branchId)?.name||"Без специализации";
+   const cards=presets.length?presets.map(preset=>{
+    const branch=(classData(c).branches||[]).find(entry=>entry.id===preset.branchId)?.name||"Без специализации",ready=(preset.ready||[]).every(Boolean),sameBranch=(preset.branchId||null)===(branchId||null),slots=(preset.slots||[]).filter(Boolean).length;
+    return '<article class="tb-equip-preset-card '+(!ready?'is-incomplete':'')+'"><div class="tb-equip-preset-card-head"><span class="tb-equip-preset-emblem">✦</span><div><b>'+esc(preset.name)+'</b><small>'+esc(branch)+' · '+slots+' / 9 предметов</small></div><button type="button" data-preset-delete="'+esc(preset.id)+'" aria-label="Удалить набор">×</button></div><div class="tb-equip-preset-slots">'+(preset.slots||[]).map(id=>'<span class="'+(id?'is-filled':'')+'">'+(id?'◆':'·')+'</span>').join("")+'</div><p>'+(sameBranch?(ready?'Все предметы найдены и доступны.':'В рюкзаке или на персонаже не хватает некоторых предметов.'):'Набор сохранён для другой специализации.')+'</p><button type="button" data-preset-apply="'+esc(preset.id)+'" '+(ready&&sameBranch?'':'disabled')+'>БЫСТРО НАДЕТЬ</button></article>';
+   }).join(""):'<p class="tb-equip-presets-empty">Сохранённых наборов пока нет. Надень нужные предметы и сохрани первый набор.</p>';
+   const locked=c.level<10;
+   return '<section class="tb-equip-presets"><header><div><small>БЫСТРАЯ СМЕНА СНАРЯЖЕНИЯ</small><h2>МОИ НАБОРЫ</h2><p>Наборы привязаны к классу и специализации. Смена набора не меняет ветку героя.</p></div><strong>'+presets.length+' / 5</strong></header><div class="tb-equip-presets-current"><span>ТЕКУЩАЯ СПЕЦИАЛИЗАЦИЯ</span><b>'+esc(branchName)+'</b><small>Оружие, броня, гнёзда, камни и заточка сохраняются за каждым предметом.</small></div><div class="tb-equip-presets-create"><label for="tbEquipPresetName">НАЗВАНИЕ НОВОГО НАБОРА</label><div><input id="tbEquipPresetName" type="text" maxlength="22" data-preset-name placeholder="Например: Босс / Фарм / Защита" '+(locked?'disabled':'')+'><button type="button" data-preset-save '+(locked?'disabled':'')+'>СОХРАНИТЬ ТЕКУЩИЙ</button></div><small>Повторное сохранение с тем же названием и специализацией обновит существующий набор. Максимум — 5.</small></div><div class="tb-equip-presets-list">'+cards+'</div>'+(locked?'<p class="tb-equip-presets-lock">Пресеты откроются после 10 уровня персонажа.</p>':'')+'</section>';
+  }
+function cardMerchantPrice(card){return ({common:100,rare:180,epic:300,legendary:500})[String(card?.rarity||"common").toLowerCase()]||100;}
  function cardMerchantMarkup(c){
   const unlocked=new Set(unlockedCardIds());
   const cards=Object.values(CARD_DATABASE).filter(card=>card&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable&&(card.classId==="common"||!card.classId||card.classId===c.classId)).sort((a,b)=>({common:0,rare:1,epic:2,legendary:3}[a.rarity]??0)-({common:0,rare:1,epic:2,legendary:3}[b.rarity]??0)||String(a.name).localeCompare(String(b.name),"ru"));
@@ -3441,7 +3488,7 @@ function accountSettingsMarkup(){
  }
 
  function openProfileTab(tab){
-  const next=String(tab||"")==="gear"?"bag":String(tab||"");
+  const next=String(tab||"");
   if(!next)return false;
   if(next!=="stats")pendingBranchId=null;
   profileTab=next;
@@ -3461,7 +3508,7 @@ function accountSettingsMarkup(){
    skills:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="10" height="14" rx="1.4" fill="#3a2412" stroke="#e0b05f" stroke-width="1.4" transform="rotate(-8 10 11)"/><rect x="9" y="6" width="10" height="14" rx="1.4" fill="#7a3a25" stroke="#f0c987" stroke-width="1.4" transform="rotate(7 14 13)"/></svg>',
    extra:'<svg viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z" fill="#c9984f" stroke="#ffe0a0" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="#3a1a0c"/></svg>'
   };
-  const tabs=[["stats","Характеристики"],["talents","Таланты"],["bag","Инвентарь"],["craft","Развитие"],["skills","Колода"],["extra","Дополнительно"]];
+  const tabs=[["stats","Характеристики"],["talents","Таланты"],["gear","Экипировка"],["bag","Инвентарь"],["craft","Развитие"],["skills","Колода"],["extra","Дополнительно"]];
   return '<nav class="tb-sheet-tabs" aria-label="Разделы персонажа">'+tabs.map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(k===active?'is-active':'')+'"'+(k===active?' aria-current="page"':'')+'><i aria-hidden="true">'+(icons[k]||'')+'</i><span>'+l+'</span></button>').join("")+'</nav>';
  }
  function profileSectionsMarkup(){
@@ -3501,7 +3548,6 @@ function deckCardDetailMarkup(c,pick){
   return '<section class="tb-dk-detail rarity-'+esc(pick.rarity||"common")+'"><div class="tb-dk-detail-card rarity-'+esc(pick.rarity||"common")+(known?'':' is-locked')+'"><img src="'+esc(cardArtPath(pick))+'" alt="" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+cost+'</b>'+(copies?'<em class="tb-dk-copies">×'+copies+'</em>':'')+'<span class="tb-dk-name">'+curvedDeckNameMarkup(known?pick.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</small></div><div class="tb-dk-detail-info"><h4>'+esc(known?pick.name:"Не открыта")+'</h4><p class="tb-dk-rar">'+esc(rarityRu[pick.rarity]||"Обычная")+' карта'+((pick.classId==="common"||!pick.classId)?' · общая':'')+'</p><p class="tb-dk-desc">'+esc(known?(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</p></div>'+(known?'<dl class="tb-dk-facts"><div><dt>Тип карты</dt><dd>'+(pick.type==="attack"?'<img src="./assets/ui/deck-attack.png" alt="">':'')+esc(kind[pick.type]||"КАРТА")+'</dd></div><div><dt>Стоимость</dt><dd><img src="./assets/ui/deck-gem.png" alt="">'+cost+'</dd></div>'+chips.map(entry=>'<div><dt>'+esc(entry[0])+'</dt><dd>'+(entry[0]==="Кровотечение"?'<img src="./assets/ui/deck-drop.png" alt="">':'')+entry[1]+'</dd></div>').join("")+'</dl>':'')+'<div class="tb-dk-actions"><button type="button" class="tb-dk-primary" data-deck-add="'+esc(pick.id)+'" '+(canAdd?'':'disabled')+'>Добавить<br>в колоду</button><button type="button" data-deck-remove="'+esc(pick.id)+'" '+(canRemove?'':'disabled')+'>Убрать<br>из колоды</button><button type="button" data-deck-reset="1">Сбросить<br>колоду</button></div></section>';
  }
  function profileScreen(){
-  if(profileTab==="gear")profileTab="bag";
   const c=live();if(!c)return characterList();
   if(profileTab==="account")return header("Аккаунт",c.name+" · "+clsName(c))+accountAuthPanel()+accountSettingsMarkup();
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
@@ -3643,6 +3689,10 @@ function deckCardDetailMarkup(c,pick){
    body=profileRelicShopMarkup(c);
   }else if(profileTab==="gear"){
    body=equipmentCollectionMarkup(c);
+  }else if(profileTab==="collection"){
+   body=equipmentCollectionJournalMarkup(c);
+  }else if(profileTab==="presets"){
+   body=equipmentPresetsMarkup(c);
   }else{
    const tools='<div class="tb-bag-tools"><button data-action="equip-best">АВТО-ЭКИПИРОВКА</button><button data-action="salvage-gray">РАЗОБРАТЬ СЕРЫЙ МУСОР</button></div>';
    const labels={attack:"АТК",defense:"ЗАЩ",health:"ОЗ",crit:"КРИТ",critDamage:"КРИТ. УРОН",evasion:"УКЛОН",dodge:"УКЛОН",spellPower:"СИЛА МАГИИ",fireDamage:"ОГОНЬ",iceDamage:"ЛЁД",darkDamage:"ТЬМА"};
@@ -3712,7 +3762,8 @@ function deckCardDetailMarkup(c,pick){
   }
    const upgradeModal="";
   const sheetSubnav=(items)=>'<nav class="tb-profile-hub-subnav tb-sheet-subnav" aria-label="Разделы">'+items.map(([k,l])=>'<span role="button" tabindex="0" data-tab="'+k+'"'+(profileTab===k?' class="is-active" aria-current="page"':'')+'>'+l+'</span>').join("")+'</nav>';
-  if(profileTab==="bag")body=body+sheetSubnav([["bag","Инвентарь"],["relics","Реликвии"],["stash","Общий стеш"],["merchant","Торговец картами"]]);
+  if(["gear","collection","presets"].includes(profileTab))body=sheetSubnav([["gear","Экипировка"],["collection","Коллекция"],["presets","Наборы"]])+body;
+  if(profileTab==="bag")body=body+sheetSubnav([["bag","Инвентарь"],["collection","Коллекция"],["presets","Наборы"],["relics","Реликвии"],["stash","Общий стеш"],["merchant","Торговец картами"]]);
   if(profileTab==="craft")body=sheetSubnav([["speedrun","Спидран"],["paragon","Парагон"]])+body;
   return header("Профиль героя",c.name+" · "+clsName(c))+sheetTabsMarkup(profileTab)+'<section class="tb-profile tb-sheet-tab-shell"><div class="tb-profile-content">'+body+'</div></section>';
  }
