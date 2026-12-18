@@ -40,7 +40,7 @@ assert.ok(droppedEquipment.every(item => typeof item.cardId === 'string' && item
 // The new class gear system gives each rarity exactly nine unique slots and
 // guarantees the starter tiers by the requested progression checkpoints.
 const progressionEngine = makeEngine();
-const progressionData = progressionEngine.createCharacter('Equipment Progress QA', 'assassin');
+const progressionData = progressionEngine.createCharacter('Equip QA', 'assassin');
 const progressionHero = progressionEngine.state.characters.find(character => character.id === progressionData.id);
 assert.equal(progressionHero.equipmentSystemVersion, 3);
 assert.equal(progressionHero.gear.filter(Boolean).length, 0);
@@ -100,7 +100,7 @@ assert.deepEqual(progressionEngine.rollEndlessEquipmentDrop(progressionHero.id, 
 
 // The set tier is determined by its weakest equipped item; only the selected branch is enhanced.
 const branchEngine = makeEngine();
-const branchData = branchEngine.createCharacter('Equipment Branch QA', 'assassin');
+const branchData = branchEngine.createCharacter('Branch QA', 'assassin');
 const branchHero = branchEngine.state.characters.find(character => character.id === branchData.id);
 branchHero.branch = 'bleed';
 const gearSlots = ['weapon', 'chest', 'head', 'boots', 'hands', 'amulet', 'offhand', 'ring', 'belt'];
@@ -130,7 +130,7 @@ for (const [classId, classData] of Object.entries(balance.classes.classes)) {
 // Godlike probability is checked only in the endless tower, and can roll from floor 300.
 let endlessRoll = 0.999999;
 const endlessEngine = createEngine(balance, { now: () => Date.UTC(2026, 10, 16), random: () => endlessRoll });
-const endlessData = endlessEngine.createCharacter('Endless Equipment QA', 'assassin');
+const endlessData = endlessEngine.createCharacter('Endless QA', 'assassin');
 assert.equal(endlessEngine.rollEndlessEquipmentDrop(endlessData.id, 300, 'normal'), null, 'very rare godlike roll can fail');
 endlessRoll = 0.0001;
 const godlikeReward = endlessEngine.rollEndlessEquipmentDrop(endlessData.id, 300, 'normal');
