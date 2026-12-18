@@ -138,4 +138,6 @@ assert.ok(ui.includes('data-expedition-node-action="merchant-small"') && ui.incl
 assert.ok(ui.includes('if(wallet<price){notify(') && ui.includes('if(before>=maximum){notify('), 'merchant validates currency and health before charging the player');
 assert.ok(ui.includes('[data-expedition-node-action]') && ui.includes('if(t.dataset.expeditionNodeAction!==undefined){resolveExpeditionNodeAction(t.dataset.expeditionNodeAction);return;}'), 'expedition interaction buttons are connected to the delegated click handler');
 assert.ok(ui.includes('pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)'), 'unfinished node interactions reopen after map restoration');
+assert.ok(ui.includes('data-expedition-node-action="seal-portal"') && ui.includes('data-expedition-node-action="destroy-portal"'), 'portal events have distinct actions');
+assert.ok(ui.includes('Проклятый сундук'), 'cursed chest is classified as a treasure node');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
