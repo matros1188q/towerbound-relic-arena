@@ -24,6 +24,7 @@
   if(objective.id==="economical")return(Number(stats?.cardsPlayed)||0)>objective.limit;
   if(objective.id==="potionless")return!!stats?.potionUsed;
   if(objective.id==="flawless")return lostPercent(stats)>0;
+  if(objective.id==="rescue")return(Number(stats?.round)||1)>Math.max(1,Number(objective.limit)||5);
   return false;
  }
  function progress(objective,stats){
@@ -32,6 +33,7 @@
   if(objective.id==="vitality")return"потеряно "+lostPercent(stats)+"%/"+objective.limit+"%";
   if(objective.id==="economical")return"карт "+(Number(stats?.cardsPlayed)||0)+"/"+objective.limit;
   if(objective.id==="flawless")return lostPercent(stats)===0?"без урона":"урон получен";
+  if(objective.id==="rescue")return"освободить до раунда "+Math.max(1,Number(objective.limit)||5);
   return stats?.potionUsed?"зелье использовано":"зелья не тронуты";
  }
  // Reward choices for an objective: no relic, half the trial silver.
