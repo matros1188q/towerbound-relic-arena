@@ -19,6 +19,18 @@ for(const pack of [heroes,enemies,bosses]){
 }
 for(const item of relics.assets)exists(item.path);
 for(const group of [itemArt.shop,itemArt.shopVariants,itemArt.inventory,itemArt.relics,itemArt.mobDrops])for(const asset of Object.values(group||{})){if(typeof asset==='string')exists(path.normalize(path.join('assets/Castoms',asset)));}
+
+const equipmentArtPack=readJson('art-inbox/08-equipment/unpacked-classified/manifest.json');
+assert.equal(equipmentArtPack.unique_pngs,320,'The classified equipment pack must contain all 320 unique PNGs');
+assert.equal(equipmentArtPack.images.length,320,'Equipment manifest must index every PNG');
+assert.deepEqual(Object.keys(equipmentArtPack.classes).sort(),['assassin','bishop','destroyer','dragonkin','duelist','elemental','shaman'].sort(),'All seven class folders must be represented');
+assert.deepEqual(Object.values(equipmentArtPack.rarities).sort((a,b)=>a-b),[64,64,64,64,64],'All five equipment rarities must be represented evenly');
+for(const asset of equipmentArtPack.images){
+ assert.equal(asset.width,80,'Equipment art must retain its 80px source width: '+asset.path);
+ assert.equal(asset.height,80,'Equipment art must retain its 80px source height: '+asset.path);
+ exists(path.join('art-inbox/08-equipment/unpacked-classified',asset.path));
+}
+
 for(const sheet of ui.spriteSheets)exists(sheet.path);
 for(const sheet of skills.sprite_sheets||[])exists(sheet.path);
 for(const chapter of chapters.chapters){assert.ok(chapter.background.endsWith('.jpeg'),'Chapter backgrounds must remain JPEG');exists(chapter.background);}
@@ -30,6 +42,10 @@ for(const [file,content] of Object.entries(source)){
  for(const match of content.matchAll(/(?:\.\/)?assets\/(characters|relics|skills|icons)\/([^"'\x60]+?\.png)/g))exists('assets/'+match[1]+'/'+match[2]);
 }
 const uiScript=source['rpg-rework-ui.js'];
+assert.ok(uiScript.includes('const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/unpacked-classified/"'),'The equipment renderer must load the classified class PNG pack');
+assert.ok(uiScript.includes('function equipmentArtPath(item,slot)')&&uiScript.includes('EQUIPMENT_ART_CLASS_FILES'),'Class, slot and rarity routing must be active');
+assert.ok(source['styles.css'].includes('.tb-equipment-item-art'),'New item art must use the contained square-frame presentation');
+
 for(const [id,file] of Object.entries({assassin:'hero-assassin-cutout.png',bishop:'hero-bishop-cutout.png',dragonkin:'hero-dragonkin-cutout.png',destroyer:'hero-destroyer-cutout.png',elemental:'hero-elemental-lord-cutout.png',shaman:'hero-shaman-cutout.png',duelist:'hero-duelist-cutout.png'})){assert.ok(uiScript.includes(id+':"'+file+'"'),'Missing premium hero art mapping: '+id);exists('art/assets/'+file);}
 exists('art-runtime-overrides.css');
 assert.ok(uiScript.includes('craft_material:"./assets/relics/image_6.png"')&&uiScript.includes('function shopProductIconHtml(item)'),'Craft material and store art resolver must be active');

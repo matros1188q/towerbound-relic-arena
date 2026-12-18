@@ -5138,3 +5138,21 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
   #tbRpg .tb-equip-presets-create>div{flex-direction:column}
   #tbRpg .tb-equip-presets-create button{width:100%}
 }
+
+
+/* Class- and rarity-specific equipment PNGs include their own square frame. */
+#tbRpg img.tb-equipment-item-art{
+  display:block;
+  object-fit:contain!important;
+  object-position:center!important;
+  image-rendering:auto;
+}
+#tbRpg .tb-paper-slot-art img.tb-equipment-item-art,
+#tbRpg .tb-equip-journal-art img.tb-equipment-item-art{
+  max-width:100%!important;
+  max-height:100%!important;
+}
+#tbRpg .tb-equip-journal-art img.tb-equipment-item-art{
+  width:40px!important;
+  height:40px!important;
+}
