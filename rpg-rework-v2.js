@@ -16,41 +16,56 @@
   const id=()=>"tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);
   const CRAFT_MATERIAL_STACK_LIMIT=1000;
   function normalizeCraftMaterialStacks(character){
-   const source=Array.isArray(character.bag)?character.bag:[],normalized=[];
+   const source=Array.isArray(character.bag)?character.bag:[],normalized=[],materialItems=[];
    character.run=character.run||{};
    character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];
    const foundItemIds=character.run.foundItemIds,mergedMaterialIds=new Set();
-   let firstMaterial=null,insertAt=-1,total=0,hasBossLoot=false,trackedInRun=false;
+   let insertAt=-1,total=0,hasBossLoot=false,trackedInRun=false,changed=false,sawMaterial=false,otherAfterMaterial=false;
    for(const item of source){
-    if(!item||item.type!=="craft_material"){normalized.push(item);continue;}
+    if(!item||item.type!=="craft_material"){
+     if(sawMaterial)otherAfterMaterial=true;
+     normalized.push(item);continue;
+    }
+    if(otherAfterMaterial)changed=true;
+    sawMaterial=true;
     const quantity=Math.max(0,Math.floor(Number(item.quantity)||1));
-    if(!quantity)continue;
-    if(!item.id)item.id=id();
-    if(!firstMaterial){firstMaterial=item;insertAt=normalized.length;}
+    if(!quantity){changed=true;continue;}
+    if(!item.id){item.id=id();changed=true;}
+    if(insertAt<0)insertAt=normalized.length;
+    materialItems.push(item);
     mergedMaterialIds.add(item.id);
     total+=quantity;
     hasBossLoot=hasBossLoot||!!item.bossLoot;
     if(foundItemIds.includes(item.id)||(item.foundRunId&&item.foundRunId===character.run.id))trackedInRun=true;
    }
-   if(firstMaterial&&total>0){
-    const stacks=[];
+   if(materialItems.length&&total>0){
+    const stackCount=Math.ceil(total/CRAFT_MATERIAL_STACK_LIMIT),stacks=[];
+    if(materialItems.length!==stackCount)changed=true;
     let remaining=total;
-    while(remaining>0){
+    for(let index=0;remaining>0;index++){
      const quantity=Math.min(CRAFT_MATERIAL_STACK_LIMIT,remaining);
-     const stack=stacks.length?{...clone(firstMaterial),id:id()}:firstMaterial;
+     const stack=materialItems[index]||{...clone(materialItems[0]),id:id()};
+     if(!materialItems[index])changed=true;
+     if(stack.quantity!==quantity)changed=true;
      stack.quantity=quantity;
-     if(hasBossLoot)stack.bossLoot=true;else delete stack.bossLoot;
-     if(trackedInRun&&character.run.id)stack.foundRunId=character.run.id;
+     if(hasBossLoot){if(!stack.bossLoot)changed=true;stack.bossLoot=true;}
+     else if(stack.bossLoot){changed=true;delete stack.bossLoot;}
+     if(trackedInRun&&character.run.id&&stack.foundRunId!==character.run.id){stack.foundRunId=character.run.id;changed=true;}
      stacks.push(stack);
      remaining-=quantity;
     }
     normalized.splice(insertAt,0,...stacks);
     if(trackedInRun){
-     character.run.foundItemIds=foundItemIds.filter(foundId=>!mergedMaterialIds.has(foundId));
-     for(const stack of stacks)if(!character.run.foundItemIds.includes(stack.id))character.run.foundItemIds.push(stack.id);
+     const updatedFoundItemIds=foundItemIds.filter(foundId=>!mergedMaterialIds.has(foundId));
+     for(const stack of stacks){
+      if(!updatedFoundItemIds.includes(stack.id)){updatedFoundItemIds.push(stack.id);changed=true;}
+     }
+     if(updatedFoundItemIds.length!==foundItemIds.length)changed=true;
+     character.run.foundItemIds=updatedFoundItemIds;
     }
-   }
+   }else if(materialItems.length){changed=true;}
    character.bag=normalized;
+   return changed;
   }
   function addCraftMaterialStack(character,amount,metadata){
    const total=Math.max(0,Math.floor(Number(amount)||0));
@@ -1953,7 +1968,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{state.characters.forEach(normalizeCraftMaterialStacks);return state.characters.length;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,

@@ -89,12 +89,15 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  const live=e.state.characters.find(character=>character.id===created.id);
  for(let index=0;index<10;index++)live.bag.push({id:'old-core-stack-'+index,type:'craft_material',quantity:10});
  live.run.foundItemIds.push('old-core-stack-7');
- e.normalizeCraftMaterialStacks();
+ assert.equal(e.normalizeCraftMaterialStacks(),1,'normalizer reports a character whose old stacks were merged');
  const stacks=live.bag.filter(item=>item.type==='craft_material');
  assert.deepEqual(stacks.map(item=>item.quantity),[100],'ten existing stacks of ten monster cores merge into one stack of one hundred');
  assert.equal(stacks.reduce((sum,item)=>sum+item.quantity,0),100,'merging old stacks preserves every material');
  assert.ok(live.run.foundItemIds.includes(stacks[0].id),'the merged stack remains tracked as run loot');
  assert.ok(!live.run.foundItemIds.includes('old-core-stack-7'),'obsolete merged stack ids are replaced in run loot tracking');
+ const stableIds=stacks.map(item=>item.id);
+ assert.equal(e.normalizeCraftMaterialStacks(),0,'a normalized inventory is idempotent and does not trigger a redundant save');
+ assert.deepEqual(live.bag.filter(item=>item.type==='craft_material').map(item=>item.id),stableIds,'repeated normalization preserves stack ids');
 }
 
 {
@@ -131,6 +134,7 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  assert.ok(uiSource.includes('const selected=selectedItemId?visibleBag.find(item=>item.id===selectedItemId):null;'),'opening the backpack does not auto-select the first item');
  assert.ok(uiSource.includes('invDetailOpen=!!selectedItemId;'),'tapping an item explicitly opens its description modal');
  assert.ok(uiSource.includes('class="tb-item-detail-close" data-item-select=""'),'the modal close control clears the current item selection');
+ assert.equal((uiSource.match(/if\(engine\.normalizeCraftMaterialStacks\?\.\(\)\)save\(\);/g)||[]).length,3,'all local and cloud hydration paths persist inventory normalization when stacks change');
 }
  
 {
