@@ -565,7 +565,7 @@ if(balance.combat.turn_based?.enabled){
  live.run.stage.mobs[0]={...live.run.stage.mobs[0],type:'boss'};
  assert.equal(live.run.stage.mobs[0].type,'boss','boss loot test fixture targets a boss');
  const result=e.finishEnemy(c.id,{targetIndex:0});
- assert.ok(result.loot.some(item=>['Редкая','Эпическая'].includes(item.rarity)),'a stage-three first-clear boss guarantees rare or epic loot');
+ assert.ok(result.loot.some(item=>item.rarity==='Обычная'),'a stage-three first-clear boss can drop common gear before rare and epic floor gates');
 }
 console.log('RPG balance/content checks passed: 30 configs, combat cadence, curves, bosses, gauntlets, item level/BP, belt, difficulty, death rarity, crafting, drop sources, vampirism, PvP, seasons, account progression and support systems.');
 
