@@ -51,10 +51,14 @@ const beginTestStage=(engine,characterId,stage)=>{
  c.level=10;c.branch=e.balance.classes.classes.assassin.branches[0].id;
  e.saveSettings({autoSalvage:true,autoSalvageBelow:120});
  const loot=e.rollLoot(c,{type:'normal'},1,false,false);
- assert.ok(loot.some(x=>x.autoSalvaged),'low-ilvl normal drops are converted immediately');
- assert.ok(c.bag.some(x=>x.type==='craft_material'),'salvage materials are added to the bag');
- assert.equal(c.bag.some(x=>x.rarity==='Обычная'||x.rarity==='Редкая'),false);
- assert.equal(e.weeklySnapshot(c.id).find(x=>x.id==='salvage').progress,1,'auto-salvage counts toward the weekly quest');
+ const lowItem=loot.find(item=>item.type==='equipment');
+ assert.ok(lowItem,'the low-floor normal drop table can produce equipment');
+ assert.ok(c.bag.some(item=>item.id===lowItem.id),'equipment drops enter the bag before any manual action');
+ const salvaged=e.salvageItem(c.id,lowItem.id);
+ assert.equal(salvaged.rarity,'Обычная','the common item can be salvaged through the equipment system');
+ assert.ok(c.bag.some(item=>item.type==='craft_material'),'salvage materials are added to the bag');
+ assert.equal(c.bag.some(item=>item.rarity==='Обычная'||item.rarity==='Редкая'),false);
+ assert.equal(e.weeklySnapshot(c.id).find(x=>x.id==='salvage').progress,1,'manual salvage counts toward the weekly quest');
 }
 {
  const e=make(),old=e.createCharacter('Legacy Veteran','assassin');
