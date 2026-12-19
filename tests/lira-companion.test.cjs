@@ -11,6 +11,8 @@ const css=fs.readFileSync(path.join(root,'lira-companion.css'),'utf8');
 assert.match(html,/lira-companion\.js\?v=21/,'the live page loads the cache-busted Lira runtime');
 assert.match(worker,/lira-companion\.js\?v=21/,'the service worker precaches the current Lira runtime');
 assert.match(html,/lira-companion\.css\?v=8/,'the Lira companion styling is loaded');
+assert.match(html,/rpg-rework-ui\.js\?v=1421/,'the page loads the cache-busted active UI state bridge');
+assert.match(worker,/rpg-rework-ui\.js\?v=1421/,'the service worker precaches the current active UI bundle');
 assert.match(ui,/if\(!selected\.valid\)\{openDeckBuilderForSelection\(/,'a new expedition is blocked until a valid 15-card deck is equipped');
 assert.match(ui,/window\.TowerboundReworkUI=\{[\s\S]*?inspect:\(\)=>\{const c=live\(\);return\{screen,character:c\?/,'the live game exposes a read-only character/screen bridge for Lira');
 assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira reads live game state instead of relying only on test-only globals');
