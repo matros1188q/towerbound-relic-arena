@@ -65,6 +65,10 @@ function run(){
   cleared250:rows.filter(row=>row.seedResults.find(result=>result.seed===seed)?.cleared===250).length,
   averageCleared:rows.reduce((sum,row)=>sum+(row.seedResults.find(result=>result.seed===seed)?.cleared||0),0)/rows.length
  }));
+ const lateFloorFailures=rows.filter(row=>row.worstSeedClear<200);
+ if(lateFloorFailures.length)console.error('LATE-FLOOR PLAYTHROUGH BLOCKERS: '+lateFloorFailures.map(row=>row.className+' · '+row.branchName+' ('+row.worstSeedClear+')').join('; '));
+ if(lateFloorFailures.length)throw new Error('Every created class/specialization build must be simulated through at least floor 200 across all three deterministic seeds.');
+ console.log('LATE-FLOOR PLAYTHROUGH PASS: '+rows.length+' characters created from a clean engine × '+seeds.length+' deterministic runs each; every specialization reached floor 200 or later.');
  const summary={
   builds:rows.length,
   seeds,
