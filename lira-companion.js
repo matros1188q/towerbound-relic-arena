@@ -30,7 +30,18 @@ const lines=[
 {id:'memory_offer',event:'milestone',stage:40,mood:'flirt',text:'Иногда мне кажется, что я помню не только эту Башню. Тёплый дождь, запах яблоневого сада… странно, да? Хочешь помочь мне вспомнить?',options:[{label:'Давай попробуем вместе.',next:'memory_kind',trust:2},{label:'Не стоит тревожить прошлое.',next:'memory_guard',trust:0}]},
 {id:'memory_kind',event:'branch',mood:'flirt',text:'Тогда останься рядом ещё немного. Я почти забыла, каково это — когда кто-то слушает не потому, что заключил сделку.'},
 {id:'memory_guard',event:'branch',mood:'smirk',text:'Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.'},
-{id:'bond_reveal',event:'milestone',stage:60,mood:'annoyed',text:'Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.'}
+{id:'bond_reveal',event:'milestone',stage:60,mood:'annoyed',text:'Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.'},
+{id:'cursed_chest_offer',event:'action',mood:'annoyed',text:'Ты открыл проклятый сундук. Башня редко отдаёт что-то просто так. Хочешь знать, что я услышала внутри?',options:[{label:'Да. Говори.',next:'cursed_chest_truth',trust:2},{label:'Награды достаточно. Не лезь в это.',next:'cursed_chest_silence',trust:0}]},
+{id:'cursed_chest_truth',event:'branch',mood:'annoyed',text:'Там было имя. Не твоё — моё. Башня прячет его в каждой награде, словно напоминает, кому я принадлежу. Но сегодня она ошиблась: ты забрал добычу, а не отдал ей свою волю.'},
+{id:'cursed_chest_silence',event:'branch',mood:'smirk',text:'Ха. Умеешь вовремя остановиться. Запомни это чувство: в Башне оно спасает чаще, чем меч.'},
+{id:'portal_offer',event:'action',mood:'smirk',text:'Ты решил судьбу разлома. Запечатать его — значит оставить тайну нетронутой. Разрушить — бросить вызов тому, кто стоит за ним. Почему ты выбрал именно это?',options:[{label:'Я не позволю тварям пройти.',next:'portal_sealed_reply',trust:1},{label:'Я хочу увидеть, что скрывается за ним.',next:'portal_broken_reply',trust:2}]},
+{id:'portal_sealed_reply',event:'branch',mood:'flirt',text:'Защищать других, даже не зная их имён… В тебе больше благородства, чем я ожидала. Не заставляй меня привыкать.'},
+{id:'portal_broken_reply',event:'branch',mood:'laugh',text:'Вот это уже любопытно. Опасное, безрассудное любопытство. Пожалуй, именно поэтому мне интересно идти рядом с тобой.'},
+{id:'prisoner_saved',event:'action',mood:'flirt',text:'Ты вернулся за пленником и не бросил его в цепях. Я почти забыла, что герои способны на такое. Не смотри на меня так — это был комплимент.'},
+{id:'prisoner_lost',event:'action',mood:'annoyed',text:'Пленник не дождался помощи. Я не стану обвинять тебя: Башня умеет расставлять жестокие ловушки. Но в следующий раз не забывай, ради кого ты сражаешься.'},
+{id:'boss_first',event:'action',mood:'laugh',text:'Первый крупный страж повержен. Башня уже заметила тебя. И, поверь, она не любит, когда её собственные чудовища проигрывают.'},
+{id:'boss_three',event:'action',mood:'flirt',text:'Три стража. Ты становишься для Башни проблемой. А для меня… всё более интересным союзником.'},
+{id:'boss_five',event:'action',mood:'annoyed',text:'Пять стражей пали. Теперь Башня знает твоё имя. И это не метафора. Будь осторожен: она умеет находить тех, кто ей мешает.'}
 ];
 const $=(s,r=document)=>r.querySelector(s);
 let data=null,overlay=null,lastLine=null,scanQueued=false;
@@ -38,7 +49,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function inspect(){try{return window.TowerboundPreview?.inspect?.()||null}catch(e){return null}}
 function charKey(s){return String(s?.character?.id||'guest')}
-function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],choices:{},trust:0,lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0};save()}data.seen=Array.isArray(data.seen)?data.seen:[];data.choices=data.choices&&typeof data.choices==='object'?data.choices:{};data.trust=Number(data.trust)||0;return data}
+function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],choices:{},trust:0,lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0};save()}data.seen=Array.isArray(data.seen)?data.seen:[];data.choices=data.choices&&typeof data.choices==='object'?data.choices:{};data.pendingStory=Array.isArray(data.pendingStory)?data.pendingStory:[];data.pendingStoryAt=Number(data.pendingStoryAt)||0;data.rescuePending=!!data.rescuePending;data.rescueBossKills=Number(data.rescueBossKills)||0;data.trust=Number(data.trust)||0;return data}
 function choose(event,stage){const pool=lines.filter(x=>x.event===event&&!data.seen.includes(x.id)&&(x.stage==null||Number(x.stage)===Number(stage)));return pool[0]||null}
 function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line)}
 function canShow(){return !overlay&&Date.now()-(data?.lastAt||0)>65000}
@@ -49,35 +60,46 @@ const options=$('.tb-lira-options',overlay);(line.options||[]).forEach(option=>{
 $('.tb-lira-close',overlay).addEventListener('click',hide);$('.tb-lira-next',overlay).addEventListener('click',hide);
 }
 function hide(){if(!overlay)return;overlay.classList.add('is-leaving');const node=overlay;overlay=null;setTimeout(()=>node.remove(),180)}
-function showManual(){if(overlay){hide();return}const s=inspect();stateFor(s);const next=lines.find(x=>!data.seen.includes(x.id)&&['mystery','secret','deal_offer','memory_offer','deck','rest'].includes(x.event));if(next)markShown(next);else show({text:data.trust>=3?'Знаешь… я начинаю доверять тебе. Не заставляй меня жалеть об этом.':'Скучал? Как трогательно. У меня ещё полно секретов, но не все из них ты заслужил.',mood:data.trust>=3?'flirt':'smirk'})}
+function showManual(){if(overlay){hide();return}const s=inspect();stateFor(s);const next=lines.find(x=>data.pendingStory.includes(x.id)&&!data.seen.includes(x.id))||lines.find(x=>!data.seen.includes(x.id)&&['mystery','secret','deal_offer','memory_offer','deck','rest'].includes(x.event));if(next)markShown(next);else show({text:data.trust>=3?'Знаешь… я начинаю доверять тебе. Не заставляй меня жалеть об этом.':'Скучал? Как трогательно. У меня ещё полно секретов, но не все из них ты заслужил.',mood:data.trust>=3?'flirt':'smirk'})}
 function process(){scanQueued=false;const s=inspect();if(!s?.character)return;stateFor(s);if(overlay)return;
 const c=s.character,stage=Number(c.currentStage)||1,screen=s.screen||'',battle=!!s.battle,kills=Number(c.kills)||0,bossKills=Number(c.bossKills)||0,level=Number(c.level)||1,hp=Number(c.hp)||0,max=Number(c.maxHp)||1,low=hp/max<=.3&&battle,cardsPlayed=Number(s.battle?.cardsPlayedThisTurn)||0;
 let line=null;
-if(!data.seen.includes('welcome')&&screen==='map')line=choose('welcome');
-else if(screen==='death'&&data.lastScreen!=='death')line=choose('defeat');
-else if(battle&&!data.wasBattle)line=choose('battle');
-else if(low&&!data.lowHp)line=choose('lowhp');
-else if(bossKills>data.lastBossKills)line=choose('boss');
-else if(battle&&cardsPlayed>=3&&cardsPlayed>data.lastCardsPlayed)line=choose('combo');
-else if(document.querySelector('.tb-camp-overlay'))line=choose('rest');
-else if(stage>=60&&!data.seen.includes('bond_reveal'))line=choose('milestone',60);
-else if(stage>=40&&!data.seen.includes('memory_offer'))line=choose('milestone',40);
-else if(stage>=35&&!data.seen.includes('secret'))line=choose('secret');
-else if(stage>=25&&!data.seen.includes('deal_offer'))line=choose('milestone',25);
-else if(stage>=15&&!data.seen.includes('mystery'))line=choose('mystery');
-else if(level>data.lastLevel)line=choose('level');
-else if(kills-data.lastKills>=5)line=choose('kills');
-else if(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')){const eventText=(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')?.innerText||'').toLowerCase();line=eventText.includes('сундук')||eventText.includes('клад')?choose('treasure'):eventText.includes('элит')?choose('elite'):choose('event');}
-else if(stage>data.lastStage){line=choose('milestone',stage)||choose('floor');}
-else if(!battle&&data.wasBattle)line=choose('victory');
+if(battle&&s.battle?.prisonerRescue&&!data.rescuePending){data.rescuePending=true;data.rescueBossKills=bossKills;save();}
+if(!battle&&data.rescuePending&&s.summary?.ready){line=choose(bossKills>data.rescueBossKills||stage>data.lastStage?'action':'action');line=lines.find(x=>x.id===(bossKills>data.rescueBossKills||stage>data.lastStage?'prisoner_saved':'prisoner_lost')&&!data.seen.includes(x.id));data.rescuePending=false;save();}
+if(!line&&data.pendingStory.length&&Date.now()>data.pendingStoryAt){const id=data.pendingStory.shift();line=lines.find(x=>x.id===id&&!data.seen.includes(id))||null;save();}
+if(!line&&bossKills>=5&&!data.seen.includes('boss_five'))line=lines.find(x=>x.id==='boss_five');
+else if(!line&&bossKills>=3&&!data.seen.includes('boss_three'))line=lines.find(x=>x.id==='boss_three');
+else if(!line&&bossKills>=1&&!data.seen.includes('boss_first'))line=lines.find(x=>x.id==='boss_first');
+if(!line&&!data.seen.includes('welcome')&&screen==='map')line=choose('welcome');
+else if(!line&&screen==='death'&&data.lastScreen!=='death')line=choose('defeat');
+else if(!line&&battle&&!data.wasBattle)line=choose('battle');
+else if(!line&&low&&!data.lowHp)line=choose('lowhp');
+else if(!line&&bossKills>data.lastBossKills)line=choose('boss');
+else if(!line&&battle&&cardsPlayed>=3&&cardsPlayed>data.lastCardsPlayed)line=choose('combo');
+else if(!line&&document.querySelector('.tb-camp-overlay'))line=choose('rest');
+else if(!line&&stage>=60&&!data.seen.includes('bond_reveal'))line=choose('milestone',60);
+else if(!line&&stage>=40&&!data.seen.includes('memory_offer'))line=choose('milestone',40);
+else if(!line&&stage>=35&&!data.seen.includes('secret'))line=choose('secret');
+else if(!line&&stage>=25&&!data.seen.includes('deal_offer'))line=choose('milestone',25);
+else if(!line&&stage>=15&&!data.seen.includes('mystery'))line=choose('mystery');
+else if(!line&&level>data.lastLevel)line=choose('level');
+else if(!line&&kills-data.lastKills>=5)line=choose('kills');
+else if(!line&&document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')){const eventText=(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')?.innerText||'').toLowerCase();line=eventText.includes('сундук')||eventText.includes('клад')?choose('treasure'):eventText.includes('элит')?choose('elite'):choose('event');}
+else if(!line&&stage>data.lastStage){line=choose('milestone',stage)||choose('floor');}
+else if(!line&&!battle&&data.wasBattle)line=choose('victory');
 if(line&&canShow())markShown(line);
 data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low;data.lastKills=kills;data.lastBossKills=bossKills;data.lastLevel=level;data.lastCardsPlayed=cardsPlayed;save();
 }
 function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
+function captureMeaningfulChoice(event){const button=event.target?.closest?.('[data-expedition-node-action]');if(!button)return;const action=button.getAttribute('data-expedition-node-action'),overlay=button.closest('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay');if(!overlay)return;const copy=(overlay.innerText||'').toLowerCase();let id=null;
+if(action==='claim'&&(overlay.dataset.expeditionNodeType==='treasure'||copy.includes('проклятый сундук')))id='cursed_chest_offer';
+else if(action==='seal-portal'||action==='destroy-portal')id='portal_offer';
+if(id&&!data?.seen?.includes(id)&&!data?.pendingStory?.includes(id)){data.pendingStory=data.pendingStory||[];data.pendingStory.push(id);data.pendingStoryAt=Date.now()+650;save();queue();}
+}
 function init(){if(!window.TowerboundPreview?.inspect){setTimeout(init,600);return}
 const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<img src="'+MOODS.smirk+'" alt=""><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
 new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-action']});
-data=load();queue();window.TowerboundLira={open:showManual,close:hide,lines:lines.map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})}}),version:2};
+data=load();document.addEventListener('click',captureMeaningfulChoice,true);queue();window.TowerboundLira={open:showManual,close:hide,lines:lines.map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})},pendingStory:[...(data?.pendingStory||[])]}),version:3};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
