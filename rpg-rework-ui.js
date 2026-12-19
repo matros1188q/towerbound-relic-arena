@@ -467,7 +467,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
 function enforceReadableText(){
   const host=root.querySelector(".tb-v2");if(!host)return;
   host.querySelectorAll("small,p,span,b,em,li,button,strong,dd,dt,label,time").forEach(el=>{
-    if(el.closest("#tbGlobalBottomNav,.tb-bottom-nav,.tb-create-path-badge,.tb-tn-card-copy ul,.tb-home-stat-row,.tb-home-profile-copy,.tb-sheet-tabs")||el.children.length>2)return;
+    if(el.closest("#tbGlobalBottomNav,.tb-bottom-nav,.tb-create-path-badge,.tb-tn-card-copy ul,.tb-home-stat-row,.tb-home-profile-copy,.tb-sheet-tabs,.new-hand-row")||el.children.length>2)return;
     const text=(el.textContent||"").trim();if(text.length<3)return;
     const cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return;
     const size=parseFloat(cs.fontSize)||0;
