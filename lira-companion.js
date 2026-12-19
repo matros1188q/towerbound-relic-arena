@@ -1,6 +1,7 @@
 (()=>{'use strict';
 if(window.__TB_LIRA_COMPANION_V1__)return;window.__TB_LIRA_COMPANION_V1__=true;
-const ART='./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png';
+const ART='./assets/companions/lira/lira-main.svg';
+const MOODS={smirk:'./assets/companions/lira/lira-smirk.svg',laugh:'./assets/companions/lira/lira-laugh.svg',annoyed:'./assets/companions/lira/lira-annoyed.svg',flirt:'./assets/companions/lira/lira-flirt.svg'};
 const KEY='tb-lira-companion-v1';
 const lines=[
 {id:'welcome',event:'welcome',mood:'smirk',text:'О, привет, путник. Наконец-то кто-то добрался сюда живым. Не обольщайся: я пока просто наблюдаю, насколько быстро ты разочаруешь меня.'},
@@ -34,7 +35,7 @@ function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],last
 function choose(event,stage){const pool=lines.filter(x=>x.event===event&&!data.seen.includes(x.id)&&(x.stage==null||Number(x.stage)===Number(stage)));return pool[0]||null}
 function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line)}
 function canShow(){return !overlay&&Date.now()-(data?.lastAt||0)>65000}
-function show(line){if(!line)return;overlay?.remove();overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — помощница');overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+ART+'" alt="Лира, демонесса Башни"></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · ГОЛОС БАШНИ</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-copy"></div><footer><small>ПЕЧАТЬ СДЕЛКИ · НЕ ДОВЕРЯЙ БАШНЕ</small><button type="button" class="tb-lira-next">Понятно</button></footer></div>';
+function show(line){if(!line)return;overlay?.remove();overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — помощница');overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+(MOODS[line.mood]||ART)+'" alt="Лира, демонесса Башни"></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · ГОЛОС БАШНИ</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-copy"></div><footer><small>ПЕЧАТЬ СДЕЛКИ · НЕ ДОВЕРЯЙ БАШНЕ</small><button type="button" class="tb-lira-next">Понятно</button></footer></div>';
 const copy=$('.tb-lira-copy',overlay);copy.textContent=line.text;overlay.dataset.mood=line.mood;document.body.appendChild(overlay);
 $('.tb-lira-close',overlay).addEventListener('click',hide);$('.tb-lira-next',overlay).addEventListener('click',hide);
 }
@@ -62,7 +63,7 @@ data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low
 }
 function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
 function init(){if(!window.TowerboundPreview?.inspect){setTimeout(init,600);return}
-const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<span>Л</span><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
+const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<img src="'+MOODS.smirk+'" alt=""><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
 new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-action']});
 queue();window.TowerboundLira={open:showManual,close:hide,lines:lines.map(({id,event,mood})=>({id,event,mood})),version:1};
 }
