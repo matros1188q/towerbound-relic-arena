@@ -2309,13 +2309,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const defenseLabel=Number(combatStats.defense||0).toLocaleString("ru-RU");
   const healthLabel=heroMaxHp.toLocaleString("ru-RU");
   const recommendedPower=Math.round(500+currentFloor*150).toLocaleString("ru-RU");
-  const topIdentity='<header class="tb-home-topbar" aria-label="Профиль и ресурсы персонажа">'+
-   '<div class="tb-home-profile"><span class="tb-home-avatar"><img src="'+esc(portrait(c.classId))+'" alt="'+esc(clsName(c))+'" loading="eager" decoding="async"><i>'+heroLevel+'</i></span>'+
-   '<div class="tb-home-profile-copy"><b>'+esc(c.name)+'</b><small>'+esc(clsName(c))+' · УРОВЕНЬ '+heroLevel+'</small>'+
-   '<div class="tb-home-xp-track" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(xpPercent)+'"><i style="width:'+xpPercent.toFixed(2)+'%"></i></div>'+
-   '<small class="tb-home-xp-label">'+xpLabel+'</small></div></div>'+
-   '<div class="tb-home-wallet" aria-label="Игровая валюта"><div class="tb-home-currency"><i class="tb-home-coin">◉</i><b>'+Number(c.silver||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div><div class="tb-home-currency"><i class="tb-home-gem">◆</i><b>'+Number(engine.state.account.diamonds||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div>'+
-   '<button type="button" class="tb-home-settings" data-action="bottom-account" aria-label="Настройки и аккаунт"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 2h4.4l.6 2.2 1.7 1 2.1-.7 2.2 3.8-1.6 1.7v2l1.6 1.7-2.2 3.8-2.1-.7-1.7 1-.6 2.2H9.8l-.6-2.2-1.7-1-2.1.7-2.2-3.8 1.6-1.7v-2L3.2 8.3l2.2-3.8 2.1.7 1.7-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></header>';
+  const topIdentity=heroProfileTopBar(c);
   const brandMarkup='<div class="tb-home-brand" role="img" aria-label="TowerBound Relic Arena"><b>TOWERBOUND</b><span class="tb-home-brand-ornament" aria-hidden="true"><i></i><span>◆</span><i></i></span><small>RELIC ARENA</small></div>';
   const heroStats='<section class="tb-home-hero-stats" aria-label="Характеристики выбранного героя">'+
    '<div class="tb-home-hero-identity"><span class="tb-home-hero-medallion"><img src="'+esc(portrait(c.classId))+'" alt="" loading="eager"></span><div><b>'+esc(c.name)+'</b><small>'+esc(clsName(c))+(heroBranchLabel?' · '+esc(heroBranchLabel):'')+'</small></div><span class="tb-home-power"><b>'+heroPowerLabel+'</b><small>БОЕВАЯ МОЩЬ</small></span></div>'+
@@ -3647,7 +3641,7 @@ function deckCardDetailMarkup(c,pick){
  }
  function profileScreen(){
   const c=live();if(!c)return characterList();
-  if(profileTab==="account")return header("Аккаунт",c.name+" · "+clsName(c))+accountAuthPanel()+accountSettingsMarkup();
+  if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+accountSettingsMarkup();
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
   const equippedSetState=engine.getSetBonuses(c.id)||{complete:false,rarity:null},rarityFrame=equippedSetState.complete?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[equippedSetState.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
@@ -3860,7 +3854,7 @@ function deckCardDetailMarkup(c,pick){
   const sheetSubnav=(items)=>'<nav class="tb-profile-hub-subnav tb-sheet-subnav" aria-label="Разделы">'+items.map(([k,l])=>'<span role="button" tabindex="0" data-tab="'+k+'"'+(profileTab===k?' class="is-active" aria-current="page"':'')+'>'+l+'</span>').join("")+'</nav>';
   if(["gear","bag","collection","presets","relics","stash","merchant"].includes(profileTab))body=sheetSubnav([["gear","На персонаже"],["bag","Рюкзак"],["collection","Коллекция"],["presets","Наборы"],["relics","Реликвии"],["stash","Общий стеш"],["merchant","Торговец картами"]])+body;
   if(profileTab==="craft")body=sheetSubnav([["speedrun","Спидран"],["paragon","Парагон"]])+body;
-  return header("Профиль героя",c.name+" · "+clsName(c))+sheetTabsMarkup(profileTab)+'<section class="tb-profile tb-sheet-tab-shell"><div class="tb-profile-content">'+body+'</div></section>';
+  return heroProfileTopBar(c)+sheetTabsMarkup(profileTab)+'<section class="tb-profile tb-sheet-tab-shell"><div class="tb-profile-content">'+body+'</div></section>';
  }
  const SHOP_PRODUCT_META=Object.freeze({
   xp_10:{name:"Настой знания",description:"+10% к получаемому опыту на 60 минут",group:"Эликсиры опыта"},
