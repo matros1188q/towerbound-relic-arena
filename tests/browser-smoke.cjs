@@ -236,7 +236,7 @@ async function journey(type,name,viewport,url){
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
   await page.locator('[data-action="play"]').click();
-  await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
+  await page.waitForSelector('[data-action="start"]',{timeout:15000});
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
