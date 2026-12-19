@@ -36,6 +36,7 @@ function socTopBar(c){
  const atCap=lv>=maxLv,need=atCap?0:Math.max(1,Number(engine.requiredXp(lv))||1),into=atCap?0:Math.max(0,total-before),pct=atCap?100:Math.max(0,Math.min(100,into/need*100));
  const coin=Number(c.silver||0).toLocaleString('ru-RU'),gem=Number(engine?.state?.account?.diamonds||0).toLocaleString('ru-RU');
  const portrait='./assets/characters/portraits/portrait-'+(c.classId||'assassin')+'.png';
+ if(window.TowerboundTopBar){const shared=window.TowerboundTopBar(c,'data-soc="close" aria-label="Закрыть"');if(shared)return shared;}
  return '<header class="soc-topbar" aria-label="Профиль и ресурсы">'+
   '<div class="soc-top-profile"><span class="soc-top-avatar"><img src="'+portrait+'" alt="'+esc(c.name||'Герой')+'" loading="eager" decoding="async"><i>Lv. '+lv+'</i></span>'+
   '<div class="soc-top-copy"><b>'+esc(c.name||'Герой')+'</b><div class="soc-top-xp" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct.toFixed(2)+'%"></i></div></div></div>'+

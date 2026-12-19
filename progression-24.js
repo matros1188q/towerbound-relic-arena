@@ -34,6 +34,7 @@ const statIcons={
  lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>'
 };
 function metaTopBar(c){
+ if(window.TowerboundTopBar){const shared=window.TowerboundTopBar(c,'data-tbp="close" aria-label="Закрыть"');if(shared)return '<h2 id="tbp-title" class="tbp-sr-title">ПРОГРЕСС ГЕРОЯ</h2>'+shared;}
  const lv=Math.max(1,Number(c.level)||1),maxLv=Math.max(1,Number(engine?.balance?.xp_curve?.max_level)||100),total=Math.max(0,Number(c.xp)||0);
  let before=0;for(let l=1;l<lv&&l<maxLv;l++)before+=Number(engine.requiredXp(l))||0;
  const atCap=lv>=maxLv,need=atCap?0:Math.max(1,Number(engine.requiredXp(lv))||1),into=atCap?0:Math.max(0,total-before),pct=atCap?100:Math.max(0,Math.min(100,into/need*100));

@@ -2134,7 +2134,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=message;const el=root.querySelector(".tb-toast");if(el){el.textContent=message;el.classList.add("show");}clearTimeout(toastTimer);toastTimer=setTimeout(()=>{const x=root.querySelector(".tb-toast");if(x)x.classList.remove("show");},3200);}
  function button(action,label,attrs){return '<button type="button" data-action="'+action+'" '+(attrs||"")+'>'+label+'</button>';}
  function header(){return '<header class="tb-header" aria-label="TowerBound Relic Arena"><div class="tb-brand"><img class="game-logo" src="./assets/icons/image.png" alt="T" width="34" height="34" decoding="async"><strong class="tb-brand-title">TowerBound Relic Arena</strong></div></header>';}
- function heroProfileTopBar(c){
+ function heroProfileTopBar(c,gearAttrs){
   const heroLevel=Math.max(1,Number(c.level)||1),maxHeroLevel=Math.max(1,Number(balance.xp_curve?.max_level)||100),heroTotal=Math.max(0,Number(c.xp)||0);
   let xpBefore=0;for(let lx=1;lx<heroLevel&&lx<maxHeroLevel;lx++)xpBefore+=engine.requiredXp(lx);
   const atCap=heroLevel>=maxHeroLevel,xpNeed=atCap?0:Math.max(1,Number(engine.requiredXp(heroLevel))||1),xpInto=atCap?0:Math.max(0,heroTotal-xpBefore),xpPercent=atCap?100:Math.max(0,Math.min(100,xpInto/xpNeed*100));
@@ -2142,8 +2142,9 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    '<div class="tb-home-profile"><span class="tb-home-avatar"><img src="'+esc(portrait(c.classId))+'" alt="'+esc(clsName(c))+'" loading="eager" decoding="async"><i>'+heroLevel+'</i></span>'+
    '<div class="tb-home-profile-copy"><b>'+esc(c.name)+'</b><small class="tb-home-sub">'+esc(clsName(c))+' • УРОВЕНЬ '+heroLevel+'</small><div class="tb-home-xp-track" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(xpPercent)+'"><i style="width:'+xpPercent.toFixed(2)+'%"></i></div><em class="tb-home-xp-num">'+(atCap?'МАКС.':Number(xpInto).toLocaleString("ru-RU")+' / '+Number(xpNeed).toLocaleString("ru-RU"))+'</em></div></div>'+
    '<div class="tb-home-wallet" aria-label="Игровая валюта"><div class="tb-home-currency"><i class="tb-home-coin">◉</i><b>'+Number(c.silver||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div><div class="tb-home-currency tb-ch-gem-pill"><i class="tb-home-gem">◆</i><b>'+Number(engine.state.account.diamonds||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div>'+
-   '<button type="button" class="tb-home-settings" data-action="bottom-account" aria-label="Настройки и аккаунт"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 2h4.4l.6 2.2 1.7 1 2.1-.7 2.2 3.8-1.6 1.7v2l1.6 1.7-2.2 3.8-2.1-.7-1.7 1-.6 2.2H9.8l-.6-2.2-1.7-1-2.1.7-2.2-3.8 1.6-1.7v-2L3.2 8.3l2.2-3.8 2.1.7 1.7-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></header>';
+   '<button type="button" class="tb-home-settings" '+(gearAttrs||'data-action="bottom-account" aria-label="Настройки и аккаунт"')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 2h4.4l.6 2.2 1.7 1 2.1-.7 2.2 3.8-1.6 1.7v2l1.6 1.7-2.2 3.8-2.1-.7-1.7 1-.6 2.2H9.8l-.6-2.2-1.7-1-2.1.7-2.2-3.8 1.6-1.7v-2L3.2 8.3l2.2-3.8 2.1.7 1.7-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></header>';
  }
+ window.TowerboundTopBar=function(c,gearAttrs){try{return heroProfileTopBar(c,gearAttrs);}catch(_){return '';}};
 
  function characterList(){
   const chars=engine.state.characters;
