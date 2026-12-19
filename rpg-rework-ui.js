@@ -2192,7 +2192,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
      '<div class="tb-selected-hero-art"><div class="tb-selected-hero-vignette"></div><img src="'+characterArt(selected)+'" alt="'+esc(selectedData?.name||"Герой")+'" fetchpriority="high"></div>'+
      '<div class="tb-selected-hero-panel">'+
       '<h2>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class"><i></i><span>'+esc(selectedData?.name||selected.classId)+' • Уровень '+Number(selected.level||1)+'</span><i></i></div>'+
-      (selected?.branch?'<div class="tb-selected-hero-branch"><img src="./assets/ui/hero-select/icon_effect_bleed.png" alt="" width="18" height="17"><span>'+esc(branch)+'</span></div>':'')+
+      (selected?.branch?(branchBadgePath(selected.classId,selected.branch)?'<div class="tb-selected-hero-branch is-badge"><img class="tb-hs-branch-badge" src="'+esc(branchBadgePath(selected.classId,selected.branch))+'" alt="'+esc(branch)+'" loading="eager"></div>':'<div class="tb-selected-hero-branch"><img src="./assets/ui/hero-select/icon_effect_bleed.png" alt="" width="18" height="17"><span>'+esc(branch)+'</span></div>'):'')+
       '<div class="tb-selected-hero-stats"><div><img src="./assets/ui/hero-select/icon_class_duelist.png" alt="" width="40" height="44"><span><small>БОЕВАЯ МОЩЬ:</small><b>'+engine.combatPower(selected)+'</b></span></div><div><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3 3h3v2h2V3h3v2h2V3h3v2h2V3h3v7l-2 2v8h3v2H2v-2h3v-8L3 10V3zm7 11v6h4v-6a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span><small>ЭТАЖ БАШНИ:</small><b>'+stage+'</b></span></div></div>'+
       '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
      '</div>'+
