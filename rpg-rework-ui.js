@@ -1886,15 +1886,11 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(!c)return false;
   if(c.run?.active||c.run?.stage)return true;
   const selected=equippedCardDeckState(c);
+  if(!selected.valid){openDeckBuilderForSelection(selected.reason||"Перед забегом выбери и примени колоду из 15 карт во вкладке Персонаж → Колода.");return false;}
   c.run=c.run||{};c.run.starterCardChoices=[];c.run.runDoctrine="";
-  if(selected.valid){
-   c.run.deckCardIds=selected.deck.cards.slice();
-   c.deck=selected.deck.cards.map(createCardInstance).filter(Boolean);
-   if(!c.deck.length)c.deck=makeStarterDeck(c.classId,[]);
-  }else{
-   c.run.deckCardIds=null;
-   c.deck=makeStarterDeck(c.classId,[]);
-  }
+  c.run.deckCardIds=selected.deck.cards.slice();
+  c.deck=selected.deck.cards.map(createCardInstance).filter(Boolean);
+  if(!c.deck.length){notify("Не удалось загрузить выбранную колоду. Проверь её состав.");return false;}
   c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
   c.energy=Math.max(1,Math.min(6,Number(c.energy)||3));c.currentEnergy=c.energy;
   return true;
