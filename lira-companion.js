@@ -136,7 +136,8 @@ if(!line&&!battle&&screen==='map'&&stage>=150&&data.seen.includes('lira_chapter_
 
 if(!line&&!battle&&screen==='map'&&stage>=175&&data.seen.includes('lira_chapter_150')&&!data.seen.includes('lira_chapter_175'))line=chapterLines.find(x=>x.id==='lira_chapter_175');
 if(!line&&!battle&&screen==='map'&&stage>=200&&data.seen.includes('lira_chapter_175')&&!data.ending&&!data.seen.includes('lira_finale')){
-const options=[{label:'Остаться рядом и спасти вас обеих.',next:'lira_ending_together',trust:2,ending:'together'}];
+const options=[];
+if(data.trust>=8)options.push({label:'Остаться рядом и спасти вас обеих.',next:'lira_ending_together',trust:2,ending:'together'});
 if(data.trust>=4)options.push({label:'Разорвать договор и вернуть тебе свободу.',next:'lira_ending_free',trust:1,ending:'free'});
 options.push({label:'Сохранить печать. Ты сама решишь остаться хранительницей.',next:'lira_ending_guardian',trust:1,ending:'guardian'});
 line={...chapterLines.find(x=>x.id==='lira_finale'),options};
@@ -193,7 +194,7 @@ if(id){remember('route_choice',action);if(!data?.seen?.includes(id)&&!data?.pend
 function init(){if(!inspect()){setTimeout(init,600);return}
 const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<img src="'+MOODS.smirk+'" alt=""><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
 new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-action']});
-data=load();document.addEventListener('click',captureMeaningfulChoice,true);document.addEventListener('pointerdown',notePlayerActivity,true);document.addEventListener('keydown',notePlayerActivity,true);queue();setTimeout(initiativeTick,30000);window.TowerboundLira={open:showManual,close:hide,lines:allStoryLines().map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})},promises:JSON.parse(JSON.stringify(data?.promises||{})),history:(data?.history||[]).slice(-20),temperament:{...(data?.temperament||{})},relationship:bondTitle(),pendingStory:[...(data?.pendingStory||[])]}),version:6};updateLauncher();
+data=load();document.addEventListener('click',captureMeaningfulChoice,true);document.addEventListener('pointerdown',notePlayerActivity,true);document.addEventListener('keydown',notePlayerActivity,true);queue();setTimeout(initiativeTick,30000);window.TowerboundLira={open:showManual,close:hide,lines:allStoryLines().map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})},promises:JSON.parse(JSON.stringify(data?.promises||{})),history:(data?.history||[]).slice(-20),temperament:{...(data?.temperament||{})},relationship:bondTitle(),ending:String(data?.ending||''),storyProgress:{chapter100:data?.seen?.includes('lira_chapter_100')||false,chapter125:data?.seen?.includes('lira_chapter_125')||false,chapter150:data?.seen?.includes('lira_chapter_150')||false,chapter175:data?.seen?.includes('lira_chapter_175')||false},pendingStory:[...(data?.pendingStory||[])]}),version:6};updateLauncher();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
