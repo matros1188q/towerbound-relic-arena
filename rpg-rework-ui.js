@@ -3619,7 +3619,7 @@ function accountSettingsMarkup(){
   };
   const gearTabs=["gear","bag","collection","presets","relics","stash","merchant"];
   const activeTab=gearTabs.includes(active)?"gear":active;
-  const tabs=[["stats","Характеристики"],["talents","Таланты"],["gear","Снаряжение"],["craft","Развитие"],["skills","Колода"],["extra","Дополнительно"]];
+  const tabs=[["stats","Характер."],["talents","Таланты"],["gear","Снаряж."],["craft","Развитие"],["skills","Колода"],["extra","Ещё"]];
   return '<nav class="tb-sheet-tabs" aria-label="Разделы персонажа">'+tabs.map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(k===activeTab?'is-active':'')+'"'+(k===activeTab?' aria-current="page"':'')+'><i aria-hidden="true">'+(icons[k]||'')+'</i><span>'+l+'</span></button>').join("")+'</nav>';
  }
  function profileSectionsMarkup(){
