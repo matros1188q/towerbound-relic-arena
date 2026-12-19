@@ -1,9 +1,9 @@
 /* Fill-to-bottom-nav fixes for short screens (talents, stats). Loaded last. */
-html body #tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen{height:calc(100dvh - 128px)!important;max-height:calc(100dvh - 128px)!important;padding-bottom:8px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen{height:calc(100dvh - 150px)!important;max-height:calc(100dvh - 150px)!important;padding-bottom:8px!important}
 html body #tbRpg .tb-tn-screen .tb-tn-tiers{flex:1 1 0!important;justify-content:space-around!important}
 html body #tbRpg .tb-tn-screen .tb-tn-tier{flex:1 1 auto!important;justify-content:center!important}
 html body #tbRpg .tb-tn-screen .tb-tn-card{flex:0 0 auto!important;margin-top:auto!important}
-html body #tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet.tb-stats-screen{display:flex!important;flex-direction:column!important;min-height:calc(100dvh - 78px)!important;padding-bottom:6px!important}
+html body #tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet.tb-stats-screen{display:flex!important;flex-direction:column!important;min-height:100dvh!important;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-stats-scroll.tb-hs-scroll{flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-stats-scroll .tb-hs-main{flex:1 1 auto!important;align-items:stretch!important}
 html body #tbRpg .tb-v2[data-screen="profile"] .tb-stats-scroll .tb-hs-left,
