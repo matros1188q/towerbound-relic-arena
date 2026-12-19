@@ -30,7 +30,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function inspect(){try{return window.TowerboundPreview?.inspect?.()||null}catch(e){return null}}
 function charKey(s){return String(s?.character?.id||'guest')}
-function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1};save()}return data}
+function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0};save()}return data}
 function choose(event,stage){const pool=lines.filter(x=>x.event===event&&!data.seen.includes(x.id)&&(x.stage==null||Number(x.stage)===Number(stage)));return pool[0]||null}
 function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line)}
 function canShow(){return !overlay&&Date.now()-(data?.lastAt||0)>65000}
@@ -41,20 +41,24 @@ $('.tb-lira-close',overlay).addEventListener('click',hide);$('.tb-lira-next',ove
 function hide(){if(!overlay)return;overlay.classList.add('is-leaving');const node=overlay;overlay=null;setTimeout(()=>node.remove(),180)}
 function showManual(){if(overlay){hide();return}const s=inspect();stateFor(s);const next=lines.find(x=>!data.seen.includes(x.id)&&['mystery','secret','deck','rest'].includes(x.event))||lines.find(x=>!data.seen.includes(x.id));if(next)markShown(next);else show({text:'Скучал? Как трогательно. У меня ещё полно секретов, но не все из них ты заслужил.',mood:'flirt'})}
 function process(){scanQueued=false;const s=inspect();if(!s?.character)return;stateFor(s);if(overlay)return;
-const c=s.character,stage=Number(c.currentStage)||1,screen=s.screen||'',battle=!!s.battle,kills=Number(c.kills)||0,bossKills=Number(c.bossKills)||0,level=Number(c.level)||1,hp=Number(c.hp)||0,max=Number(c.maxHp)||1,low=hp/max<=.3&&battle;
+const c=s.character,stage=Number(c.currentStage)||1,screen=s.screen||'',battle=!!s.battle,kills=Number(c.kills)||0,bossKills=Number(c.bossKills)||0,level=Number(c.level)||1,hp=Number(c.hp)||0,max=Number(c.maxHp)||1,low=hp/max<=.3&&battle,cardsPlayed=Number(s.battle?.cardsPlayedThisTurn)||0;
 let line=null;
 if(!data.seen.includes('welcome')&&screen==='map')line=choose('welcome');
 else if(screen==='death'&&data.lastScreen!=='death')line=choose('defeat');
 else if(battle&&!data.wasBattle)line=choose('battle');
 else if(low&&!data.lowHp)line=choose('lowhp');
 else if(bossKills>data.lastBossKills)line=choose('boss');
+else if(battle&&cardsPlayed>=3&&cardsPlayed>data.lastCardsPlayed)line=choose('combo');
+else if(document.querySelector('.tb-camp-overlay'))line=choose('rest');
+else if(stage>=35&&!data.seen.includes('secret'))line=choose('secret');
+else if(stage>=15&&!data.seen.includes('mystery'))line=choose('mystery');
 else if(level>data.lastLevel)line=choose('level');
 else if(kills-data.lastKills>=5)line=choose('kills');
-else if(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay'))line=choose('event');
+else if(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')){const eventText=(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')?.innerText||'').toLowerCase();line=eventText.includes('сундук')||eventText.includes('клад')?choose('treasure'):eventText.includes('элит')?choose('elite'):choose('event');}
 else if(stage>data.lastStage){line=choose('milestone',stage)||choose('floor');}
 else if(!battle&&data.wasBattle)line=choose('victory');
 if(line&&canShow())markShown(line);
-data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low;data.lastKills=kills;data.lastBossKills=bossKills;data.lastLevel=level;save();
+data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low;data.lastKills=kills;data.lastBossKills=bossKills;data.lastLevel=level;data.lastCardsPlayed=cardsPlayed;save();
 }
 function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
 function init(){if(!window.TowerboundPreview?.inspect){setTimeout(init,600);return}
