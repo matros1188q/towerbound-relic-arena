@@ -478,12 +478,31 @@ function enforceReadableText(){
  function render(){const result=renderWithScrollSave();requestAnimationFrame(flushCombatAnimations);return result;}
  function renderWithScrollSave(){
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
-  const restore=()=>{if(oldScreen!==screen||oldTab!==profileTab)return;const next=root.querySelector(".tb-v2");if(next)next.scrollTop=scrollTop;if(screen!=="battle")window.scrollTo(pageX,pageY);};
+  const nestedScroll=[];
+  if(host)host.querySelectorAll("*").forEach(el=>{
+   const style=window.getComputedStyle(el);
+   if(el.scrollHeight<=el.clientHeight+4||!/(auto|scroll)/.test(style.overflowY))return;
+   const path=[];let node=el;
+   while(node&&node!==host){const parent=node.parentElement;if(!parent)break;path.unshift(Array.prototype.indexOf.call(parent.children,node));node=parent;}
+   if(node===host)nestedScroll.push({path,top:el.scrollTop,left:el.scrollLeft});
+  });
+  const sameView=oldScreen===screen&&oldTab===profileTab;
+  const restore=()=>{
+   if(!sameView||oldScreen!==screen||oldTab!==profileTab)return;
+   const next=root.querySelector(".tb-v2");if(!next)return;
+   next.scrollTop=scrollTop;
+   nestedScroll.forEach(saved=>{
+    let target=next;
+    for(const index of saved.path)target=target?.children?.[index];
+    if(target){target.scrollTop=saved.top;target.scrollLeft=saved.left;}
+   });
+   if(screen!=="battle")window.scrollTo(pageX,pageY);
+  };
   renderView();
-  if(oldScreen===screen&&oldTab===profileTab){requestAnimationFrame(restore);}
+  if(sameView){requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});}
   else{
-   const resetScrollers=()=>{const next=root.querySelector(".tb-v2");if(!next)return;next.scrollTop=0;window.scrollTo(0,0);next.querySelectorAll("*").forEach(el=>{if(el.scrollTop>0&&el.scrollHeight>el.clientHeight+4)el.scrollTop=0;});};
-   requestAnimationFrame(()=>{resetScrollers();requestAnimationFrame(resetScrollers);});
+   const resetPage=()=>{const next=root.querySelector(".tb-v2");if(next)next.scrollTop=0;window.scrollTo(0,0);};
+   requestAnimationFrame(()=>{resetPage();requestAnimationFrame(resetPage);});
   }
  }
 
