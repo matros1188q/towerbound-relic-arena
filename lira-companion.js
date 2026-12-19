@@ -186,7 +186,7 @@ if(!line&&bossKills>=3&&Number(data.temperament.discipline)>=3&&!data.seen.inclu
 if(!line&&bossKills>=5&&!data.seen.includes('boss_five'))line=lines.find(x=>x.id==='boss_five');
 else if(!line&&bossKills>=3&&!data.seen.includes('boss_three'))line=lines.find(x=>x.id==='boss_three');
 else if(!line&&bossKills>=1&&!data.seen.includes('boss_first'))line=lines.find(x=>x.id==='boss_first');
-if(!line&&!data.seen.includes('welcome')&&!battle&&screen!=='death')line=choose('welcome');
+if(!line&&!data.seen.includes('welcome')&&!battle&&screen==='map')line=choose('welcome');
 else if(!line&&screen==='death'&&data.lastScreen!=='death')line=choose('defeat');
 else if(!line&&battle&&!data.wasBattle)line=choose('battle');
 else if(!line&&low&&!data.lowHp)line=choose('lowhp');
