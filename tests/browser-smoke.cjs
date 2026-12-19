@@ -229,9 +229,17 @@ async function journey(type,name,viewport,url){
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('#tbRpg .tb-v2');
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
+  await page.waitForSelector('.tb-lira-orb',{timeout:10000});
+  assert.equal(await page.locator('.tb-lira-orb').isVisible(),true,name+' keeps Lira launcher visible after character creation');
+  await page.locator('.tb-lira-orb').click();
+  await page.waitForSelector('.tb-lira-pop',{timeout:5000});
+  assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
+  await page.locator('.tb-lira-pop .tb-lira-close').click();
   await page.locator('[data-action="play"]').click();
+  await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
+  await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
-  assert.equal(await page.locator('[data-action="tower-map-focus"]:visible').count(),0,name+' blocks tower entry until a 15-card deck is explicitly equipped');
+  assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
   for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
   await page.locator('[data-deck-card="defend"]').first().click();
@@ -242,8 +250,10 @@ async function journey(type,name,viewport,url){
   assert.equal(await equipButton.isDisabled(),false,name+' enables explicit deck selection after reaching 15 cards');
   await equipButton.click();
   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks;return !!d&&!!d.equipped&&d.equipped===d.active;},{timeout:5000});
-  await page.locator('[data-action="play"]').click();
-  await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
+  await page.evaluate(()=>window.TowerboundReworkUI.showMap());
+  await page.waitForSelector('[data-action="start"]',{timeout:10000});
+  await page.locator('[data-action="start"]').click();
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:15000});
   assert.equal(await page.locator('[data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
    const mapLayout=await page.evaluate(()=>{
     const toolbar=document.querySelector('[data-panel="tb-tower-hero"]'),grid=document.querySelector('.tb-map-quick-panel'),nav=document.querySelector('.tb-bottom-nav');
