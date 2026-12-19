@@ -4330,7 +4330,7 @@ root.addEventListener("change",event=>{
   }).catch(showFailure);
  }
  boot();
- window.TowerboundReworkUI={showMap:()=>{if(towerFloorSession&&!towerFloorSession.finishing)finishTowerFloor(false,{abort:true});stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid,startTowerFloor};
+ window.TowerboundReworkUI={showMap:()=>{if(towerFloorSession&&!towerFloorSession.finishing)finishTowerFloor(false,{abort:true});stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid,startTowerFloor,inspect:()=>{const c=live();return{screen,character:c?JSON.parse(JSON.stringify(c)):null,battle:battle?{cardsPlayedThisTurn:Number(battle.cardsPlayedThisTurn)||0,guildRaid:!!guildRaid,stage:Number(battle.stage)||0}:null};}};
  if(window.__TB_BALANCE_TEST_MODE){
   const balanceSnapshot=()=>{const c=live();return JSON.parse(JSON.stringify({screen,selectedStage,character:c||null,battle:battle||null,postBattleSummary:postBattleSummary||null}));};
   const allocateBalanceTalents=()=>{
