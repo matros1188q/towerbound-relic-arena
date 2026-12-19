@@ -57,7 +57,7 @@ function inspect(){try{return window.TowerboundPreview?.inspect?.()||null}catch(
 function charKey(s){return String(s?.character?.id||'guest')}
 function stateFor(s){const id=charKey(s);if(data?.id!==id){let restored=null;try{const raw=localStorage.getItem(KEY+'-'+encodeURIComponent(id));if(raw)restored=JSON.parse(raw)}catch(e){}if(!restored&&data?.id===id)restored=data;if(!restored){const legacy=load();if(legacy?.id===id)restored=legacy}data=restored&&restored.id===id?restored:freshState(s,id);save()}data.seen=Array.isArray(data.seen)?data.seen:[];data.choices=data.choices&&typeof data.choices==='object'?data.choices:{};data.promises=data.promises&&typeof data.promises==='object'?data.promises:{};data.history=Array.isArray(data.history)?data.history:[];data.pendingStory=Array.isArray(data.pendingStory)?data.pendingStory:[];data.pendingStoryAt=Number(data.pendingStoryAt)||0;data.rescuePending=!!data.rescuePending;data.lastRescueId=Number(data.lastRescueId)||0;data.trust=Number(data.trust)||0;return data}
 function choose(event,stage){const pool=lines.filter(x=>x.event===event&&!data.seen.includes(x.id)&&(x.stage==null||Number(x.stage)===Number(stage)));return pool[0]||null}
-function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line)}
+function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line);setTimeout(queue,66000)}
 function canShow(){return !overlay&&Date.now()-(data?.lastAt||0)>65000}
 function show(line){if(!line)return;overlay?.remove();overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — помощница');
 overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+(MOODS[line.mood]||ART)+'" alt="Лира, демонесса Башни"></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · ГОЛОС БАШНИ</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-copy"></div><div class="tb-lira-options"></div><footer><small>ПЕЧАТЬ СДЕЛКИ · НЕ ДОВЕРЯЙ БАШНЕ</small><button type="button" class="tb-lira-next">Понятно</button></footer></div>';
@@ -74,8 +74,8 @@ const rescue=s.character.liraRescueOutcome;if(rescue&&Number(rescue.id)>data.las
 if(!line&&battle&&s.battle?.prisonerRescue&&!data.rescuePending){data.rescuePending=true;remember('rescue_started','stage '+stage);}
 if(!line&&!battle&&data.rescuePending&&screen==='death'){data.rescuePending=false;remember('rescue','lost');line=lines.find(x=>x.id==='prisoner_lost'&&!data.seen.includes(x.id))||null;}
 if(!line&&data.pendingStory.length&&Date.now()>data.pendingStoryAt&&canShow()){const id=data.pendingStory.shift();line=lines.find(x=>x.id===id&&!data.seen.includes(id))||null;save();}
-if(!line&&data.promises.find_name?.made&&!data.promises.find_name.fulfilled&&stage>=80&&!data.seen.includes('name_promise_kept')){data.promises.find_name.fulfilled=true;data.trust+=2;remember('promise_kept','find_name');line=lines.find(x=>x.id==='name_promise_kept');}
-if(!line&&data.promises.recover_memory?.made&&!data.promises.recover_memory.fulfilled&&stage>=70&&!data.seen.includes('memory_promise_kept')){data.promises.recover_memory.fulfilled=true;data.trust+=2;remember('promise_kept','recover_memory');line=lines.find(x=>x.id==='memory_promise_kept');}
+if(!line&&canShow()&&data.promises.find_name?.made&&!data.promises.find_name.fulfilled&&stage>=80&&!data.seen.includes('name_promise_kept')){data.promises.find_name.fulfilled=true;data.trust+=2;remember('promise_kept','find_name');line=lines.find(x=>x.id==='name_promise_kept');}
+if(!line&&canShow()&&data.promises.recover_memory?.made&&!data.promises.recover_memory.fulfilled&&stage>=70&&!data.seen.includes('memory_promise_kept')){data.promises.recover_memory.fulfilled=true;data.trust+=2;remember('promise_kept','recover_memory');line=lines.find(x=>x.id==='memory_promise_kept');}
 if(!line&&data.promises.find_name?.made&&!data.promises.find_name.fulfilled&&stage>=50&&!data.seen.includes('name_promise_reminder'))line=lines.find(x=>x.id==='name_promise_reminder');
 if(!line&&data.promises.recover_memory?.made&&!data.promises.recover_memory.fulfilled&&stage>=55&&!data.seen.includes('memory_promise_reminder'))line=lines.find(x=>x.id==='memory_promise_reminder');
 if(battle&&s.battle?.prisonerRescue&&!data.rescuePending){data.rescuePending=true;data.rescueBossKills=bossKills;save();}
@@ -102,7 +102,7 @@ else if(!line&&kills-data.lastKills>=5)line=choose('kills');
 else if(!line&&document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')){const eventText=(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')?.innerText||'').toLowerCase();line=eventText.includes('сундук')||eventText.includes('клад')?choose('treasure'):eventText.includes('элит')?choose('elite'):choose('event');}
 else if(!line&&stage>data.lastStage){line=choose('milestone',stage)||choose('floor');}
 else if(!line&&!battle&&data.wasBattle)line=choose('victory');
-if(line&&canShow())markShown(line);
+if(line){if(canShow())markShown(line);else if(!data.pendingStory.includes(line.id)){data.pendingStory.unshift(line.id);data.pendingStoryAt=Math.max(data.pendingStoryAt,Number(data.lastAt)||0);save();}}
 data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low;data.lastKills=kills;data.lastBossKills=bossKills;data.lastLevel=level;data.lastCardsPlayed=cardsPlayed;save();
 }
 function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
