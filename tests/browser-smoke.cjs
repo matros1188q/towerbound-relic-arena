@@ -231,12 +231,15 @@ async function journey(type,name,viewport,url){
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   await page.waitForSelector('.tb-lira-orb',{timeout:10000});
   assert.equal(await page.locator('.tb-lira-orb').isVisible(),true,name+' keeps Lira launcher visible after character creation');
+  await page.locator('[data-action="play"]').click();
+  await page.waitForSelector('[data-action="start"]',{timeout:15000});
+  await page.waitForSelector('.tb-lira-pop',{timeout:7000});
+  assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
+  await page.locator('.tb-lira-pop .tb-lira-close').click();
   await page.locator('.tb-lira-orb').click();
   await page.waitForSelector('.tb-lira-pop',{timeout:5000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
-  await page.locator('[data-action="play"]').click();
-  await page.waitForSelector('[data-action="start"]',{timeout:15000});
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
