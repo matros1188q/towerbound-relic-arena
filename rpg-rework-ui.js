@@ -467,7 +467,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
 function enforceReadableText(){
   const host=root.querySelector(".tb-v2");if(!host)return;
   host.querySelectorAll("small,p,span,b,em,li,button,strong,dd,dt,label,time").forEach(el=>{
-    if(el.closest("#tbGlobalBottomNav,.tb-bottom-nav,.tb-create-path-badge,.tb-tn-card-copy ul,.tb-home-stat-row,.tb-home-profile-copy")||el.children.length>2)return;
+    if(el.closest("#tbGlobalBottomNav,.tb-bottom-nav,.tb-create-path-badge,.tb-tn-card-copy ul,.tb-home-stat-row,.tb-home-profile-copy,.tb-sheet-tabs")||el.children.length>2)return;
     const text=(el.textContent||"").trim();if(text.length<3)return;
     const cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return;
     const size=parseFloat(cs.fontSize)||0;
@@ -3621,7 +3621,7 @@ function accountSettingsMarkup(){
   };
   const gearTabs=["gear","bag","collection","presets","relics","stash","merchant"];
   const activeTab=gearTabs.includes(active)?"gear":active;
-  const tabs=[["stats","Характер."],["talents","Таланты"],["gear","Снаряж."],["craft","Развитие"],["skills","Колода"],["extra","Ещё"]];
+  const tabs=[["stats","Характеристики"],["talents","Таланты"],["gear","Снаряжение"],["craft","Развитие"],["skills","Колода"],["extra","Дополнительно"]];
   return '<nav class="tb-sheet-tabs" aria-label="Разделы персонажа">'+tabs.map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(k===activeTab?'is-active':'')+'"'+(k===activeTab?' aria-current="page"':'')+'><i aria-hidden="true">'+(icons[k]||'')+'</i><span>'+l+'</span></button>').join("")+'</nav>';
  }
  function profileSectionsMarkup(){
