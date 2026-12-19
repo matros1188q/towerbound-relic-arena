@@ -330,3 +330,6 @@ html body #tbRpg .tb-v2 .tb-character-select-shell:has(.tb-selected-hero) .tb-hs
 /* ---------- 17. Hero select: branch badge instead of the shared pill icon ---------- */
 html body #tbRpg .tb-v2 .tb-character-select-shell .tb-selected-hero-branch.is-badge{display:flex!important;align-items:center!important;justify-content:center!important;width:min(196px,88%)!important;max-width:196px!important;margin:4px auto 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important}
 html body #tbRpg .tb-v2 .tb-character-select-shell .tb-selected-hero-branch.is-badge>img.tb-hs-branch-badge{display:block!important;width:100%!important;height:auto!important;aspect-ratio:4 / 1!important;object-fit:contain!important;margin:0!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))!important}
+
+/* ---------- 18. Bottom dock: flush with the bottom edge on every screen, still floating ---------- */
+html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:0!important;margin-bottom:0!important}
