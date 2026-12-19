@@ -230,6 +230,19 @@ async function journey(type,name,viewport,url){
   await page.waitForSelector('#tbRpg .tb-v2');
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   await page.locator('[data-action="play"]').click();
+  await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
+  assert.equal(await page.locator('[data-action="tower-map-focus"]:visible').count(),0,name+' blocks tower entry until a 15-card deck is explicitly equipped');
+  await page.locator('[data-deck-card="strike"]').first().click();
+  for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
+  await page.locator('[data-deck-card="defend"]').first().click();
+  for(let i=0;i<3;i++)await page.locator('[data-deck-add="defend"]').click();
+  const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
+  assert.equal(deckState.count,15,name+' fills the starter deck to the required 15 cards: '+JSON.stringify(deckState));
+  const equipButton=page.locator('.tb-dk-equip[data-deck-equip]');
+  assert.equal(await equipButton.isDisabled(),false,name+' enables explicit deck selection after reaching 15 cards');
+  await equipButton.click();
+  await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks;return !!d&&!!d.equipped&&d.equipped===d.active;},{timeout:5000});
+  await page.locator('[data-action="play"]').click();
   await page.waitForSelector('[data-action="tower-map-focus"]',{timeout:15000});
   assert.equal(await page.locator('[data-action="tower-map-focus"]').count(),1,name+' exposes the current full-screen 250-floor map entry point');
    const mapLayout=await page.evaluate(()=>{
