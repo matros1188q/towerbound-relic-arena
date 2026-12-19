@@ -23,7 +23,14 @@ const lines=[
 {id:'killstreak',event:'kills',mood:'laugh',text:'Ты сегодня особенно кровожаден. Мне нравится решительность… пока она не превращается в самоуверенность.'},
 {id:'rest',event:'rest',mood:'smirk',text:'Передышка. Даже героям иногда полезно остановиться. Восстанови силы — впереди Башня приготовила кое-что неприятное.'},
 {id:'mystery',event:'mystery',mood:'flirt',text:'Ты когда-нибудь задумывался, почему я не могу покинуть это место? Нет? Правильно. Пока рано задавать такие вопросы.'},
-{id:'secret',event:'secret',mood:'annoyed',text:'Я заключила с Башней сделку задолго до твоего рождения. И поверь, путник, в мелком шрифте было куда больше ловушек, чем обещаний.'}
+{id:'secret',event:'secret',mood:'annoyed',text:'Я заключила с Башней сделку задолго до твоего рождения. И поверь, путник, в мелком шрифте было куда больше ловушек, чем обещаний.'},
+{id:'deal_offer',event:'milestone',stage:25,mood:'smirk',text:'Есть одна вещь, которую я тебе не рассказывала. Башня держит меня здесь не цепями. Мы связаны договором. Хочешь узнать, что я получила взамен?',options:[{label:'Расскажи. Я хочу знать правду.',next:'deal_truth',trust:2},{label:'У каждого свои секреты. Пока оставим.',next:'deal_silence',trust:0}]},
+{id:'deal_truth',event:'branch',mood:'annoyed',text:'Я отдала Башне своё настоящее имя. Не прозвище, не титул — имя, которым меня звали до сделки. Теперь оно принадлежит ей. Поэтому я не могу просто уйти.'},
+{id:'deal_silence',event:'branch',mood:'smirk',text:'Разумно. Любопытство — прекрасный способ умереть в этих стенах. Но однажды ты всё равно спросишь. Я это чувствую.'},
+{id:'memory_offer',event:'milestone',stage:40,mood:'flirt',text:'Иногда мне кажется, что я помню не только эту Башню. Тёплый дождь, запах яблоневого сада… странно, да? Хочешь помочь мне вспомнить?',options:[{label:'Давай попробуем вместе.',next:'memory_kind',trust:2},{label:'Не стоит тревожить прошлое.',next:'memory_guard',trust:0}]},
+{id:'memory_kind',event:'branch',mood:'flirt',text:'Тогда останься рядом ещё немного. Я почти забыла, каково это — когда кто-то слушает не потому, что заключил сделку.'},
+{id:'memory_guard',event:'branch',mood:'smirk',text:'Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.'},
+{id:'bond_reveal',event:'milestone',stage:60,mood:'annoyed',text:'Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.'}
 ];
 const $=(s,r=document)=>r.querySelector(s);
 let data=null,overlay=null,lastLine=null,scanQueued=false;
@@ -31,16 +38,18 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function inspect(){try{return window.TowerboundPreview?.inspect?.()||null}catch(e){return null}}
 function charKey(s){return String(s?.character?.id||'guest')}
-function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0};save()}return data}
+function stateFor(s){const id=charKey(s);if(data?.id!==id){data={id,seen:[],choices:{},trust:0,lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0};save()}data.seen=Array.isArray(data.seen)?data.seen:[];data.choices=data.choices&&typeof data.choices==='object'?data.choices:{};data.trust=Number(data.trust)||0;return data}
 function choose(event,stage){const pool=lines.filter(x=>x.event===event&&!data.seen.includes(x.id)&&(x.stage==null||Number(x.stage)===Number(stage)));return pool[0]||null}
 function markShown(line){data.seen.push(line.id);data.lastAt=Date.now();lastLine=line;save();show(line)}
 function canShow(){return !overlay&&Date.now()-(data?.lastAt||0)>65000}
-function show(line){if(!line)return;overlay?.remove();overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — помощница');overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+(MOODS[line.mood]||ART)+'" alt="Лира, демонесса Башни"></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · ГОЛОС БАШНИ</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-copy"></div><footer><small>ПЕЧАТЬ СДЕЛКИ · НЕ ДОВЕРЯЙ БАШНЕ</small><button type="button" class="tb-lira-next">Понятно</button></footer></div>';
+function show(line){if(!line)return;overlay?.remove();overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — помощница');
+overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+(MOODS[line.mood]||ART)+'" alt="Лира, демонесса Башни"></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · ГОЛОС БАШНИ</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-copy"></div><div class="tb-lira-options"></div><footer><small>ПЕЧАТЬ СДЕЛКИ · НЕ ДОВЕРЯЙ БАШНЕ</small><button type="button" class="tb-lira-next">Понятно</button></footer></div>';
 const copy=$('.tb-lira-copy',overlay);copy.textContent=line.text;overlay.dataset.mood=line.mood;document.body.appendChild(overlay);
+const options=$('.tb-lira-options',overlay);(line.options||[]).forEach(option=>{const button=document.createElement('button');button.type='button';button.className='tb-lira-choice';button.textContent=option.label;button.addEventListener('click',()=>{data.choices[line.id]=option.next;data.trust=(Number(data.trust)||0)+(Number(option.trust)||0);const reply=lines.find(x=>x.id===option.next);if(reply&&!data.seen.includes(reply.id))data.seen.push(reply.id);save();hide();setTimeout(()=>show(reply),190)});options.appendChild(button)});
 $('.tb-lira-close',overlay).addEventListener('click',hide);$('.tb-lira-next',overlay).addEventListener('click',hide);
 }
 function hide(){if(!overlay)return;overlay.classList.add('is-leaving');const node=overlay;overlay=null;setTimeout(()=>node.remove(),180)}
-function showManual(){if(overlay){hide();return}const s=inspect();stateFor(s);const next=lines.find(x=>!data.seen.includes(x.id)&&['mystery','secret','deck','rest'].includes(x.event))||lines.find(x=>!data.seen.includes(x.id));if(next)markShown(next);else show({text:'Скучал? Как трогательно. У меня ещё полно секретов, но не все из них ты заслужил.',mood:'flirt'})}
+function showManual(){if(overlay){hide();return}const s=inspect();stateFor(s);const next=lines.find(x=>!data.seen.includes(x.id)&&['mystery','secret','deal_offer','memory_offer','deck','rest'].includes(x.event));if(next)markShown(next);else show({text:data.trust>=3?'Знаешь… я начинаю доверять тебе. Не заставляй меня жалеть об этом.':'Скучал? Как трогательно. У меня ещё полно секретов, но не все из них ты заслужил.',mood:data.trust>=3?'flirt':'smirk'})}
 function process(){scanQueued=false;const s=inspect();if(!s?.character)return;stateFor(s);if(overlay)return;
 const c=s.character,stage=Number(c.currentStage)||1,screen=s.screen||'',battle=!!s.battle,kills=Number(c.kills)||0,bossKills=Number(c.bossKills)||0,level=Number(c.level)||1,hp=Number(c.hp)||0,max=Number(c.maxHp)||1,low=hp/max<=.3&&battle,cardsPlayed=Number(s.battle?.cardsPlayedThisTurn)||0;
 let line=null;
@@ -51,7 +60,10 @@ else if(low&&!data.lowHp)line=choose('lowhp');
 else if(bossKills>data.lastBossKills)line=choose('boss');
 else if(battle&&cardsPlayed>=3&&cardsPlayed>data.lastCardsPlayed)line=choose('combo');
 else if(document.querySelector('.tb-camp-overlay'))line=choose('rest');
+else if(stage>=60&&!data.seen.includes('bond_reveal'))line=choose('milestone',60);
+else if(stage>=40&&!data.seen.includes('memory_offer'))line=choose('milestone',40);
 else if(stage>=35&&!data.seen.includes('secret'))line=choose('secret');
+else if(stage>=25&&!data.seen.includes('deal_offer'))line=choose('milestone',25);
 else if(stage>=15&&!data.seen.includes('mystery'))line=choose('mystery');
 else if(level>data.lastLevel)line=choose('level');
 else if(kills-data.lastKills>=5)line=choose('kills');
@@ -65,7 +77,7 @@ function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
 function init(){if(!window.TowerboundPreview?.inspect){setTimeout(init,600);return}
 const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<img src="'+MOODS.smirk+'" alt=""><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
 new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-action']});
-queue();window.TowerboundLira={open:showManual,close:hide,lines:lines.map(({id,event,mood})=>({id,event,mood})),version:1};
+data=load();queue();window.TowerboundLira={open:showManual,close:hide,lines:lines.map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})}}),version:2};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
