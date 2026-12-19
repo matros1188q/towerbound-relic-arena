@@ -165,7 +165,7 @@ if(!line&&bossKills>=3&&Number(data.temperament.discipline)>=3&&!data.seen.inclu
 if(!line&&bossKills>=5&&!data.seen.includes('boss_five'))line=lines.find(x=>x.id==='boss_five');
 else if(!line&&bossKills>=3&&!data.seen.includes('boss_three'))line=lines.find(x=>x.id==='boss_three');
 else if(!line&&bossKills>=1&&!data.seen.includes('boss_first'))line=lines.find(x=>x.id==='boss_first');
-if(!line&&!data.seen.includes('welcome')&&screen==='map')line=choose('welcome');
+if(!line&&!data.seen.includes('welcome')&&!battle&&screen!=='death')line=choose('welcome');
 else if(!line&&screen==='death'&&data.lastScreen!=='death')line=choose('defeat');
 else if(!line&&battle&&!data.wasBattle)line=choose('battle');
 else if(!line&&low&&!data.lowHp)line=choose('lowhp');
@@ -191,10 +191,10 @@ if(action==='claim'&&(overlay.dataset.expeditionNodeType==='treasure'||copy.incl
 else if(action==='seal-portal'||action==='destroy-portal')id='portal_offer';
 if(id){remember('route_choice',action);if(!data?.seen?.includes(id)&&!data?.pendingStory?.includes(id)){data.pendingStory=data.pendingStory||[];data.pendingStory.push(id);data.pendingStoryAt=Date.now()+650;save();queue();}}
 }
-function init(){if(!inspect()){setTimeout(init,600);return}
+function init(){if(document.querySelector('.tb-lira-orb'))return;
 const launcher=document.createElement('button');launcher.type='button';launcher.className='tb-lira-orb';launcher.innerHTML='<img src="'+MOODS.smirk+'" alt=""><small>Лира</small>';launcher.setAttribute('aria-label','Поговорить с Лирой');launcher.addEventListener('click',showManual);document.body.appendChild(launcher);
 new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-action']});
-data=load();document.addEventListener('click',captureMeaningfulChoice,true);document.addEventListener('pointerdown',notePlayerActivity,true);document.addEventListener('keydown',notePlayerActivity,true);queue();setTimeout(initiativeTick,30000);window.TowerboundLira={open:showManual,close:hide,lines:allStoryLines().map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})},promises:JSON.parse(JSON.stringify(data?.promises||{})),history:(data?.history||[]).slice(-20),temperament:{...(data?.temperament||{})},relationship:bondTitle(),ending:String(data?.ending||''),storyProgress:{chapter100:data?.seen?.includes('lira_chapter_100')||false,chapter125:data?.seen?.includes('lira_chapter_125')||false,chapter150:data?.seen?.includes('lira_chapter_150')||false,chapter175:data?.seen?.includes('lira_chapter_175')||false},pendingStory:[...(data?.pendingStory||[])]}),version:6};updateLauncher();
+data=load();const initialState=inspect();if(initialState?.character)stateFor(initialState);document.addEventListener('click',captureMeaningfulChoice,true);document.addEventListener('pointerdown',notePlayerActivity,true);document.addEventListener('keydown',notePlayerActivity,true);queue();setInterval(queue,2500);setTimeout(initiativeTick,30000);window.TowerboundLira={open:showManual,close:hide,lines:allStoryLines().map(({id,event,mood})=>({id,event,mood})),getBond:()=>({trust:Number(data?.trust)||0,choices:{...(data?.choices||{})},promises:JSON.parse(JSON.stringify(data?.promises||{})),history:(data?.history||[]).slice(-20),temperament:{...(data?.temperament||{})},relationship:bondTitle(),ending:String(data?.ending||''),storyProgress:{chapter100:data?.seen?.includes('lira_chapter_100')||false,chapter125:data?.seen?.includes('lira_chapter_125')||false,chapter150:data?.seen?.includes('lira_chapter_150')||false,chapter175:data?.seen?.includes('lira_chapter_175')||false},pendingStory:[...(data?.pendingStory||[])]}),version:6};updateLauncher();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

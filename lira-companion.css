@@ -3,3 +3,6 @@
 .tb-lira-pop[data-mood="smirk"] .tb-lira-portrait img,.tb-lira-pop[data-mood="laugh"] .tb-lira-portrait img,.tb-lira-pop[data-mood="annoyed"] .tb-lira-portrait img,.tb-lira-pop[data-mood="flirt"] .tb-lira-portrait img{mix-blend-mode:normal;filter:drop-shadow(0 0 10px #9b315855);}
 
 .tb-lira-options{position:relative;display:grid;gap:6px;padding:0 0 8px}.tb-lira-choice{width:100%;padding:9px 11px!important;text-align:left!important;border:1px solid #9b714d!important;border-radius:5px!important;background:linear-gradient(110deg,#35202b,#17131c)!important;color:#f1d9b4!important;font:12px/1.35 Georgia,serif!important;white-space:normal!important}.tb-lira-choice:active{border-color:#e4bd7d!important;background:#593044!important}.tb-lira-options:empty{display:none}@media(max-width:520px){.tb-lira-choice{font-size:11px!important;padding:8px 9px!important}}
+
+/* Keep the companion dock above every game layer; it must remain discoverable on all screens. */
+.tb-lira-orb{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147483000!important;pointer-events:auto!important}.tb-lira-pop{z-index:2147483001!important;visibility:visible!important;pointer-events:auto!important}
