@@ -5164,3 +5164,7 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 /* Keep the last equipment/backpack action clear of the fixed bottom navigation on touch screens. */
 #tbRpg .tb-v2:has(.tb-equipment-screen){padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;}
 #tbRpg .tb-v2:has(.tb-equipment-screen) .tb-equipment-screen{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));}
+
+/* High-specificity override: reserve enough scroll runway above the fixed six-tab dock. */
+#tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)):has(.tb-equipment-screen){padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important;}
+#tbRpg .tb-v2:has(.tb-equipment-screen) .tb-equipment-screen{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important;}
