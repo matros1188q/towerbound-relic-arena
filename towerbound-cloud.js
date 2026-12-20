@@ -217,11 +217,14 @@ async function withAccountDbLock(task){
  // suspended game tab. Abort the queued request so cloud bootstrap cannot spin
  // forever; the caller will show a recoverable error and keep local saves intact.
  const controller=new AbortController();
- const lockTimer=setTimeout(()=>controller.abort(),12000);
+ let acquired=false;
+ // Abort only the wait for the lock. Once the lock is granted, the request must keep it
+ // until the write finishes; otherwise a second tab can enter while the RPC is in flight.
+ const lockTimer=setTimeout(()=>{if(!acquired)controller.abort();},12000);
  try{
-  return await navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive',signal:controller.signal},task);
+  return await navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive',signal:controller.signal},async()=>{acquired=true;clearTimeout(lockTimer);return await task();});
  }catch(error){
-  if(error?.name==='AbortError')throw new Error('Ожидание другого подключения к облаку превысило 12 секунд. Закрой игру в других вкладках и повтори загрузку. Локальный прогресс не затронут.');
+  if(error?.name==='AbortError'&&!acquired)throw new Error('Ожидание другого подключения к облаку превысило 12 секунд. Закрой игру в других вкладках и повтори загрузку. Локальный прогресс не затронут.');
   throw error;
  }finally{clearTimeout(lockTimer);}
 }
@@ -473,6 +476,8 @@ try{const proto=Storage.prototype,rawSet=proto.setItem,rawRemove=proto.removeIte
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session&&!conflict){clearTimeout(timer);saveLoop();}});
 window.addEventListener('pagehide',()=>{if(session&&!conflict){clearTimeout(timer);flushSave();}});
 window.addEventListener('online',()=>{if(session&&!conflict)queueSave();});
+// When connectivity returns, do not wait for an offline retry backoff (up to 2 minutes).
+window.addEventListener('online',()=>{if(session&&!conflict){retryAfter=0;clearTimeout(timer);queueSave();}});
 setInterval(()=>{if(session&&!conflict&&dirty&&Date.now()>=retryAfter)saveLoop();},5000);
 $('#tbCloudSignIn').addEventListener('click',async()=>{const button=$('#tbCloudSignIn');if(button.disabled)return;button.disabled=true;try{say('Входим в игру и загружаем сохранение…');await signIn($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось войти'),'error');}finally{button.disabled=false;}});
 $('#tbCloudSignUp').addEventListener('click',async()=>{try{say('Создаём игровой аккаунт…');await signUp($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось зарегистрироваться'),'error');}});
