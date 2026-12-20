@@ -4070,10 +4070,13 @@ function deckCardDetailMarkup(c,pick){
  }
  document.addEventListener("click",handleOverlayClick);
 
+ // The equipment screen is outside the profile hub, so route its backpack CTA at document capture.
+ document.addEventListener("click",event=>{const bagButton=event.target?.closest?.(".tb-equipment-open-bag");if(!bagButton||!root.contains(bagButton))return;event.preventDefault();event.stopPropagation();openProfileTab("bag");},true);
+
  // Profile destinations are switched in capture phase so nested profile cards remain
  // reliable on touch browsers and cannot be swallowed by other delegated overlays.
  root.addEventListener("click",event=>{
-  const tab=event.target?.closest?.(".tb-profile-hub [data-tab],.tb-equipment-open-bag[data-tab]");
+  const tab=event.target?.closest?.(".tb-profile-hub [data-tab]");
   if(!tab||!root.contains(tab))return;
   event.preventDefault();
   event.stopPropagation();
