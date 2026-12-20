@@ -300,3 +300,7 @@ html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidde
  .tb-expedition-brand img{max-height:33px!important}
  .tb-expedition-back{height:56px!important}
 }
+
+/* New dedicated floor-boss emblem from the map asset sheet. */
+.tb-expedition-boss-ghost{width:20%!important;max-width:128px!important;}
+.tb-expedition-boss-ghost img{filter:drop-shadow(0 0 8px rgba(246,135,90,.5))!important;}
