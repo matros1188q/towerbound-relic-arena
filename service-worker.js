@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1412';
+const CACHE = 'towerbound-v1413';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -74,8 +74,9 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './lira-companion.css?v=13',
-  './lira-companion.js?v=29',
+  './lira-companion.css?v=14',
+  './lira-name.js?v=1',
+  './lira-companion.js?v=30',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -354,13 +355,13 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1427',
+  './rpg-rework-ui.js?v=1428',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=5',
-  './progression-24.js?v=37',
+  './progression-24.js?v=39',
   './social-endgame.js?v=25',
   './towerbound-friends.js?v=10',
   './endgame-systems.js?v=242',

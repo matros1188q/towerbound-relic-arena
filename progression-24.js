@@ -129,7 +129,7 @@ const feature=(art,title,description,content)=>'<article class="tbp-feature-card
   feature('./assets/ui/sections/stash-gold-vault.jpg','Синхронизация','Обновить облачную копию сохранения.','<button data-tbp="sync">СИНХРОНИЗИРОВАТЬ</button>')+
   feature('./assets/ui/sections/forge-blacksmith.jpg','Настройки боя','Телеграфы, частицы и уведомления.','<button data-tbp="telegraphs">'+'ТЕЛЕГРАФЫ · '+(settings.disable_telegraphs?'Включить':'Отключить')+'</button><button data-tbp="particles">'+'ЧАСТИЦЫ · '+(settings.disable_particles?'Включить частицы':'Отключить частицы')+'</button><button data-tbp="push">УВЕДОМЛЕНИЯ</button>')+
   '</section>';
- if(currentTab==='lore'&&mode==='meta')body=loreHeroMarkup(c,highest)+loreSection(c,notes,chapter,p.secretRoomPending?'ОТКРЫТЬ НАЙДЕННУЮ КОМНАТУ':'ПРОВЕРИТЬ ШАНС');
+ if(currentTab==='lore'&&mode==='meta')body=(window.TowerboundLiraName?window.TowerboundLiraName.panel():'')+loreHeroMarkup(c,highest)+loreSection(c,notes,chapter,p.secretRoomPending?'ОТКРЫТЬ НАЙДЕННУЮ КОМНАТУ':'ПРОВЕРИТЬ ШАНС');
  const meta=mode==='meta';
  const tabs=meta?[['progress','Прогресс'],['lore','Лор']]:[['market','Чёрный рынок'],['exchange','Обменник'],['slots','Крафт слотов'],['mythic','Мифический апгрейд'],['runewords','Рунические слова']];
  overlay.innerHTML='<div class="tbp-shade" data-tbp="close"></div><section class="tbp-modal'+(meta?' tbp-meta':'')+'" role="dialog" aria-modal="true" aria-labelledby="tbp-title">'+

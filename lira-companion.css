@@ -103,3 +103,16 @@ html body .tb-lira-pop .tb-lira-portrait-caption{position:absolute!important;lef
 .tb-lira-orb::after{content:'';position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:#d6202b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='9.5' y='4' width='3' height='9' rx='1.5' fill='white'/%3E%3Ccircle cx='11' cy='17' r='1.9' fill='white'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:2px solid #f6d69a;box-shadow:0 0 10px #ff3b3baa;display:none;animation:tbLiraHint 1.2s ease-in-out infinite}
 .tb-lira-orb.has-hint::after{display:block}
 @keyframes tbLiraHint{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+.tb-name-panel{margin:10px 0;padding:12px 14px;border:1px solid rgba(214,165,86,.45);border-radius:14px;background:linear-gradient(180deg,rgba(40,18,24,.92),rgba(18,10,16,.95));color:#f3e3c4;text-align:center}
+.tb-name-panel>small{display:block;letter-spacing:.14em;font-size:10px;opacity:.75;margin-bottom:8px}
+.tb-name-letters{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.tb-name-letters i{width:34px;height:42px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:21px;border:1px solid rgba(214,165,86,.35);border-radius:9px;background:rgba(0,0,0,.35);color:rgba(243,227,196,.35)}
+.tb-name-letters i.on{color:#ffd978;border-color:#ffd978;text-shadow:0 0 10px rgba(255,200,90,.85);box-shadow:0 0 12px rgba(255,200,90,.3)}
+.tb-name-panel p{margin:4px 0;font-size:12.5px;line-height:1.4}
+.tb-name-goals{list-style:none;margin:8px 0 0;padding:0;font-size:12px;text-align:left}
+.tb-name-goals li{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.07);opacity:.85}
+.tb-name-goals li.ok{color:#9be28f;opacity:1}
+.tb-name-gold{margin-top:8px;padding:9px 14px;border-radius:12px;border:1px solid #ffd978;background:rgba(255,200,90,.12);color:#ffd978;font-weight:700;font-size:13px}
+html.tb-gold-nick .tb-home-profile-copy>b,html.tb-gold-nick .tb-home-copy>b,html.tb-gold-nick .tb-ch-name,html.tb-gold-nick [data-nick]{color:#ffd978!important;background:none!important;-webkit-text-fill-color:#ffd978!important;text-shadow:0 0 8px rgba(255,205,100,.95),0 0 18px rgba(255,170,40,.7)!important;animation:tbGoldNick 2.4s ease-in-out infinite}
+@keyframes tbGoldNick{50%{text-shadow:0 0 12px rgba(255,225,140,1),0 0 26px rgba(255,180,50,.9)}}
