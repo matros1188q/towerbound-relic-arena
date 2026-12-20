@@ -4073,7 +4073,7 @@ function deckCardDetailMarkup(c,pick){
  // Profile destinations are switched in capture phase so nested profile cards remain
  // reliable on touch browsers and cannot be swallowed by other delegated overlays.
  root.addEventListener("click",event=>{
-  const tab=event.target?.closest?.(".tb-profile-hub [data-tab]");
+  const tab=event.target?.closest?.(".tb-profile-hub [data-tab],.tb-equipment-open-bag[data-tab]");
   if(!tab||!root.contains(tab))return;
   event.preventDefault();
   event.stopPropagation();
