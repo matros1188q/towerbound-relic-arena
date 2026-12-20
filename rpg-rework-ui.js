@@ -821,7 +821,14 @@ function beginExpeditionBattle(plan){
     console.error("[Towerbound] expedition encounter failed",error);
    }finally{expeditionBattleStarting=false;}
   };
-  requestAnimationFrame(()=>setTimeout(start,0));
+  // Mobile Safari can occasionally skip the animation-frame callback while the map overlay is being removed.
+  // Keep the RAF fast path, but guarantee the encounter starts through a timer fallback as well.
+  let startDispatched=false;
+  const dispatchStart=()=>{if(startDispatched)return;startDispatched=true;start();};
+  const startFallback=setTimeout(dispatchStart,120);
+  if(typeof requestAnimationFrame==="function"){
+   requestAnimationFrame(()=>{clearTimeout(startFallback);dispatchStart();});
+  }else dispatchStart();
  }
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
