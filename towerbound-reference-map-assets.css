@@ -240,3 +240,36 @@ html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidde
 .tb-expedition-node:not(.is-boss){width:clamp(24px,6.7%,62px)!important}
 .tb-expedition-lane-tag{width:clamp(41px,9.5%,87px)!important}
 @media(max-width:430px){.tb-expedition-node:not(.is-boss){width:clamp(21.5px,6.85%,46px)!important}}
+
+
+/* Use the original high-resolution transparent node PNGs and route badges.
+   Every map point, including undiscovered points, gets its own correctly centered artwork. */
+.tb-expedition-node:not(.is-start):not(.is-boss) .tb-node-glyph{
+  width:100%!important;height:auto!important;aspect-ratio:auto!important;
+  background:none!important;background-image:none!important;mix-blend-mode:normal!important;
+  filter:none!important;
+}
+.tb-expedition-node:not(.is-start):not(.is-boss) .tb-node-art,
+.tb-expedition-node .tb-node-art{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important}
+.tb-expedition-node .tb-node-art{filter:drop-shadow(0 3px 6px #000d)!important}
+.tb-expedition-node-ghost{
+  position:absolute!important;z-index:5!important;display:block!important;
+  width:clamp(24px,6.7%,62px)!important;height:auto!important;
+  transform:translate(-50%,-50%)!important;pointer-events:none!important;line-height:0!important;
+  opacity:.88!important;
+}
+.tb-expedition-node-ghost img{
+  display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;
+  filter:drop-shadow(0 3px 6px #000d)!important;
+}
+.tb-expedition-lane-tag{
+  aspect-ratio:auto!important;background:none!important;background-image:none!important;
+  background-size:auto!important;mix-blend-mode:normal!important;
+}
+.tb-expedition-lane-tag img{
+  display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;
+  filter:drop-shadow(0 3px 5px #000c)!important;
+}
+@media(max-width:430px){
+  .tb-expedition-node-ghost{width:clamp(21.5px,6.85%,46px)!important}
+}
