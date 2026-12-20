@@ -118,3 +118,13 @@ console.log('Card drag, impact feedback and boss lore regression checks passed.'
 
 assert.match(ui,/if\(Math\.abs\(dx\)\+Math\.abs\(dy\)>7&&!drag\.moved\)/,"drag lift starts only after intentional movement so taps still click");
 assert.doesNotMatch(css,/tb-card-dragging\{[^}]*pointer-events:none/,"dragged cards remain the click target during mouse gestures");
+
+const combatFx=fs.readFileSync(path.join(__dirname,'../combat-animations.js'),'utf8');
+const slashAsset=fs.readFileSync(path.join(__dirname,'../assets/vfx/physical-slash.svg'),'utf8');
+const shell=fs.readFileSync(path.join(__dirname,'../service-worker.js'),'utf8');
+assert.match(combatFx,/fx-slash-art/,'physical hits use the animated weapon arc');
+assert.match(combatFx,/fx-slash-blood/,'bleed hits tint the weapon arc');
+assert.match(slashAsset,/<animateTransform/,'weapon arc has animated motion');
+assert.match(shell,/assets\/vfx\/physical-slash\.svg/,'animated weapon art is precached');
+assert.match(shell,/combat-animations\.js\?v=7/,'updated combat animation runtime is precached');
+console.log('Animated weapon arc regression checks passed.');

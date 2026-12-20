@@ -8,6 +8,9 @@
 #tbAnimLayer .fx{position:absolute;pointer-events:none;will-change:transform,opacity}
 .fx-proj{width:46px;height:62px;border-radius:9px;background:linear-gradient(145deg,#f5dfa0,#8a6a2c);box-shadow:0 0 18px #ffd77a99;border:1px solid #fff6d0}
 .fx-slash{width:120px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px #fff,0 0 26px #9bd}
+.fx-slash-art{width:150px;height:100px;background:url("./assets/vfx/physical-slash.svg") center/contain no-repeat;filter:drop-shadow(0 0 8px #f4c66b) drop-shadow(0 0 18px #ff8a32);transform-origin:center;mix-blend-mode:screen}
+.fx-slash-art.fx-slash-blood{filter:hue-rotate(315deg) saturate(1.55) drop-shadow(0 0 10px #e43c4d)}
+
 .fx-ring{border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px currentColor}
 .fx-dot{width:10px;height:10px;border-radius:50%}
 .fx-flash{border-radius:50%;filter:blur(3px)}
@@ -73,7 +76,7 @@
   spawn("fx-flash",p.x,p.y,40*k,40*k,[{transform:"scale(.3)",opacity:.7,background:col[0]},{transform:"scale(1.4)",opacity:0,background:col[1]}],Math.round(320*s));
   if(type==="physical"||type==="bleed"||!PALETTE[type]){
    const ang=(Math.random()*40-20)+(Math.random()<.5?-35:35);
-   spawn("fx-slash",p.x,p.y,120*k,6,[{transform:`rotate(${ang}deg) scaleX(.1)`,opacity:1},{transform:`rotate(${ang}deg) scaleX(1)`,opacity:1,offset:.4},{transform:`rotate(${ang}deg) scaleX(1)`,opacity:0}],Math.round(300*s));
+   spawn("fx-slash-art"+(type==="bleed"?" fx-slash-blood":""),p.x,p.y,150*k,100*k,[{transform:`rotate(${ang}deg) scale(.18)`,opacity:0},{transform:`rotate(${ang}deg) scale(1.06)`,opacity:1,offset:.28},{transform:`rotate(${ang}deg) scale(1.12)`,opacity:.72,offset:.62},{transform:`rotate(${ang}deg) scale(1.28)`,opacity:0}],Math.round(390*s));
    if(type==="bleed")burst(p,{c:["#ff6577","#b0182d"],gravity:30},8,40,Math.round(520*s),6);
   }else if(type==="fire"){burst(p,{c:["#ffcf5a","#ff7a1c","#ff4a1c"],gravity:-20},10*k,48,Math.round(560*s),8);}
   else if(type==="ice"||type==="frost"){burst(p,{c:["#e6f7ff","#8fdcff"]},9*k,52,Math.round(480*s),7);}

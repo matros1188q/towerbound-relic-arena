@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+<defs>
+ <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7b3518" stop-opacity="0"/><stop offset=".32" stop-color="#f07a25"/><stop offset=".72" stop-color="#fff1b1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="spark"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffe7a0"/><stop offset="1" stop-color="#ff7a28" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#glow)">
+ <path d="M18 172 C94 48 267 12 378 57 C270 43 118 105 18 172Z" fill="url(#blade)" opacity=".8">
+  <animate attributeName="opacity" values="0;.92;.65;0" keyTimes="0;.2;.68;1" dur=".39s" repeatCount="indefinite"/>
+  <animateTransform attributeName="transform" type="rotate" values="-7 200 110;0 200 110;5 200 110" dur=".39s" repeatCount="indefinite"/>
+ </path>
+ <path d="M20 169 C115 76 275 34 375 58" fill="none" stroke="#fff4c6" stroke-width="8" stroke-linecap="round" stroke-dasharray="470" stroke-dashoffset="470">
+  <animate attributeName="stroke-dashoffset" values="470;0;0;470" keyTimes="0;.3;.7;1" dur=".39s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="0;1;.8;0" keyTimes="0;.2;.7;1" dur=".39s" repeatCount="indefinite"/>
+ </path>
+ <path d="M35 178 C120 105 250 64 360 70" fill="none" stroke="#e76a27" stroke-width="3" stroke-linecap="round" stroke-dasharray="390" stroke-dashoffset="390">
+  <animate attributeName="stroke-dashoffset" values="390;0;0;390" keyTimes="0;.24;.68;1" dur=".39s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="0;.9;.4;0" keyTimes="0;.18;.7;1" dur=".39s" repeatCount="indefinite"/>
+ </path>
+</g>
+<g fill="url(#spark)">
+ <circle cx="78" cy="142" r="13"><animate attributeName="opacity" values="0;1;0" dur=".39s" repeatCount="indefinite"/></circle>
+ <circle cx="238" cy="70" r="10"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.2;.4;1" dur=".39s" repeatCount="indefinite"/></circle>
+ <circle cx="345" cy="60" r="16"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.42;1" dur=".39s" repeatCount="indefinite"/></circle>
+</g>
+<g stroke="#ffb34e" stroke-width="3" stroke-linecap="round">
+ <path d="M70 128l-15 -13 M100 112l-4 -18 M286 62l10 -18 M330 87l18 -5 M210 91l-2 -15">
+  <animate attributeName="opacity" values="0;1;0" dur=".39s" repeatCount="indefinite"/>
+  <animateTransform attributeName="transform" type="translate" values="0 0;12 -10;28 -24" dur=".39s" repeatCount="indefinite"/>
+ </path>
+</g>
+</svg>
