@@ -130,6 +130,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
   refine_guard:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
   refine_10:NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_02_orange_crystal.png",
   refine_20:NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_09_rainbow_crystal.png",
+  megaphone:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_16_hand_bell.png",
   safe_refine:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
   craft_material:"./assets/relics/image_6.png", // legacy fallback; semantic resolver above uses the dedicated art-inbox core
 
@@ -2001,7 +2002,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
 
  function ruPoints(n){const v=Math.abs(Number(n)||0),d=v%10,t=v%100;return (t>=11&&t<=14)?"очков":d===1?"очко":(d>=2&&d<=4)?"очка":"очков";}
 function esc(value){return String(value===undefined||value===null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));}
- const itemTypeNames={antidote:"Противоядие",healing_potion:"Зелье исцеления",craft_material:"Ядро монстра · материал для крафта",enhancement_stone:"Камень усиления",refine_stone:"Камень заточки",chisel:"Долото для гнёзд",enchant_scroll:"Свиток зачарования",epic_chest:"Сундук эпического снаряжения",secret_chest:"Сундук тайной комнаты",secret_room_chest:"Сундук тайной комнаты",secret_cache:"Сундук тайной комнаты",treasure_chest:"Сундук с сокровищами",treasure_cache:"Сундук с сокровищами",stone_cache:"Сундук камней"};
+ const itemTypeNames={megaphone:"Рупор",antidote:"Противоядие",healing_potion:"Зелье исцеления",craft_material:"Ядро монстра · материал для крафта",enhancement_stone:"Камень усиления",refine_stone:"Камень заточки",chisel:"Долото для гнёзд",enchant_scroll:"Свиток зачарования",epic_chest:"Сундук эпического снаряжения",secret_chest:"Сундук тайной комнаты",secret_room_chest:"Сундук тайной комнаты",secret_cache:"Сундук тайной комнаты",treasure_chest:"Сундук с сокровищами",treasure_cache:"Сундук с сокровищами",stone_cache:"Сундук камней"};
  const SHOP_ITEM_DETAILS=Object.freeze({
   xp_10:{name:"Настой знания",description:"+10% к получаемому опыту на 60 минут."},
   xp_20:{name:"Эликсир знания",description:"+20% к получаемому опыту на 60 минут."},
@@ -2019,7 +2020,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   refine_guard:{name:"Печать кузнеца",description:"Сохраняет уровень предмета при одной неудачной заточке."},
   stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку."},
   extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место."},
-  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной."}
+  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной."},
+  megaphone:{name:"Рупор",description:"Позволяет отправить одно сообщение в мировой чат. Покупается в магазине алмазов."}
  });
  const itemTypeDescriptions={
   healing_potion:"В бою восстанавливает 35% максимального здоровья. Используй в свой ход или назначь зелье в пояс.",
@@ -3914,13 +3916,14 @@ function deckCardDetailMarkup(c,pick){
   stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку",group:"Мастерская кузнеца"},
   extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место",group:"Мастерская кузнеца"},
   pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной",group:"Благословения добычи"},
+  megaphone:{name:"Рупор",description:"Отправляет одно сообщение в мировой чат. Тратится при отправке",group:"Подготовка к походу"},
  });
  const SHOP_ACTIVE_IDS=new Set([
   "heal_10","heal_25","heal_35","heal_50",
   "xp_10","xp_20","xp_50","xp_100",
   "drop_20","drop_50","drop_75","drop_100",
   "repair_kit","silver_charm","potion_case",
-  "refine_10","refine_20","refine_guard","stone_cache","extra_socket","pity_token",
+  "refine_10","refine_20","refine_guard","stone_cache","extra_socket","pity_token","megaphone",
  ]);
  const SHOP_PRODUCT_ART=Object.freeze({
   "xp_10":ITEM_ART_BY_ID.xp_10,
@@ -3944,6 +3947,7 @@ function deckCardDetailMarkup(c,pick){
   "stone_cache":ITEM_ART_BY_ID.stone_cache,
   "extra_socket":ITEM_ART_BY_ID.extra_socket,
   "pity_token":ITEM_ART_BY_ID.pity_token,
+  "megaphone":ITEM_ART_BY_ID.megaphone,
   "class_epic_assassin":"./assets/relics/fang.png",
   "class_epic_bishop":"./assets/relics/oracle.png",
   "class_epic_dragonkin":"./assets/relics/ember.png",
@@ -3998,6 +4002,7 @@ function deckCardDetailMarkup(c,pick){
   if(id==="stone_cache")return "3 КАМНЯ";
   if(id==="extra_socket")return "1 ГНЕЗДО";
   if(id==="pity_token")return "ДО ГАРАНТИИ";
+  if(id==="megaphone")return "1 СООБЩЕНИЕ";
   return "РАЗОВЫЙ ЭФФЕКТ";
  }
  function shopOverlayMarkup(){

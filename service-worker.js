@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1415';
+const CACHE = 'towerbound-v1416';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -101,7 +101,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
-  './rpg-rework-v2.js?v=60',
+  './rpg-rework-v2.js?v=61',
   './utils.js?v=2',
   './styles.css?v=1161',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
@@ -356,7 +356,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1430',
+  './rpg-rework-ui.js?v=1431',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
@@ -372,9 +372,11 @@ const SHELL = [
   './towerbound-online.js?v=2',
   './towerbound-guild.css?v=7',
   './towerbound-guild.js?v=23',
+  './towerbound-chat.css?v=4',
+  './towerbound-chat.js?v=4',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
-  './configs/balance/bundle.json?v=2',
+  './configs/balance/bundle.json?v=3',
   './manifest.json',
   './juice-pwa.css',
   './native-pwa.css',
@@ -397,6 +399,8 @@ const SHELL = [
   './towerbound-online.js',
   './towerbound-guild.js',
   './towerbound-guild.css',
+  './towerbound-chat.js',
+  './towerbound-chat.css',
   './rpg-2000h.css',
   './card-codex.css',
   './assets/ui/logo.jpeg',

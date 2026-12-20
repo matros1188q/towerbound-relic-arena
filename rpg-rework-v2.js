@@ -1615,6 +1615,8 @@
     item.type="one_rescue";item.itemId=null;return{activated:key,expiresAt:null};
    }else if(definition.kind==="map_hint"){
     character.buffs.mapHint={expiresAt:now()+86400000};
+   }else if(definition.kind==="megaphone"){
+    throw new Error("Рупор тратится при отправке сообщения в мировой чат");
    }else throw new Error("Эффект этого предмета не поддерживается");
    character.bag=character.bag.filter(entry=>entry.id!==itemId);
    return{activated:key,expiresAt};
@@ -1993,7 +1995,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=2");
+   const response=await fetch("./configs/balance/bundle.json?v=3");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");
@@ -2001,7 +2003,7 @@ if(typeof window!=="undefined"){
   }catch(bundleError){
    console.warn("[Towerbound] bundled balance unavailable; using individual files",bundleError);
    const loaded=await Promise.all(names.map(async name=>{
-    const response=await fetch("./configs/balance/"+name+".json?v=13");
+    const response=await fetch("./configs/balance/"+name+".json?v=14");
     if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
     return[name,await response.json()];
    }));

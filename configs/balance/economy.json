@@ -98,6 +98,7 @@
     "drop_100": 7,
     "refine_10": 50,
     "refine_20": 100,
+    "megaphone": 20,
     "extra": [
       {
         "id": "stone_cache",
@@ -212,6 +213,9 @@
     },
     "refine_guard": {
       "kind": "safe_refine"
+    },
+    "megaphone": {
+      "kind": "megaphone"
     }
   },
   "starter_pack_once_per_account": true
