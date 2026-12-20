@@ -273,3 +273,30 @@ html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidde
 @media(max-width:430px){
   .tb-expedition-node-ghost{width:clamp(21.5px,6.85%,46px)!important}
 }
+
+
+/* Header artwork from the map sheet: keep the complete logo and floor controls visible on narrow phones. */
+.tb-expedition-brand{height:40px!important;margin:0 0 2px!important}
+.tb-expedition-brand img{width:min(280px,72vw)!important;max-height:40px!important;object-fit:contain!important}
+.tb-expedition-toprow{grid-template-columns:minmax(72px,1fr) minmax(0,3.2fr) minmax(72px,1fr)!important;gap:4px!important}
+.tb-expedition-back{width:100%!important;max-width:108px!important;height:68px!important;overflow:visible!important}
+.tb-expedition-back img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+.tb-expedition-ribbon{width:min(100%,340px)!important}
+.tb-expedition-ribbon>span{white-space:nowrap!important;font-size:clamp(8px,2.1vw,12px)!important}
+.tb-expedition-floor-badge{width:min(100%,82px)!important}
+.tb-expedition-floor-badge b{display:grid!important;place-items:center!important;min-width:1.6em!important;min-height:1.2em!important;font-variant-numeric:tabular-nums!important}
+.tb-expedition-boss-ghost{width:39%!important}
+@media(max-width:430px){
+ .tb-expedition-brand{height:36px!important}
+ .tb-expedition-brand img{max-height:36px!important}
+ .tb-expedition-toprow{grid-template-columns:minmax(66px,1fr) minmax(0,3.15fr) minmax(66px,1fr)!important;min-height:74px!important}
+ .tb-expedition-back{height:62px!important;max-width:96px!important}
+ .tb-expedition-floor-badge{width:min(100%,72px)!important}
+ .tb-expedition-boss-ghost{width:40%!important}
+}
+@media(max-width:360px){
+ .tb-expedition-toprow{grid-template-columns:58px minmax(0,1fr) 58px!important;min-height:68px!important}
+ .tb-expedition-brand{height:33px!important}
+ .tb-expedition-brand img{max-height:33px!important}
+ .tb-expedition-back{height:56px!important}
+}
