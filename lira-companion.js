@@ -157,18 +157,55 @@ else if(/спасибо|благодар/.test(lower)){mood='flirt';reply=trust>
 else if(/пока|до свидан|спокойной ночи/.test(lower)){mood='laugh';reply='Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да… возвращайся.';}
 else{mood=trust>=4?'flirt':'smirk';const recent=notes.length?' Я, кстати, помню, что ты говорил о «'+notes[notes.length-1].text+'».':'';reply=(trust>=4?'Хм. Мне нравится, что ты делишься со мной мыслями. ':'Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. ')+(input.length>90?'Ты вложил в это немало слов.':'Расскажешь чуть подробнее?')+recent+' Я ведь не только для того, чтобы комментировать твои битвы.';}
 return{reply,mood};}
+const TAILS={battle:'Иди, бой сам себя не выиграет.',victory:'Иди дальше, пока удача на твоей стороне.',defeat:'Отдохни, подготовься и возвращайся сильнее.',lowhp:'И выпей наконец зелье, пока я не передумала быть доброй.',floor:'Башня ждёт — иди выше.',milestone:'Башня ждёт — иди выше.',elite:'Проверь колоду и здоровье перед боем.',boss:'Проверь колоду и здоровье перед боем.',deck:'Загляни в колоду, пока есть время.',combo:'Запомни это ощущение и повтори.',level:'Потрать очки с умом.',kills:'Только без самоуверенности.',rest:'Отдохни как следует.',treasure:'Только не трать всё сразу.',event:'Выбирай осторожно.',idle:'Карта сама себя не пройдёт.',story:'Вперёд — Башня ждёт.',welcome:'Иди, осмотрись.'};
+function tailOf(l){return TAILS[l&&l.event]||'Иди дальше, я рядом.'}
+function fin(id,mood,text,tail){return{id,generic:true,event:'branch',mood,text:text+(tail?' '+tail:''),end:true}}
+function node(id,mood,text,options){return{id,generic:true,event:'branch',mood,text,options}}
+function opt(label,reply,trust){return{label,reply,trust:trust||0}}
+function leaveOpt(id,tail){return opt('Мне пора идти.',fin(id+'_leave','smirk','Иди. Не мешай мне и себе — Башня не любит ожидания. Я буду здесь, когда понадоблюсь.',tail))}
 function fallbackOptions(line){
-const mood=line.mood||'smirk',id=String(line.id||'scene');
+const id=String(line.id||'scene'),tail=tailOf(line);
 return [
-{label:'Я тебе верю. Продолжай.',next:id+'_trust',trust:2,reply:{id:id+'_trust',event:'branch',mood:'flirt',text:'Хм… Не ожидала, что ты так ответишь. Я запомню это. Мне легче говорить с тобой, когда ты не отмахиваешься от моих слов.'}},
-{label:'Расскажи подробнее. Я хочу понять.',next:id+'_ask',trust:1,reply:{id:id+'_ask',event:'branch',mood:'smirk',text:'Хорошо. Тогда слушай внимательно: в Башне почти у каждой тайны есть второй слой. Я расскажу тебе то, что знаю, но некоторые ответы нам ещё предстоит найти вместе.'}},
-{label:'Не будем спешить. Я рядом.',next:id+'_steady',trust:1,reply:{id:id+'_steady',event:'branch',mood:mood==='annoyed'?'annoyed':'laugh',text:'Ты умеешь удивлять. Иногда не нужно немедленно искать решение — достаточно не оставлять другого наедине с его страхом. Спасибо, путник.'}}
+{label:'Я тебе верю. Продолжай.',trust:2,reply:node(id+'_t1','flirt','Хм… Не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?',[
+ opt('Почему?',node(id+'_t2','flirt','Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.',[
+  opt('Спасибо, что доверилась.',fin(id+'_t3a','smirk','Не привыкай к тёплым словам: запас у меня ограничен. Отлично — а теперь иди дальше и не мешай мне собираться с мыслями.',tail),1),
+  opt('Тогда идём вместе.',fin(id+'_t3b','flirt','Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.',tail),1)]),1),
+ opt('Можешь не объяснять.',fin(id+'_t2b','smirk','Вот и умница. Объяснения всё портят. Тогда на этом всё — мне нужно побыть одной со своими мыслями.',tail)),
+ leaveOpt(id+'_t',tail)])},
+{label:'Расскажи подробнее. Я хочу понять.',trust:1,reply:node(id+'_a1','smirk','Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?',[
+ opt('Со второго.',node(id+'_a2','annoyed','Второй слой — цена. Башня ничего не даёт бесплатно: за награду платишь временем, силой или памятью. Я уже заплатила слишком много.',[
+  opt('Я постараюсь платить меньше.',fin(id+'_a3a','smirk','Попробуй. Научишься — расскажешь. А пока иди: этаж сам себя не пройдёт.',tail),1),
+  opt('Мне жаль.',fin(id+'_a3b','flirt','Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.',tail),1)])),
+ opt('С первого.',node(id+'_a2b','laugh','Первый слой скучный: монстры, награды, этажи. Всё, что ты и так видишь. Для этого не нужны мои слова — просто смотри под ноги.',[
+  opt('Справедливо.',fin(id+'_a3c','laugh','Рада, что мы поняли друг друга. Разговор окончен, герой — иди.',tail)),
+  opt('Тогда расскажешь позже.',fin(id+'_a3d','smirk','Позже так позже. Я не убегаю — к сожалению, не могу. Иди.',tail))])),
+ leaveOpt(id+'_a',tail)])},
+{label:'Не будем спешить. Я рядом.',trust:1,reply:node(id+'_s1','laugh','Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.',[
+ opt('Ты чего-то боишься?',node(id+'_s2','annoyed','Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.',[
+  opt('Уже забыл.',fin(id+'_s3a','laugh','Врёшь, но мило. Ладно. Мне нужно побыть одной — иди дальше.',tail)),
+  opt('Не забуду, но никому не скажу.',fin(id+'_s3b','flirt','Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.',tail),1)])),
+ opt('Отдохни, а я пойду.',fin(id+'_s2b','smirk','Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.',tail)),
+ leaveOpt(id+'_s',tail)])}
+];
+}
+function storyFollow(line){
+const id=String(line.id||'story'),tail='Вперёд — Башня ждёт.';
+return [
+{label:'Я понимаю. Продолжай.',trust:1,reply:node(id+'_f1','flirt','Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.',[
+ opt('Я рядом.',fin(id+'_f2a','flirt','Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд — и не мешай мне пока обдумывать услышанное.',tail),1),
+ opt('Что нам делать дальше?',node(id+'_f2b','smirk','Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.',[
+  opt('Звучит как план.',fin(id+'_f3a','laugh','Это не план, а здравый смысл. Но пусть будет план. Всё, разговор окончен.',tail)),
+  opt('Я позабочусь о безопасности.',fin(id+'_f3b','flirt','За это тебя и терплю. Иди, я подожду здесь.',tail),1)]))])},
+{label:'Расскажи ещё немного.',trust:1,reply:node(id+'_g1','smirk','Немного — можно. Но не жди откровений каждый раз. Чем больше я говорю, тем сильнее Башня прислушивается.',[
+ opt('Тогда помолчим.',fin(id+'_g2a','smirk','Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди.',tail)),
+ opt('Пусть слушает.',fin(id+'_g2b','laugh','Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше.',tail),1)])},
+{label:'Мне нужно идти.',trust:0,reply:fin(id+'_f4','smirk','Иди. Мне и самой нужно побыть одной. Поговорим, когда вернёшься.',tail)}
 ];
 }
 function show(line){if(!line)return;document.querySelectorAll('.tb-lira-pop').forEach(node=>node.remove());overlay=document.createElement('section');overlay.className='tb-lira-pop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Лира — личный разговор');
 overlay.innerHTML='<div class="tb-lira-portrait"><img src="'+(MOODS[line.mood]||ART)+'" alt="Лира"><div class="tb-lira-portrait-caption">ЛИРА<br><small>ГОЛОС БАШНИ</small></div></div><div class="tb-lira-panel"><header><span><i></i> ЛИРА · '+(Number(data?.trust)>=8?'БЛИЗКИЙ СОЮЗНИК':Number(data?.trust)>=4?'ДОВЕРЯЕТ ТЕБЕ':'ВАША ИСТОРИЯ')+'</span><button type="button" class="tb-lira-close" aria-label="Закрыть">×</button></header><div class="tb-lira-conversation" aria-live="polite"></div><div class="tb-lira-options"></div><footer><small>ОНА ПОМНИТ ВАШИ РАЗГОВОРЫ</small><button type="button" class="tb-lira-next">Закрыть</button></footer></div>';
 if(line.text)addChatMessage('lira',line.text,line.mood||'smirk');overlay.dataset.mood=line.mood||'smirk';document.body.appendChild(overlay);const portrait=$('.tb-lira-portrait img',overlay);const options=$('.tb-lira-options',overlay);renderChat();
-(line.options&&line.options.length?line.options:fallbackOptions(line)).forEach(option=>{const button=document.createElement('button');button.type='button';button.className='tb-lira-choice';button.textContent=option.label;button.addEventListener('click',()=>{data.choices[line.id]=option.next;data.trust=(Number(data.trust)||0)+(Number(option.trust)||0);if(option.ending){data.ending=option.ending;remember('ending',option.ending);}if(option.promise){data.promises[option.promise]={made:true,fulfilled:false,at:Date.now()};remember('promise',option.promise)}remember('choice',line.id+' → '+option.next);addChatMessage('player',option.label);const reply=option.reply||lines.find(x=>x.id===option.next)||chapterLines.find(x=>x.id===option.next);if(reply&&!data.seen.includes(reply.id))data.seen.push(reply.id);save();hide();setTimeout(()=>show(reply),190)});options.appendChild(button)});
+(line.end?[{label:'Идти дальше',close:true}]:line.options&&line.options.length?line.options:line.event==='ending'?[{label:'Идти дальше',close:true}]:line.event==='branch'?storyFollow(line):fallbackOptions(line)).forEach(option=>{const button=document.createElement('button');button.type='button';button.className='tb-lira-choice';button.textContent=option.label;button.addEventListener('click',()=>{if(option.close){hide();return}data.choices[line.id]=option.next||'';data.trust=(Number(data.trust)||0)+(Number(option.trust)||0);if(option.ending){data.ending=option.ending;remember('ending',option.ending);}if(option.promise){data.promises[option.promise]={made:true,fulfilled:false,at:Date.now()};remember('promise',option.promise)}remember('choice',line.id+' → '+option.next);addChatMessage('player',option.label);const reply=option.reply||lines.find(x=>x.id===option.next)||chapterLines.find(x=>x.id===option.next);if(reply&&!reply.generic&&!data.seen.includes(reply.id))data.seen.push(reply.id);save();hide();setTimeout(()=>show(reply),190)});options.appendChild(button)});
 portrait.src=MOODS[line.mood]||MOODS.smirk;setOrb(line.mood||'smirk');portrait.alt='Лира';portrait.onerror=()=>{portrait.style.display='none';overlay.classList.add('tb-lira-image-missing');};$('.tb-lira-close',overlay).addEventListener('click',hide);$('.tb-lira-next',overlay).addEventListener('click',hide);
 }
 function hide(){if(!overlay)return;overlay.classList.add('is-leaving');const node=overlay;overlay=null;setTimeout(()=>node.remove(),180)}
