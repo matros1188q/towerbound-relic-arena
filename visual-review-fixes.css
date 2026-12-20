@@ -356,3 +356,6 @@ html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-bottom.
 html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-wrap.new-battle-wrap{grid-template-rows:auto minmax(0,1fr) 248px!important}
 html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-bottom.new-battle-bottom{height:248px!important;min-height:248px!important;max-height:248px!important}
 }
+
+/* Lower the floating bottom navigation by 10px. */
+html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:-10px!important}
