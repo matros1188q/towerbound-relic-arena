@@ -58,11 +58,20 @@
       host.querySelectorAll(".tb-arena,.new-battle-wrap").forEach(addAmbience);
     });
   }
+  function scanAdded(node){
+    if(!(node instanceof Element))return;
+    if(node.matches("#tbRpg .tb-v2")){screenTransition(node);node.querySelectorAll(".tb-arena,.new-battle-wrap").forEach(addAmbience);}
+    node.querySelectorAll("#tbRpg .tb-v2").forEach(host=>{screenTransition(host);host.querySelectorAll(".tb-arena,.new-battle-wrap").forEach(addAmbience);});
+    if(node.matches(".tb-arena,.new-battle-wrap"))addAmbience(node);
+    node.querySelectorAll(".tb-arena,.new-battle-wrap").forEach(addAmbience);
+  }
   const observer=new MutationObserver(records=>{
-    scan();
     for(const record of records){
-      if(record.type==="childList")record.addedNodes.forEach(markLegendary);
-      else if(record.type==="attributes"&&record.target instanceof Element)markLegendary(record.target);
+      if(record.type==="childList")record.addedNodes.forEach(node=>{markLegendary(node);scanAdded(node);});
+      else if(record.type==="attributes"&&record.target instanceof Element){
+        if(record.attributeName==="data-screen")screenTransition(record.target.closest("#tbRpg .tb-v2")||record.target);
+        else markLegendary(record.target);
+      }
     }
   });
   function start(){
