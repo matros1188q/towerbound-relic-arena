@@ -304,3 +304,113 @@ html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidde
 /* New dedicated floor-boss emblem from the map asset sheet. */
 .tb-expedition-boss-ghost{width:20%!important;max-width:128px!important;}
 .tb-expedition-boss-ghost img{filter:drop-shadow(0 0 8px rgba(246,135,90,.5))!important;}
+
+
+/* FULLSCREEN EXPEDITION MAP REDESIGN
+   Hide the persistent game navigation while the map modal is active and let the map occupy the freed viewport. */
+html body:has(.tb-expedition-overlay) #tbGlobalBottomNav,
+html body:has(.tb-expedition-overlay) .tb-bottom-nav{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body:has(.tb-expedition-overlay){overflow:hidden!important}
+.tb-expedition-overlay .tb-expedition-book{
+  width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+  padding:0!important;background:
+    radial-gradient(ellipse at 50% 0%,rgba(45,76,78,.2),transparent 42%),
+    linear-gradient(180deg,#05090d 0%,#091117 44%,#03070a 100%)!important;
+}
+.tb-expedition-header{
+  padding:calc(3px + env(safe-area-inset-top,0px)) 10px 7px!important;
+  background:linear-gradient(180deg,rgba(2,5,8,.99),rgba(7,15,19,.97))!important;
+  border-bottom:1px solid rgba(204,166,103,.3)!important;
+  box-shadow:0 7px 22px #000b, inset 0 -1px rgba(255,224,166,.08)!important;
+}
+.tb-expedition-brand{height:27px!important;margin:0 0 2px!important}
+.tb-expedition-brand img{width:min(235px,58vw)!important;max-height:27px!important;filter:drop-shadow(0 2px 7px #000)!important}
+.tb-expedition-toprow{
+  grid-template-columns:minmax(58px,.8fr) minmax(0,4fr) minmax(58px,.8fr)!important;
+  gap:7px!important;min-height:77px!important;
+}
+.tb-expedition-back{height:55px!important;max-width:92px!important;filter:drop-shadow(0 3px 6px #000)!important}
+.tb-expedition-heading{gap:2px!important}
+.tb-expedition-ribbon{
+  width:min(100%,290px)!important;aspect-ratio:402/60!important;margin:0 auto 2px!important;
+  filter:drop-shadow(0 3px 8px #000)!important;
+}
+.tb-expedition-ribbon>span{
+  color:#f8e6bd!important;background:linear-gradient(90deg,rgba(10,18,19,.88),rgba(19,27,25,.96),rgba(10,18,19,.88))!important;
+  font-size:clamp(8px,2vw,11px)!important;letter-spacing:.16em!important;
+}
+.tb-expedition-heading h2{
+  font-size:clamp(17px,4.4vw,27px)!important;line-height:1.04!important;
+  letter-spacing:.025em!important;text-shadow:0 2px 0 #21170f,0 4px 10px #000,0 0 18px rgba(230,185,107,.24)!important;
+}
+.tb-expedition-heading p{font-size:clamp(9px,2.2vw,12px)!important;color:#cfc4ae!important;letter-spacing:.025em!important}
+.tb-expedition-floor-badge{width:min(100%,66px)!important;font-size:clamp(16px,4vw,24px)!important}
+.tb-expedition-floor-badge img{filter:drop-shadow(0 0 9px rgba(231,177,91,.32))!important}
+.tb-expedition-special-event{
+  width:calc(100% - 14px)!important;margin:3px auto 5px!important;
+  max-height:58px!important;overflow:hidden!important;
+  filter:drop-shadow(0 4px 9px #000c)!important;
+}
+.tb-expedition-special-event img{width:100%!important;height:auto!important;max-height:58px!important;object-fit:cover!important}
+.tb-expedition-scroll{
+  flex:1 1 0!important;min-height:0!important;justify-content:stretch!important;
+  overflow:hidden!important;padding:0 5px!important;
+}
+.tb-expedition-graph{
+  flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;
+  max-width:none!important;aspect-ratio:auto!important;margin:0 auto!important;
+  border-top:1px solid rgba(220,190,135,.22)!important;border-bottom:1px solid rgba(220,190,135,.22)!important;
+  box-shadow:inset 0 0 45px rgba(0,0,0,.32),0 0 18px #000b!important;
+}
+.tb-expedition-graph>svg{preserveAspectRatio:none!important}
+.tb-expedition-frame{opacity:.88!important}
+.tb-expedition-legend{margin:1px auto 0!important;padding:0 5px!important}
+.tb-expedition-legend img{max-height:45px!important}
+.tb-expedition-footer{
+  height:clamp(48px,8vh,64px)!important;min-height:46px!important;
+  margin:1px auto calc(2px + env(safe-area-inset-bottom,0px))!important;
+}
+.tb-expedition-progress-copy,.tb-expedition-boss-copy{
+  font-size:clamp(10px,2.8vw,13px)!important;text-shadow:0 2px 5px #000!important;
+}
+.tb-expedition-graph .tb-atlas-road.is-live{
+  stroke-dasharray:13 11!important;animation:tbRouteEnergyFlow 1.35s linear infinite!important;
+  filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 11px currentColor)!important;
+}
+.tb-expedition-graph .tb-atlas-road-core.is-live{
+  stroke-dasharray:3 15!important;animation:tbRouteCoreFlow .9s linear infinite!important;
+  stroke-width:4.5!important;filter:drop-shadow(0 0 6px currentColor)!important;
+}
+.tb-expedition-graph .tb-atlas-road.is-done,
+.tb-expedition-graph .tb-atlas-road-core.is-done{animation:tbRouteComplete 3s ease-in-out infinite!important}
+.tb-expedition-node.is-available .tb-node-art{animation:tbNodeReadyGlow 2.8s ease-in-out infinite!important}
+@keyframes tbRouteEnergyFlow{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+@keyframes tbRouteCoreFlow{from{stroke-dashoffset:36;opacity:.48}50%{opacity:1}to{stroke-dashoffset:0;opacity:.48}}
+@keyframes tbRouteComplete{0%,100%{opacity:.68}50%{opacity:1}}
+@keyframes tbNodeReadyGlow{0%,100%{filter:drop-shadow(0 0 5px rgba(240,204,137,.24)) drop-shadow(0 4px 7px #000c)}50%{filter:drop-shadow(0 0 12px rgba(255,219,153,.72)) drop-shadow(0 4px 7px #000c)}}
+@media(max-width:430px){
+  .tb-expedition-header{padding-left:6px!important;padding-right:6px!important}
+  .tb-expedition-brand{height:25px!important}
+  .tb-expedition-brand img{max-height:25px!important;width:min(220px,58vw)!important}
+  .tb-expedition-toprow{grid-template-columns:52px minmax(0,1fr) 56px!important;min-height:70px!important;gap:3px!important}
+  .tb-expedition-back{height:49px!important;max-width:82px!important}
+  .tb-expedition-floor-badge{width:54px!important}
+  .tb-expedition-heading h2{font-size:clamp(16px,4.45vw,22px)!important}
+  .tb-expedition-heading p{font-size:clamp(8px,2.25vw,10px)!important}
+  .tb-expedition-special-event{max-height:53px!important;margin:2px auto 4px!important}
+  .tb-expedition-special-event img{max-height:53px!important}
+  .tb-expedition-node:not(.is-boss){width:clamp(22px,6.85%,47px)!important}
+  .tb-expedition-node.is-boss{width:34%!important}
+  .tb-expedition-boss-ghost{width:24%!important}
+  .tb-expedition-legend img{max-height:39px!important}
+  .tb-expedition-footer{height:48px!important;min-height:45px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-expedition-graph .tb-atlas-road.is-live,
+  .tb-expedition-graph .tb-atlas-road-core.is-live,
+  .tb-expedition-graph .tb-atlas-road.is-done,
+  .tb-expedition-graph .tb-atlas-road-core.is-done,
+  .tb-expedition-node.is-available .tb-node-art{animation:none!important}
+}
