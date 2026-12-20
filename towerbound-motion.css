@@ -1,0 +1,10 @@
+/* TowerBound motion polish — GPU-friendly transform/opacity only. */
+@keyframes tbm-home-breathe{0%,100%{transform:translateY(0) scale(1);opacity:.72}50%{transform:translateY(-1px) scale(1.018);opacity:1}}
+@keyframes tbm-home-sparks{0%,100%{transform:translate3d(0,5px,0);opacity:.18}50%{transform:translate3d(0,-7px,0);opacity:.48}}
+@keyframes tbm-alert-pulse{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.13);opacity:1}}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button{position:relative;isolation:isolate}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(255,218,139,.55);box-shadow:0 0 16px rgba(235,177,76,.22);pointer-events:none;z-index:-1;animation:tbm-home-breathe 2.8s ease-in-out infinite}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-scene{position:relative;isolation:isolate}
+#tbRpg .tb-v2[data-screen="map"] .tb-home-scene::after{content:"";position:absolute;inset:4% 5% 22%;z-index:2;pointer-events:none;background-image:radial-gradient(circle,rgba(255,220,157,.95) 0 1px,transparent 2px),radial-gradient(circle,rgba(255,183,94,.8) 0 1px,transparent 2px),radial-gradient(circle,rgba(191,225,230,.8) 0 1px,transparent 2px);background-size:73px 91px,109px 127px,151px 113px;background-position:12px 8px,43px 31px,75px 54px;animation:tbm-home-sparks 5.5s ease-in-out infinite;opacity:.28}
+#tbGlobalBottomNav .tb-alert-dot{animation:tbm-alert-pulse 1.65s ease-in-out infinite;transform-origin:center}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button::after,#tbRpg .tb-v2[data-screen="map"] .tb-home-scene::after,#tbGlobalBottomNav .tb-alert-dot{animation:none!important;transform:none!important;opacity:1!important}}
