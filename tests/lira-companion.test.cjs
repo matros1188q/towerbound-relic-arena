@@ -22,6 +22,8 @@ assert.match(ui,/window\.TowerboundReworkUI=\{[\s\S]*?inspect:\(\)=>\{const c=li
 assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira reads live game state instead of relying only on test-only globals');
 assert.match(companion,/document\.querySelectorAll\('\.tb-lira-pop'\)\.forEach\(node=>node\.remove\(\)\)/,'Lira replaces any fading dialogue panel before opening a new one');
 assert.match(companion,/!data\.seen\.includes\('welcome'\)&&!battle&&screen==='map'/,'Lira waits until the hero enters the Tower before the welcome introduction');
+assert.match(companion,/const onMap=!!document\.querySelector\('#tbRpg \.tb-v2\[data-screen="map"\]'\)/,'the companion launcher is intentionally restricted to the map screen');
+assert.match(companion,/launcher\.style\.setProperty\('display',onMap\?'flex':'none','important'\)/,'the launcher is hidden outside the map instead of overlaying unrelated screens');
 assert.match(companion,/function ensureLauncher\(\)/,'the companion launcher is created at runtime');
 assert.match(companion,/launcher\.onclick=event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);showManual\(\);\}/,'the Lira launcher is rebound on every mount and opens her dialogue');
 assert.match(companion,/function showManual\(\)[\s\S]*?Сначала создай героя/,'the launcher gives a useful response before a character exists');
