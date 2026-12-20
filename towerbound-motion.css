@@ -49,3 +49,7 @@
 .tb-expedition-overlay .tb-expedition-node.is-available::after{content:"";position:absolute;inset:-5px;border:1px solid rgba(255,215,132,.8);border-radius:50%;pointer-events:none;animation:tbm-node-ring 1.8s ease-in-out infinite}
 .tb-expedition-overlay .tb-expedition-node:active{transition:transform .16s ease-out;transform:translate(-50%,-50%) scale(.94)!important}
 @media(prefers-reduced-motion:reduce){.tb-expedition-overlay .tb-expedition-node,.tb-expedition-overlay .tb-expedition-node.is-available::after{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}}
+
+@keyframes tbm-screen-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#tbRpg .tb-v2.tb-motion-screen-enter{animation:tbm-screen-enter .18s ease-out both}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2.tb-motion-screen-enter{animation:none!important;opacity:1!important;transform:none!important}}
