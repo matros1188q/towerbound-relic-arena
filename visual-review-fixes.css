@@ -358,4 +358,4 @@ html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-bottom.
 }
 
 /* Lower the floating bottom navigation by 10px. */
-html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:-20px!important}
+html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:-25px!important}
