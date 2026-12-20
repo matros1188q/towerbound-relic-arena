@@ -36,3 +36,9 @@
 #tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*:nth-child(5){animation-delay:.28s}
 #tbRpg .tb-v2 .tb-loot-overlay:has(.is-legendary) .tb-loot-rewards>*{animation-name:tbm-loot-arrive,tbm-legendary-flare;animation-duration:.42s,1.8s;animation-delay:0s,.42s;animation-iteration-count:1,infinite}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*{animation:none!important;opacity:1!important;transform:none!important}}
+
+@keyframes tbm-level-rise{0%{opacity:0;transform:translateY(12px) scale(.96)}22%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tbm-level-flash{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+#tbRpg .tb-v2 .tb-level-up,#tbRpg .tb-v2 .tb-levelup-overlay,#tbRpg .tb-v2 .tb-ancient-victory .tb-victory-sigil{animation:tbm-level-rise .5s ease-out both}
+#tbRpg .tb-v2 .tb-level-up::before,#tbRpg .tb-v2 .tb-levelup-overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,rgba(255,220,133,.28),transparent 68%);animation:tbm-level-flash 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-level-up,#tbRpg .tb-v2 .tb-levelup-overlay,#tbRpg .tb-v2 .tb-ancient-victory .tb-victory-sigil,#tbRpg .tb-v2 .tb-level-up::before,#tbRpg .tb-v2 .tb-levelup-overlay::before{animation:none!important;transform:none!important;opacity:1!important}}
