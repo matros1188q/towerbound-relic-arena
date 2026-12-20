@@ -116,3 +116,8 @@ html body .tb-lira-pop .tb-lira-portrait-caption{position:absolute!important;lef
 .tb-name-gold{margin-top:8px;padding:9px 14px;border-radius:12px;border:1px solid #ffd978;background:rgba(255,200,90,.12);color:#ffd978;font-weight:700;font-size:13px}
 html.tb-gold-nick .tb-home-profile-copy>b,html.tb-gold-nick .tb-home-copy>b,html.tb-gold-nick .tb-ch-name,html.tb-gold-nick [data-nick]{color:#ffd978!important;background:none!important;-webkit-text-fill-color:#ffd978!important;text-shadow:0 0 8px rgba(255,205,100,.95),0 0 18px rgba(255,170,40,.7)!important;animation:tbGoldNick 2.4s ease-in-out infinite}
 @keyframes tbGoldNick{50%{text-shadow:0 0 12px rgba(255,225,140,1),0 0 26px rgba(255,180,50,.9)}}
+
+.tb-alert{position:relative!important;z-index:4!important}
+.tb-alert-dot{position:absolute!important;top:22px;right:12%;width:15px;height:15px;border-radius:50%;background:#e5202e;color:#fff!important;font:800 10px/15px system-ui,sans-serif!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 8px rgba(255,40,50,.85);animation:tbAlertPulse 1.6s ease-in-out infinite;pointer-events:none;z-index:6;letter-spacing:0;text-shadow:none!important;display:block!important}
+.tb-sheet-tabs .tb-alert-dot{top:2px;right:4px}
+@keyframes tbAlertPulse{50%{transform:scale(1.18)}}
