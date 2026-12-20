@@ -900,10 +900,10 @@ function beginExpeditionBattle(plan){
    const target=map.nodes.find(n=>n.id===id)||(id==="boss"?map.boss:null),passed=st=>st==="cleared"||st==="current",live=available.has(id)&&(node.status==="current"||node.status==="cleared"||node.id==="start"),done=passed(node.status)&&passed(target&&target.status)||(node.id==="start"&&passed(target&&target.status)),routeClass="is-route-"+String(target?.routeId||node.routeId||"standard");
    lines.push('<path class="tb-atlas-road-bed" d="'+d+'"/><path class="tb-atlas-road '+routeClass+" "+(live?'is-live':done?'is-done':'is-locked')+'" d="'+d+'"/><path class="tb-atlas-road-core '+routeClass+" "+(live?'is-live':done?'is-done':'is-locked')+'" d="'+d+'"/>');
   }));
-  const ghostLines=[],ghostNodes=[];
+  const ghostLines=[];
   all.forEach(node=>{
    const a=positions.get(node.id);
-   if(!discovered.has(node.id)&&node.type!=="boss"&&a)ghostNodes.push('<circle class="tb-atlas-ghost" cx="'+a.x+'" cy="'+a.y+'" r="9"/><text class="tb-atlas-ghost-mark" x="'+a.x+'" y="'+(a.y+4)+'" text-anchor="middle">?</text>');
+   
    (node.next||[]).forEach(id=>{
     if(discovered.has(node.id)&&discovered.has(id))return;
     const b=positions.get(id);if(!a||!b)return;
@@ -911,20 +911,21 @@ function beginExpeditionBattle(plan){
     ghostLines.push('<path class="tb-atlas-ghost-road" d="M '+a.x+' '+a.y+' Q '+((a.x+b.x)/2+bend)+' '+((a.y+b.y)/2)+' '+b.x+' '+b.y+'"/>');
    });
   });
+  const nodeIconArt={start:assetBase+"nodes/types/selected_marker.png",boss:assetBase+"nodes/types/final_battle.png",battle:assetBase+"nodes/types/battle.png",elite:assetBase+"nodes/types/elite.png",treasure:assetBase+"nodes/types/treasure.png",cache:assetBase+"nodes/types/crystal_cache.png",rest:assetBase+"nodes/types/campfire.png",event:assetBase+"nodes/types/event.png",merchant:assetBase+"nodes/types/merchant.png",passage:assetBase+"nodes/types/passage.png"};
+  const ghostNodeMarkup=all.filter(node=>!discovered.has(node.id)&&node.type!=="boss"&&positions.has(node.id)).map(node=>{const pos=positions.get(node.id),src=nodeIconArt[node.type]||nodeIconArt.event;return '<span class="tb-expedition-node-ghost is-'+esc(node.type)+'" style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><img src="'+esc(src)+'" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>';}).join("");
   const bossPos=positions.get("boss"),bossGhost=(bossPos&&!discovered.has("boss"))?'<div class="tb-expedition-boss-ghost" style="left:'+((bossPos.x/width)*100)+'%;top:'+((bossPos.y/height)*100)+'%"><img src="'+assetBase+'nodes/types/final_battle.png" alt="" aria-hidden="true"></div>':"";
   const laneDefs=[["swift","route_fast.png","Быстрый путь"],["standard","route_normal.png","Обычный путь"],["danger","route_dangerous.png","Опасный путь"]],laneTags=laneDefs.map(([id,file,label])=>{
    const first=map.nodes.filter(n=>n.routeId===id).sort((a,b)=>(a.layer||0)-(b.layer||0))[0];if(!first)return"";
    const pos=positions.get(first.id);return '<span class="tb-expedition-lane-tag is-'+id+'" style="left:'+((pos.x/width)*100)+'%;top:'+(Math.max(0.1,(pos.y/height)-0.075)*100)+'%"><img src="'+assetBase+'difficulty/'+file+'" alt="'+label+'"></span>';
   }).join("");
   const embers=Array.from({length:14},(_,i)=>'<i class="tb-expedition-ember" style="left:'+((seedValue*(i+3)*7)%100)+'%;animation-delay:'+(-(i*1.7)).toFixed(1)+'s;animation-duration:'+(9+((seedValue+i*13)%9))+'s"></i>').join("");
-  const nodeIconArt={start:assetBase+"nodes/types/selected_marker.png",boss:assetBase+"nodes/types/final_battle.png"};
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
   const nodeLabels={start:"Вход",passage:"Проход",battle:"Бой",elite:"Элита",treasure:"Клад",rest:"Привал",event:"Событие",merchant:"Торговец",cache:"Тайник",boss:"Босс"};
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":"left";
    const availableClass=enabled?" is-available":"";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+(nodeIconArt[node.type]?'<img class="tb-node-art" src="'+esc(nodeIconArt[node.type])+'" alt="" loading="lazy" decoding="async">':symbols[node.type])+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small></button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small></button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML=`
@@ -952,11 +953,11 @@ function beginExpeditionBattle(plan){
         <rect width="${width}" height="${height}" fill="#07131a"/>
         ${map.biome?.background?`<image href="./${esc(map.biome.background)}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" opacity=".92"/>`:""}
         <rect width="${width}" height="${height}" fill="url(#tbAtlasDarken)"/><rect width="${width}" height="${height}" fill="url(#tbAtlasVignette)"/>
-        <g class="tb-atlas-landscape">${terrainMarkup}</g><g class="tb-atlas-ghosts">${ghostLines.join("")+ghostNodes.join("")}</g><g class="tb-atlas-routes">${lines.join("")}</g>
+        <g class="tb-atlas-landscape">${terrainMarkup}</g><g class="tb-atlas-ghosts">${ghostLines.join("")}</g><g class="tb-atlas-routes">${lines.join("")}</g>
       </svg>
       <img class="tb-expedition-frame" src="${assetBase}map_frame/map_ornamental_border.png" alt="" aria-hidden="true">
       <div class="tb-expedition-embers" aria-hidden="true">${embers}</div>
-      ${laneTags}${bossGhost}${buttons}
+      ${laneTags}${bossGhost}${ghostNodeMarkup}${buttons}
       <div class="tb-expedition-fog" style="top:${fogTop}%" aria-hidden="true"></div>
     </div>
   </div>
