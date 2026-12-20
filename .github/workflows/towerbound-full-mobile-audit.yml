@@ -7,6 +7,7 @@ on:
       - 'rpg-rework-v2.js'
       - 'rpg-rework-ui.css.js'
       - 'index.html'
+      - 'styles.css'
       - 'package.json'
       - 'service-worker.js'
       - 'lira-companion.js'
