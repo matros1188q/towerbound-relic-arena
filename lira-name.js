@@ -3,8 +3,10 @@ if(window.TowerboundLiraName)return;
 const NAME='МИРЕЛЬ',PER=50,FREE=3;
 function acct(){try{return String(window.TowerboundCloud?.session?.user?.id||'local')}catch(e){return'local'}}
 const K=()=>'tb-lira-name-'+acct();
-function read(){try{const v=JSON.parse(localStorage.getItem(K())||'{}');return{n:Math.max(0,Math.min(6,Number(v.n)||0)),gold:!!v.gold,paid:Math.max(0,Number(v.paid)||0)}}catch(e){return{n:0,gold:false,paid:0}}}
-function write(v){try{localStorage.setItem(K(),JSON.stringify(v))}catch(e){}}
+function norm(v){v=v||{};return{n:Math.max(0,Math.min(6,Number(v.n)||0)),gold:!!v.gold,paid:Math.max(0,Number(v.paid)||0)}}
+function local(){try{return norm(JSON.parse(localStorage.getItem(K())||'{}'))}catch(e){return norm()}}
+function read(){const U=window.TowerboundReworkUI;let acc=null;try{acc=U?.liraNameGet?.()}catch(e){}const l=local();if(acc){const a=norm(acc);return a.n>=l.n?a:{...l,gold:a.gold||l.gold}}return l}
+function write(v){v=norm(v);try{localStorage.setItem(K(),JSON.stringify(v))}catch(e){}try{window.TowerboundReworkUI?.liraNameSet?.(v)}catch(e){}}
 function progress(){let p={level:1,highest:0,tower:0};try{const r=window.TowerboundReworkUI?.progress?.();if(r)p={...p,...r}}catch(e){}try{p.tower=Number(window.TowerboundEndgame?.getTowerRecord?.())||0}catch(e){}return p}
 function goals(){const p=progress();return[{t:'Пройти 250 этажей',v:Math.min(250,p.highest),m:250},{t:'Достичь 70 уровня',v:Math.min(70,p.level),m:70},{t:'Бесконечная башня: 100 этаж',v:Math.min(100,p.tower),m:100}]}
 function allGoals(){return goals().every(g=>g.v>=g.m)}
@@ -19,5 +21,5 @@ return '<section class="tb-name-panel" data-liraname-panel><small>НАСТОЯЩ
 function refresh(){applyGold();document.querySelectorAll('[data-liraname-panel]').forEach(n=>{const t=document.createElement('div');t.innerHTML=panel();n.replaceWith(t.firstChild)})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-liraname="gold"]');if(!b)return;e.preventDefault();e.stopPropagation();const s=read();if(s.n<6)return;s.gold=!s.gold;write(s);refresh()},true);
 window.TowerboundLiraName={NAME,state,grant,panel,refresh,goals};
-applyGold();
+applyGold();setTimeout(()=>{const s=read();if(s.n>0)write(s);applyGold()},2500);setInterval(applyGold,5000);
 })();
