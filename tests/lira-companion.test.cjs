@@ -20,7 +20,7 @@ assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira rea
 assert.match(companion,/document\.querySelectorAll\('\.tb-lira-pop'\)\.forEach\(node=>node\.remove\(\)\)/,'Lira replaces any fading dialogue panel before opening a new one');
 assert.match(companion,/!data\.seen\.includes\('welcome'\)&&!battle&&screen==='map'/,'Lira waits until the hero enters the Tower before the welcome introduction');
 assert.match(companion,/function ensureLauncher\(\)/,'the companion launcher is created at runtime');
-assert.match(companion,/launcher\.addEventListener\('click',event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);showManual\(\);\}\)/,'the Lira launcher click is isolated and opens her dialogue');
+assert.match(companion,/launcher\.onclick=event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);showManual\(\);\}/,'the Lira launcher is rebound on every mount and opens her dialogue');
 assert.match(companion,/function showManual\(\)[\s\S]*?Сначала создай героя/,'the launcher gives a useful response before a character exists');
 assert.match(companion,/setInterval\(\(\)=>\{ensureLauncher\(\);queue\(\);\},2000\)/,'the launcher and story observer recover after screen rerenders');
 assert.match(css,/\.tb-lira-orb\{[\s\S]*?z-index:2147483647!important/,'the launcher stays above game layers');
