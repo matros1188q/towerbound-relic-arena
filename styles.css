@@ -5160,3 +5160,7 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 
 /* 2026-12-20 · Dock flush to the bottom edge; reserve iPhone home-indicator space inside the dock. */
 #tbGlobalBottomNav{bottom:0!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;}
+
+/* Keep the last equipment/backpack action clear of the fixed bottom navigation on touch screens. */
+#tbRpg .tb-v2:has(.tb-equipment-screen){padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;}
+#tbRpg .tb-v2:has(.tb-equipment-screen) .tb-equipment-screen{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));}
