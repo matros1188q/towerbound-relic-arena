@@ -19,3 +19,12 @@ html body #tbRpg .tb-paper-slot[data-rarity="Эпическая"]>em{background-
 html body #tbRpg .tb-paper-slot[data-rarity="Редкая"]>em{background-image:url("./assets/ui/sheet-v4/rib_rare.png")!important}
 /* ---- Red alert badge ---- */
 html body .tb-alert-dot{background:url("./assets/ui/sheet-v4/bang.png") center/contain no-repeat!important;color:transparent!important;box-shadow:none!important;width:22px!important;height:22px!important;font-size:0!important}
+
+/* ---- Expedition map header (new ribbon, no baked plaque behind live text) ---- */
+html body .tb-expedition-heading.tb-expedition-heading{background:none!important;box-shadow:none!important;border:0!important}
+html body .tb-expedition-heading.tb-expedition-heading::before,html body .tb-expedition-heading.tb-expedition-heading::after{display:none!important}
+html body .tb-expedition-ribbon.tb-expedition-ribbon{width:min(100%,300px)!important;aspect-ratio:312/87!important}
+html body .tb-expedition-ribbon.tb-expedition-ribbon>img{object-fit:contain!important}
+html body .tb-expedition-ribbon.tb-expedition-ribbon>span{display:flex!important;align-items:center!important;justify-content:center!important;inset:0!important;color:#f3dca0!important;text-shadow:0 1px 2px #000!important;letter-spacing:.06em!important}
+html body .tb-expedition-lane-tag.tb-expedition-lane-tag{margin-top:-30px!important}
+html body .tb-expedition-ribbon.tb-expedition-ribbon>img{filter:brightness(1.35) contrast(1.1) drop-shadow(0 0 3px rgba(214,170,90,.7))!important}

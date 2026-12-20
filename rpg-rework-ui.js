@@ -869,7 +869,7 @@ function beginExpeditionBattle(plan){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
   const specialEventReady=!!(eventTypeForStage(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage)));
-  const assetBase="./art/assets/TowerBound_UI_Assets/";
+  const assetBase="./art/assets/TowerBound_UI_Assets/";const v2=assetBase+"v2/";
   const width=640,height=Math.round(width*(1055/917)),positions=new Map(),available=new Set(API.availableNodes(map).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss],discovered=new Set(map.discovered||["start",...available]);
   all.forEach(node=>{
@@ -914,12 +914,12 @@ function beginExpeditionBattle(plan){
     ghostLines.push('<path class="tb-atlas-ghost-road" d="M '+a.x+' '+a.y+' Q '+((a.x+b.x)/2+bend)+' '+((a.y+b.y)/2)+' '+b.x+' '+b.y+'"/>');
    });
   });
-  const nodeIconArt={start:assetBase+"nodes/types/selected_marker.png",boss:assetBase+"map-custom/floor-boss-emblem.webp",battle:assetBase+"nodes/types/battle.png",elite:assetBase+"nodes/types/elite.png",treasure:assetBase+"nodes/types/treasure.png",cache:assetBase+"nodes/types/crystal_cache.png",rest:assetBase+"nodes/types/campfire.png",event:assetBase+"nodes/types/event.png",merchant:assetBase+"nodes/types/merchant.png",passage:assetBase+"nodes/types/passage.png"};
+  const nodeIconArt={start:assetBase+"nodes/types/selected_marker.png",boss:v2+"boss.png",battle:v2+"battle.png",elite:v2+"elite.png",treasure:v2+"treasure.png",cache:v2+"cache.png",rest:v2+"rest.png",event:v2+"event.png",merchant:v2+"merchant.png",passage:v2+"passage.png"};
   const ghostNodeMarkup=all.filter(node=>!discovered.has(node.id)&&node.type!=="boss"&&positions.has(node.id)).map(node=>{const pos=positions.get(node.id),src=nodeIconArt[node.type]||nodeIconArt.event;return '<span class="tb-expedition-node-ghost is-'+esc(node.type)+'" style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><img src="'+esc(src)+'" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>';}).join("");
-  const bossPos=positions.get("boss"),bossGhost=(bossPos&&!discovered.has("boss"))?'<div class="tb-expedition-boss-ghost" style="left:'+((bossPos.x/width)*100)+'%;top:'+((bossPos.y/height)*100)+'%"><img src="'+assetBase+'map-custom/floor-boss-emblem.webp" alt="" aria-hidden="true"></div>':"";
+  const bossPos=positions.get("boss"),bossGhost=(bossPos&&!discovered.has("boss"))?'<div class="tb-expedition-boss-ghost" style="left:'+((bossPos.x/width)*100)+'%;top:'+((bossPos.y/height)*100)+'%"><img src="'+v2+'boss.png" alt="" aria-hidden="true"></div>':"";
   const laneDefs=[["swift","route_fast.png","Быстрый путь"],["standard","route_normal.png","Обычный путь"],["danger","route_dangerous.png","Опасный путь"]],laneTags=laneDefs.map(([id,file,label])=>{
    const first=map.nodes.filter(n=>n.routeId===id).sort((a,b)=>(a.layer||0)-(b.layer||0))[0];if(!first)return"";
-   const pos=positions.get(first.id);return '<span class="tb-expedition-lane-tag is-'+id+'" style="left:'+((pos.x/width)*100)+'%;top:'+(Math.max(0.1,(pos.y/height)-0.075)*100)+'%"><img src="'+assetBase+'difficulty/'+file+'" alt="'+label+'"></span>';
+   const pos=positions.get(first.id);return '<span class="tb-expedition-lane-tag is-'+id+'" style="left:'+((pos.x/width)*100)+'%;top:'+(Math.max(0.1,(pos.y/height)-0.075)*100)+'%"><img src="'+v2+file+'" alt="'+label+'"></span>';
   }).join("");
   const embers=Array.from({length:14},(_,i)=>'<i class="tb-expedition-ember" style="left:'+((seedValue*(i+3)*7)%100)+'%;animation-delay:'+(-(i*1.7)).toFixed(1)+'s;animation-duration:'+(9+((seedValue+i*13)%9))+'s"></i>').join("");
   const symbols={passage:"»",battle:"⚔",elite:"♛",treasure:"◆",rest:"✚",event:"?",merchant:"♜",cache:"◇",boss:"☠",start:"✦"};
@@ -934,15 +934,15 @@ function beginExpeditionBattle(plan){
   overlay.innerHTML=`
 <section class="tb-expedition-book tb-expedition-reference" role="dialog" aria-modal="true" aria-label="Карта этажа">
   <header class="tb-expedition-header">
-    <div class="tb-expedition-brand"><img src="${assetBase}header/towerbound_wordmark.png" alt="TowerBound Relic Arena"></div>
+    <div class="tb-expedition-brand"><img src="${v2}wordmark.png" alt="TowerBound Relic Arena"></div>
     <div class="tb-expedition-toprow">
-      <button type="button" class="tb-expedition-back" data-action="expedition-back" aria-label="Вернуться к этажам"><img src="${assetBase}header/back_to_floors_button.png" alt="Этажи"></button>
+      <button type="button" class="tb-expedition-back" data-action="expedition-back" aria-label="Вернуться к этажам"><img src="${v2}back.png" alt="Этажи"></button>
       <div class="tb-expedition-heading">
-        <div class="tb-expedition-ribbon"><img src="${assetBase}header/tower_level_ribbon.png" alt=""><span>БАШНЯ · ЭТАЖ ${Number(map.stage)}</span></div>
+        <div class="tb-expedition-ribbon"><img src="${v2}ribbon.png" alt=""><span>БАШНЯ · ЭТАЖ ${Number(map.stage)}</span></div>
         <h2>${esc(map.biome?.label||"Путь испытаний")}</h2>
         <p>${esc(map.biome?.subtitle||"Выберите следующий участок пути")}</p>
       </div>
-      <span class="tb-expedition-floor-badge" aria-label="Этаж ${Number(map.stage)}"><img src="${assetBase}header/floor_number_medallion_blank.png" alt=""><b>${Number(map.stage)}</b></span>
+      <span class="tb-expedition-floor-badge" aria-label="Этаж ${Number(map.stage)}"><img src="${v2}medal.png" alt=""><b>${Number(map.stage)}</b></span>
     </div>
   </header>
   ${specialEventReady?`<button type="button" class="tb-expedition-special-event" data-action="map-floor-event" aria-label="Открыть особое событие этажа"><img src="${assetBase}banners/special_floor_event_banner.png" alt="Особое событие этажа · Открыть"></button>`:""}
@@ -964,7 +964,7 @@ function beginExpeditionBattle(plan){
       <div class="tb-expedition-fog" style="top:${fogTop}%" aria-hidden="true"></div>
     </div>
   </div>
-  <div class="tb-expedition-legend" aria-label="Обозначения типов событий"><img src="${assetBase}legend/legend_rail.png" alt="Бой, элита, клад, тайник, привал, событие, торговец, проход"></div>
+  <div class="tb-expedition-legend" aria-label="Обозначения типов событий"><img src="${v2}legend.png" alt="Бой, элита, клад, тайник, привал, событие, торговец, проход"></div>
   <footer class="tb-expedition-footer">
     <img class="tb-expedition-footer-art" src="${assetBase}footer/floor_progress_footer.png" alt="" aria-hidden="true">
     <span class="tb-expedition-progress-copy">Открыто: ${visible.filter(node=>node.type!=="start"&&node.type!=="boss").length} / ${map.nodes.length} событий</span>
