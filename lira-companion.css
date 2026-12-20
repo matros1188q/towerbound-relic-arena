@@ -79,3 +79,15 @@
 }
 @media(max-height:600px){.tb-lira-pop{height:72vh!important;min-height:280px!important}}
 @media(prefers-reduced-motion:reduce){.tb-lira-pop,.tb-lira-message{animation:none!important}}
+
+/* Lira portrait visibility + fixed choice-only dialogue */
+.tb-lira-portrait{background:radial-gradient(ellipse at 50% 52%,#692b4a55,transparent 72%)!important}
+.tb-lira-portrait img{display:block!important;visibility:visible!important;opacity:1!important;z-index:1!important;
+ width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;
+ object-position:center center!important;mask-image:none!important;-webkit-mask-image:none!important;
+ mix-blend-mode:normal!important;filter:drop-shadow(0 8px 18px #000b) drop-shadow(0 0 14px #b33b6b66)!important}
+.tb-lira-options{max-height:154px!important;overflow-y:auto!important;display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+.tb-lira-choice{min-height:34px!important;max-height:none!important;flex-shrink:0!important}
+.tb-lira-composer{display:none!important}
+.tb-lira-pop.tb-lira-image-missing .tb-lira-portrait{background:radial-gradient(ellipse,#74314d,#101019 72%)!important}
+@media(max-width:520px){.tb-lira-options{max-height:150px!important}.tb-lira-choice{font-size:11px!important;min-height:34px!important}}
