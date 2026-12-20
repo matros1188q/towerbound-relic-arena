@@ -101,7 +101,7 @@ const SHELL = [
   './towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2',
   './rpg-rework-v2.js?v=60',
   './utils.js?v=2',
-  './styles.css?v=1160',
+  './styles.css?v=1161',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
   './premium-dark-fantasy.css?v=10',
   './towerbound-ui-fixes.css?v=8',
