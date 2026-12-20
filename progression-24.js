@@ -141,7 +141,7 @@ const feature=(art,title,description,content)=>'<article class="tbp-feature-card
 }
 
 async function act(a){const c=active();if(!c)return;const p=prog(c);let msg='';try{switch(String(a).startsWith('read-lore:')?'read-lore':a){case'read-lore':{const r=engine.readLore(c.id,String(a).slice(10));msg=r.alreadyRead?'Запись уже прочитана':'Запись прочитана · +'+(r.xp||0)+' опыта';break}
-case'close':document.querySelectorAll('#tbProgressionOverlay').forEach(node=>{node.hidden=true;node.style.pointerEvents='none';node.remove();});overlay=null;return;case'calendar':msg='Календарь: +'+claimCalendar(c)+' серебра';break;case'prestige':msg='Престиж '+prestige(c);break;
+case'close':document.querySelectorAll('#tbProgressionOverlay,.tbp-modal').forEach(node=>{node.hidden=true;node.style.pointerEvents='none';node.remove();});overlay=null;return;case'calendar':msg='Календарь: +'+claimCalendar(c)+' серебра';break;case'prestige':msg='Престиж '+prestige(c);break;
 case'market-buy':msg=market(c,'buy');break;case'market-sell':msg=market(c,'sell');break;case'weapon':craft(c,'weapon');msg='Оружие создано';break;case'helmet':craft(c,'helmet');msg='Шлем создан';break;case'runeword':msg=runeword(c);break;case'mythic':mythic(c);msg='Богоподобный предмет создан';break;case'exchange':exchange(c);msg='Камни обменяны';break;
 case'equip':equip(c);msg='Лучшая экипировка надета';break;case'sort':sort(c);msg='Рюкзак отсортирован';break;case'salvage':msg='Разобрано: '+salvage(c);break;case'autosalvage':p.autoSalvage=!p.autoSalvage;msg='Авто-разбор '+(p.autoSalvage?'включён':'выключен');break;
 case'potions':{if(c.silver<200)throw Error('Нужно 200 серебра для покупки 10 зелий');for(let i=0;i<10;i++)engine.purchase(c.id,'silver','heal_25');msg='Куплено зелий: 10';break}
