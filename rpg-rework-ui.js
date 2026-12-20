@@ -4141,6 +4141,7 @@ function deckCardDetailMarkup(c,pick){
  root.addEventListener("click",event=>{
   const target=event.target?.closest?.("[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-tab],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
   if(!target)return;
+  if(!target.dataset.pvpBuy&&!root.contains(target))return;
   if(target.hasAttribute("data-shop-open")){shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
   if(target.hasAttribute("data-shop-close")){root.querySelector(".tb-shop-overlay")?.remove();return;}
   if(target.dataset.shopCurrency){shopOverlayCurrency=target.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
