@@ -14,6 +14,7 @@ assert.match(html,/lira-companion\.css\?v=8/,'the Lira companion styling is load
 assert.match(html,/rpg-rework-ui\.js\?v=1421/,'the page loads the cache-busted active UI state bridge');
 assert.match(worker,/rpg-rework-ui\.js\?v=1421/,'the service worker precaches the current active UI bundle');
 assert.match(ui,/if\(!selected\.valid\)\{openDeckBuilderForSelection\(/,'a new expedition is blocked until a valid 15-card deck is equipped');
+assert.match(ui,/currentStage:Number\(c\.progress\?\.currentStage\)\|\|1[\s\S]*?bossKills:Number\(c\.stats\?\.boss_kills\)\|\|0/,'Lira receives real floor and boss progression from the active character');
 assert.match(ui,/window\.TowerboundReworkUI=\{[\s\S]*?inspect:\(\)=>\{const c=live\(\);return\{screen,character:c\?/,'the live game exposes a read-only character/screen bridge for Lira');
 assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira reads live game state instead of relying only on test-only globals');
 assert.match(companion,/document\.querySelectorAll\('\.tb-lira-pop'\)\.forEach\(node=>node\.remove\(\)\)/,'Lira replaces any fading dialogue panel before opening a new one');
