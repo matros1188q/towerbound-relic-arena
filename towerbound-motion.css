@@ -87,3 +87,18 @@
 @media(prefers-reduced-motion:reduce){
  #tbRpg .tb-v2 #cardHand>*,#tbRpg .tb-v2 .new-enemy-item.tb-telegraph,.tb-expedition-overlay .tb-atlas-road.is-live,.tb-lira-orb,.tb-lira-orb img,.tb-lira-pop .tb-lira-portrait img{animation:none!important;transition:none!important;transform:none!important;filter:none!important}
 }
+
+
+/* Home screen cinematic ambience: slow parallax-like breathing without layout reflow. */
+@keyframes tbm-home-kenburns{0%,100%{transform:scale(1.015) translate3d(0,0,0)}50%{transform:scale(1.055) translate3d(0,-.45%,0)}}
+@keyframes tbm-home-shade-breathe{0%,100%{opacity:.78}50%{opacity:.94}}
+@keyframes tbm-home-floor-glow{0%,100%{opacity:.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes tbm-start-cross-turn{0%,86%,100%{transform:rotate(0deg) scale(1)}92%{transform:rotate(12deg) scale(1.08)}}
+#tbRpg .tb-v2 .tb-home-scene{isolation:isolate;overflow:hidden}
+#tbRpg .tb-v2 .tb-home-scene-art{transform-origin:50% 45%;animation:tbm-home-kenburns 18s ease-in-out infinite;will-change:transform}
+#tbRpg .tb-v2 .tb-home-scene-shade{animation:tbm-home-shade-breathe 7s ease-in-out infinite}
+#tbRpg .tb-v2 .tb-home-floor-card{animation:tbm-home-floor-glow 5.2s ease-in-out infinite}
+#tbRpg .tb-v2 .tb-home-start-cross{animation:tbm-start-cross-turn 8s ease-in-out infinite;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){
+ #tbRpg .tb-v2 .tb-home-scene-art,#tbRpg .tb-v2 .tb-home-scene-shade,#tbRpg .tb-v2 .tb-home-floor-card,#tbRpg .tb-v2 .tb-home-start-cross{animation:none!important;transform:none!important;opacity:1!important}
+}
