@@ -206,3 +206,31 @@ html body #tbRpg .tb-expedition-legend{padding-right:34px!important;box-sizing:b
 html body #tbRpg .tb-expedition-progress-copy{max-width:46%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(10px,3vw,13px)!important}
 html body #tbRpg .tb-expedition-boss-copy{max-width:46%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(10px,3vw,13px)!important;text-align:right!important}
 
+
+
+/* Library map artwork: custom node and route sprites extracted from the two map sheets. */
+.tb-expedition-node:not(.is-start):not(.is-boss) .tb-node-glyph{
+  display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  background-image:url("./art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg")!important;
+  background-repeat:no-repeat!important;background-size:500% 200%!important;
+  mix-blend-mode:screen!important;filter:drop-shadow(0 4px 7px #000d)!important;
+}
+.tb-expedition-node:not(.is-start):not(.is-boss) .tb-node-art{display:none!important}
+.tb-expedition-node.is-battle .tb-node-glyph{background-position:0 0!important}
+.tb-expedition-node.is-elite .tb-node-glyph{background-position:25% 0!important}
+.tb-expedition-node.is-treasure .tb-node-glyph{background-position:50% 0!important}
+.tb-expedition-node.is-cache .tb-node-glyph{background-position:75% 0!important}
+.tb-expedition-node.is-rest .tb-node-glyph{background-position:100% 0!important}
+.tb-expedition-node.is-event .tb-node-glyph{background-position:0 100%!important}
+.tb-expedition-node.is-merchant .tb-node-glyph{background-position:25% 100%!important}
+.tb-expedition-node.is-passage .tb-node-glyph{background-position:50% 100%!important}
+.tb-expedition-lane-tag{
+  aspect-ratio:1/1!important;
+  background-image:url("./art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg")!important;
+  background-repeat:no-repeat!important;background-size:300% 100%!important;
+  mix-blend-mode:screen!important;filter:drop-shadow(0 3px 5px #000c)!important;
+}
+.tb-expedition-lane-tag img{display:none!important}
+.tb-expedition-lane-tag.is-swift{background-position:0 0!important}
+.tb-expedition-lane-tag.is-standard{background-position:50% 0!important}
+.tb-expedition-lane-tag.is-danger{background-position:100% 0!important}
