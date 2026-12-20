@@ -10,6 +10,17 @@ const {createEngine}=require('../rpg-rework-v2.js');
 const engine=createEngine(balance,{random:()=>0.2,now:()=>Date.UTC(2026,10,13)});
 const created=engine.createCharacter('Math QA','assassin');
 const c=engine.state.characters.find(x=>x.id===created.id);
+// Older cloud saves can carry a correct character level but a stale zero talentPoints field.
+const restoredState=JSON.parse(JSON.stringify(engine.state));
+restoredState.characters[0].level=10;
+restoredState.characters[0].xp=0;
+restoredState.characters[0].talentPoints=0;
+const restoredEngine=createEngine(balance,{state:restoredState,random:()=>0.2,now:()=>Date.UTC(2026,10,13)});
+const restored=restoredEngine.state.characters.find(x=>x.id===created.id);
+assert.equal(restored.talentPoints,1,'level 10 cloud save restores its earned talent point when the stored field is stale');
+restoredEngine.chooseBranch(restored.id,'bleed');
+restoredEngine.useTalentPoint(restored.id,'bleed.talent.1');
+assert.equal(restored.talents['bleed.talent.1'],1,'assassin can spend the restored talent point after loading');
 c.level=10;c.talentPoints=9;
 const branch=balance.classes.classes.assassin.branches[0];
 engine.chooseBranch(c.id,branch.id);
