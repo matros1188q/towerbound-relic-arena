@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const runtime=fs.readFileSync(path.join(root,'towerbound-motion.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'towerbound-motion.css'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+assert.match(runtime,/attributeFilter:\['data-screen'\]/,'screen transitions observe screen changes, not only DOM replacement');
+assert.match(runtime,/viewObserver\.observe\(observed/,'the observer attaches to the active screen');
+assert.match(runtime,/remove\('tb-motion-screen-enter'\)[\s\S]*?offsetWidth[\s\S]*?add\('tb-motion-screen-enter'\)/,'repeated screen changes reliably restart the transition');
+assert.match(css,/#tbRpg \.tb-v2\.tb-motion-screen-enter/,'screen-enter animation has a real CSS target');
+assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?tb-motion-screen-enter/,'screen transitions respect reduced-motion');
+assert.match(html,/towerbound-motion\.js\?v=2/,'the HTML cache-bust references the fixed runtime');
+assert.match(sw,/towerbound-motion\.js\?v=2/,'the service worker precaches the fixed runtime');
+console.log('Motion runtime regression checks passed.');
