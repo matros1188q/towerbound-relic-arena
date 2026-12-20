@@ -79,3 +79,42 @@
 @media(hover:none){#tbRpg .tb-v2 .new-hand-row .v2-card:active,#tbRpg .tb-v2 .card-reward-grid .v2-card:active{--tbvp-lift:-4px;filter:brightness(1.12)}}
 @media(max-width:560px){#tbRpg .tb-v2 .new-hand-row .v2-card{transform:translateY(var(--tbvp-lift,0px));}#tbRpg .tb-v2 .new-hand-row .v2-card:hover{--tbvp-lift:0px}}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .new-hero-img,#tbRpg .tb-v2 .new-enemy-img,#tbRpg .tb-v2 .new-hero-stage-img,#tbRpg .tb-v2 .tb-arena,#tbRpg .tb-v2 .tb-visual-embers i,#tbRpg .tb-v2 .tb-visual-screen-enter{animation:none!important;transition:none!important}#tbRpg .tb-v2 .new-hand-row .v2-card,#tbRpg .tb-v2 .card-reward-grid .v2-card{transform:none!important;transition:none!important}#tbRpg .tb-v2 button{transition:none!important}}
+/* Iconography, equipment borders, event and boss presentation. */
+#tbRpg .tb-v2 :is(.tb-icon,.tb-ui-icon,.tb-nav-icon,.tb-stat-icon,.tb-item-icon,.tb-bottom-nav-icon) {
+  filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 0 5px rgba(205,170,108,.18));
+  transition:filter .2s ease,transform .2s ease;
+}
+#tbRpg .tb-v2 button:active :is(.tb-icon,.tb-ui-icon,.tb-nav-icon,.tb-stat-icon,.tb-item-icon,.tb-bottom-nav-icon){
+  transform:scale(.94);filter:brightness(1.25) drop-shadow(0 0 7px rgba(239,201,126,.45));
+}
+#tbRpg .tb-v2 :is(.tb-bottom-nav,.tb-bottom-nav-art,#tbGlobalBottomNav){
+  filter:drop-shadow(0 -8px 18px rgba(0,0,0,.32));
+}
+#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-equipment-card,.tb-gear-slot,.tb-item-tile,.tb-bag-item){
+  position:relative;isolation:isolate;
+  box-shadow:inset 0 1px rgba(255,255,255,.09),inset 0 -2px rgba(0,0,0,.42),0 5px 12px rgba(0,0,0,.3);
+  transition:border-color .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-equipment-card,.tb-gear-slot,.tb-item-tile,.tb-bag-item).rarity-legendary,
+#tbRpg .tb-v2 :is(.rarity-legendary,[data-rarity="legendary"]){
+  border-color:#e6bd70!important;
+  box-shadow:inset 0 0 0 1px #ffdfa044,0 0 12px #dca74744,inset 0 0 18px #a66a1a14,0 6px 14px #0009!important;
+  animation:tbvp-legendary-frame 3.2s ease-in-out infinite alternate;
+}
+@keyframes tbvp-legendary-frame{from{filter:drop-shadow(0 0 1px #d69a3c55)}to{filter:drop-shadow(0 0 7px #f4c66b88)}}
+#tbRpg .tb-v2 :is(.rarity-godlike,[data-rarity="godlike"]){
+  border-color:#d6b8ff!important;
+  box-shadow:inset 0 0 0 1px #fff3ff55,0 0 15px #9e6de955,inset 0 0 18px #6c3db322!important;
+}
+#tbRpg .tb-v2 :is(.tb-map-event-overlay,.tb-expedition-overlay,.tb-relic-acquired-overlay,.tb-loot-overlay,.tb-ancient-awakening-overlay){
+  animation:tbvp-event-arrive .36s cubic-bezier(.16,.8,.2,1) both;
+}
+@keyframes tbvp-event-arrive{0%{opacity:0;filter:blur(4px)}100%{opacity:1;filter:none}}
+#tbRpg .tb-v2 .tb-boss-intro,
+#tbAnimLayer .tb-boss-cinematic{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#tbRpg .tb-v2 .new-enemy-item.tb-telegraph{filter:drop-shadow(0 0 9px rgba(222,47,47,.48))}
+#tbRpg .tb-v2 .new-enemy-statuses :is(span,b,i){text-shadow:0 1px 4px #000,0 0 7px currentColor}
+@media(prefers-reduced-motion:reduce){
+  #tbRpg .tb-v2 :is(.rarity-legendary,[data-rarity="legendary"]){animation:none!important}
+  #tbRpg .tb-v2 :is(.tb-map-event-overlay,.tb-expedition-overlay,.tb-relic-acquired-overlay,.tb-loot-overlay,.tb-ancient-awakening-overlay){animation:none!important}
+}
