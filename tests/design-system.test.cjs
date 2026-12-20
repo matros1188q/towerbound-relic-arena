@@ -11,5 +11,5 @@ assert.match(css,/\.tb-profile-hub-card[\s\S]*?box-shadow/,'shared component sur
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,'reduced motion is respected');
 assert.match(html,/towerbound-design-system\.css\?v=1/,'design system is loaded after legacy screen layers');
 assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached');
-assert.match(sw,/towerbound-v1449/,'service worker cache is bumped');
+assert.match(sw,/towerbound-v1450/,'service worker cache is bumped');
 console.log('TowerBound design-system checks passed.');
