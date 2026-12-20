@@ -10,6 +10,13 @@
 .fx-slash{width:120px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px #fff,0 0 26px #9bd}
 .fx-slash-art{width:150px;height:100px;background:url("./assets/vfx/physical-slash.svg") center/contain no-repeat;filter:drop-shadow(0 0 8px #f4c66b) drop-shadow(0 0 18px #ff8a32);transform-origin:center;mix-blend-mode:screen}
 .fx-slash-art.fx-slash-blood{filter:hue-rotate(315deg) saturate(1.55) drop-shadow(0 0 10px #e43c4d)}
+.fx-slash-art.fx-slash-assassin{filter:hue-rotate(278deg) saturate(1.7) drop-shadow(0 0 12px #a24cff)}
+.fx-slash-art.fx-slash-bishop{filter:hue-rotate(18deg) brightness(1.35) drop-shadow(0 0 15px #fff0a8)}
+.fx-slash-art.fx-slash-dragonkin{filter:hue-rotate(345deg) saturate(1.9) drop-shadow(0 0 14px #ff5b24)}
+.fx-slash-art.fx-slash-destroyer{filter:contrast(1.3) saturate(.8) drop-shadow(0 0 16px #f4a94b)}
+.fx-slash-art.fx-slash-duelist{filter:hue-rotate(8deg) brightness(1.22) drop-shadow(0 0 12px #ffe4a0)}
+.fx-slash-art.fx-slash-elemental{filter:hue-rotate(185deg) saturate(1.5) drop-shadow(0 0 14px #6edcff)}
+.fx-slash-art.fx-slash-shaman{filter:hue-rotate(105deg) saturate(1.35) drop-shadow(0 0 14px #8cffc6)}
 
 .fx-ring{border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px currentColor}
 .fx-dot{width:10px;height:10px;border-radius:50%}
@@ -70,13 +77,13 @@
   }
  }
  // Impact effect on a target rect, by damage type.
- function impact(rect,type,critical,fast){
+ function impact(rect,type,critical,fast,weaponStyle){
   if(reduced()||!rect)return;
   const p=center(rect),col=PALETTE[type]||PALETTE.physical,k=critical?1.6:1,s=speed(fast);
   spawn("fx-flash",p.x,p.y,40*k,40*k,[{transform:"scale(.3)",opacity:.7,background:col[0]},{transform:"scale(1.4)",opacity:0,background:col[1]}],Math.round(320*s));
   if(type==="physical"||type==="bleed"||!PALETTE[type]){
    const ang=(Math.random()*40-20)+(Math.random()<.5?-35:35);
-   spawn("fx-slash-art"+(type==="bleed"?" fx-slash-blood":""),p.x,p.y,150*k,100*k,[{transform:`rotate(${ang}deg) scale(.18)`,opacity:0},{transform:`rotate(${ang}deg) scale(1.06)`,opacity:1,offset:.28},{transform:`rotate(${ang}deg) scale(1.12)`,opacity:.72,offset:.62},{transform:`rotate(${ang}deg) scale(1.28)`,opacity:0}],Math.round(390*s));
+   spawn("fx-slash-art"+(weaponStyle?" fx-slash-"+weaponStyle:"")+(type==="bleed"?" fx-slash-blood":""),p.x,p.y,(weaponStyle==="destroyer"?174:150)*k,(weaponStyle==="destroyer"?116:100)*k,[{transform:`rotate(${ang}deg) scale(.18)`,opacity:0},{transform:`rotate(${ang}deg) scale(1.06)`,opacity:1,offset:.28},{transform:`rotate(${ang}deg) scale(1.12)`,opacity:.72,offset:.62},{transform:`rotate(${ang}deg) scale(1.28)`,opacity:0}],Math.round(390*s));
    if(type==="bleed")burst(p,{c:["#ff6577","#b0182d"],gravity:30},8,40,Math.round(520*s),6);
   }else if(type==="fire"){burst(p,{c:["#ffcf5a","#ff7a1c","#ff4a1c"],gravity:-20},10*k,48,Math.round(560*s),8);}
   else if(type==="ice"||type==="frost"){burst(p,{c:["#e6f7ff","#8fdcff"]},9*k,52,Math.round(480*s),7);}
@@ -161,12 +168,12 @@
  // One hit: the attack visual (if any), then the impact on the target.
  function hitFx(toRect,fromRect,o,critical,fast){
   if(reduced()||!toRect)return;
-  const type=(o&&o.type)||"physical",style=(o&&o.style)||"",p=center(toRect);
+  const type=(o&&o.type)||"physical",style=(o&&o.style)||"",weaponStyle=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].includes(style)?style:"",p=center(toRect);
   if(style.indexOf("dot-")===0){splash(style.slice(4),p,fast);return;}
   if(style==="bleed"){impact(toRect,"bleed",critical,fast);splash("bleed",p,fast);return;}
   if(style==="arrow"){const f=strike(fromRect,toRect,"arrow",fast);if(f)setTimeout(()=>splash("arrow",p,fast),f);else splash("arrow",p,fast);return;}
   const flight=style?strike(fromRect,toRect,style,fast):0;
-  if(flight)setTimeout(()=>impact(toRect,type,critical,fast),flight);else impact(toRect,type,critical,fast);
+  if(flight)setTimeout(()=>impact(toRect,type,critical,fast,weaponStyle),flight);else impact(toRect,type,critical,fast,weaponStyle);
  }
  root.TowerboundAnim=Object.freeze({hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);

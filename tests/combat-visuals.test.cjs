@@ -128,3 +128,7 @@ assert.match(slashAsset,/<animateTransform/,'weapon arc has animated motion');
 assert.match(shell,/assets\/vfx\/physical-slash\.svg/,'animated weapon art is precached');
 assert.match(shell,/combat-animations\.js\?v=7/,'updated combat animation runtime is precached');
 console.log('Animated weapon arc regression checks passed.');
+
+assert.match(ui,/function attackFxStyle\(type,fx\)[\s\S]*assassin[\s\S]*bishop[\s\S]*dragonkin[\s\S]*destroyer[\s\S]*duelist[\s\S]*elemental[\s\S]*shaman/,'all seven classes map to distinct physical weapon trails');
+assert.match(combatFx,/fx-slash-assassin[\s\S]*fx-slash-bishop[\s\S]*fx-slash-dragonkin[\s\S]*fx-slash-destroyer[\s\S]*fx-slash-duelist[\s\S]*fx-slash-elemental[\s\S]*fx-slash-shaman/,'each class has a distinct weapon arc treatment');
+console.log('Seven-class weapon trail checks passed.');

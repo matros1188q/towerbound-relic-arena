@@ -2606,7 +2606,18 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  const FX_BY_TYPE={dark:"dark",arcane:"arcane",holy:"light",light:"light",fire:"fire",ice:"ice",frost:"ice",poison:"poison",lightning:"lightning",bleed:"bleed"};
  function attackFxStyle(type,fx){
   if(fx)return fx;
-  if(!type||type==="physical")return /ranger|archer/.test(String(live()?.classId||""))?"arrow":"";
+  if(!type||type==="physical"){
+   const id=String(live()?.classId||"").toLowerCase();
+   if(/ranger|archer/.test(id))return "arrow";
+   if(/assassin|rogue/.test(id))return "assassin";
+   if(/bishop|cleric/.test(id))return "bishop";
+   if(/dragonkin|dragon/.test(id))return "dragonkin";
+   if(/destroyer|bruiser/.test(id))return "destroyer";
+   if(/duelist|fencer/.test(id))return "duelist";
+   if(/elemental|mage/.test(id))return "elemental";
+   if(/shaman|druid/.test(id))return "shaman";
+   return "";
+  }
   return FX_BY_TYPE[type]||"";
  }
  function cardFxStyle(damageType,effects){
