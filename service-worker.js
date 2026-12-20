@@ -77,6 +77,7 @@ const SHELL = [
   './',
   './index.html',
   './lira-companion.css?v=18',
+  './sheet-assets-v4.css?v=4',
   './lira-name.js?v=2',
   './alert-badges.js?v=2',
   './lira-companion.js?v=31',
