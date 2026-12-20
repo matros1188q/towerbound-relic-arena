@@ -510,6 +510,8 @@ function enforceReadableText(){
 
  function ensureBottomNav(){
   const host=root.querySelector(".tb-v2");if(!host)return;
+  const expeditionOpen=!!document.querySelector(".tb-expedition-overlay");
+  document.body.classList.toggle("tb-expedition-map-open",expeditionOpen);
   let nav=document.getElementById("tbGlobalBottomNav");
   if(!live()||host.dataset.screen==="battle"||["characters","death","battle"].includes(screen)){nav?.remove();return;}
   if(!nav){
@@ -525,6 +527,7 @@ function enforceReadableText(){
    });
   }
   if(nav.parentElement!==document.body)document.body.appendChild(nav);
+  nav.style.setProperty("display",expeditionOpen?"none":"","important");
   nav.innerHTML='<button type="button" data-action="bottom-map" data-nav-tab="map" aria-label="Карта"><span aria-hidden="true"></span><small>КАРТА</small></button><button type="button" data-action="bottom-profile" data-nav-tab="profile" aria-label="Персонаж"><span aria-hidden="true"></span><small>ПЕРСОНАЖ</small></button><button type="button" data-action="bottom-progress" data-nav-tab="progress" aria-label="Прогресс"><span aria-hidden="true"></span><small>ПРОГРЕСС</small></button><button type="button" data-action="bottom-community" data-nav-tab="community" aria-label="Сообщество"><span aria-hidden="true"></span><small>СООБЩЕСТВО</small></button><button type="button" data-action="bottom-shop" data-nav-tab="shop" aria-label="Магазин"><span aria-hidden="true"></span><small>МАГАЗИН</small></button><button type="button" data-action="bottom-account" data-nav-tab="account" aria-label="Настройки" title="НАСТРОЙКИ · АККАУНТ"><span aria-hidden="true"></span><small>НАСТРОЙКИ</small></button>';
   nav.querySelectorAll("[data-nav-tab]").forEach(button=>{const on=button.dataset.navTab===activeNavSection;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});
  }
@@ -969,6 +972,8 @@ function beginExpeditionBattle(plan){
   </footer>
 </section>`;
   document.body.appendChild(overlay);
+  document.body.classList.add("tb-expedition-map-open");
+  document.getElementById("tbGlobalBottomNav")?.style.setProperty("display","none","important");
   if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
   const pendingNode=window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);
   if(pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)&&!document.querySelector(".tb-map-event-overlay"))showExpeditionNodeOverlay(pendingNode);
