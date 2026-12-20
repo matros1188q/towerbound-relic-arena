@@ -21,3 +21,24 @@
 #tbRpg .tb-v2 :is(.tb-icon,.tb-ui-icon,.tb-nav-icon,.tb-stat-icon,.tb-item-icon){filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 5px #d8b36a24)}
 @media(max-width:600px){#tbRpg .tb-v2 .tb-arena .tb-ve-particles{opacity:.62}#tbRpg .tb-v2 .tb-arena.tb-ve-impact{animation-duration:.18s}}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-arena:before,#tbRpg .tb-v2 .tb-arena:after{transform:none!important;transition:none!important}#tbRpg .tb-v2 .tb-arena .tb-ve-particles{display:none}#tbRpg .tb-v2 .tb-arena.tb-ve-impact{animation:none!important}#tbRpg .tb-v2 .tb-arena .new-hero-img,#tbRpg .tb-v2 .tb-arena .new-enemy-img{transition:none!important}}
+/* Bind the cinematic layer to the current card-battle wrapper and the actual expedition-map atlas classes. */
+#tbRpg .tb-v2 .new-battle-wrap{--tb-ve-px:0px;--tb-ve-py:0px;position:relative;isolation:isolate}
+#tbRpg .tb-v2 .new-battle-wrap>.tb-ve-particles{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.76}
+#tbRpg .tb-v2 .new-battle-wrap .new-hero-side.tb-ve-depth,#tbRpg .tb-v2 .new-battle-wrap .new-enemy-item.tb-ve-depth{position:relative;transform-style:preserve-3d}
+#tbRpg .tb-v2 .new-battle-wrap .new-hero-side.tb-ve-depth .new-hero-img,#tbRpg .tb-v2 .new-battle-wrap .new-enemy-item.tb-ve-depth .new-enemy-img{transform:translate3d(calc(var(--tb-ve-px)*.1),calc(var(--tb-ve-py)*.08),0);transition:transform .24s ease-out}
+#tbRpg .tb-v2 .new-battle-wrap.tb-ve-impact{animation:tb-ve-impact .23s ease-out}
+#tbRpg .tb-v2 .tb-inv-slot,#tbRpg .tb-v2 .tb-inv-tile{transform-style:preserve-3d;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+#tbRpg .tb-v2 .tb-inv-slot:not(.is-empty):active,#tbRpg .tb-v2 .tb-inv-tile:not(.is-empty):active{transform:translateY(2px) scale(.975);filter:brightness(1.16)}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary{animation:tb-ve-legendary-frame 3.2s ease-in-out infinite alternate}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike{animation:tb-ve-godlike-frame 3.8s ease-in-out infinite alternate}
+@keyframes tb-ve-legendary-frame{from{filter:drop-shadow(0 0 1px #d69a3c55)}to{filter:drop-shadow(0 0 7px #f4c66b88)}}
+@keyframes tb-ve-godlike-frame{from{filter:drop-shadow(0 0 2px #8e6ce766)}to{filter:drop-shadow(0 0 9px #b58affaa)}}
+#tbRpg .tb-expedition-overlay .tb-expedition-node.is-current .tb-node-art{animation:tb-ve-map-current 2.2s ease-in-out infinite}
+#tbRpg .tb-expedition-overlay .tb-expedition-node.is-boss .tb-node-art{animation:tb-ve-map-boss 3s ease-in-out infinite}
+#tbRpg .tb-expedition-overlay .tb-expedition-ember{animation:tb-ve-map-ember 6s ease-in-out infinite alternate}
+#tbRpg .tb-expedition-overlay .tb-atlas-road-core.is-route-standard{stroke-dasharray:6 14;animation:tb-ve-route-flow 8s linear infinite}
+@keyframes tb-ve-map-current{0%,100%{filter:drop-shadow(0 0 6px #5beaca88) drop-shadow(0 4px 7px #000c)}50%{filter:drop-shadow(0 0 15px #8bffe0) drop-shadow(0 4px 7px #000c)}}
+@keyframes tb-ve-map-boss{0%,100%{filter:drop-shadow(0 0 7px #e84a5a66) drop-shadow(0 5px 8px #000d)}50%{filter:drop-shadow(0 0 17px #ff687d) drop-shadow(0 5px 8px #000d)}}
+@keyframes tb-ve-map-ember{from{transform:translate3d(0,0,0);opacity:.2}to{transform:translate3d(8px,-16px,0);opacity:.68}}
+@keyframes tb-ve-route-flow{to{stroke-dashoffset:-160}}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary,#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike,#tbRpg .tb-expedition-overlay .tb-expedition-node .tb-node-art,#tbRpg .tb-expedition-overlay .tb-expedition-ember,#tbRpg .tb-expedition-overlay .tb-atlas-road-core{animation:none!important}}

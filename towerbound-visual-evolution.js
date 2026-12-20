@@ -47,7 +47,7 @@ function burst(el,power){
 }
 function decorate(){
  const r=getRoot();if(!r)return;
- r.querySelectorAll('.tb-arena').forEach(a=>{makeLayer(a);if(a.dataset.tbVePointer)return;a.dataset.tbVePointer='1';
+ r.querySelectorAll('.new-battle-wrap,.tb-arena').forEach(a=>{if(a.matches('.tb-arena')&&a.closest('.new-battle-wrap'))return;makeLayer(a);if(a.dataset.tbVePointer)return;a.dataset.tbVePointer='1';
   a.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduced())return;const b=a.getBoundingClientRect();a.style.setProperty('--tb-ve-px',((e.clientX-b.left)/b.width-.5)*7+'px');a.style.setProperty('--tb-ve-py',((e.clientY-b.top)/b.height-.5)*5+'px');},{passive:true});
   a.addEventListener('pointerleave',()=>{a.style.setProperty('--tb-ve-px','0px');a.style.setProperty('--tb-ve-py','0px');},{passive:true});
  });
