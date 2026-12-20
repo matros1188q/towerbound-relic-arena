@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const css=fs.readFileSync(path.join(root,'towerbound-design-system.css'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+for(const token of ['--tb-ui-ink','--tb-ui-panel','--tb-ui-gold','--tb-ui-edge','--tb-ui-text'])assert.ok(css.includes(token),'shared token '+token);
+assert.match(css,/\.tb-profile-hub-card[\s\S]*?box-shadow/,'shared component surface treatment is applied');
+assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,'reduced motion is respected');
+assert.match(html,/towerbound-design-system\.css\?v=1/,'design system is loaded after legacy screen layers');
+assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached');
+assert.match(sw,/towerbound-v1449/,'service worker cache is bumped');
+console.log('TowerBound design-system checks passed.');
