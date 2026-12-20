@@ -7,6 +7,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const worker=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
 const ui=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 const companion=fs.readFileSync(path.join(root,'lira-companion.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'lira-companion.css'),'utf8');
 assert.match(html,/lira-companion\.js\?v=23/,'the live page loads the cache-busted Lira runtime');
 assert.match(worker,/lira-companion\.js\?v=23/,'the service worker precaches the current Lira runtime');
 assert.match(companion,/const ART='\.\/art-inbox\/08-equipment\/3FCB13F5-63F5-4243-8678-AFF90448FE83\.png'/,'Lira uses the original PNG directly so browser SVG image restrictions cannot hide the portrait');
