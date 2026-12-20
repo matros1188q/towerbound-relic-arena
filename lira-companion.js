@@ -1,7 +1,7 @@
 (()=>{'use strict';
 if(window.__TB_LIRA_COMPANION_V1__)return;window.__TB_LIRA_COMPANION_V1__=true;
-const ART='./assets/companions/lira/lira-main.svg';
-const MOODS={smirk:'./assets/companions/lira/lira-smirk.svg',laugh:'./assets/companions/lira/lira-laugh.svg',annoyed:'./assets/companions/lira/lira-annoyed.svg',flirt:'./assets/companions/lira/lira-flirt.svg'};
+const ART='./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png';
+const MOODS={smirk:'./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png',laugh:'./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png',annoyed:'./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png',flirt:'./art-inbox/08-equipment/3FCB13F5-63F5-4243-8678-AFF90448FE83.png'};
 const KEY='tb-lira-companion-v2';
 const LEGACY_KEY='tb-lira-companion-v1';
 const lines=[
