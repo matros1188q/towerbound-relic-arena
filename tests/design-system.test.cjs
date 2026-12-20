@@ -14,10 +14,10 @@ assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached
 assert.match(sw,/towerbound-v1452/,'service worker cache is bumped');
 const visualCss=fs.readFileSync(path.join(root,'towerbound-visual-evolution.css'),'utf8');
 const visualJs=fs.readFileSync(path.join(root,'towerbound-visual-evolution.js'),'utf8');
-assert.match(html,/towerbound-visual-evolution\\.css\\?v=1/,'visual evolution CSS is loaded');
-assert.match(html,/towerbound-visual-evolution\\.js\\?v=1/,'visual evolution runtime is loaded');
-assert.match(sw,/towerbound-visual-evolution\\.css\\?v=1/,'visual evolution CSS is precached');
-assert.match(sw,/towerbound-visual-evolution\\.js\\?v=1/,'visual evolution runtime is precached');
+assert.ok(html.includes('towerbound-visual-evolution.css?v=1'),'visual evolution CSS is loaded');
+assert.ok(html.includes('towerbound-visual-evolution.js?v=1'),'visual evolution runtime is loaded');
+assert.ok(sw.includes('towerbound-visual-evolution.css?v=1'),'visual evolution CSS is precached');
+assert.ok(sw.includes('towerbound-visual-evolution.js?v=1'),'visual evolution runtime is precached');
 assert.match(visualCss,/tb-ve-particles/,'arena particle canvas is layered');
 assert.match(visualCss,/prefers-reduced-motion:reduce/,'visual evolution respects reduced motion');
 assert.match(visualJs,/ResizeObserver/,'particle layer responds to arena size');
