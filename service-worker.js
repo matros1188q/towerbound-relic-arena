@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1431';
+const CACHE = 'towerbound-v1432';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './combat-tactics.js?v=2',
@@ -9,7 +9,7 @@ const SHELL = [
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=4',
   './tower-expedition-map.js?v=6',
-  './towerbound-reference-map-assets.css?v=13',
+  './towerbound-reference-map-assets.css?v=14',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
   './art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg',
   './bottom-nav-art.css?v=2',
@@ -358,7 +358,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1436',
+  './rpg-rework-ui.js?v=1437',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
