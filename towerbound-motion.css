@@ -102,3 +102,25 @@
 @media(prefers-reduced-motion:reduce){
  #tbRpg .tb-v2 .tb-home-scene-art,#tbRpg .tb-v2 .tb-home-scene-shade,#tbRpg .tb-v2 .tb-home-floor-card,#tbRpg .tb-v2 .tb-home-start-cross{animation:none!important;transform:none!important;opacity:1!important}
 }
+
+
+/* Relic presentation: reveal the choice, then give the acquired artifact a memorable beat. */
+@keyframes tbm-relic-card-reveal{0%{opacity:0;transform:translateY(22px) scale(.94)}72%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tbm-relic-art-awaken{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-7px) scale(1.045)}}
+@keyframes tbm-relic-stars{0%,100%{opacity:.42;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes tbm-relic-modal-enter{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.tb-relic-reward-overlay .tb-relic-reward-modal,.tb-relic-acquired-overlay .tb-relic-acquired-modal{animation:tbm-relic-modal-enter .42s cubic-bezier(.2,.8,.2,1) both}
+.tb-relic-reward-overlay .tb-relic-reward-card{animation:tbm-relic-card-reveal .48s cubic-bezier(.2,.8,.25,1) both;transform-origin:50% 80%;transition:transform .18s ease,filter .18s ease}
+.tb-relic-reward-overlay .tb-relic-reward-card:nth-child(2){animation-delay:.08s}
+.tb-relic-reward-overlay .tb-relic-reward-card:nth-child(3){animation-delay:.16s}
+.tb-relic-reward-overlay .tb-relic-reward-card:active{transform:translateY(-5px) scale(1.025);filter:brightness(1.14)}
+@media(hover:hover) and (pointer:fine){.tb-relic-reward-overlay .tb-relic-reward-card:hover{transform:translateY(-5px) scale(1.025);filter:brightness(1.14)}}
+.tb-relic-acquired-overlay .tb-relic-acquired-art{animation:tbm-relic-art-awaken 3s ease-in-out infinite;transform-origin:50% 55%}
+.tb-relic-acquired-overlay .tb-relic-acquired-stars{animation:tbm-relic-stars 2.2s ease-in-out infinite}
+.tb-relic-acquired-overlay.rarity-godlike .tb-relic-acquired-art,.tb-relic-acquired-overlay.rarity-godlike .tb-relic-acquired-stars{animation-duration:1.55s}
+.tb-relic-acquired-overlay.rarity-legendary .tb-relic-acquired-art{animation-duration:2.1s}
+.tb-ancient-awakening-overlay .tb-ancient-awakening-modal{animation:tbm-relic-modal-enter .5s cubic-bezier(.16,.8,.2,1) both}
+.tb-ancient-awakening-overlay .tb-ancient-awakening-progress i.is-lit{animation:tbm-relic-stars 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ .tb-relic-reward-overlay .tb-relic-reward-modal,.tb-relic-acquired-overlay .tb-relic-acquired-modal,.tb-relic-reward-overlay .tb-relic-reward-card,.tb-relic-acquired-overlay .tb-relic-acquired-art,.tb-relic-acquired-overlay .tb-relic-acquired-stars,.tb-ancient-awakening-overlay .tb-ancient-awakening-modal,.tb-ancient-awakening-overlay .tb-ancient-awakening-progress i.is-lit{animation:none!important;transition:none!important;transform:none!important;filter:none!important;opacity:1!important}
+}
