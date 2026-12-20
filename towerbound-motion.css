@@ -18,3 +18,11 @@
 #tbGlobalBottomNav button{ -webkit-tap-highlight-color:transparent}
 #tbGlobalBottomNav button:active>span,#tbGlobalBottomNav button:active>img,#tbGlobalBottomNav button:active>svg{animation:tbm-nav-hop .2s ease-out both}
 @media(prefers-reduced-motion:reduce){#tbGlobalBottomNav button:active>span,#tbGlobalBottomNav button:active>img,#tbGlobalBottomNav button:active>svg{animation:none!important}}
+
+@keyframes tbm-card-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes tbm-damage-rise{0%{opacity:0;transform:translate3d(0,8px,0) scale(.92)}18%{opacity:1}100%{opacity:0;transform:translate3d(0,-38px,0) scale(1.04)}}
+#tbRpg .tb-v2 .new-hand-row>button,#tbRpg .tb-v2 .new-hand-row>[role="button"]{transition:transform .16s ease-out}
+#tbRpg .tb-v2 .new-hand-row>button:active,#tbRpg .tb-v2 .new-hand-row>[role="button"]:active{transform:translateY(-5px)}
+#tbRpg .tb-v2 .tb-floating-damage{animation:tbm-damage-rise .78s ease-out both}
+@media(hover:hover) and (pointer:fine){#tbRpg .tb-v2 .new-hand-row>button:hover,#tbRpg .tb-v2 .new-hand-row>[role="button"]:hover{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .new-hand-row>button,#tbRpg .tb-v2 .new-hand-row>[role="button"]{transition:none!important}#tbRpg .tb-v2 .tb-floating-damage{animation:none!important;opacity:1!important;transform:none!important}}
