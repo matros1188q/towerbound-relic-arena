@@ -42,3 +42,6 @@
 @keyframes tb-ve-map-ember{from{transform:translate3d(0,0,0);opacity:.2}to{transform:translate3d(8px,-16px,0);opacity:.68}}
 @keyframes tb-ve-route-flow{to{stroke-dashoffset:-160}}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary,#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike,#tbRpg .tb-expedition-overlay .tb-expedition-node .tb-node-art,#tbRpg .tb-expedition-overlay .tb-expedition-ember,#tbRpg .tb-expedition-overlay .tb-atlas-road-core{animation:none!important}}
+
+/* Keep the particle overlay between arena background and combat actors. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap>.tb-ve-particles{position:absolute!important;inset:0!important;z-index:1!important;width:100%!important;height:100%!important;pointer-events:none!important;opacity:.76!important}

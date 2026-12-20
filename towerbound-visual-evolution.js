@@ -5,7 +5,7 @@ if(window.__TB_VISUAL_EVOLUTION_V1__) return;
 window.__TB_VISUAL_EVOLUTION_V1__=true;
 const reduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getRoot=()=>document.querySelector('#tbRpg .tb-v2');
-const getArena=()=>getRoot()?.querySelector('.tb-arena');
+const getArena=()=>getRoot()?.querySelector('.new-battle-wrap')||getRoot()?.querySelector('.tb-arena');
 const layers=new WeakMap();
 const colors=['#d99b52','#f4d18a','#c65d45','#8e6eaf'];
 function makeLayer(arena){
