@@ -13,7 +13,7 @@ assert.match(worker,/lira-companion\.js\?v=23/,'the service worker precaches the
 assert.match(companion,/const ART='\.\/art-inbox\/08-equipment\/3FCB13F5-63F5-4243-8678-AFF90448FE83\.png'/,'Lira uses the original PNG directly so browser SVG image restrictions cannot hide the portrait');
 assert.match(companion,/const MOODS=\{smirk:'\.\/art-inbox\/08-equipment\/3FCB13F5-63F5-4243-8678-AFF90448FE83\.png'/,'all Lira expressions resolve to a directly loadable image');
 assert.match(css,/\.tb-lira-portrait img\{[\s\S]*?mix-blend-mode:normal/,'portrait blending does not suppress the artwork on dark backgrounds');
-assert.match(html,/lira-companion\.css\?v=8/,'the Lira companion styling is loaded');
+assert.match(html,/lira-companion\.css\?v=9/,'the Lira companion styling is loaded');
 assert.match(html,/rpg-rework-ui\.js\?v=1427/,'the page loads the cache-busted active UI state bridge');
 assert.match(worker,/rpg-rework-ui\.js\?v=1427/,'the service worker precaches the current active UI bundle');
 assert.match(ui,/if\(!selected\.valid\)\{openDeckBuilderForSelection\(/,'a new expedition is blocked until a valid 15-card deck is equipped');
