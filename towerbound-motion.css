@@ -64,3 +64,26 @@
 #tbRpg .tb-v2 .tb-loot-overlay .tb-loot-list>.tb-loot-row:nth-child(5){animation-delay:.28s}
 #tbRpg .tb-v2 .tb-loot-overlay .tb-loot-list>.tb-loot-row:has(.rarity-legendary,.is-legendary){animation-name:tbm-loot-arrive,tbm-legendary-flare;animation-duration:.42s,1.8s;animation-delay:0s,.42s;animation-iteration-count:1,infinite}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-level-up-overlay .tb-level-up-modal,#tbRpg .tb-v2 .tb-level-up-overlay .tb-level-up-crest,#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-list>.tb-loot-row{animation:none!important;opacity:1!important;transform:none!important}}
+
+
+/* Cinematic finishing pass — targets verified in the live RPG markup. */
+@keyframes tbm-hand-card-ready{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
+@keyframes tbm-hp-impact{0%{opacity:.55}35%{opacity:1}100%{opacity:.8}}
+@keyframes tbm-lira-aura{0%,100%{transform:scale(.96);opacity:.62}50%{transform:scale(1.08);opacity:1}}
+@keyframes tbm-lira-portrait-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.008)}}
+#tbRpg .tb-v2 #cardHand>*{transform-origin:50% 100%;transition:transform .18s ease,filter .18s ease;will-change:transform}
+#tbRpg .tb-v2 #cardHand>*:active{transform:translateY(-7px) scale(1.025);filter:brightness(1.12)}
+@media(hover:hover) and (pointer:fine){#tbRpg .tb-v2 #cardHand>*:hover{transform:translateY(-7px) scale(1.025);filter:brightness(1.12)}}
+#tbRpg .tb-v2 .new-enemy-item.tb-telegraph{transform-origin:center;animation:tbm-alert-pulse .72s ease-in-out infinite}
+#tbRpg .tb-v2 .new-hero-side{transform-origin:50% 80%}
+#tbRpg .tb-v2 .tb-floating-damage{font-weight:1000;text-shadow:0 2px 5px #000,0 0 12px currentColor;will-change:transform,opacity}
+#tbRpg .tb-v2 .tb-arena{isolation:isolate}
+#tbRpg .tb-v2 .tb-arena:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 42%,rgba(3,5,10,.48) 100%);opacity:.72}
+.tb-expedition-overlay .tb-atlas-road.is-live{animation:tbm-road-glow 2.4s ease-in-out infinite}
+@keyframes tbm-road-glow{0%,100%{opacity:.62}50%{opacity:1}}
+.tb-lira-orb{animation:tbm-lira-aura 2.8s ease-in-out infinite}
+.tb-lira-orb img{animation:tbm-lira-portrait-breathe 3.8s ease-in-out infinite;transform-origin:50% 70%}
+.tb-lira-pop .tb-lira-portrait img{animation:tbm-lira-portrait-breathe 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ #tbRpg .tb-v2 #cardHand>*,#tbRpg .tb-v2 .new-enemy-item.tb-telegraph,.tb-expedition-overlay .tb-atlas-road.is-live,.tb-lira-orb,.tb-lira-orb img,.tb-lira-pop .tb-lira-portrait img{animation:none!important;transition:none!important;transform:none!important;filter:none!important}
+}

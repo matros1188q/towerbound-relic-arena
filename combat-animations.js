@@ -113,9 +113,20 @@
   setTimeout(()=>f.remove(),1100);banner(text+" · БОСС В ЯРОСТИ","boss",1400);
  }
  function bossIntro(name){
-  if(reduced())return;const l=ensure(),v=doc.createElement("div");v.className="fx";Object.assign(v.style,{inset:"0",background:"radial-gradient(circle,rgba(0,0,0,0) 20%,rgba(0,0,0,.85) 100%)"});l.appendChild(v);
-  try{const a=v.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:1700});a.onfinish=()=>v.remove();}catch(_){v.remove();}
-  setTimeout(()=>v.remove(),1900);banner("☠ "+String(name).toUpperCase(),"boss",1600);
+  if(reduced())return;
+  const l=ensure(),scene=doc.createElement("div");scene.className="fx tb-boss-cinematic";
+  Object.assign(scene.style,{inset:"0",display:"grid",placeItems:"center",overflow:"hidden",background:"radial-gradient(circle at 50% 48%,rgba(115,24,29,.46),rgba(4,5,11,.94) 68%)"});
+  const veil=doc.createElement("div");Object.assign(veil.style,{position:"absolute",inset:"0",background:"radial-gradient(ellipse,transparent 12%,rgba(0,0,0,.86) 100%)"});
+  scene.appendChild(veil);
+  const seal=doc.createElement("div");Object.assign(seal.style,{position:"relative",width:"min(72vw,330px)",aspectRatio:"1",borderRadius:"50%",border:"1px solid rgba(255,211,145,.72)",boxShadow:"0 0 28px rgba(255,91,67,.38),inset 0 0 35px rgba(255,183,105,.16)"});
+  scene.appendChild(seal);
+  [0,1,2].forEach(i=>{const ring=doc.createElement("i");Object.assign(ring.style,{position:"absolute",inset:(8+i*12)+"%",borderRadius:"50%",border:"1px "+(i===1?"dashed":"solid")+" rgba(255,"+(i===2?"112":"211")+",145,"+(i===1?".38":".72")+")",boxShadow:"0 0 16px rgba(255,93,67,.18)"});seal.appendChild(ring);try{const a=ring.animate([{transform:"rotate(0deg) scale(.82)",opacity:0},{transform:"rotate("+(i%2? "-24":"24")+"deg) scale(1)",opacity:1,offset:.35},{transform:"rotate("+(i%2? "-85":"85")+"deg) scale(1.12)",opacity:0}],{duration:1550+i*180,easing:"cubic-bezier(.16,.7,.2,1)"});a.onfinish=()=>ring.remove();}catch(_){}});
+  const core=doc.createElement("b");core.textContent="☠";Object.assign(core.style,{position:"absolute",inset:"0",display:"grid",placeItems:"center",font:"900 clamp(76px,20vw,132px)/1 Georgia,serif",color:"#ffe0a2",textShadow:"0 0 18px #ff9a57,0 0 54px #e63d32"});seal.appendChild(core);
+  try{seal.animate([{transform:"scale(.24) rotate(-24deg)",opacity:0},{transform:"scale(1.08) rotate(8deg)",opacity:1,offset:.48},{transform:"scale(1) rotate(0deg)",opacity:1,offset:.72},{transform:"scale(1.24) rotate(16deg)",opacity:0}],{duration:1650,easing:"cubic-bezier(.16,.8,.2,1)"});core.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1.12)",opacity:1,offset:.42},{transform:"scale(1)",opacity:1,offset:.72},{transform:"scale(1.5)",opacity:0}],{duration:1500,easing:"ease-out"});}catch(_){}
+  l.appendChild(scene);
+  try{const a=scene.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.76},{opacity:0}],{duration:1850,easing:"ease-out"});a.onfinish=()=>scene.remove();}catch(_){scene.remove();}
+  setTimeout(()=>scene.remove(),2100);
+  banner("☠ "+String(name).toUpperCase(),"boss",1750);
  }
  // Where a projectile starts (just outside the caster) and stops (just before the target).
  function route(a,b,startInset,endInset){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;const s={x:a.x+ux*startInset,y:a.y+uy*startInset},e={x:b.x-ux*endInset,y:b.y-uy*endInset};return{s,ux,uy,ang:Math.atan2(uy,ux)*180/Math.PI,tx:e.x-s.x,ty:e.y-s.y,len:Math.max(1,Math.hypot(e.x-s.x,e.y-s.y))};}
