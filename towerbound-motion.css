@@ -26,3 +26,13 @@
 #tbRpg .tb-v2 .tb-floating-damage{animation:tbm-damage-rise .78s ease-out both}
 @media(hover:hover) and (pointer:fine){#tbRpg .tb-v2 .new-hand-row>button:hover,#tbRpg .tb-v2 .new-hand-row>[role="button"]:hover{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .new-hand-row>button,#tbRpg .tb-v2 .new-hand-row>[role="button"]{transition:none!important}#tbRpg .tb-v2 .tb-floating-damage{animation:none!important;opacity:1!important;transform:none!important}}
+
+@keyframes tbm-loot-arrive{0%{opacity:0;transform:translateY(12px) scale(.88)}68%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tbm-legendary-flare{0%,100%{opacity:.72;transform:scale(.98)}50%{opacity:1;transform:scale(1.035)}}
+#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*{animation:tbm-loot-arrive .42s cubic-bezier(.2,.8,.25,1) both}
+#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*:nth-child(2){animation-delay:.07s}
+#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*:nth-child(3){animation-delay:.14s}
+#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*:nth-child(4){animation-delay:.21s}
+#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*:nth-child(5){animation-delay:.28s}
+#tbRpg .tb-v2 .tb-loot-overlay:has(.is-legendary) .tb-loot-rewards>*{animation-name:tbm-loot-arrive,tbm-legendary-flare;animation-duration:.42s,1.8s;animation-delay:0s,.42s;animation-iteration-count:1,infinite}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-loot-overlay .tb-loot-rewards>*{animation:none!important;opacity:1!important;transform:none!important}}
