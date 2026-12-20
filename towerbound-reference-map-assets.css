@@ -414,3 +414,19 @@ html body:has(.tb-expedition-overlay){overflow:hidden!important}
   .tb-expedition-graph .tb-atlas-road-core.is-done,
   .tb-expedition-node.is-available .tb-node-art{animation:none!important}
 }
+
+/* Floor title plaque: use the supplied ornamental asset behind live, dynamic biome text. */
+.tb-expedition-heading{
+  position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
+  min-height:91px!important;padding:12px 12px 10px!important;
+  background-image:url("./art/assets/TowerBound_UI_Assets/header/floor_title_and_subtitle.png")!important;
+  background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;
+}
+.tb-expedition-heading h2{position:relative!important;z-index:1!important;margin:3px 0 0!important}
+.tb-expedition-heading p{position:relative!important;z-index:1!important;margin:3px 0 0!important}
+@media(max-width:430px){
+ .tb-expedition-toprow{min-height:91px!important;grid-template-columns:minmax(56px,.9fr) minmax(0,3.3fr) minmax(56px,.9fr)!important}
+ .tb-expedition-heading{min-height:82px!important;padding:10px 8px 8px!important}
+ .tb-expedition-heading h2{font-size:clamp(15px,4.2vw,21px)!important}
+ .tb-expedition-heading p{font-size:clamp(8px,2.1vw,10px)!important}
+}
