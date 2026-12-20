@@ -319,7 +319,7 @@ async function journey(type,name,viewport,url){
    assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().evaluate(element=>element.click());
-   await page.waitForFunction(()=>document.querySelectorAll('#tbProgressionOverlay,.tbp-modal').length===0);
+   await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
    await page.locator('[data-tab="craft"]').first().click();
    await page.locator('[data-action="open-workshop"]').click();
