@@ -8,3 +8,8 @@
 #tbRpg .tb-v2[data-screen="map"] .tb-home-scene::after{content:"";position:absolute;inset:4% 5% 22%;z-index:2;pointer-events:none;background-image:radial-gradient(circle,rgba(255,220,157,.95) 0 1px,transparent 2px),radial-gradient(circle,rgba(255,183,94,.8) 0 1px,transparent 2px),radial-gradient(circle,rgba(191,225,230,.8) 0 1px,transparent 2px);background-size:73px 91px,109px 127px,151px 113px;background-position:12px 8px,43px 31px,75px 54px;animation:tbm-home-sparks 5.5s ease-in-out infinite;opacity:.28}
 #tbGlobalBottomNav .tb-alert-dot{animation:tbm-alert-pulse 1.65s ease-in-out infinite;transform-origin:center}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button::after,#tbRpg .tb-v2[data-screen="map"] .tb-home-scene::after,#tbGlobalBottomNav .tb-alert-dot{animation:none!important;transform:none!important;opacity:1!important}}
+
+@keyframes tbm-logo-glint{0%,78%,100%{transform:translate3d(-155%,0,0) skewX(-18deg);opacity:0}82%{opacity:.55}90%{transform:translate3d(155%,0,0) skewX(-18deg);opacity:.28}}
+#tbRpg .tb-v2 .tb-home-brand{position:relative;isolation:isolate;overflow:hidden}
+#tbRpg .tb-v2 .tb-home-brand::after{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:28%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,244,204,.68),transparent);transform:translate3d(-155%,0,0) skewX(-18deg);animation:tbm-logo-glint 9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-home-brand::after{animation:none!important;opacity:0!important;transform:none!important}}
