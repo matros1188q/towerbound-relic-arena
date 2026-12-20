@@ -13,3 +13,8 @@
 #tbRpg .tb-v2 .tb-home-brand{position:relative;isolation:isolate;overflow:hidden}
 #tbRpg .tb-v2 .tb-home-brand::after{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:28%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,244,204,.68),transparent);transform:translate3d(-155%,0,0) skewX(-18deg);animation:tbm-logo-glint 9s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-home-brand::after{animation:none!important;opacity:0!important;transform:none!important}}
+
+@keyframes tbm-nav-hop{0%{transform:translateY(0) scale(1)}42%{transform:translateY(-4px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+#tbGlobalBottomNav button{ -webkit-tap-highlight-color:transparent}
+#tbGlobalBottomNav button:active>span,#tbGlobalBottomNav button:active>img,#tbGlobalBottomNav button:active>svg{animation:tbm-nav-hop .2s ease-out both}
+@media(prefers-reduced-motion:reduce){#tbGlobalBottomNav button:active>span,#tbGlobalBottomNav button:active>img,#tbGlobalBottomNav button:active>svg{animation:none!important}}
