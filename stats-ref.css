@@ -199,3 +199,7 @@ html body #socPanel>.soc-window[data-soc-tab]{padding-bottom:0!important}
 html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero .tbp-lore-art img.tbp-lore-figure,html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-figure{display:none!important;visibility:hidden!important;opacity:0!important}
 html body #socPanel>.soc-window.soc-window[data-soc-tab]:not(.soc-home){padding-bottom:0!important}
 html body:has(.tb-item-detail-overlay) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav,html body:has(.tb-card-inspect-modal) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav,html body:has(.tb-deck-viewer-modal) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* battle: slightly smaller hand, no Lira orb */
+html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2.tb-v2 .new-battle-bottom.new-battle-bottom.new-battle-bottom{height:246px!important;min-height:246px!important;max-height:246px!important}
+html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2.tb-v2 .new-battle-bottom #cardHand.new-hand-row.new-hand-row.new-hand-row.new-hand-row{grid-auto-columns:calc((100% - 16px)/5.25)!important}
+html body:has(#tbRpg .tb-v2[data-screen="battle"]) .tb-lira-orb,html body:has(#tbRpg .tb-v2[data-screen="battle"]) .tb-lira-pop{display:none!important}
