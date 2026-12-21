@@ -13,7 +13,7 @@
       "type": "attack",
       "sourceImage": "image_001.png",
       "file": "strike.png",
-      "sha256": "9e9c63eca8fd68b0289321cb5bab694f8d8139e308c79dfb1a4ee84f34bef7c2",
+      "sha256": "a188b8eedc435ee97052f840806b77ee2fdc01207958d41beddcd9af7463632c",
       "width": 128,
       "height": 192
     },
@@ -25,7 +25,7 @@
       "type": "defense",
       "sourceImage": "image_004.png",
       "file": "defend.png",
-      "sha256": "adcdfb357a148865acd6b86a0eb2cc9b0cc715b4a1f37cca3ea00ede108f6ca7",
+      "sha256": "6aa16c5f9f26b2cbbcc3c6b4d0cb8dd804e773b07f52ed90992a8f15b0f49d5c",
       "width": 128,
       "height": 192
     },
@@ -37,7 +37,7 @@
       "type": "skill",
       "sourceImage": "image_006.png",
       "file": "dash.png",
-      "sha256": "9e1bac30f021b71e9aa91cf01c790650fcda243df1f5d43f6e07fdf27860303b",
+      "sha256": "5c817530454a5b66d0bf8305cf1f5a2ed240e098943cba92b93c1a03afb2d08f",
       "width": 128,
       "height": 192
     },
@@ -49,7 +49,7 @@
       "type": "attack",
       "sourceImage": "image_007.png",
       "file": "precise_shot.png",
-      "sha256": "0f79aebd5032844919fb64ea92d4eede4893ff42c487463c414f9206255584d0",
+      "sha256": "0ac331ae4c42576c822d8c6831db20dec6fcd1d4c70a51c6723b9c2190157225",
       "width": 128,
       "height": 192
     },
@@ -61,7 +61,7 @@
       "type": "defense",
       "sourceImage": "image_015.png",
       "file": "iron_skin.png",
-      "sha256": "5ed1f7cf8cd1273837f2ec9db1c6d00ff1612f1e2f8df845f8c207ddcaf999dd",
+      "sha256": "cdce1ae3be178924a68a952beac22300703469412bea9f56080ed94a172228aa",
       "width": 128,
       "height": 192
     },
@@ -73,7 +73,7 @@
       "type": "attack",
       "sourceImage": "image_003.png",
       "file": "backstab.png",
-      "sha256": "e406032ac9b07863a098d9a5a6498b5242db833542056bea69f6c139bacbe766",
+      "sha256": "97746589e08310bec82365529225a43c0eebbe997f2e0a91693ca6e55a875eee",
       "width": 128,
       "height": 192
     },
@@ -85,7 +85,7 @@
       "type": "attack",
       "sourceImage": "image_002.png",
       "file": "heavy_blow.png",
-      "sha256": "43cbb189f070423c5a3c4e138d9f29f27078a3974a129685edd94f20ee2c2032",
+      "sha256": "d305dbfe12c5d1c4740e26e63e46e09ac49b9f0f3d3d1bd955cfb0a9b417e344",
       "width": 128,
       "height": 192
     },
@@ -97,7 +97,7 @@
       "type": "skill",
       "sourceImage": "image_012.png",
       "file": "focus.png",
-      "sha256": "11b23099231782f67b75ca69d3ff17dde1e0adb311dcecb0a4fb2540acd1c987",
+      "sha256": "89feb8956aea130a8e2a0c9b2c20a86b65b496262aec336fc9fd8369704795d9",
       "width": 128,
       "height": 192
     },
@@ -109,7 +109,7 @@
       "type": "defense",
       "sourceImage": "image_021.png",
       "file": "ghost_step.png",
-      "sha256": "89d97c9fc3841552082805ad897ef4140734a493f34f914cd9b5e7e0b71b63ae",
+      "sha256": "57a06358119f966cea4c2699b446d3a7c18275bc8faf5644d7d5d9bb67ef3383",
       "width": 128,
       "height": 192
     },
@@ -121,7 +121,7 @@
       "type": "attack",
       "sourceImage": "image_013.png",
       "file": "x_barrage.png",
-      "sha256": "34fd15fbc3ccd14f2c7c240ed0f42d893f678849ef4a3e9a07f6d107a506d236",
+      "sha256": "882429c6a4c7a8255e3a0fed8dbbb5d03f7b7c24b16416b328adfabf7520ac02",
       "width": 128,
       "height": 192
     },
@@ -133,7 +133,7 @@
       "type": "attack",
       "sourceImage": "image_005.png",
       "file": "vengeance_x.png",
-      "sha256": "f1d8ab1f3e7659b2deedb77111d1b5677f0ea173439d549a07fb2d4fceeba081",
+      "sha256": "ba8fb9e3dcc406892321111301b3a8809b9e76c0eb96638e98970a5bcb3e9a4d",
       "width": 128,
       "height": 192
     },
@@ -145,7 +145,7 @@
       "type": "attack",
       "sourceImage": "image_025.png",
       "file": "dagger.png",
-      "sha256": "822532198c094a84a0a671fc36b9a6a64f94165a773e4d0990972c765415b209",
+      "sha256": "d3957b64e120444297a90d5c7a32b1be99b5adc2344dbbb571ea59e145d1eff1",
       "width": 128,
       "height": 192
     },
@@ -157,7 +157,7 @@
       "type": "skill",
       "sourceImage": "image_024.png",
       "file": "summon_daggers.png",
-      "sha256": "b25c685f6102976afba9d0eb23a7b446c48e10a5215aa67c9a5ee222674a441d",
+      "sha256": "b37749c387260911442bc53bf5ee77b39acad1679531ec60c933ec8901753e24",
       "width": 128,
       "height": 192
     },
@@ -169,7 +169,7 @@
       "type": "skill",
       "sourceImage": "image_010.png",
       "file": "inspiration.png",
-      "sha256": "b24450c196c3cfa3be88544af1ac867099027b52c13bb3b0aab0628f18c0b835",
+      "sha256": "889ea620fd008d12ef2ae7a0d3ca5ded539adfa8c9e78070d1f2fc9da50cc2dc",
       "width": 128,
       "height": 192
     },
@@ -181,7 +181,7 @@
       "type": "attack",
       "sourceImage": "image_033.png",
       "file": "rampage.png",
-      "sha256": "00d460d27f7f499dc69e861b7f0ca4edb17b526a33cab22ba8dc754d27da6d39",
+      "sha256": "580f941d5af36d725ff1c3caffc962a090a5bbbc4f99823ce3e59a492e4ccc3b",
       "width": 128,
       "height": 192
     },
@@ -193,7 +193,7 @@
       "type": "attack",
       "sourceImage": "image_045.png",
       "file": "gear_sword_cleave.png",
-      "sha256": "b608023aafdd28a130228b1961607b656589086e0617aa9b6e150076250f4136",
+      "sha256": "2d920232a2e78a0e4c974d5f7d3ba287c6239385fd189fa405c94f11013f5ac5",
       "width": 128,
       "height": 192
     },
@@ -205,7 +205,7 @@
       "type": "attack",
       "sourceImage": "image_008.png",
       "file": "gear_staff_bolt.png",
-      "sha256": "da34fd3aaf7e79bee5d2f73bb027da1d72809493a966803bf54794106d476039",
+      "sha256": "949018d8a38c7f1cfb229b176c8b2601b7e8944936002327d2eacfb30e0c49b7",
       "width": 128,
       "height": 192
     },
@@ -217,7 +217,7 @@
       "type": "defense",
       "sourceImage": "image_014.png",
       "file": "gear_iron_wall.png",
-      "sha256": "b86193bbc03919dabf34407e215e21ba93b5c67f6f8d990df1cd71841e4daf0e",
+      "sha256": "9cbfd2707ffb7e8a990a6e70fc66c9f902fd9a59dc11d07ef5807c7ec18e93dd",
       "width": 128,
       "height": 192
     },
@@ -229,7 +229,7 @@
       "type": "defense",
       "sourceImage": "image_027.png",
       "file": "gear_evasion.png",
-      "sha256": "6693e2a3898d5d2164c3602798b6e1f502b05aaf4c32bb58690cbcd25008cb81",
+      "sha256": "f59c86f40655d00bf594f2adff9aa4c1a05769d998f7850b96e72a7e6747ccce",
       "width": 128,
       "height": 192
     },
@@ -241,7 +241,7 @@
       "type": "skill",
       "sourceImage": "image_011.png",
       "file": "gear_power_surge.png",
-      "sha256": "1755f9e47e4b647d9357967b594ca2623c650f6166a41c8da32c09fe3fe7edd6",
+      "sha256": "d4eb7203b0c9373b3b58d6c03cfe8ee6910d5f5696f17185b103ae8e7662a511",
       "width": 128,
       "height": 192
     },
@@ -253,7 +253,7 @@
       "type": "curse",
       "sourceImage": "image_020.png",
       "file": "curse_wound.png",
-      "sha256": "766caa2b8daaafb3a1c2258a0a4e94b2d8481179c3a26522c225d85b7b91f38c",
+      "sha256": "80f479415d17ee07805cbddda099ff7e42d62ddb90ba6dfe4b7d72dbbde79350",
       "width": 128,
       "height": 192
     },
@@ -265,7 +265,7 @@
       "type": "curse",
       "sourceImage": "image_022.png",
       "file": "curse_doubt.png",
-      "sha256": "9006467e508b3cdf29be5166f77c5646759b1286d167bfbe9628a795ef43eb5e",
+      "sha256": "942a0a7a281c184078b051636316ea30e36e3672547456a88ec6e1236529afd8",
       "width": 128,
       "height": 192
     },
@@ -277,7 +277,7 @@
       "type": "status",
       "sourceImage": "image_030.png",
       "file": "status_slime.png",
-      "sha256": "5cb0a8ebafd057ecb55173cf0d393677d0594e355cb88b327036e8e860e4ad6e",
+      "sha256": "4007f21cb48940552d9c44a2aaad711f79abb10263dd3b490ccf74c46d747b92",
       "width": 128,
       "height": 192
     },
