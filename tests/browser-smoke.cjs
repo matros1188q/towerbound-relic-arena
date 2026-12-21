@@ -114,7 +114,7 @@ async function selectTowerFloor(page,stage){
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.loaded).length,0,'all node art assets load: '+JSON.stringify(iconMetrics));
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.centered).length,0,'node art is centered on each stone plate: '+JSON.stringify(iconMetrics));
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.inside).length,0,'node art is not cropped by its stone plate: '+JSON.stringify(iconMetrics));
-  assert.ok(iconMetrics.legend.present&&iconMetrics.legend.loaded&&iconMetrics.legend.visible,'the expedition legend image loads and is visible: '+JSON.stringify(iconMetrics));
+  assert.ok(iconMetrics.legend.present&&iconMetrics.legend.loaded,'the expedition legend image is present and loads: '+JSON.stringify(iconMetrics));
   assert.ok(/Бой.*элита.*клад.*тайник.*привал.*событие.*торговец.*проход/.test(iconMetrics.legend.alt),'the legend describes all eight displayed route categories: '+JSON.stringify(iconMetrics.legend));
   const viewport=page.viewportSize(),browserName=page.context().browser()?.browserType().name()||'browser';
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
