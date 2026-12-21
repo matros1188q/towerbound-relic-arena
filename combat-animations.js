@@ -86,6 +86,28 @@
 @keyframes tbEnemyPoison{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px #6ddc4c66)}50%{transform:translateY(-3px) scale(1.025);filter:drop-shadow(0 0 16px #8dff55cc) saturate(1.3)}}
 @keyframes tbEnemySaboteur{0%,100%{transform:translate(0,0) skew(0)}35%{transform:translate(1px,-2px) skew(-.6deg)}70%{transform:translate(-1px,0) skew(.6deg)}}
 @keyframes tbEnemyRanged{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(2px) rotate(.8deg)}}
+/* Legendary reward reveal: the artifact arrives with a restrained cinematic pulse. */
+.tb-relic-reward-overlay{isolation:isolate;overflow:hidden}
+.tb-relic-reward-overlay::before{content:"";position:absolute;inset:-35%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 42%,#e8c87922 48%,#fff0bd66 50%,#e8c87922 52%,transparent 58% 100%);animation:tbRewardHalo 9s linear infinite}
+.tb-relic-reward-modal{position:relative;animation:tbRewardModalIn .62s cubic-bezier(.18,.85,.25,1) both}
+.tb-relic-reward-grid .tb-relic-reward-card{transform-origin:50% 70%;animation:tbRewardCardIn .58s cubic-bezier(.16,.86,.25,1) both;transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+.tb-relic-reward-grid .tb-relic-reward-card:nth-child(2){animation-delay:.11s}
+.tb-relic-reward-grid .tb-relic-reward-card:nth-child(3){animation-delay:.22s}
+.tb-relic-reward-grid .tb-relic-reward-card:hover,.tb-relic-reward-grid .tb-relic-reward-card:focus-visible{transform:translateY(-5px) scale(1.025);filter:brightness(1.16);box-shadow:0 0 0 1px #f4d58a88,0 0 28px #dcae4b44}
+.tb-relic-reward-card>span:first-child{position:relative;isolation:isolate}
+.tb-relic-reward-card>span:first-child::before{content:"";position:absolute;z-index:-1;inset:8%;border-radius:50%;background:radial-gradient(circle,#f2d18b55,transparent 68%);animation:tbRelicCore 2.8s ease-in-out infinite}
+.tb-relic-acquired-overlay{isolation:isolate;overflow:hidden}
+.tb-relic-acquired-overlay::before{content:"";position:absolute;inset:-40%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 43%,#f1d38b22 48%,#fff1c466 50%,#f1d38b22 52%,transparent 58% 100%);animation:tbRewardHalo 12s linear infinite}
+.tb-relic-acquired-modal{position:relative;animation:tbRelicAcquiredIn .8s cubic-bezier(.16,.9,.22,1) both}
+.tb-relic-acquired-art{animation:tbRelicArtifactFloat 3.2s ease-in-out .65s infinite}
+.tb-relic-acquired-art i{animation:tbRelicCore 2.4s ease-in-out infinite}
+@keyframes tbRewardHalo{to{transform:rotate(360deg)}}
+@keyframes tbRewardModalIn{0%{opacity:0;transform:translateY(24px) scale(.94);filter:blur(7px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes tbRewardCardIn{0%{opacity:0;transform:translateY(28px) rotateX(12deg) scale(.9);filter:brightness(.55)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:brightness(1)}}
+@keyframes tbRelicCore{0%,100%{opacity:.55;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes tbRelicAcquiredIn{0%{opacity:0;transform:translateY(34px) scale(.78);filter:blur(10px)}55%{opacity:1;transform:translateY(-5px) scale(1.035);filter:blur(0)}100%{transform:translateY(0) scale(1)}}
+@keyframes tbRelicArtifactFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.tb-relic-reward-overlay::before,.tb-relic-reward-modal,.tb-relic-reward-card,.tb-relic-reward-card>span:first-child::before,.tb-relic-acquired-overlay::before,.tb-relic-acquired-modal,.tb-relic-acquired-art,.tb-relic-acquired-art i{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img,#tbRpg .new-hero-stage-aura,#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:none!important}#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
  const PALETTE={physical:["#ffffff","#bcd"],fire:["#ff9b3d","#ff4a1c"],ice:["#bfeaff","#5cc8ff"],frost:["#bfeaff","#5cc8ff"],poison:["#7dff9b","#2bdb75"],dark:["#c49bff","#6a2bd6"],holy:["#fff3b0","#ffd34e"],light:["#fff3b0","#ffd34e"],lightning:["#fff7a0","#8fd0ff"],arcane:["#e2b0ff","#8f5cff"],magic:["#e2b0ff","#8f5cff"],bleed:["#ff6577","#b0182d"],block:["#9dd8ff","#4a8fe0"],heal:["#9dffb5","#38c26a"]};
  let layer=null,style=null;

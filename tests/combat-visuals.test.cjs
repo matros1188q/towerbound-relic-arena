@@ -143,3 +143,6 @@ assert.match(ui,/data-enemy-role=/,'enemy combat role is exposed to its idle ani
 assert.match(ui,/data-enemy-id=/,'enemy identity is exposed to its visual treatment');
 assert.match(combatFx,/tbEnemyTank[\s\S]*tbEnemyHealer[\s\S]*tbEnemyPoison[\s\S]*tbEnemySaboteur[\s\S]*tbEnemyRanged/,'enemy roles have distinct idle motion');
 console.log('Enemy archetype animation checks passed.');
+
+assert.match(combatFx,/tb-relic-reward-modal[\s\S]*tbRewardCardIn[\s\S]*tb-relic-acquired-modal[\s\S]*tbRelicArtifactFloat/,'relic rewards use a staged cinematic reveal');
+console.log('Relic reward cinematic checks passed.');
