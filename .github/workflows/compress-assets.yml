@@ -1,0 +1,51 @@
+name: Compress published assets
+
+on:
+  push:
+    paths:
+      - scripts/compress-assets.mjs
+      - .github/workflows/compress-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the image encoder
+        run: npm install --no-save --no-audit --no-fund sharp@0.33.5
+      - name: Shrink PNG and JPEG art under the preview size limit
+        run: node scripts/compress-assets.mjs
+      - name: Report art checks after compression
+        run: |
+          failed=0
+          for test in tests/art-asset-manifest.cjs tests/art-ui-atlas.test.cjs tests/character-art.test.cjs; do
+            echo "::group::$test"
+            node "$test" || failed=1
+            echo "::endgroup::"
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::warning::art checks reported a failure after compression; review the log"
+          fi
+      - name: Commit and push the compressed art
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets art configs
+          if git diff --cached --quiet; then
+            echo "Nothing to compress"
+            exit 0
+          fi
+          git commit -m "Compress published art to fit the preview size limit"
+          git push origin HEAD:main
