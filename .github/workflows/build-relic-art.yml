@@ -5,7 +5,6 @@ on:
     paths:
       - ".github/workflows/build-relic-art.yml"
       - "scripts/split_relic_atlas.py"
-      - "index.html"
 permissions:
   contents: write
 jobs:
@@ -27,5 +26,7 @@ jobs:
             echo "No changes to relic art"
           else
             git commit -m "Add individually cropped relic artwork"
-            git push
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           fi
