@@ -7,7 +7,7 @@
  const doc=root.document;
  if(!doc || root.__TB_ASSASSIN_RIG_V1__) return;
  root.__TB_ASSASSIN_RIG_V1__=true;
- const W=512,H=512, COLS=12,ROWS=16,FRAME_MS=1000/24;
+ const W=512,H=512, COLS=16,ROWS=22,FRAME_MS=1000/24;
  const SRC="./assets/characters/heroes/image-Photoroom.png";
  const STYLE=`
  .tb-assassin-rig-canvas{position:absolute;display:block;pointer-events:none;z-index:3;overflow:visible}
@@ -20,21 +20,21 @@
   {id:"root",p:null,pivot:[245,300],a:[245,300],b:[245,300],r:90},
   {id:"torso",p:"root",pivot:[245,300],a:[245,300],b:[245,165],r:66},
   {id:"head",p:"torso",pivot:[245,160],a:[245,160],b:[245,66],r:49},
-  {id:"leftUpperArm",p:"torso",pivot:[180,160],a:[180,160],b:[166,218],r:43},
-  {id:"leftForearm",p:"leftUpperArm",pivot:[166,218],a:[166,218],b:[170,258],r:32},
-  {id:"leftHand",p:"leftForearm",pivot:[170,258],a:[170,258],b:[181,270],r:24},
-  {id:"rightUpperArm",p:"torso",pivot:[300,160],a:[300,160],b:[323,218],r:43},
-  {id:"rightForearm",p:"rightUpperArm",pivot:[323,218],a:[323,218],b:[331,256],r:32},
-  {id:"rightHand",p:"rightForearm",pivot:[331,256],a:[331,256],b:[344,268],r:25},
+  {id:"leftUpperArm",p:"torso",pivot:[205,158],a:[205,158],b:[178,226],r:48},
+  {id:"leftForearm",p:"leftUpperArm",pivot:[178,226],a:[178,226],b:[168,266],r:35},
+  {id:"leftHand",p:"leftForearm",pivot:[168,266],a:[168,266],b:[180,278],r:27},
+  {id:"rightUpperArm",p:"torso",pivot:[290,158],a:[290,158],b:[318,225],r:48},
+  {id:"rightForearm",p:"rightUpperArm",pivot:[318,225],a:[318,225],b:[329,264],r:35},
+  {id:"rightHand",p:"rightForearm",pivot:[329,264],a:[329,264],b:[342,276],r:27},
   {id:"leftThigh",p:"root",pivot:[220,310],a:[220,310],b:[193,405],r:45},
   {id:"leftShin",p:"leftThigh",pivot:[193,405],a:[193,405],b:[181,466],r:32},
   {id:"leftFoot",p:"leftShin",pivot:[181,466],a:[181,466],b:[160,472],r:25},
   {id:"rightThigh",p:"root",pivot:[270,310],a:[270,310],b:[292,405],r:45},
   {id:"rightShin",p:"rightThigh",pivot:[292,405],a:[292,405],b:[304,466],r:32},
   {id:"rightFoot",p:"rightShin",pivot:[304,466],a:[304,466],b:[329,472],r:25},
-  {id:"cloak",p:"torso",pivot:[245,178],a:[245,178],b:[245,448],r:31},
-  {id:"leftDagger",p:"leftHand",pivot:[181,265],a:[181,265],b:[280,240],r:23},
-  {id:"rightDagger",p:"rightHand",pivot:[340,265],a:[340,265],b:[420,370],r:23}
+  {id:"cloak",p:"torso",pivot:[245,178],a:[245,178],b:[245,448],r:68},
+  {id:"leftDagger",p:"leftHand",pivot:[180,278],a:[180,278],b:[280,250],r:26},
+  {id:"rightDagger",p:"rightHand",pivot:[342,276],a:[342,276],b:[425,365],r:26}
  ];
  const byId=Object.fromEntries(bones.map(b=>[b.id,b]));
  const parentChain=b=>{const a=[];for(let x=b;x;x=x.p?byId[x.p]:null)a.unshift(x);return a};
@@ -55,15 +55,15 @@
  const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
  function clipPose(name,t){
   const a={},set=(id,v)=>a[id]=v;
-  if(name==="idle"){set("torso",.009*Math.sin(t*2*Math.PI/2.5));set("head",-.012*Math.sin(t*2*Math.PI/2.5+.7));set("cloak",.018*Math.sin(t*2*Math.PI/3.2));set("leftUpperArm",.012*Math.sin(t*2*Math.PI/2.2));set("rightUpperArm",-.012*Math.sin(t*2*Math.PI/2.4+.5));set("leftDagger",.008*Math.sin(t*2));set("rightDagger",-.008*Math.sin(t*2+.4));}
+  if(name==="idle"){set("torso",.009*Math.sin(t*2*Math.PI/2.5));set("head",-.012*Math.sin(t*2*Math.PI/2.5+.7));set("cloak",.018*Math.sin(t*2*Math.PI/3.2)+.012*Math.sin(t*2*Math.PI/1.6));set("leftUpperArm",.016*Math.sin(t*2*Math.PI/2.2));set("rightUpperArm",-.016*Math.sin(t*2*Math.PI/2.4+.5));set("leftForearm",.012*Math.sin(t*2*Math.PI/2.8));set("rightForearm",-.012*Math.sin(t*2*Math.PI/2.6));set("leftDagger",.008*Math.sin(t*2));set("rightDagger",-.008*Math.sin(t*2+.4));}
   if(name==="attack"){
    const u=t/.76;
-   if(u<.28){const k=ease(u/.28);set("torso",-.12*k);set("leftUpperArm",-.22*k);set("leftForearm",-.24*k);set("rightUpperArm",-.18*k);set("rightForearm",-.12*k);set("cloak",-.10*k);}
-   else if(u<.66){const k=ease((u-.28)/.38);set("torso",lerp(-.12,.13,k));set("leftUpperArm",lerp(-.22,.72,k));set("leftForearm",lerp(-.24,-.52,k));set("rightUpperArm",lerp(-.18,-.58,k));set("rightForearm",lerp(-.12,.72,k));set("leftDagger",.22*k);set("rightDagger",-.24*k);set("leftThigh",.045*k);set("rightThigh",-.025*k);set("cloak",.14*k);}
-   else{const k=1-ease((u-.66)/.34);set("torso",.13*k);set("leftUpperArm",.72*k);set("leftForearm",-.52*k);set("rightUpperArm",-.58*k);set("rightForearm",.72*k);set("cloak",.14*k);}
+   if(u<.28){const k=ease(u/.28);set("torso",-.16*k);set("leftUpperArm",-.28*k);set("leftForearm",-.34*k);set("rightUpperArm",-.24*k);set("rightForearm",-.18*k);set("leftDagger",-.12*k);set("rightDagger",.12*k);set("cloak",-.14*k);}
+   else if(u<.66){const k=ease((u-.28)/.38);set("torso",lerp(-.16,.18,k));set("leftUpperArm",lerp(-.28,.88,k));set("leftForearm",lerp(-.34,-.66,k));set("rightUpperArm",lerp(-.24,-.72,k));set("rightForearm",lerp(-.18,.88,k));set("leftDagger",.34*k);set("rightDagger",-.38*k);set("leftThigh",.07*k);set("rightThigh",-.045*k);set("cloak",.22*k);}
+   else{const k=1-ease((u-.66)/.34);set("torso",.18*k);set("leftUpperArm",.88*k);set("leftForearm",-.66*k);set("rightUpperArm",-.72*k);set("rightForearm",.88*k);set("leftDagger",.34*k);set("rightDagger",-.38*k);set("cloak",.22*k);}
   }
-  if(name==="hit"){const k=t<.12?ease(t/.12):1-ease((t-.12)/.3);set("torso",-.16*k);set("head",.19*k);set("leftUpperArm",-.18*k);set("rightUpperArm",.16*k);set("leftForearm",.12*k);set("rightForearm",-.14*k);set("cloak",-.22*k);}
-  if(name==="death"){const k=ease(Math.min(1,t/1.05));set("torso",.56*k);set("head",-.24*k);set("leftUpperArm",-.55*k);set("rightUpperArm",.62*k);set("leftForearm",-.38*k);set("rightForearm",.46*k);set("leftThigh",.27*k);set("rightThigh",-.22*k);set("leftShin",-.28*k);set("rightShin",.24*k);set("cloak",.48*k);set("leftDagger",-.28*k);set("rightDagger",.32*k);}
+  if(name==="hit"){const k=t<.12?ease(t/.12):1-ease((t-.12)/.3);set("torso",-.16*k);set("head",.19*k);set("leftUpperArm",-.18*k);set("rightUpperArm",.16*k);set("leftForearm",.12*k);set("rightForearm",-.14*k);set("cloak",-.30*k);set("leftDagger",-.12*k);set("rightDagger",.14*k);}
+  if(name==="death"){const k=ease(Math.min(1,t/1.05));set("torso",.56*k);set("head",-.24*k);set("leftUpperArm",-.55*k);set("rightUpperArm",.62*k);set("leftForearm",-.38*k);set("rightForearm",.46*k);set("leftThigh",.27*k);set("rightThigh",-.22*k);set("leftShin",-.28*k);set("rightShin",.24*k);set("cloak",.58*k);set("leftDagger",-.28*k);set("rightDagger",.32*k);}
   if(name==="victory"){const k=t<.38?ease(t/.38):1-ease((t-.38)/.87)*.24;set("torso",-.035*k);set("head",-.055*k);set("leftUpperArm",-.38*k);set("leftForearm",-.22*k);set("rightUpperArm",.28*k);set("rightForearm",-.18*k);set("cloak",.12*Math.sin(t*3)*k);}
   return a;
  }
