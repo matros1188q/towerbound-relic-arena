@@ -125,7 +125,7 @@
         },
         {
           "id": "left_dagger",
-          "parent": "right_hand",
+          "parent": "left_hand",
           "pivot": "measure-from-source",
           "z_index": 17
         },
