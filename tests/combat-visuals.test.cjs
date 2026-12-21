@@ -138,3 +138,8 @@ assert.match(ui,/tb-boss-enemy[\s\S]*data-boss-phase/,'boss phase is exposed to 
 assert.match(combatFx,/tbIdleAssassin[\s\S]*tbIdleBishop[\s\S]*tbIdleDragon[\s\S]*tbIdleDestroyer[\s\S]*tbIdleDuelist[\s\S]*tbIdleElemental[\s\S]*tbIdleShaman/,'all seven hero classes have unique idle motion');
 assert.match(combatFx,/data-boss-phase="4"[\s\S]*tbBossIdle/,'boss idle animation responds to enrage phase');
 console.log('Hero and boss animation rig checks passed.');
+
+assert.match(ui,/data-enemy-role=/,'enemy combat role is exposed to its idle animation');
+assert.match(ui,/data-enemy-id=/,'enemy identity is exposed to its visual treatment');
+assert.match(combatFx,/tbEnemyTank[\s\S]*tbEnemyHealer[\s\S]*tbEnemyPoison[\s\S]*tbEnemySaboteur[\s\S]*tbEnemyRanged/,'enemy roles have distinct idle motion');
+console.log('Enemy archetype animation checks passed.');

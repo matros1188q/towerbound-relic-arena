@@ -67,6 +67,25 @@
 @keyframes tbIdleShaman{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-4px) rotate(-.8deg)}75%{transform:translateY(-1px) rotate(.8deg)}}
 @keyframes tbClassAura{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:.85;transform:scale(1.08)}}
 @keyframes tbBossIdle{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 8px #b72d3c66)}50%{transform:translateY(-4px) scale(1.025);filter:drop-shadow(0 0 17px #e13c4eaa) brightness(1.06)}}
+/* Enemy silhouettes: role-specific idle motion; visual only. */
+#tbRpg .new-enemy-item[data-enemy-role="tank"] .new-enemy-img{animation:tbEnemyTank 3.8s ease-in-out infinite!important;transform-origin:50% 88%;filter:drop-shadow(0 0 7px #b8a17a66)}
+#tbRpg .new-enemy-item[data-enemy-role="healer"] .new-enemy-img{animation:tbEnemyHealer 3.6s ease-in-out infinite!important;filter:drop-shadow(0 0 10px #8dffc477)}
+#tbRpg .new-enemy-item[data-enemy-role="poison"] .new-enemy-img{animation:tbEnemyPoison 2.9s ease-in-out infinite!important;filter:drop-shadow(0 0 10px #83e85d88)}
+#tbRpg .new-enemy-item[data-enemy-role="saboteur"] .new-enemy-img{animation:tbEnemySaboteur 2.35s steps(2,end) infinite!important;filter:drop-shadow(0 0 9px #bd8cff88)}
+#tbRpg .new-enemy-item[data-enemy-role="ranged"] .new-enemy-img{animation:tbEnemyRanged 3.1s ease-in-out infinite!important;transform-origin:50% 90%}
+#tbRpg .new-enemy-item.tb-elite-enemy .new-enemy-img{filter:drop-shadow(0 0 5px #f0bf6b88) drop-shadow(0 0 13px #d34b3f55)}
+#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:tbBossIdle 3.1s ease-in-out infinite!important}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="2"] .new-enemy-img{filter:drop-shadow(0 0 13px #e58b48aa) saturate(1.12)}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="3"] .new-enemy-img{filter:drop-shadow(0 0 16px #b64cffbb) saturate(1.25)}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="4"] .new-enemy-img{filter:drop-shadow(0 0 20px #ff334dcc) saturate(1.45) brightness(1.08)}
+#tbRpg .new-enemy-item[data-enemy-id*="abyss"] .new-enemy-img{filter:drop-shadow(0 0 13px #8056d9aa)}
+#tbRpg .new-enemy-item[data-enemy-id*="ice"] .new-enemy-img{filter:drop-shadow(0 0 13px #7edbffaa)}
+#tbRpg .new-enemy-item[data-enemy-id*="crimson"] .new-enemy-img{filter:drop-shadow(0 0 13px #e43e4aaa)}
+@keyframes tbEnemyTank{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-1px) scale(1.025,1.008)}70%{transform:translateY(1px) scale(.99,1)}}
+@keyframes tbEnemyHealer{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes tbEnemyPoison{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px #6ddc4c66)}50%{transform:translateY(-3px) scale(1.025);filter:drop-shadow(0 0 16px #8dff55cc) saturate(1.3)}}
+@keyframes tbEnemySaboteur{0%,100%{transform:translate(0,0) skew(0)}35%{transform:translate(1px,-2px) skew(-.6deg)}70%{transform:translate(-1px,0) skew(.6deg)}}
+@keyframes tbEnemyRanged{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(2px) rotate(.8deg)}}
 @media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img,#tbRpg .new-hero-stage-aura,#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:none!important}#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
  const PALETTE={physical:["#ffffff","#bcd"],fire:["#ff9b3d","#ff4a1c"],ice:["#bfeaff","#5cc8ff"],frost:["#bfeaff","#5cc8ff"],poison:["#7dff9b","#2bdb75"],dark:["#c49bff","#6a2bd6"],holy:["#fff3b0","#ffd34e"],light:["#fff3b0","#ffd34e"],lightning:["#fff7a0","#8fd0ff"],arcane:["#e2b0ff","#8f5cff"],magic:["#e2b0ff","#8f5cff"],bleed:["#ff6577","#b0182d"],block:["#9dd8ff","#4a8fe0"],heal:["#9dffb5","#38c26a"]};
  let layer=null,style=null;
