@@ -21,50 +21,57 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Count the files the preview will upload
+        run: |
+          echo "Tracked files: $(git ls-files | wc -l)"
+          echo "Tracked bytes: $(git ls-files | xargs -d '\n' -I{} wc -c '{}' 2>/dev/null | tail -n 1 | awk '{print $1}')"
       - name: Measure the published preview budget
         id: budget
         run: |
-          node tests/publish-budget.test.cjs || {
+          set +e
+          output=$(node tests/publish-budget.test.cjs 2>&1)
+          status=$?
+          echo "$output"
+          if [ "$status" -ne 0 ]; then
             echo "over=true" >> "$GITHUB_OUTPUT"
-            count=$(git ls-files -z | tr -cd '\0' | wc -c)
-            echo "Tracked files: $count"
-          }
-      - name: Commit compressed art when the preview is still too big
+            echo "$output" | grep -A 30 'Publishable files' | grep -v '^    at ' | head -n 40 >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+      - name: Report the largest non-image entries
+        run: |
+          set -euo pipefail
+          git ls-files -z | tr '\0' '\n' | grep -Ev '\.(png|jpe?g|webp|svg|gif)$' | while read -r file; do
+            [ -f "$file" ] && echo "$(wc -c < "$file") $file"
+          done | sort -rn | head -n 20
+      - name: Compress the art when the preview is over the size limit
         if: always()
         run: |
           set -euo pipefail
           output=$(node tests/publish-budget.test.cjs 2>&1 || true)
           echo "$output"
-          if echo "$output" | grep -q 'Publishable files:'; then
-            echo "Too many tracked files for the preview; compressing the art does not change the count."
-            git ls-files -z | tr '\0' '\n' | grep -Ev '\.(png|jpe?g|webp|svg|gif)$' | while read -r file; do
-              [ -f "$file" ] && echo "$(wc -c < "$file") $file"
-            done | sort -rn | head -n 20
+          if ! echo "$output" | grep -q 'Publishable size:'; then
+            echo "The artifacts fit the size budget; compressing the art would not change the count."
             exit 0
           fi
-          if echo "$output" | grep -q 'Publishable size:'; then
-            echo "Preview budget is still exceeded; compressing art."
-            npm install --no-save --no-audit --no-fund sharp@0.33.5
-            node scripts/compress-assets.mjs
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A -- assets art art-inbox configs
-            if git diff --cached --quiet; then
-              echo "Nothing to compress"
-            else
-              git commit -m "Compress art under the preview size limit"
-              for attempt in 1 2 3; do
-                git pull --rebase --autostash origin HEAD:main || true
-                if git push origin HEAD:main; then
-                  echo "Pushed compressed art on attempt $attempt"
-                  break
-                fi
-                if [ "$attempt" -eq 3 ]; then
-                  echo "Could not push the compressed art after $attempt attempts"
-                  exit 1
-                fi
-                sleep 5
-              done
-            fi
-            node tests/publish-budget.test.cjs
+          echo "Preview budget is exceeded; compressing art."
+          npm install --no-save --no-audit --no-fund sharp@0.33.5
+          node scripts/compress-assets.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets art art-inbox configs
+          if git diff --cached --quiet; then
+            echo "Nothing to compress"
+          else
+            git commit -m "Compress art under the preview size limit"
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin HEAD:main || true
+              if git push origin HEAD:main; then
+                echo "Pushed compressed art on attempt $attempt"
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not push the compressed art after $attempt attempts"
+                exit 1
+              fi
+              sleep 5
+            done
           fi
