@@ -89,7 +89,7 @@ assert.match(ui,/function enemyTurn\(enemy\)[\s\S]*?const poison=[\s\S]*?bleed=/
 assert.match(ui,/function endPlayerTurn\(\)[\s\S]*?const burnTargets=/,'burn damage is processed at end of player turn');
 assert.match(ui,/cardEffects\(card\)\.endTurnPlayerWeak/,'curse weakness is processed when the player ends a turn');
 assert.match(ui,/if\(Number\(effects\.draw\)>0\)\{const drawAmount=.*?drawCards\(wholeDraws\+/,'fractional draw effects are resolved through the deck draw routine');
-assert.match(ui,/if\(Number\(effects\.energy\)>0\)c\.currentEnergy=/,'energy effects are applied to the current turn');
+assert.match(ui,/if\(Number\(effects\.energy\)>0\)gainEnergy\(c,Number\(effects\.energy\)\)/,'energy effects are applied to the current turn');
 assert.match(ui,/if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(card\)/,'exhaust cards are moved to the exhaust pile');
 assert.match(ui,/if\(card\.retain\)retained\.push\(card\)/,'retain cards stay in hand at end of turn');
 assert.match(ui,/function scheduleEnemyTurnQueue\(/,'enemy turns use a scheduled queue rather than overlapping timers');

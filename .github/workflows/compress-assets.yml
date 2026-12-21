@@ -25,7 +25,12 @@ jobs:
       - name: Install the image encoder
         run: npm install --no-save --no-audit --no-fund sharp@0.33.5
       - name: Shrink PNG and JPEG art under the preview size limit
-        run: node scripts/compress-assets.mjs
+        id: shrink
+        run: |
+          set -euo pipefail
+          output=$(node scripts/compress-assets.mjs)
+          echo "$output"
+          echo "$output" | tail -n 1 >> "$GITHUB_STEP_SUMMARY"
       - name: Report art checks after compression
         run: |
           failed=0
@@ -45,7 +50,19 @@ jobs:
           git add -A -- assets art configs
           if git diff --cached --quiet; then
             echo "Nothing to compress"
-            exit 0
+          else
+            git commit -m "Compress published art to fit the preview size limit"
+            git push origin HEAD:main
           fi
-          git commit -m "Compress published art to fit the preview size limit"
-          git push origin HEAD:main
+      - name: Recheck the static and engine tests
+        run: |
+          failed=0
+          for test in tests/*.cjs; do
+            case "$test" in
+              */browser-smoke.cjs|*/rpg-smoke.cjs|*/stage-victory.cjs|*/towerbound-card-balance.cjs|*/rpg-expansion-static.cjs|*/publish-budget.test.cjs) continue ;;
+            esac
+            echo "::group::$test"
+            node "$test" || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed
