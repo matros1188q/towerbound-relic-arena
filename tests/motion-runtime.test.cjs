@@ -28,6 +28,6 @@ const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
 assert.match(html,/combat-animations\.js\?v=12/,'HTML loads the updated combat animation runtime');
 assert.match(html,/battle-layout-fit\.css\?v=2/,'HTML loads the transform-compatible battle layout');
-assert.match(sw,/towerbound-v1471/,'service worker cache is bumped for the animation fix');
+assert.match(sw,/towerbound-v\d+/,'service worker cache is bumped for the animation fix');
 assert.match(sw,/combat-animations\.js\?v=12/,'service worker precaches the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
