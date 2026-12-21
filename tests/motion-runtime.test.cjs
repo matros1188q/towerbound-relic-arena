@@ -20,8 +20,12 @@ assert.match(combat,/function classAttack\(/,'combat runtime exposes per-class a
 assert.match(combat,/function victory\(/,'combat runtime exposes a victory animation');
 assert.match(combat,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
 assert.match(combat,/tbStatusPoison[\s\S]*?tbStatusVulnerable/,'status effect animation keyframes are defined');
-assert.match(runtime,/tb-status-poison/,'enemy poison status is animated');
-assert.match(runtime,/tb-status-bleed/,'enemy bleed status is animated');
-assert.match(runtime,/tb-status-burn/,'enemy burn status is animated');
+assert.match(combat,/\.tb-status-poison \.new-enemy-img/,'enemy poison status is animated');
+assert.match(combat,/\.tb-status-bleed \.new-enemy-img/,'enemy bleed status is animated');
+assert.match(combat,/\.tb-status-burn \.new-enemy-img/,'enemy burn status is animated');
+assert.match(combat,/\.tb-status-weak \.new-enemy-img/,'enemy weak status is animated');
+assert.match(combat,/\.tb-status-vulnerable \.new-enemy-img/,'enemy vulnerable status is animated');
+const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
 assert.match(html,/combat-animations\.js\?v=10/,'HTML loads the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
