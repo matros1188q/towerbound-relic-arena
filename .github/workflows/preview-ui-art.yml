@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   preview:
+    if: hashFiles('art-inbox/03-synergies/*.jpg', 'art-inbox/03-synergies/*.jpeg', 'art-inbox/03-synergies/*.png', 'art-inbox/03-synergies/*.webp', 'art-inbox/04-skills/*.jpg', 'art-inbox/04-skills/*.jpeg', 'art-inbox/04-skills/*.png', 'art-inbox/04-skills/*.webp') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
