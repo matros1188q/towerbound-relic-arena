@@ -136,5 +136,5 @@ console.log('Seven-class weapon trail checks passed.');
 assert.match(ui,/data-hero-class="'\+esc\(c\.classId\)\+'/,'hero class is exposed to its idle animation rig');
 assert.match(ui,/tb-boss-enemy[\s\S]*data-boss-phase/,'boss phase is exposed to the boss animation rig');
 assert.match(combatFx,/tbIdleAssassin[\s\S]*tbIdleBishop[\s\S]*tbIdleDragon[\s\S]*tbIdleDestroyer[\s\S]*tbIdleDuelist[\s\S]*tbIdleElemental[\s\S]*tbIdleShaman/,'all seven hero classes have unique idle motion');
-assert.match(combatFx,/tbBossIdle[\s\S]*data-boss-phase="4"/,'boss idle animation responds to enrage phase');
+assert.match(combatFx,/data-boss-phase="4"[\s\S]*tbBossIdle/,'boss idle animation responds to enrage phase');
 console.log('Hero and boss animation rig checks passed.');
