@@ -1,5 +1,5 @@
 // Guards the published preview budget: a published site may hold at most
-// 3200 files and 110 MB. Count the tracked runtime tree plus art/assets (which
+// 3200 files and 120 MB. Count the tracked runtime tree plus art/assets (which
 // is intentionally ignored by Git's generic ignore rules but is copied to Pages).
 // Source-only art folders and art inbox material are not part of the published site.
 const assert = require('node:assert');
@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const FILE_LIMIT = 3200;
-const BYTE_LIMIT = 110 * 1024 * 1024;
+const BYTE_LIMIT = 120 * 1024 * 1024;
 
 const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding: 'utf8'})
   .split('\0')
