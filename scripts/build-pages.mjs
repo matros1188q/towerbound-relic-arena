@@ -10,13 +10,28 @@ const runtimeExtensions = new Set(['.html', '.js', '.css', '.json', '.webmanifes
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
+function copyRuntimeArt(sourceDir, destinationDir) {
+  for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+    const source = path.join(sourceDir, entry.name);
+    const destination = path.join(destinationDir, entry.name);
+    if (entry.isDirectory()) {
+      copyRuntimeArt(source, destination);
+    } else if (entry.isFile() && !['.zip', '.psd', '.xcf'].includes(path.extname(entry.name).toLowerCase())) {
+      fs.mkdirSync(destinationDir, { recursive: true });
+      fs.copyFileSync(source, destination);
+    }
+  }
+}
+
 
 for (const name of fs.readdirSync(root)) {
   if (name === 'dist' || name === 'node_modules') continue;
   const source = path.join(root, name);
   const stat = fs.statSync(source);
   if (stat.isDirectory()) {
-    if (runtimeDirs.includes(name)) {
+    if (name === 'art') {
+      copyRuntimeArt(source, path.join(out, name));
+    } else if (runtimeDirs.includes(name)) {
       fs.cpSync(source, path.join(out, name), { recursive: true });
     }
     continue;
@@ -77,5 +92,5 @@ const countFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce(
 console.log('Pages dist built and validated.');
 console.log('Runtime files:', countFiles(out));
 console.log('Included runtime directories:', runtimeDirs.join(', '));
-console.log('Excluded source-only art inbox material and archives.');
+console.log('Excluded source-only art inbox material and design archives from runtime.');
 console.log('Excluded development directories: tests, docs, tools, scripts, .github');
