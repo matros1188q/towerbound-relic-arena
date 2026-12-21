@@ -13,13 +13,15 @@ const MIN_SAVING = 0.03;
 
 const images = [];
 const walk = (dir) => {
+  if (!fs.existsSync(dir)) return;
   for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (/\.(png|jpe?g)$/i.test(entry.name)) images.push(full);
   }
 };
-walk(path.join(root, 'assets'));
+// Runtime art lives in assets/; art/ and art-inbox/ reference packs share the codecs.
+for (const folder of ['assets', 'art', 'art-inbox']) walk(path.join(root, folder));
 
 const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const replaced = new Map();
