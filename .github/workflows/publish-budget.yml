@@ -66,7 +66,8 @@ jobs:
           else
             git commit -m "Compress art under the preview size limit"
             for attempt in 1 2 3; do
-              git pull --rebase --autostash origin HEAD:main || true
+              git fetch origin main
+              git rebase origin/main
               if git push origin HEAD:main; then
                 echo "Pushed compressed art on attempt $attempt"
                 break
