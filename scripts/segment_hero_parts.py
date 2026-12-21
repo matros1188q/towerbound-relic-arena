@@ -15,7 +15,7 @@ from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "mattmdjaga/segformer_b2_clothes"
-HEROES = ("warden", "ranger", "arcanist", "reaper")
+MANIFEST = ROOT / "assets/characters/heroes/manifest.json"
 OUT = ROOT / "assets/characters/rig-parts/semantic-pass"
 DEVICE = "cpu"
 
@@ -33,9 +33,17 @@ def main():
         "status": "semantic-masks-require-visual-qa-and-joint-reconstruction",
         "heroes": {}
     }
-    for hero in HEROES:
-        src = ROOT / f"assets/characters/heroes/{hero}.png"
-        if not src.exists():
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    heroes = manifest.get("assets", [])
+    if len(heroes) != 7:
+        raise ValueError(f"Expected seven playable hero assets, found {len(heroes)}")
+    for asset in heroes:
+        hero = str(asset.get("id") or "").strip().lower()
+        relative_source = str(asset.get("relative_path") or "")
+        if not hero or not relative_source:
+            raise ValueError(f"Invalid hero asset manifest row: {asset}")
+        src = ROOT / relative_source
+        if not src.is_file():
             raise FileNotFoundError(src)
         rgba = Image.open(src).convert("RGBA")
         alpha = np.asarray(rgba.getchannel("A"), dtype=np.uint8)
@@ -71,16 +79,20 @@ def main():
                 "coverage": round(pixels / max(1, int((alpha > 8).sum())), 5)
             })
         report["heroes"][hero] = {
-            "source": f"assets/characters/heroes/{hero}.png",
+            "source": relative_source,
             "source_size": list(rgba.size),
             "parts": entries,
             "warnings": [
                 "Model labels are semantic clothing categories, not a complete anatomy rig.",
                 "Weapons and overlapping armor may be omitted or assigned to another class.",
+                "These are semantic masks for the seven active playable classes, not the four retired sample archetypes.",
                 "Do not animate until boundaries, occlusion patches and pivots pass visual QA."
             ]
         }
         print(f"{hero}: {len(entries)} masks")
+    report["playable_class_count"] = len(heroes)
+    report["rigging_ready"] = False
+    report["next_required_stage"] = "manual anatomy masks, occlusion reconstruction, pivots, then per-class clip manifests"
     (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
