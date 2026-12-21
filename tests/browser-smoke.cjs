@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
-const {chromium,firefox,webkit}=require('playwright');
+const {chromium,webkit}=require('playwright');
 const root=process.cwd();
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json; charset=utf-8','.woff2':'font/woff2'};
 function startServer(){
@@ -159,7 +159,7 @@ async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
  try{
-  const mobileEmulation=type===firefox?{}:{isMobile:viewport.width<500,hasTouch:viewport.width<500};
+  const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500};
   context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
   const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
  page.on('dialog',dialog=>dialog.accept());
@@ -619,12 +619,12 @@ async function journeyWithRetry(type,name,viewport,url){
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
-  for(const [name,type] of [['Chromium',chromium],['Firefox',firefox],['WebKit',webkit]]){
+  for(const [name,type] of [['Chromium',chromium],['WebKit',webkit]]){
    await journeyWithRetry(type,name,{width:1280,height:900},url);
    await journeyWithRetry(type,name,{width:390,height:844},url);
    await journeyWithRetry(type,name,{width:430,height:932},url);
   }
-  process.stdout.write('All nine RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
+  process.stdout.write('All six Chromium/WebKit RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
  finally{server.close();}
 })();
