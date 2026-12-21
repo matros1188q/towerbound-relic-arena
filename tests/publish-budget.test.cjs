@@ -14,10 +14,10 @@ const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding
   .split('\0')
   .filter(Boolean);
 
-// git ls-files -ci shows tracked files that are now ignored by .gitignore.
-const trackFiles = list(['ls-files']);
-const ignoredFiles = new Set(list(['ls-files', '-ci']));
-const tracked = trackFiles.filter(file => !ignoredFiles.has(file));
+// git ls-files -ci needs an exclude pattern; the pattern from .gitignore does it.
+const trackedFiles = list(['ls-files']);
+const ignoredFiles = new Set(list(['ls-files', '-ci', '--exclude-from=.gitignore']));
+const tracked = trackedFiles.filter(file => !ignoredFiles.has(file));
 const publishable = tracked
   .filter(file => fs.existsSync(path.join(root, file)))
   .map(file => ({file, size: fs.statSync(path.join(root, file)).size}));
