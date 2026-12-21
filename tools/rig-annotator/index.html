@@ -37,7 +37,8 @@ const partNames=['head','helmet_or_hood','hair','torso','pelvis','left_upper_arm
 const colors=['#ffd166','#f78c6b','#c792ea','#82aaff','#80cbc4','#ff8fab','#b8e986'];
 const el=id=>document.getElementById(id), canvas=el('view'),ctx=canvas.getContext('2d');
 let hero='assassin',part=partNames[0],img=new Image(),guideImg=null,data={},draft=[],zoom=1,panX=0,panY=0,moveMode=false,hideSource=false,drag=null;
-function sourcePath(){return 'assets/characters/heroes/'+heroSources[hero]}\nfunction blank(){return {schema_version:1,hero,source:sourcePath(),canvas:{width:W,height:H},parts:{},joints:{}}}
+function sourcePath(){return 'assets/characters/heroes/'+heroSources[hero]}
+function blank(){return {schema_version:1,hero,source:sourcePath(),canvas:{width:W,height:H},parts:{},joints:{}}}
 function key(){return 'towerbound-rig-annotations-v1-'+hero}
 function save(){try{localStorage.setItem(key(),JSON.stringify(data));el('saveState').textContent='Сохранено на этом устройстве';}catch(e){el('saveState').textContent='Автосохранение недоступно';}}
 function ensure(){if(!data.parts[part])data.parts[part]={color:colors[partNames.indexOf(part)%colors.length],polygons:[]};return data.parts[part]}
