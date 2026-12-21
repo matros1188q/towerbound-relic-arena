@@ -56,7 +56,8 @@ jobs:
             # Another push (or a concurrent run) may land while we compress; rebase
             # and retry instead of failing the whole compression.
             for attempt in 1 2 3; do
-              git pull --rebase --autostash origin HEAD:main || true
+              git fetch origin main
+              git rebase origin/main
               if git push origin HEAD:main; then
                 echo "Pushed compressed art on attempt $attempt"
                 break
