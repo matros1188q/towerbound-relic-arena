@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const anim=fs.readFileSync('combat-animations.js','utf8');const ui=fs.readFileSync('rpg-rework-ui.js','utf8');
+for(const name of ['enemyAttack','heroHit','death','heroVictory'])assert.match(anim,new RegExp('function '+name+'\\('),name+' API exists');
+for(const role of ['tank','ranged','healer','caster','poison','saboteur','boss'])assert.ok(anim.includes('tb-enemy-attack-'+role),'role animation '+role+' exists');
+assert.match(ui,/A\\.heroHit\\?\\.\\(el\\)/,'player hit reaction is wired');assert.match(ui,/A\\.death\\?\\.\\(el\\)/,'enemy death animation is wired');assert.match(ui,/kind:"enemy-attack",role:attacker\\.role,type:attacker\\.type/,'enemy role is passed into attack queue');assert.match(ui,/A\\.enemyAttack\\?\\.\\(el,item\\.role,item\\.type\\)/,'enemy attack queue reaches VFX runtime');console.log('Combat animation integration tests passed');
