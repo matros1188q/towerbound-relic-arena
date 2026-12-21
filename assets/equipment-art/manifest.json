@@ -111,7 +111,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0e9330dc020674ead7f22d25f68f6c122359ab35241c5b80bf3aadfb78f82175",
+      "sha256": "0e31b0947db0ba70e95966ef2b23b79d20c0fcbf79cec3ec9e905559fcfa3764",
       "source": "all",
       "bytes": 13376
     },
@@ -141,7 +141,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "677c7eb74dcdc95c0719f4c1717715cbb0dedec931b48266cce10121143de1e3",
+      "sha256": "b39ad7b75e5319f0719f2fdf58a001032d4d3e3a3bd438bec47e7d5767a2192a",
       "source": "all",
       "bytes": 13048
     },
@@ -161,7 +161,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "35812723319b23adf2779f31d47eab5779231f64a065d7468006ee047a68d391",
+      "sha256": "ec4572666ccc8c504935404110be5be7d628487eea647a9a72220c2635d90a67",
       "source": "all",
       "bytes": 13965
     },
@@ -211,7 +211,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "9ed647394b1820475b8c6048b23e45e583b7d26f72bc32892d7d50c7d9b7a579",
+      "sha256": "0705f201ea331c69791177e63aed4f9ffbc13074a7c5665d8d3a76cf2374562f",
       "source": "all",
       "bytes": 13266
     },
@@ -251,7 +251,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c93a938e47fa0b78cd62bdd1760623a9ab222a8c8505fe0b4fdad6f853973b8a",
+      "sha256": "c1b224c775f09439a6b5e29ae52f732629bd64976c4bb48cf4e25f5b33be0cff",
       "source": "all",
       "bytes": 13685
     },
@@ -261,7 +261,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "c10cb2ffc31c6b874db13b03a60868c9e7f3c51373ccab9eb897d93e4514fba2",
+      "sha256": "6092c7c7de5aad50131bc5f87c30ff45ac9e922839c50cc83580b0d6ae15ba16",
       "source": "all",
       "bytes": 13433
     },
@@ -311,7 +311,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "4f6ef2b69c4bc9e87d31eced30fd7204083b137bff796550b7d989540d8c0d38",
+      "sha256": "4fc82f4f767ec0ad101ee187a0b1371e428af434a3ea76ea64bc4d70ec7cbfd0",
       "source": "all",
       "bytes": 13474
     },
@@ -321,7 +321,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "f62e09b70e158ef5f2fb93e17dbc8d1a4138b58ee65aa62a2e8fe7d147c6a85f",
+      "sha256": "ab5c0154cbad2065cb56a51f04683024a0d7f19dfa7b6848cbb252381fb31117",
       "source": "all",
       "bytes": 11879
     },
@@ -341,7 +341,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "d2fab9bf39a60dd45873e2117500bc3d496388064b8f7bf66ad0c79584216217",
+      "sha256": "12dc51c28ef048690cf0255a4e87002b86dd347b1ee07999c122f14b0208a8c3",
       "source": "all",
       "bytes": 12252
     },
@@ -361,7 +361,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "cc519c26c463b2c72da4b0947663605a535dfeee27d5814b24c9f5fab0e285d7",
+      "sha256": "6522e89476d5b4fcb70a6ac66e0722142737a02794ab1109cf94ee75ffeda6d4",
       "source": "all",
       "bytes": 13359
     },
@@ -401,7 +401,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "17d4bb9dc35ee4dda2992b6324bc0de600addc8e5c6f2e1141c51a4c129515c3",
+      "sha256": "93b09a94fa0d375e120cc5d70d7bc5af4d2c773397ee29e70abfe067c4f1567a",
       "source": "all",
       "bytes": 13625
     },
@@ -411,7 +411,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "5747473d3c8db83a6e01d27cac2b32e9a20656c0bbd2674195717cd3af935a07",
+      "sha256": "ed3801944b687830bc14798ff471d01facfbf01089497cf2f31f3b48a4a53c68",
       "source": "all",
       "bytes": 13410
     },
@@ -421,7 +421,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "9c2f771a5347bdae30cb98fc30626727e65ea9204bab21babf8b27246fb2f3c2",
+      "sha256": "0ce7363998d0841eb74ea423ea9fa61a304f0ee60e7b7a74046b0f8d0132bbec",
       "source": "all",
       "bytes": 11961
     },
@@ -451,7 +451,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0a05073eec55fc9e61b9ee2ecdc7a4d821fb2d536d35d1c2228ed81ffb07650d",
+      "sha256": "12e581b21210bc6e1c13d498dd5185301b42a71111383a1b6250d11174dedac8",
       "source": "all",
       "bytes": 13297
     },
@@ -461,7 +461,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "796d7b7925191eb66472d2d80f0c1b9c16b0c43ebee7c497c9c72088081b44af",
+      "sha256": "1d94432c09ed053bd2a9aab23a72c7a93747a8e5addb25b014b33b7286e016f3",
       "source": "all",
       "bytes": 12825
     },
@@ -471,7 +471,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "4827de03a80ffe48a8b65bc54da25d2bf5da88c567346b6b7e5c53aa27076c37",
+      "sha256": "a55802e619670e1c44bba789052e2604869bbb38ebaeb9724a5c148365f676cf",
       "source": "all",
       "bytes": 10845
     },
@@ -491,7 +491,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "e7cf11a225ef8ec100a0d9894722740f679bd3d9177653abe7b63194ea7070f7",
+      "sha256": "ab8aa937cf1b3f9dd935e291031f1eab6427cc763a8893c39e4809950eef2c72",
       "source": "all",
       "bytes": 11307
     },
@@ -511,7 +511,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "fb6c04bfad0ccc906a3ac33b6f5c3c40100f1d9abf5c11f7f42e19ec31283f15",
+      "sha256": "dd7292f60348868f3765e5b992ea42fcba2cc8b14bfa545bd0856ee7fd03a539",
       "source": "all",
       "bytes": 13103
     },
@@ -551,7 +551,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "ad369311d272b181f30ae8657ff21887a601399014b7943aa8271a0349a24ea7",
+      "sha256": "f6b7dc5ce5399e598dcc19bd5384ba1d8ecd9a52b086b21f827a2b0be0b0219f",
       "source": "all",
       "bytes": 14266
     },
@@ -561,7 +561,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7353853889aeb4b52ac9ba1bc8de51e054397b36a20eddb16ddce99687fedf60",
+      "sha256": "7ec72459a3b347c2976ea3b244b32ee1385fdc6aa4e622b52089be963520e379",
       "source": "all",
       "bytes": 14501
     },
@@ -591,7 +591,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "a08d0a5646f0b7873f3b95e9333edf617b188147a6fa1df8df75886762eb4206",
+      "sha256": "7f7aeebeb57395c43235347ee309a2b567bc1d60f5a2da4cfc264f6146f7e74b",
       "source": "all",
       "bytes": 11954
     },
@@ -651,7 +651,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "95fe2f13b4664e4590ae5fbf800dd1b77c7fab4df238370ad0d96032441360a3",
+      "sha256": "c5ea41ad6517934b8f62f236faf652e0966e21ea6e887af5a73ba6057fca6983",
       "source": "all",
       "bytes": 13916
     },
@@ -701,7 +701,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "70dba04aa172a2210e92a72865c98bc8fe7c28049fa4bd8e46254da6e8e04d97",
+      "sha256": "d0ae045f4070a54da8886091ef138e5a302029ca7a6db80c560dcf34f41cabe7",
       "source": "all",
       "bytes": 13898
     },
@@ -711,7 +711,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "03dd6c1d2a4f4b9d1c11e34cde7e761a3a0146beac5f96c80eb66952e9ed899f",
+      "sha256": "35247d237e5fd38c992304b9b271646c76304e3c5d8f4adc905d57921094d84b",
       "source": "all",
       "bytes": 13173
     },
@@ -761,7 +761,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "51eacf57257a5a489222f919555da358e49e129af03096056ce4775c03c02f6f",
+      "sha256": "1586de3005ed176b61e6eebb281816c468dfcfe34b6307f0370403a9c697b829",
       "source": "all",
       "bytes": 13423
     },
@@ -801,7 +801,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "12335eb4d70523986f416119f08952909e71ddcae322476ca19eff8a11ab6d10",
+      "sha256": "beeb6c08b47b45c8df0d25d5169ba76a04b6aa947e429a9cfa07fe9f6377b2e4",
       "source": "all",
       "bytes": 13816
     },
@@ -811,7 +811,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "80cbc6a06a19b102eefbb1de78ebbc2af80a23caa988f800d56772f82dd219f7",
+      "sha256": "69d6bb52bebf3f049b8afdb894527f608970d7cea74d6a85d9fdd4aae092b2f1",
       "source": "all",
       "bytes": 13122
     },
@@ -851,7 +851,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "cbe5c36bb7e695608b815243cd1071a53ca7ca65fdca0a558db4386270883311",
+      "sha256": "edaefe96b9a302440cf5c12d84859ef25b7decfaa24d6d02b68fdf13823e5f17",
       "source": "all",
       "bytes": 14665
     },
@@ -861,7 +861,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7189420ea1dfc6dfd37e093b36acd69b102dabe249b18b7aab5053801dc5650e",
+      "sha256": "5e9de66efdc78eacbba8e32c4bcaa6fe2e774618a71fb091a33e4906a053db48",
       "source": "all",
       "bytes": 13204
     },
@@ -911,7 +911,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "944c2e977c9c55f8ecff023d14683483aa2c12df131a685ec0e8b03b5ff4a040",
+      "sha256": "28a350a7ba61c35b231c439879e8c42e753e8c434ca4b839071a9b1d83107f73",
       "source": "all",
       "bytes": 12721
     },
@@ -921,7 +921,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "86cef8ceed37a1f3169e5620960971dbfcd827291b3d2bd7d5292a094fc09121",
+      "sha256": "29c5f40d7498e59eb81f881d6cb3023e880511762a60ca2f13b4ccd112b4cfed",
       "source": "all",
       "bytes": 10885
     },
@@ -991,7 +991,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "363d39a5fe1bbfab48db3237aee1cc7618aeccc69ea1d2a53cfc1ca7d27c6d7b",
+      "sha256": "f5d54677320b595fda89188ba11b26b17d5c7e7e0ead8dd359ae71ca85cc1bdb",
       "source": "all",
       "bytes": 13307
     },
@@ -1051,7 +1051,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "8032653e21db41cac4703a5b4d822f29ae6ebc19cbc738477835499a0b9a44e8",
+      "sha256": "c28474a726c9c0b158b25b56600711ee50df65ff287cf8dd5c5512a1fcfe5cfb",
       "source": "all",
       "bytes": 13351
     },
@@ -1061,7 +1061,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "21bf7d45806f66cf525a9a678f9df651212fd883ea0d7e70b5c53125b28ab553",
+      "sha256": "2a8c76be439fdfcc9b4f785f03a5d770df683377ec520d44de18d4cd2d9be8d6",
       "source": "all",
       "bytes": 12988
     },
@@ -1101,7 +1101,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "34a8a3f58e497e005666dbe586d6a7c9b28132bffe5696ce8d7e251ff270cd1f",
+      "sha256": "aae107b57446ab80f221d63a6966a259bbcddb36bb59340241ba2e0b06c369d0",
       "source": "all",
       "bytes": 13679
     },
@@ -1111,7 +1111,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "8ec33680ee4802c10a5ce64900987cba1b056b4b26ee175f8f662de90b0f8191",
+      "sha256": "eef370be591fdce692b1f3b6e1b9bea969e9ed8b4208b625661fc14c32ad96c4",
       "source": "all",
       "bytes": 13456
     },
@@ -1151,7 +1151,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "3ab09771f0668b3fd7d4fc2430fb1a2fe58b448ebfcadb82e7822350b3bb7925",
+      "sha256": "e73f5ebc8cc2ff28bbbd6451da0a47c11065e5f9584fdc16363198c8b2df22db",
       "source": "all",
       "bytes": 13999
     },
@@ -1161,7 +1161,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "b43289645510367c0f9d51c63d978b3e7781b8c8443e50920c94c130159d89f1",
+      "sha256": "20fa4b815d8350b2142988a2ebda43ab62434293af560299bac2377c9d215989",
       "source": "all",
       "bytes": 13314
     },
@@ -1171,7 +1171,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "158ce2be3a65368b0c5614e4a6e1bd449a23403c8cd39ae022667a996ef9d6d7",
+      "sha256": "4e94ac3c17079cd264d04809277e2e324dcae0985c38b609fd50a9f1b5e4107f",
       "source": "all",
       "bytes": 11899
     },
@@ -1211,7 +1211,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "598da6489211ccf54915fe0bbe21fa3e6a879c186c94a874e23d3ea72701177b",
+      "sha256": "41eec17282fad0468e510765615320649328b8b20143c82a305fbb05a68cc988",
       "source": "all",
       "bytes": 13073
     },
@@ -1271,7 +1271,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "8ce866abd15717f25f5ec8113c449ff7c3debbf4b7a898b17997dd65c91028f8",
+      "sha256": "832394c7f4e23aeee2a13a7265ed7eb36aea9830d2696d773bc77eaf7168ff30",
       "source": "all",
       "bytes": 12229
     },
@@ -1301,7 +1301,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "df2e5ee3d1af8eabfd6f2fd1e5e91f0ddc9169162e5c0823c2a9262e278511a1",
+      "sha256": "6939cb6a58621e5b030ad2ca85c5c6992a004f60024bf26ab4fe38991db2a1ff",
       "source": "all",
       "bytes": 13379
     },
@@ -1311,7 +1311,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "6e217ff619b9cd36f6280016b3959729dcfa64be4f2db5d55a9ccb5385f141bb",
+      "sha256": "32012150e399d6ffb0b11423ca61a05a5e3e7c9951359f80948fc867cb1663da",
       "source": "all",
       "bytes": 12491
     },
@@ -1351,7 +1351,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "e53b035bdf45750f02930cb856d834039c787d704b91b01d43ab87cfbc476447",
+      "sha256": "b9a9bce58235314f61ff6bdae35fb174321a35041dee15e784111b65cafa6b1d",
       "source": "all",
       "bytes": 13664
     },
@@ -1361,7 +1361,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "67d6a00905190f000dca8071c579323a190a8fc858ba6a286328a1d4b866a859",
+      "sha256": "7afdd270269b11d95b3790d526232c9a4522c9ff5dda7fb9693aebc2c8d4a667",
       "source": "all",
       "bytes": 13032
     },
@@ -1371,7 +1371,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "366a1d42f8e82c767e2efa9a64da877ae436d9477b1427019d54be08e81c22f3",
+      "sha256": "4e25641521d2fddce8bb2a02d144cbd1dc89ca62cb9adf4ca2389a3c71365e71",
       "source": "all",
       "bytes": 11878
     },
@@ -1391,7 +1391,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "83f06d28260f4e6e16d850e25cdb604f5b28c2091d676c7e4c880f4dfb21a9c4",
+      "sha256": "b50b8ef0f358d3f875e3ac3203c2f697426f806bb10af031b322c589d4636805",
       "source": "all",
       "bytes": 12627
     },
@@ -1421,7 +1421,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "975f3ff971f5353c2e1d696b9a3cb7be9129786b410568d35095f5ba235da34d",
+      "sha256": "fa72e19ba787d6ca36ac686c5e758043eda8a76d301abf6373c66a5c951d2d3d",
       "source": "all",
       "bytes": 12270
     },
@@ -1461,7 +1461,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "58628819b2fa49dbcb022e7f262223c2ce60f355ad3024e3f5effa71140b9df0",
+      "sha256": "f47666058dfa037499b1447536d33d2729f78b5919fad3dd9a2204e8168df913",
       "source": "all",
       "bytes": 13205
     },
@@ -1551,7 +1551,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0049acd3ef4bdc5162a2f2740b495e7dde140d47cf8f8014e5b418e9e1733c07",
+      "sha256": "d4bc3765404d9b3e2be148cad7b2736c0be5205ab19bc8aeaeca7a327d89efbd",
       "source": "all",
       "bytes": 14745
     },
@@ -1561,7 +1561,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "48199996b62357807874a71936b9cebcdb220e287f7ed60644f8abde0e6f7ce4",
+      "sha256": "7b4066916d06346b9b75af2f2448eadc27d42341b9e1ea56ccfa208bf905267a",
       "source": "all",
       "bytes": 14561
     },
@@ -1571,7 +1571,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "e5ca7376f3796e4823fdc2c22811552547e41643a2d95bd3bf451bd2f4765d76",
+      "sha256": "8f28deda24f6f084bb82315d2e090e8167ac890d3a4af12a6016be5d1832f404",
       "source": "all",
       "bytes": 13121
     },
@@ -1601,7 +1601,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "bea6e45937b5b2e6d39d358793cfe43581cc2de035d8ae292491dc8f512b4070",
+      "sha256": "c3b0f45f33fe1c15e0eb0bd57278bee52c671e5a0de2ed6f50916aa913d89916",
       "source": "all",
       "bytes": 13261
     },
@@ -1611,7 +1611,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "bfda9c708dbc264d9061cf26a06f4843fbbcf27d6a5aba210fcb00bf624cc192",
+      "sha256": "15b1a6f74a6504de2ff30421db9277c842fd7ea292b5059f7cd31372a5f7c95d",
       "source": "all",
       "bytes": 12940
     },
@@ -1621,7 +1621,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "0634f4bc92e89a89221a46997835000d12dcdc25450b9dcf77392d7f9dd9fa6d",
+      "sha256": "28ee05776c88fe17e066737dcb5fcc01d7e4313c3f4060c729d39ab71e58ea5f",
       "source": "all",
       "bytes": 11600
     },
@@ -1651,7 +1651,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "2eb77616cdfc299580a71102512479aa5097421d7132dbdb4c5fba17ff78ecb7",
+      "sha256": "ce5d90a54f6a55f92303381ca0d9e5a550ba1ba86290f4f883b076572c88033f",
       "source": "all",
       "bytes": 13873
     },
@@ -1671,7 +1671,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "ae883f31f61101f38d7cb53b7e0c34c63c7e9ff8c9582aa21d976003b11a09a1",
+      "sha256": "3b055f1756fc0e8b46d99f398fdb9a359ff51f3d5994794418bdb802c4a080b2",
       "source": "all",
       "bytes": 11630
     },
@@ -1711,7 +1711,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "22f8b9c14e82bc4f32e031976d6f2eea74fb11c2b39b795c699eee1478e7ac7b",
+      "sha256": "58a2756b071bfc09400ca4b23e6b644ec0aea40aa5a256a86af7a72c83650397",
       "source": "all",
       "bytes": 13101
     },
@@ -1751,7 +1751,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "8c90a9bcdc4390891b4e9b0693e07284c785fbf433f030a7e112749e964f13cb",
+      "sha256": "442f4ae138ab84d584428472b7422c5072b71d1f83617383f254702a4bd37072",
       "source": "all",
       "bytes": 13943
     },
@@ -1791,7 +1791,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "4f61f832d08107f134ff291766bffb68ad5fdffe3f04e775bb6ca68afd70858e",
+      "sha256": "095811a9ee00f1f91fe203c2de32b905b3366ac517ab9e32fc2ac6edc95cf711",
       "source": "all",
       "bytes": 11987
     },
@@ -1801,7 +1801,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "3129a9ffff31e7fcb7906d8d4ca035928260e546a5cf55827948fee627f766ef",
+      "sha256": "bd34b9cffb0785197d487ff0afdcbfb309a9826538b1e14d4be0daae5873fede",
       "source": "all",
       "bytes": 13661
     },
@@ -1851,7 +1851,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "86608a342e2b4d22c24613dacdc02773c530104facfcb8ab63cd8898ca1371a9",
+      "sha256": "bd4c0e0bc1818b6b7b4c53ae9ef6d25f71bf683046a91e5c3eb0a566ee252d54",
       "source": "all",
       "bytes": 12943
     },
@@ -1891,7 +1891,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "ad733a0dad9d931f3ea1324c0b3c6cdf1a5c037ac0d66abad7caf83383d614ad",
+      "sha256": "59b68acbf9d7b164304c716c17eb5bc492f0544d5a6aa36bd333c2fb20adef22",
       "source": "all",
       "bytes": 11521
     },
@@ -1911,7 +1911,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "5da541850ccc351c929f1c18d8548035fd0e71cfca37e36aa84604520b113aaa",
+      "sha256": "24d6f75ef797ef7271fbfa3b3c9cd536e5b316e3c5ba39591f25cab7ce31c8d0",
       "source": "all",
       "bytes": 13106
     },
@@ -1951,7 +1951,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "20af16106bf10f84a98ff063472a6a63e87caed64bf756adca06fe86a5ad18f8",
+      "sha256": "aa5c12ecc10050391d4c36d326bddf25f3936e3740ce24ca9ed67f2be2d843fe",
       "source": "all",
       "bytes": 14823
     },
@@ -1961,7 +1961,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "fde114a21980870fc706327eaaf528e6bd4c67e0fd0dad3fad4c76d848040c07",
+      "sha256": "ef138860213d73728832974e4999230c2a9ffdfa70eb7833cd1a3bb776f2d10f",
       "source": "all",
       "bytes": 14124
     },
@@ -2011,7 +2011,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "97554a1fcf562e3e619626dfcdbeab56193abf8496513f3a108b5e2abdc0769a",
+      "sha256": "c2a20324cfd044069ac8ba4241e4f7ec7d96e7d06a2442a2fd1f8ee5ef9483b2",
       "source": "all",
       "bytes": 12721
     },
@@ -2021,7 +2021,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "c613060e123bfedff1c87bb818a909f49bf56c49220209fd76bbcc61a6cd9db1",
+      "sha256": "35dbed46c1da10eef461512420072920ef4aa0a5296a15cd991072d251cd475e",
       "source": "all",
       "bytes": 11687
     },
@@ -2051,7 +2051,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f97b398242292d3bcbe9c79f801bee56266cf2caf7a737d75789a20ebcf8ca92",
+      "sha256": "6bf99a4fd89d267ea72afdbd566dc1fdfc7520ef1fc14878fa88dfd361a90049",
       "source": "all",
       "bytes": 13670
     },
@@ -2061,7 +2061,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "081c7c97559c82874e4c8e7b6068b1a05b8f9af2bd8ab72da74443ce8d8b586a",
+      "sha256": "a660292c971a6eb35e9a2cc8e9d0149278f8d88dac0926ec8bcfa916ed6c5876",
       "source": "all",
       "bytes": 12914
     },
@@ -2111,7 +2111,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0df90d709bdb2e0161d0fc0389b6ba761f3bbf3b77e6a3d8eceb85ff30581d9c",
+      "sha256": "5a6e97becf4884d2406af1e01dac314bda309271293f16f57eddda62ae7edcd8",
       "source": "all",
       "bytes": 13084
     },
@@ -2121,7 +2121,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "92eab3757e3a4e2ebade24760eff078a94f226bee3db2c3a65de7df841b81b49",
+      "sha256": "5a4f32ce155e41597df8dcc51ae301c77fa9ebe2eeba7c9ca300975cbe25c018",
       "source": "all",
       "bytes": 11783
     },
@@ -2151,7 +2151,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "69283a4a7cded31f092be74ad40ebf189355d2e0f5e6932cbb06d145bbe56f75",
+      "sha256": "953f73f77e35735163f534060f2d47bdc05c2af095fb3e489da730cfc34665b2",
       "source": "all",
       "bytes": 13665
     },
@@ -2161,7 +2161,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7af67e86946a6e5ec6a965247c6fb5f0de3544267642ec3bfd85200b722b695c",
+      "sha256": "940e0138ca5c046950383006b03b96f78bfbbac1849d2c01bcf50b5b1eb76f9e",
       "source": "all",
       "bytes": 12858
     },
@@ -2201,7 +2201,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "dda1e61dc46b5898d37aa33aac878778cd855be62b0f38cfaae2b303c544c196",
+      "sha256": "dd83432e3be9d738e3029e1e46cbc0eb876499110ec510a461e9b62ee5145dbe",
       "source": "all",
       "bytes": 13567
     },
@@ -2211,7 +2211,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0d353077bd9c5fbae2464f2b43d559bbeed1dd8d02e1b85a2c2b904d8e414c8b",
+      "sha256": "db02e14465dbb3924c39ed9e5bff7c19e3c148bc5c78af1372aa4c4c7db0ccc7",
       "source": "all",
       "bytes": 13011
     },
@@ -2221,7 +2221,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "3b258a79df870113ecda77acfba5cd8b03eb996233d17564c42fbee57a7405b2",
+      "sha256": "a581999378d18b74c0a2acfb87de3357eb38c373a4e7dfe1b4f11d347c4e4411",
       "source": "all",
       "bytes": 11914
     },
@@ -2241,7 +2241,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "5b48d51efff5fa36ceb1abea6545b90dd0c599dde41207a8d0c9d4e3c0959ba5",
+      "sha256": "c2eeb8f61cc3990e28a1fc8215681590b35e763e0ccde8ca47038ef5ee14d794",
       "source": "all",
       "bytes": 13299
     },
@@ -2251,7 +2251,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "dfd16f0489410559cc90937b1d608ff9480a2c31cdbaed97dc387d69e6e15464",
+      "sha256": "1e944a93c1f8d33a2be582582ff0922ca4c5b9dd367fe45ff2079ca1544d8a8f",
       "source": "all",
       "bytes": 15063
     },
@@ -2261,7 +2261,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0a440cfbd74e128960eccf144ef61368517038da1034d70150735e77a8684526",
+      "sha256": "1cc975c8c5cb71c6badeca847f670ecf9fff2443cb9847359f7751f269b63a44",
       "source": "all",
       "bytes": 14087
     },
@@ -2301,7 +2301,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "ae8b41f7ef8e64efec3207bb3edb7811ad4e50b12d21b6ecda26e555fa916daf",
+      "sha256": "d2d889e490135fe8a0610681951c5f2d61d45bb0ba3ef91e4fb432244a0ba800",
       "source": "all",
       "bytes": 13194
     },
@@ -2311,7 +2311,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "c07a9e6b3bab22b834485432ec604bd572f84de5903d1222e7f9944419e23618",
+      "sha256": "7c631f6538a73b5159edd154436f7953740d74f57ecab2446f1b1dec5ed72cb6",
       "source": "all",
       "bytes": 12401
     },
@@ -2321,7 +2321,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "67056edab0321da8be6cad235548b400461d1143d5a31bb3de464321169df70e",
+      "sha256": "28a9a0c2dee7a801cdf8a09bb92b8ac89133f14c67c7f48ee2a8fa76015258eb",
       "source": "all",
       "bytes": 10729
     },
@@ -2341,7 +2341,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "099f6bbc50814d6a7ab37c5d341543df51ec8e9079148e1081bd9480cbbef235",
+      "sha256": "f5f4e0c90f4b58b986ed7f36a3648e904524613072b618fed984a021947e944c",
       "source": "all",
       "bytes": 11351
     },
@@ -2351,7 +2351,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "67335bb616bf62017b5e52d87c39df399c5be952089d0ae0dc71378b468c02bd",
+      "sha256": "6af1eef63be181ced137e0310298940968546d4be32c2674f0cc0fc5f703c577",
       "source": "all",
       "bytes": 12903
     },
@@ -2401,7 +2401,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "7be3431e0e3cd3f14e9ea52b2422fbd729327f54cfb46af56bb49f5c5dc0a87e",
+      "sha256": "6f49a26475d042d064735483d02af06fa265fb416e378778397b57cd3ef1cdc2",
       "source": "all",
       "bytes": 13648
     },
@@ -2451,7 +2451,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "405d5034a76f2566438b96a399bba85967c7003b641c8d4178b3472a31cb0e1a",
+      "sha256": "f31293b99c51a7e9088870325c1101e0ecd39e9f87768358a96c055cb6bab2fe",
       "source": "all",
       "bytes": 14576
     },
@@ -2461,7 +2461,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "566aaf73e3304a9d14b009e6c30a7c17260b8aaefee726c18daa5dfe991ec0fb",
+      "sha256": "6cc2ffe6f2fd30c0bc648befbb7d71232256b4044cde1161728aa09ca2d789df",
       "source": "all",
       "bytes": 14344
     },
@@ -2501,7 +2501,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "e1559ce1d82069778b2a77c4f0e8d636fdad4691c66d1cbdc1346c44afec12bc",
+      "sha256": "f6492cee792108efa3c64e59468dc65cf5881b7d544edd4d0a0bacb09f93a2f2",
       "source": "all",
       "bytes": 13125
     },
@@ -2511,7 +2511,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "bab97597b5e05650edc6ec51a70bf63a4ea9f8eb02df447b5c6158ac67842e58",
+      "sha256": "b111a7e915599af75ea6dea220209cd784992fc14cf76738abe81bb28d800f86",
       "source": "all",
       "bytes": 12848
     },
@@ -2551,7 +2551,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "d8dce21c09e5196f179319882faae5c7d8702db9199f279ff510b0f2384f7b7e",
+      "sha256": "6f80ad3b6f86867554a655820be9ee8592e946a84c9196524a772f69735a2259",
       "source": "all",
       "bytes": 13680
     },
@@ -2561,7 +2561,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "21c3053889268b71e650c3b033f4c56dba2808c4374b0954cbfbc59d182a15e5",
+      "sha256": "87aa64aedbaf0b5542487649b9d698417a2448013bac8648769860c48f1936d3",
       "source": "all",
       "bytes": 13184
     },
@@ -2571,7 +2571,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "8f710079cb8160591c296165e37ceecd97ceb20d70c3b858a052b4c88b52c078",
+      "sha256": "73e6081cb498d9541f26cc3775f505736e4ca138964c7af156f0662cc540644d",
       "source": "all",
       "bytes": 11791
     },
@@ -2641,7 +2641,7 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "2f285f7998ea58baad9c02f34147ac1f6f2c892b0081ca4ef0977c6d29e9a52b",
+      "sha256": "6f1c1532074246ed159d9d762ad945a080229ff6abac88018c56d15e3f250dc5",
       "source": "all",
       "bytes": 12736
     },
@@ -2651,7 +2651,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "754fcece250945f34119e45ba76e597166a39616348d766d9fc1ed230fade4b0",
+      "sha256": "a3e714bbbe126d2b47b8226f2d165a80891ba1014fbee1647cd4ae3f8b6a39ea",
       "source": "all",
       "bytes": 14451
     },
@@ -2701,7 +2701,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6dd0b2050d5b5ae164b8a1c26245afffccf7274e5fa739d3cd565b9e51e02926",
+      "sha256": "babe7407b012b8e7b40b26ccc9d0c14d1cee13e4c7184464f9273012d37f7a9d",
       "source": "all",
       "bytes": 13418
     },
@@ -2751,7 +2751,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0905d0ccf4ce5e37470e802f1d7acce49ef91e0d820b41476dd0241d601a36d6",
+      "sha256": "87769aba6dd593e0387affc6ae72845b1ab6f404f0a88d5414dbf16ca1db4c4e",
       "source": "all",
       "bytes": 13353
     },
@@ -2761,7 +2761,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0706ef80435a5d3edb25677b4c6114f071207ddb957061b6c472282d712f2b4a",
+      "sha256": "0c87490f2518ac5cc1e9de118af11e7db02daf3c207d4aa1b7f0f43e2219c041",
       "source": "all",
       "bytes": 12930
     },
@@ -2811,7 +2811,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "39d5db77c991135659c25c7b4f3380f6776f822a22332e359dad550b815e0efb",
+      "sha256": "0374cf10ab9bc56dcc65b484c6d5094547235eddb4786739ebadc9e30f9034a0",
       "source": "all",
       "bytes": 12284
     },
@@ -2821,7 +2821,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "89c39f1c5a31e39d7573d0241366c081d9236899242963fe7391ebb8a78a1306",
+      "sha256": "f5c2b9423958802c3f7c1a814f3e94fe95d99c0f5a312a59cd2094c3ffce4597",
       "source": "all",
       "bytes": 10358
     },
@@ -2851,7 +2851,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "dcef8394b1ee3af674425b8768605a1a92fe3163c1d4171a734d1682b5163c3c",
+      "sha256": "700b82ad5125749cdd39ed73929109eb0f154002a75a65790a2fe2795dc12dca",
       "source": "all",
       "bytes": 12943
     },
@@ -2861,7 +2861,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "b62c487af91b9566d24fb7a7b77e3e660e5c5919aeeda48523ff12ee94aacbc7",
+      "sha256": "1f3e1bc072b2dc9e16d0364a037fb2e31af430897cc262356907289b063d1f31",
       "source": "all",
       "bytes": 12685
     },
@@ -2911,7 +2911,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "acb4c23b6289be5c8eb4b8c95033d09649ec09f01b64494ffd7acaa05c25d623",
+      "sha256": "b312258f25c34217935d34b38fbafd23e1ee5ce28f101b68440f501d90df6eb4",
       "source": "all",
       "bytes": 12908
     },
@@ -2931,7 +2931,7 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "9865f382185937ccc61225bda383ebcd51fb321a142c3ca575a88ba344df3a23",
+      "sha256": "e0b3fc12f6e556cf398951e98fce94f847a6590b072fb9bbeb18fbb1641207be",
       "source": "all",
       "bytes": 12100
     },
@@ -2951,7 +2951,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f4e7b8785dcebc14abe68d9e25c094b570b29330149f5b0230d6d9a6e0b460c1",
+      "sha256": "339facdfc053de2fbb64894b9777c40d6d84e7a978987ec7e1d1fcb5a952681e",
       "source": "all",
       "bytes": 14872
     },
@@ -2961,7 +2961,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "2620f9ec243cce31741397f57db1a17e10d0e90fb12754ea746f21669167fba4",
+      "sha256": "08ed55449c4fd0a0d1e997f351bff9168eb0a4be6a47b4c6df2bff5ccc489354",
       "source": "all",
       "bytes": 14269
     },
@@ -3001,7 +3001,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "a3530258e6b11c6fa8e7f31909053547151a655c573f2d7a8b8c656034f5bff7",
+      "sha256": "8da5a318d02777c2c6618380c74ef9056dee0beb9dc4fbd18464ba4b73698077",
       "source": "all",
       "bytes": 13047
     },
@@ -3101,7 +3101,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "3cc81dcaeb0ce1232a8e44973b4b21be0237c2c99f7d506e456029a3e5d87d2e",
+      "sha256": "0a7c189a68480e55a097ed185a7a5242e1be1a6f1fadaa57594576d5567307ec",
       "source": "all",
       "bytes": 13837
     },
@@ -3121,7 +3121,7 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "0e25a00b0cabc3e63ab58fe87a4c89ffed391c71f654fb4d72b2eb4fed4fcd23",
+      "sha256": "7df0ee8e5b174065614ef04d09ddedf4a32b34d2bd35c29d1a8fbd3b5bae1ef5",
       "source": "all",
       "bytes": 12174
     },
@@ -3151,7 +3151,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "04027cdd6b3f633e8e4d74f9d459c92a603dd83446adcbfb69440492532f8716",
+      "sha256": "fdaeff3268a5cde9f2b547bec71c5649d0ac5ab46d9fa0950b577f7122d8444e",
       "source": "all",
       "bytes": 14145
     },
@@ -3161,7 +3161,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "1e9cac986dc5ef9678bdea51dee6ef37b90866c982f149b255b94c1a4d388790",
+      "sha256": "03e6580172dbf1af8fc7d3cca520b3006ee34a691081250c5d8906d698eaf7af",
       "source": "all",
       "bytes": 13662
     },
@@ -3201,7 +3201,7 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f8011e46eb22d003f7dee0cdb92fcccb4f7123cf2febccf32c2bb4c40c3b025f",
+      "sha256": "d12b93286c87cd4c92ea9706fb6b0d343a54c158f46ebcf7a8d4de2fc4277760",
       "source": "all",
       "bytes": 13671
     },
@@ -3261,7 +3261,7 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "973fe473163a40c867609f3c04eba6ba13baf02b0401b3df40fae5981def8add",
+      "sha256": "5a2bf24c941b2f7de7dc12c67f36a0b0a6950d49df9d583b9af12b9d7d81896b",
       "source": "all",
       "bytes": 12666
     },
