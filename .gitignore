@@ -2,3 +2,43 @@ artifacts/
 card-combat-chromium-*.png
 dist/
 node_modules/
+
+# Art source/reference packs are kept in the repository but are not runtime assets.
+# The live game loads only selected icons from 08-equipment, 09-consumables and 10-materials.
+/art-inbox/**/*.zip
+/art-inbox/*.mp3
+/art-inbox/01-characters/
+/art-inbox/02-relics/
+/art-inbox/03-synergies/
+/art-inbox/04-skills/
+/art-inbox/05-backgrounds/
+/art-inbox/06-other/
+/art-inbox/07-unclassified/
+/art-inbox/11-monsters/
+/art-inbox/12-cards/
+/art-inbox/main-menu/
+/art-inbox/community/
+
+# Unreferenced artwork sources and design-review files stay in Git, not the preview.
+/*.png
+/*.md
+/package.json
+/package-lock.json
+/archive/
+/annotations/
+/design-reference/
+/art/source/
+
+# Locally imported title-screen references are not linked by the game.
+/art-inbox/Главный*.png
+
+# Phone-photo references dropped into the equipment inbox stay in Git, not the preview.
+/art-inbox/08-equipment/*.jpeg
+
+# The arena loads one dungeon backdrop (D01); the extra backdrop set stays on disk, not in the preview.
+/assets/backgrounds/dungeons/dungeon-set/
+
+# Test-only skill configs and unpacked reference sheets stay in Git, not the preview.
+/configs/skills/
+/art-inbox/08-equipment/towerbound_equipment_items/
+/art/assets/**/*.zip

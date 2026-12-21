@@ -357,5 +357,8 @@ html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-wrap.ne
 html body.rpg-open #tbRpg .tb-v2[data-screen="battle"].tb-v2 .new-battle-bottom.new-battle-bottom{height:248px!important;min-height:248px!important;max-height:248px!important}
 }
 
-/* Lower the floating bottom navigation by 10px. */
-html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:-25px!important}
+/* Keep the full navigation artwork and its tap targets inside the safe area. */
+html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav{bottom:env(safe-area-inset-bottom,0px)!important;height:clamp(110px,33.333vw,253px)!important}
+html body #tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)){padding-bottom:calc(clamp(110px,33.333vw,253px) + 14px + env(safe-area-inset-bottom,0px))!important}
+html body .tb-chat-orb{bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+html body .tb-lira-orb{bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}

@@ -23,4 +23,13 @@ assert.match(browser,/does not show a blocking battle tutorial/,'browser smoke v
 assert.match(browser,/persists the enemy queue while paused/,'browser smoke verifies queue persistence while paused');
 assert.match(browser,/remains paused without consuming the enemy queue/,'browser smoke verifies pause stability');
 assert.match(browser,/resume the exact pending enemy/,'browser smoke verifies enemy queue resume');
+assert.match(ui,/function currentEnergyLimit\(character\)[^\n]*energyCapacity/,'the energy HUD tracks temporary energy granted by cards');
+assert.match(ui,/function gainEnergy\(character,amount\)[^\n]*battle\.energyCapacity/,'energy gains survive deck validation and update the turn cap');
+assert.match(ui,/Math\.min\(currentEnergyLimit\(c\),Number\.isFinite\(Number\(c\.currentEnergy\)\)/,'deck normalization preserves temporary energy');
+assert.match(ui,/PERSISTED_BATTLE_FIELDS=\[[^\]]*"energyCapacity"/,'temporary energy capacity survives a saved battle');
+assert.match(ui,/if\(Number\(effects\.energy\)>0\)gainEnergy\(c,Number\(effects\.energy\)\)/,'card energy effects use the shared energy-gain path');
+assert.match(ui,/const lootHtml=loot\.slice\(0,8\)\.map\(item=>\{const details=.*itemDisplayName\(item\)/,'victory loot uses localized item names rather than internal IDs');
+assert.match(read('visual-review-fixes.css'),/bottom:env\(safe-area-inset-bottom,0px\)!important;height:clamp\(110px,33\.333vw,253px\)!important/,'the full bottom navigation stays within the safe area');
+assert.match(read('towerbound-chat.js'),/152px \+ env\(safe-area-inset-bottom\)/,'the chat shortcut stays clear of the bottom navigation');
+assert.match(read('lira-companion.js'),/152px \+ env\(safe-area-inset-bottom\)/,'Lira shortcut stays clear of the bottom navigation');
 console.log('Towerbound combat reliability checks passed.');

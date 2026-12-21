@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1487';
+const CACHE = 'towerbound-v1488';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './towerbound-motion.js?v=2',
@@ -21,7 +21,7 @@ const SHELL = [
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
   './art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg',
   './bottom-nav-art.css?v=2',
-  './visual-review-fixes.css?v=27',
+  './visual-review-fixes.css?v=28',
   './card-unlocks.js?v=1',
   './assets/cards/placeholder/assassin-attack.svg',
   './assets/cards/placeholder/assassin-defense.svg',
@@ -90,7 +90,7 @@ const SHELL = [
   './animations-v1.js?v=4',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=32',
+  './lira-companion.js?v=33',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -384,7 +384,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1451',
+  './rpg-rework-ui.js?v=1452',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
@@ -403,7 +403,7 @@ const SHELL = [
   './towerbound-guild.css?v=7',
   './towerbound-guild.js?v=23',
   './towerbound-chat.css?v=4',
-  './towerbound-chat.js?v=5',
+  './towerbound-chat.js?v=6',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
   './configs/balance/bundle.json?v=3',
