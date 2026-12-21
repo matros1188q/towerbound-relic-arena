@@ -37,7 +37,7 @@ assert.match(mapCss,/tb-ve-route-flow/,'available route paths have subtle animat
 assert.match(mapCss,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.tb-expedition-graph \.tb-atlas-road-core[\s\S]*?animation:none!important/,'map motion respects reduced-motion preference');
 assert.ok(html.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is versioned');
 assert.ok(sw.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is precached');
-assert.match(visualCss,/\.tb-expedition-graph:before[\\s\\S]*?\.tb-expedition-graph:after/,'map atmosphere is layered without changing map structure');
+assert.match(visualCss,/\.tb-expedition-graph:before[\s\S]*?\.tb-expedition-graph:after/,'map atmosphere is layered without changing map structure');
 assert.match(visualJs,/ResizeObserver/,'particle layer responds to arena size');
 assert.match(visualJs,/TowerboundAnim/,'cinematic feedback wraps combat animation hooks');
 console.log('TowerBound design-system and Visual Evolution checks passed.');
