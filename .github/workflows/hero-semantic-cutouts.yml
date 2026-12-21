@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "transformers==4.44.2" "pillow>=10,<12" "numpy<2"
-      - name: Segment all four hero illustrations
+      - name: Segment all seven playable hero illustrations
         run: python scripts/segment_hero_parts.py
       - name: Commit semantic layers and report
         run: |
@@ -37,6 +37,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No semantic cutout changes"
           else
-            git commit -m "Generate free semantic cutout layers for all four heroes"
+            git commit -m "Generate free semantic cutout layers for all seven playable heroes"
             git push
           fi
