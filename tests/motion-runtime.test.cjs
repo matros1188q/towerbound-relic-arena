@@ -17,6 +17,8 @@ assert.match(html,/towerbound-motion\.js\?v=2/,'the HTML cache-bust references t
 assert.match(sw,/towerbound-motion\.js\?v=2/,'the service worker precaches the fixed runtime');
 
 assert.match(combat,/function classAttack\(/,'combat runtime exposes per-class attack choreography');
+assert.match(combat,/ensure\(\);[\s\S]*?el\.classList\.remove\(cls\)/,'attack classes inject their keyframes before they are applied');
+assert.match(combat,/doc\.addEventListener\("DOMContentLoaded",ensure/,'idle animation keyframes initialize when the document is ready');
 assert.match(combat,/function victory\(/,'combat runtime exposes a victory animation');
 assert.match(combat,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
 assert.match(combat,/tbStatusAuraPulse/,'status auras have a dedicated animation independent of actor transforms');
@@ -26,8 +28,8 @@ const battleLayout=fs.readFileSync(path.join(root,'battle-layout-fit.css'),'utf8
 assert.doesNotMatch(battleLayout,/\.new-hero-stage-img\{[^}]*transform:none!important/,'hero image layout must not block transform keyframes');
 const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
-assert.match(html,/combat-animations\.js\?v=12/,'HTML loads the updated combat animation runtime');
+assert.match(html,/combat-animations\.js\?v=13/,'HTML loads the updated combat animation runtime');
 assert.match(html,/battle-layout-fit\.css\?v=2/,'HTML loads the transform-compatible battle layout');
 assert.match(sw,/towerbound-v\d+/,'service worker cache is bumped for the animation fix');
-assert.match(sw,/combat-animations\.js\?v=12/,'service worker precaches the updated combat animation runtime');
+assert.match(sw,/combat-animations\.js\?v=13/,'service worker precaches the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
