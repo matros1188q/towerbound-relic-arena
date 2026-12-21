@@ -37,32 +37,37 @@ jobs:
             echo "over=true" >> "$GITHUB_OUTPUT"
             echo "$output" | grep -A 30 'Publishable files' | grep -v '^    at ' | head -n 40 >> "$GITHUB_STEP_SUMMARY" || true
           fi
-      - name: Report the largest non-image entries
+      - name: Compress the art when the preview is over the size limit
+        if: always() && steps.budget.outputs.over == 'true'
         run: |
           set -euo pipefail
-          git ls-files -z | tr '\0' '\n' | grep -Ev '\.(png|jpe?g|webp|svg|gif)$' | while read -r file; do
-            [ -f "$file" ] && echo "$(wc -c < "$file") $file"
-          done | sort -rn | head -n 20
-      - name: Commit the published companion files
-        run: |
-          set -euo pipefail
+          output=$(node tests/publish-budget.test.cjs 2>&1 || true)
+          echo "$output"
+          if ! echo "$output" | grep -q 'Publishable size:'; then
+            echo "The preview fits the size budget; nothing to compress."
+            exit 0
+          fi
+          echo "Preview budget is exceeded; compressing art."
+          npm install --no-save --no-audit --no-fund sharp@0.33.5
+          node scripts/compress-assets.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- assets art art-inbox configs
+          git add -A -- assets art configs
           if git diff --cached --quiet; then
-            echo "Nothing to commit"
+            echo "Nothing to compress"
           else
-            git commit -m "Keep the published preview within its file budget"
+            git commit -m "Compress art under the preview size limit"
             for attempt in 1 2 3; do
               git pull --rebase --autostash origin HEAD:main || true
               if git push origin HEAD:main; then
-                echo "Pushed the preview cleanup on attempt $attempt"
+                echo "Pushed compressed art on attempt $attempt"
                 break
               fi
               if [ "$attempt" -eq 3 ]; then
-                echo "Could not push the preview cleanup after $attempt attempts"
+                echo "Could not push the compressed art after $attempt attempts"
                 exit 1
               fi
               sleep 5
             done
           fi
+          node tests/publish-budget.test.cjs

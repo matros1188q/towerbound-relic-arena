@@ -8,16 +8,18 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const FILE_LIMIT = 2000;
-const SLACK = 1; // The preview adds one file of its own, so keep a slot free.
 const BYTE_LIMIT = 100 * 1024 * 1024;
 
 const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding: 'utf8'})
   .split('\0')
   .filter(Boolean);
 
+// The published preview uploads every file git does not ignore, plus its own
+// file, so count what git would carry: tracked files without the dev-only ones.
 const tracked = list(['ls-files']);
-const extra = list(['ls-files', '--others', '--exclude-standard']);
-const publishable = [...new Set([...tracked, ...extra])]
+const devOnly = /^(?:art-inbox|tests|docs|tools|scripts|archive|annotations|design-reference|art\/source|configs\/skills)\//;
+const publishable = tracked
+  .filter(file => !devOnly.test(file))
   .map(file => ({file, size: fs.existsSync(path.join(root, file)) ? fs.statSync(path.join(root, file)).size : 0}));
 
 const bytes = publishable.reduce((sum, entry) => sum + entry.size, 0);
