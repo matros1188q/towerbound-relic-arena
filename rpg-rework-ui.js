@@ -4377,7 +4377,11 @@ root.addEventListener("change",event=>{
      if(repaired.encounterComplete){
       const API=window.TowerboundExpeditionMap,map=active.run.expeditionMap;
       if(API&&map)API.completeCurrentNode(map);
-      if(active.run.stage)active.run.stage.uiBattleSnapshot=null;
+      // A completed expedition encounter is not a completed tower floor.
+      // Clear the stale combat stage entirely so Continue cannot reopen an empty arena.
+      active.run.stage=null;
+      active.run.active=true;
+      battle=null;postBattleSummary=null;
       save();notify("Сохранённая схватка завершена · путь открыт");
      }else if(repaired.completed)notify("Сохранённый бой завершён · награды начислены, возвращаемся на карту");
      else resumedBattle=restoreSavedBattle(active);
