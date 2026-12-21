@@ -54,6 +54,15 @@ node_modules/
 # Phone-photo references dropped into the equipment inbox stay in Git, not the preview.
 /art-inbox/08-equipment/*.jpeg
 
+# The game loads the 80px class equipment pack; the larger reference sheets stay in Git.
+/art-inbox/08-equipment/01-weapons/
+/art-inbox/08-equipment/02-shields/
+/art-inbox/08-equipment/03-headwear/
+/art-inbox/08-equipment/04-armor-robes/
+/art-inbox/08-equipment/05-jewelry/
+/art-inbox/08-equipment/06-boots-cloaks-belts-gloves/
+/art-inbox/08-equipment/Towerbound_Equipment_*.zip
+
 # JPEG character references are catalogued in the manifests; the game loads the PNG cutouts.
 /assets/characters/enemies/*.jpeg
 /assets/characters/bosses/*.jpeg
