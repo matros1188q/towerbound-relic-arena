@@ -124,6 +124,25 @@
 #tbRpg .tb-attack-duelist{animation:tbAttackDuelist .44s cubic-bezier(.18,.8,.2,1)!important}
 #tbRpg .tb-attack-elemental{animation:tbAttackElemental .62s ease-out!important}
 #tbRpg .tb-attack-shaman{animation:tbAttackShaman .58s ease-out!important}
+/* Role-based enemy attacks and readable hero reactions. */
+@keyframes tbEnemyAttackTank{0%{transform:translate(0,0) scale(1)}22%{transform:translate(-5px,1px) scale(.96,1.04)}58%{transform:translate(-17px,5px) scale(1.09,.94)}78%{transform:translate(-4px,0) scale(1.02)}100%{transform:translate(0,0) scale(1)}}
+@keyframes tbEnemyAttackRanged{0%{transform:translate(0,0) rotate(0)}24%{transform:translate(4px,-2px) rotate(-2deg)}48%{transform:translate(-7px,0) rotate(2deg) scale(1.04)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes tbEnemyAttackCaster{0%{transform:translateY(0) scale(1);filter:brightness(1)}35%{transform:translateY(-7px) scale(1.035);filter:brightness(1.45)}62%{transform:translateY(1px) scale(1.07);filter:brightness(1.8)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes tbEnemyAttackPoison{0%{transform:translate(0,0) rotate(0)}28%{transform:translate(-4px,-2px) rotate(-4deg) scale(.97)}56%{transform:translate(-13px,3px) rotate(5deg) scale(1.08);filter:brightness(1.35) saturate(1.5)}100%{transform:translate(0,0) rotate(0);filter:none}}
+@keyframes tbEnemyAttackSaboteur{0%,100%{transform:translate(0,0) skew(0)}20%{transform:translate(3px,-3px) skew(-2deg)}42%{transform:translate(-11px,2px) skew(2deg) scale(1.05)}68%{transform:translate(-3px,0) skew(-1deg)}}
+@keyframes tbEnemyAttackBoss{0%{transform:translate(0,0) scale(1);filter:brightness(1)}22%{transform:translate(-7px,2px) scale(.94,1.04)}52%{transform:translate(-21px,5px) scale(1.12,.94);filter:brightness(1.65) saturate(1.35)}76%{transform:translate(-5px,0) scale(1.04)}100%{transform:translate(0,0) scale(1);filter:none}}
+@keyframes tbHeroHitReact{0%{transform:translateX(0) rotate(0);filter:brightness(1)}22%{transform:translateX(-8px) rotate(-1.5deg);filter:brightness(1.8) saturate(.7)}48%{transform:translateX(5px) rotate(1deg);filter:brightness(1.25)}100%{transform:translateX(0) rotate(0);filter:none}}
+@keyframes tbActorDeath{0%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}25%{opacity:1;transform:translateY(-4px) scale(1.04);filter:brightness(1.8) saturate(.7)}100%{opacity:0;transform:translateY(18px) scale(.82);filter:brightness(1.8) grayscale(.8)}}
+@keyframes tbHeroVictoryPose{0%{transform:translateY(0) scale(1)}28%{transform:translateY(-7px) scale(1.035)}58%{transform:translateY(-2px) scale(1.015)}100%{transform:translateY(0) scale(1)}}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-tank{animation:tbEnemyAttackTank .62s cubic-bezier(.16,.8,.25,1)!important}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-ranged{animation:tbEnemyAttackRanged .52s ease-out!important}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-healer,#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-caster{animation:tbEnemyAttackCaster .72s ease-out!important}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-poison{animation:tbEnemyAttackPoison .58s ease-out!important}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-saboteur{animation:tbEnemyAttackSaboteur .48s steps(2,end)!important}
+#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-boss{animation:tbEnemyAttackBoss .82s cubic-bezier(.15,.85,.25,1)!important}
+#tbRpg .new-hero-stage-img.tb-hero-hit-react{animation:tbHeroHitReact .42s ease-out!important}
+#tbRpg .new-enemy-img.tb-actor-death,#tbRpg .new-hero-stage-img.tb-actor-death{animation:tbActorDeath .68s ease-in forwards!important}
+#tbRpg .new-hero-stage-img.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s cubic-bezier(.16,.86,.22,1)!important}
 @keyframes tbStatusPoison{0%,100%{filter:drop-shadow(0 0 7px #48e66b66)}50%{filter:drop-shadow(0 0 18px #65ff80dd) saturate(1.45)}}
 @keyframes tbStatusBleed{0%,100%{filter:drop-shadow(0 0 6px #b51e3266)}50%{filter:drop-shadow(0 0 18px #ff334dcc) saturate(1.35)}}
 @keyframes tbStatusBurn{0%,100%{filter:drop-shadow(0 0 7px #ff7b2c77)}50%{filter:drop-shadow(0 0 20px #ffb13ddd) brightness(1.18)}}
@@ -273,21 +292,27 @@
   if(flight)setTimeout(()=>impact(toRect,type,critical,fast,weaponStyle),flight);else impact(toRect,type,critical,fast,weaponStyle);
  }
 
+ function actorArt(actor){if(!actor)return null;return actor.querySelector?.(".new-enemy-img")||actor.querySelector?.(".new-hero-stage-img")||(actor.classList?.contains("new-hero-stage-img")?actor:null);}
  function classAttack(actor,classId){
   if(reduced()||!actor)return;
-  const id=String(classId||"").toLowerCase();
-  const key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
-  if(!key)return;
-  const art=actor.querySelector?.(".new-enemy-img")||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):actor.querySelector?.(".new-hero-stage-img"));
-  if(!art)return;
-  const cls="tb-attack-"+key;art.classList.remove(cls);void art.offsetWidth;art.classList.add(cls);
-  setTimeout(()=>art.isConnected&&art.classList.remove(cls),760);
+  const id=String(classId||"").toLowerCase(),key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
+  if(!key)return;const art=actorArt(actor)||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);
+  if(art)classPlay(art,"tb-attack-"+key,760);
  }
+ function enemyAttack(actor,role,type){
+  if(reduced())return;const art=actorArt(actor);if(!art)return;
+  const raw=String(role||"").toLowerCase(),kind=String(type||"").toLowerCase();
+  const key=kind==="boss"||actor.classList?.contains("tb-boss-enemy")?"boss":(["tank","ranged","healer","poison","saboteur"].includes(raw)?raw:raw==="caster"?"caster":"ranged");
+  classPlay(art,"tb-enemy-attack-"+key,key==="boss"?900:760);
+ }
+ function heroHit(actor){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);classPlay(art,"tb-hero-hit-react",460);}
+ function death(actor){classPlay(actorArt(actor),"tb-actor-death",720);}
+ function heroVictory(){classPlay(doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300);}
  function victory(){
-  if(reduced())return;
+  if(reduced())return;heroVictory();
   const p={x:root.innerWidth/2,y:root.innerHeight*.34};
   burst(p,{c:["#fff0b0","#e8c879","#fff","#ffb65c"],gravity:-22},28,Math.min(150,root.innerWidth*.32),1050,7);
   spawn("fx-ring",p.x,p.y,72,72,[{transform:"scale(.35) rotate(-25deg)",opacity:0},{transform:"scale(1.15) rotate(25deg)",opacity:1,offset:.35},{transform:"scale(2.2) rotate(65deg)",opacity:0}],850,{border:"2px solid #f6d88e",boxShadow:"0 0 30px #f6d88e"});
  }
- root.TowerboundAnim=Object.freeze({classAttack,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,heroHit,death,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);
