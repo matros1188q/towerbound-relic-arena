@@ -53,6 +53,7 @@ jobs:
         with:
           persist-credentials: true
       - name: Extract equipment item archive into a separate repository folder
+        if: hashFiles('art-inbox/08-equipment/towerbound_equipment_items.zip') != ''
         run: |
           set -euo pipefail
           DEST="art-inbox/08-equipment/towerbound_equipment_items"
@@ -69,6 +70,7 @@ jobs:
       - name: Extract arena UI asset pack for Pages deploy
         run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Extract first-sheet UI assets for Pages deploy
+        if: hashFiles('art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip') != ''
         run: |
           mkdir -p assets/ui/equipment-sheet
           unzip -q -o art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip -d assets/ui/equipment-sheet
