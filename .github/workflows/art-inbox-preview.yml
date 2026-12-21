@@ -11,6 +11,7 @@ permissions:
   contents: write
 jobs:
   preview:
+    if: hashFiles('art-inbox/01-characters/*.png', 'art-inbox/01-characters/*.jpg', 'art-inbox/01-characters/*.jpeg', 'art-inbox/01-characters/*.webp') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
