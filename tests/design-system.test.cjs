@@ -11,7 +11,7 @@ assert.match(css,/\.tb-profile-hub-card[\s\S]*?box-shadow/,'shared component sur
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,'reduced motion is respected');
 assert.match(html,/towerbound-design-system\.css\?v=1/,'design system is loaded after legacy screen layers');
 assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached');
-assert.match(sw,/towerbound-v1460/,'service worker cache is bumped');
+assert.match(sw,/towerbound-v1463/,'service worker cache is bumped');
 const visualCss=fs.readFileSync(path.join(root,'towerbound-visual-evolution.css'),'utf8');
 const visualJs=fs.readFileSync(path.join(root,'towerbound-visual-evolution.js'),'utf8');
 assert.ok(html.includes('towerbound-visual-evolution.css?v=5'),'visual evolution CSS is loaded');
@@ -24,6 +24,12 @@ assert.match(visualCss,/tb-ve-map-mist/,'expedition map has layered drifting atm
 assert.match(visualCss,/tb-ve-event-beacon/,'special floor event has a cinematic beacon treatment');
 assert.match(visualCss,/tb-ve-event-modal-in/,'map event choices use a cinematic entrance');
 assert.match(visualCss,/tb-map-event-art-glint/,'event artwork has a restrained ambient glint');
+const mapCss=fs.readFileSync(path.join(root,'towerbound-reference-map-assets.css'),'utf8');
+assert.match(mapCss,/tb-ve-node-current/,'current expedition node has a distinct pulse halo');
+assert.match(mapCss,/tb-ve-route-flow/,'available route paths have subtle animated energy');
+assert.match(mapCss,/prefers-reduced-motion:reduce[\\s\\S]*?tb-expedition-graph \\.tb-atlas-road-core/,'map motion respects reduced-motion preference');
+assert.ok(html.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is versioned');
+assert.ok(sw.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is precached');
 assert.match(visualCss,/\.tb-expedition-graph:before[\\s\\S]*?\.tb-expedition-graph:after/,'map atmosphere is layered without changing map structure');
 assert.match(visualJs,/ResizeObserver/,'particle layer responds to arena size');
 assert.match(visualJs,/TowerboundAnim/,'cinematic feedback wraps combat animation hooks');

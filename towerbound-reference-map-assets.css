@@ -469,3 +469,40 @@ html body.tb-expedition-map-open{overflow:hidden!important;height:100%!important
  .tb-expedition-floor-badge{width:51px!important}
  .tb-expedition-footer{flex-basis:39px!important;height:39px!important;min-height:39px!important}
 }
+
+/* Atlas node readability and route energy pass. */
+.tb-expedition-graph .tb-expedition-node{isolation:isolate!important}
+.tb-expedition-graph .tb-expedition-node:before{
+  content:"";position:absolute;z-index:-1;left:12%;right:12%;top:12%;bottom:12%;
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(242,205,137,.32),rgba(213,161,91,.12) 42%,transparent 72%);
+  filter:blur(5px);transform:scale(.82);
+}
+.tb-expedition-graph .tb-expedition-node.is-available:before{
+  opacity:.72;animation:tb-ve-node-breathe 3.8s ease-in-out infinite;
+}
+.tb-expedition-graph .tb-expedition-node.is-current:before{
+  opacity:1;background:radial-gradient(circle,rgba(112,238,211,.42),rgba(79,192,171,.17) 45%,transparent 72%);
+  animation:tb-ve-node-current 2.2s ease-in-out infinite;
+}
+.tb-expedition-graph .tb-expedition-node.is-boss:before{
+  opacity:.9;background:radial-gradient(circle,rgba(255,112,91,.38),rgba(172,51,48,.15) 48%,transparent 74%);
+}
+.tb-expedition-graph .tb-atlas-road.is-route-swift,
+.tb-expedition-graph .tb-atlas-road-core.is-route-swift,
+.tb-expedition-graph .tb-atlas-road.is-route-standard,
+.tb-expedition-graph .tb-atlas-road-core.is-route-standard,
+.tb-expedition-graph .tb-atlas-road.is-route-danger,
+.tb-expedition-graph .tb-atlas-road-core.is-route-danger{
+  animation:tb-ve-route-flow 12s linear infinite;
+}
+.tb-expedition-graph .tb-atlas-road.is-locked,
+.tb-expedition-graph .tb-atlas-road-core.is-locked{animation:none!important}
+@keyframes tb-ve-node-breathe{0%,100%{transform:scale(.82);opacity:.42}50%{transform:scale(1.12);opacity:.86}}
+@keyframes tb-ve-node-current{0%,100%{transform:scale(.86);opacity:.65}50%{transform:scale(1.18);opacity:1}}
+@keyframes tb-ve-route-flow{to{stroke-dashoffset:-96}}
+@media(prefers-reduced-motion:reduce){
+ .tb-expedition-graph .tb-expedition-node:before,
+ .tb-expedition-graph .tb-atlas-road,
+ .tb-expedition-graph .tb-atlas-road-core{animation:none!important}
+}
