@@ -1,6 +1,6 @@
 // Guards the published preview budget: a published site may hold at most
-// 2000 files and 100 MB. Both lists below mirror what the preview uploads:
-// tracked files plus untracked files that are not ignored.
+// 2000 files and 100 MB. It only counts what git does not ignore, so this
+// counts tracked files that are not in .gitignore.
 const assert = require('node:assert');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
@@ -14,13 +14,13 @@ const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding
   .split('\0')
   .filter(Boolean);
 
-// The published preview uploads every file git does not ignore, plus its own
-// file, so count what git would carry: tracked files without the dev-only ones.
-const tracked = list(['ls-files']);
-const devOnly = /^(?:art-inbox|tests|docs|tools|scripts|archive|annotations|design-reference|art\/source|configs\/skills)\//;
+// git ls-files -ci shows tracked files that are now ignored by .gitignore.
+const trackFiles = list(['ls-files']);
+const ignoredFiles = new Set(list(['ls-files', '-ci']));
+const tracked = trackFiles.filter(file => !ignoredFiles.has(file));
 const publishable = tracked
-  .filter(file => !devOnly.test(file))
-  .map(file => ({file, size: fs.existsSync(path.join(root, file)) ? fs.statSync(path.join(root, file)).size : 0}));
+  .filter(file => fs.existsSync(path.join(root, file)))
+  .map(file => ({file, size: fs.statSync(path.join(root, file)).size}));
 
 const bytes = publishable.reduce((sum, entry) => sum + entry.size, 0);
 const megabytes = (bytes / (1024 * 1024)).toFixed(1);

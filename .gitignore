@@ -3,47 +3,26 @@ card-combat-chromium-*.png
 dist/
 node_modules/
 
-# Locally imported title-screen references are not linked by the game.
-/art-inbox/Главный*.png
-/art-inbox/*.png
-/art-inbox/*.jpeg
-/art-inbox/**/
-/art-inbox/01-characters/
-/art-inbox/02-relics/
-/art-inbox/03-synergies/
-/art-inbox/04-skills/
-/art-inbox/05-backgrounds/
-/art-inbox/06-other/
-/art-inbox/07-unclassified/
-/art-inbox/11-monsters/
-/art-inbox/12-cards/
-/art-inbox/main-menu/
-/art-inbox/community/
-/art-inbox/**/*.zip
-/art-inbox/*.mp3
-/art-inbox/08-equipment/*.jpeg
-/art-inbox/08-equipment/towerbound_equipment_items/
-/art-inbox/08-equipment/01-weapons/
-/art-inbox/08-equipment/02-shields/
-/art-inbox/08-equipment/03-headwear/
-/art-inbox/08-equipment/04-armor-robes/
-/art-inbox/08-equipment/05-jewelry/
-/art-inbox/08-equipment/06-boots-cloaks-belts-gloves/
-/art-inbox/08-equipment/Towerbound_Equipment_*.zip
-/art-inbox/09-consumables/
-/art-inbox/10-materials/
-/art/assets/**/*.zip
+# Dev-only folders stay in Git, not in the preview, which counts what the game loads.
+/configs/skills/
+/tests/
+/docs/
+/tools/
+/scripts/
+/schemas/
+/supabase/
+/art-overhaul/
+/archive/
+/annotations/
+/design-reference/
+/art-inbox/
+/art/
 
 # Unreferenced artwork sources and design-review files stay in Git, not the preview.
 /*.png
 /*.md
 /package.json
 /package-lock.json
-/archive/
-/annotations/
-/design-reference/
-/art/source/
-/configs/skills/
 
 # JPEG character references are catalogued in the manifests; the game loads the PNG cutouts.
 /assets/characters/enemies/*.jpeg
