@@ -226,6 +226,10 @@
  // CSS-class animation on a live element (re-triggerable).
  function classPlay(el,cls,ms){
   if(!el||reduced())return;
+  // Make sure the animation stylesheet exists before applying the class. The old
+  // lazy-only path could leave idle/attack classes with no keyframes until another
+  // effect happened to create the shared VFX layer.
+  ensure();
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
   try{el.dispatchEvent(new CustomEvent("tb:combat-animation",{detail:{className:cls,duration:ms||400}}));}catch(_){}
   setTimeout(()=>el&&el.classList.remove(cls),ms||400);
@@ -329,5 +333,9 @@
   burst(p,{c:["#fff0b0","#e8c879","#fff","#ffb65c"],gravity:-22},28,Math.min(150,root.innerWidth*.32),1050,7);
   spawn("fx-ring",p.x,p.y,72,72,[{transform:"scale(.35) rotate(-25deg)",opacity:0},{transform:"scale(1.15) rotate(25deg)",opacity:1,offset:.35},{transform:"scale(2.2) rotate(65deg)",opacity:0}],850,{border:"2px solid #f6d88e",boxShadow:"0 0 30px #f6d88e"});
  }
+ // Inject idle/attack keyframes as soon as the document body is ready, not only after
+ // the first projectile or floating effect. This makes hero/enemy idle motion visible
+ // immediately when the arena opens.
+ if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",ensure,{once:true});else ensure();
  root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,heroHit,death,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);
