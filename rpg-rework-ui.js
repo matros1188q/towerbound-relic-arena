@@ -820,6 +820,14 @@ function beginExpeditionBattle(plan){
    try{
     const current=live();if(!current||current.id!==c.id)return;
     clearPendingTurnTimer();
+    // Event-combat nodes are launched from a modal stacked above the expedition map.
+    // Close both layers before painting the battle; otherwise the map can remain above
+    // the arena on mobile Safari until a refresh makes the battle visible.
+    document.querySelector(".tb-map-event-overlay")?.remove();
+    document.querySelector(".tb-expedition-overlay")?.remove();
+    document.body.classList.remove("tb-expedition-map-open");
+    const globalNav=document.getElementById("tbGlobalBottomNav");
+    if(globalNav)globalNav.style.display="";
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
     resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(5);loadBattleEnemy();rollBattleObjective(current,plan,null);screen="battle";save();render();
