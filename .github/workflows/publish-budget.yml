@@ -23,6 +23,19 @@ jobs:
           node-version: 22
       - name: Measure the published preview budget
         run: node tests/publish-budget.test.cjs
+      - name: Trim the published file list under the limit
+        run: |
+          set -euo pipefail
+          count=$(git ls-files -z | tr -cd '\0' | wc -c)
+          echo "Tracked files: $count"
+          if [ "$count" -le 2000 ]; then exit 0; fi
+          echo "Too many tracked files for the preview; listing the heaviest non-runtime ones"
+          git ls-files -z | tr '\0' '\n' | while read -r file; do
+            case "$file" in
+              *.png|*.jpg|*.jpeg|*.webp|*.svg|*.gif) ;;
+              *) [ -f "$file" ] && echo "$(wc -c < "$file") $file" ;;
+            esac
+          done | sort -rn | head -n 20
       - name: Commit compressed art when the preview is still too big
         run: |
           set -euo pipefail
