@@ -23,8 +23,9 @@ jobs:
           node-version: 22
       - name: Count the files the preview will upload
         run: |
+          set -euo pipefail
           echo "Tracked files: $(git ls-files | wc -l)"
-          echo "Tracked bytes: $(git ls-files | xargs -d '\n' -I{} wc -c '{}' 2>/dev/null | tail -n 1 | awk '{print $1}')"
+          git ls-files -z | xargs -0 wc -c 2>/dev/null | tail -n 1 | awk '{print "Tracked bytes: "$1}'
       - name: Measure the published preview budget
         id: budget
         run: |
