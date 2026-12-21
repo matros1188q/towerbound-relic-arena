@@ -756,7 +756,7 @@
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];
    stage.potionUsedTargets=Array.isArray(stage.potionUsedTargets)?stage.potionUsedTargets:[];
    const snapshot=stage.uiBattleSnapshot&&Array.isArray(stage.uiBattleSnapshot.enemies)?stage.uiBattleSnapshot:null;
-   const deadIndexes=snapshot?snapshot.enemies.filter(enemy=>enemy&&Number.isInteger(enemy.index)&&(enemy.alive===false||enemy.dead===true||Number(enemy.hp)<=0)).map(enemy=>enemy.index).sort((a,b)=>a-b):[];
+   const deadIndexes=snapshot?snapshot.enemies.map((enemy,position)=>({enemy,index:Number.isInteger(enemy?.index)?enemy.index:position})).filter(({enemy,index})=>enemy&&index>=0&&index<stage.mobs.length&&(enemy.alive===false||enemy.dead===true||Number(enemy.hp)<=0)).map(({index})=>index).filter((index,position,all)=>all.indexOf(index)===position).sort((a,b)=>a-b):[];
    const processed=[];
    for(const index of deadIndexes){
     if(index<0||index>=stage.mobs.length||stage.killedIndices.includes(index))continue;
