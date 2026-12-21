@@ -11,7 +11,7 @@ assert.match(css,/\.tb-profile-hub-card[\s\S]*?box-shadow/,'shared component sur
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,'reduced motion is respected');
 assert.match(html,/towerbound-design-system\.css\?v=1/,'design system is loaded after legacy screen layers');
 assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached');
-assert.match(sw,/const CACHE = 'towerbound-v\\d+';/,'service worker uses a single versioned app-shell cache');
+assert.match(sw,/const CACHE = 'towerbound-v\d+';/,'service worker uses a single versioned app-shell cache');
 const visualCss=fs.readFileSync(path.join(root,'towerbound-visual-evolution.css'),'utf8');
 const visualJs=fs.readFileSync(path.join(root,'towerbound-visual-evolution.js'),'utf8');
 assert.ok(html.includes('towerbound-visual-evolution.css?v=5'),'visual evolution CSS is loaded');
