@@ -349,7 +349,7 @@ function init(){
  ensureOrb();
  new MutationObserver(()=>{ensureOrb();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen','class']});
  setInterval(()=>{ensureOrb();},1500);
- window.TowerboundChat={open:openChat,close:closeChat};
+ window.TowerboundChat={open:openChat,close:closeChat,unread:()=>(state.threads||[]).reduce((t,x)=>t+(Number(x.unread)||0),0)};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
