@@ -55,3 +55,8 @@
 .tbx-lite .tbx-rays,.tbx-lite #tbxSplash i{animation:none}
 .tbx-lite .tb-home-brand,.tbx-lite [class*="spark"]{animation-duration:0s!important}
 @media(prefers-reduced-motion:reduce){#tbxSplash,.tbx-spark,.tbx-coin,.tbx-deathring,.tbx-flash{display:none!important}.tbx-chest *,.tbx-victory *,.tbx-enter,.tbx-reveal,.tb-item-detail-overlay>*,.tb-card-inspect-modal>*,.tb-deck-viewer-modal>*,.tb-map-event-modal,.tb-lira-pop .tb-lira-panel,.tb-name-letters i.new{animation:none!important}}
+
+/* hand: press lift (uses independent translate/scale so fan transforms stay intact) */
+#cardHand [data-card-play]{transition:translate .16s ease,scale .16s ease,filter .16s ease}
+#cardHand [data-card-play]:active,#cardHand [data-card-play].is-dragging{translate:0 -16px;scale:1.07;filter:drop-shadow(0 12px 10px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(255,214,120,.45));z-index:20}
+@media(prefers-reduced-motion:reduce){#cardHand [data-card-play]{transition:none}}

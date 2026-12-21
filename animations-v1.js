@@ -55,8 +55,13 @@ function reveal(){const nodes=$$('.tb-expedition-node');if(nodes.length&&nodes[0
 let lastTyped='';
 function typing(){if(reduce)return;const rows=$$('.tb-lira-conversation .tb-lira-message.is-lira .tb-lira-bubble');const el=rows[rows.length-1];if(!el||el.dataset.tbxTyped)return;const full=el.textContent;if(!full||full===lastTyped||full.length>420)return;lastTyped=full;el.dataset.tbxTyped='1';
  let i=0;el.textContent='';const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}i+=2;el.textContent=full.slice(0,i);const box=el.closest('.tb-lira-conversation');if(box)box.scrollTop=box.scrollHeight;if(i>=full.length){clearInterval(iv);el.textContent=full}},22)}
+/* ---- 1. Hand: deal-in + press lift ---- */
+let handN=0;
+function hand(){if(reduce)return;const h=$('#cardHand');if(!h){handN=0;return}const cards=[...h.querySelectorAll('[data-card-play]')];const n=cards.length;
+ if(n&&(handN===0||n>handN)){const from=handN===0?0:handN;cards.slice(from).forEach((c,i)=>{if(c.dataset.tbxDeal)return;c.dataset.tbxDeal='1';c.animate([{translate:'0 70px',opacity:0,scale:'.8'},{translate:'0 -10px',opacity:1,scale:'1.04',offset:.7},{translate:'0 0',opacity:1,scale:'1'}],{duration:420,delay:i*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})})}
+ handN=n}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
