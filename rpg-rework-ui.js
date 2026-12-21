@@ -4297,6 +4297,26 @@ root.addEventListener("change",event=>{
  function restoreSavedBattle(character){
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(!stage||!snapshot||!Array.isArray(snapshot.enemies)||!snapshot.enemies.length)return false;
+  // A non-empty saved enemy list can still represent an already-finished expedition
+  // encounter. Restoring it would create an arena with no target and a stuck end-turn UI.
+  if(stage.expedition&&snapshot.enemies.length&&!snapshot.enemies.some(enemy=>enemy&&enemy.alive!==false&&enemy.dead!==true&&Number(enemy.hp)>0)){
+   try{
+    const repaired=engine.sanitizeActiveStage(character.id);
+    if(!repaired.encounterComplete&&character.run.stage&&Array.isArray(character.run.stage.mobs)){
+     const currentStage=character.run.stage;
+     const remaining=currentStage.mobs.map((_,index)=>index).filter(index=>!(currentStage.killedIndices||[]).includes(index));
+     if(remaining.length===1)engine.finishEnemy(character.id,{targetIndex:remaining[0],speed2:!!character.run.speed2});
+    }
+   }catch(recoveryError){console.warn("[Towerbound] completed expedition snapshot reconciliation failed",recoveryError);}
+   const API=window.TowerboundExpeditionMap,map=character.run.expeditionMap;
+   if(API&&map)API.completeCurrentNode(map);
+   character.run.stage=null;
+   character.run.active=true;
+   battle=null;postBattleSummary=null;
+   save();
+   notify("Завершённая схватка восстановлена · путь открыт");
+   return false;
+  }
   const card=snapshot.cardState||{},combat=snapshot.combatState||{};
   const map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
   const legacyGuildRaid=snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||"")))||
