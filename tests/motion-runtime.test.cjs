@@ -27,5 +27,5 @@ assert.match(combat,/\.tb-status-weak \.new-enemy-img/,'enemy weak status is ani
 assert.match(combat,/\.tb-status-vulnerable \.new-enemy-img/,'enemy vulnerable status is animated');
 const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
-assert.match(html,/combat-animations\.js\?v=10/,'HTML loads the updated combat animation runtime');
+assert.match(html,/combat-animations\\.js\\?v=11/,'HTML loads the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
