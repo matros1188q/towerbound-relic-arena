@@ -265,7 +265,7 @@ async function journey(type,name,viewport,url){
    });
    assert.equal(mapLayout.toolbarBeforeGrid,true,name+' places the current Tower hero before map quick actions');
    assert.equal(mapLayout.navButtons,6,name+' exposes the six primary bottom navigation tabs');
-   assert.equal(mapLayout.navPointer,'auto',name+' keeps bottom navigation clickable');
+   assert.equal(mapLayout.navPointer,'none',name+' prevents bottom navigation taps from leaking through the full-screen expedition map');
    await openTowerMap(page);
    await page.waitForSelector('.tb-tower-map-overlay');
    assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
