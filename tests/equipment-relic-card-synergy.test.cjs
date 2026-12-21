@@ -185,7 +185,7 @@ assert.deepEqual(bossHero.run.snapshot.relics, bossHero.relics, 'the latest chec
 const ui = fs.readFileSync(path.join(__dirname, '../rpg-rework-ui.js'), 'utf8');
 const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
 const engineSource = fs.readFileSync(path.join(__dirname, '../rpg-rework-v2.js'), 'utf8');
-assert.ok(ui.includes('const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/unpacked-classified/"'),'The UI resolves equipment icons from the classified PNG pack');
+assert.ok(ui.includes('const EQUIPMENT_ART_ROOT="./assets/equipment-art/"'),'The UI resolves equipment icons from the classified PNG pack');
 assert.match(ui, /const EQUIPMENT_ART_CLASS_FILES=Object\.freeze/);
 assert.match(ui, /const EQUIPMENT_ART_RARITY=Object\.freeze/);
 assert.match(ui, /function equipmentArtPath\(item,slot\)/);

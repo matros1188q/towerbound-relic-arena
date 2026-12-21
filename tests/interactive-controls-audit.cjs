@@ -32,7 +32,7 @@ for(const id of shopArtIds){
  assert.ok(shopArt.includes('"'+id+'":ITEM_ART_BY_ID.'+id),'shop product uses its semantic art mapping: '+id);
  const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
  assert.ok(match,'shop product has a packaged source illustration: '+id);
- assert.ok(fs.existsSync(path.join(root,'art-inbox',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+ assert.ok(fs.existsSync(path.join(root,'assets/item-art',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
 }
 assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');

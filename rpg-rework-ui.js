@@ -95,7 +95,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
   eye:"image%2017.jpeg",feather:"image%2018.jpeg",ring:"image%2019.jpeg",crown:"image%2020.jpeg",
   cup:"image%2021.jpeg",hammer:"image%2022.jpeg"
  });
- const NEW_ITEM_ART_ROOT="./art-inbox/";
+ const NEW_ITEM_ART_ROOT="./assets/item-art/";
  const ITEM_ART_BY_ID=Object.freeze({
   xp_10:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_08_stimulant.png",
   xp_20:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_09_elixir.png",
@@ -330,7 +330,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
   if(slot==="accessory")return relicArtFiles.accessory;
   return relicArtFiles.potionStack;
  }
- const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/unpacked-classified/";
+ const EQUIPMENT_ART_ROOT="./assets/equipment-art/";
  const EQUIPMENT_ART_RARITY=Object.freeze({
   "обычная":"common","обычный":"common","common":"common",
   "редкая":"rare","редкий":"rare","rare":"rare",

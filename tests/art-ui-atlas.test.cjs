@@ -48,7 +48,7 @@ assert.ok(Number.isInteger(cacheVersion)&&cacheVersion>=1095,'PWA cache key was 
 assert.ok(css.includes('tb-create-path-card')&&css.includes('tb-map-node'),'Primary UI atlas integration hooks missing');
 assert.ok(css.includes('.tb-expedition-overlay .tb-expedition-book')&&css.includes('.tb-expedition-overlay .tb-expedition-node'),'Body-mounted expedition overlay must receive its atlas panel and node art');
 for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment mapping missing: '+file);
-assert.ok(runtime.includes('const EQUIPMENT_ART_ROOT="./art-inbox/08-equipment/unpacked-classified/"'),'Class and rarity equipment PNG pack is active');
+assert.ok(runtime.includes('const EQUIPMENT_ART_ROOT="./assets/equipment-art/"'),'Class and rarity equipment PNG pack is active');
 assert.ok(runtime.includes('const EQUIPMENT_ART_CLASS_FILES=Object.freeze'),'Equipment art availability is class-specific');
 assert.ok(runtime.includes('const EQUIPMENT_ART_RARITY=Object.freeze'),'Equipment art is mapped by rarity');
 for(const file of ['status-poison.png','status-bleed.png','status-fire.png','status-weakness.png','status-vulnerability.png','status-armor.png']){
