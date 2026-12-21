@@ -45,3 +45,58 @@
 
 /* Keep the particle overlay between arena background and combat actors. */
 html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap>.tb-ve-particles{position:absolute!important;inset:0!important;z-index:1!important;width:100%!important;height:100%!important;pointer-events:none!important;opacity:.76!important}
+
+/* Expedition atmosphere pass: layered ambient light, drifting mist and event focus. */
+.tb-expedition-graph{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(73,132,132,.18),transparent 34%),
+    radial-gradient(ellipse at 82% 68%,rgba(153,77,58,.16),transparent 38%),
+    radial-gradient(ellipse at 50% 48%,rgba(206,163,91,.09),transparent 56%),
+    #07131a!important;
+}
+.tb-expedition-graph:before,
+.tb-expedition-graph:after{
+  content:"";position:absolute;inset:-12%;pointer-events:none;z-index:2;
+}
+.tb-expedition-graph:before{
+  background:
+    radial-gradient(ellipse at 18% 34%,rgba(123,181,173,.16),transparent 30%),
+    radial-gradient(ellipse at 76% 72%,rgba(190,112,83,.13),transparent 34%),
+    linear-gradient(180deg,rgba(2,8,12,.05),rgba(2,7,10,.22));
+  mix-blend-mode:screen;opacity:.72;
+}
+.tb-expedition-graph:after{
+  background:
+    radial-gradient(ellipse at 25% 60%,rgba(177,194,181,.10),transparent 35%),
+    radial-gradient(ellipse at 72% 28%,rgba(177,194,181,.08),transparent 31%),
+    linear-gradient(180deg,transparent 58%,rgba(1,5,8,.28));
+  filter:blur(13px);opacity:.48;animation:tb-ve-map-mist 17s ease-in-out infinite alternate;
+}
+.tb-expedition-overlay .tb-expedition-special-event{
+  position:relative!important;isolation:isolate;
+  filter:drop-shadow(0 0 7px rgba(230,173,91,.22)) drop-shadow(0 5px 9px #000c)!important;
+  animation:tb-ve-event-beacon 4.8s ease-in-out infinite;
+}
+.tb-expedition-overlay .tb-expedition-special-event:after{
+  content:"";position:absolute;inset:4% 2%;border:1px solid rgba(255,218,153,.22);
+  box-shadow:inset 0 0 16px rgba(246,190,103,.10),0 0 15px rgba(246,190,103,.12);
+  pointer-events:none;
+}
+.tb-expedition-overlay .tb-expedition-node.is-available:not(.is-current) .tb-node-art{
+  filter:drop-shadow(0 0 9px rgba(236,199,129,.48)) drop-shadow(0 4px 7px #000d)!important;
+}
+@keyframes tb-ve-map-mist{
+  0%{transform:translate3d(-1.5%,1%,0) scale(1);opacity:.32}
+  50%{opacity:.58}
+  100%{transform:translate3d(1.8%,-1.2%,0) scale(1.035);opacity:.42}
+}
+@keyframes tb-ve-event-beacon{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(230,173,91,.18)) drop-shadow(0 5px 9px #000c)}
+  50%{filter:drop-shadow(0 0 13px rgba(255,203,119,.42)) drop-shadow(0 5px 12px #000d)}
+}
+@media(max-width:600px){
+  .tb-expedition-graph:after{filter:blur(9px);opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-expedition-graph:after,.tb-expedition-overlay .tb-expedition-special-event{animation:none!important}
+}

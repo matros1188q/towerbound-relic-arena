@@ -14,12 +14,15 @@ assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached
 assert.match(sw,/towerbound-v1460/,'service worker cache is bumped');
 const visualCss=fs.readFileSync(path.join(root,'towerbound-visual-evolution.css'),'utf8');
 const visualJs=fs.readFileSync(path.join(root,'towerbound-visual-evolution.js'),'utf8');
-assert.ok(html.includes('towerbound-visual-evolution.css?v=3'),'visual evolution CSS is loaded');
+assert.ok(html.includes('towerbound-visual-evolution.css?v=4'),'visual evolution CSS is loaded');
 assert.ok(html.includes('towerbound-visual-evolution.js?v=3'),'visual evolution runtime is loaded');
 assert.ok(sw.includes('towerbound-visual-evolution.css?v=3'),'visual evolution CSS is precached');
 assert.ok(sw.includes('towerbound-visual-evolution.js?v=3'),'visual evolution runtime is precached');
 assert.match(visualCss,/tb-ve-particles/,'arena particle canvas is layered');
 assert.match(visualCss,/prefers-reduced-motion:reduce/,'visual evolution respects reduced motion');
+assert.match(visualCss,/tb-ve-map-mist/,'expedition map has layered drifting atmospheric mist');
+assert.match(visualCss,/tb-ve-event-beacon/,'special floor event has a cinematic beacon treatment');
+assert.match(visualCss,/\.tb-expedition-graph:before[\\s\\S]*?\.tb-expedition-graph:after/,'map atmosphere is layered without changing map structure');
 assert.match(visualJs,/ResizeObserver/,'particle layer responds to arena size');
 assert.match(visualJs,/TowerboundAnim/,'cinematic feedback wraps combat animation hooks');
 console.log('TowerBound design-system and Visual Evolution checks passed.');
