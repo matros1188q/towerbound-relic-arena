@@ -763,11 +763,14 @@
     const result=finishEnemy(characterId,{targetIndex:index,speed2:!!character.run.speed2});
     processed.push(index);
     if(result.stageComplete)return{active:false,completed:true,targetIndex:null,processed};
+    // Expedition encounters complete independently of the floor. Do not restore
+    // an arena whose final enemy was already rewarded during save recovery.
+    if(result.encounterComplete)return{active:false,completed:false,encounterComplete:true,targetIndex:null,processed};
    }
    const current=character.run.stage;
    if(!current)return{active:false,completed:true,targetIndex:null,processed};
    const aliveIndexes=current.mobs.map((_,i)=>i).filter(i=>!current.killedIndices.includes(i));
-   if(!aliveIndexes.length)return{active:false,completed:!character.run.stage,targetIndex:null,processed};
+   if(!aliveIndexes.length)return{active:false,completed:!current.expedition,encounterComplete:!!current.expedition,targetIndex:null,processed};
    const preferred=snapshot?.targetIndex??current.targetIndex??current.enemyIndex;
    const targetIndex=aliveIndexes.includes(preferred)?preferred:aliveIndexes[0];
    current.targetIndex=targetIndex;current.enemyIndex=targetIndex;

@@ -4373,8 +4373,13 @@ root.addEventListener("change",event=>{
     active=engine.state.characters.find(character=>character.id===selectedId);
     if(active?.run?.stage){
      const repaired=engine.sanitizeActiveStage(active.id);
-     if(repaired.processed?.length||repaired.completed){save();console.info("[Towerbound] repaired saved combat state",repaired);}
-     if(repaired.completed)notify("Сохранённый бой завершён · награды начислены, возвращаемся на карту");
+     if(repaired.processed?.length||repaired.completed||repaired.encounterComplete){save();console.info("[Towerbound] repaired saved combat state",repaired);}
+     if(repaired.encounterComplete){
+      const API=window.TowerboundExpeditionMap,map=active.run.expeditionMap;
+      if(API&&map)API.completeCurrentNode(map);
+      if(active.run.stage)active.run.stage.uiBattleSnapshot=null;
+      save();notify("Сохранённая схватка завершена · путь открыт");
+     }else if(repaired.completed)notify("Сохранённый бой завершён · награды начислены, возвращаемся на карту");
      else resumedBattle=restoreSavedBattle(active);
     }
     // Always land on character selection after opening the link. Keep a restored battle in memory,
