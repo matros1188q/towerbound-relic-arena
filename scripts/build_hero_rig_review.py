@@ -5,7 +5,9 @@ import json
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
-HEROES=("warden","ranger","arcanist","reaper")
+HERO_MANIFEST=json.loads((ROOT/"assets/characters/heroes/manifest.json").read_text(encoding="utf-8"))
+HERO_SOURCES={asset["id"]:asset["relative_path"] for asset in HERO_MANIFEST.get("assets",[]) if asset.get("id") and asset.get("relative_path")}
+HEROES=tuple(HERO_SOURCES)
 LIMBS=("left_upper_arm","left_forearm","right_upper_arm","right_forearm",
        "left_thigh","left_shin","right_thigh","right_shin")
 POSE=ROOT/"artifacts/pose-analysis"
@@ -33,11 +35,12 @@ def main():
     limb_report=json.loads((LIMB/"report.json").read_text()) if (LIMB/"report.json").exists() else {"heroes":{}}
     rows=[]
     for hero in HEROES:
-        source=Image.open(ROOT/f"assets/characters/heroes/{hero}.png").convert("RGBA")
+        source_path=ROOT/HERO_SOURCES[hero]
+        source=Image.open(source_path).convert("RGBA")
         pose_path=POSE/f"{hero}-pose-qa.png"
         limb_preview=LIMB/f"{hero}-limb-candidates.png"
         cards=[]
-        for title,path in (("ORIGINAL",ROOT/f"assets/characters/heroes/{hero}.png"),
+        for title,path in (("ORIGINAL",source_path),
                            ("POSE LANDMARKS",pose_path),("LIMB CANDIDATE OVERLAY",limb_preview)):
             if path.exists():
                 tile=contain(Image.open(path),(430,430))
