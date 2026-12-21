@@ -227,6 +227,7 @@
  function classPlay(el,cls,ms){
   if(!el||reduced())return;
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  try{el.dispatchEvent(new CustomEvent("tb:combat-animation",{detail:{className:cls,duration:ms||400}}));}catch(_){}
   setTimeout(()=>el&&el.classList.remove(cls),ms||400);
  }
  const lunge=(el,dir)=>classPlay(el,dir==="left"?"tb-lunge-l":dir==="down"?"tb-lunge-d":"tb-lunge-r",360);
