@@ -168,7 +168,10 @@ def main():
             elif not (ROOT/blueprint["source_image"]).is_file():
                 errors.append(f"class blueprint {class_id}: source image is missing")
             parts=blueprint.get("parts",[])
-            part_ids={p.get("id") for p in parts if isinstance(p,dict)}
+            if not isinstance(parts,list) or not parts:
+                errors.append(f"class blueprint {class_id}: parts must be a non-empty array")
+                parts=[]
+            part_ids={p.get("id") for p in parts if isinstance(p,dict) and p.get("id")}
             for part in parts:
                 if not isinstance(part,dict) or not part.get("id"):
                     errors.append(f"class blueprint {class_id}: part entry is missing id")
@@ -176,10 +179,30 @@ def main():
                 parent=part.get("parent")
                 if parent is not None and parent not in part_ids:
                     errors.append(f"class blueprint {class_id}: part {part['id']} references missing parent {parent}")
+                pivot=part.get("pivot")
+                if pivot != "measure-from-source" and not (
+                    isinstance(pivot,list) and len(pivot)==2
+                    and all(isinstance(v,(int,float)) and 0<=v<=1 for v in pivot)
+                ):
+                    errors.append(f"class blueprint {class_id}: part {part['id']} pivot must be measured later or normalized [x,y]")
+                if not isinstance(part.get("z_index"),int):
+                    errors.append(f"class blueprint {class_id}: part {part['id']} z_index must be integer")
             required_blueprint_clips={"idle","attack","hit","death","victory"}
             clips=blueprint.get("clips",{})
-            if not required_blueprint_clips.issubset(clips):
-                errors.append(f"class blueprint {class_id}: missing motion specs {sorted(required_blueprint_clips-set(clips))}")
+            if not isinstance(clips,dict) or not required_blueprint_clips.issubset(clips):
+                available=set(clips) if isinstance(clips,dict) else set()
+                errors.append(f"class blueprint {class_id}: missing motion specs {sorted(required_blueprint_clips-available)}")
+            else:
+                for clip_id,spec in clips.items():
+                    if not isinstance(spec,dict) or not isinstance(spec.get("duration_ms"),int) or spec["duration_ms"]<=0:
+                        errors.append(f"class blueprint {class_id}: clip {clip_id} needs positive duration_ms")
+                    events=spec.get("events",[])
+                    if not isinstance(events,list):
+                        errors.append(f"class blueprint {class_id}: clip {clip_id} events must be an array")
+                    else:
+                        for event in events:
+                            if not isinstance(event,list) or len(event)!=2 or not isinstance(event[1],int) or event[1]<0 or event[1]>spec.get("duration_ms",0):
+                                errors.append(f"class blueprint {class_id}: clip {clip_id} has invalid event {event}")
             if not isinstance(blueprint.get("visual_identity"),str) or not blueprint.get("visual_identity","").strip():
                 errors.append(f"class blueprint {class_id}: visual_identity description is required")
         if blueprints.get("status") != "not-animation-ready-until-reviewed-transparent-layers-and-occlusion-patches-exist":
