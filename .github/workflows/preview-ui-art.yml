@@ -31,7 +31,8 @@ jobs:
           font=ImageFont.load_default()
           summary={}
           for group,folder in [("synergies","art-inbox/03-synergies"),("skills","art-inbox/04-skills")]:
-              paths=sorted(p for p in Path(folder).iterdir() if p.is_file() and p.suffix.lower() in {".jpg",".jpeg",".png",".webp"})
+              source=Path(folder)
+              paths=sorted(p for p in source.iterdir() if p.is_file() and p.suffix.lower() in {".jpg",".jpeg",".png",".webp"}) if source.is_dir() else []
               cols=4
               tw,th,lh=280,300,52
               rows=max(1,(len(paths)+cols-1)//cols)
