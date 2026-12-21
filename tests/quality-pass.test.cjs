@@ -20,10 +20,11 @@ assert.ok(ui.includes('applyEnemyHit(enemy,Math.max(1,Math.round(strike*.6)));if
 assert.ok(ui.includes('if(el.scrollHeight<=el.clientHeight+4)return;\n   if(!/(auto|scroll)/.test(window.getComputedStyle(el).overflowY))return;'), 'scroll restore skips computed styles for non-overflowing nodes');
 
 // --- Cloud ---
-assert.ok(cloud.includes('let acquired=false;'), 'cloud lock tracks whether the lock was already granted');
-assert.match(cloud, /const lockTimer=setTimeout\(\(\)=>\{if\(!acquired\)controller\.abort\(\);\},12000\);/, 'lock timeout only aborts the wait, not a running write');
-assert.ok(cloud.includes("acquired=true;clearTimeout(lockTimer);return await task();"), 'granted lock keeps ownership until the task completes');
-assert.ok(cloud.includes("if(error?.name==='AbortError'&&!acquired)throw new Error('Ожидание другого подключения к облаку"), 'only a real wait timeout reports the lock message');
+assert.ok(cloud.includes('let acquired=false,timedOut=false,lockTimer=0;'), 'cloud lock tracks acquisition and timeout state');
+assert.ok(cloud.includes('Promise.race([lockRequest,timeoutRequest])'), 'cloud lock wait has a hard timeout even on mobile WebKit');
+assert.ok(cloud.includes('timedOut=true;controller.abort();reject(timeoutError());'), 'lock timeout aborts only an unacquired request');
+assert.ok(cloud.includes('if(timedOut)throw timeoutError();'), 'a late lock grant never runs a timed-out cloud task');
+assert.ok(cloud.includes('acquired=true;clearTimeout(lockTimer);'), 'granted lock clears its wait timeout');
 assert.ok(cloud.includes("window.addEventListener('online',()=>{if(session&&!conflict){retryAfter=0;clearTimeout(timer);queueSave();}});"), 'reconnect resets offline backoff before syncing');
 
 // --- Service worker precache ---
