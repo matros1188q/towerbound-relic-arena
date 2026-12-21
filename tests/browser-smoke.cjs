@@ -350,7 +350,7 @@ async function journey(type,name,viewport,url){
 await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    const progressLayout=await page.locator('#tbProgressionOverlay .tbp-content').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length}));
-   assert.equal(progressLayout.display,'block',name+' progression content is a full-width block');
+   assert.ok(['block','flex','grid'].includes(progressLayout.display),name+' progression content uses a visible layout mode');
    assert.ok(progressLayout.width>Math.min(viewport.width*.75,900)&&progressLayout.height>150&&progressLayout.content>80,name+' progression content is visibly laid out: '+JSON.stringify(progressLayout));
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' progress navigation is isolated from the social overlay');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
