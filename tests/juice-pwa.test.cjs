@@ -5,7 +5,7 @@ assert(js.includes("button.textContent='Обновляем…'"),'update button 
 assert(ui.includes('class="tb-hero-slot tb-hero-slot-empty"')&&ui.includes('data-action="new"'),'character roster exposes a create slot while capacity remains');
 assert(ui.includes('const max=Number(balance.account.max_characters)||6;')&&ui.includes('Array.from({length:max}'),'character roster renders exactly the configured number of slots and fills remaining slots with create actions');
 const cacheVersion=sw.match(/const CACHE = 'towerbound-v(\d+)';/);assert(cacheVersion&&Number(cacheVersion[1])>=969,'service worker cache version must be present and current');
-assert(html.includes('juice-pwa.js?v=7'),'app shell must load the corrected update controller');
+assert(html.includes('juice-pwa.js?v=8'),'app shell must load the corrected update controller');
 
 assert(html.includes('href="./card-codex.css?v=1"'),'card codex stylesheet must be linked by the app shell');
 assert(sw.includes("'./card-codex.css'"),'card codex stylesheet must be pre-cached for offline library screens');assert(sw.includes("self.addEventListener('fetch'"));
