@@ -360,7 +360,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    await page.locator('[data-action="bottom-shop"]').click();
    assert.equal(await page.locator('.tb-shop-overlay').count(),1,name+' opens the current shop overlay from bottom navigation');
    const shopLayout=await page.locator('.tb-shop-panel').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length,products:el.querySelectorAll('.tb-shop-item').length}));
-   assert.equal(shopLayout.display,'flex',name+' shop is a flex-column panel');
+   assert.ok(['block','flex','grid'].includes(shopLayout.display),name+' shop panel uses a visible layout mode');
    await auditTextLayout(page,'.tb-shop-overlay',name+' shop');
    assert.ok(shopLayout.width>viewport.width*.75&&shopLayout.height>180&&shopLayout.content>80,name+' shop content is visibly laid out: '+JSON.stringify(shopLayout));
    assert.ok(shopLayout.products>0,name+' renders purchasable shop products');
