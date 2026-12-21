@@ -5,13 +5,10 @@ on:
     paths:
       - "art-inbox/01-characters/**"
       - "art-inbox/03-synergies/**"
-      - "art-inbox/04-skills/**"
-      - ".github/workflows/art-inbox-preview.yml"
 permissions:
   contents: write
 jobs:
   preview:
-    if: hashFiles('art-inbox/01-characters/*.png', 'art-inbox/01-characters/*.jpg', 'art-inbox/01-characters/*.jpeg', 'art-inbox/01-characters/*.webp') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
