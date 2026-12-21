@@ -60,8 +60,15 @@ let handN=0;
 function hand(){if(reduce)return;const h=$('#cardHand');if(!h){handN=0;return}const cards=[...h.querySelectorAll('[data-card-play]')];const n=cards.length;
  if(n&&(handN===0||n>handN)){const from=handN===0?0:handN;cards.slice(from).forEach((c,i)=>{if(c.dataset.tbxDeal)return;c.dataset.tbxDeal='1';c.animate([{translate:'0 70px',opacity:0,scale:'.8'},{translate:'0 -10px',opacity:1,scale:'1.04',offset:.7},{translate:'0 0',opacity:1,scale:'1'}],{duration:420,delay:i*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})})}
  handN=n}
+/* ---- 2. Crit impact: screen shake, enemy flash, hit-stop ---- */
+const seenDmg=new WeakSet();
+function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seenDmg.has(d))return;seenDmg.add(d);if(!/is-crit/.test(d.className))return;
+ const w=$('.new-battle-wrap');if(w){w.classList.remove('tbx-bigshake');void w.offsetWidth;w.classList.add('tbx-bigshake');setTimeout(()=>w.classList.remove('tbx-bigshake'),380)}
+ const r=d.getBoundingClientRect();let best=null,bd=1e9;$$('.new-enemy-item').forEach(e=>{const q=e.getBoundingClientRect();const dist=Math.hypot(q.left+q.width/2-r.left,q.top+q.height/2-r.top);if(dist<bd){bd=dist;best=e}});
+ if(best){best.classList.add('tbx-hitflash');setTimeout(()=>best.classList.remove('tbx-hitflash'),260)}
+ const root=document.documentElement;root.classList.add('tbx-hitstop');setTimeout(()=>root.classList.remove('tbx-hitstop'),90)})}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
