@@ -335,7 +335,9 @@ async function journey(type,name,viewport,url){
    assert.doesNotMatch(russianWorkshopText,/Workshop|Black Market|Progression & Chronicles/,name+' does not expose English interface labels');
    assert.equal(await page.locator('#tbProgressionOverlay [data-tbp="language"]').count(),0,name+' does not offer a non-Russian interface switch');
    await page.evaluate(()=>localStorage.removeItem('tb-progression-lang'));
-   await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().click({position:{x:10,y:10}});
+   const progressClose=page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last();
+    assert.equal(await progressClose.count(),1,name+' progression overlay exposes one real close control');
+    await progressClose.click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
    await page.locator('[data-tab="gear"]').first().click();
