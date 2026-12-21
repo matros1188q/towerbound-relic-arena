@@ -12,14 +12,18 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-HEROES = {"warden", "ranger", "arcanist", "reaper"}
+HERO_MANIFEST = json.loads((ROOT / "assets/characters/heroes/manifest.json").read_text(encoding="utf-8"))
+HERO_SOURCES = {str(row["id"]): str(row["relative_path"]) for row in HERO_MANIFEST.get("assets", [])}
+# Keep legacy sample rigs readable while new annotations target the seven playable classes.
+HERO_SOURCES.update({name: f"assets/characters/heroes/{name}.png" for name in ("warden", "ranger", "arcanist", "reaper")})
+HEROES = set(HERO_SOURCES)
 
 def build(path: Path, out_root: Path):
     data = json.loads(path.read_text(encoding="utf-8"))
     hero = data.get("hero")
     if hero not in HEROES:
         raise ValueError(f"Unsupported hero: {hero}")
-    src = ROOT / f"assets/characters/heroes/{hero}.png"
+    src = ROOT / HERO_SOURCES[hero]
     if not src.is_file():
         raise FileNotFoundError(src)
     image = Image.open(src).convert("RGBA")
