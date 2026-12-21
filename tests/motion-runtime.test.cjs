@@ -19,8 +19,8 @@ assert.match(runtime,/function classAttack\(/,'runtime exposes per-class attack 
 assert.match(runtime,/function victory\(/,'runtime exposes a victory animation');
 assert.match(runtime,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
 assert.match(runtime,/tbStatusPoison[\s\S]*?tbStatusVulnerable/,'status effect animation keyframes are defined');
-assert.match(css,/tb-status-poison/,'enemy poison status is animated');
-assert.match(css,/tb-status-bleed/,'enemy bleed status is animated');
-assert.match(css,/tb-status-burn/,'enemy burn status is animated');
+assert.match(runtime,/tb-status-poison/,'enemy poison status is animated');
+assert.match(runtime,/tb-status-bleed/,'enemy bleed status is animated');
+assert.match(runtime,/tb-status-burn/,'enemy burn status is animated');
 assert.match(html,/combat-animations\.js\?v=10/,'HTML loads the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
