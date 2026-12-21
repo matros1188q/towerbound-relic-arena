@@ -1154,11 +1154,13 @@ function beginStage(){
    if(battle&&!last?.stageComplete&&!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){
     const stageData=c.run.stage,allEngineEnemiesDefeated=!!stageData&&Array.isArray(stageData.mobs)&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>(stageData.killedIndices||[]).includes(index));
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
-    if(allEngineEnemiesDefeated&&API&&map){
+    if(allEngineEnemiesDefeated){
      if(c.run.pendingChampion?.portalRift)resolveBonusBattle(c,Number(battle.stage)||0,Number(battle.round)||1);
      resolveBattleObjective(c,Number(battle.stage)||0);
-     API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();notify("Событие пройдено · путь открыт");
-     showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});return;
+     if(API&&map)API.completeCurrentNode(map);
+     if(c.run.stage)c.run.stage.uiBattleSnapshot=null;
+     battle=null;screen="map";save();render();notify("Последний противник повержен · бой завершён");
+     showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{if(API&&map)showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});return;
     }
     if(!allEngineEnemiesDefeated){
      const next=(battle.enemies||[]).find(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
