@@ -24,8 +24,14 @@ jobs:
       - name: Count the files the preview will upload
         run: |
           set -euo pipefail
-          echo "Tracked files: $(git ls-files | wc -l)"
-          git ls-files -z | xargs -0 wc -c 2>/dev/null | tail -n 1 | awk '{print "Tracked bytes: "$1}'
+          total=$(git ls-files | wc -l)
+          ignored=$(git ls-files -ci | wc -l)
+          echo "Tracked files: $total"
+          echo "Tracked files now ignored: $ignored"
+          echo "Files the preview should see: $((total - ignored))"
+          echo "Untracked files that are not ignored: $(git ls-files --others --exclude-standard | wc -l)"
+          echo "Folders in the game root still uploaded:"
+          find . -maxdepth 1 -type f -not -path './.git/*' | head -n 20
       - name: Measure the published preview budget
         id: budget
         run: |
