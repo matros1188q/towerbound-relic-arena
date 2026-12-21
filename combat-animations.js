@@ -117,13 +117,13 @@
 @keyframes tbAttackDuelist{0%{transform:translateX(0) rotate(0)}24%{transform:translateX(-4px) rotate(-3deg)}48%{transform:translateX(14px) rotate(5deg)}68%{transform:translateX(7px) rotate(-2deg)}100%{transform:translateX(0) rotate(0)}}
 @keyframes tbAttackElemental{0%{transform:translateY(0) scale(1);filter:brightness(1)}30%{transform:translateY(-7px) scale(1.035);filter:brightness(1.45)}60%{transform:translateY(0) scale(1.08);filter:brightness(1.8) saturate(1.4)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
 @keyframes tbAttackShaman{0%{transform:translateY(0) rotate(0)}28%{transform:translateY(-5px) rotate(-3deg) scale(1.03)}58%{transform:translateY(2px) rotate(3deg) scale(1.06);filter:brightness(1.45)}100%{transform:translateY(0) rotate(0) scale(1);filter:none}}
-.tb-attack-assassin{animation:tbAttackAssassin .48s cubic-bezier(.16,.8,.25,1)!important}
-.tb-attack-bishop{animation:tbAttackBishop .58s ease-out!important}
-.tb-attack-dragonkin{animation:tbAttackDragonkin .56s cubic-bezier(.18,.8,.2,1)!important}
-.tb-attack-destroyer{animation:tbAttackDestroyer .52s cubic-bezier(.15,.85,.25,1)!important}
-.tb-attack-duelist{animation:tbAttackDuelist .44s cubic-bezier(.18,.8,.2,1)!important}
-.tb-attack-elemental{animation:tbAttackElemental .62s ease-out!important}
-.tb-attack-shaman{animation:tbAttackShaman .58s ease-out!important}
+.#tbRpg .tb-attack-assassin{animation:tbAttackAssassin .48s cubic-bezier(.16,.8,.25,1)!important}
+.#tbRpg .tb-attack-bishop{animation:tbAttackBishop .58s ease-out!important}
+.#tbRpg .tb-attack-dragonkin{animation:tbAttackDragonkin .56s cubic-bezier(.18,.8,.2,1)!important}
+.#tbRpg .tb-attack-destroyer{animation:tbAttackDestroyer .52s cubic-bezier(.15,.85,.25,1)!important}
+.#tbRpg .tb-attack-duelist{animation:tbAttackDuelist .44s cubic-bezier(.18,.8,.2,1)!important}
+.#tbRpg .tb-attack-elemental{animation:tbAttackElemental .62s ease-out!important}
+.#tbRpg .tb-attack-shaman{animation:tbAttackShaman .58s ease-out!important}
 @keyframes tbStatusPoison{0%,100%{filter:drop-shadow(0 0 7px #48e66b66)}50%{filter:drop-shadow(0 0 18px #65ff80dd) saturate(1.45)}}
 @keyframes tbStatusBleed{0%,100%{filter:drop-shadow(0 0 6px #b51e3266)}50%{filter:drop-shadow(0 0 18px #ff334dcc) saturate(1.35)}}
 @keyframes tbStatusBurn{0%,100%{filter:drop-shadow(0 0 7px #ff7b2c77)}50%{filter:drop-shadow(0 0 20px #ffb13ddd) brightness(1.18)}}
