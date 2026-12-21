@@ -30,7 +30,8 @@ for (const name of fs.readdirSync(root)) {
   const stat = fs.statSync(source);
   if (stat.isDirectory()) {
     if (name === 'art') {
-      copyRuntimeArt(source, path.join(out, name));
+      const runtimeArt = path.join(source, 'assets');
+      if (fs.existsSync(runtimeArt)) copyRuntimeArt(runtimeArt, path.join(out, 'art', 'assets'));
     } else if (runtimeDirs.includes(name)) {
       fs.cpSync(source, path.join(out, name), { recursive: true });
     }
