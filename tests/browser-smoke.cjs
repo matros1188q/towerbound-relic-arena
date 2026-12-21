@@ -107,19 +107,15 @@ async function selectTowerFloor(page,stage){
     const image=rect(img),plate=rect(img.closest('.tb-expedition-node'));
     return{loaded:img.complete&&img.naturalWidth>0,centered:Math.abs((image.left+image.right)/2-(plate.left+plate.right)/2)<=2&&Math.abs((image.top+image.bottom)/2-(plate.top+plate.bottom)/2)<=2,inside:image.left>=plate.left-1&&image.top>=plate.top-1&&image.right<=plate.right+1&&image.bottom<=plate.bottom+1};
    });
-   const legend=[...root.querySelectorAll('.tb-expedition-legend span')].map(item=>{
-    const img=item.querySelector('img.tb-node-art'),r=img?.getBoundingClientRect(),box=item.getBoundingClientRect();
-    return{hasIcon:!!img,loaded:!!img&&img.complete&&img.naturalWidth>0,size:!!r&&Math.abs(r.width-16)<=1&&Math.abs(r.height-16)<=1,top:Math.round(box.top)};
-   });
-   return{nodes,legend,legendRows:new Set(legend.map(item=>item.top)).size};
+   const legendImg=root.querySelector('.tb-expedition-legend img'),legendBox=legendImg&&rect(legendImg);
+   return{nodes,legend:{present:!!legendImg,loaded:!!legendImg&&legendImg.complete&&legendImg.naturalWidth>0,visible:!!legendBox&&legendBox.width>0&&legendBox.height>0,alt:legendImg?.alt||''}};
   });
   assert.ok(iconMetrics.nodes.length>0,'expedition nodes render their art icons: '+JSON.stringify(iconMetrics));
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.loaded).length,0,'all node art assets load: '+JSON.stringify(iconMetrics));
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.centered).length,0,'node art is centered on each stone plate: '+JSON.stringify(iconMetrics));
   assert.equal(iconMetrics.nodes.filter(icon=>!icon.inside).length,0,'node art is not cropped by its stone plate: '+JSON.stringify(iconMetrics));
-  assert.equal(iconMetrics.legend.length,9,'legend lists all nine node types: '+JSON.stringify(iconMetrics));
-  assert.equal(iconMetrics.legend.filter(icon=>!icon.hasIcon||!icon.loaded||!icon.size).length,0,'legend icons load at 16×16: '+JSON.stringify(iconMetrics));
-  assert.equal(iconMetrics.legendRows,1,'legend remains a single horizontal row: '+JSON.stringify(iconMetrics));
+  assert.ok(iconMetrics.legend.present&&iconMetrics.legend.loaded&&iconMetrics.legend.visible,'the expedition legend image loads and is visible: '+JSON.stringify(iconMetrics));
+  assert.ok(/Бой.*элита.*клад.*тайник.*привал.*событие.*торговец.*проход/.test(iconMetrics.legend.alt),'the legend describes all eight displayed route categories: '+JSON.stringify(iconMetrics.legend));
   const viewport=page.viewportSize(),browserName=page.context().browser()?.browserType().name()||'browser';
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   await page.screenshot({path:path.join(root,'artifacts','expedition-atlas-'+browserName+'-'+viewport.width+'x'+viewport.height+'.png')});
