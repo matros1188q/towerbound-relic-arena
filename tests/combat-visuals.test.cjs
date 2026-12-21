@@ -126,7 +126,7 @@ assert.match(combatFx,/fx-slash-art/,'physical hits use the animated weapon arc'
 assert.match(combatFx,/fx-slash-blood/,'bleed hits tint the weapon arc');
 assert.match(slashAsset,/<animateTransform/,'weapon arc has animated motion');
 assert.match(shell,/assets\/vfx\/physical-slash\.svg/,'animated weapon art is precached');
-assert.match(shell,/combat-animations\.js\?v=9/,'updated combat animation runtime is precached');
+assert.match(shell,/combat-animations\.js\?v=10/,'updated combat animation runtime is precached');
 console.log('Animated weapon arc regression checks passed.');
 
 assert.match(ui,/function attackFxStyle\(type,fx\)[\s\S]*assassin[\s\S]*bishop[\s\S]*dragonkin[\s\S]*destroyer[\s\S]*duelist[\s\S]*elemental[\s\S]*shaman/,'all seven classes map to distinct physical weapon trails');
