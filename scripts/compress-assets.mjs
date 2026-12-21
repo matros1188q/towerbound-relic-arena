@@ -20,8 +20,8 @@ const walk = (dir) => {
     else if (/\.(png|jpe?g)$/i.test(entry.name)) images.push(full);
   }
 };
-// Runtime art lives in assets/; art/ and art-inbox/ reference packs share the codecs.
-for (const folder of ['assets', 'art', 'art-inbox']) walk(path.join(root, folder));
+// Only runtime image folders are recompressed; original source material stays untouched.
+for (const folder of ['assets', 'art/assets']) walk(path.join(root, folder));
 
 const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const replaced = new Map();
