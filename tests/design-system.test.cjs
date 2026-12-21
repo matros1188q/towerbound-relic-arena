@@ -11,12 +11,12 @@ assert.match(css,/\.tb-profile-hub-card[\s\S]*?box-shadow/,'shared component sur
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,'reduced motion is respected');
 assert.match(html,/towerbound-design-system\.css\?v=1/,'design system is loaded after legacy screen layers');
 assert.match(sw,/towerbound-design-system\.css\?v=1/,'design system is precached');
-assert.match(sw,/towerbound-v1463/,'service worker cache is bumped');
+assert.match(sw,/towerbound-v1464/,'service worker cache is bumped');
 const visualCss=fs.readFileSync(path.join(root,'towerbound-visual-evolution.css'),'utf8');
 const visualJs=fs.readFileSync(path.join(root,'towerbound-visual-evolution.js'),'utf8');
 assert.ok(html.includes('towerbound-visual-evolution.css?v=5'),'visual evolution CSS is loaded');
 assert.ok(html.includes('towerbound-visual-evolution.js?v=3'),'visual evolution runtime is loaded');
-assert.ok(sw.includes('towerbound-visual-evolution.css?v=3'),'visual evolution CSS is precached');
+assert.ok(sw.includes('towerbound-visual-evolution.css?v=5'),'visual evolution CSS is precached');
 assert.ok(sw.includes('towerbound-visual-evolution.js?v=3'),'visual evolution runtime is precached');
 assert.match(visualCss,/tb-ve-particles/,'arena particle canvas is layered');
 assert.match(visualCss,/prefers-reduced-motion:reduce/,'visual evolution respects reduced motion');
@@ -24,6 +24,13 @@ assert.match(visualCss,/tb-ve-map-mist/,'expedition map has layered drifting atm
 assert.match(visualCss,/tb-ve-event-beacon/,'special floor event has a cinematic beacon treatment');
 assert.match(visualCss,/tb-ve-event-modal-in/,'map event choices use a cinematic entrance');
 assert.match(visualCss,/tb-map-event-art-glint/,'event artwork has a restrained ambient glint');
+const combatAtmosphere=fs.readFileSync(path.join(root,'towerbound-combat-atmosphere.css'),'utf8');
+assert.ok(html.includes('towerbound-combat-atmosphere.css?v=1'),'combat atmosphere stylesheet is loaded');
+assert.ok(sw.includes('towerbound-combat-atmosphere.css?v=1'),'combat atmosphere stylesheet is precached');
+assert.match(combatAtmosphere,/new-battle-wrap:after/,'arena has layered cinematic lighting');
+assert.match(combatAtmosphere,/new-enemy-item\.selected/,'selected enemy has a focused visual state');
+assert.match(combatAtmosphere,/tb-boss-enemy/,'bosses have distinct threat lighting');
+assert.match(combatAtmosphere,/prefers-reduced-motion:reduce/,'combat atmosphere respects reduced motion');
 const mapCss=fs.readFileSync(path.join(root,'towerbound-reference-map-assets.css'),'utf8');
 assert.match(mapCss,/tb-ve-node-current/,'current expedition node has a distinct pulse halo');
 assert.match(mapCss,/tb-ve-route-flow/,'available route paths have subtle animated energy');

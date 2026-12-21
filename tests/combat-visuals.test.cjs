@@ -146,3 +146,10 @@ console.log('Enemy archetype animation checks passed.');
 
 assert.match(combatFx,/tb-relic-reward-modal[\s\S]*tbRewardCardIn[\s\S]*tb-relic-acquired-modal[\s\S]*tbRelicArtifactFloat/,'relic rewards use a staged cinematic reveal');
 console.log('Relic reward cinematic checks passed.');
+
+const combatAtmosphere=fs.readFileSync(path.join(__dirname,'../towerbound-combat-atmosphere.css'),'utf8');
+assert.match(combatAtmosphere,/new-battle-wrap:after[\s\S]*radial-gradient/,'arena background has layered depth lighting');
+assert.match(combatAtmosphere,/new-enemy-item\.selected/,'selected target receives cinematic focus');
+assert.match(combatAtmosphere,/tb-boss-enemy\.selected/,'boss target has a distinct red threat halo');
+assert.match(combatAtmosphere,/prefers-reduced-motion:reduce/,'combat lighting respects reduced motion');
+console.log('Combat atmosphere visual regression checks passed.');
