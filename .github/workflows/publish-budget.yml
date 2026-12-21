@@ -25,13 +25,13 @@ jobs:
         run: |
           set -euo pipefail
           total=$(git ls-files | wc -l)
-          ignored=$(git ls-files -ci | wc -l)
+          ignored=$(git ls-files -ci --exclude-from=.gitignore | wc -l)
           echo "Tracked files: $total"
           echo "Tracked files now ignored: $ignored"
           echo "Files the preview should see: $((total - ignored))"
           echo "Untracked files that are not ignored: $(git ls-files --others --exclude-standard | wc -l)"
-          echo "Folders in the game root still uploaded:"
-          find . -maxdepth 1 -type f -not -path './.git/*' | head -n 20
+          echo "Tracked files in each top folder:"
+          git ls-files | cut -d/ -f1 | grep -v '/' | sort | uniq -c | sort -rn | head -n 20
       - name: Measure the published preview budget
         id: budget
         run: |
