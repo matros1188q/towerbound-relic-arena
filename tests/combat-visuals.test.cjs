@@ -132,3 +132,9 @@ console.log('Animated weapon arc regression checks passed.');
 assert.match(ui,/function attackFxStyle\(type,fx\)[\s\S]*assassin[\s\S]*bishop[\s\S]*dragonkin[\s\S]*destroyer[\s\S]*duelist[\s\S]*elemental[\s\S]*shaman/,'all seven classes map to distinct physical weapon trails');
 assert.match(combatFx,/fx-slash-assassin[\s\S]*fx-slash-bishop[\s\S]*fx-slash-dragonkin[\s\S]*fx-slash-destroyer[\s\S]*fx-slash-duelist[\s\S]*fx-slash-elemental[\s\S]*fx-slash-shaman/,'each class has a distinct weapon arc treatment');
 console.log('Seven-class weapon trail checks passed.');
+
+assert.match(ui,/data-hero-class=\x27\x27\+esc\(c\.classId\)/,'hero class is exposed to its idle animation rig');
+assert.match(ui,/tb-boss-enemy[\s\S]*data-boss-phase/,'boss phase is exposed to the boss animation rig');
+assert.match(combatFx,/tbIdleAssassin[\s\S]*tbIdleBishop[\s\S]*tbIdleDragon[\s\S]*tbIdleDestroyer[\s\S]*tbIdleDuelist[\s\S]*tbIdleElemental[\s\S]*tbIdleShaman/,'all seven hero classes have unique idle motion');
+assert.match(combatFx,/tbBossIdle[\s\S]*data-boss-phase="4"/,'boss idle animation responds to enrage phase');
+console.log('Hero and boss animation rig checks passed.');

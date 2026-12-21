@@ -44,7 +44,30 @@
 #tbRpg .new-enemy-item.tb-telegraph{animation:tbTelegraph .9s ease-in-out infinite}
 @keyframes tbBreatheT{0%,100%{translate:0 0;scale:1}50%{translate:0 -3px;scale:1.015}}
 @keyframes tbTelegraph{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px #ff3b3b) brightness(1.12)}}
-@media(prefers-reduced-motion:reduce){#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
+
+#tbRpg .new-hero-stage[data-hero-class="assassin"] .new-hero-stage-img{animation:tbIdleAssassin 2.65s ease-in-out infinite!important;transform-origin:50% 88%}
+#tbRpg .new-hero-stage[data-hero-class="bishop"] .new-hero-stage-img{animation:tbIdleBishop 3.8s ease-in-out infinite!important;filter:drop-shadow(0 0 9px #fff0a866)}
+#tbRpg .new-hero-stage[data-hero-class="dragonkin"] .new-hero-stage-img{animation:tbIdleDragon 2.8s ease-in-out infinite!important;filter:drop-shadow(0 0 10px #ff692e77)}
+#tbRpg .new-hero-stage[data-hero-class="destroyer"] .new-hero-stage-img{animation:tbIdleDestroyer 3.6s ease-in-out infinite!important;transform-origin:50% 92%}
+#tbRpg .new-hero-stage[data-hero-class="duelist"] .new-hero-stage-img{animation:tbIdleDuelist 2.4s ease-in-out infinite!important;transform-origin:50% 86%}
+#tbRpg .new-hero-stage[data-hero-class="elemental"] .new-hero-stage-img{animation:tbIdleElemental 3.3s ease-in-out infinite!important;filter:drop-shadow(0 0 10px #6acbff66)}
+#tbRpg .new-hero-stage[data-hero-class="shaman"] .new-hero-stage-img{animation:tbIdleShaman 3.5s ease-in-out infinite!important;filter:drop-shadow(0 0 9px #75e8a466)}
+#tbRpg .new-hero-stage[data-hero-class] .new-hero-stage-aura{animation:tbClassAura 4.8s ease-in-out infinite;transform-origin:center}
+#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:tbBossIdle 3.1s ease-in-out infinite!important;filter:drop-shadow(0 0 10px #b72d3c66)}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="2"] .new-enemy-img{filter:drop-shadow(0 0 13px #d85b3d99)}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="3"] .new-enemy-img{filter:drop-shadow(0 0 16px #ed493eaa) brightness(1.05)}
+#tbRpg .new-enemy-item.tb-boss-enemy[data-boss-phase="4"] .new-enemy-img{filter:drop-shadow(0 0 20px #ff3c4dcc) brightness(1.1)}
+#tbRpg .new-enemy-item.tb-elite-enemy .new-enemy-img{filter:drop-shadow(0 0 7px #c79a5c66)}
+@keyframes tbIdleAssassin{0%,100%{transform:translateY(0) rotate(0) scale(1)}45%{transform:translateY(-3px) rotate(-1.3deg) scale(1.012)}70%{transform:translateY(-1px) rotate(1deg)}}
+@keyframes tbIdleBishop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.012)}}
+@keyframes tbIdleDragon{0%,100%{transform:translateY(0) scale(1);filter:brightness(1)}35%{transform:translateY(-3px) scale(1.018);filter:brightness(1.08)}70%{transform:translateY(0) scale(1.005);filter:brightness(1.02)}}
+@keyframes tbIdleDestroyer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-1px) scale(1.025,1.008)}65%{transform:translateY(0) scale(.995,1)}}
+@keyframes tbIdleDuelist{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(2px) rotate(1.2deg)}70%{transform:translateX(-1px) rotate(-.8deg)}}
+@keyframes tbIdleElemental{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-5px) rotate(.7deg) scale(1.015)}}
+@keyframes tbIdleShaman{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-4px) rotate(-.8deg)}75%{transform:translateY(-1px) rotate(.8deg)}}
+@keyframes tbClassAura{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:.85;transform:scale(1.08)}}
+@keyframes tbBossIdle{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 8px #b72d3c66)}50%{transform:translateY(-4px) scale(1.025);filter:drop-shadow(0 0 17px #e13c4eaa) brightness(1.06)}}
+@media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img,#tbRpg .new-hero-stage-aura,#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:none!important}#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
  const PALETTE={physical:["#ffffff","#bcd"],fire:["#ff9b3d","#ff4a1c"],ice:["#bfeaff","#5cc8ff"],frost:["#bfeaff","#5cc8ff"],poison:["#7dff9b","#2bdb75"],dark:["#c49bff","#6a2bd6"],holy:["#fff3b0","#ffd34e"],light:["#fff3b0","#ffd34e"],lightning:["#fff7a0","#8fd0ff"],arcane:["#e2b0ff","#8f5cff"],magic:["#e2b0ff","#8f5cff"],bleed:["#ff6577","#b0182d"],block:["#9dd8ff","#4a8fe0"],heal:["#9dffb5","#38c26a"]};
  let layer=null,style=null;
  const reduced=()=>{try{return root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}};
