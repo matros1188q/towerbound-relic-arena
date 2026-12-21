@@ -134,6 +134,7 @@
 #tbRpg .new-enemy-item.tb-status-burn .new-enemy-img{animation:tbStatusBurn .9s ease-in-out infinite}
 #tbRpg .new-enemy-item.tb-status-weak .new-enemy-img{filter:grayscale(.4) brightness(.86)}
 #tbRpg .new-enemy-item.tb-status-vulnerable .new-enemy-img{animation:tbStatusVulnerable 1.5s ease-in-out infinite}
+#tbRpg .new-enemy-item.tb-status-weak .new-enemy-img{animation:tbStatusWeak 1.7s ease-in-out infinite}
 .tb-victory-overlay{animation:tbVictoryVeil .55s ease-out both}
 .tb-victory-modal{animation:tbVictoryRise .72s cubic-bezier(.16,.86,.22,1) both}
 @keyframes tbVictoryVeil{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(5px)}}
