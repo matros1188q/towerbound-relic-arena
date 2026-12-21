@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const runtime=fs.readFileSync(path.join(root,'towerbound-motion.js'),'utf8');
+const combat=fs.readFileSync(path.join(root,'combat-animations.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'towerbound-motion.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
@@ -15,10 +16,10 @@ assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?tb-motion-scree
 assert.match(html,/towerbound-motion\.js\?v=2/,'the HTML cache-bust references the fixed runtime');
 assert.match(sw,/towerbound-motion\.js\?v=2/,'the service worker precaches the fixed runtime');
 
-assert.match(runtime,/function classAttack\(/,'runtime exposes per-class attack choreography');
-assert.match(runtime,/function victory\(/,'runtime exposes a victory animation');
-assert.match(runtime,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
-assert.match(runtime,/tbStatusPoison[\s\S]*?tbStatusVulnerable/,'status effect animation keyframes are defined');
+assert.match(combat,/function classAttack\(/,'combat runtime exposes per-class attack choreography');
+assert.match(combat,/function victory\(/,'combat runtime exposes a victory animation');
+assert.match(combat,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
+assert.match(combat,/tbStatusPoison[\s\S]*?tbStatusVulnerable/,'status effect animation keyframes are defined');
 assert.match(runtime,/tb-status-poison/,'enemy poison status is animated');
 assert.match(runtime,/tb-status-bleed/,'enemy bleed status is animated');
 assert.match(runtime,/tb-status-burn/,'enemy burn status is animated');
