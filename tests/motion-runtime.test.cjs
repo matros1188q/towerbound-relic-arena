@@ -14,4 +14,13 @@ assert.match(css,/#tbRpg \.tb-v2\.tb-motion-screen-enter/,'screen-enter animatio
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?tb-motion-screen-enter/,'screen transitions respect reduced-motion');
 assert.match(html,/towerbound-motion\.js\?v=2/,'the HTML cache-bust references the fixed runtime');
 assert.match(sw,/towerbound-motion\.js\?v=2/,'the service worker precaches the fixed runtime');
+
+assert.match(runtime,/function classAttack\(/,'runtime exposes per-class attack choreography');
+assert.match(runtime,/function victory\(/,'runtime exposes a victory animation');
+assert.match(runtime,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');
+assert.match(runtime,/tbStatusPoison[\s\S]*?tbStatusVulnerable/,'status effect animation keyframes are defined');
+assert.match(css,/tb-status-poison/,'enemy poison status is animated');
+assert.match(css,/tb-status-bleed/,'enemy bleed status is animated');
+assert.match(css,/tb-status-burn/,'enemy burn status is animated');
+assert.match(html,/combat-animations\.js\?v=10/,'HTML loads the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');
