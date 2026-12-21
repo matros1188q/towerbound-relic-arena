@@ -2629,18 +2629,19 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
    A.hitFx(el.getBoundingClientRect(),fromEl?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
-   if(target!=="player"&&Number(target?.hp)<=0)A.deathBurst?.(el.getBoundingClientRect());
+   if(target==="player")A.heroHit?.(el);
+   if(target!=="player"&&Number(target?.hp)<=0){A.death?.(el);A.deathBurst?.(el.getBoundingClientRect());}
    pendingAnims.push({target:target==="player"?"player":Number(target.index),kind:crit?"crit":"flinch"});
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
- function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced()){const target=attacker==="player"?"player":Number(attacker.index);pendingAnims.push({target,kind:"lunge",dir});if(target==="player")window.TowerboundAnim.classAttack?.(combatActorElement("player"),live()?.classId);}}catch(_){}}
+ function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced()){const isPlayer=attacker==="player",target=isPlayer?"player":Number(attacker.index);pendingAnims.push(isPlayer?{target,kind:"lunge",dir}:{target,kind:"enemy-attack",role:attacker.role,type:attacker.type});if(isPlayer)window.TowerboundAnim.classAttack?.(combatActorElement("player"),live()?.classId);}}catch(_){}}
  function flushCombatAnimations(){
   try{const A=window.TowerboundAnim;
    if(A&&battle&&screen==="battle"&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(boss.name||"БОСС");}}
    if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
    for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
-    if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
+    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type);else if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
   }catch(error){pendingAnims.length=0;}
  }
  function pulseCombatActor(target,kind='hit'){
