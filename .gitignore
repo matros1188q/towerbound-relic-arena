@@ -40,5 +40,4 @@ node_modules/
 
 # Test-only skill configs and unpacked reference sheets stay in Git, not the preview.
 /configs/skills/
-/art-inbox/08-equipment/towerbound_equipment_items/
 /art/assets/**/*.zip
