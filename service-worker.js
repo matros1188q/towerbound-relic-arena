@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1470';
+const CACHE = 'towerbound-v1471';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './towerbound-motion.js?v=2',
@@ -253,7 +253,7 @@ const SHELL = [
   './polish-pass.css?v=7',
   './modules-pass.css?v=1',
   './battle-fan-pass.css?v=1',
-  './battle-layout-fit.css?v=1',
+  './battle-layout-fit.css?v=2',
   './art/assets/boss-abyssal-wyrm-cutout.png',
   './art/assets/boss-executioner-knight-cutout.png',
   './art/assets/boss-frostbound-sentinel-cutout.png',
@@ -387,7 +387,7 @@ const SHELL = [
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
-  './combat-animations.js?v=11',
+  './combat-animations.js?v=12',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=39',
   './social-endgame.js?v=25',

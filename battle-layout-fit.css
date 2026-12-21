@@ -41,7 +41,7 @@ html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-img{
   display:block!important;flex:0 1 auto!important;width:100%!important;
   height:clamp(210px,39dvh,350px)!important;max-width:100%!important;
   max-height:100%!important;min-height:0!important;object-fit:contain!important;
-  object-position:center bottom!important;transform:none!important;
+  object-position:center bottom!important;transform:none;
 }
 html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-name{
   bottom:2px!important;font-size:clamp(7px,2vw,9px)!important;

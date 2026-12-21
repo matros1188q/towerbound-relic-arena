@@ -143,17 +143,31 @@
 #tbRpg .new-hero-stage-img.tb-hero-hit-react{animation:tbHeroHitReact .42s ease-out!important}
 #tbRpg .new-enemy-img.tb-actor-death,#tbRpg .new-hero-stage-img.tb-actor-death{animation:tbActorDeath .68s ease-in forwards!important}
 #tbRpg .new-hero-stage-img.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s cubic-bezier(.16,.86,.22,1)!important}
-@keyframes tbStatusPoison{0%,100%{filter:drop-shadow(0 0 7px #48e66b66)}50%{filter:drop-shadow(0 0 18px #65ff80dd) saturate(1.45)}}
-@keyframes tbStatusBleed{0%,100%{filter:drop-shadow(0 0 6px #b51e3266)}50%{filter:drop-shadow(0 0 18px #ff334dcc) saturate(1.35)}}
-@keyframes tbStatusBurn{0%,100%{filter:drop-shadow(0 0 7px #ff7b2c77)}50%{filter:drop-shadow(0 0 20px #ffb13ddd) brightness(1.18)}}
-@keyframes tbStatusWeak{0%,100%{filter:grayscale(.25) brightness(.92)}50%{filter:grayscale(.65) brightness(.78)}}
-@keyframes tbStatusVulnerable{0%,100%{filter:drop-shadow(0 0 5px #f4d18a66)}50%{filter:drop-shadow(0 0 16px #ffe2aadd)}}
-#tbRpg .new-enemy-item.tb-status-poison .new-enemy-img{animation:tbStatusPoison 1.8s ease-in-out infinite}
-#tbRpg .new-enemy-item.tb-status-bleed .new-enemy-img{animation:tbStatusBleed 1.35s ease-in-out infinite}
-#tbRpg .new-enemy-item.tb-status-burn .new-enemy-img{animation:tbStatusBurn .9s ease-in-out infinite}
-#tbRpg .new-enemy-item.tb-status-weak .new-enemy-img{filter:grayscale(.4) brightness(.86)}
-#tbRpg .new-enemy-item.tb-status-vulnerable .new-enemy-img{animation:tbStatusVulnerable 1.5s ease-in-out infinite}
-#tbRpg .new-enemy-item.tb-status-weak .new-enemy-img{animation:tbStatusWeak 1.7s ease-in-out infinite}
+/* Status auras live on the enemy frame, not the artwork: idle/attack transforms stay intact.
+   Each status has its own layer, so poison + bleed + burn can be shown together. */
+#tbRpg .new-enemy-item{position:relative;isolation:isolate;--tb-poison-aura:none;--tb-bleed-aura:none;--tb-burn-aura:none;--tb-weak-aura:none;--tb-vulnerable-aura:none}
+#tbRpg .new-enemy-item.tb-status-poison{--tb-poison-aura:radial-gradient(ellipse at 50% 52%,rgba(82,255,113,.24),transparent 72%)}
+#tbRpg .new-enemy-item.tb-status-bleed{--tb-bleed-aura:radial-gradient(ellipse at 50% 55%,rgba(255,45,65,.25),transparent 72%)}
+#tbRpg .new-enemy-item.tb-status-burn{--tb-burn-aura:radial-gradient(ellipse at 50% 50%,rgba(255,133,43,.27),transparent 70%)}
+#tbRpg .new-enemy-item.tb-status-weak{--tb-weak-aura:linear-gradient(145deg,rgba(155,164,177,.15),rgba(70,80,95,.1))}
+#tbRpg .new-enemy-item.tb-status-vulnerable{--tb-vulnerable-aura:radial-gradient(ellipse at 50% 50%,rgba(255,219,119,.24),transparent 72%)}
+#tbRpg .new-enemy-item.tb-status-poison::before,
+#tbRpg .new-enemy-item.tb-status-bleed::before,
+#tbRpg .new-enemy-item.tb-status-burn::before,
+#tbRpg .new-enemy-item.tb-status-weak::before,
+#tbRpg .new-enemy-item.tb-status-vulnerable::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:var(--tb-poison-aura),var(--tb-bleed-aura),var(--tb-burn-aura),var(--tb-weak-aura),var(--tb-vulnerable-aura);
+ opacity:.42;animation:tbStatusAuraPulse 1.55s ease-in-out infinite;
+}
+@keyframes tbStatusAuraPulse{0%,100%{opacity:.22}50%{opacity:.88}}
+@media(prefers-reduced-motion:reduce){
+ #tbRpg .new-enemy-item.tb-status-poison::before,
+ #tbRpg .new-enemy-item.tb-status-bleed::before,
+ #tbRpg .new-enemy-item.tb-status-burn::before,
+ #tbRpg .new-enemy-item.tb-status-weak::before,
+ #tbRpg .new-enemy-item.tb-status-vulnerable::before{animation:none!important;opacity:.62}
+}
 .tb-victory-overlay{animation:tbVictoryVeil .55s ease-out both}
 .tb-victory-modal{animation:tbVictoryRise .72s cubic-bezier(.16,.86,.22,1) both}
 @keyframes tbVictoryVeil{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(5px)}}
