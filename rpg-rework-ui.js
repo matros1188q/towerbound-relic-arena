@@ -2629,7 +2629,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
    A.hitFx(el.getBoundingClientRect(),fromEl?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
-   if(target==="player")A.heroHit?.(el);
+   if(target==="player"){A.heroHit?.(el);if(Number(live()?.run?.playerHp)<=0)A.death?.(el);}
    if(target!=="player"&&Number(target?.hp)<=0){A.death?.(el);A.deathBurst?.(el.getBoundingClientRect());}
    pendingAnims.push({target:target==="player"?"player":Number(target.index),kind:crit?"crit":"flinch"});
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
