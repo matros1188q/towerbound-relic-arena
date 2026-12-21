@@ -34,7 +34,7 @@ assert.match(combatAtmosphere,/prefers-reduced-motion:reduce/,'combat atmosphere
 const mapCss=fs.readFileSync(path.join(root,'towerbound-reference-map-assets.css'),'utf8');
 assert.match(mapCss,/tb-ve-node-current/,'current expedition node has a distinct pulse halo');
 assert.match(mapCss,/tb-ve-route-flow/,'available route paths have subtle animated energy');
-assert.match(mapCss,/prefers-reduced-motion:reduce[\\s\\S]*?tb-expedition-graph \\.tb-atlas-road-core/,'map motion respects reduced-motion preference');
+assert.match(mapCss,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.tb-expedition-graph \.tb-atlas-road-core[\s\S]*?animation:none!important/,'map motion respects reduced-motion preference');
 assert.ok(html.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is versioned');
 assert.ok(sw.includes('towerbound-reference-map-assets.css?v=15'),'map asset layer is precached');
 assert.match(visualCss,/\.tb-expedition-graph:before[\\s\\S]*?\.tb-expedition-graph:after/,'map atmosphere is layered without changing map structure');
