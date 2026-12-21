@@ -1148,6 +1148,24 @@ function beginStage(){
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
     if(API&&map){API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();notify("Событие пройдено · путь открыт");showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});return;}
    }
+   // Defensive completion path: animation hooks or an interrupted UI update must
+   // never leave the player in an empty arena after the final enemy is gone.
+   // The engine's killedIndices are authoritative for expedition node completion.
+   if(battle&&!last?.stageComplete&&!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){
+    const stageData=c.run.stage,allEngineEnemiesDefeated=!!stageData&&Array.isArray(stageData.mobs)&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>(stageData.killedIndices||[]).includes(index));
+    const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
+    if(allEngineEnemiesDefeated&&API&&map){
+     if(c.run.pendingChampion?.portalRift)resolveBonusBattle(c,Number(battle.stage)||0,Number(battle.round)||1);
+     resolveBattleObjective(c,Number(battle.stage)||0);
+     API.completeCurrentNode(map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();notify("Событие пройдено · путь открыт");
+     showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});return;
+    }
+    if(!allEngineEnemiesDefeated){
+     const next=(battle.enemies||[]).find(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
+     if(next)loadBattleEnemy(next.index);
+     else throw new Error("Противник исчез до фиксации результата боя. Повтори завершение боя.");
+    }
+   }
    if(last?.stageComplete){
     const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
     if(completedBossStage%10===0&&echoEntry){const bossEnemy=(battle.enemies||[]).find(enemy=>enemy?.type==="boss");c.run.pendingEchoStage=completedBossStage;c.run.pendingEchoBossName=String(bossEnemy?.name||battle.enemy?.name||"Страж Башни");}
