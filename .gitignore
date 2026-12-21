@@ -5,6 +5,8 @@ node_modules/
 
 # Locally imported title-screen references are not linked by the game.
 /art-inbox/Главный*.png
+/art-inbox/*.png
+/art-inbox/*.jpeg
 /art-inbox/01-characters/
 /art-inbox/02-relics/
 /art-inbox/03-synergies/
