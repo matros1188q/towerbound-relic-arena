@@ -7,7 +7,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const talentDir=path.join(root,'assets/talents');
 assert.ok(fs.existsSync(talentDir),'active talent icon asset directory exists');
 const activeTalentImages=fs.readdirSync(talentDir).filter(name=>name.toLowerCase().endsWith('.png'));
-assert.equal(activeTalentImages.length,550,'all 550 talent atlas slices remain in the active runtime asset directory');
+assert.equal(activeTalentImages.length,425,'only the 425 talent icons referenced by the talent tree remain in the active runtime asset directory');
 const talentTree=JSON.parse(read('configs/talents_tree.json'));
 const referencedTalentIcons=[...new Set((talentTree.nodes||[]).map(node=>String(node.icon||'').replace('./','')).filter(Boolean))];
 assert.equal(referencedTalentIcons.length,425,'seven-class talent tree keeps its 425 distinct data-driven icon references');
@@ -41,4 +41,4 @@ for(const sectionName of ['shop','relics']){
   assert.ok(fs.existsSync(path.join(root,resolved)),sectionName+'/'+key+' custom art remains present: '+resolved);
  }
 }
-console.log('CLEANUP BOUNDARIES PASS: 550 active talent icons and 425 tree references verified; source ZIP archived; active custom item art preserved; runtime remains isolated from work materials.');
+console.log('CLEANUP BOUNDARIES PASS: 425 active talent icons and 425 tree references verified; source ZIP archived; active custom item art preserved; runtime remains isolated from work materials.');
