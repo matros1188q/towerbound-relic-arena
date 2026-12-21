@@ -1,14 +1,14 @@
 // Guards the published preview budget: a published site may hold at most
-// 3000 files and 100 MB. The previous 2000-file cap was below the current
-// live asset set (2654 tracked publishable files), so retain a meaningful ceiling
-// while keeping the independent 100 MB transfer-size guard.
+// 3200 files and 100 MB. Count the tracked runtime tree plus art/assets (which
+// is intentionally ignored by Git's generic ignore rules but is copied to Pages).
+// Source-only art folders and art inbox material are not part of the published site.
 const assert = require('node:assert');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const FILE_LIMIT = 3000;
+const FILE_LIMIT = 3200;
 const BYTE_LIMIT = 100 * 1024 * 1024;
 
 const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding: 'utf8'})
@@ -18,9 +18,9 @@ const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding
 // git ls-files -ci needs an exclude pattern; the pattern from .gitignore does it.
 const trackedFiles = list(['ls-files']);
 const ignoredFiles = new Set(list(['ls-files', '-ci', '--exclude-from=.gitignore']));
-const tracked = trackedFiles.filter(file => !ignoredFiles.has(file));
+const tracked = trackedFiles.filter(file => !ignoredFiles.has(file) || file.startsWith('art/assets/'));
 const publishable = tracked
-  .filter(file => fs.existsSync(path.join(root, file)))
+  .filter(file => fs.existsSync(path.join(root, file)) && !(file.startsWith('art/assets/') && /\.(zip|psd|xcf)$/i.test(file)))
   .map(file => ({file, size: fs.statSync(path.join(root, file)).size}));
 
 const bytes = publishable.reduce((sum, entry) => sum + entry.size, 0);
