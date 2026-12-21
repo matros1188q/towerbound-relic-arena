@@ -27,7 +27,7 @@ assert.ok(serviceWorker.includes('const cached = await caches.match(request);')&
 assert.ok(pwa.includes("{updateViaCache:'none'}"),'service worker registration must bypass HTTP cache for its script');
 assert.ok(pwa.includes('UPDATE_CHECK_MS=60*60*1000')&&pwa.includes('setInterval(checkForUpdate,UPDATE_CHECK_MS)'),'PWA must check for updates hourly');
 assert.ok(pwa.includes("addEventListener('updatefound'")&&pwa.includes('registrationRef?.waiting'),'PWA must detect newly installed (waiting) workers');
-assert.ok(pwa.includes('Обновить сейчас')&&pwa.includes('window.location.reload()'),'PWA update toast must offer a page reload');
+assert.ok(pwa.includes('Обновить всё')&&pwa.includes('markUpdatedAndReload')&&pwa.includes('window.location.reload()'),'PWA update toast must offer a page reload');
 for(const table of ['leaderboard','pvp_ghosts','pvp_ratings'])assert.ok(sql.includes('create table if not exists public.'+table),'missing '+table);
 assert.ok(sql.includes('auth.uid() = user_id'),'RLS owner checks missing');
 assert.ok(sql.includes('grant select on public.leaderboard to anon, authenticated'),'public leaderboard read grant missing');
