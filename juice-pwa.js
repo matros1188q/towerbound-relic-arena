@@ -32,7 +32,10 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(controllerReloading)return;
   controllerReloading=true;
-  markUpdatedAndReload();
+  // never reload in the middle of a fight or an expedition: wait until the player is out of it
+  const busy=()=>!!(document.querySelector('#cardHand,.tb-expedition-overlay,.tb-victory-overlay'));
+  if(!busy()){markUpdatedAndReload();return}
+  const iv=setInterval(()=>{if(!busy()){clearInterval(iv);markUpdatedAndReload()}},2000);
  });
  function offerReload(){
   if(updateToast||!document.body)return;
