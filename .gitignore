@@ -3,7 +3,7 @@ card-combat-chromium-*.png
 dist/
 node_modules/
 
-# Art sources that are not loaded at runtime stay in Git, not in the preview.
+# Locally imported title-screen references are not linked by the game.
 /art-inbox/Главный*.png
 /art-inbox/01-characters/
 /art-inbox/02-relics/
