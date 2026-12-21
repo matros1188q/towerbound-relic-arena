@@ -1,0 +1,62 @@
+(()=>{'use strict';
+if(window.__TBX__)return;window.__TBX__=true;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement;
+try{if((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))root.classList.add('tbx-lite')}catch(e){}
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const num=t=>{const m=String(t).replace(/[\s\u00a0]/g,'').match(/-?\d+/);return m?Number(m[0]):null};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+/* ---- 9. Splash ---- */
+if(!reduce){try{const s=document.createElement('div');s.id='tbxSplash';s.innerHTML='<img src="./assets/ui/sheet-v4/logo.png?v=2" alt=""><i></i>';(document.body||root).appendChild(s);
+ const off=()=>{if(!s.isConnected)return;s.classList.add('out');setTimeout(()=>s.remove(),500)};
+ let tries=0;const iv=setInterval(()=>{tries++;if($('.tb-v2 .tb-home-brand,.tb-v2 [data-screen]')||tries>25){clearInterval(iv);setTimeout(off,250)}},120);setTimeout(off,3500)}catch(e){}}
+/* ---- helpers ---- */
+function burst(x,y,opts){if(reduce)return;const o=Object.assign({n:10,colors:['#ffd978','#ffb347','#fff3c4'],dist:70,size:6,dur:700},opts||{});
+ for(let i=0;i<o.n;i++){const p=document.createElement('i');p.className='tbx-spark';const a=Math.random()*Math.PI*2,d=o.dist*(.5+Math.random()*.7),s=o.size*(.6+Math.random()*.8);
+  p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:'+o.colors[i%o.colors.length]+';box-shadow:0 0 6px '+o.colors[i%o.colors.length];document.body.appendChild(p);
+  const an=p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d+(o.gravity||0))+'px)) scale(.2)',opacity:0}],{duration:o.dur*(.8+Math.random()*.4),easing:'cubic-bezier(.2,.7,.3,1)'});an.onfinish=()=>p.remove()}}
+function countUp(el,from,to,dur,prefix){if(reduce||from===to){return}
+ const t0=performance.now();el.dataset.tbxCount='1';(function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(prefix||'')+fmt(from+(to-from)*e);if(k<1&&el.isConnected)requestAnimationFrame(step);else{el.textContent=(prefix||'')+fmt(to);delete el.dataset.tbxCount}})(t0)}
+/* ---- 5. Currency counters ---- */
+const wallet={};
+function currencies(){$$('.tb-home-currency').forEach((c,i)=>{const b=$('b',c);if(!b||b.dataset.tbxCount)return;const v=num(b.textContent);if(v===null)return;const prev=wallet[i];wallet[i]=v;
+ if(prev!==undefined&&prev!==v){countUp(b,prev,v,800);c.classList.remove('tbx-pulse');void c.offsetWidth;c.classList.add('tbx-pulse')}})}
+/* ---- 1. Chest / treasure ---- */
+function chest(){const ov=$('.tb-map-event-overlay[data-expedition-node-state="result"]');if(!ov||ov.dataset.tbxDone)return;ov.dataset.tbxDone='1';const m=$('.tb-map-event-modal',ov);if(!m)return;
+ const title=($('h2',m)||{}).textContent||'';if(!/клад|тайник|содержимое|порта|эликсир/i.test(title))return;ov.classList.add('tbx-chest');
+ const b=document.createElement('div');b.className='tbx-chest-burst';b.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';m.prepend(b);
+ setTimeout(()=>{const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,{n:16,dist:110,dur:900,gravity:40})},250)}
+/* ---- 4. Victory ---- */
+function victory(){const ov=$('.tb-victory-overlay');if(!ov||ov.dataset.tbxDone)return;ov.dataset.tbxDone='1';ov.classList.add('tbx-victory');
+ const m=$('.tb-victory-modal',ov);if(m){const r=document.createElement('div');r.className='tbx-rays';m.prepend(r)}
+ $$('.tb-victory-stats b',ov).forEach((b,i)=>{const v=num(b.textContent)||0;b.textContent='+0';setTimeout(()=>countUp(b,0,v,900,'+'),350+i*150)});
+ $$('.tb-victory-loot li',ov).forEach((li,i)=>li.style.setProperty('--i',i));
+ setTimeout(()=>{if(!ov.isConnected||reduce)return;const w=$('.tb-home-currency')||null,tx=w?w.getBoundingClientRect().left+30:innerWidth-80,ty=w?w.getBoundingClientRect().top+14:30,sx=innerWidth/2,sy=innerHeight*.45;
+  for(let i=0;i<9;i++){const c=document.createElement('i');c.className='tbx-coin';c.style.cssText='left:'+sx+'px;top:'+sy+'px';document.body.appendChild(c);
+   const a=c.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(calc(-50% + '+((Math.random()-.5)*120)+'px),calc(-50% - '+(30+Math.random()*50)+'px)) scale(1)',opacity:1,offset:.3},{transform:'translate(calc(-50% + '+(tx-sx)+'px),calc(-50% + '+(ty-sy)+'px)) scale(.5)',opacity:.9}],{duration:900+i*70,delay:i*60,easing:'cubic-bezier(.5,0,.8,.6)',fill:'both'});a.onfinish=()=>c.remove()}},700)}
+/* ---- 2. Refine feedback (toast) ---- */
+let lastToast='';
+function toast(){const t=$('.tb-toast.show');if(!t){lastToast='';return}const s=t.textContent;if(s===lastToast)return;lastToast=s;
+ const ok=/Заточка успешна/.test(s),bad=/Заточка не удалась/.test(s);if(!ok&&!bad)return;
+ const target=$('.tb-item-detail-overlay')||document.body,r=target.getBoundingClientRect(),x=innerWidth/2,y=Math.min(innerHeight*.4,r.top+r.height*.3||innerHeight*.4);
+ if(ok){burst(x,y,{n:22,dist:120,size:7,dur:900});flash('gold')}else{burst(x,y,{n:12,dist:70,colors:['#8a8f98','#5b5f68','#c04a3a'],size:6,gravity:60,dur:800});flash('red')}}
+function flash(kind){if(reduce)return;const f=document.createElement('div');f.className='tbx-flash '+kind;document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
+/* ---- 3. Enemy death ---- */
+let enemies={};
+function deaths(){const inBattle=!!$('#cardHand');const now={};if(inBattle)$$('.new-enemy-item[data-target]').forEach(e=>{const k=e.dataset.enemyId||e.getAttribute('data-target');const r=e.getBoundingClientRect();now[k]={x:r.left+r.width/2,y:r.top+r.height/2,boss:e.classList.contains('tb-boss-enemy')}});
+ if(inBattle)for(const k in enemies)if(!(k in now)){const e=enemies[k];burst(e.x,e.y,{n:e.boss?28:16,dist:e.boss?150:90,size:8,colors:['#ff6a3a','#ffd978','#3a2a2a','#fff3c4'],dur:850,gravity:30});const f=document.createElement('div');f.className='tbx-deathring';f.style.cssText='left:'+e.x+'px;top:'+e.y+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),700);
+  for(let i=0;i<(e.boss?5:3);i++){const c=document.createElement('i');c.className='tbx-coin small';c.style.cssText='left:'+e.x+'px;top:'+e.y+'px';document.body.appendChild(c);const dx=(Math.random()-.5)*90;c.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% - 50px)) scale(1)',opacity:1,offset:.4},{transform:'translate(calc(-50% + '+dx*1.2+'px),calc(-50% + 20px)) scale(.8)',opacity:0}],{duration:900,delay:i*80,fill:'both'}).onfinish=()=>c.remove()}}
+ enemies=now}
+/* ---- 10. Node reveal + 7. tab transitions ---- */
+let lastMapNode=null,lastTabs=null;
+function reveal(){const nodes=$$('.tb-expedition-node');if(nodes.length&&nodes[0]!==lastMapNode&&!$('.tb-expedition-overlay[data-tbx]')){lastMapNode=nodes[0];const ov=$('.tb-expedition-overlay');if(ov&&!ov.dataset.tbx){ov.dataset.tbx='1';nodes.forEach((n,i)=>{n.style.setProperty('--tbx-i',i);n.classList.add('tbx-reveal')});setTimeout(()=>nodes.forEach(n=>n.classList.remove('tbx-reveal')),1800)}}
+ const tabs=$('.tb-sheet-tabs');if(tabs&&tabs!==lastTabs){lastTabs=tabs;let n=tabs.nextElementSibling,i=0;while(n&&i<6){n.classList.add('tbx-enter');const el=n;setTimeout(()=>el.classList.remove('tbx-enter'),500);n=n.nextElementSibling;i++}}}
+/* ---- 6. Lira typing ---- */
+let lastTyped='';
+function typing(){if(reduce)return;const rows=$$('.tb-lira-conversation .tb-lira-message.is-lira .tb-lira-bubble');const el=rows[rows.length-1];if(!el||el.dataset.tbxTyped)return;const full=el.textContent;if(!full||full===lastTyped||full.length>420)return;lastTyped=full;el.dataset.tbxTyped='1';
+ let i=0;el.textContent='';const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}i+=2;el.textContent=full.slice(0,i);const box=el.closest('.tb-lira-conversation');if(box)box.scrollTop=box.scrollHeight;if(i>=full.length){clearInterval(iv);el.textContent=full}},22)}
+/* ---- scheduler ---- */
+let pending=false;
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();reveal();typing()}catch(e){}}
+new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();

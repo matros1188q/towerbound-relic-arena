@@ -13,7 +13,8 @@ function allGoals(){return goals().every(g=>g.v>=g.m)}
 function state(){const s=read();return{n:s.n,letters:NAME.slice(0,s.n),done:s.n>=6,gold:s.gold&&s.n>=6,gated:s.n>=FREE&&!allGoals()}}
 function grant(){const s=read();if(s.n>=6)return null;if(s.n>=FREE&&!allGoals())return{gated:true};const letter=NAME[s.n];s.n+=1;s.paid=s.n*PER;write(s);try{window.TowerboundReworkUI?.grantDiamonds?.(PER)}catch(e){}refresh();return{letter,diamonds:PER,done:s.n>=6}}
 function applyGold(){document.documentElement.classList.toggle('tb-gold-nick',state().gold)}
-function panel(){const s=state(),cells=NAME.split('').map((ch,i)=>'<i class="'+(i<s.n?'on':'')+'">'+(i<s.n?ch:'?')+'</i>').join('');
+let shown=state().n;
+function panel(){const s=state(),fresh=s.n>shown;if(s.n!==shown)shown=s.n;const cells=NAME.split('').map((ch,i)=>'<i class="'+(i<s.n?'on':'')+(fresh&&i===s.n-1?' new':'')+'">'+(i<s.n?ch:'?')+'</i>').join('');
 const need=s.n>=FREE&&!s.done?'<ul class="tb-name-goals">'+goals().map(g=>'<li class="'+(g.v>=g.m?'ok':'')+'"><span>'+g.t+'</span><b>'+g.v+' / '+g.m+'</b></li>').join('')+'</ul>':'';
 const msg=s.done?'Имя собрано: <b>'+NAME+'</b>. Её настоящее имя — только для тебя.':'Лира не называет имя прямо. Разговаривай с ней — по одной букве за разговор, +'+PER+' ◆ за каждую.'+(s.n>=FREE?' Последние буквы откроются, когда выполнены все три условия:':'');
 const gold=s.done?'<button type="button" class="tb-name-gold" data-liraname="gold">'+(s.gold?'Золотой ник: включён':'Включить золотой светящийся ник')+'</button>':'';
