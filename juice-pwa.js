@@ -23,7 +23,7 @@ function init(){ $('#tbSettingsOpen')?.addEventListener('click',()=>{openSetting
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  const UPDATE_CHECK_MS=60*60*1000;
- let updateToast=null,registrationRef=null,controllerReloading=false;
+ let updateToast=null,registrationRef=null,controllerReloading=false,updateInProgress=false;
  const JUST_UPDATED_KEY='tb-pwa-just-updated';
  let justUpdated=false;
  try{justUpdated=sessionStorage.getItem(JUST_UPDATED_KEY)==='1';sessionStorage.removeItem(JUST_UPDATED_KEY)}catch(_){}
@@ -43,10 +43,11 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
    document.head.append(style);
   }
   const toast=document.createElement('div');toast.id='tbPwaUpdateToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
-  const message=document.createElement('span');message.textContent='Доступна новая версия игры.';
-  const button=document.createElement('button');button.type='button';button.textContent='Обновить сейчас';
+  const message=document.createElement('span');message.textContent='Доступно обновление всей игры: интерфейс, механики и ресурсы.';
+  const button=document.createElement('button');button.type='button';button.textContent='Обновить всё';
   button.addEventListener('click',async()=>{
-   button.disabled=true;button.textContent='Обновляем…';
+   if(updateInProgress)return;updateInProgress=true;
+   button.disabled=true;button.textContent='Обновляем всё…';
    try{
     if(registrationRef)await registrationRef.update();
     const waiting=registrationRef?.waiting;
@@ -74,7 +75,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
     markUpdatedAndReload();
    }catch(error){
     console.warn('Towerbound update activation:',error);
-    button.disabled=false;button.textContent='Повторить обновление';
+    updateInProgress=false;button.disabled=false;button.textContent='Повторить обновление';
    }
   });
   toast.append(message,button);document.body.append(toast);updateToast=toast;
