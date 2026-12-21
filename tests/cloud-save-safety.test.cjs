@@ -8,6 +8,7 @@ const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 const migration=fs.readFileSync('supabase/migrations/202611240004_durable_player_save_history.sql','utf8');
 assert.ok(cloud.includes('const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;})'));
+assert.ok(cloud.includes('Promise.race([lockRequest,timeoutRequest])')&&cloud.includes('timedOut=true;controller.abort()'),'mobile Web Locks cannot leave cloud hydration waiting forever');
 assert.ok(cloud.includes('authEventSequence=0')&&cloud.includes('const sequence=++authEventSequence')&&cloud.includes('const result=await client.auth.getSession()')&&cloud.includes('if(sequence!==authEventSequence)return;')&&cloud.includes('if(eventUser!==currentUser)return;')&&cloud.includes('void onSession(current);'),'queued auth events verify the current session and reject stale user transitions');
 assert.ok(cloud.includes('ignoreSignedOutEvents=0')&&cloud.includes("event==='SIGNED_OUT'&&ignoreSignedOutEvents>0")&&cloud.includes('ignoreSignedOutEvents++;const {error}=await client.auth.signOut()'),'explicit sign-out is not processed twice by both the API and auth listener');
 assert.ok(cloud.includes('sessionGeneration=0')&&cloud.includes('const generation=++sessionGeneration,isCurrent=()=>generation===sessionGeneration')&&cloud.includes('if(!isCurrent())return'),'stale cloud hydration cannot overwrite a newer account session');

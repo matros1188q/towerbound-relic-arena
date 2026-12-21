@@ -217,14 +217,20 @@ async function withAccountDbLock(task){
  // suspended game tab. Abort the queued request so cloud bootstrap cannot spin
  // forever; the caller will show a recoverable error and keep local saves intact.
  const controller=new AbortController();
- let acquired=false;
- // Abort only the wait for the lock. Once the lock is granted, the request must keep it
- // until the write finishes; otherwise a second tab can enter while the RPC is in flight.
- const lockTimer=setTimeout(()=>{if(!acquired)controller.abort();},12000);
- try{
-  return await navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive',signal:controller.signal},async()=>{acquired=true;clearTimeout(lockTimer);return await task();});
- }catch(error){
-  if(error?.name==='AbortError'&&!acquired)throw new Error('Ожидание другого подключения к облаку превысило 12 секунд. Закрой игру в других вкладках и повтори загрузку. Локальный прогресс не затронут.');
+ let acquired=false,timedOut=false,lockTimer=0;
+ // Race the lock request itself: some mobile WebKit versions do not promptly
+ // reject a queued request after AbortController.abort(). Never leave cloud
+ // hydration pending forever, and never run a task if a late lock is granted.
+ const timeoutError=()=>new Error('Облако занято другой вкладкой более 8 секунд. Закрой другие вкладки TowerBound и нажми «Повторить загрузку». Локальный прогресс не затронут.');
+ const lockRequest=navigator.locks.request('towerbound-db-'+userId,{mode:'exclusive',signal:controller.signal},async()=>{
+  acquired=true;clearTimeout(lockTimer);
+  if(timedOut)throw timeoutError();
+  return await task();
+ });
+ const timeoutRequest=new Promise((_,reject)=>{lockTimer=setTimeout(()=>{if(!acquired){timedOut=true;controller.abort();reject(timeoutError());}},8000);});
+ try{return await Promise.race([lockRequest,timeoutRequest]);}
+ catch(error){
+  if(!acquired&&(timedOut||error?.name==='AbortError'))throw timeoutError();
   throw error;
  }finally{clearTimeout(lockTimer);}
 }
