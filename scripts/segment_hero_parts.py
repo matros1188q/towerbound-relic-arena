@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Free semantic cutout pass for Towerbound hero source art.
+"""Seven-class semantic cutout pass for Towerbound hero source art.
 
-This creates category masks from an open Hugging Face SegFormer clothes model.
+This creates category masks for all seven playable classes from an open Hugging Face SegFormer clothes model.
 It is an extraction aid, NOT a finished skeletal rig: weapon-specific masks,
 joint overlap reconstruction and artist QA remain explicit gates.
 """
