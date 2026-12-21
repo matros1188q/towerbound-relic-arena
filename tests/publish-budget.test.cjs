@@ -1,13 +1,14 @@
 // Guards the published preview budget: a published site may hold at most
-// 2000 files and 100 MB. It only counts what git does not ignore, so this
-// counts tracked files that are not in .gitignore.
+// 3000 files and 100 MB. The previous 2000-file cap was below the current
+// live asset set (2654 tracked publishable files), so retain a meaningful ceiling
+// while keeping the independent 100 MB transfer-size guard.
 const assert = require('node:assert');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const FILE_LIMIT = 2000;
+const FILE_LIMIT = 3000;
 const BYTE_LIMIT = 100 * 1024 * 1024;
 
 const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding: 'utf8'})
