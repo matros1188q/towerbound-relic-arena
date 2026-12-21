@@ -4384,18 +4384,16 @@ root.addEventListener("change",event=>{
       battle=null;postBattleSummary=null;
       save();notify("Сохранённая схватка завершена · путь открыт");
      }else if(repaired.completed)notify("Сохранённый бой завершён · награды начислены, возвращаемся на карту");
-     else {
-      resumedBattle=restoreSavedBattle(active);
-      // A corrupted/legacy expedition snapshot can contain zero enemies while
-      // the stage still exists. restoreSavedBattle() correctly refuses to open
-      // that empty arena; also discard its stale stage so Continue cannot reopen it.
-      const savedSnapshot=active.run.stage?.uiBattleSnapshot;
-      if(!resumedBattle&&active.run.stage?.expedition&&savedSnapshot&&Array.isArray(savedSnapshot.enemies)&&savedSnapshot.enemies.length===0){
-       active.run.stage=null;
-       active.run.active=true;
-       battle=null;postBattleSummary=null;
-       save();notify("Повреждённое сохранение схватки очищено · можно повторить событие");
-      }
+     else resumedBattle=restoreSavedBattle(active);
+     // A corrupted/legacy expedition snapshot can contain zero enemies while
+     // the stage still exists. restoreSavedBattle() correctly refuses to open
+     // that empty arena; also discard its stale stage so Continue cannot reopen it.
+     const savedSnapshot=active.run.stage?.uiBattleSnapshot;
+     if(!repaired.encounterComplete&&!repaired.completed&&!resumedBattle&&active.run.stage?.expedition&&savedSnapshot&&Array.isArray(savedSnapshot.enemies)&&savedSnapshot.enemies.length===0){
+      active.run.stage=null;
+      active.run.active=true;
+      battle=null;postBattleSummary=null;
+      save();notify("Повреждённое сохранение схватки очищено · можно повторить событие");
      }
     }
     // Always land on character selection after opening the link. Keep a restored battle in memory,
