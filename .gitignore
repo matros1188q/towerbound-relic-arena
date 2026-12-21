@@ -3,10 +3,7 @@ card-combat-chromium-*.png
 dist/
 node_modules/
 
-# Art source/reference packs are kept in the repository but are not runtime assets.
-# The live game loads only selected icons from 08-equipment, 09-consumables and 10-materials.
-/art-inbox/**/*.zip
-/art-inbox/*.mp3
+# Art sources that are not loaded at runtime stay in Git, not in the preview.
 /art-inbox/01-characters/
 /art-inbox/02-relics/
 /art-inbox/03-synergies/
@@ -18,6 +15,20 @@ node_modules/
 /art-inbox/12-cards/
 /art-inbox/main-menu/
 /art-inbox/community/
+/art-inbox/**/*.zip
+/art-inbox/*.mp3
+/art-inbox/08-equipment/*.jpeg
+/art-inbox/08-equipment/towerbound_equipment_items/
+/art-inbox/08-equipment/01-weapons/
+/art-inbox/08-equipment/02-shields/
+/art-inbox/08-equipment/03-headwear/
+/art-inbox/08-equipment/04-armor-robes/
+/art-inbox/08-equipment/05-jewelry/
+/art-inbox/08-equipment/06-boots-cloaks-belts-gloves/
+/art-inbox/08-equipment/Towerbound_Equipment_*.zip
+/art-inbox/09-consumables/
+/art-inbox/10-materials/
+/art/assets/**/*.zip
 
 # Unreferenced artwork sources and design-review files stay in Git, not the preview.
 /*.png
@@ -28,52 +39,7 @@ node_modules/
 /annotations/
 /design-reference/
 /art/source/
-
-# Test-only skill configs, reference archives and art packs stay in Git, not the preview.
 /configs/skills/
-/art/assets/**/*.zip
-/art-inbox/01-characters/specializations-21/
-/art-inbox/**/*.zip
-/art-inbox/04-skills/
-/art-inbox/06-other/
-/art-inbox/07-unclassified/
-/art-inbox/08-equipment/*.jpeg
-/art-inbox/08-equipment/towerbound_equipment_items/
-/art-inbox/09-consumables/
-/art-inbox/10-materials/
-/art-inbox/11-monsters/
-/art-inbox/12-cards/
-/art-inbox/main-menu/
-/art-inbox/community/
-/art-inbox/01-characters/
-/art-inbox/03-synergies/
-
-# Locally imported title-screen references are not linked by the game.
-/art-inbox/Главный*.png
-
-# Phone-photo references dropped into the equipment inbox stay in Git, not the preview.
-/art-inbox/08-equipment/*.jpeg
-
-# The game loads the 80px class equipment pack and one dungeon backdrop; the larger
-# art catalogs (relics, synergies, characters, cards, 10-materials, ...) stay in Git.
-/art-inbox/08-equipment/01-weapons/
-/art-inbox/08-equipment/02-shields/
-/art-inbox/08-equipment/03-headwear/
-/art-inbox/08-equipment/04-armor-robes/
-/art-inbox/08-equipment/05-jewelry/
-/art-inbox/08-equipment/06-boots-cloaks-belts-gloves/
-/art-inbox/08-equipment/Towerbound_Equipment_*.zip
-/art-inbox/09-consumables/
-/art-inbox/10-materials/
-/art-inbox/12-cards/
-/art-inbox/11-monsters/
-/art-inbox/01-characters/
-/art-inbox/03-synergies/
-/art-inbox/04-skills/
-/art-inbox/06-other/
-/art-inbox/07-unclassified/
-/art-inbox/02-relics/
-/art-inbox/05-backgrounds/
 
 # JPEG character references are catalogued in the manifests; the game loads the PNG cutouts.
 /assets/characters/enemies/*.jpeg
@@ -82,7 +48,3 @@ node_modules/
 
 # The arena loads one dungeon backdrop (D01); the extra backdrop set stays on disk, not in the preview.
 /assets/backgrounds/dungeons/dungeon-set/
-
-# Test-only skill configs and unpacked reference sheets stay in Git, not the preview.
-/configs/skills/
-/art/assets/**/*.zip

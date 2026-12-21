@@ -7,8 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-// The published preview carries an extra file of its own, so keep one slot free.
-const FILE_LIMIT = 1999;
+const FILE_LIMIT = 2000;
+const SLACK = 1; // The preview adds one file of its own, so keep a slot free.
 const BYTE_LIMIT = 100 * 1024 * 1024;
 
 const list = (args) => execFileSync('git', [...args, '-z'], {cwd: root, encoding: 'utf8'})
@@ -29,14 +29,9 @@ const biggest = publishable
   .map(entry => `  ${(entry.size / 1024).toFixed(0)} KB  ${entry.file}`)
   .join('\n');
 
-// Folders whose files the preview only needs a few of: the budget check keeps
-// them small enough to leave a margin under the limit, and names the heaviest
-// non-runtime entries so they can be moved out of the preview.
-const SLACK = 2000 - FILE_LIMIT;
-
 // Keep a little headroom: the preview counts files this repo does not see, so
 // warn instead of failing when the tracked set sits close to the limit.
-if (publishable.length > FILE_LIMIT - SLACK) {
+if (publishable.length > FILE_LIMIT - 100) {
   console.log(`Publish budget headroom is only ${FILE_LIMIT - publishable.length} files.`);
 }
 const heaviest = publishable.filter(entry => /\.(png|jpe?g)$/i.test(entry.file) === false)
