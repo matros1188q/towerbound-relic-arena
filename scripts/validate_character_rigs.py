@@ -147,6 +147,46 @@ def main():
                 try: row["rig"]=validate_rig(rig_path,aid,rel,errors); completed.append(aid)
                 except Exception as exc: errors.append(f"{rig_path}: {exc}")
             else: pending.append(aid)
+    # Class blueprints are authoring specifications, not approved animation rigs.
+    class_manifest_path=ROOT/"assets/characters/heroes/manifest.json"
+    blueprint_path=ROOT/"assets/characters/rigs/class-rig-blueprints.json"
+    if class_manifest_path.is_file() and blueprint_path.is_file():
+        class_manifest=load_json(class_manifest_path)
+        blueprints=load_json(blueprint_path)
+        playable={a.get("id"):a for a in class_manifest.get("assets",[]) if a.get("id")}
+        defined=blueprints.get("heroes",{})
+        if set(playable) != set(defined):
+            errors.append(f"class rig blueprints must cover exactly the playable roster: missing={sorted(set(playable)-set(defined))}, extra={sorted(set(defined)-set(playable))}")
+        for class_id, asset in playable.items():
+            blueprint=defined.get(class_id)
+            if not isinstance(blueprint,dict):
+                continue
+            if blueprint.get("character_id") != asset.get("exact_asset_id"):
+                errors.append(f"class blueprint {class_id}: character_id does not match hero manifest")
+            if blueprint.get("source_image") != asset.get("relative_path"):
+                errors.append(f"class blueprint {class_id}: source_image does not match hero manifest")
+            elif not (ROOT/blueprint["source_image"]).is_file():
+                errors.append(f"class blueprint {class_id}: source image is missing")
+            parts=blueprint.get("parts",[])
+            part_ids={p.get("id") for p in parts if isinstance(p,dict)}
+            for part in parts:
+                if not isinstance(part,dict) or not part.get("id"):
+                    errors.append(f"class blueprint {class_id}: part entry is missing id")
+                    continue
+                parent=part.get("parent")
+                if parent is not None and parent not in part_ids:
+                    errors.append(f"class blueprint {class_id}: part {part['id']} references missing parent {parent}")
+            required_blueprint_clips={"idle","attack","hit","death","victory"}
+            clips=blueprint.get("clips",{})
+            if not required_blueprint_clips.issubset(clips):
+                errors.append(f"class blueprint {class_id}: missing motion specs {sorted(required_blueprint_clips-set(clips))}")
+            if not isinstance(blueprint.get("visual_identity"),str) or not blueprint.get("visual_identity","").strip():
+                errors.append(f"class blueprint {class_id}: visual_identity description is required")
+        if blueprints.get("status") != "not-animation-ready-until-reviewed-transparent-layers-and-occlusion-patches-exist":
+            errors.append("class rig blueprints must remain explicitly unapproved until visual layer QA passes")
+    else:
+        errors.append("missing playable hero manifest or class rig blueprints")
+
     report={"schema_version":1,"roster_count":len(roster),"source_art_valid":len(roster)-len(errors),"rigged_count":len(completed),"pending_rigs":pending,"errors":errors,"roster":roster}
     out=ROOT/args.report
     out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
