@@ -172,9 +172,9 @@
 .tb-victory-modal{animation:tbVictoryRise .72s cubic-bezier(.16,.86,.22,1) both}
 @keyframes tbVictoryVeil{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(5px)}}
 @keyframes tbVictoryRise{0%{opacity:0;transform:translateY(28px) scale(.9)}62%{opacity:1;transform:translateY(-4px) scale(1.025)}100%{transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.tb-attack-assassin,.tb-attack-bishop,.tb-attack-dragonkin,.tb-attack-destroyer,.tb-attack-duelist,.tb-attack-elemental,.tb-attack-shaman,.tb-victory-overlay,.tb-victory-modal{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tb-victory-overlay,.tb-victory-modal{animation:none!important}}
 
-@media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img,#tbRpg .new-hero-stage-aura,#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img{animation:none!important}#tbRpg .new-enemy-item img,#tbRpg .new-hero-stage-img,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-flinch,.tb-crit-hit,.tb-idle-breathe{animation:none!important}}`;
+@media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img:not([class*="tb-attack-"]):not(.tb-hero-hit-react):not(.tb-actor-death):not(.tb-hero-victory-pose),#tbRpg .new-enemy-item img:not([class*="tb-enemy-attack-"]):not(.tb-hero-hit-react):not(.tb-actor-death){animation:none!important}#tbRpg .new-hero-stage-aura,#tbRpg .new-enemy-item.tb-telegraph{animation:none!important}#tbAnimLayer{display:none}.tb-lunge-r,.tb-lunge-l,.tb-lunge-d,.tb-idle-breathe{animation:none!important}#tbRpg .new-hero-stage-img[class*="tb-attack-"],#tbRpg .new-enemy-item .new-enemy-img[class*="tb-enemy-attack-"],#tbRpg .new-hero-stage-img.tb-hero-hit-react,#tbRpg .new-enemy-item .new-enemy-img.tb-hero-hit-react,#tbRpg .new-hero-stage-img.tb-actor-death,#tbRpg .new-enemy-item .new-enemy-img.tb-actor-death,#tbRpg .new-hero-stage-img.tb-hero-victory-pose{animation-duration:.24s!important;animation-iteration-count:1!important}.tb-flinch,.tb-crit-hit{animation-duration:.16s!important;animation-iteration-count:1!important}}`;
  const PALETTE={physical:["#ffffff","#bcd"],fire:["#ff9b3d","#ff4a1c"],ice:["#bfeaff","#5cc8ff"],frost:["#bfeaff","#5cc8ff"],poison:["#7dff9b","#2bdb75"],dark:["#c49bff","#6a2bd6"],holy:["#fff3b0","#ffd34e"],light:["#fff3b0","#ffd34e"],lightning:["#fff7a0","#8fd0ff"],arcane:["#e2b0ff","#8f5cff"],magic:["#e2b0ff","#8f5cff"],bleed:["#ff6577","#b0182d"],block:["#9dd8ff","#4a8fe0"],heal:["#9dffb5","#38c26a"]};
  let layer=null,style=null;
  const reduced=()=>{try{return root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}};
@@ -225,7 +225,7 @@
  function healFx(rect,fast){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:PALETTE.heal,gravity:-34},8,34,Math.round(700*speed(fast)),8);}
  // CSS-class animation on a live element (re-triggerable).
  function classPlay(el,cls,ms){
-  if(!el||reduced())return;
+  if(!el)return;
   // Make sure the animation stylesheet exists before applying the class. The old
   // lazy-only path could leave idle/attack classes with no keyframes until another
   // effect happened to create the shared VFX layer.
@@ -313,13 +313,13 @@
 
  function actorArt(actor){if(!actor)return null;return actor.querySelector?.(".new-enemy-img")||actor.querySelector?.(".new-hero-stage-img")||(actor.classList?.contains("new-hero-stage-img")?actor:null);}
  function classAttack(actor,classId){
-  if(reduced()||!actor)return;
+  if(!actor)return;
   const id=String(classId||"").toLowerCase(),key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
   if(!key)return;const art=actorArt(actor)||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);
   if(art)classPlay(art,"tb-attack-"+key,760);
  }
  function enemyAttack(actor,role,type){
-  if(reduced())return;const art=actorArt(actor);if(!art)return;
+  const art=actorArt(actor);if(!art)return;
   const raw=String(role||"").toLowerCase(),kind=String(type||"").toLowerCase();
   const key=kind==="boss"||actor.classList?.contains("tb-boss-enemy")?"boss":(["tank","ranged","healer","poison","saboteur"].includes(raw)?raw:raw==="caster"?"caster":"ranged");
   classPlay(art,"tb-enemy-attack-"+key,key==="boss"?900:760);
@@ -328,7 +328,7 @@
  function death(actor){classPlay(actorArt(actor),"tb-actor-death",720);}
  function heroVictory(){classPlay(doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300);}
  function victory(){
-  if(reduced())return;heroVictory();
+  heroVictory();
   const p={x:root.innerWidth/2,y:root.innerHeight*.34};
   burst(p,{c:["#fff0b0","#e8c879","#fff","#ffb65c"],gravity:-22},28,Math.min(150,root.innerWidth*.32),1050,7);
   spawn("fx-ring",p.x,p.y,72,72,[{transform:"scale(.35) rotate(-25deg)",opacity:0},{transform:"scale(1.15) rotate(25deg)",opacity:1,offset:.35},{transform:"scale(2.2) rotate(65deg)",opacity:0}],850,{border:"2px solid #f6d88e",boxShadow:"0 0 30px #f6d88e"});
