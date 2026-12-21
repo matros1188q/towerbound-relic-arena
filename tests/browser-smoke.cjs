@@ -365,7 +365,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    assert.ok(shopLayout.width>viewport.width*.75&&shopLayout.height>180&&shopLayout.content>80,name+' shop content is visibly laid out: '+JSON.stringify(shopLayout));
    assert.ok(shopLayout.products>0,name+' renders purchasable shop products');
    await page.locator('[data-shop-close]').click();
-   await page.locator('#tbRpg .tb-bottom-nav [data-action="bottom-account"]').click();
+   await page.locator('#tbGlobalBottomNav [data-action="bottom-account"]').click();
    assert.equal(await page.locator('.tb-account-settings').count(),1,name+' opens account settings from bottom navigation');
    await auditTextLayout(page,'.tb-account-settings',name+' account settings');
    await page.locator('[data-action="bottom-map"]').click();
