@@ -819,9 +819,15 @@ function resolveBattleObjective(c,stage){
 function beginExpeditionBattle(plan){
   const c=live();if(!c||!plan||expeditionBattleStarting)return;
   expeditionBattleStarting=true;
-  // Let the event/map overlay finish closing and paint before building the full battle UI.
-  // On mobile Safari, replacing both large screens in the same click task can leave a stale
-  // overlay on top of a correctly-created battle until the page is refreshed.
+  // Remove modal layers in the click task, then give the browser a paint opportunity
+  // before replacing the map with the battle. A single RAF that both removes the overlay
+  // and renders the arena can be composited as one frame on mobile Safari, leaving a stale
+  // event layer over a correctly-created battle until refresh.
+  document.querySelector(".tb-map-event-overlay")?.remove();
+  document.querySelector(".tb-expedition-overlay")?.remove();
+  document.body.classList.remove("tb-expedition-map-open");
+  const globalNav=document.getElementById("tbGlobalBottomNav");
+  if(globalNav)globalNav.style.display="";
   const start=()=>{
    try{
     const current=live();if(!current||current.id!==c.id)return;
@@ -844,13 +850,13 @@ function beginExpeditionBattle(plan){
     console.error("[Towerbound] expedition encounter failed",error);
    }finally{expeditionBattleStarting=false;}
   };
-  // Mobile Safari can occasionally skip the animation-frame callback while the map overlay is being removed.
-  // Keep the RAF fast path, but guarantee the encounter starts through a timer fallback as well.
+  // Wait one full frame after closing the modal so its removal can be painted before
+  // the battle DOM is mounted. Keep a timer fallback for browsers that skip RAF in overlays.
   let startDispatched=false;
-  const dispatchStart=()=>{if(startDispatched)return;startDispatched=true;start();};
-  const startFallback=setTimeout(dispatchStart,120);
+  const dispatchStart=()=>{if(startDispatched)return;startDispatched=true;clearTimeout(startFallback);start();};
+  const startFallback=setTimeout(dispatchStart,180);
   if(typeof requestAnimationFrame==="function"){
-   requestAnimationFrame(()=>{clearTimeout(startFallback);dispatchStart();});
+   requestAnimationFrame(()=>requestAnimationFrame(dispatchStart));
   }else dispatchStart();
  }
  function showExpeditionMap(){
