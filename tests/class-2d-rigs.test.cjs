@@ -1,1 +1,10 @@
-const a=require('node:assert/strict'),fs=require('node:fs'),s=fs.readFileSync('class-2d-rigs.js','utf8'),i=fs.readFileSync('index.html','utf8'),w=fs.readFileSync('service-worker.js','utf8');for(const k of ['bishop','dragonkin','destroyer','elemental','shaman','duelist'])a.ok(s.includes(k+':{src:'),'profile '+k);for(const k of ['idle','attack','hit','death','victory'])a.ok(s.includes('"'+k+'"'),'clip '+k);a.ok(s.includes('tb:combat-animation'),'combat event bridge');a.ok(i.includes('class-2d-rigs.js?v=1'),'index script');a.ok(w.includes('./class-2d-rigs.js?v=1'),'offline cache');console.log('Class-specific 2D rig regression checks passed');
+const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),s=fs.readFileSync('class-2d-rigs.js','utf8'),i=fs.readFileSync('index.html','utf8'),w=fs.readFileSync('service-worker.js','utf8');
+new vm.Script(s,{filename:'class-2d-rigs.js'});
+for(const k of ['bishop','dragonkin','destroyer','elemental','shaman','duelist'])a.ok(s.includes(k+':{src:'),'profile '+k);
+for(const k of ['idle','attack','hit','death','victory'])a.ok(s.includes('"'+k+'"'),'clip '+k);
+a.ok(s.includes('tb:combat-animation'),'combat event bridge');
+a.ok(s.includes('this.v=[]')&&s.includes('w:sum?top.map')&&s.includes('this.ctx.drawImage(this.tex'),'weighted mesh renderer');
+a.ok(s.includes('this.restore();this.img.__tbRig=null;if(next)mount(this.img)'),'class changes remount the correct rig');
+a.ok(i.includes('class-2d-rigs.js?v=2'),'index script');
+a.ok(w.includes('./class-2d-rigs.js?v=2'),'offline cache');
+console.log('Class-specific 2D rig regression checks passed');
