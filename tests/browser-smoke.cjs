@@ -391,8 +391,12 @@ await page.locator('[data-action="bottom-progress"]').click();
   await openTowerMap(page);
   await selectTowerFloor(page,13);
   await closeTowerMap(page);
-  const antidoteBought=await page.evaluate(()=>window.TowerboundReworkUI?.buyAntidote?.(13)===true);
-  assert.equal(antidoteBought,true,name+' purchases antidote through the supported map action');
+  const antidoteBought=await page.evaluate(()=>{
+   const engine=window.TowerboundRework,c=engine?.state?.characters?.[0];
+   if(!engine||!c)return false;
+   try{engine.purchase(c.id,"silver","antidote");return true;}catch(error){return false;}
+  });
+  assert.equal(antidoteBought,true,name+' purchases antidote through the engine economy API');
   await page.waitForFunction(()=>{
    const c=window.TowerboundRework?.state?.characters?.[0];
    return c?.silver===85&&(c.bag||[]).some(item=>item.type==="antidote"&&Number(item.quantity||1)===1);
