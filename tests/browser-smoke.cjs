@@ -484,6 +484,9 @@ await page.locator('[data-action="bottom-progress"]').click();
    const engine=window.TowerboundRework,original=engine.setExpeditionEncounter.bind(engine);
    engine.setExpeditionEncounter=(...args)=>{
     const plan=original(...args),character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),stage=character?.run?.stage;
+    // The live portal encounter upgrades its first mob into a solo champion.
+    // Keep this fixture multi-enemy so the existing reload/target regression checks remain meaningful.
+    if(args[1]==="elite"&&character?.run?.pendingChampion?.portalRift)character.run.pendingChampion=null;
     if(plan?.mobs?.length&&stage){
      const second=JSON.parse(JSON.stringify(plan.mobs[0]));
      second.index=1;second.name=(second.name||"Враг")+" · второй";
