@@ -91,7 +91,7 @@ setWave:function(wave,boss){
   const heroSrc='./assets/characters/heroes/'+(heroFiles[heroId]||'image-Photoroom.png');
   if(domHero.dataset.tbArtSrc!==heroSrc){domHero.dataset.tbArtSrc=heroSrc;domHero.src=heroSrc;}
   domHero.alt='Герой: '+heroId;
-  domHero.dataset.tbActorId=heroId;
+  domHero.dataset.tbActorId=heroId;tbSetHeroIdle(domHero,heroId);
  }
  const idx=(n*7+3)%enemyFiles.length;
  const foeId=boss?(bossFiles[Math.max(0,Math.min(9,Math.ceil(n/7)-1))]||enemyFiles[idx]):enemyFiles[idx];
@@ -126,11 +126,7 @@ setHero:function(heroId){
   if(domHero.dataset.tbArtSrc!==src){domHero.dataset.tbArtSrc=src;domHero.src=src;}
   domHero.alt='Герой: '+id;
   domHero.dataset.tbActorId=id;
-  const idleNames={warden:'tbWardenIdle',ranger:'tbRangerIdle',arcanist:'tbArcanistIdle',reaper:'tbReaperIdle'};
-  domHero.style.animationName=idleNames[id]||'tbWardenIdle';
-  domHero.style.animationDuration=id==='arcanist'?'2.65s':id==='reaper'?'2.15s':id==='ranger'?'2.35s':'2.25s';
-  domHero.style.animationTimingFunction='ease-in-out';
-  domHero.style.animationIterationCount='infinite';
+  tbSetHeroIdle(domHero,id);
  }
 },
 update:function(){/* Ambient alpha is handled by bounded tweens; avoid per-frame JS writes. */}
@@ -238,6 +234,7 @@ function tbFrames(profile){
  if(k==='blink')return [{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(-'+Math.round(r*.5)+'px,-4px) scale(.78)',opacity:.18,offset:.36},{transform:'translate(-'+r+'px,0) scale(1.13)',opacity:1,offset:.72},{transform:'translate(0,0) scale(1)',opacity:1}];
  return [{transform:'translate(0,0) rotate(0)'},{transform:'translate(-'+r+'px,-4px) rotate(-'+t+'deg) scale(1.04)',offset:.48},{transform:'translate(3px,1px) rotate(4deg) scale(.98)'},{transform:'translate(0,0) rotate(0)'}];
 }
+function tbSetHeroIdle(actor,id){if(!actor)return;const names={assassin:'tbAssassinIdle',bishop:'tbBishopIdle',dragonkin:'tbDragonkinIdle',destroyer:'tbDestroyerIdle',elemental:'tbElementalIdle',duelist:'tbDuelistIdle',shaman:'tbShamanIdle',warden:'tbWardenIdle',ranger:'tbRangerIdle',arcanist:'tbArcanistIdle',reaper:'tbReaperIdle'};actor.style.animationName=names[id]||'tbAssassinIdle';actor.style.animationDuration=({bishop:'2.7s',elemental:'2.8s',shaman:'2.55s',assassin:'1.95s',duelist:'2.05s',dragonkin:'2.35s',destroyer:'2.65s'})[id]||'2.3s';actor.style.animationTimingFunction='ease-in-out';actor.style.animationIterationCount='infinite';}
 function tbActorHash(id){let n=0;for(let i=0;i<String(id||'').length;i++)n=(n*31+String(id).charCodeAt(i))>>>0;return n;}
 function tbAnimate(actor,frames,duration){if(!actor||!actor.animate)return;try{if(actor._tbCombatAnimation)actor._tbCombatAnimation.cancel();const anchored=frames.map(frame=>({...frame,transform:'translate(-50%,-50%) '+(frame.transform||'')}));actor._tbCombatAnimation=actor.animate(anchored,{duration,easing:'cubic-bezier(.18,.8,.22,1)',fill:'none'});actor._tbCombatAnimation.onfinish=()=>{actor._tbCombatAnimation=null;};}catch(e){}}
 function tbHeroAttackFrames(id,critical){const scale=critical?1.12:1;const sets={
@@ -282,7 +279,7 @@ function ensureVisibleActors(){
  if(!document.getElementById('tb-actor-animation-style')){
   const style=document.createElement('style');style.id='tb-actor-animation-style';
   style.textContent='@keyframes tbHeroIdle{0%,100%{translate:0 0;rotate:0deg;scale:1;filter:drop-shadow(0 10px 10px #000d) drop-shadow(0 0 12px #d8b7ff66)}18%{translate:0 -3px;rotate:-.45deg;scale:1.008}42%{translate:0 -8px;rotate:0deg;scale:1.018;filter:drop-shadow(0 15px 12px #000d) drop-shadow(0 0 20px #e8caff99)}68%{translate:0 -5px;rotate:.35deg;scale:1.012}84%{translate:0 -1px;rotate:0deg;scale:1.003}}@keyframes tbEnemyIdle{0%,100%{translate:0 0;rotate:0deg;scale:1;filter:drop-shadow(0 10px 10px #000d) drop-shadow(0 0 12px #e7caff55)}24%{translate:0 -5px;rotate:-1deg;scale:1.015}50%{translate:0 -10px;rotate:0deg;scale:1.025;filter:drop-shadow(0 15px 12px #000d) drop-shadow(0 0 18px #e7caff88)}76%{translate:0 -4px;rotate:1deg;scale:1.01}}@keyframes tbWardenIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}22%{translate:-1px -3px;rotate:-.45deg;scale:1.008}50%{translate:0 -8px;rotate:.25deg;scale:1.018;filter:drop-shadow(0 15px 12px #000d) drop-shadow(0 0 17px #b8caff88)}78%{translate:1px -2px;rotate:.4deg;scale:1.006}}@keyframes tbRangerIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}25%{translate:1px -4px;rotate:.65deg;scale:1.01}50%{translate:0 -7px;rotate:-.3deg;scale:1.014;filter:drop-shadow(0 14px 12px #000d) drop-shadow(0 0 16px #8ee8a988)}75%{translate:-1px -2px;rotate:-.7deg;scale:1.005}}@keyframes tbArcanistIdle{0%,100%{translate:0 0;rotate:0deg;scale:1;filter:drop-shadow(0 10px 10px #000d) drop-shadow(0 0 12px #c18bff66)}25%{translate:0 -5px;rotate:-.35deg;scale:1.012}50%{translate:0 -12px;rotate:0deg;scale:1.02;filter:drop-shadow(0 16px 12px #000d) drop-shadow(0 0 24px #d5a0ffbb)}75%{translate:0 -4px;rotate:.35deg;scale:1.008}}@keyframes tbReaperIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}24%{translate:-1px -3px;rotate:-.8deg;scale:1.008}50%{translate:0 -8px;rotate:.4deg;scale:1.018;filter:drop-shadow(0 15px 12px #000d) drop-shadow(0 0 19px #9e83dbaa)}76%{translate:1px -2px;rotate:.8deg;scale:1.006}}@media(prefers-reduced-motion:reduce){.tb-visible-hero,.tb-visible-enemy{animation:none!important;translate:0 0!important;rotate:0deg!important;scale:1!important}}';
-  document.head.appendChild(style);
+  style.textContent+='@keyframes tbAssassinIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}30%{translate:-2px -3px;rotate:-1deg;scale:1.01}55%{translate:2px -6px;rotate:1deg;scale:1.018}80%{translate:0 -2px;rotate:0deg}}@keyframes tbBishopIdle{0%,100%{translate:0 0;scale:1;filter:drop-shadow(0 10px 10px #000d)}35%{translate:0 -5px;scale:1.012}60%{translate:0 -11px;scale:1.02;filter:drop-shadow(0 0 18px #ffe6a0)}85%{translate:0 -3px;scale:1.006}}@keyframes tbDragonkinIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}25%{translate:1px -4px;rotate:1deg;scale:1.012}55%{translate:0 -9px;rotate:-.5deg;scale:1.02}80%{translate:-1px -3px;rotate:-1deg}}@keyframes tbDestroyerIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}32%{translate:0 -2px;rotate:-.35deg;scale:1.006}58%{translate:0 -5px;rotate:.25deg;scale:1.014}82%{translate:0 -1px;rotate:0deg}}@keyframes tbElementalIdle{0%,100%{translate:0 0;scale:1;filter:drop-shadow(0 0 10px #8cefff55)}28%{translate:0 -6px;scale:1.012}52%{translate:0 -13px;scale:1.022;filter:drop-shadow(0 0 22px #8cefffaa)}78%{translate:0 -4px;scale:1.008}}@keyframes tbDuelistIdle{0%,100%{translate:0 0;rotate:0deg;scale:1}24%{translate:-1px -3px;rotate:-.7deg;scale:1.008}50%{translate:1px -7px;rotate:.7deg;scale:1.016}76%{translate:0 -2px;rotate:0deg}}@keyframes tbShamanIdle{0%,100%{translate:0 0;scale:1;filter:drop-shadow(0 0 10px #62f2a155)}30%{translate:0 -5px;scale:1.012}56%{translate:0 -10px;scale:1.02;filter:drop-shadow(0 0 20px #62f2a1aa)}82%{translate:0 -3px;scale:1.006}}';document.head.appendChild(style);
  }
  addActor('tb-visible-hero','./assets/characters/heroes/image-Photoroom.png','Герой башни',{left:'34%',top:'49%',width:'clamp(116px,28vw,184px)',height:'72%',animation:'tbHeroIdle 2.2s ease-in-out infinite'});
  const enemy=addActor('tb-visible-enemy','./assets/characters/enemies/image_3.png','Страж Бездны',{left:'68%',top:'49%',width:'clamp(118px,30vw,202px)',height:'72%',animation:'tbEnemyIdle 2.8s ease-in-out infinite'});
