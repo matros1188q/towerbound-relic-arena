@@ -494,20 +494,20 @@ await page.locator('[data-action="bottom-progress"]').click();
    };
    const character=engine.state.characters.find(item=>item.id===engine.state.activeCharacterId),map=character?.run?.expeditionMap,first=map&&window.TowerboundExpeditionMap.availableNodes(map)[0];
    if(!first)throw new Error('Expedition QA fixture has no reachable first node');
-   first.type='battle';first.label='Сражение';
+   first.type='event';first.eventKind='destroy_portal';first.label='Осквернённый портал';
   });
-  for(let routeStep=0;routeStep<9&&!await page.locator('.new-battle-wrap').count();routeStep++){
-   // A rest node is a campfire: pick "rest" to continue along the route.
-   await page.waitForTimeout(250);
-   const restAtStart=page.locator('[data-node-rest-heal]');
-   if(await restAtStart.count()){await restAtStart.click();await page.waitForTimeout(250);}
-   // The fixture above turns the first reachable node into a battle, making the
-   // encounter transition deterministic without changing the production route rules.
-   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
-   await nextNode.waitFor({state:'visible',timeout:5000});
-   await nextNode.evaluate(button=>button.click());
-   await page.waitForTimeout(200);
-  }
+  // Exercise the real event modal and its destructive-portal battle action.
+  // This is the regression path that previously left the event layer covering the arena.
+  const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+  await nextNode.waitFor({state:'visible',timeout:5000});
+  await nextNode.evaluate(button=>button.click());
+  const destroyPortal=page.locator('.tb-map-event-overlay [data-expedition-node-action="destroy-portal"]');
+  await destroyPortal.waitFor({state:'visible',timeout:5000});
+  await destroyPortal.click();
+  await page.waitForSelector('.new-battle-wrap',{timeout:10000});
+  await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay')&&!document.querySelector('.tb-expedition-overlay')&&!!document.querySelector('[data-action="end-turn"]'),null,{timeout:10000});
+  assert.equal(await page.locator('.tb-map-event-overlay').count(),0,name+' removes the event modal before the portal battle is shown');
+  assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' removes the expedition map before the portal battle is shown');
   await page.waitForSelector('[data-action="end-turn"]',{timeout:10000});
   assert.equal(await page.locator('[data-action="end-turn"]').count(),1,name+' renders one End Turn button');
   assert.equal(await page.locator('.new-enemy-item').count(),2,name+' combat is created with two live enemies through the expedition engine');
@@ -654,12 +654,12 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
-  for(const [name,type] of [['WebKit',webkit],['Chromium',chromium]]){
-   await journeyWithRetry(type,name,{width:1280,height:900},url,String(name).startsWith('WebKit'));
-   await journeyWithRetry(type,name,{width:390,height:844},url,String(name).startsWith('WebKit'));
-   await journeyWithRetry(type,name,{width:430,height:932},url,String(name).startsWith('WebKit'));
+  const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
+  const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
+  for(const [name,type] of browserTargets){
+   for(const viewport of viewports)await journeyWithRetry(type,name,viewport,url,String(name).startsWith('WebKit'));
   }
-  process.stdout.write('All six Chromium/WebKit RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
+  process.stdout.write('RPG browser journeys passed: '+browserTargets.map(([name])=>name).join(', ')+'; '+viewports.map(viewport=>viewport.width+'x'+viewport.height).join(', ')+'.\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
  finally{server.close();}
 })();
