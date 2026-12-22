@@ -13,7 +13,25 @@ duelist:{src:/image_7-Photoroom\.png/i,b:[["root",null,255,300,255,300,170],["to
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rot=(p,o,a)=>{let c=Math.cos(a),s=Math.sin(a),x=p[0]-o[0],y=p[1]-o[1];return[o[0]+x*c-y*s,o[1]+x*s+y*c]},dist=(p,a,b)=>{let x=b[0]-a[0],y=b[1]-a[1],z=x*x+y*y||1,t=cl(((p[0]-a[0])*x+(p[1]-a[1])*y)/z,0,1);return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)};
 const ease=t=>(t=cl(t,0,1),t*t*(3-2*t));
 function pose(k,m,t){let u=t/({attack:.82,hit:.44,death:1.05,victory:1.2}[m]||1),p={},s=(a,v)=>p[a]=v;
- if(m==="idle"){let z=Math.sin(t*2.2);s("torso",.012*z);s("head",-.018*z);s("leftUpperArm",.012*z);s("rightUpperArm",-.012*z);["robe","mantle","coat","spiritCloak","tail"].forEach(a=>s(a,.02*z));s("leftHand",.01*z);s("rightHand",-.01*z);s("leftShin",.01*z);s("rightShin",-.01*z);}
+ if(m==="idle"){
+  // Slow, readable breathing with a separate weight-shift rhythm.
+  const breath=Math.sin(t*1.45),sway=Math.sin(t*.78),shift=Math.sin(t*.96),settle=Math.sin(t*1.9);
+  s("torso",.018*breath+.009*sway);s("head",-.012*breath+.009*Math.sin(t*.57));
+  s("leftThigh",.012*shift);s("rightThigh",-.012*shift);
+  s("leftShin",.009*shift);s("rightShin",-.009*shift);
+  s("leftUpperArm",.014*breath+.009*sway);s("rightUpperArm",-.014*breath+.009*sway);
+  s("leftForearm",.009*settle);s("rightForearm",-.009*settle);
+  s("leftHand",.012*Math.sin(t*1.12));s("rightHand",-.012*Math.sin(t*1.12+.35));
+  ["robe","mantle","coat","spiritCloak"].forEach((a,i)=>s(a,.025*Math.sin(t*.82-i*.22)+.008*breath));
+  // Class-specific silhouettes and idle character.
+  if(k==="assassin"){s("torso",.014*breath+.016*sway);s("head",-.014*breath-.012*sway);s("leftUpperArm",-.018*breath);s("rightUpperArm",.012*breath);s("leftForearm",.018*settle);s("rightForearm",-.022*settle);s("leftHand",.018*Math.sin(t*1.35));s("rightHand",-.02*Math.sin(t*1.35+.4));s("coat",.038*Math.sin(t*.9));}
+  else if(k==="bishop"){s("torso",.022*breath);s("head",-.016*breath+.006*sway);s("leftUpperArm",.009*breath);s("rightUpperArm",-.009*breath);s("staff",.012*Math.sin(t*.72));s("mantle",.032*Math.sin(t*.7));}
+  else if(k==="dragonkin"){s("torso",.032*breath+.008*sway);s("head",-.02*breath);s("tail",.055*Math.sin(t*.82)+.018*Math.sin(t*1.4));s("leftUpperArm",.018*breath);s("rightUpperArm",-.016*breath);s("blade",.012*Math.sin(t*.78));}
+  else if(k==="destroyer"){s("torso",.03*breath+.006*sway);s("head",-.014*breath);s("leftUpperArm",.022*breath);s("rightUpperArm",-.022*breath);s("leftForearm",.014*breath);s("rightForearm",-.014*breath);s("leftHand",.009*settle);s("rightHand",-.009*settle);s("armor",.014*breath);}
+  else if(k==="elemental"){s("torso",.018*breath);s("head",-.014*breath);s("leftUpperArm",-.035*Math.sin(t*.9));s("rightUpperArm",.035*Math.sin(t*.9+.5));s("leftForearm",-.045*Math.sin(t*.9+.2));s("rightForearm",.045*Math.sin(t*.9+.7));s("leftHand",.025*Math.sin(t*1.1));s("rightHand",-.025*Math.sin(t*1.1+.5));s("robe",.04*Math.sin(t*.75));}
+  else if(k==="duelist"){s("torso",.014*breath+.022*shift);s("head",-.012*breath);s("leftUpperArm",.012*settle);s("rightUpperArm",-.014*settle);s("leftForearm",.012*Math.sin(t*.85));s("rightForearm",-.014*Math.sin(t*.85+.3));s("coat",.034*Math.sin(t*.82));s("shield",.009*Math.sin(t*.7));s("rapier",.012*Math.sin(t*.8));}
+  else if(k==="shaman"){s("torso",.024*breath);s("head",-.018*breath+.008*sway);s("leftUpperArm",.025*Math.sin(t*.82));s("rightUpperArm",-.025*Math.sin(t*.82+.6));s("leftHand",.02*Math.sin(t*1.15));s("rightHand",-.02*Math.sin(t*1.15+.6));s("spiritCloak",.045*Math.sin(t*.72));s("leftMace",.014*Math.sin(t*.76));s("rightMace",-.014*Math.sin(t*.76+.4));}
+ }
  if(m==="attack"){let a=ease(u/.3),b=Math.sin(Math.PI*cl((u-.24)/.48,0,1)),v={bishop:[-.03,.05,-.25,.8,-.2,-.55,.18,-.42],dragonkin:[-.18,.24,-.28,.9,-.18,-.75,.16,-.48],destroyer:[-.12,.18,-.2,.7,-.18,-.55,.18,-.72],elemental:[-.05,.08,-.2,-.42,-.2,-.35,.2,.42],shaman:[-.1,.14,-.3,.55,-.2,-.65,.3,-.55],duelist:[-.1,.12,-.18,.75,-.2,-.5,.08,-.12]}[k];s("torso",v[0]*a+v[1]*b);s("leftUpperArm",v[2]*a+v[3]*b);s("leftForearm",v[4]*a+v[5]*b);s("rightUpperArm",v[6]*a+v[7]*b);s("rightForearm",-.12*a+.3*b);s("leftHand",.08*b);s("rightHand",-.08*b);s("leftShin",.08*b);s("rightShin",-.08*b);s("head",-.04*b);["mantle","robe","coat","spiritCloak","tail"].forEach(x=>s(x,.08*b));}
  if(m==="hit"){let z=u<.28?ease(u/.28):1-ease((u-.28)/.72);s("torso",-.13*z);s("head",.16*z);s("leftUpperArm",-.12*z);s("rightUpperArm",.14*z);s("leftForearm",.12*z);s("rightForearm",-.12*z);s("leftHand",.12*z);s("rightHand",-.12*z);s("leftShin",.08*z);s("rightShin",-.08*z);}
  if(m==="death"){let z=ease(u);s("torso",.48*z);s("head",-.2*z);s("leftUpperArm",-.5*z);s("rightUpperArm",.55*z);s("leftForearm",-.35*z);s("rightForearm",.4*z);s("leftThigh",.2*z);s("rightThigh",-.18*z);s("leftShin",.55*z);s("rightShin",-.45*z);s("leftHand",-.35*z);s("rightHand",.4*z);}
