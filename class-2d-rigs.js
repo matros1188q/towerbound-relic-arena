@@ -32,7 +32,16 @@ function pose(k,m,t){let u=t/({attack:.82,hit:.44,death:1.05,victory:1.2}[m]||1)
   else if(k==="duelist"){s("torso",.014*breath+.022*shift);s("head",-.012*breath);s("leftUpperArm",.012*settle);s("rightUpperArm",-.014*settle);s("leftForearm",.012*Math.sin(t*.85));s("rightForearm",-.014*Math.sin(t*.85+.3));s("coat",.034*Math.sin(t*.82));s("shield",.009*Math.sin(t*.7));s("rapier",.012*Math.sin(t*.8));}
   else if(k==="shaman"){s("torso",.024*breath);s("head",-.018*breath+.008*sway);s("leftUpperArm",.025*Math.sin(t*.82));s("rightUpperArm",-.025*Math.sin(t*.82+.6));s("leftHand",.02*Math.sin(t*1.15));s("rightHand",-.02*Math.sin(t*1.15+.6));s("spiritCloak",.045*Math.sin(t*.72));s("leftMace",.014*Math.sin(t*.76));s("rightMace",-.014*Math.sin(t*.76+.4));}
  }
- if(m==="attack"){let a=ease(u/.3),b=Math.sin(Math.PI*cl((u-.24)/.48,0,1)),v={bishop:[-.03,.05,-.25,.8,-.2,-.55,.18,-.42],dragonkin:[-.18,.24,-.28,.9,-.18,-.75,.16,-.48],destroyer:[-.12,.18,-.2,.7,-.18,-.55,.18,-.72],elemental:[-.05,.08,-.2,-.42,-.2,-.35,.2,.42],shaman:[-.1,.14,-.3,.55,-.2,-.65,.3,-.55],duelist:[-.1,.12,-.18,.75,-.2,-.5,.08,-.12],assassin:[-.16,.22,-.48,.72,-.34,-.58,.22,-.42]}[k]||[-.1,.12,-.2,.65,-.16,-.48,.12,-.3];s("torso",v[0]*a+v[1]*b);s("leftUpperArm",v[2]*a+v[3]*b);s("leftForearm",v[4]*a+v[5]*b);s("rightUpperArm",v[6]*a+v[7]*b);s("rightForearm",-.12*a+.3*b);s("leftHand",.08*b);s("rightHand",-.08*b);s("leftShin",.08*b);s("rightShin",-.08*b);s("head",-.04*b);["mantle","robe","coat","spiritCloak","tail"].forEach(x=>s(x,.08*b));}
+ if(m==="attack"){let a=ease(u/.3),b=Math.sin(Math.PI*cl((u-.24)/.48,0,1)),v={bishop:[-.03,.05,-.25,.8,-.2,-.55,.18,-.42],dragonkin:[-.18,.24,-.28,.9,-.18,-.75,.16,-.48],destroyer:[-.12,.18,-.2,.7,-.18,-.55,.18,-.72],elemental:[-.05,.08,-.2,-.42,-.2,-.35,.2,.42],shaman:[-.1,.14,-.3,.55,-.2,-.65,.3,-.55],duelist:[-.1,.12,-.18,.75,-.2,-.5,.08,-.12],assassin:[-.16,.22,-.48,.72,-.34,-.58,.22,-.42]}[k]||[-.1,.12,-.2,.65,-.16,-.48,.12,-.3];s("torso",v[0]*a+v[1]*b);s("leftUpperArm",v[2]*a+v[3]*b);s("leftForearm",v[4]*a+v[5]*b);s("rightUpperArm",v[6]*a+v[7]*b);s("rightForearm",-.12*a+.3*b);s("leftHand",.08*b);s("rightHand",-.08*b);s("leftShin",.08*b);s("rightShin",-.08*b);s("head",-.04*b);
+  ["mantle","robe","coat","spiritCloak","tail"].forEach(x=>s(x,.08*b));
+  if(k==="assassin")s("coat",-.2*a+.12*b);
+  if(k==="bishop"){s("staff",-.16*a+.2*b);s("mantle",.13*b);}
+  if(k==="dragonkin"){s("tail",-.18*a+.28*b);s("blade",-.12*a+.22*b);}
+  if(k==="destroyer")s("armor",.12*b);
+  if(k==="elemental"){s("robe",.16*b);s("leftHand",.16*b);s("rightHand",-.16*b);}
+  if(k==="duelist"){s("shield",-.12*a+.1*b);s("rapier",-.2*a+.24*b);}
+  if(k==="shaman"){s("leftMace",-.14*a+.2*b);s("rightMace",-.14*a+.2*b);s("spiritCloak",.16*b);}
+ }
  if(m==="hit"){
   const impact=u<.22?ease(u/.22):Math.max(0,1-ease((u-.22)/.78));
   const rebound=Math.sin(Math.PI*cl((u-.22)/.78,0,1))*Math.max(0,1-u);
