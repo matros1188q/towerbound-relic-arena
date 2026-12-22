@@ -2667,13 +2667,13 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
- function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced()){const isPlayer=attacker==="player",target=isPlayer?"player":Number(attacker.index);pendingAnims.push(isPlayer?{target,kind:"lunge",dir}:{target,kind:"enemy-attack",role:attacker.role,type:attacker.type});if(isPlayer)window.TowerboundAnim.classAttack?.(combatActorElement("player"),live()?.classId);}}catch(_){}}
+ function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced()){const isPlayer=attacker==="player",target=isPlayer?"player":Number(attacker.index);pendingAnims.push(isPlayer?{target,kind:"class-attack",classId:live()?.classId}:{target,kind:"enemy-attack",role:attacker.role,type:attacker.type});}}catch(_){}}
  function flushCombatAnimations(){
   try{const A=window.TowerboundAnim;
    if(A&&battle&&screen==="battle"&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(boss.name||"БОСС");}}
    if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
    for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
-    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type);else if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="death")A.death?.(el);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
+    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type);else if(item.kind==="class-attack")A.classAttack?.(el,item.classId);else if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="death")A.death?.(el);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
   }catch(error){pendingAnims.length=0;}
  }
  function pulseCombatActor(target,kind='hit'){
