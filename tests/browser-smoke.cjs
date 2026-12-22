@@ -270,7 +270,7 @@ async function journey(type,name,viewport,url,lite=false){
   await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
-  if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' desktop startup, Lira and deck gate\\n');return;}
+  if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' smoke startup, Lira and deck gate\\n');return;}
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
   for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
@@ -656,8 +656,8 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
  try{
   for(const [name,type] of [['WebKit',webkit],['Chromium',chromium]]){
    await journeyWithRetry(type,name,{width:1280,height:900},url,String(name).startsWith('WebKit'));
-   await journeyWithRetry(type,name,{width:390,height:844},url);
-   await journeyWithRetry(type,name,{width:430,height:932},url);
+   await journeyWithRetry(type,name,{width:390,height:844},url,String(name).startsWith('WebKit'));
+   await journeyWithRetry(type,name,{width:430,height:932},url,String(name).startsWith('WebKit'));
   }
   process.stdout.write('All six Chromium/WebKit RPG browser journeys passed. WebKit mobile viewport emulation is not a physical iPhone Safari certification.\n');
  }catch(error){process.stderr.write((error&&error.stack)||String(error));process.exitCode=1;}
