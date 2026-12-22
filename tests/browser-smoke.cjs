@@ -649,7 +649,7 @@ async function journeyWithRetry(type,name,viewport,url){
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
-  for(const [name,type] of [['Chromium',chromium],['WebKit',webkit]]){
+  for(const [name,type] of [['WebKit',webkit],['Chromium',chromium]]){
    await journeyWithRetry(type,name,{width:1280,height:900},url);
    await journeyWithRetry(type,name,{width:390,height:844},url);
    await journeyWithRetry(type,name,{width:430,height:932},url);
