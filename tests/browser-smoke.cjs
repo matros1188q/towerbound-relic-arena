@@ -158,6 +158,9 @@ async function journey(type,name,viewport,url){
   const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500};
   context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
   const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
+  browser.on('disconnected',()=>process.stderr.write('BROWSER DISCONNECTED '+name+' '+viewport.width+'x'+viewport.height+'\\n'));
+  page.on('close',()=>process.stderr.write('PAGE CLOSED '+name+' '+viewport.width+'x'+viewport.height+'\\n'));
+  page.on('crash',()=>process.stderr.write('PAGE CRASHED '+name+' '+viewport.width+'x'+viewport.height+'\\n'));
  page.on('dialog',dialog=>dialog.accept());
  page.on('pageerror',error=>errors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
@@ -612,7 +615,7 @@ async function journeyWithRetry(type,name,viewport,url){
  for(let attempt=1;attempt<=2;attempt++){
   try{await journey(type,name,viewport,url);return;}
   catch(error){
-   const transientPageCrash=/page crashed/i.test(String(error?.message||error));
+   const transientPageCrash=/page crashed|Target page, context or browser has been closed|browser has been closed|context has been closed/i.test(String(error?.message||error));
    if(!transientPageCrash||attempt===2)throw error;
    process.stderr.write('RETRY '+name+' '+viewport.width+'x'+viewport.height+' after transient Page crashed on navigation\\n');
   }
