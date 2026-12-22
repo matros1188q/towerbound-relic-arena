@@ -161,6 +161,7 @@ async function auditLiraInteractionState(page,name){
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
 async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
+async function activateLiraControl(page,selector,name){const target=page.locator(selector);if(String(name).startsWith('WebKit')){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
 async function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
@@ -176,7 +177,7 @@ async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
  try{
-  const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500};
+  const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500||String(name).startsWith('WebKit')};
   context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
   const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
   browser.on('disconnected',()=>process.stderr.write('BROWSER DISCONNECTED '+name+' '+viewport.width+'x'+viewport.height+'\\n'));
@@ -256,10 +257,10 @@ async function journey(type,name,viewport,url){
   await page.waitForSelector('.tb-lira-pop',{timeout:7000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
   await auditLiraCloseHit(page,name+' intro');
-  await page.locator('.tb-lira-pop .tb-lira-close').click();
+  await activateLiraControl(page,'.tb-lira-pop .tb-lira-close',name);
   await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after intro close');
-  await page.locator('.tb-lira-orb').click();
+  await activateLiraControl(page,'.tb-lira-orb',name);
   await auditLiraInteractionState(page,name+' after orb click');
   await page.waitForSelector('.tb-lira-pop',{timeout:5000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
