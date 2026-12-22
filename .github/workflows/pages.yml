@@ -115,6 +115,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --package-lock=false playwright@1.54.2
           npx playwright install --with-deps chromium
+          TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
           PAGE_URL="$PAGE_URL" node - <<'NODE'
           const { chromium } = require('playwright');
           (async () => {
