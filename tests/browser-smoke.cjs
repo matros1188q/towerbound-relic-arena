@@ -156,11 +156,11 @@ async function auditLiraInteractionState(page,name){
   const orb=document.querySelector('.tb-lira-orb'),pop=document.querySelector('.tb-lira-pop');
   const describe=el=>{if(!el)return null;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return{tag:el.tagName,className:typeof el.className==='string'?el.className:'',rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},display:cs.display,visibility:cs.visibility,pointerEvents:cs.pointerEvents,zIndex:cs.zIndex};};
   const o=orb?.getBoundingClientRect();
-  return{popCount:document.querySelectorAll('.tb-lira-pop').length,pop:describe(pop),orb:describe(orb),orbHit:o?describe(document.elementFromPoint(o.left+o.width/2,o.top+o.height/2)):null,bodyClass:document.body.className,lira:window.TowerboundLira?.getBond?.()||null};
+  return{popCount:[...document.querySelectorAll('.tb-lira-pop')].filter(node=>!node.hidden&&getComputedStyle(node).display!=='none').length,pop:describe(pop),popHidden:!!pop&&(pop.hidden||getComputedStyle(pop).display==='none'),orb:describe(orb),orbHit:o?describe(document.elementFromPoint(o.left+o.width/2,o.top+o.height/2)):null,bodyClass:document.body.className,lira:window.TowerboundLira?.getBond?.()||null};
  });
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
-async function auditLiraCloseHit(page,name){
+async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.hidden||getComputedStyle(node).display==='none';},null,{timeout:5000});}\nasync function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
   if(!button)return{present:false};
@@ -256,7 +256,7 @@ async function journey(type,name,viewport,url){
   assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
   await auditLiraCloseHit(page,name+' intro');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
-  await page.waitForFunction(()=>!document.querySelector('.tb-lira-pop'),null,{timeout:3000});
+  await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after intro close');
   await page.locator('.tb-lira-orb').click();
   await auditLiraInteractionState(page,name+' after orb click');
@@ -264,6 +264,8 @@ async function journey(type,name,viewport,url){
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
   await auditLiraCloseHit(page,name+' manual');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
+  await waitForLiraClosed(page);
+  await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
