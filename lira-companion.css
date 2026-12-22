@@ -149,3 +149,6 @@ html body .tb-lira-pop{position:fixed!important;inset:0!important;left:0!importa
 html body .tb-lira-pop .tb-lira-scrim{position:absolute!important;inset:0!important}
 html body .tb-lira-pop .tb-lira-card{width:min(94vw,760px)!important;max-width:94vw!important;height:min(72dvh,620px)!important;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))!important;min-height:0!important;flex:0 0 auto!important}
 html body .tb-lira-pop .tb-lira-panel{min-height:0!important;overflow-y:auto!important;max-height:100%!important}
+/* shell must not swallow taps outside the dialogue card */
+html body .tb-lira-pop{pointer-events:none!important}
+html body .tb-lira-pop .tb-lira-card{pointer-events:auto!important}
