@@ -65,6 +65,14 @@ function pose(k,m,t){let u=t/({attack:.82,hit:.44,death:1.05,victory:1.2}[m]||1)
   if(k==="assassin"||k==="duelist")s("coat",-.065*impact);
   if(k==="shaman")s("spiritCloak",.1*impact);
   if(k==="elemental")s("robe",.07*impact);
+  // Recoil travels into the class weapon and off-hand gear.
+  if(k==="assassin")s("blade",-.18*impact+.06*rebound);
+  if(k==="bishop")s("staff",-.14*impact+.05*rebound);
+  if(k==="dragonkin")s("blade",-.16*impact+.06*rebound);
+  if(k==="destroyer"){s("weapon",-.12*impact+.04*rebound);s("armor",.06*impact);}
+  if(k==="elemental"){s("leftHand",-.08*impact);s("rightHand",.08*impact);}
+  if(k==="duelist"){s("rapier",-.18*impact+.06*rebound);s("shield",.1*impact);}
+  if(k==="shaman"){s("leftMace",-.14*impact+.05*rebound);s("rightMace",-.14*impact+.05*rebound);}
  }
  if(m==="death"){
   const z=ease(u),v={
