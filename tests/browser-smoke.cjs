@@ -270,7 +270,8 @@ async function journey(type,name,viewport,url,lite=false){
   await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
-  if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' desktop startup, Lira and deck gate\\n');return;}\n  assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
+  if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' desktop startup, Lira and deck gate\\n');return;}
+  assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
   for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
   await page.locator('[data-deck-card="defend"]').first().click();
