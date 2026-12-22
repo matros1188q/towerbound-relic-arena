@@ -18,7 +18,8 @@ assert.equal(branches.length,21,'the balance matrix must cover all 21 class spec
 for(const id of expected){
  assert.match(animation,new RegExp('tbAttack'+id[0].toUpperCase()+id.slice(1)+'\\{'),'class attack choreography exists for '+id);
  assert.ok(animation.includes('tb-attack-'+id),'class attack CSS selector exists for '+id);
- assert.ok(ui.includes('classAttack?.(combatActorElement("player"),live()?.classId)'),'class attacks are connected to the live combat action');
+ assert.ok(ui.includes('kind:"class-attack",classId:live()?.classId'),'class attack is queued with the current specialization after the combat action');
+ assert.ok(ui.includes('else if(item.kind==="class-attack")A.classAttack?.(el,item.classId)'),'queued class attack is applied to the rendered hero actor');
  const entries=combos.filter(item=>item.class===id);
  assert.ok(entries.length>=2,'at least two authored combo patterns exist for '+id);
  for(const combo of entries){
