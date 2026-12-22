@@ -25,14 +25,30 @@ const baseDecks={
 const windows=[{label:'start',start:1,end:9},{label:'mid',start:91,end:99},{label:'end',start:231,end:239}];
 const classes=Object.entries(balance.classes.classes).flatMap(([classId,definition])=>(definition.branches||[]).map(branch=>({classId,className:definition.name,branchId:branch.id,branchName:branch.name})));
 assert.equal(classes.length,21);
-const equipmentCardIds=character=>(character.gear||[]).filter(Boolean).map(item=>{
- const slot=String(item.slot||'');
- const label=[item.name,item.weaponType,item.armorType].filter(Boolean).join(' ').toLowerCase();
- if(slot==='weapon')return item.weaponType==='staff'||/посох|жезл|staff|wand/.test(label)||Number(item.stats?.spellPower)>0||(!item.weaponType&&['bishop','dragonkin','elemental','shaman'].includes(character.classId))?'gear_staff_bolt':'gear_sword_cleave';
- if(['chest','head','legs','hands'].includes(slot))return item.armorType==='mantle'||/мантия|robe|mantle|одеяни/.test(label)||(!item.armorType&&['bishop','dragonkin','elemental','shaman'].includes(character.classId))?'gear_evasion':'gear_iron_wall';
- if(slot==='accessory')return 'gear_power_surge';
- return null;
-}).filter(Boolean);
+function legalDeckForBuild(classId,branchId){
+ const selected=baseDecks[classId].slice();
+ const branchCards=Object.values(cardDb).filter(card=>
+  card.classId===classId&&card.branchId===branchId&&
+  card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable
+ );
+ for(const card of branchCards){
+  if(selected.length>=15)break;
+  if(selected.includes(card.id))continue;
+  const count=selected.filter(id=>id===card.id).length;
+  const limit=card.id==="strike"||card.id==="defend"||card.id==="dash"?5:card.rarity==="legendary"?1:2;
+  if(count<limit)selected.push(card.id);
+ }
+ assert.equal(selected.length,15,classId+"/"+branchId+" receives a legal 15-card deck");
+ const counts=new Map();
+ for(const id of selected){
+  const card=cardDb[id];assert.ok(card,"missing live card "+id);
+  const count=(counts.get(id)||0)+1;counts.set(id,count);
+  const limit=["strike","defend","dash"].includes(id)?5:card.rarity==="legendary"?1:2;
+  assert.ok(count<=limit,"deck copy limit respected for "+id);
+ }
+ return selected;
+}
+
 const makeCard=(id,index)=>{
  const definition=cardDb[id];
  assert.ok(definition,'missing live card definition '+id);
@@ -50,9 +66,8 @@ for(const [buildIndex,build] of classes.entries()){
    character.progress.currentStage=window.start;
    character.progress.highestEver=window.end+10;
    character.run.runModifierId='last_stand';
-   const starterIds=baseDecks[build.classId];
-   const specializationIds=Object.values(cardDb).filter(card=>card.classId===build.classId&&card.branchId===build.branchId&&card.starter).slice(0,2).map(card=>card.id);
-   character.deck=[...starterIds,...specializationIds,...equipmentCardIds(character)].map(makeCard);
+   const deckIds=legalDeckForBuild(build.classId,build.branchId);
+   character.deck=deckIds.map(makeCard);
    character.hand=[];character.discard=[];character.exhaustPile=[];character.energy=3;character.currentEnergy=3;
    character.bag.push({id:'qa-potion-a',type:'healing_potion',quantity:2},{id:'qa-potion-b',type:'healing_potion',quantity:2});
    const result=engine.autoBattle(character.id,{maxStages:9});
@@ -60,7 +75,7 @@ for(const [buildIndex,build] of classes.entries()){
   }
   const cleared=trials.map(item=>item.cleared).sort((a,b)=>a-b),median=cleared[1],averageCards=trials.reduce((sum,item)=>sum+item.cardsPlayed,0)/trials.length,averageStatus=trials.reduce((sum,item)=>sum+item.statusDamage,0)/trials.length,averageBlock=trials.reduce((sum,item)=>sum+item.blockGenerated,0)/trials.length;
   totalCleared+=trials.reduce((sum,item)=>sum+item.cleared,0);totalStages+=trials.length*9;totalCards+=trials.reduce((sum,item)=>sum+item.cardsPlayed,0);totalPotions+=trials.reduce((sum,item)=>sum+item.potionsUsed,0);totalStatusDamage+=trials.reduce((sum,item)=>sum+item.statusDamage,0);totalBlock+=trials.reduce((sum,item)=>sum+item.blockGenerated,0);
-  rows.push({classId:build.classId,branchId:build.branchId,build:build.className+' · '+build.branchName,window:window.label,medianCleared:median,best:Math.max(...cleared),worst:Math.min(...cleared),averageCards:Number(averageCards.toFixed(1)),averagePotions:Number((trials.reduce((sum,item)=>sum+item.potionsUsed,0)/trials.length).toFixed(1)),averageStatusDamage:Number(averageStatus.toFixed(1)),averageBlock:Number(averageBlock.toFixed(1)),trials});
+  rows.push({classId:build.classId,branchId:build.branchId,deckSize:15,build:build.className+' · '+build.branchName,window:window.label,medianCleared:median,best:Math.max(...cleared),worst:Math.min(...cleared),averageCards:Number(averageCards.toFixed(1)),averagePotions:Number((trials.reduce((sum,item)=>sum+item.potionsUsed,0)/trials.length).toFixed(1)),averageStatusDamage:Number(averageStatus.toFixed(1)),averageBlock:Number(averageBlock.toFixed(1)),trials});
  }
 }
 console.log('CARD-DRIVEN AUTO-BATTLE MATRIX');
