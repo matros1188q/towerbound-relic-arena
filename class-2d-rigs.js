@@ -57,7 +57,28 @@ function pose(k,m,t){let u=t/({attack:.82,hit:.44,death:1.05,victory:1.2}[m]||1)
   if(k==="shaman")s("spiritCloak",.1*impact);
   if(k==="elemental")s("robe",.07*impact);
  }
- if(m==="death"){let z=ease(u);s("torso",.48*z);s("head",-.2*z);s("leftUpperArm",-.5*z);s("rightUpperArm",.55*z);s("leftForearm",-.35*z);s("rightForearm",.4*z);s("leftThigh",.2*z);s("rightThigh",-.18*z);s("leftShin",.55*z);s("rightShin",-.45*z);s("leftHand",-.35*z);s("rightHand",.4*z);}
+ if(m==="death"){
+  const z=ease(u),v={
+   assassin:[.34,-.28,-.72,.38,-.42,.24,.25,-.2,.12],
+   bishop:[.5,-.22,-.38,.58,-.2,.36,.18,-.12,.08],
+   dragonkin:[.42,-.3,-.62,.48,-.4,.32,.2,-.18,.32],
+   destroyer:[.58,-.16,-.28,.34,-.18,.24,.24,-.2,.06],
+   elemental:[.46,-.24,-.5,.52,-.32,.34,.18,-.16,.14],
+   duelist:[.3,-.32,-.78,.44,-.48,.28,.28,-.22,.1],
+   shaman:[.44,-.25,-.48,.6,-.3,.4,.2,-.18,.24]
+  }[k]||[.45,-.22,-.5,.5,-.3,.35,.2,-.18,.1];
+  s("torso",v[0]*z);s("head",v[1]*z);
+  s("leftUpperArm",v[2]*z);s("rightUpperArm",v[3]*z);
+  s("leftForearm",v[4]*z);s("rightForearm",v[5]*z);
+  s("leftThigh",v[6]*z);s("rightThigh",-v[6]*.9*z);
+  s("leftShin",v[7]*z);s("rightShin",-v[7]*.9*z);
+  s("leftHand",v[8]*z);s("rightHand",-v[8]*.85*z);
+  if(k==="dragonkin")s("tail",.42*z);
+  if(k==="bishop")s("mantle",.18*z);
+  if(k==="assassin"||k==="duelist")s("coat",.22*z);
+  if(k==="elemental")s("robe",.2*z);
+  if(k==="shaman")s("spiritCloak",.26*z);
+ }
  if(m==="victory"){let z=1-ease(u),v={assassin:[-.12,-.18,.72,-.48,.5,-.35,.18,-.2],bishop:[-.08,-.08,-.62,.68,-.34,.42,-.22,.3],dragonkin:[-.16,-.1,-.72,.8,-.4,.62,.22,.35],destroyer:[.12,.08,-.82,-.72,-.48,-.42,.34,.3],elemental:[-.1,-.12,-.78,.76,-.38,.38,.16,-.16],duelist:[-.14,-.12,-.72,.18,-.4,.52,.22,-.18],shaman:[-.06,-.04,-.7,.74,-.35,.48,.28,-.3]}[k]||[-.04,-.05,-.3,.28,-.16,-.14,-.08,.08];s("torso",v[0]*z);s("head",v[1]*z);s("leftUpperArm",v[2]*z);s("rightUpperArm",v[3]*z);s("leftForearm",v[4]*z);s("rightForearm",v[5]*z);s("leftHand",v[6]*z);s("rightHand",v[7]*z);s("leftShin",-.06*z);s("rightShin",.06*z);["mantle","robe","coat","spiritCloak","tail"].forEach(x=>s(x,((k==="dragonkin"||k==="shaman")?.28:.12)*z));}
  return p;
 }
