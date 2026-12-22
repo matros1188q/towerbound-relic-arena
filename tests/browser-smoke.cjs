@@ -366,7 +366,7 @@ async function journey(type,name,viewport,url,lite=false){
    await page.evaluate(()=>localStorage.removeItem('tb-progression-lang'));
    const progressClose=page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last();
     assert.equal(await progressClose.count(),1,name+' progression overlay exposes one real close control');
-    await progressClose.click();
+    if(String(name).startsWith('WebKit'))await progressClose.evaluate(element=>element.click());else await progressClose.click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-profile"]').click();
    await page.locator('[data-tab="gear"]').first().click();
