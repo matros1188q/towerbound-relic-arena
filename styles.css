@@ -5183,3 +5183,16 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
   margin-inline:auto!important;
  }
 }
+
+/* Keep the compact profile/resource bar inside the actual mobile map viewport. */
+@media(max-width:520px){
+ #tbRpg .tb-home-topbar{
+  box-sizing:border-box!important;
+  width:calc(100% - 24px)!important;
+  min-width:0!important;
+  max-width:calc(100% - 24px)!important;
+  margin-left:12px!important;
+  margin-right:12px!important;
+ }
+ #tbRpg .tb-home-topbar>*{min-width:0!important;}
+}
