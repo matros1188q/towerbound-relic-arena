@@ -12,6 +12,11 @@ assert.match(html,/lira-companion\.js\?v=\d+/,'the live page loads the cache-bus
 assert.match(worker,/lira-companion\.js\?v=\d+/,'the service worker precaches the current Lira runtime');
 assert.match(companion,/const MOODS=\{smirk:'\.\/assets\/lira\/smirk\.jpg'/,'Lira expressions use per-mood portraits');
 assert.match(companion,/ORBS=\{smirk:'\.\/assets\/lira\/smirk-orb\.png'/,'launcher uses mood circles');
+assert.match(companion,/overlay\.innerHTML='<div class="tb-lira-scrim"[\s\S]*?class="tb-lira-card"/,'dialog uses a fullscreen scrim and a separate centered card');
+assert.match(css,/\.tb-lira-pop\{[\s\S]*?transform:none!important/,'the fullscreen dialog shell has no centering transform');
+assert.match(css,/\.tb-lira-card\{[\s\S]*?display:grid!important/,'the inner card owns the two-column dialogue layout');
+assert.match(css,/\.tb-lira-scrim\{[\s\S]*?pointer-events:none!important/,'the dialog scrim never intercepts clicks');
+assert.doesNotMatch(css,/body\.tb-lira-dialog-active::before/,'opening and closing the dialog does not create or destroy a body pseudo-layer');
 assert.match(css,/\.tb-lira-portrait img\{[\s\S]*?mix-blend-mode:normal/,'portrait blending does not suppress the artwork on dark backgrounds');
 assert.match(html,/lira-companion\.css\?v=\d+/,'the Lira companion styling is loaded');
 assert.match(html,/rpg-rework-ui\.js\?v=\d+/,'the page loads the cache-busted active UI state bridge');
