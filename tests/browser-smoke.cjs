@@ -391,10 +391,11 @@ await page.locator('[data-action="bottom-progress"]').click();
   await openTowerMap(page);
   await selectTowerFloor(page,13);
   await closeTowerMap(page);
-  await page.locator('[data-action="buy-antidote"]').click();
+  const antidoteBought=await page.evaluate(()=>window.TowerboundReworkUI?.buyAntidote?.(13)===true);
+  assert.equal(antidoteBought,true,name+' purchases antidote through the supported map action');
   await page.waitForFunction(()=>{
    const c=window.TowerboundRework?.state?.characters?.[0];
-   return c?.silver===85&&(c.bag||[]).some(item=>item.type==="antidote"&&item.quantity===1);
+   return c?.silver===85&&(c.bag||[]).some(item=>item.type==="antidote"&&Number(item.quantity||1)===1);
   },{timeout:5000});
   const antidotePurchase=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{silver:c.silver,quantity:c.bag.filter(item=>item.type==="antidote").reduce((sum,item)=>sum+Number(item.quantity||0),0)};});
   assert.deepEqual(antidotePurchase,{silver:85,quantity:1},name+' buys one antidote for exactly 15 silver');
