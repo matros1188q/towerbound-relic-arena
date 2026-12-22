@@ -98,8 +98,13 @@ function slots(){const els=$$('.tb-paper-slot[data-slot-index]');if(!els.length)
   else{burst(x,y,{n:18,dist:95,size:7,colors:['#9be8ff','#ffe08a','#ffffff'],dur:900,gravity:-6});}
   e.classList.add('tbx-slotflash');setTimeout(()=>e.classList.remove('tbx-slotflash'),700);const ring=document.createElement('div');ring.className='tbx-deathring';ring.style.cssText='left:'+x+'px;top:'+y+'px;border-color:#ffe08a';document.body.appendChild(ring);setTimeout(()=>ring.remove(),700)});
  slotSig=now}
+/* ---- 7. Smooth bars + energy pulse ---- */
+let barW={},lastEn=null;
+function bars(){if(reduce)return;const seen={};$$('.new-hp-bar>div,.new-enemy-hp-bar>div').forEach(f=>{const en=f.closest('.new-enemy-item');const k=en?'e'+(en.dataset.enemyId||'')+'_'+en.dataset.target:'hero';const w=parseFloat(f.style.width);if(isNaN(w))return;seen[k]=w;const o=barW[k];
+  if(o!==undefined&&Math.abs(o-w)>.4){f.animate([{width:o+'%'},{width:w+'%'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});const bar=f.parentElement;if(w<o){bar.classList.add('tbx-barhit');setTimeout(()=>bar.classList.remove('tbx-barhit'),350)}}});barW=seen;
+ const e=$('#energyDisplay');if(!e){lastEn=null;return}const v=e.textContent;if(lastEn!==null&&v!==lastEn){const orb=e.closest('.tb-energy-orb');if(orb){orb.classList.remove('tbx-enpulse');void orb.offsetWidth;orb.classList.add('tbx-enpulse');setTimeout(()=>orb.classList.remove('tbx-enpulse'),450)}}lastEn=v}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();liraLife();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();

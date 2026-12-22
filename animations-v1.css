@@ -116,3 +116,12 @@ html.tbx-lite .tbx-smoke{display:none}
 @keyframes tbx-slotflash{0%{box-shadow:0 0 0 0 rgba(255,224,138,.9);filter:brightness(2)}100%{box-shadow:0 0 0 18px rgba(255,224,138,0);filter:none}}
 .tb-paper-slot.tbx-slotflash{animation:tbx-slotflash .65s ease-out}
 @media(prefers-reduced-motion:reduce){.tb-paper-slot.tbx-slotflash{animation:none}}
+
+/* 7. bars, energy, start button */
+.new-hp-bar.tbx-barhit,.new-enemy-hp-bar.tbx-barhit{filter:brightness(1.8)}
+@keyframes tbx-enpulse{0%{transform:scale(1)}40%{transform:scale(1.22);filter:brightness(1.6)}100%{transform:scale(1)}}
+.tb-energy-orb.tbx-enpulse{animation:tbx-enpulse .4s ease-out}
+@keyframes tbx-startpulse{0%,100%{filter:brightness(1) drop-shadow(0 0 6px rgba(255,160,60,.35))}50%{filter:brightness(1.12) drop-shadow(0 0 16px rgba(255,170,70,.75))}}
+.tb-home-start-button{animation:tbx-startpulse 2.4s ease-in-out infinite}
+.tb-home-start-button:active{animation:none;transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.tb-home-start-button,.tb-energy-orb.tbx-enpulse{animation:none!important}}
