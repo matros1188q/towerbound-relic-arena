@@ -5196,3 +5196,17 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
  }
  #tbRpg .tb-home-topbar>*{min-width:0!important;}
 }
+
+/* Browser-audit correction: the topbar is a viewport-width positioned element, so constrain its inset, not only its width. */
+@media(max-width:520px){
+ #tbRpg .tb-v2[data-screen="map"] .tb-home-topbar.tb-ch-topbar{
+  left:12px!important;
+  right:12px!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+ }
+}
