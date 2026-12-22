@@ -101,3 +101,13 @@ html.tbx-lite .tbx-smoke{display:none}
 .tbx-lv .tb-level-up-modal h2{animation:tbx-lv-title 1.2s ease-out both}
 @keyframes tbx-lv-title{0%{letter-spacing:.3em;opacity:0}100%{letter-spacing:normal;opacity:1}}
 @media(prefers-reduced-motion:reduce){.tbx-lv-rays{display:none}.tbx-lv .tb-level-up-modal,.tbx-lv .tb-polish-card,.tbx-lv .tb-level-up-crest,.tbx-lv .tb-level-up-modal h2{animation:none!important}}
+
+/* 5. loot rarity glow */
+.tbx-victory .tb-victory-loot li[data-tbx-r]{position:relative;overflow:hidden}
+.tbx-victory .tb-victory-loot li[data-tbx-r="rare"]{border-color:#4aa8ff!important;box-shadow:0 0 10px rgba(74,168,255,.35)}
+.tbx-victory .tb-victory-loot li[data-tbx-r="epic"]{border-color:#b57bff!important;box-shadow:0 0 14px rgba(181,123,255,.55)}
+.tbx-victory .tb-victory-loot li[data-tbx-r="legendary"]{border-color:#ffb347!important;box-shadow:0 0 18px rgba(255,179,71,.7);animation:tbx-loot .5s cubic-bezier(.2,1.4,.4,1) both,tbx-legpulse 1.8s ease-in-out 1.4s infinite!important;animation-delay:calc(.7s + var(--i,0)*.12s),calc(1.4s + var(--i,0)*.12s)}
+.tbx-victory .tb-victory-loot li[data-tbx-r]::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:tbx-sheen 2.6s ease-in-out calc(1.2s + var(--i,0)*.12s) infinite}
+@keyframes tbx-sheen{0%{left:-60%}60%,100%{left:130%}}
+@keyframes tbx-legpulse{0%,100%{box-shadow:0 0 14px rgba(255,179,71,.5)}50%{box-shadow:0 0 28px rgba(255,200,90,.95)}}
+@media(prefers-reduced-motion:reduce){.tbx-victory .tb-victory-loot li[data-tbx-r]::after{display:none}.tbx-victory .tb-victory-loot li[data-tbx-r="legendary"]{animation:none!important}}
