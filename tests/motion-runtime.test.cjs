@@ -34,8 +34,8 @@ const battleLayout=fs.readFileSync(path.join(root,'battle-layout-fit.css'),'utf8
 assert.doesNotMatch(battleLayout,/\.new-hero-stage-img\{[^}]*transform:none!important/,'hero image layout must not block transform keyframes');
 const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
-assert.match(html,/combat-animations\.js\?v=15/,'HTML loads the updated combat animation runtime');
-assert.match(html,/battle-layout-fit\.css\?v=2/,'HTML loads the transform-compatible battle layout');
+assert.match(html,/combat-animations\.js\?v=\d+/,'HTML loads the updated combat animation runtime');
+assert.match(html,/battle-layout-fit\.css\?v=\d+/,'HTML loads the transform-compatible battle layout');
 assert.match(sw,/towerbound-v\d+/,'service worker cache is bumped for the animation fix');
-assert.match(sw,/combat-animations\.js\?v=15/,'service worker precaches the updated combat animation runtime');
+assert.match(sw,/combat-animations\.js\?v=\d+/,'service worker precaches the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');

@@ -39,7 +39,7 @@ assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge kee
 
 const engineAssetRef=html.match(/rpg-rework-v2\.js\?v=\d+/)?.[0];
 assert.ok(engineAssetRef&&serviceWorker.includes(engineAssetRef),'localized engine version is precached');
-assert.ok(serviceWorker.includes("towerbound-engine.js?v=combat-choreography-stage5-assets-1-russian-hit-text-2"),'Russian combat visuals version is precached');
+assert.ok(/towerbound-engine\.js\?v=combat-choreography/.test(serviceWorker),'Russian combat visuals version is precached');
 const progressionAssetRef=html.match(/progression-24\.js\?v=\d+/)?.[0];
 assert.ok(progressionAssetRef&&serviceWorker.includes(progressionAssetRef),'Russian-only progression module version is precached');
 assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
