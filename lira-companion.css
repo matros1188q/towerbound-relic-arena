@@ -16,7 +16,7 @@
  display:grid!important;grid-template-columns:minmax(128px,34%) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;
  border:1px solid #b18a57!important;border-radius:13px!important;
  background:linear-gradient(145deg,#211822f7,#0b0d15fa 72%)!important;
- box-shadow:0 0 0 100vmax #03040bc2,0 24px 80px #000e,inset 0 0 0 2px #d8b36a20!important;
+ box-shadow:0 24px 80px #000e,inset 0 0 0 2px #d8b36a20!important;
  overflow:hidden!important;animation:tbLiraCenteredIn .28s cubic-bezier(.2,.8,.2,1) both!important;
 }
 .tb-lira-pop.is-leaving{animation:tbLiraCenteredOut .16s ease-in both!important}
@@ -121,3 +121,7 @@ html.tb-gold-nick .tb-home-profile-copy>b,html.tb-gold-nick .tb-home-copy>b,html
 .tb-alert-dot{position:absolute!important;top:22px;right:12%;width:15px;height:15px;border-radius:50%;background:#e5202e;color:#fff!important;font:800 10px/15px system-ui,sans-serif!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 8px rgba(255,40,50,.85);animation:tbAlertPulse 1.6s ease-in-out infinite;pointer-events:none;z-index:6;letter-spacing:0;text-shadow:none!important;display:block!important}
 .tb-sheet-tabs .tb-alert-dot{top:2px;right:4px}
 @keyframes tbAlertPulse{50%{transform:scale(1.18)}}
+
+/* A fixed viewport scrim avoids huge spread-radius shadows on WebKit/iOS. */
+body.tb-lira-dialog-active::before{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#03040bc2;}
+body.tb-lira-dialog-active .tb-lira-pop{z-index:2147483001!important;}
