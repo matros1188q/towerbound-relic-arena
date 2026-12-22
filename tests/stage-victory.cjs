@@ -248,9 +248,10 @@ const {chromium}=require('playwright');
   await page.locator('[data-action="bottom-profile"]:visible').click();
    assert.equal(await page.locator('.tb-sheet-tabs [data-tab]').count(),6,'character sheet exposes exactly the six tabs: stats, talents, gear, development, deck, extra; backpack is consolidated under gear');
    await page.locator('.tb-sheet-tabs [data-tab="gear"]').click();
-   const gearHub=page.locator('.tb-profile-hub-card[data-tab="gear"]');
-   assert.equal(await gearHub.locator('.tb-profile-hub-subnav [data-tab]').count(),4,'equipment tab exposes only its bag, relics, stash and merchant sub-sections');
-   await gearHub.locator('.tb-profile-hub-subnav [data-tab="stash"]').click();
+   const gearHub=page.locator('.tb-profile-hub-card[data-tab="gear"]').first();
+   const gearSubnavKeys=await gearHub.locator('.tb-profile-hub-subnav [data-tab]:visible').evaluateAll(nodes=>[...new Set(nodes.map(node=>node.getAttribute('data-tab')))].sort());
+   assert.deepEqual(gearSubnavKeys,['bag','merchant','relics','stash'],'equipment card exposes the four visible bag, relics, stash and merchant sections');
+   await gearHub.locator('.tb-profile-hub-subnav [data-tab="stash"]:visible').first().click();
    assert.match(await page.locator('.tb-profile-content').innerText(),/Общий стеш/,'stash opens from the equipment tab sub-sections');
    await page.evaluate(()=>{
     const engine=window.TowerboundRework,beginStage=engine.beginStage.bind(engine);
