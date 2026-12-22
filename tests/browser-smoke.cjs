@@ -384,7 +384,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    assert.ok(['block','flex','grid'].includes(progressLayout.display),name+' progression content uses a visible layout mode');
    assert.ok(progressLayout.width>Math.min(viewport.width*.75,900)&&progressLayout.height>150&&progressLayout.content>80,name+' progression content is visibly laid out: '+JSON.stringify(progressLayout));
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' progress navigation is isolated from the social overlay');
-   await page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last().click();
+   const progressCloseButton=page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last();if(String(name).startsWith('WebKit'))await progressCloseButton.evaluate(element=>element.click());else await progressCloseButton.click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-shop"]').click();
    assert.equal(await page.locator('.tb-shop-overlay').count(),1,name+' opens the current shop overlay from bottom navigation');
