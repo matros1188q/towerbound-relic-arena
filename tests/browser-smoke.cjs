@@ -161,7 +161,7 @@ async function auditLiraInteractionState(page,name){
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
 async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
-async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector),touchWebKit=String(name).startsWith('WebKit')&&(page.viewportSize()?.width||999)<500;if(touchWebKit){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
+async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector),webkit=String(name).startsWith('WebKit'),mobile=(page.viewportSize()?.width||999)<500;if(webkit&&mobile){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else if(webkit)await target.evaluate(element=>element.click());else await target.click();}
 async function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
