@@ -161,7 +161,7 @@ async function auditLiraInteractionState(page,name){
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
 async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
-async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector);if(String(name).startsWith('WebKit')){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
+async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector),touchWebKit=String(name).startsWith('WebKit')&&(page.viewportSize()?.width||999)<500;if(touchWebKit){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
 async function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
@@ -177,7 +177,7 @@ async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
  try{
-  const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500||String(name).startsWith('WebKit')};
+  const mobileEmulation={isMobile:viewport.width<500,hasTouch:viewport.width<500};
   context=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,colorScheme:'dark',reducedMotion:'reduce',serviceWorkers:'block',...mobileEmulation});
   const page=await context.newPage(),errors=[],failed=[],consoleErrors=[];
   browser.on('disconnected',()=>process.stderr.write('BROWSER DISCONNECTED '+name+' '+viewport.width+'x'+viewport.height+'\\n'));
