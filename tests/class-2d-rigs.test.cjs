@@ -4,7 +4,8 @@ for(const k of ['bishop','dragonkin','destroyer','elemental','shaman','duelist']
 for(const k of ['idle','attack','hit','death','victory'])a.ok(s.includes('"'+k+'"'),'clip '+k);
 a.ok(s.includes('tb:combat-animation'),'combat event bridge');
 a.ok(s.includes('this.v=[]')&&s.includes('w:sum?top.map')&&s.includes('this.ctx.drawImage(this.tex'),'weighted mesh renderer');
+for(const bone of ['leftHand','rightHand','leftShin','rightShin'])a.ok(s.includes('['+'\"'+bone+'\"'),'articulated bone '+bone+' is present in the class rig profiles');
 a.ok(s.includes('this.restore();this.img.__tbRig=null;if(next)mount(this.img)'),'class changes remount the correct rig');
-a.ok(i.includes('class-2d-rigs.js?v=3'),'index script');
-a.ok(w.includes('./class-2d-rigs.js?v=3'),'offline cache');
+a.ok(i.includes('class-2d-rigs.js?v=4'),'index script');
+a.ok(w.includes('./class-2d-rigs.js?v=4'),'offline cache');
 console.log('Class-specific 2D rig regression checks passed');
