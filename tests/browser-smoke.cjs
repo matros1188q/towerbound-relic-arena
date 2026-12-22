@@ -151,6 +151,17 @@ async function auditTextLayout(page,selector,label){
  assert.deepEqual(issues,[],label+' text orientation / image-overlap audit');
 }
 
+async function auditLiraCloseHit(page,name){
+ const result=await page.evaluate(()=>{
+  const button=document.querySelector('.tb-lira-pop .tb-lira-close');
+  if(!button)return{present:false};
+  const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const describe=el=>el?{tag:el.tagName,className:typeof el.className==='string'?el.className:'',id:el.id,outer:el.outerHTML?.slice(0,260)}:null;
+  const pop=button.closest('.tb-lira-pop'),body=getComputedStyle(document.body),btn=getComputedStyle(button),modal=pop&&getComputedStyle(pop);
+  return{present:true,rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},hit:describe(document.elementFromPoint(x,y)),stack:document.elementsFromPoint(x,y).slice(0,7).map(describe),buttonStyle:{display:btn.display,visibility:btn.visibility,pointerEvents:btn.pointerEvents,zIndex:btn.zIndex,position:btn.position},modalStyle:modal?{display:modal.display,visibility:modal.visibility,pointerEvents:modal.pointerEvents,zIndex:modal.zIndex,position:modal.position,transform:modal.transform}:null,body:{className:document.body.className,position:body.position,zIndex:body.zIndex},scrim:getComputedStyle(document.body,'::before').pointerEvents,scroll:{x:scrollX,y:scrollY}};
+ });
+ process.stdout.write('LIRA CLOSE HIT TEST '+name+' '+JSON.stringify(result)+'\\n');
+}
 async function journey(type,name,viewport,url){
  const browser=await type.launch({headless:true});
  let context;
@@ -234,10 +245,12 @@ async function journey(type,name,viewport,url){
   assert.equal(await page.locator('.tb-lira-orb').isVisible(),true,name+' shows Lira launcher on the map after character creation');
   await page.waitForSelector('.tb-lira-pop',{timeout:7000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
+  await auditLiraCloseHit(page,name+' intro');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
   await page.locator('.tb-lira-orb').click();
   await page.waitForSelector('.tb-lira-pop',{timeout:5000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
+  await auditLiraCloseHit(page,name+' manual');
   await page.locator('.tb-lira-pop .tb-lira-close').click();
   await page.locator('[data-action="start"]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
