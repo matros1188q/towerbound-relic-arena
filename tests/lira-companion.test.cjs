@@ -26,7 +26,8 @@ assert.match(companion,/const onMap=!!document\.querySelector\('#tbRpg \.tb-v2\[
 assert.match(companion,/launcher\.style\.setProperty\('display',onMap\?'flex':'none','important'\)/,'the launcher is hidden outside the map instead of overlaying unrelated screens');
 assert.match(companion,/attributeFilter:\['class','hidden','data-action','data-screen'\]/,'Lira reacts immediately when the active screen changes to the map');
 assert.match(companion,/function ensureLauncher\(\)/,'the companion launcher is created at runtime');
-assert.match(companion,/launcher\.onclick=event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);showManual\(\);\}/,'the Lira launcher is rebound on every mount and opens her dialogue');
+assert.match(companion,/function handleLauncherClick\(event\)[\s\S]*?showManual\(\)/,'the Lira launcher uses a dedicated click handler that opens her dialogue');
+assert.match(companion,/document\.addEventListener\('click',handleLauncherClick,true\)/,'the Lira launcher handles clicks in the document capture phase');
 assert.match(companion,/function showManual\(\)[\s\S]*?Сначала создай героя/,'the launcher gives a useful response before a character exists');
 assert.match(companion,/setInterval\(\(\)=>\{ensureLauncher\(\);queue\(\);\},2000\)/,'the launcher and story observer recover after screen rerenders');
 assert.match(css,/\.tb-lira-orb\{[\s\S]*?z-index:2147483647!important/,'the launcher stays above game layers');
