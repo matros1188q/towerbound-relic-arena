@@ -111,3 +111,8 @@ html.tbx-lite .tbx-smoke{display:none}
 @keyframes tbx-sheen{0%{left:-60%}60%,100%{left:130%}}
 @keyframes tbx-legpulse{0%,100%{box-shadow:0 0 14px rgba(255,179,71,.5)}50%{box-shadow:0 0 28px rgba(255,200,90,.95)}}
 @media(prefers-reduced-motion:reduce){.tbx-victory .tb-victory-loot li[data-tbx-r]::after{display:none}.tbx-victory .tb-victory-loot li[data-tbx-r="legendary"]{animation:none!important}}
+
+/* 6. equipment slot flash */
+@keyframes tbx-slotflash{0%{box-shadow:0 0 0 0 rgba(255,224,138,.9);filter:brightness(2)}100%{box-shadow:0 0 0 18px rgba(255,224,138,0);filter:none}}
+.tb-paper-slot.tbx-slotflash{animation:tbx-slotflash .65s ease-out}
+@media(prefers-reduced-motion:reduce){.tb-paper-slot.tbx-slotflash{animation:none}}

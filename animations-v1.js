@@ -89,8 +89,17 @@ function levelup(){const ov=$('.tb-level-up-overlay,.tb-levelup-burst');if(!ov||
  const card=ov.querySelector('.tb-level-up-modal,.tb-polish-card');if(card){const r=card.getBoundingClientRect();setTimeout(()=>burst(r.left+r.width/2,r.top+40,{n:26,dist:150,size:7,colors:['#ffe08a','#fff3c4','#ffb347','#9be8ff'],dur:1100,gravity:40}),250);
   const h=card.querySelector('h2');if(h){const m=h.textContent.match(/\d+/);if(m){const to=+m[0];if(to>1&&to<1000&&to<=1e6){const txt=h.textContent;let k=Math.max(1,to-6);const iv=setInterval(()=>{k++;h.textContent=txt.replace(String(to),String(Math.min(k,to)));if(k>=to)clearInterval(iv)},70)}}}
   [...card.querySelectorAll('p')].forEach((p,i)=>{p.style.opacity=0;p.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:500+i*220,fill:'forwards'})})}}
+/* ---- 6. Equipment: slot reacts on equip / upgrade ---- */
+let slotSig=null;
+function slots(){const els=$$('.tb-paper-slot[data-slot-index]');if(!els.length){slotSig=null;return}const now={};els.forEach(e=>{now[e.dataset.slotIndex]=(e.getAttribute('data-item-select')||'')+'|'+(e.querySelector('em')?.textContent||'')});
+ if(slotSig&&!reduce)els.forEach(e=>{const k=e.dataset.slotIndex,o=slotSig[k],n=now[k];if(o===n||o===undefined)return;const oid=o.split('|')[0],nid=n.split('|')[0];if(!nid)return;const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;
+  const art=e.querySelector('.tb-paper-slot-art');
+  if(oid!==nid){art&&art.animate([{transform:'translateY(-60px) scale(1.6)',opacity:0,filter:'brightness(3)'},{transform:'translateY(6px) scale(.92)',opacity:1,filter:'brightness(1.6)',offset:.6},{transform:'none',opacity:1,filter:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});burst(x,y,{n:14,dist:80,size:6,colors:['#ffe08a','#fff3c4','#ffffff'],dur:800,gravity:10})}
+  else{burst(x,y,{n:18,dist:95,size:7,colors:['#9be8ff','#ffe08a','#ffffff'],dur:900,gravity:-6});}
+  e.classList.add('tbx-slotflash');setTimeout(()=>e.classList.remove('tbx-slotflash'),700);const ring=document.createElement('div');ring.className='tbx-deathring';ring.style.cssText='left:'+x+'px;top:'+y+'px;border-color:#ffe08a';document.body.appendChild(ring);setTimeout(()=>ring.remove(),700)});
+ slotSig=now}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();liraLife();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
