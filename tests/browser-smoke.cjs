@@ -442,11 +442,8 @@ await page.locator('[data-action="bottom-progress"]').click();
    Math.random=()=>.5;
   });
   await page.locator('[data-action="start"]').click();
-  const starterDeckConfirm=page.locator('[data-starter-deck-confirm]');
-  await starterDeckConfirm.waitFor({state:'visible',timeout:5000});
-  await page.evaluate(()=>{const character=window.TowerboundRework?.state?.characters?.[0];if(!character?.run)throw new Error('QA character run was not found before starter deck confirmation');character.run.mapEvents={};});
-  await starterDeckConfirm.click();
-  await page.waitForSelector('.tb-expedition-overlay',{timeout:10000});
+  // The equipped 15-card deck enters the expedition directly; no forced deck-confirmation screen.
+  await page.waitForSelector('.tb-expedition-overlay',{timeout:15000});
   // Build the multi-enemy scenario through the same engine API used by the live expedition UI.
   await page.evaluate(()=>{
    const engine=window.TowerboundRework,original=engine.setExpeditionEncounter.bind(engine);
