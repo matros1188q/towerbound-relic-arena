@@ -714,6 +714,12 @@ function captureTemporaryCombat(c){
  function restoreTemporaryCombat(c,s){
   if(!c||!s)return;c.run=s.originalRun;c.deck=s.originalDeck;c.hand=s.originalHand;c.discard=s.originalDiscard;c.exhaustPile=s.originalExhaust;c.currentEnergy=s.originalEnergy;c.resource=s.originalResource;
   for(const [k,v] of Object.entries(s.originalResources||{}))c[k]=v;
+  // Temporary guild/daily boss stages must never leak into the normal expedition save.
+  // Otherwise Continue can reopen the retired boss arena instead of the route map.
+  const temporaryType=c.run?.stage?.temporaryEncounterType;
+  if(temporaryType==="guildRaid"||temporaryType==="dailyBoss"){
+   c.run.stage=null;c.run.active=true;
+  }
  }
  function setupTemporaryBossBattle(c,plan,o){
   const stage=Math.max(1,Number(plan.stage)||Number(c.progress?.currentStage)||1),template=Array.isArray(plan.mobs)&&plan.mobs.length?plan.mobs[0]:{id:"temporary-boss",role:"normal"};
