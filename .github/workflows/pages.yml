@@ -36,7 +36,6 @@ jobs:
   deploy:
     needs: core-syntax-check
     if: github.event_name != 'pull_request'
-    needs: progression-regression
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
