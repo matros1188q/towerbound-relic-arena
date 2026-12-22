@@ -74,8 +74,17 @@ function boss(){if(reduce)return;const b=$('.new-enemy-item.tb-boss-enemy');if(!
   const f=document.createElement('div');f.className='tbx-bossflash';document.body.appendChild(f);setTimeout(()=>f.remove(),900);
   b.classList.add('tbx-bossrage');setTimeout(()=>b.classList.remove('tbx-bossrage'),1400)}
  bossPhase=ph}
+/* ---- 8. Ambient map: fireflies + smoke ---- */
+function ambient(){let a=document.getElementById('tbxAmbient');const on=!!document.querySelector('.tb-v2[data-screen="map"]')&&!document.querySelector('.tb-expedition-overlay,#cardHand,.tb-victory-overlay');
+ if(!on){if(a)a.remove();return}if(a||reduce)return;a=document.createElement('div');a.id='tbxAmbient';a.setAttribute('aria-hidden','true');
+ const n=root.classList.contains('tbx-lite')?6:14;let h='<i class="tbx-smoke s1"></i><i class="tbx-smoke s2"></i>';for(let i=0;i<n;i++){h+='<i class="tbx-fly" style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(25+Math.random()*60).toFixed(1)+'%;--d:'+(5+Math.random()*7).toFixed(1)+'s;--dl:-'+(Math.random()*8).toFixed(1)+'s;--dx:'+((Math.random()-.5)*60).toFixed(0)+'px"></i>'}
+ a.innerHTML=h;document.body.appendChild(a)}
+/* ---- 9. Lira: blink + touch reaction ---- */
+function liraLife(){if(reduce)return;document.querySelectorAll('.tb-lira-orb:not([data-tbx-life])').forEach(o=>{o.dataset.tbxLife='1';
+ o.addEventListener('pointerdown',()=>{const r=o.getBoundingClientRect();o.classList.remove('tbx-lira-tap');void o.offsetWidth;o.classList.add('tbx-lira-tap');setTimeout(()=>o.classList.remove('tbx-lira-tap'),500);burst(r.left+r.width/2,r.top+r.height/2,{n:7,dist:46,size:6,colors:['#ff7aa8','#ffd0e0','#c9a2ff'],dur:700,gravity:-10})},{passive:true})});
+ if(!window.__tbxBlink){window.__tbxBlink=1;(function blink(){document.querySelectorAll('.tb-lira-orb img,.tb-lira-pop .tb-lira-portrait img').forEach(i=>{i.classList.add('tbx-blink');setTimeout(()=>i.classList.remove('tbx-blink'),170)});setTimeout(blink,3200+Math.random()*4200)})()}}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
