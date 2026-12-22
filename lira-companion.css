@@ -125,3 +125,7 @@ html.tb-gold-nick .tb-home-profile-copy>b,html.tb-gold-nick .tb-home-copy>b,html
 /* A fixed viewport scrim avoids huge spread-radius shadows on WebKit/iOS. */
 body.tb-lira-dialog-active::before{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#03040bc2;}
 body.tb-lira-dialog-active .tb-lira-pop{z-index:2147483001!important;}
+
+/* Keep Lira's portrait layer simple for Safari/WebKit compositing stability. */
+.tb-lira-portrait{mask-image:none!important;-webkit-mask-image:none!important;}
+.tb-lira-portrait img{filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;-webkit-mask-composite:source-over!important;mask-composite:add!important;mix-blend-mode:normal!important;}
