@@ -89,3 +89,15 @@ html.tbx-lite .tbx-smoke{display:none}
 @keyframes tbx-lira-tap{0%{transform:scale(1)}30%{transform:scale(.88)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .tb-lira-orb.tbx-lira-tap{animation:tbx-lira-tap .45s ease-out!important}
 @media(prefers-reduced-motion:reduce){#tbxAmbient{display:none}.tb-lira-orb.tbx-lira-tap{animation:none!important}}
+
+/* 4. level-up */
+.tbx-lv-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:0;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.22) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%);animation:tbx-lv-spin 14s linear infinite,tbx-lv-in .8s ease-out both}
+@keyframes tbx-lv-spin{to{transform:rotate(360deg)}}
+@keyframes tbx-lv-in{from{opacity:0}to{opacity:1}}
+.tbx-lv .tb-level-up-modal,.tbx-lv .tb-polish-card{position:relative;z-index:1;animation:tbx-lv-pop .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes tbx-lv-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.tbx-lv .tb-level-up-crest{animation:tbx-lv-crest 1.6s ease-in-out infinite}
+@keyframes tbx-lv-crest{0%,100%{transform:scale(1);text-shadow:0 0 12px #ffd978}50%{transform:scale(1.25);text-shadow:0 0 30px #fff3c4,0 0 50px #ffb347}}
+.tbx-lv .tb-level-up-modal h2{animation:tbx-lv-title 1.2s ease-out both}
+@keyframes tbx-lv-title{0%{letter-spacing:.3em;opacity:0}100%{letter-spacing:normal;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tbx-lv-rays{display:none}.tbx-lv .tb-level-up-modal,.tbx-lv .tb-polish-card,.tbx-lv .tb-level-up-crest,.tbx-lv .tb-level-up-modal h2{animation:none!important}}

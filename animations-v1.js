@@ -83,8 +83,14 @@ function ambient(){let a=document.getElementById('tbxAmbient');const on=!!docume
 function liraLife(){if(reduce)return;document.querySelectorAll('.tb-lira-orb:not([data-tbx-life])').forEach(o=>{o.dataset.tbxLife='1';
  o.addEventListener('pointerdown',()=>{const r=o.getBoundingClientRect();o.classList.remove('tbx-lira-tap');void o.offsetWidth;o.classList.add('tbx-lira-tap');setTimeout(()=>o.classList.remove('tbx-lira-tap'),500);burst(r.left+r.width/2,r.top+r.height/2,{n:7,dist:46,size:6,colors:['#ff7aa8','#ffd0e0','#c9a2ff'],dur:700,gravity:-10})},{passive:true})});
  if(!window.__tbxBlink){window.__tbxBlink=1;(function blink(){document.querySelectorAll('.tb-lira-orb img,.tb-lira-pop .tb-lira-portrait img').forEach(i=>{i.classList.add('tbx-blink');setTimeout(()=>i.classList.remove('tbx-blink'),170)});setTimeout(blink,3200+Math.random()*4200)})()}}
+/* ---- 4. Level-up ---- */
+function levelup(){const ov=$('.tb-level-up-overlay,.tb-levelup-burst');if(!ov||ov.dataset.tbxLv)return;ov.dataset.tbxLv='1';ov.classList.add('tbx-lv');if(reduce)return;
+ const rays=document.createElement('div');rays.className='tbx-lv-rays';ov.prepend(rays);
+ const card=ov.querySelector('.tb-level-up-modal,.tb-polish-card');if(card){const r=card.getBoundingClientRect();setTimeout(()=>burst(r.left+r.width/2,r.top+40,{n:26,dist:150,size:7,colors:['#ffe08a','#fff3c4','#ffb347','#9be8ff'],dur:1100,gravity:40}),250);
+  const h=card.querySelector('h2');if(h){const m=h.textContent.match(/\d+/);if(m){const to=+m[0];if(to>1&&to<1000&&to<=1e6){const txt=h.textContent;let k=Math.max(1,to-6);const iv=setInterval(()=>{k++;h.textContent=txt.replace(String(to),String(Math.min(k,to)));if(k>=to)clearInterval(iv)},70)}}}
+  [...card.querySelectorAll('p')].forEach((p,i)=>{p.style.opacity=0;p.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:500+i*220,fill:'forwards'})})}}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();liraLife();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
