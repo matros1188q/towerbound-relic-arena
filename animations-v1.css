@@ -68,3 +68,10 @@
 .new-enemy-item.tbx-hitflash{animation:tbx-hitflash .25s ease-out both}
 html.tbx-hitstop .new-enemy-item,html.tbx-hitstop .new-enemy-item *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.new-battle-wrap.tbx-bigshake,.new-enemy-item.tbx-hitflash{animation:none!important}}
+
+/* boss phase change */
+@keyframes tbx-bossflash{0%{opacity:0}20%{opacity:.7}100%{opacity:0}}
+.tbx-bossflash{position:fixed;inset:0;z-index:99990;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(255,40,20,.75),rgba(120,0,0,.55) 60%,transparent);animation:tbx-bossflash .85s ease-out both}
+@keyframes tbx-bossrage{0%,100%{filter:none}30%{filter:brightness(1.6) hue-rotate(-20deg) drop-shadow(0 0 16px #ff2a1a)}60%{filter:brightness(1.2) drop-shadow(0 0 10px #ff2a1a)}}
+.new-enemy-item.tbx-bossrage{animation:tbx-bossrage 1.3s ease-out both}
+@media(prefers-reduced-motion:reduce){.tbx-bossflash{display:none}.new-enemy-item.tbx-bossrage{animation:none!important}}

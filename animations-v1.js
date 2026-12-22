@@ -67,8 +67,15 @@ function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seen
  const r=d.getBoundingClientRect();let best=null,bd=1e9;$$('.new-enemy-item').forEach(e=>{const q=e.getBoundingClientRect();const dist=Math.hypot(q.left+q.width/2-r.left,q.top+q.height/2-r.top);if(dist<bd){bd=dist;best=e}});
  if(best){best.classList.add('tbx-hitflash');setTimeout(()=>best.classList.remove('tbx-hitflash'),260)}
  const root=document.documentElement;root.classList.add('tbx-hitstop');setTimeout(()=>root.classList.remove('tbx-hitstop'),90)})}
+/* ---- 3. Boss phase change ---- */
+let bossPhase=null;
+function boss(){if(reduce)return;const b=$('.new-enemy-item.tb-boss-enemy');if(!b){bossPhase=null;return}const ph=b.getAttribute('data-boss-phase');
+ if(bossPhase!==null&&ph!==bossPhase){const w=$('.new-battle-wrap');if(w){w.classList.remove('tbx-bigshake');void w.offsetWidth;w.classList.add('tbx-bigshake');setTimeout(()=>w.classList.remove('tbx-bigshake'),380)}
+  const f=document.createElement('div');f.className='tbx-bossflash';document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+  b.classList.add('tbx-bossrage');setTimeout(()=>b.classList.remove('tbx-bossrage'),1400)}
+ bossPhase=ph}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
