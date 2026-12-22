@@ -33,6 +33,7 @@ jobs:
           node --check assassin-2d-rig.js
           node --check class-2d-rigs.js
           node --check towerbound-engine.js
+          node tests/event-combat-transition.test.cjs
   deploy:
     needs: core-syntax-check
     if: github.event_name != 'pull_request'
