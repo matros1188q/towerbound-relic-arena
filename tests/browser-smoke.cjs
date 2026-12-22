@@ -156,12 +156,12 @@ async function auditLiraInteractionState(page,name){
   const orb=document.querySelector('.tb-lira-orb'),pop=document.querySelector('.tb-lira-pop');
   const describe=el=>{if(!el)return null;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return{tag:el.tagName,className:typeof el.className==='string'?el.className:'',rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},display:cs.display,visibility:cs.visibility,pointerEvents:cs.pointerEvents,zIndex:cs.zIndex};};
   const o=orb?.getBoundingClientRect();
-  return{popCount:[...document.querySelectorAll('.tb-lira-pop')].filter(node=>!node.hidden&&getComputedStyle(node).display!=='none').length,pop:describe(pop),popHidden:!!pop&&(pop.hidden||getComputedStyle(pop).display==='none'),orb:describe(orb),orbHit:o?describe(document.elementFromPoint(o.left+o.width/2,o.top+o.height/2)):null,bodyClass:document.body.className,lira:window.TowerboundLira?.getBond?.()||null};
+  return{popCount:[...document.querySelectorAll('.tb-lira-pop')].filter(node=>!node.hidden&&getComputedStyle(node).display!=='none').length,pop:describe(pop),popHidden:!!pop&&(pop.hidden||getComputedStyle(pop).visibility==='hidden'||getComputedStyle(pop).display==='none'),orb:describe(orb),orbHit:o?describe(document.elementFromPoint(o.left+o.width/2,o.top+o.height/2)):null,bodyClass:document.body.className,lira:window.TowerboundLira?.getBond?.()||null};
  });
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
 async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
-async function activateLiraControl(page,selector,name){const target=page.locator(selector);if(String(name).startsWith('WebKit')){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
+async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector);if(String(name).startsWith('WebKit')){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else await target.click();}
 async function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
@@ -257,15 +257,15 @@ async function journey(type,name,viewport,url){
   await page.waitForSelector('.tb-lira-pop',{timeout:7000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
   await auditLiraCloseHit(page,name+' intro');
-  await activateLiraControl(page,'.tb-lira-pop .tb-lira-close',name);
+  await activateTouchAwareControl(page,'.tb-lira-pop .tb-lira-close',name);
   await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after intro close');
-  await activateLiraControl(page,'.tb-lira-orb',name);
+  await activateTouchAwareControl(page,'.tb-lira-orb',name);
   await auditLiraInteractionState(page,name+' after orb click');
   await page.waitForSelector('.tb-lira-pop',{timeout:5000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
   await auditLiraCloseHit(page,name+' manual');
-  await activateLiraControl(page,'.tb-lira-pop .tb-lira-close',name);
+  await activateTouchAwareControl(page,'.tb-lira-pop .tb-lira-close',name);
   await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
@@ -343,7 +343,7 @@ async function journey(type,name,viewport,url){
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
-   await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').click();
+   await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="lore"]',name);
    assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().evaluate(element=>element.click());
@@ -353,11 +353,11 @@ async function journey(type,name,viewport,url){
    await page.locator('[data-action="open-workshop"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),5,name+' Workshop has exactly five tabs');
-   await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
+   await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="market"]',name);
    assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/Чёрный рынок/,name+' opens the Black Market tab');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' workshop');
    await page.evaluate(()=>localStorage.setItem('tb-progression-lang','en'));
-   await page.locator('#tbProgressionOverlay [data-progress-tab="market"]').click();
+   await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="market"]',name);
    const russianWorkshopText=await page.locator('#tbProgressionOverlay').innerText();
    assert.match(russianWorkshopText,/Чёрный рынок/,name+' keeps workshop labels in Russian');
    assert.doesNotMatch(russianWorkshopText,/Workshop|Black Market|Progression & Chronicles/,name+' does not expose English interface labels');
