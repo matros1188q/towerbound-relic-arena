@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1501';
+const CACHE = 'towerbound-v1502';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './towerbound-motion.js?v=2',
@@ -84,13 +84,13 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './lira-companion.css?v=18',
+  './lira-companion.css?v=19',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=3',
   './animations-v1.js?v=4',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=34',
+  './lira-companion.js?v=35',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
