@@ -134,6 +134,7 @@
 @keyframes tbHeroHitReact{0%{transform:translateX(0) rotate(0);filter:brightness(1)}22%{transform:translateX(-8px) rotate(-1.5deg);filter:brightness(1.8) saturate(.7)}48%{transform:translateX(5px) rotate(1deg);filter:brightness(1.25)}100%{transform:translateX(0) rotate(0);filter:none}}
 @keyframes tbActorDeath{0%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}25%{opacity:1;transform:translateY(-4px) scale(1.04);filter:brightness(1.8) saturate(.7)}100%{opacity:0;transform:translateY(18px) scale(.82);filter:brightness(1.8) grayscale(.8)}}
 @keyframes tbHeroVictoryPose{0%{transform:translateY(0) scale(1)}28%{transform:translateY(-7px) scale(1.035)}58%{transform:translateY(-2px) scale(1.015)}100%{transform:translateY(0) scale(1)}}
+@keyframes tbBossActorDeath{0%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 16px #ff4d5e) brightness(1)}22%{opacity:1;transform:translateY(-10px) scale(1.1);filter:drop-shadow(0 0 34px #ff5265) brightness(2) saturate(1.5)}58%{opacity:.82;transform:translateY(-18px) scale(1.06) rotate(3deg);filter:drop-shadow(0 0 24px #ff9a52) grayscale(.2)}100%{opacity:0;transform:translateY(34px) scale(.55) rotate(16deg);filter:blur(7px) grayscale(1)}}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-tank{animation:tbEnemyAttackTank .62s cubic-bezier(.16,.8,.25,1)!important}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-ranged{animation:tbEnemyAttackRanged .52s ease-out!important}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-healer,#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-caster{animation:tbEnemyAttackCaster .72s ease-out!important}
@@ -142,6 +143,7 @@
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-boss{animation:tbEnemyAttackBoss .82s cubic-bezier(.15,.85,.25,1)!important}
 #tbRpg .new-hero-stage-img.tb-hero-hit-react{animation:tbHeroHitReact .42s ease-out!important}
 #tbRpg .new-enemy-img.tb-actor-death,#tbRpg .new-hero-stage-img.tb-actor-death{animation:tbActorDeath .68s ease-in forwards!important}
+#tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img.tb-boss-actor-death{animation:tbBossActorDeath 1.08s cubic-bezier(.16,.78,.2,1) forwards!important}
 #tbRpg .new-hero-stage-img.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s cubic-bezier(.16,.86,.22,1)!important}
 /* Status auras live on the enemy frame, not the artwork: idle/attack transforms stay intact.
    Each status has its own layer, so poison + bleed + burn can be shown together. */
@@ -325,7 +327,8 @@
   classPlay(art,"tb-enemy-attack-"+key,key==="boss"?900:760);
  }
  function heroHit(actor){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);classPlay(art,"tb-hero-hit-react",460);}
- function death(actor){classPlay(actorArt(actor),"tb-actor-death",720);}
+ function bossDeathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#fff0bd","#ffb65c","#ff5367","#8f263b"],gravity:-16},34,Math.min(115,root.innerWidth*.26),1050,8);spawn("fx-ring",p.x,p.y,76,76,[{transform:"scale(.25) rotate(-18deg)",opacity:1},{transform:"scale(3.8) rotate(75deg)",opacity:0}],850,{border:"3px solid #ff7180",boxShadow:"0 0 36px #ff4d67"});spawn("fx-ring",p.x,p.y,46,46,[{transform:"scale(.4)",opacity:.9},{transform:"scale(2.7)",opacity:0}],620,{border:"2px solid #ffe4a0",boxShadow:"0 0 28px #ffca78"});}
+ function death(actor){const art=actorArt(actor);const boss=!!(actor?.classList?.contains("tb-boss-enemy")||actor?.closest?.(".tb-boss-enemy"));if(boss&&art){classPlay(art,"tb-boss-actor-death",1120);bossDeathBurst(art.getBoundingClientRect());}else classPlay(art,"tb-actor-death",720);}
  function heroVictory(){classPlay(doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300);}
  function victory(){
   heroVictory();
@@ -337,5 +340,5 @@
  // the first projectile or floating effect. This makes hero/enemy idle motion visible
  // immediately when the arena opens.
  if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",ensure,{once:true});else ensure();
- root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,heroHit,death,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,heroHit,death,bossDeathBurst,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);
