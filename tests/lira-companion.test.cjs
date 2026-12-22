@@ -20,7 +20,8 @@ assert.match(ui,/if\(!selected\.valid\)\{openDeckBuilderForSelection\(/,'a new e
 assert.match(ui,/currentStage:Number\(c\.progress\?\.currentStage\)\|\|1[\s\S]*?bossKills:Number\(c\.stats\?\.boss_kills\)\|\|0/,'Lira receives real floor and boss progression from the active character');
 assert.match(ui,/window\.TowerboundReworkUI=\{[\s\S]*?inspect:\(\)=>\{const c=live\(\);return\{screen,character:c\?/,'the live game exposes a read-only character/screen bridge for Lira');
 assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira reads live game state instead of relying only on test-only globals');
-assert.match(companion,/document\.querySelectorAll\('\.tb-lira-pop'\)\.forEach\(node=>node\.remove\(\)\)/,'Lira replaces any fading dialogue panel before opening a new one');
+assert.match(companion,/function show\(line\)[\s\S]*?const reusable=document\.querySelector\('\.tb-lira-pop'\)[\s\S]*?overlay=reusable\|\|document\.createElement\('section'\)/,'Lira reuses its existing dialogue node instead of repeatedly creating composited overlays');
+assert.match(companion,/function hide\(\)[\s\S]*?node\.setAttribute\('hidden',''\)[\s\S]*?node\.setAttribute\('aria-hidden','true'\)[\s\S]*?node\.style\.setProperty\('display','none','important'\)/,'closing Lira hides the dialogue accessibly without detaching it from the DOM');
 assert.match(companion,/!data\.seen\.includes\('welcome'\)&&!battle&&screen==='map'/,'Lira waits until the hero enters the Tower before the welcome introduction');
 assert.match(companion,/const onMap=!!document\.querySelector\('#tbRpg \.tb-v2\[data-screen="map"\]'\)/,'the companion launcher is intentionally restricted to the map screen');
 assert.match(companion,/launcher\.style\.setProperty\('display',onMap\?'flex':'none','important'\)/,'the launcher is hidden outside the map instead of overlaying unrelated screens');
