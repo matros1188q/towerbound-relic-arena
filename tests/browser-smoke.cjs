@@ -160,7 +160,7 @@ async function auditLiraInteractionState(page,name){
  });
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
-async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.hidden||getComputedStyle(node).display==='none';},null,{timeout:5000});}
+async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
 async function auditLiraCloseHit(page,name){
  const result=await page.evaluate(()=>{
   const button=document.querySelector('.tb-lira-pop .tb-lira-close');
