@@ -103,8 +103,11 @@ let barW={},lastEn=null;
 function bars(){if(reduce)return;const seen={};$$('.new-hp-bar>div,.new-enemy-hp-bar>div').forEach(f=>{const en=f.closest('.new-enemy-item');const k=en?'e'+(en.dataset.enemyId||'')+'_'+en.dataset.target:'hero';const w=parseFloat(f.style.width);if(isNaN(w))return;seen[k]=w;const o=barW[k];
   if(o!==undefined&&Math.abs(o-w)>.4){f.animate([{width:o+'%'},{width:w+'%'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});const bar=f.parentElement;if(w<o){bar.classList.add('tbx-barhit');setTimeout(()=>bar.classList.remove('tbx-barhit'),350)}}});barW=seen;
  const e=$('#energyDisplay');if(!e){lastEn=null;return}const v=e.textContent;if(lastEn!==null&&v!==lastEn){const orb=e.closest('.tb-energy-orb');if(orb){orb.classList.remove('tbx-enpulse');void orb.offsetWidth;orb.classList.add('tbx-enpulse');setTimeout(()=>orb.classList.remove('tbx-enpulse'),450)}}lastEn=v}
+/* ---- 10. Screen transitions ---- */
+let lastScreen=null;
+function screens(){const v=$('.tb-v2[data-screen]');if(!v){return}const sc=v.getAttribute('data-screen');if(lastScreen!==null&&sc!==lastScreen&&!reduce){const battle=sc==='battle';v.animate(battle?[{opacity:0,scale:'1.06',filter:'brightness(2)'},{opacity:1,scale:'1',filter:'none'}]:[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:battle?520:300,easing:'cubic-bezier(.2,.8,.3,1)'})}lastScreen=sc}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();liraLife();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();screens();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
