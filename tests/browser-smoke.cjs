@@ -265,7 +265,7 @@ async function journey(type,name,viewport,url){
   await page.waitForSelector('.tb-lira-pop',{timeout:5000});
   assert.match(await page.locator('.tb-lira-pop').innerText(),/ЛИРА|путник|героя/i,name+' opens Lira conversation from the launcher');
   await auditLiraCloseHit(page,name+' manual');
-  await page.locator('.tb-lira-pop .tb-lira-close').click();
+  await activateLiraControl(page,'.tb-lira-pop .tb-lira-close',name);
   await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
