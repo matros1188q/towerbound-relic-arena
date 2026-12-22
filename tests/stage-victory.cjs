@@ -232,15 +232,9 @@ const {chromium}=require('playwright');
   await page.waitForSelector('#tbRpg .tb-v2');
   await page.locator('[data-action="play"]').click();
   assert.equal(await page.locator('.tb-map-node').count(),250,'all 250 map stages render');
-  const mapArtwork=await page.evaluate(async()=>{
-   const node=document.querySelector('.tb-home-reference-screen')||document.querySelector('.tb-map-screen'),css=node?getComputedStyle(node).backgroundImage:'';
-   const match=[...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].pop();
-   if(!match)return{url:'',width:0,height:0,background:css};
-   const image=new Image();image.src=match[1];
-   try{await image.decode();}catch(error){}
-   return{url:image.currentSrc||image.src,width:image.naturalWidth,height:image.naturalHeight,background:css};
-  });
-  assert.ok(mapArtwork.width>0&&mapArtwork.height>0,'active floor map background image loads successfully: '+JSON.stringify(mapArtwork));
+  await page.waitForFunction(()=>{const image=document.querySelector('#tbRpg .tb-home-reference-screen .tb-home-scene-art');return !!(image&&image.complete&&image.naturalWidth>0);},{timeout:15000});
+  const mapArtwork=await page.evaluate(()=>{const image=document.querySelector('#tbRpg .tb-home-reference-screen .tb-home-scene-art');if(!image)return null;return{url:image.currentSrc||image.src,width:image.naturalWidth,height:image.naturalHeight,complete:image.complete,display:getComputedStyle(image).display};});
+  assert.ok(mapArtwork&&mapArtwork.complete&&mapArtwork.width>0&&mapArtwork.height>0,'active floor map scene artwork loads successfully: '+JSON.stringify(mapArtwork));
   // Validate both supported iPhone portrait sizes on the map and its compact stage toolbar.
   for(const viewport of [{width:390,height:844},{width:430,height:932}]){
    await page.setViewportSize(viewport);
