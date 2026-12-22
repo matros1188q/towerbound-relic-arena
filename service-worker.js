@@ -411,7 +411,7 @@ const SHELL = [
   './combat-visuals.js?v=10',
   './combat-animations.js?v=17-elemental-class-victory',
   './assassin-2d-rig.js?v=4',
-  './class-2d-rigs.js?v=6-class-victory',
+  './class-2d-rigs.js?v=7-class-victory',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=39',
   './social-endgame.js?v=25',
