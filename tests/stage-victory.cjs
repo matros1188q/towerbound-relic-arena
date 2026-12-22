@@ -251,7 +251,7 @@ const {chromium}=require('playwright');
    const gearSubnav=page.locator('.tb-sheet-subnav [data-tab]:visible');
    const gearSubnavKeys=await gearSubnav.evaluateAll(nodes=>[...new Set(nodes.map(node=>node.getAttribute('data-tab')))].sort());
    assert.deepEqual(gearSubnavKeys,['bag','collection','gear','merchant','presets','relics','stash'],'equipment tab exposes its seven dedicated sub-sections, including the merged backpack');
-   await gearSubnav.locator('[data-tab="stash"]').click();
+   await page.locator('.tb-sheet-subnav [data-tab="stash"]:visible').click();
    assert.match(await page.locator('.tb-profile-content').innerText(),/Общий стеш/,'stash opens from the equipment tab sub-sections');
    await page.evaluate(()=>{
     const engine=window.TowerboundRework,beginStage=engine.beginStage.bind(engine);
