@@ -1,0 +1,31 @@
+name: Roadmap 57 - disposable PvP privacy regression
+on:
+  push:
+    branches: [dot/roadmap-57-sql-check]
+jobs:
+  sql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable
+          POSTGRES_DB: tb57_fixture_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable
+      PGDATABASE: tb57_fixture_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -X -v ON_ERROR_STOP=1 -v legacy_migration='supabase/migrations/202611090002_online_leaderboard_ghosts.sql' -v privacy_migration='supabase/migrations/202612230057_pvp_ghost_privacy.sql' -f tests/roadmap57-pvp-privacy-fixture.sql
