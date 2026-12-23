@@ -130,16 +130,16 @@ assert.ok(atlasCss.includes('align-items:stretch;justify-content:stretch;padding
 assert.ok(atlasCss.includes('env(safe-area-inset-top,0px)') && atlasCss.includes('env(safe-area-inset-bottom,0px)'), 'full-screen expedition atlas respects iPhone safe areas');
 assert.ok(ui.includes('node.id==="start"?0.055:node.id==="boss"?0.91')&&ui.includes('Math.max(0.14,Math.min(0.86,p.x))'), 'entrance, boss and outer route nodes remain inside narrow mobile viewports');
 
-assert.ok(ui.includes('function showExpeditionNodeOverlay(node)') && ui.includes('function resolveExpeditionNodeAction(action)'), 'treasure, cache and merchant nodes open a dedicated interaction flow');
+assert.ok(ui.includes('function showExpeditionNodeOverlay(node)') && ui.includes('function resolveExpeditionNodeAction(action,sourceButton)'), 'treasure, cache and merchant nodes open a dedicated interaction flow');
 assert.ok(ui.includes('if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}'), 'reward, merchant and event nodes do not auto-resolve when selected');
 assert.ok(ui.includes('engine.grantExpeditionReward(c.id,node.type)'), 'treasure and cache rewards use the expedition reward engine');
 assert.ok(ui.includes('Получено опыта: +') && ui.includes('Получено серебра: +') && ui.includes('Снаряжение: в этот раз ничего не найдено.'), 'the reward receipt reports XP, silver and missing or found equipment');
 assert.ok(ui.includes('data-expedition-node-action="merchant-small"') && ui.includes('data-expedition-node-action="merchant-large"'), 'merchant offers distinct small and large healing purchases');
 assert.ok(ui.includes('if(wallet<price){notify(') && ui.includes('if(before>=maximum){notify('), 'merchant validates currency and health before charging the player');
-assert.ok(ui.includes('[data-expedition-node-action]') && ui.includes('if(t.dataset.expeditionNodeAction!==undefined){resolveExpeditionNodeAction(t.dataset.expeditionNodeAction);return;}'), 'expedition interaction buttons are connected to the delegated click handler');
+assert.ok(ui.includes('[data-expedition-node-action]') && ui.includes('if(t.dataset.expeditionNodeAction!==undefined){resolveExpeditionNodeAction(t.dataset.expeditionNodeAction,t);return;}'), 'expedition interaction buttons are connected to the delegated click handler');
 assert.ok(ui.includes('pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)'), 'unfinished node interactions reopen after map restoration');
 assert.ok(ui.includes('data-expedition-node-action="seal-portal"') && ui.includes('data-expedition-node-action="destroy-portal"'), 'portal events have distinct actions');
 assert.ok(ui.includes('document.querySelector(".tb-map-event-overlay")?.remove();') && ui.includes('document.querySelector(".tb-expedition-overlay")?.remove();'), 'event-triggered combat closes both stacked event and map overlays before rendering the battle');
 assert.ok(ui.includes('document.body.classList.remove("tb-expedition-map-open");'), 'event combat clears the map-open body state before showing the arena');
-assert.ok(ui.includes('Проклятый сундук'), 'cursed chest is classified as a treasure node');
+assert.ok(ui.includes('Клад Башни'), 'treasure uses the neutral current lore label');
 console.log('EXPEDITION MAP PASS: 250 deterministic maps, modular route forks, short/standard/danger routes, intermediate combat, final progression.');
