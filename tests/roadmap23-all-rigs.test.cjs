@@ -49,3 +49,11 @@ test('decode before actual DOM image layout never hides source; late source load
  stage.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});rig.resize();assert.equal(img.classList.contains('tb-class-rig-source'),false);
  stage.getBoundingClientRect=()=>({left:0,top:0,width:170,height:310});rig.resize();assert.equal(img.classList.contains('tb-class-rig-source'),true);rig.restore();assert.equal(img.classList.contains('tb-class-rig-source'),false);
 });
+test('female accepted attack renders meaningful pose immediately even if next rAF is after clip',()=>{
+ const f=env(),{img}=f.hero('assassin','bleed','female','https://fixture/assets/characters/female/specializations/assassin-bleed.webp');f.api.scan();f.images[0].onload();
+ const rig=img.__tbRig,first=f.draws.at(-1),count=f.draws.length;rig.from('tb-attack-assassin',true);
+ assert.equal(rig.mode,'attack');assert.equal(f.draws.length,count+1,'attack must paint even if rAF is throttled');
+ const attack=f.draws.at(-1);assert.ok(attack.p.some((pt,i)=>Math.hypot(pt[0]-first.p[i][0],pt[1]-first.p[i][1])>.1));
+ f.frame(50);assert.deepEqual(f.draws.at(-1).p,attack.p,'first scheduled frame before wind-up must not jump backwards');
+ f.frame(1000);assert.equal(rig.mode,'idle','existing real-time clip expiry remains');
+});
