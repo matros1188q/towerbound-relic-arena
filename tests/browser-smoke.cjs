@@ -361,7 +361,7 @@ async function journey(type,name,viewport,url,lite=false){
    assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
    await closeTowerMap(page);
    assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
-   assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
+   assert.equal(await page.locator('.tb-weekly-panel > div.tb-weekly-tasks > article.tb-system-row').count(),7,name+' lists all seven weekly tasks');
    assert.match(await page.locator('.tb-weekly-panel summary').first().textContent(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
    const weeklyFixture=await page.evaluate(()=>{
     const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
@@ -373,7 +373,9 @@ async function journey(type,name,viewport,url,lite=false){
    await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
    assert.equal(await page.locator('.tb-achievements-panel').count(),1,name+' shows the achievement panel on the Tower map');
-   assert.equal(await page.locator('.tb-achievement-list .tb-achievement-row').count(),30,name+' lists all thirty achievements');
+   const achievementIds=await page.evaluate(()=>window.TowerboundRework.balance.achievements.achievements.map(a=>a.id).sort());
+   assert.equal(achievementIds.length,33,name+' loads thirty original achievements and three medals');
+   assert.deepEqual(await page.locator('.tb-achievement-list .tb-achievement-row').evaluateAll(rows=>rows.map(r=>r.dataset.achievementId).sort()),achievementIds,name+' renders every configured achievement once');
    const achievementFixture=await page.evaluate(()=>{
     const c=window.TowerboundRework.state.characters[0],entry=window.TowerboundRework.balance.achievements.achievements[0];c.stats.stages_cleared=1;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:entry.id,silver,reward:entry.reward.silver||0};
    });
