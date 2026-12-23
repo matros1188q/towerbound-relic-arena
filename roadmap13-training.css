@@ -1,0 +1,35 @@
+/* One entry inside the deck screen and a compact training setup. Existing arena and dock stay untouched. */
+html body #tbRpg .tb-training-entry{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-width:0;margin:6px 0;padding:9px 10px;border:1px solid #9a7946;border-radius:8px;
+  background:linear-gradient(150deg,#241a14,#0e0b0c);color:#f5dcad;
+}
+html body #tbRpg .tb-training-entry>div{display:grid;min-width:0;gap:4px}
+html body #tbRpg .tb-training-entry b{font:700 13px/1.2 Georgia,serif}
+html body #tbRpg .tb-training-entry small{font:600 10px/1.2 system-ui,sans-serif;color:#d9c6a5}
+html body #tbRpg .tb-training-entry button{
+  flex:0 0 auto;min-height:44px;max-width:48%;padding:5px 8px;
+  font:800 10px/1.15 system-ui,sans-serif;white-space:normal;
+}
+html body #tbTrainingSetup{
+  box-sizing:border-box;position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);
+  margin:0;width:min(410px,calc(100vw - 24px));max-width:100%;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);
+  overflow:auto;overscroll-behavior:contain;color:#f5dfb7;
+  border:1px solid #b68b49;border-radius:12px;padding:14px;
+  background:linear-gradient(145deg,#2c1b15,#0e0a0c);box-shadow:0 12px 50px #000b;
+}
+html body #tbTrainingSetup::backdrop{background:#050304bb}
+html body #tbTrainingSetup header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #tbTrainingSetup h2{margin:0;font:700 20px/1.2 Georgia,serif}
+html body #tbTrainingSetup p{font:400 13px/1.5 system-ui,sans-serif;color:#e3d5bf}
+html body #tbTrainingSetup form,html body #tbTrainingSetup label{display:grid;gap:7px}
+html body #tbTrainingSetup form{gap:12px}
+html body #tbTrainingSetup select,html body #tbTrainingSetup input{
+  box-sizing:border-box;min-height:44px;width:100%;border:1px solid #987649;
+  border-radius:6px;padding:8px;font:400 16px/1.2 system-ui,sans-serif;background:#170f0e;color:#ffe8bd;
+}
+html body #tbTrainingSetup button{min-height:44px;border:1px solid #b78f52;border-radius:7px;padding:6px 10px;background:#55361e;color:#ffe8bd;font-weight:700}
+html body #tbTrainingSetup button[data-training-close]{min-width:44px;font-size:23px}
+html body.tb-training-active #tbRpg .new-round-label{white-space:normal!important;text-align:center!important;line-height:1.05!important}
+html body.tb-training-active .tb-lira-pop,html body.tb-training-active .tb-lira-orb{display:none!important;pointer-events:none!important}

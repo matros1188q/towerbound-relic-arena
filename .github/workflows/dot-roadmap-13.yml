@@ -1,0 +1,28 @@
+name: Roadmap 13 - fully isolated training arena
+on:
+  push:
+    branches: [dot/roadmap-13]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap13-training-runtime.test.cjs
+          node tests/battle-page-lifecycle.test.cjs
+          node tests/boss-phase-personality-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap13-training-browser.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
+      - run: node tests/roadmap8-status-browser.test.cjs
