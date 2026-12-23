@@ -1,0 +1,28 @@
+name: Roadmap 12 - distinct boss phases
+on:
+  push:
+    branches: [dot/roadmap-12]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/boss-phase-personality-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-depth-pass.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/card-outcome-preview.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node --test tests/roadmap11-blockade-runtime.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/boss-phase-personality-browser.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
+      - run: node tests/roadmap10-tactics-browser.cjs
