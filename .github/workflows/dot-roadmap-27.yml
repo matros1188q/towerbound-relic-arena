@@ -1,0 +1,26 @@
+name: Roadmap 27 - truthful opt-in haptics
+on:
+  push:
+    branches: [dot/roadmap-27]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap27-haptics.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/roadmap25-fx-runtime.test.cjs
+          node tests/roadmap20-reward-choice-runtime.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap27-browser.cjs
+      - run: node tests/roadmap25-fx-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs

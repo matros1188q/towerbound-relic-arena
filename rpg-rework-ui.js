@@ -999,6 +999,7 @@ function damagePlayerHp(c,amount){
   const before=Math.max(0,Number(c?.run?.playerHp)||0),after=Math.max(0,before-Math.max(0,Number(amount)||0));
   c.run.playerHp=after;
   if(battle?.objectiveStats)battle.objectiveStats=window.TowerboundCombatDepth.recordDamage(battle.objectiveStats,before,after);
+  if(before>after&&battle?.actor?.type==="enemy"&&window.TowerboundHaptics)tactileFeedback("hit");
   return before-after;
  }
 function announceCardUnlocks(c){
@@ -1511,6 +1512,7 @@ function beginStage(){
    for(const enemy of queue){
     if(!engine.getChar(c.id).run.stage)break;
     last=engine.finishEnemy(c.id,{speed2:!!c.run.speed2,targetIndex:enemy.index});
+    if(window.TowerboundHaptics&&last?.loot?.some(item=>["Легендарная","Богоподобная"].includes(item?.rarity)))tactileFeedback("loot");
     enemy.hp=0;enemy.alive=false;enemy.dead=true;
     applyDefeatedEnemyReactions(c,enemy,last.stageComplete);
     if(last.relicChoices?.length)relicIds=last.relicChoices.map(item=>typeof item==="string"?item:item.id);
@@ -1865,7 +1867,7 @@ function beginStage(){
   const dx=(Number(event.clientX)||0)-drag.startX,dy=(Number(event.clientY)||0)-drag.startY;
   if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){
    drag.moved=true;drag.card.classList.add("tb-card-dragging");
-   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}
+   
   }
   if(!drag.moved)return;
   if(event.cancelable)event.preventDefault();
@@ -1890,7 +1892,7 @@ function beginStage(){
   drag.card.style.transform="translate3d(0,0,0) scale(1)";
   clearDragTarget();
   if(drop&&battle===drag.battle&&battle.actor?.type==="player"&&!battle.busy&&!battle.paused&&!battle.isCardAnimating){
-   if(drop.support||selectBattleTarget(drop.index,false))playCard(drag.index);
+   if(drop.support||selectBattleTarget(drop.index,false))playCard(drag.index,window.TowerboundHaptics?.ticket(event));
   }
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
@@ -2033,7 +2035,7 @@ function beginStage(){
   if(t.dataset.unequipSlot!==undefined){try{engine.unequipItem(live().id,Number(t.dataset.unequipSlot));selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;save();render();notify("Предмет снят");}catch(error){notify(error.message);}return;}
   if(t.dataset.cardPurchase){const c=live(),card=CARD_DATABASE[t.dataset.cardPurchase];if(!c||!card)return;const price=cardMerchantPrice(card);if(unlockedCardIds().includes(card.id)){notify("Эта карта уже открыта");return;}if(Number(c.silver)<price){notify("Недостаточно серебра · нужно "+price);return;}c.silver-=price;unlockCardPermanently(card.id);save();render();notify("Карта открыта: "+card.name);return;}
   if(t.dataset.target!==undefined){setBattleTarget(Number(t.dataset.target));return;}
-  if(t.dataset.cardPlay!==undefined){playCard(Number(t.dataset.cardPlay));return;}
+  if(t.dataset.cardPlay!==undefined){playCard(Number(t.dataset.cardPlay),window.TowerboundHaptics?.ticket(event));return;}
   if(t.dataset.shopOpen!==undefined||t.dataset.action==="shop"){activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
   if(t.dataset.shopClose!==undefined){root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return;}
   if(t.dataset.shopCurrency){shopOverlayCurrency=t.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(o)o.outerHTML=shopOverlayMarkup();return;}
@@ -3470,6 +3472,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function counterAbility(c){return balance.skills.counter_abilities[c.classId];}
  function ultimateAbility(c){return balance.skills.ultimates[c.classId];}
  function settings(){return engine?.state.account?.settings||{};}
+ function tactileFeedback(kind,ticket=null){try{return window.TowerboundHaptics?.emit(kind,{ticket,automatic:!!(autoReplaySession||live()?.run?.stage?.autoReplay),prefs:settings()})||false;}catch(_){return false;}}
+ function hapticSettingMarkup(prefs){const supported=window.TowerboundHaptics?.supported()===true;return '<label class="tb-account-setting"><span><b>Вибрация</b><small>'+(supported?'Короткий отклик в бою и при наградах. Независимо от звука; зависит от устройства.':'Не поддерживается этим браузером (в том числе Safari на iPhone). Визуальные эффекты остаются.')+'</small></span><input type="checkbox" data-setting="haptics_enabled" '+(prefs.haptics_enabled===true&&supported?' checked':'')+(supported?'':' disabled')+'></label>';}
  function playSfx(kind){
   const prefs=settings(),volume=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));
   if(volume<=0||document.hidden)return;
@@ -3759,7 +3763,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   damagePlayerHp(c,incoming);if(incoming===0&&blockedByCards>0&&battle.objectiveStats)battle.objectiveStats.fullBlocks=(Number(battle.objectiveStats.fullBlocks)||0)+1;const bishopProc=balance.procs.bishop;if(c.classId==="bishop"&&c.run.playerHp<=engine.maxHp(c)*Number(bishopProc.threshold||.3)&&(Number(battle.bishopProcCooldownTurns)||0)<=0){const healed=Math.max(1,Math.round(engine.maxHp(c)*Number(bishopProc.value||.2)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+healed);battle.bishopProcCooldownTurns=3;notify(bishopProc.name+" · восстановлено "+healed+" здоровья");}if(incoming>0)logCombatEvent("Вы получили "+incoming+" урона","#ff7777");if(incoming>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
   if(blockedByCards>0)notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));
   else notify("Враг наносит "+incoming+" урона");
-  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
+  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
   else if(blockedByCards>0){playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0)endFromDamage();
@@ -4126,9 +4130,10 @@ function enemyTurn(enemy){
   return Math.max(0,Number(character?.talents?.[talent?.id])||0)*2+Number((cache||character?._treeCache||readTreeCache(character)).blockFlat||0);
  }
   function playCard(cardIndex){
+  const hapticTicket=arguments[1]||null;
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating)return;
   const scheduledBattle=battle,cardNode=root.querySelector('[data-card-play="'+Number(cardIndex)+'"]');if(!live()?.hand?.[Number(cardIndex)])return;
-  try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}
+  
   scheduledBattle.isCardAnimating=true;if(cardNode)cardNode.classList.add("tb-card-flyout");
   try{
    const c=live(),hc=c.hand[Number(cardIndex)],effects=cardEffects(hc);
@@ -4147,7 +4152,9 @@ function enemyTurn(enemy){
     if(trainingSession){savepoint=JSON.stringify(engine.state);}else{save();savepoint=localStorage.getItem("tb-rpg-v2");}
     battleBefore=JSON.parse(JSON.stringify(battle));
     summaryBefore=postBattleSummary?JSON.parse(JSON.stringify(postBattleSummary)):null;
+    const hapticBefore=Number(scheduledBattle.cardsPlayedThisTurn)||0;
     resolveCardPlay(cardIndex);
+    if(window.TowerboundHaptics&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)tactileFeedback("card",hapticTicket);
    }catch(error){
     if(savepoint&&battleBefore){
      const restoredState=JSON.parse(savepoint);
@@ -4876,7 +4883,7 @@ function accountSettingsMarkup(){
   const permission=typeof Notification==="undefined"?"unsupported":Notification.permission;
   const toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
   const pushButtonLabel=permission==="granted"?"ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ УВЕДОМЛЕНИЙ":"РАЗРЕШИТЬ УВЕДОМЛЕНИЯ БРАУЗЕРА";
-  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button></section>';
+  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+hapticSettingMarkup(prefs)+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button></section>';
  }
 
  function openProfileTab(tab){
@@ -5331,14 +5338,14 @@ function deckCardDetailMarkup(c,pick){
   if(t.dataset.deckViewerClose!==undefined){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.cardInspectClose!==undefined){document.querySelector(".tb-card-inspect-overlay")?.remove();return;}
   if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice);advancePastCompletedEvent();if(!document.querySelector('.tb-map-event-overlay')&&!battle)showExpeditionMap();return;}
-  if(t.dataset.trialReward!==undefined){const c=live(),dialog=t.closest(".tb-map-event-overlay");if(dialog?.isConnected&&document.querySelector(".tb-map-event-overlay")===dialog&&dialog.dataset.rewardCharacter===String(c?.id)&&dialog._reward===c?.run?.bonusReward)claimTrialReward(t.dataset.trialReward);return;}
+  if(t.dataset.trialReward!==undefined){const c=live(),dialog=t.closest(".tb-map-event-overlay");if(dialog?.isConnected&&document.querySelector(".tb-map-event-overlay")===dialog&&dialog.dataset.rewardCharacter===String(c?.id)&&dialog._reward===c?.run?.bonusReward){const before=[Number(c.silver)||0,c.deck?.length||0,c.relics?.length||0];claimTrialReward(t.dataset.trialReward);if(window.TowerboundHaptics&&((Number(c.silver)||0)>before[0]||(c.deck?.length||0)>before[1]||(c.relics?.length||0)>before[2]))tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));}return;}
   if(t.dataset.starterDoctrine!==undefined){starterDoctrineSelection=starterDoctrineSelection===t.dataset.starterDoctrine?"":t.dataset.starterDoctrine;renderStarterDeckModal();return;}
   if(t.dataset.starterCard!==undefined){const id=t.dataset.starterCard;if(starterDeckSelection.includes(id))starterDeckSelection=starterDeckSelection.filter(value=>value!==id);else if(starterDeckSelection.length<3&&unlockedCardIds().includes(id))starterDeckSelection.push(id);else notify("Можно выбрать не более трёх открытых карт");renderStarterDeckModal();return;}
   if(t.dataset.starterDeckCancel!==undefined){document.querySelector(".tb-starter-deck-overlay")?.remove();starterDeckSelection=[];starterDoctrineSelection="";return;}
   if(t.dataset.starterDeckConfirm!==undefined){confirmStarterDeck();return;}
   if(t.dataset.relicAcquiredClose!==undefined){const tier=Number(t.dataset.ancientAwakening)||0;document.querySelector(".tb-relic-acquired-overlay")?.remove();if(tier>=2&&tier<=4)showAncientSetAwakeningScreen(tier,live()?.classId);return;}
   if(t.dataset.ancientAwakeningClose!==undefined){document.querySelector(".tb-ancient-awakening-overlay")?.remove();return;}
-  if(t.dataset.relicRewardPick!==undefined){const c=live();try{const relic=engine.claimRelic(c.id,t.dataset.relicRewardPick);document.querySelector(".tb-relic-reward-overlay")?.remove();save();render();showRelicAcquiredScreen(relic,"НАГРАДА ЗА БОССА");}catch(error){notify(error.message);}return;}
+  if(t.dataset.relicRewardPick!==undefined){const c=live();try{const relic=engine.claimRelic(c.id,t.dataset.relicRewardPick);document.querySelector(".tb-relic-reward-overlay")?.remove();save();if(window.TowerboundHaptics)tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));render();showRelicAcquiredScreen(relic,"НАГРАДА ЗА БОССА");}catch(error){notify(error.message);}return;}
   if(t.dataset.cardRewardStart!==undefined){const c=live();if(!c||!t.isConnected)return;const cards=Array.isArray(c.pendingCardReward)&&c.pendingCardReward.length?c.pendingCardReward:(postBattleSummary?.ready?generateCardReward(c):[]);if(!cards.length){notify("Карты для награды не найдены");return;}c.pendingCardReward=cards;ensurePendingCardRewardOffer(c,null,false);postBattleSummary=null;save();render();showCardRewardScreen(cards);return;}
   if(t.dataset.cardRewardRisk!==undefined||t.dataset.cardRewardSkip!==undefined||t.dataset.cardRewardPick!==undefined){
    const c=live(),offer=c?.pendingCardRewardOffer;if(!c?.pendingCardReward?.length||!offer||!isCurrentCardRewardButton(t))return;
@@ -5346,7 +5353,7 @@ function deckCardDetailMarkup(c,pick){
    if(t.dataset.cardRewardRisk!==undefined){const risk=currentRiskReward(c,offer);if(!risk)return;gift=risk.gift;curse=risk.curse;}
    else if(t.dataset.cardRewardPick!==undefined){const index=Number(t.dataset.cardRewardPick);if(!Number.isInteger(index)||index<0||String(index)!==String(t.dataset.cardRewardPick))return;const chosen=c.pendingCardReward[index];gift=CARD_DATABASE[chosen?.id];if(!eligibleRewardCard(c,gift))return;}
    if(gift){const cards=[rewardInstance(gift,offer.id+":gift")];if(curse)cards.push(rewardInstance(curse,offer.id+":curse"));ensureCardDeck(c);c.deck.push(...cards);unlockCardPermanently(gift.id);}
-   c.pendingCardReward=null;c.pendingCardRewardOffer=null;save();document.querySelector(".card-reward-overlay")?.remove();render();if(gift)notify((curse?"Тёмная сделка · ":"Карта добавлена в колоду: ")+gift.name+(curse?" и "+curse.name:""));return;
+   c.pendingCardReward=null;c.pendingCardRewardOffer=null;save();if(gift&&window.TowerboundHaptics)tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));document.querySelector(".card-reward-overlay")?.remove();render();if(gift)notify((curse?"Тёмная сделка · ":"Карта добавлена в колоду: ")+gift.name+(curse?" и "+curse.name:""));return;
   }
   if(t.dataset.lootContinue!==undefined){postBattleSummary=null;screen="map";save();render();return;}
  }
@@ -5495,10 +5502,10 @@ function deckCardDetailMarkup(c,pick){
   const tag=event.target?.tagName?.toLowerCase();if(["input","textarea","select"].includes(tag)||event.target?.isContentEditable)return;
   if(["Tab","Enter"].includes(event.key)||/^[1-9]$/.test(event.key))stopAutoReplay();
   if(event.key==="Tab"){event.preventDefault();const alive=battle.enemies.filter(enemy=>enemy.alive),at=alive.findIndex(enemy=>enemy.index===battle.targetIndex),next=alive[(at+1)%alive.length];if(next)setBattleTarget(next.index);return;}
-  if(event.key==="Enter"){event.preventDefault();endTurnButton();return;}if(/^[1-9]$/.test(event.key)){event.preventDefault();const handIndex=Number(event.key)-1,handCard=live()?.hand?.[handIndex];if(handCard&&battle&&battle.actor?.type==="player"&&!battle.busy&&!battle.paused)playCard(handIndex);}
+  if(event.key==="Enter"){event.preventDefault();endTurnButton();return;}if(/^[1-9]$/.test(event.key)){event.preventDefault();const handIndex=Number(event.key)-1,handCard=live()?.hand?.[handIndex];if(handCard&&battle&&battle.actor?.type==="player"&&!battle.busy&&!battle.paused)playCard(handIndex,window.TowerboundHaptics?.ticket(event));}
  }
  document.addEventListener("keydown",handleBattleKeys);
- root.addEventListener("input",event=>{const field=event.target?.closest?.('[data-setting="volume_master"]');if(!field||!root.contains(field))return;const level=Math.round(Math.max(0,Math.min(5,Number(field.value)||0)));try{engine.saveSettings({volume_master:level/5});const output=field.closest(".tb-account-volume")?.querySelector("[data-volume-output]");if(output){output.value=level+" / 5";output.textContent=level+" / 5";}syncMusic();}catch(error){notify(error.message||"Не удалось изменить громкость");}}); root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input)||input.type!=="checkbox")return;try{const key=input.dataset.setting;engine.saveSettings({[key]:!!input.checked});if(key==="music_enabled")syncMusic();if(key==="clean_ui")document.body.classList.toggle("tb-clean-ui",!!input.checked);save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
+ root.addEventListener("input",event=>{const field=event.target?.closest?.('[data-setting="volume_master"]');if(!field||!root.contains(field))return;const level=Math.round(Math.max(0,Math.min(5,Number(field.value)||0)));try{engine.saveSettings({volume_master:level/5});const output=field.closest(".tb-account-volume")?.querySelector("[data-volume-output]");if(output){output.value=level+" / 5";output.textContent=level+" / 5";}syncMusic();}catch(error){notify(error.message||"Не удалось изменить громкость");}}); root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]");if(!input||!root.contains(input)||input.type!=="checkbox")return;try{const key=input.dataset.setting;engine.saveSettings({[key]:!!input.checked});if(key==="haptics_enabled"&&!input.checked)window.TowerboundHaptics?.cancel();if(key==="music_enabled")syncMusic();if(key==="clean_ui")document.body.classList.toggle("tb-clean-ui",!!input.checked);save();notify("Настройки сохранены");}catch(error){notify(error.message||"Не удалось сохранить настройку");}});
 root.addEventListener("change",event=>{
   const loadoutField=event.target.closest("[data-loadout-slot]");
   if(loadoutField&&live()){
