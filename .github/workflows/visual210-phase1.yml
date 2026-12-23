@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [foundation, creation, map, arena, cards, final-combat-chromium, final-combat-webkit, council]
+        domain: [foundation, creation, map, arena, cards, cards-webkit, final-combat-chromium, final-combat-webkit, council]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,7 +63,7 @@ jobs:
         run: |
           if [[ "$DOMAIN" == "council" ]]; then
             npx playwright install --with-deps chromium webkit
-          elif [[ "$DOMAIN" == "final-combat-webkit" ]]; then
+          elif [[ "$DOMAIN" == "final-combat-webkit" || "$DOMAIN" == "cards-webkit" ]]; then
             npx playwright install --with-deps webkit
           else
             npx playwright install --with-deps chromium
@@ -98,6 +98,9 @@ jobs:
               ;;
             cards)
               TB_BROWSER=chromium TB_CAPTURE=artifacts/visual210/cards node tests/visual210-cards-browser.cjs
+              ;;
+            cards-webkit)
+              env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit node tests/visual210-cards-browser.cjs
               ;;
             final-combat-chromium)
               TB_FINAL_BROWSER=chromium TB_FINAL_SCREENSHOT_DIR=artifacts/visual210/legacy-combat node tests/towerbound-final-combat-browser.cjs

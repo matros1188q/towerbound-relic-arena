@@ -28,7 +28,63 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
    const hit=el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,top=document.elementFromPoint(x,y);return{rect:[r.x,r.y,r.width,r.height],reachable:!!top&&el.contains(top),hit:top?.id||String(top?.className?.baseVal||top?.className||top?.tagName||'')};};
    const tap=async(selector)=>{await dismiss();const loc=page.locator(selector).filter({visible:true}).first();await loc.waitFor({state:'visible',timeout:8000});await loc.scrollIntoViewIfNeeded();try{await loc.tap({timeout:5000})}catch(e){console.error(tag,'TAP',selector,JSON.stringify(await loc.evaluate(hit).catch(()=>null)));throw e;}};
    const dock=async tab=>{await dismiss();const b=page.locator('#tbGlobalBottomNav [data-nav-tab="'+tab+'"]');await b.waitFor();const r=await b.evaluate(e=>{const q=e.getBoundingClientRect();for(const f of [.6,.78,.88,.5]){const x=q.x+q.width/2,y=q.y+q.height*f;if(e.contains(document.elementFromPoint(x,y)))return{x,y}}return null});assert.ok(r,'actual dock target '+tab);await page.touchscreen.tap(r.x,r.y);};
-   let protectedTabs=null;const dockAndTabs=async(label,hasTabs=false)=>{await dismiss();const d=await page.evaluate(hasTabs=>{const n=document.querySelector('#tbGlobalBottomNav'),r=n.getBoundingClientRect(),buttons=[...n.querySelectorAll('button[data-nav-tab]')],tabs=[...document.querySelectorAll('.tb-sheet-tabs button')];return {height:r.height,buttons:buttons.map(b=>{const q=b.getBoundingClientRect();return{tab:b.dataset.navTab,reachable:[.6,.78,.88,.5].some(f=>b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height*f)))}}),decorated:[...n.querySelectorAll('[data-v210-material],[data-v210-title],[data-v210-engraved]')].length+(hasTabs?tabs.filter(b=>b.hasAttribute('data-v210-engraved')||b.hasAttribute('data-v210-material')).length:0),tabs:tabs.map(b=>({tab:b.dataset.tab,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))};},hasTabs);assert.equal(d.buttons.length,6,label);assert.ok(d.buttons.every(b=>b.reachable),label+' dock hit '+JSON.stringify(d));assert.ok(Math.abs(d.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,label+' dock height');assert.equal(d.decorated,0,'foundation never re-styles user-protected nav/tabs');if(hasTabs){assert.ok(d.tabs.length>=6&&d.tabs.every(t=>t.width>0&&t.height>0),'original hero tabs visible');if(!protectedTabs)protectedTabs=d.tabs;else assert.deepEqual(d.tabs.map(t=>[t.tab,Math.round(t.width),Math.round(t.height)]),protectedTabs.map(t=>[t.tab,Math.round(t.width),Math.round(t.height)]),'upper tab geometry remains unchanged while navigating');}};
+   // Legacy stats-ref.css intentionally paints the active tab as 96:82
+   // instead of 92:76 (with -3px active margin). Never compare a selected
+   // button to that same button in its inactive state. Measure the *same
+   // actual DOM/state* against the existing skin with only the foundation
+   // root class temporarily off, restore synchronously before any paint;
+   // verify both its geometry and existing art. Compare repeat visits only
+   // when the actual tab state + original shell are identical.
+   const protectedStates=new Map();
+   const dockAndTabs=async(label,hasTabs=false)=>{
+    await dismiss();
+    if(hasTabs)await page.locator(scope+' .tb-sheet-tabs').first().scrollIntoViewIfNeeded();
+    const d=await page.evaluate(hasTabs=>{
+     const n=document.querySelector('#tbGlobalBottomNav'),r=n.getBoundingClientRect(),buttons=[...n.querySelectorAll('button[data-nav-tab]')],
+      tabEl=document.querySelector('.tb-sheet-tabs'),tabs=tabEl?[...tabEl.querySelectorAll('button')]:[];
+     const measured=()=>{
+      return tabs.map(b=>{const rect=b.getBoundingClientRect(),s=getComputedStyle(b);return{
+       tab:b.dataset.tab,active:b.classList.contains('is-active'),aria:b.getAttribute('aria-current'),
+       width:rect.width,height:rect.height,aspect:s.aspectRatio,marginBottom:s.marginBottom,
+       background:s.backgroundImage,transform:s.transform,border:s.borderTopWidth,color:s.color,font:s.fontSize
+      }});
+     };
+     const checkHit=b=>{const q=b.getBoundingClientRect();return [.35,.5,.65,.8].some(f=>b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height*f)));};
+     const painted=hasTabs?measured():[],hits=hasTabs?tabs.map(b=>({tab:b.dataset.tab,reachable:checkHit(b)})):[];
+     let baseline=[],baselineDock=null;
+     if(hasTabs){
+      const h=document.documentElement,enabled=h.classList.contains('v210-foundation');
+      if(!enabled)throw Error('Cannot measure protected tabs: foundation not enabled');
+      try{h.classList.remove('v210-foundation');baseline=measured();const n0=n.getBoundingClientRect();baselineDock={width:n0.width,height:n0.height};}
+      finally{h.classList.add('v210-foundation');}
+     }
+     const activeDelta=rows=>{const a=rows.find(x=>x.active),off=rows.filter(x=>!x.active);return a&&off.length?a.height-off.reduce((sum,x)=>sum+x.height,0)/off.length:null;};
+     return {height:r.height,width:r.width,baselineDock,buttons:buttons.map(b=>{const q=b.getBoundingClientRect();return{tab:b.dataset.navTab,reachable:[.6,.78,.88,.5].some(f=>b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height*f)))}}),
+      decorated:[...n.querySelectorAll('[data-v210-material],[data-v210-title],[data-v210-engraved],[data-v210-icon]')].length+(hasTabs?tabs.filter(b=>b.hasAttribute('data-v210-engraved')||b.hasAttribute('data-v210-material')||b.hasAttribute('data-v210-title')||b.hasAttribute('data-v210-icon')).length:0),
+      shell:tabEl?.closest('.tb-hero-sheet')?'stats-sheet':tabEl?.closest('.tb-tn-screen')?'talent-sheet':'profile-sheet',
+      tabs:painted,baseline,hits,activeDelta:activeDelta(painted),baselineDelta:activeDelta(baseline)};
+    },hasTabs);
+    assert.equal(d.buttons.length,6,label);assert.ok(d.buttons.every(b=>b.reachable),label+' dock hit '+JSON.stringify(d));assert.ok(Math.abs(d.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,label+' dock height');assert.equal(d.decorated,0,'foundation never re-styles user-protected nav/tabs');
+    if(hasTabs){
+     assert.equal(d.tabs.length,6,'all original six hero tabs present');
+     assert.ok(d.tabs.every(t=>t.width>0&&t.height>0),'original hero tabs visible');
+     assert.equal(d.tabs.filter(t=>t.active).length,1,'exactly one real active hero tab');
+     assert.ok(d.tabs.every(t=>t.active?t.aria==='page':t.aria!=='page'),'original active-state semantics');
+     assert.ok(d.hits.length===6&&d.hits.every(x=>x.reachable),label+' original hero tabs all accept touch '+JSON.stringify(d.hits));
+     // This comparison is exact, not a tolerance against a mismatched
+     // selected tab. Same rendered elements, same actual active state.
+     assert.deepEqual(d.tabs,d.baseline,label+' hero tabs unchanged against previous skin in the SAME selected state');
+     assert.deepEqual({width:d.width,height:d.height},d.baselineDock,label+' unchanged dock geometry with foundation');
+     assert.equal(d.activeDelta,d.baselineDelta,label+' original active vs inactive height delta unchanged');
+     for(const t of d.tabs){
+      assert.equal(t.aspect.replace(/\s/g,''),t.active?'96/82':'92/76','existing stats-ref active/inactive art ratio');
+      const key=d.shell+'|'+t.tab+'|'+(t.active?'active':'inactive'),size=[t.width,t.height];
+      if(protectedStates.has(key))assert.deepEqual(size,protectedStates.get(key),'same tab, same state, same shell has unchanged geometry: '+key);
+      else protectedStates.set(key,size);
+     }
+     console.log('PROTECTED_NAV',tag,label,JSON.stringify({shell:d.shell,active:d.tabs.find(t=>t.active)?.tab,activeDelta:d.activeDelta,baselineDelta:d.baselineDelta,states:d.tabs.map(t=>({tab:t.tab,active:t.active,w:t.width,h:t.height,aspect:t.aspect})),hits:d.hits}));
+    }
+   };
    const decorated=async(selector,material)=>{const l=page.locator(selector+'[data-v210-material="'+material+'"]').first();await l.waitFor({state:'visible',timeout:5000});const x=await l.evaluate(e=>{const s=getComputedStyle(e),before=getComputedStyle(e,'::before'),after=getComputedStyle(e,'::after'),r=e.getBoundingClientRect();return{bg:s.backgroundImage,before:before.backgroundImage,after:after.backgroundImage,shadow:s.boxShadow,frame:s.borderImageSource,border:s.borderTopColor,w:r.width,h:r.height,material:e.dataset.v210Material};});console.log('MATERIAL',tag,selector,JSON.stringify(x));assert.ok(x.w>0&&x.h>0&&[x.bg,x.before,x.after].some(v=>v.includes('/visual210/foundation/')),selector+' real new material not only marker');assert.notEqual(x.shadow,'none',selector+' panel depth');assert.match(x.frame,/frame-gothic\.svg/,selector+' real embossed frame');};
    const title=async(selector,icon)=>{const l=page.locator(selector+'[data-v210-title][data-v210-icon="'+icon+'"]').first();await l.waitFor({state:'visible'});const t=await l.evaluate(e=>{const p=getComputedStyle(e,'::before'),a=getComputedStyle(e,'::after'),s=getComputedStyle(e);return {before:p.backgroundImage,after:a.backgroundImage,font:s.fontFamily,weight:s.fontWeight,icon:getComputedStyle(e).getPropertyValue('--v210-icon')};});assert.match(t.before,new RegExp('icon-'+icon+'\\.svg'),selector+' painted original icon');assert.match(t.after,/divider-.*\.svg/,selector+' painted divider');assert.match(t.font,/Georgia/,selector+' title typography');};
    const layers=async(before,routePrefix,shouldLight=true)=>{

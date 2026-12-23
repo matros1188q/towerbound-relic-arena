@@ -731,6 +731,20 @@ async function councilJourney(type,name,url){
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   for(const [width,height] of [[390,844],[320,568],[430,932]]){
    await page.setViewportSize({width,height});
+   // Safari/WebKit may deliver the resize before recomputing dvh/fixed descendants.
+   // Wait for actual rendered host and field to be fully inside the new viewport;
+   // no fake CSS, re-render or bypass. A persistently stale layout still fails.
+   const stableViewport=()=>page.evaluate(async({width,height})=>{
+    const sample=()=>{const root=document.querySelector('#tbRpg'),screen=root?.querySelector('.tb-v2[data-screen="battle"]'),arena=screen?.querySelector('.new-battle-wrap'),rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};return{viewport:[innerWidth,innerHeight],visual:window.visualViewport?[visualViewport.width,visualViewport.height]:null,root:rect(root),screen:rect(screen),arena:rect(arena),styles:[root,screen,arena].map(e=>{if(!e)return null;const s=getComputedStyle(e);return{width:s.width,height:s.height,minWidth:s.minWidth,minHeight:s.minHeight,maxWidth:s.maxWidth,maxHeight:s.maxHeight,position:s.position}})}};
+    const all=[];
+    for(let i=0;i<3;i++){await new Promise(requestAnimationFrame);all.push(sample());}
+    const good=x=>x.viewport[0]===width&&x.viewport[1]===height&&[x.root,x.screen,x.arena].every(r=>r&&Math.abs(r[0])<=2&&Math.abs(r[1])<=2&&Math.abs(r[2]-width)<=2&&Math.abs(r[3]-height)<=2);
+    return {all,ok:all.every(good)};
+   },{width,height});
+   let layout=await stableViewport();
+   for(let attempt=0;!layout.ok&&attempt<20;attempt++){await page.waitForTimeout(100);layout=await stableViewport();}
+   if(!layout.ok){console.error('COUNCIL_VIEWPORT_STALE',name,width,height,JSON.stringify(layout));await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+width+'-viewport-stale.png')}).catch(()=>{});}
+   assert.ok(layout.ok,'battle surface must settle within actual resized viewport');
    await page.waitForFunction(()=>{
     const images=Array.from(document.querySelectorAll('#cardHand .card-image'));
     return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);

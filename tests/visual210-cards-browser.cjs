@@ -21,7 +21,7 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
      await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
      await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.__visualCardsQA&&window.TowerboundVisual210Cards&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady);
      await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
-     const capture=async name=>{if(!process.env.TB_CAPTURE||evidenceMode&&!evidence)return;fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,'cards-'+kind.name()+'-'+viewport.width+'x'+viewport.height+'-'+name+'.png'),timeout:10000});};
+     const capture=async name=>{if(kind!==chromium||!process.env.TB_CAPTURE||evidenceMode&&!evidence)return;fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,'cards-'+kind.name()+'-'+viewport.width+'x'+viewport.height+'-'+name+'.png'),timeout:10000});};
      const directCapture=async name=>{if(!evidence)return;fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,name+'.png'),timeout:10000});};
      const clip=(label,tail=600)=>startClip(page,process.env.TB_CAPTURE,label,{enabled:evidence,tail});
      await page.evaluate(({cls,branch,evidence})=>{const q=window.TowerboundBalanceQA;q.createCharacter('Тест',cls);q.prepareSpecialization(branch,10);const hero=q.engine().state.characters[0];hero.progress.highestEver=2;hero.progress.currentStage=3;hero.run.active=true;q.startStage(3);
@@ -61,7 +61,11 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
      if(kind===chromium){cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-28}]});}
      else{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-28);}
      await page.locator('.tb-card-dragging').waitFor();
-     assert.equal(await card.evaluate(e=>{const values=getComputedStyle(e).translate.match(/-?[0-9.]+/g)||[];return Number(values[1]||0)}),reduced?0:-9);
+     // The actual drag remains held while the CSS transition settles. Require
+     // the exact target lift (subpixel tolerance only) on two successive frames.
+     await page.waitForFunction(({target})=>{const e=document.querySelector('#cardHand .tb-card-dragging');if(!e)return false;const raw=getComputedStyle(e).translate,parts=raw.trim().split(/\s+/),y=parseFloat(parts[1]||'0');return Number.isFinite(y)&&Math.abs(y-target)<.25;},{target:reduced?0:-9},{timeout:2000});
+     const lifts=await card.evaluate(async e=>{const read=()=>{const raw=getComputedStyle(e).translate,parts=raw.trim().split(/\s+/);return{y:parseFloat(parts[1]||'0'),raw,transform:getComputedStyle(e).transform,opacity:getComputedStyle(e).opacity,inline:e.style.transform};};const a=read();await new Promise(requestAnimationFrame);return[a,read()];});
+     assert.ok(lifts.every(({y})=>Number.isFinite(y)&&Math.abs(y-(reduced?0:-9))<.25),'settled genuine drag lift '+JSON.stringify(lifts));
      await capture('drag-held');
      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});else{await page.mouse.move(1,viewport.height-1);await page.mouse.up();}
      await page.locator('.tb-card-dragging').waitFor({state:'detached'});assert.equal((await state()).played,0);

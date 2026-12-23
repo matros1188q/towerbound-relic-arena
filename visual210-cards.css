@@ -25,9 +25,10 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #car
  animation:tb210-gold-sheen 4.8s ease-in-out infinite!important;opacity:.7;z-index:6!important;
 }
 @keyframes tb210-gold-sheen{0%,58%,100%{transform:scaleX(.68);opacity:0}65%{opacity:.65}86%{transform:scaleX(1);opacity:.45}92%{opacity:0}}
-/* Use the real drag class and separate translate from gameplay's inline transform. */
+/* Real held drag overrides the old WAAPI deal translate (0 70px) only while held.
+   The resolver's independent inline transform remains untouched. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.tb-card-dragging{
- translate:0 -9px;z-index:1000!important;box-shadow:0 0 0 1px #ffda90,0 12px 20px #000d,0 0 14px #f5ca8550!important;
+ translate:0 -9px!important;z-index:1000!important;box-shadow:0 0 0 1px #ffda90,0 12px 20px #000d,0 0 14px #f5ca8550!important;
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb .tb210-energy-crystals{
  position:absolute!important;left:50%!important;bottom:11%!important;translate:-50% 0;display:flex!important;gap:3px!important;align-items:center!important;
@@ -75,7 +76,7 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after,
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb210-energy-crystals>i,
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status :is(.new-enemy-status-icon,.tb-combat-status-symbol){animation:none!important;}
- html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.tb-card-dragging{translate:0 0}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.tb-card-dragging{translate:0 0!important}
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after{opacity:.16!important;}
  .tb210-card-fx-layer{display:none!important}
 }

@@ -1,7 +1,8 @@
 /* Visual210 #31–40: layered stage, real actor silhouettes and short-lived effects.
    No card/HUD/geometry rules. All individually injected nodes pointer-transparent. */
 html body #tbRpg .new-battle-middle>.v210-arena-depth{
- position:absolute!important;inset:0 0 auto!important;width:100%!important;
+ position:absolute!important;grid-area:1/1/2/-1!important;inset:0!important;
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;
  z-index:0!important;overflow:hidden!important;pointer-events:none!important;isolation:isolate;
  contain:layout paint;--v210-rim-color:#d7b889;--v210-fog-color:#aa8b65;
 }
@@ -133,3 +134,15 @@ html body #tbRpg .new-battle-middle>.v210-arena-depth{
 body.tbp-low-effects #tbRpg .v210-horizon-fog,
 body.tbp-low-effects .v210-damage-value,body.tbp-low-effects .v210-boss-intro{animation:none!important;transition:none!important}
 body.tbp-low-effects #tbRpg .v210-silhouette-light{filter:none!important;opacity:.23}
+/* If native resize settling proves persistently stale WebKit vw/dvh:
+   actual fixed root edges define its battle-only child geometry. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg {
+ position:fixed!important;inset:0!important;
+ width:auto!important;height:auto!important;
+ min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg>.tb-v2[data-screen="battle"]{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
+}

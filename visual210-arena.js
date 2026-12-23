@@ -132,14 +132,18 @@
  function watchActorLayout(next){if(actorRaf)w.cancelAnimationFrame(actorRaf);actorRaf=0;actorRetries=0;actorObserver?.disconnect();actorObserver=null;actorLoadListener=()=>{actorRetries=0;scheduleActorLayout()};next.addEventListener?.('load',actorLoadListener,true);if(w.ResizeObserver){actorObserver=new w.ResizeObserver(()=>{actorRetries=0;scheduleActorLayout()});actorObserver.observe(next);for(const img of next.querySelectorAll('.new-hero-stage-img,.new-enemy-img'))actorObserver.observe(img);}scheduleActorLayout();}
  function updateDepth(){
   if(!field?.isConnected||!depth?.isConnected)return;
-  const b=field.getBoundingClientRect(),h=field.querySelector('.new-hero-side')?.getBoundingClientRect();const height=Math.max(0,h&&h.top>b.top?Math.min(b.height,h.top-b.top):b.height);depth.style.height=height+'px';
+  const b=depth.getBoundingClientRect(),h=field.querySelector('.new-hero-side')?.getBoundingClientRect();
+  // The absolute layer is anchored to the actual first grid row (arena actors),
+  // not a cached viewport height. Keep local coordinates correct under transforms.
+  const sx=depth.offsetWidth>0?b.width/depth.offsetWidth:1,sy=depth.offsetHeight>0?b.height/depth.offsetHeight:1;
+  const height=Math.max(0,(h&&h.top>b.top?Math.min(b.height,h.top-b.top):b.height)/(sy||1));
   const shade=depth.querySelector('.v210-actor-shadows'),rim=depth.querySelector('.v210-rim-plane');shade.replaceChildren();rim.replaceChildren();shadows=new WeakMap();
   for(const actor of field.querySelectorAll('.new-hero-stage,.new-enemy-item')){const img=actorArt(actor),r=rectOf(img);if(!r)continue;
-   const s=d.createElement('i');s.className='v210-shadow';s.dataset.v210Actor=actor.matches('.new-hero-stage')?'hero':String(actor.dataset.target??'enemy');Object.assign(s.style,{left:(r.left+r.width*.5-b.left)+'px',top:clamp(r.bottom-b.top-2,3,Math.max(3,height-2))+'px',width:clamp(r.width*.66,28,156)+'px',height:clamp(r.height*.12,9,25)+'px'});shade.appendChild(s);shadows.set(actor,s);
+   const s=d.createElement('i');s.className='v210-shadow';s.dataset.v210Actor=actor.matches('.new-hero-stage')?'hero':String(actor.dataset.target??'enemy');Object.assign(s.style,{left:((r.left+r.width*.5-b.left)/(sx||1))+'px',top:clamp((r.bottom-b.top)/(sy||1)-2,3,Math.max(3,height-2))+'px',width:clamp(r.width/(sx||1)*.66,28,156)+'px',height:clamp(r.height/(sy||1)*.12,9,25)+'px'});shade.appendChild(s);shadows.set(actor,s);
    const src=img?.currentSrc||img?.src;if(!src)continue;let u;try{u=new URL(src,w.location.href);if(u.origin!==w.location.origin||!/^https?:$/.test(u.protocol))continue}catch(_){continue}
    // Alpha-sized halo behind visible artwork. No filter/transform is applied to
    // original hero/enemy nodes; rig, status glows, attack pose remain unchanged.
-   const halo=d.createElement('i');halo.className='v210-silhouette-light';Object.assign(halo.style,{left:r.left-b.left+'px',top:r.top-b.top+'px',width:r.width+'px',height:r.height+'px'});halo.style.setProperty('--v210-silhouette','url("'+u.href.replace(/["\\\n\r]/g,'')+'")');rim.appendChild(halo);
+   const halo=d.createElement('i');halo.className='v210-silhouette-light';Object.assign(halo.style,{left:(r.left-b.left)/(sx||1)+'px',top:(r.top-b.top)/(sy||1)+'px',width:r.width/(sx||1)+'px',height:r.height/(sy||1)+'px'});halo.style.setProperty('--v210-silhouette','url("'+u.href.replace(/["\\\n\r]/g,'')+'")');rim.appendChild(halo);
   }
  }
  function announceThreat(){
