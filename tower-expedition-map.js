@@ -174,6 +174,16 @@
       }
     }
 
+    // Optional side-room replaces a single middle route node: no extra walk or
+    // change to ordinary graph RNG/IDs. Only new maps opt in; version stays 4.
+    if (options.secretFloorAvailable===true && secretFloorEligible(stage) && stage%bossEvery!==0) {
+      const parent=layers[2].find(node=>node.routeId==="standard"), ordinary=layers[3].find(node=>node.routeId==="standard"), rejoin=layers[4].find(node=>node.routeId==="standard");
+      if(parent&&ordinary&&rejoin&&parent.next.includes(ordinary.id)&&ordinary.next.includes(rejoin.id)){
+        const node={id:"secret-"+stage,layer:ordinary.layer,slot:layers[3].length,type:"elite",label:"Тайный этаж · один элитный бой вместо обычного узла",eventKind:null,routeId:"secret",routeLabel:"Тайное ответвление",terrain:"ruins",position:{x:.32,y:ordinary.position.y},risk:Math.min(5,NODE_TYPES.elite.risk+(stage>=100?1:0)),reward:{xp:NODE_TYPES.elite.xp,loot:NODE_TYPES.elite.loot},status:"locked",next:[rejoin.id],secretFloor:true,secretFrom:parent.id,secretRejoin:rejoin.id};
+        layers[3].push(node);nodes.push(node);parent.next.push(node.id);
+      }
+    }
+
     const startNode = {
       id: "start", layer: -1, slot: 0, type: "start", label: "Вход",
       position: { x: 0.5, y: 0.035 },
@@ -196,6 +206,13 @@
     };
   }
 
+  function secretFloorEligible(stage){return Number.isInteger(stage)&&stage>=17&&stage<=237&&stage%20===17;}
+  function validSecretFloorNode(map,node){
+    if(!node||node.secretFloor!==true||!secretFloorEligible(Number(map?.stage))||node.id!=="secret-"+map.stage||node.type!=="elite"||node.routeId!=="secret"||node.layer!==3||!Array.isArray(node.next)||node.next.length!==1||node.next[0]!==node.secretRejoin)return false;
+    const source=getNode(map,node.secretFrom),rejoin=getNode(map,node.secretRejoin),ordinary=(map.nodes||[]).find(x=>x.routeId==="standard"&&x.layer===3);
+    return !!source&&source.routeId==="standard"&&source.layer===2&&!!rejoin&&rejoin.routeId==="standard"&&rejoin.layer===4&&!!ordinary&&source.next?.includes(ordinary.id)&&source.next?.includes(node.id)&&ordinary.next?.includes(rejoin.id);
+  }
+
   // Stable per-node alternative, never rerolled by opening the map or resuming combat.
   function blockadeAvailable(map, node) {
     const floor=Number(map?.stage);
@@ -214,7 +231,7 @@
     const current = getNode(map, map && map.currentNodeId);
     // The current encounter must resolve before its successors become selectable.
     if (!current || map.completed || current.status !== "cleared") return [];
-    return (current.next || []).map(id => getNode(map, id)).filter(node => node && node.status !== "cleared");
+    return (current.next || []).map(id => getNode(map, id)).filter(node => node && node.status !== "cleared" && (!node.secretFloor || validSecretFloorNode(map,node)));
   }
 
   function selectNode(map, id) {
@@ -244,7 +261,7 @@
 
   root.TowerboundExpeditionMap = Object.freeze({
     VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, EVENT_KINDS, BIOMES,
-    getBiomeForStage, createMap, getNode, availableNodes, selectNode, blockadeAvailable,
+    getBiomeForStage, createMap, getNode, availableNodes, selectNode, blockadeAvailable, secretFloorEligible, validSecretFloorNode,
     completeCurrentNode, snapshot
   });
 })(typeof window !== "undefined" ? window : globalThis);
