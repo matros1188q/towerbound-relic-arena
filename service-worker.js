@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1628';
+const CACHE = 'towerbound-v1629';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -571,7 +571,7 @@ const SHELL = [
   './endgame-systems.js?v=248',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=52',
+  './towerbound-cloud.js?v=53',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=7',
   './towerbound-guild.js?v=25',
