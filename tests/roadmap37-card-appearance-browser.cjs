@@ -12,7 +12,7 @@ for(const height of [956,770]){
  async function dismiss(){const a=page.locator('.tb-lira-pop:not([aria-hidden="true"])');if(await a.isVisible()){await a.locator('.tb-lira-close').tap();await a.waitFor({state:'detached',timeout:5000})}}
  async function tap(locator){for(let i=0;i<4;i++){await dismiss();try{await locator.scrollIntoViewIfNeeded();await locator.tap({timeout:4000});return}catch(err){if(!(await page.locator('.tb-lira-pop:not([aria-hidden="true"])').isVisible()))throw err}}throw Error('Persistent Lira popup');}
  const account=()=>page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('account'));
- const deck=()=>page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('deck'));
+ const deck=()=>page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('skills'));
  const skin=id=>page.locator('[data-card-appearance-equip="'+id+'"]'),unlock=id=>page.locator('[data-card-appearance-unlock="'+id+'"]');
  const current=()=>page.evaluate(()=>window.TowerboundRework.activeCardAppearance());
  const snapshot=()=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return JSON.parse(JSON.stringify({diamonds:E.state.account.diamonds,gear:c.gear,deck:c.deck,hand:c.hand,discard:c.discard,relics:c.relics,stats:E.getCombatStats(c)}))});
