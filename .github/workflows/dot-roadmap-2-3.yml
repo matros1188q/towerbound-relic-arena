@@ -1,0 +1,26 @@
+name: Roadmap 2 and 3 - cloud conflicts and combat recovery
+on:
+  push:
+    branches: [dot/roadmap-2-3]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/cloud-save-conflicts.test.cjs
+          node tests/cloud-save-safety.test.cjs
+          node tests/guild-deposit-safety.test.cjs
+          node tests/friends-system.test.cjs
+          node tests/social-endgame.test.cjs
+          node tests/guild-social.test.cjs
+          node tests/guild-raid-isolation.test.cjs
+          node tests/roadmap3-watchdog.test.cjs
+          node tests/battle-page-lifecycle.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_CREATION_ONLY=1 TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
+      - run: node tests/battle-page-lifecycle-browser.cjs

@@ -96,7 +96,13 @@ async function createGuild(){
 }
 async function joinGuild(id){await rpc('tb_guild_join',{p_guild:id});inside=true;view='overview';await load();notify('Ты вступил в гильдию');renderSocial();}
 async function deposit(currency){
- const id=currency==='silver'?'#tbgSilverAmount':'#tbgDiamondAmount',amount=Math.floor(Number($(id)?.value)||0);
+ const id=currency==='silver'?'#tbgSilverAmount':'#tbgDiamondAmount',amount=Math.floor(Number($(id)?.value)||0),cl=cloud(),userId=cl?.session?.user?.id;
+ if(!cl?.signedIn||!cl.syncNow)throw new Error('Сначала дождись подключения облачного аккаунта');
+ if(window.TowerboundReworkUI?.inspect?.()?.battle)throw new Error('Сначала заверши бой');
+ // Persist the current wallet and inventory before the server-side debit. The
+ // delegated click handler holds its busy flag through this entire operation.
+ window.saveTowerboundRework?.();await cl.syncNow();
+ if(!cl.signedIn||!cl.savesReady||cl.session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
  await rpc('tb_guild_deposit',{p_currency:currency,p_amount:amount});
  notify('Взнос принят. Обновляем облачный баланс…');
  if(cloud()?.refreshFromServer)await cloud().refreshFromServer();
