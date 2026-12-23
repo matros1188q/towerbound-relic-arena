@@ -11,7 +11,10 @@ for(const viewport of [{width:440,height:956},{width:440,height:770},{width:375,
  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
- await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI);
+ await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady);
+ // The fake cloud must deliver the same auth transition as production. Otherwise
+ // on a slow load the initial login gate may render before the fixture script.
+ await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
  const dismiss=async()=>{for(let i=0;i<8;i++){const point=await page.evaluate(()=>{for(const b of document.querySelectorAll('.tb-polish-backdrop.tb-levelup-burst button,[data-level-up-continue],.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close')){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(r.width&&r.height&&b.contains(document.elementFromPoint(x,y)))return{x,y}}return null});if(!point)return;await page.touchscreen.tap(point.x,point.y);await page.waitForTimeout(100)}};
  const tap=async(sel)=>{await dismiss();const l=page.locator(sel).filter({visible:true}).first();await l.waitFor({state:'visible',timeout:6000});await l.scrollIntoViewIfNeeded();try{await l.tap({timeout:4000})}catch(err){await dismiss();await l.tap({timeout:4000})}};
  const box=async(sel)=>{const b=await page.locator(sel).first().boundingBox();assert.ok(b,sel+' missing');return b};
