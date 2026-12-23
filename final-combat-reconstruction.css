@@ -69,3 +69,27 @@ html body>.card-reward-overlay .card-reward-grid .card-desc{font-size:11px!impor
 }
 html body>.tb-relic-reward-overlay .tb-relic-reward-card{min-height:76px!important;border-color:#ab8349!important;background:linear-gradient(120deg,#302018,#15161b 65%)!important}
 html body>.card-reward-overlay :is([data-card-reward-risk],.card-reward-skip){min-height:44px!important;white-space:normal!important}
+/* Final review: keep Cyrillic enemy words intact and the main action legible.
+   Full real name is still present in the DOM and existing title/alt attributes. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item .new-enemy-name {
+  overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:759px) {
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemies-side:has(>.new-enemy-item:nth-child(3)) .new-enemy-item>.new-enemy-name {
+    font:700 clamp(9px,2.4vw,10.5px)/14px Georgia,serif!important;
+    padding-inline:1px!important;letter-spacing:-.03em!important;
+  }
+  /* The historical gold button assigned dark text directly to span children.
+     Override those children as well as the button and decorative hourglass. */
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-hero-end-turn>span {
+    color:#fff1cf!important;-webkit-text-fill-color:#fff1cf!important;
+    text-shadow:0 1px 2px #28050b,0 0 2px #28050b!important;
+  }
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-hero-end-turn::before {
+    color:#ffe2a1!important;-webkit-text-fill-color:#ffe2a1!important;text-shadow:0 1px 2px #28050b!important;
+  }
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-hero-end-turn:disabled>span {
+    color:#e4cfae!important;-webkit-text-fill-color:#e4cfae!important;
+  }
+}

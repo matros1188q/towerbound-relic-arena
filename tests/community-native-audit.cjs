@@ -16,6 +16,8 @@ function fakeCloud(){
  const outgoing={user_id:friends[1].user_id,class_id:'assassin',level:55,event_floor:41,outcome:'defeat',heroic:false,expires_at:expiry};
  const now=Date.now(),season={seasonId:Math.floor(now/2592000000),startAt:now-5*86400000,endAt:now+25*86400000,verification:'cloud_snapshot_not_anticheat',rows:[{rank:1,nickname:'Северный Страж',class:'bishop',stage:60},{rank:2,nickname:'Артур',class:'assassin',stage:41,isMe:true}],mine:{rank:2,stage:41},awards:[],previous:null};
  const client={
+  // Production online module registers this listener before exporting its API.
+  auth:{onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}},getSession:async()=>({data:{session:{user:{id:uid}}},error:null})},
   rpc:async(name,args)=>{
    window.__communityCalls.push({name,args});
    const data=({
@@ -48,7 +50,7 @@ function fakeCloud(){
   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
   const closeLira=async()=>{const l=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close').first();if(await l.isVisible())await l.tap({timeout:4000});};
   const tap=async(sel)=>{await closeLira();const l=page.locator(sel).filter({visible:true}).first();await l.waitFor({state:'visible',timeout:7000});await l.scrollIntoViewIfNeeded();await l.tap({timeout:7000});};
-  const route=async expected=>page.waitForFunction(t=>document.querySelector('#socPanel .soc-window')?.dataset.socTab===t,expected,{timeout:7000});
+  const route=async expected=>page.waitForFunction(t=>{const panel=document.querySelector('#socPanel'),win=panel?.querySelector('.soc-window');return panel?.dataset.tab===t&&!!win&&(t==='home'?win.classList.contains('soc-home')&&win.querySelectorAll('.soc-hub-card').length===6:win.dataset.socTab===t);},expected,{timeout:7000});
   const hub=async()=>{if(await page.locator('#socPanel[data-tab="home"]').isVisible())return;await tap('#socPanel .soc-back-home[data-soc="home"]');await route('home');};
   async function capture(label,selector='#socPanel .soc-window'){
    const scope=page.locator(selector).first();await scope.waitFor({state:'visible',timeout:7000});await closeLira();
@@ -72,7 +74,7 @@ function fakeCloud(){
   }
   async function section(tab,button,body){await hub();await tap('#socPanel [data-soc="open-'+button+'"]');await route(tab);if(body)await page.locator(body).filter({visible:true}).first().waitFor({timeout:10000});await capture('community.'+tab);}
   try{
-   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundSocial&&window.TowerboundFriends&&window.TowerboundGuild);
+   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundSocial&&window.TowerboundFriends&&window.TowerboundGuild&&window.TowerboundOnline);
    if(cssFile)await page.addStyleTag({content:fs.readFileSync(cssFile,'utf8')});
    await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',55);const e=q.engine(),c=e.state.characters[0];c.friendRunGhost={class_id:'assassin',level:55,event_floor:41,outcome:'defeat',heroic:false};window.TowerboundEndgame?.addBP?.(1500);window.TowerboundReworkUI.showMap();});
    await closeLira();const nav=page.locator('#tbGlobalBottomNav [data-nav-tab="community"]');const point=await nav.evaluate(b=>{const r=b.getBoundingClientRect();for(const f of [.6,.7,.78,.88,.5]){const x=r.x+r.width/2,y=r.y+r.height*f;if(b.contains(document.elementFromPoint(x,y)))return{x,y}}return null});assert.ok(point,'real community dock touch target');await page.touchscreen.tap(point.x,point.y);await route('home');
@@ -96,7 +98,7 @@ function fakeCloud(){
    // #57 controls are located on the map activity, outside Society. Capture only
    // if this actual production path is present; no simulated action or write.
    if(await page.locator('.tb-home-more > summary').isVisible()){await tap('.tb-home-more > summary');if(await page.locator('.tb-map-pvp > summary').isVisible()){await tap('.tb-map-pvp > summary');const consent=page.locator('.tb-map-pvp [data-action="pvp-ghost-publish"]');if(await consent.isVisible())await capture('pvp.map','.tb-map-pvp');}}
-  }catch(e){const info={viewport:key,problem:'navigation/capture failure',error:String(e),state:await page.evaluate(()=>({tab:document.querySelector('#socPanel .soc-window')?.dataset.socTab,screen:window.TowerboundReworkUI?.inspect?.()?.screen,panel:document.querySelector('#socPanel')?.innerText?.slice(0,3000),calls:window.__communityCalls?.slice(-10)})).catch(()=>null)};failures.push(info);console.error(info);await page.screenshot({path:path.join(dir,'FAILED.png')}).catch(()=>{});}
+  }catch(e){const info={viewport:key,problem:'navigation/capture failure',error:String(e),state:await page.evaluate(()=>({tab:document.querySelector('#socPanel')?.dataset.tab,sectionTab:document.querySelector('#socPanel .soc-window')?.dataset.socTab,hubCards:[...document.querySelectorAll('#socPanel .soc-hub-card')].map(e=>({label:e.getAttribute('aria-label'),action:e.dataset.soc})),screen:window.TowerboundReworkUI?.inspect?.()?.screen,panel:document.querySelector('#socPanel')?.innerText?.slice(0,3000),calls:window.__communityCalls?.slice(-10)})).catch(()=>null)};failures.push(info);console.error(info);await page.screenshot({path:path.join(dir,'FAILED.png')}).catch(()=>{});}
   if(errors.length)failures.push({viewport:key,problem:'uncaught browser error',errors});
   manifest.push({viewport:key,diagnostics:{errors,missingAssets:[...missing]}});
   await page.close();

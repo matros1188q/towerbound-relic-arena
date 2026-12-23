@@ -63,7 +63,7 @@ async function inspect(page,viewport,label,selector,expectDock){
    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
    const closeLira=async()=>{
     const active=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close').first();
-    if(await active.isVisible()){await active.tap({timeout:4000});await active.waitFor({state:'hidden',timeout:4000});}
+    if(await active.isVisible()){const point=await active.evaluate(b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return b.contains(document.elementFromPoint(x,y))?{x,y}:null});if(point){await page.touchscreen.tap(point.x,point.y);await active.waitFor({state:'hidden',timeout:4000});}}
    };
    const tap=async(sel)=>{
     await closeLira();
@@ -80,10 +80,10 @@ async function inspect(page,viewport,label,selector,expectDock){
     assert.ok(point,'dock touch target unreachable '+tab);await page.touchscreen.tap(point.x,point.y);
    };
    const closePanels=async()=>{
-    await closeLira();
     for(const sel of ['#tbProgressionOverlay:not([hidden]) button[data-tbp="close"]','#socPanel button[data-soc="close"]','.tb-shop-overlay button[data-shop-close]']){
      const l=page.locator(sel).filter({visible:true}).first();if(await l.isVisible())await l.tap({timeout:4500});
     }
+    await closeLira();
    };
    let num=0;
    const capture=async(label,selector,expectDock,opts={})=>{
