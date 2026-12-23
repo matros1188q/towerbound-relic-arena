@@ -124,7 +124,11 @@ function render(){
   ['campfire','Тихие разговоры','Поговорить с Лирой у костра и узнать её не только как спутницу.',()=>[...seen].some(id=>id.startsWith('campfire_talk_'))],
   ['personal_talks','Стать ближе в разговорах','Открыть личные темы, воспоминания и разговоры не о Башне.',()=>any('chat_topic_me','chat_topic_lira','chat_topic_path','chat_topic_casual')||choiceCount>=5],
   ['class_path','Узнать спутника своего пути','Открыть личную реакцию Лиры на класс и специализацию героя.',()=>classCount>=1&&branchCount>=1],
-  ['final_choice','Решить судьбу Мирель','Дойти до сердца Башни и сделать окончательный выбор.',()=>!!bond.ending||any('lira_ending_rewrite','lira_ending_free','lira_ending_guardian','lira_ending_together')]
+  ['final_choice','Решить судьбу Мирель','Дойти до сердца Башни и сделать окончательный выбор.',()=>!!bond.ending||any('lira_ending_rewrite','lira_ending_free','lira_ending_guardian','lira_ending_together')],
+  ['ending_rewrite','Нить нового рассвета','Переписать древний договор и освободить обеих без новой жертвы.',()=>bond.ending==='rewrite'||seen.has('lira_ending_rewrite')],
+  ['ending_together','По ту сторону одиночества','Остаться рядом и спасти Лиру и её сестру.',()=>bond.ending==='together'||seen.has('lira_ending_together')],
+  ['ending_free','Свобода, оплаченная правдой','Разорвать договор и вернуть Лире свободу.',()=>bond.ending==='free'||seen.has('lira_ending_free')],
+  ['ending_guardian','Последняя хранительница','Сохранить печать и позволить Лире самой выбрать путь хранительницы.',()=>bond.ending==='guardian'||seen.has('lira_ending_guardian')]
  ];
  const done=rows.filter(x=>x[3]()).length;
  return '<section class="tbp-lira-achievements"><header><div><small>ЛИЧНАЯ ИСТОРИЯ СПУТНИЦЫ</small><h4 class="tbp-lore-h">История Лиры · достижения</h4><p>Это не стенограмма диалогов. Здесь отмечены сюжетные открытия и варианты истории, которые ты действительно прошёл.</p></div><b>'+done+' / '+rows.length+'</b></header><div class="tbp-lira-achievement-list">'+rows.map(([id,name,desc,test],i)=>{const unlocked=!!test();return '<article class="tbp-lira-achievement '+(unlocked?'is-unlocked':'is-locked')+'"><i>'+(unlocked?'✦':'◇')+'</i><div><b>'+String(i+1).padStart(2,'0')+'. '+esc(name)+'</b><small>'+esc(desc)+'</small></div><em>'+(unlocked?'ОТКРЫТО':'НЕ ОТКРЫТО')+'</em></article>'}).join('')+'</div><small class="tbp-lira-achievement-foot">Открытия синхронизируются с историей Лиры и не сбрасывают отношения или сюжетный прогресс.</small></section>';
