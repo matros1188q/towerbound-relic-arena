@@ -2102,17 +2102,24 @@ class Rig{
  this.cv=d.createElement("canvas");this.cv.className="tb-class-rig-canvas";this.cv.dataset.rigGender=profile?"female":"male";this.cv.dataset.rigKey=key;this.cv.width=W;this.cv.height=H;this.ctx=this.cv.getContext("2d",{alpha:true,desynchronized:true});this.wrap=d.createElement("div");this.wrap.className="tb-class-rig-wrap";this.wrap.appendChild(this.cv);
  this.tex=d.createElement("canvas");this.tex.width=W;this.tex.height=H;this.tx=this.tex.getContext("2d",{alpha:true});if(!this.ctx||!this.tx)throw Error("Rig canvas unavailable");
  this.mode="idle";this.cv.dataset.clip="idle";this.start=performance.now();this.last=0;this.dead=false;this.src=img.src||img.currentSrc;this.im=new Image();
- this.event=e=>this.from(e.detail?.className,true);this.onImageError=()=>this.fail();img.addEventListener("tb:combat-animation",this.event);img.addEventListener("error",this.onImageError);
+ this.event=e=>this.from(e.detail?.className,true);this.onImageError=()=>this.fail();this.onImageLoad=()=>this.resize();img.addEventListener("tb:combat-animation",this.event);img.addEventListener("error",this.onImageError);img.addEventListener("load",this.onImageLoad);
  if(getComputedStyle(stage).position==="static")stage.style.position="relative";stage.appendChild(this.wrap);registry.add(this);
- this.resize();if(typeof ResizeObserver!=="undefined"){this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(img);}
+ this.resize();if(typeof ResizeObserver!=="undefined"){this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(img);this.ro.observe(stage);}
  this.mo=new MutationObserver(()=>this.check());this.mo.observe(img,{attributes:true,attributeFilter:["class","src"]});
- const ready=()=>{if(this.dead||resolve(this.img)?.key!==this.key)return;try{this.loaded=true;this.render(0);this.resize();if(this.img.isConnected)this.img.classList.add("tb-class-rig-source");}catch(_){this.fail();}};
+ const ready=()=>{if(this.dead||resolve(this.img)?.key!==this.key)return;try{this.loaded=true;this.render(0);this.frameReady=true;this.resize();}catch(_){this.fail();}};
  this.im.onload=()=>{if(this.dead||resolve(this.img)?.key!==this.key)return;try{if(profile&&(this.im.naturalWidth!==1000||this.im.naturalHeight!==1778))throw Error("Unexpected female rig source dimensions");this.tx.clearRect(0,0,W,H);this.tx.drawImage(this.im,0,0,W,H);keepTex(this.src,this.tex);ready();}catch(_){this.fail();}};
  this.im.onerror=()=>this.fail();const hit=TEXC.get(this.src);if(hit){this.tx.drawImage(hit,0,0,W,H);ready();}else this.im.src=this.src;
  this.tick=this.tick.bind(this);this.check();if(!this.dead)this.raf=requestAnimationFrame(this.tick);
  }
 
- resize(){let a=this.img.getBoundingClientRect(),b=this.stage.getBoundingClientRect();if(!a.width||!a.height)return;this.wrap.style.cssText="position:absolute;pointer-events:none;overflow:visible;z-index:4;left:"+(a.left-b.left+this.stage.scrollLeft)+"px;top:"+(a.top-b.top+this.stage.scrollTop)+"px;width:"+a.width+"px;height:"+a.height+"px";let ratio=this.img.naturalWidth/this.img.naturalHeight||1,fh=Math.min(a.width/ratio,a.height),fw=fh*ratio;this.cv.style.cssText="position:absolute;pointer-events:none;width:"+(fw)+"px;height:"+(fh)+"px;left:"+((a.width-fw)/2)+"px;top:"+(a.height-fh)+"px;filter:"+getComputedStyle(this.img).filter;}
+ resize(){if(this.dead)return false;const a=this.img.getBoundingClientRect(),b=this.stage.getBoundingClientRect(),iw=this.img.naturalWidth,ih=this.img.naturalHeight;
+  // Texture decode and DOM image/layout are separate asynchronous operations.
+  // Never cover the visible source with an unpositioned default 512px canvas.
+  if(![a.left,a.top,a.width,a.height,b.left,b.top,b.width,b.height,iw,ih].every(Number.isFinite)||a.width<=0||a.height<=0||b.width<=0||b.height<=0||iw<=0||ih<=0){this.wrap.style.visibility="hidden";this.img.classList.remove("tb-class-rig-source");return false;}
+  this.wrap.style.cssText="position:absolute;pointer-events:none;overflow:visible;z-index:4;left:"+(a.left-b.left+this.stage.scrollLeft)+"px;top:"+(a.top-b.top+this.stage.scrollTop)+"px;width:"+a.width+"px;height:"+a.height+"px";
+  const ratio=iw/ih,fh=Math.min(a.width/ratio,a.height),fw=fh*ratio;this.cv.style.cssText="position:absolute;pointer-events:none;width:"+fw+"px;height:"+fh+"px;left:"+((a.width-fw)/2)+"px;top:"+(a.height-fh)+"px;filter:"+getComputedStyle(this.img).filter;
+  if(this.frameReady&&this.img.isConnected)this.img.classList.add("tb-class-rig-source");else this.wrap.style.visibility="hidden";return true;
+ }
  play(m){this.rate=m==="attack"?(this.img.closest(".tb-fast-battle")?3.9:1.78):1;this.mode=m;this.cv.dataset.clip=m;this.start=performance.now();this.cv.style.opacity="1";}
  from(c,force){let m=c==="tb-attack-"+this.k?"attack":/tb-hero-hit-react|tb-flinch/.test(c)?"hit":c==="tb-actor-death"?"death":c==="tb-hero-victory-pose"?"victory":null;if(m&&(force||this.active!==c)){this.active=c;this.play(m)}}
  check(){if(this.dead)return;const next=resolve(this.img);if(next?.key!==this.key){this.restore();schedule();return}
@@ -2152,7 +2159,7 @@ class Rig{
  this.raf=requestAnimationFrame(this.tick);
  }
  fail(){failed.set(this.img,this.key);this.restore();}
- restore(){if(this.dead)return;this.dead=true;registry.delete(this);cancelAnimationFrame(this.raf);this.mo?.disconnect();this.ro?.disconnect();this.img.removeEventListener("tb:combat-animation",this.event);this.img.removeEventListener("error",this.onImageError);this.im.onload=this.im.onerror=null;this.img.classList.remove("tb-class-rig-source");this.wrap?.remove();if(this.img.__tbRig===this)this.img.__tbRig=null;}
+ restore(){if(this.dead)return;this.dead=true;registry.delete(this);cancelAnimationFrame(this.raf);this.mo?.disconnect();this.ro?.disconnect();this.img.removeEventListener("tb:combat-animation",this.event);this.img.removeEventListener("error",this.onImageError);this.img.removeEventListener("load",this.onImageLoad);this.im.onload=this.im.onerror=null;this.img.classList.remove("tb-class-rig-source");this.wrap?.remove();if(this.img.__tbRig===this)this.img.__tbRig=null;}
 }
 const registry=new Set(),failed=new WeakMap(),motion=w.matchMedia?.("(prefers-reduced-motion: reduce)");
 function femaleKey(src){const x=String(src||"").split(/[?#]/)[0];const match=x.match(/(?:^|\/)assets\/characters\/female\/(.+)$/);return match?.[1]||"";}

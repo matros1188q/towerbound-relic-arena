@@ -17,9 +17,9 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..'),mime={'.ht
     window.__audioLog=[];
     const param=()=>({value:0,setValueAtTime(v){this.value=v;},exponentialRampToValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;},cancelScheduledValues(){}});
     class ProbeAudio{
-     constructor(){this.state='running';this.destination={};this.currentTime=Date.now()/1000;window.__audioLog.push({kind:'context'});}
+     constructor(){this.state='running';this.destination={};this.currentTime=Date.now()/1000;window.__audioLog.push({kind:'context',stack:new Error().stack});}
      createGain(){return{gain:param(),connect(){},disconnect(){}}}
-     createOscillator(){let node={type:'sine',frequency:param(),connect(){},disconnect(){},start(){window.__audioLog.push({kind:'osc',wave:node.type,finish:node.frequency.value});},stop(){}};return node;}
+     createOscillator(){let node={type:'sine',frequency:param(),connect(){},disconnect(){},start(){window.__audioLog.push({kind:'osc',wave:node.type,finish:node.frequency.value,stack:new Error().stack});},stop(){}};return node;}
      resume(){return Promise.resolve()} suspend(){return Promise.resolve()}
     }
     Object.defineProperty(window,'AudioContext',{value:ProbeAudio,configurable:true});
@@ -48,11 +48,14 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..'),mime={'.ht
    const play=page.locator('#cardHand [data-card-play="0"]');await play.waitFor();await play.click();
    await page.waitForFunction(()=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>=1);
    const sound=await page.evaluate(()=>window.__audioLog.filter(x=>x.kind==='osc'));
+   const settings=await page.evaluate(()=>window.TowerboundRework.state.account.settings);
+   console.log('audio diagnostic:',JSON.stringify({viewport,reducedMotion,settings,sound}));
+   assert.equal(settings.volume_music,0);assert.equal(settings.volume_effects,reducedMotion==='reduce'?1:0);
    if(reducedMotion==='reduce'){
     assert.equal(await page.locator('#tbAnimLayer .fx-element-water').count(),0,'reduced motion suppresses decorative water FX');
     assert.ok(sound.some(x=>x.wave==='sine'&&x.finish===720),'water attack SFX still fires with reduced motion');
    }else{
-    assert.equal(sound.length,0,'mute suppresses oscillators');
+    assert.equal(sound.length,0,'mute suppresses all oscillators: '+JSON.stringify(sound));
     assert.ok(await page.locator('#tbAnimLayer .fx-element-water').count()>0,'muted actual water card creates visual-only water impact');
    }
    assert.deepEqual(errors,[],'no browser errors');

@@ -3463,13 +3463,18 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    let bank=playSfx.bank;if(!bank||bank.ctx!==ctx){const gain=ctx.createGain();gain.connect(ctx.destination);bank=playSfx.bank={ctx,gain,voices:new Set(),last:new Map()};}
    const now=ctx.currentTime,last=bank.last.get(key);if(last!==undefined&&now-last<.065)return;bank.last.set(key,now);
    bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(volume,now);
-   while(bank.voices.size>=12){const oldest=bank.voices.values().next().value;oldest();}
-   const [wave,from,to,duration,level]=p,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;
-   osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(25,to),now+duration);
-   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(level,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-   osc.connect(gain);gain.connect(bank.gain);let ended=false;
-   const dispose=()=>{if(ended)return;ended=true;bank.voices.delete(dispose);try{osc.onended=null;osc.stop();}catch(_){}try{osc.disconnect();gain.disconnect();}catch(_){}};
-   bank.voices.add(dispose);osc.onended=dispose;osc.start(now);osc.stop(now+duration+.02);
+   // Existing level/loot chimes share the same managed bank and actual mute controls.
+   const notes=key==="level"?[523.25,659.25,783.99,1046.5]:key==="loot"?[659.25,830.61,987.77]:null;
+   const tones=notes?notes.map((frequency,i)=>({spec:["sine",frequency,frequency,.18,.11],delay:i*.105})):[{spec:p,delay:0}];
+   for(const {spec,delay} of tones){
+    while(bank.voices.size>=12){const oldest=bank.voices.values().next().value;oldest();}
+    const start=now+delay,[wave,from,to,duration,level]=spec,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;
+    osc.frequency.setValueAtTime(from,start);osc.frequency.exponentialRampToValueAtTime(Math.max(25,to),start+duration);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(level,start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain);gain.connect(bank.gain);let ended=false;
+    const dispose=()=>{if(ended)return;ended=true;bank.voices.delete(dispose);try{osc.onended=null;osc.stop();}catch(_){}try{osc.disconnect();gain.disconnect();}catch(_){}};
+    bank.voices.add(dispose);osc.onended=dispose;osc.start(start);osc.stop(start+duration+.02);
+   }
   }catch(error){}
  }
  function syncMusic(){
@@ -3493,6 +3498,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function unlockAudioAndMusic(){
   try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||document.hidden)return;const prefs=settings();if((prefs.volume_master??1)<=0||((prefs.sound_enabled===false||(prefs.volume_effects??.8)<=0)&&(prefs.music_enabled===false||(prefs.volume_music??.7)<=0)))return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended"){const r=audioContext.resume();r?.catch?.(()=>{});}syncMusic();}catch(error){}
  }
+ // The active RPG owns audio, including polish-layer reward and level chimes.
+ window.TowerboundGameAudio=Object.freeze({play:kind=>{if(engine?.state)playSfx(kind);},sync:()=>{if(engine?.state)syncMusic();}});
  function elementIcon(type){return({fire:"🔥",ice:"❄",dark:"☠",physical:"⚔"})[type]||"◇";}
  function elementLabel(type){return({fire:"Огонь",ice:"Лёд",dark:"Тьма",physical:"Физический"})[type]||type;}
  function selectBattleTarget(index,redraw=true){

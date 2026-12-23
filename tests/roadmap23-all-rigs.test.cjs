@@ -38,3 +38,14 @@ test('21 specialization clips differ and all branch images resolve through canon
  const f=env(),poses=new Set();let count=0;for(const [key,p] of Object.entries(f.qa.FP))if(p.branch){count++;const h=f.hero(p.classId,p.branch,'female','https://fixture/assets/characters/female/'+key);assert.equal(f.api.inspect(h.img).female,true);assert.ok(f.qa.validateFemaleProfile(p));poses.add(JSON.stringify(f.qa.femalePose(p,'attack',.46)));h.stage.dataset.heroBranch='foreign';assert.equal(f.api.inspect(h.img),null);}
  assert.equal(count,21);assert.equal(poses.size,21);
 });
+test('decode before actual DOM image layout never hides source; late source load/resize reveals positioned canvas',()=>{
+ const f=env(),{img,stage}=f.hero('dragonkin','ice_dragon','female','https://fixture/assets/characters/female/specializations/dragonkin-ice_dragon.webp');img.naturalWidth=0;img.naturalHeight=0;img.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});
+ f.api.scan();const rig=img.__tbRig;assert.ok(rig);assert.equal(img.classList.contains('tb-class-rig-source'),false);
+ f.images[0].onload();assert.equal(rig.loaded,true);assert.equal(img.classList.contains('tb-class-rig-source'),false,'decoded but unpositioned canvas must not hide source');
+ img.naturalWidth=1000;img.naturalHeight=1778;img.getBoundingClientRect=()=>({left:5,top:10,width:160,height:285});
+ // Source layout arrives after separate texture decoder; load observer triggers retry.
+ rig.onImageLoad();assert.equal(img.classList.contains('tb-class-rig-source'),true);assert.match(rig.wrap.style.cssText,/width:160px;height:285px/);assert.ok(Math.abs(parseFloat(rig.cv.style.cssText.match(/width:([^;]+)/)[1])-160)<.01);assert.ok(Math.abs(parseFloat(rig.cv.style.cssText.match(/height:([^;]+)/)[1])-284.48)<.01);
+ // Temporary zero layout must again show source, resize later restores rig.
+ stage.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});rig.resize();assert.equal(img.classList.contains('tb-class-rig-source'),false);
+ stage.getBoundingClientRect=()=>({left:0,top:0,width:170,height:310});rig.resize();assert.equal(img.classList.contains('tb-class-rig-source'),true);rig.restore();assert.equal(img.classList.contains('tb-class-rig-source'),false);
+});

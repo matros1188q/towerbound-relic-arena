@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node --test tests/roadmap25-fx-runtime.test.cjs
+          node tests/roadmap25-legacy-audio-regression.cjs
           node --test tests/roadmap24-combat-runtime.test.cjs
           node tests/card-outcome-preview.test.cjs
           node tests/roadmap20-full-fights.cjs

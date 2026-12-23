@@ -80,10 +80,9 @@
     });
   }
   function lootTone(kind){
-    const prefs=read().account?.settings||{};if(prefs.sound_enabled===false)return;
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audio)audio=new C();if(audio.state==='suspended')audio.resume().catch(()=>{});
-    const now=audio.currentTime,notes=kind==='level'?[523.25,659.25,783.99,1046.5]:[659.25,830.61,987.77];
-    notes.forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,now+i*.105);gain.gain.setValueAtTime(.0001,now+i*.105);gain.gain.exponentialRampToValueAtTime(.11,now+i*.105+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.105+.18);osc.connect(gain);gain.connect(audio.destination);osc.start(now+i*.105);osc.stop(now+i*.105+.2);});
+    // Use the active RPG's single managed SFX bank. Legacy direct-to-destination
+    // audio bypassed master/effects volume and continued when the player muted.
+    window.TowerboundGameAudio?.play(kind==="level"?"level":"loot");
   }
   function checkState(){
     const next=read(),nextChar=active(next),level=Number(nextChar?.level)||0,count=(next.characters||[]).length;
@@ -100,7 +99,6 @@
     addHelpButtons();highlightUpgrades();decorateLoot();checkState();
   }
   root.addEventListener('click',event=>{const b=event.target.closest('[data-tb-help]');if(b){event.preventDefault();event.stopPropagation();showHelp(b);}});
-  document.addEventListener('pointerdown',()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(C&&!audio)audio=new C();if(audio?.state==='suspended')audio.resume().catch(()=>{});}catch(_){}},{once:true,capture:true});
   let decorateTimer=null;
   const observer=new MutationObserver(()=>{if(decorateTimer!==null)return;decorateTimer=setTimeout(()=>{decorateTimer=null;decorate();},50);});
   observer.observe(root,{childList:true,subtree:true});
