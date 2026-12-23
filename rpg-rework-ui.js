@@ -616,6 +616,7 @@ function enforceReadableText(){
  function loadBattleEnemy(index){
   const c=live(),stage=c.run.stage;
   if(!battle.enemies){battle.enemies=stage.mobs.map((mob,i)=>{const stats=engine.getEnemyStats(c.id,battle.stage,mob),hp=Math.max(1,Math.round(stats.hp*(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.enemyHpMultiplier(balance,mob):1)));const enemy={...mob,index:i,id:"enemy-"+i,hp,maxHp:hp,alive:true,maxPhases:4,shield:0,turnsTaken:0,poison:0,bleed:0,burn:0,weak:0,vulnerable:0};if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.autoReplay&&stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});index=stage.targetIndex??0;}
+  window.TowerboundTactics?.projectLinkedDeaths?.(stage,battle.enemies);
   if(index===undefined||index===null||!battle.enemies[index]?.alive)index=battle.enemies.findIndex(enemy=>enemy.alive&&enemy.hp>0);
   if(index<0)return;
   engine.selectTarget(c.id,index);battle.targetIndex=index;battle.enemy=battle.enemies[index];battle.enemyStats=engine.getEnemyStats(c.id,battle.stage,battle.enemy);battle.enemyMax=battle.enemy.maxHp;battle.enemyHp=battle.enemy.hp;battle.shield=battle.enemy.shield||0;battle.bossPhase=battle.enemy.type==="boss"?updateBossPhase(battle.enemy):0;planEnemyIntents();
@@ -795,9 +796,14 @@ function resolveBonusBattle(c,stage,round){
   }
  }
  function applyTeamTactics(c,plan){
-  const run=c.run.stage,stage=Number(plan.stage);
-  if(!run||run.killedIndices?.length||c.run.pendingTrial?.stage===stage||c.run.pendingChampion?.stage===stage)return;
-  window.TowerboundTactics?.assign(run.mobs,stage);plan.mobs=run.mobs;
+  const run=c.run.stage,stage=Number(plan.stage),T=window.TowerboundTactics;
+  if(!run||run.killedIndices?.length)return;
+  const trial=Number(c.run.pendingTrial?.stage)===stage,champion=Number(c.run.pendingChampion?.stage)===stage;
+  if(!trial&&!champion)T?.assign(run.mobs,stage);
+  // Only original naturally multi-mob manual fights; trials already contain two
+  // real opponents. Never add a mob or modify a resumed snapshot/reward.
+  if(!champion&&!run.autoReplay&&!run.boss&&!run.expeditionFinal&&!run.uiBattleSnapshot&&!run.temporaryEncounterType&&!c.run.dailyChallengeActive&&!guildRaid&&!dailyBossSession&&!towerFloorSession&&!trainingSession&&(!run.expedition||trial))T?.assignLinkedGroup(run.mobs,stage,run.expeditionEncounterIndex||0);
+  plan.mobs=run.mobs;
  }
 function applyEventEncounter(c,plan){
   const stage=Number(plan.stage),mobs=c.run.stage?.mobs;if(!mobs?.length)return;
@@ -1488,6 +1494,12 @@ function beginStage(){
   if(previous!==offer)save();showCardRewardScreen(c.pendingCardReward);
  }
  function applyDefeatedEnemyReactions(c,enemy,stageComplete){
+    const linked=window.TowerboundTactics,stage=c.run.stage,already=enemy.linkDeathConfirmed===true;
+    if(!stageComplete&&stage?.killedIndices?.includes(enemy.index)&&Number.isInteger(enemy.linkPartnerIndex)){
+     linked?.projectLinkedDeaths?.(stage,battle.enemies);
+     const mate=linked?.linkPartner?.(enemy,battle.enemies),state=mate&&linked?.linkState?.(mate,battle.enemies);
+     if(!already&&state?.broken){const message="Разрыв связи · "+(mate.name||"Напарник")+" наносит и получает +15% прямого урона";notify(message);logCombatEvent(message,"#b6c4ee");}
+    }
     const tacticWeakBefore=(battle.enemies||[]).map(unit=>statusNumber(unit.weak));const reaction=window.TowerboundTactics?.onDeath(enemy,battle.enemies);if(enemy.tactic==="warlord")for(const [i,unit] of (battle.enemies||[]).entries()){if(statusNumber(unit.weak)>tacticWeakBefore[i])recordStatusChange(unit,"weak",tacticWeakBefore[i],statusSourceName(enemy)+" · падение знамени");}if(reaction&&!stageComplete){notify(reaction);logCombatEvent(reaction,"#ffd27a");}
     if(enemy.tactic==="bomber"){const blast=Math.max(1,Math.round(engine.maxHp(c)*(window.TowerboundTactics?.BOMB_FRACTION||.1))),room=Math.max(0,Number(c.run.playerHp||0)-1),dealt=Math.min(blast,room);if(dealt>0){damagePlayerHp(c,dealt);showPlayerDamageFlash();showFloatingText("player","-"+dealt,"#ff9b3d");logCombatEvent("Взрыв подрывника · "+dealt+" урона","#ff9b3d");}}
  }
@@ -1723,7 +1735,7 @@ function beginStage(){
      '<h3>В руке · '+rows.length+'</h3>'+rows.map(r=>'<details><summary><b>'+esc(r.card.name)+'</b> · '+(r.lock||((r.price.isXCost?"X = ":"")+r.price.cost+" эн."+(r.price.cost>c.currentEnergy?" · не хватает":"")+(r.damage?" · ≈"+r.damage+" урона":"")+(r.block?" · +"+r.block+" брони":"")))+'</summary>'+esc(r.card.description||"")+'</details>').join("");
    }else if(view===1){
     body.innerHTML='<h3>'+(fatalBoss?"Срок ярости босса истекает":loss>=hp?"Опасность гибели":loss?"Под угрозой ≈"+loss+" ОЗ":"Прямой урон перекрыт")+'</h3>'+
-     threats.map(({enemy,damage,type})=>'<button class="tc-enemy" data-enemy="'+Number(enemy.index)+'" aria-pressed="'+(target===enemy)+'"><b>'+name(enemy)+' · '+Math.ceil(enemy.hp)+' ОЗ</b><span>'+esc(enemy.intent?.bossFatal?enemy.intent.label:enemy.stunned?"Оглушение":enemy.intent?.label||"Атака")+' · ≈'+damage+' урона</span><small>'+esc((()=>{const info=window.TowerboundTactics?.tacticState(enemy,battle.enemies,battle);return info?info.name+" · "+info.compact+" · "+info.detail:"";})())+(enemy.reflectTurns>0?" Отражение активно.":"")+'</small></button>').join("")+
+     threats.map(({enemy,damage,type})=>'<button class="tc-enemy" data-enemy="'+Number(enemy.index)+'" aria-pressed="'+(target===enemy)+'"><b>'+name(enemy)+' · '+Math.ceil(enemy.hp)+' ОЗ</b><span>'+esc(enemy.intent?.bossFatal?enemy.intent.label:enemy.stunned?"Оглушение":enemy.intent?.label||"Атака")+' · ≈'+damage+' урона</span><small>'+esc((()=>{const info=window.TowerboundTactics?.tacticState(enemy,battle.enemies,battle);const link=window.TowerboundTactics?.linkState?.(enemy,battle.enemies);return [info?info.name+" · "+info.compact+" · "+info.detail:"",link?link.name+" · "+link.detail:""].filter(Boolean).join(" · ");})())+(enemy.reflectTurns>0?" Отражение активно.":"")+'</small></button>').join("")+
      '<p>Нажми на противника, чтобы выбрать цель и вернуться в бой.</p>'+
      '<small>Прогноз учитывает прямые удары, броню и щит. Яд, кровотечение, ответные приёмы, лечение и смена фаз могут изменить исход.</small>';
    }else{
@@ -1796,7 +1808,8 @@ function beginStage(){
    const breakMarkup=target.type==="boss"?'<div class="tb-boss-break-meter" title="Нанеси 20% максимального здоровья босса за ход, чтобы сорвать его атаку"><span>'+(breakPercent>=100?'РАЗЛОМ ГОТОВ':'РАЗЛОМ '+breakPercent+'%')+'</span><i style="width:'+breakPercent+'%"></i></div>':"";
    const threatMarkup=target.type==="boss"?'<div class="new-enemy-threat boss">☠ БОСС · ВЫСОКАЯ УГРОЗА</div>':target.champion?'<div class="new-enemy-threat elite">♛ ЧЕМПИОН БАШНИ · ОСОБАЯ МЕХАНИКА</div>':target.type==="elite"?'<div class="new-enemy-threat elite">✦ ЭЛИТНЫЙ ПРОТИВНИК</div>':"";
    const statuses=["poison","bleed","burn","weak","vulnerable","shield","stunned","reflectTurns"].map(key=>combatStatusMarkup("enemy",key,target,targetIndex)).join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status">🪞 Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status">✧ Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status">☠ Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status">🔥 Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status">☠ Ядовитые атаки</span>':"");
-   const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),tacticMarkup=tactic?'<div class="new-enemy-tactic" title="'+esc(tactic.name+" · "+tactic.detail)+'" aria-label="'+esc(tactic.name+" · "+tactic.compact+" · "+tactic.detail)+'"><b>'+tactic.icon+' '+esc(tactic.compact)+'</b></div>':"";
+   const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),link=window.TowerboundTactics?.linkState?.(target,battle.enemies),tacticText=tactic?tactic.name+" · "+tactic.compact+" · "+tactic.detail:"",linkText=link?link.name+" · "+link.detail:"";
+   const tacticMarkup=tactic||link?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc(tactic.compact)+'</b>':'')+'</div>':"";
    return '<div class="new-enemy-item'+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
     '<div class="new-enemy-name" title="'+esc(enemyName)+'">'+(weaknessIcon?'<span aria-label="Уязвимость">'+weaknessIcon+'</span>':"")+esc(enemyName)+'</div>'+
