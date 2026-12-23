@@ -405,7 +405,7 @@ async function journey(type,name,viewport,url,lite=false){
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
+   assert.deepEqual(await page.locator('#tbProgressionOverlay .tbp-tabs [role="tab"]').evaluateAll(els=>els.map(e=>e.dataset.progressTab)),['progress','lore','discoveries'],name+' shows Progress, Lore and Discoveries tabs');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="lore"]',name);
    const lore=page.locator('#tbProgressionOverlay .tbp-content .tbp-lore');
@@ -449,7 +449,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    const progressLayout=await page.locator('#tbProgressionOverlay .tbp-content').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length}));
    assert.ok(['block','flex','grid'].includes(progressLayout.display),name+' progression content uses a visible layout mode');
    assert.ok(progressLayout.width>Math.min(viewport.width*.75,900)&&progressLayout.height>150&&progressLayout.content>80,name+' progression content is visibly laid out: '+JSON.stringify(progressLayout));
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' progress navigation is isolated from the social overlay');
+   assert.equal(await page.locator('#tbProgressionOverlay .tbp-tabs [role="tab"]').count(),3,name+' progress navigation is isolated from the social overlay');
    const progressCloseButton=page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last();if(String(name).startsWith('WebKit'))await progressCloseButton.evaluate(element=>element.click());else await progressCloseButton.click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-shop"]').click();
