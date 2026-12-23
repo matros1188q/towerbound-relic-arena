@@ -1,0 +1,17 @@
+name: Vault verification
+on:
+  push:
+    branches: [audit/vault-ac8d5fac]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ac8d5fac0b009c8659e3e08bcc9fae60e1d9b69b
+          persist-credentials: false
+      - run: |
+          git grep -IlE 'Fon/|image_(2[5-9]|3[0-9]|40|42|43)\.jpeg|ARENA_LOCATIONS' |head -80
+          git ls-files assets/Fon
