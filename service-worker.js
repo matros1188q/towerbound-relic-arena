@@ -1,11 +1,11 @@
 'use strict';
 
-const CACHE = 'towerbound-v1561';
+const CACHE = 'towerbound-v1562';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=4',
   './tactical-council.css?v=1',
-  './mobile-home-layout.css?v=2',
+  './mobile-home-layout.css?v=3',
   './community-shared-reference-pass.css?v=1',
   './character-visual-reference-pass.css?v=1',
   './community-visual-reference-pass.css?v=1',

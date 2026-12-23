@@ -19,7 +19,7 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
   try {
     browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
     const url='http://127.0.0.1:'+server.address().port;
-    for(const viewport of [{width:440,height:956},{width:375,height:812}]){
+    for(const viewport of [{width:440,height:956},{width:440,height:770},{width:375,height:812}]){
       const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
       await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
       await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem("tb-new-player-guide-v1","1");});
@@ -32,21 +32,25 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       await page.locator('.tb-lira-pop:not(.is-hidden)').waitFor({state:'hidden',timeout:3000});
       assert.equal(await page.locator('.tb-polish-backdrop').count(),0,'Onboarding must not mask layout capture');
       const metrics=await page.evaluate(()=>{
-        const rect=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,shown:getComputedStyle(el).display!=='none'}};
-        return {nav:rect('#tbGlobalBottomNav'),quick:rect('.tb-home-quick-actions'),prestart:rect('.tb-home-prestart'),brand:rect('.tb-home-brand'),duplicate:rect('.tb-home-hero-medallion'),floor:rect('.tb-home-floor-card'),scene:rect('.tb-home-scene'),reset:rect('.tb-home-reset-button'),start:rect('.tb-home-start-button'),chat:rect('.tb-chat-orb'),lira:rect('.tb-lira-orb')};
+        const rect=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,shown:getComputedStyle(el).display!=='none',position:getComputedStyle(el).position,zIndex:Number(getComputedStyle(el).zIndex)||0}};
+        return {scroll:rect('#tbRpg .tb-v2[data-screen=map]'),nav:rect('#tbGlobalBottomNav'),quick:rect('.tb-home-quick-actions'),prestart:rect('.tb-home-prestart'),brand:rect('.tb-home-brand'),duplicate:rect('.tb-home-hero-medallion'),floor:rect('.tb-home-floor-card'),scene:rect('.tb-home-scene'),reset:rect('.tb-home-reset-button'),start:rect('.tb-home-start-button'),chat:rect('.tb-chat-orb'),lira:rect('.tb-lira-orb')};
       });
       console.log(viewport,JSON.stringify(metrics));
       if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.width+'.png'});
-      assert.ok(metrics.quick.bottom <= metrics.nav.y-4,'Quick links must not overlap the navigation dock');
+      assert.ok(Math.abs(metrics.nav.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,'Navigation must retain original 3:1 art proportions');
+      assert.ok(Math.abs(metrics.scroll.bottom-metrics.nav.y)<=2,'Map must reach the navigation, with no reserved chat/Lira strip');
       assert.ok(metrics.brand.height>=48 && metrics.brand.height<=76,'Brand should fit in 76 pixels');
       assert.equal(metrics.duplicate.shown,false,'Duplicate character portrait should not be displayed');
       assert.ok(metrics.floor.width<=metrics.scene.width*.30,'Floor plaque should not obscure the art');
       assert.ok(metrics.floor.bottom <= metrics.start.y-2,'Floor plaque stays above the fight button');
       assert.ok(metrics.reset.height<=54,'Reset should be a compact secondary action');
       for(const orb of [metrics.chat,metrics.lira]){
-        assert.ok(!orb.shown||orb.y>=metrics.prestart.bottom||orb.bottom<=metrics.prestart.y,'Floating control overlaps pre-start options');
+        assert.ok(!orb.shown||(orb.position==='fixed' && orb.zIndex>=metrics.nav.zIndex),'Utility buttons remain floating above the dock and content');
       }
-      assert.ok(metrics.quick.bottom <= Math.min(metrics.chat.y,metrics.lira.y)-2,'Quick links must stay above utility buttons');
+      const quick=page.locator('.tb-home-quick-actions');
+      await quick.scrollIntoViewIfNeeded();
+      const bounds=await quick.boundingBox();
+      assert.ok(bounds.y+bounds.height<=metrics.nav.y+1,'Quick links are reachable by scrolling above the dock');
       assert.ok(metrics.start.height>=44,'Primary action retains a large touch target');
       await page.close();
     }

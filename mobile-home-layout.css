@@ -2,9 +2,9 @@
    Scope to the home screen; the expedition, hero sheets and combat keep their layouts. */
 @media (max-width: 600px) {
   body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) {
-    --tb-home-dock: 108px;
+    --tb-home-dock: clamp(110px,33.333vw,253px);
     --tb-home-orb-offset: calc(var(--tb-home-dock) + 6px);
-    --tb-home-controls: calc(var(--tb-home-orb-offset) + 62px + env(safe-area-inset-bottom, 0px));
+    --tb-home-controls: calc(var(--tb-home-dock) + env(safe-area-inset-bottom, 0px));
   }
 
   html body #tbRpg .tb-v2[data-screen="map"]:has(.tb-home-reference-screen):not(:has(.tb-tower-map-overlay)) {
@@ -137,14 +137,7 @@
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-more {margin:0 !important;}
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-more > summary {min-height:40px !important; padding:6px 9px !important;}
 
-  /* Reserve a separate strip for the two launchers and the fixed six-slot dock. */
-  html body:not(:has(#socPanel)):has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
-    height: var(--tb-home-dock) !important; min-height:0 !important; max-height:var(--tb-home-dock) !important;
-    background-color: #100e0d !important; border-top: 1px solid #745b38 !important;
-  }
-  html body:not(:has(#socPanel)):has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav > button[data-nav-tab] > small {
-    font-size: clamp(7px, 2.0vw, 9px) !important; bottom: 14% !important; letter-spacing: -.15px !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
-  }
+  /* Keep the original bottom-navigation artwork and proportions. Chat and Lira float above the scrollable content. */
 }
 
 @media (max-width: 390px) {
