@@ -4768,7 +4768,7 @@ body > .tb-map-event-overlay .tb-map-event-modal>p {
 body > .tb-map-event-overlay .tb-event-choice {
   display: block !important;
   width: 100% !important;
-  min-height: 43px !important;
+  min-height: 44px !important;
   margin: 7px 0 !important;
   padding: 9px 11px !important;
   border: 1px solid rgba(201,167,105,.34) !important;

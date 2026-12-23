@@ -1,0 +1,30 @@
+name: TowerBound full mobile visual baseline audit
+on:
+  push:
+    branches: [dot/post60-visual-baseline]
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [440x956, 440x770, 375x812]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          TB_AUDIT_VIEWPORT=${{ matrix.viewport }} TB_ROOT="$PWD" TB_LAYOUT_CAPTURE=/tmp/tb-post60-audit node tests/roadmap-post60-visual-audit.cjs
+          python -m pip install Pillow==11.3.0
+          python tests/roadmap-post60-contact-sheets.py /tmp/tb-post60-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-contact-${{ matrix.viewport }}
+          path: |
+            /tmp/tb-post60-audit/contact-*.jpg
+            /tmp/tb-post60-audit/manifest.json
+            /tmp/tb-post60-audit/geometry.json
+            /tmp/tb-post60-audit/failures.json
+          if-no-files-found: warn
