@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0023fa14e6b1b88eb4d34aed411887fd12a8865f
+          ref: b2a5743734a239d1737f68ab0a16f3ebd797d213
           persist-credentials: false
       - run: |
           set -eu
@@ -37,14 +37,17 @@ jobs:
              localStorage.setItem(key,JSON.stringify(bond));localStorage.setItem('tb-rpg-v2',JSON.stringify(game));
              const remote={revision:19989,save_data:{keys:{'tb-rpg-v2':JSON.stringify(game),[key]:JSON.stringify({...bond,trust:7})}}};
              window.TowerboundReworkUI={inspect:()=>({screen:'characters',character:game.characters[0]})};
-             window.TowerboundCloud={session};window.writes=[];
+             window.useRealBond=()=>{remote.save_data.keys[key]=JSON.stringify({...JSON.parse(localStorage.getItem(key)),trust:7})};window.TowerboundCloud={session};window.writes=[];
              window.TOWERBOUND_SUPABASE_CONFIG={url:"mock",publishableKey:"mock"};
              window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session}}),onAuthStateChange(){}},
               from(){return {select(){return this},eq(){return this},async maybeSingle(){await new Promise(r=>setTimeout(r,180));return {data:JSON.parse(JSON.stringify(remote))}}}},
               rpc:async(_,args)=>{window.writes.push(args.p_expected_revision);return {data:{revision:19990}}}
              })};
             });
-            for(const path of ['lira-companion.js','towerbound-cloud.js'])await p.addScriptTag({path});
+            await p.addScriptTag({path:'lira-companion.js'});
+            await p.waitForTimeout(900);
+            await p.evaluate(()=>window.useRealBond());
+            await p.addScriptTag({path:'towerbound-cloud.js'});
             await p.locator('#tbCloudUseRemote').waitFor({timeout:10000});
             await p.waitForTimeout(2400);
             await p.locator('#tbCloudLocalSummary').tap();
@@ -63,9 +66,9 @@ jobs:
           JS
           node check-taps.cjs
           for i in 1 2 3 4 5 6; do
-            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/?v=1630' -o /tmp/home
-            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/lira-companion.js?v=57' -o /tmp/lira
-            if grep -q 'lira-companion.js?v=57' /tmp/home && cmp /tmp/lira lira-companion.js; then exit 0; fi
+            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/?v=1631' -o /tmp/home
+            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/lira-companion.js?v=58' -o /tmp/lira
+            if grep -q 'lira-companion.js?v=58' /tmp/home && cmp /tmp/lira lira-companion.js; then exit 0; fi
             sleep 10
           done
           exit 1
