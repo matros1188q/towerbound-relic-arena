@@ -186,7 +186,15 @@ function cloudBusy(){
  const cloud=window.TowerboundCloud;
  return !!(cloud?.signedIn && cloud.savesReady===false);
 }
-function save(){try{if(!data||cloudBusy())return;localStorage.setItem(KEY+'-'+encodeURIComponent(String(data.id||'guest')),JSON.stringify(data))}catch(e){}}
+function save(){
+ if(!data||cloudBusy())return;
+ try{
+  const key=KEY+'-'+encodeURIComponent(String(data.id||'guest'));
+  const serialized=JSON.stringify(data);
+  // The cloud hook queues an upload on every setItem, even for identical values.
+  if(localStorage.getItem(key)!==serialized)localStorage.setItem(key,serialized);
+ }catch(e){}
+}
 function freshState(s,id){return{id,characterId:characterId(s),accountId:accountKey(),seen:[],choices:{},promises:{},history:[],trust:0,lastAt:0,lastStage:Number(s?.character?.currentStage)||1,lastScreen:s?.screen||'',wasBattle:!!s?.battle,lowHp:false,lastKills:Number(s?.character?.kills)||0,lastBossKills:Number(s?.character?.bossKills)||0,lastLevel:Number(s?.character?.level)||1,lastCardsPlayed:Number(s?.battle?.cardsPlayedThisTurn)||0,rescuePending:false,lastRescueId:0,lastInputAt:Date.now(),lastInitiativeAt:0,initiativeCount:0,initiativeDay:'',deathCount:0,lastGuildRaid:false,relationship:{warmth:0,respect:0,honesty:0,shared:0},chatMemory:{notes:[],topics:[],lastTopic:''},temperament:{risk:0,discipline:0}};}
 function remember(type,detail){if(!data)return;data.history=Array.isArray(data.history)?data.history:[];data.history.push({type,detail:String(detail||''),stage:Number(inspect()?.character?.currentStage)||1,at:Date.now()});if(data.history.length>40)data.history.splice(0,data.history.length-40);save();}
 function inspect(){try{return window.TowerboundReworkUI?.inspect?.()||window.TowerboundBalanceQA?.inspect?.()||window.TowerboundPreview?.inspect?.()||null}catch(e){return null}}
