@@ -1,4 +1,4 @@
-name: Seeded Safari baseline-vs-release check
+name: Five enemies Safari original vs release
 on:
   push:
     branches: [dot/visual210-safari-seeded]
@@ -10,13 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {version: baseline, seed: 42, height: 956}
-          - {version: candidate, seed: 42, height: 956}
-          - {version: baseline, seed: 117, height: 956}
-          - {version: candidate, seed: 117, height: 956}
-          - {version: baseline, seed: 42, height: 770}
-          - {version: candidate, seed: 42, height: 770}
+        version: [baseline,candidate]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -26,4 +20,4 @@ jobs:
       - run: npm install --no-save playwright@1.54.2
       - run: |
           if [ "${{ matrix.version }}" = baseline ]; then export TB_ROOT="$PWD/baseline" TB_EXPECT_VISUAL210=0; else export TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1; fi
-          TB_AB_SEED=${{ matrix.seed }} TB_AB_HEIGHT=${{ matrix.height }} TB_AB_PHASE=combined node tests/visual210-webkit-ab.cjs
+          TB_AB_SEED=42 TB_AB_HEIGHT=956 TB_AB_PHASE=combined node tests/visual210-webkit-five.cjs
