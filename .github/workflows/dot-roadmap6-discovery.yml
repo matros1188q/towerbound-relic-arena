@@ -1,0 +1,18 @@
+name: Roadmap 6 mobile geometry discovery
+on:
+  push:
+    branches: [dot/roadmap6-discovery]
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap6-mobile-discovery.cjs > roadmap6-metrics.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roadmap6-metrics
+          path: roadmap6-metrics.txt
