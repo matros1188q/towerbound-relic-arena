@@ -154,13 +154,13 @@ for(const classId of classes){
   assert.match(ui,/const intent=target\.telegraph\?\.label\|\|target\.intent\?\.label/,'enemy intent telegraph remains visible on enemy cards');
   assert.match(ui,/toggle\("disable_screen_shake"/,'screen-shake accessibility setting is exposed in account settings');
  }
- assert.match(ui,/function playSfx\(kind\)[\s\S]*?AudioContext[\s\S]*?presets=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
+ assert.match(ui,/function playSfx\(kind\)[\s\S]*?AudioContext[\s\S]*?catalogue=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
  assert.match(ui,/toggle\("sound_enabled"/,"settings expose a persisted sound toggle");
  assert.match(ui,/toggle\("music_enabled"/,"settings expose a persisted music toggle");
  assert.match(ui,/showFloatingText\("player","-"\+incoming,"#ff596b"\);playSfx\("hurt"\)/,"enemy attacks display player damage and play a hurt sound");
  assert.match(css,/tb-floating-damage\.is-damage\{color:#fff!important/,"ordinary floating damage is white");
  assert.match(ui,/root\.classList\.add\("tb-death-shaking"\)/,'death applies screen shake unless disabled');
- assert.match(ui,/function handleBattleKeys\([\s\S]*?event\.key==="Tab"[\s\S]*?\^\[1-9\]\$[\s\S]*?playCard\(handIndex\)/,'keyboard supports target cycling and playing hand cards with keys 1–9');
+ assert.match(ui,/function handleBattleKeys\([\s\S]*?event\.key==="Tab"[\s\S]*?\^\[1-9\]\$[\s\S]*?playCard\(handIndex,window\.TowerboundHaptics\?\.ticket\(event\)\)/,'keyboard supports target cycling and playing hand cards with keys 1–9');
  assert.match(css,/tb-panel-slots\{display:flex;flex-direction:column/,'mobile six-slot panel is vertical');
  assert.match(css,/tb-death-shaking \.tb-death-overlay\{animation:tb-screen-shake/,'death overlay uses the screen-shake animation');
 }

@@ -23,7 +23,8 @@ assert.match(actors,/animation:'tbHeroIdle 2\.2s ease-in-out infinite'/,'the vis
 assert.match(combat,/function classAttack\(/,'combat runtime exposes per-class attack choreography');
 assert.match(combat,/ensure\(\);[\s\S]*?el\.classList\.remove\(cls\)/,'attack classes inject their keyframes before they are applied');
 assert.match(combat,/doc\.addEventListener\("DOMContentLoaded",ensure/,'idle animation keyframes initialize when the document is ready');
-assert.match(combat,/function classAttack\(actor,classId\)\{\s*if\(!actor\)return;/,'class attacks still run when reduced motion is enabled');
+assert.match(combat,/function classAttack\(actor,classId,branch,eventId,elapsed\)\{\s*if\(!actor\)return;/,'class attack accepts current branch and animation event');
+assert.match(combat,/function classPlay\(el,cls,ms,detail=\{\}\)\{\s*if\(!el\|\|reduced\(\)\)return;/,'reduced motion prevents programmatic actor motion');
 assert.match(combat,/new-hero-stage-img\[class\*="tb-attack-"\][\s\S]*?animation-duration:\.24s!important/,'reduced-motion actor attacks use a short visible animation');
 assert.match(combat,/function victory\(/,'combat runtime exposes a victory animation');
 assert.match(combat,/tb-attack-assassin[\s\S]*?tb-attack-shaman/,'all seven class attack clips are defined');

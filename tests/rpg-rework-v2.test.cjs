@@ -112,9 +112,9 @@ for(const name of configNames)assert.ok(balance[name]&&typeof balance[name]==='o
  const uniques=balance.classes.classes.assassin.unique_items;
  assert.equal(uniques.length,3,"each class retains its three boss-only unique items");
  assert.ok(uniques.every(item=>item.effects&&Object.keys(item.effects).length),"every class unique item has a configured combat effect");
- live.gear=[{id:"unique-weapon",uniqueId:uniques.find(item=>item.slot==="weapon").id,uniqueEffects:uniques.find(item=>item.slot==="weapon").effects,slot:"weapon",stats:{}},
-  {id:"unique-armor",uniqueId:uniques.find(item=>item.slot==="chest").id,uniqueEffects:uniques.find(item=>item.slot==="chest").effects,slot:"chest",stats:{}},
-  {id:"unique-charm",uniqueId:uniques.find(item=>item.slot==="accessory").id,uniqueEffects:uniques.find(item=>item.slot==="accessory").effects,slot:"accessory",stats:{}}];
+ live.gear=[{id:"unique-weapon",type:"equipment",classId:"assassin",rarity:uniques.find(item=>item.slot==="weapon").quality,uniqueId:uniques.find(item=>item.slot==="weapon").id,uniqueEffects:uniques.find(item=>item.slot==="weapon").effects,slot:"weapon",stats:{}},
+  {id:"unique-armor",type:"equipment",classId:"assassin",rarity:uniques.find(item=>item.slot==="chest").quality,uniqueId:uniques.find(item=>item.slot==="chest").id,uniqueEffects:uniques.find(item=>item.slot==="chest").effects,slot:"chest",stats:{}},
+  {id:"unique-charm",type:"equipment",classId:"assassin",rarity:uniques.find(item=>item.slot==="accessory").quality,uniqueId:uniques.find(item=>item.slot==="accessory").id,uniqueEffects:uniques.find(item=>item.slot==="accessory").effects,slot:"accessory",stats:{}}];
  const stats=e.getCombatStats(live);
  assert.equal(stats.specializationDamage,.06,"unique weapon boosts specialization-tagged card damage");
  assert.equal(stats.specializationPower,.08,"unique charm boosts specialization card power");
@@ -473,7 +473,7 @@ if(balance.combat.turn_based?.enabled){
 }
 {
  const e=makeEngine(),c=makeCharacter(e),live=e.state.characters[0];
- assert.equal(balance.achievements.achievements.length,30);
+ assert.equal(balance.achievements.achievements.length,33);assert.deepEqual(balance.achievements.achievements.slice(-3).map(x=>[x.metric,x.target,x.reward.medal,x.reward.silver]),[["blockade_survival_once",1,true,0],["relic_echo_recycled",1,true,0],["dust_distinct_exchanges",2,true,0]]);
  assert.equal(balance.lore.entries.length,25);
  assert.equal(balance.tutorial.steps,6);
  assert.equal(balance.tutorial.reward.silver,100);

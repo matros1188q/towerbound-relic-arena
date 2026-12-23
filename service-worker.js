@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1628';
+const CACHE = 'towerbound-v1629';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -137,6 +137,12 @@ const SHELL = [
   './roadmap8-status-info.css?v=1',
   './roadmap10-reactions.css?v=2',
   './roadmap13-training.css?v=2',
+  './final-roster-home-map.css?v=1',
+  './final-profile-reconstruction.css?v=1',
+  './final-shop-account-lira.css?v=1',
+  './final-community-reconstruction.css?v=1',
+  './final-combat-reconstruction.css?v=1',
+
   './assets/characters/female/shaman.webp',
   './assets/characters/female/portrait-shaman.webp',
   './assets/characters/female/portrait-elemental.webp',
@@ -345,7 +351,7 @@ const SHELL = [
   './battle-final-fit.css?v=1',
   './community-game-style.css?v=2',
   './hero-select-skin.css?v=22',
-  './progress-fill.css?v=4',
+  './progress-fill.css?v=5',
   './tower-home-reference-rebuild.css?v=10',
   './character-rebuild.css?v=2',
   './character-fill.css?v=2',
@@ -556,7 +562,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1517',
+  './rpg-rework-ui.js?v=1518',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
@@ -565,7 +571,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=8',
   './class-2d-rigs.js?v=18',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=52',
+  './progression-24.js?v=53',
   './social-endgame.js?v=28',
   './towerbound-friends.js?v=13',
   './endgame-systems.js?v=248',
@@ -574,7 +580,7 @@ const SHELL = [
   './towerbound-cloud.js?v=52',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=7',
-  './towerbound-guild.js?v=25',
+  './towerbound-guild.js?v=26',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=7',
   './configs/talents_tree.json',

@@ -90,7 +90,7 @@ assert.match(ui,/function endPlayerTurn\(\)[\s\S]*?const burnTargets=/,'burn dam
 assert.match(ui,/cardEffects\(card\)\.endTurnPlayerWeak/,'curse weakness is processed when the player ends a turn');
 assert.match(ui,/if\(Number\(effects\.draw\)>0\)\{const drawAmount=.*?drawCards\(wholeDraws\+/,'fractional draw effects are resolved through the deck draw routine');
 assert.match(ui,/if\(Number\(effects\.energy\)>0\)gainEnergy\(c,Number\(effects\.energy\)\)/,'energy effects are applied to the current turn');
-assert.match(ui,/if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(card\)/,'exhaust cards are moved to the exhaust pile');
+assert.match(ui,/if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\)/,'exhaust cards are moved to the exhaust pile');
 assert.match(ui,/if\(card\.retain\)retained\.push\(card\)/,'retain cards stay in hand at end of turn');
 assert.match(ui,/function scheduleEnemyTurnQueue\(/,'enemy turns use a scheduled queue rather than overlapping timers');
 assert.match(ui,/function recoverPlayerTurn\(/,'battle runtime has a recovery path after a turn error');
@@ -98,10 +98,10 @@ assert.match(ui,/function recoverPlayerTurn\(/,'battle runtime has a recovery pa
 assert.match(ui,/Number\(effects\.damageMissingHp\)>0\)&&!target/,'dynamic missing-health damage cannot be spent without a live target');
 assert.match(ui,/Number\(effects\.damagePerEnergy\)>0[\s\S]*?Number\(effects\.damageMissingHp\)>0/,'X-cost and missing-health cards show calculated damage in inspection');
 assert.match(ui,/status_slime:\{id:"status_slime"[^\n]*effects:\{selfDiscard:true\}/,'self-discard status is a one-energy card');
-assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(card\);else c\.discard\.push\(card\)/,'playing a self-discard card consumes it into the discard pile');
+assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else c\.discard\.push\(originalCard\)/,'playing a self-discard card consumes it into the discard pile');
 
 assert.match(ui,/else if\(!battle\.guildRaid\)c\.currentEnergy-=cost/,'playing a card deducts its calculated energy cost outside guild raids');
-assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(card\);else c\.discard\.push\(card\)/,'a played card moves from hand into discard or exhaust');
+assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else c\.discard\.push\(originalCard\)/,'a played card moves from hand into discard or exhaust');
 assert.match(ui,/for\(const key of \["poison","bleed","burn","weak","vulnerable"\]\)[\s\S]*?enemy\[key\]=Math\.max/,'poison and bleed effects persist on the targeted enemy object');
 assert.match(ui,/function endPlayerTurn\(\)[\s\S]*?scheduleEnemyTurnQueue\(queue,0,queueToken,500\)/,'ending a player turn launches the enemy attack queue');
 assert.match(ui,/if\(\(battle\.playerDamageBuffTurns\|\|0\)>0\)battle\.playerDamageBuffTurns--/,'temporary player damage buffs expire after their turns');

@@ -1,0 +1,104 @@
+name: TowerBound final mobile interface reconstruction
+on:
+  push:
+    branches: [dot/final-mobile-reconstruction]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check rpg-rework-ui.js
+          node --check progression-24.js
+          node --check towerbound-guild.js
+          node --check service-worker.js
+          node tests/community-guild-poll.test.cjs
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/roadmap54-clone-return-regression.cjs
+          node tests/roadmap60-runtime.test.cjs
+          node tests/event-combat-transition.test.cjs
+  screenshots:
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [440x956, 440x770, 375x812]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          set +e
+          TB_AUDIT_VIEWPORT=${{ matrix.viewport }} TB_ROOT="$PWD" TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/tb-post60-audit node tests/roadmap-post60-visual-audit.cjs
+          result=$?
+          set -e
+          python -m pip install Pillow==11.3.0
+          python tests/roadmap-post60-contact-sheets.py /tmp/tb-post60-audit
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-contact-${{ matrix.viewport }}
+          path: |
+            /tmp/tb-post60-audit/contact-*.jpg
+            /tmp/tb-post60-audit/manifest.json
+            /tmp/tb-post60-audit/geometry.json
+            /tmp/tb-post60-audit/failures.json
+          if-no-files-found: warn
+  controls:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [home, progress, shop-lira, community]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          case '${{ matrix.group }}' in
+            home) node tests/final-home-map-browser.cjs; node tests/mobile-home-layout.cjs ;;
+            progress) node tests/progress-rework-browser.cjs ;;
+            shop-lira) TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/tb-focus node tests/visual-shop-account-lira-browser.cjs ;;
+            community) TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/tb-focus node tests/community-native-audit.cjs ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-controls-${{ matrix.group }}
+          path: /tmp/tb-focus/*.json
+          if-no-files-found: ignore
+  combat:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_FINAL_BROWSER=${{ matrix.browser }} TB_FINAL_SCREENSHOT_DIR=/tmp/final-combat-images node tests/towerbound-final-combat-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-combat-${{ matrix.browser }}
+          path: /tmp/final-combat-images
+          if-no-files-found: warn

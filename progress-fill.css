@@ -15,3 +15,366 @@ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-art>img{width:100%
 html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-extra{flex:0 0 auto!important}
 html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-ach-card .tbp-mini-art>img{object-fit:contain!important;width:auto!important;max-width:70%!important;margin:0 auto!important}
 html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content>*{flex-shrink:0!important}
+
+/* ---- Final archive reconstruction: only the long-term Progress/Lore/Discovery
+   overlay. The shared hero bar, bottom navigation and dock reserve are unchanged. ---- */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta{
+  --tb-archive-gold:#d7b477;
+  --tb-archive-ink:#111416;
+  --tb-archive-copy:#e9dfcf;
+  --tb-archive-muted:#c0b49f;
+  --tb-archive-trim:#745638;
+  background:linear-gradient(180deg,#1d1316,#0b0c11 45%,#080b0f)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta::before{
+  inset:0!important;
+  background:linear-gradient(180deg,rgba(8,8,12,.20),rgba(8,8,12,.43) 55%,rgba(7,8,11,.70)),
+    url('./assets/backgrounds/archive-hall.webp') center 40% / cover no-repeat!important;
+  opacity:1!important;pointer-events:none!important;
+}
+/* Three real buttons, one row at every viewport. Never let a headline inherited
+   from the global player header force the third tab onto a second row. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(44px,auto)!important;gap:6px!important;padding:8px 10px 6px!important;
+  flex:0 0 auto!important;width:100%!important;max-width:920px!important;align-items:stretch!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-tabs>button{
+  display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;
+  min-height:44px!important;width:100%!important;margin:0!important;padding:4px 5px!important;
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+  border:1px solid #80613d!important;border-radius:8px!important;color:#d9c8ac!important;
+  font:700 clamp(13px,3.8vw,18px)/1.15 Georgia,serif!important;letter-spacing:0!important;
+  background:linear-gradient(180deg,#272226,#141116)!important;
+  box-shadow:inset 0 1px 0 #e7c68618,0 3px 8px #0009!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-tabs>button:is(.active,.is-active,[aria-selected="true"]){
+  color:#fff0cd!important;border-color:#e0ac63!important;
+  background:radial-gradient(ellipse at 50% 140%,#a82b27,#6f1c22 48%,#381619)!important;
+  box-shadow:inset 0 -2px 0 #f1c47b99,inset 0 1px 0 #f5d49033,0 3px 12px #9f242044!important;
+}
+/* Keep the actual dock reservation from roadmap6. Only the inner scroll end
+   has extra breathing room so a final row can scroll completely above the dock. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content{
+  box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+  padding-inline:10px!important;padding-top:5px!important;padding-bottom:34px!important;
+  scroll-padding-block-end:34px!important;scroll-padding-bottom:34px!important;
+  overscroll-behavior-y:contain!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content :is(button,summary,input,[role="button"]){
+  scroll-margin-block:8px 18px!important;
+}
+/* The trophy/discovery controls of a CLOSED native details must not leave
+   invisible DOM boxes behind the dock, nor become accidental touch targets. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta :is(.tbp-trophy-hall,.tbp-trophy-shelf,.tbp-bosses-card,.tbp-archive-deck,.tbp-lira-map-part):not([open])>:not(summary){
+  display:none!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-progress-dashboard{
+  gap:12px!important;flex:0 0 auto!important;max-width:904px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-panel{
+  border-color:#967346!important;border-radius:11px!important;
+  background:linear-gradient(135deg,rgba(32,27,27,.96),rgba(13,16,19,.97))!important;
+  box-shadow:inset 0 1px 0 #e5c27a26,0 4px 15px #0007!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-progress-panel{
+  flex:0 0 auto!important;gap:10px!important;justify-content:flex-start!important;
+  padding:12px 11px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-panel-head{
+  color:#efd29a!important;font:700 clamp(16px,4.6vw,22px)/1.2 Georgia,serif!important;
+  letter-spacing:.01em!important;margin:0 0 5px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-panel-head::after{
+  height:1px!important;background:linear-gradient(90deg,#c59b5c,rgba(197,155,92,0))!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-stat-wrap{
+  grid-template-columns:minmax(0,1fr) clamp(92px,25vw,130px)!important;
+  gap:8px!important;flex:0 0 auto!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-overview-stats{
+  gap:3px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-overview-stats>.tbp-stat-row{
+  min-height:32px!important;padding:4px 3px!important;gap:6px!important;
+  font:500 clamp(11px,3.1vw,14px)/1.25 system-ui,sans-serif!important;
+  border-bottom:1px solid #c0a37622!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-stat-row>b{
+  color:#fff0cb!important;font:700 clamp(13px,3.6vw,17px)/1 Georgia,serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-tower-path{
+  padding:8px 3px!important;border-radius:8px!important;
+  background:radial-gradient(ellipse at 50% 26%,#6b332f 0,#271b20 53%,#121317 90%)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-tower-path>img{
+  width:clamp(54px,15vw,72px)!important;height:clamp(54px,15vw,72px)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-tower-path>b{font-size:clamp(21px,5.6vw,30px)!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-route{
+  padding:9px 5px 7px!important;margin:0!important;border:1px solid #6f563b77!important;border-radius:8px!important;
+  background:linear-gradient(180deg,#34282a80,#11141866)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-track{
+  height:7px!important;margin:0 8px 5px!important;background:#24191d!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-marker>i{
+  width:29px!important;height:29px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-marker>b{
+  font:700 clamp(9px,2.7vw,12px)/1.15 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-marker>small{
+  font:600 clamp(7px,2vw,9px)/1.1 system-ui,sans-serif!important;letter-spacing:0!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-chapter-progress{
+  color:#d5c6ad!important;font:600 clamp(10px,2.8vw,12px)/1.2 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;flex:0 0 auto!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-card{
+  min-width:0!important;border-radius:9px!important;border-color:#9c794b!important;
+  background:linear-gradient(160deg,#2c2025,#111419 74%)!important;
+  box-shadow:inset 0 1px 0 #d9b47733,0 3px 10px #0009!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-card>summary{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;
+  align-content:start!important;gap:6px!important;padding:7px!important;min-height:44px!important;
+  flex:0 0 auto!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-art{
+  height:clamp(76px,20vw,112px)!important;min-height:0!important;flex:0 0 auto!important;border-radius:6px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-copy>b{
+  color:#f1d29a!important;font:700 clamp(12px,3.6vw,17px)/1.15 Georgia,serif!important;overflow-wrap:normal!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-copy>small{
+  font:500 clamp(10px,2.8vw,12px)/1.3 system-ui,sans-serif!important;color:#d5c7b1!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-btn{
+  margin:2px 0 0!important;min-height:32px!important;display:grid!important;place-items:center!important;
+  border-radius:5px!important;background:linear-gradient(180deg,#463422,#1f171b)!important;font-size:12px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive][open],
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-ach-card[open]{grid-column:1/-1!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive][open] .tbp-mini-art{
+  height:100px!important;min-height:100px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-heading>img,
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-heading>span{
+  width:58px!important;height:66px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-mode{
+  padding:8px!important;gap:4px!important;border:1px solid #92784955!important;background:#151c1c!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-mode b{font:700 12px/1.2 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-mode small{font:500 11px/1.4 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-deck>summary{min-height:44px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mastery{
+  padding:12px!important;background:linear-gradient(130deg,#28342d,#161e20 65%,#12151a)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mastery-rank{
+  border-radius:8px!important;background:linear-gradient(110deg,#3b513c,#1c2927)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mastery-rank b{font-size:22px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mastery :is(p,small){
+  font:500 12px/1.45 system-ui,sans-serif!important;color:#d7cdb5!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mastery-details>summary{
+  min-height:44px!important;display:flex!important;align-items:center!important;
+}
+/* Lore: typography, existing cinematic scenes and the verified relationship map. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore{
+  margin:0 auto!important;padding:10px!important;gap:12px!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#241a208f,#101519b5)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero{
+  border-radius:11px!important;border-color:#9e784e!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-art{
+  min-height:clamp(185px,28vh,285px)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy{
+  padding:15px 13px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy>h3{
+  font-size:clamp(22px,6.1vw,30px)!important;color:#f6dfa6!important;margin-bottom:10px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy>p,
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-entry>p{
+  font:400 clamp(13px,3.7vw,16px)/1.6 Georgia,serif!important;color:#eaded0!important;margin-bottom:9px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta :is(.tbp-lira-bond,.tbp-lira-diary,.tbp-lira-achievements){
+  margin:6px 0!important;padding:13px!important;border:1px solid #9a6f53!important;border-radius:10px!important;
+  background:radial-gradient(ellipse at 95% 0,#6a303344,transparent 58%),linear-gradient(145deg,#291b24,#14191e 70%)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map>header{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:5px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map>header>div{min-width:0!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map>header h4{
+  margin:3px 0!important;font:700 clamp(18px,5.2vw,24px)/1.2 Georgia,serif!important;color:#f2d6af!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map>header>b{
+  justify-self:start!important;max-width:100%!important;white-space:normal!important;padding:4px 8px!important;
+  border:1px solid #ab8460!important;border-radius:5px!important;background:#332529!important;
+  font:600 12px/1.25 system-ui,sans-serif!important;color:#eecfae!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-metrics{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-metrics>div{
+  min-height:47px!important;border-radius:7px!important;border-color:#ad8c5766!important;background:#1a2224!important;
+  padding:8px!important;gap:4px!important;font:500 11px/1.3 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-metrics b{font-size:19px!important;color:#f0d7b0!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-part{
+  border-radius:8px!important;padding:7px 9px!important;background:#121b1d!important;border-color:#9f805066!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-part>summary{
+  min-height:44px!important;font:700 13px/1.35 Georgia,serif!important;color:#e9cba1!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-part li{
+  font:500 12px/1.4 system-ui,sans-serif!important;color:#d8cab3!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-endings article{border-radius:8px!important;background:#1d2525!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-map-endings article[data-ending-status="chosen"]{background:#283c2b!important;border-color:#b7cd96!important}
+/* Discovery mini-header was inheriting a row-oriented global header layout.
+   Explicitly stack kicker/title/explanation across available width. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-heading{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;
+  align-content:center!important;justify-items:center!important;align-items:center!important;gap:4px!important;
+  flex:0 0 auto!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:0!important;padding:16px 13px 15px!important;
+  text-align:center!important;border:1px solid #b18a52!important;border-radius:11px!important;
+  background:linear-gradient(90deg,rgba(22,16,20,.62),rgba(14,17,20,.68)),
+    url('./assets/backgrounds/archive-hall.webp') center 28%/cover no-repeat!important;
+  box-shadow:inset 0 1px 0 #e6c58e38,0 4px 14px #0009!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-heading>:is(small,h3,p){
+  display:block!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  min-height:0!important;height:auto!important;flex:0 0 auto!important;white-space:normal!important;
+  overflow-wrap:normal!important;word-break:normal!important;line-break:auto!important;text-align:center!important;
+  margin:0!important;padding:0!important;writing-mode:horizontal-tb!important;transform:none!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-heading>small{
+  font:700 10px/1.3 system-ui,sans-serif!important;letter-spacing:.14em!important;color:#deb77e!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-heading>h3{
+  font:700 clamp(23px,6.7vw,33px)/1.1 Georgia,serif!important;color:#fff0c8!important;text-shadow:0 2px 8px #000!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-heading>p{
+  max-width:42rem!important;color:#e7dbc8!important;font:500 clamp(12px,3.4vw,14px)/1.45 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-summary{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;gap:6px!important;margin:10px 0!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-summary>span{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:74px!important;padding:8px 4px!important;gap:3px!important;text-align:center!important;
+  border:1px solid #745b42!important;border-radius:8px!important;background:linear-gradient(145deg,#342927,#151d20)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-summary small{
+  display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+  font:600 clamp(10px,2.9vw,12px)/1.2 system-ui,sans-serif!important;color:#cbbda3!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-summary b{
+  font:700 clamp(22px,6vw,28px)/1 Georgia,serif!important;color:#f5dcad!important;font-variant-numeric:tabular-nums!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-filters{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;
+  margin:2px 0 8px!important;padding:0!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-filters button{
+  display:grid!important;place-items:center!important;min-height:44px!important;width:100%!important;min-width:0!important;
+  margin:0!important;padding:4px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+  color:#dfd1b6!important;border:1px solid #806749!important;border-radius:7px!important;background:#1e2827!important;
+  font:700 clamp(11px,3.1vw,13px)/1.2 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-filters button[aria-pressed="true"]{
+  border-color:#d0ad70!important;background:linear-gradient(145deg,#70513a,#2e2527)!important;color:#ffe9b9!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-search{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;gap:6px!important;width:100%!important;min-width:0!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-search input{
+  min-width:0!important;width:100%!important;min-height:44px!important;color:#f6e6c9!important;
+  background:#10191a!important;border:1px solid #816849!important;border-radius:7px!important;padding:9px!important;font:14px/1.2 system-ui,sans-serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-search button{
+  display:grid!important;place-items:center!important;min-width:0!important;width:100%!important;min-height:44px!important;
+  padding:3px 5px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+  font:700 12px/1 system-ui,sans-serif!important;border-radius:7px!important;border:1px solid #b18a52!important;
+  color:#fff0c9!important;background:linear-gradient(160deg,#783b31,#321f25)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-row{
+  display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;gap:9px!important;
+  background:linear-gradient(135deg,#2b2626,#141c20)!important;border-color:#896d4a!important;border-radius:9px!important;
+  padding:9px!important;min-width:0!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-row>div:last-child{min-width:0!important;overflow-wrap:anywhere!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-row b{font:700 15px/1.25 Georgia,serif!important;color:#f0d6a5!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-row :is(p,small,strong){font:500 12px/1.4 system-ui,sans-serif!important;color:#d0c4ae!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-art{
+  width:62px!important;height:62px!important;background:#101719!important;border-radius:7px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-empty{
+  display:grid!important;justify-items:center!important;align-content:center!important;gap:9px!important;
+  min-height:118px!important;margin:2px 0!important;padding:16px 18px!important;
+  font:500 13px/1.45 system-ui,sans-serif!important;color:#d3c4a8!important;text-align:center!important;
+  border:1px dashed #aa8b5655!important;border-radius:11px!important;background:#151d20bb!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-empty::before{
+  content:"✧";display:block;color:#d7b477;font:700 29px/1 Georgia,serif;
+}
+/* Trophy hall is a real showcase, not a second store. Readable counts and
+   fully tappable collapsible rows share the visual language of the archive. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-trophy-hall]{
+  padding:0!important;border-radius:12px!important;border-color:#b29156!important;
+  background:radial-gradient(ellipse at 0% 5%,#77542655,transparent 46%),linear-gradient(145deg,#303126,#111d1d)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-hall>summary{
+  min-height:76px!important;padding:12px!important;align-items:center!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-title>b{
+  font-size:clamp(20px,5.7vw,27px)!important;color:#f4dfae!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-title>span{font-size:12px!important;color:#dacdb5!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-overview>span{
+  min-height:68px!important;border-radius:8px!important;background:linear-gradient(135deg,#28342e,#152121)!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-overview b{font-size:23px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-overview small{font:600 10px/1.3 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-note{font:500 12px/1.45 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-shelf{
+  border-radius:8px!important;border-color:#a98c5966!important;background:#152222!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-shelf>summary{
+  min-height:48px!important;padding:9px!important;gap:8px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-shelf>summary>b{
+  color:#edd2a0!important;font:700 14px/1.25 Georgia,serif!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-shelf>summary>span{font:500 11px/1.25 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-row{padding:9px!important;grid-template-columns:54px minmax(0,1fr)!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-row small{font:500 12px/1.35 system-ui,sans-serif!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-art,
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-medal{width:54px!important;height:60px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-foot{padding:6px 8px 12px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-trophy-link{
+  display:grid!important;place-items:center!important;min-height:48px!important;border-radius:7px!important;
+  background:linear-gradient(160deg,#54412b,#28232a)!important;color:#f6dfb1!important;
+  font:700 13px/1.2 system-ui,sans-serif!important;
+  scroll-margin-block-end:24px!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta :is(button,summary,input):focus-visible{
+  outline:2px solid #f4cd82!important;outline-offset:1px!important;
+}
+@media(min-width:700px){
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content{padding-inline:16px!important}
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-tabs{padding-inline:16px!important;gap:10px!important}
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-stat-wrap{grid-template-columns:minmax(0,1fr) 160px!important}
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-art{min-height:400px!important}
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-discovery-content>*{max-width:904px!important;width:100%!important;margin-inline:auto!important}
+}

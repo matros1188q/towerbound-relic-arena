@@ -1,0 +1,41 @@
+'use strict';
+// Local fixture only, real UI interactions and no external network or account.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=process.env.TB_ROOT||process.cwd(),{chromium}=require(require.resolve('playwright',{paths:[root,__dirname]}));
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(u==='/'?'/index.html':u));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b))});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;let browser;
+try{browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TB_CHROMIUM_PATH?{executablePath:process.env.TB_CHROMIUM_PATH}:{})});
+for(const viewport of [{width:440,height:956},{width:440,height:770},{width:375,height:812}]){
+ const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+ await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
+ await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI);
+ const dismiss=async()=>{for(let i=0;i<8;i++){const point=await page.evaluate(()=>{for(const b of document.querySelectorAll('.tb-polish-backdrop.tb-levelup-burst button,[data-level-up-continue],.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close')){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(r.width&&r.height&&b.contains(document.elementFromPoint(x,y)))return{x,y}}return null});if(!point)return;await page.touchscreen.tap(point.x,point.y);await page.waitForTimeout(100)}};
+ const tap=async(sel)=>{await dismiss();const l=page.locator(sel).filter({visible:true}).first();await l.waitFor({state:'visible',timeout:6000});await l.scrollIntoViewIfNeeded();try{await l.tap({timeout:4000})}catch(err){await dismiss();await l.tap({timeout:4000})}};
+ const box=async(sel)=>{const b=await page.locator(sel).first().boundingBox();assert.ok(b,sel+' missing');return b};
+ const hit=async(sel)=>page.locator(sel).first().evaluate(e=>{e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+ const screenshot=async(name)=>{if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,viewport.width+'x'+viewport.height+'-'+name+'.png'),animations:'disabled'})}};
+ const empty='.tb-character-select-shell>.tb-empty',cta=empty+' [data-action="new"]';await page.locator(cta).waitFor();
+ const a=await box(empty),b=await box('.tb-character-select-shell'),c=await box(cta);
+ assert.ok(a.width>=b.width*.7,'empty roster panel must occupy screen rather than one old grid column');assert.ok(Math.abs((a.x+a.width/2)-(b.x+b.width/2))<=3,'empty roster panel centered');assert.ok(c.height>=44&&c.width>=a.width*.7,'large readable create CTA');assert.ok(await hit(cta));await screenshot('roster.empty');await tap(cta);
+ const dialog='.tb-forge-dialog',name=dialog+' #name',gender=dialog+' [data-creation-gender="female"]';
+ for(const s of [name,gender,dialog+' [data-action="confirm-create"]'])assert.ok((await box(s)).height>=44,s+' readable hit target');
+ await screenshot('creation.male');await tap(gender);assert.equal(await page.locator(gender).getAttribute('aria-pressed'),'true');assert.match(await page.locator('.tb-forge-hero').getAttribute('src'),/female/);await screenshot('creation.female');await tap(dialog+' [data-action="close"]');
+ // Create a genuine disposable engine hero, then select a legal saved deck
+ // through the actual API so the standard Start route is available.
+ await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',10);const e=q.engine(),c=e.state.characters[0],cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')];c.cardDecks={active:'audit-starter',equipped:'',list:[{id:'audit-starter',name:'Проверочная колода',icon:0,cards}]};e.selectSavedDeck(c.id,'audit-starter');window.TowerboundSaveManager.save(e.state);window.TowerboundReworkUI.showMap()});
+ await page.waitForTimeout(400);await dismiss();const nav=page.locator('#tbGlobalBottomNav');assert.equal(await nav.locator('button[data-nav-tab]').count(),6);
+ assert.ok(Math.abs((await nav.boundingBox()).height-Math.max(110,Math.min(viewport.width/3,253)))<=1,'unchanged dock height');
+ await screenshot('home');
+ const all='.tb-home-prestart [data-action="tower-map-focus"]';assert.equal(await page.locator(all).count(),1,'floor map reachable outside optional details');assert.ok(await hit(all));await tap(all);await page.locator('.tb-tower-map-overlay').waitFor();
+ await screenshot('all-floors');await tap('.tb-tower-map-overlay [data-action="tower-map-close"]');
+ await tap('.tb-home-start-button');await page.locator('.tb-expedition-book').waitFor();await dismiss();assert.ok(!(await nav.isVisible()),'dock hidden on fullscreen map');
+ assert.ok(Math.abs((await box('.tb-expedition-book')).height-viewport.height)<=2,'no obsolete 76px bottom reserve');
+ const available=page.locator('.tb-expedition-node.is-available:not([disabled])');assert.ok(await available.count()>0,'real available nodes');
+ const hits=await available.evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.expeditionNode,reachable:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}));assert.ok(hits.every(x=>x.reachable),'all available map nodes reachable: '+JSON.stringify(hits));
+ await screenshot('expedition');assert.ok(await hit('.tb-expedition-back'));await tap('.tb-expedition-back');
+ assert.deepEqual(errors,[]);await page.close();console.log(viewport,'roster centered, real touch creation, map accessible, unchanged dock, fullscreen expedition');
+}
+}finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
