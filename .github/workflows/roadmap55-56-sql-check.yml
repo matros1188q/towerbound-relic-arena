@@ -1,0 +1,41 @@
+name: Roadmaps 55 and 56 - isolated privacy and guild SQL fixtures
+on:
+  push:
+    branches: [dot/roadmap-55-56-sql-check]
+jobs:
+  sql:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fixture: roadmap55-ghost
+            migration: 202612230055_friend_run_ghosts.sql
+          - fixture: roadmap56-guild
+            migration: 202612230056_guild_class_tasks.sql
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable
+          POSTGRES_DB: towerbound_synthetic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable
+      PGDATABASE: towerbound_synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -v ON_ERROR_STOP=1 -f tests/${{ matrix.fixture }}-pg-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/${{ matrix.migration }}
+          psql -v ON_ERROR_STOP=1 -f tests/${{ matrix.fixture }}-pg-check.sql
