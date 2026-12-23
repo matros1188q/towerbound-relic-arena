@@ -1,0 +1,42 @@
+name: Final browser smoke and focused profile geometry
+on:
+  push:
+    branches: [dot/final-smoke-profile]
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [440x956, 440x770, 375x812]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          set +e
+          TB_AUDIT_VIEWPORT=${{ matrix.viewport }} TB_ROOT="$PWD" TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/tb-profile node tests/final-profile-browser.cjs
+          result=$?
+          set -e
+          python -m pip install Pillow==11.3.0
+          python tests/roadmap-post60-contact-sheets.py /tmp/tb-profile
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-profile-${{ matrix.viewport }}
+          path: |
+            /tmp/tb-profile/contact-*.jpg
+            /tmp/tb-profile/manifest.json
+            /tmp/tb-profile/geometry.json
+            /tmp/tb-profile/failures.json
+          if-no-files-found: warn
