@@ -1,0 +1,25 @@
+name: Roadmap 57 - recorded opt-in asynchronous duels
+on:
+  push:
+    branches: [dot/roadmap-57]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap57-pvp-runtime.test.cjs
+          node tests/roadmap57-online-client.test.cjs
+          node tests/roadmap57-pvp-ui.test.cjs
+          node tests/roadmap56-guild-task-runtime.test.cjs
+          node tests/roadmap55-run-ghost.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap57-pvp-browser.cjs

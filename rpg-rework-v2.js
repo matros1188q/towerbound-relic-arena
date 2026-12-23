@@ -2489,14 +2489,57 @@
    if(!state.account.pvpDaily||state.account.pvpDaily.date!==date)state.account.pvpDaily={date,duels:0,pending:null};
    return state.account.pvpDaily;
   }
-  function matchmakePvp(characterId,externalOpponent){
+  // The actual online duel is an explicitly shared, bounded score snapshot.
+  // Never publish bag, item IDs, card instances, talent ranks or account fields.
+  const PVP_SCORE_LIMIT=10000,PVP_SKILL_LIMIT=1000,PVP_STAT_LIMIT=2147483647;
+  const pvpBound=(value,min,max)=>Math.max(min,Math.min(max,Math.round(Number(value)||0)));
+  const pvpBranch=(classId,branch)=>typeof branch==="string"&&(classTable[classId]?.branches||[]).some(b=>(typeof b==="string"?b:b.id)===branch)?branch:null;
+  function canonicalPvpDeckScore(character){
+   const cards=[],seen=new Set();
+   for(const pile of [character.deck,character.hand,character.discard,character.exhaustPile]){
+    if(!Array.isArray(pile))continue;
+    for(const card of pile){if(cards.length>=30)break;if(!card||typeof card!=="object"||card.autoTemporary||card.sabotageSource)continue;const key=card.instanceId||card;if(seen.has(key))continue;seen.add(key);cards.push(card);}
+   }
+   if(!cards.length)cards.push(...Array.from({length:10},()=>({rarity:"common"})));
+   const rarity={common:1,uncommon:2,rare:4,epic:7,legendary:10,godlike:12,обычная:1,редкая:4,эпическая:7,легендарная:10,богоподобная:12};let score=cards.length*1.5,poison=false,bleed=false;
+   for(const card of cards){const effects=card.effects||card.upgradedEffects||{},tags=Array.isArray(card.tags)?card.tags.slice(0,12):[];score+=rarity[String(card.rarity||"common").toLowerCase()]||1;if(Number(effects.poison)>0||Number(effects.damagePerPoison)>0||tags.some(tag=>/poison|яд/i.test(String(tag)))||/poison|яд/i.test(String(card.name||"")))poison=true;if(Number(effects.bleed)>0||Number(effects.damagePerBleed)>0||tags.some(tag=>/bleed|кров/i.test(String(tag)))||/bleed|кров/i.test(String(card.name||"")))bleed=true;}
+   if(poison&&bleed)score+=18;
+   for(const item of (Array.isArray(character.gear)?character.gear.slice(0,9):[]).filter(Boolean)){score+=pvpBound(item.refine,0,Number(balance.equipment.refine_max)||20)*1.5;score+=pvpBound(item.itemLevel||item.item_level,0,120)*.08;score+=({Обычная:1,Редкая:2,Эпическая:4,Легендарная:6,Богоподобная:8}[item.rarity]||0);score+=pvpBound(item.stats?.attack,0,100000)*.025+pvpBound(item.stats?.defense,0,100000)*.015;}
+   return Math.min(PVP_SCORE_LIMIT,Math.max(0,Math.round(score*10)/10));
+  }
+  function createPvpGhostBuild(characterId){
+   const c=getChar(characterId),stats=getCombatStats(c),loadout=Array.isArray(c.skillLoadout)?c.skillLoadout.slice(0,4):[];
+   const skillScore=Math.min(PVP_SKILL_LIMIT,loadout.length*5+(balance.combos?.combos||[]).filter(combo=>combo.class===c.classId&&combo.chain.every(slot=>!!loadout[Number(String(slot).replace("slot",""))-1])).reduce((sum,combo)=>sum+combo.chain.length*8,0));
+   return {id:String(c.id),name:String(c.name||"Герой").trim().slice(0,24)||"Герой",classId:c.classId,level:pvpBound(c.level,1,100),bp:pvpBound(combatPower(c),0,PVP_STAT_LIMIT),maxStage:pvpBound(c.progress?.highestEver,0,250),stats:{attack:pvpBound(stats.attack,0,PVP_STAT_LIMIT),defense:pvpBound(stats.defense,0,PVP_STAT_LIMIT),maxHp:pvpBound(stats.maxHp,1,PVP_STAT_LIMIT),normalized:false},build:{version:1,visibility:"public",branch:pvpBranch(c.classId,c.branch),deckScore:canonicalPvpDeckScore(c),skillScore}};
+  }
+  function verifiedPvpSnapshot(source){
+   const b=source?.build,s=source?.stats;
+   const integer=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max,score=(value,max)=>typeof value==="number"&&Number.isFinite(value)&&value>=0&&value<=max;
+   if(!source||typeof source.id!=="string"||!source.id||source.id.length>120||!classTable[source.classId]||typeof source.name!=="string"||!source.name.trim()||source.name.length>24||!integer(source.level,1,100)||!integer(source.bp,0,PVP_STAT_LIMIT)||!integer(source.maxStage,0,250)||!s||!integer(s.maxHp,1,PVP_STAT_LIMIT)||!integer(s.attack,0,PVP_STAT_LIMIT)||!integer(s.defense,0,PVP_STAT_LIMIT)||!b||b.version!==1||b.visibility!=="public"||Object.keys(b).sort().join(",")!=="branch,deckScore,skillScore,version,visibility"||b.branch!==pvpBranch(source.classId,b.branch)||!score(b.deckScore,PVP_SCORE_LIMIT)||!score(b.skillScore,PVP_SKILL_LIMIT))throw new Error("Данные реального соперника не прошли проверку");
+   return {id:source.id,name:source.name,classId:source.classId,level:source.level,bp:source.bp,maxStage:source.maxStage,stats:{attack:s.attack,defense:s.defense,maxHp:s.maxHp,normalized:false},build:{version:1,visibility:"public",branch:b.branch,deckScore:b.deckScore,skillScore:b.skillScore}};
+  }
+  function pvpReceiptId(pending){return pending?.version===1?pending.id:pending?"legacy:"+String(pending.opponentId||"")+":"+String(pending.startedAt||0):null;}
+  function getPvpPending(){const daily=state.account.pvpDaily,pending=daily?.date===dayKey(now())?daily.pending:null;return pending?clone({...pending,receiptId:pvpReceiptId(pending)}):null;}
+  function discardPvpDuel(characterId,expectedId,author){
+   getChar(characterId);const daily=ensurePvpDaily(),pending=daily.pending;
+   if(typeof author!=="string"||!author||author==="local"||!pending||pvpReceiptId(pending)!==expectedId||pending.version===1&&pending.author!==author)throw new Error("Вызов уже устарел или принадлежит другому аккаунту");
+   daily.pending=null;return true;
+  }
+  function matchmakePvp(characterId,externalOpponent,author){
    if(!balance.pvp.enabled)throw new Error("Сражения с игроками отключены");
    const character=getChar(characterId),daily=ensurePvpDaily(),premium=state.account.premiumUntil>now();
    const limit=premium?balance.pvp.daily_duels.premium:balance.pvp.daily_duels.free;
    if(daily.duels>=limit)throw new Error("На сегодня лимит дуэлей исчерпан");
    const bp=combatPower(character),tier=tierForBp(bp),tierIndex=balance.bp.tiers.findIndex(item=>item.id===tier.id);
-   let opponent;
-   if(externalOpponent){
+   let opponent,ownSnapshot=null;
+   const modern=externalOpponent?.build?.version===1||author!==undefined;
+   if(modern){
+    if(typeof author!=="string"||!author||author==="local"||!externalOpponent?.online||externalOpponent.bot||externalOpponent.id===author||externalOpponent.id===character.id||!Number.isFinite(externalOpponent.expiresAt)||externalOpponent.expiresAt<=now())throw new Error("Данные реального соперника не прошли проверку");
+    ownSnapshot=verifiedPvpSnapshot(createPvpGhostBuild(characterId));
+    opponent=verifiedPvpSnapshot(externalOpponent);
+    if(Math.abs(opponent.bp-ownSnapshot.bp)>Math.max(1,ownSnapshot.bp*.15))throw new Error("Данные реального соперника не прошли проверку");
+    opponent={...opponent,online:true,bot:false,updatedAt:Number.isFinite(externalOpponent.updatedAt)?externalOpponent.updatedAt:null,expiresAt:externalOpponent.expiresAt};
+   }else if(externalOpponent){
     const stats=externalOpponent.stats||{},opponentBp=Number(externalOpponent.bp);
     if(!externalOpponent.online||externalOpponent.bot||!externalOpponent.id||externalOpponent.id===character.id||
       !balance.classes.classes[externalOpponent.classId]||!Number.isFinite(opponentBp)||
@@ -2516,11 +2559,16 @@
     };
    }
    if(daily.pending)throw new Error("Сначала заверши текущую дуэль");
-   daily.duels++;daily.pending={opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
+   daily.duels++;daily.pending=modern?{version:1,id:id(),author,characterId:character.id,opponentId:opponent.id,opponent:clone(opponent),ownSnapshot:clone(ownSnapshot),startedAt:now(),tier:tier.id}:{opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
    return{opponent,duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:!!opponent.bot};
   }
   function resolvePvpDuel(characterId,won){
    const character=getChar(characterId),daily=ensurePvpDaily();
+   // Legacy offline API retained; recorded online duels cannot award a caller-supplied result.
+   if(daily.pending?.version===1)throw new Error("Записанная дуэль требует проверки результата");
+   return settlePvpDuel(character,daily,won);
+  }
+  function settlePvpDuel(character,daily,won){
    if(!daily.pending)throw new Error("Сейчас нет активной дуэли");
    character.stats.pvp_duels=(character.stats.pvp_duels||0)+1;
    const reward=won?balance.pvp.win_points:balance.pvp.loss_points;
@@ -2529,10 +2577,23 @@
    const result={won:!!won,pointsAwarded:reward,totalPoints:state.account.pvpPoints,opponentId:daily.pending.opponentId};
    daily.pending=null;return result;
   }
-  function simulatePvpDuel(characterId){
+  function simulatePvpDuel(characterId,expectedId,author){
    const character=getChar(characterId),daily=ensurePvpDaily(),pending=daily.pending;
    if(!pending?.opponent)throw new Error("Данные о сопернике недоступны");
    const tier=(balance.bp.tiers||[]).find(x=>x.id===pending.tier)||balance.bp.tiers[0];
+   if(pending.version===1){
+    if(pending.id!==expectedId||pending.author!==author||pending.characterId!==character.id||author==="local")throw new Error("Вызов уже устарел или принадлежит другому персонажу");
+    const own=verifiedPvpSnapshot(pending.ownSnapshot),enemy=verifiedPvpSnapshot(pending.opponent);
+    if(own.id!==character.id||own.classId!==character.classId||enemy.id!==pending.opponentId||enemy.id===author||Math.abs(enemy.bp-own.bp)>Math.max(1,own.bp*.15))throw new Error("Данные записанной дуэли не прошли проверку");
+    const mitigation=defense=>1-Math.min(.75,defense/(defense+1000));
+    const damage=s=>Math.max(1,s.stats.attack*(1+s.build.skillScore/100)*(1+s.build.deckScore/100));
+    const toEnemy=Math.max(1,Math.ceil(enemy.stats.maxHp/(damage(own)*mitigation(enemy.stats.defense)))),toOwn=Math.max(1,Math.ceil(own.stats.maxHp/(damage(enemy)*mitigation(own.stats.defense))));
+    let tie=2166136261;for(const ch of pending.id)tie=Math.imul(tie^ch.charCodeAt(0),16777619)>>>0;
+    const won=toEnemy<toOwn||(toEnemy===toOwn&&(tie&1)===1);
+    const result=settlePvpDuel(character,daily,won);
+    return {...result,duelId:expectedId,rounds:Math.min(toEnemy,toOwn),opponent:enemy.name,normalized:false,tier:tier?.name||"Ранг",stats:clone(enemy.stats),skillScore:own.build.skillScore,opponentSkillScore:enemy.build.skillScore,deckScore:own.build.deckScore,opponentDeckScore:enemy.build.deckScore,verification:"local_recorded_snapshot"};
+   }
+   if(author!==undefined)throw new Error("Старый вызов без записанной сборки. Отмени его без награды.");
    const comboScore=(classId,loadout)=>{const selected=loadout||[];return selected.length*5+(balance.combos.combos||[]).filter(combo=>combo.class===classId&&combo.chain.every(slot=>!!selected[Number(String(slot).replace("slot",""))-1])).reduce((sum,combo)=>sum+combo.chain.length*8,0);};
    const deckScore=(deck,gear)=>{const cards=Array.isArray(deck)?deck:[],rarity={common:1,uncommon:2,rare:4,epic:7,legendary:10,godlike:12,обычная:1,редкая:4,эпическая:7,легендарная:10,богоподобная:12};let score=Math.min(30,cards.length)*1.5,hasPoison=false,hasBleed=false;for(const card of cards){const effects=card?.effects||card?.upgradedEffects||{},tags=Array.isArray(card?.tags)?card.tags:[];score+=rarity[String(card?.rarity||"common").toLowerCase()]||1;if(Number(effects.poison)>0||Number(effects.damagePerPoison)>0||tags.some(tag=>/poison|яд/i.test(String(tag)))||/poison|яд/i.test(String(card?.name||"")))hasPoison=true;if(Number(effects.bleed)>0||Number(effects.damagePerBleed)>0||tags.some(tag=>/bleed|кров/i.test(String(tag)))||/bleed|кров/i.test(String(card?.name||"")))hasBleed=true;}if(hasPoison&&hasBleed)score+=18;for(const item of (gear||[]).filter(Boolean)){score+=Math.max(0,Number(item.refine)||0)*1.5;score+=Math.min(120,Number(item.itemLevel||item.item_level)||0)*.08;score+=({Обычная:1,Редкая:2,Эпическая:4,Легендарная:6,Богоподобная:8}[item.rarity]||0);score+=(Number(item.stats?.attack)||0)*.025+(Number(item.stats?.defense)||0)*.015;}return Math.round(score*10)/10;};
    const own=comboScore(character.classId,character.skillLoadout),enemy=comboScore(pending.opponent.classId,pending.opponent.skillLoadout);
@@ -2898,7 +2959,7 @@
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
-   ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
+   ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};

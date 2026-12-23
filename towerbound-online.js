@@ -12,33 +12,20 @@ function activeCharacter(engine){return engine?.state?.characters?.find(c=>c.id=
 function className(engine,c){return engine?.balance?.classes?.classes?.[c?.classId]?.name||c?.classId||'Герой';}
 async function publishCurrent(){
  const ctx=context(),engine=window.TowerboundRework,c=activeCharacter(engine);
- if(!ctx||!engine||!c||publishing)return{skipped:true};
+ if(!ctx||!engine||!c||publishing||api()?.savesReady!==true)return{skipped:true};
  const bp=Math.round(engine.combatPower(c)),maxStage=clamp(c.progress?.highestEver,0,250);
- const stats=engine.getCombatStats(c),snapshot={
+ const snapshot={
   user_id:ctx.user.id,nickname:String(c.name||'Герой').trim().slice(0,24)||'Герой',
-  class:String(c.classId||'unknown').slice(0,40),level:clamp(c.level,1,100),
-  battle_power:clamp(bp,0,2147483647),max_stage:maxStage,
-  max_hp:clamp(stats.maxHp||engine.maxHp(c),1,2147483647),
-  attack:clamp(stats.attack,0,2147483647),defense:clamp(stats.defense,0,2147483647),
-  build:{
-   skillLoadout:Array.isArray(c.skillLoadout)?c.skillLoadout.slice(0,4):[],
-   talents:c.talents&&typeof c.talents==='object'?c.talents:{},
-   branch:c.branch||null,gear:Array.isArray(c.gear)?c.gear.slice(0,8):[],
-   updatedAt:new Date().toISOString()
-  },updated_at:new Date().toISOString(),
-  expires_at:new Date(Date.now()+7*86400000).toISOString()
+  class:String(c.classId||'unknown').slice(0,40),battle_power:clamp(bp,0,2147483647),max_stage:maxStage,
+  updated_at:new Date().toISOString()
  };
  const fingerprint=JSON.stringify({...snapshot,updated_at:undefined,expires_at:undefined});if(fingerprint===lastPublished)return{unchanged:true};
  publishing=true;
  try{
-  const [lb,ghost]=await Promise.all([
-   ctx.client.from('leaderboard').upsert({
-    user_id:snapshot.user_id,nickname:snapshot.nickname,class:snapshot.class,
-    battle_power:snapshot.battle_power,max_stage:snapshot.max_stage,updated_at:snapshot.updated_at
-   },{onConflict:'user_id'}),
-   ctx.client.from('pvp_ghosts').upsert(snapshot,{onConflict:'user_id'})
-  ]);
-  if(lb.error)throw lb.error;if(ghost.error)throw ghost.error;
+  // Leaderboard publishing must never implicitly publish a PvP build.
+  const lb=await ctx.client.from('leaderboard').upsert(snapshot,{onConflict:'user_id'});
+  if(lb.error)throw lb.error;
+  if(!seasonStillCurrent(ctx))return{skipped:true};
   lastPublished=fingerprint;return{published:true,battlePower:snapshot.battle_power};
  }finally{publishing=false;}
 }
@@ -90,30 +77,65 @@ async function claimSeasonRank(seasonId){
   return result;
  }finally{seasonClaimBusy=false;}
 }
+let ghostWriteBusy=false;
+function ghostContext(){const ctx=context();if(!ctx?.user?.id)throw new Error('Войди в аккаунт для асинхронных дуэлей');return ctx}
+function assertGhostContext(ctx){if(!seasonStillCurrent(ctx))throw new Error('Аккаунт изменился. Открой арену заново.')}
+async function publishGhost(myCharacter,engine){
+ if(ghostWriteBusy)throw new Error('Обновление снимка уже выполняется');
+ const ctx=ghostContext();if(api()?.savesReady!==true||engine!==window.TowerboundRework||activeCharacter(engine)!==myCharacter||myCharacter.run?.stage?.temporaryEncounterType||window.TowerboundReworkUI?.isTraining?.())throw new Error('Выбери персонажа вне тренировки');
+ const safe=engine.createPvpGhostBuild(myCharacter.id),at=Date.now(),expiry=at+7*86400000;
+ const snapshot={user_id:ctx.user.id,nickname:safe.name,class:safe.classId,level:safe.level,battle_power:safe.bp,max_stage:safe.maxStage,max_hp:safe.stats.maxHp,attack:safe.stats.attack,defense:safe.stats.defense,build:safe.build,updated_at:new Date(at).toISOString(),expires_at:new Date(expiry).toISOString()};
+ ghostWriteBusy=true;
+ try{
+  assertGhostContext(ctx);
+  const {error}=await ctx.client.from('pvp_ghosts').upsert(snapshot,{onConflict:'user_id'});
+  if(error)throw error;
+  assertGhostContext(ctx);
+  const check=await ctx.client.from('pvp_ghosts').select('user_id,expires_at,build_version:build->>version,build_visibility:build->>visibility').eq('user_id',ctx.user.id).limit(1);
+  if(check.error)throw check.error;
+  assertGhostContext(ctx);const row=check.data?.[0];
+  if(row?.user_id!==ctx.user.id||row.build_version!=='1'||row.build_visibility!=='public'||Date.parse(row.expires_at)!==expiry)throw new Error('Публикация снимка не подтверждена сервером');
+  return{published:true,expiresAt:expiry,name:safe.name,classId:safe.classId};
+ }finally{ghostWriteBusy=false;}
+}
+async function withdrawGhost(){
+ if(ghostWriteBusy)throw new Error('Обновление снимка уже выполняется');
+ const ctx=ghostContext(),at=new Date().toISOString();
+ ghostWriteBusy=true;
+ try{
+  // Existing owner RLS; replace raw legacy build if it is still active as well as hiding the row.
+  const {error}=await ctx.client.from('pvp_ghosts').update({build:{version:1,visibility:'hidden',branch:null,deckScore:0,skillScore:0},updated_at:at,expires_at:at}).eq('user_id',ctx.user.id);
+  if(error)throw error;
+  assertGhostContext(ctx);
+  const check=await ctx.client.from('pvp_ghosts').select('user_id').eq('user_id',ctx.user.id).gt('expires_at',at).limit(1);
+  if(check.error)throw check.error;
+  assertGhostContext(ctx);if(check.data?.length)throw new Error('Скрытие снимка не подтверждено');
+  return{withdrawn:true};
+ }finally{ghostWriteBusy=false;}
+}
 async function findGhost(myCharacter,engine){
- const ctx=context();if(!ctx)throw new Error('Для поиска реального соперника войди в аккаунт Towerbound');
- const bp=Math.round(engine.combatPower(myCharacter)),min=Math.max(0,bp*.85),max=bp*1.15;
+ const ctx=ghostContext();if(api()?.savesReady!==true||engine!==window.TowerboundRework||activeCharacter(engine)!==myCharacter||myCharacter.run?.stage?.temporaryEncounterType||window.TowerboundReworkUI?.isTraining?.())throw new Error("Сначала загрузи сохранение и выбери персонажа");
+ const bp=Math.round(engine.combatPower(myCharacter)),min=Math.max(0,Math.ceil(bp*.85)),max=Math.floor(bp*1.15);
+ // Project only canonical JSON keys, never fetch raw legacy build/gear/talent blobs.
  const {data,error}=await ctx.client.from('pvp_ghosts')
-  .select('user_id,nickname,class,level,battle_power,max_stage,max_hp,attack,defense,build,updated_at,expires_at')
+  .select('user_id,nickname,class,level,battle_power,max_stage,max_hp,attack,defense,build_version:build->>version,build_visibility:build->>visibility,branch_id:build->>branch,deck_score:build->deckScore,skill_score:build->skillScore,updated_at,expires_at')
+  .eq('build->>version','1').eq('build->>visibility','public')
   .neq('user_id',ctx.user.id).gte('battle_power',min).lte('battle_power',max)
   .gt('expires_at',new Date().toISOString()).order('updated_at',{ascending:false}).limit(100);
  if(error)throw error;
- // Exact ±15% range and self-exclusion are enforced by the Supabase query above.
- const candidates=data||[];
- if(!candidates.length)throw new Error('Пока нет реальных игроков в диапазоне ±15% боевой мощи. Попробуй позже.');
+ assertGhostContext(ctx);if(api()?.savesReady!==true||activeCharacter(engine)!==myCharacter)throw new Error('Персонаж изменился. Открой арену заново.');
+ const moment=Date.now(),bounded=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+ const candidates=(data||[]).filter(g=>g.user_id&&g.user_id!==ctx.user.id&&g.build_version==='1'&&g.build_visibility==='public'&&engine.balance.classes.classes[g.class]&&Date.parse(g.expires_at)>moment&&bounded(g.battle_power,min,max)&&bounded(g.max_hp,1,2147483647)&&bounded(g.attack,0,2147483647)&&bounded(g.defense,0,2147483647)&&bounded(g.deck_score,0,10000)&&bounded(g.skill_score,0,1000)&&typeof g.nickname==='string'&&g.nickname.length>0&&g.nickname.length<=24&&Number.isInteger(g.level)&&g.level>=1&&g.level<=100&&Number.isInteger(g.max_stage)&&g.max_stage>=0&&g.max_stage<=250&&(g.branch_id===null||engine.balance.classes.classes[g.class].branches?.some(b=>(typeof b==='string'?b:b.id)===g.branch_id)));
+ if(!candidates.length)throw new Error('Пока нет опубликованных сборок игроков в диапазоне ±15% боевой мощи.');
  const g=candidates[Math.floor(Math.random()*candidates.length)];
- const tier=(engine.balance.bp.tiers||[]).find(t=>g.battle_power>=t.min&&(t.max===null||g.battle_power<=t.max))||(engine.balance.bp.tiers||[])[0];
  return{
-  id:g.user_id,characterId:g.user_id,online:true,bot:false,name:g.nickname,classId:g.class,
-  level:g.level,bp:g.battle_power,maxStage:g.max_stage,tier:tier?.id||'rookie',
-  skillLoadout:Array.isArray(g.build?.skillLoadout)?g.build.skillLoadout:[],
-  talents:g.build?.talents||{},branch:g.build?.branch||null,
-  gear:Array.isArray(g.build?.gear)?g.build.gear:[],
+  id:g.user_id,online:true,bot:false,name:g.nickname,classId:g.class,level:g.level,bp:g.battle_power,maxStage:g.max_stage,
+  build:{version:1,visibility:'public',branch:g.branch_id,deckScore:g.deck_score,skillScore:g.skill_score},
   stats:{attack:g.attack,defense:g.defense,maxHp:g.max_hp,normalized:false},
-  updatedAt:g.updated_at,expiresAt:g.expires_at
+  updatedAt:Date.parse(g.updated_at),expiresAt:Date.parse(g.expires_at)
  };
 }
 if(api()?.client)api().client.auth.onAuthStateChange(()=>{lastPublished='';schedulePublish(1200);});
-window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
+window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy||ghostWriteBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,publishGhost,withdrawGhost,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
 schedulePublish(1800);
 })();
