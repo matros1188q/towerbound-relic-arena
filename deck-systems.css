@@ -31,3 +31,6 @@
    at short mobile visual viewports without changing navigation geometry. */
 html body>.card-reward-overlay{z-index:1000030!important}
 html body>.card-reward-overlay .card-reward-risk{min-height:44px;touch-action:manipulation}
+/* The dock may be promoted by another tab's layer rules; a true modal must
+   not leave the background navigation interactive at any viewport height. */
+html body:has(>.card-reward-overlay)>#tbGlobalBottomNav{display:none!important}
