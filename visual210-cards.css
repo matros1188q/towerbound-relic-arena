@@ -1,0 +1,82 @@
+/* Visual210 #41–50: battle hand and HUD only; no gameplay, dimensions or input changes. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card{
+ --v210-class-frame:none;--v210-rarity-frame:url('./assets/ui/visual210/cards/corner-common.svg');
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="assassin"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-assassin.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="bishop"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-bishop.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="dragonkin"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-dragonkin.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="destroyer"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-destroyer.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="elemental"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-elemental.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="duelist"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-duelist.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card[data-v210-card-class="shaman"]{--v210-class-frame:url("./assets/ui/visual210/cards/frame-shaman.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-common{--v210-rarity-frame:url("./assets/ui/visual210/cards/corner-common.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-rare{--v210-rarity-frame:url("./assets/ui/visual210/cards/corner-rare.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-epic{--v210-rarity-frame:url("./assets/ui/visual210/cards/corner-epic.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary{--v210-rarity-frame:url("./assets/ui/visual210/cards/corner-legendary.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-godlike{--v210-rarity-frame:url("./assets/ui/visual210/cards/corner-godlike.svg");}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card::before{
+ background:var(--v210-rarity-frame) center/100% 100% no-repeat,var(--v210-class-frame) center/100% 100% no-repeat,var(--card-frame) center/100% 100% no-repeat!important;
+ pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after{
+ content:""!important;position:absolute!important;inset:1px!important;width:auto!important;pointer-events:none!important;
+ border:0!important;
+ background:linear-gradient(117deg,transparent 15%,#ffe3a340 47%,transparent 85%)!important;
+ animation:tb210-gold-sheen 4.8s ease-in-out infinite!important;opacity:.7;z-index:6!important;
+}
+@keyframes tb210-gold-sheen{0%,58%,100%{transform:scaleX(.68);opacity:0}65%{opacity:.65}86%{transform:scaleX(1);opacity:.45}92%{opacity:0}}
+/* Real held drag overrides the old WAAPI deal translate (0 70px) only while held.
+   The resolver's independent inline transform remains untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.tb-card-dragging{
+ translate:0 -9px!important;z-index:1000!important;box-shadow:0 0 0 1px #ffda90,0 12px 20px #000d,0 0 14px #f5ca8550!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb .tb210-energy-crystals{
+ position:absolute!important;left:50%!important;bottom:11%!important;translate:-50% 0;display:flex!important;gap:3px!important;align-items:center!important;
+ pointer-events:none!important;z-index:3!important;line-height:1!important;
+}
+.tb210-energy-crystals>i{display:block!important;width:7px!important;height:10px!important;transform:rotate(12deg);clip-path:polygon(50% 0,100% 35%,77% 100%,23% 100%,0 35%);background:#263e4d;opacity:.64;}
+.tb210-energy-crystals>i.on{background:linear-gradient(110deg,#edfaff,#72d8ff 38%,#277ca8 70%,#d4f4ff);opacity:1;animation:tb210-crystal 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * -155ms);}
+@keyframes tb210-crystal{0%,100%{opacity:.78;transform:rotate(12deg) scale(.94)}50%{opacity:1;transform:rotate(12deg) scale(1.1)}}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] :is(.new-hp-bar,.new-enemy-hp-bar,.tb-arena-hp){
+ border-color:#926b44!important;box-shadow:0 0 0 1px #120b08,inset 0 2px 4px #0009!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] :is(.new-hp-bar,.new-enemy-hp-bar)>div,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-arena-hp>i{
+ background:linear-gradient(180deg,#ff9d78 0%,#c04232 29%,#9f171b 68%,#6d1219 100%)!important;box-shadow:inset 0 1px #ffd4ae6b,0 0 5px #e0443d75!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb210-card-block{
+ display:inline-flex!important;gap:3px;align-items:center;justify-content:center;position:static;vertical-align:middle;margin-left:3px;pointer-events:none;
+ padding:2px 5px;border:1px solid #79bde0;border-radius:3px;background:linear-gradient(180deg,#203e5d,#10212f);
+ color:#d3f4ff;font:700 11px/1.1 Georgia,serif;white-space:nowrap;box-shadow:0 0 6px #80dbff33;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status{
+ --v210-status:#cfb685;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status[data-combat-status="poison"]{--v210-status:#a8e975}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status[data-combat-status="bleed"]{--v210-status:#ff8b91}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status[data-combat-status="burn"]{--v210-status:#ffaf59}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status:is([data-combat-status="shield"],[data-combat-status="reflectTurns"]){--v210-status:#91ddff}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status{border-color:var(--v210-status)!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status :is(.new-enemy-status-icon,.tb-combat-status-symbol){animation:tb210-status-breathe 3s ease-in-out infinite;filter:drop-shadow(0 0 2px var(--v210-status));}
+@keyframes tb210-status-breathe{0%,100%{opacity:.82;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+/* Visual receipts are detached decorative DOM, never controls; capped and transient. */
+.tb210-card-fx-layer{position:fixed;inset:0;z-index:2147483590;pointer-events:none!important;overflow:hidden;}
+.tb210-card-fx-layer *{pointer-events:none!important;}
+.tb210-card-fx{position:absolute;left:0;top:0;will-change:transform,opacity;animation-fill-mode:both;}
+.tb210-card-trail{width:12px;height:12px;border-radius:50%;background:var(--tone);box-shadow:0 0 12px var(--tone),0 0 3px #fff;animation:tb210-trail .42s ease-out both;animation-delay:calc(var(--i)*35ms);}
+@keyframes tb210-trail{0%{opacity:0;transform:translate3d(var(--x),var(--y),0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate3d(var(--to-x),var(--to-y),0) scale(.65)}}
+.tb210-card-discard,.tb210-card-exhaust{border:1px solid #bc9d67;background:linear-gradient(145deg,#453025,#16101b);border-radius:4px;width:28px;height:40px;animation:tb210-discard .45s ease-in both;box-shadow:0 0 9px #a18a5a77;}
+.tb210-card-discard::before,.tb210-card-exhaust::before{content:"✦";position:absolute;inset:5px;display:grid;place-items:center;border:1px solid #d8b87870;color:#e1c18b;}
+.tb210-card-exhaust{border-color:#bf6876;background:linear-gradient(180deg,#cc7554,#482033);box-shadow:0 0 13px #e57557;animation:tb210-exhaust .52s ease-out both;}
+@keyframes tb210-discard{0%{opacity:1;transform:translate3d(var(--x),var(--y),0) rotate(-9deg)}100%{opacity:0;transform:translate3d(var(--to-x),var(--to-y),0) rotate(20deg) scale(.28)}}
+@keyframes tb210-exhaust{0%{opacity:1;transform:translate3d(var(--x),var(--y),0) scale(1)}50%{opacity:.9;transform:translate3d(var(--x),calc(var(--y) - 16px),0) scale(.83) rotate(-8deg)}100%{opacity:0;transform:translate3d(var(--x),calc(var(--y) - 35px),0) scale(.15) rotate(25deg)}}
+.tb210-turn-seal{width:55px;height:55px;display:grid;place-items:center;border-radius:50%;font:700 30px/1 Georgia,serif;color:#ffe3a5;border:2px double #ffbb67;box-shadow:0 0 18px #e66b32,inset 0 0 12px #f19536;animation:tb210-seal .64s ease-out both;}
+@keyframes tb210-seal{0%{opacity:1;transform:translate3d(var(--x),var(--y),0) scale(.55) rotate(-20deg)}65%{opacity:.7;transform:translate3d(var(--x),var(--y),0) scale(1.2) rotate(25deg)}100%{opacity:0;transform:translate3d(var(--x),var(--y),0) scale(1.45) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after,
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb210-energy-crystals>i,
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status :is(.new-enemy-status-icon,.tb-combat-status-symbol){animation:none!important;}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.tb-card-dragging{translate:0 0!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after{opacity:.16!important;}
+ .tb210-card-fx-layer{display:none!important}
+}

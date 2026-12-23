@@ -1,0 +1,229 @@
+/* TowerBound #210 · 1–10 Foundation: Obsidian / Crown / Crimson.
+   The companion module annotates an explicit allowlist of actual non-combat
+   panels. The six bottom controls and upper hero tabs are never targeted.
+   Original vectors are tiny, local, static, and independent of game data. */
+html.v210-foundation {
+ --v210-ink:#f4e8d2;
+ --v210-sub:#d9c6ab;
+ --v210-gilt:#e5bc83;
+ --v210-bronze:#a87545;
+ --v210-frame:url("./assets/ui/visual210/foundation/frame-gothic.svg");
+ --v210-engraving:url("./assets/ui/visual210/foundation/button-engraving.svg");
+ --v210-type-title:Georgia,"Times New Roman",serif;
+ --v210-type-copy:Georgia,"Times New Roman",serif;
+ --v210-depth:inset 0 0 0 1px #d6ad723d,inset 0 2px 1px #e8b87b29,inset 0 -3px 4px #090508b0,0 5px 12px #0008;
+}
+/* #2: four actual reliefs, each semantically assigned to a panel purpose. */
+html.v210-foundation [data-v210-material="obsidian"] {
+ --v210-relief:url("./assets/ui/visual210/foundation/material-obsidian.svg");
+ --v210-color:linear-gradient(148deg,#1710197d,#09070bcf 72%);
+ --v210-rim:#76515e;
+ --v210-light-tint:#a17b9c24;
+}
+html.v210-foundation [data-v210-material="bronze"] {
+ --v210-relief:url("./assets/ui/visual210/foundation/material-bronze.svg");
+ --v210-color:linear-gradient(135deg,#3a2418a0,#140c10b8 55%,#09070ac4 100%);
+ --v210-rim:#b17d4a;
+ --v210-light-tint:#dfb16d33;
+}
+html.v210-foundation [data-v210-material="leather"] {
+ --v210-relief:url("./assets/ui/visual210/foundation/material-leather.svg");
+ --v210-color:linear-gradient(150deg,#422a207d,#160e0e9c 62%,#0c090cbe 100%);
+ --v210-rim:#a2784f;
+ --v210-light-tint:#d19a6328;
+}
+html.v210-foundation [data-v210-material="stone"] {
+ --v210-relief:url("./assets/ui/visual210/foundation/material-stone.svg");
+ --v210-color:linear-gradient(135deg,#28242e7a,#101016b8 72%,#0b090dc4);
+ --v210-rim:#88717b;
+ --v210-light-tint:#b3a0c424;
+}
+/* #1 + #5: one original sculpted, 9-sliced bronze frame, corner tracery,
+   thin raised lip, recessed shadow and restrained top-left reflection.
+   Existing border widths and padding remain intact. */
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-material],
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-material],
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-material],
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-material] {
+ border-style:solid!important;
+ border-color:transparent!important;
+ border-radius:3px!important;
+ border-image-source:var(--v210-frame)!important;
+ border-image-slice:24!important;
+ border-image-width:10px!important;
+ border-image-repeat:stretch!important;
+ box-shadow:var(--v210-depth)!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-material]:not([data-v210-art-preserve]),
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-material]:not([data-v210-art-preserve]),
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-material]:not([data-v210-art-preserve]),
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-material]:not([data-v210-art-preserve]) {
+ background:
+ radial-gradient(ellipse at 12% 0%,var(--v210-light-tint) 0%,transparent 58%),
+ var(--v210-color),
+ var(--v210-relief) 0 0/128px 128px repeat!important;
+ background-clip:padding-box!important;
+ color:var(--v210-ink)!important;
+}
+/* #3 + #6 + #7: branded serif scale, chapter-specific divider reliefs,
+   sixteen original matching pewter/gold icon medallions. Existing words
+   remain real accessible text and no icon-only input is invented. */
+html.v210-foundation [data-v210-divider="blade"]{--v210-divider:url("./assets/ui/visual210/foundation/divider-blade.svg");}
+html.v210-foundation [data-v210-divider="book"]{--v210-divider:url("./assets/ui/visual210/foundation/divider-book.svg");}
+html.v210-foundation [data-v210-divider="crown"]{--v210-divider:url("./assets/ui/visual210/foundation/divider-crown.svg");}
+html.v210-foundation [data-v210-divider="sigil"]{--v210-divider:url("./assets/ui/visual210/foundation/divider-sigil.svg");}
+html.v210-foundation [data-v210-icon="sword"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-sword.svg");}
+html.v210-foundation [data-v210-icon="shield"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-shield.svg");}
+html.v210-foundation [data-v210-icon="book"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-book.svg");}
+html.v210-foundation [data-v210-icon="anvil"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-anvil.svg");}
+html.v210-foundation [data-v210-icon="gem"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-gem.svg");}
+html.v210-foundation [data-v210-icon="flask"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-flask.svg");}
+html.v210-foundation [data-v210-icon="chest"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-chest.svg");}
+html.v210-foundation [data-v210-icon="crown"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-crown.svg");}
+html.v210-foundation [data-v210-icon="friends"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-friends.svg");}
+html.v210-foundation [data-v210-icon="guild"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-guild.svg");}
+html.v210-foundation [data-v210-icon="tower"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-tower.svg");}
+html.v210-foundation [data-v210-icon="seal"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-seal.svg");}
+html.v210-foundation [data-v210-icon="gear"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-gear.svg");}
+html.v210-foundation [data-v210-icon="ghost"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-ghost.svg");}
+html.v210-foundation [data-v210-icon="star"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-star.svg");}
+html.v210-foundation [data-v210-icon="lock"]{--v210-icon:url("./assets/ui/visual210/foundation/icon-lock.svg");}
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-title],
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-title],
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-title],
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-title] {
+ font-family:var(--v210-type-title)!important;
+ font-weight:700!important;
+ font-size:clamp(17px,4.35vw,23px)!important;
+ line-height:1.24!important;
+ letter-spacing:.025em!important;
+ color:var(--v210-gilt)!important;
+ text-shadow:0 1px 0 #48241d,0 2px 3px #000b!important;
+ overflow-wrap:normal!important;word-break:normal!important;
+ min-width:0!important;max-width:100%!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-title]::before,
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-title]::before,
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-title]::before,
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-title]::before {
+ content:""!important;display:inline-block!important;position:static!important;
+ width:1.12em!important;height:1.12em!important;margin:0 .35em -.11em 0!important;
+ background:var(--v210-icon) center/contain no-repeat!important;
+ border:0!important;box-shadow:none!important;border-radius:0!important;
+ pointer-events:none!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-title]::after,
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-title]::after,
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-title]::after,
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-title]::after {
+ content:""!important;display:block!important;position:static!important;
+ height:10px!important;width:min(180px,100%)!important;margin:1px 0 0!important;
+ background:var(--v210-divider) center left/100% 100% no-repeat!important;
+ border:0!important;box-shadow:none!important;
+ opacity:.82!important;pointer-events:none!important;
+}
+/* #4: incised edging lies in the painted background, not an overlapping
+   element. Same hit targets, padding and disabled semantics. */
+html.v210-foundation [data-v210-engraved="primary"]{
+ --v210-btn-bg:linear-gradient(180deg,#ac492b,#74221a 43%,#340e13 100%);
+ --v210-btn-rim:#d1a066;
+}
+html.v210-foundation [data-v210-engraved="secondary"]{
+ --v210-btn-bg:linear-gradient(180deg,#453126,#211519 48%,#100b10 100%);
+ --v210-btn-rim:#9a774f;
+}
+/* Match the real final-profile action rule (which includes profile-content,
+   its button-group class and :not(:disabled)). The explicit image longhand
+   wins that legacy shorthand; only positively annotated buttons are eligible. */
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #socPanel#socPanel[data-tab] .soc-window button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal button[data-v210-engraved]:not(:disabled){
+ background-image:var(--v210-engraving),var(--v210-btn-bg)!important;
+ background-position:center,center!important;
+ background-size:100% 100%,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
+ border-color:var(--v210-btn-rim)!important;
+ box-shadow:inset 0 1px 0 #f2c58968,inset 0 -2px 3px #0007,0 3px 6px #0007!important;
+ color:#ffebcc!important;
+ text-shadow:0 1px 2px #000!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] button[data-v210-engraved]:disabled,
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content button[data-v210-engraved]:disabled,
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay button[data-v210-engraved]:disabled,
+html.v210-foundation body #socPanel#socPanel[data-tab] .soc-window button[data-v210-engraved]:disabled,
+html.v210-foundation body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal button[data-v210-engraved]:disabled{
+ background-image:var(--v210-engraving),linear-gradient(#332b2b,#1b171a)!important;
+ background-position:center,center!important;
+ background-size:100% 100%,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
+ color:#c7b9ac!important;border-color:#786259!important;
+ opacity:.68!important;box-shadow:inset 0 1px 0 #cbbba126!important;
+}
+html.v210-foundation body button[data-v210-engraved]:focus-visible{
+ outline:2px solid #ffe1a4!important;outline-offset:2px!important;
+}
+/* #10: only genuine, noninteractive empty states. The original empty text
+   remains, no synthetic content and no hidden controls. Reduce blank box
+   height and use an engraved tower seal instead of arbitrary rectangles. */
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-empty],
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-empty],
+html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-empty],
+html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-empty] {
+ min-height:0!important;height:auto!important;
+ padding:9px 10px 9px 48px!important;margin-block:6px!important;
+ background:
+ url("./assets/ui/visual210/foundation/empty-seal.svg") 8px center/32px 32px no-repeat,
+ linear-gradient(100deg,#39261c7a,#170e137d 65%,#0b090c55)!important;
+ border:1px dashed #9b774f77!important;border-image:none!important;border-radius:4px!important;
+ color:var(--v210-sub)!important;font:400 13px/1.42 var(--v210-type-copy)!important;
+ text-align:left!important;overflow-wrap:break-word!important;
+ box-shadow:none!important;
+}
+/* #8 + #9: one subdued animated lighting wash and one short dark mist veil.
+   The dock area is explicitly outside these overlays. They are pointer-inert
+   even if layered above a scrolling screen. Animation is opacity/transform
+   only; no filter, layout, canvas or per-frame JS. */
+html.v210-foundation body :is([data-v210-light],[data-v210-veiling]) {
+ position:fixed!important;inset:0 0 calc(clamp(110px,33.333vw,253px) + env(safe-area-inset-bottom,0px)) 0!important;
+ width:auto!important;height:auto!important;min-height:0!important;
+ pointer-events:none!important;user-select:none!important;touch-action:none!important;
+ border:0!important;margin:0!important;padding:0!important;
+ box-shadow:none!important;overflow:hidden!important;
+ z-index:2147483602!important;
+}
+html.v210-foundation body [data-v210-light] {
+ background:
+ radial-gradient(ellipse at 10% 8%,#f2ad5c55,transparent 37%),
+ radial-gradient(ellipse at 90% 35%,#a92e3d43,transparent 44%)!important;
+ opacity:.07;animation:v210-ambient 10s ease-in-out infinite alternate!important;
+ transform:translate3d(0,0,0);will-change:opacity,transform;
+}
+html.v210-foundation body [data-v210-veiling] {
+ background:
+ radial-gradient(ellipse at 5% 20%,#0d0b12ed,transparent 65%),
+ radial-gradient(ellipse at 100% 80%,#0a0710ef,transparent 67%),
+ linear-gradient(97deg,#120b16ad,#09070d6b,#180c17bc)!important;
+ z-index:2147483603!important;
+ animation:v210-mist 460ms cubic-bezier(.26,.66,.31,1) both!important;
+ will-change:opacity,transform;
+}
+@keyframes v210-ambient {
+ from{opacity:.035;transform:scale(.98) translate3d(-.5%,0,0)}
+ to{opacity:.11;transform:scale(.98) translate3d(.5%,.5%,0)}
+}
+@keyframes v210-mist {
+ 0%{opacity:0;transform:scale(.98) translate3d(-.8%,0,0)}
+ 28%{opacity:.44;transform:scale(.99) translate3d(-.25%,0,0)}
+ 100%{opacity:0;transform:scale(.98) translate3d(.8%,0,0)}
+}
+@media(max-width:390px){
+ html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-v210-title],
+ html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay [data-v210-title],
+ html.v210-foundation body #socPanel[data-tab] .soc-window [data-v210-title],
+ html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-title]{font-size:17px!important;letter-spacing:.015em!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ html.v210-foundation body :is([data-v210-light],[data-v210-veiling]){display:none!important;animation:none!important;transform:none!important;}
+}
