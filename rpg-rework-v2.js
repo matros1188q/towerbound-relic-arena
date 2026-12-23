@@ -1277,6 +1277,11 @@
      return clone(presets.splice(index,1)[0]);
     }
     reconcileDiscoveryBook();
+    function nativeJewelryStats(slot,rarity){
+     const large=({"Обычная":.025,"Редкая":.035,"Эпическая":.05,"Легендарная":.07,"Богоподобная":.09})[rarity]||.025;
+     if(slot==="ring")return{critDamage:large,damageBonus:({"Обычная":.02,"Редкая":.03,"Эпическая":.045,"Легендарная":.06,"Богоподобная":.08})[rarity]||.02};
+     return{crit:({"Обычная":.01,"Редкая":.015,"Эпическая":.02,"Легендарная":.025,"Богоподобная":.035})[rarity]||.01,healthPercent:large};
+    }
     function createDrop(character,rarity,options){
     options=options||{};const target=options.target||pickDropTarget(character),itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1),slots=missingEquipmentSlots(character,rarity);
     const slot=options.slot&&slots.includes(equipmentSlotKey(options.slot))?equipmentSlotKey(options.slot):slots[Math.floor(random()*slots.length)];if(!slot)return null;
@@ -1288,8 +1293,7 @@
     const armorWeights={chest:{hp:1.55,def:1.35},head:{hp:1,def:1},hands:{hp:.8,def:.85},boots:{hp:1.05,def:1},belt:{hp:1.2,def:.9},offhand:{hp:.72,def:.78}},armor=armorWeights[slot],stats={};
     if(slot==="weapon"||(slot==="offhand"&&offhandType==="weapon"))stats[magic?"spellPower":"attack"]=Math.max(1,Math.round((magic?magicWeapon:physicalWeapon)*(slot==="offhand"?.48:1)));
     else if(armor){stats.health=Math.max(1,Math.round((12+itemLevel*.75)*rarityScale*armor.hp));stats.defense=Math.max(1,Math.round((2+itemLevel*.12)*rarityScale*armor.def));}
-    else if(slot==="ring"){stats.critDamage={"Обычная":.025,"Редкая":.035,"Эпическая":.05,"Легендарная":.07,"Богоподобная":.09}[rarity]||.025;stats.damageBonus={"Обычная":.02,"Редкая":.03,"Эпическая":.045,"Легендарная":.06,"Богоподобная":.08}[rarity]||.02;}
-    else if(slot==="amulet"){stats.crit={"Обычная":.01,"Редкая":.015,"Эпическая":.02,"Легендарная":.025,"Богоподобная":.035}[rarity]||.01;stats.healthPercent={"Обычная":.025,"Редкая":.035,"Эпическая":.05,"Легендарная":.07,"Богоподобная":.09}[rarity]||.025;}
+    else if(slot==="ring"||slot==="amulet")Object.assign(stats,nativeJewelryStats(slot,rarity));
     const setId=target.classId+".set."+rarityKey(rarity);
     const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+className+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,equipmentSet:true,equipmentVersion:3,twoHanded,offhandType,itemLevel,slot,
      weaponType:slot==="weapon"?(options.weaponType||(magic?"staff":"sword")):undefined,armorType:["chest","head","hands","boots"].includes(slot)?(options.armorType||(["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy")):undefined,
@@ -1913,11 +1917,59 @@
    syncCheckpointSnapshot(character);
    return{success,destroyed,refine:item.refine};
   }
+  function reforgeOptions(characterId,itemId){
+   const c=getChar(characterId);assertUniqueItemLayout(c);
+   if(c.run?.stage||c.run?.id==="training")throw new Error("Перековка доступна только вне боя");
+   const item=[...(c.gear||[]),...(c.bag||[])].find(x=>x?.id===itemId);
+   if(!item||item.type!=="equipment"||item.legacyEquipment||item.uniqueId||item.uniqueEffects||item.effects||item.equipmentVersion!==3||itemQuantity(item)!==1||(item.classId||item.class_id)!==c.classId||[item.classId,item.class_id].some(key=>key&&key!==c.classId))throw new Error("Предмет не подходит для перековки");
+   if(Object.prototype.hasOwnProperty.call(item,"reforge"))throw new Error("Предмет уже перекован");
+   const slot=equipmentSlotKey(item.slot),rarity=item.rarity;
+   if(!["ring","amulet"].includes(slot))throw new Error("Перековка пока доступна для колец и ожерелий");
+   if(!["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"].includes(rarity)||!Number.isInteger(item.itemLevel)||item.itemLevel<balance.item_level.min||item.itemLevel>balance.item_level.max)throw new Error("Некорректная экипировка");
+   const native=nativeJewelryStats(slot,rarity),stats=item.stats;
+   if(!stats||Object.keys(stats).length!==2||Object.entries(native).some(([k,v])=>!Object.prototype.hasOwnProperty.call(stats,k)||stats[k]!==v))throw new Error("Особые параметры предмета нельзя перековать");
+   const other=nativeJewelryStats(slot==="ring"?"amulet":"ring",rarity),cost=Math.max(balance.materials.stone_crafting.materials_per_level_1,2*balance.materials.salvage[rarity]);
+   if(!Number.isSafeInteger(cost)||cost<1)throw new Error("Стоимость перековки не настроена");
+   const rows=slot==="ring"?[{from:"critDamage",to:"healthPercent",value:other.healthPercent},{from:"damageBonus",to:"crit",value:other.crit}]:[{from:"healthPercent",to:"critDamage",value:other.critDamage},{from:"crit",to:"damageBonus",value:native.crit}];
+   const available=(c.bag||[]).filter(x=>x?.type==="craft_material"&&x.locked!==true&&!!x.id&&itemQuantity(x)).reduce((n,x)=>n+itemQuantity(x),0);
+   return{item,c,slot,cost,available,rows};
+  }
+  function getReforgeOptions(characterId,itemId){
+   try{const p=reforgeOptions(characterId,itemId);return{ok:true,cost:p.cost,available:p.available,options:p.rows.map(row=>({...row,oldValue:p.item.stats[row.from]}))};}
+   catch(error){return{ok:false,error:error.message,options:[]};}
+  }
+  function planReforge(characterId,request){
+   if(!request||Object.keys(request).some(k=>!["kind","itemId","from","to","expected"].includes(k))||request.kind!=="reforge")throw new Error("Неверное действие перековки");
+   const p=reforgeOptions(characterId,request.itemId),option=p.rows.find(x=>x.from===request.from&&x.to===request.to);
+   if(!option)throw new Error("Недоступная замена параметра");
+   if(p.available<p.cost)throw new Error("Недостаточно ядер монстра: нужно "+p.cost);
+   let left=p.cost;const inputs=[];
+   for(const stack of p.c.bag){if(stack?.type!=="craft_material"||stack.locked===true||!stack.id||!itemQuantity(stack))continue;const count=Math.min(left,itemQuantity(stack));inputs.push({stack,count});left-=count;if(!left)break;}
+   if(left)throw new Error("Недостаточно ядер монстра");
+   const index=p.c.gear.indexOf(p.item),equipped=index>=0,stats=clone(p.item.stats);delete stats[option.from];stats[option.to]=option.value;
+   // This opaque local comparison token is kept in UI memory, never emitted as a DOM attribute or journal.
+   const current=clone(p.c),before=getCombatStats(current),hp=p.c.run?.playerHp??null;
+   const expected=JSON.stringify([characterId,p.c.classId,p.c.branch,p.c.run?.id||null,p.c.run?.stage||null,equipped?index:"bag",p.item,option,p.cost,inputs.map(x=>[x.stack,x.count]),before,hp]);
+   let nextHp=hp;if(equipped&&hp>0){current.gear[index].stats=clone(stats);nextHp=Math.min(hp,maxHp(current));}
+   return{...p,option,stats,expected,inputs,equipped,nextHp};
+  }
+  function applyReforge(characterId,request){
+   const p=planReforge(characterId,request);
+   if(typeof request.expected!=="string"||p.expected!==request.expected)throw new Error("Условия перековки изменились. Открой предпросмотр заново.");
+   const beforeStats=clone(p.item.stats),afterStats=clone(p.stats);
+   // All inputs and item location were validated before the first write.
+   for(const {stack,count} of p.inputs)consumeBagQuantity(p.c,stack,count);
+   p.item.stats=afterStats;p.item.reforge={version:1,from:p.option.from,to:p.option.to};
+   if(p.equipped&&p.c.run?.playerHp>0)p.c.run.playerHp=p.nextHp;
+   syncCheckpointSnapshot(p.c);
+   return{itemId:p.item.id,beforeStats,afterStats:clone(afterStats),expected:p.expected,cost:p.cost,equipped:p.equipped};
+  }
   // Simulate the original operations on a detached engine. Never mutate the live
   // character, use the daily RNG, write storage or invoke live save/reward hooks.
   function previewEquipmentOperation(characterId,request={}){
    const time=now(),source=clone(state),make=(draw)=>{
     const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time,recordRefinementHistory:false});
+    if(request.kind==="reforge"){const original=source.characters.find(c=>c.id===characterId),copy=detached.state.characters.find(c=>c.id===characterId);if(original&&copy){copy.bag=clone(original.bag||[]);copy.gear=clone(original.gear||[]);}}
     if(loadoutCardRules)detached.configureLoadoutCardRules(loadoutCardRules.catalog,loadoutCardRules.starterDecks);
     if(typeof window!=="undefined")window.TowerboundProgression?.decoratePracticeEngine?.(detached);
     return detached;
@@ -1933,7 +1985,7 @@
     const first=make(0),c=hero(first);if(!c)throw new Error("Персонаж не найден");
     before=snapshot(first);
     const originalBag=clone(c.bag||[]),originalGear=clone(c.gear||[]);
-    const consumed=e=>originalBag.filter(item=>["refine_stone","safe_refine","refine_guard","chisel","enhancement_stone"].includes(item.type)).map(item=>{
+    const consumed=e=>originalBag.filter(item=>["refine_stone","safe_refine","refine_guard","chisel","enhancement_stone",...(request.kind==="reforge"?["craft_material"]:[])].includes(item.type)).map(item=>{
      const remaining=hero(e).bag.find(entry=>entry.id===item.id),quantity=Math.max(0,(Number(item.quantity)||1)-(remaining?(Number(remaining.quantity)||1):0));
      return{id:item.id,type:item.type,quantity};
     }).filter(item=>item.quantity>0);
@@ -1947,6 +1999,7 @@
       case "socket":result=e.addSocket(characterId,request.itemId);break;
       case "gem":result=e.insertGem(characterId,request.itemId,request.stoneId);break;
       case "extract":result=e.extractGem(characterId,request.itemId,request.gemIndex);break;
+      case "reforge":{const expected=planReforge(characterId,request).expected;result=e.applyReforge(characterId,{...request,expected});break;}
       default:throw new Error("Неизвестное действие экипировки");
      }
      return{after:snapshot(e),costs:consumed(e),result,displacedItems:originalGear.filter(item=>item&&!hero(e).gear.some(x=>x?.id===item.id)&&hero(e).bag.some(x=>x.id===item.id)).map(item=>({id:item.id,name:item.name||null,slot:item.slot}))};
@@ -2480,7 +2533,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
