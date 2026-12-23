@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1633';
+const CACHE = 'towerbound-v1634';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -207,24 +207,7 @@ const SHELL = [
   './assets/cards/placeholder/shaman-defense.svg',
   './assets/cards/placeholder/shaman-power.svg',
   './assets/cards/placeholder/shaman-skill.svg',
-  './assets/Fon/image_25.jpeg',
-  './assets/Fon/image_26.jpeg',
-  './assets/Fon/image_27.jpeg',
-  './assets/Fon/image_28.jpeg',
-  './assets/Fon/image_29.jpeg',
-  './assets/Fon/image_30.jpeg',
-  './assets/Fon/image_31.jpeg',
-  './assets/Fon/image_32.jpeg',
-  './assets/Fon/image_33.jpeg',
-  './assets/Fon/image_34.jpeg',
-  './assets/Fon/image_35.jpeg',
-  './assets/Fon/image_36.jpeg',
-  './assets/Fon/image_37.jpeg',
-  './assets/Fon/image_38.jpeg',
-  './assets/Fon/image_39.jpeg',
-  './assets/Fon/image_40.jpeg',
-  './assets/Fon/image_42.jpeg',
-  './assets/Fon/image_43.jpeg',
+  './assets/arenas/vault-01.webp',
   './assets/MAPA.jpg',
   './assets/Chest.jpg',
   './assets/Mod1.jfif',
@@ -293,7 +276,7 @@ const SHELL = [
   './rpg-rework-v2.js?v=99',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
-  './styles.css?v=1170',
+  './styles.css?v=1171',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
   './premium-dark-fantasy.css?v=11',
   './towerbound-ui-fixes.css?v=8',
@@ -562,7 +545,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1519',
+  './rpg-rework-ui.js?v=1520',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

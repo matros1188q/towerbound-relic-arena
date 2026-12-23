@@ -80,7 +80,7 @@ assert.match(ui,/const defeatedByArea=unrecordedDefeatedEnemies\(c\);if\(defeate
 assert.match(ui,/function rebuildTreeCache\(character\)/,'talent tree effects have a precomputed cache');
 assert.match(ui,/const treeCache=rebuildTreeCache\(c\)/,'card resolution rebuilds the talent cache once before using it');
 assert.ok(ui.includes('description:"Урон 9 · Огонь"')&&ui.includes('description:"Урон 8 · Лёд · Слабость 2"'),'Dragonkin fire and ice labels are localized');
-assert.ok(ui.includes('assets/Fon/image_25.jpeg')&&!ui.includes('assets/Fon/image 25.jpeg'),'arena background paths use underscore filenames');
+assert.ok(ui.includes("assets/arenas/vault-01.webp")&&!ui.includes("assets/Fon/"),"new combat backgrounds replace the retired set");
 
 
 const expeditionFinish=ui.slice(ui.indexOf('function finishCurrentEnemy(){'),ui.indexOf('function reconcileBattleCompletion(){'));

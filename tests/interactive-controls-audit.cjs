@@ -45,7 +45,7 @@ assert.ok(ui.includes('[data-relic-buy],[data-stash-deposit],[data-stash-withdra
 assert.ok(ui.includes('[data-run-modifier],[data-eg-launch]')&&ui.includes('engine.setRunModifier(c.id,t.dataset.runModifier)')&&ui.includes('endgame.open(t.dataset.egLaunch||"tower")'), 'run modifier choices and infinite tower launch are wired');
 assert.ok(ui.includes('[data-shaman-free-mode]')&&ui.includes('battle.shamanFreeMode=!battle.shamanFreeMode')&&ui.includes('Number(c.totem)<3'), 'Shaman free-card toggle is restricted to the player turn with three totems');
 assert.ok(ui.includes('case "open-season-modifiers":showSeasonModifiersOverlay();break;')&&ui.includes('function showSeasonModifiersOverlay(){'), 'season modifier control opens the active and available modifier details');
-assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('./assets/Fon/image_25.jpeg'),'arena backgrounds resolve from the current chapter map');
+assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('assets/arenas/vault-01.webp'),'arena backgrounds resolve from the current chapter map');
 assert.ok(ui.includes('if(nextIndex<0){runEnemyTurnQueue(queue,queue.length,token);return;}'),'the final living mob completes round-end effects before player input returns');
 const social=fs.readFileSync(path.join(root,'social-endgame.js'),'utf8');
 assert.ok(social.includes("e.target.closest('#socPanel [data-soc],#socPanel [data-tab],#socPanel [data-eg]')"),"social click delegation is scoped to the social panel");

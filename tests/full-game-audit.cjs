@@ -156,7 +156,7 @@ assert.ok(uiSource.includes('root.addEventListener("change",event=>{const input=
 assert.ok(uiSource.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the full-screen stats page');
 assert.ok(uiSource.includes('case "daily-chest":')&&uiSource.includes('engine.claimDailyChest(c.id)'),'daily chest button claims and saves its reward');
 assert.ok(uiSource.includes('case "skip-floors":showSkipFloorsModal();'),'skip-floor control opens its confirmation workflow');
-assert.ok(uiSource.includes('function arenaBackgroundForStage(stage)')&&uiSource.includes('assets/Fon/image_25.jpeg'),'arena backgrounds use the current 18 chapter art set');
+assert.ok(uiSource.includes('function arenaBackgroundForStage(stage)')&&uiSource.includes('assets/arenas/vault-01.webp'),'arena backgrounds use the current 50 location art set');
 
 assert.ok(uiSource.includes('function recoverBattleControl(error,')&&uiSource.includes('function recoverPlayerTurn(error)')&&uiSource.includes('function ensureBottomNav()'),'combat recovery and tab navigation are wired into the app');
 assert.ok(engineSource.includes('function sanitizeActiveStage')&&engineSource.includes('selectTarget'),'saved dead-target states are sanitized before resuming combat');

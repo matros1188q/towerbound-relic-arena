@@ -71,10 +71,10 @@ const {chromium}=require('playwright');
  assert.match(battleUiSource,/new-enemy-threat elite/,"elite encounters carry an explicit threat marker");
  assert.match(battleUiSource,/logExpeditionEvent\("Этап "\+battle\.stage\+" пройден/,"stage completion is written to the expedition log");
  assert.match(battleCssSource,/new-hero-warning\.critical/,"critical HP guidance has a distinct mobile-safe visual state");
- assert.equal((battleUiSource.match(/\{from:\d+,to:\d+,chapter:\d+,name:/g)||[]).length,18,"all 18 arena locations have stage ranges");
- assert.ok(battleUiSource.includes('name:"Затопленный сток",src:"assets/Fon/image_25.jpeg"'),"first arena location uses the first FON asset");
- assert.ok(battleUiSource.includes('name:"Финальные Врата",src:"assets/Fon/image_43.jpeg"'),"final boss gate uses the final FON asset");
- assert.match(battleUiSource,/filter\(item=>item\.chapter===location\.chapter\)/,"only the current chapter's arena backgrounds are preloaded");
+ assert.equal((battleUiSource.match(/\{from:\d+,to:\d+,chapter:\d+,name:/g)||[]).length,50,"all 50 arena locations have stage ranges");
+ assert.ok(battleUiSource.includes('name:"Лунный мост",src:"assets/arenas/vault-01.webp"'),"first arena location uses the first WebP asset");
+ assert.ok(battleUiSource.includes('name:"Сердце Башни",src:"assets/arenas/vault-50.webp"'),"final boss gate uses the final WebP asset");
+ assert.ok(battleUiSource.includes("preloadNextArenaLocation(location)")&&battleUiSource.includes("arenaImageCache.size>2"),"prefetch only the next arena with a bounded cache");
  assert.match(battleUiSource,/image\.addEventListener\('load',apply/,"arena background switches only after its image is ready");
  assert.match(battleCssSource,/transition:opacity 1s ease-in-out/,"arena backgrounds crossfade smoothly");
 

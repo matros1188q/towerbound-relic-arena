@@ -33,26 +33,57 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  window.TowerboundDailyRandom=gameRandom;
  /* Runtime style injection removed: styles are loaded once from styles.css. */
  const CHARACTER_ART_ROOT="./assets/characters/";
- const BATTLE_ARENA_BACKGROUNDS=["./assets/Fon/image_25.jpeg","./assets/Fon/image_26.jpeg","./assets/Fon/image_27.jpeg","./assets/Fon/image_28.jpeg","./assets/Fon/image_29.jpeg","./assets/Fon/image_30.jpeg","./assets/Fon/image_31.jpeg","./assets/Fon/image_32.jpeg","./assets/Fon/image_33.jpeg","./assets/Fon/image_34.jpeg","./assets/Fon/image_35.jpeg","./assets/Fon/image_36.jpeg","./assets/Fon/image_37.jpeg","./assets/Fon/image_38.jpeg","./assets/Fon/image_39.jpeg","./assets/Fon/image_40.jpeg","./assets/Fon/image_42.jpeg","./assets/Fon/image_43.jpeg"];
  const ARENA_LOCATIONS=Object.freeze([
-  {from:1,to:16,chapter:1,name:"Затопленный сток",src:"assets/Fon/image_25.jpeg"},
-  {from:17,to:33,chapter:1,name:"Тюрьма",src:"assets/Fon/image_26.jpeg"},
-  {from:34,to:50,chapter:1,name:"Разрушенная комната с колоннами",src:"assets/Fon/image_27.jpeg"},
-  {from:51,to:63,chapter:2,name:"Руины с деревьями",src:"assets/Fon/image_28.jpeg"},
-  {from:64,to:76,chapter:2,name:"Грибное болото",src:"assets/Fon/image_29.jpeg"},
-  {from:77,to:88,chapter:2,name:"Ледяная пещера",src:"assets/Fon/image_30.jpeg"},
-  {from:89,to:100,chapter:2,name:"Раскалённая кузня",src:"assets/Fon/image_31.jpeg"},
-  {from:101,to:112,chapter:3,name:"Библиотека",src:"assets/Fon/image_32.jpeg"},
-  {from:113,to:125,chapter:3,name:"Святилище Света",src:"assets/Fon/image_33.jpeg"},
-  {from:126,to:137,chapter:3,name:"Обсерватория с шестернями",src:"assets/Fon/image_34.jpeg"},
-  {from:138,to:150,chapter:3,name:"Гнездо пауков",src:"assets/Fon/image_35.jpeg"},
-  {from:151,to:166,chapter:4,name:"Алтарь Крови",src:"assets/Fon/image_36.jpeg"},
-  {from:167,to:183,chapter:4,name:"Разлом Пустоты",src:"assets/Fon/image_37.jpeg"},
-  {from:184,to:200,chapter:4,name:"Тронный Зал Теней",src:"assets/Fon/image_38.jpeg"},
-  {from:201,to:212,chapter:5,name:"Сердце Башни",src:"assets/Fon/image_39.jpeg"},
-  {from:213,to:224,chapter:5,name:"Небесная Бездна",src:"assets/Fon/image_40.jpeg"},
-  {from:225,to:237,chapter:5,name:"Логово Дракона",src:"assets/Fon/image_42.jpeg"},
-  {from:238,to:250,chapter:5,name:"Финальные Врата",src:"assets/Fon/image_43.jpeg"}
+  {from:1,to:5,chapter:1,name:"Лунный мост",src:"assets/arenas/vault-01.webp"},
+  {from:6,to:10,chapter:1,name:"Часовня алых стёкол",src:"assets/arenas/vault-02.webp"},
+  {from:11,to:15,chapter:1,name:"Кладбище клинков",src:"assets/arenas/vault-03.webp"},
+  {from:16,to:20,chapter:1,name:"Семь печатей",src:"assets/arenas/vault-04.webp"},
+  {from:21,to:25,chapter:1,name:"Двор горгулий",src:"assets/arenas/vault-05.webp"},
+  {from:26,to:30,chapter:1,name:"Немая колокольня",src:"assets/arenas/vault-06.webp"},
+  {from:31,to:35,chapter:1,name:"Узилище",src:"assets/arenas/vault-07.webp"},
+  {from:36,to:40,chapter:1,name:"Багровый трибунал",src:"assets/arenas/vault-08.webp"},
+  {from:41,to:45,chapter:1,name:"Серебряная роща",src:"assets/arenas/vault-09.webp"},
+  {from:46,to:50,chapter:1,name:"Чертог Белого оленя",src:"assets/arenas/vault-10.webp"},
+  {from:51,to:55,chapter:2,name:"Выжженный лес",src:"assets/arenas/vault-11.webp"},
+  {from:56,to:60,chapter:2,name:"Базальтовая крепость",src:"assets/arenas/vault-12.webp"},
+  {from:61,to:65,chapter:2,name:"Поле павших знамён",src:"assets/arenas/vault-13.webp"},
+  {from:66,to:70,chapter:2,name:"Гнездо огнептицы",src:"assets/arenas/vault-14.webp"},
+  {from:71,to:75,chapter:2,name:"Чёрная литейная",src:"assets/arenas/vault-15.webp"},
+  {from:76,to:80,chapter:2,name:"Святилище феникса",src:"assets/arenas/vault-16.webp"},
+  {from:81,to:85,chapter:2,name:"Пепельный карьер",src:"assets/arenas/vault-17.webp"},
+  {from:86,to:90,chapter:2,name:"Огненный якорь",src:"assets/arenas/vault-18.webp"},
+  {from:91,to:95,chapter:2,name:"Ущелье цепей",src:"assets/arenas/vault-19.webp"},
+  {from:96,to:100,chapter:2,name:"Храм золотой кобры",src:"assets/arenas/vault-20.webp"},
+  {from:101,to:105,chapter:3,name:"Затонувший погост",src:"assets/arenas/vault-21.webp"},
+  {from:106,to:110,chapter:3,name:"Собор кораблекрушений",src:"assets/arenas/vault-22.webp"},
+  {from:111,to:115,chapter:3,name:"Галерея медуз",src:"assets/arenas/vault-23.webp"},
+  {from:116,to:120,chapter:3,name:"Изумрудный неф",src:"assets/arenas/vault-24.webp"},
+  {from:121,to:125,chapter:3,name:"Кладбище кораблей",src:"assets/arenas/vault-25.webp"},
+  {from:126,to:130,chapter:3,name:"Застывший прилив",src:"assets/arenas/vault-26.webp"},
+  {from:131,to:135,chapter:3,name:"Архив глубин",src:"assets/arenas/vault-27.webp"},
+  {from:136,to:140,chapter:3,name:"Чёрная жемчужина",src:"assets/arenas/vault-28.webp"},
+  {from:141,to:145,chapter:3,name:"Акведук над бездной",src:"assets/arenas/vault-29.webp"},
+  {from:146,to:150,chapter:3,name:"Пристань водолазов",src:"assets/arenas/vault-30.webp"},
+  {from:151,to:155,chapter:4,name:"Мост рассвета",src:"assets/arenas/vault-31.webp"},
+  {from:156,to:160,chapter:4,name:"Кузница грома",src:"assets/arenas/vault-32.webp"},
+  {from:161,to:165,chapter:4,name:"Медная плавильня",src:"assets/arenas/vault-33.webp"},
+  {from:166,to:170,chapter:4,name:"Часы небосвода",src:"assets/arenas/vault-34.webp"},
+  {from:171,to:175,chapter:4,name:"Полярная твердыня",src:"assets/arenas/vault-35.webp"},
+  {from:176,to:180,chapter:4,name:"Ледяная жеода",src:"assets/arenas/vault-36.webp"},
+  {from:181,to:185,chapter:4,name:"Грозовая цитадель",src:"assets/arenas/vault-37.webp"},
+  {from:186,to:190,chapter:4,name:"Хребет исполина",src:"assets/arenas/vault-38.webp"},
+  {from:191,to:195,chapter:4,name:"Острова обсидиана",src:"assets/arenas/vault-39.webp"},
+  {from:196,to:200,chapter:4,name:"Врата бури",src:"assets/arenas/vault-40.webp"},
+  {from:201,to:205,chapter:5,name:"Кровавая луна",src:"assets/arenas/vault-41.webp"},
+  {from:206,to:210,chapter:5,name:"Алтарь затмения",src:"assets/arenas/vault-42.webp"},
+  {from:211,to:215,chapter:5,name:"Сумеречный бор",src:"assets/arenas/vault-43.webp"},
+  {from:216,to:220,chapter:5,name:"Плачущий трон",src:"assets/arenas/vault-44.webp"},
+  {from:221,to:225,chapter:5,name:"Пески забвения",src:"assets/arenas/vault-45.webp"},
+  {from:226,to:230,chapter:5,name:"Гробница императора",src:"assets/arenas/vault-46.webp"},
+  {from:231,to:235,chapter:5,name:"Осколки вечности",src:"assets/arenas/vault-47.webp"},
+  {from:236,to:240,chapter:5,name:"Звёздная обсерватория",src:"assets/arenas/vault-48.webp"},
+  {from:241,to:245,chapter:5,name:"Бесконечная лестница",src:"assets/arenas/vault-49.webp"},
+  {from:246,to:250,chapter:5,name:"Сердце Башни",src:"assets/arenas/vault-50.webp"}
  ]);
  const arenaImageCache=new Map();
  function arenaLocationForStage(stage){const n=Math.max(1,Math.min(250,Number(stage)||1));return ARENA_LOCATIONS.find(item=>n>=item.from&&n<=item.to)||ARENA_LOCATIONS[0];}
@@ -86,7 +117,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const apply=()=>{if(!layer.isConnected||layer.dataset.src!==src)return;layer.style.backgroundImage='url("'+src+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+src+'")');arena.style.setProperty("--tb-arena-bg",'url("'+src+'")');arena.style.backgroundColor="#101722";preloadNextArenaLocation(location);};
   const image=arenaImage(src,"high");
   image.addEventListener('load',apply,{once:true});
-  image.addEventListener('error',()=>{if(!layer.isConnected||layer.dataset.src!==src)return;const fallback="assets/backgrounds/dungeons/D01_capital_sewers_2dark.jpg";layer.style.backgroundImage='url("'+fallback+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+fallback+'")');arena.style.backgroundColor="#101722";}, {once:true});
+  image.addEventListener('error',()=>{if(!layer.isConnected||layer.dataset.src!==src)return;const fallback=ARENA_LOCATIONS[0].src;layer.style.backgroundImage='url("'+fallback+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+fallback+'")');arena.style.backgroundColor="#101722";}, {once:true});
   if(image.complete&&image.naturalWidth>0)apply();
  }
  const classPortraits={assassin:"hero-assassin-cutout.png",bishop:"hero-bishop-cutout.png",dragonkin:"hero-dragonkin-cutout.png",destroyer:"hero-destroyer-cutout.png",elemental:"hero-elemental-lord-cutout.png",shaman:"hero-shaman-cutout.png",duelist:"hero-duelist-cutout.png"};
@@ -2013,7 +2044,7 @@ function beginStage(){
   return incoming;
  }
  function battleScreen(){
-  const c=live(),hp=engine.maxHp(live()),arenaBackground=chapterBackgroundPath(battle.stage||selectedStage||1);
+  const c=live(),hp=engine.maxHp(live()),arenaBackground=arenaBackgroundForStage(battle.stage||selectedStage||1);
   const hpPct=Math.max(0,Math.min(100,(Number(c.run.playerHp)||0)/Math.max(1,hp)*100));
   const currentPotionStage=Math.max(1,Number(c.progress?.currentStage)||1),lastPotionStageRaw=c.run?.lastPotionStage;
   const lastPotionStage=lastPotionStageRaw===null||lastPotionStageRaw===undefined||!Number.isFinite(Number(lastPotionStageRaw))||Number(lastPotionStageRaw)>currentPotionStage?null:Number(lastPotionStageRaw);
