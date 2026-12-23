@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
 const {chromium}=require('playwright');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.jpeg':'image/jpeg'};
 const original=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,preview:previewCardOutcome,hit:applyTargetDamage,save,play:playCard,flush:flushPendingCardAction};boot();');assert.notEqual(fixture,original);
+const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,preview:previewCardOutcome,hit:applyTargetDamage,save,play:playCard,flush:flushPendingCardAction,screen:()=>screen,resume:()=>{if(!battle)throw Error("No restored battle");screen="battle";render();}};boot();');assert.notEqual(fixture,original);
 (async()=>{
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(p==='/rpg-rework-ui.js')return res.writeHead(200,{'Content-Type':'application/javascript'}).end(fixture);fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
@@ -41,7 +41,19 @@ const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>
    const broken=boss.locator('[data-boss-armor-part="broken"]');await broken.waitFor({timeout:5000});assert.match(await broken.innerText(),/разрушен/);
    const after=await page.evaluate(()=>{const h=window.bossPhaseVisualQA,c=window.TowerboundBalanceQA.engine().state.characters[0],enemy=h.state().enemies.find(e=>e.type==='boss');h.save();return {hp:enemy.hp,shield:enemy.shield,armor:enemy.armorPartHp,broken:enemy.armorPartBroken,kills:c.stats.kills,silver:c.silver,xp:c.xp}});
    assert.equal(after.broken,true);assert.equal(after.armor,0);assert.ok(after.hp>0);assert.equal(after.kills,preview.kills);assert.equal(after.silver,preview.silver);assert.equal(after.xp,preview.xp);
-   await page.reload({waitUntil:'domcontentloaded'});await broken.waitFor({timeout:10000});
+   // Balance test mode deliberately skips local storage in save(), so persist its
+   // generated snapshot through the real SaveManager, as the #32 fixture does.
+   const persisted=await page.evaluate(()=>{const E=window.TowerboundBalanceQA.engine();window.bossPhaseVisualQA.save();window.TowerboundSaveManager.save(E.state);const saved=window.TowerboundSaveManager.load(),c=saved?.characters?.find(x=>x.id===E.state.activeCharacterId),e=c?.run?.stage?.uiBattleSnapshot?.enemies?.find(x=>x.type==='boss');return{character:c?.id,stage:c?.run?.stage?.stage,hp:e?.hp,shield:e?.shield,part:e?.armorPartHp,broken:e?.armorPartBroken}});
+   assert.equal(persisted.stage,stage,JSON.stringify(persisted));assert.equal(persisted.broken,true,JSON.stringify(persisted));assert.equal(persisted.part,0,JSON.stringify(persisted));assert.equal(persisted.hp,after.hp);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.TowerboundBalanceQA?.inspect()?.character?.classId==='assassin'&&window.bossPhaseVisualQA);
+   const restored=await page.evaluate(()=>{const h=window.bossPhaseVisualQA,c=window.TowerboundBalanceQA.engine().state.characters[0],b=h.state(),e=b?.enemies?.find(x=>x.type==='boss'),stored=c?.run?.stage?.uiBattleSnapshot?.enemies?.find(x=>x.type==='boss');return{screen:h.screen(),gameStage:b?.stage,savedStage:c?.run?.stage?.stage,hp:e?.hp,shield:e?.shield,part:e?.armorPartHp,broken:e?.armorPartBroken,savedBroken:stored?.armorPartBroken,roster:!!document.querySelector('[data-action="play"]')}});
+   console.log(JSON.stringify({stage,height,persisted,restored}));
+   assert.equal(restored.gameStage,stage,JSON.stringify(restored));assert.equal(restored.broken,true,JSON.stringify(restored));assert.equal(restored.part,0);assert.equal(restored.hp,after.hp);
+   // Boot intentionally lands on roster with the persisted battle already in memory.
+   // Isolated fixture uses exact #32 bridge to display that restored battle, without
+   // cloud account credentials or creating a fresh encounter.
+   await page.evaluate(()=>window.bossPhaseVisualQA.resume());await broken.waitFor({timeout:10000});
    assert.equal(await page.evaluate(()=>window.bossPhaseVisualQA.state().enemies.find(e=>e.type==='boss').armorPartBroken),true);
    assert.equal(errors.length,0,errors.join('; '));await page.close();
   }
