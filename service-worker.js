@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1578';
+const CACHE = 'towerbound-v1579';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=4',
@@ -19,6 +19,7 @@ const SHELL = [
   './roadmap7-target-drag.css?v=1',
   './roadmap8-status-info.css?v=1',
   './roadmap10-reactions.css?v=1',
+  './roadmap13-training.css?v=1',
   './assets/characters/female/shaman.webp',
   './assets/characters/female/portrait-shaman.webp',
   './assets/characters/female/portrait-elemental.webp',
@@ -122,7 +123,7 @@ const SHELL = [
   './animations-v1.js?v=15',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=52',
+  './lira-companion.js?v=53',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -436,7 +437,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1475',
+  './rpg-rework-ui.js?v=1476',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
@@ -445,7 +446,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=8',
   './class-2d-rigs.js?v=17',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=42',
+  './progression-24.js?v=43',
   './social-endgame.js?v=26',
   './towerbound-friends.js?v=11',
   './endgame-systems.js?v=244',
