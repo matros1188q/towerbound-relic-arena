@@ -1,0 +1,138 @@
+/* Visual210 #71–80: shop/reward/forge only. No dock, upper hero tabs, raw equipment/card art or prices. */
+html body #tbRpg#tbRpg .tb-shop-overlay{
+ --v210-shop-category:url('./assets/ui/visual210/rewards/category-all.svg');
+}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="all"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-all.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="heal"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-heal.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="xp"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-xp.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="drop"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-drop.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="forge"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-forge.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="trip"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-trip.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel{
+ background-image:var(--v210-shop-category),linear-gradient(150deg,#241912,#100d11 62%,#160d10)!important;
+ background-position:50% 0,center!important;background-size:100% auto,100% 100%!important;background-repeat:no-repeat!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading{
+ background:var(--v210-shop-category) center 38%/100% auto no-repeat,linear-gradient(180deg,#38271e,#151111)!important;border:1px solid #99734a!important;
+ border-radius:5px!important;position:relative!important;padding-left:20px!important;padding-right:20px!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading::before{
+ content:"";position:absolute;inset:0;background:url('./assets/ui/visual210/rewards/shelf.svg') center/100% 100% no-repeat;
+ opacity:.76;pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item{
+ background:linear-gradient(155deg,#33251c,#171214 56%,#0c0b0d)!important;border-bottom:3px solid #886038!important;
+ box-shadow:inset 0 1px #e4bc6e24,0 3px 6px #0008!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame:has(.tb210-potion-art){
+ background:radial-gradient(ellipse at 50% 80%,#98653c36,transparent 65%),#100b0f!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb210-potion-art{object-fit:contain!important;}
+/* Actual battle reward receipts. Rows stay present and readable even while
+   the reveal advances. Never animate or disable the Continue button. */
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]{
+ display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;gap:1px 8px!important;
+ align-items:center!important;min-height:42px!important;height:auto!important;
+ padding:5px 8px!important;border:1px solid #795d3b!important;border-radius:4px!important;
+ background:linear-gradient(160deg,#30231b,#181013)!important;opacity:1;
+ /* The legacy legendary row has its own !important pulse. The authoritative
+    p2 receipt owns both timing and motion on these annotated rows only. */
+ animation:tb210-reward-row .38s ease-out both!important;
+ animation-delay:calc(var(--v210-row,0)*70ms)!important;
+}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>.tb210-loot-art{
+ grid-column:1;grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;overflow:hidden;
+ border:1px solid #a9804c;border-radius:3px;background:#0e0a0d;
+}
+.tb210-loot-art img,.tb210-loot-art .tb-item-art-wrap{width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>b,
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>small{
+ grid-column:2;display:block!important;white-space:normal!important;min-width:0!important;overflow-wrap:break-word!important;
+}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>b{font-size:13px!important;color:#f3d9aa!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>small{font-size:11px!important;color:#c6b69a!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="rare"]{border-color:#74aed6!important;background:linear-gradient(155deg,#203441,#14141c 65%)!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="epic"]{border-color:#ba85d8!important;background:linear-gradient(155deg,#392342,#161018 65%)!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]{border:2px solid #e4ae60!important;background:linear-gradient(155deg,#543520,#24151a 65%)!important;}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="godlike"]{border:2px solid #ef8276!important;background:linear-gradient(155deg,#56272a,#281218 65%)!important;}
+html body .tb-victory-overlay .tb-victory-loot>li:is([data-v210-loot-rarity="legendary"],[data-v210-loot-rarity="godlike"])>b{color:#ffeac2!important;}
+html body .tb-victory-overlay:has([data-v210-loot-rarity="legendary"]) .tb-victory-loot-title{
+ position:relative;display:block;color:#ffdda3!important;text-shadow:0 1px #000;animation:tb210-legend-reveal 1s ease-out both;
+}
+html body .tb-victory-overlay:has([data-v210-loot-rarity="legendary"]) .tb-victory-loot-title::after{
+ content:" · ЛЕГЕНДАРНАЯ НАГРАДА";color:#ffe3ac;letter-spacing:.04em;
+}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art{
+ position:relative;border:2px solid #eaba71;background:radial-gradient(circle,#b87d384d,#140d15 70%);
+}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art::after{
+ content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff0b8;font:700 27px/1 Georgia,serif;
+ background:radial-gradient(circle,#efbb6566,transparent 68%);pointer-events:none;animation:tb210-legend-flare 1.05s ease-out both;
+}
+@keyframes tb210-legend-flare{0%{opacity:0;transform:scale(.55)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.16)}}
+html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="rare"]>.tb210-loot-art{
+ animation:tb210-rare-tilt 2.2s ease-in-out infinite;border-color:#82bae5;background:radial-gradient(circle,#41768d66,#111019 74%);
+}
+@keyframes tb210-rare-tilt{0%,100%{transform:perspective(110px) rotateY(-15deg) rotate(-3deg)}50%{transform:perspective(110px) rotateY(15deg) rotate(3deg)}}
+@keyframes tb210-reward-row{from{opacity:.42;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tb210-legend-reveal{0%{opacity:.5;transform:scale(.98)}37%{opacity:1;transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
+html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]>b{
+ color:#ffe5a6!important;animation:tb210-xp-receipt .75s ease-out both;
+}
+html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]{
+ position:relative;overflow:hidden;border-bottom:2px solid #af8b56!important;
+}
+html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]::after{
+ content:"";position:absolute;left:9%;right:9%;bottom:1px;height:2px;background:linear-gradient(90deg,#9d6d31,#ffe4a1,#9d6d31);
+ transform-origin:left;animation:tb210-xp-line .75s ease-out both;pointer-events:none;
+}
+@keyframes tb210-xp-receipt{0%{opacity:.45;transform:translateY(5px)}55%{opacity:1;transform:translateY(-1px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes tb210-xp-line{from{opacity:.6;transform:scaleX(.15)}to{opacity:1;transform:scaleX(1)}}
+/* Forge is a real craft panel/workshop, not the hero-creation forge. Only a
+   single low-opacity ember layer breathes over the existing actual background. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card,
+html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="weapon"],[data-tbp="mythic"],[data-tbp="runeword"],[data-tbp="buy-stone"]) .tbp-content{
+ position:relative!important;isolation:isolate!important;background-color:#231511!important;
+ background-image:linear-gradient(180deg,#160e13ba,#130b0de8),url('./assets/ui/sections/forge-workshop-wide.jpg')!important;
+ background-size:cover!important;background-position:center!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
+html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="weapon"],[data-tbp="mythic"],[data-tbp="runeword"],[data-tbp="buy-stone"]) .tbp-content::before{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:100%;z-index:-1;pointer-events:none;
+ background:url('./assets/ui/visual210/rewards/forge-coals.svg') center bottom/100% auto no-repeat;
+ animation:tb210-coals 3.6s ease-in-out infinite;
+}
+@keyframes tb210-coals{0%,100%{opacity:.36}50%{opacity:.86}}
+/* Bounded receipt sprite, no full-screen layer, no filters or forced 3-D compositor. */
+.tb210-rewards-fx{position:fixed;left:var(--x);top:var(--y);width:120px;height:120px;z-index:2147483590;pointer-events:none!important;transform:translate(-50%,-50%);animation:tb210-receipt .94s ease-out both;}
+.tb210-rewards-fx>*{pointer-events:none!important;}
+.tb210-rewards-fx>.tb210-rune-art{width:100%;height:100%;object-fit:contain;animation:tb210-rune-turn .94s ease-out both;}
+.tb210-chest-reveal>img{position:absolute;inset:14px 0 auto;width:120px;height:90px;object-fit:contain;}
+.tb210-chest-reveal::before{content:"";position:absolute;inset:5px 8px;background:radial-gradient(ellipse at 50% 55%,#ffdc88ba,transparent 65%);opacity:0;animation:tb210-chest-light .94s ease-out both;}
+.tb210-chest-reveal>.tb210-chest-lid{animation:tb210-lid .94s ease-out both;transform-origin:18% 37%;}
+.tb210-chest-reveal::after{content:"✦  ✧  ✦";position:absolute;left:8px;right:8px;top:10px;text-align:center;color:#ffe6a2;font-size:22px;animation:tb210-chest-light .94s ease-out both;}
+@keyframes tb210-receipt{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}23%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:.94}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes tb210-rune-turn{from{transform:rotate(-22deg)}to{transform:rotate(28deg)}}
+@keyframes tb210-lid{0%{transform:rotate(0)}35%,100%{transform:translateY(-15px) rotate(-14deg)}}
+@keyframes tb210-chest-light{0%{opacity:0;transform:scale(.65)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity],
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="rare"]>.tb210-loot-art,
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art::after,
+ html body .tb-victory-overlay .tb-victory-loot-title,
+ html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]>b,
+ html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]::after,
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
+ html body #tbProgressionOverlay .tbp-content::before{animation:none!important;}
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]{opacity:1!important;transform:none!important;}
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art::after{opacity:0!important;}
+ .tb210-rewards-fx{display:none!important;}
+}
+
+/* Victory is already a modal dialog. On 440x770 the floating community
+   button otherwise overlaps its genuine Continue action (hit-tested).
+   Hide only the underlying dock for this existing modal's lifetime, as
+   already done for card inspection; normal dock positions remain unchanged. */
+html body:has(>.tb-victory-overlay) > #tbGlobalBottomNav#tbGlobalBottomNav {
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}

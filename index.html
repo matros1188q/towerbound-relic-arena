@@ -1350,7 +1350,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
 <link rel="stylesheet" href="./towerbound-motion.css?v=13">
 <link rel="stylesheet" href="./towerbound-design-system.css?v=1">
 <link rel="stylesheet" href="./animations-v1.css?v=13">
-<script src="./animations-v1.js?v=15" defer></script>
+<script src="./animations-v1.js?v=16" defer></script>
 </head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="sigil">♜</div><div><div class="eyebrow">ROGUELITE AUTO-BATTLER · SEASON I</div><h1>TOWERBOUND <span style="color:var(--gold)">: RELIC ARENA</span></h1></div></div><div class="top-actions"><div class="currency"><div class="pill">🪙 <span id="gold">12</span></div><div class="pill">❤ <span id="hp">20</span></div><div class="pill gold">✦ <span id="essence">0</span></div></div><button id="tbSettingsOpen" class="tb-settings-open" type="button" aria-label="Настройки">⚙</button><button id="accountOpen" class="account-button" type="button" aria-haspopup="dialog" aria-controls="accountDialog"><span class="account-avatar" id="accountAvatar">♜</span><span class="account-label"><b id="accountName">Игрок</b><small>Локальный профиль</small></span><span aria-hidden="true">⌄</span></button></div></header>
@@ -2475,7 +2475,7 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 })();
 </script>
 <!-- Shared utilities must load before game UI modules. -->
-<script src="./towerbound-diagnostics.js?v=1" data-release="1635"></script>
+<script src="./towerbound-diagnostics.js?v=1" data-release="1636"></script>
 <script src="./utils.js?v=3"></script>
 <!-- Legacy RPG renderer detached: active screens are provided by rpg-rework-ui.js. -->
 <script src="./rpg-rework-v2.js?v=99"></script>
@@ -2495,18 +2495,22 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./visual210-creation.js?v=1"></script>
 <script src="./visual210-cards.js?v=1"></script>
 <!-- visual210 early end -->
-<script src="./rpg-rework-ui.js?v=1521"></script>
+<!-- visual210 phase 2 early start -->
+<script src="./visual210-rewards.js?v=1"></script>
+<script src="./visual210-lira-polish.js?v=1"></script>
+<!-- visual210 phase 2 early end -->
+<script src="./rpg-rework-ui.js?v=1522"></script>
 <link rel="stylesheet" href="./lira-companion.css?v=26">
 <script src="./lira-name.js?v=3"></script>
 <script src="./alert-badges.js?v=3"></script>
-<script src="./lira-companion.js?v=59"></script>
+<script src="./lira-companion.js?v=60"></script>
 <link rel="stylesheet" href="./towerbound-chat.css?v=4">
 <script src="./towerbound-chat.js?v=8"></script>
 <script src="./towerbound-polish.js?v=10"></script>
 <script src="./combat-visuals.js?v=10"></script><script src="./arena-light.js?v=5"></script>
 <script src="./combat-animations.js?v=21"></script>
 <script src="./visual210-arena.js?v=1"></script>
-<script src="./progression-24.js?v=53"></script>
+<script src="./progression-24.js?v=55"></script>
 <script src="./social-endgame.js?v=28"></script>
 <script src="./towerbound-friends.js?v=13"></script>
 <script src="./endgame-systems.js?v=248"></script>
@@ -2568,5 +2572,15 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./visual210-foundation.js?v=1"></script>
 <script src="./visual210-map.js?v=1"></script>
 <!-- visual210 phase 1 end -->
+<!-- visual210 phase 2 start -->
+<link rel="stylesheet" href="./visual210-gear.css?v=1">
+<link rel="stylesheet" href="./visual210-progression.css?v=1">
+<link rel="stylesheet" href="./visual210-rewards.css?v=1">
+<link rel="stylesheet" href="./visual210-community.css?v=1">
+<link rel="stylesheet" href="./visual210-lira-polish.css?v=1">
+<script src="./visual210-gear.js?v=1"></script>
+<script src="./visual210-progression.js?v=1"></script>
+<script src="./visual210-community.js?v=1"></script>
+<!-- visual210 phase 2 end -->
 </body></html>
 <!-- Towerbound synergy and skill artwork deployment check 2026-11-02 -->

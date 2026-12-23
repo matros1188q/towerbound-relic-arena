@@ -1,0 +1,163 @@
+/* Visual210 91–96: existing Lira portrait and conversation, actual authored
+   scene IDs. Pure transform/opacity motion; no backdrop filters or masks. */
+html body .tb-lira-pop[data-v210-lira]{
+ --v210-lira-accent:#d7a66e;--v210-lira-dim:#553343;--v210-lira-tint:#291824;
+ --v210-lira-hair:url('./assets/ui/visual210/lira/hair-smirk.svg');
+}
+html body .tb-lira-pop[data-v210-lira][data-mood="laugh"]{
+ --v210-lira-accent:#f1c487;--v210-lira-dim:#8a5140;--v210-lira-tint:#2b1b1f;
+ --v210-lira-hair:url('./assets/ui/visual210/lira/hair-laugh.svg');
+}
+html body .tb-lira-pop[data-v210-lira][data-mood="annoyed"]{
+ --v210-lira-accent:#d18aaf;--v210-lira-dim:#583752;--v210-lira-tint:#241a30;
+ --v210-lira-hair:url('./assets/ui/visual210/lira/hair-annoyed.svg');
+}
+html body .tb-lira-pop[data-v210-lira][data-mood="flirt"]{
+ --v210-lira-accent:#f3aac2;--v210-lira-dim:#844b62;--v210-lira-tint:#331c2c;
+ --v210-lira-hair:url('./assets/ui/visual210/lira/hair-flirt.svg');
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-card{
+ border-color:var(--v210-lira-accent)!important;
+ background:linear-gradient(145deg,#110d17,#1c141c 50%,#0c0b12)!important;
+ box-shadow:0 8px 24px #000b,inset 0 0 0 1px var(--v210-lira-dim)!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait{
+ position:relative!important;overflow:hidden!important;
+ border-color:var(--v210-lira-dim)!important;
+ background:linear-gradient(170deg,var(--v210-lira-tint),#100d14)!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait img{
+ object-fit:cover!important;object-position:42% 8%!important;
+ transform-origin:center 24%;filter:none!important;
+ animation:v210-lira-breath 6.4s ease-in-out infinite;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:1;
+ background-image:var(--v210-lira-hair);
+ background-size:cover;background-position:42% 8%;background-repeat:no-repeat;
+ opacity:.32;transform-origin:center 14%;
+ animation:v210-lira-hair 6.4s ease-in-out infinite;
+}
+@keyframes v210-lira-breath{
+ 0%,100%{transform:scale(1)}
+ 48%{transform:scale(1.014)}
+}
+@keyframes v210-lira-hair{
+ 0%,100%{transform:translateX(0);opacity:.24}
+ 55%{transform:translateX(1.8px);opacity:.45}
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait-caption{
+ color:var(--v210-lira-accent)!important;
+ border-top:1px solid var(--v210-lira-dim);
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-panel{
+ background:linear-gradient(160deg,var(--v210-lira-tint),#100e16 50%,#0b0b10)!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-panel header{
+ color:var(--v210-lira-accent)!important;border-bottom-color:var(--v210-lira-dim)!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-panel header span>i{
+ background-color:var(--v210-lira-accent)!important;box-shadow:none!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-message:not(.is-player) .tb-lira-bubble{
+ color:#f4e8dd!important;border-color:var(--v210-lira-dim)!important;
+ background:linear-gradient(140deg,var(--v210-lira-tint),#18131d)!important;
+}
+html body .tb-lira-pop[data-v210-lira]:not(.is-hidden):not([aria-hidden="true"]) .tb-lira-message:not(.is-player):last-child .tb-lira-bubble{animation:v210-lira-veil .38s ease-out both;}
+@keyframes v210-lira-veil{0%{opacity:.22;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-choice{
+ color:#f8e9d5!important;border-color:var(--v210-lira-dim)!important;
+ background:linear-gradient(145deg,var(--v210-lira-tint),#17121b)!important;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-choice:focus-visible{
+ outline:2px solid var(--v210-lira-accent)!important;outline-offset:-2px;
+}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-conversation{min-height:48px!important}
+html body .tb-lira-pop[data-v210-lira] .tb-lira-composer{display:none!important}
+/* Original symbolic etchings, only actual scene ID receipts. */
+html body .tb-lira-pop[data-v210-lira] .v210-lira-illustration{
+ flex:0 0 auto;min-width:0;width:100%;height:clamp(54px,9.7dvh,91px);
+ margin:2px 0 3px;padding:0;overflow:hidden;
+ border:1px solid var(--v210-lira-dim);border-radius:3px;box-sizing:border-box;
+ background:#161019;pointer-events:none;
+}
+html body .tb-lira-pop[data-v210-lira] .v210-lira-illustration img{
+ display:block;width:100%;height:100%;max-height:100%;object-fit:contain;
+}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending="ending-rewrite"]{--v210-lira-accent:#eadd9d;--v210-lira-dim:#626d4b;--v210-lira-tint:#25362d}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending="ending-together"]{--v210-lira-accent:#efb8ae;--v210-lira-dim:#79505d;--v210-lira-tint:#402534}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending="ending-free"]{--v210-lira-accent:#e4dab3;--v210-lira-dim:#587964;--v210-lira-tint:#243a30}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending="ending-guardian"]{--v210-lira-accent:#cfc0ed;--v210-lira-dim:#65517c;--v210-lira-tint:#28213c}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending] .v210-lira-illustration{
+ border-color:var(--v210-lira-accent);height:clamp(65px,10.5dvh,105px);
+}
+html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending] .tb-lira-card{
+ box-shadow:0 8px 24px #000b,inset 0 0 0 2px var(--v210-lira-dim)!important;
+}
+/* #99 mobile fit: preserve the existing native card/modal, not viewport shell. */
+@media(max-width:460px){
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-card{gap:5px!important}
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-panel{padding:8px!important}
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-choice{min-height:44px!important;line-height:1.3!important}
+}
+@media(max-height:800px){
+ html body .tb-lira-pop[data-v210-lira] .v210-lira-illustration{height:54px}
+ html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending] .v210-lira-illustration{height:64px}
+}
+/* WebKit's original no-mask portrait rule remains. Avoid extra backdrop
+   compositor passes on iPhone, retain the two small decor animations. */
+@supports(-webkit-touch-callout:none){
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-card{box-shadow:0 5px 14px #0009!important}
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{opacity:.24}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .tb-lira-pop[data-v210-lira] :is(.tb-lira-portrait img,.tb-lira-bubble),
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{animation:none!important;transform:none!important;opacity:1}
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{opacity:.25}
+}
+body.tbp-low-effects .tb-lira-pop[data-v210-lira] :is(.tb-lira-portrait img,.tb-lira-bubble),
+body.tbp-low-effects .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{animation:none!important;transform:none!important}
+/* #97 and #100: shared press/focus signal only across explicitly important
+   controls. No geometry/translation, no lower navigation or protected tabs. */
+html body :is(#tbRpg .tb-v2 .tb-home-start-button,#tbRpg .tb-character-select-shell .tb-primary,
+ #tbRpg .tb-account-auth button,#tbRpg .tb-account-settings button,
+ .tb-lira-pop[data-v210-lira] .tb-lira-choice,.tb-lira-pop[data-v210-lira] .tb-lira-next):enabled:active{
+ outline:2px solid #ecd2a2!important;outline-offset:-3px!important;
+}
+html body :is(#tbRpg .tb-v2 .tb-home-start-button,#tbRpg .tb-character-select-shell .tb-primary,
+ #tbRpg .tb-account-auth button,#tbRpg .tb-account-settings button,
+ .tb-lira-pop[data-v210-lira] .tb-lira-choice,.tb-lira-pop[data-v210-lira] .tb-lira-next):focus-visible{
+ outline:2px solid #ecd2a2!important;outline-offset:-2px!important;
+}
+/* #98: actual empty roster + cloud status. Preserve status text, eligibility
+   and error conditions exactly; no new spinner/false progress. */
+html body #tbRpg .tb-character-select-shell .tb-empty:not(.tb-login-gate){
+ border-color:#a3845c!important;background:linear-gradient(145deg,#28201b,#121016)!important;
+}
+html body #tbRpg .tb-character-select-shell .tb-empty:not(.tb-login-gate) .tb-empty-crest{
+ color:#e6c788!important;text-shadow:0 2px 2px #120d0b!important;
+}
+html body #tbRpg .tb-account-auth .tb-account-status.is-pending{
+ color:#ffe0a7!important;background:#352719!important;border:1px solid #a08048!important;
+ padding:7px 9px!important;border-radius:4px!important;
+}
+html body #tbRpg .tb-account-auth .tb-account-status.is-error{
+ color:#ffd2c8!important;background:#3a2025!important;border:1px solid #bd776e!important;
+ padding:7px 9px!important;border-radius:4px!important;
+}
+html body #tbRpg .tb-account-auth .tb-account-status.is-online{
+ color:#d0edc8!important;background:#202f25!important;border:1px solid #647f60!important;
+ padding:7px 9px!important;border-radius:4px!important;
+}
+/* Shared focus treatment across existing secondary domains. Deliberately only
+   the actual keyboard focus state, never tab geometry, persistent backgrounds,
+   item rarity, price, deck or navigation. Domain-specific new material survives. */
+html body :is(#tbRpg .tb-v2,#tbProgressionOverlay,#socPanel,.tb-shop-overlay)
+ :is(button,a[href],summary):focus-visible:not(#tbGlobalBottomNav *):not(.tb-sheet-tabs *):not([aria-selected="true"]):not([role="tab"]){
+ outline-color:#ecd2a2!important;
+}
+
+/* Native overlay is reusable and hidden rather than removed: never animate a
+   hidden portrait, and animate only the latest actual response, not its history. */
+html body .tb-lira-pop[data-v210-lira]:is(.is-hidden,[aria-hidden="true"]) :is(.tb-lira-portrait img,.tb-lira-bubble),
+html body .tb-lira-pop[data-v210-lira]:is(.is-hidden,[aria-hidden="true"]) .tb-lira-portrait::after{animation:none!important;transform:none!important}

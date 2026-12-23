@@ -1,0 +1,147 @@
+/* Visual210 61–70: existing talent graph, actual deck/achievement and diary UI. */
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-tiers {
+  background-image:radial-gradient(ellipse at 50% 18%,#25344b99,transparent 62%),url('./assets/ui/visual210/progression/star-chart.svg')!important;
+  background-color:#0c101a!important;background-size:100% 100%,240px 180px!important;border-radius:8px;
+  box-shadow:inset 0 0 25px #06070c!important;
+}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-tier{background:linear-gradient(180deg,#14182555,transparent)!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-tier>header span{color:#c5d7f0!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-ring{background:radial-gradient(circle at 48% 30%,#40536d,#101728 62%,#080b12)!important;box-shadow:0 0 0 2px #7695b52b,0 4px 8px #000c!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-owned .tb-tn-ring,html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-maxed .tb-tn-ring{border-color:#fff0b4!important;box-shadow:0 0 0 2px #b7995e70,0 0 12px #d1c1a14c!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-links .is-learned{stroke:#ffe9a7!important;stroke-width:3.2!important;stroke-dasharray:7 3;stroke-opacity:1!important;filter:drop-shadow(0 0 2px #f9cd76)!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-links .is-active:not(.is-path-edge){stroke:#a6d6df!important;stroke-width:2!important;stroke-opacity:.9!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-links .is-locked:not(.is-path-edge){stroke:#6b83a0!important;stroke-opacity:.6!important}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn-links .is-path-edge{stroke:#ffd28a!important}
+html body #tbRpg#tbRpg .tb-tn-tabs [data-tree-branch]::before{
+  content:"";display:block;grid-row:1;pointer-events:none;justify-self:center;width:26px;height:26px;
+  background-image:url('./assets/ui/visual210/progression/branch-sigils.svg');background-size:700% 300%;
+  background-position:var(--tb210-sigil-x,0%) var(--tb210-sigil-y,0%);background-repeat:no-repeat;
+}
+html body #tbRpg#tbRpg .tb-tn-tabs [data-tree-branch]{display:grid!important;justify-items:center!important;align-content:center!important;gap:2px!important;min-height:53px!important;padding:3px 2px!important}
+html body #tbRpg#tbRpg .tb-tn-tabs [data-tree-branch].is-active::before{filter:drop-shadow(0 0 4px var(--branch-color))}
+html body #tbRpg#tbRpg .tb-tn-screen .tb-tn[data-tb210-talent-receipt]::after{
+  content:"";position:absolute;pointer-events:none;z-index:4;top:-4px;left:calc(50% - 31px);width:62px;height:62px;
+  border-radius:50%;border:2px solid #fff0bf;background:radial-gradient(circle,transparent 42%,#ffe7a92e 47%,transparent 65%);
+  box-shadow:0 0 12px #ffdba8;animation:tb210-talent-rune .92s cubic-bezier(.14,.65,.28,1) both;
+}
+@keyframes tb210-talent-rune{0%{transform:scale(.72) rotate(-20deg);opacity:1}90%,100%{transform:scale(1.48) rotate(35deg);opacity:0}}
+/* Deck cover is actual saved deck title/count/icon; no card art modified. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dk-deck[data-deck-pick]{
+  position:relative!important;isolation:isolate;background:linear-gradient(110deg,#38291f,#181319 40%,#171015)!important;
+  border-color:#977344!important;box-shadow:inset 7px 0 #4c3424,0 3px 9px #0009!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dk-deck[data-deck-pick]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:url('./assets/ui/visual210/progression/folio-frame.svg') center/100% 100% no-repeat;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dk-deck[data-deck-pick]>img{border-radius:4px!important;border:1px solid #d8b477!important;box-shadow:0 0 0 2px #2b1c15,0 2px 5px #000a!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dk-deck[data-deck-pick].is-active{border-color:#efc987!important;background:linear-gradient(110deg,#573622,#2a1d16 38%,#191219)!important}
+html body #tbRpg#tbRpg .tb-dk-loadout .tb210-deck-fan{
+  position:relative;flex:0 0 auto;width:104px;height:52px;align-self:center;pointer-events:none!important;isolation:isolate;
+}
+html body #tbRpg#tbRpg .tb-dk-loadout .tb210-deck-fan>i{
+  position:absolute;left:33px;top:1px;width:36px;height:50px;pointer-events:none;transform-origin:center bottom;
+  background:url('./assets/ui/visual210/progression/card-back.svg') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000c);
+  transform:translateX(var(--tx)) rotate(var(--a));animation:tb210-deck-fan-open .72s cubic-bezier(.18,.7,.32,1) both;
+}
+.tb210-deck-fan>i:nth-child(1){--a:-24deg;--tx:-20px}.tb210-deck-fan>i:nth-child(2){--a:-10deg;--tx:-9px}.tb210-deck-fan>i:nth-child(3){--a:10deg;--tx:9px}.tb210-deck-fan>i:nth-child(4){--a:24deg;--tx:20px}
+@keyframes tb210-deck-fan-open{from{transform:translateX(0) rotate(0);opacity:.3}to{transform:translateX(var(--tx)) rotate(var(--a));opacity:1}}
+/* Trophy hall exhibits retain real receipt/row/art. */
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-hall{
+  background:radial-gradient(ellipse at 50% 0,#80603d55,transparent 43%),linear-gradient(160deg,#241b16,#0b0c13 65%)!important;border:1px solid #b58e54!important
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-shelf{background:linear-gradient(180deg,#382b1b,#19141b 45%,#0e1217)!important;border-color:#9f794b!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-row{background:linear-gradient(125deg,#3c2b1b 0,#1b1920 34%,#0e1118 100%)!important;box-shadow:inset 0 -2px #a4844b47!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-art,
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-medal{background:radial-gradient(ellipse at 50% 12%,#b58c4777,#36251655 40%,#090e17 78%)!important;border-color:#b58b50!important;box-shadow:inset 0 0 0 2px #080b13,0 2px 6px #000a!important}
+html body #tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement]>.tbp-trophy-medal{
+  font-size:0!important;background-image:url('./assets/ui/visual210/progression/achievement-medals.svg')!important;
+  background-size:600% 600%!important;background-position:var(--tb210-medal-x,0%) var(--tb210-medal-y,0%)!important;background-repeat:no-repeat!important;
+  width:48px!important;height:48px!important;box-shadow:none!important;border-radius:50%!important;
+}
+html body #tbRpg#tbRpg .tb-achievement-row[data-achievement-id]>div:first-child{position:relative;padding-left:48px!important;min-width:0}
+html body #tbRpg#tbRpg .tb-achievement-row[data-achievement-id]>div:first-child::before{
+  content:"";position:absolute;left:0;top:3px;width:42px;height:42px;pointer-events:none;
+  background-image:url('./assets/ui/visual210/progression/achievement-medals.svg');background-size:600% 600%;
+  background-position:var(--tb210-medal-x,0%) var(--tb210-medal-y,0%);background-repeat:no-repeat;
+}
+/* Actual Lira diary entries as bound parchment folios, no changes to text/read order. */
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary{
+  background:linear-gradient(90deg,#281810 0,#513b25 2%,#211710 4%,#151018 94%,#4b3420 98%,#1b130e 100%)!important;
+  border:1px solid #a88150!important;box-shadow:inset 0 0 0 3px #130d11,inset 0 0 0 4px #c39b654d!important
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry{
+  background:linear-gradient(90deg,#a88a5f33,#e6d0a920 5%,#b3986320 92%,#5b3c1d65),#38281c!important;
+  border:1px solid #b18b59!important;box-shadow:inset 3px 0 #d1ae6c38,0 3px 6px #0009!important;
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry .tbp-lira-diary-copy{
+  background:linear-gradient(90deg,#bba076,#e4d2a4 5%,#e9d7ad 88%,#b69c72)!important;border:1px solid #ad8757!important;
+  color:#3b241b!important;padding:10px!important;border-radius:3px!important
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry .tbp-lira-diary-copy p{color:#3b241b!important;font:500 14px/1.52 Georgia,serif!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry .tbp-lira-diary-done{color:#5b432d!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry[data-tb210-new-archive]>summary{position:relative;overflow:hidden}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry[data-tb210-new-archive]>summary::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 15%,#ffdc9566 48%,transparent 76%);
+  animation:tb210-archive-ink .95s ease-out both;
+}
+@keyframes tb210-archive-ink{from{transform:translateX(-110%);opacity:1}to{transform:translateX(110%);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ html body #tbRpg#tbRpg .tb-tn-screen .tb-tn[data-tb210-talent-receipt]::after,
+ html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry[data-tb210-new-archive]>summary::after{animation:none!important;opacity:0!important}
+ html body #tbRpg#tbRpg .tb-dk-loadout .tb210-deck-fan>i{animation:none!important;opacity:1!important}
+}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="bleed"]{--tb210-sigil-x:0.00000%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="poison"]{--tb210-sigil-x:16.66667%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="execution"]{--tb210-sigil-x:33.33333%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="exorcism"]{--tb210-sigil-x:50.00000%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="healing"]{--tb210-sigil-x:66.66667%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="buffs"]{--tb210-sigil-x:83.33333%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="fire_dragon"]{--tb210-sigil-x:100.00000%;--tb210-sigil-y:0.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="ice_dragon"]{--tb210-sigil-x:0.00000%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="black_dragon"]{--tb210-sigil-x:16.66667%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="fists"]{--tb210-sigil-x:33.33333%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="greatsword"]{--tb210-sigil-x:50.00000%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="wand_shield"]{--tb210-sigil-x:66.66667%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="darkness"]{--tb210-sigil-x:83.33333%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="water"]{--tb210-sigil-x:100.00000%;--tb210-sigil-y:50.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="earth"]{--tb210-sigil-x:0.00000%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="dual_swords"]{--tb210-sigil-x:16.66667%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="sword_shield"]{--tb210-sigil-x:33.33333%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="rapier"]{--tb210-sigil-x:50.00000%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="spirits"]{--tb210-sigil-x:66.66667%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="dark_gods"]{--tb210-sigil-x:83.33333%;--tb210-sigil-y:100.00000%;}
+#tbRpg#tbRpg .tb-tn-tabs [data-tree-branch="nature"]{--tb210-sigil-x:100.00000%;--tb210-sigil-y:100.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_01"],#tbRpg#tbRpg [data-achievement-id="achievement_01"]{--tb210-medal-x:0.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_02"],#tbRpg#tbRpg [data-achievement-id="achievement_02"]{--tb210-medal-x:20.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_03"],#tbRpg#tbRpg [data-achievement-id="achievement_03"]{--tb210-medal-x:40.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_04"],#tbRpg#tbRpg [data-achievement-id="achievement_04"]{--tb210-medal-x:60.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_05"],#tbRpg#tbRpg [data-achievement-id="achievement_05"]{--tb210-medal-x:80.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_06"],#tbRpg#tbRpg [data-achievement-id="achievement_06"]{--tb210-medal-x:100.00000%;--tb210-medal-y:0.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_07"],#tbRpg#tbRpg [data-achievement-id="achievement_07"]{--tb210-medal-x:0.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_08"],#tbRpg#tbRpg [data-achievement-id="achievement_08"]{--tb210-medal-x:20.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_09"],#tbRpg#tbRpg [data-achievement-id="achievement_09"]{--tb210-medal-x:40.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_10"],#tbRpg#tbRpg [data-achievement-id="achievement_10"]{--tb210-medal-x:60.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_11"],#tbRpg#tbRpg [data-achievement-id="achievement_11"]{--tb210-medal-x:80.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_12"],#tbRpg#tbRpg [data-achievement-id="achievement_12"]{--tb210-medal-x:100.00000%;--tb210-medal-y:20.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_13"],#tbRpg#tbRpg [data-achievement-id="achievement_13"]{--tb210-medal-x:0.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_14"],#tbRpg#tbRpg [data-achievement-id="achievement_14"]{--tb210-medal-x:20.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_15"],#tbRpg#tbRpg [data-achievement-id="achievement_15"]{--tb210-medal-x:40.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_16"],#tbRpg#tbRpg [data-achievement-id="achievement_16"]{--tb210-medal-x:60.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_17"],#tbRpg#tbRpg [data-achievement-id="achievement_17"]{--tb210-medal-x:80.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_18"],#tbRpg#tbRpg [data-achievement-id="achievement_18"]{--tb210-medal-x:100.00000%;--tb210-medal-y:40.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_19"],#tbRpg#tbRpg [data-achievement-id="achievement_19"]{--tb210-medal-x:0.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_20"],#tbRpg#tbRpg [data-achievement-id="achievement_20"]{--tb210-medal-x:20.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_21"],#tbRpg#tbRpg [data-achievement-id="achievement_21"]{--tb210-medal-x:40.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_22"],#tbRpg#tbRpg [data-achievement-id="achievement_22"]{--tb210-medal-x:60.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_23"],#tbRpg#tbRpg [data-achievement-id="achievement_23"]{--tb210-medal-x:80.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_24"],#tbRpg#tbRpg [data-achievement-id="achievement_24"]{--tb210-medal-x:100.00000%;--tb210-medal-y:60.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_25"],#tbRpg#tbRpg [data-achievement-id="achievement_25"]{--tb210-medal-x:0.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_26"],#tbRpg#tbRpg [data-achievement-id="achievement_26"]{--tb210-medal-x:20.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_27"],#tbRpg#tbRpg [data-achievement-id="achievement_27"]{--tb210-medal-x:40.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_28"],#tbRpg#tbRpg [data-achievement-id="achievement_28"]{--tb210-medal-x:60.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_29"],#tbRpg#tbRpg [data-achievement-id="achievement_29"]{--tb210-medal-x:80.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_30"],#tbRpg#tbRpg [data-achievement-id="achievement_30"]{--tb210-medal-x:100.00000%;--tb210-medal-y:80.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_31"],#tbRpg#tbRpg [data-achievement-id="achievement_31"]{--tb210-medal-x:0.00000%;--tb210-medal-y:100.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_32"],#tbRpg#tbRpg [data-achievement-id="achievement_32"]{--tb210-medal-x:20.00000%;--tb210-medal-y:100.00000%;}
+#tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_33"],#tbRpg#tbRpg [data-achievement-id="achievement_33"]{--tb210-medal-x:40.00000%;--tb210-medal-y:100.00000%;}
