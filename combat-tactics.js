@@ -39,8 +39,43 @@
    const host=pickHost(mobs,tactic);if(host)host.tactic=tactic;}
   return mobs;
  }
+ // One reciprocal, original pair. The death bonus is derived, never stacked.
+ const LINK_MULTIPLIER=1.15;
+ function validLinkMember(enemy){return !!enemy&&Number.isInteger(enemy.index)&&enemy.type!=="boss"&&!enemy.champion&&!enemy.summoned&&!/^(boss-add-|tactic-add-|elite-add-)/.test(String(enemy.id||""));}
+ function linkPartner(enemy,enemies){
+  if(!validLinkMember(enemy)||!Number.isInteger(enemy.linkPartnerIndex)||enemy.linkPartnerIndex===enemy.index)return null;
+  const mate=(enemies||[]).find(e=>e?.index===enemy.linkPartnerIndex);
+  return validLinkMember(mate)&&mate.linkPartnerIndex===enemy.index?mate:null;
+ }
+ function assignLinkedGroup(mobs,stage,serial=0){
+  if(!Array.isArray(mobs)||mobs.length<2||Math.floor(Number(stage)||0)<30||Number(stage)%10===0||(Number(stage)+Number(serial||0))%7!==0)return mobs;
+  if(mobs.some(m=>Number.isInteger(m?.linkPartnerIndex)||m?.type==="boss"||m?.champion))return mobs;
+  const pair=mobs.filter(m=>validLinkMember(m)&&m.tactic!=="summoner"&&m.tactic!=="bomber").slice(0,2);
+  if(pair.length!==2)return mobs;
+  pair[0].linkPartnerIndex=pair[1].index;pair[1].linkPartnerIndex=pair[0].index;return mobs;
+ }
+ function projectLinkedDeaths(stage,enemies){
+  const canonical=stage?.mobs||[],confirmed=new Set(stage?.killedIndices||[]);
+  for(const enemy of enemies||[]){
+   if(!enemy)continue;
+   const source=canonical[enemy.index],partner=linkPartner(source,canonical);
+   if(!source||source.index!==enemy.index||!partner||!validLinkMember(enemy)){delete enemy.linkPartnerIndex;delete enemy.linkDeathConfirmed;continue;}
+   enemy.linkPartnerIndex=partner.index;
+   if(confirmed.has(enemy.index)){enemy.linkDeathConfirmed=true;enemy.hp=0;enemy.alive=false;enemy.dead=true;enemy.pendingAttack=false;enemy.pendingAction=null;enemy.intent=null;}
+   else delete enemy.linkDeathConfirmed;
+  }
+ }
+ function linkedRupture(enemy,enemies){
+  const mate=linkPartner(enemy,enemies);
+  return alive(enemy)&&!!mate&&mate.linkDeathConfirmed===true&&mate.alive===false&&mate.dead===true&&Number(mate.hp)===0;
+ }
+ function linkState(enemy,enemies){
+  const mate=linkPartner(enemy,enemies);if(!mate)return null;
+  const broken=linkedRupture(enemy,enemies),partner=String(mate.name||"Противник "+(mate.index+1));
+  return {partner,broken,name:broken?"Разрыв связи":"Связь рун",detail:broken?"Наносит и получает +15% прямого урона; яд и кровь без изменений.":"Напарник: "+partner+". После его гибели выживший наносит и получает +15% прямого урона (включая горение); яд и кровь без изменений."};
+ }
  function damageTakenMultiplier(target,enemies){
-  return others(target,enemies).some(item=>alive(item)&&item.tactic==="guardian")?.6:1;
+  return (others(target,enemies).some(item=>alive(item)&&item.tactic==="guardian")?.6:1)*(linkedRupture(target,enemies)?LINK_MULTIPLIER:1);
  }
  function damageDealtMultiplier(enemy,enemies,player){
   let value=1;
@@ -48,7 +83,7 @@
   if(rest.some(item=>alive(item)&&item.tactic==="warlord"))value*=1.3;
   if(enemy.tactic==="avenger")value*=1+.3*rest.filter(item=>!alive(item)).length;
   if(enemy.tactic==="executioner"&&((Number(player?.poisonStacks)||0)>0||(Number(player?.playerBleed)||0)>0))value*=1.6;
-  return value;
+  return value*(linkedRupture(enemy,enemies)?LINK_MULTIPLIER:1);
  }
  // Applies the consequences of a death and returns a message for the player, if any.
  function onDeath(dead,enemies){
@@ -104,7 +139,7 @@
   return {icon:tactic.icon,name:tactic.name,compact,detail};
  }
  const BOMB_FRACTION=.1;
- const api=Object.freeze({TACTICS,ORDER,BOMB_FRACTION,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
+ const api=Object.freeze({TACTICS,ORDER,BOMB_FRACTION,LINK_MULTIPLIER,assignLinkedGroup,projectLinkedDeaths,linkState,linkPartner,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
  root.TowerboundTactics=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

@@ -40,3 +40,11 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
     max-height:22px!important;
   }
 }
+
+/* The rune bond shares the existing portrait badge without adding arena rows.
+   Full named partner and precise effects remain available in Tactical Council. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-tactic.tb-rune-bond{
+ border-color:#a6c2ea!important;background:#121923ec!important;color:#dcecff!important;max-height:38px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-tactic.tb-rune-bond>b{display:block!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-tactic.tb-rune-bond[data-rune-link="broken"]{border-color:#e4ab87!important;color:#ffdbc8!important;background:#24191bec!important}
