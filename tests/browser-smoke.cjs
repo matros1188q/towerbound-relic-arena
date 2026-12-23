@@ -258,8 +258,10 @@ async function journey(type,name,viewport,url,lite=false){
     await page.setViewportSize(size);
     const m=await page.locator('.tb-forge-dialog').evaluate(el=>{
      const h=el.querySelector('.tb-forge-hero').getBoundingClientRect(),b=el.querySelector('.tb-forge-create').getBoundingClientRect();
-     return{scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,heroHeight:h.height,heroWidth:h.width,buttonHeight:b.height};
+     return{scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,heroHeight:h.height,heroWidth:h.width,buttonHeight:b.height,overflowing:[...el.querySelectorAll("*")].filter(x=>x.getBoundingClientRect().right>el.getBoundingClientRect().right+2).slice(0,8).map(x=>[x.className,x.getBoundingClientRect().right])};
     });
+    console.log('CREATION PREVIEW',size,JSON.stringify(m));
+    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-initial-'+size.height+'.png'});
     assert.ok(m.scrollWidth<=m.clientWidth+2,name+' creation has no horizontal clipping at '+size.height);
     assert.ok(m.heroWidth>=160&&m.heroHeight>=270,name+' creation retains a large hero at '+size.height);
     assert.ok(m.buttonHeight>=44,name+' create button remains touchable');
