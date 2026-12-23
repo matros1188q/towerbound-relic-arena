@@ -138,11 +138,11 @@
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-more > summary {min-height:40px !important; padding:6px 9px !important;}
 
   /* Reserve a separate strip for the two launchers and the fixed six-slot dock. */
-  html body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
+  html body:not(:has(#socPanel)):has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
     height: var(--tb-home-dock) !important; min-height:0 !important; max-height:var(--tb-home-dock) !important;
     background-color: #100e0d !important; border-top: 1px solid #745b38 !important;
   }
-  html body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav > button[data-nav-tab] > small {
+  html body:not(:has(#socPanel)):has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav > button[data-nav-tab] > small {
     font-size: clamp(7px, 2.0vw, 9px) !important; bottom: 14% !important; letter-spacing: -.15px !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
   }
 }
