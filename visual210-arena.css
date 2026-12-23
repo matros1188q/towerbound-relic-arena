@@ -217,6 +217,15 @@ body.tbp-low-effects #tbRpg .v210-silhouette-light{filter:none!important;opacity
  100%{transform:translate(-50%,-93%) scale(1.37);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){#tbRpg .v210-arena-depth[data-v210-compact] .v210-shadow-pulse{animation:none!important}}
+/* Collapse the full-screen decorative layers into one static painted plane on
+   WebKit. Actual actor shadows/halos and the announced danger veil stay visible. */
+#tbRpg .v210-arena-depth[data-v210-compact]{
+ background:
+ radial-gradient(ellipse at 63% 28%,#e0c8a012,transparent 58%),
+ linear-gradient(180deg,transparent 58%,#03060931 100%);
+}
+#tbRpg .v210-arena-depth[data-v210-compact] :is(.v210-far-rays,.v210-horizon-fog,.v210-ground-plane,.v210-rim-plane,.v210-front-vignette){display:none!important;}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-danger-veil{transition:none!important;}
 /* If native resize settling proves persistently stale WebKit vw/dvh:
    actual fixed root edges define its battle-only child geometry. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg {
