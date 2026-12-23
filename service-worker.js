@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1550';
+const CACHE = 'towerbound-v1551';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './towerbound-motion.js?v=2',
@@ -413,7 +413,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=5',
   './class-2d-rigs.js?v=13-class-victory',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=40',
+  './progression-24.js?v=41',
   './social-endgame.js?v=25',
   './towerbound-friends.js?v=10',
   './endgame-systems.js?v=242',
