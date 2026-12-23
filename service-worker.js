@@ -221,7 +221,7 @@ const SHELL = [
   './progress-reference.css?v=2',
   './progress-rebuild.css?v=3',
   './inventory-rebuild.css?v=4',
-  './deck-systems.css?v=2',
+  './deck-systems.css?v=3',
   './assets/ui/reference-v3/guild-ribbon-blank.png',
   './tower-home-reference.css?v=21',
   './battle-final-fit.css?v=1',
