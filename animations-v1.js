@@ -62,7 +62,12 @@ function hand(){if(reduce)return;const h=$('#cardHand');if(!h){handN=0;return}co
  handN=n}
 /* ---- 2. Crit impact: screen shake, enemy flash, hit-stop ---- */
 const seenDmg=new WeakSet();
-function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seenDmg.has(d))return;seenDmg.add(d);if(!/is-crit/.test(d.className))return;
+const HITCOL={poison:['#65e58b','#b8ffd0'],bleed:['#ff5c61','#ffb0b3'],fire:['#ff8a32','#ffd978'],burn:['#ff8a32','#ffd978'],ice:['#7fd8ff','#e4f8ff'],heal:['#7dffa0','#e8fff0'],crit:['#ffd34e','#fff3c4','#ff9d00']};
+function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seenDmg.has(d))return;seenDmg.add(d);
+ const m=d.className.match(/is-([a-z0-9_-]+)/);const kind=m?m[1]:'damage';const num=parseInt(String(d.textContent).replace(/\D/g,''),10)||0;
+ d.style.setProperty('--tbx-dx',((Math.random()-.5)*56).toFixed(0)+'px');if(num>=1000)d.classList.add('tbx-big');
+ {const r0=d.getBoundingClientRect();if(r0.width){const cols=HITCOL[kind]||['#fff3c4','#ffd978'];burst(r0.left+r0.width/2,r0.top+r0.height/2,{n:kind==='crit'?14:(kind==='heal'?8:6),dist:kind==='crit'?85:48,size:kind==='crit'?7:5,colors:cols,dur:520,gravity:kind==='heal'?-18:14})}}
+ if(!/is-crit/.test(d.className))return;
  const w=$('.new-battle-wrap');if(w){w.classList.remove('tbx-bigshake');void w.offsetWidth;w.classList.add('tbx-bigshake');setTimeout(()=>w.classList.remove('tbx-bigshake'),380)}
  const r=d.getBoundingClientRect();let best=null,bd=1e9;$$('.new-enemy-item').forEach(e=>{const q=e.getBoundingClientRect();const dist=Math.hypot(q.left+q.width/2-r.left,q.top+q.height/2-r.top);if(dist<bd){bd=dist;best=e}});
  if(best){best.classList.add('tbx-hitflash');setTimeout(()=>best.classList.remove('tbx-hitflash'),260)}
@@ -106,6 +111,8 @@ function bars(){if(reduce)return;const seen={};$$('.new-hp-bar>div,.new-enemy-hp
 /* ---- 10. Screen transitions ---- */
 let lastScreen=null;
 function screens(){const v=$('.tb-v2[data-screen]');if(!v){return}const sc=v.getAttribute('data-screen');if(lastScreen!==null&&sc!==lastScreen&&!reduce){const battle=sc==='battle';v.animate(battle?[{opacity:0,scale:'1.06',filter:'brightness(2)'},{opacity:1,scale:'1',filter:'none'}]:[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:battle?520:300,easing:'cubic-bezier(.2,.8,.3,1)'})}lastScreen=sc}
+/* ---- tap ripple on primary buttons ---- */
+document.addEventListener('pointerdown',e=>{if(reduce)return;const b=e.target.closest&&e.target.closest('.tb-home-start-button,[data-action="end-turn"],.tb-victory-continue,[data-level-up-continue],[data-victory-continue],.tb-lira-choice');if(!b)return;const r=document.createElement('i');r.className='tbx-ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),520)},{passive:true,capture:true});
 /* ---- scheduler ---- */
 let pending=false;
 function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();screens();liraLife();reveal();typing()}catch(e){}}

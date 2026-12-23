@@ -128,3 +128,18 @@ html.tbx-lite .tbx-smoke{display:none}
 
 /* empty-hand note: was squeezed into a ~70px column with letters stacked vertically */
 #tbRpg .tb-v2[data-screen="battle"] .tb-empty-hand-note{width:min(92vw,340px)!important;min-width:min(92vw,340px)!important;box-sizing:border-box;margin:0 auto;white-space:normal;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb}
+
+/* ---- effect polish v2 ---- */
+/* floating numbers: overshoot pop, arc drift, outline */
+html body #tbRpg .tb-v2 .tb-floating-damage{animation:tbx-dmg 1.05s cubic-bezier(.2,.8,.3,1) both!important;-webkit-text-stroke:2.5px rgba(10,4,0,.9);paint-order:stroke fill;font-size:19px!important;letter-spacing:.02em}
+html body #tbRpg .tb-v2 .tb-floating-damage.tbx-big{font-size:24px!important}
+html body #tbRpg .tb-v2 .tb-floating-damage[class*="is-crit"]{animation:tbx-dmgcrit 1.2s cubic-bezier(.2,.8,.3,1) both!important;font-size:27px!important;-webkit-text-stroke:3px rgba(40,12,0,.95)}
+html body #tbRpg .tb-v2 .tb-floating-damage[class*="is-crit"]::after{content:"КРИТ!";display:block;font:900 9px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fff3c4;-webkit-text-stroke:0;text-shadow:0 0 6px #ff9d00;margin-top:2px;text-align:center}
+@keyframes tbx-dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}12%{opacity:1;transform:translate(-50%,-6px) scale(1.5)}28%{opacity:1;transform:translate(calc(-50% + var(--tbx-dx,0px)*.4),-20px) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--tbx-dx,0px)),-68px) scale(.92)}}
+@keyframes tbx-dmgcrit{0%{opacity:0;transform:translate(-50%,10px) scale(.3) rotate(-8deg)}10%{opacity:1;transform:translate(-50%,-8px) scale(1.9) rotate(4deg)}22%{transform:translate(-50%,-14px) scale(1.25) rotate(-2deg)}40%{opacity:1;transform:translate(calc(-50% + var(--tbx-dx,0px)*.5),-30px) scale(1.2) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--tbx-dx,0px)),-80px) scale(1)}}
+/* card projectile: comet glow instead of flat gold slab */
+.fx-proj{background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd978 40%,#d38a1c 75%,#6b3d08)!important;border:1px solid #fff6d0!important;box-shadow:0 0 14px #ffe08a,0 0 34px #ff9d3acc,0 0 60px #ff6a2a66!important}
+/* tap ripple on primary buttons */
+.tbx-ripple{position:fixed;z-index:2147483200;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid rgba(255,230,160,.9);pointer-events:none;animation:tbx-ripple .5s ease-out forwards}
+@keyframes tbx-ripple{to{transform:scale(7);opacity:0}}
+@media(prefers-reduced-motion:reduce){html body #tbRpg .tb-v2 .tb-floating-damage{animation:none!important}.tbx-ripple{display:none}}
