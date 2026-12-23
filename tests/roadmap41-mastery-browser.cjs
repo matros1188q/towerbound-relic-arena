@@ -6,10 +6,16 @@ const {chromium,webkit}=require('playwright');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 (async()=>{const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(u==='/'?'/index.html':u));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
-try{for(const kind of process.env.TB_MASTERY_BROWSER==='chromium'?[chromium]:[chromium,webkit]){
- const browser=await kind.launch({headless:true});try{for(const viewport of [{width:440,height:956},{width:440,height:770}]){
+const engineFilter=process.env.TB_MASTERY_BROWSER||"",heightFilter=process.env.TB_MASTERY_HEIGHT||"";
+assert(!engineFilter||["chromium","webkit"].includes(engineFilter),"TB_MASTERY_BROWSER must be chromium or webkit");
+assert(!heightFilter||["956","770"].includes(heightFilter),"TB_MASTERY_HEIGHT must be 956 or 770");
+const kinds=engineFilter?[engineFilter==="chromium"?chromium:webkit]:[chromium,webkit];
+const viewports=[{width:440,height:956},{width:440,height:770}].filter(v=>!heightFilter||String(v.height)===heightFilter);
+try{for(const kind of kinds){
+ const browser=await kind.launch({headless:true});browser.on("disconnected",()=>console.log("BROWSER DISCONNECTED",kind.name()));try{for(const viewport of viewports){
  const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ page.on('pageerror',e=>errors.push(e.message));page.on('crash',()=>console.error("PAGE CRASH",kind.name(),viewport,errors));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ const boundedEvaluate=async(label,fn,timeout=20000)=>{let timer;console.log("EVALUATE START",kind.name(),viewport,label);try{const result=await Promise.race([page.evaluate(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Timed out during "+label+" after "+timeout+"ms")),timeout);})]);console.log("EVALUATE OK",kind.name(),viewport,label);return result;}catch(error){console.error("EVALUATE FAILED",kind.name(),viewport,label,{closed:page.isClosed(),connected:browser.isConnected(),errors});throw error;}finally{clearTimeout(timer);}};
  // This is a local mastery fixture, not an auth test. WebKit's delayed signed-out
  // callback can otherwise return the deliberately local QA hero to the roster
  // while the first navigation is being tapped. No real account session is used.
@@ -61,7 +67,10 @@ try{for(const kind of process.env.TB_MASTERY_BROWSER==='chromium'?[chromium]:[ch
  const mastery=()=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters.find(x=>x.id===E.state.activeCharacterId)||E.state.characters[0];return E.getClassMastery(c.id);});
  await nav('progress');await panel.waitFor();assert.equal((await mastery()).receipts.length,0);assert.match(await panel.innerText(),/Учёт побед с обновления/);assert.equal(await panel.locator('[data-mastery-rank]').innerText(),'Ученик');
  await nav('map');
- await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];E.beginStage(c.id,10);E.setExpeditionEncounter(c.id,'boss',true,true);const result=E.finishEnemy(c.id,{targetIndex:0});if(!result.stageComplete)throw Error('real boss gate was not completed');window.TowerboundReworkUI.showMap();window.TowerboundSaveManager.save(E.state);});
+ await boundedEvaluate("begin real boss gate",()=>{const E=window.TowerboundRework,c=E.state.characters[0];E.beginStage(c.id,10);E.setExpeditionEncounter(c.id,'boss',true,true);});
+ await boundedEvaluate("finish actual boss and receipt",()=>{const E=window.TowerboundRework,c=E.state.characters[0],result=E.finishEnemy(c.id,{targetIndex:0});if(!result.stageComplete)throw Error('real boss gate was not completed');});
+ await boundedEvaluate("render map after victory",()=>{window.TowerboundReworkUI.showMap();});
+ await boundedEvaluate("persist real save",()=>{window.TowerboundSaveManager.save(window.TowerboundRework.state);});
  const earned=await mastery();assert.deepEqual(earned.receipts,[{id:'normal:10',mode:'normal',stage:10,branch:'poison'}]);assert.equal(earned.rank,'Посвящённый');
  await nav('progress');await panel.waitFor();assert.equal(await panel.locator('[data-mastery-rank]').innerText(),'Посвящённый');assert.equal(await panel.getByRole('progressbar',{name:'Обычная Башня'}).getAttribute('aria-valuenow'),'1');assert.equal(await panel.getByRole('progressbar',{name:'Героическая Башня'}).getAttribute('aria-valuenow'),'0');
  const details=panel.locator('summary');await details.scrollIntoViewIfNeeded();const box=await details.boundingBox();assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1,'history touch target reachable on phone');await details.tap();assert.equal(await panel.locator('details').getAttribute('open'),'');await panel.getByText('Обычн. · этаж 10').scrollIntoViewIfNeeded();assert.match(await panel.innerText(),/Обычн. · этаж 10/);assert.equal(await panel.locator('button').count(),0,'no claim or hidden economic action');
