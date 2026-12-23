@@ -1,0 +1,17 @@
+name: Published v1636 fast actual browser startup
+on:
+  push:
+    branches: [dot/tb-live-smoke]
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: |
+          node <<'NODE'
+          const {chromium}=require('playwright'); const assert=require('node:assert/strict');
+          (async()=>{const b=await chromium.launch({headless:true});try{const p=await b.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,serviceWorkers:'block'});const errors=[];p.on('pageerror',e=>errors.push(e.message));const r=await p.goto('https://matros1188q.github.io/towerbound-relic-arena/?release=1636-verified',{waitUntil:'domcontentloaded',timeout:60000});assert(r?.ok());await p.waitForSelector('#tbRpg',{state:'attached',timeout:30000});await p.waitForFunction(()=>!!window.TowerboundReworkUI&&!!window.TowerboundVisual210Lira);const s=await p.evaluate(()=>({release:document.querySelector('[data-release]')?.getAttribute('data-release')||document.documentElement.dataset.release,title:document.title,ui:!!window.TowerboundReworkUI,visual:!!window.TowerboundVisual210Lira,body:document.body.innerText.slice(0,300)}));console.log('LIVE_STARTUP',JSON.stringify(s),JSON.stringify(errors));assert.equal(s.release,'1636');assert.equal(s.ui,true);assert.equal(s.visual,true);assert.deepEqual(errors,[]);}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
