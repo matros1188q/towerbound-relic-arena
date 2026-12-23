@@ -711,7 +711,7 @@
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
    actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
-   stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.uiBattleSnapshot;
+   stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.uiBattleSnapshot;delete stage.encounterResolution;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
@@ -750,9 +750,16 @@
    stage.potionSlotUsed=(stage.potionUsedTargets||[]).includes(index);
    return clone(stage.mobs[index]);
   }
+  function resolvedExpeditionEncounter(character){
+   const stage=character.run?.stage,map=character.run?.expeditionMap,resolution=stage?.encounterResolution;
+   if(!stage?.expedition||stage.expeditionFinal||resolution?.kind!=="blockade"||resolution.rounds!==3||!map||Number(map.stage)!==Number(stage.stage)||String(resolution.mapSeed)!==String(map.seed)||!resolution.nodeId)return false;
+   const node=(map.nodes||[]).find(item=>item.id===resolution.nodeId);
+   return node?.type==="battle"&&node.status==="cleared";
+  }
   function sanitizeActiveStage(characterId){
    const character=getChar(characterId),stage=character.run.stage;
    if(!stage)return{active:false,completed:false,targetIndex:null};
+   if(resolvedExpeditionEncounter(character)){delete stage.uiBattleSnapshot;return{active:false,completed:false,escaped:true,targetIndex:null,processed:[]};}
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];
    stage.potionUsedTargets=Array.isArray(stage.potionUsedTargets)?stage.potionUsedTargets:[];
    const snapshot=stage.uiBattleSnapshot&&Array.isArray(stage.uiBattleSnapshot.enemies)?stage.uiBattleSnapshot:null;
@@ -1036,7 +1043,7 @@
    function finishEnemy(characterId,flags){
    flags=flags||{};
    const character=getChar(characterId),stageData=character.run?.stage;
-   if(!stageData||!Array.isArray(stageData.mobs))throw new Error("Нет активного этапа для завершения");
+   if(!stageData||!Array.isArray(stageData.mobs)||resolvedExpeditionEncounter(character))throw new Error("Нет активного этапа для завершения");
    const targetIndex=Number.isInteger(flags.targetIndex)?flags.targetIndex:(stageData.targetIndex??stageData.enemyIndex),enemy=stageData.mobs[targetIndex],stage=stageData.stage;
    if(!enemy)throw new Error("Эта цель больше не активна");
    stageData.killedIndices=stageData.killedIndices||[];

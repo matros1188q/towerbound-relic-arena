@@ -846,10 +846,30 @@ function advancePastCompletedEvent(){
   const c=live();if(!c||battle||!c.run.completedMapEvents?.includes(Number(selectedStage))||Number(c.progress.currentStage)<=Number(selectedStage))return;
   selectedStage=c.progress.currentStage;render();
  }
+const BLOCKADE_LABEL="Прорыв блокады",BLOCKADE_DESCRIPTION="Выживи 3 полных раунда или победи всех врагов. За прорыв без убийств добычи нет.";
+function blockadeForNode(c,map,node,alreadyAssigned=false){
+ const run=c?.run,stage=Number(map?.stage),API=window.TowerboundExpeditionMap;
+ if(!run||!API?.blockadeAvailable?.(map,node)||(!alreadyAssigned&&eventTypeForStage(c,stage))||run.pendingTrial||run.pendingChampion||run.dailyChallengeActive||run.stage?.temporaryEncounterType||guildRaid||dailyBossSession||towerFloorSession)return null;
+ return {id:"blockade",label:BLOCKADE_LABEL,description:BLOCKADE_DESCRIPTION,limit:3,mapSeed:String(map.seed),nodeId:node.id};
+}
+function finishBlockade(){
+ const c=live(),map=c?.run?.expeditionMap,stage=c?.run?.stage,API=window.TowerboundExpeditionMap,goal=battle?.alternativeWin,node=map&&API?.getNode(map,map.currentNodeId);
+ if(!battle||battle.finishingEnemy||battle.guildRaid||battle.dailyBoss||battle.towerFloor||!stage?.expedition||stage.expeditionFinal||stage.encounterResolution||!goal||goal.id!=="blockade"||goal.limit!==3||Number(battle.playerTurnCount)<goal.limit||Number(c.run.playerHp)<=0||Number(stage.stage)!==Number(map?.stage)||Number(battle.stage)!==Number(stage.stage)||node?.status!=="current"||goal.mapSeed!==String(map.seed)||goal.nodeId!==node.id||!blockadeForNode(c,map,node,true)||!(battle.enemies||[]).some(e=>e.alive&&e.hp>0))return false;
+ // Clearing the route node is the victory, not killing/simulating the remaining enemies.
+ // Persist both the completion marker and the cleared node before opening any overlay.
+ if(!API.completeCurrentNode(map))return false;
+ battle.finishingEnemy=true;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;stopBattleStatusLoop();clearPendingTurnTimer();
+ stage.encounterResolution={kind:"blockade",rounds:3,mapSeed:goal.mapSeed,nodeId:goal.nodeId};delete stage.uiBattleSnapshot;
+ battle=null;screen="map";save();render();notify("Блокада прорвана · путь открыт");
+ showVictoryScreen({eyebrow:"БЛОКАДА ПРОРВАНА",title:"Путь открыт · 3 раунда пережиты",xp:0,silver:0,loot:[]},()=>showExpeditionMap());
+ return true;
+}
 function rollBattleObjective(c,plan,path){
   const O=window.TowerboundObjectives;if(!O||!battle)return;
   const stage=Number(plan.stage);
   battle.path=path?{id:path.id,label:path.label,reward:!!path.reward}:null;
+  const map=c.run.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode(map,map.currentNodeId);
+  if(c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&node?.status==="current"&&Number(map.stage)===stage&&!battle.guildRaid&&!battle.dailyBoss&&!battle.towerFloor)battle.alternativeWin=blockadeForNode(c,map,node);
   const eliteEncounter=(plan.mobs||c.run.stage?.mobs||[]).some(mob=>mob?.type==="elite");
   if(eliteEncounter&&!c.run.pendingTrial&&!c.run.pendingChampion&&!battle.guildRaid&&gameRandom()<0.2){
    battle.objective={id:"rescue",label:"Спасти пленника",limit:5,description:"Победи элитного противника за 5 раундов, чтобы освободить пленника."};battle.prisonerRescue=true;notify("В зале пленник в цепях! Победи элиту за 5 раундов, чтобы спасти его.");
@@ -1034,8 +1054,9 @@ function beginExpeditionBattle(plan){
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":"left";
-   const availableClass=enabled?" is-available":"";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(node.label)+'" aria-label="'+esc(node.label)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small></button>';
+   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),nodeTitle=blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:node.label;
+   const blockadeTag=blockade?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">БЛОКАДА · 3</span>':"";
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(nodeTitle)+'" aria-label="'+esc(nodeTitle)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small>'+blockadeTag+'</button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML=`
@@ -1048,6 +1069,7 @@ function beginExpeditionBattle(plan){
         <div class="tb-expedition-ribbon"><img src="${v2}ribbon.png" alt=""><span>БАШНЯ · ЭТАЖ ${Number(map.stage)}</span></div>
         <h2>${esc(map.biome?.label||"Путь испытаний")}</h2>
         <p>${esc(map.biome?.subtitle||"Выберите следующий участок пути")}</p>
+        ${visible.some(node=>available.has(node.id)&&blockadeForNode(c,map,node))?'<p>БЛОКАДА · выживи 3 раунда или победи врагов</p>':""}
       </div>
       <span class="tb-expedition-floor-badge" aria-label="Этаж ${Number(map.stage)}"><img src="${v2}medal.png" alt=""><b>${Number(map.stage)}</b></span>
     </div>
@@ -1513,7 +1535,7 @@ function beginStage(){
   const relicMarkup=(c.relics||[]).map(id=>engine.RELICS_DATABASE?.[id]).filter(Boolean).map(relic=>'<span class="new-battle-relic" title="'+esc(relic.name+": "+relic.description)+'">'+esc(relic.icon||"✦")+'</span>').join("");
   const initiativeActors=(battle.turnOrder?.length?battle.turnOrder:buildInitiative());
   const initiativeMarkup=initiativeActors.map(actor=>{const enemy=actor.type==="enemy"?(battle.enemies||[]).find(item=>item.index===actor.index):null;const active=actor.type===battle.actor?.type&&(actor.type==="player"||actor.index===battle.actor?.index);const src=actor.type==="player"?characterPortrait(c):(enemy?enemyPortrait(enemy):"");return '<span class="tb-initiative-token '+(active?"is-active":"")+(actor.type==="player"?" is-player":" is-enemy")+'" title="'+esc(actor.name||"Участник")+'"><img src="'+esc(src)+'" alt=""></span>';}).join("");
-  const objectiveBadge=battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description)+'"><b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':"";
+  const objectiveBadge=battle.alternativeWin?'<span class="tb-fight-objective tb-blockade-objective" title="'+esc(BLOCKADE_DESCRIPTION)+'" aria-label="'+esc(BLOCKADE_DESCRIPTION)+'"><b>✦ '+BLOCKADE_LABEL+'</b><small>'+Math.min(3,Number(battle.playerTurnCount)||0)+'/3 полных раунда · или победа</small></span>':battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description)+'"><b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':"";
   const healingStacks=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0);
   const healingPotions=healingStacks.length?[{...healingStacks[0],quantity:healingStacks.reduce((sum,item)=>sum+Number(item.quantity),0)}]:[];
   const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="./art/assets/equipment/equipment-potion-red.png" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
@@ -2774,7 +2796,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
+ const PERSISTED_BATTLE_FIELDS=["guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
@@ -3481,6 +3503,7 @@ function enemyTurn(enemy){
     }
     if((battle.playerDamageBuffTurns||0)>0)battle.playerDamageBuffTurns--;
     if((battle.enemyDamageReductionTurns||0)>0)battle.enemyDamageReductionTurns--;
+    if(finishBlockade())return;
     advanceToPlayerTurn();return;
    }
    const enemy=queue[index];
@@ -4960,6 +4983,7 @@ root.addEventListener("change",event=>{
  window.addEventListener("pagehide",()=>{clearEnemyQueueWatchdog();try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
  function restoreSavedBattle(character){
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
+  if(stage?.encounterResolution?.kind==="blockade")return false;
   if(!stage||!snapshot||!Array.isArray(snapshot.enemies)||!snapshot.enemies.length)return false;
   // A non-empty saved enemy list can still represent an already-finished expedition
   // encounter. Restoring it would create an arena with no target and a stuck end-turn UI.
@@ -5017,6 +5041,7 @@ root.addEventListener("change",event=>{
    skillCooldowns:snapshot.skillCooldowns?JSON.parse(JSON.stringify(snapshot.skillCooldowns)): {},
    ...combat
   };
+  if(battle.alternativeWin){const goal=blockadeForNode(character,map,window.TowerboundExpeditionMap?.getNode(map,map?.currentNodeId),true);if(!goal||battle.alternativeWin.id!==goal.id||battle.alternativeWin.nodeId!==goal.nodeId||battle.alternativeWin.mapSeed!==goal.mapSeed||!stage.expedition||stage.expeditionFinal||window.TowerboundExpeditionMap?.getNode(map,map?.currentNodeId)?.status!=="current")delete battle.alternativeWin;else battle.alternativeWin=goal;}
   battle.turnCards=Array.isArray(battle.turnCards)?battle.turnCards.filter(kind=>typeof kind==="string").slice(-40):[];
   battle.comboUsed=battle.comboUsed&&typeof battle.comboUsed==="object"&&!Array.isArray(battle.comboUsed)?battle.comboUsed:{};
   battle.elementalElements=Array.isArray(battle.elementalElements)?battle.elementalElements.filter(kind=>typeof kind==="string").slice(-40):[];
@@ -5063,7 +5088,8 @@ root.addEventListener("change",event=>{
     if(active?.run?.stage){
      const repaired=engine.sanitizeActiveStage(active.id);
      if(repaired.processed?.length||repaired.completed||repaired.encounterComplete){save();console.info("[Towerbound] repaired saved combat state",repaired);}
-     if(repaired.encounterComplete){
+     if(repaired.escaped){battle=null;postBattleSummary=null;save();}
+     else if(repaired.encounterComplete){
       const API=window.TowerboundExpeditionMap,map=active.run.expeditionMap;
       if(API&&map)API.completeCurrentNode(map);
       // A completed expedition encounter is not a completed tower floor.

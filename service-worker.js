@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1576';
+const CACHE = 'towerbound-v1577';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=4',
@@ -48,7 +48,7 @@ const SHELL = [
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=5',
   './combat-depth.js?v=1',
-  './tower-expedition-map.js?v=7',
+  './tower-expedition-map.js?v=8',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
   './art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg',
@@ -166,7 +166,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
-  './rpg-rework-v2.js?v=68',
+  './rpg-rework-v2.js?v=69',
   './utils.js?v=2',
   './styles.css?v=1165',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
@@ -436,7 +436,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1473',
+  './rpg-rework-ui.js?v=1474',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
