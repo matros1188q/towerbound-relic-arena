@@ -7,6 +7,14 @@ for(let p of paths){
  list.push([p,s,m.width,m.height,m.hasAlpha,hash]);
 }
 fs.writeFileSync('visual/files.json',JSON.stringify(list));
+for(let i=0;i<paths.length;i+=320){
+const tiles=[];
+for(let j=i;j<Math.min(i+320,paths.length);j++){
+const input=await sharp(paths[j]).resize(62,62,{fit:"contain",background:"#181516"}).png().toBuffer().catch(()=>null);
+if(input)tiles.push({input,top:Math.floor((j-i)/20)*64,left:(j-i)%20*64})
+}
+await sharp({create:{width:1280,height:1024,channels:3,background:"#383538"}}).composite(tiles).jpeg().toFile('visual/sheet'+i+'.jpg')
+}
 let script=fs.readFileSync('tests/browser-smoke.cjs','utf8').split('\n').slice(0,405);
 script[182]+=`
 async function snap(key){
@@ -22,9 +30,9 @@ script[336]+="else await snap(tab);";
 script[337]=script[337].replace("else if","if").replace("if(tab==='talents')","if(tab==='stats'){}else if(tab==='talents')");
 let src=script.join('\n')+`
 await page.locator('[data-action="bottom-community"]').first().click();await snap("community");
-for(let id of await page.locator('[data-soc-tab]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.socTab))])){
- if(!/^[a-zA-Z0-9_-]+$/.test(id))continue;
- await page.evaluate(id=>document.querySelector('[data-soc-tab="'+id+'"]')?.click(),id);await snap('social-'+id)
+for(let id of ['friends','guild','pass','rating','endgame','tower']){
+ await page.evaluate(()=>window.TowerboundSocial.open());
+ await page.evaluate(id=>document.querySelector('[data-soc="open-'+id+'"]')?.click(),id);await snap('social-'+id)
 }
 }finally{await browser.close()}}
 (async()=>{const server=await startServer();try{await journey(chromium,'Chromium',{width:440,height:956},'http://127.0.0.1:'+server.address().port+'/')}finally{server.close()}})();`;
