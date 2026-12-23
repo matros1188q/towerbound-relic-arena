@@ -21,5 +21,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - run: npx playwright install chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/roadmap54-challenge-browser.cjs
