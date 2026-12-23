@@ -153,6 +153,31 @@ body.tbp-low-effects #tbRpg .v210-silhouette-light{filter:none!important;opacity
 .v210-arena-fx[data-v210-compact] .v210-damage-value[data-v210-critical="true"]{
  text-shadow:0 2px 2px #4a2207,0 0 7px #ffba4777;
 }
+/* Compact casting uses one pointer-inert animated mark, no legacy cast canvas,
+   blur, blend mode or large image. The actual combat timeline remains untouched. */
+.v210-compact-mark{position:absolute;display:block;pointer-events:none;z-index:1;opacity:0;}
+.v210-compact-trail{
+ transform-origin:left center;
+ background:linear-gradient(90deg,transparent,var(--v210-mark-color) 35%,#fff3d7 82%,transparent);
+ border-radius:50%;
+ animation:v210-compact-trail var(--v210-mark-ms,300ms) ease-out both;
+}
+@keyframes v210-compact-trail{
+ 0%{transform:translateY(-50%) rotate(var(--v210-mark-angle,0rad)) scaleX(.06);opacity:.15}
+ 48%{transform:translateY(-50%) rotate(var(--v210-mark-angle,0rad)) scaleX(1);opacity:.9}
+ 100%{transform:translateY(-50%) rotate(var(--v210-mark-angle,0rad)) scaleX(1);opacity:0}
+}
+.v210-compact-ring{
+ box-sizing:border-box;border-radius:50%;border:2px solid var(--v210-mark-color);
+ background:radial-gradient(circle,transparent 40%,var(--v210-mark-color) 95%,transparent);
+ animation:v210-compact-ring var(--v210-mark-ms,360ms) ease-out both;
+}
+@keyframes v210-compact-ring{
+ 0%{transform:translate(-50%,-50%) scale(.35);opacity:.2}
+ 30%{transform:translate(-50%,-50%) scale(.95);opacity:.7}
+ 100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.v210-compact-mark{display:none!important;animation:none!important}}
 /* If native resize settling proves persistently stale WebKit vw/dvh:
    actual fixed root edges define its battle-only child geometry. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg {

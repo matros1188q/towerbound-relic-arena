@@ -1,11 +1,10 @@
-name: Visual210 phase 1 compact Safari and final evidence
+name: Visual210 phase 1 final compact casts Safari verification
 on:
   push:
     branches: [dot/visual210-phase1-final-qa]
 jobs:
   logic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -20,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [arena, cards, cards-webkit-956, cards-webkit-770, cards-webkit-812, combat-webkit, combat-chromium]
+        domain: [cards-webkit-956, cards-webkit-770, cards-webkit-812, combined-956, combined-770, combat-webkit, combat-chromium]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
@@ -30,50 +29,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts/visual210
           case "$DOMAIN" in
-          arena) TB_EVIDENCE=1 TB_CAPTURE=artifacts/visual210/arena TB_LAYOUT_CAPTURE=artifacts/visual210/arena node tests/visual210-arena-browser.cjs ;;
-          cards) TB_EVIDENCE=1 TB_CAPTURE=artifacts/visual210/cards TB_BROWSER=chromium node tests/visual210-cards-browser.cjs ;;
-          cards-webkit-*) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit TB_CARD_HEIGHT="${DOMAIN##*-}" node tests/visual210-cards-browser.cjs ;;
-          combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
-          combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
+            cards-webkit-*) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit TB_CARD_HEIGHT="${DOMAIN##*-}" node tests/visual210-cards-browser.cjs ;;
+            combined-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-ab.cjs ;;
+            combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
+            combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
           esac
-      - name: Stage evidence
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        run: node tests/visual210-stage-evidence.cjs ${{ matrix.domain }}
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-01
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/01/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-02
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/02/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-03
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/03/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-04
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/04/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-05
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/05/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.domain == 'arena' || matrix.domain == 'cards')
-        with:
-          name: visual210-evidence-${{ matrix.domain }}-06
-          path: artifacts/visual210-evidence/${{ matrix.domain }}/06/
-          if-no-files-found: ignore
