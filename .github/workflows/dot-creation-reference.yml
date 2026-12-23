@@ -1,0 +1,19 @@
+name: Hero creation mobile reference
+on:
+  push:
+    branches: [dot/creation-reference]
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/hero-creation-reference.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_CREATION_ONLY=1 TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 TB_LAYOUT_CAPTURE=creation-reference node tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: creation-reference
+          path: creation-reference-*.png
