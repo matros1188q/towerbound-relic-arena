@@ -5227,3 +5227,20 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
  #tbRpg .tb-home-topbar.tb-ch-topbar .tb-home-profile{min-width:0!important;flex:1 1 auto!important;}
  #tbRpg .tb-home-topbar.tb-ch-topbar .tb-home-wallet{min-width:0!important;flex:0 1 auto!important;}
 }
+
+/* Saved equipment and next-run deck loadouts. Keep original card/grid treatment. */
+#tbRpg .tb-equip-presets-create select{width:100%;min-height:44px;padding:9px 12px;border:1px solid rgba(189,150,87,.43);border-radius:7px;background:#090e15;color:#f0e2c8;font-size:13px}
+#tbRpg .tb-equip-preset-card.is-current{border-color:#7ba988;box-shadow:inset 0 0 0 1px rgba(123,169,136,.17)}
+#tbRpg .tb-equip-preset-card-head>button{width:40px;height:40px;flex:0 0 40px}
+#tbRpg .tb-equip-preset-slots>span{position:relative;overflow:hidden}
+#tbRpg .tb-equip-preset-slots>span.is-missing{border-color:#db8065;color:#ffad98;background:#301c1a}
+#tbRpg .tb-equip-preset-slots>span.is-missing:after{content:"!";position:absolute;right:1px;top:1px;background:#542b21;color:#ffbda8;padding:0 3px;border-radius:3px;font-weight:800;font-size:10px}
+#tbRpg .tb-equip-preset-slots .tb-preset-item-icon{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;border:0}
+#tbRpg .tb-equip-preset-card>p.tb-preset-linked-deck{min-height:0;padding:7px 8px;border:1px solid #554329;border-radius:6px;color:#edcf98;background:#141612;font-size:11px}
+#tbRpg .tb-preset-linked-deck>b{font-size:9px;letter-spacing:.04em;color:#baa477}
+#tbRpg .tb-equip-preset-card>p:not(.tb-preset-linked-deck){min-height:0;font-size:11px;line-height:1.45}
+#tbRpg .tb-equip-preset-card>button{min-height:44px;margin-top:5px;font-size:10px}
+#tbRpg .tb-equip-preset-card>.tb-preset-preview-btn{background:linear-gradient(#293a35,#111f1c);border-color:#6b9581;color:#d9ebdc}
+#tbRpg .tb-equip-preset-card .tb-bag-compare-panel{margin-top:5px}
+#tbRpg .tb-dk-current-run{display:block;color:#a8c8b3;padding-top:3px}
+#tbRpg .tb-dk-trash:disabled{opacity:.42;cursor:not-allowed}

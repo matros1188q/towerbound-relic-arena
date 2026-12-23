@@ -986,49 +986,100 @@
      character.equipmentPresets=Array.isArray(character.equipmentPresets)?character.equipmentPresets:[];
      return character.equipmentPresets;
     }
-    function getEquipmentPresets(characterId){
-     const character=getChar(characterId),items=[...(character.gear||[]).filter(Boolean),...(character.bag||[])];
-     return clone(equipmentPresetsFor(character).map(preset=>({...preset,ready:Array.from({length:9},(_,index)=>!preset.slots?.[index]||items.some(item=>String(item?.id)===String(preset.slots[index])))})));
+    function presetBranchId(c){return typeof c.branch==="object"?(c.branch?.id||c.branch?.branchId||null):c.branch||null;}
+    function normalizedPresetName(value){return String(value??"").normalize("NFC").trim().replace(/\s+/g," ");}
+    // Catalog registration is runtime-only; saved decks remain stable IDs. Both live UI
+    // and direct engine preset application use this same read-only validation.
+    let loadoutCardRules=null;
+    function configureLoadoutCardRules(catalog,starterDecks){
+     if(!catalog||typeof catalog!=="object"||!starterDecks||typeof starterDecks!=="object")return false;
+     loadoutCardRules={catalog,starterDecks};return true;
     }
-    function saveEquipmentPreset(characterId,name){
-     const character=getChar(characterId),label=String(name||"").trim().replace(/\s+/g," ");
+    function validateSavedDeck(characterId,deck){
+     const c=getChar(characterId),rules=loadoutCardRules;if(!rules)return{valid:false,reason:"Каталог карт ещё не загружен"};
+     if(!deck)return{valid:false,reason:"Колода для боя ещё не выбрана."};
+     const cards=Array.isArray(deck.cards)?deck.cards:[];if(cards.length!==15)return{valid:false,reason:"Для использования колоды нужно ровно 15 карт (сейчас "+cards.length+")."};
+     const owned=new Set([...(Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[]),...(rules.starterDecks[c.classId]||[])]),counts=new Map();
+     for(const hero of state.characters||[])for(const id of Array.isArray(hero.unlockedCards)?hero.unlockedCards:[])owned.add(id);
+     for(const id of cards){const card=typeof id==="string"&&Object.prototype.hasOwnProperty.call(rules.catalog,id)?rules.catalog[id]:null;
+      if(!card)return{valid:false,reason:"В сборке есть неизвестная карта."};
+      if([card.classId,card.class_id].some(value=>value&&value!=="common"&&value!==c.classId)||["curse","status"].includes(card.type)||card.effects?.unplayable)return{valid:false,reason:"Карта не предназначена для колоды этого героя: "+String(card.name||id)+"."};
+      if(!owned.has(id))return{valid:false,reason:"В сборке есть закрытая карта: "+String(card.name||id)+"."};
+      const limit=["strike","defend","dash"].includes(id)?5:card.rarity==="legendary"?1:2,count=(counts.get(id)||0)+1;counts.set(id,count);
+      if(count>limit)return{valid:false,reason:"Слишком много копий карты: "+String(card.name||id)+"."};
+     }
+     return{valid:true,reason:""};
+    }
+    function presetLinkedDeck(c,deckId){
+     if(deckId==null||deckId==="")return null;
+     const matches=(Array.isArray(c.cardDecks?.list)?c.cardDecks.list:[]).filter(deck=>deck&&String(deck.id)===String(deckId));
+     if(matches.length!==1)throw new Error("Связанная колода не найдена или её ID повторяется");
+     const deck=matches[0],validation=validateSavedDeck(c.id,deck);if(!validation.valid)throw new Error(validation.reason);return deck;
+    }
+    function planEquipmentPreset(c,preset){
+     const errors=Array(9).fill(""),selected=Array(9).fill(null),all=[...(c.gear||[]).filter(Boolean),...(c.bag||[])],byId=new Map(),duplicates=new Set(),used=new Set();let reason="",deck=null;
+     for(const item of all){if(!item?.id)continue;const key=String(item.id);if(byId.has(key))duplicates.add(key);else byId.set(key,item);}
+     if(c.level<10)reason="Наборы экипировки открываются после 10 уровня";
+     else if(c.run?.stage)reason="Наборы меняются только между боями. Сначала заверши этап.";
+     else if(preset.classId&&preset.classId!==c.classId)reason="Этот набор предназначен для другого класса";
+     else if((preset.branchId||null)!==presetBranchId(c))reason="Набор сохранён для другой специализации. Сначала переключи специализацию героя.";
+     else if(duplicates.size)reason="Повторяющийся ID предмета. Снаряжение сохранено без изменений";
+     else if(equipmentPresetsFor(c).filter(entry=>String(entry?.id)===String(preset.id)).length!==1)reason="ID набора повторяется";
+     if(!Array.isArray(preset.slots)||preset.slots.length!==9)reason=reason||"Набор повреждён: требуется 9 слотов";
+     for(let index=0;index<9;index++){
+      const raw=preset.slots?.[index];if(raw==null||raw==="")continue;const key=String(raw),item=byId.get(key);
+      if(used.has(key)||duplicates.has(key))errors[index]="Повторяющийся ID предмета";
+      else if(!item||item.type!=="equipment"||item.legacyEquipment||!item.stats||!item.rarity)errors[index]="Не хватает доступного предмета из набора: "+(index+1)+" слот";
+      else if(equipmentSlotIndex(item)!==index)errors[index]="Слот предмета в наборе не совпадает. Набор не применён.";
+      else if((item.classId||item.class_id)&&(item.classId||item.class_id)!==c.classId)errors[index]="В наборе найден предмет другого класса";
+      else selected[index]=item;
+      used.add(key);
+     }
+     if(selected[0]?.twoHanded&&selected[6])errors[0]=errors[6]="Двуручное оружие конфликтует со второй рукой. Набор не применён.";
+     try{deck=presetLinkedDeck(c,preset.deckId);}catch(error){reason=reason||error.message;}
+     reason=reason||errors.find(Boolean)||"";
+     const ready=errors.map(error=>!error),gearCurrent=ready.every(Boolean)&&selected.every((item,i)=>String(item?.id||"")===String(c.gear?.[i]?.id||""));
+     return{ready,errors,reason,canApply:!reason,selected,deck,gearCurrent,current:gearCurrent&&(!preset.deckId||String(c.cardDecks?.equipped)===String(preset.deckId))&&!reason};
+    }
+    function getEquipmentPresets(characterId){
+     const character=getChar(characterId);
+     return clone(equipmentPresetsFor(character).filter(p=>p&&typeof p==="object").map(preset=>{
+      const {ready,errors,reason,canApply,gearCurrent,current,deck}=planEquipmentPreset(character,preset);
+      return{...preset,ready,errors,reason,canApply,gearCurrent,current,deckName:deck?.name||null};
+     }));
+    }
+    function saveEquipmentPreset(characterId,name,options={}){
+     const character=getChar(characterId),label=normalizedPresetName(name);
      if(character.level<10)throw new Error("Наборы экипировки открываются после 10 уровня");
      if(label.length<2||label.length>22)throw new Error("Название набора должно содержать от 2 до 22 символов");
-     const presets=equipmentPresetsFor(character),branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
+     assertUniqueItemLayout(character);
+     const presets=equipmentPresetsFor(character),branchId=presetBranchId(character),explicitDeck=Object.prototype.hasOwnProperty.call(options||{},"deckId"),deck=explicitDeck?presetLinkedDeck(character,options.deckId):null;
      const slots=Array.from({length:9},(_,index)=>character.gear?.[index]?.id||null);
-     const existing=presets.find(p=>p.branchId===branchId&&p.name.toLocaleLowerCase("ru")===label.toLocaleLowerCase("ru"));
-     if(existing){existing.slots=slots;existing.updatedAt=now();return clone(existing);}
+     const existing=presets.find(p=>p&&p.branchId===branchId&&normalizedPresetName(p.name).toLocaleLowerCase("ru")===label.toLocaleLowerCase("ru"));
+     if(existing){existing.slots=slots;if(explicitDeck)existing.deckId=deck?.id??null;existing.updatedAt=now();return clone(existing);}
      if(presets.length>=5)throw new Error("Можно хранить не более пяти наборов экипировки на персонажа");
-     const preset={id:id(),name:label,classId:character.classId,branchId,slots,createdAt:now(),updatedAt:now()};
-     presets.push(preset);
-     return clone(preset);
+     const baseId=id();let presetId=baseId,suffix=1;while(presets.some(p=>String(p?.id)===presetId))presetId=baseId+"-"+(suffix++);
+     const preset={id:presetId,name:label,classId:character.classId,branchId,slots,deckId:deck?.id??null,createdAt:now(),updatedAt:now()};
+     presets.push(preset);return clone(preset);
     }
     function applyEquipmentPreset(characterId,presetId){
-     const character=getChar(characterId);assertUniqueItemLayout(character);const presets=equipmentPresetsFor(character),preset=presets.find(entry=>String(entry.id)===String(presetId));
-     if(!preset)throw new Error("Набор экипировки не найден");
-     const branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
-     if(preset.classId&&preset.classId!==character.classId)throw new Error("Этот набор предназначен для другого класса");
-     if((preset.branchId||null)!==branchId)throw new Error("Набор сохранён для другой специализации. Сначала переключи специализацию героя.");
-     const available=new Map([...(character.gear||[]).filter(Boolean),...(character.bag||[])].filter(item=>item&&item.type==="equipment"&&!item.legacyEquipment).map(item=>[String(item.id),item]));
-     const selected=Array.from({length:9},(_,index)=>{
-      const itemId=preset.slots?.[index];if(!itemId)return null;
-      const item=available.get(String(itemId));
-      if(!item)throw new Error("Не хватает предмета из набора: "+(index+1)+" слот");
-      if(equipmentSlotIndex(item)!==index)throw new Error("Слот предмета в наборе не совпадает. Набор не применён.");
-      if(item.classId&&item.classId!==character.classId)throw new Error("В наборе найден предмет другого класса");
-      return item;
-     });
-     if(selected[0]?.twoHanded&&selected[6])throw new Error("Двуручное оружие конфликтует со второй рукой. Набор не применён.");
-     const selectedItems=new Set(selected.filter(Boolean)),oldItems=[...(character.bag||[]),...(character.gear||[]).filter(Boolean)];
-     character.bag=oldItems.filter(item=>item&&!selectedItems.has(item));
-     character.gear=selected;
+     const character=getChar(characterId);assertUniqueItemLayout(character);const presets=equipmentPresetsFor(character),matches=presets.filter(entry=>String(entry?.id)===String(presetId));
+     if(matches.length!==1)throw new Error("Набор экипировки не найден или его ID повторяется");
+     const preset=matches[0],plan=planEquipmentPreset(character,preset);
+     if(!plan.canApply)throw new Error(plan.reason);
+     // Validate the entire future layout before moving anything. Deliberate swaps may move
+     // locked/refined/gemmed items intact; no salvage, consumption or item copying occurs.
+     const selected=plan.selected,selectedItems=new Set(selected.filter(Boolean)),oldItems=[...(character.bag||[]),...(character.gear||[]).filter(Boolean)];
+     for(const item of selected)if(item)bindItemOnUse(characterId,item.id);
+     character.bag=oldItems.filter(item=>item&&!selectedItems.has(item));character.gear=selected;
+     if(plan.deck)character.cardDecks.equipped=plan.deck.id; // next run only; never rebuild live card piles
      if(character.run?.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
      syncCheckpointSnapshot(character);
-     return{preset:clone(preset),gear:clone(character.gear),equipped:character.gear.filter(Boolean).length};
+     return{preset:clone(preset),gear:clone(character.gear),equipped:character.gear.filter(Boolean).length,deckId:plan.deck?.id??null};
     }
     function deleteEquipmentPreset(characterId,presetId){
-     const presets=equipmentPresetsFor(getChar(characterId)),index=presets.findIndex(entry=>String(entry.id)===String(presetId));
-     if(index<0)throw new Error("Набор экипировки не найден");
+     const presets=equipmentPresetsFor(getChar(characterId)),index=presets.findIndex(entry=>String(entry?.id)===String(presetId));
+     if(index<0||presets.filter(entry=>String(entry?.id)===String(presetId)).length!==1)throw new Error("Набор экипировки не найден или его ID повторяется");
      return clone(presets.splice(index,1)[0]);
     }
     state.characters.forEach(character=>{for(const item of [...(character.bag||[]),...(character.gear||[]).filter(Boolean)])if(item&&item.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(character,item);});
@@ -1656,6 +1707,7 @@
   function previewEquipmentOperation(characterId,request={}){
    const time=now(),source=clone(state),make=(draw)=>{
     const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time});
+    if(loadoutCardRules)detached.configureLoadoutCardRules(loadoutCardRules.catalog,loadoutCardRules.starterDecks);
     if(typeof window!=="undefined")window.TowerboundProgression?.decoratePracticeEngine?.(detached);
     return detached;
    };
@@ -1678,6 +1730,7 @@
      let result;
      switch(request.kind){
       case "equip":result=e.equipItem(characterId,request.itemId);break;
+      case "preset":result=e.applyEquipmentPreset(characterId,request.presetId);break;
       case "unequip":result=e.unequipItem(characterId,request.slot);break;
       case "refine":result=e.refine(characterId,request.itemId,request.refineSettings);break;
       case "socket":result=e.addSocket(characterId,request.itemId);break;
@@ -2216,7 +2269,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
