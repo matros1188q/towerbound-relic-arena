@@ -61,6 +61,21 @@ function classMasteryMarkup(c){
  const gates=m.receipts.map(r=>'<li><span>'+esc(r.mode==="heroic"?"Героич.":"Обычн.")+' · этаж '+r.stage+'</span><b>'+esc(branchLabel(r.branch))+'</b></li>').join('');
  return '<section class="tbp-panel tbp-mastery" data-class-mastery><h3 class="tbp-panel-head">Мастерство класса</h3><div class="tbp-mastery-rank"><span aria-hidden="true">✦</span><div><small>'+esc(cls?.name||c.classId)+'</small><b data-mastery-rank>'+esc(m.rank)+'</b></div></div><p>Побеждай уникальных боссов Башни. Титулы этого героя не дают боевых или экономических бонусов.</p>'+lane("normal","Обычная Башня",m.normal)+lane("heroic","Героическая Башня",m.heroic)+'<details class="tbp-mastery-details"><summary>История специализаций</summary><p>Обычные · героические победы</p><ul>'+history+'</ul><p>Первые победы по этажам</p><ul>'+(gates||'<li>Пока нет записей</li>')+'</ul></details><small>Учёт побед с обновления. Старый прогресс сохранён. Повторные, быстрые пропуски и тренировочные бои не учитываются.</small></section>';
 }
+const bossArchivePortraits=Object.freeze({"abyss-queen":"abyss-queen.png","ash-patriarch":"ash-patriarch.png","bone-colossus":"bone-colossus.png","ice-abbot":"ice-abbot.png","mirror-executioner":"mirror-executioner.png","root-titan":"root-titan.png","soul-devourer":"soul-devourer.png","void-hunter-boss":"void-hunter-boss.png","crimson-regent":"image_11.png","heart-of-tower":"heart-of-tower.png"});
+function bossArchiveMarkup(c){
+ const archive=engine.getBossVictoryArchive?.(c.id),cls=engine.balance?.classes?.classes?.[c.classId];
+ const branch=id=>cls?.branches?.find(b=>b.id===id)?.name||id;
+ const mode=(receipt,label)=>{
+  if(!receipt)return '<div class="tbp-archive-mode is-unrecorded"><b>'+label+'</b><small>Нет записи</small></div>';
+  const best=receipt.best,counts=new Map();
+  if(best?.deckIds)for(const id of best.deckIds)counts.set(id,(counts.get(id)||0)+1);
+  const deck=best?.deckIds?'<details class="tbp-archive-deck"><summary>Колода забега · '+best.deckIds.length+' карт</summary><ul>'+[...counts].map(([id,count])=>'<li>'+esc(window.TowerboundCards?.database?.[id]?.name||id)+' ×'+count+'</li>').join('')+'</ul></details>':'<small>Колода не записана</small>';
+  return '<div class="tbp-archive-mode is-earned" data-archive-mode="'+esc(receipt.mode)+'"><b>✓ '+label+'</b><small>Первая победа: '+esc(branch(receipt.branch))+'</small>'+(best?'<small data-archive-best>Лучший результат: '+best.rounds+' раунд. · ур. '+best.level+' · '+esc(branch(best.branch))+'</small>'+deck:'<small>Раунды и сборка ещё не записаны</small>')+'</div>';
+ };
+ const rows=(archive?.entries||[]).map(row=>'<li class="tbp-archive-row" data-archive-floor="'+row.stage+'"><div class="tbp-archive-heading">'+(bossArchivePortraits[row.bossId]?'<img src="./assets/characters/bosses/'+bossArchivePortraits[row.bossId]+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">':'<span aria-hidden="true">♛</span>')+'<div><b>'+esc(row.bossName)+'</b><small>Этаж '+row.stage+'</small></div></div><div class="tbp-archive-modes">'+mode(row.normal,"Обычная")+mode(row.heroic,"Героическая")+'</div></li>').join("");
+ const summary=archive?archive.normal+'/'+archive.capacity+' обычн. · '+archive.heroic+'/'+archive.capacity+' героич.':"Архив недоступен";
+ return '<details class="tbp-mini-card tbp-bosses-card" data-boss-victory-archive><summary><span class="tbp-mini-art"><img src="./assets/ui/reference-v3/parts/co2/endgame-scene.png" alt="" loading="lazy"></span><span class="tbp-mini-copy"><b>Архив побед над боссами</b><small data-archive-count>'+esc(summary)+'</small></span><em class="tbp-mini-btn">Просмотр</em></summary><p class="tbp-archive-help">Только подтверждённые победы с обновления. Старый прогресс сохранён. Лучшая запись — меньше раундов; колода забега без временных карт.</p><ul class="tbp-mini-list tbp-boss-archive">'+(rows||'<li>Пока нет записанных побед.</li>')+'</ul></details>';
+}
 function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
  const highest=Math.max(0,Math.min(250,Number(c.progress?.highestEver)||0));
  const current=Math.max(1,Math.min(250,Number(c.progress?.currentStage)||1));
@@ -68,11 +83,10 @@ function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
  const chapterNames=['ГЛАВА I','ГЛАВА II','ГЛАВА III','ГЛАВА IV','ГЛАВА V'];
  const chapterEnd=chapter*50,chapterDone=Math.max(0,Math.min(50,highest-(chapter-1)*50)),chapterPct=Math.round(chapterDone/50*100);
  const st=c.stats||{},kills=Number(st.kills)||0,bossKills=Number(st.boss_kills)||0;
- const totalStages=Math.max(1,Number(engine?.balance?.map?.total_stages)||250),bossEvery=Math.max(1,Number(engine?.balance?.map?.boss_every)||10),totalBosses=Math.max(1,Math.ceil(totalStages/bossEvery));
  const achAll=(engine?.balance?.achievements?.achievements)||[],claimed=Array.isArray(c.achievements)?c.achievements:[],achOpen=achAll.filter(a=>claimed.some(x=>x===a.id||x?.id===a.id)).length;
  const play=fmtHours(trackPlay(c));
  const chapterMarkers=[50,100,150,200,250].map((floor,index)=>'<div class="tbp-floor-marker '+(highest>=floor?'is-cleared ':'')+(floor===chapterEnd?'is-current-chapter':'')+'"><i>'+(highest>=floor?'✓':statIcons.lock)+'</i><b>Этаж '+floor+'</b><small>'+chapterNames[index]+'</small></div>').join('');
- const bossList=bestiary.slice(0,6).map(([name,value])=>'<li><span>'+esc(name)+'</span><b>'+(Math.max(0,Number(value?.kills))||0)+' убийств</b></li>').join('')||'<li><span>Победи врагов, чтобы заполнить список.</span></li>';
+
  const achList=achAll.slice(0,8).map(a=>{const done=claimed.some(x=>x===a.id||x?.id===a.id);return '<li class="'+(done?'is-done':'')+'"><span>'+esc(a.name||a.id)+'</span><b>'+(done?'✓':'')+'</b></li>';}).join('');
  return '<div class="tbp-progress-dashboard" data-progress-dashboard>'+
   '<section class="tbp-panel tbp-progress-panel">'+
@@ -80,7 +94,7 @@ function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
    '<div class="tbp-stat-wrap">'+
     '<section class="tbp-overview-stats">'+
      '<div class="tbp-stat-row"><i>'+statIcons.wins+'</i><span>Победы в боях</span><b>'+kills.toLocaleString('ru-RU')+'</b></div>'+
-     '<div class="tbp-stat-row"><i>'+statIcons.bosses+'</i><span>Побеждено боссов</span><b>'+bossKills.toLocaleString('ru-RU')+'</b></div>'+
+     '<div class="tbp-stat-row"><i>'+statIcons.bosses+'</i><span title="Включая повторные победы">Победы над боссами · все</span><b>'+bossKills.toLocaleString('ru-RU')+'</b></div>'+
      '<div class="tbp-stat-row"><i>'+statIcons.floors+'</i><span>Пройдено этажей</span><b>'+highest.toLocaleString('ru-RU')+'</b></div>'+
      '<div class="tbp-stat-row"><i>'+statIcons.time+'</i><span>Время в игре</span><b>'+play+'</b></div>'+
     '</section>'+
@@ -89,7 +103,7 @@ function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
    '<h3 class="tbp-panel-head">Путь героя</h3>'+
    '<section class="tbp-floor-route"><div class="tbp-floor-track"><i style="width:'+Math.min(100,highest/250*100)+'%"></i></div><div class="tbp-floor-markers">'+chapterMarkers+'</div><div class="tbp-chapter-progress"><span>ТЕКУЩАЯ ГЛАВА · '+chapterNames[chapter-1]+'</span><b>'+chapterDone+' / 50 · '+chapterPct+'%</b></div></section>'+
    '<div class="tbp-mini-grid">'+
-    '<details class="tbp-mini-card tbp-bosses-card"><summary><span class="tbp-mini-art"><img src="./assets/ui/reference-v3/parts/co2/endgame-scene.png" alt="" loading="lazy"></span><span class="tbp-mini-copy"><b>Боссы</b><small>Побеждено: <strong>'+bossKills+' / '+totalBosses+'</strong></small></span><em class="tbp-mini-btn">Просмотр</em></summary><ul class="tbp-mini-list">'+bossList+'</ul></details>'+
+    bossArchiveMarkup(c)+
     '<details class="tbp-mini-card tbp-ach-card"><summary><span class="tbp-mini-art"><img src="./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png" alt="" loading="lazy"></span><span class="tbp-mini-copy"><b>Достижения</b><small>Открыто: <strong>'+achOpen+' / '+achAll.length+'</strong></small></span><em class="tbp-mini-btn">Просмотр</em></summary><ul class="tbp-mini-list">'+achList+'</ul></details>'+
    '</div>'+
   '</section>'+
@@ -317,6 +331,32 @@ const liraLoreStyle=document.createElement('style');liraLoreStyle.textContent="#
 #tbProgressionOverlay .tbp-mastery-details ul{list-style:none;padding:0;margin:6px 0}
 #tbProgressionOverlay .tbp-mastery-details li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #bca16b20;font-size:11px;overflow-wrap:anywhere}
 #tbProgressionOverlay .tbp-mastery-details li>b{text-align:right;color:#e1c995}
+#tbProgressionOverlay .tbp-archive-help{margin:8px;color:#c9bca1;font-size:11px;line-height:1.35}
+#tbProgressionOverlay .tbp-boss-archive{display:grid;gap:7px;list-style:none;margin:0;padding:7px}
+#tbProgressionOverlay .tbp-boss-archive>.tbp-archive-row{display:block;min-width:0;padding:8px;border:1px solid #bc986746;border-radius:8px;background:#111917}
+#tbProgressionOverlay .tbp-archive-heading{display:flex;align-items:center;gap:8px;min-width:0}
+#tbProgressionOverlay .tbp-archive-heading>img{width:48px;height:58px;object-fit:contain;object-position:center bottom;flex:none}
+#tbProgressionOverlay .tbp-archive-heading>div{display:grid;min-width:0;gap:2px;overflow-wrap:anywhere}
+#tbProgressionOverlay .tbp-archive-heading b{font-size:13px;color:#f1d59c}
+#tbProgressionOverlay .tbp-archive-heading small{font-size:11px;color:#c9bba1}
+#tbProgressionOverlay .tbp-archive-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+#tbProgressionOverlay .tbp-archive-mode{min-width:0;display:grid;align-content:start;gap:3px;padding:5px;border:1px solid #765d3b55;border-radius:5px;overflow-wrap:anywhere}
+#tbProgressionOverlay .tbp-archive-mode b{font-size:11px;color:#dfc187}
+#tbProgressionOverlay .tbp-archive-mode small,#tbProgressionOverlay .tbp-archive-deck{font-size:10px;color:#c9bca1;line-height:1.3}
+#tbProgressionOverlay .tbp-archive-mode.is-unrecorded{opacity:.63}
+#tbProgressionOverlay .tbp-archive-deck summary{cursor:pointer;min-height:32px;align-content:center;color:#e9d8b6}
+#tbProgressionOverlay .tbp-archive-deck ul{list-style:none;padding:0;margin:3px 0}
+#tbProgressionOverlay .tbp-archive-deck li{display:block;padding:2px 0;overflow-wrap:anywhere}
+/* Expanded archive occupies the existing two-column mini-grid width; no overflow
+   into neighboring card, no change to bottom navigation or other panels. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive][open]{grid-column:1/-1!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive][open]>summary{flex:0 0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive][open] .tbp-mini-art{height:80px!important;min-height:80px!important;flex:0 0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive]>.tbp-boss-archive{display:grid!important;gap:7px!important;padding:7px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive] .tbp-archive-row{display:block!important;min-width:0!important;padding:8px!important;border:1px solid #bc986746!important;border-radius:8px!important;background:#111917!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta [data-boss-victory-archive] .tbp-archive-deck li{display:block!important;font-size:10px!important;padding:2px 0!important;overflow-wrap:anywhere!important;white-space:normal!important}
+
+
 `;document.head.append(st)})();
 
 ;(function(){const st=document.createElement('style');st.textContent='#tbProgressionOverlay .tbp-discovery-heading{padding:10px 12px;text-align:center;border:1px solid #896936;border-radius:8px;background:linear-gradient(145deg,#2c1c18,#101013)}#tbProgressionOverlay .tbp-discovery-heading h3{margin:4px 0;color:#ffe1a0;font-size:23px}#tbProgressionOverlay .tbp-discovery-heading small{color:#c6a066;letter-spacing:.13em}#tbProgressionOverlay .tbp-discovery-heading p{margin:5px 0;color:#d4c7ad;font:12px/1.4 system-ui}#tbProgressionOverlay .tbp-discovery-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}#tbProgressionOverlay .tbp-discovery-summary span{min-width:0;display:grid;place-items:center;padding:8px 3px;border:1px solid #6c5638;background:#18141a;border-radius:6px}#tbProgressionOverlay .tbp-discovery-summary small{font:10px/1.2 system-ui;color:#c5b797}#tbProgressionOverlay .tbp-discovery-summary b{font-size:20px;color:#ffe2a5}#tbProgressionOverlay .tbp-discovery-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}#tbProgressionOverlay .tbp-discovery-filters button,#tbProgressionOverlay .tbp-discovery-more,#tbProgressionOverlay .tbp-discovery-search button{min-height:44px;background:linear-gradient(#39231d,#141116);border:1px solid #84623b;border-radius:6px;color:#edd6a0;font:700 12px/1.2 system-ui}#tbProgressionOverlay .tbp-discovery-filters button[aria-pressed=true]{border-color:#e0b56d;background:linear-gradient(#633329,#281517);box-shadow:inset 0 0 10px #dca45322}#tbProgressionOverlay .tbp-discovery-search{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:6px}#tbProgressionOverlay .tbp-discovery-search input{min-width:0;min-height:44px;border:1px solid #79613f;border-radius:6px;background:#100e12;color:#f5e6c6;padding:8px;font:14px system-ui}#tbProgressionOverlay .tbp-discovery-count{font:11px system-ui;color:#b9a98b;margin:8px 0}#tbProgressionOverlay .tbp-discovery-list{display:grid;gap:7px}#tbProgressionOverlay .tbp-discovery-row{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:10px;padding:8px;border:1px solid #725b3c;border-radius:6px;background:linear-gradient(120deg,#241a17,#121016);min-width:0}#tbProgressionOverlay .tbp-discovery-art{width:66px;height:66px;display:grid;place-items:center;border:1px solid #7d613d;background:#090a0d;border-radius:5px;overflow:hidden}#tbProgressionOverlay .tbp-discovery-art img{width:100%;height:100%;max-width:66px;max-height:66px;object-fit:contain;display:block}#tbProgressionOverlay .tbp-discovery-art .tb-item-art-wrap{width:100%;height:100%;aspect-ratio:1}#tbProgressionOverlay .tbp-discovery-row b{display:block;color:#f4dfb3;font-size:14px;overflow-wrap:anywhere}#tbProgressionOverlay .tbp-discovery-row small,#tbProgressionOverlay .tbp-discovery-row strong{display:block;font:11px/1.3 system-ui;color:#b6a585}#tbProgressionOverlay .tbp-discovery-row strong{color:#e3c18b}#tbProgressionOverlay .tbp-discovery-row p{margin:3px 0;font:11px/1.35 system-ui;color:#e4d3b3}#tbProgressionOverlay .tbp-discovery-more{width:100%;margin:12px 0}#tbProgressionOverlay .tbp-discovery-empty{padding:16px;text-align:center;color:#c3b28e}.tb-collection-book-link{min-height:44px;margin:6px 0;color:#ead6a5;background:linear-gradient(#482823,#191318);border:1px solid #a98648;border-radius:7px}';document.head.append(st)})();

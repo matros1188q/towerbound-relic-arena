@@ -1746,9 +1746,13 @@ function beginStage(){
   try{
    const queue=defeated;
    let last=null,relicIds=[];
+   const archiveStage=c.run.stage;
+   const bossArchiveEvidence=archiveStage?.boss&&Number(battle.stage)===Number(archiveStage.stage)&&battle.characterId===c.id&&!battle.guildRaid&&!battle.dailyBoss&&!battle.towerFloor&&!archiveStage.autoReplay&&!archiveStage.temporaryEncounterType?{
+    version:1,stage:archiveStage.stage,runId:c.run.id,encounterIndex:Number(archiveStage.expeditionEncounterIndex)||0,classId:c.classId,branch:c.branch,level:Number(c.level),rounds:Number(battle.round),completedTurns:Number(battle.playerTurnCount)
+   }:null;
    for(const enemy of queue){
     if(!engine.getChar(c.id).run.stage)break;
-    last=engine.finishEnemy(c.id,{speed2:!!c.run.speed2,targetIndex:enemy.index});
+    last=engine.finishEnemy(c.id,{speed2:!!c.run.speed2,targetIndex:enemy.index,...(bossArchiveEvidence?{bossArchiveEvidence}:{})});
     if(window.TowerboundHaptics&&last?.loot?.some(item=>["Легендарная","Богоподобная"].includes(item?.rarity)))tactileFeedback("loot");
     enemy.hp=0;enemy.alive=false;enemy.dead=true;
     applyDefeatedEnemyReactions(c,enemy,last.stageComplete);
