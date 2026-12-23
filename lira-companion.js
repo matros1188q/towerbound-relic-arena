@@ -351,7 +351,7 @@ if(id){remember('route_choice',action);if(!data?.seen?.includes(id)&&!data?.pend
 
 const ORB_POS_KEY='tbLiraOrbPos';
 function readOrbPos(){try{const v=JSON.parse(localStorage.getItem(ORB_POS_KEY)||'null');if(v&&isFinite(v.x)&&isFinite(v.y))return v}catch(e){}return null}
-function applyOrbPos(el){const pos=readOrbPos(),size=58;if(!pos){el.style.setProperty('right','12px','important');el.style.setProperty('left','auto','important');el.style.setProperty('bottom','calc(152px + env(safe-area-inset-bottom))','important');el.style.setProperty('top','auto','important');return}
+function applyOrbPos(el){const pos=readOrbPos(),size=58;if(!pos){el.style.setProperty('right','12px','important');el.style.setProperty('left','auto','important');el.style.setProperty('bottom','calc(var(--tb-home-orb-offset, 152px) + env(safe-area-inset-bottom, 0px))','important');el.style.setProperty('top','auto','important');return}
 const w=window.innerWidth,h=window.innerHeight,x=Math.min(Math.max(pos.x,4),w-size-4),y=Math.min(Math.max(pos.y,4),h-size-4);el.style.setProperty('left',x+'px','important');el.style.setProperty('top',y+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('bottom','auto','important')}
 function bindOrbDrag(el){if(el.dataset.dragBound)return;el.dataset.dragBound='1';el.style.setProperty('touch-action','none','important');let timer=0,drag=false,sx=0,sy=0,ox=0,oy=0,moved=false;
 const clear=()=>{clearTimeout(timer);timer=0};
