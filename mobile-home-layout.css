@@ -151,4 +151,14 @@
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-scene {
     height: 190px !important; min-height: 190px !important;
   }
+  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-floor-card {
+    top: 7px !important; padding: 5px 3px !important;
+  }
+  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-floor-card > b {display:none !important;}
+  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-floor-card > small {
+    font-size:8px !important; white-space: normal !important; letter-spacing:0 !important;
+  }
+  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-floor-card > i {
+    font-size:8px !important; overflow-wrap:anywhere !important; text-align:center !important;
+  }
 }

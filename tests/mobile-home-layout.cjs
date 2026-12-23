@@ -41,6 +41,7 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       assert.ok(metrics.brand.height>=48 && metrics.brand.height<=76,'Brand should fit in 76 pixels');
       assert.equal(metrics.duplicate.shown,false,'Duplicate character portrait should not be displayed');
       assert.ok(metrics.floor.width<=metrics.scene.width*.30,'Floor plaque should not obscure the art');
+      assert.ok(metrics.floor.bottom <= metrics.start.y-2,'Floor plaque stays above the fight button');
       assert.ok(metrics.reset.height<=54,'Reset should be a compact secondary action');
       for(const orb of [metrics.chat,metrics.lira]){
         assert.ok(!orb.shown||orb.y>=metrics.prestart.bottom||orb.bottom<=metrics.prestart.y,'Floating control overlaps pre-start options');
