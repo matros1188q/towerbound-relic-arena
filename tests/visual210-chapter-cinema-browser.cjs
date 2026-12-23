@@ -54,8 +54,24 @@ async function battleStory(ctx){
  // Isolated test hook only prepares a low-health original boss for a bounded
  // native accepted card action. The unmodified resolver alone earns the boss
  // victory, opens the real echo and records the authentic read receipt.
- const actual=await page.evaluate(()=>window.__tb210CinemaQA.prepare());assert.ok(actual.boss&&actual.stage===10&&actual.card>=0);await touch(ctx,'[data-card-play="'+actual.card+'"]');
- await page.locator('.tb-victory-overlay [data-victory-continue]').waitFor({state:'visible',timeout:15000});await touch(ctx,'.tb-victory-overlay [data-victory-continue]');
+ const actual=await page.evaluate(()=>window.__tb210CinemaQA.prepare());assert.equal(actual.stage,10);assert.ok(actual.enemies.some(e=>e.type==='boss'&&e.phase===4));assert.equal(actual.enemies.length,3,'real phase transition summons two actual adds');console.log('CINEMA BOSS PREP',JSON.stringify(actual));
+ // Phase advancement legitimately restores armor and summons adds. In this
+ // bounded low-health fixture, the hook prepares all actual actors once.
+ // Real native card touches defeat the adds first, then the boss; no flags,
+ // fake receipts or direct finish calls. Never reset enemies after a hit.
+ const diagnostics=()=>page.evaluate(()=>{const Q=window.TowerboundBalanceQA,c=Q.engine().state.characters[0];return {snapshot:Q.inspect(),stage:c.run.stage&&{stage:c.run.stage.stage,killed:c.run.stage.killedIndices,mobs:c.run.stage.mobs.map(x=>({type:x.type,role:x.role}))},pendingEcho:c.run.pendingEchoStage,body:[...document.querySelectorAll('.tb-victory-overlay,.card-reward-overlay,.tb-echo-past-overlay,.tb-card-choice-overlay')].map(x=>x.className)}});
+ try{
+  for(let i=0;i<10;i++){
+   if(!(await page.evaluate(()=>window.TowerboundBalanceQA.inspect().battle)))break;
+   await page.waitForFunction(()=>window.__tb210CinemaQA.ready(),null,{timeout:10000});
+   const next=await page.evaluate(()=>window.__tb210CinemaQA.next());if(!next)break;
+   if(next.endTurn){await touch(ctx,'#endturn');await page.waitForFunction(()=>window.__tb210CinemaQA.ready(),null,{timeout:15000});continue;}
+   await touch(ctx,'[data-card-play="'+next.card+'"]');
+   await page.waitForFunction(prior=>{const b=window.TowerboundBalanceQA.inspect().battle;return !b||b.cardsPlayedThisTurn>prior.cards;},next,{timeout:10000});
+   console.log('CINEMA REAL BOSS CARD',JSON.stringify(next),JSON.stringify(await page.evaluate(()=>window.TowerboundBalanceQA.inspect().battle?.enemies?.map(e=>({index:e.index,hp:e.hp,alive:e.alive})))));
+  }
+  await page.locator('.tb-victory-overlay [data-victory-continue]').waitFor({state:'visible',timeout:10000});
+ }catch(err){console.error('CINEMA BOSS FINAL DIAGNOSTIC',JSON.stringify(await diagnostics()));throw err;}await touch(ctx,'.tb-victory-overlay [data-victory-continue]');
  // Pending reward choices can stack; actual echo must be the visible real story.
  const echo='.tb-echo-past-overlay[data-stage="10"]';await page.locator(echo).waitFor({state:'visible',timeout:10000});assert.match((await anim(page,echo+' .tb-echo-past-card')).image,/radial-gradient/);const proof=await page.evaluate(()=>{const E=window.TowerboundBalanceQA.engine(),c=E.state.characters[0];return {entries:E.getBossVictoryArchive(c.id).entries,pending:c.run.pendingEchoStage,read:c.loreRead||[]};});assert.ok(proof.entries.some(e=>e.stage===10&&e.normal));assert.equal(proof.pending,10);assert.ok(!proof.read.includes('lore_01'));// Resolve only actually topmost unrelated reward controls before story.
  for(let i=0;i<6;i++){const hit=await page.evaluate(()=>{for(const selector of ['.tb-echo-past-overlay [data-echo-read]','.card-reward-overlay [data-card-reward-skip]','.tb-relic-reward-overlay [data-relic-reward-pick]','.tb-relic-reward-overlay [data-relic-reward-dismiss]','.tb-relic-acquired-overlay [data-relic-acquired-close]'])for(const e of document.querySelectorAll(selector)){const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(!e.disabled&&h&&e.contains(h))return {selector,x:r.x+r.width/2,y:r.y+r.height/2};}return null;});if(!hit)break;if(hit.selector.includes('echo-read'))break;await page.touchscreen.tap(hit.x,hit.y);await waitFrames(page);}
@@ -64,7 +80,15 @@ async function battleStory(ctx){
 const intercept=async({file})=>{
  if(path.basename(file)!=='rpg-rework-ui.js')return null;
  const src=fs.readFileSync(file,'utf8'),at=src.lastIndexOf('})();');assert.ok(at>0);
- const hook="\nif(window.__TB_BALANCE_TEST_MODE)window.__tb210CinemaQA={prepare(){const c=live();if(!battle||battle.stage!==10||!battle.enemies.some(e=>e.type==='boss'))throw Error('actual boss not open');if(battle.enemies.filter(e=>e.alive).length!==1)throw Error('fixture expects one authentic early boss');const e=battle.enemies.find(e=>e.type==='boss');e.hp=1;e.shield=0;e.weakness=null;e.resistance=null;loadBattleEnemy(e.index);let card=c.hand.findIndex(x=>x.id==='strike');if(card<0){const actual=c.deck.find(x=>x.id==='strike')||c.discard.find(x=>x.id==='strike');if(!actual)throw Error('real saved strike unavailable');c.hand.push(actual);card=c.hand.length-1;}c.currentEnergy=Math.max(c.currentEnergy,1);render();return{boss:e.type==='boss',stage:battle.stage,card};}};\n";
+ const hook=`
+if(window.__TB_BALANCE_TEST_MODE)window.__tb210CinemaQA={
+ prepare(){const c=live();if(!battle||battle.stage!==10||!battle.enemies.some(e=>e.type==='boss'))throw Error('actual boss not open');const e=battle.enemies.find(e=>e.type==='boss');e.hp=1;loadBattleEnemy(e.index); // real phase 2–4, armor and adds
+ for(const x of battle.enemies){if(!x.alive)continue;x.hp=1;x.shield=0;x.weakness=null;x.resistance=null;}loadBattleEnemy(e.index);render();return{stage:battle.stage,enemies:battle.enemies.map(x=>({index:x.index,type:x.type,phase:x.phase,hp:x.hp,shield:x.shield}))};},
+ ready(){return !battle||battle.actor?.type==='player'&&!battle.busy&&!battle.isCardAnimating&&!battle.enemyQueueState&&!battle.pendingCardAction;},
+ next(){if(!battle)return null;const c=live();if(c.currentEnergy<1)return{endTurn:true};const alive=battle.enemies.filter(e=>e.alive&&e.hp>0),target=alive.find(e=>e.type!=='boss')||alive[0];if(!target)return null;loadBattleEnemy(target.index);let card=c.hand.findIndex(x=>x.id==='strike');if(card<0){const pile=c.deck.findIndex(x=>x.id==='strike')>=0?c.deck:c.discard,idx=pile.findIndex(x=>x.id==='strike');if(idx<0)throw Error('real saved strike unavailable');c.hand.push(pile.splice(idx,1)[0]);card=c.hand.length-1;}render();return{card,target:target.index,hp:target.hp,cards:Number(battle.cardsPlayedThisTurn)||0,energy:c.currentEnergy};}
+};
+`;
+
  return src.slice(0,at)+hook+src.slice(at);
 };
 (async()=>{const groups=[['title',titleScenario],['routes',restTreasure],['story',battleStory]],requested=process.env.TB_CINEMA_GROUP||'',failures=[];assert.ok(!requested||groups.some(g=>g[0]===requested));for(const [name,fixture] of groups){if(requested&&requested!==name)continue;

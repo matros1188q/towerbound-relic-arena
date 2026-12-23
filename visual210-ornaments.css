@@ -168,3 +168,15 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-energy-orb[data-v210-ene
   transition:none!important;animation:none!important;
  }
 }
+
+/* Exact legacy stats sheet selector includes both .tb-hero-sheet and
+   .tb-stats-screen. Match that specificity so its tabular-only declaration
+   cannot suppress explicit lining figures on the actual numeric values. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-row>b,
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen :is(.tb-hs-level-num,.tb-hs-xp-num),
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar :is(.tb-home-currency>b,.tb-home-xp-num),
+html body #socPanel#socPanel .soc-window header.tb-ch-topbar.tb-home-topbar .tb-home-currency>b,
+html body #tbProgressionOverlay#tbProgressionOverlay header.tb-ch-topbar .tb-home-currency>b{
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1!important;
+}

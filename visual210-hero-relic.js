@@ -107,18 +107,25 @@ function detailId(detail,scope){
  const id=button?.dataset.refineItem||button?.dataset.itemLock||button?.dataset.equip||button?.dataset.use||button?.dataset.merge;
  return id||scope.querySelector('.tb-inv-tile.is-selected[data-item-select],.tb-inv-slot.is-selected[data-item-select]')?.dataset.itemSelect||null;
 }
-let lastDetail=null,pendingPage=null;
+let lastDetail=null,pendingPage=null,committedPage=null;
 function pageControls(scope,c){
  const detail=scope.querySelector('.tb-item-detail-sheet');
- if(!detail){lastDetail=null;pendingPage=null;return;}
+ if(!detail){lastDetail=null;if(pendingPage&&performance.now()>pendingPage.until)pendingPage=null;return;}
  const current=detailId(detail,scope);if(!current)return;
  const items=new Set([...(c.gear||[]),...(c.bag||[])].filter(x=>x?.id!=null).map(x=>String(x.id)));
  const targets=[...scope.querySelectorAll('.tb-paper-slot[data-item-select],.tb-equipment-choice [data-item-select],.tb-inv-slot[data-item-select],.tb-inv-tile[data-item-select]')].filter(x=>!x.disabled&&items.has(x.dataset.itemSelect)).map(x=>x.dataset.itemSelect);
  const nav=pageNeighbors(targets,String(current));if(!nav||nav.total<2)return;
  const key=String(c.id)+':'+String(current);
- if(pendingPage&&pendingPage.owner===c.id&&pendingPage.to===String(current)&&lastDetail!==key){
-  attr(detail,'data-tbv2140-turn',pendingPage.direction);pendingPage=null;
+ const now=performance.now();
+ if(pendingPage&&now>pendingPage.until)pendingPage=null;
+ if(pendingPage&&pendingPage.owner===c.id&&pendingPage.to===String(current)&&pendingPage.from!==String(current)){
+  // The real delegated selection succeeded. Preserve the one accepted
+  // transition across the renderer's immediate scroll-restoration rerender.
+  committedPage={key,direction:pendingPage.direction,until:now+350};pendingPage=null;
  }
+ if(committedPage&&committedPage.key===key&&now<=committedPage.until)
+  attr(detail,'data-tbv2140-turn',committedPage.direction);
+ else if(committedPage&&committedPage.key!==key)committedPage=null;
  lastDetail=key;
  if(detail.querySelector(':scope > .tbv2140-pages'))return;
  // Two ordinary buttons reuse the existing delegated data-item-select contract.
@@ -132,7 +139,7 @@ function pageControls(scope,c){
 let frame=0,installed=false,watcher=null;
 function decorate(){
  frame=0;const host=root(),view=host?.querySelector('.tb-v2[data-screen]'),c=active(),screen=view?.dataset.screen;
- if(!view||!c||!['profile','characters','map'].includes(screen)){lastDetail=null;pendingPage=null;return}
+ if(!view||!c||!['profile','characters','map'].includes(screen)){lastDetail=null;pendingPage=null;committedPage=null;return}
  // Only the root's real identity; no global social overlays, battle rigs or
  // bottom/top navigation controllers. Profile top resource controls unchanged.
  const identity=view.querySelector('.tb-home-topbar .tb-home-profile-copy');if(identity){accent(identity,c);nameEmblem(identity.querySelector(':scope > b'),c);medal(identity.querySelector('.tb-home-sub'),c);}
@@ -142,7 +149,7 @@ function decorate(){
   const heroes=new Map((E()?.state?.characters||[]).map(x=>[String(x.id),x]));
   for(const slot of view.querySelectorAll('.tb-hero-slot[data-pick] .tb-hero-slot-art')){const hero=heroes.get(String(slot.closest('[data-pick]')?.dataset.pick));if(hero)portrait(slot,hero)}
  }
- if(screen!=='profile'){lastDetail=null;pendingPage=null;return}
+ if(screen!=='profile'){lastDetail=null;pendingPage=null;committedPage=null;return}
  for(const el of view.querySelectorAll('.tb-hs-class-copy>b,.tb-equipment-card-bonus header b')){accent(el,c);medal(el,c)}
  equippedDecorations(view,c);relics(view,c);materials(view,c);pageControls(view,c);
 }
@@ -154,7 +161,7 @@ function init(){
  // One root-local, child-only observer. Own writes are idempotent, allowing
  // at most one extra batch; background battle frames are ignored.
  new MutationObserver(records=>{if(records.some(r=>!r.target?.closest?.('.new-battle-wrap,.tb-combat-log')))queue()}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen']});
- host.addEventListener('click',e=>{const btn=e.target instanceof Element?e.target.closest('button[data-tbv2140-page][data-item-select]'):null;if(!btn||btn.disabled)return;const c=active();if(!c)return;pendingPage={owner:c.id,to:btn.dataset.itemSelect,direction:btn.dataset.tbv2140Page};queue()},{capture:true,passive:true});
+ host.addEventListener('click',e=>{const btn=e.target instanceof Element?e.target.closest('button[data-tbv2140-page][data-item-select]'):null;if(!btn||btn.disabled)return;const c=active();if(!c)return;const detail=btn.closest(".tb-item-detail-sheet"),view=btn.closest(".tb-v2");const from=detail&&view?detailId(detail,view):null;if(!from||String(from)===btn.dataset.itemSelect)return;pendingPage={owner:c.id,from:String(from),to:btn.dataset.itemSelect,direction:btn.dataset.tbv2140Page,until:performance.now()+750};queue()},{capture:true,passive:true});
  decorate();
 }
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init,{once:true});

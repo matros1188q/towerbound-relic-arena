@@ -42,21 +42,36 @@ async function open(api,{floor,find=null,special=null}){
  assert.equal(await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state.characters[0].run.expeditionMap)),result.map,'map renderer must not mutate the actual route');
  return result;
 }
+// Actual engine-driven CSS animations can be composed late in headless
+// WebKit. Observe naturally presented animation frames, not just one wall
+// clock sample or a forged CSS animation currentTime.
+async function motionSnapshot(loc){return loc.evaluate(e=>{
+ const r=e.getBoundingClientRect(),s=getComputedStyle(e),animations=typeof e.getAnimations==='function'?e.getAnimations().map(a=>({name:a.animationName,time:a.currentTime,play:a.playState,pending:a.pending})):null;
+ return {width:r.width,height:r.height,animation:s.animationName,play:s.animationPlayState,background:s.backgroundImage,pointer:s.pointerEvents,opacity:s.opacity,transform:s.transform,animations,documentVisibility:document.visibilityState,modal:Array.from(document.querySelectorAll('body>.tb-map-event-overlay,body>.tb-rest-node-overlay,body>.tb-victory-overlay')).map(x=>({name:x.className,display:getComputedStyle(x).display}))};
+});}
+async function observeRealMotion(page,loc,selector,initial,kind){
+ // Native rAF polling prompts actual rendering; it does not adjust animation
+ // timeline or call play()/pause(). Require different painted CSS transform
+ // or opacity, not merely the presence of an animation declaration.
+ try{
+  await page.waitForFunction(({selector,initial})=>{
+   const e=document.querySelector(selector);if(!e||!e.isConnected)return false;
+   const s=getComputedStyle(e),r=e.getBoundingClientRect();
+   return r.width>0&&r.height>0&&s.animationPlayState.split(',').some(x=>x.trim()==='running')&&(s.opacity!==initial.opacity||s.transform!==initial.transform);
+  },{selector,initial},{polling:'raf',timeout:8500});
+ }catch(error){throw Error('Actual native '+kind+' animation did not visibly progress '+JSON.stringify({initial,last:await motionSnapshot(loc).catch(()=>null),error:String(error)}));}
+ const final=await motionSnapshot(loc);
+ assert.ok(final.opacity!==initial.opacity||final.transform!==initial.transform,'actual native motion changed '+kind);
+ return final;
+}
 async function checkEffect(api,kind,label){
- const {page,motion,screenshot,evidence}=api,selector='.tb-expedition-graph>[data-tb210-world-effect="'+kind+'"]';
+ const {page,motion,screenshot}=api,selector='.tb-expedition-graph>[data-tb210-world-effect="'+kind+'"]';
  const item=page.locator(selector).first();await item.waitFor();
- const state=()=>item.evaluate(e=>{
-  const r=e.getBoundingClientRect(),css=getComputedStyle(e);
-  return {width:r.width,height:r.height,animation:css.animationName,background:css.backgroundImage,pointer:css.pointerEvents,opacity:css.opacity,transform:css.transform};
- });
- const a=await state();assert.ok(a.width>0&&a.height>0&&a.background.includes('/'+kind+'.svg')&&a.pointer==='none');
+ const a=await motionSnapshot(item);assert.ok(a.width>0&&a.height>0&&a.background.includes('/'+kind+'.svg')&&a.pointer==='none');
  assert.equal(await page.locator('.tb-expedition-graph>.tb210-world-particle').count(),2);
  if(motion==='reduce'){assert.equal(a.animation,'none');return;}
  assert.match(a.animation,/^tb210-world-/);
- // Capture naturally progressing CSS without modifying animation timing.
- await screenshot(label+'-a',{selector});let b=a;
- for(let i=0;i<8&&b.opacity===a.opacity&&b.transform===a.transform;i++){await page.waitForTimeout(190);b=await state();}
- assert.ok(b.opacity!==a.opacity||b.transform!==a.transform,'actual visible native motion '+kind);
+ await screenshot(label+'-a',{selector});await observeRealMotion(page,item,selector,a,kind);
  await screenshot(label+'-b',{selector});
 }
 async function maps(api){
@@ -67,9 +82,9 @@ async function maps(api){
  // first actual available passage gets the bounded mechanism
  const actual=page.locator(target+' '+animated);await actual.waitFor();
  assert.equal(await page.locator(animated).count(),1);assert.equal(await page.locator(target).isEnabled(),true);assert.equal(await page.locator(other).isEnabled(),true);
- const cog=actual.locator('i').first(),a=await cog.evaluate(e=>({animation:getComputedStyle(e).animationName,transform:getComputedStyle(e).transform,pointer:getComputedStyle(e).pointerEvents}));assert.equal(a.pointer,'none');
+ const cog=actual.locator('i').first(),a=await motionSnapshot(cog);assert.equal(a.pointer,'none');
  await screenshot('121-mechanism-a',{selector:target});
- if(motion==='reduce')assert.equal(a.animation,'none');else{assert.equal(a.animation,'tb210-world-cog');await page.waitForTimeout(250);assert.notEqual(await cog.evaluate(e=>getComputedStyle(e).transform),a.transform);}
+ if(motion==='reduce')assert.equal(a.animation,'none');else{assert.equal(a.animation,'tb210-world-cog');await observeRealMotion(page,cog,target+' '+animated+' > i:first-child',a,'gate cog');}
  await screenshot('121-mechanism-b',{selector:target});
  await screenshot('129-passage-before',{selector:other});await dismiss();await tap(target);
  await page.waitForFunction(id=>window.TowerboundExpeditionMap.getNode(window.TowerboundRework.state.characters[0].run.expeditionMap,id).status==='cleared',gate.target);
