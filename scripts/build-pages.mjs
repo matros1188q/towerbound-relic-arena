@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -37,13 +38,21 @@ for (const name of fs.readdirSync(root)) {
     }
     continue;
   }
-  if (name === 'package.json') continue;
+  // The checked-in source identity map is not the final deployment map:
+  // Pages extracts runtime art archives before invoking this build.
+  if (name === 'package.json' || name === 'media-hashes.js') continue;
   if (runtimeExtensions.has(path.extname(name).toLowerCase())) {
     fs.copyFileSync(source, path.join(out, name));
   }
 }
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
+
+// Hash the final deploy bytes after all runtime directories and extracted art
+// are copied. Do not copy the generator, Git metadata or development files.
+execFileSync(process.execPath, [
+  path.join(root, 'scripts', 'build-media-manifest.cjs'), '--runtime-root', out
+], { cwd: root, stdio: 'inherit' });
 
 const missing = new Set();
 const checkLocalPath = (raw, origin) => {
@@ -73,7 +82,7 @@ for (const match of shellMatch[1].matchAll(/["']([^"']+)["']/g)) {
   checkLocalPath(match[1], 'service-worker.js SHELL');
 }
 
-for (const required of ['index.html', 'manifest.json', 'service-worker.js', 'assets', 'art', 'art/assets/hero-assassin-cutout.png', 'configs']) {
+for (const required of ['index.html', 'manifest.json', 'service-worker.js', 'media-hashes.js', 'assets', 'art', 'art/assets/hero-assassin-cutout.png', 'configs']) {
   if (!fs.existsSync(path.join(out, required))) missing.add('required runtime entry missing: ' + required);
 }
 for (const forbidden of ['tests', 'docs', 'tools', 'scripts', '.github', 'package.json', 'README.md', 'art-inbox']) {

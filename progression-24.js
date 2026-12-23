@@ -25,7 +25,7 @@ function renderWorkshop(){mode='workshop';if(!['market','exchange','slots','myth
 
 const heroArt={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
 const fullBodyFor=c=>window.TowerboundCharacterArt?.fullBody(c)||(c?.gender==="female"?"./assets/characters/female/"+encodeURIComponent(c.classId||"assassin")+".webp":"./assets/characters/heroes/"+encodeURIComponent(heroArt[c?.classId]||heroArt.assassin).replace(/%28/g,"(").replace(/%29/g,")").replace(/%28/g,"("));
-const portraitFor=c=>window.TowerboundCharacterArt?.portrait(c)||(c?.gender==="female"?"./assets/characters/female/portrait-"+encodeURIComponent(c.classId||"assassin")+".webp":"./assets/characters/portraits/portrait-"+(c?.classId||"assassin")+".png");
+const portraitFor=c=>window.TowerboundCharacterArt?.portrait(c)||(c?.gender==="female"?"./assets/characters/female/portrait-"+encodeURIComponent(c.classId||"assassin")+".webp":"./assets/characters/portraits/portrait-"+(c?.classId||"assassin")+".webp");
 function trackPlay(c){const p=prog(c),t=now();p.playSeconds=Math.max(0,Number(p.playSeconds)||0);if(p.playStarted){p.playSeconds+=Math.min(300,Math.max(0,(t-p.playStarted)/1000));}p.playStarted=t;return p.playSeconds;}
 function fmtHours(sec){const s=Math.max(0,Math.round(Number(sec)||0)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h>0?h+' ч '+m+' м':m+' м';}
 const statIcons={

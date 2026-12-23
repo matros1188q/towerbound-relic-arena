@@ -57,21 +57,37 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  const arenaImageCache=new Map();
  function arenaLocationForStage(stage){const n=Math.max(1,Math.min(250,Number(stage)||1));return ARENA_LOCATIONS.find(item=>n>=item.from&&n<=item.to)||ARENA_LOCATIONS[0];}
  function arenaBackgroundForStage(stage){return arenaLocationForStage(stage).src;}
- function preloadArenaChapter(location){ARENA_LOCATIONS.filter(item=>item.chapter===location.chapter).forEach(item=>{if(arenaImageCache.has(item.src))return;const image=new Image();arenaImageCache.set(item.src,image);image.src=item.src;});}
+ function arenaImage(src,priority){
+  let image=arenaImageCache.get(src);
+  if(image){arenaImageCache.delete(src);arenaImageCache.set(src,image);if(priority==="high")image.fetchPriority="high";return image;}
+  image=new Image();image.decoding="async";image.fetchPriority=priority;arenaImageCache.set(src,image);
+  while(arenaImageCache.size>2)arenaImageCache.delete(arenaImageCache.keys().next().value);
+  image.addEventListener("error",()=>{if(arenaImageCache.get(src)===image)arenaImageCache.delete(src);},{once:true});
+  image.src=src;return image;
+ }
+ let latestArenaBackground="";
+ let scheduledArenaPrefetch="";
+ function preloadNextArenaLocation(location){
+  const next=ARENA_LOCATIONS[ARENA_LOCATIONS.indexOf(location)+1];
+  if(!next||arenaImageCache.has(next.src)||scheduledArenaPrefetch===next.src)return;
+  const connection=navigator.connection;
+  if(document.hidden||navigator.onLine===false||connection?.saveData||/^(slow-)?2g$/.test(connection?.effectiveType||""))return;
+  scheduledArenaPrefetch=next.src;
+  const prefetch=()=>{if(scheduledArenaPrefetch===next.src)scheduledArenaPrefetch="";if(latestArenaBackground!==location.src||document.hidden||navigator.onLine===false||arenaImageCache.has(next.src))return;arenaImage(next.src,"low");};
+  if(typeof requestIdleCallback==="function")requestIdleCallback(prefetch,{timeout:2500});else setTimeout(prefetch,1200);
+ }
  function applyArenaBackground(arena,stage){
   if(!arena)return;
-  const location=arenaLocationForStage(stage),src=location.src;
+  const location=arenaLocationForStage(stage),src=location.src;latestArenaBackground=src;
   let layer=arena.querySelector(":scope > .tb-arena-bg-layer");
   if(!layer){layer=document.createElement("div");layer.className="tb-arena-bg-layer";layer.setAttribute("aria-hidden","true");arena.prepend(layer);}
   if(layer.dataset.src===src&&layer.classList.contains("is-visible"))return;
   layer.dataset.src=src;layer.classList.remove("is-visible");
-  const apply=()=>{if(!layer.isConnected||layer.dataset.src!==src)return;layer.style.backgroundImage='url("'+src+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+src+'")');arena.style.setProperty("--tb-arena-bg",'url("'+src+'")');arena.style.backgroundColor="#101722";};
-  const image=new Image();
+  const apply=()=>{if(!layer.isConnected||layer.dataset.src!==src)return;layer.style.backgroundImage='url("'+src+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+src+'")');arena.style.setProperty("--tb-arena-bg",'url("'+src+'")');arena.style.backgroundColor="#101722";preloadNextArenaLocation(location);};
+  const image=arenaImage(src,"high");
   image.addEventListener('load',apply,{once:true});
   image.addEventListener('error',()=>{if(!layer.isConnected||layer.dataset.src!==src)return;const fallback="assets/backgrounds/dungeons/D01_capital_sewers_2dark.jpg";layer.style.backgroundImage='url("'+fallback+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+fallback+'")');arena.style.backgroundColor="#101722";}, {once:true});
-  image.src=src;
   if(image.complete&&image.naturalWidth>0)apply();
-  preloadArenaChapter(location);
  }
  const classPortraits={assassin:"hero-assassin-cutout.png",bishop:"hero-bishop-cutout.png",dragonkin:"hero-dragonkin-cutout.png",destroyer:"hero-destroyer-cutout.png",elemental:"hero-elemental-lord-cutout.png",shaman:"hero-shaman-cutout.png",duelist:"hero-duelist-cutout.png"};
  const classEmblems={assassin:"class-emblem-eye.png",bishop:"class-emblem-crossed-blades.png",dragonkin:"class-emblem-fire.png",destroyer:"class-emblem-arrows.png",elemental:"class-emblem-lightning.png",shaman:"class-emblem-elements.png",duelist:"class-emblem-crossed-blades.png"};
@@ -3145,7 +3161,11 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
 
  const heroFullBody={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
  const heroPortraits={assassin:"hero-assassin.png",bishop:"hero-bishop.png",dragonkin:"hero-dragonkin.png",destroyer:"hero-destroyer.png",elemental:"hero-elemental-lord.png",shaman:"hero-shaman.png",duelist:"hero-duelist.png"};
- function portrait(id){return CHARACTER_ART_ROOT+"portraits/portrait-"+(id||"assassin")+".png";}
+ function portrait(id){return CHARACTER_ART_ROOT+"portraits/portrait-"+(id||"assassin")+".webp";}
+ // Only optimized male portrait paths fall back to their original PNG;
+ // female portraits, full-body sprites and other artwork remain untouched.
+ function originalPortraitPath(path){return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
+ document.addEventListener("error",event=>{const img=event.target;if(img?.tagName!=="IMG")return;const fallback=originalPortraitPath(img.getAttribute("src")||"");if(fallback)img.src=fallback;},true);
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function enemyPortrait(target){
   const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
@@ -4494,7 +4514,7 @@ function talentBonusDescription(talent,rank){
   function treeTransform(canvas){const dpr=Math.min(2,window.devicePixelRatio||1),w=canvas.width/dpr,h=canvas.height/dpr,base=Math.min(w,h)*.00042;return{dpr,w,h,base,ox:w/2+treeCamera.x,oy:h/2+treeCamera.y};}
   function centerTalentTreeOnCore(){const canvas=root.querySelector("#talentTreeCanvas");if(!canvas)return;treeCamera={scale:1.08,x:0,y:0};drawTalentTree();}
  function centerTalentTreeOnBranch(){centerTalentTreeOnCore();}
-  function treeIconImage(path){if(!path)return null;let img=treeIconCache.get(path);if(img)return img;if(typeof Image==="undefined")return null;img=new Image();treeIconCache.set(path,img);img.onload=()=>drawTalentTree();img.onerror=()=>treeIconCache.set(path,null);img.src=path;return img;}
+  function treeIconImage(path){if(!path)return null;let img=treeIconCache.get(path);if(img)return img;if(typeof Image==="undefined")return null;img=new Image();treeIconCache.set(path,img);img.onload=()=>drawTalentTree();img.onerror=()=>{const fallback=originalPortraitPath(path);if(fallback&&img.getAttribute("src")!==fallback){img.src=fallback;return;}treeIconCache.set(path,null);};img.src=path;return img;}
   function drawTalentTree(){const canvas=root.querySelector("#talentTreeCanvas"),c=live();if(!canvas||!c||!talentTreeConfig)return;const ctx=canvas.getContext("2d"),t=treeTransform(canvas),list=treeVisibleNodes(c),ranks=ensureTalentTreeState(c).ranks,byId=new Map(list.map(n=>[n.id,n])),k=t.base*treeCamera.scale;if(!k)return;ctx.setTransform(t.dpr,0,0,t.dpr,0,0);ctx.clearRect(0,0,t.w,t.h);const bg=ctx.createRadialGradient(t.w*.5,t.h*.45,8,t.w*.5,t.h*.45,Math.max(t.w,t.h)*.78);bg.addColorStop(0,"#182335");bg.addColorStop(.56,"#0b1320");bg.addColorStop(1,"#050910");ctx.fillStyle=bg;ctx.fillRect(0,0,t.w,t.h);ctx.save();const grid=treeCamera.scale<1.05?96:72;ctx.strokeStyle="rgba(177,194,215,.055)";ctx.lineWidth=1;for(let gx=(t.ox%grid+grid)%grid;gx<t.w;gx+=grid){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,t.h);ctx.stroke();}for(let gy=(t.oy%grid+grid)%grid;gy<t.h;gy+=grid){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(t.w,gy);ctx.stroke();}for(let i=0;i<72;i++){const x=(i*137.5)%t.w,y=(i*83.7)%t.h;ctx.fillStyle=i%4===0?"rgba(211,177,111,.16)":"rgba(151,177,205,.10)";ctx.fillRect(x,y,1.2,1.2);}ctx.translate(t.ox,t.oy);ctx.scale(k,k);ctx.translate(-1125,-1125);const edges=new Set();ctx.lineCap="round";ctx.lineJoin="round";for(const n of list){for(const id of n.connections||[]){const o=byId.get(id);if(!o)continue;const edge=[n.id,id].sort().join("|");if(edges.has(edge))continue;edges.add(edge);const learned=(Number(ranks[n.id])||0)>0&&(Number(ranks[id])||0)>0,active=(Number(ranks[n.id])||0)>0||(Number(ranks[id])||0)>0,color=TREE_COLORS[n.branch]||"#c9a96b";ctx.save();ctx.strokeStyle=learned?color:active?"rgba(190,155,100,.58)":"rgba(105,125,148,.32)";ctx.lineWidth=(learned?2.1:1.35)/k;ctx.shadowColor=learned?color:"transparent";ctx.shadowBlur=learned?7/k:0;const mx=(n.x+o.x)/2,my=(n.y+o.y)/2,dx=o.x-n.x,dy=o.y-n.y,len=Math.max(1,Math.hypot(dx,dy)),bend=(n.branch==="core"?0:Math.min(22,len*.08));ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.quadraticCurveTo(mx-(dy/len)*bend,my+(dx/len)*bend,o.x,o.y);ctx.stroke();ctx.restore();}}treeDrawn=[];for(const n of list){const status=treeStatus(c,n),rank=Number(ranks[n.id])||0,color=TREE_COLORS[n.branch]||"#d5b979",core=n.branch==="core",key=n.shape==="diamond"||n.shape==="square",radius=(core?43:key?20:15)/k,iconSize=(core?66:key?34:26)/k;ctx.save();ctx.translate(n.x,n.y);ctx.shadowColor=status==="owned"||status==="maxed"?"#e7bd62":status==="available"?color:"transparent";ctx.shadowBlur=(status==="owned"||status==="maxed"?10:status==="available"?5:0)/k;ctx.fillStyle=status==="locked"?"#17202b":status==="available"?"#20313b":"#211d19";ctx.beginPath();if(core){ctx.arc(0,0,radius,0,Math.PI*2);}else if(n.shape==="diamond"){ctx.moveTo(0,-radius);ctx.lineTo(radius,0);ctx.lineTo(0,radius);ctx.lineTo(-radius,0);ctx.closePath();}else if(n.shape==="square"){const r=radius*.72;ctx.roundRect(-r,-r,r*2,r*2,3/k);}else ctx.arc(0,0,radius,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=status==="owned"||status==="maxed"?"#f3d17d":status==="available"?"#d8c18a":"#647184";ctx.lineWidth=(core?2.4:key?1.8:1.25)/k;ctx.stroke();const icon=treeIconImage(core?characterPortrait(c):n.icon);if(icon&&icon.complete&&icon.naturalWidth){ctx.save();ctx.globalAlpha=status==="locked"?.42:status==="available"?.88:1;ctx.filter=status==="locked"?"grayscale(1) brightness(.62)":"none";if(core){ctx.beginPath();ctx.arc(0,0,radius*.84,0,Math.PI*2);ctx.clip();ctx.drawImage(icon,-radius*.84,-radius*.84,radius*1.68,radius*1.68);}else ctx.drawImage(icon,-iconSize/2,-iconSize/2,iconSize,iconSize);ctx.restore();}else{ctx.fillStyle=status==="locked"?"#758092":"#f2d89c";ctx.font=(core?15:10)/k+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((n.name||"✦").slice(0,1),0,0);}if(rank>0){ctx.fillStyle="#f4d58b";ctx.font="bold "+(8/k)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(rank),radius*.72,radius*.72);}ctx.restore();treeDrawn.push({node:n,x:n.x,y:n.y,r:Math.max(18,iconSize*.78)/k});}ctx.restore();}
   function hitTreeNode(canvas,x,y){const c=live();if(!c||!talentTreeConfig)return null;const t=treeTransform(canvas),k=t.base*treeCamera.scale;let best=null,bestD=Infinity;for(const n of treeVisibleNodes(c)){const sx=t.ox+(n.x-1125)*k,sy=t.oy+(n.y-1125)*k,d=Math.hypot(x-sx,y-sy),radius=Math.max(27,(n.branch==="core"?30:n.shape==="diamond"||n.shape==="square"?25:22));if(d<=radius&&d<bestD){best=n;bestD=d;}}return best;}
   function closeTreeNodePopup(){root.querySelector("#talentTreeNodePopup")?.remove();}

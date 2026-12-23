@@ -472,3 +472,12 @@ html body #socPanel[data-tab="guild"] .soc-window .tbg-shell .tbg-rank {
     animation:none!important;
   }
 }
+@supports (background-image: image-set(url("x.webp") type("image/webp"),url("x.png") type("image/png"))) {
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="assassin"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-assassin.webp") type("image/webp"),url("./assets/characters/portraits/portrait-assassin.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="bishop"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-bishop.webp") type("image/webp"),url("./assets/characters/portraits/portrait-bishop.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="destroyer"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-destroyer.webp") type("image/webp"),url("./assets/characters/portraits/portrait-destroyer.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="dragonkin"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-dragonkin.webp") type("image/webp"),url("./assets/characters/portraits/portrait-dragonkin.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="duelist"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-duelist.webp") type("image/webp"),url("./assets/characters/portraits/portrait-duelist.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="elemental"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-elemental.webp") type("image/webp"),url("./assets/characters/portraits/portrait-elemental.png") type("image/png"))}
+html body #socPanel[data-tab="duels"] .tbf-avatar[data-friend-class="shaman"] {--tb-friend-portrait:image-set(url("./assets/characters/portraits/portrait-shaman.webp") type("image/webp"),url("./assets/characters/portraits/portrait-shaman.png") type("image/png"))}
+}

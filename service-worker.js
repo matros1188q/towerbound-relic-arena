@@ -1,6 +1,123 @@
 'use strict';
 
-const CACHE = 'towerbound-v1592';
+const CACHE = 'towerbound-v1593';
+importScripts('./media-hashes.js');
+
+// Persistent media is addressed by the exact URL (including its original query)
+// and the repository blob identity. It survives unrelated shell updates.
+const MEDIA_CACHE = 'towerbound-media-hash-v1';
+const MAX_MEDIA_BYTES = 64 * 1024 * 1024;
+const MAX_MEDIA_ENTRIES = 300;
+const MAX_MEDIA_OBJECT = 8 * 1024 * 1024;
+const MEDIA_SIZE_HEADER = 'x-tb-media-bytes';
+let mediaWrites = Promise.resolve();
+let mediaPending = 0;
+const MAX_MEDIA_PENDING = 6;
+function mediaIdentity(request, url) {
+  const scope = new URL(self.registration.scope);
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;
+  if (request.headers.has('range') || (request.destination && request.destination !== 'image')) return null;
+  const encoded = url.pathname.slice(scope.pathname.length);
+  if (/%2f|%5c/i.test(encoded)) return null;
+  let path;
+  try { path = decodeURIComponent(encoded); } catch (_) { return null; }
+  const hash = Object.prototype.hasOwnProperty.call(self.TB_MEDIA_HASHES, path) && self.TB_MEDIA_HASHES[path];
+  if (!hash || !/^[0-9a-f]{40}$/.test(hash)) return null;
+  // This is a private CacheStorage address; never fetched over the network.
+  const key = new URL('__tb-media-cache-v1/' + hash, scope);
+  key.searchParams.set('source', url.pathname + url.search);
+  return { hash, key: key.href };
+}
+
+async function boundedMediaBytes(response) {
+  const length = Number(response.headers.get('content-length'));
+  if (length > MAX_MEDIA_OBJECT) return null;
+  // Avoid allocating an unbounded body, even if the transfer omits Content-Length.
+  if (!response.body?.getReader) {
+    const blob = await response.blob();
+    return blob.size <= MAX_MEDIA_OBJECT ? new Uint8Array(await blob.arrayBuffer()) : null;
+  }
+  const reader = response.body.getReader(), chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_MEDIA_OBJECT) { reader.cancel().catch(() => {}); return null; }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
+
+async function verifiesMediaHash(bytes, hash) {
+  if (!self.crypto?.subtle) return false;
+  const header = new TextEncoder().encode('blob ' + bytes.byteLength + '\0');
+  const input = new Uint8Array(header.length + bytes.byteLength);
+  input.set(header); input.set(bytes, header.length);
+  const digest = new Uint8Array(await self.crypto.subtle.digest('SHA-1', input));
+  return [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('') === hash;
+}
+
+async function saveMedia(identity, response) {
+  // Do not persist errors, redirects, stale CDN bytes, or oversized media.
+  if (!response?.ok || response.status !== 200 || response.redirected) return;
+  const type = response.headers.get('content-type') || '';
+  if (!/^image\//i.test(type)) return;
+  const bytes = await boundedMediaBytes(response);
+  if (!bytes || !(await verifiesMediaHash(bytes, identity.hash))) return;
+  const cache = await caches.open(MEDIA_CACHE);
+  if (await cache.match(identity.key)) return;
+  // Bounded FIFO. Read actual accounted response body sizes, not advertised
+  // transfer sizes. Remove oldest first; no separate DB/localStorage metadata.
+  const entries = [];
+  let total = 0;
+  for (const key of await cache.keys()) {
+    const cached = await cache.match(key);
+    const raw = cached?.headers.get(MEDIA_SIZE_HEADER);
+    const size = raw === null || raw === undefined ? NaN : Number(raw);
+    if (!Number.isSafeInteger(size) || size < 0 || size > MAX_MEDIA_OBJECT) {
+      await cache.delete(key); continue;
+    }
+    entries.push({ key, size }); total += size;
+  }
+  while (entries.length >= MAX_MEDIA_ENTRIES || total + bytes.byteLength > MAX_MEDIA_BYTES) {
+    const oldest = entries.shift();
+    if (!oldest) return;
+    if (await cache.delete(oldest.key)) total -= oldest.size;
+  }
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding'); headers.delete('content-length');
+  headers.set(MEDIA_SIZE_HEADER, String(bytes.byteLength));
+  await cache.put(identity.key, new Response(bytes, { status: 200, headers }));
+}
+
+function queueMediaWrite(identity, response) {
+  // A cache quota failure must not block rendering or game progression.
+  mediaPending++;
+  const work = mediaWrites.then(() => saveMedia(identity, response));
+  mediaWrites = work.catch(() => {}).finally(() => { mediaPending--; });
+  return mediaWrites;
+}
+function serveMedia(event, identity) {
+  const result = (async () => {
+    try {
+      const cache = await caches.open(MEDIA_CACHE);
+      const cached = await cache.match(identity.key);
+      if (cached) return { response: cached, write: Promise.resolve() };
+    } catch (_) { /* cache unavailable; network still works */ }
+    const response = await fetch(new Request(event.request, { cache: 'no-store' }));
+    // Clone before returning the original stream to the client.
+    const write = response.ok && mediaPending < MAX_MEDIA_PENDING ? queueMediaWrite(identity, response.clone()) : Promise.resolve();
+    return { response, write };
+  })();
+  event.respondWith(result.then(result => result.response).catch(() => Response.error()));
+  event.waitUntil(result.then(result => result.write).catch(() => {}));
+}
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=5',
@@ -8,7 +125,7 @@ const SHELL = [
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
   './character-visual-reference-pass.css?v=1',
-  './community-visual-reference-pass.css?v=1',
+  './community-visual-reference-pass.css?v=2',
   './pass-rating-visual-reference-pass.css?v=1',
   './endgame-tower-visual-reference-pass.css?v=1',
   './arena-visual-reference-pass.css?v=1',
@@ -53,7 +170,7 @@ const SHELL = [
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
   './art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg',
-  './bottom-nav-art.css?v=2',
+  './bottom-nav-art.css?v=3',
   './visual-review-fixes.css?v=28',
   './card-unlocks.js?v=1',
   './assets/cards/placeholder/assassin-attack.svg',
@@ -117,7 +234,7 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './lira-companion.css?v=25',
+  './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
   './animations-v1.js?v=15',
@@ -437,7 +554,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1488',
+  './rpg-rework-ui.js?v=1489',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=9',
@@ -446,8 +563,8 @@ const SHELL = [
   './assassin-2d-rig.js?v=8',
   './class-2d-rigs.js?v=18',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=46',
-  './social-endgame.js?v=26',
+  './progression-24.js?v=47',
+  './social-endgame.js?v=27',
   './towerbound-friends.js?v=12',
   './endgame-systems.js?v=245',
   './juice-pwa.js?v=10',
@@ -793,7 +910,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('towerbound-') && key !== CACHE)
+        keys.filter(key => /^towerbound-v\d+$/.test(key) && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -802,9 +919,12 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.headers.has('range') || request.headers.has('authorization')) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  const identity = mediaIdentity(request, url);
+  if (identity) { serveMedia(event, identity); return; }
 
   const path = url.pathname.toLowerCase();
   const isHtml = request.mode === "navigate" || path.endsWith("/") || path.endsWith("/index.html");
@@ -813,14 +933,16 @@ self.addEventListener('fetch', event => {
 
   // Always revalidate the app shell and executable/style/data files against GitHub Pages.
   // cache:'no-store' bypasses Safari's HTTP cache; Cache Storage is retained only as an offline fallback.
-  if (mustRevalidate) {
+  if (mustRevalidate && (isHtml || isCode)) {
     event.respondWith((async () => {
       try {
         const freshRequest = new Request(request, { cache: 'no-store' });
         const response = await fetch(freshRequest);
         if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(request, response.clone());
+          try {
+            const cache = await caches.open(CACHE);
+            await cache.put(request, response.clone());
+          } catch (_) { /* cache quota must not hide a successful response */ }
         }
         return response;
       } catch (error) {
@@ -833,14 +955,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Large media files stay cache-first for fast repeat launches and offline play.
-  event.respondWith(caches.match(request).then(cached => {
-    if (cached) return cached;
-    return fetch(request).then(response => {
-      if (response && response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
-      return response;
-    }).catch(() => Response.error());
-  }));
+  // Large media files stay cache-first through the verified media handler above.
+  if (!isHtml && !isCode) {
+    // Unknown/non-image requests are never entered into the shared media cache;
+    // do not persist arbitrary same-origin responses in the release cache either.
+    event.respondWith(fetch(request).catch(() => caches.match(request).then(cached => cached || Response.error()).catch(() => Response.error())));
+    return;
+  }
+
 });
 
 
