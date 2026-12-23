@@ -17,6 +17,7 @@ jobs:
           node tests/equipment-relic-card-synergy.test.cjs
           node tests/roadmap13-training-runtime.test.cjs
           node tests/roadmap13-practice-modifiers.test.cjs
+          node --test tests/roadmap5-special-events.test.cjs
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
