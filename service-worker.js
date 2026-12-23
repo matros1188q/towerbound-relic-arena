@@ -129,11 +129,10 @@ const SHELL = [
   './visual210-map.js?v=1',
   './visual210-arena.css?v=1',
   './visual210-arena.js?v=1',
-  './visual210-cards.css?v=2',
-  './visual210-cards.js?v=2',
+  './visual210-cards.css?v=1',
+  './visual210-cards.js?v=1',
   // visual210 phase 1 end
   // visual210 phase 2 start
-  './visual210-arena-native.css?v=1',
   './visual210-gear.js?v=1',
   './visual210-gear.css?v=1',
   './visual210-progression.js?v=1',
@@ -145,7 +144,7 @@ const SHELL = [
   './visual210-lira-polish.js?v=1',
   './visual210-lira-polish.css?v=1',
   // visual210 phase 2 end
-  './arena-light.js?v=6',
+  './arena-light.js?v=5',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -575,7 +574,7 @@ const SHELL = [
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
   './combat-visuals.js?v=10',
-  './combat-animations.js?v=22',
+  './combat-animations.js?v=21',
   './assassin-2d-rig.js?v=8',
   './class-2d-rigs.js?v=18',
   './assets/vfx/physical-slash.svg',

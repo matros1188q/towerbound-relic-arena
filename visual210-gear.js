@@ -137,7 +137,10 @@ function init(){
  if(installed)return;const host=root();
  if(!host){if(document.body&&!watcher){watcher=new MutationObserver(init);watcher.observe(document.body,{subtree:true,childList:true})}return;}
  installed=true;watcher?.disconnect();watcher=null;
- new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen','data-item-select']});
+ // Battle renders and transient FX often mutate this same host many times.
+ // Queue only real gear/profile decoration, plus a one-shot cleanup after
+ // the detail/accepted effect leaves profile. No combat work or RAF.
+ new MutationObserver(()=>{if(host.querySelector('.tb-v2[data-screen="profile"]')||priorDetail||pendingEffect)queue()}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen','data-item-select']});
  host.addEventListener('click',event=>{
   const button=event.target instanceof Element?event.target.closest('[data-refine-item]'):null;
   if(!button||button.disabled||!host.querySelector('.tb-v2[data-screen="profile"]'))return;

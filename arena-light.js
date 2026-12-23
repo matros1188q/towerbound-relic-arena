@@ -2,7 +2,6 @@
 (function(w){
  'use strict';
  const d=w.document, tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
- const ua=String(w.navigator?.userAgent||''),compact=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
  const colors={water:'#30c8de',earth:'#c79b61',arcane:'#ad84ff',light:'#ffe489',frost:'#78eaff',assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
  const low=()=>d.body?.classList?.contains("tbp-low-effects");
  const reduce=w.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,9 +32,7 @@
   if(jobs.length)raf=requestAnimationFrame(frame);else reset();
  }
  function run(duration,paint){
-  // Native WebKit already has the engine's actor/impact effects. Avoid a
-  // second live raster surface during the rig + card hand compositor.
-  if(compact||reduce.matches||low()||d.hidden)return;
+  if(reduce.matches||low()||d.hidden)return;
   if(!canvas){
    const field=d.querySelector('#tbRpg .new-battle-middle');
    if(!field)return;
@@ -133,11 +130,11 @@
   const c=colors[type]||'#ffb85b',box=img.getBoundingClientRect();
   // Capture before the model removes dead opponents. Split the silhouette into ash.
   let ash;
-  if(!compact&&fatal&&img.naturalWidth){
+  if(fatal&&img.naturalWidth){
    ash=d.createElement('canvas');ash.width=144;ash.height=Math.max(1,Math.round(144*box.height/box.width));
    ash.getContext('2d').drawImage(img,0,0,ash.width,ash.height);
   }
-  const particles=Array.from({length:compact?0:(fatal?32:10)},(_,i)=>{
+  const particles=Array.from({length:fatal?32:10},(_,i)=>{
    const angle=i*2.39996,s=22+(i*19)%57;
    return [Math.cos(angle)*s,Math.sin(angle)*s-26];
   });
@@ -156,7 +153,7 @@
     ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+vx*.065,dy+(vy+88*t)*.065);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.stroke();
    }
   });
-  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);n.dataset.v210Critical=String(!!scene?.animCrit);
+  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);
   n.style.left=p.x+'px';n.style.top=(p.y-p.h*.25)+'px';n.style.color=fatal?'#ffbf74':'#fff4cd';
   d.body.appendChild(n);
   const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});
@@ -187,7 +184,6 @@
   field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
   if(!reduce.matches&&w.Element.prototype.animate){
    field.querySelectorAll('.new-enemy-img').forEach((img,i)=>{
-    if(compact&&img.getAnimations?.().some(animation=>animation.id==='tbBreath'))return;
     const role=img.parentElement.dataset.enemyRole;
     const breath=role==='tank' ? 1.014 : 1.029;
     img.animate([{scale:'1 1'},{scale:(2-breath*.99)+' '+breath},{scale:'1 1'}],
@@ -305,5 +301,5 @@
   if(device)try{if(device(...args))return true}catch{device=null}
   try{return software(...args)}catch{return false}
  }
- w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset,endPlayerPhase(){if(compact)reset()}};
+ w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset};
 })(window);

@@ -44,7 +44,43 @@ runNative({domain:'gear',fixture:async({page,tap:rawTap,dock,dismiss,hero,screen
  assert.equal(engraving.id,'assassin');assert.match(engraving.art,/engraving-assassin.svg/);assert.ok(engraving.image);
  await screenshot('56-class-engraving',{selector:candidate+' .tb-equipment-choice-art'});
  phase('57–58 actual item-open, exact comparison');const before=await state(page),endOpen=await clip('57-item-open');
- await tap(candidate+' [data-item-select="v-candidate"]');await page.locator(sheet+'[data-tbv210-detail-reveal="1"]').waitFor();
+ // Candidate is in the real Equipment list below the paper doll. WebKit's
+ // generic scrollIntoView occasionally scrolls a clipped outer root ~1px
+ // instead of the actual nested profile scrollport. Center its real scrollable
+ // ancestor(s), wait for nested restore RAFs, then use a genuine hit-tested touch.
+ const compare=candidate+' [data-item-select="v-candidate"]';
+ const settledFrames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+ let compareProblem=null;
+ for(let attempt=0;attempt<4;attempt++){
+  await quiet();await settledFrames();
+  if(await page.locator(sheet+' [data-refine-item="v-candidate"]').count())break;
+  const target=page.locator(compare).filter({visible:true}).first();await target.waitFor({state:'visible',timeout:4000});
+  const moved=await target.evaluate(el=>{
+   const host=el.closest('.tb-v2[data-screen="profile"]'),dock=document.querySelector('#tbGlobalBottomNav')?.getBoundingClientRect(),limit=Math.min(innerHeight,dock?.top||innerHeight);
+   if(!host)throw Error('candidate is not in real profile');
+   const changes=[];
+   for(let p=el.parentElement;p;p=p.parentElement){
+    const css=getComputedStyle(p),before=p.scrollTop,max=p.scrollHeight-p.clientHeight;
+    if(max>1&&['auto','scroll'].includes(css.overflowY)){
+     const r=el.getBoundingClientRect(),q=p.getBoundingClientRect(),top=Math.max(0,q.top),bottom=Math.min(limit,q.bottom);
+     const center=bottom>top+4?(top+bottom)/2:q.y+q.height/2;
+     // Native scrollTop is the existing scrollport; no forced click, CSS,
+     // viewport alteration, synthetic nodes, or fake item selection.
+     p.scrollTop=Math.max(0,Math.min(max,before+r.y+r.height/2-center));
+     changes.push({node:p.id||String(p.className),before,after:p.scrollTop,max,rect:[q.y,q.bottom],targetY:el.getBoundingClientRect().y});
+    }
+    if(p===host)break;
+   }
+   return changes;
+  });
+  await settledFrames();
+  try{await rawTap(compare,{scroll:false,timeout:3500});}catch(error){compareProblem=String(error);}
+  await settledFrames();
+  if(await page.locator(sheet+' [data-refine-item="v-candidate"]').count())break;
+  console.log('P2_GEAR_COMPARE_SCROLL_RETRY',attempt+1,JSON.stringify({moved,error:compareProblem,diagnostic:await diagnostic()}));
+ }
+ assert.ok(await page.locator(sheet+' [data-refine-item="v-candidate"]').count(),'actual candidate Compare touch failed '+JSON.stringify({compareProblem,diagnostic:await diagnostic()}));
+ await page.locator(sheet+'[data-tbv210-detail-reveal="1"]').waitFor();
  const anim=await page.locator(sheet+' .tb-item-detail-art').evaluate(el=>getComputedStyle(el).animationName);assert.equal(anim,motion==='reduce'?'none':'tbv210-item-unfold');
  await screenshot('57-item-open-a',{selector:sheet+' .tb-item-detail-art'});await page.waitForTimeout(300);await screenshot('57-item-open-b',{selector:sheet+' .tb-item-detail-art'});await endOpen();
  const deltas=await page.locator(sheet+' [data-equipment-preview="equip"] [data-tbv210-delta]').evaluateAll(nodes=>nodes.map(e=>({direction:e.dataset.tbv210Delta,text:e.textContent,actual:e.querySelector('strong>span')?.style.color})));

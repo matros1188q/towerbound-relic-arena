@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test'),path=require('node:path');
 const src=fs.readFileSync(process.env.TB_VISUAL_CARDS_JS||path.join(__dirname,'../visual210-cards.js'),'utf8');
-function make(ua=""){
+function make(){
  const timers=new Map(),listeners={},mediaListeners={};let serial=0,reduced=false,stageVisible=true;
  class Node{
   constructor(){this.children=[];this.parent=null;this.listeners={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.dataset={};this.className='';this.isConnected=true;}
@@ -17,7 +17,7 @@ function make(ua=""){
  const body=new Node(),wrap=new Node(),card=new Node(),card2=new Node(),card3=new Node(),card4=new Node(),target=new Node(),button=new Node(),discard=new Node();
  const document={body,hidden:false,createElement:()=>new Node(),addEventListener:(k,f)=>{listeners[k]=f},querySelector:s=>s.includes('new-battle-wrap')?(stageVisible?wrap:null):s.includes('new-enemy-item')||s.includes('new-hero-stage')?target:s.includes('endturn')?button:s.includes('discard-count')?discard:null,querySelectorAll:s=>wrap.querySelectorAll(s)};
  const matchMedia=()=>({matches:reduced,addEventListener:(k,f)=>mediaListeners[k]=f});
- const ctx={navigator:{userAgent:ua},document,matchMedia,setTimeout:f=>{const n=++serial;timers.set(n,f);return n},clearTimeout:n=>timers.delete(n),addEventListener:(k,f)=>listeners[k]=f};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
+ const ctx={document,matchMedia,setTimeout:f=>{const n=++serial;timers.set(n,f);return n},clearTimeout:n=>timers.delete(n),addEventListener:(k,f)=>listeners[k]=f};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
  const all=()=>body.children.flatMap(x=>x.children),count=kind=>all().filter(e=>e.className.includes('tb210-'+kind)).length,flush=()=>{for(const f of [...timers.values()])f();};
  return {api:ctx.TowerboundVisual210Cards,card,body,all,count,timers,flush,reduce:v=>{reduced=v;mediaListeners.change?.();},stage:v=>{stageVisible=v;},event:k=>listeners[k]?.()};
 }
@@ -61,14 +61,4 @@ test('held real card claims legacy deal marker and cancels only known WAAPI deal
  const context={reduce:false,$:()=>({querySelectorAll:()=>[node,other]})};
  vm.createContext(context);vm.runInContext(old.slice(a,b)+'\nhand();',context);
  assert.equal(scheduled,1,'only untouched sibling gets legacy deal');assert.equal(other.dataset.tbxDeal,'1');
-});
-
-test('WebKit rapid accepted turn clears previous card sprites, retains real pile representatives and cap',()=>{
- const t=make('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),r=t.api.capture(t.card,'assassin',0,false);
- for(let n=0;n<20;n++)t.api.accepted(r,n%2?'exhaust':'discard');
- assert.equal(t.all().length,3);const old=t.body.children[0];const turn=t.api.captureTurn();
- t.api.endTurn(turn,[{index:0,pile:'discard'},{index:1,pile:'exhaust'},{index:2,pile:'retain'}]);
- assert.equal(old.isConnected,false);assert.equal(t.all().length,3);
- assert.equal(t.count('turn-seal'),1);assert.equal(t.count('card-discard'),1);assert.equal(t.count('card-exhaust'),1);
- t.flush();assert.equal(t.body.children.length,0);assert.equal(t.timers.size,0);
 });

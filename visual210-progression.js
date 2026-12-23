@@ -47,7 +47,7 @@ function relevant(records,selector){
 }
 function attach(){
  const currentApp=q("#tbRpg"),currentModal=q("#tbProgressionOverlay");
- if(currentApp!==app){appObserver?.disconnect();app=currentApp;if(app){appObserver=new MutationObserver(rs=>{if(relevant(rs,appRelevant))schedule();});appObserver.observe(app,{childList:true,subtree:true});}}
+ if(currentApp!==app){appObserver?.disconnect();app=currentApp;if(app){appObserver=new MutationObserver(rs=>{if(app.querySelector('.tb-v2[data-screen="profile"]')&&relevant(rs,appRelevant))schedule();});appObserver.observe(app,{childList:true,subtree:true});}}
  if(currentModal!==modal){modalObserver?.disconnect();modal=currentModal;if(modal){modalObserver=new MutationObserver(rs=>{if(relevant(rs,modalRelevant))schedule();});modalObserver.observe(modal,{childList:true,subtree:true});}}
  schedule();
 }
