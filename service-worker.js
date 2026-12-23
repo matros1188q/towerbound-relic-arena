@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1587';
+const CACHE = 'towerbound-v1588';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=4',
@@ -300,7 +300,7 @@ const SHELL = [
   './art/assets/cards/card-art-06.jpg',
   './hero-fullbody-fit.css?v=1',
   './tower-home-pass2.css?v=1',
-  './talent-tiers.css?v=1',
+  './talent-tiers.css?v=2',
   './hero-select-pass.css?v=1',
   './hero-delete.css?v=2',
   './login-pass.css?v=1',
@@ -437,7 +437,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1483',
+  './rpg-rework-ui.js?v=1484',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
