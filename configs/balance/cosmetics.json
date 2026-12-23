@@ -78,6 +78,18 @@
       "id": "void_dissolve",
       "name": "Растворение в пустоте",
       "type": "death_effect"
+    },
+    {
+      "id": "card_engraved",
+      "name": "Гравированное серебро",
+      "type": "card_appearance",
+      "requiredFloor": 10
+    },
+    {
+      "id": "card_runic",
+      "name": "Руническая печать",
+      "type": "card_appearance",
+      "requiredFloor": 30
     }
   ]
 }

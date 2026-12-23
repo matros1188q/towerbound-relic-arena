@@ -191,6 +191,30 @@
   function chapterForStage(stage){return(balance.chapters?.chapters||[]).find(x=>stage>=x.stages[0]&&stage<=x.stages[1])||null;}
   function buyCosmeticChest(cid){const chest=(balance.cosmetics?.chests||[]).find(x=>x.id===cid);if(!chest)throw new Error("Неизвестный сундук");const owned=state.account.cosmetics||(state.account.cosmetics=[]),pool=(balance.cosmetics.items||[]).filter(x=>chest.pool.includes(x.id)&&!owned.includes(x.id));if(!pool.length)throw new Error("Сбор сундука завершён");if((state.account.diamonds||0)<chest.price)throw new Error("Недостаточно алмазов");const item=pool[Math.floor(random()*pool.length)];state.account.diamonds-=chest.price;owned.push(item.id);return clone(item);}
   function equipCosmetic(cosmeticId){const item=(balance.cosmetics?.items||[]).find(x=>x.id===cosmeticId);if(!item||!(state.account.cosmetics||[]).includes(cosmeticId))throw new Error("Этот облик ещё не открыт");state.account.activeCosmetics=state.account.activeCosmetics||{};state.account.activeCosmetics[item.type]=item.id;return clone(item);}
+  // Earned account cosmetics only; no purchase, RNG or character/card mutation.
+  const cardAppearanceCatalog=()=>[{id:"classic",name:"Классика",requiredFloor:0},...(balance.cosmetics?.items||[]).filter(item=>item?.type==="card_appearance"&&["card_engraved","card_runic"].includes(item.id))];
+  const ownsCardAppearance=id=>id==="classic"||Array.isArray(state.account.cosmetics)&&state.account.cosmetics.includes(id);
+  function activeCardAppearance(){
+   const selected=state.account.activeCosmetics?.card_appearance;
+   return cardAppearanceCatalog().some(item=>item.id===selected)&&ownsCardAppearance(selected)?selected:"classic";
+  }
+  function cardAppearanceOptions(){
+   const highest=(state.characters||[]).reduce((max,c)=>Math.max(max,Math.max(0,Number(c.progress?.highestEver)||0)),0),selected=activeCardAppearance();
+   return cardAppearanceCatalog().map(item=>{const requiredFloor=Number(item.requiredFloor)||0,owned=ownsCardAppearance(item.id);return{id:item.id,name:item.name,requiredFloor,available:owned||highest>=requiredFloor,owned,active:selected===item.id};});
+  }
+  function unlockCardAppearance(id){
+   const item=cardAppearanceOptions().find(row=>row.id===id);
+   if(!item||!item.available)throw new Error("Оформление ещё не открыто");
+   if(!item.owned){if(!Array.isArray(state.account.cosmetics))state.account.cosmetics=[];state.account.cosmetics.push(item.id);}
+   return cardAppearanceOptions().find(row=>row.id===id);
+  }
+  function equipCardAppearance(id){
+   const item=cardAppearanceOptions().find(row=>row.id===id);
+   if(!item||!item.owned)throw new Error("Сначала открой оформление");
+   if(!state.account.activeCosmetics||typeof state.account.activeCosmetics!=="object"||Array.isArray(state.account.activeCosmetics))state.account.activeCosmetics={};
+   if(id==="classic")delete state.account.activeCosmetics.card_appearance;else state.account.activeCosmetics.card_appearance=id;
+   return cardAppearanceOptions().find(row=>row.id===id);
+  }
   const difficultyOf=character=>balance.difficulty.modes[character.difficulty||balance.difficulty.default]||balance.difficulty.modes.normal;
   const rarityKey=rarity=>({Обычная:"common",Редкая:"rare",Эпическая:"epic",Легендарная:"legendary",Богоподобная:"godlike"}[rarity]||String(rarity||"common").toLowerCase());
   const stageSilver=(stage,enemyType)=>{const rewards=balance.economy?.silver_drop||{},brackets=rewards.stage_brackets||balance.mobs.silver_brackets||[],base=brackets.find(x=>stage>=x.min&&stage<=x.max)?.amount||0,multiplier=Number(rewards[enemyType==="boss"?"boss":enemyType==="elite"?"elite":"normal"]??1);return Math.max(0,base*multiplier);};
@@ -2292,7 +2316,7 @@
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
-   setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,buyCosmeticChest,equipCosmetic,chapterForStage};
+   setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
  return{createEngine};
 });
@@ -2301,7 +2325,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=6");
+   const response=await fetch("./configs/balance/bundle.json?v=7");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");

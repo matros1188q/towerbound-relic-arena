@@ -165,3 +165,40 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip:disabled{border-color:#68583f;
  html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-loadout{align-items:stretch;flex-direction:column;gap:10px;padding:11px}
  html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip{width:100%;min-height:44px}
 }
+
+/* Earned card appearances: inner art mat / ink plaque only.
+   Rarity border, selection, cost, card geometry and gameplay stay untouched. */
+:where(body[data-tb-card-appearance="card_engraved"]) :is(.v2-card .card-image,.tb-dk-card img,.tb-dk-detail-card img,.tb-starter-card-choice img,.tb-camp-upgrade-card img,.tb-card-merchant-art img,.tb-codex-art img,.tb-codex-collection-art img,.tb-card-inspect-modal .card-image),
+.tb-card-appearance-preview[data-preview-skin="card_engraved"] img{
+ outline:3px double #c2c6c6!important;outline-offset:-5px!important;
+}
+:where(body[data-tb-card-appearance="card_runic"]) :is(.v2-card .card-image,.tb-dk-card img,.tb-dk-detail-card img,.tb-starter-card-choice img,.tb-camp-upgrade-card img,.tb-card-merchant-art img,.tb-codex-art img,.tb-codex-collection-art img,.tb-card-inspect-modal .card-image),
+.tb-card-appearance-preview[data-preview-skin="card_runic"] img{
+ outline:2px dashed #b4a58c!important;outline-offset:-5px!important;
+}
+:where(body[data-tb-card-appearance="card_engraved"]) :is(.v2-card .card-name,.tb-dk-card .tb-dk-name,.tb-dk-detail-card .tb-dk-name),
+.tb-card-appearance-preview[data-preview-skin="card_engraved"] b{
+ background-image:linear-gradient(180deg,#30383b,#161a1c),repeating-linear-gradient(45deg,transparent 0 3px,#c2c6c626 3px 4px)!important;
+ background-blend-mode:screen;box-shadow:inset 0 1px #9ca9aa88,inset 0 -1px #9ca9aa66!important;color:#f5f2eb!important
+}
+:where(body[data-tb-card-appearance="card_runic"]) :is(.v2-card .card-name,.tb-dk-card .tb-dk-name,.tb-dk-detail-card .tb-dk-name),
+.tb-card-appearance-preview[data-preview-skin="card_runic"] b{
+ background-image:repeating-linear-gradient(135deg,#242019 0 8px,#332c22 8px 9px,#242019 9px 16px)!important;
+ box-shadow:inset 0 1px #b4a58c99,inset 0 -1px #b4a58c66!important;color:#f8eedc!important
+}
+.tb-card-appearance{margin:18px 0 8px;padding:12px;border:1px solid #6b573c;border-radius:10px;background:linear-gradient(145deg,#241e17,#111418);color:#e7d9bb}
+.tb-card-appearance h3{margin:0 0 6px;font-size:15px;letter-spacing:.06em}
+.tb-card-appearance p{font-size:12px;line-height:1.45;margin:0 0 12px;color:#c5b9a2}
+.tb-card-appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tb-card-appearance-option{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:6px;padding:6px;border:1px solid #574f42;border-radius:7px;background:#100e0e}
+.tb-card-appearance-option.is-active{border-color:#e1c47f;box-shadow:inset 0 0 0 1px #e1c47f55}
+.tb-card-appearance-preview{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;aspect-ratio:3/4;border:2px solid #73604a;border-radius:5px;overflow:hidden;background:#171410}
+.tb-card-appearance-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
+.tb-card-appearance-preview b{font-size:10px;text-align:center;padding:4px 1px;color:#f5e8cb;background:#221a15;line-height:1.2}
+.tb-card-appearance-preview-cost{position:absolute;top:3px;left:3px;z-index:1;background:#181b20;border:1px solid #ab9874;border-radius:50%;font-weight:700;color:#fff4d8;width:21px;height:21px;display:grid;place-items:center}
+.tb-card-appearance-option>strong{font-size:11px;line-height:1.25;min-height:2.5em}
+.tb-card-appearance-option>small{font-size:10px;line-height:1.2;color:#c7bca9;min-height:2.4em}
+.tb-card-appearance-option>button,.tb-card-appearance-shortcut{min-height:44px;padding:6px 3px;border:1px solid #a68d5a;border-radius:5px;background:#29231a;color:#f5dca6;font-size:10px;font-weight:700;line-height:1.15;cursor:pointer}
+.tb-card-appearance-option>button:disabled{opacity:.63;cursor:default}
+.tb-card-appearance-shortcut{width:100%;margin:7px 0;padding:9px;font-size:12px}
+@media(max-width:350px){.tb-card-appearance-grid{gap:4px}.tb-card-appearance-option{padding:4px}.tb-card-appearance{padding:8px}}
