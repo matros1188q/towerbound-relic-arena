@@ -1417,7 +1417,8 @@ function chooseAutoReplayAction(){
   const outcome=previewCardOutcome(card,target,null,false,option.id);if(!outcome||outcome.lock||outcome.deadFromCost)continue;
   const effects=outcome.effects,damage=Object.values(outcome.byTarget||{}).reduce((sum,row)=>sum+Math.max(0,Number(row.damage)||0),0),usefulBlock=Math.min(needed,Math.max(0,Number(outcome.block)||0));
   // Policy ranks previews; it never implements or commits combat damage/energy/effects.
-  const value=damage+usefulBlock*(c.run.playerHp<engine.maxHp(c)*.5?1.5:.65)+Math.min(Math.max(0,Number(effects.heal)||0),engine.maxHp(c)-c.run.playerHp)*1.8+Math.max(0,Number(effects.poison)||0)*3+Math.max(0,Number(effects.bleed)||0)*2+Math.max(0,Number(effects.burn)||0)*2+Math.max(0,Number(effects.stun)||0)*Math.max(2,needed*.35)+Math.max(0,Number(effects.draw)||0)*2+Math.max(0,Number(effects.energy)||0)*4+Math.max(0,Number(effects.strength)||0)*3+Math.max(0,Number(effects.dexterity)||0)*2+Math.max(0,Number(effects.nextAttackDamage)||0)*.75;
+  const interruptionValue=outcome.reaction?.active?Math.max(0,Math.min(12,Number(outcome.reaction.preventedValue)||0)):0;
+  const value=interruptionValue+damage+usefulBlock*(c.run.playerHp<engine.maxHp(c)*.5?1.5:.65)+Math.min(Math.max(0,Number(effects.heal)||0),engine.maxHp(c)-c.run.playerHp)*1.8+Math.max(0,Number(effects.poison)||0)*3+Math.max(0,Number(effects.bleed)||0)*2+Math.max(0,Number(effects.burn)||0)*2+Math.max(0,Number(effects.stun)||0)*Math.max(2,needed*.35)+Math.max(0,Number(effects.draw)||0)*2+Math.max(0,Number(effects.energy)||0)*4+Math.max(0,Number(effects.strength)||0)*3+Math.max(0,Number(effects.dexterity)||0)*2+Math.max(0,Number(effects.nextAttackDamage)||0)*.75;
   if(value>0&&(!best||value>best.value))best={type:"card",index,value,modeId:option.id};
  }
  return best||{type:"endTurn"};
@@ -2746,7 +2747,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   let block=previewArmor(c,effects,stats,undefined,blockState,treeCache)+Math.round((Number(combo?.blockBonus)||0)*(1+Math.max(0,Number(stats.defense)||0)/100))+Math.max(0,Number(treeCache.ruleCardBlockFlat)||0);
   if(c.classId==="dragonkin"&&cardElement(card,effects)&&cardElement(card,effects)!==String(c.element||"fire"))block+=5;
   if(lock||deadFromCost)block=0;
-  return{...plan,byTarget,block,blockConditional:!!combo?.overhealToBlock||conditional,conditional,mayCrit,guaranteedCrit,critChance:chance,deadFromCost,lock};
+  return{...plan,reaction:card.reaction||null,byTarget,block,blockConditional:!!combo?.overhealToBlock||conditional,conditional,mayCrit,guaranteedCrit,critChance:chance,deadFromCost,lock};
  }
  function previewEffectSummary(plan,target){
   const effects=plan.effects,price=plan.price,parts=[];
@@ -2755,6 +2756,8 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(plan.lock)parts.push(plan.lock);
   if(plan.guaranteedCrit)parts.push("Первый крит гарантирован");
   if(plan.lock||plan.deadFromCost)return parts.length?" · "+parts.join(" · "):"";
+  if(plan.reaction?.active)parts.push("Прерывание: "+plan.reaction.label+" · оглушение на 1 действие вместо слабости и добора");
+  else if(Number(effects.stun)>0)parts.push("Оглушение на 1 действие");
   const statusLabels={poison:"Яд",bleed:"Кровотечение",burn:"Горение",weak:"Слабость",vulnerable:"Уязвимость"};
   for(const [key,label] of Object.entries(statusLabels)){
    const conditionalBleed=key==="bleed"&&Number(target?.poison)>0?Number(effects.conditionalBleed)||0:0;
@@ -4050,10 +4053,46 @@ function enemyTurn(enemy){
   dual_swords_x_multi:{normal:"Тройной росчерк",alternate:"Один точный удар",base:{damage:4,hits:3},plus:{damage:6,hits:3},alt:{damage:11},altPlus:{damage:17}},
   spirits_x_heal:{normal:"Дар защиты",alternate:"Дар восстановления",base:{block:6,heal:6},plus:{block:9,heal:9},alt:{block:2,heal:10},altPlus:{block:3,heal:15}}
  });
+ // Optional tactical interruption substitutes the existing Weak/Draw payload.
+ // It is a normal paid card, not an off-turn reaction or new opponent action.
+ function cardInterruptOption(card,character,target,state){
+  if(!card||!character||card.classId!==character.classId||card.branchId!==character.branch||card.id!==card.branchId+"_x_weaken"||!state||state.guildRaid||state.dailyBoss||state.towerFloor||state.enemyQueueState||state.actor?.type!=="player")return null;
+  const temporary=character.run?.stage?.temporaryEncounterType;if(temporary&&temporary!=="training")return null;
+  if(!target||target.index!==state.targetIndex||!target.alive||target.hp<=0||target.stunned||target.type==="boss"||!(state.enemies||[]).includes(target))return null;
+  const intent=target.intent,turn=(Number(target.turnsTaken)||0)+1;
+  if(!intent||Number(intent.turn)!==turn||!["heal","shield_ally","summon_minion","sabotage"].includes(intent.type))return null;
+  if(typeof bossDotDamage==="function"&&bossDotDamage(target,character)>=target.hp)return null;
+  let ally=null,description="",value=0;
+  if(intent.type==="heal"||intent.type==="shield_ally"){
+   ally=state.enemies.find(enemy=>enemy.index===intent.targetIndex&&enemy.alive&&enemy.hp>0);
+   if(!ally||!(Number(intent.amount)>0))return null;
+   if(intent.type==="heal"){
+    if(target.role!=="healer"||target.provoked||turn%2!==0||ally.hp>=ally.maxHp)return null;
+    description="Лечение "+(ally.name||"союзника");value=Math.max(0,Math.min(Number(intent.amount),ally.maxHp-ally.hp));
+   }else{
+    if(ally===target||target.tactic!=="shielder"||!window.TowerboundTactics?.willShieldNext(target,state.enemies))return null;
+    description="Щит "+(ally.name||"союзника");value=Number(intent.amount);
+   }
+  }else if(intent.type==="summon_minion"){
+   if(!window.TowerboundTactics?.willSummonNext(target,state.enemies))return null;
+   description="Призыв слуги";value=Math.max(1,Math.min(10,Number(target.maxHp||target.hp)*.1));
+  }else{
+   if(target.role!=="saboteur"||!["curse_wound","status_slime"].includes(intent.cardId))return null;
+   description="Саботаж";value=4;
+  }
+  const upgraded=!!(card.isUpgraded||card.battleUpgraded),source=upgraded?(card.upgradedEffects||card.effects||{}):(card.effects||{}),weak=upgraded?4:3,draw=upgraded?2:1;
+  if(Object.keys(source).length!==2||source.weak!==weak||source.draw!==draw)return null;
+  const fingerprint=JSON.stringify([target.index,String(target.id||target.mobId||""),intent.type,turn,ally?.index??null,String(ally?.id||ally?.mobId||""),Number(intent.amount)||0,intent.cardId||null]);
+  const reaction={active:true,fingerprint,intent:intent.type,label:description,preventedValue:value};
+  // This fresh view is fed into exactly the same base/upgrade/preview/resolve pipeline.
+  const effect={stun:1},view={...card,effects:effect,upgradedEffects:effect,reaction};
+  return {id:"interrupt",label:"Прервать · "+description,view,reaction};
+ }
  function cardChoiceOptions(card,character,target,state){
   const spec=card&&Object.prototype.hasOwnProperty.call(CARD_CHOICE_CATALOG,card.id)?CARD_CHOICE_CATALOG[card.id]:null;
   const normal={id:"default",label:spec?.normal||"Основной эффект",view:card};
   // Guild server accepts only card IDs; preserve its original fixed effect.
+  const interrupt=cardInterruptOption(card,character,target,state);if(interrupt)return [normal,interrupt];
   if(!spec||!state||character?.classId!==card.classId||state.guildRaid||state.dailyBoss||state.towerFloor)return [normal];
   const upgraded=!!(card.isUpgraded||card.battleUpgraded),source=upgraded?(card.upgradedEffects||card.effects||{}):(card.effects||{}),base=upgraded?spec.plus:spec.base,alternate=upgraded?spec.altPlus:spec.alt;
   // Do not replace custom/legacy card values or effect keys not understood by this catalog.
@@ -4198,6 +4237,7 @@ function enemyTurn(enemy){
   const card=c.hand?.[record.handIndex];if(!card||typeof card.instanceId!=="string"||card.instanceId!==record.instanceId||card.id!==record.cardId||c.hand.filter(item=>item?.instanceId===record.instanceId).length!==1)return false;
   const target=(b.enemies||[]).find(e=>e.index===record.targetIndex&&e.alive&&e.hp>0);
   const options=cardChoiceOptions(card,c,target,b);
+  if((options.find(option=>option.id==="interrupt")?.reaction?.fingerprint||null)!==(record.interruptFingerprint||null))return false;
   if(options.length<2||!Array.isArray(record.modes)||record.modes.length!==options.length||!options.every((option,i)=>option.id===record.modes[i]))return false;
   const chosen=record.phase==="accepted"?record.acceptedMode:mode;
   if(record.phase==="accepted"&&(typeof record.acceptedMode!=="string"||!options.some(option=>option.id===record.acceptedMode)||mode!==null&&mode!==record.acceptedMode))return false;
@@ -4242,7 +4282,7 @@ function enemyTurn(enemy){
   const c=live(),b=battle;if(!c||!b||b.pendingCardChoice||!Number.isInteger(index)||typeof card.instanceId!=="string"||!card.instanceId||c.hand.filter(item=>item?.instanceId===card.instanceId).length!==1)return false;
   if(!Number.isSafeInteger(b.cardChoiceSerial)||b.cardChoiceSerial<0||b.cardChoiceSerial>=Number.MAX_SAFE_INTEGER-1)b.cardChoiceSerial=0;
   const serial=++b.cardChoiceSerial,encounterKey=cardChoiceEncounter(c,b);
-  b.pendingCardChoice={version:1,phase:"open",serial,token:JSON.stringify([encounterKey,serial,card.instanceId]),characterId:String(c.id),encounterKey,round:Number(b.round||1),cardsPlayedThisTurn:Number(b.cardsPlayedThisTurn)||0,handIndex:index,instanceId:card.instanceId,cardId:card.id,targetIndex:b.targetIndex,modes:options.map(option=>option.id)};
+  b.pendingCardChoice={version:1,phase:"open",serial,token:JSON.stringify([encounterKey,serial,card.instanceId]),characterId:String(c.id),encounterKey,round:Number(b.round||1),cardsPlayedThisTurn:Number(b.cardsPlayedThisTurn)||0,handIndex:index,instanceId:card.instanceId,cardId:card.id,targetIndex:b.targetIndex,modes:options.map(option=>option.id),interruptFingerprint:options.find(option=>option.id==="interrupt")?.reaction?.fingerprint||null};
   stopAutoReplay();save();
   if(diagnosticLocalSaveFailed&&!trainingSession&&!window.__TB_BALANCE_TEST_MODE){delete b.pendingCardChoice;notify("Выбор карты не сохранён · попробуй снова");return false;}
   syncCardChoiceDialog();return true;
@@ -4272,6 +4312,7 @@ function enemyTurn(enemy){
   const hc=cardChoiceView(original,c,target,battle,modeId),outcome=hc&&previewCardOutcome(original,target,null,false,modeId);
   if(!hc||!outcome||outcome.lock||(outcome.deadFromCost&&(options.length>1||expectedChoice))){notify(outcome?.lock||"Карта недоступна");return false;}
   if(expectedChoice&&!validPendingCardChoice(c,battle,expectedChoice,modeId))return false;
+  const scheduledInterruptFingerprint=modeId==="interrupt"?hc.reaction?.fingerprint:null;
   const cardNode=root.querySelector('[data-card-play="'+index+'"]');
   
   scheduledBattle.isCardAnimating=true;if(cardNode)cardNode.classList.add("tb-card-flyout");
@@ -4294,6 +4335,7 @@ function enemyTurn(enemy){
     summaryBefore=postBattleSummary?JSON.parse(JSON.stringify(postBattleSummary)):null;
     const hapticBefore=Number(scheduledBattle.cardsPlayedThisTurn)||0;
     if(live()?.hand?.[index]!==original||battle.targetIndex!==scheduledTargetIndex){if(expectedChoice)delete battle.pendingCardChoice;notify("Карта или цель изменилась");return;}
+    if(modeId==="interrupt"&&cardInterruptOption(original,live(),battle.enemies.find(e=>e.index===scheduledTargetIndex),battle)?.reaction?.fingerprint!==scheduledInterruptFingerprint){if(expectedChoice)delete battle.pendingCardChoice;notify("Намерение изменилось · карта осталась в руке");return;}
     if(modeId==="default"&&!expectedChoice)resolveCardPlay(cardIndex);else resolveCardPlay(index,modeId,expectedChoice);
     if(expectedChoice&&battle?.pendingCardChoice?.token===expectedChoice.token)delete battle.pendingCardChoice;
     if(window.TowerboundHaptics&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)tactileFeedback("card",hapticTicket);
@@ -4330,6 +4372,7 @@ function enemyTurn(enemy){
   const modeId=arguments[1]??"default",expectedChoice=arguments[2]||null;
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.enemyQueueState)return;
   if(battle.pendingCardChoice&&(!expectedChoice||battle.pendingCardChoice.token!==expectedChoice.token||battle.pendingCardChoice.phase!=="accepted"))return;
+  if(modeId==="interrupt"){const hero=live(),current=hero?.hand?.[Number(cardIndex)],selected=battle.enemies.find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);if(!cardInterruptOption(current,hero,selected,battle)||expectedChoice&&!validPendingCardChoice(hero,battle,expectedChoice,modeId)){notify("Намерение изменилось · карта осталась в руке");return;}}
   if((Number(battle.cardsPlayedThisTurn)||0)>=20){notify("Лимит 20 карт за ход достигнут · ход завершён");endPlayerTurn();return;}
   const c=live();ensureCardDeck(c);const index=Number(cardIndex),originalCard=c.hand[index];
   if(!Number.isInteger(index)||!originalCard){notify("Карта больше не в руке");return;}
@@ -4381,7 +4424,7 @@ function enemyTurn(enemy){
   if(c.classId==="dragonkin"&&element&&element!==String(c.element||"fire")){c.element=element;battle.cardBlock=(Number(battle.cardBlock)||0)+5;showFloatingText("player","СТИХИЯ · ЩИТ +5","#78c9ff");}
   if(c.classId==="elemental"&&magicCard&&!magicChargeSpent){c.magicCharge=Math.min(10,(Number(c.magicCharge)||0)+1);if(element){battle.elementalElements=Array.isArray(battle.elementalElements)?battle.elementalElements:[];if(!battle.elementalElements.includes(element))battle.elementalElements.push(element);const proc=balance.procs.elemental;if(battle.elementalElements.length>=2){battle.nextSkillDamageMultiplier=Number(proc.value)||1.3;battle.elementalElements=[];notify(proc.name+" · следующая техника усилена");}}}
   const statusPayload={...(effects.statuses||{})};for(const key of ["poison","bleed","burn","weak","vulnerable"])if(Number(effects[key])>0)statusPayload[key]=(Number(statusPayload[key])||0)+Number(effects[key]);
-  if(Number(effects.stun)>0&&target&&target.alive&&target.hp>0){const previousStun=target.stunned;target.stunned=true;showFloatingText(target,"ПАР · ОГЛУШЕНИЕ","#9bd4ff");recordStatusChange(target,"stunned",previousStun,cardStatusSource(card));logCombatEvent("Земля · противник оглушён","#9bd4ff");}
+  if(Number(effects.stun)>0&&target&&target.alive&&target.hp>0){const previousStun=target.stunned;target.stunned=true;showFloatingText(target,card.reaction?.active?"ПРЕРВАНО":"ПАР · ОГЛУШЕНИЕ","#9bd4ff");recordStatusChange(target,"stunned",previousStun,cardStatusSource(card));logCombatEvent(card.reaction?.active?"ПРЕРЫВАНИЕ · "+card.reaction.label:"Земля · противник оглушён","#9bd4ff");}
   if(Number(effects.conditionalBleed)>0&&target&&Number(target.poison)>0)statusPayload.bleed=(Number(statusPayload.bleed)||0)+Number(effects.conditionalBleed);
   const statusTargets=allDamage>0?(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0):target?[target]:[];let applied=false;
   for(const enemy of statusTargets)for(const key of ["poison","bleed","burn","weak","vulnerable"]){const rawStacks=Math.max(0,Number(statusPayload[key])||0),wholeStacks=Math.floor(rawStacks),fractionalStackChance=rawStacks-wholeStacks,stacks=wholeStacks+(fractionalStackChance>0&&gameRandom()<fractionalStackChance?1:0);if(stacks){const previousStatus=enemy[key];enemy[key]=Math.max(0,Number(enemy[key])||0)+stacks;recordStatusChange(enemy,key,previousStatus,cardStatusSource(card));if(typeof playSfx==="function"&&["poison","bleed","burn"].includes(key))playSfx(key==="burn"?"fire":key);applied=true;}}
