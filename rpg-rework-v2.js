@@ -1773,6 +1773,7 @@
    const character=getChar(characterId),stage=character.run.stage;
    if(character.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");
    if(!stage)throw new Error("Лечебное зелье можно использовать только во время боя");
+   if(stage.temporaryEncounterType==="tower"&&stage.endlessChallengeMode)throw new Error("В испытании Башни зелья запрещены");
    const currentStage=Math.max(1,Number(character.progress?.currentStage)||1);
    let lastPotionStage=character.run.lastPotionStage;
    // If death/checkpoint recovery moved the hero back below the saved potion floor,
