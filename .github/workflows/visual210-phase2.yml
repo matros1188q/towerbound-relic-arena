@@ -53,14 +53,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install matching browser test package
-        run: npm install --no-save --package-lock=false playwright@1.54.2
+        run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
       - name: Extract shipped UI assets
         run: |
-          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
-          if [ -f art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip ]; then
-            mkdir -p assets/ui/equipment-sheet
-            unzip -q -o art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip -d assets/ui/equipment-sheet/
-          fi
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
       - name: Native normal and reduced motion / actual receipts / touch
         env:
           DOMAIN: ${{ matrix.domain }}
