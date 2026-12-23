@@ -7,8 +7,9 @@
  const art=el=>el?.matches('img')?el:el?.querySelector('.new-enemy-img,.new-hero-stage-img');
  const hero=()=>d.querySelector('#tbRpg .new-hero-stage-img');
  const jobs=[];
- let canvas,ctx,raf,origin,scene,mist;
+ let canvas,ctx,raf,origin,scene,mist,expiry;
  function reset(){
+  clearTimeout(expiry);
   cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;
  }
  function point(el){
@@ -43,6 +44,9 @@
   }
   if(jobs.length>=18)jobs.shift();
   jobs.push({start:performance.now(),duration,paint(t){ctx.translate(-origin.x,-origin.y);paint(t)}});
+  // Throttled animation frames must not leave the last flash on screen.
+  clearTimeout(expiry);
+  expiry=setTimeout(reset,Math.max(...jobs.map(j=>j.start+j.duration))-performance.now()+200);
   if(!raf)raf=requestAnimationFrame(frame);
  }
  function glow(x,y,r,color,strength){

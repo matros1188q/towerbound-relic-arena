@@ -731,12 +731,12 @@ async function councilJourney(type,name,url){
     assert.ok(result.visible&&result.target&&result.cast,name+' starts '+id+' cast '+JSON.stringify(result));
     await page.waitForTimeout(115);
     await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+id+'.png')});
-    await page.waitForTimeout(850);
+    await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
     const after=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
-     return !document.querySelector('#tbStrikeLight')&&(!img||window.oldRig===(img.__tbRig||img.__tbAssassinRig));
+     return !img||window.oldRig===(img.__tbRig||img.__tbAssassinRig);
     });
-    assert.ok(after,name+' reuses rig and releases light layer for '+id);
+    assert.ok(after,name+' reuses rig for '+id);
     console.log(name+' '+id+' motion passed');
     await page.close();
    }
