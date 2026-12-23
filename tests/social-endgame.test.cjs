@@ -36,7 +36,8 @@ assert.ok(online.includes(".from('leaderboard').select('user_id,nickname,class,b
 const friends=fs.readFileSync('towerbound-friends.js','utf8');
 for(const rpc of ['tb_friend_list','tb_friend_requests_list','tb_friend_gift_inbox','tb_friend_search','tb_friend_request','tb_friend_respond','tb_friend_cancel','tb_friend_remove','tb_friend_send_gift'])assert.ok(friends.includes("rpc('"+rpc+"'"),'friends module must call the authenticated server RPC '+rpc);
 assert.ok(friends.includes("document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-friend-action]')"),'friend actions are delegated from the community panel');
-assert.ok(friends.includes("await cloud().syncNow();const result=await rpc('tb_friend_send_gift'")&&friends.includes('await cloud().reloadAuthoritative()'),'gift delivery syncs the sender save before transfer and reloads the authoritative save after server settlement');
+assert.match(friends,/await cloud\(\)\.syncNow\(\);if\(!allowed\(\)\)throw Error\([^;]+\);const result=await rpc\('tb_friend_send_gift'/,'gift delivery revalidates the selected item after sender sync and before transfer');
+assert.ok(friends.includes('await cloud().reloadAuthoritative()'),'gift delivery reloads the authoritative save after server settlement');
 assert.ok(friends.includes("data-friends-tab")&&friends.includes("state.activeTab='friends'"),'the community friends card opens the real friend, request and gift tabs');
 assert.match(html,/<script src="\.\/towerbound-friends\.js\?v=\d+"><\/script>/,'the authenticated friends module is loaded by the application');
 
