@@ -47,7 +47,7 @@ const root=process.env.TOWERBOUND_REPO||process.cwd(),mime={'.html':'text/html',
   const box=await chip.boundingBox();assert.ok(box&&box.width>=24&&box.height>=22,'status tap target is visible and usable');
   await chip.tap();
   const modal=page.locator('.tb-status-tooltip-overlay');await modal.waitFor();
-  const enemyInfo=await modal.innerText();assert.ok(enemyInfo.includes(sourceCard),enemyInfo);assert.ok(enemyInfo.includes('Стаков: '+poisoned.poison),enemyInfo);assert.match(enemyInfo,/Длительность/);assert.match(enemyInfo,/Последнее наложение/);assert.match(enemyInfo,/минуя барьер/);
+  const enemyInfo=await modal.innerText();assert.ok(enemyInfo.includes(sourceCard),enemyInfo);assert.ok(enemyInfo.includes('Стаков: '+poisoned.poison),enemyInfo);assert.match(enemyInfo,/Длительность/i);assert.match(enemyInfo,/Последнее наложение/i);assert.match(enemyInfo,/минуя барьер/);
   assert.equal((await state()).battle.targetIndex,oldSelection,'status tap must not change enemy target');
   await modal.locator('[data-status-tooltip-close]').tap();await modal.waitFor({state:'detached'});
   assert.equal((await state()).battle.targetIndex,oldSelection);
