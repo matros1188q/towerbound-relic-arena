@@ -1,0 +1,26 @@
+name: Roadmap 31 - persisted alternate card effects
+on:
+  push:
+    branches: [dot/roadmap-31]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap31-choice.test.cjs
+          node tests/roadmap31-choice-lifecycle.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/card-outcome-preview.test.cjs
+          node tests/roadmap28-lira-runtime.test.cjs
+          node tests/roadmap30-ui-runtime.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap31-choice-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
