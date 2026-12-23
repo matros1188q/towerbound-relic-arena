@@ -45,23 +45,14 @@ test('first mount before layout: shadows attach on next genuine layout and defer
  A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
 });
 
-test('WebKit normal motion uses DOM-only effects, real crit and fatal receipt, zero canvases or actor observer',()=>{
- const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;A.mount(h.field,h.battle);
- assert.equal(S.stats().compact,true);assert.equal(h.body.querySelector('.v210-arena-depth').dataset.v210Compact,'true');assert.equal(h.body.querySelector('.v210-silhouette-light'),null);
- assert.equal(h.rafs.size,0);assert.equal(h.window.document.createdCanvas,0);assert.equal(S.stats().shadows,2);assert.ok(h.body.querySelector('.v210-shadow').style['--v210-halo-w']);
- h.battle.animCrit=true;A.burst(h.foe,9,'physical',false,false);assert.equal(S.stats().criticals,1);assert.equal(h.body.querySelector('.v210-damage-value').dataset.v210Critical,'true');
- h.battle.animCrit=false;A.burst(h.foe,1,'physical',true,false);assert.equal(S.stats().compactFatal,1);assert.ok(h.body.querySelector('.v210-compact-ash'));assert.equal(S.stats().disintegrations,0);assert.equal(S.stats().tiles,0);
- A.burst(h.foe,1,'physical',false,false);assert.equal(S.stats().activeJobs,0);assert.equal(S.stats().peakJobs,0);assert.equal(S.stats().peakCanvasPixels,0);assert.equal(h.window.document.createdCanvas,0);assert.equal(h.calls.clear,0);
- h.tick(33);assert.equal(S.stats().frames,0);assert.equal(h.rafs.size,0);assert.ok(h.body.querySelectorAll('.v210-compact-mark').length<=2);
- A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
-});
-test('compact support and attack casts never invoke legacy raster; impacts deduplicate exact landed hits only',()=>{
- const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;A.mount(h.field,h.battle);
- A.cast(h.foe,'bishop','holy',false,true);assert.equal(h.calls.cast,0);assert.equal(S.stats().compactSupportCasts,1);assert.equal(S.stats().activeJobs,0);assert.ok(h.body.querySelector('.v210-compact-ring'));
- A.cast(h.foe,'assassin','bleed',false,false);assert.equal(h.calls.cast,0);assert.equal(S.stats().compactCasts,2);assert.equal(S.stats().activeJobs,0);assert.ok(h.body.querySelector('.v210-compact-trail').style['--v210-mark-angle']);
- const rect=h.foe.querySelector('.new-enemy-img').getBoundingClientRect();A.burst(h.foe,12,'physical',false,false);h.window.TowerboundAnim.hitFx(rect,null,{type:'physical'},false,false);
- assert.equal(S.stats().compactImpacts,1);assert.equal(h.calls.impact,0);
- h.window.TowerboundAnim.hitFx({...rect,left:12},null,{type:'fire'},false,false);assert.equal(S.stats().compactImpacts,2);assert.equal(h.calls.impact,0);assert.ok(h.body.querySelectorAll('.v210-compact-mark').length<=2);
- A.burst(h.foe,1,'physical',true,false);h.window.TowerboundAnim.deathBurst(rect);assert.equal(h.calls.death,0);assert.equal(S.stats().compactFatal,1);assert.equal(h.window.document.createdCanvas,0);
- A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);assert.equal(S.stats().layer,false);
+test('WebKit retains verified original combat APIs with zero additional overlay jobs',()=>{
+ const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;
+ A.mount(h.field,h.battle);assert.equal(h.calls.mount,1);assert.equal(S.stats().safeFallback,true);
+ assert.equal(h.body.querySelector('.v210-arena-depth'),null);assert.equal(h.window.document.createdCanvas,0);
+ assert.equal(A.cast(h.foe,'assassin','bleed',false,false),9);assert.equal(h.calls.cast,1);
+ h.window.TowerboundAnim.hitFx({left:0,top:0,width:10,height:10},null,{type:'physical'},false,false);
+ h.window.TowerboundAnim.deathBurst({left:0,top:0,width:10,height:10});
+ assert.equal(h.calls.impact,1);assert.equal(h.calls.death,1);
+ assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
+ A.mount(null,null);assert.equal(S.stats().layer,false);
 });

@@ -7,6 +7,14 @@
  // memory limits while a large hero mesh, page layers and transient FX coexist.
  // Keep the same semantics, but one small raster surface and fewer particles.
  const ua=String(w.navigator?.userAgent||''),compact=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
+ // Real WebKit multi-card/end-turn A/B demonstrated that the augmented
+ // arena path can crash the page process even with DOM-only effects.
+ // Preserve the previously verified arena implementation on iOS/WebKit.
+ // Chromium retains the full new presentation. Do not wrap legacy hooks here.
+ if(compact){
+  w.TowerboundVisual210Arena=Object.freeze({attach:()=>true,stats:()=>({compact:true,safeFallback:true,activeJobs:0,timers:0,layer:false,depth:false,peakCanvasPixels:0}),palette:()=>['#d6c2a0','#8a8795']});
+  return;
+ }
  const maxJobs=9;
  const neutral=Object.freeze(['#d6c2a0','#8a8795']);
  const paletteCache=new Map();
