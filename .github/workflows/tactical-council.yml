@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'arena-light.js'
+      - 'tests/browser-smoke.cjs'
       - 'class-2d-rigs.js'
       - 'assassin-2d-rig.js'
       - 'towerbound-combat-atmosphere.css'

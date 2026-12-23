@@ -648,7 +648,7 @@ await page.locator('[data-action="bottom-progress"]').click();
  }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
 }
 async function councilJourney(type,name,url){
- const browser=await type.launch({headless:true});
+ let browser=await type.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
@@ -692,6 +692,9 @@ async function councilJourney(type,name,url){
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
    await page.close();
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
+    // Give each GPU-heavy animation an isolated browser process on CI.
+    await browser.close();
+    browser=await type.launch({headless:true});
     console.log(name+' starting '+id);
     const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'});
     page.on('pageerror',e=>{errors.push(e.message);console.error(id,e.message)});
@@ -714,7 +717,7 @@ async function councilJourney(type,name,url){
     },null,{timeout:12000});
     console.log(name,id,'rig ready');
     await page.waitForTimeout(300);
-    await page.locator('[data-action="open-tactics"]').tap({trial:true,timeout:10000});
+    await page.locator('[data-card-play]').first().waitFor({state:'visible'});
     const result=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
      window.oldRig=img.__tbRig||img.__tbAssassinRig;
