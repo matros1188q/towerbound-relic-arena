@@ -47,3 +47,12 @@ html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battl
 html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]::before,
 html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]::after{content:none!important;display:none!important}
 html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]{padding:0!important;font:700 16px/1 system-ui!important}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action="battle-settings"]>svg{display:block!important;position:static!important;width:20px!important;height:20px!important}
+@media(max-width:500px){
+  html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-enemy-item .new-enemy-name.new-enemy-name{
+    font:700 clamp(10px,2.9vw,12px)/1.2 Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;padding-inline:0!important;word-break:normal!important;
+  }
+  html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap #cardHand.new-hand-row .v2-card>.card-name{
+    overflow-wrap:anywhere!important;word-break:normal!important;padding-inline:1px!important;
+  }
+}

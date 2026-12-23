@@ -662,6 +662,11 @@ async function councilJourney(type,name,url){
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   for(const [width,height] of [[390,844],[320,568],[430,932]]){
    await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>{
+    const images=Array.from(document.querySelectorAll('#cardHand .card-image'));
+    return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+   },null,{timeout:10000});
+   await page.locator('[data-action="battle-settings"] svg').waitFor({state:'visible',timeout:3000});
    if(width===390)await page.screenshot({path:path.join(root,"artifacts","council-"+name+"-arena.png")});
    await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
    await council.waitFor({state:'visible',timeout:3000});
