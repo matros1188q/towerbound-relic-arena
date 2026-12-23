@@ -5244,3 +5244,24 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-equip-preset-card .tb-bag-compare-panel{margin-top:5px}
 #tbRpg .tb-dk-current-run{display:block;color:#a8c8b3;padding-top:3px}
 #tbRpg .tb-dk-trash:disabled{opacity:.42;cursor:not-allowed}
+
+/* Refinement journal: scoped to equipment/bag; actual rolls only. */
+#tbRpg .tb-refinement-history{min-width:0;margin:10px 0;padding:0;border:1px solid rgba(184,145,82,.45);border-radius:8px;background:linear-gradient(145deg,#191b1d,#0c1016);color:#e4dac4}
+#tbRpg .tb-refinement-history>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 11px;color:#edcf98;cursor:pointer;font:700 11px/1.35 Georgia,serif;list-style:none}
+#tbRpg .tb-refinement-history>summary::-webkit-details-marker{display:none}
+#tbRpg .tb-refinement-history>summary:before{content:"▸";color:#c6a16c}
+#tbRpg .tb-refinement-history[open]>summary:before{content:"▾"}
+#tbRpg .tb-refinement-history>summary>b{min-width:0;flex:1;overflow-wrap:anywhere}
+#tbRpg .tb-refinement-history>summary>span{margin-left:auto;border:1px solid #735b37;border-radius:4px;padding:2px 6px;font-size:10px;background:#1f201f}
+#tbRpg .tb-refinement-history-caption,#tbRpg .tb-refinement-history-empty{margin:0;padding:0 10px 10px;color:#b9ad98;font-size:11px;line-height:1.45}
+#tbRpg .tb-refinement-history-rows{display:grid;gap:6px;list-style:none;padding:0 8px 10px;margin:0}
+#tbRpg .tb-refinement-history-row{min-width:0;display:grid;gap:4px;padding:8px;border:1px solid #665637;border-radius:6px;background:#111719;color:#e3dac6}
+#tbRpg .tb-refinement-history-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;line-height:1.35}
+#tbRpg .tb-refinement-history-line>b{min-width:0;overflow-wrap:anywhere;color:#f0d7a7}
+#tbRpg .tb-refinement-history-line>time,#tbRpg .tb-refinement-history-row>small{font-size:10px;color:#c1b6a3;line-height:1.4}
+#tbRpg .tb-refinement-history-line>strong{font-variant-numeric:tabular-nums;font-size:15px}
+#tbRpg .tb-refinement-history-row.is-success .tb-refinement-history-result{color:#9edba3;font-weight:700}
+#tbRpg .tb-refinement-history-row.is-failure .tb-refinement-history-result{color:#efc797;font-weight:700}
+#tbRpg .tb-refinement-history-row.is-destroyed{border-color:#b56856;background:#251817}
+#tbRpg .tb-refinement-history-row.is-destroyed .tb-refinement-history-result{color:#ffac98;font-weight:700}
+#tbRpg .tb-refinement-history>summary:focus-visible{outline:2px solid #e5c28a;outline-offset:2px;border-radius:6px}

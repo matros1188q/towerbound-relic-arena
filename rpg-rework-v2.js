@@ -1669,6 +1669,20 @@
    const returned={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:Math.max(1,Number(gem.level)||1)};
    character.bag.push(returned);syncCheckpointSnapshot(character);return clone(returned);
   }
+  const REFINEMENT_HISTORY_LIMIT=50;
+  function refinementHistoryRows(character){
+   const rows=Array.isArray(character.refinementHistory)?character.refinementHistory:[];
+   return rows.filter(row=>row&&row.itemId!=null&&Number.isFinite(row.time)&&Math.abs(row.time)<=8640000000000000&&Number.isFinite(row.before)&&(row.after===null||Number.isFinite(row.after))&&Number.isFinite(row.chance)&&row.chance>=0&&row.chance<=1&&typeof row.success==="boolean"&&typeof row.destroyed==="boolean").slice(0,REFINEMENT_HISTORY_LIMIT);
+  }
+  for(const character of state.characters){if(Array.isArray(character.refinementHistory)){const rows=refinementHistoryRows(character);if(rows.length!==character.refinementHistory.length)character.refinementHistory=rows;}}
+  function getRefinementHistory(characterId,itemId){
+   const rows=refinementHistoryRows(getChar(characterId));return clone(itemId==null?rows:rows.filter(row=>String(row.itemId)===String(itemId)));
+  }
+  function recordRefinementAttempt(character,row){
+   // Preview engines run the identical operation but never create journal entries.
+   if(options.recordRefinementHistory===false)return;
+   character.refinementHistory=[row,...refinementHistoryRows(character)].slice(0,REFINEMENT_HISTORY_LIMIT);
+  }
   function refinementChance(character,tier,settings,time=now()){
    const buff=character.buffs?.refine;
    return clamp(tier.chance+(settings?.chanceBonus||0)+(buff&&buff.expiresAt>time?buff.chanceBonus:0),0,1);
@@ -1680,15 +1694,14 @@
    if(item.refine>=balance.equipment.refine_max)throw new Error("Достигнут максимальный уровень заточки");
    const tier=balance.equipment.refine_tiers.find(entry=>item.refine>=entry.from&&item.refine<=entry.to);
    if(!tier)throw new Error("Для предмета не настроен уровень заточки");
-   const refineStone=character.bag.find(entry=>entry.type==="refine_stone"&&Number(entry.quantity??1)>0);
+   const refineStone=character.bag.find(entry=>entry.type==="refine_stone"&&itemQuantity(entry)>0);
    if(!refineStone)throw new Error("В рюкзаке нет камня заточки");
-   const safeItem=character.bag.find(entry=>(entry.type==="safe_refine"||entry.type==="refine_guard")&&Number(entry.quantity??1)>0);
+   const safeItem=character.bag.find(entry=>(entry.type==="safe_refine"||entry.type==="refine_guard")&&itemQuantity(entry)>0);
    const safe=!!safeItem;
    if(item.locked===true&&tier.failure==="destroy"&&!safe)throw new Error("Предмет защищён. Для опасной заточки нужен камень страховки или снятие защиты");
-   const consumeOne=stack=>{if(Number(stack.quantity)>1)stack.quantity=Number(stack.quantity)-1;else character.bag=character.bag.filter(entry=>entry.id!==stack.id);};
-   consumeOne(refineStone);
+   consumeBagQuantity(character,refineStone,1);
    item.refine=Math.max(0,Number(item.refine)||0);
-   const chance=refinementChance(character,tier,settings);
+   const before=item.refine,time=now(),chance=refinementChance(character,tier,settings,time);
    const success=random()<chance;
    if(success){item.refine++;character.stats.refine_success=(character.stats.refine_success||0)+1;}
    else if(!safe){
@@ -1699,15 +1712,18 @@
      character.bag=character.bag.filter(entry=>entry.id!==itemId);
     }
    }
-   if(!success&&safeItem)consumeOne(safeItem);
+   if(!success&&safeItem)consumeBagQuantity(character,safeItem,1);
+   const destroyed=tier.failure==="destroy"&&!success&&!safe,guardCost=!success&&safeItem?1:0;
+   // No new clock or RNG request: the recorded chance/time are precisely those used by the roll.
+   recordRefinementAttempt(character,{time,itemId:item.id,itemName:String(item.name||"Предмет экипировки"),rarity:String(item.rarity||""),slot:item.slot??null,itemLevel:Number(item.itemLevel)||null,before,after:destroyed?null:item.refine,chance,success,destroyed,refineStoneCost:1,guardCost,guardType:guardCost?safeItem.type:null,failureRule:tier.failure});
    syncCheckpointSnapshot(character);
-   return{success,destroyed:tier.failure==="destroy"&&!success&&!safe,refine:item.refine};
+   return{success,destroyed,refine:item.refine};
   }
   // Simulate the original operations on a detached engine. Never mutate the live
   // character, use the daily RNG, write storage or invoke live save/reward hooks.
   function previewEquipmentOperation(characterId,request={}){
    const time=now(),source=clone(state),make=(draw)=>{
-    const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time});
+    const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time,recordRefinementHistory:false});
     if(loadoutCardRules)detached.configureLoadoutCardRules(loadoutCardRules.catalog,loadoutCardRules.starterDecks);
     if(typeof window!=="undefined")window.TowerboundProgression?.decoratePracticeEngine?.(detached);
     return detached;
@@ -2270,7 +2286,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
