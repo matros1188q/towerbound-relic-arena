@@ -690,10 +690,16 @@ async function councilJourney(type,name,url){
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
-   await page.emulateMedia({reducedMotion:'no-preference'});
-   await page.setViewportSize({width:440,height:956});
+   await page.close();
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
-    await page.reload({waitUntil:'load'});
+    console.log(name+' starting '+id);
+    const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'});
+    page.on('pageerror',e=>{errors.push(e.message);console.error(id,e.message)});
+    page.on('console',m=>{if(/Skipped (cast animation|damage light|arena backdrop)/.test(m.text()))errors.push(m.text())});
+    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+    await page.goto(url,{waitUntil:'load'});
+    await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
     await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&document.querySelector('#tbRpg .tb-v2'));
     await page.evaluate(id=>{
      const qa=window.TowerboundBalanceQA;
@@ -706,7 +712,8 @@ async function councilJourney(type,name,url){
      return (img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth&&
        [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
     },null,{timeout:12000});
-    await page.waitForTimeout(1800);
+    console.log(name,id,'rig ready');
+    await page.waitForTimeout(300);
     await page.locator('[data-action="open-tactics"]').tap({trial:true,timeout:10000});
     const result=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
@@ -731,6 +738,7 @@ async function councilJourney(type,name,url){
     });
     assert.ok(after,name+' reuses rig and releases light layer for '+id);
     console.log(name+' '+id+' motion passed');
+    await page.close();
    }
    assert.deepEqual(errors,[]);
   }

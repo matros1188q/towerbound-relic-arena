@@ -9,7 +9,7 @@ const fmt=n=>Math.round(n).toLocaleString('ru-RU');
 /* ---- 9. Splash ---- */
 if(!reduce){try{const s=document.createElement('div');s.id='tbxSplash';s.innerHTML='<img src="./assets/ui/sheet-v4/logo.png?v=2" alt=""><i></i>';(document.body||root).appendChild(s);
  const off=()=>{if(!s.isConnected)return;s.classList.add('out');setTimeout(()=>s.remove(),500)};
- let tries=0;const iv=setInterval(()=>{tries++;if($('.tb-v2 .tb-home-brand,.tb-v2 [data-screen]')||tries>25){clearInterval(iv);setTimeout(off,250)}},120);setTimeout(off,3500)}catch(e){}}
+ let tries=0;const iv=setInterval(()=>{tries++;if($('.tb-v2 .tb-home-brand,.tb-v2[data-screen]')||tries>25){clearInterval(iv);setTimeout(off,250)}},120);setTimeout(off,3500)}catch(e){}}
 /* ---- helpers ---- */
 function burst(x,y,opts){if(reduce)return;const o=Object.assign({n:10,colors:['#ffd978','#ffb347','#fff3c4'],dist:70,size:6,dur:700},opts||{});
  for(let i=0;i<o.n;i++){const p=document.createElement('i');p.className='tbx-spark';const a=Math.random()*Math.PI*2,d=o.dist*(.5+Math.random()*.7),s=o.size*(.6+Math.random()*.8);
@@ -118,7 +118,7 @@ let arenaSeed=null;
 function arena(){const wrap=$('.new-battle-wrap');let L=$('#tbxArena');
  if(!wrap){if(L)L.remove();arenaSeed=null;return}
  if(!L||L.parentElement!==wrap){if(L)L.remove();L=document.createElement('div');L.id='tbxArena';L.setAttribute('aria-hidden','true');
-  if(!arenaSeed){arenaSeed=[];const n=root.classList.contains('tbx-lite')?8:20;for(let i=0;i<n;i++)arenaSeed.push({x:Math.random()*100,y:12+Math.random()*52,d:7+Math.random()*9,o:Math.random()*16,dx:(Math.random()-.5)*50,e:Math.random()<.3,sz:1.5+Math.random()*2.5})}
+  if(!arenaSeed){arenaSeed=[];const n=window.TowerboundArena||reduce?0:root.classList.contains('tbx-lite')?8:20;for(let i=0;i<n;i++)arenaSeed.push({x:Math.random()*100,y:12+Math.random()*52,d:7+Math.random()*9,o:Math.random()*16,dx:(Math.random()-.5)*50,e:Math.random()<.3,sz:1.5+Math.random()*2.5})}
   const t=performance.now()/1000;let h='<i class="tbx-shaft a"></i><i class="tbx-shaft b"></i><i class="tbx-vig-enemy"></i><i class="tbx-vig-low"></i>';
   for(const m of arenaSeed){const ph=((t+m.o)%m.d).toFixed(2);h+='<i class="tbx-mote'+(m.e?' ember':'')+'" style="left:'+m.x.toFixed(1)+'%;top:'+m.y.toFixed(1)+'%;--d:'+m.d.toFixed(1)+'s;--dx:'+m.dx.toFixed(0)+'px;width:'+m.sz.toFixed(1)+'px;height:'+m.sz.toFixed(1)+'px;animation-delay:-'+ph+'s"></i>'}
   L.innerHTML=h;wrap.appendChild(L)}

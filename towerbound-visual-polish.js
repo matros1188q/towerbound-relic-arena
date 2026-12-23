@@ -7,7 +7,7 @@
   const seenScreens=new WeakMap();
   const emberPalette=["#ffb35c","#d98a42","#f0d18a","#b94c36"];
   function addAmbience(arena){
-    if(!arena||arena.querySelector(":scope > .tb-visual-embers"))return;
+    if(!arena||reduced()||arena.querySelector(".tb-vault-light")||arena.querySelector(":scope > .tb-visual-embers"))return;
     if(getComputedStyle(arena).position==="static")arena.style.position="relative";
     const layer=document.createElement("div");
     layer.className="tb-visual-embers";

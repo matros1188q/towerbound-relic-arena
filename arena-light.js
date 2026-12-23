@@ -212,7 +212,7 @@
  d.addEventListener('visibilitychange',()=>{if(d.hidden)reset()});
  // Shared mesh pipeline. Texture coordinates and triangle indices change only on
  // hero swaps. Submit the deformed character in one indexed draw per frame.
- let device;
+ let device=null,initialized=false;
  function gpu(){
   const target=d.createElement('canvas');
   target.width=target.height=512;
@@ -292,7 +292,7 @@
   ctx.putImageData(image,0,0);return true;
  }
  function mesh(...args){
-  if(device===undefined)try{device=gpu()}catch{device=null}
+  if(!initialized){initialized=true;try{device=gpu()}catch{device=null}}
   if(device)try{if(device(...args))return true}catch{device=null}
   try{return software(...args)}catch{return false}
  }

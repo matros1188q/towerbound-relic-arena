@@ -9,7 +9,7 @@ const getArena=()=>getRoot()?.querySelector('.new-battle-wrap')||getRoot()?.quer
 const layers=new WeakMap();
 const colors=['#d99b52','#f4d18a','#c65d45','#8e6eaf'];
 function makeLayer(arena){
- if(!arena||layers.has(arena)||reduced())return;
+ if(!arena||layers.has(arena)||reduced()||arena.querySelector(".tb-vault-light"))return;
  const canvas=document.createElement('canvas');
  canvas.className='tb-ve-particles';
  canvas.setAttribute('aria-hidden','true');
@@ -31,7 +31,7 @@ function makeLayer(arena){
   if(s.bursts.length>70)s.bursts.splice(0,s.bursts.length-70);
  }
  function draw(now){
-  if(!s.alive)return;s.raf=requestAnimationFrame(draw);if(document.hidden||now-s.last<34)return;s.last=now;ctx.clearRect(0,0,s.w,s.h);
+  if(!arena.isConnected){s.alive=false;ro.disconnect();layers.delete(arena);return}if(!s.alive)return;s.raf=requestAnimationFrame(draw);if(document.hidden||now-s.last<34)return;s.last=now;ctx.clearRect(0,0,s.w,s.h);
   for(const p of s.particles){p.x+=p.vx+Math.sin(now*.0005+p.phase)*.1;p.y+=p.vy;if(p.y<-8||p.x<-8||p.x>s.w+8)Object.assign(p,particle(false));ctx.globalAlpha=p.a*(.72+.28*Math.sin(now*.001+p.phase));ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
   for(let i=s.bursts.length-1;i>=0;i--){const p=s.bursts[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.025;p.life-=p.decay;if(p.life<=0){s.bursts.splice(i,1);continue;}ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill();}
   ctx.globalAlpha=1;ctx.shadowBlur=0;
