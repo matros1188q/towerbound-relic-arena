@@ -1,0 +1,17 @@
+name: P2 native arena regression isolation
+on:
+  push:
+    branches: [dot/visual210-phase2-arena-ab]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        isolate: [arena, modules, all, none]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_SEED=42 TB_AB_HEIGHT=956 TB_AB_PHASE=combined TB_P2_ISOLATE=${{ matrix.isolate }} node tests/visual210-p2-arena-ab.cjs
