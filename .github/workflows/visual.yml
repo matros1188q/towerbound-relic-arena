@@ -1,0 +1,22 @@
+name: Interface inventory
+on:
+  push:
+    branches: ['audit/visual-1559']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save playwright@1.54.2 sharp
+          npx playwright install chromium
+          node tests/view.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile
+          path: visual/
+          retention-days: 2
