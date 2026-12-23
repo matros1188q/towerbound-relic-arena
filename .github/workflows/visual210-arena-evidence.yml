@@ -1,0 +1,51 @@
+name: Arena evidence after visible creation boot
+on:
+  push:
+    branches: [dot/visual210-phase1-arena-evidence]
+jobs:
+  arena:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_EVIDENCE=1 TB_CAPTURE=artifacts/visual210/arena TB_LAYOUT_CAPTURE=artifacts/visual210/arena node tests/visual210-arena-browser.cjs
+      - run: node tests/visual210-stage-evidence.cjs arena
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-01
+          path: artifacts/visual210-evidence/arena/01/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-02
+          path: artifacts/visual210-evidence/arena/02/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-03
+          path: artifacts/visual210-evidence/arena/03/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-04
+          path: artifacts/visual210-evidence/arena/04/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-05
+          path: artifacts/visual210-evidence/arena/05/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-evidence-arena-06
+          path: artifacts/visual210-evidence/arena/06/
+          if-no-files-found: ignore
