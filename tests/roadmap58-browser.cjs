@@ -9,8 +9,28 @@ for(const height of [956,770]){
  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundRework?.achievementState);
  await page.evaluate(()=>{window.TowerboundBalanceQA.createCharacter('Артур','assassin');window.TowerboundReworkUI.showMap()});
- async function dismiss(){const a=page.locator('.tb-lira-pop:not([aria-hidden="true"])');if(await a.isVisible()){await a.locator('.tb-lira-close').tap();await a.waitFor({state:'detached',timeout:5000})}}
- async function tap(locator){for(let i=0;i<4;i++){await dismiss();try{await locator.scrollIntoViewIfNeeded();await locator.tap({timeout:5000});return}catch(err){if(!(await page.locator('.tb-lira-pop:not([aria-hidden="true"])').isVisible()))throw err}}throw Error('Persistent Lira popup');}
+ // Levels awarded by the genuine boss resolver can open a delayed legacy polish
+ // modal. Dismiss only an actual topmost reachable button; Lira may be underneath.
+ const dismissButtons=['.tb-polish-backdrop.tb-levelup-burst .tb-polish-card button','.tb-level-up-modal [data-level-up-continue]','.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close'];
+ async function dismiss(){
+  let count=0;
+  for(let n=0;n<12;n++){
+   const hit=await page.evaluate(selectors=>{for(const selector of selectors)for(const button of document.querySelectorAll(selector)){const r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(r.width&&r.height&&button.contains(document.elementFromPoint(x,y)))return{selector,x,y}}return null},dismissButtons);
+   if(!hit)return count;
+   await page.touchscreen.tap(hit.x,hit.y);
+   await page.waitForTimeout(100);
+   count++;
+  }
+  throw Error('Persistent visible level-up/Lira popup');
+ }
+ async function tap(locator){
+  for(let i=0;i<5;i++){
+   await dismiss();
+   try{await locator.scrollIntoViewIfNeeded();await locator.tap({timeout:3000});return}
+   catch(err){if(!(await dismiss()))throw err}
+  }
+  throw Error('Repeated modal interception');
+ }
  const panel=page.locator('.tb-achievements-panel'),row=id=>panel.locator('[data-achievement-id="'+id+'"]'),claim=id=>row(id).locator('[data-achievement-claim]');
  async function expand(){const outer=page.locator('.tb-home-more');await outer.waitFor();if(!await outer.evaluate(e=>e.open))await tap(outer.locator(':scope > summary'));await panel.waitFor();if(!await panel.evaluate(e=>e.open))await tap(panel.locator(':scope > summary'))}
  await expand();for(const id of ['achievement_31','achievement_32','achievement_33']){assert.match(await row(id).innerText(),/В ПРОЦЕССЕ/);assert.equal(await claim(id).count(),0)}
