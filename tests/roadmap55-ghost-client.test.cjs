@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../towerbound-friends.js'),'utf8');
+const A='a',B='b',C='c',since='2026-12-23T00:00:00Z';
+const summary={class_id:'assassin',level:12,event_floor:45,outcome:'defeat',heroic:false,gear:[{id:'secret-gear'}],name:'secret-name'};
+let owner=A,accept=false,selected=B,localOwner=A,ready=true,confirmations=[],calls=[],rows={incoming:[],outgoing:[]},delayed=null;
+const panel={dataset:{tab:'duels'},querySelector:()=>main},main={innerHTML:''},handlers={},events={};
+const doc={hidden:false,querySelector:s=>s==='#socPanel'?panel:s==='#tbGhostFriend'?{value:selected}:null,addEventListener:(name,fn)=>(handlers[name]??=[]).push(fn),createElement:()=>({}),head:{appendChild(){}}};
+let session={user:{id:A}};
+const f={user_id:B,nickname:'Friend B',since};
+const cloud={signedIn:true,get session(){return session;},get savesReady(){return ready;},client:{rpc:async(name,args)=>{calls.push({name,args});if(name==='tb_friend_list')return{data:[f],error:null};if(name==='tb_friend_run_ghost_list')return args.p_expected_user===C?{data:{incoming:[],outgoing:[]},error:null}:delayed?await delayed:{data:rows,error:null};return{data:true,error:null};}}};
+const window={TowerboundUtils:{escapeHTML:x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;')},TowerboundCloud:cloud,TowerboundRework:{state:{characters:[{id:'hero'}],activeCharacterId:'hero'},friendRunGhostSummary:()=>summary},TowerboundToast:()=>{},addEventListener:(name,fn)=>(events[name]??=[]).push(fn)};
+vm.runInNewContext(src,{window,document:doc,navigator:{onLine:true},localStorage:{getItem:k=>k==='tb-cloud-user-id'?localOwner:null},setTimeout:()=>123,clearTimeout(){},confirm:m=>{confirmations.push(m);return accept;},alert(){},console});
+const settle=async()=>{for(let i=0;i<8;i++)await new Promise(r=>setImmediate(r));};
+function click(kind,value){const selector=kind==='tab'?'#socPanel [data-friends-tab]':'#socPanel [data-friend-action]';const dataset=kind==='tab'?{friendsTab:value}:{friendAction:value};for(const fn of handlers.click||[])fn({target:{closest:s=>s===selector?{dataset}:null},preventDefault(){},stopImmediatePropagation(){}});}
+const writes=()=>calls.filter(x=>x.name.includes('publish')||x.name.includes('revoke'));
+(async()=>{
+ click('tab','ghosts');await settle();assert.ok(main.innerHTML.includes('Призраки забегов'));assert.equal(writes().length,0,'opening does not publish');
+ click('action','ghost-share');await settle();assert.equal(writes().length,0,'cancel means no publish');assert.ok(confirmations.at(-1).includes('Friend B'));assert.ok(!confirmations.at(-1).includes('secret'));
+ accept=true;click('action','ghost-share');await settle();assert.equal(writes().length,1);const payload=JSON.parse(JSON.stringify(writes()[0].args));assert.deepEqual(payload,{p_expected_user:A,p_friend_id:B,p_friend_since:since,p_class_id:'assassin',p_level:12,p_event_floor:45,p_outcome:'defeat',p_heroic:false});assert.ok(!JSON.stringify(payload).includes('secret'));
+ rows={incoming:[{...summary,user_id:B,expires_at:new Date(Date.now()+3600000).toISOString()},{...summary,user_id:C,expires_at:new Date(Date.now()+3600000).toISOString()},{...summary,user_id:B,expires_at:new Date(Date.now()-1000).toISOString(),event_floor:123}],outgoing:[]};
+ click('action','ghost-refresh');await settle();assert.ok(main.innerHTML.includes('Friend B'));assert.ok(!main.innerHTML.includes('этаж 123'));assert.ok(!main.innerHTML.includes('secret'));
+ click('action','ghost-revoke-selected');await settle();assert.equal(writes().at(-1).name,'tb_friend_run_ghost_revoke');
+ localOwner=C;click('action','ghost-share');await settle();assert.equal(writes().length,2,'cannot share old local owner');
+ localOwner=A;let release;delayed=new Promise(r=>release=r);click('action','ghost-refresh');await settle();session={user:{id:C}};for(const f of events['towerbound-auth-change'])f();await settle();delayed=null;release({data:rows,error:null});await settle();assert.ok(!main.innerHTML.includes('этаж 123'));assert.ok(!main.innerHTML.includes('Твой достигнутый этаж: 45'),'other account does not compare previous local hero');assert.ok(!main.innerHTML.includes('Ассасин · ур. 12'),'late previous-account response cannot appear');
+ for(const f of events.offline)f();assert.ok(main.innerHTML.includes('Призраки скрыты'));assert.ok(!main.innerHTML.includes('Ассасин · ур. 12'));
+ console.log('roadmap55 ghost client privacy runtime: OK');
+})().catch(e=>{console.error(e);process.exitCode=1;});

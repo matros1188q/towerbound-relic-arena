@@ -1,0 +1,24 @@
+name: Roadmap 55 - opt-in friend run summaries
+on:
+  push:
+    branches: [dot/roadmap-55]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap55-run-ghost.test.cjs
+          node tests/roadmap55-ghost-client.test.cjs
+          node tests/roadmap54-clone-return-regression.cjs
+          node tests/friends-system.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap55-ghost-browser.cjs
