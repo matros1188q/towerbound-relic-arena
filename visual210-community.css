@@ -1,0 +1,153 @@
+/* Visual 210 #81–90. Only existing activity content; no shell, navigation,
+   topbar, currency, cloud actions or progression changes. */
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-head,.tbg-hero)[data-v210-heraldry] {
+  --v210-banner:url('./assets/ui/visual210/community/banner-0.svg');
+}
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-head,.tbg-hero)[data-v210-heraldry="1"] {--v210-banner:url('./assets/ui/visual210/community/banner-1.svg')}
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-head,.tbg-hero)[data-v210-heraldry="2"] {--v210-banner:url('./assets/ui/visual210/community/banner-2.svg')}
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-head,.tbg-hero)[data-v210-heraldry="3"] {--v210-banner:url('./assets/ui/visual210/community/banner-3.svg')}
+/* #81 Banners are decorative, generated deterministically from the actual guild tag.
+   Never imply an editable or server-owned heraldry setting. */
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-head,.tbg-hero)[data-v210-heraldry]::before{
+ background:var(--v210-banner) center/contain no-repeat!important;pointer-events:none!important;
+}
+/* #82 Guild hall: an engraved, locally authored vaulted corridor over a
+   low-contrast base. Keep the real numeric information in the foreground. */
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell .tbg-hero{
+ background:linear-gradient(180deg,#10090e2e,#100b10e3 190px,#10090d),url('./assets/ui/visual210/community/hall-vault.svg') center top/100% auto no-repeat,var(--tb-sf-surface)!important;
+ border-color:#b38e58!important;
+ box-shadow:inset 0 0 0 2px #a3784926,inset 0 -15px 20px #080509a8!important;
+}
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell .tbg-hero .tbg-metrics>div{
+ background:linear-gradient(180deg,#2f2022df,#160e13f0)!important;border-color:#9b754c85!important;
+}
+/* #83/#84 True three-place podium, only actual returned records. Missing
+   third/second records do not generate placeholders. Order follows medals. */
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:end!important;
+ gap:5px!important;padding:8px 0 10px!important;margin:0 0 8px!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card{
+ --v210-metal:#b58355;--v210-plinth:#493022;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:start!important;
+ text-align:center!important;min-width:0!important;min-height:181px!important;height:auto!important;
+ padding:7px 4px 16px!important;gap:4px!important;margin:0!important;
+ border:1px solid var(--v210-metal)!important;border-radius:5px 5px 2px 2px!important;
+ background:linear-gradient(180deg,#28171d,#110b10 77%,var(--v210-plinth) 78%,#181013 86%,var(--v210-plinth) 87%)!important;
+ box-shadow:inset 0 0 0 2px #a8794630,0 3px 6px #0008!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card.place-1{
+ --v210-metal:#ddb86c;--v210-plinth:#8d6635;grid-column:2!important;grid-row:1!important;min-height:207px!important;order:0!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card.place-2{
+ --v210-metal:#a6aeb8;--v210-plinth:#56616f;grid-column:1!important;grid-row:1!important;min-height:193px!important;order:0!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card.place-3{
+ grid-column:3!important;grid-row:1!important;order:0!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card .soc-rating-place{
+ width:36px!important;height:43px!important;flex:none!important;background-size:contain!important;color:transparent!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-rating-podium-card.place-1 .soc-rating-place{background-image:url('./assets/ui/visual210/community/medal-1.svg')!important}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-rating-podium-card.place-2 .soc-rating-place{background-image:url('./assets/ui/visual210/community/medal-2.svg')!important}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-rating-podium-card.place-3 .soc-rating-place{background-image:url('./assets/ui/visual210/community/medal-3.svg')!important}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card .soc-rating-avatar{
+ width:44px!important;height:44px!important;flex:none!important;align-self:center!important;border-color:var(--v210-metal)!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card.place-1 .soc-rating-avatar{width:54px!important;height:54px!important}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card > :is(strong,small,em){
+ width:100%!important;max-width:100%!important;align-self:center!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card > strong{
+ font-size:clamp(11px,3vw,14px)!important;color:#f3e4ca!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium-card > em{
+ margin-top:auto!important;font-size:clamp(10px,2.7vw,12px)!important;color:var(--v210-metal)!important;
+}
+/* #85 Each milestone is a wax seal on one continuous engraved road. The
+   original lock, claim, lane, BP and availability labels remain intact. */
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-milestones{
+ padding-left:14px!important;background:linear-gradient(#bc915c80,#67452b69) 5px 0/2px 100% no-repeat!important;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-milestone{
+ position:relative!important;border-left:1px solid #886845!important;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-milestone::before{
+ content:"";position:absolute;left:-18px;top:10px;width:17px;height:17px;background:url('./assets/ui/visual210/community/seal-closed.svg') center/contain no-repeat;pointer-events:none;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-milestone.is-unlocked::before{
+ box-shadow:0 0 8px #d4ac7760;border-radius:50%;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card{
+ position:relative!important;isolation:isolate;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card .soc-pass-reward-type{padding-right:25px!important;min-height:22px!important;}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card::after{
+ content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;pointer-events:none;z-index:0;
+ background:url('./assets/ui/visual210/community/seal-closed.svg') center/contain no-repeat;opacity:.6;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card.is-claimed::after{
+ background-image:url('./assets/ui/visual210/community/seal-open.svg');opacity:.9;
+}
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card [data-eg] {position:relative;z-index:1}
+/* #86 Opens only after the real renderer returns the same level/branch as
+   claimed; motion is finite, composited, never a false success indicator. */
+html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card[data-v210-seal-open]::after{
+ animation:v210-seal-open 780ms cubic-bezier(.16,.73,.3,1) both;
+}
+@keyframes v210-seal-open{0%{opacity:.3;transform:scale(.55) rotate(-22deg)}42%{opacity:1;transform:scale(1.28) rotate(8deg)}100%{opacity:.9;transform:scale(1) rotate(0)}}
+/* #87 Existing three activities keep their art; each receives an original
+   heraldic engraving and differentiated surface, not duplicated wallpaper. */
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles .soc-endgame-link[data-eg="open-tower"]{
+ background:linear-gradient(90deg,#101019f0,#111728b0 60%,#1c2b3a69),url('./assets/ui/visual210/community/endgame-tower.svg') right center/auto 100% no-repeat,url('./assets/ui/sections/community/tower-cathedral.webp') right center/65% auto no-repeat,#0a1018!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles .soc-endgame-link[data-soc="open-pass"]{
+ background:linear-gradient(90deg,#1e1210f0,#302013b0 60%,#613b2369),url('./assets/ui/visual210/community/endgame-pass.svg') right center/auto 100% no-repeat,url('./assets/ui/sections/community/battle-pass-book.webp') right center/65% auto no-repeat,#19100e!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles .soc-endgame-link[data-soc="open-guild"]{
+ background:linear-gradient(90deg,#1c0e14f0,#3b1920b0 60%,#58232e69),url('./assets/ui/visual210/community/endgame-raid.svg') right center/auto 100% no-repeat,url('./assets/ui/sections/community/guild-fellowship.webp') right center/65% auto no-repeat,#180b10!important;
+}
+/* #88 Portal engraving on the real map disclosure and full PvP feature,
+   animate two slow cycles per opening only, never layer a screen-wide effect. */
+html body #tbRpg#tbRpg .tb-v2 .tb-map-pvp > summary{
+ background:radial-gradient(ellipse at 5% 50%,#6f34664d,transparent 40%)!important;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-map-pvp > summary::before{
+ content:"";display:block;flex:0 0 40px;width:40px;height:40px;background:url('./assets/ui/visual210/community/portal.svg') center/contain no-repeat;pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-map-pvp[open] > summary::before{
+ animation:v210-pvp-portal 1.9s ease-in-out 2;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-pvp-feature .tb-feature-emblem{
+ background:url('./assets/ui/visual210/community/portal.svg') center/contain no-repeat!important;
+ animation:v210-pvp-portal 1.9s ease-in-out 2;box-shadow:none!important;
+}
+@keyframes v210-pvp-portal{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.79;transform:scale(1.06)}}
+/* #89 Re-use the existing Titan illustration. Its lower half is baked-in
+   reference copy, so show only the upper area with atmospheric fade.
+   No battle art, encounter makeup or HP state is changed. */
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell .tbg-boss::before,
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card::before{
+ content:"";display:block;width:100%;aspect-ratio:4/1;margin:0 0 9px;
+ background:linear-gradient(0deg,#13090fe8,transparent 45%),url('./assets/ui/reference-v3/parts/en/titan-bg.png') center top/100% auto no-repeat;
+ border-bottom:1px solid #9b604c8c;pointer-events:none;
+}
+/* #90 Existing server-authorized claimed titles only. Text and recorded rank
+   stay visible. Never decorate an unclaimed title as won. */
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[data-v210-medal]{
+ --v210-season-medal:url('./assets/ui/visual210/community/season-honor.svg');
+ display:flex!important;align-items:center!important;gap:10px!important;
+ list-style:none!important;padding:8px!important;margin:5px 0!important;
+ background:linear-gradient(145deg,#3a2426,#160f16)!important;border:1px solid #ae875b80!important;border-radius:4px!important;
+}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[data-v210-medal="1"]{--v210-season-medal:url('./assets/ui/visual210/community/medal-1.svg')}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[data-v210-medal="2"]{--v210-season-medal:url('./assets/ui/visual210/community/medal-2.svg')}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[data-v210-medal="3"]{--v210-season-medal:url('./assets/ui/visual210/community/medal-3.svg')}
+html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[data-v210-medal]::before{
+ content:"";flex:0 0 35px;width:35px;height:42px;background:var(--v210-season-medal) center/contain no-repeat;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+ html body #socPanel[data-tab="pass"] .soc-window .soc-pass-reward-card[data-v210-seal-open]::after,
+ html body #tbRpg#tbRpg .tb-v2 .tb-map-pvp[open]>summary::before,
+ html body #tbRpg#tbRpg .tb-v2 .tb-pvp-feature .tb-feature-emblem{animation:none!important;transform:none!important}
+}

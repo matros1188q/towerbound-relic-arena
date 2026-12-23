@@ -1,0 +1,129 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {runNative,casesFromEnv}=require('./visual210-p2-native.cjs');
+const scenes=process.env.TB_REWARD_SCENE?[process.env.TB_REWARD_SCENE]:['shop-forge','rare','legendary'];
+assert.ok(scenes.every(s=>['shop-forge','rare','legendary'].includes(s)),'invalid reward scene');
+const cases=casesFromEnv();
+const intercept=({file})=>{
+ if(path.basename(file)!=='rpg-rework-ui.js')return;
+ const s=fs.readFileSync(file,'utf8'),marker='\n boot();\n';assert.equal(s.split(marker).length,2);
+ // Test-only bridge: existing stage, card and render functions. Never forge an award.
+ return s.replace(marker,'\n window.__rewardsQA={raw:()=>({c:live(),b:battle}),render,loadBattleEnemy};\n boot();\n');
+};
+const init=async page=>page.addInitScript(()=>{let n=2102026,low=false,k=0;Math.random=()=>{if(low)return .0001+(++k%500)/100000;n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};window.__rewardEntropy=value=>{low=!!value;k=0;};});
+async function observe(page){
+ await page.evaluate(()=>{window.__rewardFxSeen=[];new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList?.contains('tb210-rewards-fx')){const b=n.getBoundingClientRect();if(b.width>0&&b.height>0&&getComputedStyle(n).pointerEvents==='none')window.__rewardFxSeen.push(n.className);}}).observe(document.body,{childList:true});});
+}
+async function receipt(page,kind,motion,before=0){
+ if(motion==='reduce'){assert.equal(await page.evaluate(()=>window.__rewardFxSeen.length),before);return;}
+ await page.waitForFunction(({kind,before})=>window.__rewardFxSeen.slice(before).some(x=>x.includes('tb210-rewards-'+kind)),{kind,before});
+}
+const seen=page=>page.evaluate(()=>window.__rewardFxSeen.length);
+async function clearFx(page){await page.waitForFunction(()=>!document.querySelector('.tb210-rewards-fx'),null,{timeout:3500,polling:50});}
+function aliasClip(source,target){
+ if(!process.env.TB_CAPTURE)return;
+ const a=path.join(process.env.TB_CAPTURE,'clips',source),b=path.join(process.env.TB_CAPTURE,'clips',target);
+ assert.ok(fs.existsSync(path.join(a,'frames.json')),source+' actual compositor evidence');
+ fs.cpSync(a,b,{recursive:true});const m=JSON.parse(fs.readFileSync(path.join(b,'frames.json'),'utf8'));m.label=target;m.sameActualEventAs=source;fs.writeFileSync(path.join(b,'frames.json'),JSON.stringify(m,null,2));
+}
+async function shopForge(api){
+ const {page,hero,tap,dock,dismiss,phase,motion,screenshot,clip,evidence}=api;
+ await hero({classId:'assassin',branch:'bleed',level:25});await dismiss();await observe(page);
+ phase('daily chest receipt');
+ await tap('[data-action="open-rewards"]');await page.locator('[data-action="claim-reward"]').waitFor();
+ await screenshot('71-chest-before',{selector:'[data-action="claim-reward"]'});
+ const openBefore=await page.evaluate(()=>window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id));
+ assert.equal(openBefore.available,true);
+ const beforeChest=await seen(page),stopChest=await clip('71-chest',{tail:1100});await tap('[data-action="claim-reward"]');
+ await page.waitForFunction(()=>!window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available);
+ await receipt(page,'chest',motion,beforeChest);await stopChest();await clearFx(page);
+ assert.equal(await page.evaluate(()=>window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available),false);
+ // Actual store purchase, seed local means only existing price/eligibility applies.
+ phase('shop shelves, categories, all twelve active flasks');
+ await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0];c.silver=10000;window.TowerboundReworkUI.showMap();});await dismiss();await dock('shop');
+ const panel=page.locator('.tb-shop-panel');await panel.waitFor();
+ await screenshot('73-shop-shelves',{selector:'.tb-shop-group-heading'});
+ for(const cat of ['all','heal','xp','drop','trip']){
+  await tap('[data-shop-tab="'+cat+'"]');
+  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('category-'+cat+'\\.svg'));
+  await screenshot('74-category-'+cat,{selector:'.tb-shop-panel'});
+  if(['heal','xp','drop'].includes(cat)){
+   const icons=await page.locator('.tb-shop-item .tb210-potion-art').evaluateAll(es=>es.map(e=>e.getAttribute('src')));
+   assert.equal(icons.length,2);assert.ok(icons.every(x=>x.includes('potion-'+cat+'-')));
+   await screenshot('75-potions-'+cat,{selector:'.tb-shop-item'});
+  }
+ }
+ await tap('[data-shop-tab="heal"]');
+ const before=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return {silver:c.silver,quantity:c.bag.filter(x=>x.type==='healing_potion'&&Number(x.healFraction)===.1).reduce((a,x)=>a+Number(x.quantity||1),0)}});
+ const price=await page.evaluate(()=>window.TowerboundRework.balance?.economy?.silver_store?.heal_10||20);
+ const old=await seen(page);await tap('[data-shop-buy="heal_10"]');await page.waitForFunction(s=>window.TowerboundRework.state.characters[0].silver===s, before.silver-price);
+ const after=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{silver:c.silver,quantity:c.bag.filter(x=>x.type==='healing_potion'&&Number(x.healFraction)===.1).reduce((a,x)=>a+Number(x.quantity||1),0)}});
+ assert.equal(after.quantity,before.quantity+1);await receipt(page,'purchase',motion,old);await clearFx(page);
+ await tap('[data-shop-currency="diamond"]');
+ for(const cat of ['heal','xp','drop','forge']){
+  await tap('[data-shop-tab="'+cat+'"]');
+  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('category-'+cat+'\\.svg'));
+  if(cat==='forge')await screenshot('74-category-forge',{selector:'.tb-shop-panel'});
+  else{const icons=await page.locator('.tb-shop-item .tb210-potion-art').evaluateAll(es=>es.map(e=>e.getAttribute('src')));assert.equal(icons.length,2);assert.ok(icons.every(x=>x.includes('potion-'+cat+'-')));await screenshot('75-potions-'+cat+'-diamond',{selector:'.tb-shop-item'});}
+ }
+ await tap('[data-shop-close]');
+ phase('living forge and real gem merge/insert');
+ await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0],type={id:'assassin.bleed.weapon',class_id:'assassin',branch_id:'bleed',slot:'weapon',name:'Кровавый клинок · камень оружия',attack_per_level:1.6,defense_per_level:.15,crit_per_level:.002};c.gear[0]={id:'qa-reward-weapon',type:'equipment',classId:'assassin',slot:'weapon',rarity:'Редкая',itemLevel:25,stats:{attack:20,health:40,defense:10},refine:0,socketsAvailable:1,installedGems:[]};c.bag.push({id:'qa-reward-merge',type:'enhancement_stone',level:1,quantity:5,stoneType:structuredClone(type)},{id:'qa-reward-gem',type:'enhancement_stone',level:2,quantity:1,stoneType:structuredClone(type)});window.TowerboundReworkUI.showMap();});
+ await dismiss();await dock('profile');await tap('.tb-sheet-tabs button[data-tab="craft"]');
+ const forge=page.locator('.tb-craft-main-card');await forge.waitFor();
+ assert.match(await forge.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/forge-coals\.svg/);
+ assert.equal(await forge.evaluate(e=>getComputedStyle(e,'::before').animationName),motion==='reduce'?'none':'tb210-coals');
+ await screenshot('77-forge',{selector:'.tb-craft-main-card'});const stopForge=await clip('77-forge',{tail:3800});await stopForge();
+ const beforeMerge=await seen(page),mergeClip=await clip('78-gem-merge',{tail:1100});await tap('[data-merge="qa-reward-merge"]');
+ await page.waitForFunction(()=>!window.TowerboundRework.state.characters[0].bag.some(x=>x.id==='qa-reward-merge'));
+ assert.ok(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(x=>x.type==='enhancement_stone'&&x.level===2&&x.id!=='qa-reward-gem')));
+ await receipt(page,'merge',motion,beforeMerge);await mergeClip();await clearFx(page);
+ await tap('.tb-sheet-tabs button[data-tab="gear"]');await tap('.tb-paper-slot[data-slot-index="0"]');
+ await tap('.tb-item-detail-sheet [data-stone-picker="qa-reward-weapon"]');await tap('.tb-item-detail-sheet [data-stone-preview="qa-reward-gem"]');
+ const preInsert=await seen(page);await page.waitForTimeout(150);assert.equal(await seen(page),preInsert,'preview never emits an accepted effect');
+ const insertClip=await clip('78-gem-insert',{tail:1100});await tap('.tb-item-detail-sheet [data-stone-choice="qa-reward-gem"]');
+ await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0].installedGems.length===1);
+ assert.ok(await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return c.gear[0].installedGems[0].stoneId==='qa-reward-gem'&&!c.bag.some(x=>x.id==='qa-reward-gem');}));
+ await receipt(page,'insert',motion,preInsert);await insertClip();await clearFx(page);
+}
+async function battle(api,rarity){
+ const {page,hero,tap,dismiss,phase,motion,screenshot,clip,evidence}=api;
+ const stage=rarity==='legendary'?151:22;
+ await hero({classId:'assassin',branch:'bleed',level:50});await dismiss();phase('real '+rarity+' battle reward');
+ await page.evaluate(({stage,rarity})=>{
+  const q=window.TowerboundBalanceQA,E=q.engine(),c=E.state.characters[0];
+  c.progress.highestEver=rarity==='legendary'?stage:stage-1;c.progress.currentStage=stage;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;
+  // A genuine one-enemy expedition encounter (engine API, not fabricated loot).
+  E.beginStage(c.id,stage);E.setExpeditionEncounter(c.id,rarity==='legendary'?'elite':'normal',true,false);
+  q.startStage(stage);const {b}=window.__rewardsQA.raw();if(!b)throw Error('real arena unavailable');
+  for(const e of b.enemies){e.hp=1;e.shield=0;}
+  window.__rewardsQA.loadBattleEnemy(b.enemies[0].index);
+  c.hand=[{...structuredClone(q.cardDatabase().strike),instanceId:'qa-reward-hit'}];c.currentEnergy=3;
+  window.__rewardsQA.render();
+  // Test-only controlled entropy: ordinary real elite 0.6% legendary roll is exercised
+  // on its winning branch, with no change to drop tables or created-item rarity.
+  if(rarity==='legendary')window.__rewardEntropy(true);
+ },{stage,rarity});
+ await page.locator('#cardHand [data-card-play="0"]').waitFor();
+ const before=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{xp:c.xp,ids:[...c.bag,...c.gear.filter(Boolean)].map(x=>x.id)}});
+ const name=rarity==='rare'?'76-rare-item':'72-legendary',stop=await clip(name,{tail:rarity==='rare'?2700:1200});
+ await tap('#cardHand [data-card-play="0"]');
+ await page.locator('.tb-victory-overlay .tb-victory-modal').waitFor({timeout:12000});
+ await page.evaluate(()=>window.__rewardEntropy(false));
+ const row=page.locator('.tb-victory-loot [data-v210-loot-rarity="'+rarity+'"]');await row.first().waitFor();
+ const after=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{xp:c.xp,items:[...c.bag,...c.gear.filter(Boolean)].map(x=>({id:x.id,rarity:x.rarity,type:x.type}))}});
+ const ru=rarity==='rare'?'Редкая':'Легендарная';assert.ok(after.items.some(x=>x.rarity===ru&&x.type==='equipment'&&!before.ids.includes(x.id)),'actual engine item was awarded');
+ const xp=page.locator('[data-v210-xp="true"]>b');assert.equal(Number((await xp.innerText()).replace('+','')),after.xp-before.xp);assert.ok(after.xp>before.xp);
+ assert.equal(await xp.evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'tb210-xp-receipt');
+ if(rarity==='rare')assert.equal(await row.first().locator('.tb210-loot-art').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'tb210-rare-tilt');
+ else{
+  assert.equal(await page.locator('.tb-victory-loot-title').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'tb210-legend-reveal');
+  const rows=await page.locator('.tb-victory-loot [data-v210-loot-rarity]').evaluateAll(es=>es.map(e=>({name:getComputedStyle(e).animationName,delay:getComputedStyle(e).animationDelay})));
+  assert.ok(rows.length>=2,'actual elite reward includes multiple real rows');if(motion!=='reduce'){assert.ok(rows.every(x=>x.name==='tb210-reward-row'));assert.ok(new Set(rows.map(x=>x.delay)).size>1);}
+ }
+ await screenshot(name,{selector:'.tb-victory-modal'});await stop();
+ if(evidence&&rarity==='legendary'){aliasClip('72-legendary','79-reward-sequence');aliasClip('72-legendary','80-xp');}
+ // Reward was committed, Continue is still an ordinary reachable touch target.
+ await tap('[data-victory-continue]');assert.equal(await page.locator('.tb-victory-overlay').count(),0);
+}
+(async()=>{for(const scene of scenes)await runNative({domain:'rewards',cases,seed:0,init,intercept,fixture:scene==='shop-forge'?shopForge:api=>battle(api,scene)});})().catch(e=>{console.error(e);process.exitCode=1;});

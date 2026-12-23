@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1635';
+const CACHE = 'towerbound-v1636';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -132,7 +132,20 @@ const SHELL = [
   './visual210-cards.css?v=1',
   './visual210-cards.js?v=1',
   // visual210 phase 1 end
-  './arena-light.js?v=5',
+  // visual210 phase 2 start
+  './visual210-arena-native.css?v=1',
+  './visual210-gear.js?v=1',
+  './visual210-gear.css?v=1',
+  './visual210-progression.js?v=1',
+  './visual210-progression.css?v=1',
+  './visual210-rewards.js?v=1',
+  './visual210-rewards.css?v=1',
+  './visual210-community.js?v=1',
+  './visual210-community.css?v=1',
+  './visual210-lira-polish.js?v=1',
+  './visual210-lira-polish.css?v=1',
+  // visual210 phase 2 end
+  './arena-light.js?v=6',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -241,7 +254,7 @@ const SHELL = [
   './animations-v1.js?v=15',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=59',
+  './lira-companion.js?v=60',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -557,7 +570,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1521',
+  './rpg-rework-ui.js?v=1522',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

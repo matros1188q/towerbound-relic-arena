@@ -1,0 +1,134 @@
+/* Visual210 51–60. Scoped, static vector relief and local transform/opacity FX.
+ * No dock/profile-tab rules; no image replacements, stat or control changes. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-hero,.tb-inv-figure,.tb-sheet-art)[data-tbv210-doll]{position:relative;isolation:isolate;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hs-art[data-tbv210-doll]{isolation:isolate;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll]>.tbv210-pedestal{
+  position:absolute;z-index:1;left:8%;right:8%;bottom:1%;height:14%;max-height:54px;
+  background:url("./assets/ui/visual210/gear/pedestal.svg") center bottom/100% 100% no-repeat;
+  pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-hero[data-tbv210-doll]>.tbv210-pedestal{bottom:28px;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll]>.tbv210-doll-halo{
+  position:absolute;inset:8% 3% 14%;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--tbv210-branch-light,#b99661) 17%,transparent),transparent 70%);
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll][data-tbv210-branch]>.tbv210-doll-halo{
+  background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--tbv210-branch-light) 34%,transparent),color-mix(in srgb,var(--tbv210-branch-light) 10%,transparent) 46%,transparent 72%);
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hs-art[data-tbv210-branch]::before{
+  background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--tbv210-branch-light) 28%,transparent),transparent 70%)!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll]>img{position:relative;z-index:2!important;}
+/* The canonical stats portrait remains absolutely positioned by its original
+ * high-specificity style. The new pedestal/halo are entirely decorative. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll]>.tb-hs-offhand{z-index:5!important;}
+[data-tbv210-slot="weapon"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-weapon.svg")}
+[data-tbv210-slot="chest"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-chest.svg")}
+[data-tbv210-slot="head"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-head.svg")}
+[data-tbv210-slot="legs"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-legs.svg")}
+[data-tbv210-slot="hands"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-hands.svg")}
+[data-tbv210-slot="amulet"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-amulet.svg")}
+[data-tbv210-slot="offhand"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-offhand.svg")}
+[data-tbv210-slot="ring"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-ring.svg")}
+[data-tbv210-slot="belt"]{--tbv210-slot-art:url("./assets/ui/visual210/gear/slot-belt.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-hs-slot,.tb-sheet-slot,.tb-paper-slot,.tb-inv-slot)[data-tbv210-slot]{
+ position:relative;isolation:isolate;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-slot]>.tbv210-slot-silhouette{
+ position:absolute;z-index:1;inset:7% 13% 21%;pointer-events:none;
+ background:var(--tbv210-slot-art) center/contain no-repeat;opacity:.84;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-slot[data-tbv210-slot]>.tbv210-slot-silhouette{inset:15%;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-slot[data-tbv210-slot]>.tbv210-slot-silhouette{inset:6% 15% 39%;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-slot] :is(.tb-sheet-slot-empty,.tb-hs-slot-empty,.tb-inv-slot-ghost,.tb-equipped-empty-mark){opacity:0!important;}
+/* Five rarity plates retain the native art and original outer framing. The
+ * beveled inner ornament is a single small, pointer-transparent layer. */
+[data-tbv210-rarity="common"]{--tbv210-rarity:#adaba4;--tbv210-rarity-dark:#343638}
+[data-tbv210-rarity="rare"]{--tbv210-rarity:#69bdff;--tbv210-rarity-dark:#1b4059}
+[data-tbv210-rarity="epic"]{--tbv210-rarity:#d08dff;--tbv210-rarity-dark:#4c265e}
+[data-tbv210-rarity="legendary"]{--tbv210-rarity:#ffce74;--tbv210-rarity-dark:#67401d}
+[data-tbv210-rarity="godlike"]{--tbv210-rarity:#ffe5c5;--tbv210-rarity-dark:#783743}
+[data-tbv210-item-class="assassin"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-assassin.svg")}
+[data-tbv210-item-class="bishop"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-bishop.svg")}
+[data-tbv210-item-class="dragonkin"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-dragonkin.svg")}
+[data-tbv210-item-class="destroyer"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-destroyer.svg")}
+[data-tbv210-item-class="elemental"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-elemental.svg")}
+[data-tbv210-item-class="duelist"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-duelist.svg")}
+[data-tbv210-item-class="shaman"]{--tbv210-engrave:url("./assets/ui/visual210/gear/engraving-shaman.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-hs-slot,.tb-sheet-slot,.tb-paper-slot,.tb-inv-slot,.tb-inv-tile,.tb-item-detail-art,.tb-equipment-choice-art)[data-tbv210-rarity]{
+ position:relative;isolation:isolate;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-gear-frame{
+ position:absolute;inset:2px;z-index:3;border:1px solid var(--tbv210-rarity,#94754f);border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 0 0 1px var(--tbv210-rarity-dark,#231918),inset 0 0 0 2px #161216a6;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-engraving{
+ position:absolute;inset:1px;border-radius:inherit;pointer-events:none;opacity:.7;
+ background:var(--tbv210-engrave,none) center/100% 100% no-repeat;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-rarity="legendary"]>.tbv210-gear-frame{
+ border-width:2px;box-shadow:inset 0 0 0 1px #6b4117,inset 0 0 3px 2px #f7be4c66;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-rarity="godlike"]>.tbv210-gear-frame{
+ border-width:2px;box-shadow:inset 0 0 0 1px #8a2d3d,inset 0 0 0 2px #f1ba9188;
+}
+/* Exact five refinement bands from the actual numeric level, not rarity.
+ * Static neon edges avoid dozens of animated paint layers in an inventory. */
+[data-tbv210-refine="cyan"]{--tbv210-refine-edge:#91efff}
+[data-tbv210-refine="deep-blue"]{--tbv210-refine-edge:#4c71ff}
+[data-tbv210-refine="purple"]{--tbv210-refine-edge:#bd86ff}
+[data-tbv210-refine="soft-red"]{--tbv210-refine-edge:#ff9ca6}
+[data-tbv210-refine="bright-red"]{--tbv210-refine-edge:#ff3440}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-refine]:not([data-tbv210-refine="normal"])>.tbv210-gear-frame>.tbv210-refine-rim{
+ position:absolute;inset:-3px;z-index:1;border-radius:inherit;border:1.5px solid var(--tbv210-refine-edge);pointer-events:none;
+ box-shadow:inset 0 0 3px var(--tbv210-refine-edge),0 0 5px var(--tbv210-refine-edge);
+}
+/* Open animation on actual newly selected item only. No reflow or transformed
+ * entire dialog (keeps native scroll/touch geometry stable on WebKit). */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-item-detail-sheet[data-tbv210-detail-reveal="1"] :is(.tb-item-detail-art,.tb-item-stats){
+ animation:tbv210-item-unfold 230ms ease-out both;
+}
+@keyframes tbv210-item-unfold{from{opacity:.25;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-delta]{
+ border-radius:5px;padding:4px 5px!important;border-left:2px solid var(--tbv210-delta-edge)!important;
+ background:linear-gradient(90deg,var(--tbv210-delta-bg),transparent 100%)!important;
+ overflow-wrap:anywhere;
+}
+[data-tbv210-delta="up"]{--tbv210-delta-edge:#9ce5ad;--tbv210-delta-bg:#24493475}
+[data-tbv210-delta="down"]{--tbv210-delta-edge:#f6a5a4;--tbv210-delta-bg:#63313a75}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-delta]::before{content:"▲";font:700 10px/1 system-ui;color:var(--tbv210-delta-edge);margin-right:3px}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-delta="down"]::before{content:"▼";}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-installed-gem[data-tbv210-gem]{
+ display:grid!important;grid-template-columns:26px minmax(0,1fr) auto!important;align-items:center;gap:7px!important;
+ padding:9px 4px!important;min-width:0;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-gem-facet{
+ width:26px;height:30px;display:block;pointer-events:none;
+ background:url("./assets/ui/visual210/gear/gem.svg") center/contain no-repeat,radial-gradient(ellipse at 35% 30%,var(--tbv210-gem-light,#a9bdde),#15131c 72%);
+ border-radius:6px;box-shadow:0 0 5px color-mix(in srgb,var(--tbv210-gem-light,#a9bdde) 60%,transparent);
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-installed-gem[data-tbv210-gem]>button{min-height:44px!important;}
+/* A bounded local flash only on a fresh committed engine receipt. Refine failure
+ * remains failure: its flash is muted; destroyed item effects stay in history. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-item-detail-art,.tb-refinement-history-row,.tb-gear-upgrade-actions>div,[data-refine-item]):has(>.tbv210-refine-fx){position:relative;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-refine-fx{
+ position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;
+ --tbv210-heat:#ffbc62;--tbv210-heat-deep:#c44723;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-refine-outcome="failure"]{--tbv210-heat:#bfa9b8;--tbv210-heat-deep:#7e4245}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-refine-outcome="destroyed"]{--tbv210-heat:#ce8880;--tbv210-heat-deep:#6b2823}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-hot-metal{
+ position:absolute;inset:2px;border-radius:inherit;border:2px solid var(--tbv210-heat);pointer-events:none;
+ background:radial-gradient(ellipse at 50% 46%,var(--tbv210-heat),transparent 67%);
+ box-shadow:inset 0 0 8px var(--tbv210-heat-deep);animation:tbv210-hot-metal 600ms ease-out both;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-refine-spark{
+ position:absolute;left:50%;top:50%;width:3px;height:6px;border-radius:50%;background:var(--tbv210-heat);pointer-events:none;
+ box-shadow:0 0 3px var(--tbv210-heat);animation:tbv210-refine-spark 580ms var(--tbv210-spark-delay) ease-out both;
+}
+@keyframes tbv210-hot-metal{0%{opacity:.72;transform:scale(.97)}100%{opacity:0;transform:scale(1)}}
+@keyframes tbv210-refine-spark{0%{opacity:1;transform:translate3d(0,0,0) scale(.8)}100%{opacity:0;transform:translate3d(var(--tbv210-spark-x),var(--tbv210-spark-y),0) scale(.35)}}
+@media(prefers-reduced-motion:reduce){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-item-detail-sheet[data-tbv210-detail-reveal="1"] :is(.tb-item-detail-art,.tb-item-stats){animation:none!important;opacity:1!important;transform:none!important;}
+ .tbv210-refine-fx{display:none!important;animation:none!important;}
+}

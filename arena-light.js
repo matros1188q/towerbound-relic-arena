@@ -153,7 +153,7 @@
     ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+vx*.065,dy+(vy+88*t)*.065);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.stroke();
    }
   });
-  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);
+  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);n.dataset.v210Critical=String(!!scene?.animCrit);
   n.style.left=p.x+'px';n.style.top=(p.y-p.h*.25)+'px';n.style.color=fatal?'#ffbf74':'#fff4cd';
   d.body.appendChild(n);
   const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});

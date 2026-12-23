@@ -1,0 +1,686 @@
+[
+  {
+    "id": 51,
+    "title": "Объёмный пьедестал портрета.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/51-pedestal.png",
+        "caption": "Портрет и пьедестал героя"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "title": "Свечение специализации за героем.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/52-specialization.png",
+        "caption": "Световой акцент выбранной специализации"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "title": "Пустые слоты с силуэтами предметов.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/53-empty-slots.png",
+        "caption": "Реальные пустые слоты с силуэтами"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "title": "Многослойные рамки редкостей.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/54-rarity-frames.png",
+        "caption": "Разные рамки фактических редкостей"
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "title": "Неоновая заточка согласно +3…+16.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/55-refine-bands.png",
+        "caption": "Пять уровней заточки +3…+16"
+      }
+    ],
+    "note": "Цвет соответствует реальному refine; проверены все пороги, не повышая уровни реальных пользователей."
+  },
+  {
+    "id": 56,
+    "title": "Гравировка рамок предметов по классам.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/56-class-engraving.png",
+        "caption": "Рамки экипировки с классовой символикой"
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "title": "Анимация карточки характеристик предмета.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/57-item-open-a.png",
+        "caption": "Начало открытия"
+      },
+      {
+        "glob": "gear/57-item-open-b.png",
+        "caption": "Открытое описание"
+      },
+      {
+        "glob": "gear/clips/57-item-open/frame-*.png",
+        "caption": "Последовательность открытия"
+      }
+    ],
+    "note": "Анимация: реальная карточка предмета, разные фазы; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 58,
+    "title": "Подсветка различий характеристик при сравнении.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/58-comparison.png",
+        "caption": "Фактические положительные/отрицательные отличия характеристик"
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "title": "Вставленные самоцветы с преломлением.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/59-gem.png",
+        "caption": "Реально вставленный самоцвет"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "title": "Раскалённый металл и искры при заточке.",
+    "domain": "gear",
+    "images": [
+      {
+        "glob": "gear/60-refine-a.png",
+        "caption": "Принятая заточка, искры"
+      },
+      {
+        "glob": "gear/60-refine-b.png",
+        "caption": "Заточка завершена"
+      },
+      {
+        "glob": "gear/clips/60-refine/frame-*.png",
+        "caption": "Последовательность принятой заточки"
+      }
+    ],
+    "note": "Анимация: визуальный отклик только действительной операции; отказ не выдаётся за успех; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 61,
+    "title": "Таланты как созвездие.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/61-constellation.png",
+        "caption": "Таланты как созвездие"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "title": "Энергетические линии открытых узлов.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/62-learned-links.png",
+        "caption": "Линии реально открытых узлов"
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "title": "Символика трёх веток.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/63-branch-symbols.png",
+        "caption": "Три действительные ветки"
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "title": "Вспышка руны изучения таланта.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/64-talent-rune.png",
+        "caption": "Принятое изучение таланта"
+      },
+      {
+        "glob": "progression/clips/64-talent-rune/frame-*.png",
+        "caption": "Фазы вспышки"
+      }
+    ],
+    "note": "Анимация: покупка реального таланта, проверка списания очка; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 65,
+    "title": "Обложки сохранённых колод.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/65-deck-covers.png",
+        "caption": "Фактические сохранённые колоды"
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "title": "Раскрытие веера выбранной колоды.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/66-deck-fan.png",
+        "caption": "Раскрытая колода"
+      },
+      {
+        "glob": "progression/clips/66-deck-fan/frame-*.png",
+        "caption": "Фазы фактического выбора"
+      }
+    ],
+    "note": "Анимация: реальный выбор колоды, без изменения её содержимого; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 67,
+    "title": "Витрины и подсветка зала трофеев.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/67-trophy-hall.png",
+        "caption": "Витрины зала трофеев"
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "title": "Индивидуальные изображения достижений.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/68-achievement-art.png",
+        "caption": "Иллюстрация настоящих достижений"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "title": "Книга лора со старинными страницами.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/69-diary-book.png",
+        "caption": "Книга лора и реальные записи"
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "title": "Анимация новых записей архива.",
+    "domain": "progression",
+    "images": [
+      {
+        "glob": "progression/70-new-diary-entry.png",
+        "caption": "Запись доступна для чтения"
+      },
+      {
+        "glob": "progression/clips/70-new-diary-entry/frame-*.png",
+        "caption": "Фазы появления реальной записи"
+      }
+    ],
+    "note": "Анимация: фактическая новая запись архива, без фальшивого прогресса; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 71,
+    "title": "Открытие сундука с частицами и светом.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/71-chest-before.png",
+        "caption": "Сундук до открытия"
+      },
+      {
+        "glob": "rewards/clips/71-chest/frame-*.png",
+        "caption": "Фазы фактического открытия"
+      }
+    ],
+    "note": "Анимация: реальная операция открытия сундука; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 72,
+    "title": "Торжественная анимация легендарного дропа.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/72-legendary.png",
+        "caption": "Легендарная находка"
+      },
+      {
+        "glob": "rewards/clips/72-legendary/frame-*.png",
+        "caption": "Фазы торжественного дропа"
+      }
+    ],
+    "note": "Анимация: реальный успешный receipt легендарной награды; без изменения шансов дропа; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 73,
+    "title": "Витрины торговца с полками и факелами.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/73-shop-shelves.png",
+        "caption": "Витрины торговца"
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "title": "Свой фон категорий магазина.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/74-category-*.png",
+        "caption": "Разные категории магазина"
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "title": "Флаконы всех зелий.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/75-potions-*.png",
+        "caption": "Флаконы существующих зелий"
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "title": "2,5D-представление редких вещей с вращением.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/76-rare-item.png",
+        "caption": "Реальный редкий предмет"
+      },
+      {
+        "glob": "rewards/clips/76-rare-item/frame-*.png",
+        "caption": "Фазы визуального вращения"
+      }
+    ],
+    "note": "Анимация: 2.5D-представление действующего предмета; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 77,
+    "title": "Живая кузница с углями.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/77-forge.png",
+        "caption": "Кузница"
+      },
+      {
+        "glob": "rewards/clips/77-forge/frame-*.png",
+        "caption": "Кадры углей и света"
+      }
+    ],
+    "note": "Анимация: реальные фазы кузницы; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 78,
+    "title": "Рунические круги вставки и объединения камней.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/clips/78-gem-insert/frame-*.png",
+        "caption": "Действительная вставка"
+      },
+      {
+        "glob": "rewards/clips/78-gem-merge/frame-*.png",
+        "caption": "Действительное объединение"
+      }
+    ],
+    "note": "Анимация: реальные рецепты; изменение материалов только через игровые операции; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 79,
+    "title": "Последовательное появление наград.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/clips/79-reward-sequence/frame-*.png",
+        "caption": "Реальная выдача наград в правильном порядке"
+      }
+    ],
+    "note": "Анимация: действительная награда, последовательные фазы; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 80,
+    "title": "Анимация опыта после боя.",
+    "domain": "rewards",
+    "images": [
+      {
+        "glob": "rewards/clips/80-xp/frame-*.png",
+        "caption": "Фазы опыта после боя"
+      }
+    ],
+    "note": "Анимация: реальное изменение опыта при принятой награде; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 81,
+    "title": "Гербы гильдий на знаменах.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/81-banner.png",
+        "caption": "Герб и знамя настоящей гильдии"
+      }
+    ],
+    "note": "Социальные данные из локального синтетического серверного ответа; реальные пользовательские данные не использованы."
+  },
+  {
+    "id": 82,
+    "title": "Атмосферный зал гильдии.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/82-guild-hall.png",
+        "caption": "Атмосферный зал гильдии"
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "title": "Пьедестал трёх лидеров рейтинга.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/83-podium.png",
+        "caption": "Три места рейтинга, действующий интерфейс"
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "title": "Знаки золота, серебра, бронзы.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/84-medals.png",
+        "caption": "Золото, серебро, бронза"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "title": "Пропуск в стиле дороги печатей.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/85-pass.png",
+        "caption": "Дорога печатей пропуска и действительный прогресс"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "title": "Открытие печати награды пропуска.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/86-pass-claim-a.png",
+        "caption": "До/во время принятой награды"
+      },
+      {
+        "glob": "community/86-pass-claim-b.png",
+        "caption": "Награда получена"
+      },
+      {
+        "glob": "community/clips/86-pass-claim/frame-*.png",
+        "caption": "Нативная последовательность печати"
+      }
+    ],
+    "note": "Анимация: реальный путь получения награды пропуска, проверка receipt; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 87,
+    "title": "Свои фоны эндгейм-разделов.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/87-endgame.png",
+        "caption": "Фоны эндгейм-разделов"
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "title": "Живой PvP-портал.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/88-pvp-a.png",
+        "caption": "Фаза портала 1"
+      },
+      {
+        "glob": "community/88-pvp-b.png",
+        "caption": "Фаза портала 2"
+      },
+      {
+        "glob": "community/clips/88-pvp/frame-*.png",
+        "caption": "Нативная последовательность портала"
+      }
+    ],
+    "note": "Анимация: портал PvP в действующей карте/разделе, две нативные фазы; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 89,
+    "title": "Имеющийся арт гильдейского босса с атмосферной глубиной.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/89-guild-boss.png",
+        "caption": "Существующий арт босса и глубина окружения"
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "title": "Медали сезонных результатов.",
+    "domain": "community",
+    "images": [
+      {
+        "glob": "community/90-season-medals.png",
+        "caption": "Фактические медали сезонного результата"
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "title": "Смена выражений лица Лиры.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/91-mood-*.png",
+        "caption": "Фактические эмоции Лиры в диалоге"
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "title": "Дыхание и движение волос Лиры.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/92-breath-a.png",
+        "caption": "Фаза дыхания и волос 1"
+      },
+      {
+        "glob": "lira-polish/92-breath-b.png",
+        "caption": "Фаза дыхания и волос 2"
+      }
+    ],
+    "note": "Анимация: нативные кадры одной сцены, reduced-motion проверен отдельно; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 93,
+    "title": "Световые акценты эмоций.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/93-emotion-*.png",
+        "caption": "Разные реальные световые акценты эмоций"
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "title": "Диалог из тёмной магии.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/94-dark-dialogue.png",
+        "caption": "Открытый диалог из тёмной магии"
+      },
+      {
+        "glob": "lira-polish/clips/94-dark-dialogue/frame-*.png",
+        "caption": "Фазы открытия"
+      }
+    ],
+    "note": "Анимация: реальный диалог, тёмная магия при появлении; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 95,
+    "title": "Иллюстрации ключевых сюжетных сцен.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/95-scene-*.png",
+        "caption": "Иллюстрации фактических ключевых сцен"
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "title": "Оформление четырёх концовок.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/96-ending-*.png",
+        "caption": "Четыре настоящие концовки"
+      }
+    ],
+    "note": "Действительные ветки в изолированном герое, без записи ложного результата реальному аккаунту."
+  },
+  {
+    "id": 97,
+    "title": "Единый отклик нажатия важных кнопок.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/97-press-a.png",
+        "caption": "Покой/нажатие"
+      },
+      {
+        "glob": "lira-polish/97-press-b.png",
+        "caption": "Фаза отклика"
+      }
+    ],
+    "note": "Анимация: настоящий input на важную кнопку, без перехвата; проверка фактических кадров обязательна."
+  },
+  {
+    "id": 98,
+    "title": "Пустые списки, загрузки и предупреждения.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/98-empty*.png",
+        "caption": "Действительное пустое состояние"
+      },
+      {
+        "glob": "lira-polish/98-load*.png",
+        "caption": "Загрузка"
+      },
+      {
+        "glob": "lira-polish/98-account-pending.png",
+        "caption": "Ожидание синхронизации"
+      },
+      {
+        "glob": "lira-polish/98-warning*.png",
+        "caption": "Предупреждение"
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "title": "Адаптация света и эффектов под iPhone 16 Pro Max.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/440x956-no-preference-99-iphone.png",
+        "caption": "440x956 · обычная анимация"
+      },
+      {
+        "glob": "lira-polish/440x956-reduce-99-iphone.png",
+        "caption": "440x956 · без анимации"
+      },
+      {
+        "glob": "lira-polish/440x770-no-preference-99-iphone.png",
+        "caption": "440x770 · обычная анимация"
+      },
+      {
+        "glob": "lira-polish/440x770-reduce-99-iphone.png",
+        "caption": "440x770 · без анимации"
+      },
+      {
+        "glob": "lira-polish/375x812-no-preference-99-iphone.png",
+        "caption": "375x812 · обычная анимация"
+      },
+      {
+        "glob": "lira-polish/375x812-reduce-99-iphone.png",
+        "caption": "375x812 · без анимации"
+      }
+    ],
+    "note": "Шесть действительных экранов из трёх размеров в обычном и reduced-motion режимах."
+  },
+  {
+    "id": 100,
+    "title": "Единый художественный проход по всем экранам.",
+    "domain": "lira-polish",
+    "images": [
+      {
+        "glob": "lira-polish/100-account.png",
+        "caption": "Согласованный художественный стиль аккаунта"
+      },
+      {
+        "glob": "lira-polish/100-home.png",
+        "caption": "Согласованный художественный стиль главного экрана"
+      }
+    ],
+    "note": "Дополнительные реальные экраны в пунктах 51–99 этой же партии образуют общий визуальный проход."
+  }
+]
