@@ -732,9 +732,20 @@ async function councilJourney(type,name,url){
      return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el};
     });
     assert.ok(result.visible&&result.target&&result.cast,name+' starts '+id+' cast '+JSON.stringify(result));
-    await page.waitForTimeout(115);
-    await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+id+'.png')});
+    const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');
+    if(name==='WebKit'){
+     // Read the light layer directly without blocking the WebKit compositor.
+     const png=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
+      resolve(document.querySelector('#tbStrikeLight')?.toDataURL());
+     })));
+     assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
+     fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
+    }else{
+     await page.waitForTimeout(115);
+     await page.screenshot({path:shot});
+    }
     await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
+    await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
     const after=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
      return !img||window.oldRig===(img.__tbRig||img.__tbAssassinRig);
