@@ -238,3 +238,13 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-scr
   html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-class-emblem{grid-row:1!important}
   html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-class-btn{grid-column:3!important}
 }
+/* Portraits include their weapon and cloak margins; let them extend behind
+   the equipment columns so the body fills the scenic panel as in the reference. */
+@media(max-width:600px){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-art{
+  overflow:hidden!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-art>img{
+  width:138%!important;height:103%!important;bottom:2px!important;object-position:50% 100%!important;
+ }
+}
