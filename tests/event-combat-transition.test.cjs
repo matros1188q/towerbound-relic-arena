@@ -11,7 +11,7 @@ assert.match(begin,/document\.querySelector\("\.tb-map-event-overlay"\)\?\.remov
 assert.match(begin,/const startFallback=setTimeout\(dispatchStart,180\)/,'battle startup has a timer fallback if requestAnimationFrame is skipped');
 assert.match(begin,/if\(startDispatched\)return;startDispatched=true;clearTimeout\(startFallback\);start\(\)/,'RAF and fallback cannot dispatch the same battle twice');
 assert.match(begin,/finally\{expeditionBattleStarting=false;\}/,'battle startup lock is always released');
-assert.match(begin,/resetCardBattle\(current\);prepareEquipmentEnergyForBattle\(current\);drawCards\(chapterOpeningDraw\(current\)\);loadBattleEnemy\(\);rollBattleObjective\(current,plan,null\);screen="battle";applyRelicOpening\(current\);save\(\);render\(\)/,'event encounter initializes deck, enemy, objective and relic opener, then persists before render');
+assert.match(begin,/resetCardBattle\(current\);prepareEquipmentEnergyForBattle\(current\);drawCards\(chapterOpeningDraw\(current\)\);loadBattleEnemy\(\);rollBattleObjective\(current,plan,null\);screen="battle";applyRelicOpening\(current\);noteSelectedDeckDiscoveries\(current,plan.stage\);save\(\);render\(\)/,'event encounter initializes deck, enemy, objective and relic opener, then persists before render');
 assert.match(save,/uiBattleSnapshot=\{enemies:/,'active battle snapshot is persisted for reload recovery');
 assert.match(restore,/const card=snapshot\.cardState\|\|\{\},combat=snapshot\.combatState\|\|\{\}/,'reload recovery reads saved card and combat state');
 console.log('Event combat transition regression checks passed.');
