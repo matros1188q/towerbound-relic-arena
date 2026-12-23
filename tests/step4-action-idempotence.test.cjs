@@ -39,18 +39,15 @@ async function main(){
  clock=500;throwRender=true;assert.throws(()=>click({shopBuy:'heal_20',shopStore:'silver'}),/test rendering failed/);throwRender=false;clock=550;click({shopBuy:'heal_20',shopStore:'silver'});assert.equal(charged.length,4,'render failure retains duplicate protection');
  clock=1000;click({cosmeticBuy:'basic'});click({cosmeticBuy:'basic'});click({pvpBuy:'consumable'});click({pvpBuy:'consumable'});assert.equal(charged.length,6);
  assert(!/if\(t\.dataset\.(?:shopBuy|cosmeticBuy|cosmeticEquip)\)\{/.test(ui),'modern delegate must not mutate shop purchases');
- // A stale victory/reward event cannot award another card, but a new reward can.
- let heroReward={id:'hero',classId:'assassin',deck:[],pendingCardReward:[{id:'rare',name:'Rare'}]},current;
- const cardDefs={rare:{id:'rare',name:'Rare',rarity:'rare',classId:'assassin'},curse_wound:{id:'curse_wound',name:'Wound'}};
- const rctx=vm.createContext({window:{},document:{querySelector:()=>current},live:()=>heroReward,ensureCardDeck(){},CARD_DATABASE:cardDefs,createCardInstance:id=>({...cardDefs[id]}),unlockCardPermanently(){},unlockedCardIds:()=>[],gameRandom:()=>.1,save(){},render(){},notify(){},skipCardReward(){heroReward.pendingCardReward=null;current.remove()}});
- const rewardHelpers=between(ui,' function isCurrentCardRewardButton(button){',' function handleOverlayClick(event){');
- vm.runInContext(rewardHelpers+'this.reward=function(t,event){'+line(ui,'if(t.dataset.victoryContinue!==undefined)')+line(ui,'if(t.dataset.cardRewardRisk!==undefined)')+line(ui,'if(t.dataset.cardRewardPick!==undefined)')+line(ui,'if(t.dataset.cardRewardSkip!==undefined)')+'};',rctx);
- const dialog=()=>({isConnected:true,remove(){this.isConnected=false;if(current===this)current=null;}});
- const rewardButton=(d,dataset)=>({dataset,closest:()=>d});
- current=dialog();const risk=rewardButton(current,{cardRewardRisk:''});rctx.reward(risk,{});rctx.reward(risk,{});assert.equal(heroReward.deck.length,2);
- current=dialog();heroReward.pendingCardReward=[cardDefs.rare];rctx.reward(risk,{});assert.equal(heroReward.deck.length,2,'stale previous reward cannot consume new pending');
- const pick=rewardButton(current,{cardRewardPick:'0'});rctx.reward(pick,{});assert.equal(heroReward.deck.length,3);rctx.reward(pick,{});assert.equal(heroReward.deck.length,3);
- let continued=0;current=dialog();current._onContinue=()=>continued++;const v=rewardButton(current,{victoryContinue:''});rctx.reward(v,{preventDefault(){}});rctx.reward(v,{preventDefault(){}});assert.equal(continued,1);
+ // The reward handler now owns a persistent offer token and all three receipt modes.
+ // Execute the expanded production-handler fixture instead of extracting obsolete single-line handlers.
+ require('node:child_process').execFileSync(process.execPath,['--test',path.join(root,'tests/roadmap20-reward-choice-runtime.test.cjs')],{cwd:sources,env:{...process.env,TOWERBOUND_REPO:sources},stdio:'pipe'});
+ // A stale victory Continue remains independently guarded.
+ let current,continued=0;
+ const rctx=vm.createContext({document:{querySelector:()=>current}});
+ vm.runInContext('this.reward=function(t,event){'+line(ui,'if(t.dataset.victoryContinue!==undefined)')+'};',rctx);
+ current={isConnected:true,remove(){this.isConnected=false;if(current===this)current=null;},_onContinue:()=>continued++};
+ const v={dataset:{victoryContinue:''},closest:()=>current};rctx.reward(v,{preventDefault(){}});rctx.reward(v,{preventDefault(){}});assert.equal(continued,1);
  // Real endgame action functions on a small in-memory state, not the live game.
  let tower={floor:1,active:true,hp:100,battle:null},receipt,finishCalls=0,nowChest=0,chero={id:'hero',level:50,bag:[{type:'epic_chest'},{type:'epic_chest'}]},gems={diamonds:0};
  const ectx=vm.createContext({window:{TowerboundCloud:{session:{user:{id:'u'}}},TowerboundReworkUI:{startTowerFloor(info){receipt=info.attempt;return true}},TowerboundSocial:{refresh(){}}},document:{querySelector:()=>null},performance:{now:()=>nowChest},player:()=>chero,towerState:()=>tower,floorEnemy:()=>({name:'mob',kind:'normal'}),floorPower:()=>({maxHp:100,damage:5}),engine:{maxHp:()=>100,state:{account:gems}},save(){},notify(){},render(){},open(){},finishEncounter(won){finishCalls++;if(won)tower.floor++;},overlay:null});
