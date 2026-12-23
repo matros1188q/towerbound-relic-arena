@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
 const {chromium}=require('playwright');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.jpeg':'image/jpeg'};
 const original=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,preview:previewCardOutcome,hit:applyTargetDamage,save};boot();');assert.notEqual(fixture,original);
+const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,preview:previewCardOutcome,hit:applyTargetDamage,save,play:playCard,flush:flushPendingCardAction};boot();');assert.notEqual(fixture,original);
 (async()=>{
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(p==='/rpg-rework-ui.js')return res.writeHead(200,{'Content-Type':'application/javascript'}).end(fixture);fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
@@ -33,8 +33,12 @@ const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>
    const plate=boss.locator('[data-boss-armor-part="active"]');await plate.waitFor();assert.match(await plate.innerText(),/12\/12/);
    const preview=await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,h=window.bossPhaseVisualQA,c=qa.engine().state.characters[0],b=h.state(),enemy=b.enemies.find(e=>e.type==='boss');Object.assign(enemy,{weakness:null,resistance:null,vulnerable:0});c.currentEnergy=3;c.hand=[{...qa.cardDatabase().strike,instanceId:'qa-plate-strike',effects:{damage:100000,damageType:'physical'}}];qa.setTarget(enemy.index);h.render();const before=JSON.stringify(enemy),row=h.preview(c.hand[0],enemy).byTarget[enemy.index];return {row,unchanged:JSON.stringify(enemy)===before,kills:c.stats.kills,silver:c.silver,xp:c.xp}});
    assert.equal(preview.row.armorPartDamage,12);assert.ok(preview.unchanged);
-   await page.evaluate(()=>window.TowerboundBalanceQA.playCard(0));
-   const broken=boss.locator('[data-boss-armor-part="broken"]');await broken.waitFor();assert.match(await broken.innerText(),/разрушен/);
+   // QA.playCard invokes resolveCardPlay directly and does not render/save; test the
+   // production transaction instead, and inspect live state before waiting on the DOM.
+   const action=await page.evaluate(()=>{const h=window.bossPhaseVisualQA,c=window.TowerboundBalanceQA.engine().state.characters[0],before=h.state(),accepted=h.play(0);if(accepted)h.flush();const b=h.state(),e=b?.enemies.find(x=>x.type==='boss');return{accepted,actor:b?.actor?.type,busy:b?.busy,paused:b?.paused,animating:b?.isCardAnimating,target:b?.targetIndex,hp:e?.hp,shield:e?.shield,part:e?.armorPartHp,broken:e?.armorPartBroken,cards:b?.cardsPlayedThisTurn,energy:c.currentEnergy,hand:c.hand.map(x=>x.id),log:b?.combatLog?.slice(-5),dom:document.querySelector('.tb-boss-enemy .tb-boss-phase')?.innerText}});
+   assert.equal(action.accepted,true,JSON.stringify(action));assert.equal(action.broken,true,JSON.stringify(action));assert.equal(action.part,0,JSON.stringify(action));
+   console.log(JSON.stringify({stage,height,action}));
+   const broken=boss.locator('[data-boss-armor-part="broken"]');await broken.waitFor({timeout:5000});assert.match(await broken.innerText(),/разрушен/);
    const after=await page.evaluate(()=>{const h=window.bossPhaseVisualQA,c=window.TowerboundBalanceQA.engine().state.characters[0],enemy=h.state().enemies.find(e=>e.type==='boss');h.save();return {hp:enemy.hp,shield:enemy.shield,armor:enemy.armorPartHp,broken:enemy.armorPartBroken,kills:c.stats.kills,silver:c.silver,xp:c.xp}});
    assert.equal(after.broken,true);assert.equal(after.armor,0);assert.ok(after.hp>0);assert.equal(after.kills,preview.kills);assert.equal(after.silver,preview.silver);assert.equal(after.xp,preview.xp);
    await page.reload({waitUntil:'domcontentloaded'});await broken.waitFor({timeout:10000});
