@@ -30,6 +30,6 @@ assert.match(ui,/PERSISTED_BATTLE_FIELDS=\[[^\]]*"energyCapacity"/,'temporary en
 assert.match(ui,/if\(Number\(effects\.energy\)>0\)gainEnergy\(c,Number\(effects\.energy\)\)/,'card energy effects use the shared energy-gain path');
 assert.match(ui,/const lootHtml=loot\.slice\(0,8\)\.map\(item=>\{const details=.*itemDisplayName\(item\)/,'victory loot uses localized item names rather than internal IDs');
 assert.match(read('visual-review-fixes.css'),/bottom:env\(safe-area-inset-bottom,0px\)!important;height:clamp\(110px,33\.333vw,253px\)!important/,'the full bottom navigation stays within the safe area');
-assert.match(read('towerbound-chat.js'),/152px \+ env\(safe-area-inset-bottom\)/,'the chat shortcut stays clear of the bottom navigation');
-assert.match(read('lira-companion.js'),/152px \+ env\(safe-area-inset-bottom\)/,'Lira shortcut stays clear of the bottom navigation');
+assert.match(read('towerbound-chat.js'),/var\(--tb-home-orb-offset, 152px\) \+ env\(safe-area-inset-bottom, 0px\)/,'the chat shortcut floats over the map with responsive dock offset');
+assert.match(read('lira-companion.js'),/var\(--tb-home-orb-offset, 152px\) \+ env\(safe-area-inset-bottom, 0px\)/,'Lira shortcut uses the responsive dock offset');
 console.log('Towerbound combat reliability checks passed.');

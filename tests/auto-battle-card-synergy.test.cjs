@@ -35,3 +35,12 @@ assert.equal(hero.progress.currentStage,2,'a successful card-driven auto stage a
 assert.equal(hero.stats.kills>=1,true,'auto battle records defeated enemies');
 assert.ok(Array.isArray(hero.deck)&&hero.deck.length===10,'the deck and its cards persist after auto battle');
 console.log('Auto battle card simulation: deck draw, energy, attacks, status damage, class synergy and progression passed.');
+// Generated combat-only cards cannot become extra permanent deck entries.
+const genEngine=createEngine(balance,{random:()=>0.5,now:()=>Date.UTC(2026,10,26)});
+genEngine.createCharacter('Generator QA','assassin');const gen=genEngine.state.characters[0];
+gen.progress.highestEver=11;gen.progress.currentStage=1;gen.run.active=true;
+gen.deck=Array.from({length:10},(_,i)=>({id:i===0?'qa-generated':'qa-generator',instanceId:'gen-'+i,type:'attack',cost:0,effects:{damage:15},generateCards:i===0?[]:[{id:'qa-generated',count:1}]}));
+const permanent=gen.deck.map(c=>c.instanceId).sort();
+const genResult=genEngine.autoBattle(gen.id,{maxStages:1});
+assert.ok(genResult.cleared>=1);
+assert.deepEqual(gen.deck.map(c=>c.instanceId).sort(),permanent,'temporary combat cards are removed, the existing deck remains intact');
