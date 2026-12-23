@@ -801,6 +801,7 @@ function captureTemporaryCombat(c){
   const originalEngine=engine,session={originalEngine,selectedId,selectedStage,screen,profileTab,activeNavSection,statsOverlayOpen,activityScreen,postBattleSummary,routeChoice,kind,floor,finishing:false};
   try{
    const practice=window.TowerboundReworkCore.createEngine(balance,{state:JSON.parse(JSON.stringify(originalEngine.state)),random:nativeRandom});
+   window.TowerboundProgression?.decoratePracticeEngine?.(practice);
    trainingSession=session;engine=practice;document.body.classList.add("tb-training-active");
    const c=live(),wasActive=!!c.run?.active;
    // All deck preparation below happens on the copy, including archive and card upgrades.

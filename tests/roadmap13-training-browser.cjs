@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..'),mime={'.ht
    const entry=page.locator('[data-action=training-open]');
    await entry.scrollIntoViewIfNeeded();assert.ok(await entry.isVisible(),'actual deck training entry');
    // Fixture seed is saved exactly once, before entering practice; never write practice state.
-   const before=await page.evaluate(()=>{window.__trainingOriginalEngine=window.TowerboundRework;const state=JSON.stringify(window.TowerboundRework.state);localStorage.setItem('tb-rpg-v2',state);return state});
+   const before=await page.evaluate(()=>{window.__trainingOriginalEngine=window.TowerboundRework;const hero=window.TowerboundRework.state.characters[0];if(hero.progression)delete hero.progression.lastSeen;const state=JSON.stringify(window.TowerboundRework.state);localStorage.setItem('tb-rpg-v2',state);return state});
    const assertOriginal=async(label)=>{const got=await page.evaluate(()=>({state:JSON.stringify(window.TowerboundRework.state),saved:localStorage.getItem('tb-rpg-v2'),identity:window.TowerboundRework===window.__trainingOriginalEngine}));assert.deepEqual(JSON.parse(got.state),JSON.parse(before),label);assert.equal(got.saved,before,label+' disk save');assert.equal(got.identity,true,label+' global engine');};
    const open=async()=>{
     await entry.click();
@@ -45,6 +45,8 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..'),mime={'.ht
     await assertOriginal('practice started');
    };
    await open();
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await assertOriginal('practice visibility change does not accrue real offline progress');
    const snap=()=>page.evaluate(()=>window.TowerboundBalanceQA.snapshot());
    let b=await snap(),beforeQty=b.character.bag.filter(item=>item.type==='healing_potion').reduce((n,i)=>n+Number(i.quantity),0);
    const potion=page.locator('[data-battle-potion]:not(:disabled)').first();
@@ -63,12 +65,36 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..'),mime={'.ht
    assert.equal(await page.locator('.card-reward-overlay,.tb-relic-reward-overlay,.tb-victory-overlay,.tb-loot-overlay').count(),0,'no reward dialogs');
    // Reload while still training: browser pagehide must not serialize the detached arena or ghost.
    await open();
+   const reloadStarted=await page.evaluate(()=>Date.now());
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&!window.TowerboundReworkUI.isTraining());
-   const after=await page.evaluate(()=>({saved:localStorage.getItem('tb-rpg-v2'),state:window.TowerboundRework.state,battle:window.TowerboundBalanceQA.snapshot().battle}));
-   assert.equal(after.saved,before,'actual reload retained original save bytes');
+   // progression-24.js init(engine) normally timestamps the real active hero and writes
+   // tb-rpg-v2 during every reload. The fixture omitted only lastSeen, so no offline
+   // silver should accrue. Wait for that exact, documented boot write.
+   await page.waitForFunction(start=>{
+    const real=window.TowerboundRework?.state,hero=real?.characters?.find(c=>c.id===real.activeCharacterId);
+    const persisted=JSON.parse(localStorage.getItem('tb-rpg-v2')||'null'),savedHero=persisted?.characters?.find(c=>c.id===real?.activeCharacterId);
+    return Number(hero?.progression?.lastSeen)>=start&&Number(savedHero?.progression?.lastSeen)>=start;
+   },reloadStarted);
+   const after=await page.evaluate(()=>({saved:localStorage.getItem('tb-rpg-v2'),state:window.TowerboundRework.state,battle:window.TowerboundBalanceQA.snapshot().battle,now:Date.now()}));
    assert.equal(after.battle,null,'practice cannot resume after reload');
-   const savedHero=JSON.parse(before).characters[0],current=after.state.characters.find(hero=>hero.id===savedHero.id);
+   const expected=JSON.parse(before),savedHero=expected.characters.find(hero=>hero.id===expected.activeCharacterId);
+   assert.ok(savedHero);assert.equal(savedHero.progression?.lastSeen,undefined,'fixture has no offline timestamp or earned elapsed seconds');
+   function assertOnlyNormalBootTimestamp(actual,label){
+    const normalized=JSON.parse(JSON.stringify(actual));
+    assert.equal(normalized.activeCharacterId,expected.activeCharacterId,label+' active hero identity');
+    const hero=normalized.characters.find(h=>h.id===savedHero.id);assert.ok(hero,label+' hero exists');
+    const lastSeen=hero.progression?.lastSeen;
+    assert.ok(Number.isInteger(lastSeen)&&lastSeen>=reloadStarted&&lastSeen<=after.now,label+' real progression boot timestamp');
+    delete hero.progression.lastSeen;
+    // The normal prog(c) initializer can add {lastSeen} to a previously absent
+    // progression object. Remove only that now-empty container, never other keys.
+    if(!Object.prototype.hasOwnProperty.call(savedHero,'progression')&&Object.keys(hero.progression).length===0)delete hero.progression;
+    assert.deepEqual(normalized,expected,label+' full state differs only in the documented lastSeen boot timestamp');
+   }
+   assertOnlyNormalBootTimestamp(JSON.parse(after.saved),'reloaded disk save');
+   assertOnlyNormalBootTimestamp(after.state,'reloaded original engine');
+   const current=after.state.characters.find(hero=>hero.id===savedHero.id);
    assert.ok(current);for(const field of ['silver','xp','gear','bag','deck','hand','discard','exhaustPile','progress'])assert.deepEqual(current[field],savedHero[field],'reloaded original '+field);
    assert.deepEqual(current.run,savedHero.run,'reloaded original run');
    assert.equal(after.state.account.diamonds,42);assert.equal(errors.length,0,errors.join('; '));

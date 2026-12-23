@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node tests/roadmap13-training-runtime.test.cjs
+          node tests/roadmap13-practice-modifiers.test.cjs
           node tests/battle-page-lifecycle.test.cjs
           node tests/boss-phase-personality-runtime.test.cjs
           node tests/combat-deep-regression.test.cjs
