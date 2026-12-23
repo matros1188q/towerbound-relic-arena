@@ -288,6 +288,76 @@
    return values.filter((modifier,index)=>values.findIndex(other=>other.id===modifier.id)===index);
   };
   const weekKey=()=>{const d=new Date(now());d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
+  // Roadmap 47: distinct account-wide artisan journal. Only actual paid crafts and
+  // actual material grants below can write progress; existing public weekly counters cannot.
+  const ARTISAN_CONTRACTS=Object.freeze([
+   {id:"craft",name:"Камень мастера",target:3,description:"Создай 3 камня усиления I уровня из ядер монстров.",metricLabel:"Создано камней",seal:"Печать ремесленника"},
+   {id:"gather",name:"Поставка ядер",target:50,description:"Получи 50 ядер монстров за первую ручную победу над боссом этажа.",metricLabel:"Получено ядер",seal:"Печать добытчика"}
+  ]);
+  const ARTISAN_HISTORY_CAP=104;
+  function validArtisanWeek(value){
+   if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+   const d=new Date(value+"T00:00:00Z");
+   return Number.isFinite(d.getTime())&&d.getUTCDay()===1&&d.toISOString().slice(0,10)===value;
+  }
+  function emptyArtisanLedger(week,history=[]){return {version:1,week,craftIds:[],dropReceipts:[],claims:[],history};}
+  function artisanLedger(){
+   const data=state.account.artisanContracts;
+   if(data==null)return null;
+   if(!data||data.version!==1||!validArtisanWeek(data.week)||!Array.isArray(data.craftIds)||data.craftIds.length>3||!Array.isArray(data.dropReceipts)||data.dropReceipts.length>50||!Array.isArray(data.claims)||data.claims.length>2||!Array.isArray(data.history)||data.history.length>ARTISAN_HISTORY_CAP)return false;
+   if(data.craftIds.some(id=>typeof id!=="string"||!id||id.length>160)||new Set(data.craftIds).size!==data.craftIds.length)return false;
+   const drops=new Set();let gathered=0;
+   for(const row of data.dropReceipts){
+    if(!row||typeof row.heroId!=="string"||!row.heroId||row.heroId.length>160||!Number.isInteger(row.stage)||row.stage<1||row.stage>Number(balance.map.total_stages)||row.stage%Math.max(1,Number(balance.map.boss_every)||10)!==0||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>50)return false;
+    const key=JSON.stringify([row.heroId,row.stage]);if(drops.has(key)||gathered>=50)return false;drops.add(key);gathered+=row.quantity;
+   }
+   const receipts=new Set();
+   for(const [entries,current] of [[data.claims,true],[data.history,false]])for(const row of entries){
+    if(!row||!validArtisanWeek(row.week)||!ARTISAN_CONTRACTS.some(x=>x.id===row.contractId)||row.id!==row.week+":"+row.contractId||receipts.has(row.id)||current&&row.week!==data.week||!current&&row.week>=data.week)return false;
+    if(current&&(row.contractId==="craft"?data.craftIds.length<3:gathered<50))return false;
+    receipts.add(row.id);
+   }
+   return data;
+  }
+  function artisanContext(){
+   let current=null;try{current=weekKey();}catch(_){}
+   const stored=artisanLedger();if(stored===false||!validArtisanWeek(current))return {valid:false,clockBlocked:true,ledger:emptyArtisanLedger(current||"")};
+   if(!stored)return {valid:true,clockBlocked:false,ledger:emptyArtisanLedger(current)};
+   if(current<stored.week)return {valid:true,clockBlocked:true,ledger:stored};
+   if(current===stored.week)return {valid:true,clockBlocked:false,ledger:stored};
+   const earliest=new Date(Date.parse(current+"T00:00:00Z")-52*7*86400000).toISOString().slice(0,10);
+   const history=[...stored.history,...stored.claims].filter(row=>row.week>=earliest).sort((a,b)=>a.id.localeCompare(b.id)).slice(-ARTISAN_HISTORY_CAP);
+   return {valid:true,clockBlocked:false,ledger:emptyArtisanLedger(current,history)};
+  }
+  function artisanProgress(ledger,id){return id==="craft"?ledger.craftIds.length:Math.min(50,ledger.dropReceipts.reduce((n,row)=>n+row.quantity,0));}
+  function getArtisanContracts(cid){
+   const c=getChar(cid),ctx=artisanContext(),ledger=ctx.ledger,contracts=ARTISAN_CONTRACTS.map(def=>{
+    const progress=artisanProgress(ledger,def.id),claimed=ledger.claims.some(row=>row.contractId===def.id),complete=progress>=def.target;
+    return {...def,progress,complete,claimed,canClaim:ctx.valid&&!ctx.clockBlocked&&!c.run.stage&&complete&&!claimed};
+   });
+   return {valid:ctx.valid,clockBlocked:ctx.clockBlocked,week:ledger.week,contracts,seals:clone([...ledger.history,...ledger.claims])};
+  }
+  function claimArtisanContract(cid,contractId,expectedWeek){
+   const c=getChar(cid),ctx=artisanContext(),ledger=ctx.ledger,def=ARTISAN_CONTRACTS.find(q=>q.id===contractId);
+   if(!def||!ctx.valid||ctx.clockBlocked||expectedWeek!==undefined&&expectedWeek!==ledger.week||c.run.stage||artisanProgress(ledger,contractId)<def.target||ledger.claims.some(row=>row.contractId===contractId))throw new Error("Печать контракта пока недоступна");
+   // Journal seal only. No silver, power, XP, sellable item, unlock or currency.
+   const receipt={id:ledger.week+":"+def.id,week:ledger.week,contractId:def.id};
+   state.account.artisanContracts={...ledger,claims:[...ledger.claims,receipt]};return {...receipt,seal:def.seal};
+  }
+  function recordArtisanCraft(character,stone,cost,remaining){
+   if(options.recordArtisanContracts===false||character.run?.stage?.temporaryEncounterType||remaining!==0||!Number.isInteger(cost)||cost<1||stone?.level!==1||typeof stone.id!=="string"||!stone.id||stone.id.length>160||!character.bag.includes(stone))return;
+   const canonical=(balance.equipment.stone_types||[]).find(type=>type.id===stone.stoneType?.id&&type.class_id===character.classId&&type.branch_id===character.branch);
+   if(!canonical||Object.keys(canonical).length!==Object.keys(stone.stoneType).length||Object.keys(canonical).some(key=>JSON.stringify(canonical[key])!==JSON.stringify(stone.stoneType[key])))return;
+   const ctx=artisanContext(),ledger=ctx.ledger;if(!ctx.valid||ctx.clockBlocked||ledger.craftIds.length>=3||ledger.craftIds.includes(stone.id))return;
+   state.account.artisanContracts={...ledger,craftIds:[...ledger.craftIds,stone.id]};
+  }
+  function recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials){
+   if(options.recordArtisanContracts===false||!firstClear||enemy?.type!=="boss"||stageData.temporaryEncounterType||stageData.autoReplay||character.run.dailyChallengeActive||stageData.expedition&&!stageData.expeditionFinal||stageData.expeditionRoute==="swift"||!Number.isInteger(stage)||stage<1||stage>Number(balance.map.total_stages)||stage%Math.max(1,Number(balance.map.boss_every)||10)!==0)return;
+   const quantity=Math.min(50,materials.filter(item=>item?.type==="craft_material"&&Number.isInteger(item.quantity)&&item.quantity>0).reduce((sum,item)=>sum+item.quantity,0));
+   if(quantity<1||typeof character.id!=="string"||!character.id||character.id.length>160)return;
+   const ctx=artisanContext(),ledger=ctx.ledger;if(!ctx.valid||ctx.clockBlocked||artisanProgress(ledger,"gather")>=50||ledger.dropReceipts.some(row=>row.heroId===character.id&&row.stage===stage))return;
+   state.account.artisanContracts={...ledger,dropReceipts:[...ledger.dropReceipts,{heroId:character.id,stage,quantity}]};
+  }
   function weeklyState(c){const key=weekKey();if(!state.account.weekly||state.account.weekly.week!==key)state.account.weekly={week:key,progress:{},claimed:[]};return state.account.weekly;}
   function recordWeeklyProgress(c,metric,n){const w=weeklyState(c);w.progress[metric]=(w.progress[metric]||0)+Math.max(0,Number(n)||0);return w.progress[metric];}function recordWeeklyRun(c){if(c.run.weeklyCompletionCounted)return false;recordWeeklyProgress(c,"runs_completed",1);c.run.weeklyCompletionCounted=true;return true;}
   function weeklySnapshot(cid){const c=getChar(cid),w=weeklyState(c);return(balance.weekly_quests?.quests||[]).map(q=>({...clone(q),week:w.week,progress:w.progress[q.metric]||0,complete:(w.progress[q.metric]||0)>=q.target,claimed:w.claimed.includes(q.id)}));}
@@ -1526,6 +1596,7 @@
    recordWeeklyProgress(character,"kills",1);
    character.resource=Math.min(character.resourceMax,character.resource+(resourceConfig.regeneration?.kill||5));
    stageData.killedIndices.push(targetIndex);
+   recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
    const nextTarget=stageData.mobs.findIndex((item,index)=>!stageData.killedIndices.includes(index));
    stageData.enemyIndex=done?stageData.mobs.length:nextTarget;
@@ -1938,7 +2009,7 @@
    if(stacks.reduce((sum,item)=>sum+item.quantity,0)<cost)throw new Error("Недостаточно материалов для создания предмета");
    for(const stack of stacks){if(!remaining)break;const used=Math.min(remaining,stack.quantity);stack.quantity-=used;remaining-=used;}
    character.bag=character.bag.filter(item=>item.type!=="craft_material"||item.quantity>0);
-   const stone={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:1};character.bag.push(stone);character.stats.materials_crafted=(character.stats.materials_crafted||0)+1;return clone(stone);
+   const stone={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:1};character.bag.push(stone);character.stats.materials_crafted=(character.stats.materials_crafted||0)+1;recordArtisanCraft(character,stone,cost,remaining);return clone(stone);
   }
   function addSocket(characterId,itemId){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
@@ -2096,7 +2167,7 @@
   // character, use the daily RNG, write storage or invoke live save/reward hooks.
   function previewEquipmentOperation(characterId,request={}){
    const time=now(),source=clone(state),make=(draw)=>{
-    const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time,recordRefinementHistory:false});
+    const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time,recordRefinementHistory:false,recordArtisanContracts:false});
     if(request.kind==="reforge"){const original=source.characters.find(c=>c.id===characterId),copy=detached.state.characters.find(c=>c.id===characterId);if(original&&copy){copy.bag=clone(original.bag||[]);copy.gear=clone(original.gear||[]);}}
     if(loadoutCardRules)detached.configureLoadoutCardRules(loadoutCardRules.catalog,loadoutCardRules.starterDecks);
     if(typeof window!=="undefined")window.TowerboundProgression?.decoratePracticeEngine?.(detached);
@@ -2668,7 +2739,7 @@
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
-   setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
+   setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
  return{createEngine};
 });
