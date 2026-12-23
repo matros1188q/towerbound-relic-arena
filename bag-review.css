@@ -1,0 +1,31 @@
+/* Inventory review fixes: quieter filter pills, sort control that reads as a button. */
+html body #tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters button{
+  background:linear-gradient(180deg,#221d17,#100e0b) !important;
+  border:1px solid #5a4a33 !important;
+  color:#bfae88 !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-bag-filter-group .tb-bag-filters button.active{
+  background:linear-gradient(180deg,#4a3a24,#2a2016) !important;
+  border-color:#a88a52 !important;
+  color:#f0dcaa !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-bag-sort,
+html body #tbRpg .tb-bag-sort{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100% !important;
+  min-height:40px !important;
+  padding:9px 12px !important;
+  border:1px solid #8a7140 !important;
+  border-radius:8px !important;
+  background:linear-gradient(180deg,#2a2118,#14100c) !important;
+  color:#ead39d !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+  letter-spacing:.06em !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-bag-sort::after{content:"⇅";color:#c9a45c;font-size:13px;margin-left:8px}

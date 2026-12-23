@@ -1,0 +1,182 @@
+/* Main (home) screen v2: ornate frames cut from the "Главный" art sheets.
+   Visual only: markup, ids and data-actions are unchanged. */
+
+/* Floor card and pre-start panel: the dark gold frame. */
+html body #tbRpg .tb-v2 .tb-home-floor-card,
+html body #tbRpg .tb-v2 .tb-home-prestart{
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Wallet chips and quick action buttons: small gold plates. */
+html body #tbRpg .tb-v2 .tb-home-currency{
+  background:url("./assets/ui/main-menu/v2/plate-small.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tbRpg .tb-v2 .tb-home-more-buttons button{
+  background:url("./assets/ui/main-menu/v2/plate-ornate.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Reset floor: brown plate. */
+html body #tbRpg .tb-v2 .tb-home-prestart .tb-home-reset-button{
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Difficulty select: chevron plate. */
+html body #tbRpg .tb-v2 .tb-home-difficulty select,
+html body #tbRpg .tb-v2 .tb-home-difficulty button{
+  background:url("./assets/ui/main-menu/v2/plate-chevron.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+}
+
+/* Settings: round medallion behind the gear. */
+html body #tbRpg .tb-v2 .tb-home-settings{
+  background:url("./assets/ui/main-menu/v2/medal-cross.png") center/100% 100% no-repeat !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Bottom navigation: framed tiles with their own icons. */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]>span{
+  background-image:none !important;
+}
+
+/* Icons are part of the framed tiles now; labels stay as text. */
+html body #tbGlobalBottomNav button[data-nav-tab]>span{display:none !important}
+
+/* Wordmark cut from the reference screen. */
+html body #tbRpg .tb-v2 .tb-home-brand{
+  background:url("./assets/ui/main-menu/v2/wordmark-towerbound.png") center/contain no-repeat !important;
+  width:min(100%,340px) !important;
+  aspect-ratio:530/140 !important;
+  margin:0 auto !important;
+  font-size:0 !important;
+  color:transparent !important;
+}
+html body #tbRpg .tb-v2 .tb-home-brand>*,html body #tbRpg .tb-v2 .tb-home-brand::before,html body #tbRpg .tb-v2 .tb-home-brand::after{display:none !important;content:none !important}
+
+/* Stat strip: ornate medallion icons on the left of each value. */
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div{display:flex !important;align-items:center !important;gap:8px !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div>svg{display:none !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div::before{
+  content:"" !important;flex:0 0 32px !important;width:32px !important;height:32px !important;
+  background:url("./assets/ui/main-menu/v2/medal-sword.png") center/contain no-repeat !important;
+}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div:nth-child(2)::before{background-image:url("./assets/ui/main-menu/v2/medal-heart.png") !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div:nth-child(3)::before{background-image:url("./assets/ui/main-menu/v2/shield-ornate-dark.png") !important}
+
+/* Start button: gold capsule with glow, like the reference. */
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button{
+  width:min(90%,360px) !important;
+  min-height:80px !important;
+  margin:0 auto !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;gap:12px !important;
+  padding:0 22px !important;
+  border:2px solid #ffd77a !important;
+  border-image:none !important;
+  border-radius:999px !important;
+  background:linear-gradient(180deg,#ffd877 0%,#f2a536 50%,#c9761a 100%) !important;
+  box-shadow:0 0 24px rgba(255,190,80,.7),inset 0 2px 0 rgba(255,250,220,.6),inset 0 -3px 0 rgba(120,50,0,.35) !important;
+}
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button b{color:#fff6d8 !important;text-shadow:0 2px 0 #6b3a0a,0 0 8px rgba(120,60,0,.7) !important;font-size:26px !important;letter-spacing:.5px}
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button small{color:#fff0c4 !important;text-shadow:0 1px 0 #5a2d05 !important}
+html body #tbRpg .tb-v2 .tb-home-start-cross{color:#fff3c8 !important;filter:drop-shadow(0 0 4px #7a3d00)}
+
+/* Reset floor: dark plate with a thin gold border, icon and text inline. */
+html body #tbRpg .tb-v2 .tb-home-prestart .tb-home-reset-button{
+  background:linear-gradient(180deg,#1b1510,#0c0a08) !important;
+  border:1px solid #b8914a !important;
+  border-radius:6px !important;
+  box-shadow:inset 0 0 0 3px #0c0a08,inset 0 0 0 4px rgba(201,162,75,.35) !important;
+  min-height:84px !important;
+}
+
+/* Quick actions: gold-edged pills with icon on the left. */
+html body #tbRpg .tb-v2 section.tb-home-quick-actions button{
+  background:linear-gradient(180deg,#17120d,#0a0806) !important;
+  border:1px solid #b8914a !important;
+  border-radius:999px !important;
+  box-shadow:0 0 10px rgba(201,162,75,.25) !important;
+  color:#f1e2b8 !important;
+  display:inline-flex !important;align-items:center !important;gap:6px !important;
+  padding:8px 14px !important;
+}
+
+/* Hide the old text inside the brand; only the wordmark image shows. */
+html body #tbRpg .tb-v2 .tb-home-brand *{visibility:hidden !important;color:transparent !important;text-shadow:none !important;font-size:0 !important;width:0 !important;height:0 !important;overflow:hidden !important}
+
+/* Start button text on one line. */
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button b{font-size:22px !important;white-space:nowrap !important}
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button small{font-size:11px !important;white-space:nowrap !important}
+
+/* Stat icons: small medallions, tighter strip. */
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row{gap:4px !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div{gap:4px !important;min-width:0 !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div::before{flex-basis:22px !important;width:22px !important;height:22px !important;min-width:22px !important}
+html body #tbRpg .tb-v2 .tb-home-hero-stats .tb-home-stat-row>div::before{
+  flex:0 0 26px !important;width:26px !important;height:26px !important;min-width:26px !important;
+  box-sizing:border-box !important;padding:0 !important;margin:0 !important;border:0 !important;
+  background-size:contain !important;
+}
+
+/* Quick action pills: drop the old double outline. */
+html body #tbRpg .tb-v2 section.tb-home-quick-actions button::before,
+html body #tbRpg .tb-v2 section.tb-home-quick-actions button::after{content:none !important;display:none !important}
+html body #tbRpg .tb-v2 section.tb-home-quick-actions button{outline:none !important;border-image:none !important}
+
+/* "Начать забег" button cut from the reference screen (text and swords are part of the art). */
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button.tb-home-start-button--new{
+  width:94% !important;
+  min-height:0 !important;
+  height:auto !important;
+  aspect-ratio:686/192 !important;
+  padding:0 !important;
+  margin:0 auto !important;
+  border:0 !important;
+  border-image:none !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/start-capsule-reference.png") center/100% 100% no-repeat !important;
+  box-shadow:none !important;
+  filter:drop-shadow(0 0 12px rgba(255,170,60,.45));
+}
+html body #tbRpg .tb-v2 .tb-home-scene .tb-home-start-button.tb-home-start-button--new>*{
+  visibility:hidden !important;
+  font-size:0 !important;
+}
+
+/* Nav labels sit under the framed icon, not on its bottom border. */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-end !important;
+  align-items:center !important;
+  padding:0 0 3px !important;
+  background-size:100% 74% !important;
+  background-position:center top !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]{font-size:9px !important;line-height:1.1 !important}
+
+/* Bottom nav: reference tiles with their own baked labels (6 tabs). */
+html body #tbGlobalBottomNav button[data-nav-tab]{
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  padding:0 !important;
+}
+html body #tbGlobalBottomNav button[data-nav-tab]>small{visibility:hidden !important;font-size:0 !important}
+html body #tbGlobalBottomNav button[data-nav-tab="map"]{background-image:url("./assets/ui/reference-v3/nav-map.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="profile"]{background-image:url("./assets/ui/reference-v3/nav-hero.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="progress"]{background-image:url("./assets/ui/reference-v3/nav-progress.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="community"]{background-image:url("./assets/ui/reference-v3/nav-community.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="shop"]{background-image:url("./assets/ui/reference-v3/nav-shop.png") !important}
+html body #tbGlobalBottomNav button[data-nav-tab="account"]{background-image:url("./assets/ui/reference-v3/nav-settings.png") !important}

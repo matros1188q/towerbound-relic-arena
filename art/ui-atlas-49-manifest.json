@@ -1,0 +1,54 @@
+{
+  "source": "Firefly UI atlas (asset index 49)",
+  "note": "Only steel single frame is isolated and visually inspected as a standalone sprite. Other crops are transparent references and must not be integrated as single UI elements without further segmentation.",
+  "assets": [
+    {
+      "name": "ui-frame-steel-single",
+      "path": "art/assets/ui-frame-steel-single.png",
+      "sha": "b2e2690af18b0b46d7ee50279464b0059cc311a1",
+      "status": "ready-single-frame"
+    },
+    {
+      "name": "ui-frame-steel-double-mixed",
+      "path": "art/assets/ui-frame-steel-double-mixed.png",
+      "sha": "5fe631f88921adcedab00f1b686eddfe5ead301a",
+      "status": "needs-segmentation"
+    },
+    {
+      "name": "ui-frame-bronze-and-ornate-mixed",
+      "path": "art/assets/ui-frame-bronze-and-ornate-mixed.png",
+      "sha": "fbca2128ee10b32d6f0c1aec0281dc20a66ae89d",
+      "status": "needs-segmentation"
+    },
+    {
+      "name": "ui-frame-ornate-partial",
+      "path": "art/assets/ui-frame-ornate-partial.png",
+      "sha": "ed4adf3b23917ad3261564a470e95e01731fb77d",
+      "status": "partial-crop-reference"
+    },
+    {
+      "name": "ui-medallion-partial",
+      "path": "art/assets/ui-medallion-partial.png",
+      "sha": "0d6f2bbdf0f734a95582ae49475edf4ac7c9a3a2",
+      "status": "partial-crop-reference"
+    },
+    {
+      "name": "ui-ornament-pair",
+      "path": "art/assets/ui-ornament-pair.png",
+      "sha": "fe06c079332058aadbca8c3d4efe35ee022b1f8e",
+      "status": "two-elements-grouped"
+    },
+    {
+      "name": "ui-medallion-and-bar-mixed",
+      "path": "art/assets/ui-medallion-and-bar-mixed.png",
+      "sha": "305f410469bef18061133a2d2e1a92b8f7b128b9",
+      "status": "mixed-elements-reference"
+    },
+    {
+      "name": "ui-octagon-and-line-mixed",
+      "path": "art/assets/ui-octagon-and-line-mixed.png",
+      "sha": "563fa26e6dbfc06bdfb27340c409a9a2c2eb8952",
+      "status": "mixed-elements-reference"
+    }
+  ]
+}

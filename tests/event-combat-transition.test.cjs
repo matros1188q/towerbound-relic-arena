@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ui=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8');
+const begin=ui.slice(ui.indexOf('function beginExpeditionBattle(plan)'),ui.indexOf('function showExpeditionMap()'));
+const event=ui.slice(ui.indexOf('function resolveExpeditionNodeAction(action)'),ui.indexOf('function selectExpeditionNode(id)'));
+const save=ui.slice(ui.indexOf('function save()'),ui.indexOf('function notify('));
+const restore=ui.slice(ui.indexOf('function restoreSavedBattle(character)'),ui.indexOf('function ',ui.indexOf('function restoreSavedBattle(character)')+12));
+assert.match(event,/action==="destroy-portal"&&node\.eventKind==="destroy_portal"[\s\S]*?setExpeditionEncounter\(c\.id,"elite",false,false\)[\s\S]*?beginExpeditionBattle\(plan\)/,'destroy-portal event enters the shared expedition battle startup path');
+assert.match(begin,/document\.querySelector\("\.tb-map-event-overlay"\)\?\.remove\(\)[\s\S]*?requestAnimationFrame\(\(\)=>requestAnimationFrame\(dispatchStart\)\)/,'event overlay is dismissed and gets a paint frame before battle DOM replacement');
+assert.match(begin,/const startFallback=setTimeout\(dispatchStart,180\)/,'battle startup has a timer fallback if requestAnimationFrame is skipped');
+assert.match(begin,/if\(startDispatched\)return;startDispatched=true;clearTimeout\(startFallback\);start\(\)/,'RAF and fallback cannot dispatch the same battle twice');
+assert.match(begin,/finally\{expeditionBattleStarting=false;\}/,'battle startup lock is always released');
+assert.match(begin,/resetCardBattle\(current\);prepareEquipmentEnergyForBattle\(current\);drawCards\(5\);loadBattleEnemy\(\);rollBattleObjective\(current,plan,null\);screen="battle";save\(\);render\(\)/,'event encounter initializes deck, enemy and objective, then persists before render');
+assert.match(save,/uiBattleSnapshot=\{enemies:/,'active battle snapshot is persisted for reload recovery');
+assert.match(restore,/const card=snapshot\.cardState\|\|\{\},combat=snapshot\.combatState\|\|\{\}/,'reload recovery reads saved card and combat state');
+console.log('Event combat transition regression checks passed.');

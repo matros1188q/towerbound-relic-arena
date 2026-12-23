@@ -1,0 +1,33 @@
+artifacts/
+card-combat-chromium-*.png
+dist/
+node_modules/
+
+# Dev-only folders stay in Git, not in the preview, which counts what the game loads.
+/configs/skills/
+/tests/
+/docs/
+/tools/
+/scripts/
+/schemas/
+/supabase/
+/art-overhaul/
+/archive/
+/annotations/
+/design-reference/
+/art-inbox/
+/art/
+
+# Unreferenced artwork sources and design-review files stay in Git, not the preview.
+/*.png
+/*.md
+/package.json
+/package-lock.json
+
+# JPEG character references are catalogued in the manifests; the game loads the PNG cutouts.
+/assets/characters/enemies/*.jpeg
+/assets/characters/bosses/*.jpeg
+/assets/characters/heroes/*.jpeg
+
+# The arena loads one dungeon backdrop (D01); the extra backdrop set stays on disk, not in the preview.
+/assets/backgrounds/dungeons/dungeon-set/

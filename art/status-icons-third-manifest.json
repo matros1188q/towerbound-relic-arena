@@ -1,0 +1,15 @@
+{
+  "source": "status-icons-sheet",
+  "assets": [
+    {
+      "name": "status-nature",
+      "sha": "a28b7a209ef13f7bcf378d1edff0a2fabc94afd0",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "status-defense",
+      "sha": "203471f6f535f8bd5576f7712b92b4fdfbed93ee",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

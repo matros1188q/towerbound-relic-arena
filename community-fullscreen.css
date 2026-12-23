@@ -1,0 +1,12 @@
+/* Community screens: full game art background, red title banner, no footer strip (reference layout) */
+html body #socPanel .soc-window{background:linear-gradient(rgba(6,5,9,.62),rgba(6,5,9,.86)),url("./assets/ui/main-menu/tower-assassin-home-firefly-wide.jpg") center/cover no-repeat!important}
+#socPanel .soc-window>header{position:relative;display:flex;justify-content:center;align-items:center;padding:14px 48px!important;background:transparent!important;border-bottom:0!important}
+#socPanel .soc-window>header>div{text-align:center;width:100%}
+#socPanel .soc-window>header small{display:none!important}
+#socPanel .soc-window>header h2{display:inline-block;margin:0;padding:9px 30px;min-width:190px;font-size:22px;line-height:1.2;color:#f3e2b0;text-align:center;background:linear-gradient(180deg,#8d1a1f,#4b0b10);border:2px solid #c9a24b;border-radius:6px;box-shadow:0 0 16px #b3262c77,inset 0 1px 0 #ffffff33}
+html body #socPanel[data-tab="home"] .soc-window>header h2{background:url("./assets/ui/reference-v3/comm-title.png") center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0;width:300px;min-width:300px;height:76px;min-height:76px;padding:0}
+#socPanel .soc-window>header .soc-close{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+#socPanel .soc-window>footer{display:none!important}
+#socPanel .soc-window>main{background:transparent!important}
+html body #socPanel .tbf-tabs button.is-active,#socPanel .soc-rating-tabs button.is-active{background:linear-gradient(180deg,#8d1a1f,#4b0b10)!important;border-color:#c9a24b!important;color:#f3e2b0!important}
+html body #socPanel .soc-endgame-hero{background:linear-gradient(rgba(10,5,10,.55),rgba(10,5,10,.92)),url("./assets/ui/sections/community/endgame-infinity.webp") center top/cover no-repeat!important}

@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "source": "Adobe Firefly generations",
+  "count": 52,
+  "policy": "Original reference images preserved unchanged as JPEG renditions. Sheets and multi-character compositions are references only; they are not individual game-ready sprites.",
+  "assets": [
+    {
+      "id": "tb-art-001",
+      "path": "art/source/intro-gate-frame.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "5c5de27468fa15b1d1baf7aee69cd1909103b8ac",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-002",
+      "path": "art/source/intro-armored-knight.jpg",
+      "format": "jpg",
+      "category": "character",
+      "sha": "304384a0c6720464651d861bc1ff7c5e0ea74fc6",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-003",
+      "path": "art/source/arena-crypt.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "c69fe7fb366170931c4ce1d0bca48d1019f9676f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-004",
+      "path": "art/source/assassin-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "5058a5c8929421d2905af7f5916b48b23fb21bb1",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-005",
+      "path": "art/source/bishop-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "ac7816451413633ac13155d64c6a705ba302a90f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-006",
+      "path": "art/source/dragonkin-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "8223ab7ec768c44bf57c4ef452bf580da150941a",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-007",
+      "path": "art/source/destroyer-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "985429206c4c7ca4d57d8b73b841028a3c068fbf",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-008",
+      "path": "art/source/elemental-lord-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "cf9031ba31497343152c0a34a1adc4f7fc36e02f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-009",
+      "path": "art/source/duelist-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "18511395efbf77e77084af648b7d2538ffc66338",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-010",
+      "path": "art/source/shaman-keyart.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "82b6fc7bc32f185ab6eeec3366e880ec1004e4ee",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-011",
+      "path": "art/source/tower-panorama-wide.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "2827e16588c1f0b3ae5203fb28fe7e7ed8b0fa5f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-012",
+      "path": "art/source/tower-panorama-vertical.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "98a155a3bd625081f79a5843d12161ce5cc2505f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-013",
+      "path": "art/source/tower-approach-background.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "8f1dd42a71096b65df3c8492dab1757dc654951a",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-014",
+      "path": "art/source/enemy-executioner-concept.jpg",
+      "format": "jpg",
+      "category": "enemy",
+      "sha": "8d8799c746bf0861a2272a5800ae4403096fc67f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-015",
+      "path": "art/source/relic-frame.jpg",
+      "format": "jpg",
+      "category": "ui-frame",
+      "sha": "a524c13b70f44fb1de950753f23d640c1682906e",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-016",
+      "path": "art/source/legendary-relic.jpg",
+      "format": "jpg",
+      "category": "relic",
+      "sha": "ba06e5103850262287ee8238a9531c6feb11158b",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-017",
+      "path": "art/source/enemy-party-lineup.jpg",
+      "format": "jpg",
+      "category": "enemy-sheet",
+      "sha": "74136809d6f6eb386fc2d169252060ca5f15c07f",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-018",
+      "path": "art/source/biome-ruins-background.jpg",
+      "format": "jpg",
+      "category": "environment",
+      "sha": "640126885f0d7a20d660791439309d85884b7f41",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-019",
+      "path": "art/source/equipment-sheet.jpg",
+      "format": "jpg",
+      "category": "equipment-sheet",
+      "sha": "ada02f439f5cb9544673561a68144aea7853cd30",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-020",
+      "path": "art/source/card-art-sheet.jpg",
+      "format": "jpg",
+      "category": "card-sheet",
+      "sha": "93f6516f727c1dacd71161c43eb7c9f1eaa39499",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-021",
+      "path": "art/source/hero-assassin-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "bd8f24d4c73e38489edad47e64dab895d4447fa8",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-022",
+      "path": "art/source/hero-bishop-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "2c12792c4526950923baccf9343c99fb5c3498f5",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-023",
+      "path": "art/source/hero-dragonkin-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "0878edd02a4716d103831116b9049a6c05ac76c3",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-024",
+      "path": "art/source/hero-destroyer-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "e24cf14840f7041fe694c9a7a2c76b21430cc6ee",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-025",
+      "path": "art/source/hero-elemental-lord-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "6420fbdaab9bb949ce211bfcfff24d7f27a589c5",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-026",
+      "path": "art/source/hero-duelist-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "7e3c7a14421a3101df9427fe633a8715af72506e",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-027",
+      "path": "art/source/hero-shaman-portrait.jpg",
+      "format": "jpg",
+      "category": "hero",
+      "sha": "c7d8567cd15e072627427ca536068633c78b29a4",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-028",
+      "path": "art/source/assassin-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "ad7028ea8ae0e842a14f5a233b3e637eb32cb256",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-029",
+      "path": "art/source/bishop-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "24afdbfece10a626c6f21ca11a1f4f106bb0dd82",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-030",
+      "path": "art/source/destroyer-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "a048a1ed6dc3cd242d7b93cc6ad95f0b628ff2f4",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-031",
+      "path": "art/source/elemental-lord-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "88d9a8f673331a94e1c9557b2b22124047f6776d",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-032",
+      "path": "art/source/duelist-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "bfdef9025e8edd7600a8e3cb6e2f28456d148f54",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-033",
+      "path": "art/source/shaman-specs-sheet.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "ad81c560e8ad4605b492d94b914098286ac8ffb2",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-034",
+      "path": "art/source/assassin-branch-concepts.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "f2f28a15d1e8b04761dfdc0c8ddf14dcef118b78",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-035",
+      "path": "art/source/bishop-branch-concepts.jpg",
+      "format": "jpg",
+      "category": "specialization-sheet",
+      "sha": "709d5de191ba3f626fc069fdf01be8f1204866b2",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-036",
+      "path": "art/source/hero-archetypes-sheet.jpg",
+      "format": "jpg",
+      "category": "hero-sheet",
+      "sha": "a2816d4dda2d23af18c015750207cd840b41c22c",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-037",
+      "path": "art/source/assassin-roster-sheet.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "2f05e13cbd066cb5e92a7941b3fd78bdc9c402f8",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-038",
+      "path": "art/source/bishop-roster-sheet.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "f958699d2acac37a22ed522d02390450a38ee83e",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-039",
+      "path": "art/source/heavy-fighter-roster.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "71fe49cdfe8cd481bceff8f1003f5f9c94270169",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-040",
+      "path": "art/source/mage-archer-roster.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "10e13e219f990701d448c4802ab83ee5b65fa4b2",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-041",
+      "path": "art/source/swordfighter-roster.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "4769285c1233a30a52e60342b677fefb096e896e",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-042",
+      "path": "art/source/spirit-warden-roster.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "62545334c55c6d39bafb45a6dd053cd7b5e6bfbe",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-043",
+      "path": "art/source/reptilian-roster.jpg",
+      "format": "jpg",
+      "category": "character-sheet",
+      "sha": "ec93fdf33e640fde1302061cd9df6dcc110b342c",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-044",
+      "path": "art/source/enemy-lineup-sheet.jpg",
+      "format": "jpg",
+      "category": "enemy-sheet",
+      "sha": "10f83ef9ba643c131517b676e72630c20885b862",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-045",
+      "path": "art/source/status-icons-sheet.jpg",
+      "format": "jpg",
+      "category": "icon-sheet",
+      "sha": "2a4c116d297ab7b942a4a62d4afc0dd038bf1a60",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-046",
+      "path": "art/source/boss-executioner-knight.jpg",
+      "format": "jpg",
+      "category": "boss",
+      "sha": "2b54dd970f1a90c78c9fec59deca64957858c9d8",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-047",
+      "path": "art/source/boss-abyssal-wyrm.jpg",
+      "format": "jpg",
+      "category": "boss",
+      "sha": "811f9bceaad04ab88b3c2c2592c32b2875cdfe0f",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-048",
+      "path": "art/source/boss-plague-hierophant.jpg",
+      "format": "jpg",
+      "category": "boss",
+      "sha": "4cad61072c9c8953b724e4cfa85d62d20f8f32af",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-049",
+      "path": "art/source/boss-frostbound-sentinel.jpg",
+      "format": "jpg",
+      "category": "boss",
+      "sha": "fc68495c7938f24033e27b3004ff21b6178c2944",
+      "status": "source-image-needs-slot-sizing-and-alpha-review"
+    },
+    {
+      "id": "tb-art-050",
+      "path": "art/source/frames-atlas-latest.jpg",
+      "format": "jpg",
+      "category": "ui-atlas",
+      "sha": "6f10920dd06f88dfcebc7353d833fd811ede418b",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-051",
+      "path": "art/source/controls-atlas-latest.jpg",
+      "format": "jpg",
+      "category": "ui-atlas",
+      "sha": "6961c853bc881ed68e82a21b2b988052e71d39ea",
+      "status": "source-sheet-needs-segmentation"
+    },
+    {
+      "id": "tb-art-052",
+      "path": "art/source/map-atlas-latest.jpg",
+      "format": "jpg",
+      "category": "map-atlas",
+      "sha": "ddbb93640cd88c5d6be31198c8386a5b97cfca16",
+      "status": "source-sheet-needs-segmentation"
+    }
+  ]
+}

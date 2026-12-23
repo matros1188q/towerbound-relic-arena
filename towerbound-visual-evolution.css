@@ -1,0 +1,143 @@
+/* Visual Evolution 2.0 — premium 2.5D depth, cinematic lighting and tactile materials. */
+#tbRpg .tb-v2 .tb-arena{--tb-ve-px:0px;--tb-ve-py:0px;position:relative;isolation:isolate;overflow:hidden}
+#tbRpg .tb-v2 .tb-arena:before{transform:translate3d(calc(var(--tb-ve-px)*-.55),calc(var(--tb-ve-py)*-.45),0) scale(1.035);transition:transform .28s ease-out}
+#tbRpg .tb-v2 .tb-arena:after{transform:translate3d(calc(var(--tb-ve-px)*.8),calc(var(--tb-ve-py)*.7),0);transition:transform .3s ease-out}
+#tbRpg .tb-v2 .tb-arena .tb-ve-particles{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;opacity:.82}
+#tbRpg .tb-v2 .tb-arena .new-hero-side,#tbRpg .tb-v2 .tb-arena .new-enemy-item{transform-style:preserve-3d;will-change:transform,filter}
+#tbRpg .tb-v2 .tb-arena .new-hero-side.tb-ve-depth{filter:drop-shadow(0 8px 10px #000b) drop-shadow(0 0 7px #d8b36a22)}
+#tbRpg .tb-v2 .tb-arena .new-enemy-item.tb-ve-depth{filter:drop-shadow(0 7px 9px #000c)}
+#tbRpg .tb-v2 .tb-arena .new-hero-side.tb-ve-depth .new-hero-img,#tbRpg .tb-v2 .tb-arena .new-enemy-item.tb-ve-depth .new-enemy-img{transform:translate3d(calc(var(--tb-ve-px)*.12),calc(var(--tb-ve-py)*.1),0);transition:transform .24s ease-out,filter .24s ease}
+#tbRpg .tb-v2 .tb-arena .new-hero-img{filter:drop-shadow(0 0 1px #fff3) drop-shadow(0 10px 12px #0009)}
+#tbRpg .tb-v2 .tb-arena .new-enemy-item.tb-telegraph .new-enemy-img{filter:drop-shadow(0 0 13px #f04444aa) brightness(1.1)}
+#tbRpg .tb-v2 .tb-arena.tb-ve-impact{animation:tb-ve-impact .23s ease-out}
+@keyframes tb-ve-impact{0%{transform:translate3d(0,0,0)}22%{transform:translate3d(-2px,1px,0)}48%{transform:translate3d(2px,-1px,0)}72%{transform:translate3d(-1px,0,0)}100%{transform:translate3d(0,0,0)}}
+#tbRpg .tb-v2 .new-hand-row .v2-card,#tbRpg .tb-v2 .card-reward-grid .v2-card,#tbRpg .tb-v2 .tb-equipment-slot,#tbRpg .tb-v2 .tb-equipment-item,#tbRpg .tb-v2 .tb-gear-slot,#tbRpg .tb-v2 .tb-item-tile{transform-style:preserve-3d;backface-visibility:hidden}
+#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-gear-slot,.tb-item-tile)[data-rarity="legendary"],#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-gear-slot,.tb-item-tile).rarity-legendary{box-shadow:inset 0 0 0 1px #ffe4a344,0 0 13px #e6a93b55,0 9px 18px #000b!important}
+#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-gear-slot,.tb-item-tile)[data-rarity="godlike"],#tbRpg .tb-v2 :is(.tb-equipment-slot,.tb-equipment-item,.tb-gear-slot,.tb-item-tile).rarity-godlike{box-shadow:inset 0 0 0 1px #fff5ff55,0 0 16px #a77bff77,0 9px 18px #000b!important}
+#tbRpg .tb-v2 :is(.tb-route-node,.tb-map-node,.tb-tower-floor-node,.tb-event-card){transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;transform-style:preserve-3d}
+#tbRpg .tb-v2 :is(.tb-route-node,.tb-map-node,.tb-tower-floor-node,.tb-event-card):active{transform:translateY(2px) scale(.985);filter:brightness(1.14)}
+#tbRpg .tb-v2 :is(.tb-route-node.node-boss,.tb-map-node.boss,.tb-tower-floor-node.boss){box-shadow:inset 0 0 0 1px #ff8e9b33,0 0 16px #a92c4b33,0 7px 16px #0008}
+#tbRpg .tb-v2 :is(.tb-panel,.tb-system-card,.tb-equipment-set-panel,.tb-equipment-card-bonus,.tb-map-quick-panel,.tb-stage-panel,.tb-chapter-card){background-image:linear-gradient(145deg,#ffffff08,transparent 42%,#00000012);border-color:#d5c18b2b}
+#tbRpg .tb-v2 :is(.tb-icon,.tb-ui-icon,.tb-nav-icon,.tb-stat-icon,.tb-item-icon){filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 5px #d8b36a24)}
+@media(max-width:600px){#tbRpg .tb-v2 .tb-arena .tb-ve-particles{opacity:.62}#tbRpg .tb-v2 .tb-arena.tb-ve-impact{animation-duration:.18s}}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-arena:before,#tbRpg .tb-v2 .tb-arena:after{transform:none!important;transition:none!important}#tbRpg .tb-v2 .tb-arena .tb-ve-particles{display:none}#tbRpg .tb-v2 .tb-arena.tb-ve-impact{animation:none!important}#tbRpg .tb-v2 .tb-arena .new-hero-img,#tbRpg .tb-v2 .tb-arena .new-enemy-img{transition:none!important}}
+/* Bind the cinematic layer to the current card-battle wrapper and the actual expedition-map atlas classes. */
+#tbRpg .tb-v2 .new-battle-wrap{--tb-ve-px:0px;--tb-ve-py:0px;position:relative;isolation:isolate}
+#tbRpg .tb-v2 .new-battle-wrap>.tb-ve-particles{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.76}
+#tbRpg .tb-v2 .new-battle-wrap .new-hero-side.tb-ve-depth,#tbRpg .tb-v2 .new-battle-wrap .new-enemy-item.tb-ve-depth{position:relative;transform-style:preserve-3d}
+#tbRpg .tb-v2 .new-battle-wrap .new-hero-side.tb-ve-depth .new-hero-img,#tbRpg .tb-v2 .new-battle-wrap .new-enemy-item.tb-ve-depth .new-enemy-img{transform:translate3d(calc(var(--tb-ve-px)*.1),calc(var(--tb-ve-py)*.08),0);transition:transform .24s ease-out}
+#tbRpg .tb-v2 .new-battle-wrap.tb-ve-impact{animation:tb-ve-impact .23s ease-out}
+#tbRpg .tb-v2 .tb-inv-slot,#tbRpg .tb-v2 .tb-inv-tile{transform-style:preserve-3d;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+#tbRpg .tb-v2 .tb-inv-slot:not(.is-empty):active,#tbRpg .tb-v2 .tb-inv-tile:not(.is-empty):active{transform:translateY(2px) scale(.975);filter:brightness(1.16)}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary{animation:tb-ve-legendary-frame 3.2s ease-in-out infinite alternate}
+#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike{animation:tb-ve-godlike-frame 3.8s ease-in-out infinite alternate}
+@keyframes tb-ve-legendary-frame{from{filter:drop-shadow(0 0 1px #d69a3c55)}to{filter:drop-shadow(0 0 7px #f4c66b88)}}
+@keyframes tb-ve-godlike-frame{from{filter:drop-shadow(0 0 2px #8e6ce766)}to{filter:drop-shadow(0 0 9px #b58affaa)}}
+#tbRpg .tb-expedition-overlay .tb-expedition-node.is-current .tb-node-art{animation:tb-ve-map-current 2.2s ease-in-out infinite}
+#tbRpg .tb-expedition-overlay .tb-expedition-node.is-boss .tb-node-art{animation:tb-ve-map-boss 3s ease-in-out infinite}
+#tbRpg .tb-expedition-overlay .tb-expedition-ember{animation:tb-ve-map-ember 6s ease-in-out infinite alternate}
+#tbRpg .tb-expedition-overlay .tb-atlas-road-core.is-route-standard{stroke-dasharray:6 14;animation:tb-ve-route-flow 8s linear infinite}
+@keyframes tb-ve-map-current{0%,100%{filter:drop-shadow(0 0 6px #5beaca88) drop-shadow(0 4px 7px #000c)}50%{filter:drop-shadow(0 0 15px #8bffe0) drop-shadow(0 4px 7px #000c)}}
+@keyframes tb-ve-map-boss{0%,100%{filter:drop-shadow(0 0 7px #e84a5a66) drop-shadow(0 5px 8px #000d)}50%{filter:drop-shadow(0 0 17px #ff687d) drop-shadow(0 5px 8px #000d)}}
+@keyframes tb-ve-map-ember{from{transform:translate3d(0,0,0);opacity:.2}to{transform:translate3d(8px,-16px,0);opacity:.68}}
+@keyframes tb-ve-route-flow{to{stroke-dashoffset:-160}}
+@media(prefers-reduced-motion:reduce){#tbRpg .tb-v2 .tb-inv-slot.rarity-legendary,#tbRpg .tb-v2 .tb-inv-tile.rarity-legendary,#tbRpg .tb-v2 .tb-inv-slot.rarity-godlike,#tbRpg .tb-v2 .tb-inv-tile.rarity-godlike,#tbRpg .tb-expedition-overlay .tb-expedition-node .tb-node-art,#tbRpg .tb-expedition-overlay .tb-expedition-ember,#tbRpg .tb-expedition-overlay .tb-atlas-road-core{animation:none!important}}
+
+/* Keep the particle overlay between arena background and combat actors. */
+html body #tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap>.tb-ve-particles{position:absolute!important;inset:0!important;z-index:1!important;width:100%!important;height:100%!important;pointer-events:none!important;opacity:.76!important}
+
+/* Expedition atmosphere pass: layered ambient light, drifting mist and event focus. */
+.tb-expedition-graph{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(73,132,132,.18),transparent 34%),
+    radial-gradient(ellipse at 82% 68%,rgba(153,77,58,.16),transparent 38%),
+    radial-gradient(ellipse at 50% 48%,rgba(206,163,91,.09),transparent 56%),
+    #07131a!important;
+}
+.tb-expedition-graph:before,
+.tb-expedition-graph:after{
+  content:"";position:absolute;inset:-12%;pointer-events:none;z-index:2;
+}
+.tb-expedition-graph:before{
+  background:
+    radial-gradient(ellipse at 18% 34%,rgba(123,181,173,.16),transparent 30%),
+    radial-gradient(ellipse at 76% 72%,rgba(190,112,83,.13),transparent 34%),
+    linear-gradient(180deg,rgba(2,8,12,.05),rgba(2,7,10,.22));
+  mix-blend-mode:screen;opacity:.72;
+}
+.tb-expedition-graph:after{
+  background:
+    radial-gradient(ellipse at 25% 60%,rgba(177,194,181,.10),transparent 35%),
+    radial-gradient(ellipse at 72% 28%,rgba(177,194,181,.08),transparent 31%),
+    linear-gradient(180deg,transparent 58%,rgba(1,5,8,.28));
+  filter:blur(13px);opacity:.48;animation:tb-ve-map-mist 17s ease-in-out infinite alternate;
+}
+.tb-expedition-overlay .tb-expedition-special-event{
+  position:relative!important;isolation:isolate;
+  filter:drop-shadow(0 0 7px rgba(230,173,91,.22)) drop-shadow(0 5px 9px #000c)!important;
+  animation:tb-ve-event-beacon 4.8s ease-in-out infinite;
+}
+.tb-expedition-overlay .tb-expedition-special-event:after{
+  content:"";position:absolute;inset:4% 2%;border:1px solid rgba(255,218,153,.22);
+  box-shadow:inset 0 0 16px rgba(246,190,103,.10),0 0 15px rgba(246,190,103,.12);
+  pointer-events:none;
+}
+.tb-expedition-overlay .tb-expedition-node.is-available:not(.is-current) .tb-node-art{
+  filter:drop-shadow(0 0 9px rgba(236,199,129,.48)) drop-shadow(0 4px 7px #000d)!important;
+}
+@keyframes tb-ve-map-mist{
+  0%{transform:translate3d(-1.5%,1%,0) scale(1);opacity:.32}
+  50%{opacity:.58}
+  100%{transform:translate3d(1.8%,-1.2%,0) scale(1.035);opacity:.42}
+}
+@keyframes tb-ve-event-beacon{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(230,173,91,.18)) drop-shadow(0 5px 9px #000c)}
+  50%{filter:drop-shadow(0 0 13px rgba(255,203,119,.42)) drop-shadow(0 5px 12px #000d)}
+}
+@media(max-width:600px){
+  .tb-expedition-graph:after{filter:blur(9px);opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-expedition-graph:after,.tb-expedition-overlay .tb-expedition-special-event{animation:none!important}
+}
+
+/* Event encounter presentation: cinematic modal arrival and restrained artwork lighting. */
+.tb-map-event-overlay{
+  animation:tb-ve-event-backdrop .28s ease-out both;
+  -webkit-backdrop-filter:blur(7px) saturate(.82);
+  backdrop-filter:blur(7px) saturate(.82);
+}
+.tb-map-event-overlay .tb-map-event-modal{
+  transform-origin:50% 62%;animation:tb-ve-event-modal-in .48s cubic-bezier(.16,.84,.24,1) both;
+  box-shadow:inset 0 1px rgba(255,235,194,.13),0 24px 70px #000e,0 0 32px rgba(190,139,73,.13);
+}
+.tb-map-event-overlay .tb-map-event-art{
+  isolation:isolate;filter:drop-shadow(0 10px 18px rgba(0,0,0,.62));
+}
+.tb-map-event-overlay .tb-map-event-art img{
+  filter:drop-shadow(0 0 12px rgba(235,190,115,.22)) saturate(1.06);
+}
+.tb-map-event-overlay .tb-map-event-art-glint{
+  opacity:.72;animation:tb-ve-event-glint 5.5s ease-in-out infinite alternate;
+}
+.tb-map-event-overlay .tb-event-choice{
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.tb-map-event-overlay .tb-event-choice:active{
+  transform:translateY(1px) scale(.99);filter:brightness(1.15);
+}
+@keyframes tb-ve-event-backdrop{from{opacity:0}to{opacity:1}}
+@keyframes tb-ve-event-modal-in{
+  0%{opacity:0;transform:translateY(22px) scale(.94);filter:blur(5px)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.008);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:none}
+}
+@keyframes tb-ve-event-glint{
+  from{opacity:.34;transform:translateX(-2%)}
+  to{opacity:.78;transform:translateX(2%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-map-event-overlay,.tb-map-event-overlay .tb-map-event-modal,
+  .tb-map-event-overlay .tb-map-event-art-glint{animation:none!important;transition:none!important}
+  .tb-map-event-overlay .tb-map-event-modal{transform:none!important;filter:none!important}
+}

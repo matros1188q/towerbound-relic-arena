@@ -1,0 +1,167 @@
+/* Endgame screen: ornate reference frames as 9-slice borders (no stretching); labels stay live. */
+#socPanel .eg-endgame-hero,
+#socPanel .eg-endgame-summary{
+  border:30px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 30px / 0 stretch !important;
+  background:none !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:20px !important;
+}
+
+/* v3: reference plates for the endgame mode cards and red action buttons (labels live). */
+#socPanel .eg-feature-card{
+  border:1px solid #8a6a3a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#1f1712,#0c0907) !important;
+}
+#socPanel .eg-feature-card button,
+#socPanel .eg-endgame-hero button{
+  border:1px solid #d8a85a !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#8a1d1d,#3e0b0b) !important;
+  color:#fff1cf !important;
+  box-shadow:inset 0 1px #ffffff1f !important;
+}
+
+/* v4: reference Endgame scene (knight and castle, no baked text) as the hero background; live labels on top. */
+#socPanel .eg-endgame-hero{
+  position:relative;
+  overflow:hidden;
+  background:url("./assets/ui/reference-v3/parts/co2/endgame-scene.png") center 30%/cover no-repeat !important;
+}
+#socPanel .eg-endgame-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,#0b070855 0%,#0b070833 45%,#0b0708bb 100%);
+  pointer-events:none;
+}
+#socPanel .eg-endgame-hero>*{position:relative;z-index:1}
+
+/* v5: live Endgame hero (.soc-endgame-hero) uses the reference knight scene (no baked text). */
+#socPanel .soc-endgame-hero{
+  position:relative;
+  overflow:hidden;
+  border:22px solid transparent !important;
+  border-image:url("./assets/ui/main-menu/v2/panel-dark-gold.png") 110 fill / 22px / 0 stretch !important;
+  background:none !important;
+  box-shadow:none !important;
+  padding:14px !important;
+}
+#socPanel .soc-endgame-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("./assets/ui/reference-v3/parts/co2/endgame-scene.png") center 30%/cover no-repeat;
+  opacity:.35;
+  pointer-events:none;
+}
+#socPanel .soc-endgame-hero>*{position:relative;z-index:1}
+
+/* v6: reference icons for the live Endgame activities (infinity, trophy, swords); glyphs hidden, labels stay live. */
+#socPanel .soc-window .soc-endgame-icon{
+  font-size:0 !important;
+  background-color:transparent !important;
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:inline-block;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  mix-blend-mode:screen;
+}
+#socPanel .soc-window .soc-endgame-link:nth-child(3) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-infinity.png") !important}
+#socPanel .soc-window .soc-endgame-link:nth-child(4) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png") !important}
+#socPanel .soc-window .soc-endgame-link:nth-child(5) .soc-endgame-icon{background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-swords.png") !important}
+
+/* v8: cosmetics cards stacked (icon, name, price, button) in three columns so names no longer break into letters on phones. */
+#socPanel .soc-window .soc-skins{
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px !important;
+}
+#socPanel .soc-window .soc-skins>div{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:4px !important;
+  padding:12px 6px 10px !important;
+  text-align:center !important;
+  min-width:0 !important;
+}
+#socPanel .soc-window .soc-skins>div>b{
+  font-size:22px !important;
+  line-height:1 !important;
+  grid-row:auto !important;
+  margin:0 0 2px !important;
+}
+#socPanel .soc-window .soc-skins>div>strong{
+  font-size:12px !important;
+  line-height:1.25 !important;
+  white-space:normal !important;
+  overflow-wrap:normal !important;
+  word-break:normal !important;
+  hyphens:auto !important;
+}
+#socPanel .soc-window .soc-skins>div>small{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+#socPanel .soc-window .soc-skins>div>button{
+  grid-column:auto !important;
+  grid-row:auto !important;
+  width:100% !important;
+  margin-top:4px !important;
+  font-size:10px !important;
+  padding:7px 4px !important;
+}
+
+/* v9: reward glyph plate on each pass reward card; skin names share a two-line slot so buttons line up. */
+#socPanel .soc-window .soc-pass-reward-ico{
+  display:grid !important;
+  place-items:center !important;
+  width:30px !important;
+  height:30px !important;
+  margin:0 auto 4px !important;
+  border:1px solid #d9b66b88 !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,#3a2a12,#120c06) !important;
+  color:#f3d88f !important;
+  font-size:14px !important;
+  line-height:1 !important;
+}
+#socPanel .soc-window .soc-skins>div>strong{
+  min-height:2.5em !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+/* v10: endgame home follows the reference: raid block with a red button, then three icon tiles in one row. */
+#socPanel .soc-window .soc-raid-card{text-align:center !important;padding:16px !important}
+#socPanel .soc-window .soc-raid-card h3{margin:6px 0 4px !important;font-size:20px !important}
+#socPanel .soc-window .soc-raid-card p{margin:0 auto 12px !important;font-size:12px !important;max-width:30ch !important}
+#socPanel .soc-window .soc-raid-card button{background:linear-gradient(180deg,#b3262a,#6e1214) !important;border:1px solid #d9b66b !important;color:#fff3d6 !important;width:100% !important;max-width:320px !important}
+#socPanel .soc-window .soc-endgame-tiles{padding:14px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-card-eyebrow{grid-column:1/-1 !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{display:flex !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link{flex-direction:column !important;align-items:center !important;text-align:center !important;gap:6px !important;padding:12px 6px !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link>i{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link>span:nth-child(2){align-items:center !important;text-align:center !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link em{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link small{display:none !important}
+#socPanel .soc-window .soc-endgame-tiles>.soc-endgame-link b{font-size:12px !important;line-height:1.2 !important;white-space:normal !important}
+#socPanel .soc-window .soc-endgame-tiles>h3{grid-column:1/-1 !important}
+
+/* Tower: per-floor rewards row (reference "Награды за этаж") */
+#socPanel .soc-tower-floor-rewards{display:grid;gap:8px;padding:12px;border:1px solid rgba(197,167,96,.35);border-radius:12px;background:rgba(0,0,0,.28);text-align:center}
+#socPanel .soc-tower-floor-rewards>small{color:#d7b46a;letter-spacing:.1em;font-size:11px}
+#socPanel .soc-tower-floor-rewards>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#socPanel .soc-tower-floor-rewards>div>span{display:grid;gap:2px;justify-items:center;min-width:0}
+#socPanel .soc-tower-floor-rewards i{font-style:normal;color:#f0c76a;font-size:16px}
+#socPanel .soc-tower-floor-rewards b{font-size:13px;color:#f1dfae;font-weight:600}

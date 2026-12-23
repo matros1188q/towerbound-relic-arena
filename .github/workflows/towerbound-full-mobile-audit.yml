@@ -1,0 +1,45 @@
+name: TowerBound full mobile audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-full-mobile-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    name: Balance, UI regression and six Chromium/WebKit browser journeys
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.54.2
+      - name: Install Chromium and WebKit
+        timeout-minutes: 20
+        run: npx playwright install --with-deps chromium webkit
+      - name: Extract UI asset bundle for validation
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Run balance simulations
+        run: npm run balance:all
+      - name: Validate character and UI art
+        run: npm run art:check
+      - name: Run progression, interface and gameplay regression suite
+        run: npm run test:polish
+      - name: Run mobile and desktop browser journeys
+        run: npm run test:browser
+      - name: Upload screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: towerbound-mobile-audit-${{ github.run_id }}
+          path: |
+            artifacts/**/*.png
+            *.png
+          if-no-files-found: warn
+          retention-days: 14

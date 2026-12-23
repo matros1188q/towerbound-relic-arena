@@ -1,0 +1,277 @@
+{
+  "name": "TowerBound UI Assets — Reference Floor Map",
+  "source_image": {
+    "width": 941,
+    "height": 1672,
+    "background_included": false
+  },
+  "assets": [
+    {
+      "path": "README_RU.md",
+      "format": "md",
+      "bytes": 3682
+    },
+    {
+      "path": "preview/asset_preview.jpg",
+      "format": "jpg",
+      "bytes": 140198
+    },
+    {
+      "path": "overlays/map_routes.png",
+      "format": "png",
+      "bytes": 28488,
+      "width": 941,
+      "height": 1672,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "overlays/map_routes.svg",
+      "format": "svg",
+      "bytes": 1043
+    },
+    {
+      "path": "footer/floor_progress_footer.png",
+      "format": "png",
+      "bytes": 196412,
+      "width": 917,
+      "height": 156,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/back_to_floors_button.png",
+      "format": "png",
+      "bytes": 28312,
+      "width": 153,
+      "height": 108,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/floor_number_medallion.png",
+      "format": "png",
+      "bytes": 53483,
+      "width": 172,
+      "height": 166,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/floor_number_medallion_blank.png",
+      "format": "png",
+      "bytes": 50601,
+      "width": 172,
+      "height": 166,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/floor_title_and_subtitle.png",
+      "format": "png",
+      "bytes": 97948,
+      "width": 504,
+      "height": 113,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/tower_level_ribbon.png",
+      "format": "png",
+      "bytes": 46792,
+      "width": 402,
+      "height": 60,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "header/towerbound_wordmark.png",
+      "format": "png",
+      "bytes": 52155,
+      "width": 396,
+      "height": 56,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "banners/special_event_trophy.png",
+      "format": "png",
+      "bytes": 15487,
+      "width": 99,
+      "height": 78,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "banners/special_floor_event_banner.png",
+      "format": "png",
+      "bytes": 140193,
+      "width": 903,
+      "height": 91,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "map_frame/map_ornamental_border.png",
+      "format": "png",
+      "bytes": 1731858,
+      "width": 917,
+      "height": 1055,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/arcane_event.png",
+      "format": "png",
+      "bytes": 31564,
+      "width": 125,
+      "height": 122,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/battle.png",
+      "format": "png",
+      "bytes": 27562,
+      "width": 123,
+      "height": 102,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/campfire.png",
+      "format": "png",
+      "bytes": 33713,
+      "width": 123,
+      "height": 121,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/crystal_cache.png",
+      "format": "png",
+      "bytes": 31078,
+      "width": 125,
+      "height": 119,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/elite.png",
+      "format": "png",
+      "bytes": 41904,
+      "width": 140,
+      "height": 143,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/event.png",
+      "format": "png",
+      "bytes": 32248,
+      "width": 123,
+      "height": 119,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/final_battle.png",
+      "format": "png",
+      "bytes": 187126,
+      "width": 343,
+      "height": 254,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/merchant.png",
+      "format": "png",
+      "bytes": 32179,
+      "width": 123,
+      "height": 121,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/passage.png",
+      "format": "png",
+      "bytes": 29736,
+      "width": 123,
+      "height": 112,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/rest.png",
+      "format": "png",
+      "bytes": 29626,
+      "width": 123,
+      "height": 108,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/secret.png",
+      "format": "png",
+      "bytes": 30035,
+      "width": 125,
+      "height": 108,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/selected_marker.png",
+      "format": "png",
+      "bytes": 21578,
+      "width": 96,
+      "height": 95,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "nodes/types/treasure.png",
+      "format": "png",
+      "bytes": 31654,
+      "width": 123,
+      "height": 118,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "difficulty/route_dangerous.png",
+      "format": "png",
+      "bytes": 23056,
+      "width": 183,
+      "height": 56,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "difficulty/route_fast.png",
+      "format": "png",
+      "bytes": 23967,
+      "width": 181,
+      "height": 56,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "difficulty/route_normal.png",
+      "format": "png",
+      "bytes": 23176,
+      "width": 181,
+      "height": 56,
+      "mode": "RGBA",
+      "has_alpha": true
+    },
+    {
+      "path": "legend/legend_rail.png",
+      "format": "png",
+      "bytes": 172885,
+      "width": 941,
+      "height": 126,
+      "mode": "RGBA",
+      "has_alpha": true
+    }
+  ]
+}

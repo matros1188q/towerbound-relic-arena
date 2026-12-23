@@ -1,0 +1,163 @@
+/* Login gate: reference styling (dark castle backdrop, gold-framed panel, crimson CTA).
+   Visual only: markup, ids and data-actions are unchanged. Scoped to the login gate. */
+
+html body #tbRpg .tb-v2:has(.tb-login-gate){
+  background:
+    linear-gradient(180deg,rgba(6,5,8,.2) 0%,rgba(6,5,8,.55) 45%,rgba(6,5,8,.93) 100%),
+    url("./assets/ui/main-menu/tb-menu-background.jpg") center top / cover no-repeat #07060a;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:16px;
+  box-sizing:border-box;
+}
+
+html body #tbRpg .tb-v2 .tb-login-gate{
+  position:relative;
+  width:min(100%,420px);
+  margin:0 auto;
+  padding:26px 22px 22px;
+  box-sizing:border-box;
+  border:1px solid #c9a24b;
+  border-radius:6px;
+  background:linear-gradient(180deg,rgba(18,14,16,.92),rgba(8,7,9,.96));
+  box-shadow:0 0 0 3px rgba(8,7,9,.9),0 0 0 4px rgba(201,162,75,.35),0 24px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(120,20,20,.18);
+  text-align:center;
+}
+/* corner ornaments */
+html body #tbRpg .tb-v2 .tb-login-gate::before,
+html body #tbRpg .tb-v2 .tb-login-gate::after{
+  content:"";
+  position:absolute;
+  width:18px;height:18px;
+  border:2px solid #e2bd6a;
+  pointer-events:none;
+}
+html body #tbRpg .tb-v2 .tb-login-gate::before{top:-6px;left:-6px;border-right:0;border-bottom:0}
+html body #tbRpg .tb-v2 .tb-login-gate::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
+
+html body #tbRpg .tb-v2 .tb-login-wordmark{display:flex;flex-direction:column;align-items:center;margin:-4px 0 14px}
+html body #tbRpg .tb-v2 .tb-login-wordmark span{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:700;
+  font-size:clamp(26px,8vw,34px);
+  line-height:1;
+  color:#e9dcc2;
+  letter-spacing:.5px;
+  text-shadow:0 2px 0 #3a0c0c,0 0 18px rgba(200,40,30,.45);
+}
+html body #tbRpg .tb-v2 .tb-login-wordmark small{
+  margin-top:4px;
+  font-size:13px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:#d8413a;
+  font-weight:700;
+}
+
+html body #tbRpg .tb-v2 .tb-login-gate .tb-empty-crest{display:none}
+html body #tbRpg .tb-v2 .tb-login-gate>h2{font-size:clamp(20px,5.6vw,24px);color:#e7c77a;margin:0;letter-spacing:.3px}
+html body #tbRpg .tb-v2 .tb-login-gate>p{margin:6px auto 16px;max-width:340px;font-size:13px;line-height:1.35;color:#c9bfae}
+html body #tbRpg .tb-v2 .tb-login-gate>h2::after{
+  content:"";display:block;width:120px;height:1px;margin:10px auto 0;
+  background:linear-gradient(90deg,transparent,#c9a24b,transparent);
+}
+
+/* form */
+html body #tbRpg .tb-v2 .tb-character-login{display:flex;flex-direction:column;gap:9px;text-align:left}
+html body #tbRpg .tb-v2 .tb-character-login>label:not(.tb-login-remember){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
+}
+html body #tbRpg .tb-v2 .tb-character-login input[type="text"],
+html body #tbRpg .tb-v2 .tb-character-login input[type="password"]{
+  width:100%;
+  box-sizing:border-box;
+  min-height:46px;
+  padding:0 14px 0 42px;
+  border:1px solid rgba(201,162,75,.45);
+  border-radius:4px;
+  background-color:rgba(10,9,12,.85);
+  background-repeat:no-repeat;
+  background-position:14px center;
+  background-size:16px 16px;
+  color:#efe6d4;
+  font-size:15px;
+  outline:none;
+}
+html body #tbRpg .tb-v2 .tb-character-login input#login{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E");
+}
+html body #tbRpg .tb-v2 .tb-character-login input#pass{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+}
+html body #tbRpg .tb-v2 .tb-character-login input::placeholder{color:#7d7566}
+html body #tbRpg .tb-v2 .tb-character-login input:focus{border-color:#e2bd6a;box-shadow:0 0 0 2px rgba(226,189,106,.2)}
+
+html body #tbRpg .tb-v2 .tb-character-login .tb-login-remember{
+  justify-content:flex-start;
+  margin:2px 0 4px;
+  font-size:13px;
+  color:#d7cdb9;
+}
+html body #tbRpg .tb-v2 .tb-character-login .tb-login-remember input{width:17px;height:17px}
+
+html body #tbRpg .tb-v2 .tb-login-gate .tb-character-login .tb-login-submit.tb-primary{
+  width:100%;
+  min-height:52px;
+  margin-top:2px;
+  border:1px solid #e2bd6a;
+  border-radius:4px;
+  background:linear-gradient(180deg,#b3262a 0%,#7a1116 100%)!important;
+  color:#fbe9c0!important;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,220,200,.25),0 0 18px rgba(170,30,30,.35);
+  cursor:pointer;
+}
+html body #tbRpg .tb-v2 .tb-login-gate .tb-character-login .tb-login-submit.tb-primary:active{filter:brightness(.9)}
+
+html body #tbRpg .tb-v2 .tb-login-or{
+  display:flex;align-items:center;gap:10px;
+  margin:6px 0 2px;
+  font-size:12px;color:#a89d88;
+}
+html body #tbRpg .tb-v2 .tb-login-or::before,
+html body #tbRpg .tb-v2 .tb-login-or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8b7440,transparent)}
+
+html body #tbRpg .tb-v2 .tb-character-login .tb-login-register{
+  width:100%;
+  min-height:46px;
+  border:1px solid rgba(201,162,75,.6);
+  border-radius:4px;
+  background:rgba(12,10,12,.7);
+  color:#e7c77a;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.5px;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+html body #tbRpg .tb-v2 .tb-character-login .tb-login-message{min-height:16px;margin:0;font-size:12px;color:#f0c879}
+
+html body #tbRpg .tb-v2 .tb-login-perks{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin:18px 0 0;
+  padding:12px 0 0;
+  list-style:none;
+  border-top:1px solid rgba(201,162,75,.25);
+}
+html body #tbRpg .tb-v2 .tb-login-perks li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;line-height:1.25;color:#cfc4ae}
+html body #tbRpg .tb-v2 .tb-login-perks i{
+  font-style:normal;font-size:20px;line-height:1;color:#e2bd6a;
+  text-shadow:0 0 10px rgba(226,189,106,.45);
+}
+
+@media (max-width:370px){
+  html body #tbRpg .tb-v2 .tb-login-gate{padding:20px 14px 16px}
+  html body #tbRpg .tb-v2 .tb-login-perks li{font-size:10px}
+}

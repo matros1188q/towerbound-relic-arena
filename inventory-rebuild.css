@@ -1,0 +1,8 @@
+/* Backpack tab (Рюкзак) rebuilt after the reference: 5-column item grid, tab-like filters */
+#tbRpg .tb-v2 .tb-profile-content:has(.tb-item-grid){max-width:1120px!important;margin:0 auto!important}
+#tbRpg .tb-v2 .tb-item-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+#tbRpg .tb-v2 .tb-bag-filter-panel{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:6px 4px 10px!important;border-bottom:1px solid #7a5a2a55!important;margin-bottom:8px!important}
+#tbRpg .tb-v2 .tb-bag-filter-panel .tb-gear-filter button{border:1px solid #7a5a2a55!important;border-radius:8px!important;padding:6px 10px!important;background:linear-gradient(180deg,#22190f,#0e0a06)!important;color:#c9a66a!important;font:700 10px/1 Georgia,serif!important;cursor:pointer!important}
+#tbRpg .tb-v2 .tb-bag-filter-panel .tb-gear-filter button.active{background:linear-gradient(180deg,#5a2a1a,#2a1208)!important;color:#ffe2a6!important;border-color:#a04030!important}
+@media(max-width:900px){#tbRpg .tb-v2 .tb-item-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:520px){#tbRpg .tb-v2 .tb-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

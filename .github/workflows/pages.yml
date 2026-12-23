@@ -1,0 +1,138 @@
+name: Deploy Towerbound to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  core-syntax-check:
+    name: Core JavaScript syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check core runtime syntax
+        run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+          node --check rpg-rework-ui.css.js
+          node --check combat-animations.js
+          node --check assassin-2d-rig.js
+          node --check class-2d-rigs.js
+          node --check towerbound-engine.js
+          node tests/event-combat-transition.test.cjs
+  deploy:
+    needs: core-syntax-check
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Extract equipment item archive into a separate repository folder
+        if: hashFiles('art-inbox/08-equipment/towerbound_equipment_items.zip') != ''
+        run: |
+          set -euo pipefail
+          DEST="art-inbox/08-equipment/towerbound_equipment_items"
+          mkdir -p "$DEST"
+          unzip -o art-inbox/08-equipment/towerbound_equipment_items.zip -d "$DEST"
+          printf '\nExtracted from towerbound_equipment_items.zip; original archive retained.\n' > "$DEST/EXTRACTION_INFO.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract equipment items into separate folder"
+            git push origin HEAD:main
+          fi
+      - name: Extract arena UI asset pack for Pages deploy
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Extract first-sheet UI assets for Pages deploy
+        if: hashFiles('art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip') != ''
+        run: |
+          mkdir -p assets/ui/equipment-sheet
+          unzip -q -o art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip -d assets/ui/equipment-sheet
+      - name: Build and validate clean Pages dist
+        run: node scripts/build-pages.mjs
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          name: towerbound-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+      - name: Wait for Pages artifact indexing
+        run: sleep 20
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: towerbound-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify published site and critical assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          test -n "$PAGE_URL"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location "$PAGE_URL" -o /tmp/towerbound-index.html; then
+              break
+            fi
+            if [ "$attempt" -eq 12 ]; then
+              echo "GitHub Pages did not return a successful response"
+              exit 1
+            fi
+            sleep 5
+          done
+          grep -q 'rpg-rework-ui.js' /tmp/towerbound-index.html
+          ! grep -q 'rpg-mode.js' /tmp/towerbound-index.html
+          for asset in rpg-rework-v2.js rpg-rework-ui.js battle-aaa-rebuild.css inventory-shop-equipment-polish.css towerbound-engine.js native-pwa.css styles.css specialization-panel.css talent-tree-mobile.css towerbound-cloud.js service-worker.js; do
+            curl --fail --silent --show-error --location "${PAGE_URL}${asset}" -o /dev/null
+            echo "Verified published active asset: ${asset}"
+          done
+          echo "Published GitHub Pages site is reachable and critical RPG assets are served."
+      - name: Verify browser startup on the published site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps chromium
+          TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
+          PAGE_URL="$PAGE_URL" node - <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            try {
+              const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+              const errors = [];
+              page.on('pageerror', error => errors.push(error.message));
+              const response = await page.goto(process.env.PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+              if (!response || !response.ok()) throw new Error('Published page did not return HTTP success');
+              await page.waitForSelector('#tbRpg', { timeout: 30000 });
+              const title = await page.title();
+              if (!/Towerbound/i.test(title)) throw new Error('Unexpected page title: ' + title);
+              if (errors.length) throw new Error('Startup JavaScript errors: ' + errors.join(' | '));
+              console.log('Browser startup passed: ' + title);
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE

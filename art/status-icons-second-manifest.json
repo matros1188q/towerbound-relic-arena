@@ -1,0 +1,30 @@
+{
+  "source": "status-icons-sheet",
+  "assets": [
+    {
+      "name": "status-fire",
+      "sha": "abdce4cebdc0ecaff20204900ea8969af4134290",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "status-energy",
+      "sha": "dc48bab309acb6c3113e1bb345dc781c8c66156d",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "status-ice",
+      "sha": "d6c444f3f72ed5b533daf4177af514d34202ebe3",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "status-curse",
+      "sha": "8aa78f3c1169921c310c759d2361088f86e6828b",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "status-armor",
+      "sha": "68a7b374a19b71713bda87d1f459049be2b6dc0a",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

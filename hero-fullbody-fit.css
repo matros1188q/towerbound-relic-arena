@@ -1,0 +1,24 @@
+/* Full-body hero art fit: frames are tall, the art is a full-length cutout. Loaded last. */
+html body #tbRpg .tb-selected-hero-art img,
+html body #tbRpg .tb-create-confirm-art img,
+html body #tbRpg .tb-create-class-art img,
+html body #tbRpg .tb-profile-hub .tb-profile-hero-art img,
+html body #tbRpg .tb-paper-hero img{
+  object-fit:contain!important;object-position:center bottom!important;transform:none!important;min-height:0!important;
+}
+html body #tbRpg .tb-profile-hub .tb-profile-hero-art img{width:100%!important;height:100%!important;max-height:none!important}
+html body #tbRpg .tb-hero-slot-art img{object-fit:contain!important;object-position:center bottom!important;transform:none!important}
+html body #tbRpg .tb-v2[data-screen="battle"] .new-hero-stage-img{
+  object-fit:contain!important;object-position:center bottom!important;transform:none!important;
+}
+html body #tbRpg .tb-stats-identity img,
+html body #tbRpg .tb-stats-hero-art img{object-fit:contain!important;object-position:center bottom!important;transform:none!important}
+html body #tbRpg .tb-battle-hero-portrait img,
+html body #tbRpg .new-hero-img,
+html body #tbRpg .tb-initiative img{object-fit:cover!important;object-position:center 14%!important}
+
+/* Compact class cards use face portraits; full-body art is reserved for large hero stages. */
+html body #tbRpg .tb-create-class-art img{
+  object-fit:cover!important;
+  object-position:center 16%!important;
+}

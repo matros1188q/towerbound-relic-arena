@@ -1,0 +1,17 @@
+/* v6 note: wider inner padding so numbers stay inside the frame. */
+/* Character screen: ornate reference frame behind each stat block (labels stay live). */
+html body #tbRpg .tb-v2 .tb-sheet-block{
+  border:0 !important;
+  border-radius:0 !important;
+  background:url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat !important;
+  padding:34px 42px 30px 40px !important;
+}
+/* Values sit well inside the ornate frame: room for the wide numbers on the right. */
+html body #tbRpg .tb-v2 .tb-sheet-block .tb-sheet-row b{padding-right:6px !important;white-space:nowrap !important}
+
+/* Stat medallions from the main menu; the dark shield needs a lift to read on the sheet. */
+html body #tbRpg .tb-v2 .tb-stat-medal{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
+html body #tbRpg .tb-v2 .tb-stat-medal[src*="shield"]{filter:brightness(1.9) saturate(1.2)}
+
+/* v7: rows without a medal (Сопротивление) keep their label aligned with the rest. */
+html body #tbRpg .tb-v2 .tb-sheet-row:not(:has(.tb-sheet-ico))>span{padding-left:34px !important}

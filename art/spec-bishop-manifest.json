@@ -1,0 +1,20 @@
+{
+  "class": "bishop",
+  "assets": [
+    {
+      "name": "bishop-banishment",
+      "sha": "1dd509ba50760d70db9b4991955e1271fecf0a2f",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "bishop-healing",
+      "sha": "d05ae58a3187626a24a12cbf93e3419bc3bf4090",
+      "status": "transparent-cutout-verified"
+    },
+    {
+      "name": "bishop-sanctuary",
+      "sha": "79127877e28e92e51393d1828d1043ee534dc330",
+      "status": "transparent-cutout-verified"
+    }
+  ]
+}

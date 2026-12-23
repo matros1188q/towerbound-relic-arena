@@ -1,0 +1,17 @@
+/* Progress / Lore: bottom menu stays visible, dashboard fills the screen height. */
+html body:has(#tbProgressionOverlay:not([hidden]))>#tbGlobalBottomNav{z-index:2147483647!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content{display:flex!important;flex-direction:column!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-progress-dashboard{flex:1 0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-progress-panel{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:8px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-stat-wrap{flex:1 1 auto!important;align-items:stretch!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-overview-stats{display:flex!important;flex-direction:column!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-overview-stats>.tbp-stat-row{flex:1 1 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-floor-route{flex:0 0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-grid{flex:1.3 1 auto!important;align-items:stretch!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-card{display:flex!important;flex-direction:column!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-card>summary{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-art{flex:1 1 auto!important;display:flex!important;min-height:96px!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-mini-art>img{width:100%!important;height:100%!important;object-fit:cover!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-extra{flex:0 0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-ach-card .tbp-mini-art>img{object-fit:contain!important;width:auto!important;max-width:70%!important;margin:0 auto!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta>.tbp-content>*{flex-shrink:0!important}

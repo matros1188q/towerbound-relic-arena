@@ -1,0 +1,29 @@
+{
+  "source": "art/source/equipment-sheet.jpg",
+  "assets": [
+    {
+      "name": "equipment-robe",
+      "path": "art/assets/equipment-robe.png",
+      "sha": "a4c45dd9767efdf999436955ac163d0af45b00f6",
+      "status": "transparent-cutout-preview-checked"
+    },
+    {
+      "name": "equipment-chest-armor",
+      "path": "art/assets/equipment-chest-armor.png",
+      "sha": "400805dab447709517179ae8ff8d325c488bbe00",
+      "status": "transparent-cutout-preview-checked"
+    },
+    {
+      "name": "equipment-potion",
+      "path": "art/assets/equipment-potion.png",
+      "sha": "119fc12c6465c8a2a241ea136d6f5295a06a0599",
+      "status": "transparent-cutout-preview-checked"
+    },
+    {
+      "name": "equipment-warhammer",
+      "path": "art/assets/equipment-warhammer.png",
+      "sha": "567c9c968d100bc51fe1f166d6b2c240257f5df9",
+      "status": "transparent-cutout-preview-checked"
+    }
+  ]
+}

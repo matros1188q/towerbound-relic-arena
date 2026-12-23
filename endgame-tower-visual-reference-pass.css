@@ -1,0 +1,718 @@
+/*
+ * Community Endgame and Endless Tower – red moon/gold reference visual pass.
+ * Presentation only. All displayed values and destinations come from the
+ * existing Endgame renderer; never substitute the sample values in the art.
+ * Header, back/close controls and global bottom navigation remain untouched.
+ */
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window {
+  --tb-eg-gold:#e5ba77;
+  --tb-eg-text:#f8e9c9;
+  --tb-eg-muted:#cfbda3;
+  --tb-eg-panel:linear-gradient(145deg,rgba(26,15,19,.96),rgba(7,7,10,.94) 62%,rgba(27,13,16,.91));
+  --tb-eg-accent:linear-gradient(180deg,#c84034 0%,#8d151c 45%,#490a10 96%);
+  background-color:#10090e!important;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window > main {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:4px 10px calc(clamp(110px,33.333vw,253px) + 10px + env(safe-area-inset-bottom,0px))!important;
+  scrollbar-color:#a5724f #29121b;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window > main > article {
+  min-width:0!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-feature-card h3 {
+  color:var(--tb-eg-text)!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  text-shadow:0 2px 6px #000;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-feature-card p,
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-feature-card em {
+  color:var(--tb-eg-muted)!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  line-height:1.35!important;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-card-eyebrow {
+  color:var(--tb-eg-gold)!important;
+  font-size:9px!important;
+  letter-spacing:.09em!important;
+  line-height:1.3!important;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-feature-card button {
+  font:700 13px/1.2 Georgia,"Times New Roman",serif!important;
+  text-transform:none!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  hyphens:auto;
+}
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window .soc-feature-card button:focus-visible {
+  outline:2px solid #ffe4a3!important;
+  outline-offset:3px!important;
+}
+
+/* --------- Endgame: titan panorama + illuminated raid objective --------- */
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero {
+  isolation:isolate!important;
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  min-height:clamp(182px,27dvh,255px)!important;
+  padding:clamp(103px,15dvh,145px) 9px 10px!important;
+  background:linear-gradient(180deg,rgba(44,13,24,.07),rgba(8,7,11,.4) 57%,rgba(9,7,10,.96) 97%)!important;
+  border:1px solid #9a6a4b!important;
+  border-radius:4px!important;
+  border-image:none!important;
+  box-shadow:inset 0 0 0 2px #30201f,0 6px 12px #0009!important;
+  overflow:hidden!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero::before {
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  inset:0!important;
+  background:
+    linear-gradient(180deg,transparent 15%,rgba(18,9,16,.12) 36%,rgba(8,6,9,.9) 92%),
+    url("./assets/ui/reference-v3/parts/co2/endgame-scene.png") center top/100% auto no-repeat!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero > * {
+  position:relative!important;
+  z-index:1!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-card-eyebrow {
+  padding:3px 7px!important;
+  margin:0 0 2px!important;
+  text-align:center!important;
+  font-size:8px!important;
+  color:#e7c192!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-section-heading {
+  display:block!important;
+  margin:0 0 7px!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-section-heading h3 {
+  margin:0!important;
+  font-size:19px!important;
+  line-height:1.1!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-section-heading p {
+  margin:3px auto 0!important;
+  font-size:12px!important;
+  max-width:42ch!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-symbol {display:none!important;}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-metric-grid {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:4px!important;
+  margin:0!important;
+  padding:2px!important;
+  background:rgba(8,7,10,.58)!important;
+  border:0!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-metric-grid>div {
+  min-width:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:3px!important;
+  justify-items:center!important;
+  text-align:center!important;
+  padding:6px 3px!important;
+  margin:0!important;
+  border:1px solid rgba(204,157,98,.38)!important;
+  border-radius:3px!important;
+  background:var(--tb-eg-panel)!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-metric-grid small {
+  color:#d5b589!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero .soc-metric-grid b {
+  color:#ffe4a6!important;
+  font:700 17px/1.1 Georgia,serif!important;
+}
+
+/* The guild raid call-to-action keeps its real open-guild action. */
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card {
+  position:relative!important;
+  padding:11px 12px 12px!important;
+  border:1px solid #c29961!important;
+  border-radius:4px!important;
+  border-image:none!important;
+  background:var(--tb-eg-panel)!important;
+  box-shadow:inset 0 0 0 2px #342322,0 4px 10px #000a!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card .soc-card-eyebrow {display:none!important;}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card h3 {
+  margin:0 0 4px!important;
+  font-size:20px!important;
+  line-height:1.1!important;
+  color:#ffdf9f!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card p {
+  font-size:13px!important;
+  line-height:1.25!important;
+  margin:0 auto 8px!important;
+  max-width:38ch!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-raid-card>.soc-primary-action {
+  display:block!important;
+  width:min(100%,290px)!important;
+  min-height:44px!important;
+  margin:0 auto!important;
+  padding:9px 13px!important;
+  color:#fff1cf!important;
+  background:var(--tb-eg-accent)!important;
+  border:2px solid #d6a86a!important;
+  border-radius:7px!important;
+  box-shadow:inset 0 0 0 2px #581714,inset 0 1px 5px #ffe4b066,0 0 13px #d0262966!important;
+  clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);
+  font-size:16px!important;
+  text-shadow:0 2px 3px #370706!important;
+}
+
+/* Same three real destinations as the renderer, in the reference tile layout. */
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:none!important;
+  border-image:none!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles>.soc-card-eyebrow {display:none!important;}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles>h3 {
+  grid-column:1/-1!important;
+  margin:0!important;
+  padding:4px 0!important;
+  text-align:center!important;
+  font-size:16px!important;
+  color:#e9c58f!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles>.soc-endgame-link {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  width:100%!important;
+  min-height:103px!important;
+  padding:6px 4px!important;
+  margin:0!important;
+  background:
+    linear-gradient(150deg,#2c1519b0,#0e080abf 45%,#1b0e13cc),
+    url("./assets/ui/main-menu/v2/panel-dark-gold.png") center/100% 100% no-repeat!important;
+  border:1px solid #b78a5a!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 0 0 2px #251619,0 3px 9px #0007!important;
+  color:var(--tb-eg-text)!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link>.soc-endgame-icon {
+  display:grid!important;
+  place-items:center!important;
+  width:48px!important;height:48px!important;flex:0 0 48px!important;
+  background-color:transparent!important;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  border:0!important;border-radius:0!important;
+  font-size:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:normal!important;
+  filter:drop-shadow(0 2px 5px #000b)!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link[data-eg="open-tower"]>.soc-endgame-icon {
+  background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-infinity.png")!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link[data-soc="open-pass"]>.soc-endgame-icon {
+  background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png")!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link[data-soc="open-guild"]>.soc-endgame-icon {
+  background-image:url("./assets/ui/reference-v3/parts/co2/eg-icon-swords.png")!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link>span:nth-child(2) {
+  display:grid!important;
+  width:100%!important;
+  justify-items:center!important;
+  align-items:center!important;
+  min-width:0!important;
+  gap:3px!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link b {
+  display:block!important;
+  color:#f8e8c5!important;
+  font:700 clamp(11px,3vw,14px)/1.14 Georgia,serif!important;
+  white-space:normal!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link em {
+  display:block!important;
+  margin:0!important;
+  color:#d4be9e!important;
+  font:400 9px/1.2 Georgia,serif!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link>i,
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link small {
+  display:none!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-note {
+  padding:10px 12px!important;
+  background:var(--tb-eg-panel)!important;
+  border:1px solid #876344!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-note h3 {font-size:16px!important;margin:4px 0!important;}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-note p {font-size:12px!important;margin:4px 0!important;}
+html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-note .soc-info-strip {
+  background:#160e12!important;border-color:#946a454f!important;color:#e4c69f!important;
+  padding:7px!important;margin:8px 0 0!important;font-size:11px!important;
+}
+
+/* --------- Tower: full illustrated spire on left; live controls on right --------- */
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero {
+  display:grid!important;
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;
+  grid-template-areas:
+    "art record"
+    "art status"
+    "art rating"
+    "art rewards"
+    "action action"
+    "lock lock"
+    "vital vital"
+    "route route"
+    "path path"
+    "season season"
+    "rules rules"!important;
+  grid-template-rows:auto auto auto auto auto auto auto auto auto auto auto!important;
+  gap:7px!important;
+  align-items:stretch!important;
+  padding:0!important;
+  background:transparent!important;
+  border:none!important;
+  border-image:none!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover {
+  grid-area:art!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  min-width:0!important;
+  min-height:238px!important;
+  margin:0!important;
+  padding:9px 7px!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border:1px solid #af7753!important;
+  border-image:none!important;
+  border-radius:5px!important;
+  background:
+    linear-gradient(180deg,transparent 28%,rgba(19,8,16,.15) 48%,rgba(9,7,10,.88) 100%),
+    url("./assets/ui/reference-v3/parts/co2/tower-scene.png") center top/cover no-repeat!important;
+  box-shadow:inset 0 0 0 2px #38252a,0 3px 12px #000b!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover::before {content:none!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-top {
+  position:absolute!important;
+  top:5px!important;
+  left:5px!important;
+  right:5px!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  color:#f1d8a6!important;
+  font-size:8px!important;
+  letter-spacing:.04em!important;
+  text-shadow:0 2px 4px #000!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-top>span {display:none!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-top>i {
+  font:700 8px/1.2 Georgia,serif!important;
+  padding:3px 5px!important;
+  border:1px solid #b58c5a!important;
+  background:#12090cd9!important;
+  border-radius:3px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-title {
+  max-width:none!important;
+  width:100%!important;
+  margin:0!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-title>small {display:none!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-title h3 {
+  font:700 clamp(16px,4.7vw,21px)/1.06 Georgia,serif!important;
+  margin:0!important;
+  color:#ffdf9e!important;
+  text-shadow:0 2px 5px #000!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-title p {
+  font:400 10px/1.25 Georgia,serif!important;
+  margin:5px 0 0!important;
+  text-shadow:0 1px 3px #000!important;
+  color:#e3c9b2!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-emblem {display:none!important;}
+
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel {
+  grid-area:record!important;
+  display:flex!important;
+  flex-direction:column-reverse!important;
+  gap:0!important;
+  min-width:0!important;
+  padding:5px 9px!important;
+  margin:0!important;
+  background:var(--tb-eg-panel)!important;
+  border:1px solid #c09260!important;
+  border-radius:4px!important;
+  border-image:none!important;
+  box-shadow:inset 0 0 0 2px #352224,0 2px 8px #0009!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel>div {
+  min-height:0!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:3px!important;
+  padding:6px 0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel>.soc-tower-current {
+  border-bottom:1px solid #916d474f!important;
+  display:block!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel small {
+  display:block!important;
+  white-space:normal!important;
+  font:700 9px/1.2 Georgia,serif!important;
+  color:#d6b98b!important;
+  letter-spacing:.04em!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel strong,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel .soc-tower-current>b {
+  color:#ffdfa0!important;
+  font:700 clamp(22px,6vw,32px)/1.02 Georgia,serif!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel .soc-tower-current>span {
+  display:inline!important;
+  font-size:12px!important;
+  color:#c7a77b!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel strong {
+  font-size:17px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel strong>i {
+  color:#d1b188!important;
+  font:700 10px/1 Georgia,serif!important;
+  font-style:normal!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-record-panel em {
+  font-size:10px!important;
+  font-style:normal!important;
+  margin:0!important;
+}
+
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-statusline {
+  grid-area:status!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  align-items:stretch!important;
+  text-align:center!important;
+  margin:0!important;
+  padding:0!important;
+  background:none!important;
+  border:0!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-statusline>.soc-status-pill {
+  display:block!important;
+  color:#e4ca9c!important;
+  background:#28151bbb!important;
+  border:1px solid #9b714d!important;
+  border-radius:4px!important;
+  padding:6px 4px!important;
+  font:700 9px/1.2 Georgia,serif!important;
+  white-space:normal!important;
+  letter-spacing:0!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-statusline>.soc-status-pill.is-live {
+  background:#431618!important;
+  color:#ffdd9e!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-season-id {
+  color:#d4b895!important;
+  font:700 9px/1.1 Georgia,serif!important;
+  padding:2px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rating {
+  grid-area:rating!important;
+  align-self:stretch!important;
+  width:100%!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:8px 6px!important;
+  color:#f2d4a3!important;
+  background:linear-gradient(180deg,#542a19,#1c1010)!important;
+  border:1px solid #ca9b64!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 0 0 2px #25100e,0 2px 6px #0009!important;
+  font-size:13px!important;
+  white-space:normal!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards {
+  grid-area:rewards!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  min-width:0!important;
+  padding:8px 5px!important;
+  gap:5px!important;
+  margin:0!important;
+  background:var(--tb-eg-panel)!important;
+  border:1px solid #996f4c!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 0 0 2px #2b1d1e!important;
+  text-align:left!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards>small {
+  margin:0!important;
+  color:#e5bf81!important;
+  font:700 10px/1.2 Georgia,serif!important;
+  letter-spacing:0!important;
+  text-align:center!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards>div {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  min-width:0!important;
+  gap:3px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards>div>span {
+  display:grid!important;
+  justify-items:center!important;
+  align-content:start!important;
+  min-width:0!important;
+  gap:4px!important;
+  border:1px solid #9b744c!important;
+  border-radius:3px!important;
+  background:linear-gradient(145deg,#3b211d,#100b0b)!important;
+  padding:4px 2px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards i {
+  color:#f0bb62!important;
+  text-shadow:0 1px 4px #000!important;
+  font-size:21px!important;
+  line-height:1.05!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards>div>span:nth-child(2) i {color:#bda2f2!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards b {
+  color:#ffebc4!important;
+  font:700 9px/1.18 Georgia,serif!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+
+/* The real enter and claim actions now precede the long explanatory sections. */
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero>.soc-action-stack {
+  grid-area:action!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+  margin:0!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero>.soc-action-stack>.soc-tower-enter {
+  width:min(100%,315px)!important;
+  justify-self:center!important;
+  min-height:46px!important;
+  margin:0 auto!important;
+  padding:9px 14px!important;
+  background:var(--tb-eg-accent)!important;
+  color:#fff0c8!important;
+  border:2px solid #d7a865!important;
+  border-radius:6px!important;
+  box-shadow:inset 0 0 0 2px #581914,inset 0 1px 5px #ffe9aa60,0 0 12px #c333324f!important;
+  clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);
+  font-size:17px!important;
+  text-shadow:0 2px 3px #370706!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero>.soc-action-stack>.soc-tower-enter:disabled {
+  opacity:.64!important;
+  filter:saturate(.6)!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero>.soc-action-stack>.soc-secondary-action {
+  width:100%!important;
+  min-height:40px!important;
+  padding:6px 9px!important;
+  margin:0!important;
+  border:1px solid #936944!important;
+  border-radius:4px!important;
+  background:#1b1015!important;
+  color:#e6caa0!important;
+  font-size:11px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero>.soc-action-stack>.soc-secondary-action:disabled {
+  opacity:.5!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-lock-note {
+  grid-area:lock!important;
+  min-width:0!important;
+  background:#24121abd!important;
+  border:1px solid #8a6041!important;
+  border-radius:4px!important;
+  color:#eed5ad!important;
+  padding:7px 9px!important;
+  margin:0!important;
+  text-align:center!important;
+  font:400 11px/1.3 Georgia,serif!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-vital {grid-area:vital!important;margin:0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-route-head {grid-area:route!important;margin:0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-path {grid-area:path!important;margin:0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-season {grid-area:season!important;margin:0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rules {grid-area:rules!important;margin:0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-route-head,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-path,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-season,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rules {
+  min-width:0!important;
+  padding:9px!important;
+  border:1px solid #876344!important;
+  border-image:none!important;
+  border-radius:4px!important;
+  background:var(--tb-eg-panel)!important;
+  box-shadow:inset 0 0 0 1px #34221d!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-route-head b,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-season b,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rules b {
+  color:#f3d09a!important;
+  font:700 13px/1.2 Georgia,serif!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-route-head small,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-route-head span,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-season small,
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rules span {
+  color:#d2b999!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-path {
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:5px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step {
+  border-color:#79593e!important;
+  background:linear-gradient(145deg,#2e1b21,#110b10)!important;
+  color:#e6cba8!important;
+  border-radius:3px!important;
+  padding:6px 1px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step.is-done {
+  border-color:#907746!important;background:#302a18!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step.is-current {
+  border-color:#ffdc9a!important;background:linear-gradient(145deg,#7a441b,#3e1a16)!important;color:#ffefba!important;
+  box-shadow:0 0 7px #d3a04777!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step.is-boss {
+  border-color:#bd6d50!important;background:linear-gradient(145deg,#612329,#200c15)!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step>small {
+  font-size:7px!important;white-space:normal!important;color:#d1bca0!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-step>b {
+  font:700 13px/1 Georgia,serif!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rules>div {
+  min-width:0!important;
+  background:#170d13!important;
+  border:1px solid #85613d77!important;
+  padding:5px 3px!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards h3 {font-size:17px!important;margin:3px 0!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards .soc-tower-wallet {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:5px!important;
+  margin:8px 0!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards .soc-tower-wallet>div {
+  padding:8px 3px!important;
+  border:1px solid #8e6949!important;
+  background:#1d1016!important;
+}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards .soc-tower-wallet small {font-size:9px!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards .soc-tower-wallet b {font-size:14px!important;}
+html body #socPanel[data-tab="tower"] .soc-window .soc-tower-rewards .soc-muted-note {
+  font-size:11px!important;
+  line-height:1.35!important;
+  margin:6px 0 0!important;
+}
+
+@media (max-width:380px) {
+  html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window > main {
+    padding-inline:6px!important;
+    gap:6px!important;
+  }
+  html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero {
+    padding:94px 5px 8px!important;
+    min-height:190px!important;
+  }
+  html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles {gap:4px!important;}
+  html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-tiles>.soc-endgame-link {min-height:96px!important;}
+  html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-link>.soc-endgame-icon {
+    width:40px!important;height:40px!important;flex-basis:40px!important;
+  }
+  html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero {
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;
+    gap:5px!important;
+  }
+  html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover {
+    min-height:220px!important;
+    padding:7px 4px!important;
+  }
+  html body #socPanel[data-tab="tower"] .soc-window .soc-tower-cover-title h3 {font-size:16px!important;}
+  html body #socPanel[data-tab="tower"] .soc-window .soc-tower-floor-rewards b {font-size:8px!important;}
+}
+@media (min-width:650px) {
+  html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window > main {
+    max-width:780px!important;width:100%!important;align-self:center!important;
+    padding-inline:16px!important;
+  }
+  html body #socPanel[data-tab="endgame"] .soc-window .soc-endgame-hero {
+    min-height:290px!important;padding-top:160px!important;
+  }
+  html body #socPanel[data-tab="tower"] .soc-window .soc-tower-hero {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;
+    gap:9px!important;
+  }
+}

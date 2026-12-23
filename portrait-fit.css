@@ -1,0 +1,10 @@
+/* Class portraits are busts (portraits/portrait-<class>.png): frame them on the head, not the centre. */
+#tbRpg .tb-v2[data-screen="map"] .tb-home-avatar>img,
+#tbRpg .tb-v2[data-screen="map"] .tb-home-hero-medallion>img,
+#tbRpg .tb-v2[data-screen="map"] .tb-home-profile img,
+#tbRpg .tb-v2 .tb-sheet-medal img,
+#tbRpg .tb-v2 .tb-hero-slot-art img{
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:50% 14%!important;
+  max-width:none!important;
+}
