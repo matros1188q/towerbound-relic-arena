@@ -1,0 +1,27 @@
+name: Roadmap 24 - individual accepted combat animation events
+on:
+  push:
+    branches: [dot/roadmap-24]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap24-combat-runtime.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/card-outcome-preview.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node --test tests/roadmap23-all-rigs.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap24-combat-browser.cjs
+      - run: TB_RIG_SMOKE_ONLY=1 node tests/roadmap23-all-rigs-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs

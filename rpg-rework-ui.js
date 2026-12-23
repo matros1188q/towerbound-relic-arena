@@ -511,7 +511,7 @@ function enforceReadableText(){
     if(size>0&&size<floor){el.style.setProperty("font-size",floor+"px","important");if(el.tagName==="P"&&parseFloat(cs.lineHeight)<15)el.style.setProperty("line-height","1.45","important");}
   });
 }
- function render(){const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}
+ function render(){syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -1747,7 +1747,7 @@ function beginStage(){
    const threatMarkup=target.type==="boss"?'<div class="new-enemy-threat boss">☠ БОСС · ВЫСОКАЯ УГРОЗА</div>':target.champion?'<div class="new-enemy-threat elite">♛ ЧЕМПИОН БАШНИ · ОСОБАЯ МЕХАНИКА</div>':target.type==="elite"?'<div class="new-enemy-threat elite">✦ ЭЛИТНЫЙ ПРОТИВНИК</div>':"";
    const statuses=["poison","bleed","burn","weak","vulnerable","shield","stunned","reflectTurns"].map(key=>combatStatusMarkup("enemy",key,target,targetIndex)).join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status">🪞 Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status">✧ Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status">☠ Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status">🔥 Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status">☠ Ядовитые атаки</span>':"");
    const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),tacticMarkup=tactic?'<div class="new-enemy-tactic" title="'+esc(tactic.name+" · "+tactic.detail)+'" aria-label="'+esc(tactic.name+" · "+tactic.compact+" · "+tactic.detail)+'"><b>'+tactic.icon+' '+esc(tactic.compact)+'</b></div>':"";
-   return '<div class="new-enemy-item'+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(String(target.key||target.enemyKey||target.id||target.name||"enemy").toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
+   return '<div class="new-enemy-item'+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
     '<div class="new-enemy-name" title="'+esc(enemyName)+'">'+(weaknessIcon?'<span aria-label="Уязвимость">'+weaknessIcon+'</span>':"")+esc(enemyName)+'</div>'+
     threatMarkup+tacticMarkup+countdownMarkup+phaseMarkup+breakMarkup+'<div class="new-enemy-intent" data-boss-urgent="'+(intentUrgent?'true':'false')+'" aria-label="'+esc(intentDetails)+'" title="'+esc(intentDetails)+'">'+esc(intent)+'</div>'+
@@ -2279,7 +2279,7 @@ let deleteHeroMode=false,deleteHeroPickId=null;
   const lootHtml=loot.slice(0,8).map(item=>{const details=[item.rarity,Number(item.quantity)>1?"×"+Number(item.quantity):"",item.slot,item.itemLevel?"ур. "+item.itemLevel:""].filter(Boolean).join(" · ");return '<li><b>'+esc2(itemDisplayName(item))+'</b><small>'+esc2(details||itemTypeName(item.type))+'</small></li>';}).join("")||'<li class="is-empty">Добычи нет</li>';
   const overlay=document.createElement("div");
   overlay.className="tb-victory-overlay";
-  overlay.innerHTML='<section class="tb-victory-modal" role="dialog" aria-modal="true" aria-label="Победа"><div class="tb-victory-eyebrow">'+esc2(data?.eyebrow||"ПОБЕДА")+'</div><h2>'+esc2(data?.title||"Победа")+'</h2><div class="tb-victory-stats"><div><small>ОПЫТ</small><b>+'+(Number(data?.xp)||0)+'</b></div><div><small>СЕРЕБРО</small><b>+'+(Number(data?.silver)||0)+'</b></div></div><small class="tb-victory-loot-title">ДОБЫЧА</small><ul class="tb-victory-loot">'+lootHtml+'</ul><button type="button" class="tb-victory-continue" data-victory-continue>ПРОДОЛЖИТЬ</button></section>';
+  overlay.innerHTML='<section class="tb-victory-modal" role="dialog" aria-modal="true" aria-label="Победа"><div class="tb-victory-eyebrow">'+esc2(data?.eyebrow||"ПОБЕДА")+'</div><h2>'+esc2(data?.title||"Победа")+'</h2>'+(live()?'<img class="tb-victory-hero-art" src="'+esc2(characterArt(live()))+'" alt="">':'')+'<div class="tb-victory-stats"><div><small>ОПЫТ</small><b>+'+(Number(data?.xp)||0)+'</b></div><div><small>СЕРЕБРО</small><b>+'+(Number(data?.silver)||0)+'</b></div></div><small class="tb-victory-loot-title">ДОБЫЧА</small><ul class="tb-victory-loot">'+lootHtml+'</ul><button type="button" class="tb-victory-continue" data-victory-continue>ПРОДОЛЖИТЬ</button></section>';
   overlay._onContinue=onContinue;
   document.body.appendChild(overlay);try{window.TowerboundAnim?.victory?.();}catch(_){}
 }
@@ -3606,6 +3606,28 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   try{const actor=combatActorElement(target);if(!actor)return;const node=document.createElement('span');node.className='tb-floating-damage'+(kind?' is-'+String(kind).replace(/[^a-z0-9_-]/gi,''):'');node.textContent=String(label??'');node.style.color=String(color||'#fff');node.setAttribute('aria-hidden','true');actor.appendChild(node);setTimeout(()=>node.remove(),1050);}catch(error){console.warn('[Towerbound] floating text skipped',error);}
  }
  const pendingAnims=[];
+ // Ephemeral UI identity, never included in the persisted battle snapshot.
+ let animationBattle=null,animationSequence=0;
+ function syncCombatAnimationGeneration(){
+  const current=screen==="battle"?battle:null;
+  if(current!==animationBattle){animationBattle=current;pendingAnims.length=0;window.TowerboundAnim?.clearDefeatGhosts?.();}
+  if(!current||window.TowerboundAnim?.reduced?.())pendingAnims.length=0;
+  return current;
+ }
+ function animationEnemyId(target){return String(target?.type==="boss"?(target.mobId||target.bossId||(/abyssal-wyrm|executioner-knight|frostbound-sentinel|plague-hierophant/.test(String(target.id||target.name||""))?String(target.id||target.name):bossProfile(target).id)):(target?.mobId||target?.id||target?.key||""));}
+ function enqueueCombatPose(target,kind,details={}){
+  const current=syncCombatAnimationGeneration();if(!current||!window.TowerboundAnim||window.TowerboundAnim.reduced())return null;
+  const isPlayer=target==="player",index=isPlayer?"player":Number(target.index);
+  if(!isPlayer&&!(current.enemies||[]).includes(target))return null;
+  const now=Date.now(),priority={death:4,crit:3,flinch:3,"hero-hit":3,"class-attack":2,"enemy-attack":2}[kind]||1;
+  const previous=pendingAnims.find(item=>item.target===index&&item.actor===target);
+  // Death is terminal; a hit supersedes an attack in the same render, but a
+  // subsequent accepted action can interrupt a reaction already displayed.
+  if(previous&&(previous.kind==="death"||(!previous.node&&previous.priority>priority)))return previous;
+  if(previous)pendingAnims.splice(pendingAnims.indexOf(previous),1);
+  const event={...details,target:index,actor:target,kind,priority,eventId:++animationSequence,created:now,expires:now+850,node:null};
+  pendingAnims.push(event);return event;
+ }
  const FX_BY_TYPE={dark:"dark",arcane:"arcane",holy:"light",light:"light",fire:"fire",ice:"ice",frost:"ice",poison:"poison",lightning:"lightning",bleed:"bleed"};
  function attackFxStyle(type,fx){
   if(fx)return fx;
@@ -3634,23 +3656,28 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const focus=el.querySelector(fromPlayer?".new-enemy-img":".new-hero-stage-img")||el;
    A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
    const defeated=target==="player"?Number(live()?.run?.playerHp)<=0:Number(target?.hp)<=0;
-   if(target==="player"&&!defeated)A.heroHit?.(el);
-   if(target==="player"&&!defeated)return;
-   if(target!=="player"&&defeated)A.deathBurst?.(focus.getBoundingClientRect());
-   // Apply the actor pose after the next DOM render. Applying death to the old
-   // node here loses the animation because render() replaces enemy/hero elements.
-   pendingAnims.push({target:target==="player"?"player":Number(target.index),kind:defeated?"death":crit?"crit":"flinch"});
+   const isPlayer=target==="player";
+   const event=enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch",isPlayer?{}:{identity:animationEnemyId(target),role:target.role,type:target.type});
+   if(!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect());A.defeatGhost?.(el,target.role,target.type,event.identity,event.eventId);}
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
- function queueLunge(attacker,dir){try{if(window.TowerboundAnim&&!window.TowerboundAnim.reduced()){const isPlayer=attacker==="player",target=isPlayer?"player":Number(attacker.index);pendingAnims.push(isPlayer?{target,kind:"class-attack",classId:live()?.classId}:{target,kind:"enemy-attack",role:attacker.role,type:attacker.type});}}catch(_){}}
+ function queueLunge(attacker,dir){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker)});}catch(_){}}
  function flushCombatAnimations(){
-  try{const A=window.TowerboundAnim;
-   if(A&&battle&&screen==="battle"&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
-   if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
-   for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
-    if(item.target!=="player"&&item.kind!=="death")window.TowerboundArena?.recoil(el,item.kind==="enemy-attack");
-    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type);else if(item.kind==="class-attack")A.classAttack?.(el,item.classId);else if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="death")A.death?.(el);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
+  try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
+   if(A&&current&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
+   if(!A||A.reduced()||!current)return;
+   for(let i=pendingAnims.length-1;i>=0;i--){
+    const item=pendingAnims[i];
+    if(item.expires<Date.now()||(item.target!=="player"&&!(current.enemies||[]).includes(item.actor))){pendingAnims.splice(i,1);continue;}
+    const el=combatActorElement(item.target==="player"?"player":{index:item.target});
+    if(!el||item.node===el)continue;const elapsed=item.node?Math.max(0,Date.now()-item.created):0;item.node=el;
+    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed);
+    else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed);
+    else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}
+    else if(item.kind==="hero-hit")A.heroHit?.(el,item.eventId,elapsed);
+    else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed);
+   }
   }catch(error){pendingAnims.length=0;}
  }
  function pulseCombatActor(target,kind='hit'){
@@ -4075,7 +4102,6 @@ function enemyTurn(enemy){
    const support=!isAttackCard(hc,effects)&&!effects.poison&&!effects.bleed&&!effects.burn;
    const dest=combatActorElement(scheduledBattle.enemy);
    const kind=effects.damageType||hc.damageType||hc.element||"physical";
-   if(!support){queueLunge("player","right");flushCombatAnimations();}
    window.TowerboundArena?.cast(dest,c.classId,kind,scheduledBattle.fastBattle,support);
   }catch(error){console.warn("Skipped cast animation",error)}
   const delay=scheduledBattle.fastBattle?100:220;
@@ -4132,6 +4158,7 @@ function enemyTurn(enemy){
   if((baseDamage>0||allDamage>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)&&!target){notify("Нет доступной цели");return;}
   if(freeTotem){c.totem=Math.max(0,Number(c.totem)-3);battle.shamanFreeMode=false;}else if(!battle.guildRaid)c.currentEnergy-=cost;if(freeDuelistSkill)battle.duelistFreeSkill=false;if(!battle.guildRaid&&!freeTotem&&(Number(battle.nextCardCostReductionCards)||0)>0){battle.nextCardCostReductionCards--;if(battle.nextCardCostReductionCards<=0)battle.nextCardCostReduction=0;}battle.cardsPlayedThisTurn=(Number(battle.cardsPlayedThisTurn)||0)+1;if(battle.objectiveStats)battle.objectiveStats.cardsPlayed=(Number(battle.objectiveStats.cardsPlayed)||0)+1;if(battle.guildRaid&&guildRaid)guildRaid.cards.push(String(card.id||card.instanceId||"card"));c.hand.splice(index,1);
    if(!battle.guildRaid&&c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"){damagePlayerHp(c,2);if(c.run.playerHp<=0){endFromDamage();return;}}if(card.exhaust||card.upgradedExhaust)c.exhaustPile.push(card);else c.discard.push(card);
+  if(isAttackCard(card,effects)||effects.poison||effects.bleed||effects.burn)queueLunge("player","right");
   battle.actionDamageLedger={};battle.actionIsSkill=true;battle.actionIsPrimaryHit=true;
   battle.turnCards=[...(battle.turnCards||[]),playedKind];
   if(combo?.list.length){battle.comboUsed=battle.comboUsed||{};for(const id of combo.once)battle.comboUsed[id]=true;const text="КОМБО · "+window.TowerboundCombos.label(combo);notify("⚡ "+text);logCombatEvent(text,"#ffd27a");}
@@ -4210,7 +4237,7 @@ function enemyTurn(enemy){
  function basicAttack(){
   const c=live();if(!battle||!c||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.playerSkillUsed)return false;
   const target=(battle.enemies||[]).find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);if(!target)return false;
-  battle.playerSkillUsed=true;const profile=engine.basicAttackStats(c.id),attack=Math.max(1,Math.round(Number(profile.damage)||1)),result=applyTargetDamage(target,attack,"physical");
+  queueLunge("player","right");battle.playerSkillUsed=true;const profile=engine.basicAttackStats(c.id),attack=Math.max(1,Math.round(Number(profile.damage)||1)),result=applyTargetDamage(target,attack,"physical");
   engine.restoreResource(c.id,profile.resourceGain);
   logCombatEvent("Базовая атака · −"+result.dealt+" ОЗ","#e9d4a0");
   if(c.run.playerHp<=0){endFromDamage();return true;}
@@ -4234,7 +4261,7 @@ function enemyTurn(enemy){
   if(Number(c.resource)<cost){notify("Недостаточно ресурса для "+ultimate.name);return false;}
   const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0),target=targets.find(enemy=>enemy.index===battle.targetIndex)||targets[0];if(!target)return false;
   c.resource=Math.max(0,Number(c.resource)-cost);battle.playerSkillUsed=true;battle.ultimateCooldownTurns=Math.max(0,Number(ultimate.cooldown_turns)||0);
-  const effect=ultimate.effect||"single_burst",stats=engine.getCombatStats(c),configuredMultiplier=Math.max(0,Number(ultimate.damage_multiplier)||2),damage=stats.dps*configuredMultiplier/3;
+  queueLunge("player","right");const effect=ultimate.effect||"single_burst",stats=engine.getCombatStats(c),configuredMultiplier=Math.max(0,Number(ultimate.damage_multiplier)||2),damage=stats.dps*configuredMultiplier/3;
   if(effect==="heal_shield"||effect==="heal_aoe"){const before=c.run.playerHp,heal=Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.heal_fraction||.25)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+heal);if(effect==="heal_shield")battle.cardBlock=(Number(battle.cardBlock)||0)+Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.shield_fraction||.2)));logCombatEvent(ultimate.name+" · лечение +"+(c.run.playerHp-before),"#8ee0b0");}
   if(effect!=="heal_shield"){const list=effect==="aoe_burst"||effect==="heal_aoe"?targets:[target];let total=0;for(const enemy of list){for(let hit=0;hit<3&&enemy.hp>0&&c.run.playerHp>0;hit++){const result=applyTargetDamage(enemy,Math.max(1,Math.round(damage)),ultimate.damage_type||"physical",{ultimate:true});total+=result.dealt;if(!battle||c.run.playerHp<=0)return true;}}logCombatEvent(ultimate.name+" · три удара · нанесено "+total+" урона","#f2ca78");}
   if(!battle)return true;if(c.run.playerHp<=0){endFromDamage();return true;}if((battle.enemies||[]).some(enemy=>enemy.hp<=0&&enemy.alive)){finishCurrentEnemy();if(!battle)return true;}
