@@ -289,7 +289,7 @@ const SHELL = [
   './utils.js?v=3',
   './styles.css?v=1170',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
-  './premium-dark-fantasy.css?v=10',
+  './premium-dark-fantasy.css?v=11',
   './towerbound-ui-fixes.css?v=8',
   './towerbound-screens-reforge.css?v=9',
   './battle-aaa-rebuild.css?v=35',
