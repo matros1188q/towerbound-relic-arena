@@ -1,0 +1,19 @@
+name: Battle lifecycle recovery
+on:
+  push:
+    branches: [dot/battle-lifecycle]
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/battle-page-lifecycle.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/combat-reliability.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/battle-page-lifecycle-browser.cjs

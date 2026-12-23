@@ -1704,7 +1704,7 @@ function beginStage(){
    case "battle-settings":openBattleSettings();break;
    case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
    case "push-notifications":requestPushNotifications();break;
-   case "pause":if(battle){battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
+   case "pause":if(battle){if(!battle.paused)flushPendingCardAction();if(!battle)break;battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
    case "potion":try{engine.useHealingPotion(live().id);save();render();notify("Зелье использовано");}catch(error){notify(error.message);}break;
    case "new":if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(engine.state.characters.length>=balance.account.max_characters){notify("Достигнут лимит персонажей");return;}dialogOpen=true;creationGender="male";creationName="";selectedClass="assassin";render();break;
    case "close":dialogOpen=false;render();break;
@@ -1739,7 +1739,7 @@ function beginStage(){
  }
  let shopOverlayCurrency="silver";
  let shopFilter="all";
- let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,creationName="",creationGender="male",battle=null,postBattleSummary=null,bagFilter="all",bagRarityFilter="all",bagPurposeFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,pendingCardTimer=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],starterDoctrineSelection="",campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
+ let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,creationName="",creationGender="male",battle=null,postBattleSummary=null,bagFilter="all",bagRarityFilter="all",bagPurposeFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,pendingCardTimer=null,pendingCardAction=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],starterDoctrineSelection="",campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
 let deleteHeroMode=false,deleteHeroPickId=null;
   let loginFormDraft={login:"",password:"",remember:false};
 
@@ -3055,7 +3055,14 @@ function enemyTurn(enemy){
    if(enemy.type==="elite"&&enemy.mechanic==="poison"&&c.run.playerHp>0&&c.run.playerHp<hpBeforeAttack){battle.poisonStacks=Math.min(Math.max(1,Number(balance.combat.turn_based?.status_damage?.poison_max_stacks)||4),(battle.poisonStacks||0)+1);notify("ЭЛИТНЫЙ ЯД · яд +1");}
    decayEnemyDebuffs(enemy);
  }
- function clearPendingTurnTimer(){if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}if(pendingCardTimer!==null){clearTimeout(pendingCardTimer);pendingCardTimer=null;}}
+ function clearPendingTurnTimer(){if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}if(pendingCardTimer!==null){clearTimeout(pendingCardTimer);pendingCardTimer=null;}pendingCardAction=null;}
+ // An accepted card is committed exactly once before a suspension; the animation is only presentation.
+ function flushPendingCardAction(){
+  if(!pendingCardAction)return false;
+  const action=pendingCardAction;pendingCardAction=null;
+  if(pendingCardTimer!==null){clearTimeout(pendingCardTimer);pendingCardTimer=null;}
+  action();return true;
+ }
   function stopBattleStatusLoop(){if(statusTimer!==null){clearInterval(statusTimer);statusTimer=null;}}
  function safeTimeoutMs(value,fallback=1000){
   const parsed=Number(value);
@@ -3327,8 +3334,7 @@ function enemyTurn(enemy){
   }catch(error){console.warn("Skipped cast animation",error)}
   const delay=scheduledBattle.fastBattle?100:220;
   clearTimeout(pendingCardTimer);
-  pendingCardTimer=setTimeout(()=>{
-   pendingCardTimer=null;
+  const action=()=>{
    if(!battle||battle!==scheduledBattle)return;
    let savepoint=null,battleBefore=null,summaryBefore=null,screenBefore=screen,stageBefore=selectedStage,routeBefore=routeChoice;
    try{
@@ -3353,7 +3359,9 @@ function enemyTurn(enemy){
    }finally{
     if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){console.error('Card action completed but battle render failed',renderError);notify('Действие сохранено, но интерфейс не обновился · '+String(renderError?.message||renderError).slice(0,120));}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
    }
-  },delay);
+  };
+  pendingCardAction=action;
+  pendingCardTimer=setTimeout(()=>{if(pendingCardAction===action)flushPendingCardAction();},delay);
  }
  function triggerAncientRelicProc(trigger){
   const c=live();
@@ -4588,10 +4596,10 @@ root.addEventListener("change",event=>{
    save();render();
   }catch(error){notify(error.message);render();}
  });
- function pauseForFocusLoss(){if(battle?.guildRaid)return;if((engine.state.account.settings||{}).auto_pause_on_blur===false)return;if(screen==="battle"&&battle&&!battle.paused){battle.paused=true;battle.autoPausedForBlur=true;clearPendingTurnTimer();battle.timerRemainingMs=0;battle.timerStartedAt=0;if(battle.telegraph)battle.remainingResponseMs=Math.max(0,(battle.telegraph.until||Date.now())-Date.now());save();render();}}
- function resumeAfterFocusLoss(){if(screen!=="battle"||!battle||!battle.autoPausedForBlur)return;battle.autoPausedForBlur=false;battle.paused=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
+ function pauseForFocusLoss(){if(battle?.guildRaid)return;if(screen==="battle")flushPendingCardAction();if((engine.state.account.settings||{}).auto_pause_on_blur===false)return;if(screen==="battle"&&battle&&!battle.paused){battle.paused=true;battle.autoPausedForBlur=true;clearPendingTurnTimer();battle.timerRemainingMs=0;battle.timerStartedAt=0;if(battle.telegraph)battle.remainingResponseMs=Math.max(0,(battle.telegraph.until||Date.now())-Date.now());save();render();}}
+ function resumeAfterFocusLoss(){if(screen!=="battle"||!battle||!battle.autoPausedForBlur)return;battle.autoPausedForBlur=false;battle.paused=false;battle.isCardAnimating=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
  document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseForFocusLoss();else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",resumeAfterFocusLoss);
- window.addEventListener("pagehide",()=>{try{if(engine&&live()){engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
+ window.addEventListener("pagehide",()=>{try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
  function restoreSavedBattle(character){
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(!stage||!snapshot||!Array.isArray(snapshot.enemies)||!snapshot.enemies.length)return false;
