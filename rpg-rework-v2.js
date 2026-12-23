@@ -774,7 +774,7 @@
    let loot=[];
    if(kind==="treasure"||kind==="cache"){
     loot=rollLoot(character,enemy,stage,false,false)||[];
-    for(const item of loot){character.bag.push(item);character.run.foundItemIds=character.run.foundItemIds||[];character.run.foundItemIds.push(item.id);if(item.type==="equipment")character.stats.items_found=(character.stats.items_found||0)+1;}
+    // rollLoot/createDrop already insert the obtained item, found ID and discovery statistics.
    }
    return{xp:gained.amount,silver,loot:clone(loot)};
   }

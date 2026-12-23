@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1598';
+const CACHE = 'towerbound-v1599';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -284,7 +284,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
-  './rpg-rework-v2.js?v=76',
+  './rpg-rework-v2.js?v=77',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1167',
