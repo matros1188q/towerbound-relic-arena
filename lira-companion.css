@@ -152,3 +152,7 @@ html body .tb-lira-pop .tb-lira-panel{min-height:0!important;overflow-y:auto!imp
 /* shell must not swallow taps outside the dialogue card */
 html body .tb-lira-pop{pointer-events:none!important}
 html body .tb-lira-pop .tb-lira-card{pointer-events:auto!important}
+
+
+/* A hidden dialogue must not let its explicitly interactive card intercept game taps. */
+html body .tb-lira-pop.is-hidden,html body .tb-lira-pop.is-hidden *{pointer-events:none!important;}
