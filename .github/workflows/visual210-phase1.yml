@@ -1,0 +1,114 @@
+name: Visual210 phase 1 native verification
+on:
+  push:
+    branches:
+      - dot/visual210-phase1
+    paths:
+      - 'visual210-**'
+      - 'assets/ui/visual210/**'
+      - 'tests/visual210-**'
+      - 'tests/browser-smoke.cjs'
+      - 'index.html'
+      - 'service-worker.js'
+      - '.github/workflows/visual210-phase1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Source, assets, mechanics and PWA contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install parser
+        run: npm install --no-save --package-lock=false postcss@8.4.49
+      - name: First fifty visual integration contracts
+        run: node tests/visual210-integration.test.cjs
+      - name: Existing gameplay and save invariants
+        run: |
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/expedition-map.test.cjs
+          node tests/hero-creation-reference.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/roadmap60-runtime.test.cjs
+  native:
+    name: Native visual 1–50 / ${{ matrix.domain }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [foundation-creation, map, arena-cards, final-combat-chromium, final-combat-webkit, council]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser tooling
+        run: npm install --no-save --package-lock=false playwright@1.54.2
+      - name: Browser engines
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          if [[ "$DOMAIN" == "council" ]]; then
+            npx playwright install --with-deps chromium webkit
+          elif [[ "$DOMAIN" == "final-combat-webkit" ]]; then
+            npx playwright install --with-deps webkit
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Extract shipped art assets
+        run: |
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+          if [[ -f art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip ]]; then
+            mkdir -p assets/ui/equipment-sheet
+            unzip -q -o art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip -d assets/ui/equipment-sheet/
+          fi
+      - name: Native journey, actual touch and visual evidence
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/visual210
+          case "$DOMAIN" in
+            foundation-creation)
+              TB_CAPTURE=artifacts/visual210/creation node tests/visual210-creation-browser.cjs
+              TB_CAPTURE=artifacts/visual210/foundation node tests/visual210-foundation-browser.cjs
+              ;;
+            map)
+              TB_CAPTURE=artifacts/visual210/map node tests/visual210-map-browser.cjs
+              TB_CAPTURE=artifacts/visual210/legacy-map node tests/final-home-map-browser.cjs
+              ;;
+            arena-cards)
+              TB_LAYOUT_CAPTURE=artifacts/visual210/arena node tests/visual210-arena-browser.cjs
+              TB_BROWSER=chromium TB_CAPTURE=artifacts/visual210/cards node tests/visual210-cards-browser.cjs
+              ;;
+            final-combat-chromium)
+              TB_FINAL_BROWSER=chromium TB_FINAL_SCREENSHOT_DIR=artifacts/visual210/legacy-combat node tests/towerbound-final-combat-browser.cjs
+              ;;
+            final-combat-webkit)
+              TB_FINAL_BROWSER=webkit TB_FINAL_SCREENSHOT_DIR=artifacts/visual210/legacy-combat node tests/towerbound-final-combat-browser.cjs
+              ;;
+            council)
+              TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
+              ;;
+            *) echo "Unknown domain $DOMAIN" >&2; exit 1;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-phase1-${{ matrix.domain }}-${{ github.run_id }}
+          path: |
+            artifacts/visual210/
+            artifacts/council-*.png
+          if-no-files-found: warn
+          retention-days: 7

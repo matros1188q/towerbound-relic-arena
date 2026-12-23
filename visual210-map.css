@@ -1,0 +1,68 @@
+/* Visual210 21–30: decorative only. No geometry, controls or saved data changed. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-scene-art{
+  transform-origin:50% 48%!important;animation:tb210-slow-tower 24s ease-in-out infinite!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb210-home-layer{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  pointer-events:none!important;overflow:hidden!important;z-index:1!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-scene-shade{z-index:2!important;pointer-events:none!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene :is(.tb-home-floor-card,.tb-home-start-button){z-index:3!important}
+.tb210-home-layer .tb210-window-light{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;animation:tb210-lanterns 7s ease-in-out infinite;pointer-events:none}
+.tb210-cloud{position:absolute;pointer-events:none;display:block;background:url('./assets/ui/visual210/map/cloud-silk.svg') center/100% 100% no-repeat}
+.tb210-home-layer .tb210-cloud.is-far{left:-22%;width:145%;height:72%;top:-4%;opacity:.52;animation:tb210-cloud-far 31s ease-in-out infinite}
+.tb210-home-layer .tb210-cloud.is-near{left:-22%;width:145%;height:63%;bottom:-8%;opacity:.58;animation:tb210-cloud-near 18s ease-in-out infinite}
+@keyframes tb210-slow-tower{0%,100%{transform:translate3d(-.4%,.15%,0) scale(1.025)}50%{transform:translate3d(.55%,-.4%,0) scale(1.055)}}
+@keyframes tb210-cloud-far{0%,100%{transform:translate3d(-7%,0,0)}50%{transform:translate3d(8%,2%,0)}}
+@keyframes tb210-cloud-near{0%,100%{transform:translate3d(8%,0,0)}50%{transform:translate3d(-8%,-3%,0)}}
+@keyframes tb210-lanterns{0%,100%{opacity:.46}30%{opacity:.77}46%{opacity:.64}75%{opacity:.88}}
+/* A separate atmosphere plane under actual event buttons; never tint/fade interactive controls. */
+.tb-expedition-overlay .tb-expedition-graph{--tb210-tint:#7b9d7b28;--tb210-glow:#ebbc7b35;--tb210-mist:#9caeaa}
+.tb-expedition-overlay .tb-expedition-graph[data-biome="2"]{--tb210-tint:#d16e3336;--tb210-glow:#ff944b45;--tb210-mist:#c49986}
+.tb-expedition-overlay .tb-expedition-graph[data-biome="3"]{--tb210-tint:#287ca63b;--tb210-glow:#77e1ec36;--tb210-mist:#7dc8d2}
+.tb-expedition-overlay .tb-expedition-graph[data-biome="4"]{--tb210-tint:#8c88d736;--tb210-glow:#e8b7ff40;--tb210-mist:#b6abc9}
+.tb-expedition-overlay .tb-expedition-graph[data-biome="5"]{--tb210-tint:#87193242;--tb210-glow:#e2699b42;--tb210-mist:#d291b0}
+.tb-expedition-overlay .tb-expedition-graph .tb210-map-layer{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:linear-gradient(160deg,var(--tb210-tint),transparent 44%,var(--tb210-tint));isolation:isolate}
+.tb-expedition-overlay .tb-expedition-graph .tb210-map-layer .tb210-cloud.is-far{left:-24%;top:4%;width:148%;height:36%;opacity:.44;animation:tb210-cloud-far 26s ease-in-out infinite}
+.tb-expedition-overlay .tb-expedition-graph .tb210-map-layer .tb210-cloud.is-near{left:-24%;bottom:0;width:148%;height:45%;opacity:.45;animation:tb210-cloud-near 18s ease-in-out infinite}
+.tb-expedition-overlay .tb210-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 34%,var(--tb210-glow),transparent 31%),radial-gradient(ellipse at 82% 71%,var(--tb210-glow),transparent 36%);animation:tb210-lanterns 9s ease-in-out infinite}
+.tb-expedition-overlay .tb-expedition-graph[data-tb210-floor-enter] >svg>image{transform-box:fill-box;transform-origin:center;animation:tb210-floor-camera .85s cubic-bezier(.15,.8,.3,1) both!important}
+@keyframes tb210-floor-camera{from{transform:translateY(5%) scale(1.09);opacity:.4}to{transform:translateY(0) scale(1);opacity:.92}}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-fog{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tb210-mist) 15%,#0b1920d8) 35%,#06101794)!important;transform-origin:50% 100%;pointer-events:none!important}
+.tb-expedition-overlay .tb-expedition-graph[data-tb210-reveal] .tb-expedition-fog{animation:tb210-fog-reveal 1.15s ease-out both!important}
+@keyframes tb210-fog-reveal{from{transform:scaleY(var(--tb210-fog-scale,1));opacity:.95}to{transform:scaleY(1);opacity:1}}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node[data-tb210-revealed]>.tb-node-glyph{animation:tb210-node-reveal .8s ease-out both!important}
+@keyframes tb210-node-reveal{from{opacity:.24}to{opacity:1}}
+/* Physical event medallions: recessed bronze/obsidian rim under existing unique art. */
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node:not(.is-boss):not(.is-start) .tb-node-glyph{position:relative!important;isolation:isolate}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node:not(.is-boss):not(.is-start) .tb-node-glyph:before{
+  content:"";position:absolute;inset:11%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle at 40% 30%,#514031,#17191e 60%,#080a0d 76%);
+  border:1px solid var(--tb210-rim,#b9a078);box-shadow:inset 0 1px 2px #ffe5b34c,0 2px 5px #000e,0 0 0 2px #271a14;
+}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node[data-route="swift"]{--tb210-rim:#78dece}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node[data-route="danger"]{--tb210-rim:#c87662}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node[data-route="standard"]{--tb210-rim:#d1b178}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node.is-available[data-route="swift"] .tb-node-art{animation:none!important;filter:drop-shadow(0 0 5px #77e5d9a0) drop-shadow(0 4px 6px #000d)!important}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node.is-available[data-route="danger"] .tb-node-art{animation:none!important;filter:drop-shadow(0 0 6px #ff655ba8) drop-shadow(0 4px 6px #000d)!important}
+.tb-expedition-overlay .tb-expedition-graph .tb-expedition-node.is-available[data-route="standard"] .tb-node-art{animation:none!important;filter:drop-shadow(0 0 6px #f2c86b9e) drop-shadow(0 4px 6px #000d)!important}
+.tb-expedition-overlay .tb-expedition-graph .tb-atlas-road.is-live.is-route-swift{stroke:#70e9d5!important;stroke-dasharray:18 9!important;filter:drop-shadow(0 0 5px #5be9d2)!important}
+.tb-expedition-overlay .tb-expedition-graph .tb-atlas-road.is-live.is-route-danger{stroke:#f56b58!important;stroke-dasharray:8 8!important;filter:drop-shadow(0 0 7px #e8473f)!important}
+.tb-expedition-overlay .tb-expedition-graph .tb-atlas-road.is-live.is-route-standard{stroke:#ffcf7e!important;stroke-dasharray:12 11!important}
+.tb-expedition-overlay .tb-expedition-graph .tb210-route-sparks{pointer-events:none}
+.tb-expedition-overlay .tb-expedition-graph .tb210-route-sparks circle{filter:drop-shadow(0 0 3px currentColor)}
+/* Do not attach locks to completed nodes. A discovered but blocked node and an
+   actual undiscovered ghost get a small gilded lock seal; existing art remains. */
+.tb-expedition-overlay .tb-expedition-graph :is(.tb-expedition-node:disabled:not(.is-cleared):not(.is-current):not(.is-start),.tb-expedition-node-ghost,.tb-expedition-boss-ghost)::after{
+  content:"";position:absolute;right:2%;bottom:4%;width:clamp(14px,41%,26px);aspect-ratio:1;z-index:10;pointer-events:none;
+  background:url('./assets/ui/visual210/map/seal-locked.svg') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000);opacity:.96;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-tower-floor-node:disabled:not(.is-cleared)::after{content:"";position:absolute;right:1px;bottom:1px;width:40%;aspect-ratio:1;pointer-events:none;background:url('./assets/ui/visual210/map/seal-locked.svg') center/contain no-repeat;opacity:.84}
+@media(prefers-reduced-motion:reduce){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-scene-art,
+ .tb210-home-layer .tb210-window-light,.tb210-cloud,.tb210-light,
+ .tb-expedition-overlay .tb-expedition-graph[data-tb210-floor-enter]>svg>image,
+ .tb-expedition-overlay .tb-expedition-graph[data-tb210-reveal] .tb-expedition-fog,
+ .tb-expedition-overlay .tb-expedition-graph .tb-expedition-node[data-tb210-revealed]>.tb-node-glyph{animation:none!important;transform:none!important}
+ .tb-expedition-overlay .tb-expedition-graph .tb210-route-sparks{display:none!important}
+}

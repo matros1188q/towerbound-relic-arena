@@ -2475,7 +2475,7 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 })();
 </script>
 <!-- Shared utilities must load before game UI modules. -->
-<script src="./towerbound-diagnostics.js?v=1" data-release="1632"></script>
+<script src="./towerbound-diagnostics.js?v=1" data-release="1634"></script>
 <script src="./utils.js?v=3"></script>
 <!-- Legacy RPG renderer detached: active screens are provided by rpg-rework-ui.js. -->
 <script src="./rpg-rework-v2.js?v=99"></script>
@@ -2491,7 +2491,11 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./card-unlocks.js?v=1"></script>
 <script src="./deck-synergy.js?v=3"></script>
 <script src="./towerbound-haptics.js?v=1"></script>
-<script src="./rpg-rework-ui.js?v=1519"></script>
+<!-- visual210 early start -->
+<script src="./visual210-creation.js?v=1"></script>
+<script src="./visual210-cards.js?v=1"></script>
+<!-- visual210 early end -->
+<script src="./rpg-rework-ui.js?v=1520"></script>
 <link rel="stylesheet" href="./lira-companion.css?v=26">
 <script src="./lira-name.js?v=3"></script>
 <script src="./alert-badges.js?v=3"></script>
@@ -2501,6 +2505,7 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./towerbound-polish.js?v=10"></script>
 <script src="./combat-visuals.js?v=10"></script><script src="./arena-light.js?v=5"></script>
 <script src="./combat-animations.js?v=21"></script>
+<script src="./visual210-arena.js?v=1"></script>
 <script src="./progression-24.js?v=53"></script>
 <script src="./social-endgame.js?v=28"></script>
 <script src="./towerbound-friends.js?v=13"></script>
@@ -2554,5 +2559,14 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./towerbound-visual-polish.js?v=2"></script>
 <script src="./towerbound-visual-evolution.js?v=4"></script>
 <script src="./assassin-2d-rig.js?v=8"></script><script src="./class-2d-rigs.js?v=18"></script>
+<!-- visual210 phase 1 start -->
+<link rel="stylesheet" href="./visual210-foundation.css?v=1">
+<link rel="stylesheet" href="./visual210-creation.css?v=1">
+<link rel="stylesheet" href="./visual210-map.css?v=1">
+<link rel="stylesheet" href="./visual210-arena.css?v=1">
+<link rel="stylesheet" href="./visual210-cards.css?v=1">
+<script src="./visual210-foundation.js?v=1"></script>
+<script src="./visual210-map.js?v=1"></script>
+<!-- visual210 phase 1 end -->
 </body></html>
 <!-- Towerbound synergy and skill artwork deployment check 2026-11-02 -->
