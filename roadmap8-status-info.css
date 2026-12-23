@@ -44,3 +44,12 @@ html body .tb-combat-status-overlay .tb-status-tooltip{
 .tb-combat-status-overlay dd{font:600 14px/1.3 Georgia,serif;color:#f2e6d2;margin:3px 0 0;overflow-wrap:anywhere}
 .tb-combat-status-overlay [data-status-tooltip-content]>p:not(.tb-status-owner){font:400 14px/1.45 system-ui,sans-serif;color:#ded2bf;margin:8px 0 14px}
 .tb-combat-status-overlay [data-status-tooltip-close]{display:block!important;width:100%!important;min-height:42px!important;cursor:pointer!important}
+/* Arena enemy grid has transparent left padding over the hero. Let that
+   empty space pass touches through to the underlying status chips; retain
+   hit-testing on every actual enemy and its own controls. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side{
+ pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side>.new-enemy-item{
+ pointer-events:auto!important;
+}
