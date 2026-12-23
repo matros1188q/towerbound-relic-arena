@@ -25,7 +25,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
     await page.locator('#tbGlobalBottomNav [data-nav-tab="profile"]').click();
     await page.locator('.tb-hero-sheet').waitFor();
-    assert.equal(await page.locator('.tb-sheet-tabs button').count(),7,'Character tab chooser still has seven tabs');
+    assert.deepEqual(await page.locator('.tb-sheet-tabs button').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab)),['stats','talents','gear','craft','skills','extra'],'Original character tabs stay unchanged');
     if(process.env.TB_REFERENCE_CAPTURE)await page.screenshot({path:process.env.TB_REFERENCE_CAPTURE+'-character.png'});
     // The fixture is isolated from live Supabase. Populate representative test rows without publishing any account.
     await page.evaluate(()=>{
@@ -36,7 +36,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
       if(window.TowerboundOnline)window.TowerboundOnline.getLeaderboard=async()=>sample;
       window.TowerboundSocial.openTab('home');
     });
-    const tabs=[['home','Сообщество'],['duels','Друзья'],['guild','Гильдия'],['pass','Пропуск'],['leaderboard','Рейтинг'],['endgame','Эндгейм'],['tower','Башня']];
+    const issues=[];const tabs=[['home','Сообщество'],['duels','Друзья'],['guild','Гильдия'],['pass','Пропуск'],['leaderboard','Рейтинг'],['endgame','Эндгейм'],['tower','Башня']];
     for(const [tab,title] of tabs){
       await page.evaluate(t=>{window.TowerboundSocial.openTab(t)},tab);
       await page.waitForFunction(t=>document.querySelector('#socPanel')?.dataset.tab===t,tab);
@@ -52,10 +52,11 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
       });
       console.log(tab,JSON.stringify(m));
       assert.ok(!m.friendOnOther,'Friends async refresh cannot overwrite '+tab);
-      assert.ok(m.scrollWidth<=m.contentWidth+2,'No horizontal overflow in '+tab);
-      assert.ok(m.mainBottom<=m.navTop+1,'No content below the global navigation on '+tab);
+      if(m.scrollWidth>m.contentWidth+2)issues.push('Horizontal overflow in '+tab);
+      if(m.mainBottom>m.navTop+1)issues.push('Content below global navigation on '+tab+' by '+(m.mainBottom-m.navTop));
       if(process.env.TB_REFERENCE_CAPTURE)await page.screenshot({path:process.env.TB_REFERENCE_CAPTURE+'-'+tab+'.png'});
     }
+    assert.deepEqual(issues,[],'All community screens fit above the unchanged dock');
     await page.close();
   }finally{await browser?.close();server.close()}
 })().catch(error=>{console.error(error);process.exitCode=1;});
