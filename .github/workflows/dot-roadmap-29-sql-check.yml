@@ -1,0 +1,34 @@
+name: Roadmap 29 - disposable PostgreSQL simulation
+on:
+  push:
+    branches: [dot/roadmap-29-sql-check]
+jobs:
+  sql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable
+          POSTGRES_DB: towerbound_synthetic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable
+      PGDATABASE: towerbound_synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -v ON_ERROR_STOP=1 -f tests/roadmap29-season-pg-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230029_season_rank.sql
+          psql -v ON_ERROR_STOP=1 -f tests/roadmap29-season-pg-check.sql
+          bash tests/roadmap29-season-pg-race.sh
