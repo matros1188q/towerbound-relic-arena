@@ -89,6 +89,10 @@
    return;
   }
   installed=true;rootWatcher?.disconnect();rootWatcher=null;
+  // The old timed splash lives at body level above #tbRpg and would cover
+  // the actual loading cinematic. Once this real renderer owns startup,
+  // retire only that redundant visual overlay for this document.
+  document.documentElement.classList.add('tbv210-creation-ready');
   new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen','src','aria-pressed']});
   // The real play handler is left untouched. Animate only after actual roster→map.
   host.addEventListener('click',e=>{

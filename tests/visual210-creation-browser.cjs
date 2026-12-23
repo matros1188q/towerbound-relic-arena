@@ -35,8 +35,14 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     const endBoot=await beginClip('boot-logo-seal',200);
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.locator('.tbv210-boot .tbv210-seal').waitFor({timeout:8000});
-    const boot=await page.locator('.tbv210-boot').evaluate(e=>({background:getComputedStyle(e).backgroundImage,logo:getComputedStyle(e.querySelector('.tbv210-boot-logo')).animationName,seal:getComputedStyle(e.querySelector('.tbv210-seal'),'::before').animationName,copy:e.textContent}));
-    assert.match(boot.background,/choose_hero_bg/);assert.match(boot.copy,/ЗАГРУЗКА БАШНИ/);assert.equal(boot.logo,reduced==='reduce'?'none':'tbv210-logo');assert.equal(boot.seal,reduced==='reduce'?'none':'tbv210-seal');
+    const boot=await page.locator('.tbv210-boot').evaluate(async e=>{
+     const logo=e.querySelector('.tbv210-boot-logo'),seal=e.querySelector('.tbv210-seal'),old=document.querySelector('#tbxSplash'),bg=new Image();bg.src='./assets/ui/hero-select/choose_hero_bg.jpg';await bg.decode();await logo.decode();
+     const hit=(el)=>{const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.width>0&&r.height>0&&el.contains(top)};
+     const oldStyle=old&&getComputedStyle(old),r=e.getBoundingClientRect();
+     return{background:getComputedStyle(e).backgroundImage,backgroundSize:bg.naturalWidth,logo:getComputedStyle(logo).animationName,seal:getComputedStyle(seal,'::before').animationName,copy:e.textContent,visible:[hit(logo),hit(seal)],bootBounds:[r.width,r.height],legacyPainted:!!oldStyle&&oldStyle.display!=='none'&&oldStyle.visibility!=='hidden'&&Number(oldStyle.opacity)>0,enabled:document.documentElement.classList.contains('tbv210-creation-ready')};
+    });
+    assert.match(boot.background,/choose_hero_bg/);assert.ok(boot.backgroundSize>0);assert.match(boot.copy,/ЗАГРУЗКА БАШНИ/);assert.equal(boot.logo,reduced==='reduce'?'none':'tbv210-logo');assert.equal(boot.seal,reduced==='reduce'?'none':'tbv210-seal');
+    assert.ok(boot.enabled&&!boot.legacyPainted&&boot.visible.every(Boolean)&&boot.bootBounds[0]>=viewport.width-2&&boot.bootBounds[1]>=viewport.height-2,'actual cinematic painted, old overlay retired: '+JSON.stringify(boot));
     if(evidence){await shot('boot-a','.tbv210-boot-logo');await page.waitForTimeout(490);await shot('boot-b','.tbv210-boot-logo')}
     await shot('boot');await endBoot();release();released=true;
     const empty='.tb-character-select-shell button[data-action="new"]';await page.locator(empty).filter({visible:true}).first().waitFor({timeout:12000});await tap(empty);
@@ -69,17 +75,17 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     await shot('roster');
     // Real roster button enters tower. Observe insertion/deletion passively; no
     // delayed routing, no overlays intercept hit tests.
-    await page.evaluate(()=>{window.__gateProbe=[];new MutationObserver(()=>{const gate=document.querySelector('.tbv210-gate');if(gate)window.__gateProbe.push({pointer:getComputedStyle(gate).pointerEvents,doors:gate.querySelectorAll('.tbv210-gate-left,.tbv210-gate-right').length,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen})}).observe(document.body,{childList:true})});
+    await page.evaluate(()=>{window.__gateProbe=[];new MutationObserver(()=>{const gate=document.querySelector('.tbv210-gate');if(gate)window.__gateProbe.push({pointer:getComputedStyle(gate).pointerEvents,zIndex:Number(getComputedStyle(gate).zIndex),liraZ:Number(getComputedStyle(document.querySelector('.tb-lira-pop')||document.body).zIndex)||0,doors:gate.querySelectorAll('.tbv210-gate-left,.tbv210-gate-right').length,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen})}).observe(document.body,{childList:true})});
     const endGate=await beginClip('gate');
     await tap('.tb-enter-tower');await page.locator('#tbRpg .tb-v2[data-screen="map"]').waitFor();
-    if(reduced!=='reduce'){await page.waitForFunction(()=>window.__gateProbe.length>0);assert.ok((await page.evaluate(()=>window.__gateProbe)).every(g=>g.pointer==='none'&&g.doors===2&&g.screen==='map'));if(evidence)await shot('gate-a','.tbv210-gate-left');await shot('gate')}
+    if(reduced!=='reduce'){await page.waitForFunction(()=>window.__gateProbe.length>0);assert.ok((await page.evaluate(()=>window.__gateProbe)).every(g=>g.pointer==='none'&&g.zIndex>=2147483647&&g.zIndex>=g.liraZ&&g.doors===2&&g.screen==='map'));if(evidence)await shot('gate-a','.tbv210-gate-left');await shot('gate')}
     await page.locator('.tbv210-gate').waitFor({state:'detached',timeout:2500});if(evidence)await shot('gate-b','#tbRpg .tb-v2[data-screen="map"]');await endGate();if(reduced==='reduce')assert.equal(await page.evaluate(()=>window.__gateProbe.length),0);
     // Real reload preserves the hero and installs exactly one cinematic boot.
     wait=new Promise(r=>{release=r});released=false;await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('.tbv210-boot .tbv210-seal').waitFor({timeout:8000});
     assert.equal(await page.locator('.tbv210-boot-logo').count(),1);assert.equal(await page.locator('.tbv210-seal').count(),1);
     release();released=true;await page.locator('.tb-selected-hero-art img').waitFor({timeout:12000});
-    assert.equal(await page.locator('.tbv210-boot').count(),0);assert.equal(await page.locator('.tbv210-gate').count(),0);
+    assert.equal(await page.locator('.tbv210-boot').count(),0);assert.equal(await page.locator('.tbv210-gate').count(),0);assert.ok(!await page.locator('#tbxSplash').isVisible(),'old splash may not reappear over ready roster');
     await page.locator('.tb-selected-hero-art .tbv210-stage-fx').waitFor();assert.equal(await page.locator('.tb-selected-hero-art .tbv210-stage-fx').count(),1);
     assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters.length),1);
     if(evidence)fs.writeFileSync(path.join(process.env.TB_CAPTURE,'440x956-creation-animation-observations.json'),JSON.stringify(evidenceTimes,null,2));

@@ -1,6 +1,13 @@
 /* Visual210 — 11–20. Scoped to boot, roster, creation and accepted entry effects.
  * No global screen/nav/character-tab changes. Artwork uses original vector heraldry
  * layered with existing project-owned scene and actual hero images. */
+/* The legacy animation module creates a timed body splash above #tbRpg.
+ * Once the real startup renderer is installed, it must not paint two splashes
+ * or resurface after the load is complete. The old script can still clean
+ * itself up; its other effects stay untouched. */
+html.tbv210-creation-ready body #tbxSplash{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
 :where(.tbv210-boot,.tbv210-gate){box-sizing:border-box}
 html body #tbRpg>.tbv210-boot{
   position:relative!important;overflow:hidden!important;isolation:isolate!important;
@@ -115,7 +122,7 @@ html body #tbRpg#tbRpg .tb-character-select-shell .tb-hero-roster .tb-hero-slot-
 /* A real roster-to-map transition opens two decorated wrought-iron doors.
  * Cosmetic and nonblocking: no event capture, no modal, no forced wait. */
 html body .tbv210-gate{
-  position:fixed;inset:0;z-index:1000000;pointer-events:none;overflow:hidden;isolation:isolate;
+  position:fixed;inset:0;z-index:2147483647!important;pointer-events:none!important;overflow:hidden;isolation:isolate;
 }
 .tbv210-gate-left,.tbv210-gate-right{
   position:absolute;top:0;bottom:0;width:50.5%;border:1px solid #ad824e;
@@ -136,8 +143,8 @@ html body .tbv210-gate{
   position:absolute;left:50%;top:0;bottom:0;width:3px;pointer-events:none;background:#f7d398;box-shadow:0 0 25px 5px #e9a9669e;
   animation:tbv210-gate-seam 280ms ease-out both;
 }
-@keyframes tbv210-gate-l{0%{transform:translate3d(0,0,0);opacity:.85}100%{transform:translate3d(-101%,0,0);opacity:0}}
-@keyframes tbv210-gate-r{0%{transform:translate3d(0,0,0);opacity:.85}100%{transform:translate3d(101%,0,0);opacity:0}}
+@keyframes tbv210-gate-l{0%{transform:translate3d(0,0,0);opacity:1}82%{opacity:1}100%{transform:translate3d(-101%,0,0);opacity:0}}
+@keyframes tbv210-gate-r{0%{transform:translate3d(0,0,0);opacity:1}82%{opacity:1}100%{transform:translate3d(101%,0,0);opacity:0}}
 @keyframes tbv210-gate-seam{0%{opacity:0;transform:scaleY(.25)}40%{opacity:.85;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.8)}}
 @media(max-width:400px){
  html body #tbRpg#tbRpg .tb-forge-dialog .tb-forge-class[data-class]{padding-right:20px!important}
