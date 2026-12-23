@@ -5282,3 +5282,20 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-dk-analysis p{font-size:10px;line-height:1.45;margin:6px 0}#tbRpg .tb-dk-analysis-warning{color:#ffb5a4}
 #tbRpg .tb-dk-analysis h4{margin:8px 0 4px;color:#e8c88a;font-size:12px}#tbRpg .tb-dk-analysis-tags{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 #tbRpg .tb-dk-analysis-tags li{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:10px;padding:3px 4px;border-bottom:1px solid #ffffff17}
+
+/* Inert relic echoes are visually separate from permanent artifacts. */
+#tbRpg .tb-relic-echoes{margin:10px 0;padding:12px;box-sizing:border-box;border:1px solid #816f53;border-radius:9px;background:linear-gradient(140deg,#28221b,#14171c);color:#e8ddc8}
+#tbRpg .tb-relic-echoes header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tbRpg .tb-relic-echoes header small{font-size:10px;color:#c6a575;letter-spacing:.08em}
+#tbRpg .tb-relic-echoes h3{margin:4px 0;font:700 16px Georgia,serif;color:#f5dcad}
+#tbRpg .tb-relic-echoes header>b{padding:7px;border:1px solid #948269;border-radius:5px;color:#f3e5c4;font-size:12px;white-space:nowrap}
+#tbRpg .tb-relic-echoes p{font-size:12px;line-height:1.45;margin:8px 0;color:#d7cbbb}
+#tbRpg .tb-relic-echo-list{display:grid;grid-template-columns:1fr;gap:8px}
+#tbRpg .tb-relic-echo-list article{padding:10px;display:grid;gap:8px;min-width:0;background:#191719;border:1px solid #615542;border-radius:7px}
+#tbRpg .tb-relic-echo-list article small{display:block;color:#b9a98c;font-size:11px;margin-top:3px}
+#tbRpg .tb-relic-echo-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+#tbRpg .tb-relic-echo-actions button{min-height:44px;padding:7px 5px;border:1px solid #9a8159;border-radius:5px;background:#302819;color:#f3d9aa;font-weight:700;font-size:11px;white-space:normal}
+#tbRpg .tb-relic-echo-actions button:disabled{opacity:.55}
+#tbRpg .tb-relic-echoes details{margin-top:10px;color:#d4c2a8;font-size:12px}
+#tbRpg .tb-relic-echoes summary{padding:9px 0;cursor:pointer}
+.tb-relic-echo-victory{font-size:12px;text-align:center;color:#e5cda4;margin:4px 0 8px}
