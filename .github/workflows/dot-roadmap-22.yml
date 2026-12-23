@@ -1,0 +1,26 @@
+name: Roadmap 22 - exact persistent refinement history
+on:
+  push:
+    branches: [dot/roadmap-22]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap22-refine-history.test.cjs tests/roadmap22-refine-history-runtime.test.cjs
+          node --test tests/valuable-item-protection.test.cjs tests/roadmap16-equipment-preview.test.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
+          node tests/equipment-refine-glow.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap22-refine-history-browser.cjs
+      - run: node tests/valuable-item-protection-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
