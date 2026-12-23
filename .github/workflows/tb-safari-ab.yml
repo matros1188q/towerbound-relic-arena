@@ -1,4 +1,4 @@
-name: Diagnostic WebKit actual combat without legacy rig
+name: Diagnostic WebKit actual rapid combat card and DOM transients
 on:
   push:
     branches: [dot/tb-safari-ab]
@@ -10,15 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [normal-956,normal-770,five-956]
-        isolate: [none,rig]
+        isolate: [new-card,old-dom,both]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - run: |
-          export TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_PHASE=combined TB_AB_SEED=42 TB_LEGACY_ISOLATE=${{ matrix.isolate }}
-          case "${{ matrix.scenario }}" in
-            normal-956) TB_AB_HEIGHT=956 node tests/visual210-webkit-ab.cjs ;;
-            normal-770) TB_AB_HEIGHT=770 node tests/visual210-webkit-ab.cjs ;;
-            five-956) TB_AB_HEIGHT=956 node tests/visual210-webkit-five.cjs ;;
-          esac
+      - run: TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_PHASE=combined TB_AB_SEED=42 TB_AB_HEIGHT=956 TB_CARD_ISOLATE=${{ matrix.isolate }} node tests/visual210-p2-card-ab.cjs
