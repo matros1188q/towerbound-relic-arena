@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright'),root=process.env.TOWERBOUND_REPO||process.cwd(),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+try{browser=await chromium.launch({headless:true,...(process.env.TB_CHROMIUM_PATH?{executablePath:process.env.TB_CHROMIUM_PATH}:{}),args:['--no-sandbox']});const url='http://127.0.0.1:'+server.address().port;
+for(const viewport of [{width:440,height:956},{width:440,height:770}]){
+ const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ // Test-only source injection exposes a pure offer helper; actual renderer/delegate unchanged.
+ await page.route('**/rpg-rework-ui.js*',async r=>{const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');const marker=' boot();';assert.equal(src.split(marker).length,2);await r.fulfill({contentType:'application/javascript',body:src.replace(marker,' window.rewardQA={finish:()=>{for(const enemy of battle.enemies)enemy.hp=0;finishCurrentEnemy();},reopen:()=>showCardRewardScreen(live().pendingCardReward)};boot();')});});
+ await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.rewardQA&&window.TowerboundRework);
+ await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('bleed',50);const c=window.TowerboundRework.state.characters[0];c.progress.currentStage=62;c.progress.highestEver=61;c.run.active=true;c.run.mapEvents[62]=null;qa.startStage(62);window.rewardQA.finish();});
+ const victory=page.locator('.tb-victory-overlay');await victory.waitFor();
+ const before=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{offer:c.pendingCardRewardOffer,deck:c.deck.length};});assert.ok(before.offer.riskGiftId);assert.equal(before.offer.stage,62);assert.equal(await page.locator('.card-reward-overlay').count(),0,'offer persisted before victory Continue');await victory.locator('[data-victory-continue]').tap();const modal=page.locator('.card-reward-modal'),risk=modal.locator('[data-card-reward-risk]');await modal.waitFor();await risk.waitFor();assert.match(await risk.innerText(),/Рана/);
+ await page.evaluate(()=>window.rewardQA.reopen());assert.deepEqual(await page.evaluate(()=>window.TowerboundRework.state.characters[0].pendingCardRewardOffer),before.offer);
+ await risk.scrollIntoViewIfNeeded();const r=await risk.boundingBox();assert.ok(r.width>100&&r.height>=30);assert.ok(r.x>=0&&r.x+r.width<=viewport.width+1&&r.y>=0&&r.y+r.height<=viewport.height+1,'risk touch target within viewport');
+ await page.screenshot({path:path.join(process.env.TB_SCREENSHOT_DIR||'/tmp','roadmap20-reward-'+viewport.height+'.png')});await risk.tap();
+ const after=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{pending:c.pendingCardReward,offer:c.pendingCardRewardOffer,deck:c.deck.length,gift:c.deck.filter(x=>x.instanceId?.endsWith(':reward:1:gift')).map(x=>x.id),curse:c.deck.filter(x=>x.instanceId?.endsWith(':reward:1:curse')).map(x=>x.id)};});
+ assert.equal(after.pending,null);assert.equal(after.offer,null);assert.equal(after.deck,before.deck+2);assert.deepEqual(after.gift,[before.offer.riskGiftId]);assert.deepEqual(after.curse,['curse_wound']);assert.deepEqual(errors,[]);console.log(viewport,'real modal, touch receipt, no page errors');await page.close();
+ }
+}finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

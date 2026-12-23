@@ -1,0 +1,27 @@
+name: Roadmap 20 - persisted risk reward choice
+on:
+  push:
+    branches: [dot/roadmap-20]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap20-reward-choice-runtime.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/roadmap19-relics-runtime.test.cjs
+          node tests/roadmap11-blockade-runtime.test.cjs
+          node tests/step4-action-idempotence.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap20-browser.cjs
+      - run: node tests/roadmap19-relics-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
