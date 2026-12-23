@@ -23,16 +23,38 @@ try{for(const kind of process.env.TB_MASTERY_BROWSER==='chromium'?[chromium]:[ch
   const r=b?.getBoundingClientRect(),points=r?[.5,.6,.7,.78,.88].map(f=>{const x=r.x+r.width/2,y=r.y+r.height*f,hit=document.elementFromPoint(x,y);return{x,y,hit:hit?.id||hit?.className?.baseVal||String(hit?.className||hit?.tagName||''),reachable:!!hit&&b.contains(hit)&&x>=0&&y>=0&&x<innerWidth&&y<innerHeight};}):[];
   return {screen:screen?.dataset.screen,inspect:window.TowerboundReworkUI?.inspect?.()?.screen,inner:[innerWidth,innerHeight],visual:visualViewport?{width:visualViewport.width,height:visualViewport.height,scale:visualViewport.scale,offsetTop:visualViewport.offsetTop}:null,nav:box(n),button:box(b),points,body:document.body.className,cloud:{ready:window.TowerboundCloud?.savesReady,signed:window.TowerboundCloud?.signedIn},lira:box(document.querySelector('.tb-lira-pop:not(.is-hidden)')),overlay:box(document.querySelector('#tbProgressionOverlay:not([hidden])'))};
  },tab);
+ const hitControl=selector=>page.evaluate(selector=>{
+  for(const el of document.querySelectorAll(selector)){const r=el.getBoundingClientRect(),s=getComputedStyle(el);if(el.disabled||!r.width||!r.height||s.display==="none"||s.visibility==="hidden")continue;
+   for(const [fx,fy] of [[.5,.5],[.5,.7],[.3,.5],[.7,.5]]){const x=r.x+r.width*fx,y=r.y+r.height*fy,hit=document.elementFromPoint(x,y);if(x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&hit&&el.contains(hit))return{x,y};}}
+  return null;
+ },selector);
+ const touchReachable=async selector=>{
+  const first=await hitControl(selector);if(!first)return false;await page.waitForTimeout(100);const second=await hitControl(selector);
+  if(!second||Math.abs(second.x-first.x)>1||Math.abs(second.y-first.y)>1)return false;
+  await page.touchscreen.tap(second.x,second.y);return true;
+ };
+ const dismissLira=async()=>{
+  // CSS-visible can still mean completely behind the progression overlay.
+  // Never wait on/tap an obscured popup outside the feature under test.
+  if(await page.locator('#tbProgressionOverlay:not([hidden])').count())return false;
+  return touchReachable('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close');
+ };
  const nav=async tab=>{
-  // Let mobile viewport, map render and any initial animations settle. Lira
-  // is outside this test's scope; close it only if actually visible.
-  const close=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close');
-  if(await close.isVisible())await close.tap({timeout:4000});
   try{
+   if(tab==="map"&&await page.locator('#tbProgressionOverlay:not([hidden])').count()){
+    // The real top-level close/back control returns to the underlying map.
+    // The dock is also a fallback if the close control is not reachable.
+    if(await touchReachable('#tbProgressionOverlay:not([hidden]) button[data-tbp="close"]')){
+     await page.locator('#tbProgressionOverlay:not([hidden])').waitFor({state:'hidden',timeout:6000});
+     console.log("PROGRESS BACK",kind.name(),viewport,JSON.stringify(await geometry(tab)));
+     await dismissLira();return;
+    }
+   }else await dismissLira();
    await page.waitForFunction(tab=>{const b=document.querySelector('#tbGlobalBottomNav [data-nav-tab="'+tab+'"]'),host=document.querySelector('#tbRpg .tb-v2');if(!b||host?.dataset.screen!=="map"||b.disabled)return false;const r=b.getBoundingClientRect(),s=getComputedStyle(b);if(!r.width||!r.height||s.display==="none"||s.visibility==="hidden")return false;return [.5,.6,.7,.78,.88].some(f=>{const x=r.x+r.width/2,y=r.y+r.height*f,hit=document.elementFromPoint(x,y);return !!hit&&b.contains(hit)&&x>=0&&y>=0&&x<innerWidth&&y<innerHeight;});},tab,{timeout:12000});
    const first=await geometry(tab);await page.waitForTimeout(100);const second=await geometry(tab);console.log("DOCK READY",kind.name(),viewport,tab,JSON.stringify(second));
    const point=second.points.find(p=>p.reachable&&first.points.some(q=>q.reachable&&Math.abs(q.x-p.x)<1&&Math.abs(q.y-p.y)<1));assert(point,"dock has no stable reachable touch point");
    await page.touchscreen.tap(point.x,point.y); // real device touch, never JS navigation
+   if(tab==="map"){await page.locator('#tbProgressionOverlay:not([hidden])').waitFor({state:'hidden',timeout:6000});await dismissLira();}
   }catch(error){console.error("DOCK FAILED",kind.name(),viewport,tab,JSON.stringify(await geometry(tab)),errors);throw error;}
  };
  const panel=page.locator('#tbProgressionOverlay:not([hidden]) [data-class-mastery]');
