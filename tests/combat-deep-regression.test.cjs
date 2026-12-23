@@ -26,15 +26,15 @@ const enemyTurnEnd=ui.indexOf("function ",enemyTurnStart+20);
 assert.ok(enemyTurnStart>=0&&enemyTurnEnd>enemyTurnStart,'enemy turn function is present');
 assert.doesNotMatch(ui.slice(enemyTurnStart,enemyTurnEnd),/battle\.enemyStunned/,'enemy queue never consumes a global stun flag');
 assert.match(ui,/else if\(type==="control"\)\{target\.stunned=Math\.max\(0,Number\(effect\.stun_duration\)\|\|1\)>0;[\s\S]*?logCombatEvent\(skill\.name\+" · противник оглушён и ослаблен"/,"control skills apply a target-specific stun to the selected enemy");
-assert.match(ui,/target\.stunned=true;showFloatingText\(target,"ПАР · ОГЛУШЕНИЕ"/,'elemental reactions stun their actual target');
+assert.match(ui,/target\.stunned=true;showFloatingText\(target,(?:card\.reaction\?\.active\?"ПРЕРВАНО":)?"ПАР · ОГЛУШЕНИЕ"/,'elemental reactions stun their actual target');
 assert.match(ui,/legacyStunTarget=battle\.enemies\.find[\s\S]*?legacyStunTarget\.stunned=true/,'old global stun saves migrate to the saved target');
 assert.match(ui,/decayEnemyDebuffs\(enemy\);notify\("Враг оглушён/,'stun advances debuff durations');
 assert.match(ui,/if\(enemy\.role==="saboteur"[\s\S]*?decayEnemyDebuffs\(enemy\);return;/,'sabotage advances debuff durations; queue cursor is persisted centrally');
 assert.match(ui,/burn:"Горение: в конце хода игрока наносит урон, затем снимается\."/,'burn timing is explained');
 assert.match(ui,/burn:\["status-fire\.png","Горение"\]/,"burn uses the prepared status art in live combat");
-assert.ok(ui.includes('save();savepoint=localStorage.getItem("tb-rpg-v2")'),'card action persists a rollback savepoint before mutation');
+assert.match(ui,/if\(trainingSession(?:\|\|towerFloorSession\?\.challengeOriginalEngine)?\)\{savepoint=JSON\.stringify\(engine\.state\);\}else\{save\(\);savepoint=objectId\?JSON\.stringify\(engine\.state\):localStorage\.getItem\("tb-rpg-v2"\);\}/,'ordinary actions persist savepoint; detached/object actions use exact clone');
 const playCardStart=ui.indexOf("function playCard(cardIndex){"),playCardEnd=ui.indexOf("function resolveCardPlay(",playCardStart),playCardSource=ui.slice(playCardStart,playCardEnd);
-assert.ok(playCardSource.includes('battleBefore=JSON.parse(JSON.stringify(battle))')&&!playCardSource.includes('JSON.parse(JSON.stringify(engine.state))'),'card action snapshots only the live battle, not the full RPG state');
+assert.ok(playCardSource.includes('battleBefore=JSON.parse(JSON.stringify(battle))')&&playCardSource.includes('summaryBefore=postBattleSummary?JSON.parse(JSON.stringify(postBattleSummary)):null'),'card action snapshots the live battle and summary for rollback');
 assert.match(ui,/Object\.assign\(engine\.state,restoredState\)/,'card effect errors restore engine state from the persisted savepoint');
 assert.ok(ui.includes('battle=battleBefore;battle.enemies=Array.isArray(battle.enemies)?battle.enemies:[];')&&ui.includes('battle.enemy=battle.enemies.find(enemy=>Number(enemy.index)===Number(battle.targetIndex))||battle.enemy'),'card rollback rebinds the selected enemy to the restored enemy list');
 

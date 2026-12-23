@@ -362,6 +362,7 @@ async function journey(type,name,viewport,url,lite=false){
    await closeTowerMap(page);
    assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
    assert.equal(await page.locator('.tb-weekly-panel > div.tb-weekly-tasks > article.tb-system-row').count(),7,name+' lists all seven weekly tasks');
+   assert.equal(await page.locator('.tb-weekly-panel [data-artisan-contract]').count(),2,name+' lists both separate artisan contracts');
    assert.match(await page.locator('.tb-weekly-panel summary').first().textContent(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
    const weeklyFixture=await page.evaluate(()=>{
     const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];

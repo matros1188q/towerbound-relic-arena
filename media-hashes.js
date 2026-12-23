@@ -335,6 +335,7 @@ self.TB_MEDIA_HASHES = {
  "assets/Pers.jpg": "c21823d524a12641987ea4939a7465ee9a9ccfed",
  "assets/Prog.jpg": "932d9cae7fc20bb6bf5fb79920957aa90900356e",
  "assets/Soob.jpg": "cf6c38f5ca7305caf8741f85ae04f0466fc1db0b",
+ "assets/backgrounds/archive-hall.webp": "1cda060e409354373aafa774b2a3318601ff2030",
  "assets/backgrounds/dungeons/D01_capital_sewers_2dark.jpg": "59191e3891137acb94e384c55eb6b9b23d625443",
  "assets/battle-ui/button-frame.svg": "414019b278d8f016ba09fff4429346f791eda89b",
  "assets/battle-ui/card-frame-arcane.svg": "b23d5c741e826870c858791f717900de2c673690",

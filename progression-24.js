@@ -147,8 +147,8 @@ function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
     '<details class="tbp-mini-card tbp-ach-card"><summary><span class="tbp-mini-art"><img src="./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png" alt="" loading="lazy"></span><span class="tbp-mini-copy"><b>Достижения</b><small>Открыто: <strong>'+achOpen+' / '+achAll.length+'</strong></small></span><em class="tbp-mini-btn">Просмотр</em></summary><ul class="tbp-mini-list">'+achList+'</ul></details>'+
    '</div>'+
   '</section>'+
-  classMasteryMarkup(c)+
   trophyHallMarkup(c)+
+  classMasteryMarkup(c)+
   '<details class="tbp-extra"><summary>Награды, престиж и сервисы</summary><section class="tbp-feature-grid">'+progressCards+'</section></details>'+
  '</div>';
 }
