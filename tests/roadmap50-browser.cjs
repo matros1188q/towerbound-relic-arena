@@ -29,8 +29,18 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
    const tap=async locator=>{await dismissLira();await locator.scrollIntoViewIfNeeded();try{await locator.tap({timeout:5000});}catch(error){if(error.name!=='TimeoutError'||!await activeLira.isVisible())throw error;await dismissLira();await locator.tap({timeout:5000});}};
    const node=page.locator('[data-expedition-node="'+fixture.nodeId+'"]');await node.waitFor({state:'visible'});await tap(node);
    const offer=page.locator('.tb-map-event-overlay[data-expedition-node-state=offer]'),temp=offer.locator('[data-expedition-node-action=temporary-portal]');await temp.waitFor();
-   const hit=async(locator)=>locator.evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{width:r.width,height:r.height,hit:!!at&&el.contains(at)};});
-   await dismissLira();await temp.scrollIntoViewIfNeeded();let box=await hit(temp);if(!box.hit&&await dismissLira())box=await hit(temp);assert.ok(box.height>=44&&box.width>=44&&box.hit,'portal challenge real tap target');
+   // Center in the nearest actual scroll container, then let layout settle.
+   const centerTarget=async locator=>{await locator.scrollIntoViewIfNeeded();await locator.evaluate(async el=>{el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});};
+   const hit=async locator=>locator.evaluate(el=>{
+    const rect=node=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.x,y:r.y,left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+    const describe=node=>{if(!node)return null;const style=getComputedStyle(node);return{tag:node.tagName,id:node.id,className:String(node.className||''),action:node.getAttribute('data-expedition-node-action'),rect:rect(node),style:{display:style.display,visibility:style.visibility,opacity:style.opacity,pointerEvents:style.pointerEvents,zIndex:style.zIndex,position:style.position,minHeight:style.minHeight,height:style.height,boxSizing:style.boxSizing,padding:style.padding,overflowX:style.overflowX,overflowY:style.overflowY,transform:style.transform},scroll:{top:node.scrollTop,left:node.scrollLeft,height:node.scrollHeight,client:node.clientHeight}};};
+    const r=rect(el),x=r.left+r.width/2,y=r.top+r.height/2,at=document.elementFromPoint(x,y),vv=window.visualViewport;
+    return{...r,center:{x,y},hit:!!at&&el.contains(at),stack:document.elementsFromPoint(x,y).slice(0,8).map(describe),target:describe(el),modal:describe(el.closest('.tb-map-event-modal')),overlay:describe(el.closest('.tb-map-event-overlay')),nav:describe(document.getElementById('tbGlobalBottomNav')),lira:describe(document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)')),viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.clientWidth,documentHeight:document.documentElement.clientHeight,visual:vv?{width:vv.width,height:vv.height,offsetTop:vv.offsetTop,offsetLeft:vv.offsetLeft,scale:vv.scale}:null}};
+   });
+   await dismissLira();await centerTarget(temp);let box=await hit(temp);
+   if(!box.hit){if(await dismissLira())await centerTarget(temp);else await centerTarget(temp);box=await hit(temp);}
+   console.log('portal target diagnostics',JSON.stringify({viewport,kind,box}));
+   assert.ok(box.height>=44&&box.width>=44&&box.hit,'portal challenge real tap target: '+JSON.stringify(box));
    assert.match(await offer.innerText(),/без наград/);
    const snapshot=()=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return {state:JSON.stringify(E.state),disk:localStorage.getItem('tb-rpg-v2'),hp:c.run.playerHp,silver:c.silver,receipts:c.liraRouteReceipts||[],status:window.TowerboundExpeditionMap.getNode(c.run.expeditionMap,c.run.expeditionMap.currentNodeId).status};});
    await dismissLira();const before=await snapshot();await tap(temp);await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
