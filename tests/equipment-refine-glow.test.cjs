@@ -30,6 +30,10 @@ for(const v of [undefined,null,'',-1,NaN,'invalid',Infinity]) assert.equal(conte
 for(const tier of new Set(expected.filter(t=>t!=='normal')))assert(css.includes(`data-refine-glow="${tier}"`));
 assert(!css.includes('data-refine-glow="normal"'));
 assert(!/animation\s*:|transition\s*:|background\s*:|border\s*:|padding\s*:|width\s*:|height\s*:|filter\s*:/.test(css));
-assert(!css.includes('.tb-inv-slot'));
+for(const [renderer,selector] of [['const heroSlotBtn=','.tb-hs-slot'],['const slotBtn=','.tb-sheet-slot'],['const slotCell=','.tb-inv-slot'],['const tile=item=>','.tb-inv-tile']]){
+ const line=source.split('\n').find(l=>l.includes(renderer)&&l.includes(selector.slice(1)));
+ assert(line&&line.includes('data-refine-glow')&&line.includes('equipmentRefineGlowTier(item.refine)'),selector+' must show the live refine scale');
+ assert(css.includes(selector),selector+' glow must be styled');
+}
 assert(css.split('{').length===css.split('}').length);
 console.log('PASS: refine +0–50 (numeric/string), malformed values, exact renderer output, empty cells, rarity/art preservation and scoped static CSS.');

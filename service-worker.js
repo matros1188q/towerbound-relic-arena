@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1566';
+const CACHE = 'towerbound-v1567';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   './arena-light.js?v=4',
@@ -13,7 +13,7 @@ const SHELL = [
   './endgame-tower-visual-reference-pass.css?v=1',
   './arena-visual-reference-pass.css?v=1',
   './creation-visual-reference-pass.css?v=1',
-  './equipment-refine-glow.css?v=1',
+  './equipment-refine-glow.css?v=2',
   './combat-depth-pass.css?v=1',
   './assets/characters/female/shaman.webp',
   './assets/characters/female/portrait-shaman.webp',
@@ -432,7 +432,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1465',
+  './rpg-rework-ui.js?v=1466',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
