@@ -1,0 +1,15 @@
+name: Roadmap 6 - mobile geometry
+on:
+  push:
+    branches: [dot/roadmap-6]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
+      - run: node tests/step4-action-browser.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
