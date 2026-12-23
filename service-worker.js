@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1596';
+const CACHE = 'towerbound-v1597';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -285,7 +285,8 @@ const SHELL = [
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
   './rpg-rework-v2.js?v=76',
-  './utils.js?v=2',
+  './towerbound-diagnostics.js?v=1',
+  './utils.js?v=3',
   './styles.css?v=1167',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
   './premium-dark-fantasy.css?v=10',
@@ -555,7 +556,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1491',
+  './rpg-rework-ui.js?v=1492',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
@@ -570,8 +571,8 @@ const SHELL = [
   './endgame-systems.js?v=245',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=51',
-  './towerbound-online.js?v=3',
+  './towerbound-cloud.js?v=52',
+  './towerbound-online.js?v=4',
   './towerbound-guild.css?v=7',
   './towerbound-guild.js?v=24',
   './towerbound-chat.css?v=4',
@@ -582,6 +583,7 @@ const SHELL = [
   './manifest.json',
   './juice-pwa.css',
   './native-pwa.css',
+  './towerbound-diagnostics.js',
   './utils.js',
   './rpg-rework-v2.js',
   './styles.css',

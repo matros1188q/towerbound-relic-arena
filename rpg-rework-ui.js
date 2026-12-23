@@ -478,6 +478,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  let invDetailOpen=false,deckFilter="all",deckSort="rarity",deckSelectedCard=null,deckView="deck";
  let engine=null,balance=null,skills=[],screen="characters",activityScreen=null,activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
  let expeditionBattleStarting=false,trainingSession=null,trainingNeedsRender=false;
+ let diagnosticLocalSaveFailed=false,diagnosticBootFailed=false,diagnosticLocalWriteObserved=false,diagnosticRecoveryBusy=false;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
  let renderedEncounter=null;
  function renderView(){
@@ -527,7 +528,7 @@ function enforceReadableText(){
     if(size>0&&size<floor){el.style.setProperty("font-size",floor+"px","important");if(el.tagName==="P"&&parseFloat(cs.lineHeight)<15)el.style.setProperty("line-height","1.45","important");}
   });
 }
- function render(){if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}
+ function render(){try{if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -3221,8 +3222,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   if(c?.run?.stage&&battle){
    c.run.stage.uiBattleSnapshot={enemies:JSON.parse(JSON.stringify(battle.enemies||[])),targetIndex:battle.targetIndex,round:battle.round||1,comboStacks:battle.comboStacks||0,skillCooldowns:JSON.parse(JSON.stringify(battle.skillCooldowns||{})),comboProgress:JSON.parse(JSON.stringify(battle.comboProgress||{})),combatState:Object.fromEntries(PERSISTED_BATTLE_FIELDS.filter(key=>battle[key]!==undefined).map(key=>[key,battle[key]])),cardState:{deck:JSON.parse(JSON.stringify(c.deck||[])),hand:JSON.parse(JSON.stringify(c.hand||[])),discard:JSON.parse(JSON.stringify(c.discard||[])),exhaustPile:JSON.parse(JSON.stringify(c.exhaustPile||[])),currentEnergy:Number(c.currentEnergy)||0,cardBlock:Number(battle.cardBlock)||0,actorType:battle.actor?.type||"player"},enemyQueueState:battle.enemyQueueState?{indices:[...(battle.enemyQueueState.indices||[])],cursor:Math.max(0,Number(battle.enemyQueueState.cursor)||0)}:null};
   }
-  if(window.__TB_BALANCE_TEST_MODE)return;window.TowerboundSaveManager.save(engine.state);window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish();
- }catch(e){notify("Не удалось сохранить: "+e.message);}}
+  if(window.__TB_BALANCE_TEST_MODE)return;window.TowerboundSaveManager.save(engine.state);diagnosticLocalWriteObserved=true;diagnosticLocalSaveFailed=false;window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish();
+ }catch(e){diagnosticLocalSaveFailed=true;window.TowerboundErrorJournal?.record("LOCAL_WRITE_FAILED",{screen,error:e});notify("Не удалось сохранить прогресс · LOCAL_WRITE_FAILED");}}
  function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=message;const el=root.querySelector(".tb-toast");if(el){el.textContent=message;el.classList.add("show");}clearTimeout(toastTimer);toastTimer=setTimeout(()=>{const x=root.querySelector(".tb-toast");if(x)x.classList.remove("show");},3200);}
  function button(action,label,attrs){return '<button type="button" data-action="'+action+'" '+(attrs||"")+'>'+label+'</button>';}
  function header(){return '<header class="tb-header" aria-label="TowerBound Relic Arena"><div class="tb-brand"><img class="game-logo" src="./assets/icons/image.png" alt="T" width="34" height="34" decoding="async"><strong class="tb-brand-title">TowerBound Relic Arena</strong></div></header>';}
@@ -3872,6 +3873,7 @@ function enemyTurn(enemy){
    if(enemyQueueWatchdog!==watchdog)return;
    enemyQueueWatchdog=null;
    if(document.hidden||owner!==enemyTurnTicket)return;
+   window.TowerboundErrorJournal?.record("ENEMY_WATCHDOG",{screen});
    owner.run();
   },Math.max(100,owner.dueAt-Date.now()+2000));
   enemyQueueWatchdog=watchdog;
@@ -3897,16 +3899,15 @@ function enemyTurn(enemy){
   armEnemyQueueWatchdog(ticket);
  }
  function recoverBattleControl(error,message,clearQueue=true){
-  console.error("Towerbound battle recovered after action error",error);
+  window.TowerboundErrorJournal?.record(clearQueue?"ENEMY_RECOVERY":"CARD_RECOVERY",{screen,error});console.error("Towerbound battle recovered after action error");
   if(!battle)return;
   clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;
   if(clearQueue)battle.enemyQueueState=null;
   battle.isPlayerTurn=true;battle.timerRemainingMs=0;battle.timerStartedAt=0;
   battle.busy=false;battle.isCardAnimating=false;battle.finishingEnemy=false;
   battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;
-  const detail=error?.message?String(error.message).slice(0,180):"";
-  notify((message||"Ошибка действия · управление возвращено игроку")+(detail?" · "+detail:""));
-  try{save();render();}catch(renderError){console.error("Battle recovery render failed",renderError);}
+  notify(message||"Ошибка действия · управление возвращено игроку");
+  try{save();render();}catch(renderError){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error:renderError});console.error("Battle recovery render failed");}
  }
  function recoverPlayerTurn(error){recoverBattleControl(error,"Ошибка хода противника · управление возвращено игроку",true);}
  function resumeEnemyTurnQueue(delay=180){
@@ -4195,7 +4196,7 @@ function enemyTurn(enemy){
     }
     recoverBattleControl(error,"Не удалось разыграть карту · управление восстановлено",false);
    }finally{
-    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){console.error('Card action completed but battle render failed',renderError);notify('Действие сохранено, но интерфейс не обновился · '+String(renderError?.message||renderError).slice(0,120));}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
+    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){window.TowerboundErrorJournal?.record('UI_RENDER_FAILED',{screen,error:renderError});console.error('Card action completed but battle render failed');notify('Действие завершено, но интерфейс не обновился · UI_RENDER_FAILED');}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
    }
   };
   pendingCardAction=action;
@@ -4904,12 +4905,60 @@ function cardMerchantPrice(card){return ({common:100,rare:180,epic:300,legendary
   });
   document.body.appendChild(node);
 }
+ function diagnosticFlags(mode){
+  const cloud=window.TowerboundCloud?.recoveryStatus?.(),online=window.TowerboundOnline?.recoveryStatus?.(),c=live();
+  // Compare only in this owning runtime. Nothing from the canonical save is
+  // passed into the journal/report. No writes, load/restore, or forced sync.
+  let localCommitted=false;
+  try{localCommitted=engine?.state?localStorage.getItem("tb-rpg-v2")===JSON.stringify(engine.state):diagnosticBootFailed&&!diagnosticLocalWriteObserved;}catch(_){}
+  const rewardPending=!!(c?.pendingCardReward?.length||c?.run?.pendingRelicChoices?.length||c?.run?.bonusReward||c?.run?.pendingEchoStage||postBattleSummary?.ready||document.querySelector(".tb-victory-overlay,.card-reward-overlay,.tb-relic-reward-overlay,.tb-map-event-overlay,.tb-loot-overlay"));
+  // Recovery UI is in the account screen. Never reconstruct a live combat or
+  // temporary arena, nor change an actor/selection/queue as a side effect.
+  return{runtimeReady:!!engine,bootFailed:diagnosticBootFailed,localCommitted,localSaveFailed:diagnosticLocalSaveFailed,
+   cardPending:!!pendingCardAction||pendingCardTimer!==null,enemyPending:!!(enemyTurnTicket||battle?.enemyQueueState)||pendingTimer!==null,
+   battleBusy:!!battle,temporarySession:!!(trainingSession||guildRaid||dailyBossSession||towerFloorSession),
+   autoReplay:!!(autoReplaySession||c?.run?.stage?.autoReplay),expeditionStarting:!!expeditionBattleStarting,pvpPending:!!pvpSearchOperation,
+   rewardPending,commitPending:!!(dialogOpen||activityScreen||diagnosticRecoveryBusy||(mode==="rerender"&&(screen!=="profile"||profileTab!=="account"||!c))),
+   cloudKnown:cloud?.known===true&&online?.known===true,cloudDirty:cloud?.dirty,cloudSyncing:cloud?.syncing,cloudRestoring:cloud?.restoring,
+   cloudConflict:cloud?.conflict,authBusy:cloud?.authBusy===undefined?undefined:!!(cloud.authBusy||document.querySelector("#tbCloudOverlay.open")),onlinePending:online?.pending,hidden:!!document.hidden};
+ }
+ function diagnosticPanelMarkup(startup=false){
+  if(!window.TowerboundErrorJournal)return"";
+  const count=window.TowerboundErrorJournal.entries().length;
+  return '<details class="tb-diagnostic-panel" '+(startup?'open':'')+' style="margin:12px 0;padding:10px;border:1px solid #8e754a;border-radius:8px;color:#eadbbd;background:#131015"><summary style="cursor:pointer;font-weight:800">Диагностика · '+count+'</summary><p style="font:12px/1.4 system-ui">Локальный журнал кодов ошибок. Без паролей, токенов, адресов и содержимого сохранений. Никуда не отправляется.</p><div style="display:grid;gap:6px"><button type="button" data-diagnostic-action="report">Показать отчёт</button><button type="button" data-diagnostic-action="copy">Скопировать отчёт</button>'+(startup?'':'<button type="button" data-diagnostic-action="rerender">Обновить интерфейс</button><button type="button" data-diagnostic-action="reload">Перезагрузить страницу</button>')+'</div><p data-diagnostic-status role="status" style="font:12px/1.4 system-ui;color:#e8c585">Восстановление возможно только после завершения действий и сохранения.</p><textarea data-diagnostic-report readonly hidden rows="7" aria-label="Безопасный диагностический отчёт" style="box-sizing:border-box;width:100%;font:12px/1.3 monospace;color:#e4dbc9;background:#080b10;resize:vertical"></textarea></details>';
+ }
+ function diagnosticReason(reason){
+  if(reason==="LOCAL_NOT_COMMITTED"||reason==="localSaveFailed")return"Сохранение ещё не подтверждено. Прогресс не изменён.";
+  if(reason==="cloudConflict")return"Сначала завершите выбор облачного сохранения.";
+  if(["cloudDirty","cloudSyncing","cloudRestoring","authBusy","onlinePending"].includes(reason))return"Дождитесь завершения синхронизации.";
+  if(reason==="RECOVERY_FAILED")return"Не удалось обновить интерфейс. Повторного сброса или перезагрузки не было.";
+  if(reason==="STATUS_UNKNOWN"||reason==="RUNTIME_UNAVAILABLE")return"Безопасность восстановления пока не подтверждена.";
+  return"Завершите текущее действие или получение награды. Прогресс не изменён.";
+ }
+ function handleDiagnosticAction(action){
+  const api=window.TowerboundErrorJournal;if(!api)return;
+  const panel=root.querySelector(".tb-diagnostic-panel"),status=panel?.querySelector("[data-diagnostic-status]"),report=panel?.querySelector("[data-diagnostic-report]");
+  const say=text=>{if(status?.isConnected)status.textContent=text;};
+  if(action==="report"||action==="copy"){
+   const value=api.formatReport();if(report){report.hidden=false;report.value=value;}
+   if(action==="report"){say("Отчёт показан. Отправка не выполнялась.");return;}
+   const fallback=()=>{if(report?.isConnected){report.hidden=false;report.focus();report.select();}say("Скопируйте выделенный отчёт вручную.");};
+   try{if(!navigator.clipboard?.writeText){fallback();return;}Promise.resolve(navigator.clipboard.writeText(value)).then(()=>say("Безопасный отчёт скопирован."),fallback);}catch(_){fallback();}return;
+  }
+  if(action!=="rerender"&&action!=="reload")return;
+  const result=api.attemptRecovery(action,()=>diagnosticFlags(action),{
+   rerender:()=>{diagnosticRecoveryBusy=true;try{render();}finally{diagnosticRecoveryBusy=false;}},
+   reload:()=>window.location.reload()
+  });
+  if(!result.allowed){api.record(result.reason==="RECOVERY_FAILED"?"RECOVERY_RENDER_FAILED":"RECOVERY_BLOCKED",{screen:diagnosticBootFailed?"boot":screen});say(diagnosticReason(result.reason));return;}
+  if(action==="rerender"){const next=root.querySelector(".tb-diagnostic-panel");if(next){next.open=true;const el=next.querySelector("[data-diagnostic-status]");if(el)el.textContent="Интерфейс обновлён. Прогресс не сбрасывался.";}}
+ }
 function accountSettingsMarkup(){
   const prefs=settings(),volumeLevel=Math.round(Math.max(0,Math.min(1,Number(prefs.volume_master??1)))*5);
   const permission=typeof Notification==="undefined"?"unsupported":Notification.permission;
   const toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
   const pushButtonLabel=permission==="granted"?"ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ УВЕДОМЛЕНИЙ":"РАЗРЕШИТЬ УВЕДОМЛЕНИЯ БРАУЗЕРА";
-  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+hapticSettingMarkup(prefs)+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button></section>';
+  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+hapticSettingMarkup(prefs)+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button>'+diagnosticPanelMarkup()+'</section>';
  }
 
  function openProfileTab(tab){
@@ -5402,6 +5451,7 @@ function deckCardDetailMarkup(c,pick){
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("lostpointercapture",event=>finishCardDrag(event,true),true);
+ root.addEventListener("click",event=>{const target=event.target?.closest?.("[data-diagnostic-action]");if(!target||!root.contains(target))return;event.preventDefault();event.stopImmediatePropagation();if(event.isTrusted===true)handleDiagnosticAction(target.dataset.diagnosticAction);},true);
  root.addEventListener("input",event=>{const field=event.target;if(field?.id!=="talentTreeSearch"||!root.contains(field))return;const c=live();if(!c)return;talentSearchQuery=field.value.slice(0,120);talentSearchExpanded=true;const host=root.querySelector(".tb-tn-search-results");if(host)host.innerHTML=talentSearchResultsMarkup(c);});
  root.addEventListener("input",event=>{const field=event.target;if(field?.id==="name"&&field.closest?.(".tb-forge-dialog")){creationName=field.value;const error=root.querySelector(".tb-forge-error");if(error)error.hidden=true;return;}if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
   root.addEventListener("change",event=>{const field=event.target;if(field?.id==="rememberMe"&&field.closest?.(".tb-character-login"))loginFormDraft.remember=!!field.checked;});
@@ -5447,7 +5497,7 @@ function deckCardDetailMarkup(c,pick){
  // Safety net for every in-game button: persist the resulting local snapshot and queue cloud sync.
  root.addEventListener("click",event=>{
   const button=event.target?.closest?.(".tb-v2 button");
-  if(!button||!root.contains(button)||button.disabled)return;
+  if(!button||!root.contains(button)||button.disabled||button.hasAttribute("data-diagnostic-action"))return;
   queueMicrotask(()=>{if(engine?.state&&root.isConnected)save();});
  });
  root.addEventListener("click",event=>{
@@ -5492,7 +5542,7 @@ function deckCardDetailMarkup(c,pick){
      if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
     }
    }
-  }catch(error){console.error("[Towerbound] auth restore hydration failed",error);}
+  }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] auth restore hydration failed · RESTORE_FAILED");}
   if(!signedIn){
    if(screen==="battle"){stopBattleStatusLoop();clearPendingTurnTimer();}
    battle=null;guildRaid=null;postBattleSummary=null;screen="characters";
@@ -5516,7 +5566,7 @@ function deckCardDetailMarkup(c,pick){
    postBattleSummary=null;
    render();
    console.info("[Towerbound] cloud save applied without page reload");
-  }catch(error){console.error("[Towerbound] cloud restore could not be applied in-place",error);}
+  }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
@@ -5649,10 +5699,9 @@ root.addEventListener("change",event=>{
  function boot(){
   root.innerHTML='<div style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#e9dfca;background:radial-gradient(ellipse at 50% 0,#263447,#080d15 72%)"><div><div style="font:800 12px system-ui;letter-spacing:.24em;color:#d8b978">TOWERBOUND</div><div style="margin-top:10px;font:700 20px Georgia">ЗАГРУЗКА БАШНИ…</div><div style="margin-top:8px;color:#aebbd0;font:12px system-ui">Подготавливаем персонажей и игровой мир</div></div></div>';
   const showFailure=error=>{
-   console.error("Towerbound rework UI failed",error);
-   root.innerHTML='<section style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#eee;background:#080d15"><div style="max-width:440px"><h1 style="font:700 24px Georgia;color:#f2d59a">Не удалось запустить игру</h1><p data-startup-error style="color:#bdc6d5;font:13px/1.5 system-ui"></p><button type="button" data-startup-retry style="margin-top:14px;padding:13px 22px;border:1px solid #d8b978;border-radius:10px;background:#3a2d20;color:#ffe5b0;font-weight:800">ПОВТОРИТЬ ЗАГРУЗКУ</button></div></section>';
-   const message=root.querySelector('[data-startup-error]');if(message)message.textContent=error?.message||String(error||"Неизвестная ошибка загрузки");
-   root.querySelector('[data-startup-retry]')?.addEventListener('click',()=>window.location.reload());
+   diagnosticBootFailed=true;window.TowerboundErrorJournal?.record("BOOT_FAILED",{screen:"boot",error});console.error("Towerbound rework UI failed · BOOT_FAILED");
+   root.innerHTML='<section style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#eee;background:#080d15"><div style="max-width:440px"><h1 style="font:700 24px Georgia;color:#f2d59a">Не удалось запустить игру</h1><p data-startup-error style="color:#bdc6d5;font:13px/1.5 system-ui"></p><button type="button" data-startup-retry data-diagnostic-action="reload" style="margin-top:14px;padding:13px 22px;border:1px solid #d8b978;border-radius:10px;background:#3a2d20;color:#ffe5b0;font-weight:800">ПОВТОРИТЬ ЗАГРУЗКУ</button>'+diagnosticPanelMarkup(true)+'</div></section>';
+   const message=root.querySelector('[data-startup-error]');if(message)message.textContent="BOOT_FAILED · Данные не сбрасываются. Повтор возможен только после проверки сохранения.";
   };
   if(!window.TowerboundReworkReady){showFailure(new Error("Игровое ядро не загрузилось. Обнови страницу."));return;}
   window.TowerboundReworkReady.then(value=>{
@@ -5660,7 +5709,7 @@ root.addEventListener("change",event=>{
    // Start from local data immediately. Cloud auth and remote-save hydration continue in parallel;
    // towerbound-auth-change / towerbound-cloud-restore rehydrate this state when the cloud is ready.
    engine=value;balance=engine.balance;registerLoadoutCardRules(engine);
-   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();}}catch(error){console.error('[Towerbound] local save hydration failed',error);}
+   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();}}catch(error){window.TowerboundErrorJournal?.record('LOCAL_READ_FAILED',{screen:'boot',error});console.error('[Towerbound] LOCAL_READ_FAILED');}
    const unlockedBefore=Array.isArray(engine.state.account?.unlockedCards)?engine.state.account.unlockedCards.length:0;unlockedCardIds();if(engine.state.account.unlockedCards.length!==unlockedBefore)save();window.TowerboundLevelUpModal=(level,points)=>{if(!window.__TB_BALANCE_TEST_MODE)showLevelUpModal(level,points);};
    skills=[]; // Card-first combat: legacy skill catalogue is not loaded into the active UI.
    let active=null,resumedBattle=false;

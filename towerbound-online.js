@@ -6,7 +6,8 @@ if(window.__TOWERBOUND_ONLINE_V1__)return;window.__TOWERBOUND_ONLINE_V1__=true;
 const api=()=>window.TowerboundCloud;
 const context=()=>{const a=api();return a&&a.client&&a.session?{client:a.client,user:a.session.user}:null;};
 const clamp=window.TowerboundUtils.clamp;
-let publishTimer=0,publishing=false,lastPublished='';
+let publishTimer=0,publishing=false,lastPublished='',scheduledPublishes=0;
+function schedulePublish(delay){scheduledPublishes++;setTimeout(()=>{scheduledPublishes--;publishCurrent().catch(()=>console.warn('[Towerbound online] publish failed'));},delay);}
 function activeCharacter(engine){return engine?.state?.characters?.find(c=>c.id===engine.state.activeCharacterId)||engine?.state?.characters?.[0]||null;}
 function className(engine,c){return engine?.balance?.classes?.classes?.[c?.classId]?.name||c?.classId||'Герой';}
 async function publishCurrent(){
@@ -41,7 +42,7 @@ async function publishCurrent(){
   lastPublished=fingerprint;return{published:true,battlePower:snapshot.battle_power};
  }finally{publishing=false;}
 }
-function queuePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(()=>publishCurrent().catch(e=>console.warn('[Towerbound online] publish failed',e)),5000);}
+function queuePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(()=>{publishTimer=0;publishCurrent().catch(()=>console.warn('[Towerbound online] publish failed'));},5000);}
 async function getLeaderboard(){
  const client=api()?.client;if(!client)throw new Error('Supabase не настроен');
  const {data,error}=await client.from('leaderboard').select('user_id,nickname,class,battle_power,max_stage,updated_at').order('battle_power',{ascending:false}).order('max_stage',{ascending:false}).limit(100);
@@ -112,7 +113,7 @@ async function findGhost(myCharacter,engine){
   updatedAt:g.updated_at,expiresAt:g.expires_at
  };
 }
-if(api()?.client)api().client.auth.onAuthStateChange(()=>{lastPublished='';setTimeout(()=>publishCurrent().catch(e=>console.warn('[Towerbound online] initial publish failed',e)),1200);});
-window.TowerboundOnline={publishCurrent,queuePublish,getLeaderboard,findGhost,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
-setTimeout(()=>publishCurrent().catch(()=>{}),1800);
+if(api()?.client)api().client.auth.onAuthStateChange(()=>{lastPublished='';schedulePublish(1200);});
+window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
+schedulePublish(1800);
 })();
