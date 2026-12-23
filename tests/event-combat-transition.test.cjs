@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const ui=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8');
 const begin=ui.slice(ui.indexOf('function beginExpeditionBattle(plan)'),ui.indexOf('function showExpeditionMap()'));
-const event=ui.slice(ui.indexOf('function resolveExpeditionNodeAction(action)'),ui.indexOf('function selectExpeditionNode(id)'));
+const event=ui.slice(ui.indexOf('function resolveExpeditionNodeAction(action,sourceButton)'),ui.indexOf('function selectExpeditionNode(id)'));
 const save=ui.slice(ui.indexOf('function save()'),ui.indexOf('function notify('));
 const restore=ui.slice(ui.indexOf('function restoreSavedBattle(character)'),ui.indexOf('function ',ui.indexOf('function restoreSavedBattle(character)')+12));
 assert.match(event,/action==="destroy-portal"&&node\.eventKind==="destroy_portal"[\s\S]*?setExpeditionEncounter\(c\.id,"elite",false,false\)[\s\S]*?beginExpeditionBattle\(plan\)/,'destroy-portal event enters the shared expedition battle startup path');

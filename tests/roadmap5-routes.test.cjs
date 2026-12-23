@@ -58,7 +58,7 @@ function setup(stage,seed,cls='assassin'){
  const errors=[],combat=[],completedEvents=[];
  const ctx=vm.createContext({
   window:{TowerboundExpeditionMap:API},document,engine,balance,
-  selectedStage:stage,live:()=>c,screen:'map',battle:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,root:{contains:()=>false},
+  selectedStage:stage,live:()=>c,screen:'map',battle:null,trainingSession:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,root:{contains:()=>false},
   notify:s=>errors.push(String(s)),save(){},render(){},logExpeditionEvent(){},
   esc:x=>String(x??''),gameRandom:random,mapEventArtworkMarkup(){return '<figure></figure>';},
   prepareBattleDeckForNewRun:()=>true,restoreSavedBattle:()=>false,beginStage(){combat.push({legacy:true,plan:engine.beginStage(c.id,stage)});},

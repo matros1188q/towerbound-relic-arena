@@ -1,0 +1,27 @@
+name: Roadmap 28 - committed event and Lira consequences
+on:
+  push:
+    branches: [dot/roadmap-28]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap28-lira-runtime.test.cjs
+          node tests/roadmap5-routes.test.cjs
+          node tests/lira-companion.test.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/roadmap20-reward-choice-runtime.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap28-browser.cjs
+      - run: node tests/roadmap27-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
