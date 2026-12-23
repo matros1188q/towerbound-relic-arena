@@ -1,0 +1,115 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {runNative,casesFromEnv}=require('./visual210-p2-native.cjs');
+const intercept=({file})=>{
+ if(path.basename(file)!=='rpg-rework-ui.js')return;
+ const s=fs.readFileSync(file,'utf8'),m='\n boot();\n';assert.equal(s.split(m).length,2);
+ // Fixture opens the real map renderer on a legally generated disposable
+ // route, not fabricated UI or edited route availability.
+ return s.replace(m,'\n window.__worldQA={open:floor=>{selectedStage=floor;screen="map";renderExpeditionMap()}};\n boot();\n');
+};
+async function open(api,{floor,find=null,special=null}){
+ const {page,dismiss}=api;
+ const result=await page.evaluate(({floor,find,special})=>{
+  const E=window.TowerboundRework,M=window.TowerboundExpeditionMap,c=E.state.characters[0];
+  c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;
+  E.beginStage(c.id,floor);const run=c.run;run.mapEvents={};run.completedMapEvents=[];if(special)run.mapEvents[floor]=special;c.silver=10000;run.playerHp=E.maxHp(c);
+  let found;
+  for(let attempt=0;attempt<1000&&!found;attempt++){
+   const seed=String(c.id)+':'+floor+':'+String(run.id||'run')+':attempt:'+attempt,map=M.createMap(floor,seed,{attempt,bossEvery:10,chapters:E.balance.chapters.chapters});
+   let target=null,other=null;
+   if(find==='two-passages'){
+    const options=M.availableNodes(map).filter(n=>n.type==='passage');if(options.length<2)continue;[target,other]=options;
+   }else if(find){
+    // Real predecessor selection + settlement using the exact graph API;
+    // only the subject node remains untouched for the genuine native tap.
+    for(let i=0;i<8;i++){
+     const options=M.availableNodes(map);
+     target=options.find(n=>find.startsWith('event:')?n.type==='event'&&n.eventKind===find.split(':')[1]:n.type===find);
+     if(target)break;
+     const next=options.find(n=>n.routeId==='standard');if(!next||next.type==='boss')break;
+     M.selectNode(map,next.id);M.completeCurrentNode(map);
+    }
+    if(!target)continue;
+   }
+   run.expeditionMap=map;run.expeditionMapAttempts={[floor]:attempt};found={target:target?.id||null,other:other?.id||null,map:JSON.stringify(map)};
+  }
+  if(!found)throw Error('No real route generated '+find);
+  window.__worldQA.open(floor);return found;
+ },{floor,find,special});
+ await page.locator('.tb-expedition-graph').waitFor();await dismiss();
+ assert.equal(Number(await page.locator('.tb-expedition-floor-badge b').innerText()),floor);
+ assert.equal(await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state.characters[0].run.expeditionMap)),result.map,'map renderer must not mutate the actual route');
+ return result;
+}
+async function checkEffect(api,kind,label){
+ const {page,motion,screenshot,evidence}=api,selector='.tb-expedition-graph>[data-tb210-world-effect="'+kind+'"]';
+ const item=page.locator(selector).first();await item.waitFor();
+ const state=()=>item.evaluate(e=>{
+  const r=e.getBoundingClientRect(),css=getComputedStyle(e);
+  return {width:r.width,height:r.height,animation:css.animationName,background:css.backgroundImage,pointer:css.pointerEvents,opacity:css.opacity,transform:css.transform};
+ });
+ const a=await state();assert.ok(a.width>0&&a.height>0&&a.background.includes('/'+kind+'.svg')&&a.pointer==='none');
+ assert.equal(await page.locator('.tb-expedition-graph>.tb210-world-particle').count(),2);
+ if(motion==='reduce'){assert.equal(a.animation,'none');return;}
+ assert.match(a.animation,/^tb210-world-/);
+ // Capture naturally progressing CSS without modifying animation timing.
+ await screenshot(label+'-a',{selector});let b=a;
+ for(let i=0;i<8&&b.opacity===a.opacity&&b.transform===a.transform;i++){await page.waitForTimeout(190);b=await state();}
+ assert.ok(b.opacity!==a.opacity||b.transform!==a.transform,'actual visible native motion '+kind);
+ await screenshot(label+'-b',{selector});
+}
+async function maps(api){
+ const {page,hero,phase,motion,screenshot,tap,dismiss}=api;
+ await hero({classId:'assassin',branch:'bleed',level:75});await dismiss();
+ phase('121/129 real passage mechanism and unavailable sibling');
+ const gate=await open(api,{floor:11,find:'two-passages'}),target='[data-expedition-node="'+gate.target+'"]',other='[data-expedition-node="'+gate.other+'"]',animated='.tb210-world-mechanism[data-tb210-world-mechanism="available"]';
+ // first actual available passage gets the bounded mechanism
+ const actual=page.locator(target+' '+animated);await actual.waitFor();
+ assert.equal(await page.locator(animated).count(),1);assert.equal(await page.locator(target).isEnabled(),true);assert.equal(await page.locator(other).isEnabled(),true);
+ const cog=actual.locator('i').first(),a=await cog.evaluate(e=>({animation:getComputedStyle(e).animationName,transform:getComputedStyle(e).transform,pointer:getComputedStyle(e).pointerEvents}));assert.equal(a.pointer,'none');
+ await screenshot('121-mechanism-a',{selector:target});
+ if(motion==='reduce')assert.equal(a.animation,'none');else{assert.equal(a.animation,'tb210-world-cog');await page.waitForTimeout(250);assert.notEqual(await cog.evaluate(e=>getComputedStyle(e).transform),a.transform);}
+ await screenshot('121-mechanism-b',{selector:target});
+ await screenshot('129-passage-before',{selector:other});await dismiss();await tap(target);
+ await page.waitForFunction(id=>window.TowerboundExpeditionMap.getNode(window.TowerboundRework.state.characters[0].run.expeditionMap,id).status==='cleared',gate.target);
+ const barrier=page.locator(other+' [data-tb210-world-barrier="locked"]');await barrier.waitFor();assert.equal(await page.locator(other).isEnabled(),false);
+ assert.equal(await page.locator(target+' [data-tb210-world-barrier]').count(),0);assert.ok(await page.locator('[data-tb210-world-barrier]').count()<=2);
+ assert.match(await barrier.evaluate(e=>getComputedStyle(e).backgroundImage),/barrier\.svg/);
+ await screenshot('129-passage-after',{selector:other});
+ phase('122–128 actual floor location atmosphere');
+ for(const [floor,kind,label] of [[1,'ravens','122-ravens'],[1,'bats','122-bats'],[51,'ember','123-embers'],[171,'frost','124-frost'],[11,'web','125-web'],[41,'spores','126-spores'],[101,'water','127-water'],[56,'lava','128-lava']]){
+  await open(api,{floor});await checkEffect(api,kind,label);
+ }
+}
+async function thumbnails(api){
+ const {page,hero,phase,motion,screenshot,tap,dismiss}=api;
+ await hero({classId:'assassin',branch:'bleed',level:75});await dismiss();
+ phase('130 actual revealed expedition miniatures');
+ for(const type of ['passage','battle','elite','treasure','cache','rest','merchant','event:healing','event:trap','event:seal_portal','event:destroy_portal']){
+  const kind=type.replace('event:',''),entry=await open(api,{floor:13,find:type}),target='[data-expedition-node="'+entry.target+'"]',mini=page.locator(target+' [data-tb210-world-mini="'+kind+'"]');
+  await mini.waitFor();assert.match(await mini.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('mini-'+kind+'\\.svg'));assert.equal(await page.locator(target).isEnabled(),true);
+  // Native touch for each actual noncombat offer; combat, passage and rest
+  // retain their original route icons and are not forced into fake modals.
+  await screenshot('130-mini-'+kind,{selector:target});
+  if(['treasure','cache','merchant'].includes(type)||type.startsWith('event:')){
+   await dismiss();await tap(target);
+   const art=page.locator('.tb-map-event-overlay .tb-map-event-art[data-tb210-world-mini="'+kind+'"]');await art.waitFor();
+   assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+kind+'\\.svg'));await screenshot('130-offer-'+kind,{selector:'.tb-map-event-modal'});
+   await tap('.tb-map-event-overlay [data-expedition-node-action="leave"]');const proceed=page.locator('[data-expedition-node-action="continue"]');
+   if(await proceed.isVisible())await tap('[data-expedition-node-action="continue"]');
+   await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
+  }
+ }
+ phase('130 real special floor event thumbnails');
+ // Disposable fixture preselects existing event IDs; opening the actual
+ // special-event offer by touch executes the same production route.
+ for(const type of ['altar','chest','wanderer','cache','healing','merchant','trial','champion','guardian','secret','secret_cache','secret_boss']){
+  await open(api,{floor:13,special:type});await dismiss();await tap('[data-action="map-floor-event"]');
+  const art=page.locator('.tb-map-event-overlay .tb-map-event-art[data-tb210-world-mini="'+type+'"]');await art.waitFor();
+  assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+type+'\\.svg'));await screenshot('130-special-'+type,{selector:'.tb-map-event-modal'});
+  await tap('.tb-map-event-overlay [data-map-event-choice="'+(type==='wanderer'?'pay':'leave')+'"]');
+  await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
+ }
+}
+(async()=>{const cases=casesFromEnv(),scenes=process.env.TB_WORLD_SCENE?[process.env.TB_WORLD_SCENE]:['map','thumbnails'];for(const scene of scenes){assert.ok(['map','thumbnails'].includes(scene));await runNative({domain:'world-atmosphere',fixture:scene==='map'?maps:thumbnails,intercept,cases});}})().catch(error=>{console.error(error);process.exitCode=1;});

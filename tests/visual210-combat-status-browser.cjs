@@ -1,0 +1,64 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {runNative}=require('./visual210-p2-native.cjs');
+const root=process.env.TB_ROOT||process.cwd();
+const intercept=({url,file})=>{
+ if(url.pathname!=='/rpg-rework-ui.js')return null;
+ const s=fs.readFileSync(file,'utf8'),needle=' boot();';
+ assert.ok(s.includes(needle));
+ return s.replace(needle,` window.__v210StatusQA={battle:()=>battle,hero:()=>live(),render,newHero(name,id,branch){window.TowerboundReworkUI.showMap();const c=engine.createCharacter(name,id);selectedId=c.id;engine.state.activeCharacterId=c.id;window.TowerboundBalanceQA.prepareSpecialization(branch,10);this.deck(c);return c.id;},deck(c){const cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')];c.cardDecks={active:'v210-status-fixture',equipped:'',list:[{id:'v210-status-fixture',name:'Проверочная колода',icon:0,cards}]};engine.selectSavedDeck(c.id,'v210-status-fixture');},stage(count){const c=live();window.TowerboundReworkUI.showMap();c.progress.highestEver=2;c.progress.currentStage=3;c.run.stage=null;c.run.active=true;c.run.playerHp=engine.maxHp(c);engine.beginStage(c.id,3);const actual=c.run.stage.mobs.slice();if(!actual.length)throw Error('No native generated foes');c.run.stage.mobs=Array.from({length:count},(_,i)=>({...actual[i%actual.length],index:i,type:'normal',role:'normal',mechanic:null,tactic:null,weakness:null,resistance:null}));c.run.stage.count=count;window.TowerboundBalanceQA.startStage(3);for(const e of battle.enemies){e.hp=e.maxHp=Math.max(500,Number(e.maxHp)||0);e.shield=0;e.weakness=null;e.resistance=null;}battle.enemyHp=battle.enemy.hp;battle.enemyMax=battle.enemy.maxHp;render();},hand(ids){const c=live();c.currentEnergy=3;c.hand=ids.map((id,index)=>({...JSON.parse(JSON.stringify(CARD_DATABASE[id])),instanceId:'v210-native-'+id+'-'+index}));render();},branch(id){window.TowerboundReworkUI.showMap();const c=live();engine.chooseBranch(c.id,id,0);grantSpecializationCards(c,id);this.deck(c);},snapshot(){const c=live(),b=battle;return {hp:c?.run?.playerHp,maxHp:c?engine.maxHp(c):0,resource:c?.resource,hand:c?.hand?.map(x=>x.id)||[],energy:c?.currentEnergy,round:b?.round,actor:b?.actor?.type,cards:b?.cardsPlayedThisTurn,block:b?.cardBlock,primed:b?.counterPrimed,consumed:b?.counterConsumed,target:b?.targetIndex,enemies:b?.enemies?.map(e=>({index:e.index,hp:e.hp,poison:e.poison,bleed:e.bleed,alive:e.alive}))||[]};}};boot();`);
+};
+runNative({domain:'combat-status',root,intercept,ready:page=>page.waitForFunction(()=>window.__v210StatusQA&&window.TowerboundVisual210CombatStatus),fixture:async({page,viewport,motion,browserName,hero,tap,clip,screenshot,phase,evidence,dismiss})=>{
+ const count=viewport.height===770?3:5,normal=motion==='no-preference',primary=evidence;
+ const state=()=>page.evaluate(()=>window.__v210StatusQA.snapshot());
+ const stage=async()=>{await page.evaluate(count=>window.__v210StatusQA.stage(count),count);await page.locator('.new-battle-wrap').waitFor();await dismiss();const b=await state();assert.equal(b.enemies.length,count,JSON.stringify(b));assert.equal(b.actor,'player');};
+ const hand=ids=>page.evaluate(ids=>window.__v210StatusQA.hand(ids),ids);
+ const newHero=async(name,id,branch)=>{await page.evaluate(({name,id,branch,count})=>{window.__v210StatusQA.newHero(name,id,branch);window.__v210StatusQA.stage(count)},{name,id,branch,count});await page.locator('.new-battle-wrap').waitFor();await dismiss();assert.equal((await state()).enemies.length,count);};
+ const showPulse=async(kind,asset,label)=>{const sel='.new-hero-stage.tb-combat-pulse-v210-'+kind;await page.waitForFunction(sel=>!!document.querySelector(sel),sel,{timeout:1800});const d=await page.locator(sel).evaluate(e=>{const x=e.querySelector('.new-hero-stage-aura'),s=getComputedStyle(x,'::after');return {bg:s.backgroundImage,anim:s.animationName,opacity:s.opacity}});assert.match(d.bg,new RegExp(asset+'\\.svg'),JSON.stringify(d));if(!normal)assert.equal(d.anim,'none');else assert.match(d.anim,/v210-/);await screenshot(label);return d;};
+ const play=async(id,{label,fx,after}={})=>{
+  const before=await state(),index=before.hand.indexOf(id);assert.ok(index>=0,JSON.stringify({id,before}));
+  const finish=label?await clip(label,{tail:550}):async()=>{};
+  const sel='#cardHand [data-card-play="'+index+'"]';await tap(sel);
+  if(fx&&normal){await page.waitForFunction(sel=>!!document.querySelector(sel),fx.selector,{timeout:2500});const d=await page.locator(fx.selector).first().evaluate(e=>({bg:getComputedStyle(e).backgroundImage,rect:e.getBoundingClientRect().toJSON()}));assert.match(d.bg,new RegExp(fx.art+'\\.svg'),JSON.stringify(d));assert.ok(d.rect.width>0&&d.rect.height>0);if(label)await screenshot(label);}
+  await page.waitForFunction(n=>{const b=window.__v210StatusQA.battle();return b&&b.cardsPlayedThisTurn>n&&!b.isCardAnimating;},before.cards,{timeout:4500});
+  const post=await state();if(after)await after(before,post);
+  if(fx&&!normal)assert.equal(await page.locator(fx.selector).count(),0,'reduced motion native effect suppressed');
+  await finish();return {before,post};
+ };
+ const turn=async(label,pulse,verify)=>{const before=await state(),finish=await clip(label,{tail:650});await tap('#endturn',{scroll:false});const mark=await showPulse(pulse,pulse==='block'?'shield':pulse,label);const during=await state();if(verify)verify(before,during);await finish();await page.waitForFunction(r=>{const b=window.__v210StatusQA.battle();return b?.actor?.type==='player'&&b.round>r;},before.round,{timeout:20000});return {before,during,mark};};
+ phase('bishop-blessing-heal-block');await hero({classId:'bishop',branch:'buffs',level:10,name:'Страж QA'});await stage();
+ await page.evaluate(()=>{const h=window.__v210StatusQA,c=h.hero();c.run.playerHp=Math.max(1,h.snapshot().maxHp-35);h.render();});
+ await hand(['buffs_x_blockdraw','bishop_prayer','defend']);
+ await play('buffs_x_blockdraw',{label:'143-blessing',after:async(a,b)=>{assert.ok(b.block>a.block,JSON.stringify({a,b}));await showPulse('blessing','blessing','143-blessing');}});
+ await play('bishop_prayer',{label:'149-heal',after:async(a,b)=>{assert.ok(b.hp>a.hp,JSON.stringify({a,b}));await showPulse('heal','heal','149-heal');}});
+ await play('defend');const block=await turn('141-block','block',(a,b)=>{assert.ok(a.block>0);assert.ok(b.block<a.block,JSON.stringify({a,b}));});console.log('ACTUAL_BLOCK',JSON.stringify(block));
+ phase('assassin-rapid-stack-select-evade');await newHero('Тень QA','assassin','poison');
+ await page.evaluate(()=>{const h=window.__v210StatusQA,c=h.hero();c.resource=Math.max(30,Number(c.resource)||0);h.render()});await hand(['strike','assassin_poison_blade','assassin_bleed']);
+ // Genuine target changed through native hit-tested mobile target control.
+ await tap('.new-enemy-item[data-target="1"]',{scroll:false});await page.waitForFunction(()=>window.__v210StatusQA.battle()?.targetIndex===1);
+ const target=await page.locator('.new-enemy-item.selected[aria-pressed="true"]>.new-enemy-hp-bar').evaluate(e=>({outline:getComputedStyle(e).outlineWidth,color:getComputedStyle(e).outlineColor}));assert.ok(parseInt(target.outline)>=1,JSON.stringify(target));await screenshot('144-selected');
+ await play('strike',{label:'142-contact',fx:{selector:'#tbAnimLayer .fx-slash-art',art:'contact-sparks'},after:(a,b)=>assert.ok(b.enemies[1].hp<a.enemies[1].hp)});
+ await play('assassin_poison_blade',{after:async(a,b)=>{assert.ok(b.enemies[1].poison>a.enemies[1].poison);const e=page.locator('.new-enemy-item[data-target="1"].tb-status-poison');await e.waitFor();const bg=await e.evaluate(n=>getComputedStyle(n).backgroundImage);assert.match(bg,/radial-gradient/);await screenshot('146-poison');}});
+ await play('assassin_bleed',{after:async(a,b)=>{assert.ok(b.enemies[1].bleed>a.enemies[1].bleed);const e=page.locator('.new-enemy-item[data-target="1"].tb-status-bleed');await e.waitFor();const bg=await e.evaluate(n=>getComputedStyle(n).backgroundImage);assert.match(bg,/bleed-streaks\.svg/);await screenshot('147-bleed');}});
+ // The existing native public QA counter calls the actual accepted resource
+ // consuming counter ability. It is not exposed as a battle button.
+ const primed=await page.evaluate(()=>{const q=window.TowerboundBalanceQA,a=window.__v210StatusQA.snapshot();const ok=q.useCounter();return{ok,a,b:window.__v210StatusQA.snapshot()};});assert.ok(primed.ok&&primed.b.primed&&primed.b.resource<primed.a.resource,JSON.stringify(primed));
+ const evade=await turn('148-evade','evade',(a,b)=>{assert.ok(a.primed&&b.consumed&&!b.primed,JSON.stringify({a,b}));});console.log('ACTUAL_EVADE',JSON.stringify(evade));
+ // Actual five distinct catalog elements in class-eligible native cards. Full
+ // element gallery on primary Chromium; Safari still tests real ice/fire
+ // along with two complete rapid multi-enemy turns above.
+ phase('actual-ice-fire');await newHero('Дракон QA','dragonkin','ice_dragon');await hand(['dragonkin_flame','ice_dragon_x_atk1']);
+ for(const [id,el] of [['dragonkin_flame','fire'],['ice_dragon_x_atk1','ice']]){
+  await play(id,{label:'150-'+el,fx:{selector:'#tbAnimLayer .fx-element-'+el,art:el},after:(a,b)=>assert.ok(b.enemies[b.target].hp<a.enemies[a.target].hp)});
+  if(el==='ice'&&primary){/* actual ice clip serves frost crust evidence; separate screenshot is captured during next real ice hit */await hand(['ice_dragon_x_atk1']);await play('ice_dragon_x_atk1',{label:'145-ice',fx:{selector:'#tbAnimLayer .fx-element-ice',art:'ice'},after:(a,b)=>assert.ok(b.enemies[b.target].hp<a.enemies[a.target].hp)});}
+ }
+ if(primary||process.env.TB_COMBAT_ALL_ELEMENTS==='1'){
+  phase('actual-water-earth-dark');await newHero('Стихия QA','elemental','water');
+  for(const [i,branch,id,el] of [[0,'water','water_x_atk1','water'],[1,'earth','earth_x_atk1','earth'],[2,'darkness','darkness_x_atk1','dark']]){
+   if(i>0){await page.evaluate(({branch,count})=>{window.__v210StatusQA.branch(branch);window.__v210StatusQA.stage(count)},{branch,count});await dismiss();}
+   await hand([id]);await play(id,{label:'150-'+el,fx:{selector:'#tbAnimLayer .fx-element-'+el,art:el},after:(a,b)=>assert.ok(b.enemies[b.target].hp<a.enemies[a.target].hp)});
+  }
+ }
+ phase('battle-leave-cleanup');await page.evaluate(()=>window.TowerboundReworkUI.showMap());await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap'));assert.equal(await page.locator('.v210-arena-canvas').count(),0,'status extension has no new raster');
+ console.log('COMBAT_STATUS_NATIVE',browserName,viewport,motion,'real multi-enemy card turns, block, heal, blessing, stack, evade, selected and elements');
+}}).catch(e=>{console.error(e);process.exitCode=1;});
