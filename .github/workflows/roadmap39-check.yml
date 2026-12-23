@@ -19,5 +19,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install chromium
       - run: node tests/roadmap39-deck-analysis-browser.cjs
