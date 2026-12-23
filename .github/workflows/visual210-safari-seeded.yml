@@ -1,0 +1,29 @@
+name: Seeded Safari baseline-vs-release check
+on:
+  push:
+    branches: [dot/visual210-safari-seeded]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {version: baseline, seed: 42, height: 956}
+          - {version: candidate, seed: 42, height: 956}
+          - {version: baseline, seed: 117, height: 956}
+          - {version: candidate, seed: 117, height: 956}
+          - {version: baseline, seed: 42, height: 770}
+          - {version: candidate, seed: 42, height: 770}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: aaf993ec2d4361cbdb994f04442cfbce1992e6d4
+          path: baseline
+      - run: npm install --no-save playwright@1.54.2
+      - run: |
+          if [ "${{ matrix.version }}" = baseline ]; then export TB_ROOT="$PWD/baseline" TB_EXPECT_VISUAL210=0; else export TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1; fi
+          TB_AB_SEED=${{ matrix.seed }} TB_AB_HEIGHT=${{ matrix.height }} TB_AB_PHASE=combined node tests/visual210-webkit-ab.cjs
