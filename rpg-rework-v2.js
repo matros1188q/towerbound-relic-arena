@@ -1639,7 +1639,11 @@
     }
    }
    let relicChoices=[],relicEcho=null;
-   if(done&&enemy.type==="boss"&&!quickExpedition){
+   // A real boss reward belongs to the completed encounter, not to whichever
+   // enemy happened to die last. Summoned adds may outlive their boss.
+   const killedSet=new Set(stageData.killedIndices);
+   const completedBoss=done&&!quickExpedition&&!stageData.temporaryEncounterType&&!stageData.encounterResolution&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>killedSet.has(index))&&stageData.mobs.some((mob,index)=>mob.type==="boss"&&killedSet.has(index));
+   if(completedBoss&&!character.run.pendingRelicChoices?.length){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&relicEligible(relic,character));
     let relicSeed=0;
@@ -1650,6 +1654,8 @@
      relicChoices.push(availableRelics.splice(choiceIndex,1)[0]);
     }
     character.run.pendingRelicChoices=relicChoices.map(relic=>relic.id);character.run.pendingRelicDiscoveryFloor=stage;
+    character.run.pendingRelicOffer=null;
+    if(relicChoices.length)bossRelicOffer(character,stage);
     if(firstClear&&!relicChoices.length)relicEcho=grantEmptyBossEcho(character,stageData,stage);
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
@@ -2697,13 +2703,35 @@
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
-  function claimRelic(characterId,relicId){
+  // Keep old pendingRelicChoices as the authoritative persisted choice list.
+  // A serial is only assigned for an actual pending list (including legacy saves).
+  function bossRelicOffer(character,stage=null){
+   const choices=[...new Set((character.run.pendingRelicChoices||[]).filter(id=>typeof id==="string"&&RELICS_DATABASE[id]))].slice(0,3);
+   if(!character.run.pendingRelicChoices?.length)return null;
+   let offer=character.run.pendingRelicOffer;
+   if(offer?.version!==1||offer.characterId!==character.id||typeof offer.id!=="string"||!Array.isArray(offer.choices)||offer.choices.join("\0")!==choices.join("\0")){
+    const serial=Math.max(0,Number.isSafeInteger(character.relicRewardOfferSerial)?character.relicRewardOfferSerial:0)+1;
+    character.relicRewardOfferSerial=serial;
+    offer=character.run.pendingRelicOffer={version:1,id:String(character.id)+":relic:"+serial,characterId:character.id,stage:Number.isInteger(stage)&&stage>0?stage:null,choices};
+   }
+   const available=choices.filter(id=>!character.relics.includes(id)&&relicEligible(RELICS_DATABASE[id],character));
+   return clone({...offer,available});
+  }
+  function getBossRelicOffer(characterId){return bossRelicOffer(getChar(characterId));}
+  function dismissUnavailableBossRelicOffer(characterId,expectedOfferId){
+   const character=getChar(characterId),offer=bossRelicOffer(character);
+   if(!offer||offer.id!==expectedOfferId||offer.available.length)throw new Error("Сначала выбери доступную реликвию");
+   character.run.pendingRelicChoices=null;character.run.pendingRelicOffer=null;delete character.run.pendingRelicDiscoveryFloor;return true;
+  }
+  function claimRelic(characterId,relicId,expectedOfferId){
    const character=getChar(characterId),choices=Array.isArray(character.run.pendingRelicChoices)?character.run.pendingRelicChoices:[];
-   if(!choices.includes(relicId))throw new Error("Эта реликвия не входит в награду босса");
+   const offer=bossRelicOffer(character);
+   if(expectedOfferId!==undefined&&offer?.id!==expectedOfferId)throw new Error("Предложение награды уже устарело");
+   if(!choices.includes(relicId)||!offer?.choices.includes(relicId))throw new Error("Эта реликвия не входит в награду босса");
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    const relic=RELICS_DATABASE[relicId];if(!relic)throw new Error("Реликвия не найдена");
    if(!relicEligible(relic,character))throw new Error("Эта реликвия предназначена для другой специализации");
-   character.relics.push(relicId);recordRelicDiscovery(character.id,relicId,{source:"boss_reward",floor:character.run.pendingRelicDiscoveryFloor});character.run.pendingRelicChoices=null;delete character.run.pendingRelicDiscoveryFloor;
+   character.relics.push(relicId);recordRelicDiscovery(character.id,relicId,{source:"boss_reward",floor:character.run.pendingRelicDiscoveryFloor});character.run.pendingRelicChoices=null;character.run.pendingRelicOffer=null;delete character.run.pendingRelicDiscoveryFloor;
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
@@ -2733,7 +2761,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
