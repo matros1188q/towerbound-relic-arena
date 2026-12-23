@@ -202,13 +202,29 @@ async function battle(api,rarity){
  if(rarity==='rare')assert.equal(await row.first().locator('.tb210-loot-art').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'tb210-rare-tilt');
  else{
   assert.equal(await page.locator('.tb-victory-loot-title').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'tb210-legend-reveal');
-  const rows=await page.locator('.tb-victory-loot [data-v210-loot-rarity]').evaluateAll(es=>es.map(e=>({name:getComputedStyle(e).animationName,delay:getComputedStyle(e).animationDelay})));
-  assert.ok(rows.length>=2,'actual elite reward includes multiple real rows');if(motion!=='reduce'){assert.ok(rows.every(x=>x.name==='tb210-reward-row'));assert.ok(new Set(rows.map(x=>x.delay)).size>1);}
+  const rows=await page.locator('.tb-victory-loot [data-v210-loot-rarity]').evaluateAll(es=>es.map(e=>({rarity:e.dataset.v210LootRarity,name:getComputedStyle(e).animationName,delay:getComputedStyle(e).animationDelay,opacity:getComputedStyle(e).opacity})));
+  assert.ok(rows.length>=2,'actual elite reward includes multiple real rows');if(motion!=='reduce'){assert.ok(rows.every(x=>x.name==='tb210-reward-row'),'actual animation ownership '+JSON.stringify(rows));assert.ok(new Set(rows.map(x=>x.delay)).size>1,'actual distinct stagger '+JSON.stringify(rows));}else assert.ok(rows.every(x=>x.name==='none'&&Number(x.opacity)===1),'all settled reduced-motion rows visible '+JSON.stringify(rows));
  }
  await screenshot(name,{selector:'.tb-victory-modal'});await stop();
  if(evidence&&rarity==='legendary'){aliasClip('72-legendary','79-reward-sequence');aliasClip('72-legendary','80-xp');}
- // Reward was committed, Continue is still an ordinary reachable touch target.
- await tap('[data-victory-continue]');assert.equal(await page.locator('.tb-victory-overlay').count(),0);
+ // Reward was committed. A level-up overlay may arrive on top of the
+ // victory panel, so dismiss only genuine ordinary UI with native touch,
+ // and center the real Continue within its own scrollable modal.
+ const finish=page.locator('.tb-victory-overlay [data-victory-continue]');
+ const continueDiagnostic=()=>page.evaluate(()=>{
+  const e=document.querySelector('.tb-victory-overlay [data-victory-continue]');if(!e)return null;
+  const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+  const hit=h?.closest('button,[role="button"]')||h,m=e.closest('.tb-victory-modal');
+  return {rect:[r.x,r.y,r.width,r.height],hit:{tag:hit?.tagName,cls:String(hit?.className||''),action:hit?.dataset?.action,levelup:!!hit?.closest('.tb-levelup-burst'),lira:!!hit?.closest('.tb-lira-pop'),victory:!!hit?.closest('.tb-victory-overlay')},scroll:[m?.scrollTop,m?.scrollHeight,m?.clientHeight]};
+ });
+ for(let attempt=0;attempt<3&&await finish.isVisible();attempt++){
+  await dismiss();
+  if(!await finish.isVisible())break;
+  await finish.evaluate(async e=>{e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);});
+  try{await tap('.tb-victory-overlay [data-victory-continue]');await page.locator('.tb-victory-overlay').waitFor({state:'detached',timeout:2000});break;}
+  catch(error){const state=await continueDiagnostic();console.log('P2_VICTORY_CONTINUE_DIAGNOSTIC',JSON.stringify(state));if(!state||(!state.hit.levelup&&!state.hit.lira))throw error;}
+ }
+ assert.equal(await page.locator('.tb-victory-overlay').count(),0,'actual reward Continue '+JSON.stringify(await continueDiagnostic()));
 }
 (async()=>{const failures=[];
  for(const scene of scenes){

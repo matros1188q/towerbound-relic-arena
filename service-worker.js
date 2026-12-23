@@ -578,7 +578,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=8',
   './class-2d-rigs.js?v=18',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=54',
+  './progression-24.js?v=55',
   './social-endgame.js?v=28',
   './towerbound-friends.js?v=13',
   './endgame-systems.js?v=248',

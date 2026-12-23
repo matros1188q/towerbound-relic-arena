@@ -34,8 +34,11 @@ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]{
  display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;gap:1px 8px!important;
  align-items:center!important;min-height:42px!important;height:auto!important;
  padding:5px 8px!important;border:1px solid #795d3b!important;border-radius:4px!important;
- background:linear-gradient(160deg,#30231b,#181013)!important;animation:tb210-reward-row .38s ease-out both;
- animation-delay:calc(var(--v210-row,0)*70ms);
+ background:linear-gradient(160deg,#30231b,#181013)!important;opacity:1;
+ /* The legacy legendary row has its own !important pulse. The authoritative
+    p2 receipt owns both timing and motion on these annotated rows only. */
+ animation:tb210-reward-row .38s ease-out both!important;
+ animation-delay:calc(var(--v210-row,0)*70ms)!important;
 }
 html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]>.tb210-loot-art{
  grid-column:1;grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;overflow:hidden;
@@ -121,6 +124,7 @@ html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="
  html body .tb-victory-overlay .tb-victory-stats>[data-v210-xp="true"]::after,
  html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
  html body #tbProgressionOverlay .tbp-content::before{animation:none!important;}
+ html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity]{opacity:1!important;transform:none!important;}
  html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art::after{opacity:0!important;}
  .tb210-rewards-fx{display:none!important;}
 }

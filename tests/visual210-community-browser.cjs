@@ -30,7 +30,7 @@ function fakeCloud(){
  window.__communityCalls=[];window.TowerboundCloud={signedIn:true,savesReady:true,configured:true,client,session:{user:{id:uid}},revision:1,queueSave:()=>{},flushSave:async()=>true,syncNow:async()=>({revision:1}),refreshFromServer:async()=>{},loadGame:async()=>({revision:1}),status:()=>({})};
  localStorage.setItem('tb-cloud-user-id',uid);window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);
 }
-runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:async page=>page.waitForFunction(()=>window.TowerboundVisual210Community&&window.TowerboundSocial&&window.TowerboundGuild&&window.TowerboundOnline&&window.TowerboundEndgame),fixture:async({page,phase,tap,dismiss,dock,screenshot,clip,motion})=>{
+runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:async page=>{console.log('COMMUNITY_BOOT auth dispatched');await page.waitForFunction(()=>window.TowerboundVisual210Community&&window.TowerboundSocial&&window.TowerboundGuild&&window.TowerboundOnline&&window.TowerboundEndgame);console.log('COMMUNITY_BOOT app ready')},fixture:async({page,phase,tap,dismiss,dock,screenshot,clip,motion})=>{
  const panel='#socPanel';
  const section=async(tab,route)=>{
   if(await page.locator('#socPanel:not([data-tab="home"])').isVisible())await tap('#socPanel .soc-back-home[data-soc="home"]');
@@ -72,7 +72,24 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
   assert.ok(state.overflow<=2,JSON.stringify(state));assert.equal(state.underDock,false);assert.equal(state.count,6);
   assert.deepEqual(await dockSnapshot(),initialDock,'protected dock exact base layout/art/hit targets across community routes');
  };
- await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',55);window.TowerboundEndgame.addBP(1500);window.TowerboundReworkUI.showMap();});
+ // Seed still uses real engine QA APIs at exactly the previous level and
+ // BP, but give each accepted operation its own browser turn. In particular
+ // prepareSpecialization() itself calls render(); immediately calling
+ // showMap() used to destroy/rebuild the entire expensive DOM a second time
+ // in the same JS turn. Let the real map paint instead of forcing a duplicate.
+ phase('boot · create local hero');
+ await page.evaluate(()=>window.TowerboundBalanceQA.createCharacter('Артур','assassin'));
+ await page.waitForTimeout(100);
+ phase('boot · prepare specialization and map');
+ const prepared=await page.evaluate(()=>window.TowerboundBalanceQA.prepareSpecialization('poison',55));
+ assert.equal(prepared.level,55);assert.equal(prepared.branch,'poison');
+ await page.locator('#tbRpg .tb-v2[data-screen="map"]').waitFor();
+ await page.waitForTimeout(180);
+ phase('boot · add real pass BP');
+ const bp=await page.evaluate(()=>window.TowerboundEndgame.addBP(1500));
+ assert.equal(bp,1500);
+ await page.waitForTimeout(100);
+ phase('boot · real community touch');
  await dismiss();await dock('community');await page.waitForFunction(()=>document.querySelector('#socPanel')?.dataset.tab==='home');
  await page.waitForTimeout(300); // existing dock press/selection animation settles
  const initialDock=await dockSnapshot();
