@@ -1,0 +1,25 @@
+name: Roadmap 54 - safe Endless modifier challenge
+on:
+  push:
+    branches: [dot/roadmap-54]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap54-challenge-runtime.test.cjs
+          node tests/roadmap54-challenge-ui.test.cjs
+          node tests/roadmap54-clone-return-regression.cjs
+          node tests/roadmap51-temporary-ui.test.cjs
+          node tests/roadmap50-portal-runtime.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap54-challenge-browser.cjs
