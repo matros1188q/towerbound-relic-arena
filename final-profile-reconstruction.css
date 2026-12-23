@@ -2,16 +2,22 @@
    The two navigation bars, rarity art/refine glows, state and interactions are untouched. */
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"]:is(:has(>.tb-profile.tb-sheet-tab-shell):not(:has(.tb-account-settings)),:has(>.tb-hero-sheet),:has(>.tb-tn-screen)){
   --pf-dock:calc(clamp(110px,33.333vw,253px) + env(safe-area-inset-bottom,0px));
+  --pf-overlap:clamp(12px,4.55vw,20px);
   --pf-line:#8d6a40;
   --pf-gold:#e7c68b;
   --pf-copy:#ded0b8;
   --pf-muted:#b8a88e;
   --pf-panel:linear-gradient(145deg,#241916,#110e10 56%,#0a090c);
   --pf-button:linear-gradient(180deg,#392c22,#171114);
-  bottom:var(--pf-dock)!important;
+  /* Continue the actual sheet into the transparent top of the dock; its
+     hit targets remain unchanged. Real end padding + scroll padding keep the
+     final interactive row completely above the dock in both mobile browsers. */
+  bottom:calc(var(--pf-dock) - var(--pf-overlap))!important;
   height:auto!important;min-height:0!important;max-height:none!important;
-  overflow-y:auto!important;scroll-padding-bottom:12px!important;
-  box-shadow:0 var(--pf-dock) 0 0 #09070a!important;
+  overflow-y:auto!important;
+  padding-bottom:calc(var(--pf-overlap) + 32px)!important;
+  scroll-padding-bottom:calc(var(--pf-overlap) + 38px)!important;
+  box-shadow:0 calc(var(--pf-dock) - var(--pf-overlap)) 0 0 #09070a!important;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-profile.tb-sheet-tab-shell:not(:has(.tb-account-settings)) {
   min-width:0!important;max-width:100%!important;
@@ -86,6 +92,11 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inventory .tb-inv-toolb
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inventory .tb-inv-toolbar button{min-height:44px!important;}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inventory .tb-inv-power b{font-size:26px!important;}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inventory .tb-inv-power small{font-size:13px!important;}
+/* The collapsed set's summary sits inside a bordered details; scroll its own
+   margin too (native scrollIntoView alignment can include the details box). */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-set>summary{
+ scroll-margin-bottom:24px!important;
+}
 /* Presets: old flex row inherits huge min-width/height from mobile button styles.
    Vertical form tracks never exceed the panel. Input uses 16px to prevent Safari zoom. */
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equip-presets-create {
