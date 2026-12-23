@@ -222,7 +222,9 @@ html body .tb-expedition-overlay :is(.tb-expedition-progress-copy,.tb-expedition
     --tb-map-utility-size:44px;
   }
 }
-html body:has(.tb-expedition-overlay){
+/* Set on the utility controls themselves so the older, more specific
+ * home-state variable on body cannot leak into an open expedition overlay. */
+html body:has(.tb-expedition-overlay) :is(.tb-chat-orb,.tb-lira-orb){
   --tb-home-orb-offset:5px;
   --tb-map-utility-size:44px;
 }
