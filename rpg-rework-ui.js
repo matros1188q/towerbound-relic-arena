@@ -643,7 +643,7 @@ function enforceReadableText(){
  }
  // The plate is a tagged subset of the existing shield, not another target or HP pool.
  function bonePlateEligible(target,state){
-  return target?.type==="boss"&&!state?.dailyBoss&&!state?.guildRaid&&!state?.towerFloor&&bossArchetypeForStage(state?.stage).id==="bone-colossus";
+  return target?.type==="boss"&&!state?.dailyBoss&&!state?.guildRaid&&!state?.towerFloor&&bossArchetypeForStage(state?.stage,target).id==="bone-colossus";
  }
  function bossPlateState(target){
   if(target?.type!=="boss"||!(Number(target.armorPartMax)>0))return null;
@@ -1400,11 +1400,12 @@ function beginExpeditionBattle(plan){
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":"left";
-   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),env=enabled&&!blockade?chapterEnvironmentForNode(c,map,node):null,nodeTitle=blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:env?node.label+" · "+env.label+" · "+env.description:node.label;
+   const gate=node.type==="boss"?engine.gateAt?.(map.stage):null;
+   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),env=enabled&&!blockade?chapterEnvironmentForNode(c,map,node):null,nodeTitle=gate?"Босс · "+gate.name+" · "+gate.phases[0]:blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:env?node.label+" · "+env.label+" · "+env.description:node.label;
    const secretTag=node.secretFloor?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">ТАЙНЫЙ ЭТАЖ</span>':"";
    const blockadeTag=blockade?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">БЛОКАДА · 3</span>':"";
    const envTag=env?'<span class="tb-chapter-map-tag" data-chapter-environment-warning="'+esc(env.id)+'">'+env.icon+' '+esc(env.handDelta>0?"+1 К / −1 Э":"−1 К / +1 Э")+'</span>':"";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(nodeTitle)+'" aria-label="'+esc(nodeTitle)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+(node.secretFloor?'Тайный этаж':nodeLabels[node.type])+'</small>'+blockadeTag+envTag+secretTag+'</button>';
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(nodeTitle)+'" aria-label="'+esc(nodeTitle)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" '+(gate?'style="max-height:clamp(55px,10dvh,112px)!important;object-fit:contain!important"':'')+' src="'+esc(gate?wardenArt(gate.id):nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+(node.secretFloor?'Тайный этаж':nodeLabels[node.type])+'</small>'+blockadeTag+envTag+secretTag+'</button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML=`
@@ -3211,12 +3212,14 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   "crimson-regent":{icon:"♦",phases:["Багровая печать","Кровавая свита","Кровавая ярость","Последняя кровь"],accent:"#fb8b91"},
   "heart-of-tower":{icon:"♜",phases:["Пульс Башни","Стражи сердца","Гнев Башни","Последний удар"],accent:"#efbf76"}
  });
- function bossArchetypeForStage(stage){
+ function bossArchetypeForStage(stage,target){
+  const gate=engine.gateFor?.(target,stage);
+  if(gate)return gate;
   const roster=balance.bosses.archetypes||[],bossNo=Math.max(0,Math.floor((Number(stage)||1)/(Number(balance.map?.boss_every)||10))-1);
   return roster[bossNo%Math.max(1,roster.length)]||{id:"warden",name:"Босс",pattern:["heavy","guard","double"]};
  }
  function bossProfile(target,stage=battle?.stage){
-  const archetype=bossArchetypeForStage(stage),theme=BOSS_PHASE_PRESENTATION[archetype.id]||{icon:"♛",phases:["Страж","Свита","Ярость","Последний рубеж"],accent:"#e5ad76"};
+  const archetype=bossArchetypeForStage(stage,target),theme=archetype.cycles?archetype:BOSS_PHASE_PRESENTATION[archetype.id]||{icon:"♛",phases:["Страж","Свита","Ярость","Последний рубеж"],accent:"#e5ad76"};
   const name=String(target?.name||"").trim();
   return{...theme,id:archetype.id,name:name&&name!=="Босс"?name:archetype.name||"Босс",styleName:archetype.name||"Босс"};
  }
@@ -3325,10 +3328,10 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    const frozen=inEnemyQueue&&prior&&(prior.turn==null||Number(prior.turn)===turn);
    let intent=frozen?{...prior,turn}:{type:"attack",turn,label:"⚔"};
    const bossForecast=enemy.type==="boss"?forecastBossIntent(enemy,c):null;
-   if(enemy.type==="boss")enemy.bossArchetype=bossArchetypeForStage(battle.stage).id;
+   if(enemy.type==="boss")enemy.bossArchetype=bossArchetypeForStage(battle.stage,enemy).id;
    if(!frozen&&enemy.type==="boss"){
-    const archetype=bossArchetypeForStage(battle.stage);
-    const phase=bossForecast.selectionPhase,pattern=window.TowerboundCombatDepth.bossPattern(archetype,phase,balance.bosses.phases),phaseSurge=bossForecast.selectionSurge;
+    const archetype=bossArchetypeForStage(battle.stage,enemy);
+    const phase=bossForecast.selectionPhase,pattern=archetype.cycles?.[phase-1]||window.TowerboundCombatDepth.bossPattern(archetype,phase,balance.bosses.phases),phaseSurge=bossForecast.selectionSurge;
     const action=phaseSurge?"heavy":pattern[(turn-1)%pattern.length];
     const labels={heavy:"💥 Удар",double:"⚔ Двойной",bleed:"🩸 Кровь",hex:"🌑 Проклятие",guard:"🛡 Щит",drain:"🩸 Вампиризм",summon:"☠ Призыв",mirror:"🪞 Зеркало",quake:"🌋 Сотрясение",poison:"☠ Яд"};
     intent={type:"boss_"+action,turn,phaseSurge,label:phaseSurge?"💥 Ярость":labels[action]||"♛ Атака"};
@@ -3535,7 +3538,10 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function originalPortraitPath(path){return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
  document.addEventListener("error",event=>{const img=event.target;if(img?.tagName!=="IMG")return;const fallback=originalPortraitPath(img.getAttribute("src")||"");if(fallback)img.src=fallback;},true);
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
+ function wardenArt(id){return CHARACTER_ART_ROOT+"wardens/"+id.split("-")[1].padStart(2,"0")+".webp";}
  function enemyPortrait(target){
+  if(target?.type==="boss"&&engine.gateFor?.(target,battle?.stage))return wardenArt(target.mobId);
+  if(target?.type!=="boss"&&!target?.champion&&/^sentry-(?:[0-9]|1[0-9])$/.test(target?.mobId))return wardenArt(target.mobId);
   const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
   if(target?.type==="boss"||target?.role==="boss"){
    const archetype=bossArchetypeForStage(battle?.stage);
@@ -3954,7 +3960,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function buildInitiative(){
   const c=live(),stats=engine.getCombatStats(c),playerSpeed=Math.max(.01,stats.speed||stats.attackSpeedMultiplier||1);
   const actors=[{type:"player",id:"player",name:c.name,speed:playerSpeed}];
-  for(const enemy of battle.enemies||[])if(enemy.alive&&Number(enemy.hp)>0)actors.push({type:"enemy",id:"enemy-"+enemy.index,index:enemy.index,name:enemy.type==="boss"?"Босс":(balance.mobs.roles[enemy.role]?.name||"Моб")+" "+(enemy.index+1),speed:Math.max(.01,enemy.speed||1)});
+  for(const enemy of battle.enemies||[])if(enemy.alive&&Number(enemy.hp)>0)actors.push({type:"enemy",id:"enemy-"+enemy.index,index:enemy.index,name:enemy.type==="boss"?bossProfile(enemy).name:enemy.name||(balance.mobs.roles[enemy.role]?.name||"Моб")+" "+(enemy.index+1),speed:Math.max(.01,enemy.speed||1)});
   return actors.sort((a,b)=>b.speed-a.speed||(a.type==="player"?-1:b.type==="player"?1:a.index-b.index));
  }
  function syncInitiative(){battle.turnOrder=buildInitiative();battle.turnIndex=0;battle.actor=battle.turnOrder[0]||{type:"player",id:"player",name:live().name};}

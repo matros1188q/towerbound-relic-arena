@@ -7,6 +7,61 @@
  const clone=value=>JSON.parse(JSON.stringify(value));
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const dayKey=timestamp=>new Date(timestamp).toISOString().slice(0,10);
+ // Gate wardens belong to expedition finals only. The ten-floor archive,
+ // checkpoint and rematch IDs remain tied to the original campaign roster.
+ const sentries=[
+  ["Паломник печати","poison"],["Костяная гончая","bleed"],["Ворон-ключник","saboteur"],["Живой ковчег","tank"],
+  ["Угольный рог","bleed"],["Ведьма костра","poison"],["Лавовый жук","tank"],["Тюремщик горна","saboteur"],
+  ["Утопший копейщик","bleed"],["Сирена глубин","poison"],["Певчая отлива","saboteur"],["Рифовый страж","tank"],
+  ["Громовой латник","tank"],["Сильфида бури","bleed"],["Латунный змей","poison"],["Ковач рун","saboteur"],
+  ["Око пустоты","poison"],["Стрелок сумрака","saboteur"],["Жнец костей","bleed"],["Двуликий шут","tank"]
+ ];
+ const keepers=[
+  ["Аурея Восковая","guard heavy double bleed","Семь свечей"],
+  ["Бурый звонарь","quake guard double heavy","Погребальный звон"],
+  ["Судья без лица","hex guard bleed heavy","Весы приговора"],
+  ["Король терний","bleed drain guard double","Дикая охота"],
+  ["Вулканар","heavy quake guard double","Разлом кальдеры"],
+  ["Феникс Алара","drain double hex heavy","Второе пламя"],
+  ["Бык Каторги","bleed heavy quake guard","Якорь каторги"],
+  ["Аспид пепла","poison guard drain heavy","Пепельный яд"],
+  ["Адмирал Нерей","double guard bleed heavy","Затонувший флот"],
+  ["Отец глубин","hex drain quake guard","Голос пучины"],
+  ["Чёрная Жемчужина","mirror poison double drain","Ожерелье утопленников"],
+  ["Водолаз Тартар","guard quake heavy hex","Толща воды"],
+  ["Ковач небес","double quake guard heavy","Четыре молота"],
+  ["Серафим часов","mirror double hex guard","Обратный отсчёт"],
+  ["Иней Вечный","guard hex heavy quake","Белая мгла"],
+  ["Змей Грозовых Врат","quake double bleed heavy","Раскол небес"],
+  ["Мать затмения","hex mirror drain heavy","Мёртвое солнце"],
+  ["Древо плача","drain poison guard quake","Голоса корней"],
+  ["Князь Кровавой Клятвы","bleed mirror heavy double","Цена короны"],
+  ["Оракул орбит","mirror hex quake heavy","Парад миров"]
+ ].map(([name,order,opening],i)=>{
+  const [a,b,c,d]=order.split(" ");
+  return {id:"warden-"+(20+i),name,stage:5+50*Math.floor(i/4)+10*(i%4),
+   pattern:[a,b,c,d],cycles:[[a,b,c,d],[b,c,a,d],[c,a,d,b],[d,b,a,c]],
+   phases:[opening,"Пробуждение","Натиск","Последний обет"],
+   accent:["#ffd079","#ff9661","#6ee5d9","#93cfff","#e49aff"][Math.floor(i/4)],icon:"♛"};
+ });
+ function gateAt(stage){return keepers.find(k=>k.stage===Number(stage))||null;}
+ function gateFor(enemy,stage){
+  const gate=gateAt(stage);
+  return gate&&enemy?.type==="boss"&&enemy.mobId===gate.id?gate:null;
+ }
+ function expeditionFoe(mob,stage,index,final,heroic,roles){
+  const gate=final&&gateAt(stage);
+  if(gate){
+   Object.assign(mob,{type:"boss",role:"boss",mobId:gate.id,name:gate.name,mechanic:null,heroicTrait:null,roleIcon:"",speed:1});
+   return;
+  }
+  // Alternate native and new creatures, rotating the opening lineup each floor.
+  const chapter=Math.floor((stage-1)/50),slot=(stage-1+index*2)%5;
+  if(slot===4||index%2||final||stage%10===0||chapter<0||chapter>4)return;
+  const i=chapter*4+slot,[name,role]=sentries[i];
+  Object.assign(mob,{mobId:"sentry-"+i,name,role,roleIcon:roles[role]?.icon||"",speed:roles[role]?.speed||1,
+   heroicTrait:heroic?(role==="tank"?"reflector":role==="poison"?"volatile":null):null});
+ }
  function createEngine(balance,options){
   options=options||{};
   if(!balance||!balance.combat||!balance.xp_curve||!balance.map||!balance.classes)throw new Error("Конфигурация баланса заполнена не полностью");
@@ -1130,6 +1185,10 @@
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
    delete stage.secretFloorNodeId;delete stage.secretFloorMapSeed;
    if(secret){stage.secretFloorNodeId=secret.id;stage.secretFloorMapSeed=character.run.expeditionMap.seed;}
+   if(!secret&&!actualBoss&&!stage.temporaryEncounterType){
+    expeditionFoe(mob,Number(stage.stage),Number(stage.expeditionEncounterIndex)||0,finalFloor,character.heroic,balance.mobs.roles||{});
+    if(gateFor(mob,stage.stage))actualBoss=true;
+   }
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.arenaObject;delete stage.chapterEnvironment;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
@@ -1218,7 +1277,9 @@
     damage*=Number.isFinite(Number(roleMultiplier))?Number(roleMultiplier):balance.mobs.elite.damage_multiplier;
    }
    if(enemy?.type==="boss"){
-    hp*=balance.bosses.hp_multiplier;damage*=balance.bosses.damage_multiplier;
+    if(gateFor(enemy,floor)){
+     hp*=floor===5?3:4;damage*=floor===5?1.25:1.55;
+    }else{hp*=balance.bosses.hp_multiplier;damage*=balance.bosses.damage_multiplier;}
     if(stage<=balance.bosses.newbie_exception.max_stage)damage*=Math.max(1,Number(balance.bosses.newbie_exception.damage_multiplier)||1);
    }
    const heroic=character.heroic?balance.heroic.mob_stat_multiplier:1;
@@ -1773,7 +1834,7 @@
    // enemy happened to die last. Summoned adds may outlive their boss.
    const killedSet=new Set(stageData.killedIndices);
    const completedBoss=done&&!quickExpedition&&!stageData.temporaryEncounterType&&!stageData.encounterResolution&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>killedSet.has(index))&&stageData.mobs.some((mob,index)=>mob.type==="boss"&&killedSet.has(index));
-   if(completedBoss&&!character.run.pendingRelicChoices?.length){
+   if(completedBoss&&!stageData.mobs.some(m=>gateFor(m,stage))&&!character.run.pendingRelicChoices?.length){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&relicEligible(relic,character));
     let relicSeed=0;
@@ -2985,7 +3046,7 @@
   }
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
