@@ -6,7 +6,7 @@ try{browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(proce
 for(const height of [956,770]){
  const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
- await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');Math.random=()=>.99});
+ await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundTactics?.linkState);
  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('bleed',10);const c=qa.engine().state.characters[0],E=qa.engine();c.progress.highestEver=34;c.progress.currentStage=35;c.run.active=true;E.beginStage(c.id,35);c.run.pendingTrial={stage:35,objective:{id:'swift'}};for(const [i,m] of c.run.stage.mobs.entries()){m.role='normal';m.name='Рунный страж '+(i+1);m.mechanic=null;}qa.startStage(35);});
  async function dismiss(){const a=page.locator('.tb-lira-pop:not([aria-hidden="true"])');if(await a.isVisible()){await a.locator('.tb-lira-close').tap();await a.waitFor({state:'detached',timeout:5000})}}
