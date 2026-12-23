@@ -1,0 +1,27 @@
+name: Urgent Safari cloud quota regression
+on:
+  push:
+    branches: [dot/cloud-quota-hotfix]
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/cloud-save-conflicts.test.cjs
+          node tests/cloud-save-safety.test.cjs
+          node tests/friends-system.test.cjs
+          node tests/guild-deposit-safety.test.cjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: TB_QUOTA_BROWSERS=${{ matrix.browser }} node tests/cloud-quota-browser.cjs

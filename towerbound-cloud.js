@@ -23,6 +23,8 @@ const style=document.createElement('style');style.id='tb-cloud-styles';style.tex
 #tbCloudOverlay.open{display:grid}
 #tbCloudOverlay.save-conflict{z-index:2147483647!important}
 #tbCloudOverlay.save-conflict #tbCloudClose{display:none!important}
+#tbCloudOverlay.save-conflict #tbCloudDialog{max-height:calc(100dvh - 36px);padding:16px;box-sizing:border-box}
+.tb-cloud-summary{border:1px solid #b9976066;border-radius:8px;padding:8px 10px;margin:6px 0;background:#17141c}.tb-cloud-summary strong,.tb-cloud-summary small{display:block}.tb-cloud-summary small{line-height:1.35;color:#e1cfa9}.tb-cloud-summary details{margin-top:4px;font-size:12px}.tb-cloud-summary details p{white-space:pre-line;overflow-wrap:anywhere;max-height:24dvh;overflow:auto;margin:5px 0}
 #tbCloudDialog{width:min(440px,100%);max-height:88dvh;overflow:auto;padding:22px;border:1px solid #b99760;border-radius:14px;background:linear-gradient(145deg,#30272a,#15121a);box-shadow:0 25px 90px #000c;color:#f1e4ca;font:14px/1.5 system-ui}
 #tbCloudDialog h2{margin:0 0 8px;color:#f4d79c;font:700 19px Georgia,serif}
 #tbCloudDialog p{color:#c8bda9;margin:8px 0 14px}
@@ -51,7 +53,9 @@ const overlay=document.createElement('div');overlay.id='tbCloudOverlay';overlay.
 <button id="tbCloudGoogle" type="button" class="secondary" hidden>Продолжить с Google</button>
 </div>
 <div id="tbCloudChoices" hidden>
-<p>В аккаунте уже есть сохранение. Выбери, какую версию оставить. Обе исходные версии будут сохранены перед заменой.</p>
+<p>Обе исходные версии будут сохранены перед заменой.</p>
+<div class="tb-cloud-summary"><strong>Это устройство</strong><small id="tbCloudLocalSummary"></small><details><summary>Все герои</summary><p id="tbCloudLocalDetails"></p></details></div>
+<div class="tb-cloud-summary"><strong>Облако</strong><small id="tbCloudRemoteSummary"></small><details><summary>Все герои</summary><p id="tbCloudRemoteDetails"></p></details></div>
 <button id="tbCloudUseRemote" type="button">Загрузить облачное сохранение</button>
 <button id="tbCloudUseLocal" type="button" class="secondary">Загрузить сохранение с этого устройства в облако</button>
 <button id="tbCloudConflictSignOut" type="button" class="secondary">Выйти без замены сохранения</button>
@@ -109,7 +113,7 @@ function backupLocalSnapshot(){
  }catch(error){console.warn('[Towerbound cloud] local backup skipped',error);return false;}
 }
 function readLocalBackup(){
- try{const raw=localStorage.getItem('tb-cloud-local-backup-v1');if(!raw)return null;const parsed=JSON.parse(raw),snapshot=parsed?.snapshot||parsed;validateSnapshot(snapshot);return{userId:parsed?.userId||'',savedAt:parsed?.savedAt||snapshot.savedAt||'',snapshot};}catch(error){console.warn('[Towerbound cloud] local backup unavailable',error);return null;}
+ try{const raw=localStorage.getItem('tb-cloud-local-backup-v1')||legacyBackupCache;if(!raw)return null;const parsed=JSON.parse(raw),snapshot=parsed?.snapshot||parsed;validateSnapshot(snapshot);return{userId:parsed?.userId||'',savedAt:parsed?.savedAt||snapshot.savedAt||'',snapshot};}catch(error){console.warn('[Towerbound cloud] local backup unavailable',error);return null;}
 }
 function localBackupSummary(){
  const backup=readLocalBackup();if(!backup)return{available:false,userMatch:false,characters:[]};
@@ -124,7 +128,7 @@ async function restoreLocalBackup(){
  if(!snapshotHasCharacters(backup.snapshot))throw new Error('В резервной копии нет персонажей');
  const current=localSnapshot();if(compareProgress(backup.snapshot,current)<=0)throw new Error('Резервная копия не содержит прогресс выше текущего сохранения');
  try{localStorage.setItem('tb-cloud-recovery-candidate-v1',JSON.stringify(backup));localStorage.setItem('tb-cloud-pre-recovery-v1',JSON.stringify({savedAt:new Date().toISOString(),snapshot:current}));}catch(_){}
- try{await writeRemote(backup.snapshot,revision);if(!sameSave(localSnapshot(),current))throw new Error('Локальный прогресс изменился; повтори синхронизацию');restoreLocal(backup.snapshot);rememberSynced(backup.snapshot,revision);dirty=false;retryAfter=0;setStatus('ОБЛАКО · ПРОГРЕСС ВОССТАНОВЛЕН','online');say('Резервная копия восстановлена и записана в облако · версия '+revision+'.');}
+ try{await writeRemote(backup.snapshot,revision);if(!sameSave(localSnapshot(),current))throw new Error('Локальный прогресс изменился; повтори синхронизацию');await restoreLocal(backup.snapshot);await rememberSynced(backup.snapshot,revision);dirty=!sameSave(localSnapshot(),backup.snapshot);retryAfter=0;if(dirty)queueSave();setStatus('ОБЛАКО · ПРОГРЕСС ВОССТАНОВЛЕН','online');say('Резервная копия восстановлена и записана в облако · версия '+revision+'.');}
  catch(error){dirty=false;retryAfter=Date.now()+30000;setStatus('ЛОКАЛЬНО · ВОССТАНОВЛЕНИЕ НЕ ВЫПОЛНЕНО','error');say('Облачная запись не прошла; текущий прогресс и резервная копия не заменены. '+(error.message||''),'error');throw error;}
  return localBackupSummary();
 }
@@ -151,18 +155,130 @@ function compareProgress(a,b){
  for(let i=0;i<av.length;i++){if(av[i]!==bv[i])return av[i]>bv[i]?1:-1;}
  return 0;
 }
-function sameSave(a,b){if(!a?.keys||!b?.keys)return false;const ak=Object.keys(a.keys).sort(),bk=Object.keys(b.keys).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&a.keys[k]===b.keys[k]);}
+function sameJsonValue(a,b){
+ if(a===b)return true;
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a))return a.length===b.length&&a.every((v,i)=>sameJsonValue(v,b[i]));
+ const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();
+ return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&sameJsonValue(a[k],b[k]));
+}
+function sameSave(a,b){
+ if(!a?.keys||!b?.keys)return false;
+ const ak=Object.keys(a.keys).sort(),bk=Object.keys(b.keys).sort();
+ return ak.length===bk.length&&ak.every((k,i)=>{
+  if(k!==bk[i])return false;if(a.keys[k]===b.keys[k])return true;
+  if(k==='towerbound-active-profile-v1')return false;
+  try{return sameJsonValue(JSON.parse(a.keys[k]),JSON.parse(b.keys[k]));}catch(_){return false;}
+ });
+}
+let archiveDbTask=null,legacyBackupCache=null,archiveRetryUntil=0;
+const ARCHIVE_DB='towerbound-cloud-archive-v1',ARCHIVE_STORE='records';
+function openArchiveDb(){
+ if(!window.indexedDB||Date.now()<archiveRetryUntil)return Promise.reject(new Error('IndexedDB unavailable'));
+ if(archiveDbTask)return archiveDbTask;
+ archiveDbTask=withTimeout(new Promise((resolve,reject)=>{
+  const req=window.indexedDB.open(ARCHIVE_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(ARCHIVE_STORE))req.result.createObjectStore(ARCHIVE_STORE);};
+  req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();archiveDbTask=null;};resolve(db);};
+  req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
+  req.onblocked=()=>reject(new Error('IndexedDB blocked'));
+ }), 'Резервное хранилище', 4000).catch(error=>{archiveDbTask=null;archiveRetryUntil=Date.now()+1500;throw error;});
+ return archiveDbTask;
+}
+async function archiveRead(key){
+ const db=await openArchiveDb();
+ return await withTimeout(new Promise((resolve,reject)=>{
+  const tx=db.transaction(ARCHIVE_STORE,'readonly'),req=tx.objectStore(ARCHIVE_STORE).get(key);
+  let value;req.onsuccess=()=>{value=req.result;};
+  tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(tx.error||req.error||new Error('IndexedDB read failed'));
+ }), 'Чтение резервной копии',4000);
+}
+async function archiveWriteVerified(key,value,{baseline=false}={}){
+ const db=await openArchiveDb();
+ const stored=await withTimeout(new Promise((resolve,reject)=>{
+  const tx=db.transaction(ARCHIVE_STORE,'readwrite'),store=tx.objectStore(ARCHIVE_STORE);
+  let written=false;const get=store.get(key);
+  get.onsuccess=()=>{
+   try{
+    if(get.result!==undefined&&get.result!==value){
+     if(!baseline)return; // immutable historical backups
+     const old=JSON.parse(get.result),next=JSON.parse(value);
+     if(old.userId!==next.userId||Number(old.revision)>Number(next.revision)||Number(old.revision)===Number(next.revision)&&!sameSave(old.snapshot,next.snapshot))return;
+    }
+    if(get.result===value){written=true;return;}
+    store.put(value,key);written=true;
+   }catch(error){try{tx.abort();}catch(_){}reject(error);}
+  };
+  tx.oncomplete=()=>resolve(written);
+  tx.onabort=tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed'));
+ }), 'Запись резервной копии',4000);
+ if(!stored)return false;
+ return await archiveRead(key)===value; // only remove original after committed readback
+}
+function baselineArchiveKey(userId){return 'baseline:'+encodeURIComponent(userId);}
+async function migrateStoredArchives(){
+ if(!window.indexedDB)return;
+ // These are copies made by the cloud module; never touch active save keys.
+ const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(/^tb-cloud-(conflict-v1:|local-restore-v1:|local-backup-account-v1:)/.test(key||''))keys.push(key);}
+ for(const key of keys){
+  const value=localStorage.getItem(key);if(value===null)continue;
+  try{if(await archiveWriteVerified('legacy:'+key,value)&&localStorage.getItem(key)===value)localStorage.removeItem(key);}catch(error){console.warn('[Towerbound cloud] archived copy kept in localStorage',error);break;}
+ }
+}
+async function moveLegacyBackup(){
+ const key='tb-cloud-local-backup-v1',value=localStorage.getItem(key);
+ if(value===null||!window.indexedDB)return;
+ // Keep its recovery API usable in this session and after reopen. Unique keys
+ // preserve old versions; the pointer is an IDB copy of the exact old slot.
+ try{
+  if(await archiveWriteVerified('legacy:'+key,value)&&localStorage.getItem(key)===value){legacyBackupCache=value;localStorage.removeItem(key);}
+ }catch(error){console.warn('[Towerbound cloud] legacy backup kept',error);}
+}
+async function hydrateArchive(userId){
+ if(!window.indexedDB)return;
+ try{
+  legacyBackupCache=await archiveRead('legacy:tb-cloud-local-backup-v1')||null;
+  const legacyRaw=localStorage.getItem('tb-cloud-synced-base-v1');
+  if(legacyRaw){
+   const legacy=JSON.parse(legacyRaw);validateSnapshot(legacy.snapshot);
+   if(legacy.userId&&Number.isFinite(Number(legacy.revision))&&await archiveWriteVerified(baselineArchiveKey(legacy.userId),legacyRaw,{baseline:true})&&localStorage.getItem('tb-cloud-synced-base-v1')===legacyRaw)localStorage.removeItem('tb-cloud-synced-base-v1');
+  }
+  const raw=await archiveRead(baselineArchiveKey(userId));
+  if(raw&&session?.user?.id===userId&&syncedBase?.userId!==userId){
+   const record=JSON.parse(raw);validateSnapshot(record.snapshot);
+   if(record.userId===userId&&Number.isFinite(Number(record.revision)))syncedBase=record;
+  }
+ }catch(error){console.warn('[Towerbound cloud] archived baseline unavailable',error);}
+ // Free the original storage quota only after exact readback in IndexedDB.
+ await migrateStoredArchives();
+}
 
-function rememberSynced(snapshot,serverRevision){
+
+async function rememberSynced(snapshot,serverRevision){
  const userId=session?.user?.id;if(!userId)return;
- syncedBase={userId,revision:Number(serverRevision)||0,snapshot};
+ const record={userId,revision:Number(serverRevision)||0,snapshot};syncedBase=record;
+ // Revision and provenance are tiny and remain independently guarded. A failed
+ // baseline write must not manufacture a new base or authorize a stale push.
  try{
   localStorage.setItem('tb-cloud-user-id',userId);
-  localStorage.setItem('tb-cloud-revision',String(syncedBase.revision));
-  // An exact snapshot, not a heuristic (level/XP or item counts), proves a clean local copy.
-  localStorage.setItem('tb-cloud-synced-base-v1',JSON.stringify(syncedBase));
-  if(sameSave(localSnapshot(),snapshot))localStorage.setItem('tb-cloud-local-origin-v1',JSON.stringify({userId,revision:syncedBase.revision}));
- }catch(error){console.warn('[Towerbound cloud] synced baseline unavailable',error);}
+  localStorage.setItem('tb-cloud-revision',String(record.revision));
+  if(sameSave(localSnapshot(),snapshot))localStorage.setItem('tb-cloud-local-origin-v1',JSON.stringify({userId,revision:record.revision}));
+ }catch(error){console.warn('[Towerbound cloud] synced metadata unavailable',error);}
+ const value=JSON.stringify(record);
+ if(window.indexedDB){
+  try{
+   if(await archiveWriteVerified(baselineArchiveKey(userId),value,{baseline:true})){
+    const old=localStorage.getItem('tb-cloud-synced-base-v1');
+    // Old baseline can be another account or a different revision. Only
+    // remove it if the exact same baseline already exists in IndexedDB.
+    if(old===value)localStorage.removeItem('tb-cloud-synced-base-v1');
+    return;
+   }
+  }catch(error){console.warn('[Towerbound cloud] IndexedDB baseline unavailable',error);}
+  return;
+ }
+ // Do not write another full duplicate into localStorage if IndexedDB is
+ // unavailable. Existing legacy bases remain readable; a missing base is safe. 
 }
 function knownSyncedBase(){
  const userId=session?.user?.id;if(!userId)return null;
@@ -184,6 +300,10 @@ function localOriginMatches(base){
   return origin.userId===base.userId&&Number(origin.revision)===Number(base.revision);
  }catch(_){return false;}
 }
+function stampRestoredOrigin(userId,serverRevision){
+ if(!userId||session?.user?.id!==userId)return;
+ try{localStorage.setItem('tb-cloud-local-origin-v1',JSON.stringify({userId,revision:Number(serverRevision)||0}));}catch(_){}
+}
 function markLocalMutation(){
  // A suspended older tab may share newer storage metadata. Record the revision
  // actually observed by the writing tab, never the latest value in localStorage.
@@ -193,46 +313,78 @@ function markLocalMutation(){
 function conflictJournalKey(local,remote){
  return 'tb-cloud-conflict-v1:'+encodeURIComponent(session.user.id)+':'+Number(remote.revision||0)+':'+Date.now();
 }
-function archiveConflict(local,remote){
- // Do not overwrite any existing backup, even when a player repeatedly retries.
- const prefix='tb-cloud-conflict-v1:'+encodeURIComponent(session.user.id)+':'+Number(remote.revision||0)+':';
- for(let i=0;i<localStorage.length;i++){const existing=localStorage.key(i);if(!existing?.startsWith(prefix))continue;try{const saved=JSON.parse(localStorage.getItem(existing));if(sameSave(saved.local,local)&&sameSave(saved.remote?.save_data,remote.save_data))return existing;}catch(_){}}
- const base=conflictJournalKey(local,remote);let key=base,suffix=0;
+async function archiveConflict(local,remote){
+ const userId=session?.user?.id;if(!userId)throw new Error('Сессия аккаунта изменилась');
+ const prefix='tb-cloud-conflict-v1:'+encodeURIComponent(userId)+':'+Number(remote.revision||0)+':';
+ for(let i=0;i<localStorage.length;i++){const existing=localStorage.key(i);if(!existing?.startsWith(prefix))continue;try{const saved=JSON.parse(localStorage.getItem(existing));if(sameSave(saved.local,local)&&sameSave(saved.remote?.save_data,remote.save_data))return{kind:'local',key:existing};}catch(_){}}
+ const base=conflictJournalKey(local,remote);let key=base+':'+Math.random().toString(36).slice(2),suffix=0;
+ const value=JSON.stringify({userId,savedAt:new Date().toISOString(),local,remote});
+ if(window.indexedDB){
+  try{
+   // Exact save bytes (excluding per-capture timestamp) identify repeated
+   // conflicts. A secure digest keeps the IDB key small even on huge accounts.
+   if(window.crypto?.subtle&&typeof TextEncoder!=='undefined'){
+    const ordered=snapshot=>Object.keys(snapshot.keys).sort().map(k=>[k,snapshot.keys[k]]);
+    const bytes=new TextEncoder().encode(JSON.stringify([userId,Number(remote.revision),ordered(local),ordered(remote.save_data)]));
+    const hash=await window.crypto.subtle.digest('SHA-256',bytes);
+    const digest=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+    const stableKey=prefix+'sha256:'+digest;
+    const existing={kind:'idb',key:stableKey};
+    if(await journalMatches(existing,{userId,local,remote}))return existing;
+    key=stableKey;
+   }
+   if(await archiveWriteVerified(key,value))return{kind:'idb',key};
+  }catch(error){console.warn('[Towerbound cloud] IndexedDB journal unavailable',error);}
+ }
  while(localStorage.getItem(key)!==null)key=base+':'+(++suffix);
- localStorage.setItem(key,JSON.stringify({userId:session.user.id,savedAt:new Date().toISOString(),local,remote}));
- return key;
+ // Compatibility fallback. Original saves remain untouched on failure.
+ localStorage.setItem(key,value);return{kind:'local',key};
+}
+async function journalMatches(journal,pending){
+ if(!journal)return false;
+ try{
+  const value=journal.kind==='idb'?await archiveRead(journal.key):localStorage.getItem(journal.key);
+  const saved=JSON.parse(value||'null');
+  return saved?.userId===pending.userId&&Number(saved.remote?.revision)===Number(pending.remote.revision)&&sameSave(saved.local,pending.local)&&sameSave(saved.remote?.save_data,pending.remote.save_data);
+ }catch(_){return false;}
 }
 function describeSnapshot(snapshot){
  const p=snapshotProgress(snapshot);
  let game={};try{game=JSON.parse(snapshot?.keys?.['tb-rpg-v2']||'{}');}catch(_){}
  const chars=Array.isArray(game.characters)?game.characters.filter(Boolean):[];
  const count=items=>(Array.isArray(items)?items:[]).filter(Boolean).reduce((sum,item)=>sum+Math.max(1,Number(item.quantity)||1),0);
- const charsText=chars.map(c=>{
+ const total=chars.reduce((sum,c)=>sum+count(c.bag)+count(c.gear),0);
+ return{summary:'Героев: '+chars.length+' · макс. ур. '+p[0]+' · этаж '+p[1]+' · вещей '+total+' · алмазы '+(Number(game.account?.diamonds)||0),
+ details:chars.map(c=>{
   const gear=Array.isArray(c.gear)?c.gear.filter(Boolean):[];
-  const refine=gear.reduce((sum,item)=>sum+(Number(item.refine)||0),0);
-  return String(c.name||'Герой')+' (ур. '+(Number(c.level)||1)+', этаж '+(Number(c.progress?.highestEver)||0)+', вещей '+(count(c.bag)+gear.length)+', заточка +'+refine+', серебро '+(Number(c.silver)||0)+')';
- }).join('; ');
- return (charsText||('Уровень '+p[0]+' · этаж '+p[1]))+' · Алмазы '+(Number(game.account?.diamonds)||0);
+  return String(c.name||'Герой')+' (ур. '+(Number(c.level)||1)+', этаж '+(Number(c.progress?.highestEver)||0)+', вещей '+(count(c.bag)+gear.length)+', заточка +'+gear.reduce((sum,item)=>sum+(Number(item.refine)||0),0)+', серебро '+(Number(c.silver)||0)+')';
+ }).join('\n')};
 }
-function openSaveConflict(local,remote){
+
+async function openSaveConflict(local,remote){
  validateSnapshot(local);validateSnapshot(remote.save_data);
  conflict=true;savesReady=false;dirty=false;
- pendingConflict={userId:session.user.id,local,remote,journal:null};
- try{pendingConflict.journal=archiveConflict(local,remote);}catch(error){console.warn('[Towerbound cloud] conflict backup unavailable',error);}
+ const pending={userId:session.user.id,local,remote,journal:null};pendingConflict=pending;
+ try{pending.journal=await archiveConflict(local,remote);}catch(error){console.warn('[Towerbound cloud] conflict backup unavailable',error);}
+ if(pendingConflict!==pending||session?.user?.id!==pending.userId)return;
  setStatus('ОБЛАКО · КОНФЛИКТ СОХРАНЕНИЙ','error');
  overlay.classList.add('open','save-conflict');document.body.appendChild(overlay);overlay.style.display='grid';overlay.style.visibility='visible';
  $('#tbCloudUseRemote').focus?.();$('#tbCloudAuth').hidden=true;$('#tbCloudChoices').hidden=false;$('#tbCloudSignedIn').hidden=true;
- $('#tbCloudIntro').textContent='Локальный прогресс: '+describeSnapshot(local)+'. Облако: '+describeSnapshot(remote.save_data)+'. Версии отличаются; выбери одну. Предметы и валюта не объединяются.';
+ const l=describeSnapshot(local),r=describeSnapshot(remote.save_data);
+ $('#tbCloudIntro').textContent='Найдены разные сохранения. Выбери одну версию; предметы и валюта не объединяются.';
+ $('#tbCloudLocalSummary').textContent=l.summary;$('#tbCloudRemoteSummary').textContent=r.summary;
+ $('#tbCloudLocalDetails').textContent=l.details;$('#tbCloudRemoteDetails').textContent=r.details;
  $('#tbCloudAccount').textContent=session.user.email+' · облачная версия №'+remote.revision;
- say(pendingConflict.journal?'Обе версии сохранены в резервной копии. Выбери источник прогресса.':'Недостаточно места для резервной копии. Обе версии оставлены без изменений. Не очищай данные TowerBound; освободи место вне игры и повтори выбор.','error');
+ say(pendingConflict.journal?'Обе версии сохранены в резервной копии. Выбери источник прогресса.':'Резервное хранилище недоступно. Обе версии оставлены без изменений. Не очищай данные игры. Повтори выбор после восстановления доступа.','error');
 }
-function finishSourceChoice(snapshot){
- rememberSynced(snapshot,revision);
- pendingConflict=null;conflict=false;savesReady=true;dirty=false;retryAfter=0;
+async function finishSourceChoice(snapshot){
+ const userId=session?.user?.id,pending=pendingConflict;await rememberSynced(snapshot,revision);
+ if(session?.user?.id!==userId||pendingConflict!==pending)throw new Error('Сессия аккаунта изменилась');
+ pendingConflict=null;conflict=false;savesReady=true;dirty=!sameSave(localSnapshot(),snapshot);retryAfter=0;
  $('#tbCloudChoices').hidden=true;$('#tbCloudSignedIn').hidden=false;
  $('#tbCloudIntro').textContent='Облако подключено. Прогресс готов к синхронизации.';
  setStatus('ОБЛАКО · СОХРАНЕНО','online');say('Выбранная версия загружена · №'+revision+'.');
- overlay.classList.remove('save-conflict');close();window.dispatchEvent(new Event('towerbound-auth-change'));
+ overlay.classList.remove('save-conflict');close();window.dispatchEvent(new Event('towerbound-auth-change'));if(dirty)queueSave();
 }
 async function resolveSaveConflict(source){
  const pending=pendingConflict,userId=session?.user?.id;
@@ -243,36 +395,49 @@ async function resolveSaveConflict(source){
  if(localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Локальные данные принадлежат другой сессии');
  const currentLocal=localSnapshot();
  if(!sameSave(currentLocal,pending.local)||!sameSave(latestRemote.save_data,pending.remote.save_data)||Number(latestRemote.revision)!==Number(pending.remote.revision)){
-  openSaveConflict(currentLocal,latestRemote);throw new Error('Одна из версий изменилась. Проверь обновлённые версии и выбери заново.');
+  await openSaveConflict(currentLocal,latestRemote);throw new Error('Одна из версий изменилась. Проверь обновлённые версии и выбери заново.');
  }
- if(!pending.journal||localStorage.getItem(pending.journal)===null)pending.journal=archiveConflict(pending.local,pending.remote); // fail closed on quota error
+ if(!await journalMatches(pending.journal,pending))pending.journal=await archiveConflict(pending.local,pending.remote); // durable backup before replacement
+ if(session?.user?.id!==userId||pendingConflict!==pending||!sameSave(localSnapshot(),pending.local))throw new Error('Сохранение изменилось при резервировании; повтори выбор.');
  const selected=source==='local'?pending.local:pending.remote.save_data;
  if(source==='local')await writeRemote(selected,Number(pending.remote.revision)||0);
  else revision=Number(pending.remote.revision)||0;
  // Recheck local storage after asynchronous reads/writes. Another tab could have edited it meanwhile.
  if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась');
  if(!sameSave(localSnapshot(),pending.local)){
-  const remote=await readRemote();if(remote?.save_data&&session?.user?.id===userId)openSaveConflict(localSnapshot(),remote);
+  const remote=await readRemote();if(remote?.save_data&&session?.user?.id===userId)await openSaveConflict(localSnapshot(),remote);
   throw new Error('Локальные данные изменились. Проверь версии повторно.');
  }
- restoreLocal(selected);finishSourceChoice(selected);
+ if(source==='local'){
+  // The chosen local state is already resident and the CAS has acknowledged it.
+  window.dispatchEvent(new CustomEvent('towerbound-cloud-restore',{detail:{revision}}));stampRestoredOrigin(userId,revision);
+ }else await restoreLocal(selected);
+ await finishSourceChoice(selected);
 }
 
-function restoreLocal(snapshot){
+async function restoreLocal(snapshot){
  validateSnapshot(snapshot);
- const previous=localSnapshot();
+ const restoreUser=session?.user?.id,previousOwnerAtStart=localStorage.getItem('tb-cloud-user-id'),previous=localSnapshot();
  if(snapshotHasCharacters(previous)&&!snapshotHasCharacters(snapshot))throw new Error('Защита сохранения: облачная версия пуста, локальный прогресс не будет затёрт');
  const cleanBase=knownSyncedBase(),archived=!!pendingConflict?.journal&&sameSave(pendingConflict.local,previous);
- if(!sameSave(previous,snapshot)&&!archived&&!(cleanBase&&sameSave(previous,cleanBase.snapshot))&&!backupLocalSnapshot())throw new Error('Недостаточно места для резервной копии. Локальное сохранение оставлено без изменений.');
+ if(!sameSave(previous,snapshot)&&!archived&&!(cleanBase&&sameSave(previous,cleanBase.snapshot))&&!backupLocalSnapshot()){
+  const owner=localStorage.getItem('tb-cloud-user-id')||'',key='local-restore:'+encodeURIComponent(owner)+':'+Date.now()+':'+Math.random().toString(36).slice(2);
+  if(!await archiveWriteVerified(key,JSON.stringify({userId:owner,savedAt:new Date().toISOString(),snapshot:previous})))throw new Error('Резервное хранилище недоступно. Локальное сохранение оставлено без изменений.');
+ }
+ await migrateStoredArchives();await moveLegacyBackup();
+ if(session?.user?.id!==restoreUser||localStorage.getItem('tb-cloud-user-id')!==previousOwnerAtStart||!sameSave(localSnapshot(),previous))throw new Error('Локальные данные изменились; повтори загрузку.');
  restoring=true;
  const remoteKeys=new Set(Object.keys(snapshot.keys).filter(isSaveKey));
  const previousValues={...previous.keys};
  const previousOwner=localStorage.getItem('tb-cloud-user-id'),previousRevision=localStorage.getItem('tb-cloud-revision');
  try{
-  for(const [k,v] of Object.entries(snapshot.keys)){if(isSaveKey(k)&&typeof v==='string'){previousValues[k]=localStorage.getItem(k);localStorage.setItem(k,v);}}
   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(isSaveKey(k)&&!remoteKeys.has(k))localStorage.removeItem(k);}
+  for(const [k,v] of Object.entries(snapshot.keys)){if(isSaveKey(k)&&typeof v==='string'){previousValues[k]=localStorage.getItem(k);if(previousValues[k]!==v)localStorage.setItem(k,v);}}
   localStorage.setItem('tb-cloud-user-id',session?.user?.id||'');localStorage.setItem('tb-cloud-revision',String(revision));
   window.dispatchEvent(new CustomEvent('towerbound-cloud-restore',{detail:{revision}}));
+  // Synchronous game hydration may normalize legacy defaults or stack layouts.
+  // These changes now derive from the chosen exact cloud revision.
+  stampRestoredOrigin(restoreUser,revision);
  }catch(error){
   for(const [k,v] of Object.entries(previousValues))if(v===null){try{localStorage.removeItem(k);}catch(_){}}
   for(const [k,v] of Object.entries(previousValues))if(v!==null){try{localStorage.setItem(k,v);}catch(_){}}
@@ -340,7 +505,8 @@ async function writeRemote(snapshot,expected){
   const row=Array.isArray(data)?data[0]:data;
   if(!row||!Number.isFinite(Number(row.revision)))throw new Error('Сервер не вернул новую версию сохранения');
   revision=Number(row.revision);cloudRetryCount=0;
-  rememberSynced(snapshot,revision);
+  await rememberSynced(snapshot,revision);
+  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась во время записи');
   return row;
  });
 }
@@ -349,14 +515,14 @@ async function refreshFromServer(){
  const userId=session?.user?.id,owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; обновление отменено');
  const remote=await readRemote();if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');if(!remote?.save_data)throw new Error("Облачное сохранение не найдено");
  const local=localSnapshot(),base=knownSyncedBase();
- if(sameSave(local,remote.save_data)){revision=Number(remote.revision)||0;rememberSynced(remote.save_data,revision);dirty=false;return;}
+ if(sameSave(local,remote.save_data)){revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);if(session?.user?.id===userId)dirty=false;return;}
  if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(local,base.snapshot)||!hasLocal(local)){
-  revision=Number(remote.revision)||0;restoreLocal(remote.save_data);rememberSynced(remote.save_data,revision);dirty=false;return;
+  revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');await rememberSynced(remote.save_data,revision);if(session?.user?.id===userId){dirty=!sameSave(localSnapshot(),remote.save_data);if(dirty)queueSave();}return;
  }
  // If the server still has our acknowledged base, nothing changed on its side.
  // Leave local mutations for the regular compare-and-swap save loop.
  if(base&&Number(remote.revision)===Number(base.revision)&&sameSave(remote.save_data,base.snapshot))return;
- openSaveConflict(local,remote);
+ await openSaveConflict(local,remote);
  throw new Error("SAVE_CONFLICT · Облачная версия содержит другие изменения. Выбери источник прогресса.");
 }
 async function reloadAuthoritative(){
@@ -366,22 +532,23 @@ async function reloadAuthoritative(){
 async function saveGame(snapshot=localSnapshot(),expected=revision){if(conflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');return await writeRemote(snapshot,expected);}
 
 async function chooseSource(remote){
+ const userId=session?.user?.id;await hydrateArchive(userId);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
  const local=localSnapshot(),localExists=hasLocal(local),owner=localStorage.getItem('tb-cloud-user-id')||'',sameUser=owner===session.user.id;
  const base=knownSyncedBase();
  if(!remote){
   if(owner&&!sameUser&&snapshotHasCharacters(local))throw new Error('Локальное сохранение принадлежит другому аккаунту; оно не будет перенесено.');
   revision=0;const hasCharacters=snapshotHasCharacters(local);say('В облаке пока нет сохранения.');
   if(hasCharacters){await writeRemote(local,0);setStatus('ОБЛАКО · СОХРАНЕНО','online');say('Локальный прогресс привязан к аккаунту и сохранён в облаке.');}
-  else{revision=0;rememberSynced(local,0);setStatus('ОБЛАКО · ГОТОВО','online');say('Аккаунт подключён. После создания персонажа прогресс будет сохранён.');}
+  else{revision=0;await rememberSynced(local,0);setStatus('ОБЛАКО · ГОТОВО','online');say('Аккаунт подключён. После создания персонажа прогресс будет сохранён.');}
   $('#tbCloudChoices').hidden=true;$('#tbCloudSignedIn').hidden=false;return;
  }
  validateSnapshot(remote.save_data);
  const localHasCharacters=snapshotHasCharacters(local),remoteHasCharacters=snapshotHasCharacters(remote.save_data);
- if(sameSave(local,remote.save_data)){revision=Number(remote.revision)||0;rememberSynced(remote.save_data,revision);dirty=false;return;}
+ if(sameSave(local,remote.save_data)){revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);if(session?.user?.id===userId)dirty=false;return;}
  // Different/unbound browser profiles are not candidate saves for this account.
  // Never infer that a same-account hero is stale from level, XP or floor alone.
  if(remoteHasCharacters&&(!sameUser||!localHasCharacters||!localExists||base&&Number(remote.revision)>=Number(base.revision)&&sameSave(local,base.snapshot))){
-  revision=Number(remote.revision)||0;restoreLocal(remote.save_data);rememberSynced(remote.save_data,revision);dirty=false;return;
+  revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');await rememberSynced(remote.save_data,revision);if(session?.user?.id===userId){dirty=!sameSave(localSnapshot(),remote.save_data);if(dirty)queueSave();}return;
  }
  // Same authenticated owner, exact previously acknowledged snapshot and exact revision:
  // no cloud-side changes occurred while the device was offline. The mutation
@@ -391,7 +558,7 @@ async function chooseSource(remote){
   $('#tbCloudChoices').hidden=true;$('#tbCloudSignedIn').hidden=false;
   setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending');return;
  }
- openSaveConflict(local,remote);
+ await openSaveConflict(local,remote);
 }
 async function onSession(next,force=false){
  const sessionKey=next?.user?.id||'signed-out';
@@ -459,18 +626,18 @@ async function saveLoop(){
     if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
     const latestLocal=localSnapshot();
     if(sameSave(latestLocal,remote.save_data)){
-     revision=Number(remote.revision)||0;rememberSynced(remote.save_data,revision);
+     revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);
      dirty=false;saved=true;setStatus('ОБЛАКО · СИНХРОНИЗИРОВАНО','online');
      say('Облако уже содержит актуальную копию прогресса · версия '+revision+'.');break;
     }
     const base=knownSyncedBase();
     if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(latestLocal,base.snapshot)){
-     revision=Number(remote.revision)||0;restoreLocal(remote.save_data);rememberSynced(remote.save_data,revision);
-     dirty=false;saved=true;break;
+     revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);await rememberSynced(remote.save_data,revision);
+     dirty=!sameSave(localSnapshot(),remote.save_data);saved=true;break;
     }
     // A revision conflict proves another writer has changed the cloud copy.
     // Never adopt the new revision and retry a stale snapshot automatically.
-    openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;
+    await openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;
    }
   }
   if(dirty&&attempts>=4){
