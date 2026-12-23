@@ -147,7 +147,7 @@ const LIRA_DIARY=[
  {id:'mirel',stage:250,title:'Мирель',text:'Настоящее имя Лиры возвращено. За ним — не новая маска и не чужое пророчество, а человек, который слишком долго жил внутри договора. Теперь исход зависит от решения героя и самой Мирель. Башня больше не сможет выбрать за них.',hint:'Имя и финал'}
 ];
 function liraRelationshipMarkup(){
- const b=window.TowerboundLira?.getBond?.()||{},r=b.relationship&&typeof b.relationship==='object'?b.relationship:{};
+ const b=window.TowerboundLira?.getBond?.()||{},r=b.relationshipStats&&typeof b.relationshipStats==='object'?b.relationshipStats:{};
  const metrics=[['Симпатия',Number(r.warmth)||0,'#c77d87'],['Доверие',Number(b.trust)||0,'#9bba9a'],['Уважение',Number(r.respect)||0,'#bba477'],['Искренность',Number(r.honesty)||0,'#8eabc4'],['Общие воспоминания',Number(r.shared)||0,'#aa91bd']];
  const bars=metrics.map(([name,value,color])=>{const max=name==='Доверие'?12:10,pct=Math.max(0,Math.min(100,value/max*100));return '<div class="tbp-lira-stat"><div><span>'+esc(name)+'</span><b>'+Math.round(pct)+'%</b></div><i><span style="width:'+pct.toFixed(1)+'%;background:'+color+'"></span></i></div>'}).join('');
  return '<section class="tbp-lira-bond"><header><div><small>ВАША СВЯЗЬ</small><h4>Отношения с Лирой</h4></div><b>'+esc(b.relationshipTitle||b.relationship||'Связь развивается')+'</b></header>'+bars+'<p>Полоски меняются от разговоров, решений и обещаний. Не все чувства растут одинаково: доверие нужно заслужить, а общие воспоминания — прожить вместе.</p></section>';
