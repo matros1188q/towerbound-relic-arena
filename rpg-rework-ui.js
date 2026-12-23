@@ -1539,11 +1539,36 @@ function beginStage(){
   }catch(error){creationError(error.message);}
  }
  let cardDragState=null;
+ // Resolve the target from the visible hit-test, not from the selected enemy or
+ // an arbitrary screen-height threshold. Support cards retain the upward cast.
+ function cardDragMode(card){
+  const effects=cardEffects(card);
+  if(Number(effects.damageAll)>0)return "area";
+  return isAttackCard(card,effects)||Number(effects.damagePerCardPlayed)>0||
+   ["poison","bleed","burn","weak","vulnerable","stun","conditionalBleed","healPerBleed"].some(key=>Number(effects[key])>0)||
+   Object.values(effects.statuses||{}).some(value=>Number(value)>0)?"enemy":"support";
+ }
+ function dragDropAt(drag,event){
+  const x=Number(event.clientX),y=Number(event.clientY);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!drag.card.isConnected||battle!==drag.battle||live()?.hand?.[drag.index]!==drag.instance)return null;
+  const hit=document.elementsFromPoint(x,y).find(node=>!drag.card.contains(node));
+  if(!hit||!root.contains(hit))return null;
+  if(drag.mode==="support"){
+   return hit.closest(".new-hero-stage,.new-hero-side")||y<window.innerHeight*.5&&hit.closest(".new-battle-middle")?{support:true}:null;
+  }
+  const node=hit.closest(".new-enemy-item[data-target]");
+  const index=Number(node?.dataset.target),enemy=battle.enemies?.find(e=>e.index===index&&e.alive&&e.hp>0);
+  return node&&enemy?{index,node}:null;
+ }
+ function clearDragTarget(){
+  root.querySelectorAll(".tb-drag-target").forEach(node=>node.classList.remove("tb-drag-target"));
+  clearCardDamagePreview();
+ }
  function startCardDrag(event,touch){
-  const card=event.target?.closest?.("[data-card-play]");
-  if(!card||!root.contains(card)||card.disabled||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)return false;
+  const card=event.target?.closest?.("[data-card-play]"),index=Number(card?.dataset.cardPlay),instance=live()?.hand?.[index];
+  if(cardDragState||!card||!instance||!root.contains(card)||card.disabled||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)return false;
   if(event.pointerType==="mouse"&&event.button!==0)return false;
-  cardDragState={card,index:Number(card.dataset.cardPlay),pointerId:event.pointerId,startX:Number(event.clientX)||0,startY:Number(event.clientY)||0,moved:false,touch:!!touch};
+  cardDragState={card,index,instance,battle,mode:cardDragMode(instance),pointerId:event.pointerId,startX:Number(event.clientX)||0,startY:Number(event.clientY)||0,moved:false,touch:!!touch};
   try{card.setPointerCapture(event.pointerId);}catch(_){}
   return true;
  }
@@ -1559,19 +1584,27 @@ function beginStage(){
   if(event.cancelable)event.preventDefault();
   drag.card.style.transition="transform .05s linear";
   drag.card.style.transform="translate3d("+dx+"px,"+dy+"px,0) scale(1.06)";
-  const dropY=Number(event.clientY)||drag.startY;
-  if(dropY<window.innerHeight*.5)showCardDamagePreview(drag.index);else clearCardDamagePreview();
+  const drop=dragDropAt(drag,event);
+  clearDragTarget();
+  if(drop?.support){root.querySelector(".new-hero-stage")?.classList.add("tb-drag-target");}
+  else if(drop){
+   if(drag.mode==="area")root.querySelectorAll(".new-enemy-item[data-target]").forEach(node=>node.classList.add("tb-drag-target"));
+   else drop.node.classList.add("tb-drag-target");
+   showCardDamagePreview(drag.index,drop.index);
+  }
  }
  function finishCardDrag(event,cancelled=false){
   const drag=cardDragState;if(!drag||drag.pointerId!==event.pointerId)return;
-  cardDragState=null;if(!drag.moved)return;
-  const dropY=Number(event.clientY)||drag.startY;
-  const shouldPlay=!cancelled&&dropY<window.innerHeight*.5&&drag.card.isConnected;
+  cardDragState=null;if(!drag.moved){if(cancelled)clearDragTarget();return;}
+  const drop=!cancelled?dragDropAt(drag,event):null;
   drag.card.dataset.tbDragClickUntil=String(Date.now()+350);
   drag.card.classList.remove("tb-card-dragging");
   drag.card.style.transition="transform .18s ease,filter .18s ease";
   drag.card.style.transform="translate3d(0,0,0) scale(1)";
-  if(shouldPlay){clearCardDamagePreview();playCard(drag.index);}
+  clearDragTarget();
+  if(drop&&battle===drag.battle&&battle.actor?.type==="player"&&!battle.busy&&!battle.paused&&!battle.isCardAnimating){
+   if(drop.support||selectBattleTarget(drop.index,false))playCard(drag.index);
+  }
   window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
  }
  // Scope repeatable purchases to the actual account/hero, currency and SKU.
@@ -2325,7 +2358,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
  }
  function showStatusTooltip(status,value){const copy={poison:"Яд: в начале хода отнимает здоровье, равное числу стаков. Ослабевает на 1 каждый ход.",bleed:"Кровотечение: в начале хода отнимает здоровье, равное числу стаков. Ослабевает на 1 каждый ход.",burn:"Горение: в конце хода игрока наносит урон, затем снимается.",weak:"Слабость: наносит на 25% меньше урона. Длительность уменьшается в конце хода.",vulnerable:"Уязвимость: получает на 50% больше входящего урона. Длительность уменьшается в конце хода."};document.querySelector(".tb-status-tooltip-overlay")?.remove();const o=document.createElement("div");o.className="tb-status-tooltip-overlay";o.innerHTML='<section class="tb-status-tooltip" role="dialog" aria-modal="true"><b>'+esc(status.toUpperCase())+' · '+value+'</b><p>'+esc(copy[status]||"Боевой эффект.")+'</p><button type="button" class="tb-event-choice" data-status-tooltip-close>ПОНЯТНО</button></section>';document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-status-tooltip-close]"))o.remove();});}
  function showCardInspect(index){const c=live(),card=c?.hand?.[Number(index)];if(!card||!battle)return;const effects=cardEffects(card),target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0),damage=target?cardPreviewDamage(card,target):0,description=card.isUpgraded?(card.upgradedDescription||card.description||""):(card.description||"");document.querySelector(".tb-card-inspect-overlay")?.remove();const o=document.createElement("div");o.className="tb-card-inspect-overlay";o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ПОДРОБНОЕ ОПИСАНИЕ</div><article class="v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+(card.isUpgraded?" is-upgraded":"")+'"><span class="card-cost">'+((card.isXCost||card.costX)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name)+(card.isUpgraded?' <i class="tb-card-upgrade-mark">+</i>':"")+'</b><small class="card-type">'+esc(String(card.rarity||"common").toUpperCase())+(card.isUpgraded?" · УЛУЧШЕНА":"")+'</small><p class="card-desc">'+esc(description)+'</p></article><p>'+((Number(effects.damage)>0||Number(effects.damageAll)>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)?("Точный урон по выбранной цели: <b>"+damage+"</b>"):"")+'</p><button type="button" class="tb-event-choice" data-card-inspect-close>ЗАКРЫТЬ</button></section>';document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-card-inspect-close]")){o.remove();cardLongPressTriggered=false;}});}
- function showCardDamagePreview(index){if(!battle||battle.actor?.type!=="player")return;const c=live(),card=c.hand[index];if(!card)return;const effects=cardEffects(card),targets=Number(effects.damageAll)>0?(battle.enemies||[]).filter(x=>x.alive&&x.hp>0):(battle.enemies||[]).filter(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0);for(const target of targets){const node=root.querySelector('.new-enemy-item[data-target="'+target.index+'"]');if(!node)continue;let preview=node.querySelector(".v2-damage-preview");if(!preview){preview=document.createElement("div");preview.className="v2-damage-preview";node.appendChild(preview);}const damage=cardPreviewDamage(card,target);preview.textContent=damage>0?"−"+damage+" ОЗ":"БЕЗ УРОНА";preview.classList.toggle("lethal",damage>=target.hp);}}
+ function showCardDamagePreview(index,previewTarget=battle?.targetIndex){if(!battle||battle.actor?.type!=="player")return;const c=live(),card=c?.hand?.[index];if(!card)return;const effects=cardEffects(card),targets=Number(effects.damageAll)>0?(battle.enemies||[]).filter(x=>x.alive&&x.hp>0):(battle.enemies||[]).filter(x=>x.index===previewTarget&&x.alive&&x.hp>0);for(const target of targets){const node=root.querySelector('.new-enemy-item[data-target="'+target.index+'"]');if(!node)continue;let preview=node.querySelector(".v2-damage-preview");if(!preview){preview=document.createElement("div");preview.className="v2-damage-preview";node.appendChild(preview);}const damage=cardPreviewDamage(card,target);preview.textContent=damage>0?"−"+damage+" ОЗ":"БЕЗ УРОНА";preview.classList.toggle("lethal",damage>=target.hp);}}
  function clearCardDamagePreview(){root.querySelectorAll(".v2-damage-preview").forEach(node=>node.remove());}
  function enemyIntentHits(target,action){
   const c=live(),type=action||target.intent?.type||"attack",raw=enemyStrike(c,target,type,(Number(target.turnsTaken)||0)+1);
@@ -2855,18 +2888,25 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function elementIcon(type){return({fire:"🔥",ice:"❄",dark:"☠",physical:"⚔"})[type]||"◇";}
  function elementLabel(type){return({fire:"Огонь",ice:"Лёд",dark:"Тьма",physical:"Физический"})[type]||type;}
- function setBattleTarget(index){
-  if(!battle||!battle.enemies[index])return;
-  if(!battle.enemies[index].alive||battle.enemies[index].hp<=0){
-   const next=battle.enemies.find(enemy=>enemy.alive&&enemy.hp>0);
-   if(next){setBattleTarget(next.index);return;}
-   finishCurrentEnemy();return;
-  }
-  if(battle.telegraph&&battle.busy){notify("Дождись завершения хода противника");return;}
-  try{engine.selectTarget(live().id,index);}catch(error){notify(error.message);return;}
+ function selectBattleTarget(index,redraw=true){
+  if(!battle||battle.isCardAnimating||!battle.enemies[index])return false;
+  if(!battle.enemies[index].alive||battle.enemies[index].hp<=0)return false;
+  if(battle.telegraph&&battle.busy){notify("Дождись завершения хода противника");return false;}
+  try{engine.selectTarget(live().id,index);}catch(error){notify(error.message);return false;}
   battle.targetIndex=index;battle.enemy=battle.enemies[index];battle.enemyStats=engine.getEnemyStats(live().id,battle.stage,battle.enemy);
   battle.enemyHp=battle.enemy.hp;battle.enemyMax=battle.enemy.maxHp;battle.shield=battle.enemy.shield||0;
-  save();render();
+  if(redraw){save();render();}
+  else root.querySelectorAll(".new-enemy-item[data-target]").forEach(node=>{const selected=Number(node.dataset.target)===index;node.classList.toggle("selected",selected);node.setAttribute("aria-pressed",String(selected));});
+  return true;
+ }
+ function setBattleTarget(index){
+  if(!battle||battle.isCardAnimating||!battle.enemies[index])return;
+  if(!battle.enemies[index].alive||battle.enemies[index].hp<=0){
+   const next=battle.enemies.find(enemy=>enemy.alive&&enemy.hp>0);
+   if(next){selectBattleTarget(next.index);return;}
+   finishCurrentEnemy();return;
+  }
+  selectBattleTarget(index);
  }
  function processCombo(slotIndex){
   if(!battle||!Number.isInteger(Number(slotIndex)))return;
@@ -4534,6 +4574,7 @@ function deckCardDetailMarkup(c,pick){
 
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
+ root.addEventListener("lostpointercapture",event=>finishCardDrag(event,true),true);
  root.addEventListener("input",event=>{const field=event.target;if(field?.id==="name"&&field.closest?.(".tb-forge-dialog")){creationName=field.value;const error=root.querySelector(".tb-forge-error");if(error)error.hidden=true;return;}if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
   root.addEventListener("change",event=>{const field=event.target;if(field?.id==="rememberMe"&&field.closest?.(".tb-character-login"))loginFormDraft.remember=!!field.checked;});
   root.addEventListener("click",event=>{
@@ -4571,8 +4612,8 @@ function deckCardDetailMarkup(c,pick){
 
  root.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card)){startCardDrag(event,event.pointerType==="touch");showCardDamagePreview(Number(card.dataset.cardPlay));}});
  root.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{passive:false});
- root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
- root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
+ root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
  root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("focusout",event=>{if(event.target?.closest?.("[data-card-play]"))clearCardDamagePreview();});
  // Safety net for every in-game button: persist the resulting local snapshot and queue cloud sync.

@@ -1,0 +1,9 @@
+/* Targeting feedback changes only the presentation, never the combat math. */
+#tbRpg .tb-v2 .new-enemy-item.tb-drag-target{
+ outline:2px solid #f6c26c!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 8px #f6c26c80,inset 0 0 9px #f6c26c38!important;
+}
+#tbRpg .tb-v2 .new-hero-stage.tb-drag-target{
+ filter:drop-shadow(0 0 8px #7fdbd6)!important;
+}
