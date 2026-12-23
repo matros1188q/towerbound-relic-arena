@@ -37,7 +37,50 @@ const hit=el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height
     // Verify actual scrollport edge and each dock tap point, not just CSS declarations.
     const dock=async label=>{const d=await page.evaluate(s=>{const n=document.querySelector('#tbGlobalBottomNav'),r=n.getBoundingClientRect(),sr=document.querySelector(s).getBoundingClientRect();return {top:r.top,height:r.height,screenBottom:sr.bottom,buttons:[...n.querySelectorAll('button[data-nav-tab]')].map(b=>{const q=b.getBoundingClientRect();return {tab:b.dataset.navTab,reachable:[.60,.78,.88].some(f=>b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height*f)))}})}},scope);
      assert.equal(d.buttons.length,6,label+' six nav buttons');assert.ok(Math.abs(d.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,label+' dock height');const overlap=Math.max(12,Math.min(viewport.width*.0455,20));assert.ok(Math.abs((d.screenBottom-d.top)-overlap)<=1,label+' visual overlap mismatch '+JSON.stringify(d));assert.ok(d.buttons.every(b=>b.reachable),label+' dock click '+JSON.stringify(d));};
-    const probes=async(label,selector,indexes=[0])=>{const l=page.locator(scope+' '+selector);const count=await l.count();assert.ok(count,label+' missing '+selector);for(const index of [...new Set(indexes.map(i=>i<0?count+i:i))]){assert.ok(index>=0&&index<count,label+' probe index '+index);const el=l.nth(index);await el.waitFor();await el.evaluate(b=>b.scrollIntoView({block:'end',inline:'nearest',behavior:'instant'}));const r=await el.evaluate(hit);console.log('PROBE',kind.name(),viewport,label,JSON.stringify(r));assert.equal(r.disabled,false,label+' disabled probe');assert.ok(r.reachable&&!r.blockedByDock&&r.verticalHit.every(Boolean),label+' not hit-test reachable across full height '+JSON.stringify(r));assert.ok(r.rect[0]>=-1&&r.rect[2]<=viewport.width+1&&r.rect[1]>=-1&&r.rect[3]<=r.dockTop+1,label+' not fully in scrollport '+JSON.stringify(r));}};
+    // renderWithScrollSave restores host/nested offsets during TWO nested RAFs.
+    // Previously two separate evaluate calls sampled whichever side of those restores
+    // happened to execute. Wait for the real DOM/scrollport to settle first, use native
+    // scrollIntoView, and verify three consecutive animation-frame hit tests. No force,
+    // manual geometry changes, CSS overrides, or skipping invalid samples.
+    const probes=async(label,selector,indexes=[0])=>{
+     const query=scope+' '+selector,l=page.locator(query),count=await l.count();assert.ok(count,label+' missing '+selector);
+     for(const index of [...new Set(indexes.map(i=>i<0?count+i:i))]){
+      assert.ok(index>=0&&index<count,label+' probe index '+index);await l.nth(index).waitFor();
+      const result=await page.evaluate(async({query,index})=>{
+       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+       const target=()=>document.querySelectorAll(query)[index]||null;
+       const sample=()=>{
+        const el=target();if(!el)return{el:null,data:null,key:'missing'};
+        const r=el.getBoundingClientRect(),dock=document.querySelector('#tbGlobalBottomNav')?.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,top=document.elementFromPoint(x,y),ancestors=[];
+        for(let p=el.parentElement;p;p=p.parentElement){if(p.scrollHeight>p.clientHeight+1||p.scrollTop)ancestors.push({node:p.id||String(p.className).slice(0,100)||p.tagName,scrollTop:p.scrollTop,clientHeight:p.clientHeight,scrollHeight:p.scrollHeight,overflowY:getComputedStyle(p).overflowY});}
+        const data={reachable:!!top&&(top===el||el.contains(top)),hit:top?.id||String(top?.className?.baseVal||top?.className||top?.tagName||''),blockedByDock:!!top?.closest('#tbGlobalBottomNav'),verticalHit:[2,r.height/2,Math.max(2,r.height-2)].map(dy=>{const h=document.elementFromPoint(x,r.top+dy);return !!h&&(h===el||el.contains(h));}),rect:[r.left,r.top,r.right,r.bottom],height:r.height,width:r.width,dockTop:dock?.top,viewport:[innerWidth,innerHeight],disabled:!!el.disabled,ancestors};
+        const key=JSON.stringify([data.rect.map(v=>Math.round(v*10)/10),data.dockTop,data.reachable,data.verticalHit,data.blockedByDock,ancestors.map(v=>[Math.round(v.scrollTop*10)/10,v.clientHeight,v.scrollHeight])]);
+        return {el,data,key};
+       };
+       const same=(a,b)=>a.el===b.el&&a.key===b.key;
+       const good=r=>!!r&&!r.disabled&&r.reachable&&!r.blockedByDock&&r.verticalHit.every(Boolean)&&r.rect[0]>=-1&&r.rect[2]<=innerWidth+1&&r.rect[1]>=-1&&r.rect[3]<=r.dockTop+1;
+       const settle=async(max=18)=>{let prev=sample(),stable=0,changed=false;for(let i=0;i<max;i++){await frame();const now=sample();if(same(prev,now))stable++;else{changed=true;stable=0}prev=now;if(stable>=3&&now.el)return{...now,stable:true,changed};}return{...prev,stable:false,changed}};
+       const attempts=[];
+       for(let n=0;n<3;n++){
+        const before=await settle();if(!before.stable||!before.el){attempts.push({before:before.data,reason:'DOM/scrollport not settled before action'});continue;}
+        before.el.scrollIntoView({block:'end',inline:'nearest',behavior:'instant'});
+        const immediate=sample(),after=await settle(),moved=!same(immediate,after)||after.changed;
+        // A genuine stable invalid result is a layout failure, not a flake.
+        // Retry only when an actual render/scroll movement interrupted the action.
+        attempts.push({before:before.data,immediate:immediate.data,after:after.data,stable:after.stable,interrupted:moved});
+        if(after.stable&&good(after.data))return{r:after.data,attempts,ok:true};
+        if(after.stable&&!moved)return{r:after.data,attempts,ok:false};
+       }
+       return{r:sample().data,attempts,ok:false};
+      },{query,index});
+      const r=result.r;console.log('PROBE',kind.name(),viewport,label,JSON.stringify({result:r,attempts:result.attempts.length,interrupted:result.attempts.map(a=>a.interrupted)}));
+      if(!result.ok)console.error('PROBE_SETTLE_FAILURE',label,JSON.stringify(result));
+      assert.ok(result.ok&&r,label+' stable native scroll did not expose actual control '+JSON.stringify(result));
+      assert.equal(r.disabled,false,label+' disabled probe');
+      assert.ok(r.reachable&&!r.blockedByDock&&r.verticalHit.every(Boolean),label+' not hit-test reachable across full height '+JSON.stringify(r));
+      assert.ok(r.rect[0]>=-1&&r.rect[2]<=viewport.width+1&&r.rect[1]>=-1&&r.rect[3]<=r.dockTop+1,label+' not fully in scrollport '+JSON.stringify(r));
+     }
+    };
     const gearSub=async tab=>{await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await tap(scope+' .tb-sheet-subnav [data-tab="'+tab+'"]');};
     await dock('stats');
     await gearSub('bag');await page.locator(scope+' .tb-inventory').waitFor();await dock('bag');
