@@ -24,12 +24,22 @@ async function test(browserType){
  try{
   browser=await browserType.launch(browserType===chromium&&process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{});const context=await browser.newContext({viewport:{width:440,height:956},deviceScaleFactor:3,serviceWorkers:'allow'}),page=await context.newPage();
   await page.goto(url);await page.evaluate(async()=>{await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;});
-  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  // Do not poll an async predicate via page.waitForFunction: the Promise
+  // itself can be treated as truthy before its boolean result is available.
+  async function poll(label, predicate, timeout=15000){
+   const until=Date.now()+timeout;
+   while(Date.now()<until){if(await predicate())return;await new Promise(r=>setTimeout(r,50));}
+   throw Error('Timed out waiting for '+label);
+  }
+  await poll('initial active controller',()=>page.evaluate(async()=>{
+   const r=await navigator.serviceWorker.getRegistration(),c=navigator.serviceWorker.controller;
+   return !!c&&r?.active===c&&c.state==='activated';
+  }));
   const loaded=(p)=>hits.filter(x=>x===p).length;
   const read=p=>page.evaluate(async p=>{let r=await fetch(p);return [r.status,await r.text()]},p);
-  const waitPath=(p)=>page.waitForFunction(async p=>{let c=await caches.open('towerbound-media-hash-v1');return (await c.keys()).some(r=>new URL(r.url).searchParams.get('source')===p)},p);
+  const waitPath=(p)=>poll('cached '+p,()=>page.evaluate(async p=>{let c=await caches.open('towerbound-media-hash-v1');return (await c.keys()).some(r=>new URL(r.url).searchParams.get('source')===p)},p));
   const cachedCount=()=>page.evaluate(async()=>{const c=await caches.open('towerbound-media-hash-v1');return (await c.keys()).length});
-  const waitCached=n=>page.waitForFunction(async n=>{let c=await caches.open('towerbound-media-hash-v1');return (await c.keys()).length===n},n);
+  const waitCached=n=>poll('media cache count '+n,()=>page.evaluate(async n=>{let c=await caches.open('towerbound-media-hash-v1');return (await c.keys()).length===n},n));
   assert.equal(hits.filter(x=>x.startsWith('/assets/')).length,0,'no image on worker installation');
   assert.deepEqual(await read('assets/a.svg'),[200,A]);await waitCached(1);
   assert.deepEqual(await read('assets/a.svg'),[200,A]);assert.equal(loaded('/assets/a.svg'),1,'warm cache hit');
@@ -37,16 +47,40 @@ async function test(browserType){
   const dimensions=await page.evaluate(()=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve([i.naturalWidth,i.naturalHeight]);i.onerror=reject;i.src='assets/a.svg';document.body.append(i)}));
   assert.deepEqual(dimensions,[32,32]);assert.equal(loaded('/assets/a.svg'),1);
   async function update(){
-   await page.evaluate(async()=>{let r=await navigator.serviceWorker.getRegistration();await r.update()});
-   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();let done=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));r.waiting.postMessage({type:'TB_SKIP_WAITING'});await done});
+   // Await the actual newly installed waiting worker. update() resolves when
+   // the update job starts/completes, not necessarily when install waitUntil
+   // finishes. Hold its object reference and activate through the real
+   // production message, not an injected skipWaiting or forced page reload.
+   await page.evaluate(async()=>{
+    const r=await navigator.serviceWorker.getRegistration(),old=navigator.serviceWorker.controller;
+    if(!r||!old||r.active!==old||old.state!=='activated')throw Error('Missing prior active controller');
+    async function waitFor(label,predicate){
+     const until=Date.now()+15000;
+     while(Date.now()<until){const result=await predicate();if(result)return result;await new Promise(resolve=>setTimeout(resolve,50));}
+     throw Error('Timed out waiting for '+label+': installing='+r.installing?.state+', waiting='+r.waiting?.state+', active='+r.active?.state+', controller='+navigator.serviceWorker.controller?.state);
+    }
+    await r.update();
+    const waiting=await waitFor('new installed waiting worker',()=>r.waiting!==old&&r.waiting?.state==='installed'?r.waiting:null);
+    if(navigator.serviceWorker.controller!==old)throw Error('Controller changed without explicit activation');
+    let changed=false;
+    const onChange=()=>{changed=true;};
+    navigator.serviceWorker.addEventListener('controllerchange',onChange);
+    try{
+     waiting.postMessage({type:'TB_SKIP_WAITING'});
+     await waitFor('new active controlling worker',()=>changed&&navigator.serviceWorker.controller===waiting&&r.active===waiting&&waiting.state==='activated');
+    }finally{navigator.serviceWorker.removeEventListener('controllerchange',onChange);}
+   });
+   await poll('new release cache and prior release cleanup',()=>page.evaluate(async v=>{
+    const keys=await caches.keys();
+    return keys.includes('towerbound-v'+v)&&!keys.includes('towerbound-v'+(v-1))&&keys.includes('towerbound-media-hash-v1');
+   },version));
   }
   version++;await update();
   assert.deepEqual(await read('assets/a.svg'),[200,A]);assert.equal(loaded('/assets/a.svg'),1,'new code release retains same media');
   // Same filename changes content; new manifest generation updates hash.
   version++;hashes['assets/a.svg']=hash(B);bodies['/assets/a.svg']=B;await update();
   assert.deepEqual(await read('assets/a.svg'),[200,B]);await waitCached(2);assert.equal(loaded('/assets/a.svg'),2);
-  assert.deepEqual(await read('assets/a.svg?v=2'),[200,B]);await page.waitForTimeout(300);
+  assert.deepEqual(await read('assets/a.svg?v=2'),[200,B]);await waitPath('/assets/a.svg?v=2');
   assert.deepEqual(await read('assets/a.svg?v=2'),[200,B]);assert.equal(loaded('/assets/a.svg?v=2'),1);
   assert.equal(await cachedCount(),2,'FIFO count bounds');
   assert.deepEqual(await read('assets/bad.svg'),[200,'wrong']);assert.deepEqual(await read('assets/bad.svg'),[200,'wrong']);assert.equal(loaded('/assets/bad.svg'),2,'mismatched hash never persisted');
