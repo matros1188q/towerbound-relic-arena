@@ -837,7 +837,7 @@
    character.silver+=silver;
    let loot=[];
    if(kind==="treasure"||kind==="cache"){
-    loot=rollLoot(character,enemy,stage,false,false)||[];
+    loot=rollLoot(character,enemy,stage,false,false,kind==="treasure"?"expedition_treasure":"expedition_cache")||[];
     // rollLoot/createDrop already insert the obtained item, found ID and discovery statistics.
    }
    return{xp:gained.amount,silver,loot:clone(loot)};
@@ -1018,19 +1018,128 @@
    function equipmentOwnedItems(character){return[...(character.bag||[]),...(character.gear||[]).filter(Boolean)].filter(item=>item&&item.type==="equipment"&&!item.legacyEquipment&&(item.classId||item.class_id)===character.classId);}
    function missingEquipmentSlots(character,rarity){const owned=new Set(equipmentOwnedItems(character).filter(item=>item.rarity===rarity).map(item=>equipmentSlotKey(item.slot)).filter(Boolean));return equipmentSlotNames.filter(slot=>!owned.has(slot));}
 
+    // Account discovery history stores only a catalog identity and first proof.
+    // Inventory, deck, unlocks, relic powers and cloud serialization stay authoritative.
+    const DISCOVERY_RARITIES=["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"];
+    const DISCOVERY_EQUIPMENT_SOURCES=new Set(["loot","expedition_treasure","expedition_cache","endless","pvp_shop","craft","mythic","restored_owned"]);
+    const DISCOVERY_CARD_SOURCES=new Set(["reward","risk_reward","altar","trial","specialization_starter","starter_deck","merchant_access","boss_access","restored_owned"]);
+    const DISCOVERY_RELIC_SOURCES=new Set(["boss_reward","merchant","trial","event","tower","pvp_shop","restored_owned"]);
+    let discoveryCatalog=null,generatedDiscoveryCards=new Set();
+    function discoveryMetadata(source,floor,storedTime){
+     const legacy=source==="restored_owned",at=storedTime===undefined?now():storedTime,n=Number(floor);
+     return{source,firstAt:legacy||!Number.isFinite(at)||at<0||at>8640000000000000?null:Math.floor(at),floor:legacy||!Number.isSafeInteger(n)||n<1||n>1000000?null:n};
+    }
+    function cleanDiscoveryMetadata(record,sources){
+     if(!record||!sources.has(record.source))return null;
+     return discoveryMetadata(record.source,record.floor,Number.isFinite(record.firstAt)?record.firstAt:null);
+    }
+    function cleanCardDiscovery(record,kind){
+     const result=cleanDiscoveryMetadata(record,DISCOVERY_CARD_SOURCES);if(!result)return null;
+     const access=result.source==="merchant_access"||result.source==="boss_access";return (kind==="accessed")===access?result:null;
+    }
+    function discoveryBookState(){
+     const old=state.account.discoveryBook;
+     if(!old||old.version!==1||typeof old!=="object"||Array.isArray(old))state.account.discoveryBook={version:1,cards:{},relics:{},items:{}};
+     const b=state.account.discoveryBook;for(const key of ["cards","relics","items"])if(!b[key]||typeof b[key]!=="object"||Array.isArray(b[key]))b[key]={};
+     return b;
+    }
+    function knownDiscoveryCard(id){
+     const definition=typeof id==="string"&&discoveryCatalog&&Object.prototype.hasOwnProperty.call(discoveryCatalog,id)?discoveryCatalog[id]:null;
+     return definition&&!["curse","status"].includes(definition.type)&&!definition.effects?.unplayable&&!id.startsWith("gear_")?definition:null;
+    }
+    function durableDiscoveryCard(card,legacy=false){
+     return !!(card&&typeof card==="object"&&knownDiscoveryCard(card.id)&&!card.autoTemporary&&!card.battleGenerated&&!card.sabotageSource&&card.sourceType!=="equipment"&&(!legacy||!generatedDiscoveryCards.has(card.id)));
+    }
+    function discoveryPiles(c){return ["deck","hand","discard","exhaustPile","cardArchive"].flatMap(key=>Array.isArray(c?.[key])?c[key]:[]);}
+    function recordCardDiscovery(characterId,id,options={}){
+     const c=getChar(characterId),kind=options.kind,source=options.source;
+     if(!knownDiscoveryCard(id)||!["obtained","accessed"].includes(kind)||!DISCOVERY_CARD_SOURCES.has(source))return false;
+     const accesses=source==="merchant_access"||source==="boss_access";
+     if((kind==="accessed")!==accesses)return false;
+     if(kind==="obtained"&&!discoveryPiles(c).some(card=>durableDiscoveryCard(card,source==="restored_owned")&&card.id===id&&(!options.instanceId||card.instanceId===options.instanceId)))return false;
+     if(kind==="accessed"&&!(Array.isArray(state.account.unlockedCards)&&state.account.unlockedCards.includes(id))&&!(Array.isArray(c.unlockedCards)&&c.unlockedCards.includes(id)))return false;
+     const book=discoveryBookState(),entry=Object.prototype.hasOwnProperty.call(book.cards,id)?book.cards[id]:null;
+     if(cleanCardDiscovery(entry?.[kind],kind))return false;
+     book.cards[id]={...(entry?.obtained?{obtained:cleanCardDiscovery(entry.obtained,"obtained")}:{}),...(entry?.accessed?{accessed:cleanCardDiscovery(entry.accessed,"accessed")}:{}),[kind]:discoveryMetadata(source,options.floor,source==="restored_owned"?null:undefined)};
+     return true;
+    }
+    function knownDiscoveryRelic(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(RELICS_DATABASE,id);}
+    function recordRelicDiscovery(characterId,id,options={}){
+     const c=getChar(characterId),source=options.source;
+     if(!knownDiscoveryRelic(id)||!DISCOVERY_RELIC_SOURCES.has(source)||!(Array.isArray(c.relics)&&c.relics.includes(id))&&!(Array.isArray(state.account.relics)&&state.account.relics.includes(id)))return false;
+     const book=discoveryBookState();if(cleanDiscoveryMetadata(book.relics[id],DISCOVERY_RELIC_SOURCES))return false;
+     book.relics[id]=discoveryMetadata(source,options.floor,source==="restored_owned"?null:undefined);return true;
+    }
+    function recordEquipmentDiscovery(characterId,itemId,options={}){
+     const c=getChar(characterId),item=[...(c.bag||[]),...(c.gear||[]).filter(Boolean)].find(x=>x?.id===itemId);
+     if(!item||!DISCOVERY_EQUIPMENT_SOURCES.has(options.source))return false;
+     return recordEquipmentCollection(c,item,options);
+    }
+    function recordGenericChestDiscovery(characterId,itemId,legacy=false){
+     const c=getChar(characterId),item=[...(c.bag||[]),...(c.gear||[]).filter(Boolean)].find(x=>x?.id===itemId);
+     // Explicit existing legacy chest archetype only, not unbounded item names/IDs.
+     const slot=equipmentSlotKey(item?.slot);
+     if(!slot||!item?.unique||item.rarity!=="Эпическая"||item.name!=="Реликвия Бездонной короны"||!item.stats)return false;
+     const book=discoveryBookState(),key="epic_chest:"+slot;if(cleanDiscoveryMetadata(book.items[key],new Set(["epic_chest","restored_owned"])))return false;
+     book.items[key]=discoveryMetadata(legacy?"restored_owned":"epic_chest",null,legacy?null:undefined);return true;
+    }
+    function reconcileDiscoveryBook(){
+     if(!state.account)return false;
+     const before=JSON.stringify([state.account.discoveryBook||null,state.account.equipmentCollection||{}]),book=discoveryBookState(),gear=state.account.equipmentCollection||(state.account.equipmentCollection={});
+     // Existing collection keys are authoritative, even after the gear was sold.
+     for(const classId of Object.keys(classTable))for(const rarity of DISCOVERY_RARITIES)for(const slot of equipmentSlotNames){
+      const key=[classId,rarity,slot].join("|"),entry=gear[key];if(entry&&typeof entry==="object"&&!Array.isArray(entry))entry.discovery=cleanDiscoveryMetadata(entry.discovery,DISCOVERY_EQUIPMENT_SOURCES)||discoveryMetadata("restored_owned",null,null);
+     }
+     for(const c of state.characters||[]){
+      for(const item of [...(c.bag||[]),...(c.gear||[]).filter(Boolean)])if(item?.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(c,item,{source:"restored_owned"});
+      for(const item of [...(c.bag||[]),...(c.gear||[]).filter(Boolean)])if(item?.unique&&item.name==="Реликвия Бездонной короны")recordGenericChestDiscovery(c.id,item.id,true);
+      for(const id of Array.isArray(c.relics)?c.relics:[])recordRelicDiscovery(c.id,id,{source:"restored_owned"});
+      if(discoveryCatalog&&!book.cardsLegacyImported)for(const card of discoveryPiles(c))if(durableDiscoveryCard(card,true))recordCardDiscovery(c.id,card.id,{kind:"obtained",source:"restored_owned",instanceId:card.instanceId});
+     }
+     // Stash is same account; only actual class-tagged equipment can seed the class map.
+     for(const item of Array.isArray(state.stash)?state.stash:[])if(item?.type==="equipment"&&!item.legacyEquipment&&(item.classId||item.class_id))recordEquipmentCollection({classId:item.classId||item.class_id},item,{source:"restored_owned"});
+     for(const id of Array.isArray(state.account.relics)?state.account.relics:[])if(knownDiscoveryRelic(id)&&!cleanDiscoveryMetadata(book.relics[id],DISCOVERY_RELIC_SOURCES))book.relics[id]=discoveryMetadata("restored_owned",null,null);
+     // Normalize bounded metadata, never remove underlying possessions/unlocks.
+     if(discoveryCatalog){book.cardsLegacyImported=true;const normalized={};for(const id of Object.keys(discoveryCatalog))if(knownDiscoveryCard(id)){const old=book.cards[id],obtained=cleanCardDiscovery(old?.obtained,"obtained"),accessed=cleanCardDiscovery(old?.accessed,"accessed");if(obtained||accessed)normalized[id]={...(obtained?{obtained}:{}),...(accessed?{accessed}:{})};}book.cards=normalized;}
+     const relics={};for(const id of Object.keys(RELICS_DATABASE)){const clean=cleanDiscoveryMetadata(book.relics[id],DISCOVERY_RELIC_SOURCES);if(clean)relics[id]=clean;}book.relics=relics;
+     const items={};for(const slot of equipmentSlotNames){const key="epic_chest:"+slot,clean=cleanDiscoveryMetadata(book.items[key],new Set(["epic_chest","restored_owned"]));if(clean)items[key]=clean;}book.items=items;
+     state.account.discoveryBook={version:1,cardsLegacyImported:book.cardsLegacyImported===true,cards:book.cards,relics:book.relics,items:book.items};
+     const after=JSON.stringify([state.account.discoveryBook||null,state.account.equipmentCollection||{}]);return before!==after;
+    }
+    function registerDiscoveryCatalog(catalog){
+     if(!catalog||typeof catalog!=="object"||Array.isArray(catalog))return false;
+     discoveryCatalog=catalog;generatedDiscoveryCards=new Set();
+     for(const card of Object.values(catalog)){for(const spec of Array.isArray(card?.generateCards)?card.generateCards:[]){if(typeof spec?.id==="string")generatedDiscoveryCards.add(spec.id);}if(typeof card?.generate==="string")generatedDiscoveryCards.add(card.generate);}
+     reconcileDiscoveryBook();return true;
+    }
+    function getDiscoveryBook(characterId){
+     const c=getChar(characterId),book=state.account.discoveryBook||{},equipment=[],cards=[],relics=[],items=[],ownedCards=new Set(),available=new Set(Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[]),ownedRelics=new Set(Array.isArray(state.account.relics)?state.account.relics:[]);
+     for(const hero of state.characters||[]){for(const id of Array.isArray(hero.unlockedCards)?hero.unlockedCards:[])available.add(id);for(const card of discoveryPiles(hero))if(durableDiscoveryCard(card))ownedCards.add(card.id);for(const id of Array.isArray(hero.relics)?hero.relics:[])ownedRelics.add(id);}
+     for(const classId of Object.keys(classTable))for(const rarity of DISCOVERY_RARITIES)for(const slot of equipmentSlotNames){
+      const key=[classId,rarity,slot].join("|"),entry=state.account.equipmentCollection?.[key];if(!entry||typeof entry!=="object"||Array.isArray(entry))continue;
+      equipment.push({id:key,classId,rarity,slot,variant:Array.isArray(entry.variants)?String(entry.variants[0]||"").slice(0,40):"",branchId:Array.isArray(entry.branchIds)?String(entry.branchIds[0]||"").slice(0,40):"",discovery:cleanDiscoveryMetadata(entry.discovery,DISCOVERY_EQUIPMENT_SOURCES)||discoveryMetadata("restored_owned",null,null)});
+     }
+     if(discoveryCatalog)for(const id of Object.keys(discoveryCatalog)){if(!knownDiscoveryCard(id))continue;const entry=book.cards?.[id],obtained=cleanCardDiscovery(entry?.obtained,"obtained"),accessed=cleanCardDiscovery(entry?.accessed,"accessed");if(obtained||accessed||available.has(id)||ownedCards.has(id))cards.push({id,obtained,accessed,available:available.has(id),owned:ownedCards.has(id)});}
+     for(const id of Object.keys(RELICS_DATABASE)){const discovery=cleanDiscoveryMetadata(book.relics?.[id],DISCOVERY_RELIC_SOURCES);if(discovery||ownedRelics.has(id))relics.push({id,discovery:discovery||discoveryMetadata("restored_owned",null,null),owned:ownedRelics.has(id),ownedBySelected:(c.relics||[]).includes(id)});}
+     for(const slot of equipmentSlotNames){const id="epic_chest:"+slot,discovery=cleanDiscoveryMetadata(book.items?.[id],new Set(["epic_chest","restored_owned"]));if(discovery)items.push({id,slot,discovery});}
+     return{equipment,equipmentTotal:Object.keys(classTable).length*DISCOVERY_RARITIES.length*equipmentSlotNames.length,cards,relics,items};
+    }
     function recordEquipmentCollection(character,item){
-     if(!character||!item||item.type!=="equipment"||!item.rarity)return false;
+     const options=arguments[2]||{};
+     if(!character||!item||item.type!=="equipment"||item.legacyEquipment||!DISCOVERY_RARITIES.includes(item.rarity))return false;
      const classId=String(item.classId||item.class_id||character.classId||""),slot=equipmentSlotKey(item.slot);
-     if(!classId||!classTable[classId]||!slot)return false;
+     if(!classId||!Object.prototype.hasOwnProperty.call(classTable,classId)||!slot)return false;
      const key=[classId,item.rarity,slot].join("|"),collection=state.account.equipmentCollection||(state.account.equipmentCollection={});
-     const entry=collection[key]||(collection[key]={key,classId,rarity:item.rarity,slot,firstFoundAt:now(),name:String(item.name||""),variants:[],branchIds:[]});
+     const source=DISCOVERY_EQUIPMENT_SOURCES.has(options.source)?options.source:"restored_owned",legacy=source==="restored_owned";
+     const existing=collection[key],entry=existing&&typeof existing==="object"&&!Array.isArray(existing)?existing:(collection[key]={key,classId,rarity:item.rarity,slot,firstFoundAt:legacy?null:now(),name:String(item.name||""),variants:[],branchIds:[]});
+     if(!cleanDiscoveryMetadata(entry.discovery,DISCOVERY_EQUIPMENT_SOURCES))entry.discovery=discoveryMetadata(source,options.floor,legacy?null:entry.firstFoundAt);
      const variant=slot==="offhand"?String(item.offhandType||"standard"):slot==="weapon"?String(item.weaponType||"standard"):"standard";
      if(!Array.isArray(entry.variants))entry.variants=[];
      if(!entry.variants.includes(variant))entry.variants.push(variant);
      if(!Array.isArray(entry.branchIds))entry.branchIds=[];
      const branchId=String(item.branchId||item.branch||"");if(branchId&&!entry.branchIds.includes(branchId))entry.branchIds.push(branchId);
      if(!entry.name&&item.name)entry.name=String(item.name);
-     entry.lastFoundAt=now();
+     if(!legacy)entry.lastFoundAt=now();
      return true;
     }
     function equipmentCollectionSnapshot(characterId){
@@ -1167,7 +1276,7 @@
      if(index<0||presets.filter(entry=>String(entry?.id)===String(presetId)).length!==1)throw new Error("Набор экипировки не найден или его ID повторяется");
      return clone(presets.splice(index,1)[0]);
     }
-    state.characters.forEach(character=>{for(const item of [...(character.bag||[]),...(character.gear||[]).filter(Boolean)])if(item&&item.type==="equipment"&&!item.legacyEquipment)recordEquipmentCollection(character,item);});
+    reconcileDiscoveryBook();
     function createDrop(character,rarity,options){
     options=options||{};const target=options.target||pickDropTarget(character),itemLevel=itemLevelForStage(options.itemLevel||character.progress.currentStage||1),slots=missingEquipmentSlots(character,rarity);
     const slot=options.slot&&slots.includes(equipmentSlotKey(options.slot))?equipmentSlotKey(options.slot):slots[Math.floor(random()*slots.length)];if(!slot)return null;
@@ -1185,9 +1294,9 @@
     const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+className+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,equipmentSet:true,equipmentVersion:3,twoHanded,offhandType,itemLevel,slot,
      weaponType:slot==="weapon"?(options.weaponType||(magic?"staff":"sword")):undefined,armorType:["chest","head","hands","boots"].includes(slot)?(options.armorType||(["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy")):undefined,
      stats:{...stats,...(options.stats||{})},uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run?.id||null};
-    item.cardId=item.cardId||equipmentCardId(item);recordEquipmentCollection(character,item);character.bag=character.bag||[];character.bag.push(item);character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
+    item.cardId=item.cardId||equipmentCardId(item);character.bag=character.bag||[];character.bag.push(item);recordEquipmentCollection(character,item,{source:options.discoverySource||"loot",floor:Object.prototype.hasOwnProperty.call(options,"discoveryFloor")?options.discoveryFloor:options.itemLevel});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
    }
-   function rollLoot(character,enemy,stage,firstClear,automatic){
+   function rollLoot(character,enemy,stage,firstClear,automatic,discoverySource="loot"){
      if(automatic||!character?.classId)return[];
      const rules=balance.equipment.drop_rules||{},dropBuff=activeBuff(character,"drop");
      const dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02)*runModifiers(character).reduce((v,m)=>v*(enemy?.type==="elite"?(m.elite_loot_multiplier||1):m.normal_loot_multiplier||1),1);
@@ -1211,7 +1320,7 @@
      }
      if(!chosen)return[];
      const rule=rules[chosen],missing=missingEquipmentSlots(character,rule.rarity),slot=missing[Math.floor(random()*missing.length)];
-     const item=createDrop(character,rule.rarity,{bossLoot:kind==="boss",itemLevel:floor,slot,target:pickDropTarget(character)});
+     const item=createDrop(character,rule.rarity,{bossLoot:kind==="boss",itemLevel:floor,slot,target:pickDropTarget(character),discoverySource,discoveryFloor:floor});
      if(item&&firstClear&&guaranteed)character.equipmentGuaranteedAtStage[chosen]=floor;
      return item?[item]:[];
     }
@@ -1219,7 +1328,7 @@
     const character=getChar(characterId),rule=balance.equipment.drop_rules?.godlike,stage=Math.floor(Number(floor)||0),kind=["normal","elite","boss"].includes(enemyType)?enemyType:"normal";
     if(!rule||stage<Number(rule.min_stage)||!rule.endless_only)return null;const missing=missingEquipmentSlots(character,rule.rarity);if(!missing.length)return null;
     const chance=Math.max(0,Number(rule.chance?.[kind])||0);if(random()>=chance)return null;
-    const slot=missing[Math.floor(random()*missing.length)],item=createDrop(character,rule.rarity,{bossLoot:true,itemLevel:stage,slot,target:pickDropTarget(character)});return item?clone(item):null;
+    const slot=missing[Math.floor(random()*missing.length)],item=createDrop(character,rule.rarity,{bossLoot:true,itemLevel:stage,slot,target:pickDropTarget(character),discoverySource:"endless",discoveryFloor:stage});return item?clone(item):null;
    }
    function finishEnemy(characterId,flags){
    flags=flags||{};
@@ -1338,7 +1447,7 @@
      const choiceIndex=relicSeed%availableRelics.length;
      relicChoices.push(availableRelics.splice(choiceIndex,1)[0]);
     }
-    character.run.pendingRelicChoices=relicChoices.map(relic=>relic.id);
+    character.run.pendingRelicChoices=relicChoices.map(relic=>relic.id);character.run.pendingRelicDiscoveryFloor=stage;
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
    if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
@@ -2058,7 +2167,7 @@
    if(item.kind==="account_relic"){state.account.relics=state.account.relics||[];state.account.relics.push(item.id);return{item:clone(item),account:true,points:state.account.pvpPoints};}
    if(item.kind==="character_item"){
     if(item.classId!==character.classId)throw new Error("Этот эпический предмет предназначен для другого класса");
-    const created=createDrop(character,item.rarity,{name:item.name,slot:"weapon",itemLevel:item.itemLevel});
+    const created=createDrop(character,item.rarity,{name:item.name,slot:"weapon",itemLevel:item.itemLevel,discoverySource:"pvp_shop",discoveryFloor:null});
     state.account.classEpics=state.account.classEpics||[];state.account.classEpics.push(character.classId);
     return{item:created,account:false,points:state.account.pvpPoints};
    }
@@ -2279,7 +2388,7 @@
    const result=chosen[0];for(const item of chosen)consumeBagQuantity(c,item,1);
    result.rarity="Богоподобная";result.name=(result.name||"Легендарный предмет")+" · Вознесённый";
    Object.keys(result.stats||{}).forEach(k=>{if(Number.isFinite(result.stats[k]))result.stats[k]=Math.round(result.stats[k]*1.5);});
-   c.bag.push(result);syncCheckpointSnapshot(c);return clone(result);
+   c.bag.push(result);recordEquipmentCollection(c,result,{source:"mythic"});syncCheckpointSnapshot(c);return clone(result);
   }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
@@ -2331,7 +2440,7 @@
    if(!relicEligible(relic,character))throw new Error("Эта реликвия предназначена для другой специализации");
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    if(Number(character.silver)<300)throw new Error("Недостаточно серебра: нужно 300");
-   character.silver-=300;character.relics.push(relicId);
+   character.silver-=300;character.relics.push(relicId);recordRelicDiscovery(character.id,relicId,{source:"merchant"});
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
@@ -2341,7 +2450,7 @@
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    const relic=RELICS_DATABASE[relicId];if(!relic)throw new Error("Реликвия не найдена");
    if(!relicEligible(relic,character))throw new Error("Эта реликвия предназначена для другой специализации");
-   character.relics.push(relicId);character.run.pendingRelicChoices=null;
+   character.relics.push(relicId);recordRelicDiscovery(character.id,relicId,{source:"boss_reward",floor:character.run.pendingRelicDiscoveryFloor});character.run.pendingRelicChoices=null;delete character.run.pendingRelicDiscoveryFloor;
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
@@ -2371,7 +2480,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
