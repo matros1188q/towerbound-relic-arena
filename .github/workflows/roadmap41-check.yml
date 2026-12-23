@@ -19,5 +19,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps webkit chromium
       - run: node tests/roadmap41-mastery-browser.cjs
