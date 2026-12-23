@@ -1,0 +1,23 @@
+name: Visual210 cards early native QA
+on:
+  push:
+    branches: [dot/visual210-phase1-cards-qa]
+jobs:
+  cards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_BROWSER=${{ matrix.browser }} TB_CAPTURE=/tmp/v210-cards node tests/visual210-cards-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-cards-${{ matrix.browser }}
+          path: /tmp/v210-cards
+          if-no-files-found: warn
