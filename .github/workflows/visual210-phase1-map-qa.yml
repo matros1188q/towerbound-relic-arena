@@ -1,0 +1,20 @@
+name: Visual210 map first-domain QA
+on:
+  push:
+    branches: [dot/visual210-phase1-map-qa]
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node --check visual210-map.js
+      - run: TB_CAPTURE=/tmp/visual210-map node tests/visual210-map-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual210-map-before-integration
+          path: /tmp/visual210-map
+          if-no-files-found: warn

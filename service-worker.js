@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1632';
+const CACHE = 'towerbound-v1633';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -120,6 +120,10 @@ function serveMedia(event, identity) {
 }
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
+  // visual210 phase 1 start
+  './visual210-map.css?v=1',
+  './visual210-map.js?v=1',
+  // visual210 phase 1 end
   './arena-light.js?v=5',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
