@@ -5265,3 +5265,20 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-refinement-history-row.is-destroyed{border-color:#b56856;background:#251817}
 #tbRpg .tb-refinement-history-row.is-destroyed .tb-refinement-history-result{color:#ffac98;font-weight:700}
 #tbRpg .tb-refinement-history>summary:focus-visible{outline:2px solid #e5c28a;outline-offset:2px;border-radius:6px}
+
+/* Roadmap 39 fixed-cost and functional-role deck analysis. */
+#tbRpg .tb-dk-analysis{margin:8px 0;padding:0 10px 8px;min-width:0;border:1px solid #9a763b88;border-radius:10px;background:linear-gradient(145deg,#222431,#11151f);color:#e4dcc8}
+#tbRpg .tb-dk-analysis>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none;padding:6px 0}
+#tbRpg .tb-dk-analysis>summary::-webkit-details-marker{display:none}
+#tbRpg .tb-dk-analysis>summary:before{content:'▸';color:#d8b46b}#tbRpg .tb-dk-analysis[open]>summary:before{content:'▾'}
+#tbRpg .tb-dk-analysis>summary>span{flex:1;min-width:0}#tbRpg .tb-dk-analysis>summary>strong{text-align:right;color:#efcf8c;font-size:14px}
+#tbRpg .tb-dk-analysis small{display:block;color:#b9b9c9;font-size:9px;white-space:normal}
+#tbRpg .tb-dk-analysis-metrics,#tbRpg .tb-dk-analysis-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;margin:5px 0}
+#tbRpg .tb-dk-analysis-metrics>span{padding:5px 1px;border-radius:6px;background:#ffffff0b}
+#tbRpg .tb-dk-analysis-metrics b,#tbRpg .tb-dk-analysis-bin b{color:#f4d197;font-size:13px}
+#tbRpg .tb-dk-analysis-bins{grid-template-columns:repeat(5,minmax(0,1fr))}
+#tbRpg .tb-dk-analysis-track{height:30px;background:#ffffff08;display:flex;align-items:flex-end;justify-content:center;border-radius:4px;overflow:hidden}
+#tbRpg .tb-dk-analysis-track i{display:block;width:60%;max-width:22px;background:linear-gradient(#d7b16d,#715530);border-radius:3px 3px 0 0}
+#tbRpg .tb-dk-analysis p{font-size:10px;line-height:1.45;margin:6px 0}#tbRpg .tb-dk-analysis-warning{color:#ffb5a4}
+#tbRpg .tb-dk-analysis h4{margin:8px 0 4px;color:#e8c88a;font-size:12px}#tbRpg .tb-dk-analysis-tags{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#tbRpg .tb-dk-analysis-tags li{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:10px;padding:3px 4px;border-bottom:1px solid #ffffff17}

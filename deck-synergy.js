@@ -187,7 +187,36 @@
   let step=Number(cfg.enrage_step)||0;if(enemyType==="boss")step=Number(cfg.boss_enrage_step)||step;if(maxAlive>=3)step*=.6;
   return 1+steps*step;
  }
- const api=Object.freeze({TAGS,tagsForCard,countsForCards,evaluateDeck,applyCardBonuses,rewardWeight,summary,summaryHtml,doctrines,cardRole,roleBadge,SIGNATURE_CARDS,signatureForClass,DEFAULT_TUNING,configFor,enemyHpMultiplier,enemyDamageMultiplier,enrageMultiplier});
+ // Read-only analysis for the selected saved deck, not live combat piles. Canonical cards
+ // are copied once per ID occurrence so actual tag rules count each legitimate copy.
+ function analyzeDeck(ids,database,options={}){
+  const list=Array.isArray(ids)?ids:[],catalog=database&&typeof database==='object'?database:{},cards=[];
+  const out={total:list.length,playable:0,unknownCount:0,invalidCount:0,fixedCount:0,xCount:0,unknownCostCount:0,averageCost:null,costBuckets:{'0':0,'1':0,'2':0,'3+':0},damageCards:0,blockCards:0,drawCards:0,conditionalDamageCards:0,attackKind:0,defenseKind:0,skillKind:0,synergies:[],branchCombo:null};
+  let fixedSum=0;const owned=options.owned instanceof Set?options.owned:Array.isArray(options.owned)?new Set(options.owned):null;
+  for(const id of list){
+   const card=typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id)?catalog[id]:null;
+   if(!card||typeof card!=='object'){out.unknownCount++;continue;}
+   const e=card.effects||{},foreign=options.classId&&[card.classId,card.class_id].some(value=>value&&value!=='common'&&value!==options.classId);
+   if(foreign||(owned&&!owned.has(id))||['curse','status'].includes(card.type)||e.unplayable){out.invalidCount++;continue;}
+   cards.push({...card});out.playable++;
+   const x=!!(card.costX||card.isXCost);
+   if(x)out.xCount++;
+   else if(typeof card.cost==='number'&&Number.isSafeInteger(card.cost)&&card.cost>=0){out.fixedCount++;fixedSum+=card.cost;out.costBuckets[card.cost>=3?'3+':String(card.cost)]++;}
+   else out.unknownCostCount++;
+   // Match live isAttackCard() and cardKind() exactly for combo type counts.
+   const attack=['damage','damageAll','damagePerEnergy','damagePerPoison','damagePerBleed','damageMissingHp'].some(key=>num(e[key])>0),block=num(e.block)>0,draw=num(e.draw)>0;
+   const damage=attack||num(e.damagePerCardPlayed)>0;
+   if(damage)out.damageCards++;if(block)out.blockCards++;if(draw)out.drawCards++;
+   if(damage&&(x||['damagePerEnergy','damagePerPoison','damagePerBleed','damageMissingHp','damagePerCardPlayed','bonusDamageIfBlock'].some(key=>num(e[key])>0)))out.conditionalDamageCards++;
+   if(attack)out.attackKind++;else if(block)out.defenseKind++;else out.skillKind++;
+  }
+  if(out.fixedCount)out.averageCost=fixedSum/out.fixedCount;
+  out.synergies=summary({deck:cards});
+  const signature=root.TowerboundCombos?.SIGNATURES?.[String(options.branch||'')];
+  if(signature)out.branchCombo={name:signature.name,text:signature.text};
+  return out;
+ }
+ const api=Object.freeze({analyzeDeck,TAGS,tagsForCard,countsForCards,evaluateDeck,applyCardBonuses,rewardWeight,summary,summaryHtml,doctrines,cardRole,roleBadge,SIGNATURE_CARDS,signatureForClass,DEFAULT_TUNING,configFor,enemyHpMultiplier,enemyDamageMultiplier,enrageMultiplier});
  root.TowerboundDeckSynergy=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

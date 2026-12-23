@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1606';
+const CACHE = 'towerbound-v1607';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -287,7 +287,7 @@ const SHELL = [
   './rpg-rework-v2.js?v=80',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
-  './styles.css?v=1167',
+  './styles.css?v=1168',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
   './premium-dark-fantasy.css?v=10',
   './towerbound-ui-fixes.css?v=8',
@@ -554,9 +554,9 @@ const SHELL = [
   './specialization-panel.css?v=2',
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
-  './deck-synergy.js?v=2',
+  './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1500',
+  './rpg-rework-ui.js?v=1501',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

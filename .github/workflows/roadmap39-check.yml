@@ -1,0 +1,23 @@
+name: Roadmap 39 - exact deck analysis
+on:
+  push:
+    branches: [dot/roadmap-39]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap39-deck-analysis.test.cjs
+          node tests/roadmap39-deck-analysis-runtime.test.cjs
+          node tests/roadmap38-card-search.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap39-deck-analysis-browser.cjs
