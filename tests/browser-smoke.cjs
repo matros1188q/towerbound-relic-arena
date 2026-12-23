@@ -706,6 +706,8 @@ async function councilJourney(type,name,url){
      return (img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth&&
        [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
     },null,{timeout:12000});
+    await page.waitForTimeout(1800);
+    await page.locator('[data-action="open-tactics"]').tap({trial:true,timeout:10000});
     const result=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
      window.oldRig=img.__tbRig||img.__tbAssassinRig;
@@ -716,7 +718,7 @@ async function councilJourney(type,name,url){
      let index=me.hand.findIndex(card=>(card.effects?.damage||card.effects?.damageAll)&&card.cost<=me.currentEnergy);
      if(index<0)index=me.hand.findIndex(card=>card.cost<=me.currentEnergy);
      const btn=document.querySelector('[data-card-play="'+index+'"]');
-     btn?.click();
+     if(btn)btn.click();
      return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el};
     });
     assert.ok(result.visible&&result.target&&result.cast,name+' starts '+id+' cast '+JSON.stringify(result));

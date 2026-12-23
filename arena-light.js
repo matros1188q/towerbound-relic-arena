@@ -210,5 +210,91 @@
  });
  w.addEventListener('resize',reset);
  d.addEventListener('visibilitychange',()=>{if(d.hidden)reset()});
- w.TowerboundArena={mount,cast,burst,recoil};
+ // Shared mesh pipeline. Texture coordinates and triangle indices change only on
+ // hero swaps. Submit the deformed character in one indexed draw per frame.
+ let device;
+ function gpu(){
+  const target=d.createElement('canvas');
+  target.width=target.height=512;
+  const gl=target.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false});
+  if(!gl)return null;
+  const program=gl.createProgram();
+  function shader(kind,source){
+   const shader=gl.createShader(kind);
+   gl.shaderSource(shader,source);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+   gl.attachShader(program,shader);gl.deleteShader(shader);
+  }
+  shader(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 uv;varying vec2 v;void main(){v=uv;gl_Position=vec4(p.x/256.-1.,1.-p.y/256.,0.,1.);}');
+  shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D hero;varying vec2 v;void main(){gl_FragColor=texture2D(hero,v);}');
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Mesh program unavailable');
+  gl.useProgram(program);
+  function attribute(name){
+   const b=gl.createBuffer(),loc=gl.getAttribLocation(program,name);
+   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);
+   gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+   return b;
+  }
+  const pos=attribute('p'),uv=attribute('uv');
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  let texture,vertices;
+  return (ctx,tex,grid,tri,pts,key)=>{
+   if(gl.isContextLost())return false;
+   if(texture!==tex||texture.dataset.source!==key){
+    texture=tex;texture.dataset.source=key;
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(tri.flat()),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER,uv);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(grid.flatMap(v=>v.p.map(n=>n/512))),gl.STATIC_DRAW);
+    vertices=new Float32Array(2*pts.length);
+   }
+   for(let i=0;i<pts.length;i++){vertices[i*2]=pts[i][0];vertices[i*2+1]=pts[i][1]}
+   gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STREAM_DRAW);
+   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,tri.length*3,gl.UNSIGNED_SHORT,0);
+   ctx.drawImage(target,0,0);return true;
+  };
+ }
+ // Software fallback for WebKit without WebGL. Rasterize the same triangles
+ // directly instead of clipping hundreds of full-size canvases on each frame.
+ function software(ctx,tex,grid,tri,pts,key){
+  let cache=tex.__mesh;
+  if(!cache||cache.key!==key){
+   const image=ctx.createImageData(512,512);
+   cache=tex.__mesh={key,image,out:new Uint32Array(image.data.buffer),
+    src:new Uint32Array(tex.getContext('2d').getImageData(0,0,512,512).data.buffer)};
+  }
+  const {out,src,image}=cache;
+  out.fill(0);
+  for(const [a,b,c] of tri){
+   const [x,y]=pts[a],[x1,y1]=pts[b],[x2,y2]=pts[c];
+   const dx=x1-x,dy=y1-y,ex=x2-x,ey=y2-y,det=dx*ey-dy*ex;
+   if(Math.abs(det)<.001)continue;
+   const [u,v]=grid[a].p,[u1,v1]=grid[b].p,[u2,v2]=grid[c].p;
+   const l=Math.max(0,Math.floor(Math.min(x,x1,x2))),r=Math.min(512,Math.ceil(Math.max(x,x1,x2)));
+   const top=Math.max(0,Math.floor(Math.min(y,y1,y2))),bot=Math.min(512,Math.ceil(Math.max(y,y1,y2)));
+   for(let j=top;j<bot;j++){
+    const ty=j+.5-y;
+    for(let i=l;i<r;i++){
+     const tx=i+.5-x,s=(tx*ey-ty*ex)/det,t=(ty*dx-tx*dy)/det;
+     if(s<-.00001||t<-.00001||s+t>1.00001)continue;
+     const px=Math.min(511,(u+s*(u1-u)+t*(u2-u))|0),py=Math.min(511,(v+s*(v1-v)+t*(v2-v))|0);
+     out[(j<<9)+i]=src[(py<<9)+px];
+    }
+   }
+  }
+  ctx.putImageData(image,0,0);return true;
+ }
+ function mesh(...args){
+  if(device===undefined)try{device=gpu()}catch{device=null}
+  if(device)try{if(device(...args))return true}catch{device=null}
+  try{return software(...args)}catch{return false}
+ }
+ w.TowerboundArena={mount,cast,burst,recoil,mesh};
 })(window);

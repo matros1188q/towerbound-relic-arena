@@ -130,7 +130,9 @@ class Rig{
    }
    return [x,y];
   });
-  this.ctx.clearRect(0,0,W,H);for(let tri of this.tr){let s=tri.map(i=>this.v[i].p),q=tri.map(i=>pts[i]),m=affine(s,q);if(!m)continue;this.ctx.save();this.ctx.beginPath();this.ctx.moveTo(...q[0]);this.ctx.lineTo(...q[1]);this.ctx.lineTo(...q[2]);this.ctx.closePath();this.ctx.clip();this.ctx.setTransform(...m);this.ctx.drawImage(this.tex,0,0,W,H);this.ctx.restore()}}
+  this.ctx.clearRect(0,0,W,H);
+  if(w.TowerboundArena?.mesh(this.ctx,this.tex,this.v,this.tr,pts,this.src))return;
+  for(let tri of this.tr){let s=tri.map(i=>this.v[i].p),q=tri.map(i=>pts[i]),m=affine(s,q);if(!m)continue;this.ctx.save();this.ctx.beginPath();this.ctx.moveTo(...q[0]);this.ctx.lineTo(...q[1]);this.ctx.lineTo(...q[2]);this.ctx.closePath();this.ctx.clip();this.ctx.setTransform(...m);this.ctx.drawImage(this.tex,0,0,W,H);this.ctx.restore()}}
  tick(now){if(this.dead)return;if(!this.img.isConnected){this.restore();return}if(this.loaded&&now-this.last>=F){this.last=now;let dur=({attack:820,hit:440,death:1050,victory:1200})[this.mode],t=(now-this.start)*(this.rate||1)/1000;if(dur&&t>=dur){if(this.mode==="death"){this.render(dur/1000);this.mode="dead";this.cv.style.opacity="0"}else{this.mode="idle";this.cv.dataset.clip="idle";this.rate=1;this.start=now;t=0}}if(this.mode!=="dead")this.render(t);if(this.mode==="death")this.cv.style.opacity=String(Math.max(0,1-t/1.05))}this.raf=requestAnimationFrame(this.tick)}
  restore(){this.dead=true;cancelAnimationFrame(this.raf);this.mo?.disconnect();this.ro?.disconnect();this.img.removeEventListener("tb:combat-animation",this.event);this.img.classList.remove("tb-class-rig-source");this.wrap?.remove()}
 }
