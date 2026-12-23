@@ -644,6 +644,48 @@ await page.locator('[data-action="bottom-progress"]').click();
   process.stdout.write('PASS '+name+' '+viewport.width+'x'+viewport.height+' — boot → character create → save/reload → 250-stage map\n');
  }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
 }
+async function councilJourney(type,name,url){
+ const browser=await type.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+  await page.goto(url,{waitUntil:'load'});
+  await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&document.querySelector('#tbRpg .tb-v2'));
+  await page.evaluate(()=>{
+   const qa=window.TowerboundBalanceQA;
+   qa.createCharacter('Артур','assassin');
+   window.TowerboundRework.state.characters[0].run.active=true;
+   qa.startStage(1);
+  });
+  const council=page.locator('#tbTactics');
+  fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+  for(const [width,height] of [[390,844],[320,568],[430,932]]){
+   await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>{
+    const images=Array.from(document.querySelectorAll('#cardHand .card-image'));
+    return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+   },null,{timeout:10000});
+   await page.locator('[data-action="battle-settings"] svg').waitFor({state:'visible',timeout:3000});
+   if(width===390)await page.screenshot({path:path.join(root,"artifacts","council-"+name+"-arena.png")});
+   await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
+   await council.waitFor({state:'visible',timeout:3000});
+   const round=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle.round);
+   await council.locator('[data-view="0"]').focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle.round),round);
+   for(const [index,pattern] of [/В руке/,/противника/,/Добор/].entries()){
+    await council.locator('[data-view="'+index+'"]').tap();
+    assert.match(await council.locator('section').innerText(),pattern);
+    assert.ok(await council.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector('section').clientHeight>100));
+    if(width===390)await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+index+'.png')});
+   }
+   await council.locator('[data-close]').tap();
+   await council.waitFor({state:'detached'});
+  }
+  console.log(name+' mobile council passed');
+ }finally{await browser.close();}
+}
 async function journeyWithRetry(type,name,viewport,url,lite=false){
  for(let attempt=1;attempt<=2;attempt++){
   try{await journey(type,name,viewport,url,lite);return;}
@@ -659,6 +701,8 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
  try{
   const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
   const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
+  for(const [name,type] of browserTargets)await councilJourney(type,name,url);
+  if(process.env.TB_COUNCIL_ONLY==="1")return;
   for(const [name,type] of browserTargets){
    for(const viewport of viewports)await journeyWithRetry(type,name,viewport,url,String(name).startsWith('WebKit'));
   }

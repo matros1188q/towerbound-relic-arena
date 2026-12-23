@@ -1,8 +1,9 @@
 'use strict';
 
-const CACHE = 'towerbound-v1552';
+const CACHE = 'towerbound-v1554';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
+  './tactical-council.css?v=1',
   './towerbound-motion.js?v=2',
   './towerbound-visual-polish.css?v=2',
   './towerbound-visual-polish.js?v=1',
@@ -134,7 +135,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
-  './rpg-rework-v2.js?v=64',
+  './rpg-rework-v2.js?v=65',
   './utils.js?v=2',
   './styles.css?v=1165',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
@@ -404,7 +405,7 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1459',
+  './rpg-rework-ui.js?v=1461',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
@@ -427,7 +428,7 @@ const SHELL = [
   './towerbound-chat.js?v=6',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
-  './configs/balance/bundle.json?v=3',
+  './configs/balance/bundle.json?v=4',
   './manifest.json',
   './juice-pwa.css',
   './native-pwa.css',

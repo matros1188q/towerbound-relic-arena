@@ -117,6 +117,18 @@
           "bleed_max_stacks": 3
         }
       },
+      "turn_length": {
+        "normal_hp_multiplier": 2.8,
+        "elite_hp_multiplier": 2.2,
+        "boss_hp_multiplier": 2.8,
+        "normal_damage_multiplier": 0.65,
+        "elite_damage_multiplier": 0.7,
+        "boss_damage_multiplier": 0.75,
+        "enrage_start_turn": 4,
+        "enrage_every": 2,
+        "enrage_step": 0.08,
+        "boss_enrage_step": 0.05
+      },
       "early_branch_bonuses": {
         "max_level": 15,
         "basic_attack_multiplier": 1.5,
@@ -1440,9 +1452,9 @@
           "min_stage": 150,
           "max_stage": 250,
           "chance": {
-            "normal": 0.001,
-            "elite": 0.02,
-            "boss": 0.07
+            "normal": 0.0005,
+            "elite": 0.006,
+            "boss": 0.03
           },
           "guaranteed_stages": []
         },
@@ -5283,7 +5295,10 @@
           "telegraph": true,
           "summon_count": 2,
           "patterns": [
-            "strong_hit"
+            "double",
+            "guard",
+            "poison",
+            "heavy"
           ]
         },
         {
@@ -5293,7 +5308,10 @@
           "telegraph": false,
           "immediate_attack": true,
           "patterns": [
-            "strong_hit"
+            "quake",
+            "hex",
+            "drain",
+            "heavy"
           ]
         },
         {
@@ -5305,7 +5323,10 @@
           "lethal": true,
           "player_turn_deadline": 4,
           "patterns": [
-            "strong_hit"
+            "heavy",
+            "double",
+            "mirror",
+            "bleed"
           ]
         }
       ],
@@ -5477,14 +5498,14 @@
     },
     "item_level": {
       "min": 1,
-      "max": 120,
+      "max": 250,
       "source": "map_stage",
-      "formula": "min(map_stage,120)",
-      "stat_bonus_per_level": 0.0007,
+      "formula": "min(map_stage,250)",
+      "stat_bonus_per_level": 0.0003,
       "can_equip_any_level": true,
-      "slots": 6,
+      "slots": 9,
       "gear_stat_base_curve_divisor": 1.5,
-      "full_set_level_120_bonus": 0.504
+      "full_set_level_250_bonus": 0.675
     },
     "bp": {
       "base_by_level": [

@@ -47,7 +47,13 @@ assert.match(ui,/function cardPreviewDamage[\s\S]*?used=Number\(battle\.actionDa
 
 assert.ok(ui.includes('type=effects.damageType||card.damageType||"physical"'),'preview and runtime share default damage type');
 assert.ok(ui.includes('const isXCost=!!(card.isXCost||card.costX),energy='),'X-cost card damage uses both supported flags');
-assert.match(ui,/energy=c\.classId==="shaman"&&battle\.shamanFreeMode&&Number\(c\.totem\)>=3\?0:c\.run\.dailyChallengeActive&&c\.run\.dailyChallengeModifier==="blood"/,'X-cost preview respects Shaman free mode and the Blood challenge discount');
+assert.match(ui,/function cardPreviewDamage[\s\S]*?price=tacticalPrice\(card,c,battle\),energy=.*?:price.cost;/,'preview uses the shared energy calculation');
+const priceSource=ui.slice(ui.indexOf('function tacticalPrice('),ui.indexOf('function tacticalLock('));
+const priceFor=require('node:vm').runInNewContext('('+priceSource+')');
+const bloodHero={classId:'shaman',currentEnergy:4,totem:3,run:{dailyChallengeActive:true,dailyChallengeModifier:'blood'}};
+assert.equal(priceFor({costX:true},bloodHero,{shamanFreeMode:true}).cost,0);
+assert.equal(priceFor({isXCost:true},bloodHero,{}).cost,3);
+assert.equal(priceFor({isXCost:true},bloodHero,{nextCardCostReduction:2}).cost,1);
 
 assert.ok(ui.includes('if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0)classMultiplier*='),'preview includes class damage modifiers');
 assert.ok(ui.includes('decayEnemyDebuffs(enemy);save();render();return;')&&!ui.includes('if(enemy.weak>0)enemy.weak=Math.max(0,enemy.weak-1);if(enemy.vulnerable>0)enemy.vulnerable=Math.max(0,enemy.vulnerable-1);\n   decayEnemyDebuffs(enemy);'),'sabotage does not decrement debuffs twice');
@@ -105,8 +111,12 @@ assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamage
 const hitStart=ui.indexOf('function applyEnemyHit(attacker,raw){');
 const hitEnd=ui.indexOf('function ',hitStart+30);
 const hitRuntime=ui.slice(hitStart,hitEnd);
-assert.ok(hitRuntime.includes('Number(playerStats.damageReduction)||0')&&hitRuntime.includes('(1-setDamageReduction)'),'real enemy hits apply set, unique-item and paragon damage reduction');
-assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*?playerStats\.damageReduction/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
+assert.ok(hitRuntime.includes('mitigatedStrike(c,attacker,raw,counterDamageMultiplier,engine.getCombatStats(c))'),'enemy hits use shared mitigation with current stats');
+const mitigationSource=ui.slice(ui.indexOf('function mitigatedStrike('),ui.indexOf('function battleScreen('));
+const mitigate=require('node:vm').runInNewContext('('+mitigationSource+')',{engine:{mitigationMultiplier:()=>0.8},battle:{stage:1}});
+assert.equal(mitigate({}, {},100,1,{damageReduction:.25}),60,'equipment reduction applies after defense');
+assert.equal(mitigate({}, {},100,.5,{damageReduction:1}),10,'reduction caps at 75% before counters');
+assert.match(ui,/function enemyIntentDamage\(target\)[^}]*?mitigatedStrike\(c,target,raw,1,engine\.getCombatStats\(c\)\)/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
 
 assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 

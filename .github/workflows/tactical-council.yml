@@ -1,0 +1,45 @@
+name: Tactical council checks
+on:
+  pull_request:
+    paths:
+      - 'rpg-rework-ui.js'
+      - 'tactical-council.css'
+      - 'configs/balance/**'
+      - 'tests/tactical-council.test.cjs'
+      - 'tests/browser-smoke.cjs'
+      - '.github/workflows/tactical-council.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  council:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check combat and browser configuration
+        run: |
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+      - name: Prepare browser engines
+        run: |
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps chromium webkit
+      - name: Test mobile combat council
+        run: TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: council-mobile
+          path: artifacts/council-*.png
+          if-no-files-found: ignore
