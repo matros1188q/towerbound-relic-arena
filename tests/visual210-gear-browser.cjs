@@ -7,8 +7,16 @@ const {runNative}=require('./visual210-p2-native.cjs');
 const scope='#tbRpg .tb-v2[data-screen="profile"]',sheet=scope+' .tb-item-detail-sheet';
 const state=page=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return JSON.parse(JSON.stringify({gear:c.gear,bag:c.bag,rows:E.getRefinementHistory(c.id)}))});
 async function readyGear(page){await page.waitForFunction(()=>document.querySelector('.tb-equipment-screen .tb-paper-slot[data-tbv210-rarity]'))}
-runNative({domain:'gear',fixture:async({page,tap,dock,dismiss,hero,screenshot,clip,phase,motion})=>{
- phase('51–53 pedestal, specialization, nine real empty slots');await hero({classId:'assassin',branch:'poison',level:25});await dismiss();await dock('profile');
+runNative({domain:'gear',fixture:async({page,tap:rawTap,dock,dismiss,hero,screenshot,clip,phase,motion})=>{
+ // Delayed Lira/level-up can appear between two real touch probes. Close only
+ // actual visible reachable ordinary overlays, require a quiet interval, and
+ // verify the real destination tab rather than assuming a tap changed it.
+ const ordinary='.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden),.tb-polish-backdrop.tb-levelup-burst,.tb-level-up-modal';
+ const diagnostic=()=>page.evaluate(()=>({screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,tab:document.querySelector('.tb-sheet-subnav [aria-current="page"]')?.dataset.tab,bagFilters:[...document.querySelectorAll('.tb-inv-tabs [aria-selected="true"]')].map(e=>e.dataset.bagFilter),popup:[...document.querySelectorAll('.tb-lira-pop,.tb-level-up-modal,.tb-levelup-burst')].map(e=>({cls:e.className,hidden:e.getAttribute('aria-hidden'),visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display})),bag:window.TowerboundRework?.state?.characters?.[0]?.bag?.map(x=>[x.id,x.type,x.classId]),candidateButtons:[...document.querySelectorAll('[data-item-select="v-candidate"]')].map(e=>({tag:e.tagName,cls:e.className,aria:e.getAttribute('aria-label')}))}));
+ const quiet=async()=>{for(let tries=0;tries<12;tries++){await dismiss();if(!await page.locator(ordinary).filter({visible:true}).count()){await page.waitForTimeout(140);if(!await page.locator(ordinary).filter({visible:true}).count())return}await page.waitForTimeout(90)}throw Error('Persistent ordinary dialog '+JSON.stringify(await diagnostic()))};
+ const tap=async(sel)=>{await quiet();try{return await rawTap(sel)}catch(err){if(!await page.locator(ordinary).filter({visible:true}).count())throw err;await quiet();return rawTap(sel)}};
+ const gear=async()=>{await quiet();for(let i=0;i<3;i++){if(await page.locator(scope+' .tb-sheet-subnav [data-tab="gear"][aria-current="page"]').count())return;await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');if(await page.locator(scope+' .tb-sheet-subnav [data-tab="gear"][aria-current="page"]').count())return;await quiet()}throw Error('Real gear tab did not activate '+JSON.stringify(await diagnostic()))};
+ phase('51–53 pedestal, specialization, nine real empty slots');await hero({classId:'assassin',branch:'poison',level:25});await quiet();await dock('profile');await quiet();
  await page.locator(scope+' .tb-hs-art[data-tbv210-branch="poison"] .tbv210-pedestal').waitFor();
  const doll=await page.locator(scope+' .tb-hs-art').evaluate(async el=>{const pedestal=el.querySelector('.tbv210-pedestal'),halo=el.querySelector('.tbv210-doll-halo'),im=new Image();im.src='./assets/ui/visual210/gear/pedestal.svg';await im.decode();const p=pedestal.getBoundingClientRect();return{art:getComputedStyle(pedestal).backgroundImage,width:p.width,height:p.height,halo:getComputedStyle(halo).backgroundImage,branch:el.dataset.tbv210Branch,color:getComputedStyle(el).getPropertyValue('--tbv210-branch-light').trim(),asset:im.naturalWidth,pointer:getComputedStyle(pedestal).pointerEvents}});
  assert.match(doll.art,/pedestal.svg/);assert.ok(doll.width>60&&doll.height>10&&doll.asset>0);assert.equal(doll.pointer,'none');assert.equal(doll.branch,'poison');assert.equal(doll.color,'#6ece80');assert.match(doll.halo,/radial-gradient/);
@@ -20,19 +28,23 @@ runNative({domain:'gear',fixture:async({page,tap,dock,dismiss,hero,screenshot,cl
  const entries=[['v-common','Теневой клинок','weapon','Обычная',3],['v-rare','Плащ дозорного','chest','Редкая',6],['v-epic','Маска ночи','head','Эпическая',10],['v-legend','Сапоги сумрака','boots','Легендарная',13],['v-god','Перчатки бездны','hands','Богоподобная',16]];
  for(const [i,row] of entries.entries())c.gear[i]=item(...row);
  c.bag.push(item('v-candidate','Клинок испытания','weapon','Эпическая',0,'assassin',{attack:200,health:1,defense:1}),{id:'v-refine',type:'refine_stone',quantity:3},{id:'v-gem',type:'enhancement_stone',level:2,stoneType:{class_id:'assassin',branch_id:'poison',slot:'weapon',name:'Ядовитый самоцвет',attack_per_level:20,health_per_level:15}});
- for(const [ix,id] of ['bishop','dragonkin','destroyer','elemental','duelist','shaman'].entries())c.bag.push(item('v-other-'+id,'Архивный предмет '+(ix+1),'weapon','Редкая',0,id));
+
  });
- phase('54–55 exact five rarity and refinement frames');await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await readyGear(page);
+ phase('54–55 exact five rarity and refinement frames');await gear();await readyGear(page);
  const tiers=await page.locator(scope+' .tb-paper-slot[data-tbv210-rarity]').evaluateAll(nodes=>nodes.map(el=>({rarity:el.dataset.tbv210Rarity,band:el.dataset.tbv210Refine,glow:getComputedStyle(el.querySelector('.tbv210-refine-rim')).borderTopColor,frame:getComputedStyle(el.querySelector('.tbv210-gear-frame')).borderTopColor,art:!!el.querySelector('.tb-item-art-wrap img')})));
  assert.deepEqual(tiers.map(x=>x.rarity),['common','rare','epic','legendary','godlike']);assert.deepEqual(tiers.map(x=>x.band),['cyan','deep-blue','purple','soft-red','bright-red']);assert.deepEqual(tiers.map(x=>x.glow),['rgb(145, 239, 255)','rgb(76, 113, 255)','rgb(189, 134, 255)','rgb(255, 156, 166)','rgb(255, 52, 64)']);assert.ok(tiers.every(x=>x.art));assert.equal(new Set(tiers.map(x=>x.frame)).size,5);
  await screenshot('54-rarity-frames',{selector:scope+' .tb-paper-slot[data-tbv210-rarity]'});await screenshot('55-refine-bands',{selector:scope+' .tb-paper-slot[data-tbv210-refine="purple"]'});
- phase('56 class-specific original engraving');await tap(scope+' .tb-sheet-subnav [data-tab="bag"]');
- await page.locator(scope+' .tb-inv-tile[data-item-select="v-candidate"][data-tbv210-item-class="assassin"]').waitFor();
- const engravings=await page.locator(scope+' .tb-inv-tile[data-tbv210-item-class]').evaluateAll(nodes=>nodes.map(el=>({id:el.dataset.tbv210ItemClass,art:getComputedStyle(el.querySelector('.tbv210-engraving')).backgroundImage})));
- assert.equal(new Set(engravings.map(x=>x.id)).size,7);assert.ok(engravings.every(x=>x.art.includes('engraving-'+x.id+'.svg')));
- await screenshot('56-class-engraving',{selector:scope+' .tb-inv-tile[data-tbv210-item-class="assassin"]'});
+ phase('56 class-specific original engraving');await gear();
+ // Current game deliberately excludes ALL equipment from Backpack (visibleBag
+ // immediately returns false for type equipment). The Equipment tab has the
+ // actual owned, class-eligible candidates; use its real Compare control.
+ const candidate=scope+' .tb-equipment-choice:has([data-item-select="v-candidate"])';
+ await page.locator(candidate+' .tb-equipment-choice-art[data-tbv210-item-class="assassin"]').waitFor();
+ const engraving=await page.locator(candidate+' .tb-equipment-choice-art').evaluate(el=>({id:el.dataset.tbv210ItemClass,art:getComputedStyle(el.querySelector('.tbv210-engraving')).backgroundImage,image:!!el.querySelector('.tb-item-art-wrap img')}));
+ assert.equal(engraving.id,'assassin');assert.match(engraving.art,/engraving-assassin.svg/);assert.ok(engraving.image);
+ await screenshot('56-class-engraving',{selector:candidate+' .tb-equipment-choice-art'});
  phase('57–58 actual item-open, exact comparison');const before=await state(page),endOpen=await clip('57-item-open');
- await tap(scope+' .tb-inv-tile[data-item-select="v-candidate"]');await page.locator(sheet+'[data-tbv210-detail-reveal="1"]').waitFor();
+ await tap(candidate+' [data-item-select="v-candidate"]');await page.locator(sheet+'[data-tbv210-detail-reveal="1"]').waitFor();
  const anim=await page.locator(sheet+' .tb-item-detail-art').evaluate(el=>getComputedStyle(el).animationName);assert.equal(anim,motion==='reduce'?'none':'tbv210-item-unfold');
  await screenshot('57-item-open-a',{selector:sheet+' .tb-item-detail-art'});await page.waitForTimeout(300);await screenshot('57-item-open-b',{selector:sheet+' .tb-item-detail-art'});await endOpen();
  const deltas=await page.locator(sheet+' [data-equipment-preview="equip"] [data-tbv210-delta]').evaluateAll(nodes=>nodes.map(e=>({direction:e.dataset.tbv210Delta,text:e.textContent,actual:e.querySelector('strong>span')?.style.color})));
@@ -41,7 +53,7 @@ runNative({domain:'gear',fixture:async({page,tap,dock,dismiss,hero,screenshot,cl
  // Equip candidate and install existing valid stone through actual touch controls.
  phase('59 genuine inserted faceted gem');await tap(sheet+' [data-equip="v-candidate"]');await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0]?.id==='v-candidate');
  if(await page.locator(sheet+' .tb-item-detail-close').isVisible())await tap(sheet+' .tb-item-detail-close');
- await tap(scope+' .tb-sheet-subnav [data-tab="gear"]');await page.locator(scope+' .tb-paper-slot[data-item-select="v-candidate"]').waitFor();
+ await gear();await page.locator(scope+' .tb-paper-slot[data-item-select="v-candidate"]').waitFor();
  await tap(scope+' .tb-paper-slot[data-item-select="v-candidate"]');await tap(sheet+' [data-stone-picker="v-candidate"]');await tap(sheet+' [data-stone-preview="v-gem"]');await tap(sheet+' [data-stone-choice="v-gem"]');
  await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0]?.installedGems?.length===1);await page.locator(sheet+' .tb-installed-gem[data-tbv210-gem="0"] .tbv210-gem-facet').waitFor();
  const gem=await page.locator(sheet+' .tb-installed-gem[data-tbv210-gem="0"]').evaluate(el=>({name:el.textContent,art:getComputedStyle(el.querySelector('.tbv210-gem-facet')).backgroundImage,asset:getComputedStyle(el).getPropertyValue('--tbv210-gem-light').trim()}));assert.match(gem.name,/Ядовитый самоцвет/);assert.match(gem.art,/gem.svg/);assert.equal(gem.asset,'#6ece80');
@@ -55,5 +67,5 @@ runNative({domain:'gear',fixture:async({page,tap,dock,dismiss,hero,screenshot,cl
  // At +16 the ordinary native confirmation is real. Dismiss it, prove not a
  // new receipt/effect/expense. Existing runtime test covers actual destruction.
  await tap(sheet+' .tb-item-detail-close');await tap(scope+' .tb-paper-slot[data-item-select="v-god"]');await page.locator(sheet+' [data-refine-item="v-god"]').waitFor();const preCancel=await state(page);await page.evaluate(()=>window.__gearFxProbe=[]);let asked=false;page.once('dialog',d=>{asked=true;return d.dismiss()});await tap(sheet+' [data-refine-item="v-god"]');await page.waitForTimeout(200);assert.equal(asked,true,'real risky refine confirmation');assert.deepEqual(await state(page),preCancel);assert.equal(await page.evaluate(()=>window.__gearFxProbe.length),0);
- console.log('GEAR actual 9 silhouettes, 21 canonical branch colors via runtime, 5 rarity bands/7 engravings, real comparison/gem/refine receipt');
+ console.log('GEAR actual 9 silhouettes, 21 canonical branch colors via runtime, 5 rarity bands/real class engraving, real comparison/gem/refine receipt');
 }}).catch(e=>{console.error(e);process.exitCode=1});
