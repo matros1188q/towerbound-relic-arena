@@ -7,11 +7,11 @@ window.TowerboundUtils=Object.freeze({escapeHTML,clamp});
 const SAVE_KEY='tb-rpg-v2';
 function loadSave(){
  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;const state=JSON.parse(raw);return state&&Array.isArray(state.characters)?state:null;}
- catch(error){window.TowerboundDiagnostics?.record('LOCAL_READ_FAILED',{error});console.warn('[Towerbound] LOCAL_READ_FAILED');return null;}
+ catch(error){window.TowerboundErrorJournal?.record('LOCAL_READ_FAILED',{error});console.warn('[Towerbound] LOCAL_READ_FAILED');return null;}
 }
 function saveState(state){
  try{if(!state||typeof state!=='object'||!Array.isArray(state.characters))throw new TypeError('Некорректное состояние RPG для сохранения');
- localStorage.setItem(SAVE_KEY,JSON.stringify(state));return true;}catch(error){window.TowerboundDiagnostics?.record('LOCAL_WRITE_FAILED',{error});throw error;}
+ localStorage.setItem(SAVE_KEY,JSON.stringify(state));return true;}catch(error){window.TowerboundErrorJournal?.record('LOCAL_WRITE_FAILED',{error});throw error;}
 }
 function migrateLegacySaves(){
  try{

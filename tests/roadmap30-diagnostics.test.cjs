@@ -47,3 +47,13 @@ test('baseline: existing exclusive watchdog remains in current UI and request re
  const ui=fs.readFileSync(path.join(repo,'rpg-rework-ui.js'),'utf8'),cloud=fs.readFileSync(path.join(repo,'towerbound-cloud.js'),'utf8');
  assert.match(ui,/function armEnemyQueueWatchdog\(/);assert.match(ui,/if\(ticket!==enemyTurnTicket\|\|ticket\.battle!==battle/);assert.match(ui,/function flushPendingCardAction\(/);assert.match(cloud,/if\(syncing\)await new Promise/);
 });
+test('browser installation does not collide with legacy inline TowerboundDiagnostics object',()=>{
+ const vm=require('node:vm'),source=fs.readFileSync(modulePath,'utf8'),legacy={checks:{titleButton:true}},events=[];
+ const window={document:{currentScript:{dataset:{release:'1597'}}},TowerboundDiagnostics:legacy,addEventListener:(name,fn)=>events.push([name,fn])};
+ const ctx=vm.createContext({window});vm.runInContext(source,ctx);
+ assert.equal(window.TowerboundDiagnostics,legacy,'legacy diagnostic API must remain intact');
+ assert.equal(typeof window.TowerboundErrorJournal?.record,'function','new journal installs even when legacy API exists');
+ window.TowerboundErrorJournal.record('GLOBAL_ERROR',{error:new Error('private data')});assert.equal(window.TowerboundErrorJournal.entries().length,1);assert.doesNotMatch(window.TowerboundErrorJournal.formatReport(),/private data/);
+ assert.equal(events.length,2);
+ vm.runInContext(source,ctx);assert.equal(events.length,2,'repeat load must not duplicate listeners');
+});

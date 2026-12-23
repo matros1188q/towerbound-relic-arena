@@ -4,10 +4,10 @@
  "use strict";
  const api=factory();
  if(typeof module==="object"&&module.exports){module.exports=api;return;}
- if(!root?.document||root.TowerboundDiagnostics)return;
+ if(!root?.document||root.TowerboundErrorJournal)return;
  let storage=null;try{storage=root.localStorage;}catch(_){}
  const journal=api.createDiagnosticJournal({storage,release:Number(root.document.currentScript?.dataset?.release)||0});
- root.TowerboundDiagnostics=Object.freeze({...journal,recoveryDecision:api.recoveryDecision,attemptRecovery:api.attemptRecovery});
+ root.TowerboundErrorJournal=Object.freeze({...journal,recoveryDecision:api.recoveryDecision,attemptRecovery:api.attemptRecovery});
  root.addEventListener("error",()=>journal.record("GLOBAL_ERROR"));
  root.addEventListener("unhandledrejection",()=>journal.record("GLOBAL_REJECTION"));
 })(typeof window!=="undefined"?window:globalThis,function(){

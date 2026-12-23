@@ -528,7 +528,7 @@ function enforceReadableText(){
     if(size>0&&size<floor){el.style.setProperty("font-size",floor+"px","important");if(el.tagName==="P"&&parseFloat(cs.lineHeight)<15)el.style.setProperty("line-height","1.45","important");}
   });
 }
- function render(){try{if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundDiagnostics?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ function render(){try{if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -3223,7 +3223,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    c.run.stage.uiBattleSnapshot={enemies:JSON.parse(JSON.stringify(battle.enemies||[])),targetIndex:battle.targetIndex,round:battle.round||1,comboStacks:battle.comboStacks||0,skillCooldowns:JSON.parse(JSON.stringify(battle.skillCooldowns||{})),comboProgress:JSON.parse(JSON.stringify(battle.comboProgress||{})),combatState:Object.fromEntries(PERSISTED_BATTLE_FIELDS.filter(key=>battle[key]!==undefined).map(key=>[key,battle[key]])),cardState:{deck:JSON.parse(JSON.stringify(c.deck||[])),hand:JSON.parse(JSON.stringify(c.hand||[])),discard:JSON.parse(JSON.stringify(c.discard||[])),exhaustPile:JSON.parse(JSON.stringify(c.exhaustPile||[])),currentEnergy:Number(c.currentEnergy)||0,cardBlock:Number(battle.cardBlock)||0,actorType:battle.actor?.type||"player"},enemyQueueState:battle.enemyQueueState?{indices:[...(battle.enemyQueueState.indices||[])],cursor:Math.max(0,Number(battle.enemyQueueState.cursor)||0)}:null};
   }
   if(window.__TB_BALANCE_TEST_MODE)return;window.TowerboundSaveManager.save(engine.state);diagnosticLocalWriteObserved=true;diagnosticLocalSaveFailed=false;window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish();
- }catch(e){diagnosticLocalSaveFailed=true;window.TowerboundDiagnostics?.record("LOCAL_WRITE_FAILED",{screen,error:e});notify("Не удалось сохранить прогресс · LOCAL_WRITE_FAILED");}}
+ }catch(e){diagnosticLocalSaveFailed=true;window.TowerboundErrorJournal?.record("LOCAL_WRITE_FAILED",{screen,error:e});notify("Не удалось сохранить прогресс · LOCAL_WRITE_FAILED");}}
  function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=message;const el=root.querySelector(".tb-toast");if(el){el.textContent=message;el.classList.add("show");}clearTimeout(toastTimer);toastTimer=setTimeout(()=>{const x=root.querySelector(".tb-toast");if(x)x.classList.remove("show");},3200);}
  function button(action,label,attrs){return '<button type="button" data-action="'+action+'" '+(attrs||"")+'>'+label+'</button>';}
  function header(){return '<header class="tb-header" aria-label="TowerBound Relic Arena"><div class="tb-brand"><img class="game-logo" src="./assets/icons/image.png" alt="T" width="34" height="34" decoding="async"><strong class="tb-brand-title">TowerBound Relic Arena</strong></div></header>';}
@@ -3873,7 +3873,7 @@ function enemyTurn(enemy){
    if(enemyQueueWatchdog!==watchdog)return;
    enemyQueueWatchdog=null;
    if(document.hidden||owner!==enemyTurnTicket)return;
-   window.TowerboundDiagnostics?.record("ENEMY_WATCHDOG",{screen});
+   window.TowerboundErrorJournal?.record("ENEMY_WATCHDOG",{screen});
    owner.run();
   },Math.max(100,owner.dueAt-Date.now()+2000));
   enemyQueueWatchdog=watchdog;
@@ -3899,7 +3899,7 @@ function enemyTurn(enemy){
   armEnemyQueueWatchdog(ticket);
  }
  function recoverBattleControl(error,message,clearQueue=true){
-  window.TowerboundDiagnostics?.record(clearQueue?"ENEMY_RECOVERY":"CARD_RECOVERY",{screen,error});console.error("Towerbound battle recovered after action error");
+  window.TowerboundErrorJournal?.record(clearQueue?"ENEMY_RECOVERY":"CARD_RECOVERY",{screen,error});console.error("Towerbound battle recovered after action error");
   if(!battle)return;
   clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;
   if(clearQueue)battle.enemyQueueState=null;
@@ -3907,7 +3907,7 @@ function enemyTurn(enemy){
   battle.busy=false;battle.isCardAnimating=false;battle.finishingEnemy=false;
   battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;
   notify(message||"Ошибка действия · управление возвращено игроку");
-  try{save();render();}catch(renderError){window.TowerboundDiagnostics?.record("UI_RENDER_FAILED",{screen,error:renderError});console.error("Battle recovery render failed");}
+  try{save();render();}catch(renderError){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error:renderError});console.error("Battle recovery render failed");}
  }
  function recoverPlayerTurn(error){recoverBattleControl(error,"Ошибка хода противника · управление возвращено игроку",true);}
  function resumeEnemyTurnQueue(delay=180){
@@ -4196,7 +4196,7 @@ function enemyTurn(enemy){
     }
     recoverBattleControl(error,"Не удалось разыграть карту · управление восстановлено",false);
    }finally{
-    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){window.TowerboundDiagnostics?.record('UI_RENDER_FAILED',{screen,error:renderError});console.error('Card action completed but battle render failed');notify('Действие завершено, но интерфейс не обновился · UI_RENDER_FAILED');}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
+    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){window.TowerboundErrorJournal?.record('UI_RENDER_FAILED',{screen,error:renderError});console.error('Card action completed but battle render failed');notify('Действие завершено, но интерфейс не обновился · UI_RENDER_FAILED');}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
    }
   };
   pendingCardAction=action;
@@ -4923,8 +4923,8 @@ function cardMerchantPrice(card){return ({common:100,rare:180,epic:300,legendary
    cloudConflict:cloud?.conflict,authBusy:cloud?.authBusy===undefined?undefined:!!(cloud.authBusy||document.querySelector("#tbCloudOverlay.open")),onlinePending:online?.pending,hidden:!!document.hidden};
  }
  function diagnosticPanelMarkup(startup=false){
-  if(!window.TowerboundDiagnostics)return"";
-  const count=window.TowerboundDiagnostics.entries().length;
+  if(!window.TowerboundErrorJournal)return"";
+  const count=window.TowerboundErrorJournal.entries().length;
   return '<details class="tb-diagnostic-panel" '+(startup?'open':'')+' style="margin:12px 0;padding:10px;border:1px solid #8e754a;border-radius:8px;color:#eadbbd;background:#131015"><summary style="cursor:pointer;font-weight:800">Диагностика · '+count+'</summary><p style="font:12px/1.4 system-ui">Локальный журнал кодов ошибок. Без паролей, токенов, адресов и содержимого сохранений. Никуда не отправляется.</p><div style="display:grid;gap:6px"><button type="button" data-diagnostic-action="report">Показать отчёт</button><button type="button" data-diagnostic-action="copy">Скопировать отчёт</button>'+(startup?'':'<button type="button" data-diagnostic-action="rerender">Обновить интерфейс</button><button type="button" data-diagnostic-action="reload">Перезагрузить страницу</button>')+'</div><p data-diagnostic-status role="status" style="font:12px/1.4 system-ui;color:#e8c585">Восстановление возможно только после завершения действий и сохранения.</p><textarea data-diagnostic-report readonly hidden rows="7" aria-label="Безопасный диагностический отчёт" style="box-sizing:border-box;width:100%;font:12px/1.3 monospace;color:#e4dbc9;background:#080b10;resize:vertical"></textarea></details>';
  }
  function diagnosticReason(reason){
@@ -4936,7 +4936,7 @@ function cardMerchantPrice(card){return ({common:100,rare:180,epic:300,legendary
   return"Завершите текущее действие или получение награды. Прогресс не изменён.";
  }
  function handleDiagnosticAction(action){
-  const api=window.TowerboundDiagnostics;if(!api)return;
+  const api=window.TowerboundErrorJournal;if(!api)return;
   const panel=root.querySelector(".tb-diagnostic-panel"),status=panel?.querySelector("[data-diagnostic-status]"),report=panel?.querySelector("[data-diagnostic-report]");
   const say=text=>{if(status?.isConnected)status.textContent=text;};
   if(action==="report"||action==="copy"){
@@ -5542,7 +5542,7 @@ function deckCardDetailMarkup(c,pick){
      if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
     }
    }
-  }catch(error){window.TowerboundDiagnostics?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] auth restore hydration failed · RESTORE_FAILED");}
+  }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] auth restore hydration failed · RESTORE_FAILED");}
   if(!signedIn){
    if(screen==="battle"){stopBattleStatusLoop();clearPendingTurnTimer();}
    battle=null;guildRaid=null;postBattleSummary=null;screen="characters";
@@ -5566,7 +5566,7 @@ function deckCardDetailMarkup(c,pick){
    postBattleSummary=null;
    render();
    console.info("[Towerbound] cloud save applied without page reload");
-  }catch(error){window.TowerboundDiagnostics?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
+  }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
@@ -5699,7 +5699,7 @@ root.addEventListener("change",event=>{
  function boot(){
   root.innerHTML='<div style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#e9dfca;background:radial-gradient(ellipse at 50% 0,#263447,#080d15 72%)"><div><div style="font:800 12px system-ui;letter-spacing:.24em;color:#d8b978">TOWERBOUND</div><div style="margin-top:10px;font:700 20px Georgia">ЗАГРУЗКА БАШНИ…</div><div style="margin-top:8px;color:#aebbd0;font:12px system-ui">Подготавливаем персонажей и игровой мир</div></div></div>';
   const showFailure=error=>{
-   diagnosticBootFailed=true;window.TowerboundDiagnostics?.record("BOOT_FAILED",{screen:"boot",error});console.error("Towerbound rework UI failed · BOOT_FAILED");
+   diagnosticBootFailed=true;window.TowerboundErrorJournal?.record("BOOT_FAILED",{screen:"boot",error});console.error("Towerbound rework UI failed · BOOT_FAILED");
    root.innerHTML='<section style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#eee;background:#080d15"><div style="max-width:440px"><h1 style="font:700 24px Georgia;color:#f2d59a">Не удалось запустить игру</h1><p data-startup-error style="color:#bdc6d5;font:13px/1.5 system-ui"></p><button type="button" data-startup-retry data-diagnostic-action="reload" style="margin-top:14px;padding:13px 22px;border:1px solid #d8b978;border-radius:10px;background:#3a2d20;color:#ffe5b0;font-weight:800">ПОВТОРИТЬ ЗАГРУЗКУ</button>'+diagnosticPanelMarkup(true)+'</div></section>';
    const message=root.querySelector('[data-startup-error]');if(message)message.textContent="BOOT_FAILED · Данные не сбрасываются. Повтор возможен только после проверки сохранения.";
   };
@@ -5709,7 +5709,7 @@ root.addEventListener("change",event=>{
    // Start from local data immediately. Cloud auth and remote-save hydration continue in parallel;
    // towerbound-auth-change / towerbound-cloud-restore rehydrate this state when the cloud is ready.
    engine=value;balance=engine.balance;registerLoadoutCardRules(engine);
-   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();}}catch(error){window.TowerboundDiagnostics?.record('LOCAL_READ_FAILED',{screen:'boot',error});console.error('[Towerbound] LOCAL_READ_FAILED');}
+   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();}}catch(error){window.TowerboundErrorJournal?.record('LOCAL_READ_FAILED',{screen:'boot',error});console.error('[Towerbound] LOCAL_READ_FAILED');}
    const unlockedBefore=Array.isArray(engine.state.account?.unlockedCards)?engine.state.account.unlockedCards.length:0;unlockedCardIds();if(engine.state.account.unlockedCards.length!==unlockedBefore)save();window.TowerboundLevelUpModal=(level,points)=>{if(!window.__TB_BALANCE_TEST_MODE)showLevelUpModal(level,points);};
    skills=[]; // Card-first combat: legacy skill catalogue is not loaded into the active UI.
    let active=null,resumedBattle=false;

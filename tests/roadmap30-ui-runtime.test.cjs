@@ -8,7 +8,7 @@ function fixture(){
  let storageValue=canonical,rendered=0,reloaded=0,focus=0,select=0,copy=null,resolveCopy=null,rejectCopy=null;
  const j=api.createDiagnosticJournal({now:()=>1700000000000,release:1590}),status={isConnected:true,textContent:''},report={isConnected:true,hidden:true,value:'',focus(){focus++},select(){select++}},panel={open:false,querySelector:s=>s.includes('status')?status:report};
  let cloudFlags={known:true,dirty:false,syncing:false,restoring:false,conflict:false,authBusy:false},onlineFlags={known:true,pending:false},overlay=false;
- const ctx=vm.createContext({window:{TowerboundDiagnostics:{...j,recoveryDecision:api.recoveryDecision,attemptRecovery:api.attemptRecovery},TowerboundCloud:{recoveryStatus:()=>cloudFlags},TowerboundOnline:{recoveryStatus:()=>onlineFlags},location:{reload(){reloaded++}}},
+ const ctx=vm.createContext({window:{TowerboundErrorJournal:{...j,recoveryDecision:api.recoveryDecision,attemptRecovery:api.attemptRecovery},TowerboundCloud:{recoveryStatus:()=>cloudFlags},TowerboundOnline:{recoveryStatus:()=>onlineFlags},location:{reload(){reloaded++}}},
   engine:{state},live:()=>ctx.engine?state.characters[0]:null,screen:'profile',profileTab:'account',document:{hidden:false,querySelector:()=>overlay?{}:null},
   root:{querySelector:()=>panel},localStorage:{getItem:k=>{assert.equal(k,'tb-rpg-v2');return storageValue;},setItem(){throw Error('recovery cannot save');},removeItem(){throw Error('recovery cannot clear');}},
   navigator:{clipboard:{writeText(v){copy=v;return new Promise((a,b)=>{resolveCopy=a;rejectCopy=b;});}}},
