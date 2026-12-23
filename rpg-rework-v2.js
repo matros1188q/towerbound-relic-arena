@@ -20,6 +20,19 @@
   reserveExisting(state);
   const id=()=>{const base="tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);let candidate=base,n=0;while(issuedIds.has(candidate))candidate=base+"-"+(++n).toString(36);issuedIds.add(candidate);return candidate;};
   const CRAFT_MATERIAL_STACK_LIMIT=1000;
+  // Private, bounded run-event summary. A friend share is a separate explicit
+  // operation; do not export the existing PvP ghost/build or player save.
+  function validFriendRunGhost(value,classId){
+   if(!value||value.class_id!==classId||!["assassin","bishop","dragonkin","destroyer","elemental","duelist","shaman"].includes(classId)||!Number.isInteger(value.level)||value.level<1||value.level>100||!Number.isInteger(value.event_floor)||value.event_floor<1||value.event_floor>250||!["defeat","victory"].includes(value.outcome)||value.outcome==="victory"&&value.event_floor!==250||typeof value.heroic!=="boolean")return null;
+   return{class_id:classId,level:value.level,event_floor:value.event_floor,outcome:value.outcome,heroic:value.heroic};
+  }
+  function friendRunGhostSummary(characterId){const c=getChar(characterId);return validFriendRunGhost(c.friendRunGhost,c.classId);}
+  function recordFriendRunGhost(c,stage,outcome){
+   if(!c.run?.active||!c.run.stage||c.run.id==="training"||c.run.stage.autoReplay||c.run.autoReplayDeathPending||c.run.stage.temporaryEncounterType||c.run.dailyChallengeActive)return;
+   const value=validFriendRunGhost({class_id:c.classId,level:c.level,event_floor:stage,outcome,heroic:!!c.heroic},c.classId);
+   if(value)c.friendRunGhost=value;
+  }
+
   function normalizeCraftMaterialStacks(character){
    const source=Array.isArray(character.bag)?character.bag:[],normalized=[],materialItems=[];
    character.run=character.run||{};
@@ -100,6 +113,7 @@
   state.characters=state.characters||[];
   state.characters.forEach(character=>{character.gender=character.gender==="female"?"female":"male";const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];normalizeCraftMaterialStacks(character);if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);character.talents=character.talents&&typeof character.talents==="object"&&!Array.isArray(character.talents)?character.talents:{};character.talentPoints=Math.max(0,Number(character.talentPoints)||0,talentPointsForLevel(character.level));recalcParagon(character);});
   
+  for(const c of state.characters){if(Object.prototype.hasOwnProperty.call(c,"friendRunGhost")){const summary=validFriendRunGhost(c.friendRunGhost,c.classId);if(summary)c.friendRunGhost=summary;else delete c.friendRunGhost;}}
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
@@ -1714,6 +1728,8 @@
     const clear=balance.xp_curve.stage_clear_xp;
     const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
     var clearAward=quickExpedition?{amount:0}:awardXp(character,bonus);
+    if(stage===balance.map.total_stages&&enemy.type==="boss")recordFriendRunGhost(character,stage,"victory");
+
     character.progress.highestEver=Math.max(character.progress.highestEver,stage);
     character.stats.highest_stage=Math.max(character.stats.highest_stage||0,stage);
     if(character.difficulty==="hardcore")character.stats.hardcore_clears=(character.stats.hardcore_clears||0)+1;
@@ -1874,6 +1890,8 @@
     if(previousBossStage>0)checkpoint={stage:previousBossStage+1,hp:maxHp(character),silver:character.silver,deck:clone(character.deck||[]),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now(),legacyFallback:true};
    }
    const wasActive=!!character.run.active;
+   if(!autoReplayDeath&&Number(character.run.playerHp)<=0&&Number.isInteger(character.run.stage?.stage))recordFriendRunGhost(character,character.run.stage.stage,"defeat");
+
    const ghost=publishGhost(character,"death");
    character.xp=Math.max(0,character.xp-preview.experienceLoss);recalcLevel(character);
    const lossWeights=balance.difficulty.item_loss_by_rarity||[];
@@ -2870,7 +2888,7 @@
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
-   ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
+   ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
