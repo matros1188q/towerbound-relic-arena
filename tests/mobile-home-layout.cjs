@@ -38,7 +38,8 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       console.log(viewport,JSON.stringify(metrics));
       if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.width+'.png'});
       assert.ok(Math.abs(metrics.nav.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,'Navigation must retain original 3:1 art proportions');
-      assert.ok(Math.abs(metrics.scroll.bottom-metrics.nav.y)<=2,'Map must reach the navigation, with no reserved chat/Lira strip');
+      const overlap=Math.max(35,Math.min(viewport.width*.11,52));
+      assert.ok(Math.abs(metrics.scroll.bottom-metrics.nav.y-overlap)<=2,'Map must extend into transparent dock art without a reserved gap');
       assert.ok(metrics.brand.height>=48 && metrics.brand.height<=76,'Brand should fit in 76 pixels');
       assert.equal(metrics.duplicate.shown,false,'Duplicate character portrait should not be displayed');
       assert.ok(metrics.floor.width<=metrics.scene.width*.30,'Floor plaque should not obscure the art');
@@ -50,7 +51,9 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       const quick=page.locator('.tb-home-quick-actions');
       await quick.scrollIntoViewIfNeeded();
       const bounds=await quick.boundingBox();
-      assert.ok(bounds.y+bounds.height<=metrics.nav.y+1,'Quick links are reachable by scrolling above the dock');
+      assert.ok(bounds.y+bounds.height<=metrics.scroll.bottom+1,'Quick links stay reachable above the visible dock art');
+      const transparentHit=await page.evaluate(()=>{const n=document.querySelector('#tbGlobalBottomNav').getBoundingClientRect();return !!document.elementFromPoint(n.x+n.width/2,n.y+5)?.closest('#tbGlobalBottomNav')});
+      assert.equal(transparentHit,false,'Transparent portion of the dock must not steal taps from the map');
       assert.ok(metrics.start.height>=44,'Primary action retains a large touch target');
       await page.close();
     }

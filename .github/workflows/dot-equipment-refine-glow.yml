@@ -1,0 +1,22 @@
+name: Equipment refine neon visual test
+on:
+  push:
+    branches: [dot/equipment-refine-glow]
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/equipment-refine-glow.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_LAYOUT_CAPTURE=equipment-glow node tests/equipment-refine-glow-layout.cjs
+      - run: TB_LAYOUT_CAPTURE=home-overlap node tests/mobile-home-layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equipment-glow
+          path: |
+            equipment-glow.png
+            home-overlap-*.png
