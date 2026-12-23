@@ -99,3 +99,21 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 @media (max-height:800px){
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy[data-boss-archetype="bone-colossus"]>.new-enemy-img{max-height:calc(100% - 188px)!important;}
 }
+
+/* Rare arena crystal is a small physical target, not a row or a card.
+   Anchor inside the empty upper-center arena; the surrounding area is not interactive. */
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle:has(>.tb-arena-object){position:relative!important}
+#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.tb-arena-object{
+ position:absolute!important;z-index:16!important;top:8px!important;left:40%!important;
+ transform:translateX(-50%);display:flex!important;align-items:center!important;justify-content:center!important;gap:4px;
+ box-sizing:border-box!important;width:86px!important;min-width:44px!important;height:48px!important;min-height:44px!important;
+ max-width:calc(100% - 16px);padding:3px 4px!important;border:1px solid #6f9fa9!important;border-radius:8px!important;
+ background:linear-gradient(145deg,#19343eec,#101a25f5)!important;color:#dbf8ff!important;
+ box-shadow:0 2px 6px #000b,0 0 11px #8cf5ff35!important;text-align:left!important;touch-action:manipulation;
+}
+#tbRpg .tb-v2[data-screen="battle"] .tb-arena-object>.tb-crystal-glyph{display:grid;place-items:center;flex:0 0 20px;width:20px;height:30px;font-size:26px;line-height:1;color:#a8f4ff;text-shadow:0 0 8px #61d0f9}
+#tbRpg .tb-v2[data-screen="battle"] .tb-arena-object>.tb-crystal-copy{min-width:0;font:700 10px/1.12 system-ui,sans-serif}
+#tbRpg .tb-v2[data-screen="battle"] .tb-crystal-copy>small{display:block;font:600 9px/1.12 system-ui,sans-serif;color:#d1e8f4;margin-top:3px}
+#tbRpg .tb-v2[data-screen="battle"] .tb-arena-object:disabled{opacity:.64;cursor:default}
+#tbRpg .tb-v2[data-screen="battle"] .tb-arena-object.is-used{pointer-events:none;filter:saturate(.25);box-shadow:none!important}
+#tbRpg .tb-v2[data-screen="battle"] .tb-arena-object:focus-visible{outline:2px solid #e0faff;outline-offset:2px}
