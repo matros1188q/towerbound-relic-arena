@@ -1,0 +1,55 @@
+/* Roadmap 8: compact, interactive combat-status chips. No changes to the arena's grid, cards, dock or controls. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item .new-enemy-statuses{
+ display:flex!important;flex-wrap:wrap!important;gap:2px!important;justify-content:center!important;align-content:center!important;
+ min-height:0!important;max-height:62px!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item .new-enemy-statuses:empty{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-hero-combat-statuses{
+ position:absolute!important;z-index:8!important;left:8px!important;right:9px!important;bottom:32px!important;
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:3px!important;
+ pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] button.tb-combat-status,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item button.tb-combat-status{
+ position:relative!important;z-index:5!important;display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+ min-width:26px!important;max-width:none!important;width:auto!important;height:24px!important;min-height:24px!important;max-height:24px!important;margin:0!important;padding:1px 3px!important;
+ border:1px solid #9a7652!important;border-radius:4px!important;box-shadow:0 1px 3px #000b!important;background:linear-gradient(180deg,#302125ed,#0d0b10f2)!important;color:#f5e6c6!important;
+ font:700 11px/1 Georgia,serif!important;white-space:nowrap!important;overflow:visible!important;
+ touch-action:manipulation!important;pointer-events:auto!important;cursor:pointer!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status .new-enemy-status-icon{
+ width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;object-fit:contain!important;flex:none!important;margin:0!important;pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status .tb-combat-status-count,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-combat-status .tb-combat-status-symbol{
+ display:inline-block!important;color:#f6e2b9!important;font:700 10px/1 Georgia,serif!important;line-height:1!important;letter-spacing:0!important;pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] button.tb-combat-status:focus-visible{
+ outline:2px solid #facc83!important;outline-offset:1px!important;
+}
+html body .tb-status-tooltip-overlay.tb-combat-status-overlay{
+ z-index:2147483642!important;display:grid!important;place-items:center!important;
+ padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;background:#070509d9!important;
+}
+html body .tb-combat-status-overlay .tb-status-tooltip{
+ width:min(100%,400px)!important;max-height:min(80dvh,620px)!important;overflow-y:auto!important;
+ box-sizing:border-box!important;padding:17px!important;color:#ebdfc9!important;background:linear-gradient(155deg,#2c1a21,#0c090f 70%)!important;
+ border:1px solid #a87e49!important;border-radius:8px!important;box-shadow:inset 0 0 0 3px #0e090e,0 12px 40px #000a!important;
+}
+.tb-combat-status-overlay h2{color:#f3d9a1;font:700 23px/1.1 Georgia,serif;margin:0 0 5px}
+.tb-combat-status-overlay .tb-status-owner{color:#bdab90;font:600 13px/1.3 Georgia,serif;margin:0 0 12px}
+.tb-combat-status-overlay dl{margin:0 0 11px;display:grid;gap:6px}
+.tb-combat-status-overlay dl>div{border-bottom:1px solid #8e69424f;padding:0 0 6px}
+.tb-combat-status-overlay dt{font:700 11px/1.2 system-ui,sans-serif;color:#c5a475;text-transform:uppercase;letter-spacing:.045em}
+.tb-combat-status-overlay dd{font:600 14px/1.3 Georgia,serif;color:#f2e6d2;margin:3px 0 0;overflow-wrap:anywhere}
+.tb-combat-status-overlay [data-status-tooltip-content]>p:not(.tb-status-owner){font:400 14px/1.45 system-ui,sans-serif;color:#ded2bf;margin:8px 0 14px}
+.tb-combat-status-overlay [data-status-tooltip-close]{display:block!important;width:100%!important;min-height:42px!important;cursor:pointer!important}
+/* Arena enemy grid has transparent left padding over the hero. Let that
+   empty space pass touches through to the underlying status chips; retain
+   hit-testing on every actual enemy and its own controls. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side{
+ pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side>.new-enemy-item{
+ pointer-events:auto!important;
+}

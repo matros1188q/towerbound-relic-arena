@@ -1,0 +1,64 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=process.env.TOWERBOUND_REPO||process.cwd();
+const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+const combat=JSON.parse(fs.readFileSync(path.join(process.env.TOWERBOUND_CONFIG_ROOT||root,'configs/balance/combat.json'),'utf8'));
+const rules=combat.turn_based.status_damage;
+function section(a,b){const start=src.indexOf(a),end=src.indexOf(b,start+a.length);assert.ok(start>=0&&end>start,'missing production section '+a);return src.slice(start,end)}
+const hero={name:'Герой',classId:'assassin',branch:'poison',run:{playerHp:100},guildBuffs:{}};
+let linger=false;
+const context=vm.createContext({balance:{combat,mobs:{roles:{poison:{name:'Ядовитый враг'}}}},battle:{round:3,enemies:[]},live:()=>hero,treeEffect:(_,k)=>k==='rulePoisonLinger'&&linger?1:0,esc:x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'),window:{},notify(){},showFloatingText(){},logCombatEvent(){},planEnemyIntents(){},shakeBattleArena(){},finishCurrentEnemy(){},engine:{maxHp:()=>100},gameRandom:()=>.99,enemyStrike:()=>0,applyEnemyHit(){},damagePlayerHp(){},showPlayerDamageFlash(){},endFromDamage(){}});
+const helperStart=src.indexOf('const STATUS_ART={');
+assert.ok(helperStart>=0,'status info implementation required');
+const helperEnd=src.indexOf('function enemyIntentText(',helperStart);
+assert.ok(helperEnd>helperStart);
+vm.runInContext(src.slice(helperStart,helperEnd),context,{filename:'status-info-helpers.js'});
+vm.runInContext(section('function decayEnemyDebuffs(enemy)','function clearEnemyQueueWatchdog()'),context,{filename:'real-enemy-turn.js'});
+const info=(side,key,owner)=>context.statusDescription(side,key,owner,hero,rules);
+test('precise enemy ticks and durations match actual enemyTurn, including poison linger and assassin branch',()=>{
+ const e={alive:true,hp:100,maxHp:100,type:'normal',role:'normal',index:0,poison:4,bleed:3,weak:2,vulnerable:2,stunned:true,shield:20};
+ context.battle.enemies=[e];
+ assert.match(info('enemy','poison',e).mechanic,/50%/);assert.match(info('enemy','poison',e).duration,/4 ходов/);
+ assert.match(info('enemy','bleed',e).mechanic,/минуя барьер/);
+ context.enemyTurn(e);
+ assert.equal(e.hp,89);assert.equal(e.shield,20);assert.equal(e.poison,3);assert.equal(e.bleed,2);assert.equal(e.weak,1);assert.equal(e.vulnerable,1);assert.equal(e.stunned,false);
+ linger=true;e.stunned=true;assert.match(info('enemy','poison',e).duration,/Не спадает/);
+ context.enemyTurn(e);assert.equal(e.hp,81);assert.equal(e.poison,3);assert.equal(e.bleed,1);
+ linger=false;
+ assert.equal(info('enemy','stunned',e),null);
+ assert.match(info('enemy','shield',e).duration,/израсходован/);
+ assert.match(info('enemy','burn',{burn:5}).mechanic,/огненный урон с базой 5/);
+ assert.match(info('enemy','vulnerable',{vulnerable:2}).mechanic,/Прямой тик яда\/крови не усиливается/);
+});
+test('hero statuses use configured percent, combined cap, own turn timings and accurate numeric stacks',()=>{
+ const p={poisonStacks:4,playerBleed:3,playerWeakTurns:2};
+ const poison=info('hero','poison',p),bleed=info('hero','bleed',p),weak=info('hero','weak',p);
+ assert.equal(poison.stackLabel,'Стаков: 4 / 4');assert.match(poison.mechanic,/1,5%/);assert.match(poison.mechanic,/7,5%/);
+ assert.equal(bleed.stackLabel,'Стаков: 3 / 3');assert.match(bleed.mechanic,/1%/);
+ assert.match(poison.mechanic,/После всей очереди врагов/);assert.match(weak.duration,/перед ходом героя/);assert.match(weak.mechanic,/−25%/);
+ assert.equal(info('hero','vulnerable',p),null);assert.equal(info('hero','poison',{poisonStacks:0}),null);
+});
+test('provenance records actual positive applications, survives JSON reload, and never invents old sources',()=>{
+ const enemy={poison:2};assert.match(info('enemy','poison',enemy).source,/Неизвестен/);
+ assert.equal(context.trackStatusValue(enemy,'poison',5,'Карта «Ядовитый клинок»'),5);
+ const first=info('enemy','poison',enemy);
+ assert.equal(first.amount,3);assert.equal(first.round,3);assert.match(first.source,/Ядовитый клинок/);
+ context.trackStatusValue(enemy,'poison',5,'Not applied');assert.equal(info('enemy','poison',enemy).source,first.source);
+ const restored=JSON.parse(JSON.stringify(enemy));assert.equal(info('enemy','poison',restored).source,first.source);
+ context.trackStatusValue(restored,'poison',0,'Decay');assert.equal(info('enemy','poison',restored),null);assert.equal(restored.statusSources.poison,undefined);
+ const p={poisonStacks:1};context.trackStatusValue(p,'poisonStacks',2,'Ядовитый враг');assert.equal(info('hero','poison',p).source,'Ядовитый враг');
+ assert.match(src,/PERSISTED_BATTLE_FIELDS=\[[^\n]*"statusSources"/);
+ assert.match(src,/enemies:JSON\.parse\(JSON\.stringify\(battle\.enemies/);
+ assert.match(src,/\.\.\.combat\s*\n\s*\}/);
+});
+test('status button uses own DOM target and click branch before enemy selection',()=>{
+ const owner={poison:2};const html=context.combatStatusMarkup('enemy','poison',owner,7);
+ assert.match(html,/data-combat-status="poison" data-status-side="enemy" data-status-index="7"/);assert.match(html,/tb-combat-status-count">2/);
+ assert.match(context.combatStatusMarkup('hero','weak',{playerWeakTurns:1}),/data-status-side="hero"/);
+ const click=section('async function handleModernClick(event)','const t=event.target?.closest?.');
+ assert.match(click,/statusButton.*\[data-combat-status\]/);assert.match(click,/event\.stopPropagation\(\);showStatusTooltip/);assert.match(click,/return;\}/);
+ assert.match(src,/recordStatusChange\(enemy,key,previousStatus,cardStatusSource\(card\)\)/);
+ assert.match(src,/recordStatusChange\(battle,"poisonStacks",previousPoison/);
+ assert.match(src,/refreshStatusTooltip\(\);requestAnimationFrame\(flushCombatAnimations\)/);
+ assert.match(src,/oldStatuses\.replaceWith\(statuses\)/, "preserved animated hero must refresh live status chips");
+});
