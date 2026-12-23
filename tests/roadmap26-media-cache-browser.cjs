@@ -8,10 +8,17 @@ const hash=b=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(b)+'\0'
 async function test(browserType){
  let version=99901,bodies={'/assets/a.svg':A,'/assets/b.svg':B,'/assets/c.svg':C,'/assets/bad.svg':'wrong'},
  hashes={'assets/a.svg':hash(A),'assets/b.svg':hash(B),'assets/c.svg':hash(C),'assets/bad.svg':hash(A),'assets/missing.svg':hash(A)};
- const hits=[];
+ const hits=[],transportFailures=[];
+ let assetTransportDown=false;
  const server=http.createServer((req,res)=>{
   const p=new URL(req.url,'http://127.0.0.1').pathname;
-  hits.push(req.url);let body,status=200,type='text/plain';
+  hits.push(req.url);
+  // A real transport outage, not an HTTP 404/503 and not merely page-side
+  // offline emulation: Chromium's worker-origin fetch can bypass the latter.
+  if(assetTransportDown&&p.startsWith('/assets/')){
+   transportFailures.push(req.url);req.socket.destroy();return;
+  }
+  let body,status=200,type='text/plain';
   if(p==='/'||p==='/index.html'){type='text/html';body='<!doctype html><meta charset="utf-8"><title>SW fixture</title><body>Fixture</body>';}
   else if(p==='/service-worker.js'){type='application/javascript';body=original.replace(/const CACHE = 'towerbound-v\d+';/,"const CACHE = 'towerbound-v"+version+"';").replace(/const SHELL = \[[\s\S]*?\];/,"const SHELL = ['./','./index.html'];").replace('MAX_MEDIA_ENTRIES = 300','MAX_MEDIA_ENTRIES = 2').replace('64 * 1024 * 1024','4096');}
   else if(p==='/media-hashes.js'){type='application/javascript';body='self.TB_MEDIA_HASHES = '+JSON.stringify(hashes)+';';}
@@ -86,9 +93,33 @@ async function test(browserType){
   assert.deepEqual(await read('assets/bad.svg'),[200,'wrong']);assert.deepEqual(await read('assets/bad.svg'),[200,'wrong']);assert.equal(loaded('/assets/bad.svg'),2,'mismatched hash never persisted');
   assert.deepEqual(await read('assets/missing.svg'),[404,'missing']);assert.deepEqual(await read('assets/missing.svg'),[404,'missing']);assert.equal(loaded('/assets/missing.svg'),2);
   await read('assets/c.svg');await waitPath('/assets/c.svg');
+  const absentFromCaches=()=>page.evaluate(async()=>{
+   for(const name of await caches.keys()){
+    const cache=await caches.open(name);
+    if((await cache.keys()).some(r=>{
+     const u=new URL(r.url);
+     return u.pathname==='/assets/missing.svg'||u.searchParams.get('source')==='/assets/missing.svg';
+    }))return false;
+   }
+   return true;
+  });
+  assert(await absentFromCaches(),'404 asset not persisted in ANY cache');
+  const cachedRequestCount=loaded('/assets/c.svg');
+  // Simulate the origin disappearing for *all* image requests, including
+  // service-worker network requests. Keep the existing worker/controller and
+  // CacheStorage alive. A cache miss must encounter a socket-level failure.
+  assetTransportDown=true;
+  assert.deepEqual(await read('assets/c.svg'),[200,C]);
+  assert.equal(loaded('/assets/c.svg'),cachedRequestCount,'cached image served entirely offline by the existing worker');
+  assert.equal(await page.evaluate(async()=>{try{await fetch('assets/missing.svg');return false}catch(_){return true}}),true,'uncached image rejects during transport outage');
+  assert(transportFailures.includes('/assets/missing.svg'),'service worker cache miss reached the actual failed transport');
+  assert(!transportFailures.includes('/assets/c.svg'),'cached image never touched failed transport');
+  assert(await absentFromCaches(),'offline miss not persisted in ANY cache');
+  // Also retain platform offline emulation, after proving the gate was
+  // actually reached. The gate remains active for worker-origin fetches.
   await context.setOffline(true);
   assert.deepEqual(await read('assets/c.svg'),[200,C]);
-  assert.equal(await page.evaluate(async()=>{try{await fetch('assets/missing.svg');return false}catch(_){return true}}),true);
+  assert.equal(await page.evaluate(async()=>{try{await fetch('assets/missing.svg');return false}catch(_){return true}}),true,'uncached image rejects while context is offline');
   await context.close();console.log(browserType.name()+': native #26 worker/media tests passed');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 }

@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node scripts/build-media-manifest.cjs --check
+          node tests/roadmap26-pages-manifest.test.cjs
           node tests/roadmap26-media-cache.test.cjs
           node tests/progression-interface.test.cjs
           node tests/roadmap23-all-rigs.test.cjs
