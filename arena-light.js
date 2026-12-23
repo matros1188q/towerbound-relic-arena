@@ -1,0 +1,214 @@
+// TowerBound: short-lived light, weapon trails and falling ash in viewport coordinates.
+(function(w){
+ 'use strict';
+ const d=w.document, tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
+ const colors={assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
+ const reduce=w.matchMedia('(prefers-reduced-motion: reduce)');
+ const art=el=>el?.matches('img')?el:el?.querySelector('.new-enemy-img,.new-hero-stage-img');
+ const hero=()=>d.querySelector('#tbRpg .new-hero-stage-img');
+ const jobs=[];
+ let canvas,ctx,raf,origin,scene,mist;
+ function reset(){
+  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;
+ }
+ function point(el){
+  const r=art(el)?.getBoundingClientRect();
+  if(!r?.width||!r.height)return null;
+  return {x:r.left+r.width*.5,y:r.top+r.height*.54,w:r.width,h:r.height};
+ }
+ function frame(now){
+  raf=0;
+  if(!d.body.classList.contains('tb-battle-lock')||reduce.matches||d.hidden){reset();return;}
+  ctx.clearRect(0,0,origin.width,origin.height);
+  for(let i=0;i<jobs.length;){
+   const j=jobs[i],t=clamp((now-j.start)/j.duration);
+   if(t>=1){jobs.splice(i,1);continue;}
+   ctx.save();
+   try{j.paint(t)}catch(e){jobs.splice(i,1);ctx.restore();continue}
+   ctx.restore();i++;
+  }
+  if(jobs.length)raf=requestAnimationFrame(frame);else reset();
+ }
+ function run(duration,paint){
+  if(reduce.matches||d.hidden)return;
+  if(!canvas){
+   const field=d.querySelector('#tbRpg .new-battle-middle');
+   if(!field)return;
+   const box=field.getBoundingClientRect(),scale=Math.min(2,w.devicePixelRatio||1);
+   origin={x:box.left,y:box.top,width:box.width,height:box.height};
+   canvas=d.createElement('canvas');canvas.id='tbStrikeLight';canvas.setAttribute('aria-hidden','true');
+   canvas.width=Math.ceil(box.width*scale);canvas.height=Math.ceil(box.height*scale);
+   canvas.style.cssText='position:fixed;pointer-events:none;z-index:1000010;left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px';
+   ctx=canvas.getContext('2d');ctx.scale(scale,scale);d.body.appendChild(canvas);
+  }
+  if(jobs.length>=18)jobs.shift();
+  jobs.push({start:performance.now(),duration,paint(t){ctx.translate(-origin.x,-origin.y);paint(t)}});
+  if(!raf)raf=requestAnimationFrame(frame);
+ }
+ function glow(x,y,r,color,strength){
+  if(r<1)return;
+  ctx.save();ctx.globalAlpha*=clamp(strength);
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff9db');g.addColorStop(.18,color);g.addColorStop(1,color+'00');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
+ }
+ function stroke(color,width,alpha=1){
+  ctx.save();ctx.globalAlpha*=clamp(alpha);ctx.lineJoin='round';ctx.lineCap='round';
+  for(const [factor,a,ink] of [[4,.15,color],[1.7,.64,color],[.58,1,'#fffbea']]){
+   ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle=ink;ctx.lineWidth=width*factor;ctx.stroke();ctx.restore();
+  }
+  ctx.restore();
+ }
+ function seal(x,y,r,t,color){
+  ctx.save();ctx.translate(x,y);ctx.rotate(t);
+  ctx.beginPath();
+  for(const radius of [r,r*.75]){ctx.moveTo(radius,0);ctx.arc(0,0,radius,0,tau)}
+  for(let i=0;i<12;i++){
+   ctx.rotate(tau/12);ctx.moveTo(r*.84,0);ctx.lineTo(r*(i%3?1:1.28),0);
+   if(i%3===0){ctx.lineTo(r*.87,r*.13);ctx.lineTo(r*.72,0);ctx.lineTo(r*.87,-r*.13);ctx.lineTo(r*1.28,0)}
+  }
+  stroke(color,1.3);ctx.restore();
+ }
+ function cast(actor,id,fx,fast,support){
+  const a=point(hero()),b=support?a:point(actor);if(!a||!b||reduce.matches)return;
+  const c=support?'#7ddbff':colors[fx]||colors[id]||'#f9ce83';
+  const ms=fast?100:220,tail=fast?200:370;
+  const x=a.x+a.w*.18,y=a.y,dx=b.x-x,dy=b.y-y;
+  run(ms+tail,t=>{
+   const time=t*(ms+tail),u=clamp(time/ms),v=clamp((time-ms)/tail),fade=1-v;
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade;
+   glow(x,y,12+u*18,c,.75*(1-u));
+   if(support){seal(b.x,b.y,18+u*22+v*9,v*.6,c);glow(b.x,b.y,57,c,.22);return}
+   if(id==='bishop'){
+    seal(b.x,b.y,12+u*24,-v,c);
+    ctx.beginPath();ctx.moveTo(b.x,b.y-180);ctx.lineTo(b.x,b.y-180*(1-u)+v*40);stroke(c,2+u*3);
+   }else if(id==='destroyer'){
+    const floor=b.y+b.h*.39;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.6,y-100,b.x,floor-155*(1-u));stroke(c,3);
+    if(v>0){ctx.beginPath();ctx.ellipse(b.x,floor,8+v*92,4+v*16,0,0,tau);stroke(c,2)}
+   }else if(id==='duelist'){
+    for(let i=0;i<3;i++){
+     const p=clamp(u*1.5-i*.25),s=clamp(p-.55+v);
+     if(p<=s)continue;
+     ctx.beginPath();ctx.moveTo(x+dx*s,y+dy*s);ctx.lineTo(x+(dx+18)*p,y+dy*p+(i-1)*11);stroke(c,i===1?2.8:1.2);
+    }
+   }else if(id==='elemental'){
+    const p=x+dx*u,q=y+dy*u;seal(p,q,10+u*9+v*21,t*2,c);
+    ctx.beginPath();ctx.moveTo(x,y);
+    for(let i=1;i<=13;i++)ctx.lineTo(x+dx*u*i/13,y+dy*u*i/13+(i===13?0:Math.sin(i*37+Math.floor(time/45))*9));
+    stroke(c,2,1-v*2);
+   }else if(id==='shaman'||id==='dragonkin'){
+    const n=id==='shaman'?2:5;
+    for(let i=0;i<n;i++){
+     const curve=h=>Math.sin(Math.PI*h)*(i-(n-1)/2)*(n===2?76:19)-Math.sin(h*6)*6;
+     const h=clamp(u+v*.45),s=clamp(u-.35+v*.95);
+     ctx.beginPath();
+     for(let j=0;j<=12;j++){const f=s+(h-s)*j/12;ctx.lineTo(x+dx*f,y+dy*f+curve(f))}
+     stroke(c,n===2?2:3,.65);glow(x+dx*h,y+dy*h+curve(h),n===2?13:18,c,.67);
+    }
+   }else{
+    for(const dir of [-1,1]){
+     const p=clamp(u*1.35-(dir>0?.35:0)+v*.42);
+     ctx.beginPath();
+     for(let j=0;j<=20;j++){
+      const f=clamp(p-(1-j/20)*.69*(1-v));
+      ctx.lineTo(x+(dx+20)*f,y+dy*f+dir*(Math.sin(f*Math.PI)*43-14*f));
+     }
+     stroke(c,2.4);
+    }
+   }
+   if(v>0)glow(b.x,b.y,45+v*22,c,fade*.56);
+  });
+ }
+ function burst(actor,amount,type,fatal,fast){
+  if(reduce.matches||!amount)return;
+  const p=point(actor),img=art(actor);if(!p)return;
+  const c=colors[type]||'#ffb85b',box=img.getBoundingClientRect();
+  // Capture before the model removes dead opponents. Split the silhouette into ash.
+  let ash;
+  if(fatal&&img.naturalWidth){
+   ash=d.createElement('canvas');ash.width=144;ash.height=Math.max(1,Math.round(144*box.height/box.width));
+   ash.getContext('2d').drawImage(img,0,0,ash.width,ash.height);
+  }
+  const particles=Array.from({length:fatal?32:10},(_,i)=>{
+   const angle=i*2.39996,s=22+(i*19)%57;
+   return [Math.cos(angle)*s,Math.sin(angle)*s-26];
+  });
+  run((fatal?880:650)*(fast?.72:1),t=>{
+   if(ash&&t<.8){
+    const sw=ash.width/8,sh=ash.height/13;
+    for(let i=0;i<104;i++){
+     const col=i%8,row=i>>3,f=clamp((t-.015*row-.07*Math.sin(i*4))/.55);
+     ctx.globalAlpha=(1-f)*.94;
+     ctx.drawImage(ash,col*sw,row*sh,sw,sh,box.left+col*box.width/8+f*f*(14+Math.sin(i)*28),box.top+row*box.height/13-f*f*(38+28*Math.cos(i*13)),box.width/8*(1-f),box.height/13*(1-f));
+    }
+   }
+   ctx.globalAlpha=1-t;ctx.globalCompositeOperation='lighter';
+   for(const [vx,vy] of particles){
+    const dx=p.x+vx*t,dy=p.y+vy*t+44*t*t;
+    ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+vx*.065,dy+(vy+88*t)*.065);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.stroke();
+   }
+  });
+  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);
+  n.style.left=p.x+'px';n.style.top=(p.y-p.h*.25)+'px';n.style.color=fatal?'#ffbf74':'#fff4cd';
+  d.body.appendChild(n);
+  const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});
+  anim.onfinish=anim.oncancel=()=>n.remove();
+ }
+ function recoil(actor,attack){
+  const img=art(actor);if(!img||reduce.matches||!img.animate)return;
+  const fast=actor.closest('.tb-fast-battle'),dx=attack?-12:6;
+  img.style.transformOrigin='50% 92%';
+  img.animate([{translate:'0px',rotate:'0deg'},{translate:dx+'px',rotate:(attack?-7:6)+'deg',offset:attack?.38:.16},{translate:-dx*.16+'px',rotate:'-1deg',offset:.72},{translate:'0px',rotate:'0deg'}],{duration:(attack?500:325)*(fast?.58:1),easing:'ease-out'});
+ }
+ // One engraved dial per scene. No per-frame SVG mutations.
+ function dial(){
+  const ring=Array.from({length:48},(_,i)=>{
+   const tick=i%4===0?'M0 -71 L-3 -78 0 -89 3 -78Z M0 -91V-98':'M0 -77V-82';
+   return '<path transform="rotate('+i*7.5+')" d="'+tick+'"/>';
+  }).join('');
+  return '<svg viewBox="-101 -101 202 202" fill="none" stroke="#f8d39a" stroke-width=".76">'+
+   '<circle r="84"/><circle r="74"/><circle r="70"/><circle r="47"/>'+ring+
+   '<path d="M0 -70 49 49 -70 0 49 -49 0 70 -49 -49 70 0 -49 49Z"/>'+
+   '<path d="M0 -46 7 -8 46 0 7 8 0 46 -7 8 -46 0 -7 -8Z" fill="#fcda9726"/></svg>';
+ }
+ const engraving=dial();
+ function mount(field,battle){
+  const changed=scene!==battle;
+  if(changed){reset();scene=battle;d.querySelectorAll('.tb-strike-value').forEach(n=>n.remove())}
+  if(!field){mist=null;return}
+  field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
+  if(!reduce.matches&&w.Element.prototype.animate){
+   field.querySelectorAll('.new-enemy-img').forEach((img,i)=>{
+    const role=img.parentElement.dataset.enemyRole;
+    const breath=role==='tank' ? 1.014 : 1.029;
+    img.animate([{scale:'1 1'},{scale:(2-breath*.99)+' '+breath},{scale:'1 1'}],
+      {id:"tbBreath",duration:3200+i*370,iterations:Infinity,easing:'ease-in-out',delay:-(performance.now()+i*780)});
+   });
+  }
+  if(!changed&&mist){field.prepend(mist);return}
+  const motes=d.createElement('div');motes.className='tb-vault-light';motes.setAttribute('aria-hidden','true');
+  motes.innerHTML=engraving;
+  for(let i=0;i<17;i++){
+   const ember=d.createElement('i');
+   ember.style.cssText='left:'+(i*47%98)+'%;bottom:'+(i*23%64)+'%;animation-delay:-'+(i*.83)+'s;animation-duration:'+(5+i%5)+'s';
+   motes.appendChild(ember);
+  }
+  mist=motes;field.prepend(motes);
+ }
+ reduce.addEventListener?.('change',()=>{
+  const img=hero();
+  if(reduce.matches){
+   reset();
+   if(img){
+    img.__tbRig?.restore();img.__tbAssassinRig?.restore();
+    img.__tbRig=null;img.__tbAssassinRig=null;
+   }
+   d.querySelectorAll('#tbRpg .new-enemy-img').forEach(n=>n.getAnimations().filter(a=>a.id==='tbBreath').forEach(a=>a.cancel()));
+  }else{
+   w.TowerBoundAssassinRig?.scan();w.TowerBoundClassRigs?.scan();
+  }
+ });
+ w.addEventListener('resize',reset);
+ d.addEventListener('visibilitychange',()=>{if(d.hidden)reset()});
+ w.TowerboundArena={mount,cast,burst,recoil};
+})(window);

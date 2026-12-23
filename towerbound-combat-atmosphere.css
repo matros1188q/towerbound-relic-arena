@@ -80,3 +80,80 @@
   #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item{transition:none!important}
   #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item:hover{transform:none!important}
 }
+
+/* The vault occupies just the combat row. All its light sits behind the fighters. */
+#tbRpg .new-battle-middle>.tb-vault-light{
+  display:block;position:relative;grid-area:arena;align-self:stretch;min-height:0;
+  overflow:hidden;pointer-events:none;z-index:0;isolation:isolate;
+  background:
+    linear-gradient(114deg,transparent 11%,#a7dafa12 24%,transparent 26%,#b1daff09 30%,transparent 38%),
+    radial-gradient(ellipse at 38% -9%,#b5e3ff55,transparent 61%),
+    radial-gradient(ellipse at 3% 82%,#dd4d2638,transparent 46%),
+    radial-gradient(ellipse at 98% 75%,#ec713d38,transparent 45%),
+    linear-gradient(to top,#06080def,transparent 47%);
+}
+#tbRpg .tb-vault-light:before{
+  content:"";position:absolute;inset:-1% 13% auto 13%;height:100%;
+  background:radial-gradient(ellipse at 50% 40%,#58a6d61c,transparent 60%);opacity:.7;
+}
+#tbRpg .tb-vault-light:after{
+  content:"";position:absolute;inset:30% -22% 0;
+  background:radial-gradient(ellipse at 31% 73%,#d1e4ff27,transparent 35%),radial-gradient(ellipse at 67% 67%,#9aced024,transparent 42%);
+  animation:tbMistFlow 14s ease-in-out infinite alternate;
+}
+#tbRpg .tb-vault-light i{
+  position:absolute;border-radius:100%;height:2px;width:2px;background:#ffe5a0;
+  box-shadow:0 0 4px 1px #ff8a30,0 0 12px 3px #ff620880;
+  animation:tbRisingAsh 7s linear infinite;
+}
+#tbRpg .tb-vault-light i:nth-child(3n){background:#dcffff;box-shadow:0 0 6px #9dcaff}
+@keyframes tbRisingAsh{
+  0%{opacity:0;transform:translate(0,40px)}
+  24%{opacity:.9;transform:translate(9px,0)}
+  62%{opacity:.46;transform:translate(-5px,-50px)}
+  100%{opacity:0;transform:translate(12px,-135px)}
+}
+@keyframes tbMistFlow{from{transform:translateX(-11%);opacity:.48}to{transform:translateX(10%);opacity:1}}
+@keyframes tbSunTurn{to{transform:rotate(360deg)}}
+@keyframes tbHaloPulse{from{opacity:.48;transform:scale(.94)}to{opacity:.95;transform:scale(1.02)}}
+#tbRpg .tb-vault-light svg{position:absolute;width:min(51%,240px);height:auto;left:50%;top:38%;translate:-50% -50%;opacity:.37;animation:tbSunTurn 125s linear infinite}
+#tbRpg .new-hero-stage .new-hero-stage-aura:after{
+  content:"";display:block;position:absolute;left:6%;right:14%;height:31%;bottom:1%;
+  border-radius:50%;border:1px solid var(--aura);outline:1px solid #edc58b77;outline-offset:3px;
+  background:radial-gradient(ellipse,transparent 36%,var(--aura) 63%,transparent 72%);
+  box-shadow:0 0 20px var(--aura);animation:tbHaloPulse 2.8s ease-in-out infinite alternate;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-hero-stage .new-hero-stage-img{
+  filter:drop-shadow(0 6px 6px #000b) drop-shadow(-2px 0 3px color-mix(in srgb,var(--aura) 47%,transparent))!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side>.new-enemy-item.selected:before{
+  content:"";display:block!important;position:absolute;z-index:-1;inset:auto 0 53px;height:13px;
+  pointer-events:none;border-radius:50%;border:1px solid #ffbd5b;box-shadow:0 0 13px #fa823c88,inset 0 0 7px #ff9943;
+  background:#bb511043;animation:tbHaloPulse 2s ease-in-out alternate infinite;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle .new-enemy-item>.new-enemy-name.new-enemy-name{
+  min-height:26px!important;display:flex!important;flex-direction:column;justify-content:end;align-items:center;
+  text-wrap:balance;font-size:clamp(9px,2.52vw,13px)!important;
+  line-height:1.04!important;letter-spacing:-.02em!important;word-break:normal!important;text-transform:none!important;
+  text-shadow:0 1px 3px #000,0 0 5px #000!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-middle .new-enemy-item>.new-enemy-name span{font-size:10px!important;line-height:11px!important}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side .new-enemy-item .new-enemy-img{
+  transform-origin:50% 95%;max-height:calc(100% - 65px)!important;
+  filter:drop-shadow(0 6px 5px #000c) drop-shadow(1px -1px 2px #a5cbfb45)!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-enemies-side .new-enemy-item.selected .new-enemy-img{
+  filter:drop-shadow(0 5px 5px #000d) drop-shadow(1px 0 4px #ffae569e)!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected .new-enemy-hp-bar{
+  border-color:#ffce85!important;box-shadow:0 0 6px #f99644aa!important;
+}
+.tb-strike-value{
+  position:fixed;pointer-events:none;z-index:2147483010;white-space:nowrap;line-height:1;
+  font:900 23px Georgia,serif;text-shadow:0 2px 2px #130a03,0 0 3px #000,0 0 10px #dc5019;
+}
+@media(prefers-reduced-motion:reduce){
+  #tbRpg .tb-vault-light i{display:none}
+  #tbRpg .tb-vault-light svg,#tbRpg .tb-vault-light:after,#tbRpg .new-hero-stage .new-hero-stage-aura:after,
+  #tbRpg .new-battle-middle .new-enemies-side .new-enemy-item.selected:before{animation:none!important}
+}

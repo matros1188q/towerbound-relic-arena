@@ -35,8 +35,8 @@ for(const status of statuses){
 }
 for(const role of enemyRoles)assert.ok(animation.includes('tb-enemy-attack-'+role),'enemy attack choreography exists: '+role);
 for(const fn of ['function enemyAttack(','function heroHit(','function death(','function heroVictory(','function victory(','function impact(','function splash('])assert.ok(animation.includes(fn),'combat animation API exists: '+fn);
-assert.ok(ui.includes('A.hitFx(el.getBoundingClientRect()'),'card/enemy hit resolves visual impact');
-assert.ok(ui.includes('if(target!=="player"&&defeated)A.deathBurst?.(el.getBoundingClientRect())'),'lethal enemy hit triggers defeat burst');
+assert.ok(ui.includes('A.hitFx(focus.getBoundingClientRect()'),'card/enemy hit resolves visual impact');
+assert.ok(ui.includes('if(target!=="player"&&defeated)A.deathBurst?.(focus.getBoundingClientRect())'),'lethal enemy hit triggers defeat burst');
 assert.ok(ui.includes('kind:defeated?"death":crit?"crit":"flinch"'),'lethal actor pose is queued for the post-render DOM node');
 assert.ok(ui.includes('else if(item.kind==="death")A.death?.(el)'),'deferred death pose is played after render');
 assert.ok(ui.includes('else A.flinch(el)'),'non-lethal actor hit triggers recoil');

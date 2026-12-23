@@ -1,14 +1,15 @@
 'use strict';
 
-const CACHE = 'towerbound-v1554';
+const CACHE = 'towerbound-v1555';
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
+  './arena-light.js?v=1',
   './tactical-council.css?v=1',
   './towerbound-motion.js?v=2',
   './towerbound-visual-polish.css?v=2',
   './towerbound-visual-polish.js?v=1',
   './towerbound-visual-evolution.css?v=5',
-  './towerbound-combat-atmosphere.css?v=1',
+  './towerbound-combat-atmosphere.css?v=2',
   './towerbound-visual-evolution.js?v=3',
   './towerbound-design-system.css?v=1',
   './towerbound-motion.css?v=13',
@@ -405,14 +406,14 @@ const SHELL = [
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
-  './rpg-rework-ui.js?v=1461',
+  './rpg-rework-ui.js?v=1462',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=8',
   './combat-visuals.js?v=10',
-  './combat-animations.js?v=17-elemental-class-victory',
-  './assassin-2d-rig.js?v=5',
-  './class-2d-rigs.js?v=13-class-victory',
+  './combat-animations.js?v=18',
+  './assassin-2d-rig.js?v=6',
+  './class-2d-rigs.js?v=14',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=42',
   './social-endgame.js?v=25',

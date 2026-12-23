@@ -235,6 +235,7 @@
  function blockFx(rect,fast){if(reduced()||!rect)return;const p=center(rect);spawn("fx-ring",p.x,p.y,50,50,[{transform:"scale(.5)",opacity:1},{transform:"scale(2)",opacity:0}],Math.round(420*speed(fast)),{color:"#4a8fe0",borderColor:"#9dd8ff"});}
  function healFx(rect,fast){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:PALETTE.heal,gravity:-34},8,34,Math.round(700*speed(fast)),8);}
  // CSS-class animation on a live element (re-triggerable).
+ const animationTimers=new WeakMap();
  function classPlay(el,cls,ms){
   if(!el)return;
   // Make sure the animation stylesheet exists before applying the class. The old
@@ -243,7 +244,10 @@
   ensure();
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
   try{el.dispatchEvent(new CustomEvent("tb:combat-animation",{detail:{className:cls,duration:ms||400}}));}catch(_){}
-  setTimeout(()=>el&&el.classList.remove(cls),ms||400);
+  const timers=animationTimers.get(el)||new Map();
+  animationTimers.set(el,timers);
+  clearTimeout(timers.get(cls));
+  timers.set(cls,setTimeout(()=>{el.classList.remove(cls);timers.delete(cls)},ms||400));
  }
  const lunge=(el,dir)=>classPlay(el,dir==="left"?"tb-lunge-l":dir==="down"?"tb-lunge-d":"tb-lunge-r",360);
  const flinch=el=>classPlay(el,"tb-flinch",320);

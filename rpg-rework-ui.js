@@ -445,6 +445,7 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
  let engine=null,balance=null,skills=[],screen="characters",activityScreen=null,activeNavSection="map",profileTab="stats",statsOverlayOpen=false,shopTab="silver",lastRenderedScreen=null,lastRenderedProfileTab=null;
  let expeditionBattleStarting=false;
  // This is the sole active screen renderer. Retired legacy RPG overlays are never invoked.
+ let renderedEncounter=null;
  function renderView(){
   if(!engine)return;
   const statsOpen=false; /* character tabs share one screen with the bottom navigation visible */
@@ -457,7 +458,19 @@ let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=nul
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   const markup=screen==="characters"?characterList():screen==="map"?mapScreen():screen==="profile"?profileScreen():isBattle?battleScreen():screen==="death"?deathScreen():characterList();
   const finalMarkup=activityScreen?activityScreenMarkup():markup;
+  // Keep the mounted mesh and its animation clock during this encounter.
+  const oldHero=isBattle&&battle===renderedEncounter?root.querySelector(".new-hero-stage"):null;
+  renderedEncounter=isBattle?battle:null;
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+finalMarkup+'</div>';
+  if(oldHero){
+   const fresh=root.querySelector(".new-hero-stage");
+   if(fresh&&oldHero.dataset.heroClass===fresh.dataset.heroClass&&oldHero.querySelector("img")?.src===fresh.querySelector("img")?.src){
+    const bars=fresh.querySelector(".tb-arena-hero-bars");
+    if(bars)oldHero.querySelector(".tb-arena-hero-bars")?.replaceWith(bars);
+    fresh.replaceWith(oldHero);
+   }
+  }
+  try{window.TowerboundArena?.mount(root.querySelector(".new-battle-middle"),renderedEncounter)}catch(error){console.warn("Skipped arena backdrop",error)}
   requestAnimationFrame(enforceReadableText);
   if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
   if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";root.querySelector(".tb-v2")?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
@@ -554,7 +567,9 @@ function enforceReadableText(){
   if(dealt>0)engine.applyVampirism(c.id,dealt);
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
   if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));c.run.playerHp=Math.max(0,Number(c.run.playerHp||0)-reflected);showPlayerDamageFlash();if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
-  if(dealt>0){const layer=root.querySelector(".tb-fx-layer");if(layer){const number=document.createElement("span"),card=root.querySelector('.tb-target-card[data-target="'+target.index+'"]');number.className="tb-floating-damage";number.textContent="-"+dealt;if(card){const box=card.getBoundingClientRect(),base=layer.getBoundingClientRect();number.style.left=(box.left+box.width/2-base.left)+"px";number.style.top=(box.top-base.top)+"px";}layer.appendChild(number);setTimeout(()=>number.remove(),900);}}
+  if(dealt>0)try{
+   window.TowerboundArena?.burst(combatActorElement(target),dealt,damageType,target.hp<=0,battle.fastBattle);
+  }catch(error){console.warn("Skipped damage light",error)}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
   if(dealt>0)queueHitAnimation(target,damageType||"physical",options.fx);
@@ -2801,7 +2816,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   try{const sequence=++playerDamageFlashSequence;root.classList.remove("tb-player-damage-flash");void root.offsetWidth;root.classList.add("tb-player-damage-flash");setTimeout(()=>{if(sequence===playerDamageFlashSequence)root.classList.remove("tb-player-damage-flash");},420);}catch(error){console.warn("[Towerbound] player damage flash skipped",error);}
  }
  function combatActorElement(target){
-  if(target==='player'||target?.type==='player')return root.querySelector('.new-hero-side');
+  if(target==='player'||target?.type==='player')return root.querySelector('.new-hero-stage')||root.querySelector('.new-hero-side');
   const index=Number(target?.index);
   return Number.isFinite(index)?root.querySelector('.new-enemy-item[data-target="'+index+'"]'):root.querySelector('.new-enemy-item.selected');
  }
@@ -2834,10 +2849,12 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   try{const A=window.TowerboundAnim;if(!A||A.reduced())return;const el=combatActorElement(target);if(!el)return;
    const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
-   A.hitFx(el.getBoundingClientRect(),fromEl?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
+   const focus=el.querySelector(fromPlayer?".new-enemy-img":".new-hero-stage-img")||el;
+   A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
    const defeated=target==="player"?Number(live()?.run?.playerHp)<=0:Number(target?.hp)<=0;
    if(target==="player"&&!defeated)A.heroHit?.(el);
-   if(target!=="player"&&defeated)A.deathBurst?.(el.getBoundingClientRect());
+   if(target==="player"&&!defeated)return;
+   if(target!=="player"&&defeated)A.deathBurst?.(focus.getBoundingClientRect());
    // Apply the actor pose after the next DOM render. Applying death to the old
    // node here loses the animation because render() replaces enemy/hero elements.
    pendingAnims.push({target:target==="player"?"player":Number(target.index),kind:defeated?"death":crit?"crit":"flinch"});
@@ -2850,6 +2867,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    if(A&&battle&&screen==="battle"&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(boss.name||"БОСС");}}
    if(!A||!pendingAnims.length)return;const list=pendingAnims.splice(0);
    for(const item of list){const el=combatActorElement(item.target==="player"?"player":{index:item.target});if(!el)continue;
+    if(item.target!=="player"&&item.kind!=="death")window.TowerboundArena?.recoil(el,item.kind==="enemy-attack");
     if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type);else if(item.kind==="class-attack")A.classAttack?.(el,item.classId);else if(item.kind==="lunge")A.lunge(el,item.dir);else if(item.kind==="death")A.death?.(el);else if(item.kind==="crit")A.critPunch(el);else A.flinch(el);}
   }catch(error){pendingAnims.length=0;}
  }
@@ -3218,7 +3236,14 @@ function enemyTurn(enemy){
   const scheduledBattle=battle,cardNode=root.querySelector('[data-card-play="'+Number(cardIndex)+'"]');if(!live()?.hand?.[Number(cardIndex)])return;
   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}
   scheduledBattle.isCardAnimating=true;if(cardNode)cardNode.classList.add("tb-card-flyout");
-  try{const hc=live()?.hand?.[Number(cardIndex)],kind=hc?.effects?.damageType||hc?.damageType||hc?.element||"physical",dest=combatActorElement(scheduledBattle.enemy)||combatActorElement("player");window.TowerboundAnim?.projectile(cardNode?.getBoundingClientRect(),dest?.getBoundingClientRect(),kind,scheduledBattle.fastBattle);queueLunge("player","right");}catch(_){}
+  try{
+   const c=live(),hc=c.hand[Number(cardIndex)],effects=cardEffects(hc);
+   const support=!isAttackCard(hc,effects)&&!effects.poison&&!effects.bleed&&!effects.burn;
+   const dest=combatActorElement(scheduledBattle.enemy);
+   const kind=effects.damageType||hc.damageType||hc.element||"physical";
+   if(!support){queueLunge("player","right");flushCombatAnimations();}
+   window.TowerboundArena?.cast(dest,c.classId,kind,scheduledBattle.fastBattle,support);
+  }catch(error){console.warn("Skipped cast animation",error)}
   const delay=scheduledBattle.fastBattle?100:220;
   clearTimeout(pendingCardTimer);
   pendingCardTimer=setTimeout(()=>{

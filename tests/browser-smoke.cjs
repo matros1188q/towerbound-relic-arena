@@ -686,6 +686,52 @@ async function councilJourney(type,name,url){
    await council.locator('[data-close]').tap();
    await council.waitFor({state:'detached'});
   }
+  if(process.env.TB_ARENA_MOTION==='1'){
+   const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await page.setViewportSize({width:440,height:956});
+   for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
+    await page.reload({waitUntil:'load'});
+    await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&document.querySelector('#tbRpg .tb-v2'));
+    await page.evaluate(id=>{
+     const qa=window.TowerboundBalanceQA;
+     qa.createCharacter('Артур',id);
+     window.TowerboundRework.state.characters[0].run.active=true;
+     qa.startStage(1);
+    },id);
+    await page.waitForFunction(()=>{
+     const img=document.querySelector('.new-hero-stage-img');
+     return (img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth&&
+       [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
+    },null,{timeout:12000});
+    const result=await page.evaluate(()=>{
+     const img=document.querySelector('.new-hero-stage-img');
+     window.oldRig=img.__tbRig||img.__tbAssassinRig;
+     const el=document.querySelector('.new-enemy-item.selected');
+     const c=document.querySelector('.new-hero-stage canvas');
+     const visible=c.getBoundingClientRect().height>20&&getComputedStyle(c).display!=='none';
+     const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0];
+     let index=me.hand.findIndex(card=>(card.effects?.damage||card.effects?.damageAll)&&card.cost<=me.currentEnergy);
+     if(index<0)index=me.hand.findIndex(card=>card.cost<=me.currentEnergy);
+     const btn=document.querySelector('[data-card-play="'+index+'"]');
+     btn?.click();
+     return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el};
+    });
+    assert.ok(result.visible&&result.target&&result.cast,name+' starts '+id+' cast '+JSON.stringify(result));
+    await page.waitForTimeout(115);
+    await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+id+'.png')});
+    await page.waitForTimeout(850);
+    const after=await page.evaluate(()=>{
+     const img=document.querySelector('.new-hero-stage-img');
+     return !document.querySelector('#tbStrikeLight')&&(!img||window.oldRig===(img.__tbRig||img.__tbAssassinRig));
+    });
+    assert.ok(after,name+' reuses rig and releases light layer for '+id);
+    console.log(name+' '+id+' motion passed');
+   }
+   assert.deepEqual(errors,[]);
+  }
   console.log(name+' mobile council passed');
  }finally{await browser.close();}
 }
