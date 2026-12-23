@@ -173,7 +173,14 @@ async function shopForge(api){
 async function battle(api,rarity){
  const {page,hero,tap,dismiss,phase,motion,screenshot,clip,evidence}=api;
  const stage=rarity==='legendary'?151:22;
- await hero({classId:'assassin',branch:'bleed',level:50});await dismiss();phase('real '+rarity+' battle reward');
+ await hero({classId:'assassin',branch:'bleed',level:50});
+ // Fresh actual hero has a class greeting queued by Lira's delayed map scan.
+ // Wait for it on the map rather than letting it cover the first real reward.
+ const greeting=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)');
+ await greeting.waitFor({state:'visible',timeout:12000});
+ await quietLira(page,dismiss);
+ await page.waitForFunction(()=>!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)'));
+ phase('real '+rarity+' battle reward');
  await page.evaluate(({stage,rarity})=>{
   const q=window.TowerboundBalanceQA,E=q.engine(),c=E.state.characters[0];
   c.progress.highestEver=rarity==='legendary'?stage:stage-1;c.progress.currentStage=stage;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;
@@ -189,12 +196,23 @@ async function battle(api,rarity){
   if(rarity==='legendary')window.__rewardEntropy(true);
  },{stage,rarity});
  await page.locator('#cardHand [data-card-play="0"]').waitFor();
+ await quietLira(page,dismiss);
  const before=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{xp:c.xp,ids:[...c.bag,...c.gear.filter(Boolean)].map(x=>x.id)}});
  const name=rarity==='rare'?'76-rare-item':'72-legendary',stop=await clip(name,{tail:rarity==='rare'?2700:1200});
  await tap('#cardHand [data-card-play="0"]');
  await page.locator('.tb-victory-overlay .tb-victory-modal').waitFor({timeout:12000});
+ assert.equal(await page.locator('#tbGlobalBottomNav').isVisible(),false,'underlying navigation must not intercept actual modal receipt');
  await page.evaluate(()=>window.__rewardEntropy(false));
  const row=page.locator('.tb-victory-loot [data-v210-loot-rarity="'+rarity+'"]');await row.first().waitFor();
+ // A modal behind another visible dialog is not evidence. The real greeting
+ // should have been closed before battle; close an ordinary late one only
+ // through its actual available control, and never silently accept obscuring.
+ const lateGreeting=await greeting.isVisible();
+ if(lateGreeting){
+  await quietLira(page,dismiss);
+  assert.ok(!evidence,'late actual Lira popup made the running compositor reward evidence unreadable');
+ }
+ await page.waitForFunction(()=>!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)'));
  const after=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{xp:c.xp,items:[...c.bag,...c.gear.filter(Boolean)].map(x=>({id:x.id,rarity:x.rarity,type:x.type}))}});
  const ru=rarity==='rare'?'Редкая':'Легендарная';assert.ok(after.items.some(x=>x.rarity===ru&&x.type==='equipment'&&!before.ids.includes(x.id)),'actual engine item was awarded');
  const xp=page.locator('[data-v210-xp="true"]>b');assert.equal(Number((await xp.innerText()).replace('+','')),after.xp-before.xp);assert.ok(after.xp>before.xp);
@@ -205,7 +223,15 @@ async function battle(api,rarity){
   const rows=await page.locator('.tb-victory-loot [data-v210-loot-rarity]').evaluateAll(es=>es.map(e=>({rarity:e.dataset.v210LootRarity,name:getComputedStyle(e).animationName,delay:getComputedStyle(e).animationDelay,opacity:getComputedStyle(e).opacity})));
   assert.ok(rows.length>=2,'actual elite reward includes multiple real rows');if(motion!=='reduce'){assert.ok(rows.every(x=>x.name==='tb210-reward-row'),'actual animation ownership '+JSON.stringify(rows));assert.ok(new Set(rows.map(x=>x.delay)).size>1,'actual distinct stagger '+JSON.stringify(rows));}else assert.ok(rows.every(x=>x.name==='none'&&Number(x.opacity)===1),'all settled reduced-motion rows visible '+JSON.stringify(rows));
  }
+ if(evidence){
+  // Native hit test on both displayed receipts, not merely DOM presence.
+  await page.waitForFunction(rarity=>['[data-v210-xp="true"]>b','.tb-victory-loot [data-v210-loot-rarity="'+rarity+'"]'].every(s=>{
+   const el=document.querySelector(s);if(!el)return false;const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+   return r.width>0&&r.height>0&&r.y>=0&&r.bottom<=innerHeight&&h?.closest('.tb-victory-modal')===el.closest('.tb-victory-modal')&&Number(getComputedStyle(el).opacity)>.3;
+  }),rarity,{timeout:4000});
+ }
  await screenshot(name,{selector:'.tb-victory-modal'});await stop();
+ assert.equal(await greeting.isVisible(),false,'victory recording contains no remaining actual Lira overlay');
  if(evidence&&rarity==='legendary'){aliasClip('72-legendary','79-reward-sequence');aliasClip('72-legendary','80-xp');}
  // Reward was committed. A level-up overlay may arrive on top of the
  // victory panel, so dismiss only genuine ordinary UI with native touch,

@@ -128,3 +128,11 @@ html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="
  html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity="legendary"]>.tb210-loot-art::after{opacity:0!important;}
  .tb210-rewards-fx{display:none!important;}
 }
+
+/* Victory is already a modal dialog. On 440x770 the floating community
+   button otherwise overlaps its genuine Continue action (hit-tested).
+   Hide only the underlying dock for this existing modal's lifetime, as
+   already done for card inspection; normal dock positions remain unchanged. */
+html body:has(>.tb-victory-overlay) > #tbGlobalBottomNav#tbGlobalBottomNav {
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}

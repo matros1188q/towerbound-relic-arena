@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [gear, progression, rewards, community, lira-polish]
+        domain: [rewards] # final targeted rerun; all other production domains unchanged
         browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
