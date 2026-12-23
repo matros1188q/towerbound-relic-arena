@@ -134,6 +134,25 @@ html body #tbRpg .new-battle-middle>.v210-arena-depth{
 body.tbp-low-effects #tbRpg .v210-horizon-fog,
 body.tbp-low-effects .v210-damage-value,body.tbp-low-effects .v210-boss-intro{animation:none!important;transition:none!important}
 body.tbp-low-effects #tbRpg .v210-silhouette-light{filter:none!important;opacity:.23}
+
+/* WebKit/iOS: a low-memory compositor profile, not reduced motion.
+   Draw the same real scene/actor lighting using local gradients instead of
+   regenerating full-resolution image mask/filter surfaces on each card render. */
+#tbRpg .v210-arena-depth[data-v210-compact] :is(.v210-far-rays,.v210-horizon-fog,.v210-ground-plane,.v210-silhouette-light){
+ mix-blend-mode:normal!important;
+}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-silhouette-light{
+ -webkit-mask-image:none!important;mask-image:none!important;
+ background:radial-gradient(ellipse at 50% 48%,transparent 27%,var(--v210-rim-color) 47%,transparent 70%)!important;
+ filter:none!important;transform:none!important;opacity:.2!important;
+}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-horizon-fog{
+ animation:none!important;transform:none!important;opacity:.17;
+}
+.v210-arena-fx[data-v210-compact] .v210-boss-intro{box-shadow:none}
+.v210-arena-fx[data-v210-compact] .v210-damage-value[data-v210-critical="true"]{
+ text-shadow:0 2px 2px #4a2207,0 0 7px #ffba4777;
+}
 /* If native resize settling proves persistently stale WebKit vw/dvh:
    actual fixed root edges define its battle-only child geometry. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg {

@@ -3,6 +3,11 @@
  'use strict';
  if(w.__TB_VISUAL210_ARENA__)return;w.__TB_VISUAL210_ARENA__=true;
  const d=w.document,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),tau=Math.PI*2;
+ // WebKit (including all iOS browsers) has especially tight compositor
+ // memory limits while a large hero mesh, page layers and transient FX coexist.
+ // Keep the same semantics, but one small raster surface and fewer particles.
+ const ua=String(w.navigator?.userAgent||''),compact=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
+ const maxJobs=compact?2:9;
  const neutral=Object.freeze(['#d6c2a0','#8a8795']);
  const paletteCache=new Map();
  let backdropObserver=null,paletteSource='',currentPalette=neutral;
@@ -36,16 +41,17 @@
  const activeActor=(art)=>art?.closest?.('.new-enemy-item,.new-hero-stage')||null;
  const strong=intent=>!!intent&&(intent.bossFatal||intent.phaseSurge||['boss_heavy','boss_double','boss_quake','heavy','strong_hit'].includes(String(intent.type)));
  let originalArena=null,originalAnim=null,scene=null,field=null,depth=null,shadows=new WeakMap(),introShown=false,lastThreat='',resizeRaf=0,actorRaf=0,actorObserver=null,actorLoadListener=null,actorRetries=0;
- let canvas=null,ctx=null,layer=null,origin=null,raf=0,expiry=0,jobs=[],timers=new Set(),ephemera=new Set(),fatalActors=new WeakSet(),lastNumber=null;
- const stats={mounts:0,hits:0,criticals:0,heavy:0,disintegrations:0,tiles:0,intros:0,threats:0,peakJobs:0,frames:0};
+ let canvas=null,ctx=null,layer=null,origin=null,raf=0,expiry=0,lastFrame=0,jobs=[],timers=new Set(),ephemera=new Set(),fatalActors=new WeakSet(),lastNumber=null;
+ const stats={compact,peakCanvasPixels:0,mounts:0,hits:0,criticals:0,heavy:0,disintegrations:0,tiles:0,intros:0,threats:0,peakJobs:0,frames:0};
  const clock=()=>w.performance?.now?.()||Date.now();
  const defer=(fn,ms)=>{let id=w.setTimeout(()=>{timers.delete(id);fn()},Math.max(0,ms));timers.add(id);return id};
  function removeNode(node){if(!node)return;node.remove?.();ephemera.delete(node)}
+ function releaseCanvas(){if(canvas){canvas.remove();if(compact){canvas.width=1;canvas.height=1;}}canvas=ctx=null;lastFrame=0;}
  function resetFx(){
   if(raf)w.cancelAnimationFrame(raf);raf=0;if(expiry)w.clearTimeout(expiry);expiry=0;
   for(const id of timers)w.clearTimeout(id);timers.clear();
   for(const node of ephemera)node.remove?.();ephemera.clear();
-  jobs.length=0;canvas?.remove();layer?.remove();canvas=ctx=layer=origin=null;lastNumber=null;fatalActors=new WeakSet();
+  jobs.length=0;releaseCanvas();layer?.remove();layer=origin=null;lastNumber=null;fatalActors=new WeakSet();
  }
  function clearScene(){resetFx();stopActorWatch();backdropObserver?.disconnect();backdropObserver=null;paletteSource='';currentPalette=neutral;if(field){delete field.dataset.v210Arena;field.style.removeProperty('--v210-rim-color');field.style.removeProperty('--v210-fog-color');}if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=0;depth?.remove();depth=null;shadows=new WeakMap();field=null;scene=null;introShown=false;lastThreat='';}
  function bounds(){
@@ -63,25 +69,26 @@
  function ensureLayer(){
   const b=bounds();if(!b)return false;
   if(layer?.isConnected&&origin&&Math.abs(origin.left-b.left)<2&&Math.abs(origin.top-b.top)<2&&Math.abs(origin.width-b.width)<3&&Math.abs(origin.height-b.height)<3)return true;
-  resetFx();origin=b;layer=d.createElement('div');layer.className='v210-arena-fx';layer.setAttribute('aria-hidden','true');Object.assign(layer.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});d.body.appendChild(layer);
+  resetFx();origin=b;layer=d.createElement('div');layer.className='v210-arena-fx';if(compact)layer.dataset.v210Compact='true';layer.setAttribute('aria-hidden','true');Object.assign(layer.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});d.body.appendChild(layer);
   return true;
  }
  function ensureCanvas(){
   if(!ensureLayer())return false;if(canvas&&ctx)return true;
-  const c=d.createElement('canvas'),scale=Math.min(1.5,Math.max(1,w.devicePixelRatio||1));c.className='v210-arena-canvas';c.width=Math.ceil(origin.width*scale);c.height=Math.ceil(origin.height*scale);c.style.width=origin.width+'px';c.style.height=origin.height+'px';
-  let x;try{x=c.getContext('2d',{alpha:true,desynchronized:true})||c.getContext('2d')}catch(_){return false}if(!x)return false;
+  const c=d.createElement('canvas'),scale=compact?Math.min(.75,Math.sqrt(120000/Math.max(1,origin.width*origin.height))):Math.min(1.5,Math.max(1,w.devicePixelRatio||1));c.className='v210-arena-canvas';c.width=Math.ceil(origin.width*scale);c.height=Math.ceil(origin.height*scale);stats.peakCanvasPixels=Math.max(stats.peakCanvasPixels,c.width*c.height);c.style.width=origin.width+'px';c.style.height=origin.height+'px';
+  let x;try{x=c.getContext('2d',compact?{alpha:true}:{alpha:true,desynchronized:true})||c.getContext('2d')}catch(_){return false}if(!x)return false;
   x.scale(scale,scale);layer.prepend(c);canvas=c;ctx=x;return true;
  }
  function renderFrame(now){
   raf=0;if(!scene||!field?.isConnected||!visible()||reduced()||!ctx){resetFx();return;}
+  if(compact&&lastFrame&&now-lastFrame<30){raf=w.requestAnimationFrame(renderFrame);return;}lastFrame=now;
   ctx.clearRect(0,0,origin.width,origin.height);stats.frames++;
   for(let i=jobs.length-1;i>=0;i--){const j=jobs[i],t=clamp((now-j.start)/j.duration);if(t>=1){jobs.splice(i,1);continue;}ctx.save();try{ctx.translate(-origin.left,-origin.top);j.paint(ctx,t)}catch(_){jobs.splice(i,1)}finally{ctx.restore()}}
-  if(jobs.length)raf=w.requestAnimationFrame(renderFrame);else{if(expiry)w.clearTimeout(expiry);expiry=0;canvas?.remove();canvas=ctx=null;if(!ephemera.size){layer?.remove();layer=origin=null;}}
+  if(jobs.length)raf=w.requestAnimationFrame(renderFrame);else{if(expiry)w.clearTimeout(expiry);expiry=0;releaseCanvas();if(!ephemera.size){layer?.remove();layer=origin=null;}}
  }
  function paintJob(duration,paint){
   if(reduced()||!visible()||!ensureCanvas())return false;
-  if(jobs.length>=9)jobs.shift();jobs.push({start:clock(),duration,paint});stats.peakJobs=Math.max(stats.peakJobs,jobs.length);
-  if(expiry)w.clearTimeout(expiry);expiry=w.setTimeout(()=>{if(raf)w.cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;expiry=0;if(!ephemera.size){layer?.remove();layer=origin=null}},Math.max(...jobs.map(j=>j.start+j.duration))-clock()+180);
+  if(jobs.length>=maxJobs)jobs.shift();jobs.push({start:clock(),duration,paint});stats.peakJobs=Math.max(stats.peakJobs,jobs.length);
+  if(expiry)w.clearTimeout(expiry);expiry=w.setTimeout(()=>{if(raf)w.cancelAnimationFrame(raf);raf=0;jobs.length=0;releaseCanvas();expiry=0;if(!ephemera.size){layer?.remove();layer=origin=null}},Math.max(...jobs.map(j=>j.start+j.duration))-clock()+180);
   if(!raf)raf=w.requestAnimationFrame(renderFrame);return true;
  }
  function softGlow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(2,r));g.addColorStop(0,'#fff9e8');g.addColorStop(.25,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
@@ -95,7 +102,7 @@
  }
  function captureSilhouette(img,r){
   if(!img?.complete||!img.naturalWidth||!img.naturalHeight)return null;
-  try{const tex=d.createElement('canvas'),ratio=r.width/r.height;tex.width=Math.max(24,Math.min(120,Math.round(90*Math.sqrt(ratio))));tex.height=Math.max(24,Math.min(156,Math.round(tex.width/ratio)));const c=tex.getContext('2d',{willReadFrequently:true});if(!c)return null;c.drawImage(img,0,0,tex.width,tex.height);const data=c.getImageData(0,0,tex.width,tex.height).data,tiles=[];const nx=6,ny=9,sw=tex.width/nx,sh=tex.height/ny;
+  try{const tex=d.createElement('canvas'),ratio=r.width/r.height;tex.width=Math.max(24,Math.min(compact?72:120,Math.round((compact?56:90)*Math.sqrt(ratio))));tex.height=Math.max(24,Math.min(compact?88:156,Math.round(tex.width/ratio)));const c=tex.getContext('2d',{willReadFrequently:true});if(!c)return null;c.drawImage(img,0,0,tex.width,tex.height);const data=c.getImageData(0,0,tex.width,tex.height).data,tiles=[];const nx=compact?4:6,ny=compact?6:9,sw=tex.width/nx,sh=tex.height/ny;
    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let found=false;for(let a=0;a<3&&!found;a++)for(let b=0;b<3&&!found;b++){const px=Math.min(tex.width-1,Math.floor((x+(a+.5)/3)*sw)),py=Math.min(tex.height-1,Math.floor((y+(b+.5)/3)*sh));found=data[(py*tex.width+px)*4+3]>35;}if(found)tiles.push({x,y,sw,sh});}
    if(!tiles.length)return null;return {tex,tiles,nx,ny};
   }catch(_){return null}
@@ -109,20 +116,24 @@
   const heavy=crit||!!fatal||!!(Number(target?.maxHp)>0&&Number(amount)/Number(target.maxHp)>=.20),col=elements[String(type||'physical')]||elements.physical;
   stats.hits++;if(crit)stats.criticals++;if(heavy)stats.heavy++;
   number(p,Number(amount),crit,!!fast);if(reduced())return;
+  // End the preceding legacy cast raster at the actual landed hit so Safari
+  // never needs both arena canvas surfaces simultaneously. Class poses and
+  // card trails remain handled by their original independent animation modules.
+  if(compact)try{originalArena.clearFx?.()}catch(_){}
   const ash=fatal?captureSilhouette(art,r):null,slash=type==='physical'||type==='bleed'||!type;
-  const count=fatal?26:heavy?18:10,particles=Array.from({length:count},(_,i)=>{const angle=i*2.39996,dist=(heavy?48:25)+(i*17%43);return {vx:Math.cos(angle)*dist,vy:Math.sin(angle)*dist-(fatal?35:15),size:1+(i%3)*.5};});
+  const count=compact?(fatal?12:heavy?9:6):(fatal?26:heavy?18:10),particles=Array.from({length:count},(_,i)=>{const angle=i*2.39996,dist=(heavy?48:25)+(i*17%43);return {vx:Math.cos(angle)*dist,vy:Math.sin(angle)*dist-(fatal?35:15),size:1+(i%3)*.5};});
   const ms=(fatal?900:heavy?680:410)*(fast?.66:1);
   const started=paintJob(ms,(c,t)=>{
    if(ash){const tileW=r.width/ash.nx,tileH=r.height/ash.ny;c.globalCompositeOperation='source-over';for(const tile of ash.tiles){const delay=(ash.ny-tile.y)*.025+(tile.x%3)*.018,u=clamp((t-delay)/.67),dx=(tile.x-(ash.nx-1)*.5)*7*u*u+(Math.sin(tile.x*13+tile.y)*22)*u,dy=-u*u*(24+(tile.y*11+tile.x*7)%45),scale=1-u*.42;c.globalAlpha=(1-u)*.85;c.drawImage(ash.tex,tile.x*tile.sw,tile.y*tile.sh,tile.sw,tile.sh,r.left+tile.x*tileW+dx,r.top+tile.y*tileH+dy,tileW*scale,tileH*scale);}}
-   c.globalCompositeOperation='lighter';const f=Math.max(0,1-t*2.7);c.globalAlpha=f*(heavy?.30:.19);if(f>0)softGlow(p.x,p.y,Math.min(100,25+p.h*.17)*(1+t*.8),col);
+   c.globalCompositeOperation=compact?'source-over':'lighter';const f=Math.max(0,1-t*2.7);c.globalAlpha=f*(heavy?.30:.19);if(f>0)softGlow(p.x,p.y,Math.min(100,25+p.h*.17)*(1+t*.8),col);
    if(slash){const u=clamp(t/.42),a=Math.sin(Math.PI*u)*.9;if(a>0){const len=Math.min(160,Math.max(58,r.width*.82+(heavy?25:0))),w0=heavy?7:4,dx=len*.55;c.globalAlpha=a*.36;c.strokeStyle=col;c.lineWidth=w0*2;c.lineCap='round';c.beginPath();c.moveTo(p.x-dx,p.y+len*.29);c.quadraticCurveTo(p.x,p.y-len*.38,p.x+dx*u,p.y-len*.24);c.stroke();c.globalAlpha=a;c.strokeStyle='#fff6dc';c.lineWidth=w0*.47;c.stroke();}}
-   if(heavy){for(let i=0;i<2;i++){const u=clamp((t-i*.10)/.85);if(u<=0||u>=1)continue;c.globalAlpha=(1-u)*(.55-i*.12);c.strokeStyle=i?col:'#ffe9b3';c.lineWidth=2.1-u;c.beginPath();c.ellipse(p.x,p.y,(14+u*95),(10+u*47),-.19,0,tau);c.stroke();}}
+   if(heavy){for(let i=0;i<(compact?1:2);i++){const u=clamp((t-i*.10)/.85);if(u<=0||u>=1)continue;c.globalAlpha=(1-u)*(.55-i*.12);c.strokeStyle=i?col:'#ffe9b3';c.lineWidth=2.1-u;c.beginPath();c.ellipse(p.x,p.y,(14+u*95),(10+u*47),-.19,0,tau);c.stroke();}}
    c.globalAlpha=(1-t)*.78;c.strokeStyle=col;for(const q of particles){const x=p.x+q.vx*t,y=p.y+q.vy*t+24*t*t;c.lineWidth=q.size*(1-t*.4);c.beginPath();c.moveTo(x,y);c.lineTo(x-q.vx*.07,y-q.vy*.07);c.stroke();}
   });
   if(started&&ash){stats.disintegrations++;stats.tiles+=ash.tiles.length;const node=activeActor(art);if(node)fatalActors.add(node);}
  }
  function attachDepth(next){
-  depth?.remove();depth=d.createElement('div');depth.className='v210-arena-depth';depth.setAttribute('aria-hidden','true');
+  depth?.remove();depth=d.createElement('div');depth.className='v210-arena-depth';if(compact)depth.dataset.v210Compact='true';depth.setAttribute('aria-hidden','true');
   for(const cls of ['v210-far-rays','v210-horizon-fog','v210-ground-plane','v210-actor-shadows','v210-rim-plane','v210-front-vignette','v210-danger-veil']){const n=d.createElement('div');n.className=cls;depth.appendChild(n)}
   next.dataset.v210Arena='true';next.prepend(depth);applyPalette(currentPalette);watchBackdrop(next);
   updateDepth();watchActorLayout(next);
@@ -143,7 +154,7 @@
    const src=img?.currentSrc||img?.src;if(!src)continue;let u;try{u=new URL(src,w.location.href);if(u.origin!==w.location.origin||!/^https?:$/.test(u.protocol))continue}catch(_){continue}
    // Alpha-sized halo behind visible artwork. No filter/transform is applied to
    // original hero/enemy nodes; rig, status glows, attack pose remain unchanged.
-   const halo=d.createElement('i');halo.className='v210-silhouette-light';Object.assign(halo.style,{left:(r.left-b.left)/(sx||1)+'px',top:(r.top-b.top)/(sy||1)+'px',width:r.width/(sx||1)+'px',height:r.height/(sy||1)+'px'});halo.style.setProperty('--v210-silhouette','url("'+u.href.replace(/["\\\n\r]/g,'')+'")');rim.appendChild(halo);
+   const halo=d.createElement('i');halo.className='v210-silhouette-light';Object.assign(halo.style,{left:(r.left-b.left)/(sx||1)+'px',top:(r.top-b.top)/(sy||1)+'px',width:r.width/(sx||1)+'px',height:r.height/(sy||1)+'px'});if(!compact)halo.style.setProperty('--v210-silhouette','url("'+u.href.replace(/["\\\n\r]/g,'')+'")');rim.appendChild(halo);
   }
  }
  function announceThreat(){
