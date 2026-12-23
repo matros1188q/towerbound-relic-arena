@@ -397,6 +397,25 @@
   }
   const equipmentSlotNames=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
    function equipmentSlotKey(value){const slot=Number.isInteger(value)?equipmentSlotNames[value]:String(value||"").toLowerCase();return slot==="legs"?"boots":slot==="accessory"?"amulet":equipmentSlotNames.includes(slot)?slot:null;}
+   // Canonical existing boss-only relic definitions on already selected V3 drops.
+   // Do not trust a serialized effects payload as a second source of combat stats.
+   function uniqueEquipmentDefinition(classId,slot,rarity){
+    if(!classId||!Object.prototype.hasOwnProperty.call(classTable,classId)||!slot)return null;
+    return (classTable[classId].unique_items||[]).find(spec=>spec.unique===true&&spec.boss_only===true&&spec.quality===rarity&&equipmentSlotKey(spec.slot)===slot)||null;
+   }
+   function getUniqueEquipmentProperty(item){
+    if(!item||item.type!=="equipment"||item.legacyEquipment||!item.uniqueId)return null;
+    const classId=item.classId||item.class_id,slot=equipmentSlotKey(item.slot);
+    if(item.classId&&item.class_id&&item.classId!==item.class_id)return null;
+    const spec=uniqueEquipmentDefinition(classId,slot,item.rarity);
+    if(!spec||item.uniqueId!==spec.id)return null;
+    const effect=({weapon:"specializationDamage",chest:"damageReduction",amulet:"specializationPower"})[slot];
+    const amount=Number(spec.effects?.[effect]),max=({specializationDamage:.25,damageReduction:.75,specializationPower:.30})[effect];
+    if(!effect||!Number.isFinite(amount)||amount<=0||amount>max)return null;
+    const percent=Math.round(amount*100)+"%",labels={specializationDamage:"Урон карт специализации",damageReduction:"Снижение входящего урона",specializationPower:"Сила резонанса"};
+    const descriptions={specializationDamage:"Карты активной специализации: +"+percent+" к урону. Общий предел бонуса 25%.",damageReduction:"+"+percent+" к снижению входящего урона. Общий предел 75%.",specializationPower:"+"+percent+" к силе резонанса активной специализации: урон, блок, лечение и усиление следующей атаки (округление, предел 15%). В автобою — усиление урона, блока, лечения и следующей атаки карт активной ветки (предел 30%)."};
+    return{id:spec.id,name:spec.name,effect,amount,label:labels[effect],description:descriptions[effect]};
+   }
    function equipmentTotals(character){
     const result={attack:0,defense:0,health:0,crit:0,critDamage:0,damageBonus:0,healthPercent:0,spellPower:0,fireDamage:0,iceDamage:0,darkDamage:0,fireResist:0,iceResist:0,darkResist:0,physicalResist:0,attackSpeed:0,setPieces:{},itemLevelBonus:0,uniqueSpecializationDamage:0,uniqueSpecializationPower:0,uniqueDamageReduction:0};
     for(const item of character.gear||[]){
@@ -406,7 +425,7 @@
      for(const key of ["attack","defense","health","crit","critDamage","damageBonus","healthPercent","spellPower","fireDamage","iceDamage","darkDamage","fireResist","iceResist","darkResist","physicalResist"]){const base=Number(item.stats?.[key])||0;result[key]+=((key==="attack"||key==="defense"||key==="health")?base*refineMultiplier:base);}
      for(const socket of ((Array.isArray(item.installedGems)&&item.installedGems.length)?item.installedGems:(item.sockets||[]))){const stone=socket.stoneType||socket.stone_type||{},level=socket.level||1;result.attack+=(stone.attack_per_level||0)*level;result.defense+=(stone.defense_per_level||0)*level;result.health+=(stone.health_per_level||0)*level;result.crit+=(stone.crit_per_level||0)*level;result.spellPower+=(stone.spell_power_per_level||0)*level;result.fireDamage+=(stone.fire_damage_per_level||0)*level;result.iceDamage+=(stone.ice_damage_per_level||0)*level;result.darkDamage+=(stone.dark_damage_per_level||0)*level;}
      if(item.enchant){const weapon=item.slot==="weapon"||item.slot===0,labels=weapon?["+15% магической атаки","+15% физической атаки","+15% скорости атаки","+15% шанса крита"]:["+5% магического урона","+5% физического урона","+5% магической защиты","+5% физической защиты"],bonus=(balance.equipment.enchant_bonuses?.[weapon?"weapon":"armor"]||[])[labels.indexOf(item.enchant)]||{};result.attack+=Math.round((item.stats?.attack||0)*((bonus.magic_attack||0)+(bonus.physical_attack||0)));result.attackSpeed+=bonus.attack_speed||0;result.crit+=bonus.critical_chance||0;result.critDamage+=bonus.critical_damage||0;result.fireDamage+=bonus.magic_damage||0;result.iceDamage+=bonus.physical_damage||0;result.defense+=Math.round((item.stats?.defense||0)*((bonus.magic_defense||0)+(bonus.physical_defense||0)));}
-     if(item.uniqueId){const effects=item.uniqueEffects||item.effects||{};result.uniqueSpecializationDamage+=Math.max(0,Number(effects.specializationDamage)||0);result.uniqueSpecializationPower+=Math.max(0,Number(effects.specializationPower)||0);result.uniqueDamageReduction+=Math.max(0,Number(effects.damageReduction)||0);}
+     if((item.classId||item.class_id)===character.classId){const property=getUniqueEquipmentProperty(item);if(property){const key=({specializationDamage:"uniqueSpecializationDamage",specializationPower:"uniqueSpecializationPower",damageReduction:"uniqueDamageReduction"})[property.effect];result[key]+=property.amount;}}
      if(item.setId)result.setPieces[item.setId]=(result.setPieces[item.setId]||0)+1;
     }return result;
    }
@@ -1298,6 +1317,7 @@
     const item={id:id(),type:"equipment",name:options.name||rarityNames[rarity]+" · "+className+" · "+slotNames[slot],rarity,classId:target.classId,branch:target.branch||null,branchId:target.branch||null,branchName,setId,equipmentSet:true,equipmentVersion:3,twoHanded,offhandType,itemLevel,slot,
      weaponType:slot==="weapon"?(options.weaponType||(magic?"staff":"sword")):undefined,armorType:["chest","head","hands","boots"].includes(slot)?(options.armorType||(["bishop","dragonkin","elemental","shaman"].includes(target.classId)?"mantle":"heavy")):undefined,
      stats:{...stats,...(options.stats||{})},uniqueEffects:options.effects?clone(options.effects):null,cardId:options.cardId||null,refine:0,sockets:[],socketsAvailable:0,enchant:null,bossLoot:!!options.bossLoot,foundRunId:character.run?.id||null};
+    if(options.bossLoot&&rarity==="Легендарная"){const spec=uniqueEquipmentDefinition(target.classId,slot,rarity);if(spec){item.uniqueId=spec.id;const property=getUniqueEquipmentProperty(item);if(property){item.name=property.name;item.uniqueEffects={[property.effect]:property.amount};}else delete item.uniqueId;}}
     item.cardId=item.cardId||equipmentCardId(item);character.bag=character.bag||[];character.bag.push(item);recordEquipmentCollection(character,item,{source:options.discoverySource||"loot",floor:Object.prototype.hasOwnProperty.call(options,"discoveryFloor")?options.discoveryFloor:options.itemLevel});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];character.run.foundItemIds.push(item.id);character.stats=character.stats||{};character.stats.items_found=(character.stats.items_found||0)+1;return item;
    }
    function rollLoot(character,enemy,stage,firstClear,automatic,discoverySource="loot"){
@@ -2370,7 +2390,8 @@
    const preset=!!item?.id&&Array.isArray(character.equipmentPresets)&&character.equipmentPresets.some(p=>Array.isArray(p?.slots)&&p.slots.some(value=>value!=null&&String(value)===String(item.id)));
    const locked=item?.locked===true,refined=Number(item?.refine)>0,gemmed=!!((Array.isArray(item?.installedGems)&&item.installedGems.length)||(Array.isArray(item?.sockets)&&item.sockets.length)),enchanted=!!item?.enchant;
    const boss=item?.bossLoot===true,valuable=equipmentRarityScore(item)>=3;
-   return{locked,preset,refined,gemmed,enchanted,boss,valuable,autoPinned:locked||preset||refined||gemmed||enchanted,autoProtected:locked||preset||refined||gemmed||enchanted||boss||valuable};
+   const unique=!!getUniqueEquipmentProperty(item);
+   return{locked,preset,refined,gemmed,enchanted,boss,valuable,unique,autoPinned:locked||preset||refined||gemmed||enchanted||unique,autoProtected:locked||preset||refined||gemmed||enchanted||boss||valuable||unique};
   }
   function protectionForItem(characterId,itemId){
    const character=getChar(characterId),item=[...(character.bag||[]),...(character.gear||[])].find(x=>x?.id===itemId);
@@ -2388,7 +2409,7 @@
    if(!isEquipmentItem(item)||!itemQuantity(item))return{allowed:false,reason:"Разбирать можно только экипировку"};
    const p=itemProtection(character,item);
    if(p.locked)return{allowed:false,reason:"Предмет защищён. Сначала сними защиту"};
-   if(p.boss)return{allowed:false,reason:"Награду босса нельзя разобрать"};
+   if(p.boss||p.unique)return{allowed:false,reason:"Награду босса или уникальный предмет нельзя разобрать"};
    if(p.preset)return{allowed:false,reason:"Предмет сохранён в наборе экипировки"};
    if(!Number.isFinite(balance.materials.salvage[item.rarity]))return{allowed:false,reason:"Предмет этой редкости нельзя разобрать"};
    if(options.automatic&&p.autoProtected)return{allowed:false,reason:"Ценный предмет исключён из автоматического разбора"};
@@ -2533,7 +2554,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
