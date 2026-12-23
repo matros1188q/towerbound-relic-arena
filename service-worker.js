@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1602';
+const CACHE = 'towerbound-v1603';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -131,7 +131,7 @@ const SHELL = [
   './arena-visual-reference-pass.css?v=1',
   './creation-visual-reference-pass.css?v=1',
   './equipment-refine-glow.css?v=2',
-  './combat-depth-pass.css?v=3',
+  './combat-depth-pass.css?v=4',
   './roadmap6-mobile-geometry.css?v=1',
   './roadmap7-target-drag.css?v=1',
   './roadmap8-status-info.css?v=1',
@@ -284,7 +284,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
-  './rpg-rework-v2.js?v=77',
+  './rpg-rework-v2.js?v=78',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1167',
@@ -556,7 +556,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=2',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1496',
+  './rpg-rework-ui.js?v=1497',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

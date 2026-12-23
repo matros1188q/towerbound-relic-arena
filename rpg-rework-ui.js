@@ -1012,6 +1012,54 @@ function finishBlockade(){
  showVictoryScreen({eyebrow:"БЛОКАДА ПРОРВАНА",title:"Путь открыт · 3 раунда пережиты",xp:0,silver:0,loot:[]},()=>showExpeditionMap());
  return true;
 }
+// Roadmap 35: a single, deterministic optional environmental defense action.
+ // The stage record is authoritative, independent of DOM and card piles.
+ function arenaObjectContext(c){
+  const run=c?.run,stage=run?.stage,map=run?.expeditionMap,API=window.TowerboundExpeditionMap,node=map&&API?.getNode(map,map.currentNodeId),floor=Number(stage?.stage),bossEvery=Math.max(1,Number(balance?.map?.boss_every)||10);
+  if(!c||!battle||battle.characterId!==c.id||!stage?.expedition||stage.expeditionFinal||stage.boss||stage.autoReplay||stage.temporaryEncounterType||!map||Number(map.stage)!==floor||floor<6||floor%bossEvery===0||floor%3===0||node?.status!=="current"||node.type!=="battle"||!["standard","danger"].includes(node.routeId)||API.blockadeAvailable(map,node)||battle.alternativeWin||battle.objective||battle.prisonerRescue||run.pendingTrial||run.pendingChampion||run.dailyChallengeActive||eventTypeForStage(c,floor)||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle.guildRaid||battle.dailyBoss||battle.towerFloor||stage.mobs?.some(m=>m.type!=="normal"))return null;
+  let hash=2166136261;for(const letter of String(map.seed)+":arena-object:"+node.id){hash^=letter.charCodeAt(0);hash=Math.imul(hash,16777619);}
+  if((hash>>>0)%8!==0)return null;
+  const encounterIndex=Number(stage.expeditionEncounterIndex)||0;
+  if(!encounterIndex)return null;
+  return {stage,id:JSON.stringify([c.id,run.id||"run",floor,map.seed,node.id,encounterIndex]),mapSeed:map.seed,nodeId:node.id,encounterIndex};
+ }
+ function assignArenaObject(c,plan){
+  const ctx=arenaObjectContext(c);if(!ctx||Number(plan?.stage)!==Number(ctx.stage.stage))return null;
+  if(ctx.stage.arenaObject)return currentArenaObject(c);
+  ctx.stage.arenaObject={id:ctx.id,kind:"guard_crystal",mapSeed:ctx.mapSeed,nodeId:ctx.nodeId,encounterIndex:ctx.encounterIndex,cost:1,used:false};
+  return ctx.stage.arenaObject;
+ }
+ function currentArenaObject(c=live()){
+  const ctx=arenaObjectContext(c),o=ctx?.stage.arenaObject;
+  return o&&o.id===ctx.id&&o.mapSeed===ctx.mapSeed&&o.nodeId===ctx.nodeId&&o.encounterIndex===ctx.encounterIndex&&o.kind==="guard_crystal"&&o.cost===1&&typeof o.used==="boolean"?o:null;
+ }
+ function arenaObjectCard(){return{id:"arena_guard_crystal",name:"Защитный кристалл",classId:"common",type:"skill",cost:1,arenaObjectAction:true,effects:{block:6}};}
+ function previewArenaObject(c=live(),allowAnimation=false){
+  const o=currentArenaObject(c);if(!o||o.used)return null;
+  const card=arenaObjectCard(),price=tacticalPrice(card,c,battle),block=previewArmor(c,cardEffects(card),engine.getCombatStats(c),undefined,battle,readTreeCache(c));
+  const lock=screen!=="battle"||battle.actor?.type!=="player"||!battle.isPlayerTurn||battle.paused||battle.busy||(!allowAnimation&&battle.isCardAnimating)||battle.enemyQueueState||battle.pendingCardChoice?"Доступен в свой ход":(Number(battle.cardsPlayedThisTurn)||0)>=20?"Лимит действий за ход":Number(c.run.playerHp)<=0||!(battle.enemies||[]).some(e=>e.alive&&e.hp>0)?"Бой завершён":Number(c.currentEnergy)<price.cost?"Недостаточно энергии":"";
+  return{id:o.id,cost:price.cost,block,lock};
+ }
+ function activateArenaObject(id,hapticTicket=null){
+  const plan=previewArenaObject();if(!plan||plan.id!==id||plan.lock)return false;
+  return playCard(-1,hapticTicket,"default",null,id);
+ }
+ function resolveArenaObject(id){
+  const c=live(),plan=previewArenaObject(c,true),o=currentArenaObject(c);
+  if(!plan||plan.id!==id||plan.lock||!o)return false;
+  // Same accepted card-action transaction/armor formula, but never a collected card
+  // or a trigger of hidden class, card discount, combo, or reward mechanics.
+  c.currentEnergy-=plan.cost;o.used=true;battle.cardsPlayedThisTurn=(Number(battle.cardsPlayedThisTurn)||0)+1;
+  battle.cardBlock=(Number(battle.cardBlock)||0)+plan.block;
+  showFloatingText("player","ЩИТ +"+plan.block,"#78c9ff");pulseCombatActor("player","armor");playSfx("block");
+  logCombatEvent("Защитный кристалл · +"+plan.block+" брони","#78c9ff");
+  return true;
+ }
+ function arenaObjectMarkup(c){
+  const o=currentArenaObject(c);if(!o)return "";
+  const p=previewArenaObject(c),label=o.used?"Кристалл исчерпан":p?"Защитный кристалл · 1 энергия · +"+p.block+" брони"+(p.lock?" · "+p.lock:""):"Защитный кристалл";
+  return '<button type="button" class="tb-arena-object'+(o.used?' is-used':'')+'" data-arena-object="'+esc(o.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+(!p||p.lock?'disabled':'')+'><span class="tb-crystal-glyph" aria-hidden="true">◆</span><span class="tb-crystal-copy">'+(o.used?'Исчерпан':'Кристалл')+'<small>'+(o.used?'—':'1 энергия · +'+p.block+' щит')+'</small></span></button>';
+ }
 function rollBattleObjective(c,plan,path){
   const O=window.TowerboundObjectives;if(!O||!battle||c.run.stage?.autoReplay)return;
   const stage=Number(plan.stage);
@@ -1025,7 +1073,7 @@ function rollBattleObjective(c,plan,path){
    const encounter=battle.enemies||plan.mobs||c.run.stage?.mobs||[],deck=[...(c.deck||[]),...(c.hand||[]),...(c.discard||[])];
    battle.objective=O.roll(stage,encounter.length||1,gameRandom,{summoner:encounter.some(enemy=>enemy.tactic==="summoner"),canBlock:deck.filter(card=>Number(cardEffects(card).block)>0).length>=2});
   }
-  battle.objectiveStats={hpStart:Number(c.run.playerHp)||0,damageTaken:0,cardsPlayed:0,potionUsed:false,summons:0,fullBlocks:0};battle.cardFloorBefore=cardUnlockFloor(c);
+  battle.objectiveStats={hpStart:Number(c.run.playerHp)||0,damageTaken:0,cardsPlayed:0,potionUsed:false,summons:0,fullBlocks:0};battle.cardFloorBefore=cardUnlockFloor(c);assignArenaObject(c,plan);
  }
 function objectiveStatsNow(c){const stats=battle?.objectiveStats||{};return{round:Number(battle?.round)||1,hpStart:stats.hpStart,damageTaken:stats.damageTaken,summons:stats.summons||0,fullBlocks:stats.fullBlocks||0,hpNow:Number(c?.run?.playerHp)||0,maxHp:engine.maxHp(c),cardsPlayed:stats.cardsPlayed||0,potionUsed:!!stats.potionUsed};}
 function damagePlayerHp(c,amount){
@@ -1649,6 +1697,7 @@ function beginStage(){
  function endFromDamage(){if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
+  if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
   const freeTotem=c.classId==="shaman"&&!!state.shamanFreeMode&&Number(c.totem)>=3;
   const freeDuelistSkill=c.classId==="duelist"&&!!state.duelistFreeSkill&&["skill","power"].includes(card.type);
   const isXCost=!!(card.isXCost||card.costX);
@@ -1865,7 +1914,7 @@ function beginStage(){
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
    '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round+(battle.guildRaid?'':' · СОВЕТ ✦')+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
    '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="'+(trainingSession?"training-exit":"bottom-map")+'" aria-label="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'" title="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'">'+(trainingSession?"✕":"⌂")+'</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle" aria-label="Ускорить бой" aria-pressed="'+String(!!battle.fastBattle)+'">'+(battle.fastBattle?"×2":"×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="battle-settings" aria-label="Настройки боя"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2d9a9" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div></div>'+
-   '<div class="new-battle-middle"><div class="new-hero-stage" data-hero-class="'+esc(c.classId)+'" data-hero-gender="'+(c.gender==="female"?"female":"male")+'" data-hero-branch="'+esc(c.branch||"")+'" aria-label="Герой на арене"><div class="new-hero-stage-aura" aria-hidden="true"></div><img src="'+esc(characterArt(c))+'"'+heroArtFallbackAttrs(c)+' class="new-hero-stage-img" alt="'+esc(c.name)+'"><div class="new-hero-stage-name">'+esc(c.name)+'</div><div class="tb-arena-hero-bars" aria-hidden="true"><span class="tb-arena-level">'+(Number(c.level)||1)+'</span><div class="tb-arena-hp"><i style="width:'+hpPct+'%"></i></div><small>'+Math.ceil(c.run.playerHp)+' / '+hp+'</small></div>'+(heroStatusChips?'<div class="tb-hero-combat-statuses" aria-label="Статусы героя">'+heroStatusChips+'</div>':"")+'</div><section class="new-hero-side'+(ancientSetAwakened?' tb-ancient-awakened tb-ancient-'+ancientSetTierClass+' tb-ancient-'+esc(c.classId):'')+'"><span class="tb-ancient-orbit" aria-hidden="true"></span><div class="tb-battle-hero-portrait"><img src="'+esc(characterPortrait(c))+'" class="new-hero-img" alt=""></div>'+
+   '<div class="new-battle-middle">'+arenaObjectMarkup(c)+'<div class="new-hero-stage" data-hero-class="'+esc(c.classId)+'" data-hero-gender="'+(c.gender==="female"?"female":"male")+'" data-hero-branch="'+esc(c.branch||"")+'" aria-label="Герой на арене"><div class="new-hero-stage-aura" aria-hidden="true"></div><img src="'+esc(characterArt(c))+'"'+heroArtFallbackAttrs(c)+' class="new-hero-stage-img" alt="'+esc(c.name)+'"><div class="new-hero-stage-name">'+esc(c.name)+'</div><div class="tb-arena-hero-bars" aria-hidden="true"><span class="tb-arena-level">'+(Number(c.level)||1)+'</span><div class="tb-arena-hp"><i style="width:'+hpPct+'%"></i></div><small>'+Math.ceil(c.run.playerHp)+' / '+hp+'</small></div>'+(heroStatusChips?'<div class="tb-hero-combat-statuses" aria-label="Статусы героя">'+heroStatusChips+'</div>':"")+'</div><section class="new-hero-side'+(ancientSetAwakened?' tb-ancient-awakened tb-ancient-'+ancientSetTierClass+' tb-ancient-'+esc(c.classId):'')+'"><span class="tb-ancient-orbit" aria-hidden="true"></span><div class="tb-battle-hero-portrait"><img src="'+esc(characterPortrait(c))+'" class="new-hero-img" alt=""></div>'+
    '<div class="tb-battle-hero-copy"><div class="new-hero-name">'+esc(c.name)+'</div><div class="new-hp-bar"><div style="width:'+hpPct+'%"></div></div>'+
    '<div class="new-hero-hp-text">'+Math.ceil(c.run.playerHp)+' / '+hp+' ОЗ</div><div class="new-hero-resource-text">'+esc(classData(c).resource)+' · '+Math.round(c.resource)+' / '+Math.round(c.resourceMax)+'</div>'+hpWarningMarkup+'</div>'+
    '<div class="tb-energy-orb" aria-label="Энергия '+c.currentEnergy+' из '+currentEnergyLimit(c)+'"><span class="tb-energy-orb-value" id="energyDisplay">'+(battle.guildRaid?Number(battle.cardsPlayedThisTurn||0):c.currentEnergy+'/'+currentEnergyLimit(c))+'</span><small>'+(battle.guildRaid?"КАРТЫ":"ЭНЕРГИЯ")+'</small></div><div class="tb-battle-hero-actions">'+ancientSetMarkup+'<div class="new-hero-potions"><span class="tb-potion-cooldown">'+(potionCooldown>0?'Через '+potionCooldown+' этажей':'Готово')+'</span>'+potionMarkup+'</div>'+endTurnMarkup+'</div></section>'+
@@ -1981,10 +2030,11 @@ function beginStage(){
  async function handleModernClick(event){
   const statusButton=event.target?.closest?.("[data-combat-status]");
   if(statusButton&&root.contains(statusButton)){stopAutoReplay();event.preventDefault();event.stopPropagation();showStatusTooltip(statusButton.dataset.statusSide,statusButton.dataset.combatStatus,statusButton.dataset.statusIndex);return;}
-  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
+  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-arena-object],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(autoReplaySession&&t.dataset.action!=="auto-battle"&&t.dataset.action!=="auto-replay-resume")stopAutoReplay();
 
+  if(t.dataset.arenaObject!==undefined){activateArenaObject(t.dataset.arenaObject);return;}
   if(t.dataset.collectionClass!==undefined){equipmentCollectionClassFilter=t.dataset.collectionClass;render();return;}
   if(t.dataset.presetSave!==undefined){
    const c=live(),input=root.querySelector("[data-preset-name]");if(!c)return;
@@ -4341,22 +4391,23 @@ function enemyTurn(enemy){
   if(battle===b&&b.pendingCardChoice?.token===token){b.pendingCardChoice=record;save();syncCardChoiceDialog();}return false;
  }
   function playCard(cardIndex){
-  const hapticTicket=arguments[1]||null,expectedChoice=arguments[3]||null;let modeId=arguments[2];
+  const hapticTicket=arguments[1]||null,expectedChoice=arguments[3]||null,objectId=arguments[4]||null;let modeId=arguments[2];
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||battle.enemyQueueState)return false;
-  const scheduledBattle=battle,c=live(),index=Number(cardIndex),original=c?.hand?.[index],scheduledTargetIndex=battle.targetIndex,target=battle.enemies.find(e=>e.index===scheduledTargetIndex&&e.alive&&e.hp>0);
+  const scheduledBattle=battle,c=live(),index=Number(cardIndex),original=objectId?arenaObjectCard():c?.hand?.[index],scheduledTargetIndex=battle.targetIndex,target=battle.enemies.find(e=>e.index===scheduledTargetIndex&&e.alive&&e.hp>0);
   if(!Number.isInteger(index)||!original)return false;
+  const objectPlan=objectId?previewArenaObject(c):null;if(objectId&&(!objectPlan||objectPlan.id!==objectId||objectPlan.lock))return false;
   if(battle.pendingCardChoice&&(!expectedChoice||battle.pendingCardChoice.token!==expectedChoice.token||battle.pendingCardChoice.phase!=="accepted"))return false;
-  const options=cardChoiceOptions(original,c,target,battle);
+  const options=objectId?[]:cardChoiceOptions(original,c,target,battle);
   if(modeId===undefined&&options.length>1&&typeof original.instanceId==="string"&&original.instanceId&&c.hand.filter(item=>item?.instanceId===original.instanceId).length===1){
    if(!options.some(option=>{const plan=previewCardOutcome(original,target,null,false,option.id);return plan&&!plan.lock&&!plan.deadFromCost;}))return false;
    return openCardChoice(index,original,options);
   }
   modeId=modeId??"default";
-  const hc=cardChoiceView(original,c,target,battle,modeId),outcome=hc&&previewCardOutcome(original,target,null,false,modeId);
+  const hc=objectId?original:cardChoiceView(original,c,target,battle,modeId),outcome=objectId?objectPlan:hc&&previewCardOutcome(original,target,null,false,modeId);
   if(!hc||!outcome||outcome.lock||(outcome.deadFromCost&&(options.length>1||expectedChoice))){notify(outcome?.lock||"Карта недоступна");return false;}
   if(expectedChoice&&!validPendingCardChoice(c,battle,expectedChoice,modeId))return false;
   const scheduledInterruptFingerprint=modeId==="interrupt"?hc.reaction?.fingerprint:null;
-  const cardNode=root.querySelector('[data-card-play="'+index+'"]');
+  const cardNode=objectId?null:root.querySelector('[data-card-play="'+index+'"]');
   
   scheduledBattle.isCardAnimating=true;if(cardNode)cardNode.classList.add("tb-card-flyout");
   try{
@@ -4373,13 +4424,13 @@ function enemyTurn(enemy){
    let savepoint=null,battleBefore=null,summaryBefore=null,screenBefore=screen,stageBefore=selectedStage,routeBefore=routeChoice;
    try{
     // Persist a recovery point, then snapshot only the live battle instead of cloning the full RPG state.
-    if(trainingSession){savepoint=JSON.stringify(engine.state);}else{save();savepoint=localStorage.getItem("tb-rpg-v2");}
+    if(trainingSession){savepoint=JSON.stringify(engine.state);}else{save();savepoint=objectId?JSON.stringify(engine.state):localStorage.getItem("tb-rpg-v2");}
     battleBefore=JSON.parse(JSON.stringify(battle));
     summaryBefore=postBattleSummary?JSON.parse(JSON.stringify(postBattleSummary)):null;
     const hapticBefore=Number(scheduledBattle.cardsPlayedThisTurn)||0;
-    if(live()?.hand?.[index]!==original||battle.targetIndex!==scheduledTargetIndex){if(expectedChoice)delete battle.pendingCardChoice;notify("Карта или цель изменилась");return;}
+    if(objectId?(live()?.id!==c.id||currentArenaObject()?.id!==objectId):live()?.hand?.[index]!==original||battle.targetIndex!==scheduledTargetIndex){if(expectedChoice)delete battle.pendingCardChoice;notify("Карта или цель изменилась");return;}
     if(modeId==="interrupt"&&cardInterruptOption(original,live(),battle.enemies.find(e=>e.index===scheduledTargetIndex),battle)?.reaction?.fingerprint!==scheduledInterruptFingerprint){if(expectedChoice)delete battle.pendingCardChoice;notify("Намерение изменилось · карта осталась в руке");return;}
-    if(modeId==="default"&&!expectedChoice)resolveCardPlay(cardIndex);else resolveCardPlay(index,modeId,expectedChoice);
+    if(objectId)resolveCardPlay(index,"default",null,objectId);else if(modeId==="default"&&!expectedChoice)resolveCardPlay(cardIndex);else resolveCardPlay(index,modeId,expectedChoice);
     if(expectedChoice&&battle?.pendingCardChoice?.token===expectedChoice.token)delete battle.pendingCardChoice;
     if(window.TowerboundHaptics&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)tactileFeedback("card",hapticTicket);
    }catch(error){
@@ -4412,7 +4463,8 @@ function enemyTurn(enemy){
   return false;
  }
  function resolveCardPlay(cardIndex){
-  const modeId=arguments[1]??"default",expectedChoice=arguments[2]||null;
+  const modeId=arguments[1]??"default",expectedChoice=arguments[2]||null,objectId=arguments[3]||null;
+  if(objectId)return resolveArenaObject(objectId);
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.enemyQueueState)return;
   if(battle.pendingCardChoice&&(!expectedChoice||battle.pendingCardChoice.token!==expectedChoice.token||battle.pendingCardChoice.phase!=="accepted"))return;
   if(modeId==="interrupt"){const hero=live(),current=hero?.hand?.[Number(cardIndex)],selected=battle.enemies.find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);if(!cardInterruptOption(current,hero,selected,battle)||expectedChoice&&!validPendingCardChoice(hero,battle,expectedChoice,modeId)){notify("Намерение изменилось · карта осталась в руке");return;}}
