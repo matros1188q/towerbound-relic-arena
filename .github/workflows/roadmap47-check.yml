@@ -1,0 +1,23 @@
+name: Roadmap 47 - weekly artisan receipts
+on:
+  push:
+    branches: [dot/roadmap-47]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap47-artisan-runtime.red.cjs
+          node tests/roadmap46-runtime.test.cjs
+          node tests/roadmap45-runtime.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap47-artisan-browser.cjs
