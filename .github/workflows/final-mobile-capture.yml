@@ -1,0 +1,29 @@
+name: Final actual mobile screenshot portfolio
+on:
+  push:
+    branches: [dot/final-mobile-capture]
+jobs:
+  portfolio:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [home, progress, shop-lira, community]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          case '${{ matrix.group }}' in
+            home) TB_CAPTURE=/tmp/final-portfolio node tests/final-home-map-browser.cjs ;;
+            progress) TB_PROGRESS_CAPTURE=/tmp/final-portfolio node tests/progress-rework-browser.cjs ;;
+            shop-lira) TB_AUDIT_VIEWPORT=440x956 TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/final-portfolio node tests/visual-shop-account-lira-browser.cjs ;;
+            community) TB_AUDIT_VIEWPORT=440x956 TB_LAYOUT_ASSERT=1 TB_LAYOUT_CAPTURE=/tmp/final-portfolio node tests/community-native-audit.cjs ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-portfolio-${{ matrix.group }}
+          path: /tmp/final-portfolio
+          if-no-files-found: warn
