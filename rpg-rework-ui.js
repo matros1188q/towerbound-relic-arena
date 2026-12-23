@@ -568,17 +568,27 @@ function enforceReadableText(){
   if(index<0)return;
   engine.selectTarget(c.id,index);battle.targetIndex=index;battle.enemy=battle.enemies[index];battle.enemyStats=engine.getEnemyStats(c.id,battle.stage,battle.enemy);battle.enemyMax=battle.enemy.maxHp;battle.enemyHp=battle.enemy.hp;battle.shield=battle.enemy.shield||0;battle.bossPhase=battle.enemy.type==="boss"?updateBossPhase(battle.enemy):0;planEnemyIntents();
  }
- function applyTargetDamage(target,rawDamage,damageType,options){
-  options=options||{};const c=live();let multiplier=engine.damageTypeMultiplier(target,damageType||"physical");
+ function planTargetDamage(target,rawDamage,damageType,state,options={}){
+  let multiplier=engine.damageTypeMultiplier(target,damageType||"physical");
   if(target.role==="tank"&&target.alive)multiplier*=1-balance.mobs.roles.tank.damage_reduction;
-  multiplier*=window.TowerboundTactics?.damageTakenMultiplier(target,battle.enemies)??1;
-  multiplier*=window.TowerboundTactics?.firstHitMultiplier(target,battle.round||1,!!battle.actionIsPrimaryHit)??1;
+  multiplier*=window.TowerboundTactics?.damageTakenMultiplier(target,state.enemies)??1;
+  // firstHitMultiplier consumes mirrorRound. It may only touch a detached target.
+  const mirrorProbe={...target};
+  multiplier*=window.TowerboundTactics?.firstHitMultiplier(mirrorProbe,state.round||1,!!state.actionIsPrimaryHit)??1;
   if(Number(target.vulnerable)>0)multiplier*=1.5;
   let damage=Math.max(0,Math.round(rawDamage*multiplier));
-  const used=Number(battle.actionDamageLedger?.[target.index])||0;
+  const used=Number(state.actionDamageLedger?.[target.index])||0;
   if(target.type==="boss")damage=engine.capBossDamage(target,damage,used,options.ultimate?"ultimate":undefined);
-  if(target.shield>0){const absorbed=Math.min(target.shield,damage);target.shield-=absorbed;damage-=absorbed;}
-  const dealt=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);if(dealt>0&&battle.guildRaid&&guildRaid)guildRaid.damage=Math.max(0,Number(guildRaid.damage)||0)+dealt;
+  let shield=target.shield;
+  if(shield>0){const absorbed=Math.min(shield,damage);shield-=absorbed;damage-=absorbed;}
+  const dealt=Math.min(target.hp,damage),hp=Math.max(0,target.hp-damage);
+  return{damage,dealt,multiplier,used,hp,shield,mirrorRound:mirrorProbe.mirrorRound};
+ }
+ function applyTargetDamage(target,rawDamage,damageType,options){
+  options=options||{};const c=live(),result=planTargetDamage(target,rawDamage,damageType,battle,options),{damage,dealt,multiplier,used}=result;
+  if(target.mirrorRound!==result.mirrorRound)target.mirrorRound=result.mirrorRound;
+  if(target.shield!==result.shield)target.shield=result.shield;
+  target.hp=result.hp;if(dealt>0&&battle.guildRaid&&guildRaid)guildRaid.damage=Math.max(0,Number(guildRaid.damage)||0)+dealt;
   if(target.type==="boss"){battle.actionDamageLedger=battle.actionDamageLedger||{};battle.actionDamageLedger[target.index]=used+dealt;if(dealt>0)battle.bossBreak=(Number(battle.bossBreak)||0)+dealt;}
   if(dealt>0)engine.applyVampirism(c.id,dealt);
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
@@ -1302,7 +1312,7 @@ function beginStage(){
   const baseCost=isXCost?Number(c.currentEnergy):Math.max(0,Number(card.cost)||0);
   const dailyDiscount=c.run?.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?1:0;
   const cost=state.guildRaid||freeTotem||freeDuelistSkill?0:Math.max(0,baseCost-dailyDiscount-Math.max(0,Number(state.nextCardCostReduction)||0));
-  return {cost,freeTotem,freeDuelistSkill,isXCost};
+  return {cost,freeTotem,freeDuelistSkill,isXCost,xEnergy:state.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,healthCost:!state.guildRaid&&dailyDiscount?2:0};
  }
  function tacticalLock(card,c,effects){
   if(effects.unplayable||(["curse","status"].includes(card.type)&&card.id!=="status_slime"))return "Карта недоступна";
@@ -1380,8 +1390,8 @@ function beginStage(){
    return enemyIntentHits(enemy,type);
   });
   const rows=c.hand.map(card=>{
-   const effects=previewCardEffects(card,c,target),price=tacticalPrice(card,c,battle);
-   return {card,effects,price,lock:tacticalLock(card,c,effects),damage:cardPreviewDamage(card,target),block:previewArmor(c,effects,stats)};
+   const plan=previewCardOutcome(card,target,null,true);
+   return {card,effects:plan.effects,price:plan.price,lock:plan.lock||(plan.deadFromCost?"Цена: смерть":""),damage:plan.byTarget[target.index]?.damage||0,block:plan.block};
   });
   const panel=document.createElement("dialog");
   panel.id="tbTactics";
@@ -1432,8 +1442,8 @@ function beginStage(){
   panel.showModal();
  }
 
- function previewArmor(c,effects,stats,armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0)){
-  return Number(effects.block)>0?Math.max(0,Math.round(Number(effects.block)*(1+Math.max(0,Number(stats.defense)||0)/100)+armorRefine*3+getCardBlockTalentBonus(c)+Math.max(0,Number(battle.relicBlockBonus)||0)+(Number(battle.dexterity)||0))):0;
+ function previewArmor(c,effects,stats,armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),state=battle,cache=null){
+  return Number(effects.block)>0?Math.max(0,Math.round(Number(effects.block)*(1+Math.max(0,Number(stats.defense)||0)/100)+armorRefine*3+getCardBlockTalentBonus(c,cache)+Math.max(0,Number(state.relicBlockBonus)||0)+(Number(state.dexterity)||0))):0;
  }
  function enemyStrike(c,enemy,plannedAction,turn){
    const stats=engine.getEnemyStats(c.id,battle.stage,enemy),weakMultiplier=Number(enemy.weak)>0?.75:1,bossPhase=enemy.type==="boss"?Math.max(1,Number(enemy.phase)||1):1;
@@ -2329,38 +2339,104 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   return '<details class="tb-style-hint"><summary>⚡ Твой приём: <b>'+esc(style.name)+'</b></summary><p>'+esc(style.text)+'</p><ul>'+window.TowerboundCombos.COMMON.map(rule=>'<li><b>'+esc(rule.name)+':</b> '+esc(rule.text)+'</li>').join("")+'</ul></details>';
  }
  function combatLogMarkup(){const history=live()?.run?.expeditionLog||battle?.combatLog||[],entries=history.slice(-20),latest=entries.length?entries[entries.length-1]:null;return '<details class="tb-combat-log v2-combat-log"><summary><span class="tb-log-title">📜 ЖУРНАЛ ЭКСПЕДИЦИИ <span>'+history.length+'/40</span></span><span class="tb-log-latest" style="color:'+esc(latest?.color||"#f1dfbd")+'">'+esc(latest?latest.text:"Бой начинается")+'</span></summary><div class="tb-combat-log-list" id="tbCombatLogList">'+entries.map(entry=>'<div class="tb-combat-log-entry" style="color:'+esc(entry.color)+'">'+esc(entry.text)+'</div>').join("")+'</div></details>';}
-  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=rebuildTreeCache(c);return c.hand.map((card,index)=>{const price=tacticalPrice(card,c,battle),cost=price.isXCost?"X":price.cost,displayEffects=applyTreeCardBonuses(card,cardEffects(card),handTreeCache),talentCardBonus=treeCardBonusDescription(card,handTreeCache),previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewDamage=previewTarget&&isAttackCard(card,displayEffects)?cardPreviewDamage(card,previewTarget):0,previewBlock=previewArmor(c,displayEffects,engine.getCombatStats(c),refineArmor),baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!tacticalLock(card,c,displayEffects)||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||Number(c.currentEnergy)<price.cost,type=card.type||"skill",rarity=card.rarity||"common",image=cardArtPath(card),comboResult=disabled?null:evaluateCardCombo(c,card,previewCardEffects(card,c,previewTarget),previewTarget),comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(card.name)+', '+cost+' энергии. '+esc(card.description||'')+'"><span class="card-cost">'+cost+'</span>'+(comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-desc">'+esc(dynamicDescription)+(talentCardBonus?" · "+esc(talentCardBonus):"")+(previewDamage>0?(" · Урон сейчас: "+previewDamage+(refineAttack>0?" (заточка +"+(refineAttack*2)+")":"")):"")+(previewBlock>0?(" · Броня сейчас: "+previewBlock+(refineArmor>0?" (заточка +"+(refineArmor*3)+")":"")):"")+(card.exhaust?' · Истощение':'')+(card.retain?' · Сохранение':'')+(card.ethereal?' · Эфемерная':'')+(card.innate?' · Врождённая':'')+'</span></button>';}).join("");}
+  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=readTreeCache(c);return c.hand.map((card,index)=>{const previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),outcome=previewCardOutcome(card,previewTarget,prepareCardPreview(card,c,previewTarget,handTreeCache)),price=outcome.price,cost=price.isXCost?"X":price.cost,displayEffects=outcome.effects,talentCardBonus=treeCardBonusDescription(card,handTreeCache),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewRow=outcome.byTarget[previewTarget?.index],previewDamage=previewRow?.damage||0,previewBlock=outcome.block,baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!outcome.lock||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||battle?.isCardAnimating,type=card.type||"skill",rarity=card.rarity||"common",image=cardArtPath(card),comboResult=disabled?null:outcome.combo,comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(card.name)+', '+cost+' энергии. '+esc(card.description||'')+'"><span class="card-cost">'+cost+'</span>'+(comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-desc">'+esc(dynamicDescription)+esc(previewEffectSummary(outcome,previewTarget))+(talentCardBonus?" · "+esc(talentCardBonus):"")+((previewDamage>0||previewRow?.critical>0)?(" · Урон сейчас: "+previewDamageText(previewRow)+(refineAttack>0?" (заточка +"+(refineAttack*2)+")":"")):"")+(previewBlock>0?(" · Броня сейчас: "+(outcome.blockConditional?"≈":"")+previewBlock+(refineArmor>0?" (заточка +"+(refineArmor*3)+")":"")):"")+(card.exhaust?' · Истощение':'')+(card.retain?' · Сохранение':'')+(card.ethereal?' · Эфемерная':'')+(card.innate?' · Врождённая':'')+'</span></button>';}).join("");}
 
- function cardPreviewDamage(card,target){
-  if(!card||!target||!target.alive||target.hp<=0)return 0;
-  const c=live(),effects=previewCardEffects(card,c,target),stats=engine.getCombatStats(c),scale=Math.max(.1,Number(stats.damageMultiplier)||1),price=tacticalPrice(card,c,battle),energy=battle.guildRaid&&price.isXCost?Math.max(1,Number(c.energy)||3):price.cost;
-  const total=getCardDamageWithTalents(card,c,energy,effects)+Math.max(0,Number(effects.damagePerPoison)||0)*(Number(target.poison)||0)+Math.max(0,Number(effects.damagePerBleed)||0)*(Number(target.bleed)||0)+Math.max(0,Number(effects.damageMissingHp)||0)*Math.max(0,engine.maxHp(c)-Number(c.run.playerHp||0))+Math.max(0,Number(effects.damagePerCardPlayed)||0)*Math.max(0,Number(battle?.cardsPlayedThisTurn)||0);
-  if(total<=0)return 0;
-  const comboScale=1+(Number(evaluateCardCombo(c,card,effects,target)?.damageBonus)||0);
+ function cardDynamicDamage(c,effects,target,state){
+  if(!target)return 0;
+  return Math.max(0,Number(effects.damagePerPoison)||0)*(Number(target.poison)||0)+Math.max(0,Number(effects.damagePerBleed)||0)*(Number(target.bleed)||0)+Math.max(0,Number(effects.damageMissingHp)||0)*Math.max(0,engine.maxHp(c)-Number(c.run.playerHp||0))+Math.max(0,Number(effects.damagePerCardPlayed)||0)*Math.max(0,(Number(state.cardsPlayedThisTurn)||0)-1);
+ }
+ function cardCritChance(stats,treeCache){return Math.min(.8,Math.max(0,Number(stats.critChance)||0)+(Number(treeCache.critChance)||0));}
+ function rawCardHit(base,context,state,critical){
+  const {attackCard,magicCard,weaponRefine,classFlat,classMultiplier,stats,scale,weakScale,furyScale,guildMagic,guildCrit}=context;
+  const spellPower=magicCard?Math.max(0,Number(state.cardSpellPower)||0):0,nextAttackBonus=Math.max(0,Number(state.nextAttackDamageBonus)||0);
+  const procMultiplier=(attackCard?Math.max(1,Number(state.nextHitDamageMultiplier)||1):1)*(magicCard?Math.max(1,Number(state.nextSkillDamageMultiplier)||1):1);
+  return Math.max(1,Math.round((base+nextAttackBonus+(attackCard?weaponRefine*2:0)+classFlat)*(1+(Math.max(0,Number(stats.attack)||0)+spellPower)/100)*scale*weakScale*furyScale*classMultiplier*guildMagic*(state.firstAttackDouble?2:1)*(critical?1.75*guildCrit:1)*procMultiplier));
+ }
+ function cardHitContext(c,card,effects,stats,state){
   const attackCard=isAttackCard(card,effects),magicCard=isMagicCard(card,effects),finisher=!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher")));
-  const weaponRefine=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineBonus=attackCard?weaponRefine*2:0;
-  const weakScale=Number(battle.playerWeakTurns)>0?.75:1,furyScale=Number(battle.playerDamageBuffTurns)>0?1+Math.max(0,Number(battle.playerDamageBuff)||0):1,firstAttackScale=battle.firstAttackDouble?2:1;
-  let classMultiplier=1,classFlat=Math.max(0,Number(battle?.strength)||0);
+  let classMultiplier=1,classFlat=Math.max(0,Number(state.strength)||0);
   if(c.classId==="destroyer")classFlat+=Math.max(0,Number(c.rage)||0);
   if(c.classId==="bishop"&&attackCard)classFlat+=Math.max(0,Number(c.faith)||0)*3;
   if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0)classMultiplier*=1+Math.min(3,Number(c.combo)||0)*.5;
   if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3)classMultiplier*=3;
   if(c.classId==="elemental"&&magicCard&&Number(c.magicCharge)>0)classMultiplier*=1+Math.min(10,Number(c.magicCharge)||0)*.1;
-  const raw=Math.max(1,Math.round((total+refineBonus+classFlat)*(1+Math.max(0,Number(stats.attack)||0)/100)*scale*weakScale*furyScale*classMultiplier*firstAttackScale*comboScale)),type=effects.damageType||card.damageType||"physical";
-  const mult=engine.damageTypeMultiplier(target,type)*(target.role==="tank"?1-balance.mobs.roles.tank.damage_reduction:1)*(window.TowerboundTactics?.damageTakenMultiplier(target,battle.enemies)??1);
-  let remainingHp=Math.max(0,Number(target.hp)||0),remainingShield=Math.max(0,Number(target.shield)||0),used=Number(battle.actionDamageLedger?.[target.index])||0,totalDamage=0;
-  const hits=Math.max(1,Math.floor(Number(effects.hits)||1));
-  for(let hit=0;hit<hits&&remainingHp>0;hit++){
-   let hitMultiplier=mult;
-   hitMultiplier*=window.TowerboundTactics?.firstHitMultiplier(target,battle.round||1,hit===0)??1;
-   let hitDamage=Math.max(0,Math.round(raw*hitMultiplier*(Number(target.vulnerable)>0?1.5:1)));
-   if(target.type==="boss")hitDamage=engine.capBossDamage(target,hitDamage,used);
-   const absorbed=Math.min(remainingShield,hitDamage);remainingShield-=absorbed;hitDamage-=absorbed;
-   const dealt=Math.min(remainingHp,hitDamage);remainingHp-=dealt;totalDamage+=dealt;
-   if(target.type==="boss")used+=dealt;
-  }
-  return totalDamage;
+  return{attackCard,magicCard,classMultiplier,classFlat,stats,weaponRefine:Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),scale:Math.max(.1,Number(stats.damageMultiplier)||1),weakScale:Number(state.playerWeakTurns)>0?.75:1,furyScale:Number(state.playerDamageBuffTurns)>0?1+Math.max(0,Number(state.playerDamageBuff)||0):1,guildMagic:magicCard?1+Math.max(0,Number(c.guildBuffs?.magic_attack)||0)*.02:1,guildCrit:1+Math.max(0,Number(c.guildBuffs?.crit_damage)||0)*.05};
  }
+ function previewCardOutcome(card,selectedTarget,prepared=null,hypothetical=false){
+  const c=live();if(!card||!c||!battle)return null;
+  const plan=prepared||prepareCardPreview(card,c,selectedTarget),{effects,combo,price,treeCache}=plan,stats=engine.getCombatStats(c),ctx=cardHitContext(c,card,effects,stats,battle);
+  const dynamic=cardDynamicDamage(c,effects,selectedTarget,battle),calculated=getCardDamageWithTalents(card,c,price.xEnergy,effects,treeCache),single=Number(effects.damage)>0||Number(effects.damagePerEnergy)>0||dynamic>0?calculated+dynamic:0,area=Number(effects.damageAll)>0?calculated:0;
+  const comboScale=1+(Number(combo?.damageBonus)||0),type=effects.damageType||card.damageType||"physical",chance=ctx.attackCard?cardCritChance(stats,treeCache):0,maxHp=engine.maxHp(c),hpBefore=Math.max(0,Number(c.run.playerHp)||0);
+  const deadFromCost=price.healthCost>=hpBefore&&price.healthCost>0;
+  const lock=plan.lock||(!hypothetical&&Number(c.currentEnergy)<price.cost?"Недостаточно энергии":"")||((Number(battle.cardsPlayedThisTurn)||0)>=20?"Лимит карт":"")||((Number(effects.damage)>0||Number(effects.damageAll)>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)&&!selectedTarget?"Нет цели":"");
+  let conditional=false;
+  function simulate(assumeCritical){
+   const enemies=(battle.enemies||[]).map(enemy=>({...enemy})),target=enemies.find(enemy=>enemy.index===selectedTarget?.index),state={...battle,enemies,actionDamageLedger:{},actionIsPrimaryHit:true,cardsPlayedThisTurn:(Number(battle.cardsPlayedThisTurn)||0)+1};
+   const dealtByTarget=Object.create(null);let critical=false,playerHp=hpBefore-price.healthCost;
+   if(lock||deadFromCost)return dealtByTarget;
+   const hit=(enemy,base,scale,applyRule)=>{
+    if(!enemy||playerHp<=0)return;
+    const guaranteed=ctx.attackCard&&!!state.nextHitGuaranteedCrit,crit=ctx.attackCard&&(guaranteed||(assumeCritical&&chance>0));
+    if(guaranteed)state.nextHitGuaranteedCrit=false;
+    if(crit){critical=true;if(Number(treeCache.critCausesBleed)>0&&target)target.bleed=Math.max(0,Number(target.bleed)||0)+Number(treeCache.critCausesBleed);}
+    let raw=rawCardHit(base,ctx,state,crit)*scale;
+    if(applyRule)raw*=cardRuleScale(c,enemy,state,treeCache,playerHp);
+    if(ctx.attackCard&&Number(state.nextHitDamageMultiplier)>1)state.nextHitDamageMultiplier=1;
+    if(ctx.magicCard&&Number(state.nextSkillDamageMultiplier)>1)state.nextSkillDamageMultiplier=1;
+    const result=planTargetDamage(enemy,raw,type,state);enemy.hp=result.hp;enemy.shield=result.shield;enemy.mirrorRound=result.mirrorRound;
+    dealtByTarget[enemy.index]=(dealtByTarget[enemy.index]||0)+result.dealt;
+    if(enemy.type==="boss"){
+     state.actionDamageLedger[enemy.index]=result.used+result.dealt;
+     // A phase transition restores a shield, may summon a new target and changes subsequent hit ordering.
+     if(enemy.hp>0&&engine.bossPhaseInfo){const phase=Math.max(1,Number(engine.bossPhaseInfo(enemy.hp,enemy.maxHp).phase)||1);if(phase>Math.max(1,Number(enemy.phase)||1)){conditional=true;enemy.phase=phase;enemy.shield=Math.max(0,Number(enemy.shield)||0)+Math.max(8,Math.round(enemy.maxHp*.12));}}
+    }
+    if(result.dealt>0){
+     let fraction=balance.combat.vampirism?.default_fraction??.01;
+     if(c.classId==="bishop")fraction=0;else if(["destroyer","assassin","duelist"].includes(c.classId))fraction=balance.combat.vampirism?.damage_dealer_fraction??.0175;else if(c.classId==="dragonkin"&&c.branch==="ice_dragon")fraction=balance.combat.vampirism?.ice_tank_fraction??.01;
+     const branch=balance.combat.vampirism?.by_branch?.[c.classId]?.[c.branch];if(Number.isFinite(Number(branch)))fraction=Number(branch);
+     playerHp=Math.min(maxHp,playerHp+Math.max(0,Math.floor(result.dealt*fraction)));
+     const reflect=Number(enemy.reflectTurns)>0?.25:(enemy.champion&&enemy.mechanic==="reflect"?.15:0);
+     if(reflect>0){conditional=true;playerHp=Math.max(0,playerHp-Math.max(1,Math.round(result.dealt*reflect)));if(Number(enemy.reflectTurns)>0)enemy.reflectTurns=0;}
+    }
+   };
+   if(single>0&&target){hit(target,single,comboScale,true);state.actionIsPrimaryHit=false;}
+   if(area>0){for(const enemy of enemies.filter(e=>e.alive&&e.hp>0))hit(enemy,area,enemy===target?comboScale:1,false);state.actionIsPrimaryHit=false;}
+   // Match the real proc placement: critical before the extra single hits can arm the Assassin proc.
+   if(critical&&c.classId==="assassin")state.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;
+   if(Number(effects.hits)>1&&single>0&&target)for(let n=1;n<Number(effects.hits)&&playerHp>0;n++)hit(target,single,comboScale,true);
+   return dealtByTarget;
+  }
+  const baseline=simulate(false),critical=chance>0?simulate(true):baseline,byTarget={};
+  // With several hits or interacting targets, all/none critical scenarios are estimates, not mathematical extrema.
+  if(chance>0&&(Number(effects.hits)>1||area>0||(single>0&&area>0)))conditional=true;
+  const guaranteedCrit=ctx.attackCard&&!!battle.nextHitGuaranteedCrit&&(single>0||area>0)&&!lock&&!deadFromCost,mayCrit=chance>0&&!lock&&!deadFromCost&&(!guaranteedCrit||Number(effects.hits)>1||area>0);
+  for(const enemy of battle.enemies||[]){const plain=baseline[enemy.index]||0,high=critical[enemy.index]||0;byTarget[enemy.index]={damage:plain,critical:high,conditional,mayCrit};}
+  const dexterity=(Number(battle.dexterity)||0)+(Number(effects.dexterity)||0),blockState={...battle,dexterity};
+  let block=previewArmor(c,effects,stats,undefined,blockState,treeCache)+Math.round((Number(combo?.blockBonus)||0)*(1+Math.max(0,Number(stats.defense)||0)/100))+Math.max(0,Number(treeCache.ruleCardBlockFlat)||0);
+  if(c.classId==="dragonkin"&&cardElement(card,effects)&&cardElement(card,effects)!==String(c.element||"fire"))block+=5;
+  if(lock||deadFromCost)block=0;
+  return{...plan,byTarget,block,blockConditional:!!combo?.overhealToBlock||conditional,conditional,mayCrit,guaranteedCrit,critChance:chance,deadFromCost,lock};
+ }
+ function previewEffectSummary(plan,target){
+  const effects=plan.effects,price=plan.price,parts=[];
+  if(price.isXCost)parts.push("Цена: "+price.cost+" энергии, X="+price.xEnergy);
+  if(price.healthCost)parts.push("−"+price.healthCost+" ОЗ"+(plan.deadFromCost?" (летально)":""));
+  if(plan.lock)parts.push(plan.lock);
+  if(plan.guaranteedCrit)parts.push("Первый крит гарантирован");
+  if(plan.lock||plan.deadFromCost)return parts.length?" · "+parts.join(" · "):"";
+  const statusLabels={poison:"Яд",bleed:"Кровотечение",burn:"Горение",weak:"Слабость",vulnerable:"Уязвимость"};
+  for(const [key,label] of Object.entries(statusLabels)){
+   const conditionalBleed=key==="bleed"&&Number(target?.poison)>0?Number(effects.conditionalBleed)||0:0;
+   const amount=Math.max(0,(Number(effects.statuses?.[key])||0)+(Number(effects[key])||0)+conditionalBleed);
+   if(amount>0){const whole=Math.floor(amount),fraction=amount-whole;parts.push(label+" +"+whole+(fraction>0?" (ещё +1: "+Math.round(fraction*100)+"%)":""));}
+  }
+  if(Number(effects.energy)>0)parts.push("Энергия +"+Number(effects.energy)+" (до лимита)");
+  if(Number(effects.draw)>0){const n=Number(effects.draw),whole=Math.floor(n);parts.push("Добор "+whole+(n>whole?" (ещё +1: "+Math.round((n-whole)*100)+"%)":""));}
+  if(Number(effects.heal)>0||Number(effects.healPerBleed)>0)parts.push("Лечение "+(Number(effects.heal)>0?"+"+Number(effects.heal):"")+(Number(effects.healPerBleed)>0?" за кровотечение":"")+" (до бонусов и лимита ОЗ)");
+  return parts.length?" · "+parts.join(" · "):"";
+ }
+ function cardPreviewDamage(card,target){return previewCardOutcome(card,target)?.byTarget[target?.index]?.damage||0;}
+ function previewDamageText(row){if(!row)return "0";const fmt=x=>String(Math.round(x*10)/10);if(row.conditional)return "≈"+fmt(row.damage)+(row.mayCrit&&row.critical!==row.damage?" / с критами ≈"+fmt(row.critical):"");return row.mayCrit&&row.critical!==row.damage?fmt(row.damage)+"–"+fmt(row.critical)+" (крит)":fmt(row.damage);}
  // Presentation-only provenance: retain only the last positive application.
  // Unknown old-save sources intentionally remain unknown; never infer a source from a status value.
  const STATUS_ART={
@@ -2461,8 +2537,13 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   o.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();closeStatusTooltip(o);}else if(e.key==="Tab"){e.preventDefault();o.querySelector("[data-status-tooltip-close]")?.focus();}});
   o.querySelector("[data-status-tooltip-close]")?.focus({preventScroll:true});
  }
- function showCardInspect(index){const c=live(),card=c?.hand?.[Number(index)];if(!card||!battle)return;const effects=cardEffects(card),target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0),damage=target?cardPreviewDamage(card,target):0,description=card.isUpgraded?(card.upgradedDescription||card.description||""):(card.description||"");document.querySelector(".tb-card-inspect-overlay")?.remove();const o=document.createElement("div");o.className="tb-card-inspect-overlay";o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ПОДРОБНОЕ ОПИСАНИЕ</div><article class="v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+(card.isUpgraded?" is-upgraded":"")+'"><span class="card-cost">'+((card.isXCost||card.costX)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name)+(card.isUpgraded?' <i class="tb-card-upgrade-mark">+</i>':"")+'</b><small class="card-type">'+esc(String(card.rarity||"common").toUpperCase())+(card.isUpgraded?" · УЛУЧШЕНА":"")+'</small><p class="card-desc">'+esc(description)+'</p></article><p>'+((Number(effects.damage)>0||Number(effects.damageAll)>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)?("Точный урон по выбранной цели: <b>"+damage+"</b>"):"")+'</p><button type="button" class="tb-event-choice" data-card-inspect-close>ЗАКРЫТЬ</button></section>';document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-card-inspect-close]")){o.remove();cardLongPressTriggered=false;}});}
- function showCardDamagePreview(index,previewTarget=battle?.targetIndex){if(!battle||battle.actor?.type!=="player")return;const c=live(),card=c?.hand?.[index];if(!card)return;const effects=cardEffects(card),targets=Number(effects.damageAll)>0?(battle.enemies||[]).filter(x=>x.alive&&x.hp>0):(battle.enemies||[]).filter(x=>x.index===previewTarget&&x.alive&&x.hp>0);for(const target of targets){const node=root.querySelector('.new-enemy-item[data-target="'+target.index+'"]');if(!node)continue;let preview=node.querySelector(".v2-damage-preview");if(!preview){preview=document.createElement("div");preview.className="v2-damage-preview";node.appendChild(preview);}const damage=cardPreviewDamage(card,target);preview.textContent=damage>0?"−"+damage+" ОЗ":"БЕЗ УРОНА";preview.classList.toggle("lethal",damage>=target.hp);}}
+ function showCardInspect(index){const c=live(),card=c?.hand?.[Number(index)];if(!card||!battle)return;const target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0),plan=previewCardOutcome(card,target),effects=plan.effects,damage=previewDamageText(plan.byTarget[target?.index]),description=card.isUpgraded?(card.upgradedDescription||card.description||""):(card.description||"");document.querySelector(".tb-card-inspect-overlay")?.remove();const o=document.createElement("div");o.className="tb-card-inspect-overlay";o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ПОДРОБНОЕ ОПИСАНИЕ</div><article class="v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+(card.isUpgraded?" is-upgraded":"")+'"><span class="card-cost">'+(plan.price.isXCost?"X":plan.price.cost)+'</span><b class="card-name">'+esc(card.name)+(card.isUpgraded?' <i class="tb-card-upgrade-mark">+</i>':"")+'</b><small class="card-type">'+esc(String(card.rarity||"common").toUpperCase())+(card.isUpgraded?" · УЛУЧШЕНА":"")+'</small><p class="card-desc">'+esc(description)+esc(previewEffectSummary(plan,target))+'</p></article><p>'+((Number(effects.damage)>0||Number(effects.damageAll)>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0||Number(effects.damagePerCardPlayed)>0)?("Урон по выбранной цели: <b>"+damage+"</b>"+(plan.conditional?" · зависит от порядка ударов и эффектов":"")+(plan.guaranteedCrit?" · первый крит гарантирован":"")+(plan.mayCrit?" · шанс случайного крита "+Math.round(plan.critChance*100)+"%":"")):"")+'</p><button type="button" class="tb-event-choice" data-card-inspect-close>ЗАКРЫТЬ</button></section>';document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-card-inspect-close]")){o.remove();cardLongPressTriggered=false;}});}
+ function showCardDamagePreview(index,previewTarget=battle?.targetIndex){
+  if(!battle||battle.actor?.type!=="player")return;const c=live(),card=c?.hand?.[index];if(!card)return;
+  const selected=(battle.enemies||[]).find(x=>x.index===previewTarget&&x.alive&&x.hp>0),plan=previewCardOutcome(card,selected);if(!plan)return;
+  const targets=Number(plan.effects.damageAll)>0?(battle.enemies||[]).filter(x=>x.alive&&x.hp>0):selected?[selected]:[];
+  for(const target of targets){const node=root.querySelector('.new-enemy-item[data-target="'+target.index+'"]');if(!node)continue;let preview=node.querySelector(".v2-damage-preview");if(!preview){preview=document.createElement("div");preview.className="v2-damage-preview";node.appendChild(preview);}const row=plan.byTarget[target.index];preview.textContent=plan.lock?plan.lock:plan.deadFromCost?"Цена: смерть":(row?.damage>0||row?.critical>0)?"−"+previewDamageText(row)+" ОЗ":"БЕЗ УРОНА";preview.classList.toggle("lethal",!plan.conditional&&!plan.lock&&!plan.deadFromCost&&row?.damage>=target.hp);}
+ }
  function clearCardDamagePreview(){root.querySelectorAll(".v2-damage-preview").forEach(node=>node.remove());}
  function enemyIntentHits(target,action){
   const c=live(),type=action||target.intent?.type||"attack",raw=enemyStrike(c,target,type,(Number(target.turnsTaken)||0)+1);
@@ -3437,11 +3518,34 @@ function enemyTurn(enemy){
   return{effects,label:label+(setPower>0?" · сила сета +"+Math.round(setPower*100)+"%":"")+(relicBonus>0?" · реликвия +"+relicBonus:"")};
  }
  function applyEquipmentCardBonuses(card,effects,character){const bonus=character&&engine.getEquipmentCardBonus?engine.getEquipmentCardBonus(character.id,card):null;if(bonus&&bonus.effect&&Number(bonus.amount)>0)effects[bonus.effect]=(Number(effects[bonus.effect])||0)+Number(bonus.amount);return effects;}
-  function previewCardEffects(card,character,target){
-  const effects=applyEquipmentCardBonuses(card,applyTreeCardBonuses(card,cardEffects(card),character?._treeCache||rebuildTreeCache(character)),character);if(window.TowerboundDeckSynergy)window.TowerboundDeckSynergy.applyCardBonuses(character,card,effects);const next=(Number(battle?.specializationResonance)||0)+1;
-  if(next>=2){const payload=specializationSynergyPayload(character,card,target,effects);if(payload)for(const [key,value] of Object.entries(payload.effects)){if(typeof value==="boolean")effects[key]=value;else effects[key]=(Number(effects[key])||0)+Number(value||0);}}
+ function prepareCardBaseEffects(card,character,treeCache){
+  const effects=applyEquipmentCardBonuses(card,applyTreeCardBonuses(card,cardEffects(card),treeCache),character);
+  if(window.TowerboundDeckSynergy)window.TowerboundDeckSynergy.applyCardBonuses(character,card,effects);
   return effects;
  }
+ function addTalentStatusEffects(card,effects,treeCache){
+  const treePoison=Number(treeCache.poisonStacks)||0,treeBleed=Number(treeCache.bleedStacks)||0,title=[card.id,card.name,card.description].join(" ");
+  if(/poison|яд|отрав/i.test(title)&&treePoison>0)effects.poison=(Number(effects.poison)||0)+treePoison;
+  if(/bleed|кров|рана/i.test(title)&&treeBleed>0)effects.bleed=(Number(effects.bleed)||0)+treeBleed;
+  return effects;
+ }
+ function specializationCardPlan(character,card,effects,target,state){
+  const next=Number(state?.specializationResonance)||0;
+  if(!state||!character||!card?.branchId||card.branchId!==character.branch)return{next,payload:null};
+  if(next+1<2)return{next:next+1,payload:null};
+  return{next:0,payload:specializationSynergyPayload(character,card,target,effects)};
+ }
+ function mergeSpecializationEffects(effects,payload){
+  if(!payload)return;
+  for(const [key,value] of Object.entries(payload.effects)){if(typeof value==="boolean")effects[key]=value;else effects[key]=(Number(effects[key])||0)+Number(value||0);}
+ }
+ function prepareCardPreview(card,character,target,treeCache=readTreeCache(character)){
+  const base=prepareCardBaseEffects(card,character,treeCache),lock=tacticalLock(card,character,base),effects={...base};
+  const resonance=specializationCardPlan(character,card,effects,target,battle);mergeSpecializationEffects(effects,resonance.payload);
+  const combo=evaluateCardCombo(character,card,effects,target);addTalentStatusEffects(card,effects,treeCache);
+  return{effects,combo,price:tacticalPrice(card,character,battle),lock,treeCache};
+ }
+ function previewCardEffects(card,character,target){return prepareCardPreview(card,character,target).effects;}
  function applyBattleCardMods(c,card,effects){
   const others=(c.hand||[]).filter(item=>item&&item!==card&&item.type!=="curse"&&item.type!=="status");
   if(Number(effects.growDamage)>0||Number(effects.growBlock)>0){card.battleBonus=card.battleBonus||{damage:0,block:0};card.battleBonus.damage=(Number(card.battleBonus.damage)||0)+Math.max(0,Number(effects.growDamage)||0);card.battleBonus.block=(Number(card.battleBonus.block)||0)+Math.max(0,Number(effects.growBlock)||0);}
@@ -3455,14 +3559,14 @@ function enemyTurn(enemy){
   return window.TowerboundCombos?.evaluate({branch:String(character.branch||""),kind:cardKind(card),history:battle.turnCards||[],used:battle.comboUsed||{},target:target||null,others:target?living.filter(enemy=>enemy!==target).length:0,anyPoisoned:living.some(enemy=>Number(enemy.poison)>0),hp:Number(character.run?.playerHp)||0,maxHp:engine.maxHp(character),playerBlock:Number(battle.cardBlock)||0,cardBlock:Number(effects.block)||0,cardHeal:Number(effects.heal)||0,cardPoison:Number(effects.poison)||0})||null;
  }
  // Talent rules: effects of talent nodes that are more than a number.
- function cardRuleScale(c,target){
+ function cardRuleScale(c,target,state=battle,cache=null,hp=c.run?.playerHp){
   let scale=1;
-  const execute=treeEffect(c,"ruleExecuteBonusPercent");
+  const execute=cache?Number(cache.ruleExecuteBonusPercent)||0:treeEffect(c,"ruleExecuteBonusPercent");
   if(execute>0&&target){const max=Math.max(1,Number(target.maxHp)||Number(target.hp)||1);if(Number(target.hp)/max<.3)scale*=1+execute;}
-  const rage=treeEffect(c,"ruleLowHpDamagePercent");
-  if(rage>0&&c.run&&Number(c.run.playerHp)/Math.max(1,engine.maxHp(c))<.5)scale*=1+rage;
-  const third=treeEffect(c,"ruleEveryThirdBonusPercent");
-  if(third>0&&(Number(battle?.cardsPlayedThisTurn)||0)%3===0)scale*=1+third;
+  const rage=cache?Number(cache.ruleLowHpDamagePercent)||0:treeEffect(c,"ruleLowHpDamagePercent");
+  if(rage>0&&c.run&&Number(hp)/Math.max(1,engine.maxHp(c))<.5)scale*=1+rage;
+  const third=cache?Number(cache.ruleEveryThirdBonusPercent)||0:treeEffect(c,"ruleEveryThirdBonusPercent");
+  if(third>0&&(Number(state?.cardsPlayedThisTurn)||0)%3===0)scale*=1+third;
   return scale;
  }
  function spreadPoisonOnDeath(c,enemy,stacks){
@@ -3497,21 +3601,16 @@ function enemyTurn(enemy){
  }
  function applySpecializationCardSynergy(character,card,effects,target){
   if(!battle||!character||!card?.branchId||card.branchId!==character.branch)return null;
-  battle.specializationResonance=(Number(battle.specializationResonance)||0)+1;
-  if(battle.specializationResonance<2)return null;
-  battle.specializationResonance=0;
-  const payload=specializationSynergyPayload(character,card,target,effects);
-  if(!payload)return null;
-  for(const [key,value] of Object.entries(payload.effects)){if(typeof value==="boolean")effects[key]=value;else effects[key]=(Number(effects[key])||0)+Number(value||0);}
-  return payload.label;
+  const plan=specializationCardPlan(character,card,effects,target,battle);battle.specializationResonance=plan.next;
+  mergeSpecializationEffects(effects,plan.payload);return plan.payload?.label||null;
  }
- function getCardDamageWithTalents(card,character,energySpent,effectsOverride){
+ function getCardDamageWithTalents(card,character,energySpent,effectsOverride,cacheOverride){
   if(!card||!character)return 0;
   const effects=effectsOverride||cardEffects(card),base=Number(effects.damage)||Number(effects.damageAll)||0;
   const isXCost=!!(card.isXCost||card.costX),energy=Number.isFinite(Number(energySpent))?Math.max(0,Number(energySpent)):(isXCost?Math.max(0,Number(character.currentEnergy)||0):0);
   const perEnergy=isXCost?Math.max(0,Number(effects.damagePerEnergy)||0)*energy:0;
   if(base<=0&&perEnergy<=0)return 0;
-  const treeCache=character._treeCache||rebuildTreeCache(character),conditional=Number(effects.bonusDamageIfBlock)>0&&(battle?.cardBlock||0)>0?Number(effects.bonusDamageIfBlock):0,treeDamageFlat=Number(treeCache.damageFlat)||0,treeDamagePercent=Number(treeCache.damagePercent)||0;
+  const treeCache=cacheOverride||character._treeCache||rebuildTreeCache(character),conditional=Number(effects.bonusDamageIfBlock)>0&&(battle?.cardBlock||0)>0?Number(effects.bonusDamageIfBlock):0,treeDamageFlat=Number(treeCache.damageFlat)||0,treeDamagePercent=Number(treeCache.damagePercent)||0;
   const branches=classData(character)?.branches||[],branch=branches.find(entry=>entry.id===character.branch);
   const powerTalent=(branch?.talents||[]).find(talent=>/сила\s*$/i.test(String(talent.name||"")));
   const powerRank=Math.max(0,Number(character.talents?.[powerTalent?.id])||0);
@@ -3537,10 +3636,10 @@ function enemyTurn(enemy){
  function isAttackCard(card,effects){return Number(effects?.damage)>0||Number(effects?.damageAll)>0||Number(effects?.damagePerEnergy)>0||Number(effects?.damagePerPoison)>0||Number(effects?.damagePerBleed)>0||Number(effects?.damageMissingHp)>0;}
  function cardElement(card,effects){const raw=String(effects?.element||card?.element||effects?.damageType||card?.damageType||card?.name||card?.description||"").toLowerCase();return /fire|огн|плам/.test(raw)?"fire":/ice|frost|лёд|лед/.test(raw)?"ice":/dark|shadow|тьм/.test(raw)?"dark":/lightning|storm|молни/.test(raw)?"lightning":/water|вод/.test(raw)?"water":/earth|земл/.test(raw)?"earth":"";}
  function isMagicCard(card,effects){return !!(effects?.magic||card?.magic||card?.type==="spell"||["arcane","fire","ice","dark","lightning","water","earth"].includes(String(effects?.damageType||card?.damageType||"").toLowerCase()));}
- function getCardBlockTalentBonus(character){
+ function getCardBlockTalentBonus(character,cache=null){
   const branch=(classData(character)?.branches||[]).find(entry=>entry.id===character?.branch);
   const talent=(branch?.talents||[]).find(item=>/стойкость\s*$/i.test(String(item.name||"")));
-  return Math.max(0,Number(character?.talents?.[talent?.id])||0)*2+Number((character?._treeCache||rebuildTreeCache(character)).blockFlat||0);
+  return Math.max(0,Number(character?.talents?.[talent?.id])||0)*2+Number((cache||character?._treeCache||readTreeCache(character)).blockFlat||0);
  }
   function playCard(cardIndex){
   if(!battle||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating)return;
@@ -3598,32 +3697,30 @@ function enemyTurn(enemy){
   if((Number(battle.cardsPlayedThisTurn)||0)>=20){notify("Лимит 20 карт за ход достигнут · ход завершён");endPlayerTurn();return;}
   const c=live();ensureCardDeck(c);const treeCache=rebuildTreeCache(c),index=Number(cardIndex),card=c.hand[index];
   if(!Number.isInteger(index)||!card){notify("Карта больше не в руке");return;}
-  const effects=applyEquipmentCardBonuses(card,applyTreeCardBonuses(card,cardEffects(card),treeCache),c);if(window.TowerboundDeckSynergy)window.TowerboundDeckSynergy.applyCardBonuses(c,card,effects);const treePoison=Number(treeCache.poisonStacks)||0,treeBleed=Number(treeCache.bleedStacks)||0;const {freeTotem,freeDuelistSkill,isXCost,cost}=tacticalPrice(card,c,battle);
+  const effects=prepareCardBaseEffects(card,c,treeCache);const {freeTotem,freeDuelistSkill,isXCost,cost,xEnergy}=tacticalPrice(card,c,battle);
   if(effects.unplayable||((card.type==="curse"||card.type==="status")&&card.id!=="status_slime")){notify("Эту карту нельзя разыграть");return;}
   if(!battle.guildRaid&&!freeTotem&&c.currentEnergy<cost){notify("Недостаточно энергии");return;}
   const isDuelistFinisher=c.classId==="duelist"&&!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher")));if(isDuelistFinisher&&Number(c.charges)<3){notify("Для Смертельного выпада нужно 3 заряда");return;}
   const target=(battle.enemies||[]).find(enemy=>enemy.index===battle.targetIndex&&enemy.alive&&enemy.hp>0);
   const synergyLabel=applySpecializationCardSynergy(c,card,effects,target);if(synergyLabel)logCombatEvent("СИНЕРГИЯ · "+synergyLabel,"#e8c77e");
   const combo=evaluateCardCombo(c,card,effects,target),comboScale=1+(Number(combo?.damageBonus)||0),playedKind=cardKind(card);
-  if(/poison|яд|отрав/i.test([card.id,card.name,card.description].join(" "))&&treePoison>0)effects.poison=(Number(effects.poison)||0)+treePoison;if(/bleed|кров|рана/i.test([card.id,card.name,card.description].join(" "))&&treeBleed>0)effects.bleed=(Number(effects.bleed)||0)+treeBleed;const baseDamage=Number(effects.damage)||0,allDamage=Number(effects.damageAll)||0,dynamicCardDamage=target?Math.max(0,Number(effects.damagePerPoison)||0)*(Number(target.poison)||0)+Math.max(0,Number(effects.damagePerBleed)||0)*(Number(target.bleed)||0)+(Math.max(0,Number(effects.damageMissingHp)||0)*Math.max(0,engine.maxHp(c)-Number(c.run.playerHp||0)))+Math.max(0,Number(effects.damagePerCardPlayed)||0)*Math.max(0,(Number(battle.cardsPlayedThisTurn)||0)-1):0;
+  addTalentStatusEffects(card,effects,treeCache);const baseDamage=Number(effects.damage)||0,allDamage=Number(effects.damageAll)||0,dynamicCardDamage=cardDynamicDamage(c,effects,target,battle);
   if((baseDamage>0||allDamage>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)&&!target){notify("Нет доступной цели");return;}
   if(freeTotem){c.totem=Math.max(0,Number(c.totem)-3);battle.shamanFreeMode=false;}else if(!battle.guildRaid)c.currentEnergy-=cost;if(freeDuelistSkill)battle.duelistFreeSkill=false;if(!battle.guildRaid&&!freeTotem&&(Number(battle.nextCardCostReductionCards)||0)>0){battle.nextCardCostReductionCards--;if(battle.nextCardCostReductionCards<=0)battle.nextCardCostReduction=0;}battle.cardsPlayedThisTurn=(Number(battle.cardsPlayedThisTurn)||0)+1;if(battle.objectiveStats)battle.objectiveStats.cardsPlayed=(Number(battle.objectiveStats.cardsPlayed)||0)+1;if(battle.guildRaid&&guildRaid)guildRaid.cards.push(String(card.id||card.instanceId||"card"));c.hand.splice(index,1);
    if(!battle.guildRaid&&c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"){damagePlayerHp(c,2);if(c.run.playerHp<=0){endFromDamage();return;}}if(card.exhaust||card.upgradedExhaust)c.exhaustPile.push(card);else c.discard.push(card);
   battle.actionDamageLedger={};battle.actionIsSkill=true;battle.actionIsPrimaryHit=true;
   battle.turnCards=[...(battle.turnCards||[]),playedKind];
   if(combo?.list.length){battle.comboUsed=battle.comboUsed||{};for(const id of combo.once)battle.comboUsed[id]=true;const text="КОМБО · "+window.TowerboundCombos.label(combo);notify("⚡ "+text);logCombatEvent(text,"#ffd27a");}
-  const stats=engine.getCombatStats(c),scale=Math.max(.1,Number(stats.damageMultiplier)||1),weakScale=Number(battle.playerWeakTurns)>0?.75:1;
-  const furyScale=(Number(battle.playerDamageBuffTurns)>0)?1+Math.max(0,Number(battle.playerDamageBuff)||0):1;
+  const stats=engine.getCombatStats(c);
   const attackCard=isAttackCard(card,effects),magicCard=isMagicCard(card,effects),finisher=!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher"))),element=cardElement(card,effects),magicChargeSpent=c.classId==="elemental"&&magicCard&&Number(c.magicCharge)>0;
-  let classMultiplier=1,classFlat=Math.max(0,Number(battle?.strength)||0);
-  if(c.classId==="destroyer")classFlat+=Math.max(0,Number(c.rage)||0);
-  if(c.classId==="bishop"&&attackCard){classFlat+=Math.max(0,Number(c.faith)||0)*3;c.faith=0;}
-  if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0){classMultiplier*=1+Math.min(3,Number(c.combo)||0)*.5;c.combo=0;}
-  if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3){classMultiplier*=3;c.charges=Math.max(0,Number(c.charges)-3);}
-  if(magicChargeSpent){classMultiplier*=1+Math.min(10,Number(c.magicCharge)||0)*.1;c.magicCharge=0;}
-  const refineWeapon=(c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0)),weaponRefine=Math.max(0,Number(refineWeapon?.refine)||0),armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
-  const guildCrit=1+Math.max(0,Number(c.guildBuffs?.crit_damage)||0)*.05,guildMagic=magicCard?1+Math.max(0,Number(c.guildBuffs?.magic_attack)||0)*.02:1,treeCritChance=Number(treeCache.critChance)||0,treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<Math.min(.8,Math.max(0,Number(stats.critChance)||0)+treeCritChance));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const spellPower=magicCard?Math.max(0,Number(battle.cardSpellPower)||0):0,nextAttackBonus=Math.max(0,Number(battle.nextAttackDamageBonus)||0);const procMultiplier=(attackCard?Math.max(1,Number(battle.nextHitDamageMultiplier)||1):1)*(magicCard?Math.max(1,Number(battle.nextSkillDamageMultiplier)||1):1),result=Math.max(1,Math.round((base+nextAttackBonus+(attackCard?weaponRefine*2:0)+classFlat)*(1+(Math.max(0,Number(stats.attack)||0)+spellPower)/100)*scale*weakScale*furyScale*classMultiplier*guildMagic*(battle.firstAttackDouble?2:1)*(critical?1.75*guildCrit:1)*procMultiplier));if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
-  let killed=false,cardDamageDealt=0;const calculatedDamage=getCardDamageWithTalents(card,c,battle.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=allDamage>0?calculatedDamage:0;
+  const hitContext=cardHitContext(c,card,effects,stats,battle);
+  if(c.classId==="bishop"&&attackCard)c.faith=0;
+  if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0)c.combo=0;
+  if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3)c.charges=Math.max(0,Number(c.charges)-3);
+  if(magicChargeSpent)c.magicCharge=0;
+  const armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
+  const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
+  let killed=false,cardDamageDealt=0;const calculatedDamage=getCardDamageWithTalents(card,c,xEnergy,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=allDamage>0?calculatedDamage:0;
   if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);logCombatEvent("Вы сыграли «"+card.name+"» · "+hit.dealt+" урона","#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
   if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}const defeatedByArea=(battle.enemies||[]).filter(enemy=>enemy&&Number(enemy.hp)<=0);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
   if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}
@@ -3802,7 +3899,8 @@ function talentBonusDescription(talent,rank){
  function ensureTalentTreeState(c){if(!c.talentTree||typeof c.talentTree!=="object")c.talentTree={ranks:{}};if(!c.talentTree.ranks||typeof c.talentTree.ranks!=="object")c.talentTree.ranks={};return c.talentTree;}
  function treeNodes(c){return(talentTreeConfig?.nodes||[]).filter(n=>n.classId===c.classId);}
  function treeVisibleNodes(c){const source=treeNodes(c),core=source.find(n=>n.branch==="core"),branches=classData(c).branches||[],visible=[];if(core)visible.push({...core,x:1125,y:1125});const angles=[-150,-30,90];branches.forEach((branch,branchIndex)=>{const a=(angles[branchIndex%angles.length])*Math.PI/180,nodes=source.filter(n=>n.branch===branch.id).sort((x,y)=>Number(x.id.split(".").pop())-Number(y.id.split(".").pop()));nodes.forEach((node,index)=>{const step=index+1,radius=360+(step-1)*188,curve=Math.sin((step-1)*.31)*72+(step-1)*1.8,dx=Math.cos(a)*radius-Math.sin(a)*curve,dy=Math.sin(a)*radius+Math.cos(a)*curve;visible.push({...node,x:1125+dx,y:1125+dy});});});return visible;}
- function rebuildTreeCache(character){if(!character)return Object.create(null);const ranks=ensureTalentTreeState(character).ranks,cache=Object.create(null);for(const node of treeNodes(character)){const rank=Math.max(0,Number(ranks[node.id])||0);if(!rank||!node.effect)continue;for(const [key,value] of Object.entries(node.effect)){const amount=Number(value)||0;if(amount)cache[key]=(Number(cache[key])||0)+amount*rank;}}try{Object.defineProperty(character,"_treeCache",{value:cache,writable:true,configurable:true,enumerable:false});}catch(_){character._treeCache=cache;}return cache;}
+ function readTreeCache(character){if(!character)return Object.create(null);const ranks=character.talentTree?.ranks||{},cache=Object.create(null);for(const node of treeNodes(character)){const rank=Math.max(0,Number(ranks[node.id])||0);if(!rank||!node.effect)continue;for(const [key,value] of Object.entries(node.effect)){const amount=Number(value)||0;if(amount)cache[key]=(Number(cache[key])||0)+amount*rank;}}return cache;}
+ function rebuildTreeCache(character){if(!character)return Object.create(null);ensureTalentTreeState(character);const cache=readTreeCache(character);try{Object.defineProperty(character,"_treeCache",{value:cache,writable:true,configurable:true,enumerable:false});}catch(_){character._treeCache=cache;}return cache;}
  function treeEffect(c,key){const cache=c?._treeCache;if(cache&&Object.prototype.hasOwnProperty.call(cache,key))return Number(cache[key])||0;if(cache)return 0;const ranks=ensureTalentTreeState(c).ranks;return treeNodes(c).reduce((v,n)=>v+(Number(n.effect?.[key])||0)*(Number(ranks[n.id])||0),0);}
   function applyTreePotionHealing(c,beforeHp){const modifier=treeEffect(c,"potionHealingMultiplier");const base=Math.round(engine.maxHp(c)*(Number(balance?.healing?.potion_heal_fraction)||0));const desired=Math.max(0,Math.round(base*Math.max(0,1+modifier)));c.run.playerHp=Math.min(engine.maxHp(c),Math.max(0,Number(beforeHp)||0)+desired);return Math.max(0,c.run.playerHp-(Number(beforeHp)||0));}
  function treeBranchSpent(c,branch){const ranks=ensureTalentTreeState(c).ranks;return treeNodes(c).filter(n=>n.branch===branch).reduce((v,n)=>v+(Number(ranks[n.id])||0),0);}

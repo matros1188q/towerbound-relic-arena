@@ -11,7 +11,7 @@ assert.match(ui,/engine\.bossPhaseInfo\(target\.hp,target\.maxHp\)/,'boss phases
 assert.match(ui,/if\(enemy\.type==="boss"\)\{updateBossPhase\(enemy\);if\(!battle\)return;\}/,'boss phases update after enemy poison and bleed ticks');
 assert.match(ui,/turnOffset=battle\.actor\?\.type==="enemy"\?1:0/,'boss final-phase deadline accounts for an enemy-turn transition');
 assert.match(ui,/function restoreSavedBattle\(character\)[\s\S]*?battle\.actor=\{type:state\.actorType,id:state\.actorType==="enemy"\?"enemy-phase":"player"/,"restored actor is assigned after persisted combat state is merged");
-assert.ok(ui.includes('spellPower=magicCard?Math.max(0,Number(battle.cardSpellPower)||0):0'),'spell power is applied to magical card attack scaling');
+assert.ok(ui.includes('spellPower=magicCard?Math.max(0,Number(state.cardSpellPower)||0):0'),'spell power is applied to magical card attack scaling');
 assert.match(ui,/if\(nextPhase===2\)addSummonedBossMobs\(\)/,'phase two summons are connected');
 assert.match(ui,/if\(nextPhase===3\)\{target\.phaseSurgePending=true/,'phase three announces its next attack instead of hitting mid-card');
 assert.match(ui,/player_turn_deadline/,'phase four deadline is configured');
@@ -39,15 +39,15 @@ assert.match(ui,/Object\.assign\(engine\.state,restoredState\)/,'card effect err
 assert.ok(ui.includes('battle=battleBefore;battle.enemies=Array.isArray(battle.enemies)?battle.enemies:[];')&&ui.includes('battle.enemy=battle.enemies.find(enemy=>Number(enemy.index)===Number(battle.targetIndex))||battle.enemy'),'card rollback rebinds the selected enemy to the restored enemy list');
 
 assert.match(sw,/towerbound-v[0-9]+/,'offline cache is invalidated');
-assert.ok(ui.includes('if(target.shield>0){const absorbed='),'ignore armor still respects shields');
+assert.ok(ui.includes('if(shield>0){const absorbed=')&&ui.includes('target.shield=result.shield'),'ignore armor still respects shields');
 assert.ok(!ui.includes('if(!options.ignoreArmor&&target.shield>0'),'ignore armor does not bypass shields');
-assert.ok(ui.includes('hits=Math.max(1,Math.floor(Number(effects.hits)||1))'),'multi-hit preview includes every hit');
-assert.match(ui,/function cardPreviewDamage[\s\S]*?classMultiplier=1,classFlat=Math\.max\(0,Number\(battle\?\.strength\)\|\|0\)[\s\S]*?c\.classId==="assassin"&&attackCard&&Number\(c\.combo\)>0[\s\S]*?c\.classId==="duelist"&&attackCard&&finisher/,'card damage preview includes class-specific combo and finisher multipliers');
-assert.match(ui,/function cardPreviewDamage[\s\S]*?used=Number\(battle\.actionDamageLedger\?\.\[target\.index\]\)\|\|0,totalDamage=0/,'multi-hit boss preview accounts for damage already dealt in the current action');
+assert.ok(ui.includes('for(let n=1;n<Number(effects.hits)&&playerHp>0;n++)hit(target,single'),'multi-hit preview includes every hit');
+assert.match(ui,/function cardHitContext[\s\S]*?classMultiplier=1,classFlat=Math\.max\(0,Number\(state\.strength\)\|\|0\)[\s\S]*?c\.classId==="assassin"&&attackCard&&Number\(c\.combo\)>0[\s\S]*?c\.classId==="duelist"&&attackCard&&finisher/,'card damage preview includes class-specific combo and finisher multipliers');
+assert.match(ui,/function planTargetDamage[\s\S]*?used=Number\(state\.actionDamageLedger\?\.\[target\.index\]\)\|\|0;[\s\S]*?state\.actionDamageLedger\[enemy\.index\]=result\.used\+result\.dealt/,'multi-hit boss preview accounts for damage already dealt in the current action');
 
 assert.ok(ui.includes('type=effects.damageType||card.damageType||"physical"'),'preview and runtime share default damage type');
 assert.ok(ui.includes('const isXCost=!!(card.isXCost||card.costX),energy='),'X-cost card damage uses both supported flags');
-assert.match(ui,/function cardPreviewDamage[\s\S]*?price=tacticalPrice\(card,c,battle\),energy=.*?:price.cost;/,'preview uses the shared energy calculation');
+assert.match(ui,/function previewCardOutcome[\s\S]*?getCardDamageWithTalents\(card,c,price\.xEnergy,effects,treeCache\)/,'preview uses the shared energy calculation');
 const priceSource=ui.slice(ui.indexOf('function tacticalPrice('),ui.indexOf('function tacticalLock('));
 const priceFor=require('node:vm').runInNewContext('('+priceSource+')');
 const bloodHero={classId:'shaman',currentEnergy:4,totem:3,run:{dailyChallengeActive:true,dailyChallengeModifier:'blood'}};
@@ -65,7 +65,7 @@ assert.match(ui,/for\(let n=1;n<Number\(effects\.hits\)&&c\.run\.playerHp>0;n\+\
 assert.match(ui,/for\(const enemy of list\)\{for\(let hit=0;hit<3&&enemy\.hp>0&&c\.run\.playerHp>0;hit\+\+\)/,"multi-hit ultimates stop after lethal reflection");
 assert.match(ui,/if\(!battle\)return true;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return true;\}/,"ultimate reflection death resolves the run immediately");
 assert.match(ui,/for\(const enemy of selected\)\{if\(c\.run\.playerHp<=0\)break;/,"area skills stop after lethal reflection");
-assert.match(ui,/const dealt=Math\.min\(target\.hp,damage\);target\.hp=Math\.max\(0,target\.hp-damage\);/,"enemy HP is clamped at zero and cannot be revived by damage handling");
+assert.match(ui,/const dealt=Math\.min\(target\.hp,damage\),hp=Math\.max\(0,target\.hp-damage\);[\s\S]*?target\.hp=result\.hp;/,"enemy HP is clamped at zero and cannot be revived by damage handling");
 assert.match(ui,/applyTargetDamage\(enemy,burn,"fire"(?:,\{fx:"dot-fire"\})?\);(?:if\(!battle\)return;)?enemy\.burn=0;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal burn retaliation ends the run immediately');
 assert.match(ui,/applyTargetDamage\(target,dot\.damage,"dark"\);(?:if\(!battle\)return;)?dot\.ticks--;if\(c\.run\.playerHp<=0\)\{endFromDamage\(\);return;\}/,'lethal dark DoT retaliation ends the run immediately');
 assert.match(ui,/battle\.isPlayerTurn=false;clearPendingTurnTimer\(\);battle\.busy=false;battle\.actionDamageLedger=\{\};battle\.actionIsPrimaryHit=false;battle\.actionIsSkill=false;[\s\S]*?const burnTargets=/,'end-turn status ticks start a fresh damage action and cannot trigger card procs');
@@ -75,7 +75,7 @@ assert.match(ui,/Number\(x\.index\)===Number\(dot\.targetIndex\)/,'enemy DOTs ti
 assert.match(ui,/findIndex\(dot=>Number\(dot\?\.targetIndex\)===Number\(enemy\.index\)\)/,'tank cleanse removes only its own DOT');
 assert.doesNotMatch(ui,/battle\.enemy\.pendingCleanseDebuff=true;battle\.enemy\.debuffKind="debuff"/,'a non-DOT damage-reduction debuff cannot make a tank remove an unrelated DOT');
 
-assert.match(ui,/nextAttackBonus=Math\.max\(0,Number\(battle\.nextAttackDamageBonus\)\|\|0\)/,'next-attack damage bonus is applied in raw card damage');
+assert.match(ui,/nextAttackBonus=Math\.max\(0,Number\(state\.nextAttackDamageBonus\)\|\|0\)/,'next-attack damage bonus is applied in raw card damage');
 assert.match(ui,/const defeatedByArea=\(battle\.enemies\|\|\[\]\)\.filter\(enemy=>enemy&&Number\(enemy\.hp\)<=0\);if\(defeatedByArea\.length\)killed=true/,'area damage collects every defeated enemy for the shared finish queue');
 assert.match(ui,/function rebuildTreeCache\(character\)/,'talent tree effects have a precomputed cache');
 assert.match(ui,/const treeCache=rebuildTreeCache\(c\)/,'card resolution rebuilds the talent cache once before using it');
