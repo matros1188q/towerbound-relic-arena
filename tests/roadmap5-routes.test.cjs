@@ -20,6 +20,7 @@ const floorSeed=(stage,i)=>'roadmap5-floor-'+stage+'-seed-'+i;
 
 function section(a,b){const start=source.indexOf('function '+a+'('),end=source.indexOf('function '+b+'(',start+9);assert.ok(start>=0&&end>start,a);return source.slice(start,end);}
 const uiCode=[
+ source.slice(source.indexOf('const BLOCKADE_LABEL='),source.indexOf('function finishBlockade(')), // actual map eligibility helper
  section('completeMapEventStage','mapEventArtworkMarkup'),
  section('showMapEventOverlay','resolveMapEventChoice'),
  section('resolveMapEventChoice','showBonusRewardOverlay'), // includes trial helpers
@@ -57,7 +58,7 @@ function setup(stage,seed,cls='assassin'){
  const errors=[],combat=[],completedEvents=[];
  const ctx=vm.createContext({
   window:{TowerboundExpeditionMap:API},document,engine,balance,
-  selectedStage:stage,live:()=>c,screen:'map',battle:null,root:{contains:()=>false},
+  selectedStage:stage,live:()=>c,screen:'map',battle:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,root:{contains:()=>false},
   notify:s=>errors.push(String(s)),save(){},render(){},logExpeditionEvent(){},
   esc:x=>String(x??''),gameRandom:random,mapEventArtworkMarkup(){return '<figure></figure>';},
   prepareBattleDeckForNewRun:()=>true,restoreSavedBattle:()=>false,beginStage(){combat.push({legacy:true,plan:engine.beginStage(c.id,stage)});},

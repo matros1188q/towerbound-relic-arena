@@ -196,6 +196,13 @@
     };
   }
 
+  // Stable per-node alternative, never rerolled by opening the map or resuming combat.
+  function blockadeAvailable(map, node) {
+    const floor=Number(map?.stage);
+    if (!node || node.type!=="battle" || node.routeId==="swift" || !Number.isInteger(floor) || floor<6 || floor%10===0 || floor%3===0) return false;
+    return hashSeed(String(map.seed)+":blockade:"+node.id)%8===0;
+  }
+
   function getNode(map, id) {
     if (!map) return null;
     if (id === "start") return map.start;
@@ -237,7 +244,7 @@
 
   root.TowerboundExpeditionMap = Object.freeze({
     VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, EVENT_KINDS, BIOMES,
-    getBiomeForStage, createMap, getNode, availableNodes, selectNode,
+    getBiomeForStage, createMap, getNode, availableNodes, selectNode, blockadeAvailable,
     completeCurrentNode, snapshot
   });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,22 @@
+name: Roadmap 11 - alternative blockade victory
+on:
+  push:
+    branches: [dot/roadmap-11]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap11-blockade-runtime.test.cjs
+          node --test tests/roadmap5-routes.test.cjs tests/roadmap5-special-events.test.cjs
+          node tests/expedition-map.test.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/roadmap10-tactics-runtime.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap11-blockade-browser.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
