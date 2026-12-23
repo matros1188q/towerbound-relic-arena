@@ -1,0 +1,69 @@
+name: Visual210 phase 1 final domain verification
+on:
+  push:
+    branches: [dot/visual210-phase1-final-qa]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [arena, cards-webkit, cards-chromium, combat-webkit, combat-chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - name: Actual native fixture
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/visual210
+          case "$DOMAIN" in
+          arena) TB_EVIDENCE=1 TB_CAPTURE=artifacts/visual210/arena TB_LAYOUT_CAPTURE=artifacts/visual210/arena node tests/visual210-arena-browser.cjs ;;
+          cards-webkit) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit node tests/visual210-cards-browser.cjs ;;
+          cards-chromium) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=chromium node tests/visual210-cards-browser.cjs ;;
+          combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
+          combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
+          esac
+      - name: Stage evidence
+        if: always() && matrix.domain == 'arena'
+        run: node tests/visual210-stage-evidence.cjs arena
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-01
+          path: artifacts/visual210-evidence/arena/01/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-02
+          path: artifacts/visual210-evidence/arena/02/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-03
+          path: artifacts/visual210-evidence/arena/03/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-04
+          path: artifacts/visual210-evidence/arena/04/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-05
+          path: artifacts/visual210-evidence/arena/05/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.domain == 'arena'
+        with:
+          name: visual210-evidence-arena-06
+          path: artifacts/visual210-evidence/arena/06/
+          if-no-files-found: ignore

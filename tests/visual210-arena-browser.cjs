@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const {startClip}=require('./visual210-native-capture.cjs');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.jpeg':'image/jpeg'};
 const original=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
-const fixture=original.replace(' boot();',' window.v210ArenaQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,hit:applyTargetDamage,save,play:playCard,flush:flushPendingCardAction,leave:()=>{screen="map";render();}};boot();');assert.notEqual(fixture,original);
+const fixture=original.replace(' boot();',' window.v210ArenaQA={state:()=>battle,phase:updateBossPhase,plan:planEnemyIntents,render,preview:previewCardOutcome,hit:applyTargetDamage,save,play:playCard,flush:flushPendingCardAction,leave:()=>{screen="map";render();}};boot();');assert.notEqual(fixture,original);
 (async()=>{
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(p==='/rpg-rework-ui.js')return res.writeHead(200,{'Content-Type':'application/javascript'}).end(fixture);fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
@@ -34,22 +34,38 @@ const fixture=original.replace(' boot();',' window.v210ArenaQA={state:()=>battle
    const finishNormal=await clip('arena-normal-hit');
    const regular=await page.evaluate(()=>{const h=window.v210ArenaQA,b=h.state(),e=b.enemies.find(x=>x.type==='boss');Object.assign(e,{hp:100000,maxHp:100000,shield:0,weakness:null,resistance:null,vulnerable:0});b.animCrit=false;const before=e.hp;const hit=h.hit(e,30,'physical',{});return {dealt:hit.dealt,before,after:e.hp,critical:document.querySelector('.v210-damage-value')?.dataset.v210Critical,live:window.TowerboundVisual210Arena.stats()}});
    assert.ok(regular.dealt>0&&regular.after<regular.before,JSON.stringify(regular));assert.equal(regular.critical,'false');assert.equal(regular.live.hits,1);await finishNormal();
+   // Production playCard normally waits 100–220ms for its cast before resolution.
+   // Do not force a synchronous flush immediately after replacing the target DOM:
+   // the newly loaded Astra artwork can be a zero-size element at that instant.
+   const prep=await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,h=window.v210ArenaQA,b=h.state(),c=qa.engine().state.characters[0],e=b.enemies.find(x=>x.type==='boss');b.nextHitGuaranteedCrit=true;c.currentEnergy=3;c.hand=[{...qa.cardDatabase().strike,instanceId:'qa-v210-strike',effects:{damage:60,damageType:'physical'}}];qa.setTarget(e.index);const plan=h.preview(c.hand[0],e);return {index:e.index,hp:e.hp,shield:e.shield,guaranteed:plan.guaranteedCrit,planned:plan.byTarget[e.index],cards:b.cardsPlayedThisTurn,lock:plan.lock}});
+   assert.ok(prep.guaranteed&&prep.planned.damage>0&&!prep.lock,JSON.stringify(prep));
+   const readyTarget=async index=>{await page.waitForFunction(index=>{const a=document.querySelector('.new-enemy-item[data-target="'+index+'"] .new-enemy-img'),r=a?.getBoundingClientRect();return a?.complete&&a.naturalWidth>0&&r?.width>1&&r?.height>1;},index,{timeout:6000});};
+   await readyTarget(prep.index);
    const finishCritical=await clip('arena-critical-hit');
-   const action=await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,h=window.v210ArenaQA,b=h.state(),c=qa.engine().state.characters[0],e=b.enemies.find(x=>x.type==='boss');b.nextHitGuaranteedCrit=true;c.currentEnergy=3;c.hand=[{...qa.cardDatabase().strike,instanceId:'qa-v210-strike',effects:{damage:60,damageType:'physical'}}];qa.setTarget(e.index);h.render();const accepted=h.play(0);if(accepted)h.flush();return {accepted,hits:window.TowerboundVisual210Arena.stats(),consumed:!b.nextHitGuaranteedCrit,critical:!!document.querySelector('.v210-damage-value[data-v210-critical="true"]')}});
-   assert.equal(action.accepted,true,JSON.stringify(action));assert.ok(action.consumed&&action.critical,JSON.stringify(action));assert.equal(action.hits.criticals,1);if(motion==='reduce'){assert.equal(action.hits.activeJobs,0);assert.equal(action.hits.activeRaf,false);}
+   const accepted=await page.evaluate(()=>window.v210ArenaQA.play(0));assert.equal(accepted,true);
+   await page.waitForFunction(p=>{const b=window.v210ArenaQA.state();return b?.cardsPlayedThisTurn>p.cards&&!b.isCardAnimating;},prep,{timeout:5000});
+   const action=await page.evaluate(p=>{const h=window.v210ArenaQA,b=h.state(),e=b.enemies.find(x=>x.index===p.index);return {accepted:true,hits:window.TowerboundVisual210Arena.stats(),consumed:!b.nextHitGuaranteedCrit,critical:!!document.querySelector('.v210-damage-value[data-v210-critical="true"]'),hp:e?.hp,shield:e?.shield,log:b.combatLog?.slice(-8),before:p};},prep);
+   assert.ok(action.consumed&&action.hp<prep.hp&&action.critical,JSON.stringify(action));assert.equal(action.hits.criticals,1);if(motion==='reduce'){assert.equal(action.hits.activeJobs,0);assert.equal(action.hits.activeRaf,false);}
    else {assert.ok(action.hits.peakJobs>=1&&action.hits.peakJobs<=9);await page.waitForFunction(()=>window.TowerboundVisual210Arena.stats().frames>0);}
    await finishCritical();
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+width+'-'+height+'.png'});
    await page.waitForFunction(()=>{const s=window.TowerboundVisual210Arena.stats();return !s.activeJobs&&!s.timers&&!s.activeRaf&&!s.activeExpiry&&!s.layer;},{},{timeout:4000});
    // Real announced heavy intent on mounted enemy, not fabricated damage amount.
    const finishThreat=await clip('arena-threat');
-   const threat=await page.evaluate(()=>{const h=window.v210ArenaQA,b=h.state(),e=b.enemies.find(x=>x.type==='boss');e.intent={...e.intent,type:'boss_heavy',phaseSurge:true};h.render();return {danger:document.querySelector('.v210-arena-depth')?.dataset.v210Danger,stats:window.TowerboundVisual210Arena.stats()}});
-   assert.equal(threat.danger,'true');assert.ok(threat.stats.threats>=1);await finishThreat();await capture('arena-threat');
+   const threat=await page.evaluate(()=>{const h=window.v210ArenaQA,b=h.state(),e=b.enemies.find(x=>x.type==='boss');e.hp=Math.ceil(e.maxHp*.4);h.phase(e);h.plan();h.render();return {intent:e.intent,phase:e.phase,adds:b.enemies.filter(z=>z.type!=='boss'&&z.alive).map(z=>z.index),danger:document.querySelector('.v210-arena-depth')?.dataset.v210Danger,stats:window.TowerboundVisual210Arena.stats()}});
+   assert.ok(threat.intent?.phaseSurge||threat.intent?.bossFatal||['boss_heavy','boss_double','boss_quake'].includes(threat.intent?.type),JSON.stringify(threat));assert.equal(threat.danger,'true',JSON.stringify(threat));assert.ok(threat.stats.threats>=1);await finishThreat();await capture('arena-threat');
    if(motion!=='reduce'){
-    await page.waitForFunction(()=>{const i=document.querySelector('.tb-boss-enemy .new-enemy-img');return i?.complete&&i.naturalWidth>0;});
+    // Genuine non-final boss add: phase 2 summoned it via real engine; kill it
+    // through accepted production card. This preserves the live encounter and
+    // exposes alpha fragments after the dead original sprite is removed.
+    assert.ok(threat.adds.length>=1,JSON.stringify(threat));
+    const fatalPrep=await page.evaluate(index=>{const qa=window.TowerboundBalanceQA,h=window.v210ArenaQA,b=h.state(),c=qa.engine().state.characters[0],e=b.enemies.find(z=>z.index===index);Object.assign(e,{hp:1,shield:0,weakness:null,resistance:null});c.currentEnergy=3;c.hand=[{...qa.cardDatabase().strike,instanceId:'qa-v210-fatal',effects:{damage:100,damageType:'physical'}}];qa.setTarget(e.index);const plan=h.preview(c.hand[0],e);return {index:e.index,cards:b.cardsPlayedThisTurn,planned:plan.byTarget[e.index]};},threat.adds[0]);
+    assert.ok(fatalPrep.planned.damage>=1,JSON.stringify(fatalPrep));await readyTarget(fatalPrep.index);
     const finishFatal=await clip('arena-fatal');
-    const fatal=await page.evaluate(()=>{const h=window.v210ArenaQA,b=h.state(),e=b.enemies.find(x=>x.type==='boss');e.hp=1;e.shield=0;b.actionDamageLedger={};b.animCrit=false;const hit=h.hit(e,100,'physical',{});return {hit,hp:e.hp,stats:window.TowerboundVisual210Arena.stats()}});
-    assert.equal(fatal.hp,0,JSON.stringify(fatal));assert.equal(fatal.hit.killed,true);assert.equal(fatal.stats.disintegrations,1,JSON.stringify(fatal));assert.ok(fatal.stats.tiles>0&&fatal.stats.tiles<=54,JSON.stringify(fatal));await finishFatal();
+    assert.equal(await page.evaluate(()=>window.v210ArenaQA.play(0)),true);
+    await page.waitForFunction(p=>{const b=window.v210ArenaQA.state();return b?.cardsPlayedThisTurn>p.cards&&!b.isCardAnimating;},fatalPrep,{timeout:5000});
+    const fatal=await page.evaluate(index=>{const b=window.v210ArenaQA.state(),e=b.enemies.find(z=>z.index===index);return {hp:e?.hp,alive:e?.alive,stats:window.TowerboundVisual210Arena.stats(),log:b.combatLog?.slice(-8)};},fatalPrep.index);
+    assert.equal(fatal.hp,0,JSON.stringify(fatal));assert.equal(fatal.stats.disintegrations,1,JSON.stringify(fatal));assert.ok(fatal.stats.tiles>0&&fatal.stats.tiles<=54,JSON.stringify(fatal));await finishFatal();
    }
    await page.evaluate(()=>window.v210ArenaQA.leave());const finished=await page.evaluate(()=>window.TowerboundVisual210Arena.stats());assert.equal(finished.depth,false);assert.equal(finished.activeJobs,0);assert.equal(finished.timers,0);assert.equal(finished.activeRaf,false);
    assert.equal(errors.length,0,errors.join('; '));console.log(JSON.stringify({width,height,motion,start,depth,palette,regular,action,threat,finished}));await page.close();

@@ -30,8 +30,32 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
       c.currentEnergy=3;c.hand=[{...structuredClone(strike),rarity:'legendary',instanceId:'visual-ordinary'},{...structuredClone(defend),exhaust:true,instanceId:'visual-exhaust'},{...structuredClone(strike),instanceId:'visual-turn-discard'},{...structuredClone(defend),ethereal:true,instanceId:'visual-turn-exhaust'}];
       if(evidence)c.hand.splice(2,0,{...structuredClone(q.cardDatabase().bleed_x_apply),instanceId:'visual-status'});
       window.__visualCardsQA.render();
-      window.__cardFxSeen=[];new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){if(node.nodeType!==1)continue;for(const e of [node,...node.querySelectorAll('.tb210-card-fx')])if(e.classList.contains('tb210-card-fx')){const b=e.getBoundingClientRect(),s=getComputedStyle(e);if(b.width>0&&b.height>0&&s.pointerEvents==='none')window.__cardFxSeen.push(e.className);}}}).observe(document.body,{childList:true,subtree:true});
+      window.__cardFxSeen=[];window.__cardFxBirth=new WeakMap();new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){if(node.nodeType!==1)continue;for(const e of [node,...node.querySelectorAll('.tb210-card-fx')])if(e.classList.contains('tb210-card-fx')){if(!window.__cardFxBirth.has(e))window.__cardFxBirth.set(e,performance.now());const b=e.getBoundingClientRect(),s=getComputedStyle(e);if(b.width>0&&b.height>0&&s.pointerEvents==='none')window.__cardFxSeen.push(e.className);}}}).observe(document.body,{childList:true,subtree:true});
      },{cls,branch,evidence});
+     // Actual native touchscreen positions, rather than Playwright's generic
+     // "stable" actionability heuristic which can hang on WAAPI deal/glint in WebKit.
+     // Require genuine visible, enabled, hit-tested geometry in two consecutive
+     // observations; the state assertions below still prove the exact accepted card.
+     const probe=async(selector,vertical=.5)=>page.evaluate(({selector,vertical})=>{
+       const e=document.querySelector(selector);if(!e)return {missing:true};
+       const r=e.getBoundingClientRect(),s=getComputedStyle(e),visible=r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.12;
+       const result={rect:[r.left,r.top,r.right,r.bottom],opacity:s.opacity,display:s.display,visibility:s.visibility,disabled:!!e.disabled,transform:s.transform,translate:s.translate,hit:null,point:null};
+       if(!visible||e.disabled||s.pointerEvents==='none')return result;
+       for(const fy of [vertical,.5,.35,.65])for(const fx of [.5,.35,.65]){
+        const x=r.left+r.width*fx,y=r.top+r.height*fy;
+        if(x<1||x>=innerWidth-1||y<1||y>=innerHeight-1)continue;
+        const h=document.elementFromPoint(x,y);result.hit=String(h?.id||h?.className?.baseVal||h?.className||h?.tagName||'');
+        if(h&&(h===e||e.contains(h))){result.point={x,y};return result;}
+       }return result;
+     },{selector,vertical});
+     const readyPoint=async(selector,vertical=.5)=>{
+       const until=Date.now()+8000;let a=null,b=null;
+       while(Date.now()<until){a=await probe(selector,vertical);if(a.point){await page.waitForTimeout(32);b=await probe(selector,vertical);
+        if(b.point&&Math.hypot(a.point.x-b.point.x,a.point.y-b.point.y)<=2)return b.point;
+       }await page.waitForTimeout(50);}
+       throw Error('Native touch target unavailable '+selector+' '+JSON.stringify({first:a,last:b||a}));
+     };
+     const touch=async selector=>{const point=await readyPoint(selector);await page.touchscreen.tap(point.x,point.y);};
      const card=page.locator('#cardHand [data-card-play="0"]');await card.waitFor();const lira=page.locator('.tb-lira-pop:not([aria-hidden="true"]) .tb-lira-close');for(const b of await lira.all())if(await b.isVisible()&&await b.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})){await b.tap();break;}
      if(evidence){
       // Preview only real existing catalogue specimens through production renderHand.
@@ -57,7 +81,7 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
      const state=()=>page.evaluate(()=>{const {c,b}=window.__visualCardsQA.raw();return {energy:c.currentEnergy,played:b.cardsPlayedThisTurn||0,block:b.cardBlock||0,hand:c.hand.map(x=>x.instanceId),discard:c.discard.map(x=>x.instanceId),exhaust:c.exhaustPile.map(x=>x.instanceId),seen:window.__cardFxSeen.slice(),actor:b.actor?.type};});
      const gems=()=>page.locator('.tb210-energy-crystals>i.on').count();assert.equal(await gems(),3);await capture(reduced?'reduced':'frames');
      // Actual pointer drag: Chromium native touch, WebKit native mouse pointer at the same hit-tested card.
-     const rect=await card.boundingBox(),x=rect.x+rect.width/2,y=rect.y+rect.height*.35;let cdp=null;
+     const {x,y}=await readyPoint('#cardHand [data-card-play="0"]',.35);let cdp=null;
      if(kind===chromium){cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-28}]});}
      else{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-28);}
      await page.locator('.tb-card-dragging').waitFor();
@@ -70,28 +94,36 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});else{await page.mouse.move(1,viewport.height-1);await page.mouse.up();}
      await page.locator('.tb-card-dragging').waitFor({state:'detached'});assert.equal((await state()).played,0);
      await page.waitForTimeout(400);
-     const stopAccepted=await clip('card-accepted',700);await card.tap();await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===1);
+     const stopAccepted=await clip('card-accepted',700);await touch('#cardHand [data-card-play="0"]');await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===1);
      let first=await state();assert.ok(first.discard.includes('visual-ordinary'));assert.equal(await gems(),first.energy);
      if(!reduced){await page.waitForFunction(()=>window.__cardFxSeen.some(x=>x.includes('tb210-card-discard'))&&window.__cardFxSeen.some(x=>x.includes('tb210-card-trail')));}
      else assert.equal(first.seen.length,0);
      await capture('accepted');await stopAccepted();
-     const stopExhaust=await clip('card-exhaust',700);await card.tap();await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===2);
+     const stopExhaust=await clip('card-exhaust',700);await touch('#cardHand [data-card-play="0"]');await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===2);
      let second=await state();assert.ok(second.exhaust.includes('visual-exhaust'));assert.ok(second.block>0);assert.match(await page.locator('.tb210-card-block').getAttribute('aria-label'),new RegExp(String(Math.ceil(second.block))+'$'));
      if(!reduced)await page.waitForFunction(()=>window.__cardFxSeen.some(x=>x.includes('tb210-card-exhaust')));
      await capture('block');await stopExhaust();
      if(evidence){
        // Actual accepted class card produces actual bleed status, not a fabricated icon.
-       const stopStatus=await clip('card-status',3150);await card.tap();await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===3);
+       const stopStatus=await clip('card-status',3150);await touch('#cardHand [data-card-play="0"]');await page.waitForFunction(()=>window.__visualCardsQA.raw().b.cardsPlayedThisTurn===3);
        await page.locator('.new-enemy-item [data-combat-status="bleed"]').first().waitFor();
        assert.ok(await page.evaluate(()=>window.__visualCardsQA.raw().b.enemies.some(e=>Number(e.bleed)>0)));
        await stopStatus();
      }
-     const stopEnd=await clip('card-end-turn',900);await page.locator('#endturn').tap();await page.waitForFunction(()=>window.__visualCardsQA.raw().b.actor.type==='enemy'||window.__visualCardsQA.raw().b.round>1);
+     const stopEnd=await clip('card-end-turn',900);await touch('#endturn');await page.waitForFunction(()=>window.__visualCardsQA.raw().b.actor.type==='enemy'||window.__visualCardsQA.raw().b.round>1);
      const end=await state();assert.ok(end.discard.includes('visual-turn-discard'));assert.ok(end.exhaust.includes('visual-turn-exhaust'));
      if(!reduced)await page.waitForFunction(()=>window.__cardFxSeen.some(x=>x.includes('tb210-turn-seal')));
      else assert.equal(end.seen.length,0);
      await capture('turn');await stopEnd();
-     await page.waitForTimeout(1050);assert.equal(await page.locator('.tb210-card-fx-layer').count(),0);assert.deepEqual(errors,[]);
+     // Timers may be coalesced in WebKit while the enemy turn rerenders.
+     // Require actual detached cleanup, not an arbitrary exact wall-clock sleep.
+     try{await page.waitForFunction(()=>!document.querySelector('.tb210-card-fx-layer,.tb210-card-fx'),null,{timeout:3500,polling:50});}
+     catch(err){const diagnostic=await page.evaluate(()=>({hidden:document.hidden,actor:window.__visualCardsQA.raw().b?.actor?.type,seen:window.__cardFxSeen.length,layer:!!document.querySelector('.tb210-card-fx-layer'),active:[...document.querySelectorAll('.tb210-card-fx')].map(e=>({kind:e.className,age:Math.round(performance.now()-(window.__cardFxBirth.get(e)??performance.now())),opacity:getComputedStyle(e).opacity,animations:e.getAnimations().map(a=>({state:a.playState,time:a.currentTime}))}))}));console.error('FX cleanup timed out',JSON.stringify(diagnostic));throw err;}
+     const seenAfterCleanup=await page.evaluate(()=>window.__cardFxSeen.length);
+     await page.waitForTimeout(350);
+     assert.equal(await page.locator('.tb210-card-fx-layer,.tb210-card-fx').count(),0,'receipt layer did not respawn');
+     assert.equal(await page.evaluate(()=>window.__cardFxSeen.length),seenAfterCleanup,'no stale receipt recreated after cleanup');
+     assert.deepEqual(errors,[]);
      console.log(kind.name(),viewport,'PASS real frame, drag cancel, energy, actual discard/exhaust, block, turn seal, reduced-motion');
     }finally{await page.close();}
    }
