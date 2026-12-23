@@ -511,7 +511,7 @@ function enforceReadableText(){
     if(size>0&&size<floor){el.style.setProperty("font-size",floor+"px","important");if(el.tagName==="P"&&parseFloat(cs.lineHeight)<15)el.style.setProperty("line-height","1.45","important");}
   });
 }
- function render(){syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}
+ function render(){if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -628,11 +628,13 @@ function enforceReadableText(){
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
   if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));damagePlayerHp(c,reflected);showPlayerDamageFlash();if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
   if(dealt>0)try{
-   window.TowerboundArena?.burst(combatActorElement(target),dealt,damageType,target.hp<=0,battle.fastBattle);
+   if(typeof playSfx==="function"){playSfx(options.visualType||damageType||"physical");if(battle.animCrit)playSfx("crit");}
+   window.TowerboundArena?.burst(combatActorElement(target),dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle);
   }catch(error){console.warn("Skipped damage light",error)}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
-  if(dealt>0)queueHitAnimation(target,damageType||"physical",options.fx);
+  if(dealt>0)queueHitAnimation(target,options.visualType||damageType||"physical",options.fx);
+  else if(shieldBefore>Number(result.shield||0)&&typeof playSfx==="function")playSfx("block");
   return{damage,dealt,multiplier,absorbed:Math.max(0,shieldBefore-(Number(result.shield)||0)),killed:target.hp<=0};
  }
  function showEchoOfPastScreen(character,stage){
@@ -1887,7 +1889,7 @@ function beginStage(){
   if(recentPurchases.has(key))return false;
   recentPurchases.set(key,now);return true;
  }
- function useBattlePotion(itemId){try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,itemId);applyTreePotionHealing(c,beforeHp);battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");return true;}catch(error){notify(error.message||"Не удалось использовать зелье");return false;}}
+ function useBattlePotion(itemId){try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,itemId);applyTreePotionHealing(c,beforeHp);if(c.run.playerHp>beforeHp)playSfx("heal");battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");return true;}catch(error){notify(error.message||"Не удалось использовать зелье");return false;}}
  function toggleShamanFreeMode(){const c=live();if(!c||!battle||c.classId!=="shaman"||Number(c.totem)<3||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating){notify("Бесплатная карта доступна шаману при трёх тотемах в свой ход");return false;}battle.shamanFreeMode=!battle.shamanFreeMode;save();render();notify(battle.shamanFreeMode?"Следующая карта бесплатна · 3 тотема":"Бесплатный режим отменён");return true;}
  async function handleModernClick(event){
   const statusButton=event.target?.closest?.("[data-combat-status]");
@@ -2082,7 +2084,7 @@ function beginStage(){
    case "open-tactics":openTactics();break;
    case "toggle-fast-battle":if(battle){battle.fastBattle=!battle.fastBattle;save();render();}break;
    case "battle-settings":openBattleSettings();break;
-   case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
+   case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});syncMusic();save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
    case "push-notifications":requestPushNotifications();break;
    case "pause":if(battle){if(!battle.paused)flushPendingCardAction();if(!battle)break;battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
    case "potion":try{engine.useHealingPotion(live().id);save();render();notify("Зелье использовано");}catch(error){notify(error.message);}break;
@@ -2111,7 +2113,7 @@ function beginStage(){
    case "cloud-recover-local":try{const cloud=window.TowerboundCloud;if(!cloud?.restoreLocalBackup)throw new Error("Восстановление облачной копии недоступно");await cloud.restoreLocalBackup();window.location.reload();}catch(error){notify(error.message||"Не удалось восстановить резервную копию");}break;
    case "cloud-retry":window.TowerboundCloud?.retryLoad?.().then(()=>{screen="characters";render();}).catch(e=>notify(e.message));break;
    case "account-login":case "account-register":{const login=root.querySelector("#tbAccountLogin")?.value||"",password=root.querySelector("#tbAccountPassword")?.value||"",remember=!!root.querySelector("#tbAccountRemember")?.checked,method=t.dataset.action==="account-register"?"signUp":"signIn";try{if(!window.TowerboundCloud?.[method])throw new Error("Авторизация ещё загружается");await window.TowerboundCloud[method](login,password,remember);save();render();notify(method==="signUp"?"Аккаунт создан":"Вход выполнен");}catch(error){const message=root.querySelector(".tb-account-message");if(message)message.textContent=error.message;notify(error.message);}break;}
-   case "toggle-mute":{const enable=settings().sound_enabled===false;engine.saveSettings({sound_enabled:enable});save();render();notify(enable?"Звук включён":"Звук выключен");break;}
+   case "toggle-mute":{const enable=settings().sound_enabled===false;engine.saveSettings({sound_enabled:enable});syncMusic();save();render();notify(enable?"Звук включён":"Звук выключен");break;}
    case "account-sync":try{await window.TowerboundCloud?.syncNow?.();notify("Облако синхронизировано");}catch(error){notify(error.message);}break;
    case "account-logout":window.TowerboundCloud?.signOut?.().catch(e=>notify(e.message));break;
   }
@@ -3449,44 +3451,47 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function ultimateAbility(c){return balance.skills.ultimates[c.classId];}
  function settings(){return engine?.state.account?.settings||{};}
  function playSfx(kind){
-  const prefs=settings();if(prefs.sound_enabled===false)return;
-  const volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??0.8)));
-  if(volume<=0)return;
+  const prefs=settings(),volume=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));
+  if(volume<=0||document.hidden)return;
   try{
    const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
    if(!audioContext)audioContext=new AudioCtor();
-   if(audioContext.state==="suspended")audioContext.resume();
-   const presets={click:{wave:"triangle",from:720,to:500,duration:0.045,level:0.12},card:{wave:"triangle",from:1250,to:690,duration:0.075,level:0.075},endturn:{wave:"sawtooth",from:245,to:58,duration:0.2,level:0.16},hit:{wave:"sawtooth",from:155,to:42,duration:0.13,level:0.23},crit:{wave:"square",from:920,to:115,duration:0.2,level:0.25},hurt:{wave:"sawtooth",from:105,to:42,duration:0.17,level:0.22}};
-   const p=presets[kind]||presets.click,ctx=audioContext,now=ctx.currentTime;
-   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=p.wave;osc.frequency.setValueAtTime(p.from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(25,p.to),now+p.duration);
-   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,volume*p.level),now+0.008);gain.gain.exponentialRampToValueAtTime(0.0001,now+p.duration);
-   osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+p.duration+0.02);
-   const noiseBurst=(duration,level,frequency,type)=>{const length=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();source.buffer=buffer;filter.type=type;filter.frequency.value=frequency;g.gain.setValueAtTime(Math.max(.0001,volume*level),now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);source.connect(filter);filter.connect(g);g.connect(ctx.destination);source.start(now);source.stop(now+duration);};
-   if(kind==="card")noiseBurst(.055,.055,1500,"highpass");
-   if(kind==="crit"){const chime=ctx.createOscillator(),cg=ctx.createGain();chime.type="sine";chime.frequency.setValueAtTime(1480,now);chime.frequency.exponentialRampToValueAtTime(430,now+0.16);cg.gain.setValueAtTime(0.0001,now);cg.gain.exponentialRampToValueAtTime(volume*0.11,now+0.01);cg.gain.exponentialRampToValueAtTime(0.0001,now+0.16);chime.connect(cg);cg.connect(ctx.destination);chime.start(now);chime.stop(now+0.17);noiseBurst(.13,.19,850,"highpass");const boom=ctx.createOscillator(),bg=ctx.createGain();boom.type="sine";boom.frequency.setValueAtTime(92,now);boom.frequency.exponentialRampToValueAtTime(32,now+.17);bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(volume*.24,now+.012);bg.gain.exponentialRampToValueAtTime(.0001,now+.19);boom.connect(bg);bg.connect(ctx.destination);boom.start(now);boom.stop(now+.2);}
+   const ctx=audioContext;if(ctx.state==="suspended"){const r=ctx.resume();r?.catch?.(()=>{});}
+   const catalogue={click:["triangle",720,500,.045,.1],card:["triangle",1250,690,.075,.08],endturn:["sawtooth",245,58,.19,.12],hit:["triangle",180,45,.11,.14],physical:["triangle",210,48,.10,.17],crit:["square",920,115,.16,.13],hurt:["sawtooth",105,42,.16,.14],
+    fire:["sawtooth",430,85,.17,.12],ice:["sine",1760,1190,.19,.12],water:["sine",430,720,.16,.13],earth:["triangle",82,30,.20,.18],poison:["triangle",510,270,.22,.11],dark:["sine",175,52,.24,.14],light:["sine",880,1320,.21,.11],lightning:["square",1550,210,.08,.095],arcane:["triangle",760,1140,.18,.11],bleed:["sawtooth",315,135,.10,.09],block:["triangle",480,205,.12,.17],heal:["sine",523,1046,.24,.11]};
+   const key=({holy:"light",frost:"ice",magic:"arcane"})[kind]||kind,p=catalogue[key]||catalogue.click;
+   let bank=playSfx.bank;if(!bank||bank.ctx!==ctx){const gain=ctx.createGain();gain.connect(ctx.destination);bank=playSfx.bank={ctx,gain,voices:new Set(),last:new Map()};}
+   const now=ctx.currentTime,last=bank.last.get(key);if(last!==undefined&&now-last<.065)return;bank.last.set(key,now);
+   bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(volume,now);
+   while(bank.voices.size>=12){const oldest=bank.voices.values().next().value;oldest();}
+   const [wave,from,to,duration,level]=p,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;
+   osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(25,to),now+duration);
+   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(level,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   osc.connect(gain);gain.connect(bank.gain);let ended=false;
+   const dispose=()=>{if(ended)return;ended=true;bank.voices.delete(dispose);try{osc.onended=null;osc.stop();}catch(_){}try{osc.disconnect();gain.disconnect();}catch(_){}};
+   bank.voices.add(dispose);osc.onended=dispose;osc.start(now);osc.stop(now+duration+.02);
   }catch(error){}
  }
  function syncMusic(){
   if(!audioContext)return;
-  const prefs=settings(),enabled=prefs.music_enabled!==false;
-  const volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7)));
-  const now=audioContext.currentTime;
+  const prefs=settings(),enabled=prefs.music_enabled!==false,volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7))),now=audioContext.currentTime;
+  const bank=playSfx.bank;
+  if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();}
+  if(!musicNodes&&(!enabled||volume<=0||document.hidden))return;
   if(!musicNodes){
-   const master=audioContext.createGain();master.gain.value=.0001;master.connect(audioContext.destination);
+   const master=audioContext.createGain();master.gain.value=0;master.connect(audioContext.destination);
    const low=audioContext.createOscillator(),high=audioContext.createOscillator();
    low.type="sine";high.type="triangle";low.frequency.value=55;high.frequency.value=82.41;
    const lowGain=audioContext.createGain(),highGain=audioContext.createGain();lowGain.gain.value=.7;highGain.gain.value=.18;
    low.connect(lowGain);high.connect(highGain);lowGain.connect(master);highGain.connect(master);
    low.start();high.start();musicNodes={master,low,high};
   }
-  const freqs=screen==="battle"?[73.42,110]:[55,82.41];
-  musicNodes.low.frequency.setTargetAtTime(freqs[0],now,1.2);
-  musicNodes.high.frequency.setTargetAtTime(freqs[1],now,1.2);
-  musicNodes.master.gain.cancelScheduledValues(now);
-  musicNodes.master.gain.setTargetAtTime(enabled?volume*.045:0.0001,now,.8);
+  const freq=screen==="battle"?[73.42,110]:[55,82.41],target=enabled&&!document.hidden?volume*.045:0;
+  musicNodes.low.frequency.setTargetAtTime(freq[0],now,1.2);musicNodes.high.frequency.setTargetAtTime(freq[1],now,1.2);
+  musicNodes.master.gain.cancelScheduledValues(now);if(target===0)musicNodes.master.gain.setValueAtTime(0,now);else musicNodes.master.gain.setTargetAtTime(target,now,.45);
  }
  function unlockAudioAndMusic(){
-  try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended")audioContext.resume();syncMusic();}catch(error){}
+  try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||document.hidden)return;const prefs=settings();if((prefs.volume_master??1)<=0||((prefs.sound_enabled===false||(prefs.volume_effects??.8)<=0)&&(prefs.music_enabled===false||(prefs.volume_music??.7)<=0)))return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended"){const r=audioContext.resume();r?.catch?.(()=>{});}syncMusic();}catch(error){}
  }
  function elementIcon(type){return({fire:"🔥",ice:"❄",dark:"☠",physical:"⚔"})[type]||"◇";}
  function elementLabel(type){return({fire:"Огонь",ice:"Лёд",dark:"Тьма",physical:"Физический"})[type]||type;}
@@ -3610,7 +3615,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  let animationBattle=null,animationSequence=0;
  function syncCombatAnimationGeneration(){
   const current=screen==="battle"?battle:null;
-  if(current!==animationBattle){animationBattle=current;pendingAnims.length=0;window.TowerboundAnim?.clearDefeatGhosts?.();}
+  if(current!==animationBattle){if(animationBattle){window.TowerboundAnim?.clearFx?.();window.TowerboundArena?.clearFx?.();}animationBattle=current;pendingAnims.length=0;window.TowerboundAnim?.clearDefeatGhosts?.();}
   if(!current||window.TowerboundAnim?.reduced?.())pendingAnims.length=0;
   return current;
  }
@@ -3628,7 +3633,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const event={...details,target:index,actor:target,kind,priority,eventId:++animationSequence,created:now,expires:now+850,node:null};
   pendingAnims.push(event);return event;
  }
- const FX_BY_TYPE={dark:"dark",arcane:"arcane",holy:"light",light:"light",fire:"fire",ice:"ice",frost:"ice",poison:"poison",lightning:"lightning",bleed:"bleed"};
+ const FX_BY_TYPE={water:"water",earth:"earth",dark:"dark",arcane:"arcane",holy:"light",light:"light",fire:"fire",ice:"ice",frost:"ice",poison:"poison",lightning:"lightning",bleed:"bleed"};
  function attackFxStyle(type,fx){
   if(fx)return fx;
   if(!type||type==="physical"){
@@ -3645,13 +3650,14 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   }
   return FX_BY_TYPE[type]||"";
  }
+ function cardVisualElement(card,effects){return card?.classId==="elemental"&&["water","earth"].includes(card.branchId)?card.branchId:String(effects?.damageType||card?.damageType||card?.element||"physical").toLowerCase();}
  function cardFxStyle(damageType,effects){
   if((!damageType||damageType==="physical")&&Number(effects?.bleed)>0)return "bleed";
   return "";
  }
  function queueHitAnimation(target,type,fx){
-  try{const A=window.TowerboundAnim;if(!A||A.reduced())return;const el=combatActorElement(target);if(!el)return;
-   const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const fast=!!battle?.fastBattle;
+  try{const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const A=window.TowerboundAnim;if(!A||A.reduced())return;const el=combatActorElement(target);if(!el)return;
+   const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
    const focus=el.querySelector(fromPlayer?".new-enemy-img":".new-hero-stage-img")||el;
    A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
@@ -3727,7 +3733,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(blockedByCards>0)notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));
   else notify("Враг наносит "+incoming+" урона");
   if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");if(navigator.vibrate)navigator.vibrate(50);showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
-  else if(blockedByCards>0){showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
+  else if(blockedByCards>0){playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0)endFromDamage();
  }
@@ -4101,7 +4107,7 @@ function enemyTurn(enemy){
    const c=live(),hc=c.hand[Number(cardIndex)],effects=cardEffects(hc);
    const support=!isAttackCard(hc,effects)&&!effects.poison&&!effects.bleed&&!effects.burn;
    const dest=combatActorElement(scheduledBattle.enemy);
-   const kind=effects.damageType||hc.damageType||hc.element||"physical";
+   const kind=cardVisualElement(hc,effects);
    window.TowerboundArena?.cast(dest,c.classId,kind,scheduledBattle.fastBattle,support);
   }catch(error){console.warn("Skipped cast animation",error)}
   const delay=scheduledBattle.fastBattle?100:220;
@@ -4172,18 +4178,18 @@ function enemyTurn(enemy){
   const armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
   const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
   let killed=false,cardDamageDealt=0,cardHitConnected=false;const calculatedDamage=getCardDamageWithTalents(card,c,xEnergy,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=allDamage>0?calculatedDamage:0;
-  if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;logCombatEvent("Вы сыграли «"+card.name+"» · "+hit.dealt+" урона","#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
-  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;killed=killed||!!hit.killed;}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
-  if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;killed=killed||!!hit.killed;}
+  if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;logCombatEvent("Вы сыграли «"+card.name+"» · "+hit.dealt+" урона","#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
+  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;killed=killed||!!hit.killed;}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
+  if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0;killed=killed||!!hit.killed;}
   if(c.run.playerHp<=0){endFromDamage();return;}
   if(singleDamage>0||areaDamage>0){if(battle.firstAttackDouble&&cardHitConnected){battle.firstAttackDouble=false;if(c.run.stage)c.run.stage.relicFirstAttackConsumed=true;}battle.nextAttackDamageBonus=0;}const leechRate=Math.min(.03,Math.max(0,Number(treeCache.lifestealPercent)||0));if(cardDamageDealt>0&&leechRate>0){const beforeLeech=c.run.playerHp,leech=Math.max(0,Math.round(cardDamageDealt*leechRate));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+leech);const gained=c.run.playerHp-beforeLeech;if(gained>0){showFloatingText("player","+"+gained+" ПОГЛОЩЕНИЕ","#70dca0");pulseCombatActor("player","heal");logCombatEvent("ВАМПИРИЗМ · восстановлено "+gained+" здоровья","#70dca0");}}
   battle.actionIsSkill=false;battle.actionIsPrimaryHit=false;if(c.run.playerHp<=0){endFromDamage();return;}
   if(Number(effects.strength)){battle.strength=Math.max(0,(Number(battle.strength)||0)+Number(effects.strength));showFloatingText("player","СИЛА +"+Number(effects.strength),"#ff9b5c");logCombatEvent("Сила: +"+Number(effects.strength)+" к урону до конца боя","#ff9b5c");}
   if(Number(effects.dexterity)){battle.dexterity=(Number(battle.dexterity)||0)+Number(effects.dexterity);showFloatingText("player","ЛОВКОСТЬ +"+Number(effects.dexterity),"#78c9ff");logCombatEvent("Ловкость: +"+Number(effects.dexterity)+" к броне до конца боя","#78c9ff");}
-  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");triggerAncientRelicProc("block");}
+  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block");battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");triggerAncientRelicProc("block");}
   if(Number(combo?.blockBonus)>0){const bonus=Math.round(combo.blockBonus*(1+Math.max(0,Number(stats.defense)||0)/100));battle.cardBlock=(Number(battle.cardBlock)||0)+bonus;showFloatingText("player","КОМБО ЩИТ +"+bonus,"#78c9ff");}
   if(combo?.consume.length&&target)for(const key of combo.consume)target[key]=0;
-  if(Number(effects.heal)>0||Number(effects.healPerBleed)>0||(Number(treeCache.bleedHealPerStack)||0)>0){const before=c.run.playerHp,bleedStacks=target?Math.max(0,Number(target.bleed)||0):0,healing=(Math.max(0,Number(effects.heal)||0)+bleedStacks*(Math.max(0,Number(effects.healPerBleed)||0)+(Number(treeCache.bleedHealPerStack)||0)))*(1+(Number(treeCache.healPercent)||0));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+Math.max(1,Math.round(healing)));const overheal=combo?.overhealToBlock?Math.max(0,Math.round(before+healing-engine.maxHp(c))):0;if(overheal>0)battle.cardBlock=(Number(battle.cardBlock)||0)+overheal;showFloatingText("player","+"+(c.run.playerHp-before),"#58e38b");pulseCombatActor("player","heal");if(c.classId==="bishop")c.faith=Math.min(5,(Number(c.faith)||0)+1);if(c.classId==="shaman"){battle.shamanBuffCount=(Number(battle.shamanBuffCount)||0)+1;const proc=balance.procs.shaman;if(battle.shamanBuffCount>=Number(proc.buffs_required||3)){battle.shamanBuffCount=0;battle.poisonStacks=0;battle.playerBleed=0;battle.playerWeakTurns=0;notify(proc.name+" · отрицательные эффекты сняты");}}}
+  if(Number(effects.heal)>0||Number(effects.healPerBleed)>0||(Number(treeCache.bleedHealPerStack)||0)>0){const before=c.run.playerHp,bleedStacks=target?Math.max(0,Number(target.bleed)||0):0,healing=(Math.max(0,Number(effects.heal)||0)+bleedStacks*(Math.max(0,Number(effects.healPerBleed)||0)+(Number(treeCache.bleedHealPerStack)||0)))*(1+(Number(treeCache.healPercent)||0));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+Math.max(1,Math.round(healing)));const overheal=combo?.overhealToBlock?Math.max(0,Math.round(before+healing-engine.maxHp(c))):0;if(overheal>0)battle.cardBlock=(Number(battle.cardBlock)||0)+overheal;if(c.run.playerHp>before&&typeof playSfx==="function")playSfx("heal");showFloatingText("player","+"+(c.run.playerHp-before),"#58e38b");pulseCombatActor("player","heal");if(c.classId==="bishop")c.faith=Math.min(5,(Number(c.faith)||0)+1);if(c.classId==="shaman"){battle.shamanBuffCount=(Number(battle.shamanBuffCount)||0)+1;const proc=balance.procs.shaman;if(battle.shamanBuffCount>=Number(proc.buffs_required||3)){battle.shamanBuffCount=0;battle.poisonStacks=0;battle.playerBleed=0;battle.playerWeakTurns=0;notify(proc.name+" · отрицательные эффекты сняты");}}}
   if(attackCard){if(c.classId==="assassin"){battle.assassinAttacksThisTurn=(battle.assassinAttacksThisTurn||0)+1;if(battle.assassinAttacksThisTurn>=3){c.combo=Math.min(3,(Number(c.combo)||0)+1);battle.assassinAttacksThisTurn=0;}}if(c.classId==="duelist"){c.charges=Math.min(5,(Number(c.charges)||0)+1);battle.duelistAttackCount=(Number(battle.duelistAttackCount)||0)+1;const proc=balance.procs.duelist;if(battle.duelistAttackCount>=Number(proc.attacks_required||3)){battle.duelistAttackCount=0;battle.duelistFreeSkill=true;notify(proc.name+" · следующий навык бесплатный");}}if(c.classId==="dragonkin"){battle.dragonkinAttackCount=(Number(battle.dragonkinAttackCount)||0)+1;const proc=balance.procs.dragonkin;if(battle.dragonkinAttackCount>=Number(proc.attacks_required||5)){battle.dragonkinAttackCount=0;battle.nextDamageShield=(Number(battle.nextDamageShield)||0)+Math.max(1,Math.round(engine.maxHp(c)*Number(proc.value||.1)));notify(proc.name+" · щит готов");}}}
   if(c.classId==="dragonkin"&&element&&element!==String(c.element||"fire")){c.element=element;battle.cardBlock=(Number(battle.cardBlock)||0)+5;showFloatingText("player","СТИХИЯ · ЩИТ +5","#78c9ff");}
   if(c.classId==="elemental"&&magicCard&&!magicChargeSpent){c.magicCharge=Math.min(10,(Number(c.magicCharge)||0)+1);if(element){battle.elementalElements=Array.isArray(battle.elementalElements)?battle.elementalElements:[];if(!battle.elementalElements.includes(element))battle.elementalElements.push(element);const proc=balance.procs.elemental;if(battle.elementalElements.length>=2){battle.nextSkillDamageMultiplier=Number(proc.value)||1.3;battle.elementalElements=[];notify(proc.name+" · следующая техника усилена");}}}
@@ -4191,7 +4197,7 @@ function enemyTurn(enemy){
   if(Number(effects.stun)>0&&target&&target.alive&&target.hp>0){const previousStun=target.stunned;target.stunned=true;showFloatingText(target,"ПАР · ОГЛУШЕНИЕ","#9bd4ff");recordStatusChange(target,"stunned",previousStun,cardStatusSource(card));logCombatEvent("Земля · противник оглушён","#9bd4ff");}
   if(Number(effects.conditionalBleed)>0&&target&&Number(target.poison)>0)statusPayload.bleed=(Number(statusPayload.bleed)||0)+Number(effects.conditionalBleed);
   const statusTargets=allDamage>0?(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0):target?[target]:[];let applied=false;
-  for(const enemy of statusTargets)for(const key of ["poison","bleed","burn","weak","vulnerable"]){const rawStacks=Math.max(0,Number(statusPayload[key])||0),wholeStacks=Math.floor(rawStacks),fractionalStackChance=rawStacks-wholeStacks,stacks=wholeStacks+(fractionalStackChance>0&&gameRandom()<fractionalStackChance?1:0);if(stacks){const previousStatus=enemy[key];enemy[key]=Math.max(0,Number(enemy[key])||0)+stacks;recordStatusChange(enemy,key,previousStatus,cardStatusSource(card));applied=true;}}
+  for(const enemy of statusTargets)for(const key of ["poison","bleed","burn","weak","vulnerable"]){const rawStacks=Math.max(0,Number(statusPayload[key])||0),wholeStacks=Math.floor(rawStacks),fractionalStackChance=rawStacks-wholeStacks,stacks=wholeStacks+(fractionalStackChance>0&&gameRandom()<fractionalStackChance?1:0);if(stacks){const previousStatus=enemy[key];enemy[key]=Math.max(0,Number(enemy[key])||0)+stacks;recordStatusChange(enemy,key,previousStatus,cardStatusSource(card));if(typeof playSfx==="function"&&["poison","bleed","burn"].includes(key))playSfx(key==="burn"?"fire":key);applied=true;}}
    if(c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="fire")for(const enemy of statusTargets)trackStatusValue(enemy,"burn",Math.max(0,Number(enemy.burn)||0)+1,"Модификатор дня: огонь");
   if(combo?.list.length)applyComboAftermath(c,combo,target);afterCardRules(c,target);
   if(battle&&!battle.guildRaid)planEnemyIntents();
@@ -4843,7 +4849,7 @@ function accountSettingsMarkup(){
   const permission=typeof Notification==="undefined"?"unsupported":Notification.permission;
   const toggle=(key,label,description)=>'<label class="tb-account-setting"><span><b>'+label+'</b><small>'+description+'</small></span><input type="checkbox" data-setting="'+key+'" '+(prefs[key]===false?'':'checked')+'></label>';
   const pushButtonLabel=permission==="granted"?"ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ УВЕДОМЛЕНИЙ":"РАЗРЕШИТЬ УВЕДОМЛЕНИЯ БРАУЗЕРА";
-  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button></section>';
+  return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button></section>';
  }
 
  function openProfileTab(tab){
@@ -5453,6 +5459,8 @@ function deckCardDetailMarkup(c,pick){
   }catch(error){console.error("[Towerbound] cloud restore could not be applied in-place",error);}
  });
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
+ document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
+
  function handleBattleKeys(event){
   if(document.querySelector(".tb-status-tooltip-overlay")||event.target?.closest?.("[data-combat-status]"))return;
   if(document.getElementById("tbTactics")?.open||event.target?.dataset?.action==="open-tactics"&&event.key==="Enter")return;
@@ -5481,7 +5489,7 @@ root.addEventListener("change",event=>{
    if(key==="difficulty"){engine.setDifficulty(live().id,value);notify("Сложность изменена");}
    else engine.saveSettings({[key]:value});
    if(key==="clean_ui")document.body.classList.toggle("tb-clean-ui",!!value);
-   if(key==="music_enabled"||key==="volume_music"||key==="volume_master")syncMusic();
+   if(["music_enabled","sound_enabled","volume_music","volume_effects","volume_master"].includes(key))syncMusic();
    save();render();
   }catch(error){notify(error.message);render();}
  });
