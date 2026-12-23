@@ -331,8 +331,14 @@ async function journey(type,name,viewport,url,lite=false){
   for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
   await page.locator('[data-deck-card="defend"]').first().click();
   for(let i=0;i<3;i++)await page.locator('[data-deck-add="defend"]').click();
-  const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
-  assert.equal(deckState.count,15,name+' fills the starter deck to the required 15 cards: '+JSON.stringify(deckState));
+  const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active),draft=d?.drafts?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,draftCount:draft?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
+  assert.equal(deckState.draftCount,15,name+' fills the starter deck draft to the required 15 cards: '+JSON.stringify(deckState));
+  assert.equal(deckState.count,10,name+' draft does not alter saved deck until explicit Save');
+  assert.equal(deckState.equipped,null,name+' draft does not automatically equip');
+  const saveButton=page.locator('[data-deck-save="'+deckState.active+'"]');
+  assert.equal(await saveButton.isDisabled(),false,name+' enables explicit Save for valid draft');
+  await saveButton.click();
+  await page.waitForFunction(()=>{const d=window.TowerboundRework?.state?.characters?.[0]?.cardDecks;return d?.list?.find(x=>x.id===d.active)?.cards.length===15&&!d.drafts?.find(x=>x.id===d.active);});
   const equipButton=page.locator('.tb-dk-equip[data-deck-equip]');
   assert.equal(await equipButton.isDisabled(),false,name+' enables explicit deck selection after reaching 15 cards');
   await equipButton.click();
