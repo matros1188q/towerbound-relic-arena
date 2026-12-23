@@ -117,3 +117,14 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 #tbRpg .tb-v2[data-screen="battle"] .tb-arena-object:disabled{opacity:.64;cursor:default}
 #tbRpg .tb-v2[data-screen="battle"] .tb-arena-object.is-used{pointer-events:none;filter:saturate(.25);box-shadow:none!important}
 #tbRpg .tb-v2[data-screen="battle"] .tb-arena-object:focus-visible{outline:2px solid #e0faff;outline-offset:2px}
+/* Opening conditions: small visible terrain tags and reuse the arena objective slot. */
+.tb-expedition-overlay .tb-chapter-map-tag{
+ position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;
+ padding:1px 5px;border:1px solid #89b7bc;border-radius:4px;background:#102328;color:#def3ef;
+ font:700 9px/1.3 Georgia,serif;pointer-events:none;
+}
+.tb-expedition-overlay .tb-chapter-map-note{color:#d9eeeb!important;font:700 10px/1.15 Georgia,serif!important;letter-spacing:0!important;margin:2px 0!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-chapter-environment{
+ border-color:#89b7bc!important;background:#102328!important;color:#def3ef!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-chapter-environment small{color:#c4dfdf!important;}

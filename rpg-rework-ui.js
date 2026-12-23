@@ -1012,11 +1012,48 @@ function finishBlockade(){
  showVictoryScreen({eyebrow:"БЛОКАДА ПРОРВАНА",title:"Путь открыт · 3 раунда пережиты",xp:0,silver:0,loot:[]},()=>showExpeditionMap());
  return true;
 }
+// Roadmap 36: deterministic chapter terrain, with paired tradeoffs on opening only.
+ const CHAPTER_ENVIRONMENTS=Object.freeze({
+  ash_wind:{id:"ash_wind",label:"Пепельный ветер",icon:"♨",handDelta:1,energyDelta:-1,description:"+1 карта / −1 энергия на первом ходу"},
+  flooded_hall:{id:"flooded_hall",label:"Затопленный зал",icon:"≈",handDelta:-1,energyDelta:1,description:"−1 карта / +1 энергия на первом ходу"}
+ });
+ function chapterEnvironmentForNode(c,map,node){
+  const run=c?.run,floor=Number(map?.stage),chapterId=Number(map?.biome?.chapterId),bossEvery=Math.max(1,Number(balance?.map?.boss_every)||10);
+  if(!run||!node||node.status==="cleared"||node.type!=="battle"||!["standard","danger"].includes(node.routeId)||!Number.isInteger(floor)||floor%bossEvery===0||window.TowerboundObjectives?.objectiveAvailable(floor)||window.TowerboundExpeditionMap?.blockadeAvailable(map,node)||run.pendingTrial||run.pendingChampion||run.dailyChallengeActive||run.stage?.autoReplay||run.stage?.temporaryEncounterType||eventTypeForStage(c,floor)||trainingSession||guildRaid||dailyBossSession||towerFloorSession)return null;
+  const id=chapterId===2&&floor>=51&&floor<=100&&node.terrain==="ash"?"ash_wind":chapterId===3&&floor>=101&&floor<=150&&node.terrain==="marsh"?"flooded_hall":null;
+  return id?{...CHAPTER_ENVIRONMENTS[id],chapterId,floor,mapSeed:String(map.seed),nodeId:node.id}:null;
+ }
+ function assignChapterEnvironment(c,map,node){
+  const env=chapterEnvironmentForNode(c,map,node),stage=c?.run?.stage;
+  if(!stage)return;
+  stage.chapterEnvironment=env&&stage.expedition&&!stage.expeditionFinal&&Number(stage.stage)===env.floor?{id:env.id,chapterId:env.chapterId,floor:env.floor,mapSeed:env.mapSeed,nodeId:env.nodeId,encounterIndex:Number(stage.expeditionEncounterIndex)||0,applied:false}:null;
+ }
+ function chapterOpeningDraw(c){
+  const stage=c?.run?.stage,map=c?.run?.expeditionMap,marker=stage?.chapterEnvironment,node=map&&window.TowerboundExpeditionMap?.getNode(map,map.currentNodeId);
+  if(!marker||marker.applied||!stage.expedition||stage.expeditionFinal||stage.boss||stage.mobs?.some(m=>m.type!=="normal")||battle?.guildRaid||battle?.dailyBoss||battle?.towerFloor||node?.status!=="current")return 5;
+  const env=chapterEnvironmentForNode(c,map,node);
+  if(!env||marker.id!==env.id||marker.chapterId!==env.chapterId||marker.floor!==env.floor||Number(stage.stage)!==env.floor||marker.mapSeed!==env.mapSeed||marker.nodeId!==env.nodeId||marker.encounterIndex!==Number(stage.expeditionEncounterIndex)||marker.encounterIndex<1)return 5;
+  marker.applied=true;
+  const draw=5+env.handDelta,energy=Number(c.currentEnergy)+env.energyDelta,relicDraw=Math.max(0,Number(stage.relicStartingDraw)||0);
+  // Both sides must be possible before changing either; preserve earned extra relic cards.
+  const possible=Number.isFinite(energy)&&energy>=1&&energy<=Math.max(5,currentEnergyLimit(c))&&c.deck.length>=draw+relicDraw&&draw+relicDraw<=10;
+  battle.chapterEnvironment={...marker,active:possible,openingHand:possible?draw:5,openingEnergy:possible?energy:c.currentEnergy};
+  if(!possible){logCombatEvent(env.label+" · условие не применено","#c9ad8b");return 5;}
+  c.currentEnergy=energy;
+  battle.energyCapacity=Math.max(currentEnergyLimit(c),energy);
+  logCombatEvent(env.label+" · "+env.description,"#b8d5d6");
+  return draw;
+ }
+ function chapterEnvironmentMarkup(){
+  const env=battle?.chapterEnvironment,profile=env&&CHAPTER_ENVIRONMENTS[env.id];if(!profile||Number(battle.round)!==1)return "";
+  const label=env.active?profile.description+" · "+env.openingHand+" базовых карт, "+env.openingEnergy+" энергии":"Без эффекта · условия не выполнены";
+  return '<span class="tb-fight-objective tb-chapter-environment" data-chapter-environment="'+esc(env.id)+'" aria-label="'+esc(profile.label+" · "+label)+'" title="'+esc(profile.label+" · "+label)+'"><b>'+profile.icon+' '+esc(profile.label)+'</b><small>'+esc(env.active?profile.description:"Без эффекта")+'</small></span>';
+ }
 // Roadmap 35: a single, deterministic optional environmental defense action.
  // The stage record is authoritative, independent of DOM and card piles.
  function arenaObjectContext(c){
   const run=c?.run,stage=run?.stage,map=run?.expeditionMap,API=window.TowerboundExpeditionMap,node=map&&API?.getNode(map,map.currentNodeId),floor=Number(stage?.stage),bossEvery=Math.max(1,Number(balance?.map?.boss_every)||10);
-  if(!c||!battle||battle.characterId!==c.id||!stage?.expedition||stage.expeditionFinal||stage.boss||stage.autoReplay||stage.temporaryEncounterType||!map||Number(map.stage)!==floor||floor<6||floor%bossEvery===0||floor%3===0||node?.status!=="current"||node.type!=="battle"||!["standard","danger"].includes(node.routeId)||API.blockadeAvailable(map,node)||battle.alternativeWin||battle.objective||battle.prisonerRescue||run.pendingTrial||run.pendingChampion||run.dailyChallengeActive||eventTypeForStage(c,floor)||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle.guildRaid||battle.dailyBoss||battle.towerFloor||stage.mobs?.some(m=>m.type!=="normal"))return null;
+  if(!c||!battle||battle.characterId!==c.id||!stage?.expedition||stage.expeditionFinal||stage.boss||stage.autoReplay||stage.temporaryEncounterType||!map||Number(map.stage)!==floor||floor<6||floor%bossEvery===0||floor%3===0||node?.status!=="current"||node.type!=="battle"||!["standard","danger"].includes(node.routeId)||API.blockadeAvailable(map,node)||battle.alternativeWin||battle.objective||battle.prisonerRescue||battle.chapterEnvironment||run.pendingTrial||run.pendingChampion||run.dailyChallengeActive||eventTypeForStage(c,floor)||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle.guildRaid||battle.dailyBoss||battle.towerFloor||stage.mobs?.some(m=>m.type!=="normal"))return null;
   let hash=2166136261;for(const letter of String(map.seed)+":arena-object:"+node.id){hash^=letter.charCodeAt(0);hash=Math.imul(hash,16777619);}
   if((hash>>>0)%8!==0)return null;
   const encounterIndex=Number(stage.expeditionEncounterIndex)||0;
@@ -1125,7 +1162,7 @@ function beginExpeditionBattle(plan){
     if(globalNav)globalNav.style.display="";
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(5);loadBattleEnemy();rollBattleObjective(current,plan,null);screen="battle";applyRelicOpening(current);save();render();
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);screen="battle";applyRelicOpening(current);save();render();
    }catch(error){
     battle=null;screen="map";
     try{render();}catch(renderError){console.error("[Towerbound] expedition fallback render failed",renderError);}
@@ -1254,9 +1291,10 @@ function beginExpeditionBattle(plan){
   const buttons=visible.map(node=>{
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":"left";
-   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),nodeTitle=blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:node.label;
+   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),env=enabled&&!blockade?chapterEnvironmentForNode(c,map,node):null,nodeTitle=blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:env?node.label+" · "+env.label+" · "+env.description:node.label;
    const blockadeTag=blockade?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">БЛОКАДА · 3</span>':"";
-   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(nodeTitle)+'" aria-label="'+esc(nodeTitle)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small>'+blockadeTag+'</button>';
+   const envTag=env?'<span class="tb-chapter-map-tag" data-chapter-environment-warning="'+esc(env.id)+'">'+env.icon+' '+esc(env.handDelta>0?"+1 К / −1 Э":"−1 К / +1 Э")+'</span>':"";
+   return '<button type="button" class="tb-expedition-node is-'+esc(status)+' is-'+esc(node.type)+availableClass+'" data-route="'+esc(node.routeId||"boss")+'" data-lane="'+esc(node.routeId||"center")+'" title="'+esc(nodeTitle)+'" aria-label="'+esc(nodeTitle)+'" data-expedition-node="'+esc(node.id)+'" data-label-side="'+labelSide+'" '+(enabled?"":"disabled")+' style="left:'+((pos.x/width)*100)+'%;top:'+((pos.y/height)*100)+'%"><span class="tb-node-glyph">'+('<img class="tb-node-art" src="'+esc(nodeIconArt[node.type]||nodeIconArt.event)+'" alt="" loading="lazy" decoding="async">')+'</span><small class="tb-node-accessible-label">'+nodeLabels[node.type]+'</small>'+blockadeTag+envTag+'</button>';
   }).join("");
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay";
   overlay.innerHTML=`
@@ -1269,6 +1307,7 @@ function beginExpeditionBattle(plan){
         <div class="tb-expedition-ribbon"><img src="${v2}ribbon.png" alt=""><span>БАШНЯ · ЭТАЖ ${Number(map.stage)}</span></div>
         <h2>${esc(map.biome?.label||"Путь испытаний")}</h2>
         <p>${esc(map.biome?.subtitle||"Выберите следующий участок пути")}</p>
+        ${[...new Set(visible.filter(node=>available.has(node.id)).map(node=>chapterEnvironmentForNode(c,map,node)?.id).filter(Boolean))].map(id=>'<p class="tb-chapter-map-note">'+esc(CHAPTER_ENVIRONMENTS[id].label+" · "+CHAPTER_ENVIRONMENTS[id].description)+'</p>').join("")}
         ${visible.some(node=>available.has(node.id)&&blockadeForNode(c,map,node))?'<p>БЛОКАДА · выживи 3 раунда или победи врагов</p>':""}
       </div>
       <span class="tb-expedition-floor-badge" aria-label="Этаж ${Number(map.stage)}"><img src="${v2}medal.png" alt=""><b>${Number(map.stage)}</b></span>
@@ -1446,7 +1485,7 @@ function selectExpeditionNode(id){
     if(!c.run.stage&&!prepareBattleDeckForNewRun(c))return;
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isFinalEncounter=node.type==="boss",isBossFloor=isFinalEncounter&&Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,encounterKind=isFinalEncounter?(isBossFloor?"boss":"elite"):node.type==="elite"?"elite":"normal",plan=engine.setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor);
-    renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
+    assignChapterEnvironment(c,map,node);save();renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
    if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
@@ -1912,7 +1951,7 @@ function beginStage(){
   const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="./art/assets/equipment/equipment-potion-red.png" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
   const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>ЗАВЕРШИТЬ</span><span>ХОД</span>':'<span>ХОД</span><span>ПРОТИВНИКА…</span>')+'</button>';
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
-   '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round+(battle.guildRaid?'':' · СОВЕТ ✦')+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
+   '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round+(battle.guildRaid?'':' · СОВЕТ ✦')+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+chapterEnvironmentMarkup()+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
    '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="'+(trainingSession?"training-exit":"bottom-map")+'" aria-label="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'" title="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'">'+(trainingSession?"✕":"⌂")+'</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle" aria-label="Ускорить бой" aria-pressed="'+String(!!battle.fastBattle)+'">'+(battle.fastBattle?"×2":"×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="battle-settings" aria-label="Настройки боя"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2d9a9" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div></div>'+
    '<div class="new-battle-middle">'+arenaObjectMarkup(c)+'<div class="new-hero-stage" data-hero-class="'+esc(c.classId)+'" data-hero-gender="'+(c.gender==="female"?"female":"male")+'" data-hero-branch="'+esc(c.branch||"")+'" aria-label="Герой на арене"><div class="new-hero-stage-aura" aria-hidden="true"></div><img src="'+esc(characterArt(c))+'"'+heroArtFallbackAttrs(c)+' class="new-hero-stage-img" alt="'+esc(c.name)+'"><div class="new-hero-stage-name">'+esc(c.name)+'</div><div class="tb-arena-hero-bars" aria-hidden="true"><span class="tb-arena-level">'+(Number(c.level)||1)+'</span><div class="tb-arena-hp"><i style="width:'+hpPct+'%"></i></div><small>'+Math.ceil(c.run.playerHp)+' / '+hp+'</small></div>'+(heroStatusChips?'<div class="tb-hero-combat-statuses" aria-label="Статусы героя">'+heroStatusChips+'</div>':"")+'</div><section class="new-hero-side'+(ancientSetAwakened?' tb-ancient-awakened tb-ancient-'+ancientSetTierClass+' tb-ancient-'+esc(c.classId):'')+'"><span class="tb-ancient-orbit" aria-hidden="true"></span><div class="tb-battle-hero-portrait"><img src="'+esc(characterPortrait(c))+'" class="new-hero-img" alt=""></div>'+
    '<div class="tb-battle-hero-copy"><div class="new-hero-name">'+esc(c.name)+'</div><div class="new-hp-bar"><div style="width:'+hpPct+'%"></div></div>'+
@@ -3311,7 +3350,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
+ const PERSISTED_BATTLE_FIELDS=["pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","chapterEnvironment","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
