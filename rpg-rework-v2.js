@@ -1008,15 +1008,33 @@
    }
    return {xp,silver:0,loot:[],autoEquipped:0,autoReplay:true,stageComplete:done,encounterComplete:done,killedIndex:targetIndex,nextTargetIndex:done?null:next,progress:clone(c.progress),playerHp:c.run.playerHp,firstClear:false,relicChoices:[]};
   }
+  function secretFloorEligible(stage){return Number.isInteger(stage)&&stage>=17&&stage<=237&&stage%20===17&&stage%Math.max(1,Number(balance.map.boss_every)||10)!==0;}
+  function secretFloorReceipts(c){return Array.from(new Set((Array.isArray(c.secretFloorReceipts)?c.secretFloorReceipts:[]).filter(secretFloorEligible))).sort((a,b)=>a-b);}
+  function hasSecretFloorReceipt(characterId,stage){return secretFloorReceipts(getChar(characterId)).includes(Number(stage));}
+  function canUseSecretFloor(characterId,stage){
+   const c=getChar(characterId),run=c.run||{};stage=Number(stage);
+   return secretFloorEligible(stage)&&!secretFloorReceipts(c).includes(stage)&&!run.stage?.autoReplay&&!run.stage?.temporaryEncounterType&&run.id!=="training"&&!run.dailyChallengeActive&&!run.pendingTrial&&!run.pendingChampion&&!c.pendingCardReward?.length&&!run.pendingRelicChoices?.length&&!run.bonusReward;
+  }
+  function currentSecretFloorNode(c){
+   const run=c.run||{},map=run.expeditionMap,node=map?.nodes?.find(x=>x.id===map.currentNodeId);
+   if(!node||node.secretFloor!==true||node.status!=="current"||Number(map.stage)!==Number(run.stage?.stage))return null;
+   const source=map.nodes.find(x=>x.id===node.secretFrom),ordinary=map.nodes.find(x=>x.routeId==="standard"&&x.layer===3),rejoin=map.nodes.find(x=>x.id===node.secretRejoin);
+   if(!secretFloorEligible(Number(map.stage))||Number(map.stage)!==Number(run.stage?.stage)||typeof map.seed!=="string"||node.id!=="secret-"+map.stage||node.status!=="current"||node.type!=="elite"||node.routeId!=="secret"||node.layer!==3||!Array.isArray(node.next)||node.next.length!==1||node.next[0]!==node.secretRejoin||source?.routeId!=="standard"||source.layer!==2||source.status!=="cleared"||!ordinary||!source.next?.includes(ordinary.id)||!source.next?.includes(node.id)||rejoin?.routeId!=="standard"||rejoin.layer!==4||!ordinary.next?.includes(rejoin.id))throw new Error("Тайное ответвление больше недоступно");
+   return node;
+  }
   function setExpeditionEncounter(characterId,kind,finalFloor,actualBoss){
    const character=getChar(characterId),stage=character.run?.stage;
    if(!stage)throw new Error("Сначала начни этаж");
    if(stage.autoReplay)throw new Error("Сначала заверши начатый автобой");
+   const secret=currentSecretFloorNode(character);
+   if(secret&&(!canUseSecretFloor(characterId,stage.stage)||kind!=="elite"||finalFloor||actualBoss))throw new Error("Тайный зал уже пройден или сейчас недоступен");
    if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
    const templates=stage.expeditionMobTemplates;
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
    actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
+   delete stage.secretFloorNodeId;delete stage.secretFloorMapSeed;
+   if(secret){stage.secretFloorNodeId=secret.id;stage.secretFloorMapSeed=character.run.expeditionMap.seed;}
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.arenaObject;delete stage.chapterEnvironment;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
@@ -1540,6 +1558,10 @@
    stageData.killedIndices=stageData.killedIndices||[];
    if(stageData.killedIndices.includes(targetIndex))throw new Error("Этот противник уже повержен");
    if(stageData.autoReplay)return finishAutoReplayEnemy(character,stageData,targetIndex);
+   const secret=currentSecretFloorNode(character);
+   if(secret||stageData.secretFloorNodeId){
+    if(!secret||stageData.secretFloorNodeId!==secret.id||stageData.secretFloorMapSeed!==character.run.expeditionMap.seed||!stageData.expedition||stageData.expeditionFinal||stageData.boss||enemy.type!=="elite"||stageData.mobs.length!==1||!canUseSecretFloor(characterId,stage))throw new Error("Тайный зал не может быть завершён повторно");
+   }
    const potionUsed=(stageData.potionUsedTargets||[]).includes(targetIndex);
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
@@ -1598,6 +1620,7 @@
    stageData.killedIndices.push(targetIndex);
    recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
+   if(secret&&encounterComplete)character.secretFloorReceipts=[...secretFloorReceipts(character),Number(stage)].sort((a,b)=>a-b);
    const nextTarget=stageData.mobs.findIndex((item,index)=>!stageData.killedIndices.includes(index));
    stageData.enemyIndex=done?stageData.mobs.length:nextTarget;
    if(!done){
@@ -2759,7 +2782,7 @@
   }
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+   getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
