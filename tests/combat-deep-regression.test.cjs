@@ -76,7 +76,7 @@ assert.match(ui,/findIndex\(dot=>Number\(dot\?\.targetIndex\)===Number\(enemy\.i
 assert.doesNotMatch(ui,/battle\.enemy\.pendingCleanseDebuff=true;battle\.enemy\.debuffKind="debuff"/,'a non-DOT damage-reduction debuff cannot make a tank remove an unrelated DOT');
 
 assert.match(ui,/nextAttackBonus=Math\.max\(0,Number\(state\.nextAttackDamageBonus\)\|\|0\)/,'next-attack damage bonus is applied in raw card damage');
-assert.match(ui,/const defeatedByArea=\(battle\.enemies\|\|\[\]\)\.filter\(enemy=>enemy&&Number\(enemy\.hp\)<=0\);if\(defeatedByArea\.length\)killed=true/,'area damage collects every defeated enemy for the shared finish queue');
+assert.match(ui,/const defeatedByArea=unrecordedDefeatedEnemies\(c\);if\(defeatedByArea\.length\)killed=true/,'area damage collects every defeated enemy for the shared finish queue');
 assert.match(ui,/function rebuildTreeCache\(character\)/,'talent tree effects have a precomputed cache');
 assert.match(ui,/const treeCache=rebuildTreeCache\(c\)/,'card resolution rebuilds the talent cache once before using it');
 assert.ok(ui.includes('description:"Урон 9 · Огонь"')&&ui.includes('description:"Урон 8 · Лёд · Слабость 2"'),'Dragonkin fire and ice labels are localized');

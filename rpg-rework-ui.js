@@ -1388,18 +1388,23 @@ function beginStage(){
     const tacticWeakBefore=(battle.enemies||[]).map(unit=>statusNumber(unit.weak));const reaction=window.TowerboundTactics?.onDeath(enemy,battle.enemies);if(enemy.tactic==="warlord")for(const [i,unit] of (battle.enemies||[]).entries()){if(statusNumber(unit.weak)>tacticWeakBefore[i])recordStatusChange(unit,"weak",tacticWeakBefore[i],statusSourceName(enemy)+" · падение знамени");}if(reaction&&!stageComplete){notify(reaction);logCombatEvent(reaction,"#ffd27a");}
     if(enemy.tactic==="bomber"){const blast=Math.max(1,Math.round(engine.maxHp(c)*(window.TowerboundTactics?.BOMB_FRACTION||.1))),room=Math.max(0,Number(c.run.playerHp||0)-1),dealt=Math.min(blast,room);if(dealt>0){damagePlayerHp(c,dealt);showPlayerDamageFlash();showFloatingText("player","-"+dealt,"#ff9b3d");logCombatEvent("Взрыв подрывника · "+dealt+" урона","#ff9b3d");}}
  }
+ function unrecordedDefeatedEnemies(character,state=battle){
+  const stage=character?.run?.stage,killed=new Set(stage?.killedIndices||[]);
+  return (state?.enemies||[]).filter(enemy=>enemy&&Number.isFinite(Number(enemy.hp))&&enemy.hp!=null&&Number(enemy.hp)<=0&&Number.isInteger(enemy.index)&&stage?.mobs?.[enemy.index]&&!killed.has(enemy.index));
+ }
  function finishTrainingEnemy(){
   if(!trainingSession||!battle||battle.finishingEnemy)return;
   const c=live(),stage=c?.run?.stage;if(!stage){finishTraining("abort");return;}
+  const defeated=unrecordedDefeatedEnemies(c);
+  if(!defeated.length&&(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0))return;
   battle.finishingEnemy=true;clearPendingTurnTimer();
   try{
-   const defeated=battle.enemies.filter(enemy=>enemy&&Number(enemy.hp)<=0&&!stage.killedIndices.includes(enemy.index));
    for(const enemy of defeated){
     stage.killedIndices.push(enemy.index);enemy.hp=0;enemy.alive=false;enemy.dead=true;
     applyDefeatedEnemyReactions(c,enemy,false);
    }
    const next=battle.enemies.find(enemy=>enemy.alive&&Number(enemy.hp)>0);
-   if(!next){finishTraining("win");return;}
+   if(!next){const allDefeated=Array.isArray(stage.mobs)&&stage.mobs.length>0&&stage.mobs.every((_,index)=>stage.killedIndices.includes(index));finishTraining(allDefeated?"win":"abort");return;}
    // Same queue-token transition as normal combat, but no engine.finishEnemy, XP or loot.
    battle.finishingEnemy=false;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.busy=false;battle.actor={type:"player",id:"player",name:c.name};
    const carryShield=battle.nextDamageShield||0;
@@ -1410,15 +1415,26 @@ function beginStage(){
  }
  function finishCurrentEnemy(){
   if(trainingSession){finishTrainingEnemy();return;}
-
-  if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(true);return;}
-  if(battle?.dailyBoss){finishDailyBoss(true);return;}
-  if(!battle||battle.finishingEnemy)return;battle.finishingEnemy=true;clearPendingTurnTimer();
-  const c=live();if(!c){battle.finishingEnemy=false;return;}
+  if(!battle||battle.finishingEnemy)return;
+  const c=live();if(!c)return;
+  const defeated=unrecordedDefeatedEnemies(c),hasLiving=(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
+  // Duplicate/stale death callbacks must not advance, reward, disrupt a queued attack,
+  // or select a healthy fallback target. Only a new zero-HP enemy can be paid.
+  if(!defeated.length&&hasLiving)return;
+  const isTower=!!(towerFloorSession&&battle.towerFloor),isDaily=!!battle.dailyBoss;
+  if(isTower||isDaily){
+   // These temporary encounters award victory for the main enemy, not for its summoned adds.
+   if(defeated.some(enemy=>enemy.index===0)){if(isTower)finishTowerFloor(true);else finishDailyBoss(true);return;}
+   if(!defeated.length){if(!hasLiving){if(isTower)finishTowerFloor(false,{abort:true});else finishDailyBoss(false);}return;}
+   const stage=c.run.stage;for(const enemy of defeated){stage.killedIndices.push(enemy.index);enemy.hp=0;enemy.alive=false;enemy.dead=true;applyDefeatedEnemyReactions(c,enemy,false);}
+   const next=(battle.enemies||[]).find(enemy=>enemy.alive&&Number(enemy.hp)>0);
+   if(next){loadBattleEnemy(next.index);return;}
+   if(isTower)finishTowerFloor(false,{abort:true});else finishDailyBoss(false);return;
+  }
+  if(c.run.stage?.autoReplay&&!defeated.length)return;
+  battle.finishingEnemy=true;clearPendingTurnTimer();
   try{
-   const defeated=(battle.enemies||[]).filter(enemy=>enemy&&Number(enemy.hp)<=0&&!engine.getChar(c.id).run.stage.killedIndices.includes(enemy.index));
-   if(c.run.stage?.autoReplay&&!defeated.length){battle.finishingEnemy=false;return;}
-   const queue=defeated.length?defeated:[battle.enemies?.find(enemy=>enemy.index===battle.targetIndex)||battle.enemy].filter(Boolean);
+   const queue=defeated;
    let last=null,relicIds=[];
    for(const enemy of queue){
     if(!engine.getChar(c.id).run.stage)break;
@@ -1483,7 +1499,7 @@ function beginStage(){
  }
  function reconcileBattleCompletion(){
   if(!battle)return true;
-  const dead=(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)<=0);
+  const dead=unrecordedDefeatedEnemies(live()).length>0;
   if(dead){finishCurrentEnemy();return true;}
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
@@ -4059,7 +4075,7 @@ function enemyTurn(enemy){
   const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
   let killed=false,cardDamageDealt=0;const calculatedDamage=getCardDamageWithTalents(card,c,xEnergy,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=allDamage>0?calculatedDamage:0;
   if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);logCombatEvent("Вы сыграли «"+card.name+"» · "+hit.dealt+" урона","#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
-  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}const defeatedByArea=(battle.enemies||[]).filter(enemy=>enemy&&Number(enemy.hp)<=0);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
+  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
   if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects)});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);killed=killed||!!hit.killed;}
   if(c.run.playerHp<=0){endFromDamage();return;}
   if(singleDamage>0||areaDamage>0){if(battle.firstAttackDouble){battle.firstAttackDouble=false;if(c.run.stage)c.run.stage.relicFirstAttackConsumed=true;}battle.nextAttackDamageBonus=0;}const leechRate=Math.min(.03,Math.max(0,Number(treeCache.lifestealPercent)||0));if(cardDamageDealt>0&&leechRate>0){const beforeLeech=c.run.playerHp,leech=Math.max(0,Math.round(cardDamageDealt*leechRate));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+leech);const gained=c.run.playerHp-beforeLeech;if(gained>0){showFloatingText("player","+"+gained+" ПОГЛОЩЕНИЕ","#70dca0");pulseCombatActor("player","heal");logCombatEvent("ВАМПИРИЗМ · восстановлено "+gained+" здоровья","#70dca0");}}

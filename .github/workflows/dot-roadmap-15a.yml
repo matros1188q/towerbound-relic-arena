@@ -1,0 +1,30 @@
+name: Roadmap 15a - reward guard before balance comparisons
+on:
+  push:
+    branches: [dot/roadmap-15a]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/aoe-new-defeats-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/card-outcome-preview.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node --test tests/roadmap11-blockade-runtime.test.cjs
+          node tests/roadmap13-training-runtime.test.cjs
+          node --test tests/roadmap14-auto-replay-policy.test.cjs tests/roadmap14-shared-action-parity.test.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/boss-phase-personality-browser.cjs
+      - run: node tests/roadmap14-auto-replay-browser.cjs
+      - run: node tests/card-outcome-preview-browser.cjs
