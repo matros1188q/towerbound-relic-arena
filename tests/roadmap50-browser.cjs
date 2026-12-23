@@ -21,24 +21,30 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     while(!M.availableNodes(map).some(n=>n.id===node.id)){const next=M.availableNodes(map).find(n=>n.routeId==='standard');if(!next||next.type==='boss')throw Error('No fixture path');M.selectNode(map,next.id);M.completeCurrentNode(map);}
     window.__portalFixture.open(floor);return{floor,nodeId:node.id,successors:node.next.slice()};
    },kind);
-   const node=page.locator('[data-expedition-node="'+fixture.nodeId+'"]');await node.waitFor({state:'visible'});await node.tap();
+   // Natural dismiss, never disable or remove the real Lira UI. It can arrive
+   // just after the first visibility check, so retry one ordinary tap only
+   // when the actual popup is observed intercepting it.
+   const activeLira=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)');
+   const dismissLira=async()=>{if(!await activeLira.isVisible())return false;await activeLira.locator('.tb-lira-close').tap({timeout:5000});await activeLira.waitFor({state:'hidden',timeout:5000});return true;};
+   const tap=async locator=>{await dismissLira();await locator.scrollIntoViewIfNeeded();try{await locator.tap({timeout:5000});}catch(error){if(error.name!=='TimeoutError'||!await activeLira.isVisible())throw error;await dismissLira();await locator.tap({timeout:5000});}};
+   const node=page.locator('[data-expedition-node="'+fixture.nodeId+'"]');await node.waitFor({state:'visible'});await tap(node);
    const offer=page.locator('.tb-map-event-overlay[data-expedition-node-state=offer]'),temp=offer.locator('[data-expedition-node-action=temporary-portal]');await temp.waitFor();
    const hit=async(locator)=>locator.evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{width:r.width,height:r.height,hit:!!at&&el.contains(at)};});
-   await temp.scrollIntoViewIfNeeded();const box=await hit(temp);assert.ok(box.height>=44&&box.width>=44&&box.hit,'portal challenge real tap target');
+   await dismissLira();await temp.scrollIntoViewIfNeeded();let box=await hit(temp);if(!box.hit&&await dismissLira())box=await hit(temp);assert.ok(box.height>=44&&box.width>=44&&box.hit,'portal challenge real tap target');
    assert.match(await offer.innerText(),/без наград/);
    const snapshot=()=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return {state:JSON.stringify(E.state),disk:localStorage.getItem('tb-rpg-v2'),hp:c.run.playerHp,silver:c.silver,receipts:c.liraRouteReceipts||[],status:window.TowerboundExpeditionMap.getNode(c.run.expeditionMap,c.run.expeditionMap.currentNodeId).status};});
-   const before=await snapshot();await temp.tap();await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
+   await dismissLira();const before=await snapshot();await tap(temp);await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
    assert.match(await page.locator('.new-round-label').innerText(),/ЭХО РАЗЛОМА.*1\/3/);
    assert.equal(await offer.count(),0);assert.deepEqual(await snapshot(),before,'actual state unchanged while inside');
-   const exit=page.locator('[data-action=training-exit]');await exit.tap();await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());
+   const exit=page.locator('[data-action=training-exit]');await tap(exit);await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());
    await offer.waitFor();assert.deepEqual(await snapshot(),before,'return restores exact actual hero/map/save');assert.equal(await temp.isEnabled(),true);
    if(kind==='seal_portal'){
-    await offer.locator('[data-expedition-node-action=seal-portal]').tap();
+    await tap(offer.locator('[data-expedition-node-action=seal-portal]'));
     const result=page.locator('.tb-map-event-overlay[data-expedition-node-state=result]');await result.waitFor();assert.match(await result.innerText(),/Портал запечатан/);
     const after=await snapshot();assert.equal(after.status,'cleared');assert.equal(after.receipts.length,before.receipts.length+1);assert.equal(after.receipts.at(-1).outcome,'portal_sealed');assert.ok(after.silver>=before.silver+60&&after.silver<=before.silver+100);
-    await result.locator('[data-expedition-node-action=continue]').tap();assert.ok(await page.locator('[data-expedition-node="'+fixture.successors[0]+'"]').isEnabled());
+    await tap(result.locator('[data-expedition-node-action=continue]'));assert.ok(await page.locator('[data-expedition-node="'+fixture.successors[0]+'"]').isEnabled());
    }else{
-    await offer.locator('[data-expedition-node-action=destroy-portal]').tap();await page.waitForFunction(()=>!!window.TowerboundBalanceQA.snapshot().battle);
+    await tap(offer.locator('[data-expedition-node-action=destroy-portal]'));await page.waitForFunction(()=>!!window.TowerboundBalanceQA.snapshot().battle);
     assert.equal(await page.evaluate(()=>window.TowerboundReworkUI.isTraining()),false);
     const after=await snapshot();assert.equal(after.status,'current');assert.equal(after.receipts.at(-1).outcome,'portal_destroy_started');
     await page.evaluate(()=>window.__portalFixture.kill());await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].liraRouteReceipts.some(x=>x.outcome==='portal_destroyed'));
