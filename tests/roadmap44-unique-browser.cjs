@@ -42,21 +42,31 @@ const {chromium}=require('playwright'),root=process.env.TB_TEST_ROOT||path.join(
     const box=await sheet.boundingBox();assert.ok(box&&box.x>=-1&&box.x+box.width<=viewport.width+1,'worn detail fits mobile width');
     await tap(sheet.locator('.tb-item-detail-close'));
    }
+   // Actual v1612 inventory intentionally excludes equipment; bag-held equipment
+   // is displayed in the dedicated Снаряжение list. Verify real navigation.
    await tap(page.locator('.tb-sheet-subnav [data-tab="bag"]'));await page.locator('.tb-inventory').waitFor();
+   const bagDiagnostics=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{screen:window.TowerboundReworkUI.inspect()?.screen,bag:c.bag.map(x=>({id:x.id,type:x.type,slot:x.slot,classId:x.classId,rarity:x.rarity})),visible:[...document.querySelectorAll('.tb-inventory [data-item-select]')].map(e=>e.dataset.itemSelect).filter(Boolean),filter:[...document.querySelectorAll('.tb-inv-tabs [aria-selected="true"]')].map(e=>e.innerText)};});
+   for(const expected of canonical){assert.ok(bagDiagnostics.bag.some(x=>x.id==='qa-bag-'+expected.suffix),'bag fixture still owned '+JSON.stringify(bagDiagnostics));assert.ok(!bagDiagnostics.visible.includes('qa-bag-'+expected.suffix),'normal bag deliberately excludes equipment '+JSON.stringify(bagDiagnostics));}
+   console.log('inventory split',JSON.stringify(bagDiagnostics));
+   await tap(page.locator('.tb-inv-tabs [data-tab="gear"]'));await page.locator('.tb-equipment-screen').waitFor();
+   // This is the actual equipment list sourced from c.bag, not the worn paper doll.
+   await tap(page.locator('.tb-equipment-screen [data-bag-purpose="all"]'));
+   const gearDiagnostics=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{screen:window.TowerboundReworkUI.inspect()?.screen,level:c.level,bag:c.bag.map(x=>x.id),worn:c.gear.filter(Boolean).map(x=>x.id),visible:[...document.querySelectorAll('.tb-equipment-choice [data-item-select]')].map(e=>e.dataset.itemSelect),filter:[...document.querySelectorAll('.tb-equipment-screen [data-bag-purpose].active')].map(e=>e.dataset.bagPurpose)};});
+   console.log('bag-held equipment',JSON.stringify(gearDiagnostics));
    for(const expected of canonical){
-    await tap(page.locator('.tb-inv-tile[data-item-select="qa-bag-'+expected.suffix+'"]'));
-    const dock=page.locator('.tb-inv-dock');await dock.waitFor();
-    await propertyText(dock.locator('.tb-inv-dock-desc'),expected);
-    await tap(dock.locator('[data-inv-detail]'));await sheet.waitFor();
-    await propertyText(sheet.locator('.tb-item-detail-description'),expected);
+    const id='qa-bag-'+expected.suffix;assert.ok(gearDiagnostics.bag.includes(id)&&gearDiagnostics.visible.includes(id)&&!gearDiagnostics.worn.includes(id),'expected real bag-held item '+JSON.stringify(gearDiagnostics));
+    await tap(page.locator('.tb-equipment-choice [data-item-select="'+id+'"]'));await sheet.waitFor();
+    assert.equal(await sheet.locator('[data-equip="'+id+'"]').count(),1,'held equipment can be selected to equip, not worn');
+    await propertyText(sheet.locator('.tb-unique-property'),expected);
     await tap(sheet.locator('.tb-item-detail-close'));
    }
-   await tap(page.locator('.tb-inv-tile[data-item-select="qa-invalid-unique"]'));
-   const invalid=page.locator('.tb-inv-dock-desc');await invalid.waitFor();assert.doesNotMatch(await invalid.innerText(),/УНИКАЛЬНОЕ СВОЙСТВО|999/);
-   await tap(page.locator('.tb-inv-dock-close'));
+   await tap(page.locator('.tb-equipment-choice [data-item-select="qa-invalid-unique"]'));await sheet.waitFor();
+   assert.equal(await sheet.locator('.tb-unique-property').count(),0,'wrong-slot catalog ID rejected');
+   assert.doesNotMatch(await sheet.locator('.tb-item-detail-description').innerText(),/УНИКАЛЬНОЕ СВОЙСТВО|999/);
+   await tap(sheet.locator('.tb-item-detail-close'));
    assert.deepEqual(await snapshot(),before,'inspecting both worn and bag items preserves exact serialized item bytes');
    assert.deepEqual(errors,[],'browser errors');
-   console.log(viewport,'actual worn slot/bag dock/detail taps: canonical 6/4/8%, invalid catalog-slot rejected, no forged 999, items unchanged');
+   console.log(viewport,'actual worn slot/bag-held gear details taps: canonical 6/4/8%, invalid catalog-slot rejected, no forged 999, items unchanged');
    await page.close();
   }
  }finally{await browser?.close();server.close()}
