@@ -1,0 +1,25 @@
+name: Reference screen verification
+on:
+  push:
+    branches: [dot/reference-screens]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: |
+          node tests/header-layout.test.cjs
+          node tests/social-endgame.test.cjs
+          node tests/guild-social.test.cjs
+          node tests/lira-companion.test.cjs
+          TB_REFERENCE_CAPTURE=ref node tests/reference-community-layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-screens
+          path: ref-*.png
