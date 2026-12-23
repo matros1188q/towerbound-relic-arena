@@ -361,7 +361,8 @@ async function journey(type,name,viewport,url,lite=false){
    assert.equal(await page.locator('.tb-tower-floor-node').count(),250,name+' renders all 250 floors in the current full-screen snake map');
    await closeTowerMap(page);
    assert.equal(await page.locator('.tb-weekly-panel').count(),1,name+' shows the weekly task panel on the Tower map');
-   assert.equal(await page.locator('.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven weekly tasks');
+   assert.equal(await page.locator('.tb-weekly-panel > div.tb-weekly-tasks .tb-system-row').count(),7,name+' lists all seven existing weekly tasks');
+   assert.equal(await page.locator('.tb-weekly-panel [data-artisan-contract]').count(),2,name+' lists both separate artisan contracts');
    assert.match(await page.locator('.tb-weekly-panel summary').first().textContent(),/ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ/,name+' labels the weekly task panel in Russian');
    const weeklyFixture=await page.evaluate(()=>{
     const state=window.TowerboundRework.state,c=state.characters[0],quest=window.TowerboundRework.weeklySnapshot(c.id)[0];
@@ -373,7 +374,7 @@ async function journey(type,name,viewport,url,lite=false){
    await page.waitForFunction(id=>window.TowerboundRework.state.account.weekly.claimed.includes(id),weeklyFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),weeklyFixture.silver+weeklyFixture.reward,name+' claims a completed weekly reward exactly once');
    assert.equal(await page.locator('.tb-achievements-panel').count(),1,name+' shows the achievement panel on the Tower map');
-   assert.equal(await page.locator('.tb-achievement-list .tb-achievement-row').count(),30,name+' lists all thirty achievements');
+   assert.equal(await page.locator('.tb-achievement-list .tb-achievement-row').count(),33,name+' lists all thirty-three achievements');
    const achievementFixture=await page.evaluate(()=>{
     const c=window.TowerboundRework.state.characters[0],entry=window.TowerboundRework.balance.achievements.achievements[0];c.stats.stages_cleared=1;const silver=c.silver;window.TowerboundReworkUI.showMap();return{id:entry.id,silver,reward:entry.reward.silver||0};
    });
@@ -403,7 +404,7 @@ async function journey(type,name,viewport,url,lite=false){
    }
    await page.locator('[data-action="bottom-progress"]').click();
    await page.waitForFunction(()=>{const panel=document.querySelector('#tbProgressionOverlay');return !!panel&&!panel.hidden;},{timeout:10000});
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
+   assert.equal(await page.locator('#tbProgressionOverlay .tbp-tabs [role=tab][data-progress-tab]').count(),3,name+' Meta Progress has Progress, Lore, and Discoveries');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="lore"]',name);
    const lore=page.locator('#tbProgressionOverlay .tbp-content .tbp-lore');
@@ -447,7 +448,7 @@ await page.locator('[data-action="bottom-progress"]').click();
    const progressLayout=await page.locator('#tbProgressionOverlay .tbp-content').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,content:el.innerText.trim().length}));
    assert.ok(['block','flex','grid'].includes(progressLayout.display),name+' progression content uses a visible layout mode');
    assert.ok(progressLayout.width>Math.min(viewport.width*.75,900)&&progressLayout.height>150&&progressLayout.content>80,name+' progression content is visibly laid out: '+JSON.stringify(progressLayout));
-   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' progress navigation is isolated from the social overlay');
+   assert.equal(await page.locator('#tbProgressionOverlay .tbp-tabs [role=tab][data-progress-tab]').count(),3,name+' progress navigation is isolated from the social overlay');
    const progressCloseButton=page.locator('#tbProgressionOverlay [data-tbp="close"]:not(.tbp-shade)').last();if(String(name).startsWith('WebKit'))await progressCloseButton.evaluate(element=>element.click());else await progressCloseButton.click();
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
    await page.locator('[data-action="bottom-shop"]').click();

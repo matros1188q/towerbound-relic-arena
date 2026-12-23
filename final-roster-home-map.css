@@ -199,3 +199,30 @@ html body .tb-expedition-overlay .tb-expedition-progress-copy{
 html body .tb-expedition-overlay .tb-expedition-boss-copy{
   right:54px!important;width:calc(50% - 60px)!important;
 }
+/* Reference footer PNG contains baked example labels (3 / 17, boss text).
+ * Mask only its two printed label fields; retain the art frame and crystal.
+ * Live progress/boss copy stays the only legible content. */
+html body .tb-expedition-overlay .tb-expedition-footer::before,
+html body .tb-expedition-overlay .tb-expedition-footer::after{
+  content:""!important;position:absolute!important;z-index:1!important;pointer-events:none!important;
+  top:18%!important;bottom:15%!important;width:44%!important;
+  border-radius:3px!important;background:linear-gradient(180deg,#0c1517,#081114 65%,#0b1515)!important;
+}
+html body .tb-expedition-overlay .tb-expedition-footer::before{left:2%!important;}
+html body .tb-expedition-overlay .tb-expedition-footer::after{right:2%!important;}
+html body .tb-expedition-overlay :is(.tb-expedition-progress-copy,.tb-expedition-boss-copy){
+  z-index:2!important;background:transparent!important;
+}
+/* The launcher scripts own inline dimensions and offset. Supply them via
+ * these narrowly scoped visual variables instead of competing with inline
+ * !important. Custom dragged Lira coordinates are untouched. */
+@media(max-width:600px){
+  html body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen):not(:has(.tb-expedition-overlay)){
+    --tb-home-orb-offset:calc(var(--tb-home-dock,146px) * .70 + 1px);
+    --tb-map-utility-size:44px;
+  }
+}
+html body:has(.tb-expedition-overlay){
+  --tb-home-orb-offset:5px;
+  --tb-map-utility-size:44px;
+}
