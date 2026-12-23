@@ -26,9 +26,9 @@ assert.ok(cloud.includes('function backupLocalSnapshot()'));
 assert.ok(/remoteHasCharacters=false/.test(cloud)&&/retryAfter=0/.test(cloud),'remote save and backoff state are declared');
 assert.ok(cloud.includes('function localBackupSummary()')&&cloud.includes('async function restoreLocalBackup()'),'local backup can be inspected and restored');
 assert.ok(cloud.includes('if(!best){')&&cloud.includes("from('player_save_history')")&&cloud.includes('.limit(25)'),'save history is queried only when the primary cloud save is empty and is bounded to 25 revisions');
-assert.ok(cloud.includes('Never make login wait for a write RPC')&&cloud.includes("setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending')"),'higher local progress remains playable without waiting for cloud write');
-assert.ok(cloud.includes("retryAfter=Date.now()+30000;dirty=true;")&&cloud.includes('Облачная запись столкнулась с параллельным изменением'),'save conflicts are throttled after the first detected conflict');
-assert.ok(cloud.includes('Date.now()<retryAfter')&&cloud.includes('retryAfter=Date.now()+30000'),'save conflicts use bounded backoff');
+assert.ok(cloud.includes('sameSave(remote.save_data,base.snapshot)')&&cloud.includes('localOriginMatches(base)')&&cloud.includes("setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending')"),'only a verified unchanged cloud base may keep dirty local progress playable');
+assert.ok(cloud.includes('openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;'),'ambiguous CAS conflicts block destructive automatic retry');
+assert.ok(cloud.includes('Date.now()<retryAfter')&&cloud.includes('retryAfter=Date.now()+15000'),'transient failures use bounded backoff');
 assert.ok(!cloud.includes("say('Облако подключено. Сохранение готово к синхронизации.');queueSave();"),'login does not force a no-op save');
 assert.ok(ui.includes('data-action=\"cloud-recover-local\"')&&ui.includes('cloud.restoreLocalBackup()'),'character select exposes explicit local recovery');
 assert.ok(cloud.includes("from('player_save_history')")&&cloud.includes('recoveredFromHistory:true'),'cloud loader automatically recovers the best progression snapshot from private history');
@@ -59,4 +59,4 @@ assert.ok(allMutationsMigration.toLowerCase().includes('save_revision_required')
 assert.ok(allMutationsMigration.toLowerCase().includes('limit 25'),'trigger retains a bounded rolling history');
 assert.ok(allMutationsMigration.includes('insert into public.player_save_history (user_id, revision, save_data, updated_at)')&&allMutationsMigration.includes('from public.player_saves ps'),'current durable save revisions are backfilled once');
 console.log('CLOUD SAVE SAFETY PASS: startup gate, timeouts, validated restore, empty-save guards and 25-revision server history.');
-assert.ok(cloud.includes('proto.setItem=function(k,v)')&&cloud.includes('isSaveKey(k))queueSave()'),'direct writes to save keys by any module mark the cloud copy dirty');
+assert.ok(cloud.includes('proto.setItem=function(k,v)')&&cloud.includes('isSaveKey(k)){markLocalMutation();queueSave();}'),'direct writes to save keys by any module mark the cloud copy dirty');
