@@ -1747,6 +1747,7 @@
      stats:{...pvpRankStats(tier.id),normalized:true}
     };
    }
+   if(daily.pending)throw new Error("Сначала заверши текущую дуэль");
    daily.duels++;daily.pending={opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
    return{opponent,duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:!!opponent.bot};
   }

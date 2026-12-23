@@ -1,0 +1,24 @@
+name: Roadmap 4 and 5 - idempotence and expedition routes
+on:
+  push:
+    branches: [dot/roadmap-4-5]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/step4-action-idempotence.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/social-endgame.test.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/2000h-integration.test.cjs
+          node --test tests/roadmap5-routes.test.cjs tests/roadmap5-special-events.test.cjs
+          node tests/expedition-map.test.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/step4-action-browser.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs

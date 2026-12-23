@@ -205,7 +205,8 @@
 
   function availableNodes(map) {
     const current = getNode(map, map && map.currentNodeId);
-    if (!current || map.completed) return [];
+    // The current encounter must resolve before its successors become selectable.
+    if (!current || map.completed || current.status !== "cleared") return [];
     return (current.next || []).map(id => getNode(map, id)).filter(node => node && node.status !== "cleared");
   }
 
