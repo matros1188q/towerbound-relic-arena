@@ -23,7 +23,7 @@ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/c
    const live=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle);
    assert.ok(live.enemies.filter(e=>e.alive).every(e=>e.intent?.label&&Number.isFinite(e.intent.damage)));
    assert.ok(await page.locator('.new-enemy-intent').first().isVisible(),'Enemy intent is shown directly in the arena');
-   if(stage===10){assert.ok(live.enemies.some(e=>e.type==='boss'));assert.ok(await page.locator('.tb-boss-break-meter').isVisible());assert.match(await page.locator('.tb-boss-phase').innerText(),/ФАЗА/);}
+   if(stage===10){assert.ok(live.enemies.some(e=>e.type==='boss'));assert.ok(await page.locator('.tb-boss-break-meter').isVisible());const meter=await page.locator('.tb-boss-break-meter').boundingBox(),hud=await page.locator('.new-hero-side').boundingBox();assert.ok(meter.height>=12&&meter.y+meter.height<=hud.y+1,'Boss break meter is visible above command panel');assert.match(await page.locator('.tb-boss-phase').innerText(),/ФАЗА/);}
    if(live.objective)assert.ok(await page.locator('.tb-fight-objective').isVisible());
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-stage-'+stage+'.png'});
    await page.locator('[data-action="open-tactics"]').click();

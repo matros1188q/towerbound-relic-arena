@@ -29,3 +29,17 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-
  font:700 9px/1.1 Georgia,serif;text-align:left;white-space:normal;
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-fight-objective small{font:400 8.5px/1.1 Georgia,serif;color:#d4be9e;}
+/* Boss information stays within the battlefield on short iPhone viewports. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy>.new-enemy-img{
+ max-height:calc(100% - 130px)!important;flex-shrink:1!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-break-meter{
+ order:1!important;flex:0 0 14px!important;height:14px!important;min-height:14px!important;max-height:14px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.tb-boss-phase{
+ order:2!important;flex:0 0 auto!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemies-side:has(>.new-enemy-item:nth-child(5)) .new-enemy-item>.new-enemy-name{
+ font:700 clamp(8px,2vw,10px)/1.1 Georgia,serif!important;word-break:normal!important;overflow-wrap:normal!important;
+ white-space:nowrap!important;max-width:100%!important;text-overflow:ellipsis!important;overflow:hidden!important;
+}

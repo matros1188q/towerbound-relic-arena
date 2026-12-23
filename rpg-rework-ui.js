@@ -1435,7 +1435,7 @@ function beginStage(){
    const attackInterval=Math.max(1,Number(target.attackIntervalTurns||target.turnInterval||(target.type==="boss"?2:3)));
    const attackCountdown=Math.max(1,attackInterval-((Number(target.turnsTaken)||0)%attackInterval));
    const countdownMarkup=(target.type==="boss"||target.type==="elite")?'<div class="new-enemy-countdown">Атака через: '+attackCountdown+'</div>':"";
-   const phaseMarkup=target.type==="boss"?'<div class="tb-boss-phase">ФАЗА '+Math.min(target.maxPhases||4,target.phase||1)+' / '+(target.maxPhases||4)+(Number(target.phase)===4&&battle.bossDeadlineTurns!=null?' · '+Math.max(0,Number(battle.bossDeadlineTurns)-Number(battle.playerTurnCount||0))+' х. ДО ЯРОСТИ':'')+'</div>':"";
+   const phaseMarkup=target.type==="boss"?'<div class="tb-boss-phase">ФАЗА '+Math.min(target.maxPhases||4,target.phase||1)+' / '+(target.maxPhases||4)+(' · '+Math.max(0,Math.min(16-(Number(battle.bossTurns)||0),Number(target.phase)===4&&battle.bossDeadlineTurns!=null?Number(battle.bossDeadlineTurns)-Number(battle.playerTurnCount||0):16))+' х. ДО ЯРОСТИ')+'</div>':"";
    const breakPercent=target.type==="boss"?Math.min(100,Math.round((Number(battle.bossBreak)||0)/Math.max(1,Number(target.maxHp)||1)*500)):0;
    const breakMarkup=target.type==="boss"?'<div class="tb-boss-break-meter" title="Нанеси 20% максимального здоровья босса за ход, чтобы сорвать его атаку"><span>'+(breakPercent>=100?'РАЗЛОМ ГОТОВ':'РАЗЛОМ '+breakPercent+'%')+'</span><i style="width:'+breakPercent+'%"></i></div>':"";
    const threatMarkup=target.type==="boss"?'<div class="new-enemy-threat boss">☠ БОСС · ВЫСОКАЯ УГРОЗА</div>':target.champion?'<div class="new-enemy-threat elite">♛ ЧЕМПИОН БАШНИ · ОСОБАЯ МЕХАНИКА</div>':target.type==="elite"?'<div class="new-enemy-threat elite">✦ ЭЛИТНЫЙ ПРОТИВНИК</div>':"";
@@ -2298,12 +2298,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     intent={type:"sabotage",turn,cardId,label:"🃏 "+(card?.name||"Помеха")};
    }else if(enemy.role==="healer"&&!enemy.provoked&&turn%2===0){
     const ally=enemyList.filter(x=>x.alive&&x.hp>0&&x.index!==enemy.index&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-    if(ally)intent={type:"heal",turn,targetIndex:ally.index,amount:Math.round(ally.maxHp*.2),label:"💚 +"+Math.round(ally.maxHp*.2)};
+    if(ally){const amount=Math.min(ally.maxHp-ally.hp,Math.round(ally.maxHp*.2));intent={type:"heal",turn,targetIndex:ally.index,amount,label:"💚 +"+amount};}
    }else if(enemy.role==="bleed"){intent={type:"bleed",turn,label:"🩸 Кровь +1"};}
    else if(enemy.mechanic==="poison"||enemy.role==="poison"){intent={type:"poison",turn,label:"☠ Яд +1"};}
    else if(enemy.role==="tank"&&turn%3===0){intent={type:"defend",turn,label:"🛡 Защита"};}
    if(window.TowerboundTactics?.willSummonNext(enemy,enemyList))intent={type:"summon_minion",turn,label:"☠ Призыв"};
-   else if(window.TowerboundTactics?.willShieldNext(enemy,enemyList))intent={type:"shield_ally",turn,label:"🧱 Щит союзнику"};
+   else if(window.TowerboundTactics?.willShieldNext(enemy,enemyList)){const ally=window.TowerboundTactics.shieldTarget({...enemy,turnsTaken:turn},enemyList),amount=Math.max(1,Math.round((Number(ally?.maxHp)||1)*.2));intent={type:"shield_ally",turn,targetIndex:ally?.index,amount,label:"🧱 Щит +"+amount};}
    const hits=window.TowerboundCombatDepth.strikeSequence(enemy,intent.type,enemyStrike(c,enemy,intent.type,turn)).map(hit=>mitigatedStrike(c,{...enemy,intent},hit,1,engine.getCombatStats(c)));
    intent.damage=hits.reduce((sum,hit)=>sum+hit,0);intent.hits=hits;
    if(enemy.stunned)intent.label="✦ Оглушён";
@@ -3050,7 +3050,7 @@ function enemyTurn(enemy){
    if((plannedAction==="boss_bleed"||plannedAction==="boss_quake")&&c.run.playerHp>0){battle.playerBleed=Math.min(Math.max(1,Number(balance.combat.turn_based?.status_damage?.bleed_max_stacks)||3),(battle.playerBleed||0)+(plannedAction==="boss_quake"?2:1));notify("КРОВОТЕЧЕНИЕ · "+battle.playerBleed+" стак.");}
    if(plannedAction==="boss_hex"&&c.run.playerHp>0){battle.playerWeakTurns=Math.max(2,Number(battle.playerWeakTurns)||0);notify("ПРОКЛЯТИЕ · ваши атаки ослаблены");}
    if(plannedAction==="boss_drain"&&c.run.playerHp<hpBeforeAttack&&enemy.alive){const healed=Math.max(1,Math.round((hpBeforeAttack-c.run.playerHp)*.5));enemy.hp=Math.min(enemy.maxHp,enemy.hp+healed);showFloatingText(enemy,"+"+healed,"#65df9a");}
-   if(enemy.type==="boss"&&bossPhase>=2&&enemy.alive&&c.run.playerHp>0&&plannedAction!=="boss_double"){logCombatEvent("Босс проводит дополнительный удар ярости","#ff8c69");applyEnemyHit(enemy,Math.max(1,Math.round(strike*.35)));}
+   if(enemy.type==="boss"&&bossPhase>=2&&enemy.alive&&c.run.playerHp>0&&plannedAction!=="boss_double"){logCombatEvent("Босс проводит дополнительный удар ярости","#ff8c69");applyEnemyHit(enemy,Math.max(1,Math.round(strike*.35)));if(!battle||c.run.playerHp<=0)return;}
    if(enemy.type==="boss"&&bossPhase>=3&&c.run.playerHp>0){battle.playerWeakTurns=Math.max(1,Number(battle.playerWeakTurns)||0);logCombatEvent("Ярость финальной фазы · вы ослаблены","#c28cff");}
    if(enemy.type==="elite"&&enemy.mechanic==="poison"&&c.run.playerHp>0&&c.run.playerHp<hpBeforeAttack){battle.poisonStacks=Math.min(Math.max(1,Number(balance.combat.turn_based?.status_damage?.poison_max_stacks)||4),(battle.poisonStacks||0)+1);notify("ЭЛИТНЫЙ ЯД · яд +1");}
    decayEnemyDebuffs(enemy);
@@ -3153,7 +3153,7 @@ function enemyTurn(enemy){
        Resume the remaining living enemies instead of leaving the hero locked between turns. */
     if(battle.actor?.type==="player"&&!battle.isPlayerTurn&&!battle.finishingEnemy){
      const resumeIndex=queue.findIndex((candidate,i)=>i>index&&candidate.alive===true&&Number(candidate.hp)>0);
-     if(resumeIndex<0){advanceToPlayerTurn();return;}
+     if(resumeIndex<0){runEnemyTurnQueue(queue,queue.length,battle.enemyQueueToken);return;}
      const resumeToken=battle.enemyQueueToken;
      battle.busy=true;battle.isPlayerTurn=false;battle.actor={type:"enemy",id:"enemy-phase",name:"Ход противников"};
      battle.enemyQueueState={indices:queue.map(candidate=>Number(candidate.index)).filter(Number.isFinite),cursor:resumeIndex};
