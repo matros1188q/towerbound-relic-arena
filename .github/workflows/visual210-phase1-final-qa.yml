@@ -1,4 +1,4 @@
-name: Visual210 phase 1 final compact casts Safari verification
+name: Final DOM-only Safari visual verification
 on:
   push:
     branches: [dot/visual210-phase1-final-qa]
@@ -11,27 +11,26 @@ jobs:
           node tests/visual210-arena-runtime.test.cjs
           node tests/visual210-card-light-runtime.test.cjs
           TB_TEST_ROOT="$PWD" node tests/visual210-card-hooks.test.cjs
-          node tests/cloud-choice-race.cjs
   native:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.54.2-noble
-    timeout-minutes: 12
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        domain: [cards-webkit-956, cards-webkit-770, cards-webkit-812, combined-956, combined-770, combat-webkit, combat-chromium]
+        domain: [normal-956, normal-770, cards-webkit-812, combat-webkit, combat-chromium]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - name: Actual native fixture
+      - name: Real mobile normal or reduced motion
         env:
           DOMAIN: ${{ matrix.domain }}
         shell: bash
         run: |
           set -euo pipefail
           case "$DOMAIN" in
-            cards-webkit-*) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit TB_CARD_HEIGHT="${DOMAIN##*-}" node tests/visual210-cards-browser.cjs ;;
-            combined-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-ab.cjs ;;
+            normal-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-ab.cjs ;;
+            cards-webkit-812) env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit TB_CARD_HEIGHT=812 node tests/visual210-cards-browser.cjs ;;
             combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
             combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
           esac

@@ -17,7 +17,7 @@ function setup(ua=''){
  }
  const body=new Node('body'),wrap=new Node('new-battle-wrap'),field=new Node('new-battle-middle'),bg=new Node('tb-arena-bg-layer'),hero=new Node('new-hero-stage',rect(30,40,110,190)),foe=new Node('new-enemy-item tb-boss-enemy',artBox),hud=new Node('new-hero-side',rect(10,300,400,100)),art=new Node('new-enemy-img',artBox);
  hero.appendChild(new Node('new-hero-stage-img',hero.rect));foe.dataset.target='0';foe.appendChild(art);body.appendChild(wrap);wrap.append(bg,field);field.append(hero,foe,hud);bg.style.backgroundImage='url("https://local.test/arena/new-unrelated.webp")';
- const motion={matches:false,addEventListener(_,fn){changes=fn}},document={body,hidden:false,createElement:()=>new Node(),addEventListener(){}};
+ const motion={matches:false,addEventListener(_,fn){changes=fn}},document={body,hidden:false,createdCanvas:0,createElement(tag){if(tag==='canvas')this.createdCanvas++;return new Node()},addEventListener(){}};
  const calls={mount:0,clear:0,ghost:0,cast:0,impact:0,death:0},window={document,navigator:{userAgent:ua},innerWidth:440,innerHeight:780,devicePixelRatio:1,location:{href:'https://local.test/',origin:'https://local.test'},performance:{now:()=>t},Image:class {set src(url){this.onload?.()}},MutationObserver:class{observe(){}disconnect(){}},matchMedia:()=>motion,setTimeout(fn){timers.set(seq,fn);return seq++},clearTimeout(i){timers.delete(i)},requestAnimationFrame(fn){rafs.set(seq,fn);return seq++},cancelAnimationFrame(i){rafs.delete(i)},addEventListener(){},TowerboundArena:{mount(){calls.mount++},clearFx(){calls.clear++},cast(){calls.cast++;return 9}},TowerboundAnim:Object.freeze({bossIntro(){},hitFx(){calls.impact++},deathBurst(){calls.death++},defeatGhost(){calls.ghost++}})};
  const battle={round:1,animCrit:false,enemies:[{index:0,hp:100,maxHp:100,alive:true,intent:{type:'attack'}}]};
  vm.runInNewContext(source,{window,URL,console,Date,Math});const api=window.TowerboundVisual210Arena;
@@ -45,23 +45,23 @@ test('first mount before layout: shadows attach on next genuine layout and defer
  A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
 });
 
-test('WebKit normal motion uses compact raster budget, true crit/fatal and no repeated silhouette textures',()=>{
+test('WebKit normal motion uses DOM-only effects, real crit and fatal receipt, zero canvases or actor observer',()=>{
  const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;A.mount(h.field,h.battle);
- assert.equal(S.stats().compact,true);assert.equal(h.body.querySelector('.v210-arena-depth').dataset.v210Compact,'true');assert.equal(h.body.querySelector('.v210-silhouette-light').style['--v210-silhouette'],undefined);
+ assert.equal(S.stats().compact,true);assert.equal(h.body.querySelector('.v210-arena-depth').dataset.v210Compact,'true');assert.equal(h.body.querySelector('.v210-silhouette-light'),null);
+ assert.equal(h.rafs.size,0);assert.equal(h.window.document.createdCanvas,0);assert.equal(S.stats().shadows,2);assert.ok(h.body.querySelector('.v210-shadow').style['--v210-halo-w']);
  h.battle.animCrit=true;A.burst(h.foe,9,'physical',false,false);assert.equal(S.stats().criticals,1);assert.equal(h.body.querySelector('.v210-damage-value').dataset.v210Critical,'true');
- h.battle.animCrit=false;A.burst(h.foe,1,'physical',true,false);assert.equal(S.stats().disintegrations,1);assert.ok(S.stats().tiles>0&&S.stats().tiles<=24);
- A.burst(h.foe,1,'physical',false,false);assert.equal(S.stats().activeJobs,2);assert.equal(S.stats().peakJobs,2);assert.ok(S.stats().peakCanvasPixels<=121000);assert.equal(h.calls.clear,3);
- h.tick(33);const frames=S.stats().frames;h.tick(10);assert.equal(S.stats().frames,frames);h.tick(33);assert.ok(S.stats().frames>frames);
+ h.battle.animCrit=false;A.burst(h.foe,1,'physical',true,false);assert.equal(S.stats().compactFatal,1);assert.ok(h.body.querySelector('.v210-compact-ash'));assert.equal(S.stats().disintegrations,0);assert.equal(S.stats().tiles,0);
+ A.burst(h.foe,1,'physical',false,false);assert.equal(S.stats().activeJobs,0);assert.equal(S.stats().peakJobs,0);assert.equal(S.stats().peakCanvasPixels,0);assert.equal(h.window.document.createdCanvas,0);assert.equal(h.calls.clear,0);
+ h.tick(33);assert.equal(S.stats().frames,0);assert.equal(h.rafs.size,0);assert.ok(h.body.querySelectorAll('.v210-compact-mark').length<=2);
  A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
 });
-
 test('compact support and attack casts never invoke legacy raster; impacts deduplicate exact landed hits only',()=>{
  const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;A.mount(h.field,h.battle);
  A.cast(h.foe,'bishop','holy',false,true);assert.equal(h.calls.cast,0);assert.equal(S.stats().compactSupportCasts,1);assert.equal(S.stats().activeJobs,0);assert.ok(h.body.querySelector('.v210-compact-ring'));
  A.cast(h.foe,'assassin','bleed',false,false);assert.equal(h.calls.cast,0);assert.equal(S.stats().compactCasts,2);assert.equal(S.stats().activeJobs,0);assert.ok(h.body.querySelector('.v210-compact-trail').style['--v210-mark-angle']);
  const rect=h.foe.querySelector('.new-enemy-img').getBoundingClientRect();A.burst(h.foe,12,'physical',false,false);h.window.TowerboundAnim.hitFx(rect,null,{type:'physical'},false,false);
- assert.equal(S.stats().compactImpacts,0);assert.equal(h.calls.impact,0);
- h.window.TowerboundAnim.hitFx({...rect,left:12},null,{type:'fire'},false,false);assert.equal(S.stats().compactImpacts,1);assert.equal(h.calls.impact,0);assert.ok(h.body.querySelectorAll('.v210-compact-mark').length<=2);
- A.burst(h.foe,1,'physical',true,false);h.window.TowerboundAnim.deathBurst(rect);assert.equal(h.calls.death,0);assert.equal(S.stats().disintegrations,1);
+ assert.equal(S.stats().compactImpacts,1);assert.equal(h.calls.impact,0);
+ h.window.TowerboundAnim.hitFx({...rect,left:12},null,{type:'fire'},false,false);assert.equal(S.stats().compactImpacts,2);assert.equal(h.calls.impact,0);assert.ok(h.body.querySelectorAll('.v210-compact-mark').length<=2);
+ A.burst(h.foe,1,'physical',true,false);h.window.TowerboundAnim.deathBurst(rect);assert.equal(h.calls.death,0);assert.equal(S.stats().compactFatal,1);assert.equal(h.window.document.createdCanvas,0);
  A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);assert.equal(S.stats().layer,false);
 });

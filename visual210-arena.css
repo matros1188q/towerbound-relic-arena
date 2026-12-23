@@ -178,6 +178,45 @@ body.tbp-low-effects #tbRpg .v210-silhouette-light{filter:none!important;opacity
  100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.v210-compact-mark{display:none!important;animation:none!important}}
+/* WebKit battle profile: a single shadow/halo element per actual laid-out actor.
+   No external sprite masks, WAAPI wrappers or transient canvas surfaces. */
+#tbRpg .v210-arena-depth[data-v210-compact]{isolation:auto;contain:none;}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-actor-shadows{overflow:visible}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-shadow::before{
+ content:"";position:absolute;left:50%;bottom:50%;width:var(--v210-halo-w,70px);height:var(--v210-halo-h,110px);
+ transform:translateX(-50%);
+ background:radial-gradient(ellipse,transparent 28%,var(--v210-rim-color) 52%,transparent 73%);
+ opacity:.16;pointer-events:none;
+}
+#tbRpg .v210-arena-depth[data-v210-compact] .v210-shadow-pulse{animation:v210-compact-shadow .42s ease-out;}
+@keyframes v210-compact-shadow{0%,100%{opacity:.86}35%{opacity:.48}}
+.v210-arena-fx[data-v210-compact]{isolation:auto;contain:none;}
+.v210-compact-slash{
+ background:linear-gradient(90deg,transparent,var(--v210-mark-color) 25%,#fff1d6 57%,transparent);border-radius:50%;
+ animation:v210-compact-slash var(--v210-mark-ms,310ms) ease-out both;
+}
+@keyframes v210-compact-slash{
+ 0%{transform:translate(-50%,-50%) rotate(-32deg) scaleX(.15);opacity:.15}
+ 32%{transform:translate(-50%,-50%) rotate(-32deg) scaleX(1.25);opacity:.95}
+ 100%{transform:translate(-50%,-50%) rotate(-32deg) scaleX(1.45);opacity:0}
+}
+.v210-compact-ash{
+ background:
+ radial-gradient(circle at 24% 22%,var(--v210-mark-color) 0 2px,transparent 3px),
+ radial-gradient(circle at 72% 15%,#ffe3b3 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 42% 39%,var(--v210-mark-color) 0 3px,transparent 4px),
+ radial-gradient(circle at 84% 52%,var(--v210-mark-color) 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 16% 60%,#c8a88b 0 2px,transparent 3px),
+ radial-gradient(circle at 59% 75%,var(--v210-mark-color) 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 34% 86%,#ffe3b3 0 1px,transparent 2px);
+ animation:v210-compact-ash var(--v210-mark-ms,630ms) ease-out both;
+}
+@keyframes v210-compact-ash{
+ 0%{transform:translate(-50%,-45%) scale(.62);opacity:.8}
+ 45%{transform:translate(-50%,-60%) scale(1.03);opacity:.7}
+ 100%{transform:translate(-50%,-93%) scale(1.37);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#tbRpg .v210-arena-depth[data-v210-compact] .v210-shadow-pulse{animation:none!important}}
 /* If native resize settling proves persistently stale WebKit vw/dvh:
    actual fixed root edges define its battle-only child geometry. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg {
