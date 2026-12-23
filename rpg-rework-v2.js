@@ -282,11 +282,38 @@
    const pool=balance.heroic.map_modifiers||[];
    return pool.length?clone(pool[Math.floor(now()/86400000)%pool.length]):null;
   };
-  const runModifiers=character=>{
-   const values=[character.run?.season?.modifier,character.run?.dailyModifier].filter(Boolean);
-   const selected=(balance.run_modifiers?.modifiers||[]).find(item=>item.id===character.run?.runModifierId);if(selected)values.push({...selected,...(selected.effects||{})});
-   return values.filter((modifier,index)=>values.findIndex(other=>other.id===modifier.id)===index);
+  const temporaryModifierScopes=new Set(["training","guildRaid","dailyBoss","tower"]);
+  const selectedModifier=id=>{
+   const selected=(balance.run_modifiers?.modifiers||[]).find(item=>item.id===id);
+   return selected?{...selected,...(selected.effects||{})}:null;
   };
+  function modifierSources(season,daily,chosen,excluded=false){
+   const seen=new Set(),entries=[];
+   for(const [source,modifier] of [["season",season],["daily",daily],["run",chosen]]){
+    const status=!modifier?"pending":excluded?"excluded":seen.has(modifier.id)?"duplicate":"active";
+    if(status==="active")seen.add(modifier.id);
+    entries.push({source,modifier:modifier||null,status});
+   }
+   return entries;
+  }
+  const runModifiers=character=>modifierSources(character.run?.season?.modifier,character.run?.dailyModifier,selectedModifier(character.run?.runModifierId),temporaryModifierScopes.has(character.run?.stage?.temporaryEncounterType)).filter(entry=>entry.status==="active").map(entry=>entry.modifier);
+  // Read-only planning: no selecting/RNG/season roll, no state writes. The
+  // same source precedence as combat/economy: season > day > one run choice.
+  function getRunModifierPlan(characterId,candidateId){
+   const c=state.characters.find(x=>x.id===(characterId||state.activeCharacterId));
+   if(!c)throw new Error("Персонаж не найден");
+   const run=c.run||{},locked=!!(run.active||run.stage),scope=run.stage?.temporaryEncounterType||"campaign",excluded=temporaryModifierScopes.has(scope);
+   const offered=Array.isArray(run.offeredModifierIds)?run.offeredModifierIds:[];
+   if(candidateId!==undefined&&(locked||!offered.includes(candidateId)||!selectedModifier(candidateId)))throw new Error(locked?"Условия текущего забега зафиксированы":"Выбери один из предложенных модификаторов");
+   const seasonId=Math.floor(now()/((balance.seasons.season_length_days||90)*86400000));
+   const season=locked?run.season?.modifier:(state.season?.id===seasonId?state.season.modifier:null);
+   const daily=locked?run.dailyModifier:dailyModifierForNow();
+   const selectedId=candidateId??run.runModifierId??(!locked?offered[0]:null),selected=selectedModifier(selectedId);
+   const entries=modifierSources(season,daily,selected,excluded),active=entries.filter(entry=>entry.status==="active").map(entry=>entry.modifier);
+   const product=key=>active.reduce((value,m)=>value*(m[key]||1),1);
+   const multipliers={xp:product("reward_xp_multiplier"),silver:product("reward_silver_multiplier"),enemyDamage:product("enemy_damage_multiplier"),eliteChance:product("elite_chance_multiplier"),normalLoot:product("normal_loot_multiplier"),eliteLoot:product("elite_loot_multiplier"),cursed:active.filter(m=>m.id==="cursed_levels").reduce((v,m)=>v*(m.cursed_stage_multiplier||1),1),bossNoPotion:active.some(m=>m.boss_no_potion)};
+   return clone({scope,locked,maxActive:3,maxSelected:1,legacyDailyChallenge:locked&&!excluded&&run.dailyChallengeActive?{id:String(run.dailyChallengeModifier||""),xpMultiplier:2}:null,autoSelected:!locked&&candidateId===undefined&&!run.runModifierId&&!!selected,selectedId:selected?.id||null,entries,activeIds:active.map(m=>m.id),multipliers});
+  }
   const weekKey=()=>{const d=new Date(now());d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
   // Roadmap 47: distinct account-wide artisan journal. Only actual paid crafts and
   // actual material grants below can write progress; existing public weekly counters cannot.
@@ -1113,7 +1140,7 @@
    }
    return{active:true,completed:false,targetIndex,processed};
   }
-  function getEnemyStats(characterId,stage,enemy){
+  function getEnemyStats(characterId,stage,enemy,options={}){
    const character=getChar(characterId),floor=Math.max(1,Number(stage)||1);
    let hp=15+(floor*2),damage=4+(floor*.5);
    if(enemy?.type==="elite"){
@@ -1127,7 +1154,7 @@
     if(stage<=balance.bosses.newbie_exception.max_stage)damage*=Math.max(1,Number(balance.bosses.newbie_exception.damage_multiplier)||1);
    }
    const heroic=character.heroic?balance.heroic.mob_stat_multiplier:1;
-   const modifiers=runModifiers(character);
+   const modifiers=options.ignoreRunModifiers||temporaryModifierScopes.has(enemy?.modifierScope)?[]:runModifiers(character);
    // Campaign difficulty: +2% enemy HP per stage above 1 (about x4.6 at stage 185, x5.9 at 250). Damage is unchanged. Raw lookups (enemy.raw) skip it.
    const difficulty=enemy?.raw?1:1+0.02*(floor-1);
    hp=Math.max(1,Math.round(hp*heroic*difficulty*(balance.combat.turn_based?.enemy_hp_multiplier??1)));
@@ -1701,7 +1728,8 @@
    }
    if(lastPotionStage!==null&&lastPotionStage!==undefined&&Number.isFinite(Number(lastPotionStage))&&currentStage-Number(lastPotionStage)<5)throw new Error("Зелье можно использовать раз в 5 этажей. Подождите.");
    const targetIndex=stage.targetIndex??stage.enemyIndex,enemy=stage.mobs[targetIndex];
-   if(enemy?.type==="boss"&&runModifiers(character).some(modifier=>modifier.boss_no_potion))throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
+   const noBossPotion=stage.temporaryEncounterType==="tower"?stage.temporaryBossNoPotion===true:runModifiers(character).some(modifier=>modifier.boss_no_potion);
+   if(enemy?.type==="boss"&&noBossPotion)throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
    if(!difficultyOf(character).potion_belt)throw new Error("В режиме «Хардкор» пояс с зельями отключён");
    stage.potionUsedTargets=stage.potionUsedTargets||[];
    if(stage.potionUsedTargets.includes(targetIndex))throw new Error("Лечебное зелье против этого врага уже использовано");
@@ -2790,7 +2818,7 @@
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
-   setRunModifier,runModifierOptions,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
+   setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
  return{createEngine};
 });
