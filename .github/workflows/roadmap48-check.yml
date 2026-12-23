@@ -1,0 +1,28 @@
+name: Roadmap 48 - guaranteed authentic boss choice
+on:
+  push:
+    branches: [dot/roadmap-48]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          mkdir -p /tmp/old-root
+          git show HEAD^:rpg-rework-v2.js > /tmp/old-root/rpg-rework-v2.js
+          TB_OLD_ROOT=/tmp/old-root node tests/roadmap48-boss-choice-runtime.test.cjs
+          node tests/roadmap48-boss-choice-ui.test.cjs
+          node tests/roadmap47-artisan-runtime.red.cjs
+          node tests/roadmap45-runtime.test.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap48-boss-choice-browser.cjs
