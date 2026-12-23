@@ -7,7 +7,7 @@ html body #tbGlobalBottomNav.tb-bottom-nav{
   z-index:2147483601!important;
   left:50%!important;
   right:auto!important;
-  bottom:env(safe-area-inset-bottom,0px)!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) - 20px)!important;
   transform:translateX(-50%)!important;
   display:grid!important;
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
