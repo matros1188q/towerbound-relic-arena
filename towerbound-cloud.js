@@ -10,6 +10,9 @@ const $=s=>document.querySelector(s);
 let client=null,session=null,revision=0,syncing=false,dirty=false,timer=0,conflict=false,restoring=false,handledSessionKey='',authInitialized=false,authEventSequence=0,ignoreSignedOutEvents=0,sessionGeneration=0,savesReady=false,remoteHasCharacters=false,retryAfter=0,sessionBusy=false,lastCloudError='',cloudRetryCount=0;
 let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null;
 const saveWaiters=[];
+let diagnosticAuthTasks=0,diagnosticCloudOps=0;
+const trackedCloud=fn=>async(...args)=>{diagnosticCloudOps++;try{return await fn(...args);}finally{diagnosticCloudOps--;}};
+function cloudRecoveryStatus(){return Object.freeze({known:authInitialized===true,dirty:!!dirty,syncing:!!syncing,restoring:!!restoring,conflict:!!(conflict||pendingConflict),authBusy:!!(!authInitialized||sessionBusy||diagnosticAuthTasks||diagnosticCloudOps||session&&!savesReady)});};
 let resolveCloudBootstrap;
 const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;});
 const CLOUD_TIMEOUT_MS=15000;
@@ -584,8 +587,8 @@ async function onSession(next,force=false){
    if(!conflict){savesReady=true;$('#tbCloudIntro').textContent='Облако подключено. Прогресс готов к синхронизации.';say('Облако подключено. Сохранение готово к синхронизации.');if(dirty)queueSave();}
   }catch(e){
    if(!isCurrent())return;
-   savesReady=false;lastCloudError=String(e?.message||e||'Ошибка загрузки облачного сохранения');
-   console.error('[Towerbound cloud] load failed',e);setStatus('ОБЛАКО · ОШИБКА','error');
+   savesReady=false;lastCloudError='Не удалось загрузить облачное сохранение';
+   window.TowerboundDiagnostics?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');setStatus('ОБЛАКО · ОШИБКА','error');
    $('#tbCloudIntro').textContent='Не удалось подключить облачное сохранение.';
    say('Не удалось загрузить сохранение: '+lastCloudError+'. Локальные данные не изменены.','error');
   }finally{
@@ -616,6 +619,7 @@ async function saveLoop(){
     const errorCode=String(error?.code||''),errorMessage=String(error?.message||error);
     const isBusy=errorCode==='55P03'||/SAVE_BUSY/.test(errorMessage);
     if(isBusy){
+     window.TowerboundDiagnostics?.record('CLOUD_BUSY',{error});
      retryAfter=Date.now()+10000+Math.floor(Math.random()*10000);dirty=true;
      setStatus('ОБЛАКО · ОЖИДАНИЕ','pending');
      say('Другая запись уже выполняется. Прогресс останется на устройстве; облако повторит сохранение автоматически.');break;
@@ -637,7 +641,7 @@ async function saveLoop(){
     }
     // A revision conflict proves another writer has changed the cloud copy.
     // Never adopt the new revision and retry a stale snapshot automatically.
-    await openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;
+    window.TowerboundDiagnostics?.record('CLOUD_CONFLICT',{error});await openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;
    }
   }
   if(dirty&&attempts>=4){
@@ -652,9 +656,9 @@ async function saveLoop(){
    cloudRetryCount=Math.min(cloudRetryCount+1,5);
    retryAfter=Date.now()+Math.min(120000,15000*Math.pow(2,cloudRetryCount-1))+Math.floor(Math.random()*5000);
   }else retryAfter=Date.now()+15000;
-  console.error('[Towerbound cloud] save failed',error);
-  status.detail=errorMessage;setStatus('ОБЛАКО · ОШИБКА СОХРАНЕНИЯ','error');
-  say('Не удалось сохранить прогресс в облако: '+(error?.message||'ошибка сети')+'. Локальная копия сохранена.','error');
+  window.TowerboundDiagnostics?.record('CLOUD_SAVE_FAILED',{error});console.error('[Towerbound cloud] CLOUD_SAVE_FAILED');
+  status.detail='CLOUD_SAVE_FAILED';setStatus('ОБЛАКО · ОШИБКА СОХРАНЕНИЯ','error');
+  say('Не удалось сохранить прогресс в облако. Локальная копия сохранена.','error');
  }finally{
   syncing=false;
   // Let explicit flush requests continue after an in-flight autosave settles.
@@ -734,10 +738,10 @@ function init(){
   say('Проверь подключение к интернету и доступность cdn.jsdelivr.net.');$('#tbCloudSignIn').disabled=$('#tbCloudSignUp').disabled=true;resolveCloudBootstrap({ready:false,reason:'sdk-unavailable'});window.dispatchEvent(new Event('towerbound-cloud-ready'));return;
  }
  client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}setTimeout(async()=>{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);},0);});
- withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{console.error('[Towerbound cloud] bootstrap failed',e);authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
+ client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}diagnosticAuthTasks++;setTimeout(async()=>{try{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);}finally{diagnosticAuthTasks--; }},0);});
+ withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{window.TowerboundDiagnostics?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
 }
 $('#tbCloudSignUp').disabled=$('#tbCloudSignIn').disabled=$('#tbCloudGoogle').disabled=!cfg.url||!cfg.publishableKey;
 init();
-window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,loadGame,refreshFromServer,reloadAuthoritative,saveGame,queueSave,flushSave,syncNow,retryLoad:async()=>{if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn,signUp,signOut,status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup,requireLogin:()=>showLoginGate(true)};
+window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
 })();
