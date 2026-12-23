@@ -78,6 +78,11 @@ function fakeCloud(){
    if(cssFile)await page.addStyleTag({content:fs.readFileSync(cssFile,'utf8')});
    await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',55);const e=q.engine(),c=e.state.characters[0];c.friendRunGhost={class_id:'assassin',level:55,event_floor:41,outcome:'defeat',heroic:false};window.TowerboundEndgame?.addBP?.(1500);window.TowerboundReworkUI.showMap();});
    await closeLira();const nav=page.locator('#tbGlobalBottomNav [data-nav-tab="community"]');const point=await nav.evaluate(b=>{const r=b.getBoundingClientRect();for(const f of [.6,.7,.78,.88,.5]){const x=r.x+r.width/2,y=r.y+r.height*f;if(b.contains(document.elementFromPoint(x,y)))return{x,y}}return null});assert.ok(point,'real community dock touch target');await page.touchscreen.tap(point.x,point.y);await route('home');
+   // Community is a real blocking overlay over the map; a delayed Lira dialog
+   // must retain its pending story without becoming hidden-but-interactive.
+   await page.waitForFunction(()=>{const o=document.querySelector('.tb-lira-orb');return o&&getComputedStyle(o).display==='none'&&!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)')});
+   await page.evaluate(()=>window.TowerboundLira?.open());
+   assert.equal(await page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)').count(),0,'Lira must not open behind community');
    await capture('community.home');
    await section('duels','friends','.tbf-wrap .tbf-person');
    await tap('#socPanel [data-friends-tab="ghosts"]');await page.getByText('Полученные результаты',{exact:true}).waitFor();await capture('community.ghosts');
@@ -95,6 +100,7 @@ function fakeCloud(){
    await section('tower','tower','.soc-tower-cover');
    await page.locator('#socPanel [data-endless-challenge]').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,'challenge-scroll.png'),animations:'disabled'});
    await hub();await tap('#socPanel .soc-home [data-soc="close"]');
+   await page.waitForFunction(()=>{const o=document.querySelector('.tb-lira-orb');return !document.querySelector('#socPanel')&&o&&getComputedStyle(o).display!=='none'});
    // #57 controls are located on the map activity, outside Society. Capture only
    // if this actual production path is present; no simulated action or write.
    if(await page.locator('.tb-home-more > summary').isVisible()){await tap('.tb-home-more > summary');if(await page.locator('.tb-map-pvp > summary').isVisible()){await tap('.tb-map-pvp > summary');const consent=page.locator('.tb-map-pvp [data-action="pvp-ghost-publish"]');if(await consent.isVisible())await capture('pvp.map','.tb-map-pvp');}}
