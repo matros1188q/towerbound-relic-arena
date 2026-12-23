@@ -5299,3 +5299,18 @@ body.tb-tower-map-lock #tbGlobalBottomNav{display:none!important;visibility:hidd
 #tbRpg .tb-relic-echoes details{margin-top:10px;color:#d4c2a8;font-size:12px}
 #tbRpg .tb-relic-echoes summary{padding:9px 0;cursor:pointer}
 .tb-relic-echo-victory{font-size:12px;text-align:center;color:#e5cda4;margin:4px 0 8px}
+
+#tbRpg .tb-dust-exchange{margin:10px 0;padding:12px;box-sizing:border-box;border:1px solid #816f53;border-radius:9px;background:linear-gradient(140deg,#28221b,#14171c);color:#e8ddc8}
+#tbRpg .tb-dust-exchange header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tbRpg .tb-dust-exchange header small{font-size:10px;color:#c6a575;letter-spacing:.08em}
+#tbRpg .tb-dust-exchange h3{margin:4px 0;font:700 16px Georgia,serif;color:#f5dcad}
+#tbRpg .tb-dust-exchange header>b{padding:7px;border:1px solid #948269;border-radius:5px;color:#f3e5c4;font-size:12px;white-space:nowrap}
+#tbRpg .tb-dust-exchange p{font-size:12px;line-height:1.45;margin:8px 0;color:#d7cbbb}
+#tbRpg .tb-dust-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#tbRpg .tb-dust-offers article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px;border:1px solid #615542;border-radius:7px;background:#191719}
+#tbRpg .tb-dust-offers article b{font-size:13px;overflow-wrap:anywhere}
+#tbRpg .tb-dust-offers article small{font-size:11px;line-height:1.35;color:#c7b99f}
+#tbRpg .tb-dust-offers button{margin-top:auto;min-height:44px;padding:7px 4px;border:1px solid #9a8159;border-radius:5px;background:#302819;color:#f3d9aa;font-weight:700;font-size:11px;white-space:normal}
+#tbRpg .tb-dust-offers button:disabled{opacity:.55}
+#tbRpg .tb-dust-exchange details{margin-top:10px;color:#d4c2a8;font-size:12px}
+#tbRpg .tb-dust-exchange summary{padding:9px 0;cursor:pointer}
