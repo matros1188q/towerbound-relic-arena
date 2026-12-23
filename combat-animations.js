@@ -153,6 +153,24 @@
 #tbRpg .new-enemy-img.tb-actor-death.tb-death-beast{animation:tbEnemyDeathBeast .76s cubic-bezier(.2,.8,.25,1) forwards!important}
 #tbRpg .new-enemy-item.tb-boss-enemy .new-enemy-img.tb-boss-actor-death{animation:tbBossActorDeath 1.08s cubic-bezier(.16,.78,.2,1) forwards!important}
 #tbRpg .new-hero-stage-img.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s cubic-bezier(.16,.86,.22,1)!important}
+/* Branch-aware fallback choreography. Mesh rigs retain their class event bridge. */
+@keyframes tbBranchAttack{0%,100%{transform:none}24%{transform:var(--tb-wind)}49%{transform:var(--tb-contact)}71%{transform:var(--tb-follow)}}
+#tbRpg .new-hero-stage-img[data-tb-branch-motion][class*="tb-attack-"]{animation:tbBranchAttack var(--tb-motion-duration,.55s) cubic-bezier(.18,.8,.24,1)!important;transform-origin:50% 90%}
+@keyframes tbEnemyMelee{0%,100%{transform:none}30%{transform:translateX(4px) rotate(5deg)}55%{transform:translateX(-16px) rotate(-8deg)}}
+@keyframes tbEnemyBeast{0%,100%{transform:none}25%{transform:scale(1.02,.92) rotate(2deg)}55%{transform:translateX(-21px) scale(1.07,1.02) rotate(-4deg)}75%{transform:translateX(-6px) scale(1,.96)}}
+@keyframes tbEnemyHit{0%,100%{transform:none}25%{transform:translateX(var(--tb-hit-distance,7px)) rotate(var(--tb-hit-angle,3deg));opacity:.8}60%{transform:translateX(2px)}}
+#tbRpg .new-enemy-img.tb-enemy-attack-melee{animation:tbEnemyMelee .52s ease-out!important;transform-origin:50% 90%}
+#tbRpg .new-enemy-img.tb-enemy-attack-beast{animation:tbEnemyBeast .58s ease-out!important;transform-origin:50% 90%}
+#tbRpg .new-enemy-img.tb-enemy-hit-react{animation:tbEnemyHit .35s ease-out!important;transform-origin:50% 90%}
+#tbAnimLayer .tb-defeat-ghost{position:absolute;object-fit:contain;object-position:center bottom;pointer-events:none;transform-origin:50% 90%;animation:tbEnemyDeathSwift .52s ease-in both}
+#tbAnimLayer .tb-defeat-ghost.tb-death-heavy{animation:tbEnemyDeathHeavy .82s ease-out both}
+#tbAnimLayer .tb-defeat-ghost.tb-death-caster{animation:tbEnemyDeathCaster .9s ease-out both}
+#tbAnimLayer .tb-defeat-ghost.tb-death-beast{animation:tbEnemyDeathBeast .76s ease-out both}
+#tbAnimLayer .tb-defeat-ghost.tb-death-boss{animation:tbBossActorDeath 1.08s ease-out both}
+.tb-victory-hero-art{display:block;width:100%;height:clamp(64px,12vh,116px);object-fit:contain;margin:0 auto 3px;transform-origin:50% 100%}
+.tb-victory-hero-art.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s ease-out both}
+@media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img[data-tb-branch-motion][class*="tb-attack-"],#tbRpg .new-enemy-img.tb-enemy-hit-react,#tbRpg .new-enemy-img.tb-enemy-attack-melee,#tbRpg .new-enemy-img.tb-enemy-attack-beast,.tb-victory-hero-art.tb-hero-victory-pose{animation:none!important}}
+
 /* Status auras live on the enemy frame, not the artwork: idle/attack transforms stay intact.
    Each status has its own layer, so poison + bleed + burn can be shown together. */
 #tbRpg .new-enemy-item{position:relative;isolation:isolate;--tb-poison-aura:none;--tb-bleed-aura:none;--tb-burn-aura:none;--tb-weak-aura:none;--tb-vulnerable-aura:none}
@@ -236,18 +254,24 @@
  function healFx(rect,fast){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:PALETTE.heal,gravity:-34},8,34,Math.round(700*speed(fast)),8);}
  // CSS-class animation on a live element (re-triggerable).
  const animationTimers=new WeakMap();
- function classPlay(el,cls,ms){
-  if(!el)return;
+ function classPlay(el,cls,ms,detail={}){
+  if(!el||reduced())return;
+  if(detail.pose){
+   const running=animationTimers.get(el);
+   if(running)for(const [old,timer] of running)if(old!==cls){clearTimeout(timer);running.delete(old);el.classList.remove(old);}
+   if(detail.eventId!=null)el.dataset.tbAnimationEvent=String(detail.eventId);
+   el.style.setProperty("animation-delay",-(Math.min(ms||400,Math.max(0,Number(detail.elapsed)||0)))+"ms","important");
+  }
   // Make sure the animation stylesheet exists before applying the class. The old
   // lazy-only path could leave idle/attack classes with no keyframes until another
   // effect happened to create the shared VFX layer.
   ensure();
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
-  try{el.dispatchEvent(new CustomEvent("tb:combat-animation",{detail:{className:cls,duration:ms||400}}));}catch(_){}
+  try{el.dispatchEvent(new CustomEvent("tb:combat-animation",{detail:{className:cls,duration:ms||400,...detail}}));}catch(_){}
   const timers=animationTimers.get(el)||new Map();
   animationTimers.set(el,timers);
   clearTimeout(timers.get(cls));
-  timers.set(cls,setTimeout(()=>{el.classList.remove(cls);timers.delete(cls)},ms||400));
+  timers.set(cls,setTimeout(()=>{el.classList.remove(cls);timers.delete(cls);if(detail.pose)el.style.removeProperty("animation-delay")},Math.max(0,(ms||400)-(Number(detail.elapsed)||0))));
  }
  const lunge=(el,dir)=>classPlay(el,dir==="left"?"tb-lunge-l":dir==="down"?"tb-lunge-d":"tb-lunge-r",360);
  const flinch=el=>classPlay(el,"tb-flinch",320);
@@ -327,24 +351,61 @@
  }
 
  function actorArt(actor){if(!actor)return null;return actor.querySelector?.(".new-enemy-img")||actor.querySelector?.(".new-hero-stage-img")||(actor.classList?.contains("new-hero-stage-img")?actor:null);}
- function classAttack(actor,classId){
+ // Values are conservative grounded fallback poses; authored rigs continue receiving the
+ // original className. No gameplay or random numbers are used in animation selection.
+ const BRANCH_MOTIONS=Object.freeze({
+  "assassin.bleed":[-5,-7,14,9,7,-4,500],"assassin.poison":[-3,-2,18,3,3,0,410],"assassin.execution":[-8,-10,15,12,4,0,630],
+  "bishop.exorcism":[-3,-3,9,5,0,1,580],"bishop.healing":[0,-4,1,-1,0,2,660],"bishop.buffs":[-2,-5,3,3,0,-1,640],
+  "dragonkin.fire_dragon":[-4,-6,16,8,7,-3,560],"dragonkin.ice_dragon":[-7,-3,11,5,2,0,680],"dragonkin.black_dragon":[-5,-8,13,6,2,-2,620],
+  "destroyer.fists":[-4,-3,19,4,7,-3,440],"destroyer.greatsword":[-7,-12,14,11,5,4,690],"destroyer.wand_shield":[-2,-2,8,3,2,0,570],
+  "elemental.darkness":[-2,-7,4,5,0,2,650],"elemental.water":[-3,-4,5,6,2,-5,620],"elemental.earth":[-4,-4,7,8,0,1,730],
+  "duelist.dual_swords":[-5,-7,13,8,8,-6,480],"duelist.sword_shield":[-3,-3,9,5,3,0,550],"duelist.rapier":[-2,-2,19,2,3,0,430],
+  "shaman.spirits":[-2,-4,3,5,1,-2,660],"shaman.dark_gods":[-4,-7,7,7,1,3,710],"shaman.nature":[-5,-8,12,8,6,-5,590]
+ });
+ const ENEMY_MORPHOLOGY=Object.freeze({
+  "shadow-goblin":"saboteur","cursed-knight":"melee","ash-wolf":"beast","rune-golem":"tank","grave-archer":"ranged","plague-witch":"caster","ash-imp":"beast","swamp-reaper":"melee","bone-warden":"tank","crimson-executioner":"melee","void-hunter":"saboteur","spider-matron":"beast","blind-monk":"melee","stone-minotaur":"tank","cursed-alchemist":"poison","forest-horror":"beast","phantom-duelist":"saboteur","abyss-knight":"melee","soul-harvester":"caster","root-colossus":"tank",
+  "warden":"tank","ash-patriarch":"caster","bone-colossus":"tank","ice-abbot":"caster","mirror-executioner":"melee","root-titan":"tank","soul-devourer":"caster","void-hunter-boss":"saboteur","crimson-regent":"melee","heart-of-tower":"caster","abyssal-wyrm":"beast","executioner-knight":"melee","frostbound-sentinel":"tank","plague-hierophant":"caster"
+ });
+ function enemyMotion(actor,role,type,identity){
+  const id=String(identity||actor?.dataset?.enemyId||"").toLowerCase().replace(/_/g,"-"),raw=String(role||actor?.dataset?.enemyRole||"").toLowerCase();
+  return ENEMY_MORPHOLOGY[id]||(["tank","ranged","healer","poison","saboteur","caster"].includes(raw)?raw: type==="boss"?"boss":"melee");
+ }
+ function classAttack(actor,classId,branch,eventId,elapsed){
   if(!actor)return;
   const id=String(classId||"").toLowerCase(),key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
   if(!key)return;const art=actorArt(actor)||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);
-  if(art)classPlay(art,"tb-attack-"+key,760);
+  if(!art)return;
+  const motion=BRANCH_MOTIONS[key+"."+branch];
+  delete art.dataset.tbBranchMotion;
+  if(motion){const [wx,wr,cx,cr,fx,fr,duration]=motion;art.dataset.tbBranchMotion=key+"."+branch;
+   art.style.setProperty("--tb-wind",`translateX(${wx}px) rotate(${wr}deg)`);art.style.setProperty("--tb-contact",`translateX(${cx}px) rotate(${cr}deg)`);art.style.setProperty("--tb-follow",`translateX(${fx}px) rotate(${fr}deg)`);art.style.setProperty("--tb-motion-duration",duration+"ms");}
+  classPlay(art,"tb-attack-"+key,760,{pose:true,eventId,branch,elapsed});
  }
- function enemyAttack(actor,role,type){
+ function enemyAttack(actor,role,type,identity,eventId,elapsed){
   const art=actorArt(actor);if(!art)return;
-  const raw=String(role||"").toLowerCase(),kind=String(type||"").toLowerCase();
-  const key=kind==="boss"||actor.classList?.contains("tb-boss-enemy")?"boss":(["tank","ranged","healer","poison","saboteur"].includes(raw)?raw:raw==="caster"?"caster":"ranged");
-  classPlay(art,"tb-enemy-attack-"+key,key==="boss"?900:760);
+  const key=enemyMotion(actor,role,type,identity);art.dataset.tbEnemyMotion=key;
+  classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed});
  }
- function heroHit(actor){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);classPlay(art,"tb-hero-hit-react",460);}
+ function enemyHit(actor,role,type,identity,eventId,critical,elapsed){
+  const art=actorArt(actor);if(!art)return;const key=enemyMotion(actor,role,type,identity);
+  art.style.setProperty("--tb-hit-distance",(key==="tank"?3:critical?12:7)+"px");art.style.setProperty("--tb-hit-angle",(key==="tank"?1:key==="beast"?5:3)+"deg");
+  classPlay(art,"tb-enemy-hit-react",400,{pose:true,eventId,identity,morphology:key,elapsed});
+ }
+ // A removed enemy cannot animate its old DOM node. Keep only the original image
+ // and measured rect, never an interactive actor/HUD clone. At most four ghosts.
+ function clearDefeatGhosts(){layer?.querySelectorAll(".tb-defeat-ghost").forEach(n=>n.remove());}
+ function defeatGhost(actor,role,type,identity,eventId){
+  if(reduced())return;const art=actorArt(actor);if(!art||!art.naturalWidth)return;const r=art.getBoundingClientRect();if(!r.width||!r.height)return;
+  const key=enemyMotion(actor,role,type,identity),k=type==="boss"?"boss":key==="tank"?"heavy":key==="beast"?"beast":key==="caster"||key==="healer"?"caster":"swift";
+  const l=ensure(),ghost=doc.createElement("img");ghost.className="tb-defeat-ghost tb-death-"+k;ghost.src=art.currentSrc||art.src;ghost.alt="";ghost.dataset.tbAnimationEvent=String(eventId);Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+  const old=l.querySelectorAll(".tb-defeat-ghost");if(old.length>=4)old[0].remove();l.appendChild(ghost);ghost.addEventListener("animationend",()=>ghost.remove(),{once:true});setTimeout(()=>ghost.remove(),1150);
+ }
+ function heroHit(actor,eventId,elapsed){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);classPlay(art,"tb-hero-hit-react",460,{pose:true,eventId,elapsed});}
  function bossDeathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#fff0bd","#ffb65c","#ff5367","#8f263b"],gravity:-16},34,Math.min(115,root.innerWidth*.26),1050,8);spawn("fx-ring",p.x,p.y,76,76,[{transform:"scale(.25) rotate(-18deg)",opacity:1},{transform:"scale(3.8) rotate(75deg)",opacity:0}],850,{border:"3px solid #ff7180",boxShadow:"0 0 36px #ff4d67"});spawn("fx-ring",p.x,p.y,46,46,[{transform:"scale(.4)",opacity:.9},{transform:"scale(2.7)",opacity:0}],620,{border:"2px solid #ffe4a0",boxShadow:"0 0 28px #ffca78"});}
  function death(actor){const art=actorArt(actor);const boss=!!(actor?.classList?.contains("tb-boss-enemy")||actor?.closest?.(".tb-boss-enemy"));if(boss&&art){classPlay(art,"tb-boss-actor-death",1120);bossDeathBurst(art.getBoundingClientRect());return;}if(!art)return;const hint=[actor?.dataset?.role,actor?.dataset?.enemyType,actor?.dataset?.type,actor?.className].join(" ").toLowerCase(),kind=/tank|heavy|brute|guardian/.test(hint)?"heavy":/assassin|rogue|saboteur|swift/.test(hint)?"swift":/mage|caster|shaman|witch|priest/.test(hint)?"caster":/beast|wolf|hound|boar|creature/.test(hint)?"beast":"";art.classList.remove("tb-death-heavy","tb-death-swift","tb-death-caster","tb-death-beast");if(kind)art.classList.add("tb-death-"+kind);classPlay(art,"tb-actor-death",kind==="swift"?560:kind==="caster"?920:kind==="heavy"?840:760);if(kind){const rect=art.getBoundingClientRect(),p=center(rect),colors=kind==="caster"?["#d8b7ff","#8d5cff"]:kind==="heavy"?["#ffcf85","#a76b35"]:kind==="beast"?["#ff9b70","#8d3434"]:["#e8e4d8","#8e9ba8"];burst(p,{c:colors,gravity:kind==="caster"?-30:18},kind==="heavy"?18:12,kind==="swift"?46:kind==="caster"?58:38,kind==="swift"?520:760,kind==="heavy"?8:6);}}
- function heroVictory(){classPlay(doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300);}
+ function heroVictory(){classPlay(doc.querySelector(".tb-victory-overlay .tb-victory-hero-art")||doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300,{pose:true});}
  function victory(){
-  heroVictory();
+  if(reduced())return;heroVictory();
   const p={x:root.innerWidth/2,y:root.innerHeight*.34};
   burst(p,{c:["#fff0b0","#e8c879","#fff","#ffb65c"],gravity:-22},28,Math.min(150,root.innerWidth*.32),1050,7);
   spawn("fx-ring",p.x,p.y,72,72,[{transform:"scale(.35) rotate(-25deg)",opacity:0},{transform:"scale(1.15) rotate(25deg)",opacity:1,offset:.35},{transform:"scale(2.2) rotate(65deg)",opacity:0}],850,{border:"2px solid #f6d88e",boxShadow:"0 0 30px #f6d88e"});
@@ -353,5 +414,6 @@
  // the first projectile or floating effect. This makes hero/enemy idle motion visible
  // immediately when the arena opens.
  if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",ensure,{once:true});else ensure();
- root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,heroHit,death,bossDeathBurst,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
+ root.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",()=>{if(reduced())clearDefeatGhosts();});
+ root.TowerboundAnim=Object.freeze({classAttack,enemyAttack,enemyHit,enemyMotion,defeatGhost,clearDefeatGhosts,heroHit,death,bossDeathBurst,heroVictory,victory,hitFx,bossIntro,banner,bossPhase,deathBurst,projectile,impact,blockFx,healFx,lunge,flinch,critPunch,hitStop,reduced,PALETTE});
 })(typeof window!=="undefined"?window:globalThis);
