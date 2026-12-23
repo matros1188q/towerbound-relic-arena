@@ -683,6 +683,45 @@
     checkpointHeals:0,healingPenaltyFrom:0,healingPenaltyUntil:0,speed2:false,lives:difficulty.lives,playerHp:maxHp(character),
     difficulty:character.difficulty||balance.difficulty.default,season:clone(season),dailyModifier:dailyModifierForNow(),startedAt:now()};
   }
+  // Character-local, non-power mastery: unique genuine Tower boss gates only.
+  function masteryGate(stage){
+   const every=Math.max(1,Math.floor(Number(balance.map.boss_every)||10));
+   return Number.isInteger(stage)&&stage>=every&&stage<=Number(balance.map.total_stages)&&stage%every===0;
+  }
+  function masteryBranch(character,branch){
+   return typeof branch==="string"&&(classTable[character.classId]?.branches||[]).some(entry=>(typeof entry==="string"?entry:entry.id)===branch);
+  }
+  function masteryReceipts(character){
+   const journal=character.classMastery,found=new Map();
+   if(journal?.version!==1||journal.classId!==character.classId||!Array.isArray(journal.receipts))return [];
+   for(const record of journal.receipts){
+    if(!record||!["normal","heroic"].includes(record.mode)||!masteryGate(record.stage)||!masteryBranch(character,record.branch))continue;
+    const id=record.mode+":"+record.stage;
+    if(record.id!==id||found.has(id))continue;
+    found.set(id,{id,mode:record.mode,stage:record.stage,branch:record.branch});
+   }
+   return [...found.values()].sort((a,b)=>a.mode===b.mode?a.stage-b.stage:a.mode==="normal"?-1:1);
+  }
+  function getClassMastery(characterId){
+   const c=getChar(characterId),receipts=masteryReceipts(c);
+   const capacity=Math.floor(Number(balance.map.total_stages)/Math.max(1,Math.floor(Number(balance.map.boss_every)||10)));
+   const normal=receipts.filter(r=>r.mode==="normal").length,heroic=receipts.length-normal;
+   const milestones=[["normal",1,"Посвящённый"],["normal",5,"Адепт"],["normal",15,"Ветеран"],["normal",25,"Мастер класса"],["heroic",3,"Мастер-герой"],["heroic",10,"Великий мастер"],["heroic",25,"Легенда класса"]]
+    .filter(([,target])=>target<=capacity).map(([mode,target,title])=>({mode,target,title,earned:(mode==="normal"?normal:heroic)>=target}));
+   const rank=milestones.filter(m=>m.earned).at(-1)?.title||"Ученик";
+   const branches=(classTable[c.classId]?.branches||[]).map(entry=>typeof entry==="string"?entry:entry.id).map(branch=>({branch,normal:receipts.filter(r=>r.branch===branch&&r.mode==="normal").length,heroic:receipts.filter(r=>r.branch===branch&&r.mode==="heroic").length}));
+   return {classId:c.classId,receipts,rank,normal,heroic,capacity,milestones,branches};
+  }
+  function recordClassMastery(character,stageData){
+   const context=stageData.masteryContext,stage=stageData.stage,mode=character.heroic?"heroic":"normal";
+   if(!context||context.version!==1||context.stage!==stage||context.runId!==character.run.id||context.classId!==character.classId||context.branch!==character.branch||context.mode!==mode||!masteryBranch(character,context.branch)||!masteryGate(stage)||!stageData.boss||stageData.temporaryEncounterType||stageData.autoReplay||stageData.encounterResolution||stageData.expedition&&(!stageData.expeditionFinal||stageData.expeditionRoute==="swift")||!character.run.active||!(Number(character.run.playerHp)>0))return;
+   const killed=new Set(stageData.killedIndices);
+   if(!stageData.mobs.length||!stageData.mobs.every((_,index)=>killed.has(index))||!stageData.mobs.some((mob,index)=>mob.type==="boss"&&killed.has(index)))return;
+   const receipts=masteryReceipts(character),id=mode+":"+stage;
+   if(receipts.some(r=>r.id===id))return;
+   receipts.push({id,mode,stage,branch:context.branch});
+   character.classMastery={version:1,classId:character.classId,receipts};
+  }
   function beginStage(characterId,requestedStage,options){
    const character=getChar(characterId);
    if(character.run.autoReplayDeathPending||character.run.active&&Number(character.run.playerHp)<=0)throw new Error("Сначала подтверди смерть персонажа");
@@ -702,6 +741,7 @@
    beginRun(character);
    const plan=stagePlan(character,stage),previousStage=character.run.stage;
    character.run.stage={...plan,enemyIndex:0,targetIndex:0,killedIndices:[],potionUsedTargets:[],potionSlotUsed:false,startedAt:now(),bossPhase:1};
+   if(plan.boss&&masteryGate(stage)&&masteryBranch(character,character.branch))character.run.stage.masteryContext={version:1,stage,runId:character.run.id,classId:character.classId,branch:character.branch,mode:character.heroic?"heroic":"normal"};
    const relics=(character.relics||[]).map(relicId=>RELICS_DATABASE[relicId]).filter(Boolean);
    const sumEffect=type=>relics.reduce((sum,relic)=>sum+(relic.effect?.type===type?Number(relic.effect.value)||0:0),0);
    const maxEffect=type=>relics.reduce((value,relic)=>relic.effect?.type===type?Math.max(value,Number(relic.effect.value)||0):value,0);
@@ -1254,6 +1294,7 @@
     stageData.potionSlotUsed=(stageData.potionUsedTargets||[]).includes(stageData.targetIndex);
    }
    if(done){
+    recordClassMastery(character,stageData);
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
     const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
@@ -2327,7 +2368,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
