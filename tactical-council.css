@@ -43,3 +43,7 @@ html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battl
 #tbTactics summary{cursor:pointer;color:#f2debd;padding:11px 0;font-size:13px}
 @media(max-height:490px){#tbTactics[open]{display:block}#tbTactics section{overflow:visible}#tbTactics nav{margin:8px 0}}
 #tbTactics .tc-alert{padding:9px 12px;border-left:3px solid #e78065;background:#54262266;color:#ffb8a8}
+/* The buttons already carry their live icons and speed in text. */
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]::before,
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]::after{content:none!important;display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-battle-top .new-battle-actions button[data-action]{padding:0!important;font:700 16px/1 system-ui!important}

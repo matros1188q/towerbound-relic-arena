@@ -116,7 +116,7 @@ const mitigationSource=ui.slice(ui.indexOf('function mitigatedStrike('),ui.index
 const mitigate=require('node:vm').runInNewContext('('+mitigationSource+')',{engine:{mitigationMultiplier:()=>0.8},battle:{stage:1}});
 assert.equal(mitigate({}, {},100,1,{damageReduction:.25}),60,'equipment reduction applies after defense');
 assert.equal(mitigate({}, {},100,.5,{damageReduction:1}),10,'reduction caps at 75% before counters');
-assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*?playerStats\.damageReduction/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
+assert.match(ui,/function enemyIntentDamage\(target\)[^}]*?mitigatedStrike\(c,target,raw,1,engine\.getCombatStats\(c\)\)/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
 
 assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 

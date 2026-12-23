@@ -28,6 +28,9 @@ jobs:
           node tests/combat-runtime.test.cjs
           node tests/turn-based-combat.cjs
           node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
       - name: Prepare browser engines
         run: |
           npm install --no-save playwright@1.54.2
