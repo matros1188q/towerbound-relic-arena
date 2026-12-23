@@ -11,7 +11,7 @@ const sw = read('service-worker.js');
 const html = read('index.html');
 
 // --- Combat ---
-assert.match(ui, /critical=attackCard&&\(guaranteedCrit\|\|gameRandom\(\)<Math\.min\(\.8,/, 'crit rolls use the seeded game RNG instead of Math.random');
+assert.match(ui, /critical=attackCard&&\(guaranteedCrit\|\|gameRandom\(\)<cardCritChance\(stats,treeCache\)/, 'crit rolls use the seeded game RNG instead of Math.random');
 assert.doesNotMatch(ui, /guaranteedCrit\|\|Math\.random\(\)<Math\.min\(\.8/, 'crit rolls never bypass the daily-challenge seed');
 assert.ok(ui.includes('pendingTimer=null,pendingCardTimer=null,statusTimer=null'), 'scheduled card-play timer is tracked');
 assert.ok(ui.includes('function clearPendingTurnTimer(){if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}if(pendingCardTimer!==null){clearTimeout(pendingCardTimer);pendingCardTimer=null;}}'), 'clearPendingTurnTimer cancels a queued card play');

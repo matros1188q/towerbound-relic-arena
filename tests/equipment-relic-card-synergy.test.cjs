@@ -198,7 +198,7 @@ assert.match(ui, /const classId=classAliases\[rawClass\]\|\|rawClass\|\|EQUIPMEN
 assert.match(ui, /function syncEquipmentCards/);
 assert.match(ui, /sourceType="equipment"/);
 assert.match(ui, /function getCardDamageWithTalents/);
-assert.ok(ui.includes('getCardDamageWithTalents(card,c,battle.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,effects)'),'card damage uses computed energy cost, effect overrides and guild-raid exception');
+assert.ok(ui.includes('getCardDamageWithTalents(card,c,xEnergy,effects)')&&ui.includes('xEnergy:state.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost'),'card damage uses computed energy cost, effect overrides and guild-raid exception');
 
 for (const relicId of [
   'ancient_destroyer_gauntlet', 'ancient_elemental_prism', 'ancient_duelist_mirror', 'ancient_shaman_totem',
