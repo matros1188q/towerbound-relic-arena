@@ -1,0 +1,26 @@
+name: Roadmap 23 - original female specialist art and rigs
+on:
+  push:
+    branches: [dot/roadmap-23]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/roadmap23-all-rigs.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/roadmap22-refine-history.test.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/progression-interface.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap23-all-rigs-browser.cjs
+      - run: TB_RIG_BROWSER=webkit TB_RIG_SMOKE_ONLY=1 node tests/roadmap23-all-rigs-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs

@@ -24,8 +24,8 @@ function renderMetaProgress(){mode='meta';if(!['progress','lore'].includes(curre
 function renderWorkshop(){mode='workshop';if(!['market','exchange','slots','mythic','runewords'].includes(currentTab))currentTab='market';render();}
 
 const heroArt={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
-const fullBodyFor=c=>"./assets/characters/heroes/"+encodeURIComponent(heroArt[c?.classId]||heroArt.assassin).replace(/%28/g,"(").replace(/%29/g,")").replace(/%28/g,"(");
-const portraitFor=id=>"./assets/characters/portraits/portrait-"+(id||"assassin")+".png";
+const fullBodyFor=c=>window.TowerboundCharacterArt?.fullBody(c)||(c?.gender==="female"?"./assets/characters/female/"+encodeURIComponent(c.classId||"assassin")+".webp":"./assets/characters/heroes/"+encodeURIComponent(heroArt[c?.classId]||heroArt.assassin).replace(/%28/g,"(").replace(/%29/g,")").replace(/%28/g,"("));
+const portraitFor=c=>window.TowerboundCharacterArt?.portrait(c)||(c?.gender==="female"?"./assets/characters/female/portrait-"+encodeURIComponent(c.classId||"assassin")+".webp":"./assets/characters/portraits/portrait-"+(c?.classId||"assassin")+".png");
 function trackPlay(c){const p=prog(c),t=now();p.playSeconds=Math.max(0,Number(p.playSeconds)||0);if(p.playStarted){p.playSeconds+=Math.min(300,Math.max(0,(t-p.playStarted)/1000));}p.playStarted=t;return p.playSeconds;}
 function fmtHours(sec){const s=Math.max(0,Math.round(Number(sec)||0)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h>0?h+' ч '+m+' м':m+' м';}
 const statIcons={
@@ -42,7 +42,7 @@ function metaTopBar(c){
  const atCap=lv>=maxLv,need=atCap?0:Math.max(1,Number(engine.requiredXp(lv))||1),into=atCap?0:Math.max(0,total-before),pct=atCap?100:Math.max(0,Math.min(100,into/need*100));
  const coin=Number(c.silver||0).toLocaleString('ru-RU'),gem=Number(engine?.state?.account?.diamonds||0).toLocaleString('ru-RU');
  return '<header class="tbp-topbar" aria-label="Профиль и ресурсы"><h2 id="tbp-title" class="tbp-sr-title">ПРОГРЕСС ГЕРОЯ</h2>'+
-  '<div class="tbp-top-profile"><span class="tbp-top-avatar"><img src="'+portraitFor(c.classId)+'" alt="'+esc(c.name)+'" loading="eager" decoding="async"><i>Lv. '+lv+'</i></span>'+
+  '<div class="tbp-top-profile"><span class="tbp-top-avatar"><img src="'+portraitFor(c)+'" alt="'+esc(c.name)+'" loading="eager" decoding="async"><i>Lv. '+lv+'</i></span>'+
   '<div class="tbp-top-copy"><b>'+esc(c.name)+'</b><div class="tbp-top-xp" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct.toFixed(2)+'%"></i></div></div></div>'+
   '<div class="tbp-top-wallet"><span class="tbp-top-cur"><i class="tbp-top-coin" aria-hidden="true">◉</i><b>'+coin+'</b><em aria-hidden="true">+</em></span><span class="tbp-top-cur"><i class="tbp-top-gem" aria-hidden="true">◆</i><b>'+gem+'</b><em aria-hidden="true">+</em></span>'+
   '<span class="tbp-top-ico" aria-hidden="true"><img src="./assets/ui/reference-v3/parts/co2/eg-icon-trophy.png" alt=""></span>'+
@@ -86,7 +86,7 @@ function progressMarkup(c,p,cal,deck,bestiary,totalKills,progressCards){
 }
 function loreHeroMarkup(c,highest){
  const events=[['Пробуждение Башни',0],['Падение Короля',50],['Проклятие Пустоты',100],['Последняя Битва',200]];
- return '<section class="tbp-lore-hero"><div class="tbp-lore-art"><img class="tbp-lore-castle" src="./assets/ui/reference-v3/parts/to/moon-castle-bg.png" alt="" loading="lazy" decoding="async"><img class="tbp-lore-figure" src="'+fullBodyFor(c)+'" alt="'+esc(c.name)+'" loading="lazy" decoding="async"></div>'+
+ return '<section class="tbp-lore-hero"><div class="tbp-lore-art"><img class="tbp-lore-castle" src="./assets/ui/reference-v3/parts/to/moon-castle-bg.png" alt="" loading="lazy" decoding="async"><img class="tbp-lore-figure" src="'+esc(fullBodyFor(c))+'"'+(window.TowerboundCharacterArt?.fallback(c)?' data-hero-fallback="'+esc(window.TowerboundCharacterArt.fallback(c))+'" onerror="this.onerror=null;this.src=this.dataset.heroFallback"':"")+' alt="'+esc(c.name)+'" loading="lazy" decoding="async"></div>'+
   '<div class="tbp-lore-copy"><h3>Легенда Башни</h3>'+
   '<p>Далеко за пределами известных земель возвышается Башня. Говорят, она построена древними для испытания сильнейших.</p>'+
   '<p>Одни ищут в ней славу, другие — ответы, а третьи — спасение.</p>'+
