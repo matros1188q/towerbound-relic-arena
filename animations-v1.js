@@ -29,7 +29,9 @@ function chest(){const ov=$('.tb-map-event-overlay[data-expedition-node-state="r
 /* ---- 4. Victory ---- */
 function victory(){const ov=$('.tb-victory-overlay');if(!ov||ov.dataset.tbxDone)return;ov.dataset.tbxDone='1';ov.classList.add('tbx-victory');
  const m=$('.tb-victory-modal',ov);if(m){const r=document.createElement('div');r.className='tbx-rays';m.prepend(r)}
- $$('.tb-victory-stats b',ov).forEach((b,i)=>{const v=num(b.textContent)||0;b.textContent='+0';setTimeout(()=>countUp(b,0,v,900,'+'),350+i*150)});
+ // The new XP receipt uses CSS emphasis without altering the settled value.
+ // Reduced motion must never write +0: countUp returns early in that mode.
+ if(!reduce)$$('.tb-victory-stats b',ov).forEach((b,i)=>{if(b.closest('[data-v210-xp="true"]'))return;const v=num(b.textContent)||0;b.textContent='+0';setTimeout(()=>countUp(b,0,v,900,'+'),350+i*150)});
  $$('.tb-victory-loot li',ov).forEach((li,i)=>{li.style.setProperty('--i',i);const t=li.textContent.toLowerCase();const r=/легенд|legend|миф|myth/.test(t)?'legendary':/эпич|epic/.test(t)?'epic':/редк|rare/.test(t)?'rare':'';if(r){li.dataset.tbxR=r;if(!reduce&&r!=='rare')setTimeout(()=>{if(!li.isConnected)return;const b=li.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,{n:r==='legendary'?22:12,dist:r==='legendary'?110:70,size:6,colors:r==='legendary'?['#ffb347','#ffe08a','#fff3c4']:['#c78bff','#e6c8ff','#8f6bff'],dur:900,gravity:20})},700+i*120+300)}});
  setTimeout(()=>{if(!ov.isConnected||reduce)return;const w=$('.tb-home-currency')||null,tx=w?w.getBoundingClientRect().left+30:innerWidth-80,ty=w?w.getBoundingClientRect().top+14:30,sx=innerWidth/2,sy=innerHeight*.45;
   for(let i=0;i<9;i++){const c=document.createElement('i');c.className='tbx-coin';c.style.cssText='left:'+sx+'px;top:'+sy+'px';document.body.appendChild(c);

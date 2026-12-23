@@ -29,7 +29,7 @@ jobs:
       - name: Existing phase1 visual contracts
         run: |
           node tests/visual210-integration.test.cjs
-          node --test tests/visual210-card-light-runtime.test.cjs tests/visual210-arena-runtime.test.cjs
+          node --test tests/visual210-card-light-runtime.test.cjs tests/visual210-arena-runtime.test.cjs tests/visual210-rewards-xp.test.cjs tests/visual210-diary-receipt-runtime.test.cjs tests/compact-combat-legacy.test.cjs
       - name: Existing 84 fights, combat, save and cloud race protection
         run: |
           node tests/combat-depth-runtime.test.cjs

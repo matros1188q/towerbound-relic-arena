@@ -210,4 +210,12 @@ async function battle(api,rarity){
  // Reward was committed, Continue is still an ordinary reachable touch target.
  await tap('[data-victory-continue]');assert.equal(await page.locator('.tb-victory-overlay').count(),0);
 }
-(async()=>{for(const scene of scenes)await runNative({domain:'rewards',cases,seed:0,init,intercept,fixture:scene==='shop-forge'?shopForge:api=>battle(api,scene)});})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{const failures=[];
+ for(const scene of scenes){
+  const out=process.env.TB_CAPTURE,prev=new Map();if(out&&fs.existsSync(out))for(const f of fs.readdirSync(out))if(/^captures-.*\.json$/.test(f))prev.set(f,JSON.parse(fs.readFileSync(path.join(out,f),'utf8')));
+  try{await runNative({domain:'rewards',cases,seed:0,init,intercept,fixture:scene==='shop-forge'?shopForge:api=>battle(api,scene)});}
+  catch(e){failures.push(scene+': '+String(e));console.error('REWARD_SCENE_FAILURE',scene,String(e));}
+  finally{if(out&&fs.existsSync(out))for(const [f,old] of prev){const file=path.join(out,f),next=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):[];const map=new Map([...old,...next].map(x=>[x.file,x]));fs.writeFileSync(file,JSON.stringify([...map.values()],null,2));}}
+ }
+ assert.deepEqual(failures,[],'all independent actual reward journeys must pass');
+})().catch(e=>{console.error(e);process.exitCode=1;});

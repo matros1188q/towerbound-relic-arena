@@ -54,7 +54,34 @@ runNative({domain:'gear',fixture:async({page,tap:rawTap,dock,dismiss,hero,screen
  phase('59 genuine inserted faceted gem');await tap(sheet+' [data-equip="v-candidate"]');await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0]?.id==='v-candidate');
  if(await page.locator(sheet+' .tb-item-detail-close').isVisible())await tap(sheet+' .tb-item-detail-close');
  await gear();await page.locator(scope+' .tb-paper-slot[data-item-select="v-candidate"]').waitFor();
- await tap(scope+' .tb-paper-slot[data-item-select="v-candidate"]');await tap(sheet+' [data-stone-picker="v-candidate"]');await tap(sheet+' [data-stone-preview="v-gem"]');await tap(sheet+' [data-stone-choice="v-gem"]');
+ await tap(scope+' .tb-paper-slot[data-item-select="v-candidate"]');
+ // renderWithScrollSave restores nested offsets twice on successive frames.
+ // Wait for that actual restore; center only the real sheet scrollport, then
+ // hit-test the control without a competing page-level auto-scroll.
+ const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+ const gemStage=()=>page.evaluate(()=>{const panel=document.querySelector('.tb-item-detail-sheet'),c=window.TowerboundRework.state.characters[0],g=c.gear[0],preview=panel?.querySelector('[data-stone-preview="v-gem"]'),choice=panel?.querySelector('[data-stone-choice="v-gem"]');return{sheet:!!panel,scrollTop:panel?.scrollTop,scrollHeight:panel?.scrollHeight,clientHeight:panel?.clientHeight,eligible:!!c.bag.find(x=>x.id==='v-gem'),installed:g?.installedGems?.some(x=>x.stoneId==='v-gem')||false,preview:!!preview,pressed:preview?.getAttribute('aria-pressed')==='true',choice:!!choice&&!choice.disabled}});
+ const sheetTouch=async(selector,accepted,label)=>{
+  let problem=null;
+  for(let attempt=0;attempt<4;attempt++){
+   await quiet();await settle();let s=await gemStage();if(accepted(s))return;
+   assert.ok(s.sheet&&s.eligible&&!s.installed,label+' no real eligible target '+JSON.stringify(s));
+   const loc=page.locator(selector).filter({visible:true}).first();await loc.waitFor({state:'visible',timeout:3000});
+   await loc.evaluate(el=>{const panel=el.closest('.tb-item-detail-sheet');if(!panel)throw Error('actual item sheet missing');const r=el.getBoundingClientRect(),p=panel.getBoundingClientRect();if(panel.scrollHeight>panel.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(panel).overflowY)){const center=(Math.max(0,p.top)+Math.min(innerHeight,p.bottom))/2;panel.scrollTo({top:panel.scrollTop+r.y+r.height/2-center,behavior:'instant'});}else el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});});
+   await settle();
+   // Retry only if the real state is still untouched after an actual attempt.
+   // Never force a click, or repeat installation after its receipt.
+   s=await gemStage();if(accepted(s))return;
+   try{await rawTap(selector,{scroll:false,timeout:3000});}catch(error){problem=String(error);}
+   await settle();await page.waitForTimeout(150);s=await gemStage();if(accepted(s))return;
+   console.log('P2_GEAR_GEM_RETRY',label,attempt+1,JSON.stringify({state:s,error:problem}));
+  }
+  throw Error(label+' stable native touch did not commit '+JSON.stringify({state:await gemStage(),diagnostic:await diagnostic(),problem}));
+ };
+ await sheetTouch(sheet+' [data-stone-picker="v-candidate"]',s=>s.preview,'open real gem picker');
+ const beforeGemPreview=await state(page);
+ await sheetTouch(sheet+' [data-stone-preview="v-gem"]',s=>s.pressed&&s.choice,'select real gem preview');
+ assert.deepEqual(await state(page),beforeGemPreview,'gem preview never installs or consumes');
+ await sheetTouch(sheet+' [data-stone-choice="v-gem"]',s=>s.installed&&!s.eligible,'commit actual gem install');
  await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0]?.installedGems?.length===1);await page.locator(sheet+' .tb-installed-gem[data-tbv210-gem="0"] .tbv210-gem-facet').waitFor();
  const gem=await page.locator(sheet+' .tb-installed-gem[data-tbv210-gem="0"]').evaluate(el=>({name:el.textContent,art:getComputedStyle(el.querySelector('.tbv210-gem-facet')).backgroundImage,asset:getComputedStyle(el).getPropertyValue('--tbv210-gem-light').trim()}));assert.match(gem.name,/Ядовитый самоцвет/);assert.match(gem.art,/gem.svg/);assert.equal(gem.asset,'#6ece80');
  const installed=await state(page);assert.equal(installed.gear[0].installedGems[0].stoneId,'v-gem');assert.ok(!installed.bag.some(x=>x.id==='v-gem'));await screenshot('59-gem',{selector:sheet+' .tb-installed-gem[data-tbv210-gem="0"]'});

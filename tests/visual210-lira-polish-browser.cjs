@@ -8,7 +8,7 @@ const root=process.env.TB_ROOT||process.cwd();
 const intercept=({url,file})=>{
  if(url.pathname==='/lira-companion.js'){
   const src=fs.readFileSync(file,'utf8'),needle="updateLauncher();\n}\nif(document.readyState==='loading')";
-  const replacement=`window.__v210LiraQA={prepare(id){if(overlay)hide(true);const s=inspect();stateFor(s);data.pendingLine=null;data.pendingStory=[];data.pendingStoryAt=0;data.lastAt=0;data.trust=12;data.chat=[];data.seen=allStoryLines().concat(relationshipScenes).map(x=>x.id).filter(x=>x!==id);data.classSeen[s.character.classId]=true;data.branchSeen[s.character.classId+':'+s.character.branch]=true;data.choices={};data.choiceReceipts={};save();process();return {pending:data.pendingLine?.id,ending:data.ending,stage:s.character.currentStage};},state(){return {pending:data?.pendingLine?.id,ending:data?.ending,choices:{...(data?.choices||{})},trust:data?.trust};}};updateLauncher();\n}\nif(document.readyState==='loading')`;
+  const replacement=`window.__v210LiraQA={prepare(id){if(overlay)hide(true);const s=inspect();stateFor(s);data.pendingLine=null;data.pendingStory=[];data.pendingStoryAt=0;data.lastAt=0;data.trust=12;data.chat=[];data.seen=allStoryLines().concat(relationshipScenes).map(x=>x.id).filter(x=>x!==id);data.classSeen[s.character.classId]=true;data.branchSeen[s.character.classId+':'+s.character.branch]=true;data.choices={};data.choiceReceipts={};save();process();return {pending:data.pendingLine?.id,ending:data.ending,stage:s.character.currentStage};},state(){return {pending:data?.pendingLine?.id,pendingText:data?.pendingLine?.text||'',ending:data?.ending,choices:{...(data?.choices||{})},trust:data?.trust};}};updateLauncher();\n}\nif(document.readyState==='loading')`;
   assert.ok(src.includes(needle));return src.replace(needle,replacement);
  }
  if(url.pathname==='/rpg-rework-ui.js'){
@@ -81,8 +81,16 @@ runNative({domain:'lira-polish',root,intercept,ready,fixture:async({page,viewpor
  for(const [i,route] of ['rewrite','together','free','guardian'].entries()){
   phase('four-original-endings:'+route);
   try{
-   if(i>0){await page.evaluate(i=>window.__v210LiraHeroQA.newHero('Лира QA '+i),i);await dismiss();}
-   await prepare('lira_finale',250);await open();await verifyArt('threshold');assert.equal(await page.locator(choice).count(),4);
+   if(i>0){
+    // Seed the *new isolated hero's* legitimate finale prerequisites in the
+    // same native page task as creating it. Otherwise WebKit can schedule the
+    // automatic first-arrival class greeting between dismiss() and prepare(),
+    // while the hero is still floor 1. This is fixture setup only: production
+    // process(), actual finale options, user touch and receipt remain unmodified.
+    const q=await page.evaluate(i=>{window.__v210LiraHeroQA.newHero('Лира QA '+i);window.__v210LiraHeroQA.stage(250);return window.__v210LiraQA.prepare('lira_finale');},i);
+    assert.equal(q.pending,'lira_finale',JSON.stringify(q));assert.equal(q.stage,250);assert.equal(q.ending,'');
+   }else await prepare('lira_finale',250);
+   await open();await verifyArt('threshold');assert.equal(await page.locator(choice).count(),4);
    console.log('LIRA_ENDING_BEFORE',route,JSON.stringify(await endingDiagnostic()));await choiceTouch(i);
    let committed=await page.waitForFunction(route=>window.__v210LiraQA.state().ending===route,route,{timeout:1800}).then(()=>true).catch(()=>false);
    if(!committed){
@@ -102,7 +110,21 @@ runNative({domain:'lira-polish',root,intercept,ready,fixture:async({page,viewpor
    assert.equal(shown,true,JSON.stringify(await endingDiagnostic()));await verifyArt('ending-'+route);
    const receipt=await page.evaluate(()=>({visual:document.querySelector('.tb-lira-pop:not(.is-hidden)').dataset.v210LiraEnding,ending:window.TowerboundLira.getBond().ending,record:window.__v210LiraQA.state(),accent:getComputedStyle(document.querySelector('.tb-lira-pop:not(.is-hidden)')).getPropertyValue('--v210-lira-accent').trim()}));
    assert.equal(receipt.ending,route,JSON.stringify(receipt));assert.equal(receipt.record.choices.lira_finale,'lira_ending_'+route);assert.equal(receipt.visual,'ending-'+route);endingStyles.push(receipt.accent);
-   console.log('LIRA_ENDING_ACCEPTED',route,JSON.stringify(receipt));await modalShot('96-ending-'+route);if(route==='guardian')await modalShot('99-iphone',{alternate:true});await close();
+   console.log('LIRA_ENDING_ACCEPTED',route,JSON.stringify(receipt));
+   if(evidence||(route==='guardian'&&browserName==='chromium'&&process.env.TB_CAPTURE)){
+    // Native animations-v1 types the real last bubble (<=420 characters)
+    // and removes its real tap ripple. Wait for the exact actual pending
+    // ending line text, full opacity and natural ripple cleanup.
+    const expected=receipt.record.pendingText;assert.ok(expected.length>100);
+    await page.waitForFunction(({active,expected})=>{const e=document.querySelector(active),last=[...(e?.querySelectorAll('.tb-lira-message.is-lira .tb-lira-bubble')||[])].at(-1);return last?.textContent===expected&&Number(getComputedStyle(last).opacity)>.98&&!document.querySelector('.tbx-ripple');},{active,expected},{timeout:8500});
+    // The actual long ending remains scrollable on iPhone. Show the start
+    // and, when necessary, a separate naturally scrolled final text frame.
+    const scroll=await page.locator(active+' .tb-lira-conversation').evaluate(box=>{const last=[...box.querySelectorAll('.tb-lira-message.is-lira .tb-lira-bubble')].at(-1);box.scrollTop=Math.max(0,box.scrollTop+last.getBoundingClientRect().top-box.getBoundingClientRect().top);return {overflow:last.getBoundingClientRect().height>box.clientHeight+2};});
+    await modalShot('96-ending-'+route);
+    if(route==='guardian')await modalShot('99-iphone',{alternate:true});
+    if(evidence&&scroll.overflow){await page.locator(active+' .tb-lira-conversation').evaluate(box=>{box.scrollTop=box.scrollHeight});await modalShot('96-ending-'+route+'-text-end');}
+   }
+   await close();
   }catch(err){console.error('LIRA_ENDING_FAILURE',route,JSON.stringify(await endingDiagnostic().catch(()=>null)),String(err));throw err;}
  }
  assert.equal(new Set(endingStyles).size,4,'four separately painted ending themes');
