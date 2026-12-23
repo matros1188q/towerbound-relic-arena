@@ -1,0 +1,13 @@
+name: Actual diary receipt dispatch diagnosis
+on:
+  push:
+    branches: [dot/tb-diary-debug]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_PROGRESSION_GROUP=diary TB_NATIVE_HEIGHT=956 TB_MOTION=normal TB_BROWSER=chromium TB_EVIDENCE=0 node tests/visual210-progression-browser.cjs

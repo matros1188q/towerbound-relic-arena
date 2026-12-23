@@ -63,10 +63,33 @@ async function diary(ctx){
  const anim=async(selector,pseudo)=>page.locator(selector).first().evaluate((e,p)=>{const c=getComputedStyle(e,p||null);return {name:c.animationName,opacity:c.opacity,image:c.backgroundImage,position:c.backgroundPosition,pointers:c.pointerEvents};},pseudo);
  phase('read actual diary entry');
  await hero({classId:'assassin',branch:'bleed',level:10,deck:false});await quiet();await dock('progress');await page.locator('#tbProgressionOverlay:not([hidden])').waitFor({state:'visible'});await tap('#tbProgressionOverlay [data-progress-tab="lore"]');await page.locator('.tbp-lira-diary-entry.is-next').waitFor({state:'visible'});const paper=await anim('.tbp-lira-diary-entry.is-next .tbp-lira-diary-copy');assert.match(paper.image,/linear-gradient/);await shot('69-diary-book','.tbp-lira-diary-entry.is-next');
- const prior=await state(),diaryButton=page.locator('.tbp-lira-diary-entry.is-next [data-tbp^="read-lira-diary:"]'),action=await diaryButton.getAttribute('data-tbp');assert(action.startsWith('read-lira-diary:'));const diaryId=action.slice(16),diaryClip=await clip('70-new-diary-entry',{tail:950});await touchCentered('[data-tbp="'+action+'"]');try{await page.waitForFunction(()=>document.querySelector('.tbp-lira-diary-entry.is-read[data-tb210-new-archive="read"]'),null,{timeout:7000});}catch(err){console.error('DIARY RECEIPT DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({read:window.TowerboundRework.state.characters[0].progression?.liraDiaryRead,entry:[...document.querySelectorAll('.tbp-lira-diary-entry')].map(x=>({cls:x.className,mark:x.dataset.tb210NewArchive,title:x.querySelector('b')?.textContent})),visible:!!document.querySelector('#tbProgressionOverlay:not([hidden])')}))));throw err;}const read=await state();assert.deepEqual(read.diary,[...prior.diary,diaryId]);const ink=await anim('.tbp-lira-diary-entry.is-read[data-tb210-new-archive] >summary','::after');assert.equal(ink.name,motion==='reduce'?'none':'tb210-archive-ink');await shot('70-new-diary-entry','.tbp-lira-diary-entry.is-read[data-tb210-new-archive]');await diaryClip();
+ const prior=await state(),diaryButton=page.locator('.tbp-lira-diary-entry.is-next [data-tbp^="read-lira-diary:"]'),action=await diaryButton.getAttribute('data-tbp');assert(action.startsWith('read-lira-diary:'));const diaryId=action.slice(16),diaryClip=await clip('70-new-diary-entry',{tail:950});await touchCentered('[data-tbp="'+action+'"]');try{await page.waitForFunction(()=>document.querySelector('.tbp-lira-diary-entry.is-read[data-tb210-new-archive="read"]'),null,{timeout:7000});}catch(err){console.error('DIARY RECEIPT DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({read:window.TowerboundRework.state.characters[0].progression?.liraDiaryRead,trace:window.__tb210DiaryTrace,events:window.__tb210DiaryEvents,entry:[...document.querySelectorAll('.tbp-lira-diary-entry')].map(x=>({cls:x.className,mark:x.dataset.tb210NewArchive,title:x.querySelector('b')?.textContent})),visible:!!document.querySelector('#tbProgressionOverlay:not([hidden])')}))));throw err;}console.log('ACTUAL DIARY DISPATCH',JSON.stringify(await page.evaluate(()=>({trace:window.__tb210DiaryTrace,events:window.__tb210DiaryEvents}))));const read=await state();assert.deepEqual(read.diary,[...prior.diary,diaryId]);const ink=await anim('.tbp-lira-diary-entry.is-read[data-tb210-new-archive] >summary','::after');assert.equal(ink.name,motion==='reduce'?'none':'tb210-archive-ink');await shot('70-new-diary-entry','.tbp-lira-diary-entry.is-read[data-tb210-new-archive]');await diaryClip();
  await tap('#tbProgressionOverlay button[data-tbp="close"]');await page.locator('#tbProgressionOverlay:not([hidden])').waitFor({state:'hidden'});
 }
 
+// Test-only, non-mutating trace of the actual delivered progression source.
+// It does not synthesize a click or receipt. Records the event and each real
+// branch so a missed gesture is distinguishable from a persistence defect.
+const diaryIntercept=async({file})=>{
+ if(path.basename(file)!=='progression-24.js')return null;
+ let source=fs.readFileSync(file,'utf8');
+ const put=(a,b)=>{assert.equal(source.split(a).length,2,'exact diary trace anchor '+a.slice(0,80));source=source.replace(a,b);};
+ put("async function act(a){const c=active();if(!c)return;","async function act(a){const c=active();if(String(a).startsWith('read-lira-diary:'))window.__tb210DiaryTrace.push({where:'act',action:a,active:c?.id,sameEngine:engine===window.TowerboundRework,sameHero:c===window.TowerboundRework?.state?.characters?.[0],floor:c?.progress?.currentStage,read:c?.progression?.liraDiaryRead?.slice()});if(!c)return;");
+ put("case'read-lira-diary':{const id=String(a).slice(16),entry=LIRA_DIARY.find(x=>x.id===id);","case'read-lira-diary':{const id=String(a).slice(16),entry=LIRA_DIARY.find(x=>x.id===id);window.__tb210DiaryTrace.push({where:'branch',id,entry:entry?.id,stage:entry?.stage});");
+ put("p.liraDiaryRead.push(id);msg='Запись «'","p.liraDiaryRead.push(id);window.__tb210DiaryTrace.push({where:'receipt',read:p.liraDiaryRead.slice(),sameProgression:p===c.progression});msg='Запись «'");
+ put("}save();render();if(msg)toast(msg)}catch(e){toast(e.message||'Операция не выполнена')}}","}if(String(a).startsWith('read-lira-diary:'))window.__tb210DiaryTrace.push({where:'pre-save',read:c.progression?.liraDiaryRead?.slice()});save();render();if(String(a).startsWith('read-lira-diary:'))window.__tb210DiaryTrace.push({where:'post-render',read:c.progression?.liraDiaryRead?.slice(),rows:[...document.querySelectorAll('.tbp-lira-diary-entry')].map(x=>x.className)});if(msg)toast(msg)}catch(e){if(String(a).startsWith('read-lira-diary:'))window.__tb210DiaryTrace.push({where:'caught',error:String(e),stack:e.stack});toast(e.message||'Операция не выполнена')}}");
+ put("overlay.addEventListener('click',e=>{const t=e.target.closest('[data-progress-tab]');","overlay.addEventListener('click',e=>{window.__tb210DiaryTrace.push({where:'overlay-click',action:e.target?.closest?.('[data-tbp]')?.dataset.tbp,tab:e.target?.closest?.('[data-progress-tab]')?.dataset.progressTab,target:e.target?.outerHTML?.slice(0,160),prevented:e.defaultPrevented});const t=e.target.closest('[data-progress-tab]');");
+ return "window.__tb210DiaryTrace=[];"+source;
+};
+const diaryInit=async page=>page.addInitScript(()=>{
+ window.__tb210DiaryEvents=[];
+ for(const type of ['pointerdown','pointerup','touchstart','touchend','click'])for(const capture of [true,false])document.addEventListener(type,e=>{
+  if(!e.target?.closest?.('#tbProgressionOverlay'))return;
+  const t=e.target,button=t.closest?.('[data-tbp]'),r=button?.getBoundingClientRect();
+  window.__tb210DiaryEvents.push({type,capture,time:performance.now(),trusted:e.isTrusted,action:button?.dataset.tbp,target:t.outerHTML?.slice(0,160),prevented:e.defaultPrevented,rect:r&&[r.x,r.y,r.width,r.height],x:e.clientX,y:e.clientY});
+  if(window.__tb210DiaryEvents.length>50)window.__tb210DiaryEvents.shift();
+ },{capture,passive:true});
+});
 (async()=>{
  const requested=process.env.TB_PROGRESSION_GROUP||'',groups=[['talent-deck',talentDeck],['trophy',trophy],['diary',diary]];
  assert.ok(!requested||groups.some(g=>g[0]===requested),'unknown TB_PROGRESSION_GROUP');
@@ -75,7 +98,7 @@ async function diary(ctx){
   // Preserve each helper-generated evidence manifest when successive fresh
   // browsers use the same viewport/motion file names.
   const out=process.env.TB_CAPTURE,old=new Map();if(out&&fs.existsSync(out))for(const f of fs.readdirSync(out))if(/^captures-.*\.json$/.test(f))old.set(f,JSON.parse(fs.readFileSync(path.join(out,f),'utf8')));
-  try{await runNative({domain:'progression',fixture});}catch(err){failures.push(name+': '+String(err));console.error('PROGRESSION GROUP FAILURE',name,String(err));}
+  try{await runNative({domain:'progression',fixture,...(name==='diary'?{intercept:diaryIntercept,init:diaryInit}:{})});}catch(err){failures.push(name+': '+String(err));console.error('PROGRESSION GROUP FAILURE',name,String(err));}
   finally{if(out&&fs.existsSync(out))for(const [f,prior] of old){const file=path.join(out,f),current=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):[];const map=new Map([...prior,...current].map(x=>[x.file,x]));fs.writeFileSync(file,JSON.stringify([...map.values()],null,2));}}
  }
  assert.deepEqual(failures,[],'all independent progression journeys must pass');
