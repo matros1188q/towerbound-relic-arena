@@ -13,7 +13,18 @@ try{for(const kind of process.env.TB_MODIFIER_BROWSER==='chromium'?[chromium]:[c
  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',55);const e=qa.engine(),c=e.state.characters[0];c.level=55;c.run.active=true;c.run.stage=null;window.TowerboundEndgame.open('tower');});
  const panel=page.locator('[data-endless-challenge]');await panel.waitFor();assert.match(await panel.innerText(),/Без опыта, серебра, алмазов/);
  const main=()=>page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0];return{run:c.run,bag:c.bag,deck:c.deck,hand:c.hand,discard:c.discard,exhaust:c.exhaustPile,hp:c.run.playerHp,xp:c.xp,silver:c.silver,diamonds:e.state.account.diamonds,relics:c.relics,power:e.combatPower(c),normalRecord:window.TowerboundEndgame.getTowerRecord(),titles:c.endlessChallengeTitles||[]};});
- const tap=async loc=>{const popup=page.locator('.tb-lira-pop:not([aria-hidden="true"])');if(await popup.isVisible())await popup.locator('.tb-lira-close').tap();await loc.scrollIntoViewIfNeeded();await loc.tap({timeout:5000});};
+ // A rendered Lira popup can be behind the tower modal. Only dismiss a close
+ // button if the browser actually hit-tests it; never force through overlays.
+ const hit=el=>{const r=el.getBoundingClientRect(),x=Math.max(0,Math.min(innerWidth,r.right))-Math.max(0,r.left),y=Math.max(0,Math.min(innerHeight,r.bottom))-Math.max(0,r.top);
+ const cx=Math.max(0,r.left)+x/2,cy=Math.max(0,r.top)+y/2,top=x>0&&y>0?document.elementFromPoint(cx,cy):null;
+ return{reachable:!!top&&(top===el||el.contains(top)),target:el.tagName+' '+String(el.className),top:top?top.tagName+' '+String(top.className):null,rect:{x:r.x,y:r.y,width:r.width,height:r.height}};};
+ const tap=async loc=>{
+   await loc.scrollIntoViewIfNeeded();
+   const close=page.locator('.tb-lira-pop:not([aria-hidden="true"]) .tb-lira-close');
+   for(const button of await close.all())if(await button.isVisible()&&(await button.evaluate(hit)).reachable){await button.tap({timeout:5000});break;}
+   await loc.scrollIntoViewIfNeeded();
+   try{await loc.tap({timeout:5000});}catch(err){console.error('Challenge tap intercepted',await loc.evaluate(hit).catch(()=>null));throw err;}
+ };
  const initial=await main(),start=panel.locator('[data-eg="challenge-start"][data-mode="iron"]');await start.scrollIntoViewIfNeeded();const box=await start.boundingBox();assert.ok(box&&box.x>=0&&box.x+box.width<=441);
  await tap(start);const badge=page.locator('[data-endless-challenge-hud]');await badge.waitFor();assert.match(await badge.innerText(),/ЖЕЛЕЗНАЯ СТЕНА/);assert.match(await page.locator('.tb-no-potions').innerText(),/ЗЕЛЬЯ ЗАПРЕЩЕНЫ/);
  const during=await main();assert.deepEqual(during,initial);
