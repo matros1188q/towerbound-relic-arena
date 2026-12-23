@@ -2175,6 +2175,7 @@ function beginStage(){
   const dx=(Number(event.clientX)||0)-drag.startX,dy=(Number(event.clientY)||0)-drag.startY;
   if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){
    drag.moved=true;drag.card.classList.add("tb-card-dragging");
+   try{window.TowerboundVisual210Cards?.beginDrag(drag.card);}catch(_){}
    
   }
   if(!drag.moved)return;

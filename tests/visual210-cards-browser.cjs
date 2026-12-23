@@ -100,8 +100,8 @@ const root=process.env.TB_TEST_ROOT||process.env.TB_ROOT||path.resolve(__dirname
      // The actual drag remains held while the CSS transition settles. Require
      // the exact target lift (subpixel tolerance only) on two successive frames.
      await page.waitForFunction(({target})=>{const e=document.querySelector('#cardHand .tb-card-dragging');if(!e)return false;const raw=getComputedStyle(e).translate,parts=raw.trim().split(/\s+/),y=parseFloat(parts[1]||'0');return Number.isFinite(y)&&Math.abs(y-target)<.25;},{target:reduced?0:-9},{timeout:2000});
-     const lifts=await card.evaluate(async e=>{const read=()=>{const raw=getComputedStyle(e).translate,parts=raw.trim().split(/\s+/);return{y:parseFloat(parts[1]||'0'),raw,transform:getComputedStyle(e).transform,opacity:getComputedStyle(e).opacity,inline:e.style.transform};};const a=read();await new Promise(requestAnimationFrame);return[a,read()];});
-     assert.ok(lifts.every(({y})=>Number.isFinite(y)&&Math.abs(y-(reduced?0:-9))<.25),'settled genuine drag lift '+JSON.stringify(lifts));
+     const lifts=await card.evaluate(async e=>{const read=()=>{const raw=getComputedStyle(e).translate,parts=raw.trim().split(/\s+/);return{y:parseFloat(parts[1]||'0'),raw,transform:getComputedStyle(e).transform,opacity:getComputedStyle(e).opacity,inline:e.style.transform,dealMarked:e.dataset.tbxDeal==='1',held:e.classList.contains('tb-card-dragging')};};const a=read();await new Promise(requestAnimationFrame);return[a,read()];});
+     assert.ok(lifts.every(({y,opacity,dealMarked,held})=>Number.isFinite(y)&&Math.abs(y-(reduced?0:-9))<.25&&Number(opacity)>.5&&dealMarked&&held),'settled genuine drag lift '+JSON.stringify(lifts));
      await capture('drag-held');
      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});else{await page.mouse.move(1,viewport.height-1);await page.mouse.up();}
      await page.locator('.tb-card-dragging').waitFor({state:'detached'});assert.equal((await state()).played,0);

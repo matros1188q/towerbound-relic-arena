@@ -8,6 +8,24 @@
  function stage(){return doc?.querySelector('#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap');}
  function clear(){for(const item of active){root.clearTimeout(item.timer);item.el.remove();}active=[];layer?.remove();layer=null;}
  function point(el){if(!el?.isConnected)return null;const r=el.getBoundingClientRect();return r.width>0&&r.height>0?{x:r.left+r.width/2,y:r.top+r.height/2}:null;}
+ // Genuine drag starts on the same card node that animations-v1.hand() scans.
+ // The legacy deal WAAPI may stay pending on Safari and win over held CSS.
+ // Mark only this card as dealt, and cancel only the exact known deal curve;
+ // any other animations and the pointer's inline transform are untouched.
+ function beginDrag(card){
+  if(!card?.isConnected||!card.dataset)return;
+  card.dataset.tbxDeal='1';
+  const xy=value=>{const p=String(value??'').trim().split(/\s+/);return [parseFloat(p[0]),parseFloat(p[1]??'0')];};
+  for(const animation of card.getAnimations?.()||[]){
+   try{
+    const effect=animation.effect;
+    if(!effect||effect.target&&effect.target!==card)continue;
+    const frames=effect.getKeyframes?.()||[];
+    const match=(frame,y,opacity)=>{const t=xy(frame?.translate);return t[0]===0&&t[1]===y&&Number(frame?.opacity)===opacity;};
+    if(frames.length===3&&match(frames[0],70,0)&&match(frames[1],-10,1)&&match(frames[2],0,1))animation.cancel();
+   }catch(_){}
+  }
+ }
  function capture(node,owner,targetIndex,support){
   if(reduced()||!node||!stage())return null;
   const origin=point(node),target=point(support?doc.querySelector('.new-hero-stage'):doc.querySelector('.new-enemy-item[data-target="'+Number(targetIndex)+'"]'));
@@ -73,5 +91,5 @@
  doc?.addEventListener('visibilitychange',()=>{if(doc.hidden)clear();});
  root.addEventListener?.('pagehide',clear);
  root.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',()=>{if(reduced())clear();});
- root.TowerboundVisual210Cards={capture,accepted,captureTurn,endTurn,sync,clear};
+ root.TowerboundVisual210Cards={beginDrag,capture,accepted,captureTurn,endTurn,sync,clear};
 })(window);

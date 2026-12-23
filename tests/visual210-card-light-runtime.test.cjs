@@ -43,3 +43,22 @@ test('max six sprites, no stale timer revival; reduced and battle-generation cle
  t.api.accepted(r,'exhaust');assert.equal(t.body.children.length,0);assert.equal(t.api.capture(t.card,'bishop',0,true),null);
  t.reduce(false);t.api.accepted(r,'discard');t.stage(false);t.api.sync(null,0);assert.equal(t.body.children.length,0);assert.equal(t.timers.size,0);
 });
+test('held real card claims legacy deal marker and cancels only known WAAPI deal; pointer transform stays exact',()=>{
+ const t=make(),node=t.card,other=make().card;
+ node.style.transform='translate3d(14px,-28px,0) scale(1.06)';
+ let known=0,foreign=0,unrelated=0,broken=0;
+ const curve=[{translate:'0px 70px',opacity:'0'},{translate:'0px -10px',opacity:'1'},{translate:'0px',opacity:'1'}];
+ const effect=(target,frames,cancel)=>({effect:{target,getKeyframes:()=>frames},cancel});
+ node.getAnimations=()=>[effect(node,curve,()=>known++),effect(other,curve,()=>foreign++),effect(node,[curve[0],{translate:'0px 20px',opacity:'1'},curve[2]],()=>unrelated++),{effect:{getKeyframes:()=>{throw Error('unsupported animation')}},cancel:()=>broken++}];
+ t.api.beginDrag(node);
+ assert.equal(node.dataset.tbxDeal,'1');assert.equal(known,1);assert.equal(foreign,0);assert.equal(unrelated,0);assert.equal(broken,0);
+ assert.equal(node.style.transform,'translate3d(14px,-28px,0) scale(1.06)');
+ // Exact existing legacy hand() uses this marker before scheduling any new deal.
+ // Test its real source, not a substitute algorithm.
+ const root=process.env.TB_TEST_ROOT||path.join(__dirname,'..'),old=fs.readFileSync(path.join(root,'animations-v1.js'),'utf8'),a=old.indexOf('let handN=0;'),b=old.indexOf('/* ---- 2.',a);
+ assert.ok(a>=0&&b>a);
+ let scheduled=0;node.animate=()=>scheduled++;other.animate=()=>scheduled++;
+ const context={reduce:false,$:()=>({querySelectorAll:()=>[node,other]})};
+ vm.createContext(context);vm.runInContext(old.slice(a,b)+'\nhand();',context);
+ assert.equal(scheduled,1,'only untouched sibling gets legacy deal');assert.equal(other.dataset.tbxDeal,'1');
+});
