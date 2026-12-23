@@ -1,0 +1,18 @@
+name: Exact community WebKit fresh isolated cases
+on:
+  push:
+    branches: [dot/tb-community-fresh]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        height: [956,770,812]
+        motion: [normal,reduce]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_NATIVE_HEIGHT=${{ matrix.height }} TB_MOTION=${{ matrix.motion }} TB_BROWSER=webkit TB_EVIDENCE=0 node tests/visual210-community-browser.cjs
