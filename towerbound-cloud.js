@@ -8,7 +8,7 @@ const SAVE_KEYS=new Set(['tb-rpg-v2','tb-rpg-v1','towerbound-save-v1','towerboun
 const isSaveKey=k=>SAVE_KEYS.has(String(k))||String(k).startsWith('towerbound-profile-save-')||String(k).startsWith('tb-lira-companion-v2-');
 const $=s=>document.querySelector(s);
 let client=null,session=null,revision=0,syncing=false,dirty=false,timer=0,conflict=false,restoring=false,handledSessionKey='',authInitialized=false,authEventSequence=0,ignoreSignedOutEvents=0,sessionGeneration=0,savesReady=false,remoteHasCharacters=false,retryAfter=0,sessionBusy=false,lastCloudError='',cloudRetryCount=0;
-let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null;
+let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null,choiceEpoch=0;
 const saveWaiters=[];
 let diagnosticAuthTasks=0,diagnosticCloudOps=0;
 const trackedCloud=fn=>async(...args)=>{diagnosticCloudOps++;try{return await fn(...args);}finally{diagnosticCloudOps--;}};
@@ -364,10 +364,17 @@ function describeSnapshot(snapshot){
  }).join('\n')};
 }
 
+// A choice belongs to the exact pair displayed, including the server revision.
+function matchesChoice(pending,local,remote){
+ return pending && pending.userId===session?.user?.id &&
+  Number(pending.remote.revision)===Number(remote.revision) &&
+  sameSave(local,pending.local) && sameSave(remote.save_data,pending.remote.save_data);
+}
 async function openSaveConflict(local,remote){
  validateSnapshot(local);validateSnapshot(remote.save_data);
+ if(matchesChoice(pendingConflict,local,remote))return;
  conflict=true;savesReady=false;dirty=false;
- const pending={userId:session.user.id,local,remote,journal:null};pendingConflict=pending;
+ const pending={userId:session.user.id,local,remote,journal:null};pendingConflict=pending;choiceEpoch++;
  try{pending.journal=await archiveConflict(local,remote);}catch(error){console.warn('[Towerbound cloud] conflict backup unavailable',error);}
  if(pendingConflict!==pending||session?.user?.id!==pending.userId)return;
  setStatus('ОБЛАКО · КОНФЛИКТ СОХРАНЕНИЙ','error');
@@ -378,6 +385,7 @@ async function openSaveConflict(local,remote){
  $('#tbCloudLocalSummary').textContent=l.summary;$('#tbCloudRemoteSummary').textContent=r.summary;
  $('#tbCloudLocalDetails').textContent=l.details;$('#tbCloudRemoteDetails').textContent=r.details;
  $('#tbCloudAccount').textContent=session.user.email+' · облачная версия №'+remote.revision;
+ pending.presented=true;
  say(pendingConflict.journal?'Обе версии сохранены в резервной копии. Выбери источник прогресса.':'Резервное хранилище недоступно. Обе версии оставлены без изменений. Не очищай данные игры. Повтори выбор после восстановления доступа.','error');
 }
 async function finishSourceChoice(snapshot){
@@ -392,21 +400,36 @@ async function finishSourceChoice(snapshot){
 async function resolveSaveConflict(source){
  const pending=pendingConflict,userId=session?.user?.id;
  if(!pending||pending.userId!==userId)throw new Error('Конфликт относится к другой сессии');
+ if(!pending.presented)throw new Error('Подожди, пока обновятся обе версии.');
+ const generation=sessionGeneration;
+ const current=()=>session?.user?.id===userId&&sessionGeneration===generation&&pendingConflict===pending;
  const latestRemote=await readRemote();
- if(session?.user?.id!==userId||pendingConflict!==pending)throw new Error('Сессия или конфликт изменились');
+ if(!current())throw new Error('Выбор устарел. Проверь аккаунт и обе версии заново.');
  if(!latestRemote?.save_data)throw new Error('Облачное сохранение не найдено');
  if(localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Локальные данные принадлежат другой сессии');
  const currentLocal=localSnapshot();
- if(!sameSave(currentLocal,pending.local)||!sameSave(latestRemote.save_data,pending.remote.save_data)||Number(latestRemote.revision)!==Number(pending.remote.revision)){
+ if(!matchesChoice(pending,currentLocal,latestRemote)){
   await openSaveConflict(currentLocal,latestRemote);throw new Error('Одна из версий изменилась. Проверь обновлённые версии и выбери заново.');
  }
- if(!await journalMatches(pending.journal,pending))pending.journal=await archiveConflict(pending.local,pending.remote); // durable backup before replacement
- if(session?.user?.id!==userId||pendingConflict!==pending||!sameSave(localSnapshot(),pending.local))throw new Error('Сохранение изменилось при резервировании; повтори выбор.');
+ if(!await journalMatches(pending.journal,pending)){
+  if(!current())throw new Error('Сессия аккаунта изменилась');
+  pending.journal=await archiveConflict(pending.local,pending.remote);
+ }
+ if(!current()||localStorage.getItem('tb-cloud-user-id')!==userId||!sameSave(localSnapshot(),pending.local))throw new Error('Сохранение изменилось при резервировании; повтори выбор.');
  const selected=source==='local'?pending.local:pending.remote.save_data;
- if(source==='local')await writeRemote(selected,Number(pending.remote.revision)||0);
+ if(source==='local'){
+  try{await writeRemote(selected,Number(pending.remote.revision)||0);}
+  catch(error){
+   if(!current()||!(error?.code==='40001'||String(error?.message).includes('SAVE_CONFLICT')))throw error;
+   const updated=await readRemote();
+   if(!current()||!updated?.save_data)throw error;
+   await openSaveConflict(localSnapshot(),updated);
+   throw new Error('Облако обновилось во время выбора. Сравни версии ещё раз.');
+  }
+ }
  else revision=Number(pending.remote.revision)||0;
  // Recheck local storage after asynchronous reads/writes. Another tab could have edited it meanwhile.
- if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась');
+ if(!current()||localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась');
  if(!sameSave(localSnapshot(),pending.local)){
   const remote=await readRemote();if(remote?.save_data&&session?.user?.id===userId)await openSaveConflict(localSnapshot(),remote);
   throw new Error('Локальные данные изменились. Проверь версии повторно.');
@@ -515,8 +538,16 @@ async function writeRemote(snapshot,expected){
 }
 async function loadGame(){return await readRemote();}
 async function refreshFromServer(){
+ // A refresh started before the dialog opened must not replace a later choice.
+ const generation=sessionGeneration,epoch=choiceEpoch;
+ const guard=()=>{
+  if(generation!==sessionGeneration)throw new Error('Сессия аккаунта изменилась');
+  if(epoch!==choiceEpoch||conflict||pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');
+ };
+ guard();
  const userId=session?.user?.id,owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; обновление отменено');
  const remote=await readRemote();if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');if(!remote?.save_data)throw new Error("Облачное сохранение не найдено");
+ guard();
  const local=localSnapshot(),base=knownSyncedBase();
  if(sameSave(local,remote.save_data)){revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);if(session?.user?.id===userId)dirty=false;return;}
  if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(local,base.snapshot)||!hasLocal(local)){
@@ -564,6 +595,8 @@ async function chooseSource(remote){
  await openSaveConflict(local,remote);
 }
 async function onSession(next,force=false){
+ // A retry for the same user must not tear down the dialog while its read is pending.
+ if(pendingConflict && next?.user?.id===pendingConflict.userId && session?.user?.id===pendingConflict.userId)return sessionTask;
  const sessionKey=next?.user?.id||'signed-out';
  if(sessionKey===handledSessionKey&&(sessionBusy||!force))return sessionTask;
  handledSessionKey=sessionKey;sessionBusy=true;lastCloudError='';
@@ -743,5 +776,5 @@ function init(){
 }
 $('#tbCloudSignUp').disabled=$('#tbCloudSignIn').disabled=$('#tbCloudGoogle').disabled=!cfg.url||!cfg.publishableKey;
 init();
-window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
+window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
 })();
