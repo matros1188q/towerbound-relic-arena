@@ -2,16 +2,17 @@
 (function(w){
  'use strict';
  const d=w.document, tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
+ const ua=String(w.navigator?.userAgent||''),compact=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
  const colors={water:'#30c8de',earth:'#c79b61',arcane:'#ad84ff',light:'#ffe489',frost:'#78eaff',assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
  const low=()=>d.body?.classList?.contains("tbp-low-effects");
  const reduce=w.matchMedia('(prefers-reduced-motion: reduce)');
  const art=el=>el?.matches('img')?el:el?.querySelector('.new-enemy-img,.new-hero-stage-img');
  const hero=()=>d.querySelector('#tbRpg .new-hero-stage-img');
  const jobs=[];
- let canvas,ctx,raf,origin,scene,mist,expiry;
+ let canvas,ctx,raf,origin,scene,mist,expiry,lastFrame=0;
  function reset(){
   clearTimeout(expiry);
-  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;d.querySelectorAll(".tb-strike-value").forEach(n=>n.remove());
+  cancelAnimationFrame(raf);raf=0;lastFrame=0;jobs.length=0;if(canvas){canvas.remove();if(compact){canvas.width=1;canvas.height=1}}canvas=ctx=null;d.querySelectorAll(".tb-strike-value").forEach(n=>n.remove());
  }
  function point(el){
   const r=art(el)?.getBoundingClientRect();
@@ -21,6 +22,7 @@
  function frame(now){
   raf=0;
   if(!d.body.classList.contains('tb-battle-lock')||reduce.matches||low()||d.hidden){reset();return;}
+  if(compact&&lastFrame&&now-lastFrame<31){raf=requestAnimationFrame(frame);return;}lastFrame=now;
   ctx.clearRect(0,0,origin.width,origin.height);
   for(let i=0;i<jobs.length;){
    const j=jobs[i],t=clamp((now-j.start)/j.duration);
@@ -36,14 +38,14 @@
   if(!canvas){
    const field=d.querySelector('#tbRpg .new-battle-middle');
    if(!field)return;
-   const box=field.getBoundingClientRect(),scale=Math.min(2,w.devicePixelRatio||1);
+   const box=field.getBoundingClientRect(),scale=compact?Math.max(.3,Math.min(.75,Math.sqrt(95000/Math.max(1,box.width*box.height)))):Math.min(2,w.devicePixelRatio||1);
    origin={x:box.left,y:box.top,width:box.width,height:box.height};
    canvas=d.createElement('canvas');canvas.id='tbStrikeLight';canvas.setAttribute('aria-hidden','true');
    canvas.width=Math.ceil(box.width*scale);canvas.height=Math.ceil(box.height*scale);
    canvas.style.cssText='position:fixed;pointer-events:none;z-index:1000010;left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px';
    ctx=canvas.getContext('2d');ctx.scale(scale,scale);d.body.appendChild(canvas);
   }
-  if(jobs.length>=18)jobs.shift();
+  if(jobs.length>=(compact?3:18))jobs.shift();
   jobs.push({start:performance.now(),duration,paint(t){ctx.translate(-origin.x,-origin.y);paint(t)}});
   // Throttled animation frames must not leave the last flash on screen.
   clearTimeout(expiry);
@@ -184,6 +186,7 @@
   field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
   if(!reduce.matches&&w.Element.prototype.animate){
    field.querySelectorAll('.new-enemy-img').forEach((img,i)=>{
+    if(compact&&img.getAnimations?.().some(animation=>animation.id==='tbBreath'))return;
     const role=img.parentElement.dataset.enemyRole;
     const breath=role==='tank' ? 1.014 : 1.029;
     img.animate([{scale:'1 1'},{scale:(2-breath*.99)+' '+breath},{scale:'1 1'}],

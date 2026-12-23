@@ -18,7 +18,11 @@ async function serverFor(root,intercept){
 function stableProbe(el,vertical=.5){
  const r=el.getBoundingClientRect(),s=getComputedStyle(el),visible=r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.12;
  const rv={rect:[r.x,r.y,r.width,r.height],display:s.display,visibility:s.visibility,opacity:s.opacity,pointers:s.pointerEvents,disabled:!!el.disabled,hit:null,point:null,viewport:[innerWidth,innerHeight]};
- if(!visible||el.disabled||s.pointerEvents==='none'||el.getAttribute('aria-disabled')==='true')return rv;
+ // The original floating dock deliberately has pointer-events:none on
+ // the decorative parent and pointer-events:auto on its real descendants.
+ // CSS parent style alone is not actionability: require the actual hit target
+ // to be contained by this enabled control, then stable native coordinates.
+ if(!visible||el.disabled||el.getAttribute('aria-disabled')==='true')return rv;
  for(const fy of [vertical,.5,.35,.65,.78,.88])for(const fx of [.5,.35,.65]){
   const x=r.x+r.width*fx,y=r.y+r.height*fy;if(x<=1||x>=innerWidth-1||y<=1||y>=innerHeight-1)continue;
   const h=document.elementFromPoint(x,y);rv.hit=String(h?.id||h?.className?.baseVal||h?.className||h?.tagName||'');if(h&&(h===el||el.contains(h))){rv.point={x,y};return rv;}
