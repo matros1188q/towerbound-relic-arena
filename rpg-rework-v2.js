@@ -146,6 +146,55 @@
    shaman_dark_gods_relic:{id:"shaman_dark_gods_relic",name:"Идол голодного божества",description:"Тёмные боги: резонанс усиливает урон и уязвимость.",icon:"🗿",classId:"shaman",branchId:"dark_gods",effect:{type:"branch_synergy_bonus",value:1}},
    shaman_nature_relic:{id:"shaman_nature_relic",name:"Сердце корневого леса",description:"Природа: резонанс усиливает яд, слабость и лечение.",icon:"🌿",classId:"shaman",branchId:"nature",effect:{type:"branch_synergy_bonus",value:1}},
   });
+  // Echoes are inert, character-local receipts. Never inspect a real relic as
+  // salvageable, even if a legacy save contains duplicate permanent IDs.
+  const RELIC_ECHO_CAP=25;
+  const echoFloor=stage=>Number.isInteger(stage)&&stage>=1&&stage<=Math.min(250,Number(balance.map.total_stages)||250)&&stage%Math.max(1,Number(balance.map.boss_every)||10)===0;
+  const echoId=(character,stage)=>"relic-echo-"+String(character.id)+"-"+stage;
+  function relicRecyclingLedger(character){
+   const data=character.relicRecycling;
+   if(data===undefined)return{version:1,dust:0,echoes:[]};
+   if(!data||data.version!==1||!Number.isInteger(data.dust)||data.dust<0||data.dust>RELIC_ECHO_CAP||!Array.isArray(data.echoes)||data.echoes.length>RELIC_ECHO_CAP)return null;
+   const floors=new Set(),ids=new Set();let recycled=0;
+   for(const row of data.echoes){
+    if(!row||!echoFloor(row.stage)||row.id!==echoId(character,row.stage)||floors.has(row.stage)||ids.has(row.id)||typeof row.relicId!=="string"||!Object.hasOwn(RELICS_DATABASE,row.relicId)||typeof row.locked!=="boolean"||typeof row.recycled!=="boolean"||!Number.isFinite(row.createdAt)||row.createdAt<0||row.recycled&&(!Number.isFinite(row.recycledAt)||row.recycledAt<row.createdAt)||!row.recycled&&row.recycledAt!=null)return null;
+    floors.add(row.stage);ids.add(row.id);if(row.recycled)recycled++;
+   }
+   if(data.dust>recycled)return null;
+   return data;
+  }
+  function getRelicRecyclingSnapshot(characterId){
+   const character=getChar(characterId),data=relicRecyclingLedger(character);
+   return data?{valid:true,dust:data.dust,capacity:RELIC_ECHO_CAP,echoes:clone(data.echoes)}:{valid:false,dust:0,capacity:RELIC_ECHO_CAP,echoes:[],reason:"Журнал эх повреждён; разбор приостановлен."};
+  }
+  function grantEmptyBossEcho(character,stageData,stage){
+   if(!echoFloor(stage)||stageData.temporaryEncounterType||stageData.autoReplay||character.run.dailyChallengeActive||stageData.expedition&&!stageData.expeditionFinal||stageData.expeditionRoute==="swift")return null;
+   const ledger=relicRecyclingLedger(character);if(!ledger||ledger.echoes.length>=RELIC_ECHO_CAP||ledger.echoes.some(row=>row.stage===stage))return null;
+   const eligible=Object.values(RELICS_DATABASE).filter(relic=>relicEligible(relic,character)&&(character.relics||[]).includes(relic.id)).map(relic=>relic.id).sort();
+   if(!eligible.length)return null;
+   const row={id:echoId(character,stage),stage,relicId:eligible[(Math.floor(stage/Math.max(1,Number(balance.map.boss_every)||10))-1)%eligible.length],locked:false,recycled:false,createdAt:now()};
+   ledger.echoes.push(row);character.relicRecycling=ledger;return clone(row);
+  }
+  function editableRelicEcho(characterId,id){
+   const character=getChar(characterId);
+   if(state.activeCharacterId!==character.id||character.run.stage)throw new Error("Эха можно менять только у выбранного героя между боями");
+   const ledger=relicRecyclingLedger(character);if(!ledger)throw new Error("Журнал эх повреждён; разбор приостановлен");
+   const row=ledger.echoes.find(item=>item.id===id&&!item.recycled);
+   if(!row)throw new Error("Это эхо недоступно");
+   return {character,ledger,row};
+  }
+  function setRelicEchoLock(characterId,id,value){
+   if(typeof value!=="boolean")throw new Error("Неверное состояние защиты");
+   const {character,ledger,row}=editableRelicEcho(characterId,id);row.locked=value;character.relicRecycling=ledger;return clone(row);
+  }
+  function recycleRelicEcho(characterId,id,options={}){
+   if(options.confirmed!==true)throw new Error("Подтверди разбор эха");
+   const {character,ledger,row}=editableRelicEcho(characterId,id);
+   if(row.locked)throw new Error("Эхо защищено");
+   if(ledger.dust>=RELIC_ECHO_CAP)throw new Error("Хранилище праха заполнено");
+   const time=now();row.recycled=true;row.recycledAt=Math.max(row.createdAt,time);ledger.dust++;character.relicRecycling=ledger;
+   return {quantity:1,dust:ledger.dust,echo:clone(row)};
+  }
   function relicEligible(relic,character){return !!relic&&(!relic.classId||(relic.classId===character.classId&&(!relic.branchId||relic.branchId===character.branch))); }
   const interpolation=(rows,value,xKey,yKey)=>{
    if(!Array.isArray(rows)||!rows.length)return 0;
@@ -1460,7 +1509,7 @@
      character.run.active=false;character.stats.runs_completed=(character.stats.runs_completed||0)+1;recordWeeklyRun(character);character.run.runModifierId=null;character.run.offeredModifierIds=null;publishGhost(character,"stage_250_clear");
     }
    }
-   let relicChoices=[];
+   let relicChoices=[],relicEcho=null;
    if(done&&enemy.type==="boss"&&!quickExpedition){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&relicEligible(relic,character));
@@ -1472,13 +1521,14 @@
      relicChoices.push(availableRelics.splice(choiceIndex,1)[0]);
     }
     character.run.pendingRelicChoices=relicChoices.map(relic=>relic.id);character.run.pendingRelicDiscoveryFloor=stage;
+    if(firstClear&&!relicChoices.length)relicEcho=grantEmptyBossEcho(character,stageData,stage);
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
    if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!card)return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
-   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices)};
+   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
@@ -2554,7 +2604,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
