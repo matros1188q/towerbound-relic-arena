@@ -1,0 +1,19 @@
+name: Equipped and inventory refine glow
+on:
+  push:
+    branches: [dot/glow-all-slots]
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/equipment-refine-glow.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: TB_LAYOUT_CAPTURE=glow-all node tests/equipment-refine-glow-layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glow-all
+          path: glow-all-*.png
