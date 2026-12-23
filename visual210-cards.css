@@ -91,3 +91,6 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] #cardHand.new-hand-row>.v2-card.rarity-legendary::after{opacity:.16!important;}
  .tb210-card-fx-layer{display:none!important}
 }
+
+/* WebKit: absolute children keep the same viewport coordinates without a full-screen layer. */
+.tb210-card-fx-layer[data-tb210-compact]{inset:auto;left:0;top:0;width:0;height:0;overflow:visible;}

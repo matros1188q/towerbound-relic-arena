@@ -304,5 +304,5 @@
   if(device)try{if(device(...args))return true}catch{device=null}
   try{return software(...args)}catch{return false}
  }
- w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset};
+ w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset,endPlayerPhase(){if(compact)reset()}};
 })(window);

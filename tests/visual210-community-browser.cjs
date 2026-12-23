@@ -41,13 +41,40 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  const style=async(selector,pseudo,prop)=>page.locator(selector).first().evaluate((e,{pseudo,prop})=>getComputedStyle(e,pseudo)[prop],{pseudo,prop});
  const paint=async(selector,pseudo,name)=>assert.ok((await style(selector,pseudo,'backgroundImage')).includes(name),'painted '+name+' on '+selector);
  const capture=async(label,selector)=>screenshot(label,{selector});
- const dockSnapshot=async()=>page.evaluate(()=>[...document.querySelectorAll('#tbGlobalBottomNav [data-nav-tab]')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return [e.dataset.navTab,b.x,b.y,b.width,b.height,s.backgroundImage]}));
+ // The legacy dock marks active buttons with translateY(-1px). A tap
+ // transitions from map to community, so a transformed DOMRect is not a
+ // like-for-like layout snapshot. Compare the exact untransformed layout
+ // (offset geometry + fractional computed sizes), unchanged dock artwork
+ // and exact container bounds. Independently require real pointer hits
+ // and validate only the existing one-pixel active translation.
+ const dockSnapshot=async()=>{
+  const d=await page.evaluate(()=>{
+   const nav=document.querySelector('#tbGlobalBottomNav'),r=nav.getBoundingClientRect(),ns=getComputedStyle(nav);
+   const buttons=[...nav.querySelectorAll('[data-nav-tab]')].map(e=>{
+    const b=e.getBoundingClientRect(),s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform==='none'?undefined:s.transform),label=e.querySelector('small'),ls=getComputedStyle(label);
+    const hit=[.6,.7,.78,.88].some(f=>e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height*f)));
+    return {base:[e.dataset.navTab,e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight,s.width,s.height,s.backgroundImage,s.display,s.pointerEvents,ls.fontSize,ls.fontFamily],hit,active:e.classList.contains('active'),aria:e.getAttribute('aria-current'),transform:[m.a,m.b,m.c,m.d,m.e,m.f]};
+   });
+   return {geometry:[r.x,r.y,r.width,r.height,ns.backgroundImage,ns.gridTemplateColumns,ns.position,ns.pointerEvents],buttons};
+  });
+  assert.equal(d.buttons.length,6);
+  assert.equal(d.buttons.filter(b=>b.active).length,1,'one actual active dock entry');
+  for(const b of d.buttons){
+   assert.equal(b.aria,b.active?'page':'false','existing aria-current tracks active');
+   assert.ok(b.hit,'real dock pointer hit: '+JSON.stringify(b));
+   assert.deepEqual(b.transform.slice(0,5),[1,0,0,1,0],'no resize or horizontal change to dock');
+   assert.ok(b.transform[5]>=-1.001&&b.transform[5]<=.001,'only legacy -1px active shift '+JSON.stringify(b));
+  }
+  return {geometry:d.geometry,buttons:d.buttons.map(b=>b.base)};
+ };
  const assertDock=async()=>{
   const state=await page.evaluate(()=>{const m=document.querySelector('#socPanel .soc-window > main'),dock=document.querySelector('#tbGlobalBottomNav');const b=dock.getBoundingClientRect();return{overflow:m.scrollWidth-m.clientWidth,underDock:m.getBoundingClientRect().bottom>b.top+1,count:dock.querySelectorAll('[data-nav-tab]').length}});
   assert.ok(state.overflow<=2,JSON.stringify(state));assert.equal(state.underDock,false);assert.equal(state.count,6);
+  assert.deepEqual(await dockSnapshot(),initialDock,'protected dock exact base layout/art/hit targets across community routes');
  };
  await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',55);window.TowerboundEndgame.addBP(1500);window.TowerboundReworkUI.showMap();});
  await dismiss();await dock('community');await page.waitForFunction(()=>document.querySelector('#socPanel')?.dataset.tab==='home');
+ await page.waitForTimeout(300); // existing dock press/selection animation settles
  const initialDock=await dockSnapshot();
  phase('81 banner');
  await section('guild','guild');await page.locator('#socPanel [data-guild="enter"]').waitFor();await tap('#socPanel [data-guild="enter"]');

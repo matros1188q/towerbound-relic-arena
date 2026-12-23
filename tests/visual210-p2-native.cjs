@@ -31,7 +31,14 @@ function stableProbe(el,vertical=.5){
 async function pointFor(page,selector,{index=0,scroll=true,vertical=.5,timeout=7000}={}){
  const loc=page.locator(selector).filter({visible:true}).nth(index);
  await loc.waitFor({state:'visible',timeout});
- if(scroll)await loc.scrollIntoViewIfNeeded();
+ if(scroll){
+  // Native scrollIntoView does not require an endlessly animated target
+  // (Lira orb, glow, moving card) to become Playwright's static action target.
+  // If already genuinely reachable, avoid unnecessary scroll; otherwise center
+  // it in the actual scrollport, then the same stable two-hit probe applies.
+  const initial=await loc.evaluate(stableProbe,vertical);
+  if(!initial.point)await loc.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ }
  const until=Date.now()+timeout;let a=null,b=null;
  while(Date.now()<until){
   a=await loc.evaluate(stableProbe,vertical).catch(()=>null);
@@ -73,7 +80,7 @@ function captureApi(page,{engine,viewport,motion,domain,out,evidence}){
   if(!out||engine!=='chromium'||(!evidence&&!alternate))return;
   const file=(alternate?identity+'-':'')+label+'.png';fs.mkdirSync(out,{recursive:true});
   let target=null;
-  if(selector){const l=page.locator(selector).filter({visible:true}).first();await l.waitFor({state:'visible'});await l.scrollIntoViewIfNeeded();target=await l.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {rect:[r.x,r.y,r.width,r.height],opacity:s.opacity,animation:s.animationName,transform:s.transform};});assert.ok(target.rect[2]>0&&target.rect[3]>0,'actual capture target '+selector);}
+  if(selector){const l=page.locator(selector).filter({visible:true}).first();await l.waitFor({state:'visible'});await l.evaluate(async e=>{const r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth){e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);}});target=await l.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {rect:[r.x,r.y,r.width,r.height],opacity:s.opacity,animation:s.animationName,transform:s.transform};});assert.ok(target.rect[2]>0&&target.rect[3]>0,'actual capture target '+selector);}
   await page.screenshot({path:path.join(out,file),animations,timeout:10000});captures.push({file,domain,engine,viewport,motion,selector:selector||null,target});
   fs.writeFileSync(path.join(out,'captures-'+identity+'.json'),JSON.stringify(captures,null,2));console.log('P2_NATIVE_SHOT',domain,file,selector||'screen');
  };

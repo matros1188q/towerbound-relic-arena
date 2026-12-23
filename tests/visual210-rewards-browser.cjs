@@ -26,16 +26,77 @@ function aliasClip(source,target){
  assert.ok(fs.existsSync(path.join(a,'frames.json')),source+' actual compositor evidence');
  fs.cpSync(a,b,{recursive:true});const m=JSON.parse(fs.readFileSync(path.join(b,'frames.json'),'utf8'));m.label=target;m.sameActualEventAs=source;fs.writeFileSync(path.join(b,'frames.json'),JSON.stringify(m,null,2));
 }
+// Lira can enter on the map after the home-to-activity render; do not remove
+// the dialog or choose a story reply. Close only its real reachable close action.
+async function chestDiagnostic(page){return page.evaluate(()=>{
+ const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {rect:[r.x,r.y,r.width,r.height],display:s.display,visibility:s.visibility,opacity:s.opacity,disabled:!!e.disabled,hit:String(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.className||'')};};
+ const lira=document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)');
+ return {screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,activity:document.querySelector('.tb-activity-screen')?.className||null,opener:rect(document.querySelector('[data-action="open-rewards"]')),claim:rect(document.querySelector('[data-action="claim-reward"]')),lira:rect(lira),close:rect(lira?.querySelector('.tb-lira-close')),next:rect(lira?.querySelector('.tb-lira-next'))};
+});}
+async function quietLira(page,dismiss){
+ let closed=0,quietSince=0;const until=Date.now()+6500;
+ while(Date.now()<until){
+  await dismiss();
+  const state=await page.evaluate(()=>{
+   const popup=document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)');
+   if(!popup)return {active:false};
+   const ps=getComputedStyle(popup),pr=popup.getBoundingClientRect();
+   if(ps.display==='none'||ps.visibility==='hidden'||Number(ps.opacity)===0||!pr.width||!pr.height)return {active:false};
+   for(const el of popup.querySelectorAll('.tb-lira-close,.tb-lira-next')){
+    if(el.disabled)continue;const r=el.getBoundingClientRect();
+    for(const fy of [.5,.3,.7])for(const fx of [.5,.3,.7]){
+     const x=r.x+r.width*fx,y=r.y+r.height*fy,h=document.elementFromPoint(x,y);
+     if(x>0&&y>0&&x<innerWidth&&y<innerHeight&&h&&el.contains(h))return {active:true,point:{x,y}};
+    }
+   }
+   return {active:true};
+  });
+  if(!state.active){if(!quietSince)quietSince=Date.now();if(Date.now()-quietSince>=320)return closed;await page.waitForTimeout(80);continue;}
+  quietSince=0;
+  if(state.point){await page.touchscreen.tap(state.point.x,state.point.y);closed++;await page.waitForTimeout(150);}
+  else await page.waitForTimeout(100);
+ }
+ throw Error('Lira could not be truly dismissed before chest '+JSON.stringify(await chestDiagnostic(page)));
+}
+async function openChestActivity(page,tap,dismiss){
+ const claim=page.locator('[data-action="claim-reward"]');
+ for(let attempt=0;attempt<3;attempt++){
+  await quietLira(page,dismiss);
+  if(await claim.isVisible())return;
+  // Retry navigation only while the real home opener is still present, never
+  // replay a successful chest claim or bypass the UI with a programmatic route.
+  const opener=page.locator('[data-action="open-rewards"]');
+  if(!await opener.isVisible())throw Error('Reward activity route missing '+JSON.stringify(await chestDiagnostic(page)));
+  try{await tap('[data-action="open-rewards"]');}catch(error){const info=await chestDiagnostic(page);if(!info.lira||!info.lira.rect[2])throw error;console.log('P2_CHEST_OPEN_LATE_LIRA',JSON.stringify(info));}
+  await claim.waitFor({state:'visible',timeout:2000}).catch(()=>{});
+  await quietLira(page,dismiss);
+  if(await claim.isVisible())return;
+  console.log('P2_CHEST_OPEN_RETRY',attempt+1,JSON.stringify(await chestDiagnostic(page)));
+ }
+ throw Error('Actual reward activity did not open '+JSON.stringify(await chestDiagnostic(page)));
+}
 async function shopForge(api){
  const {page,hero,tap,dock,dismiss,phase,motion,screenshot,clip,evidence}=api;
  await hero({classId:'assassin',branch:'bleed',level:25});await dismiss();await observe(page);
  phase('daily chest receipt');
- await tap('[data-action="open-rewards"]');await page.locator('[data-action="claim-reward"]').waitFor();
- await screenshot('71-chest-before',{selector:'[data-action="claim-reward"]'});
+ await openChestActivity(page,tap,dismiss);
+ await screenshot('71-chest-before',{selector:'[data-action="claim-reward"]'});await quietLira(page,dismiss);
  const openBefore=await page.evaluate(()=>window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id));
  assert.equal(openBefore.available,true);
- const beforeChest=await seen(page),stopChest=await clip('71-chest',{tail:1100});await tap('[data-action="claim-reward"]');
- await page.waitForFunction(()=>!window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available);
+ const beforeChest=await seen(page),stopChest=await clip('71-chest',{tail:1100});
+ // A late Lira overlay can intercept exactly between hit-test and touch.
+ // The real engine's available flag prevents ever repeating a successful claim.
+ const available=()=>page.evaluate(()=>window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available);
+ let done=false;
+ for(let attempt=0;attempt<2;attempt++){
+  await quietLira(page,dismiss);
+  if(!await available()){done=true;break;}
+  if(!await page.locator('[data-action="claim-reward"]').isVisible())throw Error('Chest claim vanished before receipt '+JSON.stringify(await chestDiagnostic(page)));
+  await tap('[data-action="claim-reward"]').catch(async error=>{const info=await chestDiagnostic(page);if(!info.lira||!info.lira.rect[2])throw error;console.log('P2_CHEST_LATE_LIRA',JSON.stringify(info));});
+  try{await page.waitForFunction(()=>!window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available,null,{timeout:2000});done=true;break;}
+  catch(error){const info=await chestDiagnostic(page);if(!info.lira||!info.lira.rect[2])throw Error('Real chest touch did not produce receipt '+JSON.stringify(info));console.log('P2_CHEST_LATE_LIRA',JSON.stringify(info));}
+ }
+ assert.ok(done,'daily chest actual receipt missing '+JSON.stringify(await chestDiagnostic(page)));
  await receipt(page,'chest',motion,beforeChest);await stopChest();await clearFx(page);
  assert.equal(await page.evaluate(()=>window.TowerboundRework.dailyChestSnapshot(window.TowerboundRework.state.characters[0].id).available),false);
  // Actual store purchase, seed local means only existing price/eligibility applies.

@@ -4,6 +4,7 @@
  if(root.TowerboundVisual210Cards)return;
  const doc=root.document, tones={assassin:'#8de2aa',bishop:'#ffdc91',dragonkin:'#ff945f',destroyer:'#e7bd91',elemental:'#96b9ff',duelist:'#f5dfa0',shaman:'#c4df87'};
  let layer=null,active=[],lastBattle=null,serial=0;
+ const ua=String(root.navigator?.userAgent||""),compact=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
  function reduced(){return !doc||doc.hidden||!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
  function stage(){return doc?.querySelector('#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap');}
  function clear(){for(const item of active){root.clearTimeout(item.timer);item.el.remove();}active=[];layer?.remove();layer=null;}
@@ -34,8 +35,8 @@
  }
  function add(kind,from,to,tone){
   if(reduced()||!stage()||!from)return;
-  if(!layer?.isConnected){layer=doc.createElement('div');layer.className='tb210-card-fx-layer';layer.setAttribute('aria-hidden','true');doc.body.appendChild(layer);}
-  while(active.length>=6){const item=active.shift();root.clearTimeout(item.timer);item.el.remove();}
+  if(!layer?.isConnected){layer=doc.createElement('div');layer.className='tb210-card-fx-layer';layer.setAttribute('aria-hidden','true');if(compact)layer.setAttribute('data-tb210-compact','true');doc.body.appendChild(layer);}
+  while(active.length>=(compact?3:6)){const item=active.shift();root.clearTimeout(item.timer);item.el.remove();}
   const el=doc.createElement('i');el.className='tb210-card-fx tb210-'+kind;el.setAttribute('aria-hidden','true');
   const offX=kind==='turn-seal'?27:kind==='card-trail'?17:14,offY=kind==='turn-seal'?27:kind==='card-trail'?4:20;
   const tx=to?.x??from.x,ty=to?.y??from.y,angle=Math.atan2(ty-from.y,tx-from.x);
@@ -63,6 +64,7 @@
  }
  function endTurn(receipt,piles){
   if(!receipt||!stage()||reduced())return;
+  if(compact)clear();
   add('turn-seal',receipt.seal,null,'#edba69');
   // Bounded representative effects from real pile destinations, never fabricate counts.
   const to=point(doc.querySelector('.tb-discard-count'));
