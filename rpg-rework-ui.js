@@ -632,15 +632,40 @@ function enforceReadableText(){
   let damage=Math.max(0,Math.round(rawDamage*multiplier));
   const used=Number(state.actionDamageLedger?.[target.index])||0;
   if(target.type==="boss")damage=engine.capBossDamage(target,damage,used,options.ultimate?"ultimate":undefined);
-  let shield=target.shield;
-  if(shield>0){const absorbed=Math.min(shield,damage);shield-=absorbed;damage-=absorbed;}
+  let shield=target.shield,plate=bossPlateState(target),armorPartDamage=0;
+  if(shield>0){const absorbed=Math.min(shield,damage);
+   if(plate){armorPartDamage=Math.max(0,absorbed-Math.max(0,shield-plate.armorPartHp));plate.armorPartHp=Math.max(0,plate.armorPartHp-armorPartDamage);plate.armorPartBroken=plate.armorPartHp===0;}
+   shield-=absorbed;damage-=absorbed;
+  }
   const dealt=Math.min(target.hp,damage),hp=Math.max(0,target.hp-damage);
-  return{damage,dealt,multiplier,used,hp,shield,mirrorRound:mirrorProbe.mirrorRound};
+  return{damage,dealt,multiplier,used,hp,shield,mirrorRound:mirrorProbe.mirrorRound,...(plate||{}),armorPartDamage};
  }
+ // The plate is a tagged subset of the existing shield, not another target or HP pool.
+ function bonePlateEligible(target,state){
+  return target?.type==="boss"&&!state?.dailyBoss&&!state?.guildRaid&&!state?.towerFloor&&bossArchetypeForStage(state?.stage).id==="bone-colossus";
+ }
+ function bossPlateState(target){
+  if(target?.type!=="boss"||!(Number(target.armorPartMax)>0))return null;
+  const max=Math.min(Math.max(8,Math.round(Number(target.maxHp)*.12)),Math.max(0,Number(target.armorPartMax)||0));
+  const hp=target.armorPartBroken?0:Math.min(max,Math.max(0,Number(target.shield)||0),Math.max(0,Number(target.armorPartHp)||0));
+  return {armorPartMax:max,armorPartHp:hp,armorPartBroken:hp===0};
+ }
+ function tagPhasePlate(target,state,previous,phase,amount){
+  if(previous<2&&phase>=2&&bonePlateEligible(target,state)&&target.armorPartMax==null){
+   Object.assign(target,{armorPartMax:amount,armorPartHp:amount,armorPartBroken:false});
+  }
+ }
+ function restorePhaseBarrier(target,state,previous,phase){
+  const amount=Math.max(8,Math.round(target.maxHp*.12));
+  target.shield=Math.max(0,Number(target.shield)||0)+amount;
+  tagPhasePlate(target,state,previous,phase,amount);
+ }
+ function bossGuardAmount(target){return Math.max(1,Math.round(target.maxHp*.1*(bossPlateState(target)?.armorPartBroken ? .5 : 1)));}
  function applyTargetDamage(target,rawDamage,damageType,options){
   options=options||{};const shieldBefore=Math.max(0,Number(target.shield)||0),c=live(),result=planTargetDamage(target,rawDamage,damageType,battle,options),{damage,dealt,multiplier,used}=result;
   if(target.mirrorRound!==result.mirrorRound)target.mirrorRound=result.mirrorRound;
   if(target.shield!==result.shield)target.shield=result.shield;
+  if(result.armorPartMax){const brokenNow=result.armorPartBroken&&!target.armorPartBroken;Object.assign(target,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});if(brokenNow){logCombatEvent("Костяной нагрудник разрушен · следующие щиты защиты вдвое слабее","#e0cba7");showFloatingText(target,"БРОНЯ РАЗРУШЕНА","#e0cba7");}}
   target.hp=result.hp;if(dealt>0&&battle.guildRaid&&guildRaid)guildRaid.damage=Math.max(0,Number(guildRaid.damage)||0)+dealt;
   if(target.type==="boss"){battle.actionDamageLedger=battle.actionDamageLedger||{};battle.actionDamageLedger[target.index]=used+dealt;if(dealt>0)battle.bossBreak=(Number(battle.bossBreak)||0)+dealt;}
   if(dealt>0)engine.applyVampirism(c.id,dealt);
@@ -654,7 +679,7 @@ function enforceReadableText(){
   if(target.type==="boss")updateBossPhase(target);
   if(dealt>0)queueHitAnimation(target,options.visualType||damageType||"physical",options.fx);
   else if(shieldBefore>Number(result.shield||0)&&typeof playSfx==="function")playSfx("block");
-  return{damage,dealt,multiplier,absorbed:Math.max(0,shieldBefore-(Number(result.shield)||0)),killed:target.hp<=0};
+  return{damage,dealt,multiplier,absorbed:Math.max(0,shieldBefore-(Number(result.shield)||0)),killed:target.hp<=0,armorPartDamage:result.armorPartDamage,armorPartBroken:result.armorPartBroken};
  }
  function showEchoOfPastScreen(character,stage){
   const floor=Math.max(1,Number(stage)||0),entry=balance?.lore?.entries?.find(item=>Number(item.unlock_stage)===floor);if(!character||!entry||document.querySelector(".tb-echo-past-overlay"))return false;
@@ -2717,8 +2742,8 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   let conditional=false;
   function simulate(assumeCritical){
    const enemies=(battle.enemies||[]).map(enemy=>({...enemy})),target=enemies.find(enemy=>enemy.index===selectedTarget?.index),state={...battle,enemies,actionDamageLedger:{},actionIsPrimaryHit:true,cardsPlayedThisTurn:(Number(battle.cardsPlayedThisTurn)||0)+1};
-   const dealtByTarget=Object.create(null);let critical=false,playerHp=hpBefore-price.healthCost;
-   if(lock||deadFromCost)return dealtByTarget;
+   const dealtByTarget=Object.create(null),plateByTarget=Object.create(null);let critical=false,playerHp=hpBefore-price.healthCost;
+   if(lock||deadFromCost)return {dealtByTarget,plateByTarget};
    const hit=(enemy,base,scale,applyRule)=>{
     if(!enemy||playerHp<=0)return;
     const guaranteed=ctx.attackCard&&!!state.nextHitGuaranteedCrit,crit=ctx.attackCard&&(guaranteed||(assumeCritical&&chance>0));
@@ -2729,11 +2754,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     if(ctx.attackCard&&Number(state.nextHitDamageMultiplier)>1)state.nextHitDamageMultiplier=1;
     if(ctx.magicCard&&Number(state.nextSkillDamageMultiplier)>1)state.nextSkillDamageMultiplier=1;
     const result=planTargetDamage(enemy,raw,type,state);enemy.hp=result.hp;enemy.shield=result.shield;enemy.mirrorRound=result.mirrorRound;
+    if(result.armorPartMax){Object.assign(enemy,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});plateByTarget[enemy.index]=(plateByTarget[enemy.index]||0)+result.armorPartDamage;}
     dealtByTarget[enemy.index]=(dealtByTarget[enemy.index]||0)+result.dealt;
     if(enemy.type==="boss"){
      state.actionDamageLedger[enemy.index]=result.used+result.dealt;
      // A phase transition restores a shield, may summon a new target and changes subsequent hit ordering.
-     if(enemy.hp>0&&engine.bossPhaseInfo){const phase=Math.max(1,Number(engine.bossPhaseInfo(enemy.hp,enemy.maxHp).phase)||1);if(phase>Math.max(1,Number(enemy.phase)||1)){conditional=true;enemy.phase=phase;enemy.shield=Math.max(0,Number(enemy.shield)||0)+Math.max(8,Math.round(enemy.maxHp*.12));}}
+     if(enemy.hp>0&&engine.bossPhaseInfo){const phase=Math.max(1,Number(engine.bossPhaseInfo(enemy.hp,enemy.maxHp).phase)||1);if(phase>Math.max(1,Number(enemy.phase)||1)){conditional=true;restorePhaseBarrier(enemy,state,Math.max(1,Number(enemy.phase)||1),phase);enemy.phase=phase;}}
     }
     if(result.dealt>0){
      let fraction=balance.combat.vampirism?.default_fraction??.01;
@@ -2749,13 +2775,13 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    // Match the real proc placement: critical before the extra single hits can arm the Assassin proc.
    if(critical&&c.classId==="assassin")state.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;
    if(Number(effects.hits)>1&&single>0&&target)for(let n=1;n<Number(effects.hits)&&playerHp>0;n++)hit(target,single,comboScale,true);
-   return dealtByTarget;
+   return {dealtByTarget,plateByTarget};
   }
   const baseline=simulate(false),critical=chance>0?simulate(true):baseline,byTarget={};
   // With several hits or interacting targets, all/none critical scenarios are estimates, not mathematical extrema.
   if(chance>0&&(Number(effects.hits)>1||area>0||(single>0&&area>0)))conditional=true;
   const guaranteedCrit=ctx.attackCard&&!!battle.nextHitGuaranteedCrit&&(single>0||area>0)&&!lock&&!deadFromCost,mayCrit=chance>0&&!lock&&!deadFromCost&&(!guaranteedCrit||Number(effects.hits)>1||area>0);
-  for(const enemy of battle.enemies||[]){const plain=baseline[enemy.index]||0,high=critical[enemy.index]||0;byTarget[enemy.index]={damage:plain,critical:high,conditional,mayCrit};}
+  for(const enemy of battle.enemies||[]){const plain=baseline.dealtByTarget[enemy.index]||0,high=critical.dealtByTarget[enemy.index]||0;byTarget[enemy.index]={damage:plain,critical:high,conditional,mayCrit,armorPartDamage:baseline.plateByTarget[enemy.index]||0,armorPartCritical:critical.plateByTarget[enemy.index]||0};}
   const dexterity=(Number(battle.dexterity)||0)+(Number(effects.dexterity)||0),blockState={...battle,dexterity};
   let block=previewArmor(c,effects,stats,undefined,blockState,treeCache)+Math.round((Number(combo?.blockBonus)||0)*(1+Math.max(0,Number(stats.defense)||0)/100))+Math.max(0,Number(treeCache.ruleCardBlockFlat)||0);
   if(c.classId==="dragonkin"&&cardElement(card,effects)&&cardElement(card,effects)!==String(c.element||"fire"))block+=5;
@@ -2769,6 +2795,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(plan.lock)parts.push(plan.lock);
   if(plan.guaranteedCrit)parts.push("Первый крит гарантирован");
   if(plan.lock||plan.deadFromCost)return parts.length?" · "+parts.join(" · "):"";
+  const plate=plan.byTarget[target?.index];if(plate?.armorPartDamage||plate?.armorPartCritical)parts.push("Нагрудник: −"+plate.armorPartDamage+(plate.armorPartCritical!==plate.armorPartDamage?" (крит: −"+plate.armorPartCritical+")":""));
   if(plan.reaction?.active)parts.push("Прерывание: "+plan.reaction.label+" · оглушение на 1 действие вместо слабости и добора");
   else if(Number(effects.stun)>0)parts.push("Оглушение на 1 действие");
   const statusLabels={poison:"Яд",bleed:"Кровотечение",burn:"Горение",weak:"Слабость",vulnerable:"Уязвимость"};
@@ -2920,8 +2947,10 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
  }
  function bossPhaseMarkup(target){
   const profile=bossProfile(target),phase=Math.max(1,Number(target.phase)||1),left=bossDeadlineLeft(target),title=bossPhaseTitle(target,phase),warning=left<=1?"ЯРОСТЬ: СМЕРТЬ":"ЯРОСТЬ ЧЕРЕЗ "+left+" Х.";
-  const details=profile.name+(profile.name!==profile.styleName?" · Стиль: "+profile.styleName:"")+" · Фаза "+phase+" / "+(target.maxPhases||4)+" · "+title+" · "+warning;
-  return '<div class="tb-boss-phase" data-boss-urgent="'+(left<=1?'true':'false')+'" aria-label="'+esc(details)+'" title="'+esc(details)+'"><b>'+profile.icon+' ФАЗА '+phase+' / '+(target.maxPhases||4)+' · '+esc(title)+'</b><small>'+esc(warning)+'</small></div>';
+  const plate=bossPlateState(target),plateLabel=plate?(plate.armorPartBroken?"Нагрудник разрушен · защита −50%":"Костяной нагрудник "+plate.armorPartHp+"/"+plate.armorPartMax):bonePlateEligible(target,battle)&&phase<2?"Фаза 2: нагрудник":"";
+  const plateDetail=plateLabel+(plate&&!plate.armorPartBroken?" · сначала обычный щит":"");
+  const details=profile.name+(profile.name!==profile.styleName?" · Стиль: "+profile.styleName:"")+" · Фаза "+phase+" / "+(target.maxPhases||4)+" · "+title+" · "+warning+(plateDetail?" · "+plateDetail:"");
+  return '<div class="tb-boss-phase" data-boss-urgent="'+(left<=1?'true':'false')+'" aria-label="'+esc(details)+'" title="'+esc(details)+'"><b>'+profile.icon+' ФАЗА '+phase+' / '+(target.maxPhases||4)+' · '+esc(title)+'</b><small>'+esc(warning)+'</small>'+(plateLabel?'<small data-boss-armor-part="'+(plate?(plate.armorPartBroken?"broken":"active"):"pending")+'" title="'+esc(plateDetail)+'">'+esc(plateLabel)+'</small>':'')+'</div>';
  }
  function bossDotDamage(enemy,c){
   const damage=Math.max(0,Number(enemy.poison)||0)+Math.max(0,Number(enemy.bleed)||0);
@@ -2939,12 +2968,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    const old=Math.max(1,Number(copy.phase)||1),phase=Math.max(1,Number(engine.bossPhaseInfo(copy.hp,copy.maxHp).phase)||1);
    if(phase>old){if(old<2&&phase>=2)adds=true;if(old<3&&phase>=3)surge=true;
     if(old<4&&phase>=4){const cfg=(balance.bosses.phases||[]).find(x=>Number(x.phase)===4)||{};deadline=(Number(state.playerTurnCount)||0)+Math.max(1,Number(cfg.player_turn_deadline??balance.bosses.player_turn_deadline??4))+(afterOwnTick?1:0);}
-    copy.shield=Math.max(0,Number(copy.shield)||0)+Math.max(8,Math.round(copy.maxHp*.12));
+    restorePhaseBarrier(copy,sim,old,phase);
    }copy.phase=phase;
   }
   function hit(target,damage,type){
    if(!target||target.hp<=0)return;
-   const result=planTargetDamage(target,damage,type,sim);target.hp=result.hp;target.shield=result.shield;target.mirrorRound=result.mirrorRound;
+   const result=planTargetDamage(target,damage,type,sim);target.hp=result.hp;target.shield=result.shield;target.mirrorRound=result.mirrorRound;if(result.armorPartMax)Object.assign(target,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});
    if(target.type==="boss"){sim.actionDamageLedger[target.index]=result.used+result.dealt;if(target.index===enemy.index){bossDamage+=result.dealt;updatePhase(false);}}
    if(result.dealt>0&&(Number(target.reflectTurns)>0||target.champion&&target.mechanic==="reflect"))uncertain=true;
    if(target!==copy&&target.hp<=0){uncertain=true;target.alive=false;}
@@ -2964,7 +2993,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
  }
  function bossIntentEffects(intent,forecast){
   const details=[];
-  if(intent.type==="boss_guard")details.push("Щит +"+(Number(intent.amount)||0)+" · без атаки");
+  if(intent.type==="boss_guard")details.push("Щит +"+(Number(intent.amount)||0)+" · без атаки"+(bossPlateState(forecast?.enemy)?.armorPartBroken?" · нагрудник разрушен":""));
   if(intent.type==="boss_mirror")details.push("Следующий удар отразит 25% урона");
   if(intent.type==="boss_summon")details.push(forecast?.attackAdds?"Призыв исчерпан; босс атакует":"Призыв двух прислужников + атака");
   if(intent.type==="boss_poison")details.push("Яд +1 (до лимита)");
@@ -3023,7 +3052,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     const action=phaseSurge?"heavy":pattern[(turn-1)%pattern.length];
     const labels={heavy:"💥 Удар",double:"⚔ Двойной",bleed:"🩸 Кровь",hex:"🌑 Проклятие",guard:"🛡 Щит",drain:"🩸 Вампиризм",summon:"☠ Призыв",mirror:"🪞 Зеркало",quake:"🌋 Сотрясение",poison:"☠ Яд"};
     intent={type:"boss_"+action,turn,phaseSurge,label:phaseSurge?"💥 Ярость":labels[action]||"♛ Атака"};
-    if(action==="guard"){intent.amount=Math.max(1,Math.round(enemy.maxHp*.1));intent.label+=" +"+intent.amount;}
+    if(action==="guard"){intent.amount=bossGuardAmount(bossForecast.enemy);intent.label+=" +"+intent.amount;}
    }else if(!frozen&&enemy.role==="saboteur"){
     const cardId=D.stableSabotage(prior,turn,gameRandom),card=CARD_DATABASE[cardId];
     intent={type:"sabotage",turn,cardId,label:"🃏 "+(card?.name||"Помеха")};
@@ -3035,6 +3064,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    else if(!frozen&&enemy.role==="tank"&&turn%3===0){intent={type:"defend",turn,label:"🛡 Защита"};}
    if(!frozen&&window.TowerboundTactics?.willSummonNext(enemy,enemyList))intent={type:"summon_minion",turn,label:"☠ Призыв"};
    else if(!frozen&&window.TowerboundTactics?.willShieldNext(enemy,enemyList))intent={type:"shield_ally",turn};
+   if(intent.type==="boss_guard"&&bossForecast)intent.amount=bossGuardAmount(bossForecast.enemy);
    intent.label=enemyActionBaseLabel(intent);
    if(intent.type==="heal"||intent.type==="shield_ally"){
     const oldTarget=intent.targetIndex,announced=frozen?(intent.announcedTargetIndex??oldTarget):undefined;
@@ -3667,7 +3697,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
     if(nextPhase===3){target.phaseSurgePending=true;logCombatEvent("На следующем ходу босс готовит сокрушительный удар. Защищайся или оглуши его.","#ff8c69");notify("ФАЗА 3 · ГОТОВИТСЯ МОЩНЫЙ УДАР");}
     if(nextPhase===4){const phaseConfig=(balance.bosses.phases||[]).find(item=>Number(item.phase)===4)||{},deadline=Math.max(1,Number(phaseConfig.player_turn_deadline??balance.bosses.player_turn_deadline??4)),turnOffset=battle.actor?.type==="enemy"?1:0;battle.bossDeadlineTurns=(Number(battle.playerTurnCount)||0)+deadline+turnOffset;}
    }
-   const armorRestore=Math.max(8,Math.round(target.maxHp*.12));trackStatusValue(target,"shield",Math.max(0,Number(target.shield)||0)+armorRestore,statusSourceName(target)+" · восстановление брони фазы");logCombatEvent("Броня босса восстановлена · +"+armorRestore,"#ff765e");
+   const armorRestore=Math.max(8,Math.round(target.maxHp*.12));trackStatusValue(target,"shield",Math.max(0,Number(target.shield)||0)+armorRestore,statusSourceName(target)+" · восстановление брони фазы");tagPhasePlate(target,battle,previous,phase,armorRestore);logCombatEvent("Броня босса восстановлена · +"+armorRestore,"#ff765e");
    const profile=bossProfile(target),notice="ФАЗА "+phase+" · "+bossPhaseTitle(target,phase);battle.phaseFlashUntil=Date.now()+1000;battle.phaseNotice=notice;
    const changes=["Барьер +"+armorRestore];if(!addsBefore&&battle.bossAddsSummoned)changes.push("2 прислужника");if(previous<3&&phase>=3)changes.push("ярость готовится");if(previous<4&&phase>=4)changes.push("срок до ярости");
    try{if(!window.__TB_BALANCE_TEST_MODE)window.TowerboundAnim?.bossPhase(notice,{accent:profile.accent,detail:changes.join(" · ")});}catch(_){}
@@ -3853,7 +3883,7 @@ function enemyTurn(enemy){
   if(planned?.type==="bleed"||enemy.role==="bleed"){const guildResist=Math.min(.9,Math.max(0,Number(c.guildBuffs?.bleed_resist)||0)*.05);if(gameRandom()>=guildResist){const statusDamageBalance=balance.combat.turn_based?.status_damage||{},bleedStackCap=Math.max(1,Math.floor(Number(statusDamageBalance.bleed_max_stacks)||3));const previousBleed=battle.playerBleed;battle.playerBleed=Math.min(bleedStackCap,Math.max(0,Number(battle.playerBleed)||0)+1);recordStatusChange(battle,"playerBleed",previousBleed,statusSourceName(enemy)+" · кровоточащая атака");notify("Кровотечение · "+battle.playerBleed+" стак.");}else notify("Гильдейская защита остановила кровотечение");}
   const plannedAction=planned?.type||"attack";
    if(planned?.phaseSurge)enemy.phaseSurgePending=false;
-   if(plannedAction==="boss_guard"){const guard=Math.max(1,Math.round(enemy.maxHp*.1));trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent("Босс укрепляет защиту","#8fcfff");decayEnemyDebuffs(enemy);return;}
+   if(plannedAction==="boss_guard"){const guard=bossGuardAmount(enemy);trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent("Босс укрепляет защиту","#8fcfff");decayEnemyDebuffs(enemy);return;}
    if(plannedAction==="boss_mirror"){trackStatusValue(enemy,"reflectTurns",1,statusSourceName(enemy)+" · зеркало");showFloatingText(enemy,"ЗЕРКАЛО","#c59cff");logCombatEvent("Зеркальный барьер: следующий удар вернёт 25% урона","#c59cff");}
    if(plannedAction==="boss_summon"){addSummonedBossMobs();if(!battle)return;}
    if(enemy.mechanic==="summon"&&enemy.type==="elite"&&!enemy.eliteSummoned){enemy.eliteSummoned=true;for(let n=0;n<2;n++){const index=battle.enemies.length,mob={index,type:"normal",role:n===0?"poison":"normal",weakness:enemy.weakness,resistance:enemy.resistance,statMultiplier:.55},summonStats=engine.getEnemyStats(c.id,battle.stage,mob),hp=Math.max(1,Math.round(summonStats.hp*(balance.elite_mechanics.summon.minion_health_fraction||.2)));c.run.stage.mobs.push(mob);battle.enemies.push({...mob,id:"elite-add-"+index,hp,maxHp:hp,alive:true,shield:0,turnsTaken:0,speed:1});}battle.count=battle.enemies.length;notify("Элитный противник призвал двух прислужников");}
