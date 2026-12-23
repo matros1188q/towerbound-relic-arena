@@ -113,8 +113,22 @@ let lastScreen=null;
 function screens(){const v=$('.tb-v2[data-screen]');if(!v){return}const sc=v.getAttribute('data-screen');if(lastScreen!==null&&sc!==lastScreen&&!reduce){const battle=sc==='battle';v.animate(battle?[{opacity:0,scale:'1.06',filter:'brightness(2)'},{opacity:1,scale:'1',filter:'none'}]:[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:battle?520:300,easing:'cubic-bezier(.2,.8,.3,1)'})}lastScreen=sc}
 /* ---- tap ripple on primary buttons ---- */
 document.addEventListener('pointerdown',e=>{if(reduce)return;const b=e.target.closest&&e.target.closest('.tb-home-start-button,[data-action="end-turn"],.tb-victory-continue,[data-level-up-continue],[data-victory-continue],.tb-lira-choice');if(!b)return;const r=document.createElement('i');r.className='tbx-ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),520)},{passive:true,capture:true});
+/* ---- Arena: dust, embers, light shafts, contact shadows, enemy-turn & low-HP vignettes ---- */
+let arenaSeed=null;
+function arena(){const wrap=$('.new-battle-wrap');let L=$('#tbxArena');
+ if(!wrap){if(L)L.remove();arenaSeed=null;return}
+ if(!L||L.parentElement!==wrap){if(L)L.remove();L=document.createElement('div');L.id='tbxArena';L.setAttribute('aria-hidden','true');
+  if(!arenaSeed){arenaSeed=[];const n=root.classList.contains('tbx-lite')?8:20;for(let i=0;i<n;i++)arenaSeed.push({x:Math.random()*100,y:12+Math.random()*52,d:7+Math.random()*9,o:Math.random()*16,dx:(Math.random()-.5)*50,e:Math.random()<.3,sz:1.5+Math.random()*2.5})}
+  const t=performance.now()/1000;let h='<i class="tbx-shaft a"></i><i class="tbx-shaft b"></i><i class="tbx-vig-enemy"></i><i class="tbx-vig-low"></i>';
+  for(const m of arenaSeed){const ph=((t+m.o)%m.d).toFixed(2);h+='<i class="tbx-mote'+(m.e?' ember':'')+'" style="left:'+m.x.toFixed(1)+'%;top:'+m.y.toFixed(1)+'%;--d:'+m.d.toFixed(1)+'s;--dx:'+m.dx.toFixed(0)+'px;width:'+m.sz.toFixed(1)+'px;height:'+m.sz.toFixed(1)+'px;animation-delay:-'+ph+'s"></i>'}
+  L.innerHTML=h;wrap.appendChild(L)}
+ const et=$('[data-action="end-turn"]');const enemyTurn=!!et&&/ПРОТИВНИК|ВРАГ/i.test(et.textContent);L.classList.toggle('tbx-eturn',enemyTurn);
+ const hp=$('.new-hp-bar>div');const pct=hp?parseFloat(hp.style.width):100;L.classList.toggle('tbx-low',pct>0&&pct<=25);
+ const shadow=el=>{if(!el)return;let i=el.querySelector(':scope>.tbx-shadow');if(!i){i=document.createElement('i');i.className='tbx-shadow';i.setAttribute('aria-hidden','true');el.appendChild(i)}
+  const img=el.querySelector('img.new-enemy-img,img.new-hero-stage-img')||el.querySelector('img');if(!img)return;const a=img.getBoundingClientRect(),b=el.getBoundingClientRect();if(!a.height)return;i.style.top=(a.bottom-b.top-9)+'px';i.style.bottom='auto';i.style.width=Math.max(60,a.width*.62)+'px';i.style.marginLeft=(-Math.max(60,a.width*.62)/2+(a.left+a.width/2-b.left-b.width/2))+'px'};
+ shadow($('.new-hero-stage'));$$('.new-enemy-item').forEach(shadow)}
 /* ---- scheduler ---- */
 let pending=false;
-function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();screens();liraLife();reveal();typing()}catch(e){}}
+function run(){pending=false;try{currencies();chest();victory();toast();deaths();hand();impact();boss();ambient();levelup();slots();bars();screens();arena();liraLife();reveal();typing()}catch(e){}}
 new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(run)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
