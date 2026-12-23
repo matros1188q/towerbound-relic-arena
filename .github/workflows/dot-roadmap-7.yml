@@ -1,0 +1,18 @@
+name: Roadmap 7 - touch card targeting
+on:
+  push:
+    branches: [dot/roadmap-7]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/roadmap3-watchdog.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/roadmap7-target-drag.test.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
+      - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
