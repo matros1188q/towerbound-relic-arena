@@ -1,0 +1,48 @@
+'use strict';
+// Synthetic account hero; real #41 gate completion, real mobile gallery activation and final cosmetic receipt.
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const root=process.env.TB_ROOT||process.cwd(),{chromium}=require(require.resolve('playwright',{paths:[root,__dirname]}));
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{
+ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(u==='/'?'/index.html':u));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();if(path.basename(f)==='rpg-rework-ui.js'){const src=b.toString(),marker=' boot();';assert.ok(src.includes(marker));b=src.replace(marker,'window.__rematchFixture={kill:()=>{battle.enemies.forEach(e=>e.hp=0);finishCurrentEnemy()}};boot();');}res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b)});});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const url='http://127.0.0.1:'+server.address().port;
+  for(const viewport of [{width:440,height:956},{width:440,height:770}]){
+   const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
+   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.__rematchFixture&&window.TowerboundReworkUI);
+   await page.evaluate(()=>{
+    const qa=window.TowerboundBalanceQA,E=qa.engine(),floor=10;
+    qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',25);
+    const c=E.state.characters[0];c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.active=true;E.beginStage(c.id,floor);
+    const n=c.run.stage.mobs.length;for(let i=0;i<n;i++)E.finishEnemy(c.id,{targetIndex:i});
+    if(c.run.pendingRelicChoices?.length)E.claimRelic(c.id,c.run.pendingRelicChoices[0]);c.run.playerHp=Math.floor(E.maxHp(c)*.67);c.silver=901;E.state.account.diamonds=42;
+    window.TowerboundReworkUI.openProfileTab('skills');
+   });
+   const entry=page.locator('[data-action=training-open]');await entry.scrollIntoViewIfNeeded();await entry.waitFor();
+   const base=await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];if(c.progression)delete c.progression.lastSeen;window.__originalRematchEngine=E;localStorage.setItem('tb-rpg-v2',JSON.stringify(E.state));return JSON.parse(JSON.stringify(E.state));});
+   const open=async()=>{
+    await entry.tap();const sheet=page.locator('#tbTrainingSetup'),summary=sheet.locator('.tb-rematch-gallery summary');await summary.waitFor();await summary.tap();
+    assert.equal(await sheet.locator('button[type=submit]').count(),1,'old training remains separate');
+    const select=sheet.locator('select[name=rematch]');await select.scrollIntoViewIfNeeded();
+    assert.match(await select.locator('option[value="10"]').innerText(),/Королева Бездны.*Доступен|Королева Бездны.*Реванш пройден/);
+    assert.equal(await select.locator('option[value="20"]').isDisabled(),true);
+    await select.selectOption('10');const button=sheet.locator('[data-boss-rematch-start]');await button.scrollIntoViewIfNeeded();const box=await button.boundingBox();
+    assert.ok(box.width>=44&&box.height>=44&&box.y>=0&&box.y+box.height<=viewport.height+1,'accessible actual rematch touch');
+    await button.tap();await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());assert.match(await page.locator('.new-round-label').innerText(),/РЕВАНШ/);
+    assert.match(await page.locator('.new-enemy-name').first().innerText(),/Королева Бездны/);
+   };
+   const real=()=>page.evaluate(()=>({state:window.TowerboundRework.state,disk:JSON.parse(localStorage.getItem('tb-rpg-v2')),identity:window.TowerboundRework===window.__originalRematchEngine}));
+   await open();let current=await real();assert.equal(current.identity,true);assert.deepEqual(current.state,base);assert.deepEqual(current.disk,base);
+   await page.locator('[data-action=training-exit]').tap();await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());assert.deepEqual((await real()).state,base);
+   await entry.waitFor();await open();await page.evaluate(()=>{window.__TB_BALANCE_TEST_MODE=false;window.__rematchFixture.kill();window.__TB_BALANCE_TEST_MODE=true;});
+   await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());
+   current=await real();const expected=JSON.parse(JSON.stringify(base));expected.characters[0].bossRematchVictories={version:1,classId:'assassin',receipts:[{floor:10,bossId:'abyss-queen'}]};
+   assert.deepEqual(current.state,expected);assert.deepEqual(current.disk,expected);assert.equal(current.identity,true);
+   await entry.waitFor();await open();await page.evaluate(()=>{window.__TB_BALANCE_TEST_MODE=false;window.__rematchFixture.kill();window.__TB_BALANCE_TEST_MODE=true;});
+   await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());current=await real();assert.deepEqual(current.state,expected);assert.deepEqual(current.disk,expected);
+   assert.deepEqual(errors,[],'no browser errors');console.log(viewport,'real mobile rematch, true archetype, abort, single persisted cosmetic trophy PASS');await page.close();
+  }
+ }finally{await browser?.close();server.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

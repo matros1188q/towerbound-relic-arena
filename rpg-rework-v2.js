@@ -935,6 +935,24 @@
    const branches=(classTable[c.classId]?.branches||[]).map(entry=>typeof entry==="string"?entry:entry.id).map(branch=>({branch,normal:receipts.filter(r=>r.branch===branch&&r.mode==="normal").length,heroic:receipts.filter(r=>r.branch===branch&&r.mode==="heroic").length}));
    return {classId:c.classId,receipts,rank,normal,heroic,capacity,milestones,branches};
   }
+  // Only actual #41 gate receipts or historical awarded checkpoint receipts
+  // prove eligibility. A skip/unlocked floor or aggregate kill count is not evidence.
+  function getBossRematchCatalog(characterId){
+   const character=getChar(characterId),receipts=masteryReceipts(character),eligible=new Set(receipts.map(r=>r.stage)),every=Math.max(1,Math.floor(Number(balance.map.boss_every)||10)),total=Math.max(0,Number(balance.map.total_stages)||0),roster=balance.bosses?.archetypes||[];
+   if(Array.isArray(character.progress?.checkpointRewards))for(const r of character.progress.checkpointRewards){
+    if(r&&masteryGate(r.stage)&&Number.isFinite(r.claimedAt)&&r.claimedAt>0&&Number.isFinite(r.silver)&&r.silver>0)eligible.add(r.stage);
+   }
+   const journal=character.bossRematchVictories,won=new Map();
+   if(journal?.version===1&&journal.classId===character.classId&&Array.isArray(journal.receipts))for(const r of journal.receipts){if(r&&masteryGate(r.floor)&&typeof r.bossId==="string"&&!won.has(r.floor))won.set(r.floor,r.bossId);}
+   const rows=[];
+   for(let floor=every;floor<=total;floor+=every){
+    const boss=roster[(Math.floor(floor/every)-1)%Math.max(1,roster.length)];
+    const bossId=typeof boss?.id==="string"?boss.id:"warden",bossName=typeof boss?.name==="string"?boss.name:"Босс";
+    const admitted=eligible.has(floor)&&!!boss?.id;
+    rows.push({floor,bossId,bossName,eligible:admitted,victory:admitted&&won.get(floor)===bossId});
+   }
+   return rows;
+  }
   function recordClassMastery(character,stageData){
    const context=stageData.masteryContext,stage=stageData.stage,mode=character.heroic?"heroic":"normal";
    if(!context||context.version!==1||context.stage!==stage||context.runId!==character.run.id||context.classId!==character.classId||context.branch!==character.branch||context.mode!==mode||!masteryBranch(character,context.branch)||!masteryGate(stage)||!stageData.boss||stageData.temporaryEncounterType||stageData.autoReplay||stageData.encounterResolution||stageData.expedition&&(!stageData.expeditionFinal||stageData.expeditionRoute==="swift")||!character.run.active||!(Number(character.run.playerHp)>0))return;
@@ -2809,7 +2827,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
