@@ -32,13 +32,30 @@ const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript'
    // Only the route's *previous* nodes were set up by QA. Tap the real offered battle below.
    window.__blockadeFixture.open(floor);return{floor,nodeId:node.id,successors:node.next.slice(),seed:map.seed};
   });
+  // Lira can legitimately intercept map interactions at stage 13. Close via actual
+  // user-facing button, leaving the companion story and its state intact. hide()
+  // retains a reusable aria-hidden DOM element, so wait for the ACTIVE modal to detach.
+  const activeLira=page.locator('.tb-lira-pop:not([aria-hidden="true"])');
+  async function dismissLira(){
+   for(let i=0;i<4;i++){
+    try{await activeLira.waitFor({state:'visible',timeout:i===0?2500:500})}catch(err){if(err.name==='TimeoutError')return;throw err;}
+    await activeLira.locator('.tb-lira-close').tap();await activeLira.waitFor({state:'detached',timeout:5000});
+   }
+   assert.equal(await activeLira.count(),0,'Lira dialog was closed normally');
+  }
+  async function tapAfterLira(target){
+   for(let i=0;i<3;i++){
+    await dismissLira();try{await target.tap({timeout:5000});return}catch(err){if(err.name!=='TimeoutError'||!(await activeLira.isVisible()))throw err;}
+   }
+   throw Error('Could not complete tap after closing actual Lira dialogues');
+  }
   const state=()=>page.evaluate(()=>{const E=window.TowerboundBalanceQA.engine(),c=E.state.characters[0],M=window.TowerboundExpeditionMap,m=c.run.expeditionMap;return{qa:window.TowerboundBalanceQA.inspect(),map:{seed:m.seed,node:m.currentNodeId,status:M.getNode(m,m.currentNodeId)?.status,available:M.availableNodes(m).map(n=>n.id)},resolution:c.run.stage?.encounterResolution??null,rewards:{xp:c.xp,silver:c.silver,kills:c.stats.kills,bossKills:c.stats.boss_kills||0,itemsFound:c.stats.items_found||0,bag:c.bag.map(x=>[x.id,x.quantity]),relics:c.relics,found:c.run.foundItemIds,weekly:c.weekly?.progress||{},daily:c.daily?.progress||{},bonus:c.run.bonusReward??null,highest:c.progress.highestEver,floor:c.progress.currentStage}}});
   const node=page.locator(`[data-expedition-node="${fixture.nodeId}"]`);await node.waitFor({state:'visible'});assert.equal(await node.isEnabled(),true);assert.match(await node.getAttribute('aria-label'),/Выживи 3 полных раунда/);const mapTag=node.locator('.tb-blockade-map-tag');await mapTag.waitFor({state:'visible'});assert.match(await mapTag.innerText(),/БЛОКАДА/);const box=await mapTag.boundingBox();assert.ok(box&&box.width>15&&box.height>8);
-  await node.tap();const badge=page.locator('.tb-blockade-objective');await badge.waitFor({state:'visible',timeout:15000});assert.match(await badge.innerText(),/0\/3 полных раунда/);
+  await tapAfterLira(node);const badge=page.locator('.tb-blockade-objective');await badge.waitFor({state:'visible',timeout:15000});assert.match(await badge.innerText(),/0\/3 полных раунда/);
   const before=await state();assert.equal(before.map.node,fixture.nodeId);assert.equal(before.map.status,'current');assert.ok(before.qa.battle.enemies.some(e=>e.alive&&e.hp>0));assert.equal(before.qa.character.stageSnapshot.combatState.alternativeWin.id,'blockade');
   const end=page.locator('#endturn');
   for(let n=1;n<=2;n++){
-   await end.tap();await page.waitForFunction(n=>{const b=window.TowerboundBalanceQA.inspect().battle;return b?.actorType==='player'&&b.round===n+1;},n,{timeout:20000});
+   await tapAfterLira(end);await page.waitForFunction(n=>{const b=window.TowerboundBalanceQA.inspect().battle;return b?.actorType==='player'&&b.round===n+1;},n,{timeout:20000});
    assert.match(await badge.innerText(),new RegExp(`${n}/3 полных раунда`));const s=await state();assert.equal(s.map.status,'current');assert.deepEqual(s.map.available,[]);assert.ok(s.qa.character.hp>0);assert.deepEqual(s.rewards,before.rewards);
   }
   // Round-trip before the threshold as well as after it. QA skips auto-saving externally;
@@ -46,11 +63,11 @@ const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript'
   await page.evaluate(()=>window.TowerboundSaveManager.save(window.TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.TowerboundBalanceQA?.inspect()?.battle?.round===3);
   await page.evaluate(floor=>window.__blockadeFixture.open(floor),fixture.floor);await badge.waitFor({state:'visible'});assert.match(await badge.innerText(),/2\/3 полных раунда/);assert.deepEqual((await state()).rewards,before.rewards);
-  await end.tap();const victory=page.locator('.tb-victory-overlay');await victory.waitFor({state:'visible',timeout:20000});assert.match(await victory.innerText(),/БЛОКАДА ПРОРВАНА/);assert.match(await victory.innerText(),/Добычи нет/);
+  await tapAfterLira(end);const victory=page.locator('.tb-victory-overlay');await victory.waitFor({state:'visible',timeout:20000});assert.match(await victory.innerText(),/БЛОКАДА ПРОРВАНА/);assert.match(await victory.innerText(),/Добычи нет/);
   const after=await state();assert.equal(after.qa.battle,null);assert.ok(after.qa.character.hp>0);assert.equal(after.map.status,'cleared');assert.equal(after.resolution.kind,'blockade');assert.equal(after.resolution.rounds,3);assert.equal(after.qa.character.stageSnapshot,null);assert.deepEqual(after.rewards,before.rewards);assert.deepEqual(after.map.available.sort(),fixture.successors.sort());
-  await victory.locator('[data-victory-continue]').tap();const successor=page.locator(`[data-expedition-node="${fixture.successors[0]}"]`);await successor.waitFor({state:'visible'});assert.equal(await successor.isEnabled(),true);assert.equal(await node.isEnabled(),false);
+  await tapAfterLira(victory.locator('[data-victory-continue]'));const successor=page.locator(`[data-expedition-node="${fixture.successors[0]}"]`);await successor.waitFor({state:'visible'});await dismissLira();assert.equal(await successor.isEnabled(),true);assert.equal(await node.isEnabled(),false);
   await page.evaluate(()=>window.TowerboundSaveManager.save(window.TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA?.inspect()?.character?.stageSnapshot===null);
-  await page.evaluate(floor=>window.__blockadeFixture.open(floor),fixture.floor);await successor.waitFor({state:'visible'});assert.equal(await successor.isEnabled(),true);
+  await page.evaluate(floor=>window.__blockadeFixture.open(floor),fixture.floor);await successor.waitFor({state:'visible'});await dismissLira();assert.equal(await successor.isEnabled(),true);
   const restored=await state();assert.equal(restored.qa.battle,null);assert.deepEqual(restored.resolution,after.resolution);assert.deepEqual(restored.rewards,before.rewards);assert.deepEqual(restored.map.available.sort(),fixture.successors.sort());assert.equal(await node.isEnabled(),false);assert.equal(errors.length,0,errors.join('; '));
   console.log('Real mobile blockade: visible route and HUD 0/3 → 2/3 → saved reload → victory; successor available, no fake rewards or reopened battle after second reload.');
  }finally{await browser?.close();server.close()}
