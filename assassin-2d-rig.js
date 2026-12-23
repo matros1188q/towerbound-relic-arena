@@ -91,8 +91,8 @@
  };
  Rig.prototype.restore=function(){this.dead=true;if(this.deathResetTimer)clearTimeout(this.deathResetTimer);cancelAnimationFrame(this.raf);if(this.mo)this.mo.disconnect();if(this.ro)this.ro.disconnect();this.img.removeEventListener("tb:combat-animation",this.onCombatAnimation);this.img.classList.remove("tb-assassin-rig-source");if(this.wrap)this.wrap.remove();};
  function mount(img){if(img.__tbAssassinRig)return;const stage=img.closest(".new-hero-stage");if(!stage)return;const rig=new Rig(img,stage);img.__tbAssassinRig=rig;}
- function scan(){if(root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;const imgs=doc.querySelectorAll("#tbRpg .new-hero-stage-img");imgs.forEach(img=>{const src=img.getAttribute("src")||"";const stage=img.closest(".new-hero-stage");const cls=stage?.dataset?.heroClass||img.dataset?.heroClass||"";if(cls==="assassin"||/image-Photoroom/i.test(src))mount(img);});}
- const observer=new MutationObserver(scan);observer.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src","data-hero-class"]});
+ function scan(){if(root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;const imgs=doc.querySelectorAll("#tbRpg .new-hero-stage-img");imgs.forEach(img=>{const src=img.getAttribute("src")||"";const stage=img.closest(".new-hero-stage");if(stage?.dataset?.heroGender==="female"){if(img.__tbAssassinRig){img.__tbAssassinRig.restore();img.__tbAssassinRig=null;}return;}const cls=stage?.dataset?.heroClass||img.dataset?.heroClass||"";if(cls==="assassin"||/image-Photoroom/i.test(src))mount(img);});}
+ const observer=new MutationObserver(scan);observer.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src","data-hero-class","data-hero-gender"]});
  if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",scan,{once:true});else scan();
  root.TowerBoundAssassinRig={scan,play(name){const img=doc.querySelector("#tbRpg .new-hero-stage-img");if(img?.__tbAssassinRig)img.__tbAssassinRig.play(name);}};
 })(window);

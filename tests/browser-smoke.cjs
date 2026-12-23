@@ -239,17 +239,72 @@ async function journey(type,name,viewport,url,lite=false){
   await page.locator('[data-action="new"]').first().click();
   assert.equal(await page.locator('[data-class]').count(),7,name+' displays seven playable classes');
   await page.locator('[data-class="assassin"]').click();
-  await page.locator('[data-action="create-details"]').click();
   await page.waitForSelector('.tb-create-paths-overview');
   assert.equal(await page.locator('.tb-create-path-grid > *').count(),3,name+' previews all three specialization paths without selecting one at creation');
-  await page.locator('[data-action="create-name"]').click();
   await page.locator('#name').fill('Cross QA');
+  await page.locator('[data-class="bishop"]').click();
+  assert.equal(await page.locator('#name').inputValue(),'Cross QA',name+' preserves the name while changing class');
+  assert.equal(await page.locator('.tb-forge-class.is-active').getAttribute('data-class'),'bishop');
+  await page.locator('[data-class="assassin"]').click();
+  if(await page.locator('[data-creation-gender="female"]').count()){
+   await page.locator('[data-creation-gender="female"]').click();
+   assert.match(await page.locator('.tb-forge-hero').getAttribute('src'),/female\/assassin\.webp$/);
+   await page.locator('[data-creation-gender="male"]').click();
+   assert.match(await page.locator('.tb-forge-hero').getAttribute('src'),/base\/assassin-base\.png$/);
+   assert.equal(await page.locator('#name').inputValue(),'Cross QA');
+  }
+  if(viewport.width<500){
+   for(const size of [{width:440,height:956},{width:440,height:770}]){
+    await page.setViewportSize(size);
+    const m=await page.locator('.tb-forge-dialog').evaluate(el=>{
+     const h=el.querySelector('.tb-forge-hero').getBoundingClientRect(),b=el.querySelector('.tb-forge-create').getBoundingClientRect();
+     return{scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,heroHeight:h.height,heroWidth:h.width,buttonHeight:b.height,overflowing:[...el.querySelectorAll("*")].filter(x=>x.getBoundingClientRect().right>el.getBoundingClientRect().right+2).slice(0,8).map(x=>[x.className,x.getBoundingClientRect().right])};
+    });
+    console.log('CREATION PREVIEW',size,JSON.stringify(m));
+    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-initial-'+size.height+'.png'});
+    assert.ok(m.scrollWidth<=m.clientWidth+2,name+' creation has no horizontal clipping at '+size.height);
+    assert.ok(m.heroWidth>=160&&m.heroHeight>=270,name+' creation retains a large hero at '+size.height);
+    assert.ok(m.buttonHeight>=44,name+' create button remains touchable');
+   }
+   await page.setViewportSize(viewport);
+  }
+
+  if(process.env.TB_CREATION_ONLY==="1"){
+   for(const size of [{width:440,height:956},{width:440,height:770}]){
+    await page.setViewportSize(size);
+    for(const id of ['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman']){
+     await page.locator('[data-class="'+id+'"]').click();
+     const female=page.locator('[data-creation-gender="female"]');
+     assert.equal(await female.count(),1,id+' female variant enabled');
+     await female.click();
+     await page.waitForFunction(()=>[...document.querySelectorAll('.tb-forge-dialog img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});
+     assert.match(await page.locator('.tb-forge-hero').getAttribute('src'),new RegExp('female/'+id+'\\.webp$'));
+     const m=await page.locator('.tb-forge-dialog').evaluate(el=>{
+      const r=s=>{const b=el.querySelector(s).getBoundingClientRect();return {x:b.x,y:b.y,bottom:b.bottom,right:b.right,width:b.width,height:b.height}};
+      return {scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,hero:r('.tb-forge-hero'),actions:r('.tb-forge-actions'),create:r('.tb-forge-create')};
+     });
+     console.log('CREATION LAYOUT',id,size,JSON.stringify(m));
+     if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+id+'-'+size.height+'.png'});
+     assert.ok(m.scrollWidth<=m.clientWidth+2&&m.hero.width>=160&&m.hero.height>=270,id+' fits the mobile layout');
+     assert.ok(m.create.height>=44&&m.actions.bottom<=size.height+12,id+' actions fit within the screen');
+    }
+   }
+   await page.locator('[data-class="assassin"]').click();
+   await page.locator('[data-creation-gender="female"]').click();
+   assert.equal(await page.locator('#name').inputValue(),'Cross QA');
+  }
   await page.locator('[data-action="confirm-create"]').click();
   await page.waitForFunction(()=>window.TowerboundRework?.state.characters.length===1);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tb-rpg-v2')).characters.length),1,name+' persists the new character');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('#tbRpg .tb-v2');
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
+  if(process.env.TB_CREATION_ONLY==="1"){
+   assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].gender),'female');
+   await page.waitForFunction(()=>document.querySelector('.tb-selected-hero-art img')?.src.includes('/female/assassin.webp'));
+   console.log('Female hero, all seven classes and both screen sizes passed; persisted after reload.');
+   return;
+  }
   await page.locator('[data-action="play"]').click();
   await page.waitForSelector('[data-action="start"]',{timeout:15000});
   await page.waitForSelector('.tb-lira-orb',{state:'visible',timeout:10000});
@@ -774,7 +829,7 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
  try{
   const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
   const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
-  for(const [name,type] of browserTargets)await councilJourney(type,name,url);
+  if(process.env.TB_CREATION_ONLY!=="1")for(const [name,type] of browserTargets)await councilJourney(type,name,url);
   if(process.env.TB_COUNCIL_ONLY==="1")return;
   for(const [name,type] of browserTargets){
    for(const viewport of viewports)await journeyWithRetry(type,name,viewport,url,String(name).startsWith('WebKit'));
