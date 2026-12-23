@@ -1,0 +1,25 @@
+name: Roadmap 26 - verified bounded persistent media cache
+on:
+  push:
+    branches: [dot/roadmap-26]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node scripts/build-media-manifest.cjs --check
+          node tests/roadmap26-media-cache.test.cjs
+          node tests/progression-interface.test.cjs
+          node tests/roadmap23-all-rigs.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap26-media-cache-browser.cjs
+      - run: node tests/roadmap25-fx-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
