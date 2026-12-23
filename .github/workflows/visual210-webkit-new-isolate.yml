@@ -1,0 +1,23 @@
+name: Diagnostic isolate new visual module compositor on Safari
+on:
+  push:
+    branches: [dot/visual210-webkit-new-isolate]
+jobs:
+  isolated:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        isolate: [arena, cards, both, all]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - name: Actual normal mobile two cards and complete turn with diagnostic module cutoff
+        env:
+          TB_EXPECT_VISUAL210: '1'
+          TB_AB_PHASE: combined
+          TB_AB_HEIGHT: '956'
+          TB_LEGACY_ISOLATE: ${{ matrix.isolate }}
+        run: TB_ROOT="$PWD" node tests/visual210-new-isolate.cjs
