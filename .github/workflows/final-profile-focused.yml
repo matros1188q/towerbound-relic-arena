@@ -1,0 +1,17 @@
+name: Focused exact mobile profile touch geometry
+on:
+  push:
+    branches: [dot/final-profile-focused]
+jobs:
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: TB_BROWSER=${{ matrix.browser }} node tests/final-profile-focused-browser.cjs
