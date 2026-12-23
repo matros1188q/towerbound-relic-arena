@@ -33,3 +33,12 @@ html body #tbTrainingSetup button{min-height:44px;border:1px solid #b78f52;borde
 html body #tbTrainingSetup button[data-training-close]{min-width:44px;font-size:23px}
 html body.tb-training-active #tbRpg .new-round-label{white-space:normal!important;text-align:center!important;line-height:1.05!important}
 html body.tb-training-active .tb-lira-pop,html body.tb-training-active .tb-lira-orb{display:none!important;pointer-events:none!important}
+
+/* Rematch selection remains in the existing scrollable training sheet. */
+html body #tbTrainingSetup .tb-rematch-gallery{margin-top:12px;border-top:1px solid #8e714566;padding-top:8px;min-width:0}
+html body #tbTrainingSetup .tb-rematch-gallery summary{box-sizing:border-box;min-height:44px;padding:12px 4px;color:#f6dfa9;font:800 13px/1.35 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+html body #tbTrainingSetup .tb-rematch-gallery p{margin:4px 0 10px}
+html body #tbTrainingSetup .tb-rematch-gallery select{min-width:0;max-width:100%;width:100%;min-height:44px}
+html body #tbTrainingSetup .tb-rematch-gallery button{min-height:44px;white-space:normal}
+html body #tbTrainingSetup [data-boss-rematch-form]{display:grid;gap:8px;min-width:0}
+html body #tbTrainingSetup [data-boss-rematch-form]>label{display:grid;gap:4px;min-width:0}
