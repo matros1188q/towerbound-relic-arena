@@ -16,13 +16,27 @@ function save({id='hero',name='Hero',level=20,highest=30,xp=4000,refine=0,bag=['
  const row={characters:[{id,name,level,xp,progress:{highestEver:highest,currentStage:highest+1},stats:{kills:10},silver,gear:[{id:'armor',refine}],bag:bag.map(id=>({id,quantity:1})),...{}},...extra],account:{diamonds}};
  return{schemaVersion:1,game:'towerbound-relic-arena',savedAt:'test',keys:{'tb-rpg-v2':JSON.stringify(row)}};
 }
-function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false}={}){
+// IndexedDB mock models async requests and transaction commit/readback. Data can
+// survive a fresh VM process; rejected writes never appear in committed records.
+function fakeIndexedDB(records,failWrites=false){
+ return{open(){const req={};queueMicrotask(()=>{
+  req.result={objectStoreNames:{contains:()=>true},close(){},transaction(_name,mode){
+   const tx={error:null},staged=new Map(records);let pending=0,ended=false,failed=false;
+   const complete=()=>queueMicrotask(()=>{if(ended||pending)return;ended=true;if(failed){tx.error=new Error('QuotaExceeded');tx.onabort?.();return;}if(mode==='readwrite'){records.clear();for(const [k,v] of staged)records.set(k,v);}tx.oncomplete?.();});
+   tx.abort=()=>{failed=true;complete();};
+   const request=(fn)=>{const r={};pending++;queueMicrotask(()=>{try{r.result=fn();r.onsuccess?.();}catch(err){failed=true;r.error=err;r.onerror?.();}finally{pending--;complete();}});return r;};
+   tx.objectStore=()=>({get:key=>request(()=>staged.get(key)),put:(value,key)=>request(()=>{if(failWrites)throw new Error('QuotaExceeded');staged.set(key,value);return key;})});
+   complete();return tx;
+  }};req.onsuccess?.();
+ });return req;}};
+}
+function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false,archiveRecords,archiveFail=false,legacyArchives=[],storageLimit=Infinity,restoreHook}={}){
  class Storage{
-  constructor(){this.map=new Map();this.fail=false}
+  constructor(){this.map=new Map();this.fail=false;this.limit=Infinity}
   get length(){return this.map.size}
   key(i){return [...this.map.keys()][i]??null}
   getItem(k){return this.map.get(String(k))??null}
-  setItem(k,v){if(this.fail&&String(k).startsWith('tb-cloud-conflict-v1:'))throw new Error('QuotaExceeded');this.map.set(String(k),String(v));}
+  setItem(k,v){if(this.fail&&String(k).startsWith('tb-cloud-conflict-v1:'))throw new Error('QuotaExceeded');const key=String(k),value=String(v),other=[...this.map].filter(([x])=>x!==key).reduce((sum,[x,y])=>sum+x.length+y.length,0);if(other+key.length+value.length>this.limit)throw new Error('QuotaExceeded');this.map.set(key,value);}
   removeItem(k){this.map.delete(String(k))}
  }
  const storage=new Storage(),nodes=new Map(),events=[];
@@ -32,12 +46,13 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  if(owner)storage.setItem('tb-cloud-user-id',owner);
  storage.setItem('tb-cloud-revision',String(knownRev));
  if(baseline)storage.setItem('tb-cloud-synced-base-v1',JSON.stringify({userId:owner,revision:knownRev,snapshot:baseline}));
+ for(const [key,value] of legacyArchives)storage.setItem(key,value);storage.limit=storageLimit;
  const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false};
  const client={
   from(){return{select(){return this},eq(){return this},maybeSingle(){return Promise.resolve({data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
   rpc(_name,body){server.requests.push(copy(body));const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
  };
- const sandbox={document:doc,localStorage:storage,Storage,navigator:{},console:{warn(){},error(){}},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type)}};
+ const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
  sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(testSource,sandbox);
  const api=sandbox.__testCloud;api.bind(client,'alice',knownRev,false);storage.fail=quota;
  return {api,storage,server,nodes,events,client,get current(){return JSON.parse(storage.getItem('tb-rpg-v2')||'null')},get journals(){return [...storage.map].filter(([k])=>k.startsWith('tb-cloud-conflict-v1:')).map(([,v])=>JSON.parse(v))}};
@@ -92,7 +107,7 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  assert.equal(e.server.requests[0].p_expected_revision,4);assert.deepEqual(e.server.row.save_data.keys,other.keys);
  // Live save-loop conflict blocks both downgrade and automatic reattempt.
  e=env({local:upgraded,remote:other,rev:5,knownRev:4});e.api.bind(e.client,'alice',4,true);
- e.api.rememberSynced(base,4);e.api.setDirty();
+ await e.api.rememberSynced(base,4);e.api.setDirty();
  assert.equal(await e.api.saveLoop(),false);
  assert.equal(e.api.state().conflict,true);assert.equal(e.api.state().revision,4);
  assert.equal(e.server.requests.length,1);assert.equal(e.current.characters[0].gear[0].refine,7);
@@ -122,5 +137,64 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  assert.ok([...e.storage.map].some(([key,value])=>key.startsWith('tb-cloud-local-restore-v1:bob')&&JSON.parse(value).userId==='bob'));
  e=env({local:upgraded,owner:'bob'});
  await assert.rejects(e.api.chooseSource(null),/другому аккаунту/);assert.equal(e.server.requests.length,0);
- console.log('Cloud conflict behavior: exact baseline, item/gear/wallet protection, stale revisions, both source choices, quota and account isolation passed.');
+ // Semantic equality: JSON formatting and property insertion order do not
+ // cause a conflict. Array ordering and every item/refinement field still matter.
+ const reordered=copy(base),obj=JSON.parse(base.keys['tb-rpg-v2']);
+ reordered.keys['tb-rpg-v2']=JSON.stringify({account:obj.account,characters:obj.characters},null,2);
+ e=env({local:base,remote:reordered});await e.api.chooseSource(e.server.row);
+ assert.equal(e.api.state().conflict,false);assert.equal(e.server.requests.length,0);
+ // UI hydration can normalize defaults synchronously after an authoritative
+ // restore, before the baseline is recorded. Keep the exact original remote
+ // and mark the resulting local delta as derived from that acknowledged rev.
+ const migrationRecords=new Map();
+ e=env({local:base,remote:other,rev:5,knownRev:4,baseline:base,archiveRecords:migrationRecords,restoreHook:store=>{
+  const normalized=JSON.parse(store.getItem('tb-rpg-v2'));normalized.characters[0].gender='male';store.setItem('tb-rpg-v2',JSON.stringify(normalized));
+ }});
+ await e.api.chooseSource(e.server.row);
+ assert.equal(e.current.characters[0].gender,'male');assert.equal(e.api.state().dirty,true);
+ assert.equal(JSON.parse(e.storage.getItem('tb-cloud-local-origin-v1')).revision,5);
+ assert.equal(JSON.parse(migrationRecords.get('baseline:alice')).snapshot.keys['tb-rpg-v2'],other.keys['tb-rpg-v2']);
+ // A full six-hero inventory, old journal, and full baseline fill localStorage.
+ // IDB must retain both copies even when no new localStorage journal can fit.
+ const heroes=Array.from({length:6},(_,i)=>({id:'hero'+i,name:'Hero '+i,level:100+i,xp:9000+i,progress:{highestEver:100+i},stats:{kills:1700},gear:[{id:'armor'+i,refine:10}],silver:50000,bag:Array.from({length:280},(_,j)=>({id:i+'-item-'+j,quantity:1,description:'x'.repeat(220),refine:j%10}))}));
+ const large={schemaVersion:1,game:'towerbound-relic-arena',savedAt:'test',keys:{'tb-rpg-v2':JSON.stringify({characters:heroes,account:{diamonds:434}})}};
+ const largeOther=copy(large),game=JSON.parse(largeOther.keys['tb-rpg-v2']);game.characters[0].gear[0].refine=11;largeOther.keys['tb-rpg-v2']=JSON.stringify(game);
+ const legacyKey='tb-cloud-conflict-v1:alice:3:old',legacyValue=JSON.stringify({userId:'alice',local:large,remote:{revision:3,save_data:largeOther}});
+ const records=new Map();
+ e=env({local:large,remote:largeOther,baseline:base,knownRev:3,rev:4,archiveRecords:records,legacyArchives:[[legacyKey,legacyValue]],quota:true,storageLimit:large.keys['tb-rpg-v2'].length*3+1000});
+ await e.api.chooseSource(e.server.row);
+ assert.equal(e.api.state().conflict,true);
+ assert.equal(e.api.state().pendingConflict.journal.kind,'idb');
+ assert.equal(records.get('legacy:'+legacyKey),legacyValue,'old journal copied exactly before removal');
+ assert.equal(e.storage.getItem(legacyKey),null);
+ assert.equal(e.storage.getItem('tb-cloud-synced-base-v1'),null,'verified legacy baseline removed');
+ await e.api.resolveSaveConflict('remote');assert.equal(e.current.characters[0].gear[0].refine,11);
+ assert.equal(e.api.state().savesReady,true);
+ const journalRecord=[...records].find(([k])=>k.startsWith('tb-cloud-conflict-v1:alice:4:'))?.[1];
+ assert.equal(JSON.parse(journalRecord).local.keys['tb-rpg-v2'],large.keys['tb-rpg-v2']);
+ assert.equal(JSON.parse(journalRecord).remote.save_data.keys['tb-rpg-v2'],largeOther.keys['tb-rpg-v2']);
+ const idbBase=JSON.parse(records.get('baseline:alice'));assert.equal(idbBase.revision,4);assert.deepEqual(idbBase.snapshot.keys,largeOther.keys);
+ // Fresh process hydrates exact IDB baseline, avoids false conflict on legitimate offline mutation.
+ const offline=copy(largeOther),offlineState=JSON.parse(offline.keys['tb-rpg-v2']);offlineState.characters[0].gear[0].refine=12;offline.keys['tb-rpg-v2']=JSON.stringify(offlineState);
+ e=env({local:offline,remote:largeOther,knownRev:4,rev:4,archiveRecords:records,quota:true});
+ await e.api.chooseSource(e.server.row);assert.equal(e.api.state().conflict,false);assert.equal(e.api.state().dirty,true);assert.equal(e.current.characters[0].gear[0].refine,12);
+ assert.equal(e.storage.getItem('tb-cloud-synced-base-v1'),null,'no full localStorage baseline duplicate');
+ // Full device local-choice path: exact selected local snapshot reaches the
+ // server at the captured revision, and the previous remote remains in IDB.
+ const localChoiceRecords=new Map();
+ e=env({local:large,remote:largeOther,baseline:base,knownRev:3,rev:4,archiveRecords:localChoiceRecords,legacyArchives:[[legacyKey,legacyValue]],quota:true,storageLimit:large.keys['tb-rpg-v2'].length*3+1000});
+ await e.api.chooseSource(e.server.row);await e.api.resolveSaveConflict('local');
+ assert.equal(e.server.requests[0].p_expected_revision,4);assert.deepEqual(e.server.row.save_data.keys,large.keys);
+ assert.equal(e.api.state().savesReady,true);assert.equal(e.current.characters[0].gear[0].refine,10);
+ const localChoiceJournal=[...localChoiceRecords].find(([k])=>k.startsWith('tb-cloud-conflict-v1:alice:4:'))?.[1];
+ assert.equal(JSON.parse(localChoiceJournal).remote.save_data.keys['tb-rpg-v2'],largeOther.keys['tb-rpg-v2']);
+ // Neither quota nor failed IDB commits can discard old copies or allow destructive replacement.
+ const failedRecords=new Map();
+ e=env({local:large,remote:largeOther,baseline:base,knownRev:3,rev:4,archiveRecords:failedRecords,archiveFail:true,legacyArchives:[[legacyKey,legacyValue]],quota:true});
+ await e.api.chooseSource(e.server.row);
+ assert.equal(e.storage.getItem(legacyKey),legacyValue,'unverified historical copy retained');
+ assert.notEqual(e.storage.getItem('tb-cloud-synced-base-v1'),null);
+ await assert.rejects(e.api.resolveSaveConflict('local'),/QuotaExceeded/);
+ assert.equal(e.server.requests.length,0);assert.equal(e.current.characters[0].gear[0].refine,10);
+ console.log('Cloud conflict behavior: semantic equality, exact baseline, item/gear/wallet protection, stale revisions, both source choices, full-account IndexedDB quota and account isolation passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
