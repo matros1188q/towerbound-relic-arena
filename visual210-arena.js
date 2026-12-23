@@ -35,7 +35,7 @@
  const actorArt=actor=>actor?.matches?.('img')?actor:actor?.querySelector?.('.new-enemy-img,.new-hero-stage-img');
  const activeActor=(art)=>art?.closest?.('.new-enemy-item,.new-hero-stage')||null;
  const strong=intent=>!!intent&&(intent.bossFatal||intent.phaseSurge||['boss_heavy','boss_double','boss_quake','heavy','strong_hit'].includes(String(intent.type)));
- let originalArena=null,originalAnim=null,scene=null,field=null,depth=null,shadows=new WeakMap(),introShown=false,lastThreat='',resizeRaf=0;
+ let originalArena=null,originalAnim=null,scene=null,field=null,depth=null,shadows=new WeakMap(),introShown=false,lastThreat='',resizeRaf=0,actorRaf=0,actorObserver=null,actorLoadListener=null,actorRetries=0;
  let canvas=null,ctx=null,layer=null,origin=null,raf=0,expiry=0,jobs=[],timers=new Set(),ephemera=new Set(),fatalActors=new WeakSet(),lastNumber=null;
  const stats={mounts:0,hits:0,criticals:0,heavy:0,disintegrations:0,tiles:0,intros:0,threats:0,peakJobs:0,frames:0};
  const clock=()=>w.performance?.now?.()||Date.now();
@@ -47,7 +47,7 @@
   for(const node of ephemera)node.remove?.();ephemera.clear();
   jobs.length=0;canvas?.remove();layer?.remove();canvas=ctx=layer=origin=null;lastNumber=null;fatalActors=new WeakSet();
  }
- function clearScene(){resetFx();backdropObserver?.disconnect();backdropObserver=null;paletteSource='';currentPalette=neutral;if(field){delete field.dataset.v210Arena;field.style.removeProperty('--v210-rim-color');field.style.removeProperty('--v210-fog-color');}if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=0;depth?.remove();depth=null;shadows=new WeakMap();field=null;scene=null;introShown=false;lastThreat='';}
+ function clearScene(){resetFx();stopActorWatch();backdropObserver?.disconnect();backdropObserver=null;paletteSource='';currentPalette=neutral;if(field){delete field.dataset.v210Arena;field.style.removeProperty('--v210-rim-color');field.style.removeProperty('--v210-fog-color');}if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=0;depth?.remove();depth=null;shadows=new WeakMap();field=null;scene=null;introShown=false;lastThreat='';}
  function bounds(){
   if(!field?.isConnected)return null;const b=field.getBoundingClientRect(),hud=field.querySelector('.new-hero-side')?.getBoundingClientRect();
   const top=Math.max(0,b.top),left=Math.max(0,b.left),right=Math.min(w.innerWidth,b.right),bottom=Math.min(w.innerHeight,b.bottom,hud&&hud.top>top?hud.top:b.bottom);
@@ -125,8 +125,11 @@
   depth?.remove();depth=d.createElement('div');depth.className='v210-arena-depth';depth.setAttribute('aria-hidden','true');
   for(const cls of ['v210-far-rays','v210-horizon-fog','v210-ground-plane','v210-actor-shadows','v210-rim-plane','v210-front-vignette','v210-danger-veil']){const n=d.createElement('div');n.className=cls;depth.appendChild(n)}
   next.dataset.v210Arena='true';next.prepend(depth);applyPalette(currentPalette);watchBackdrop(next);
-  updateDepth();
+  updateDepth();watchActorLayout(next);
  }
+ function stopActorWatch(){if(actorRaf)w.cancelAnimationFrame(actorRaf);actorRaf=0;actorRetries=0;actorObserver?.disconnect();actorObserver=null;if(field&&actorLoadListener)field.removeEventListener?.('load',actorLoadListener,true);actorLoadListener=null;}
+ function scheduleActorLayout(){if(actorRaf||!field?.isConnected)return;actorRaf=w.requestAnimationFrame(()=>{actorRaf=0;if(!field?.isConnected||!depth?.isConnected)return;updateDepth();const expected=field.querySelectorAll('.new-hero-stage,.new-enemy-item').length,actual=depth.querySelectorAll('.v210-shadow').length;if(actual<expected&&actorRetries++<8)scheduleActorLayout();});}
+ function watchActorLayout(next){if(actorRaf)w.cancelAnimationFrame(actorRaf);actorRaf=0;actorRetries=0;actorObserver?.disconnect();actorObserver=null;actorLoadListener=()=>{actorRetries=0;scheduleActorLayout()};next.addEventListener?.('load',actorLoadListener,true);if(w.ResizeObserver){actorObserver=new w.ResizeObserver(()=>{actorRetries=0;scheduleActorLayout()});actorObserver.observe(next);for(const img of next.querySelectorAll('.new-hero-stage-img,.new-enemy-img'))actorObserver.observe(img);}scheduleActorLayout();}
  function updateDepth(){
   if(!field?.isConnected||!depth?.isConnected)return;
   const b=field.getBoundingClientRect(),h=field.querySelector('.new-hero-side')?.getBoundingClientRect();const height=Math.max(0,h&&h.top>b.top?Math.min(b.height,h.top-b.top):b.height);depth.style.height=height+'px';
@@ -153,7 +156,7 @@
  function mount(next,battle){
   try{originalArena.mount?.(next,battle)}catch(error){console.warn('[visual210] original arena mount skipped',error)}
   if(!next||!battle){clearScene();return;}if(scene!==battle){clearScene();scene=battle;}
-  field=next;stats.mounts++;if(!depth?.isConnected||depth.parentElement!==next)attachDepth(next);else updateDepth();announceThreat();
+  if(field!==next)stopActorWatch();field=next;stats.mounts++;if(!depth?.isConnected||depth.parentElement!==next)attachDepth(next);else updateDepth();announceThreat();
   if(!introShown&&Number(battle.round||1)<=1){const boss=next.querySelector('.tb-boss-enemy .new-enemy-img'),name=boss?.alt||boss?.closest('.tb-boss-enemy')?.querySelector('.new-enemy-name')?.title;if(name)intro(name);}
  }
  function shadowMotion(event){
@@ -168,7 +171,7 @@
   // Non-bubbling animation events still traverse the capture phase.
   d.addEventListener('tb:combat-animation',shadowMotion,true);return true;
  }
- function onResize(){resetFx();if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=w.requestAnimationFrame(()=>{resizeRaf=0;if(field?.isConnected)updateDepth()});}
+ function onResize(){resetFx();if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=w.requestAnimationFrame(()=>{resizeRaf=0;if(field?.isConnected){updateDepth();scheduleActorLayout()}});}
  motion?.addEventListener?.('change',()=>{resetFx();if(field?.isConnected)updateDepth()});w.addEventListener('resize',onResize);d.addEventListener('visibilitychange',()=>{if(!visible())resetFx()});w.addEventListener('pagehide',clearScene);
  if(!attach())d.addEventListener('DOMContentLoaded',attach,{once:true});
  w.TowerboundVisual210Arena=Object.freeze({attach,stats:()=>({...stats,activeJobs:jobs.length,timers:timers.size,layer:!!layer?.isConnected,depth:!!depth?.isConnected,shadows:depth?.querySelectorAll('.v210-shadow').length||0,activeRaf:!!raf,activeExpiry:!!expiry}),palette:()=>currentPalette.slice(),strong:intent=>!!strong(intent)});

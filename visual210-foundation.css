@@ -132,21 +132,32 @@ html.v210-foundation [data-v210-engraved="secondary"]{
  --v210-btn-bg:linear-gradient(180deg,#453126,#211519 48%,#100b10 100%);
  --v210-btn-rim:#9a774f;
 }
-html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] button[data-v210-engraved],
-html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay button[data-v210-engraved],
-html.v210-foundation body #socPanel[data-tab] .soc-window button[data-v210-engraved],
-html.v210-foundation body #tbProgressionOverlay .tbp-modal button[data-v210-engraved]{
- background:var(--v210-engraving) center/100% 100% no-repeat,var(--v210-btn-bg)!important;
+/* Match the real final-profile action rule (which includes profile-content,
+   its button-group class and :not(:disabled)). The explicit image longhand
+   wins that legacy shorthand; only positively annotated buttons are eligible. */
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #socPanel#socPanel[data-tab] .soc-window button[data-v210-engraved]:not(:disabled),
+html.v210-foundation body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal button[data-v210-engraved]:not(:disabled){
+ background-image:var(--v210-engraving),var(--v210-btn-bg)!important;
+ background-position:center,center!important;
+ background-size:100% 100%,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
  border-color:var(--v210-btn-rim)!important;
  box-shadow:inset 0 1px 0 #f2c58968,inset 0 -2px 3px #0007,0 3px 6px #0007!important;
  color:#ffebcc!important;
  text-shadow:0 1px 2px #000!important;
 }
 html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] button[data-v210-engraved]:disabled,
+html.v210-foundation body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content button[data-v210-engraved]:disabled,
 html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay button[data-v210-engraved]:disabled,
-html.v210-foundation body #socPanel[data-tab] .soc-window button[data-v210-engraved]:disabled,
-html.v210-foundation body #tbProgressionOverlay .tbp-modal button[data-v210-engraved]:disabled{
- background:var(--v210-engraving) center/100% 100% no-repeat,linear-gradient(#332b2b,#1b171a)!important;
+html.v210-foundation body #socPanel#socPanel[data-tab] .soc-window button[data-v210-engraved]:disabled,
+html.v210-foundation body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal button[data-v210-engraved]:disabled{
+ background-image:var(--v210-engraving),linear-gradient(#332b2b,#1b171a)!important;
+ background-position:center,center!important;
+ background-size:100% 100%,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
  color:#c7b9ac!important;border-color:#786259!important;
  opacity:.68!important;box-shadow:inset 0 1px 0 #cbbba126!important;
 }

@@ -36,3 +36,11 @@ test('reduced motion keeps static damage, no animated job; danger actual intent 
  const h=setup(),A=h.window.TowerboundArena,S=h.api;h.motion.matches=true;h.battle.enemies[0].intent={type:'boss_heavy'};A.mount(h.field,h.battle);assert.equal(S.stats().threats,1);assert.equal(h.body.querySelector('.v210-arena-depth').dataset.v210Danger,'true');
  h.battle.animCrit=false;A.burst(h.foe,100,'physical',true,false);assert.equal(S.stats().criticals,0);assert.equal(S.stats().activeJobs,0);assert.equal(S.stats().activeRaf,false);assert.equal(h.body.querySelector('.v210-damage-value').classList.contains('v210-damage-static'),true);assert.equal(S.stats().disintegrations,0);A.clearFx();assert.equal(h.calls.clear,1);assert.equal(S.stats().timers,0);
 });
+
+test('first mount before layout: shadows attach on next genuine layout and deferred work is cancelled',()=>{
+ const h=setup(),A=h.window.TowerboundArena,arts=h.field.querySelectorAll('.new-hero-stage-img,.new-enemy-img'),rects=arts.map(x=>x.rect);
+ arts.forEach(x=>{x.rect={left:0,top:0,right:0,bottom:0,width:0,height:0}});
+ A.mount(h.field,h.battle);assert.equal(h.api.stats().shadows,0);assert.ok(h.rafs.size>0);
+ arts.forEach((x,i)=>{x.rect=rects[i]});h.tick();assert.equal(h.api.stats().shadows,2);
+ A.mount(null,null);assert.equal(h.rafs.size,0);assert.equal(h.timers.size,0);
+});

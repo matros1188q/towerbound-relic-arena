@@ -43,8 +43,8 @@ for(const f of fs.readdirSync(path.join(root,'assets/ui/visual210'),{withFileTyp
  }
 }
 assert.ok(assets>=20,'expected original art across domains '+assets);
-for(const file of ['visual210-creation.test.cjs','visual210-card-hooks.test.cjs','visual210-foundation-runtime.test.cjs','visual210-creation-browser.cjs','visual210-map-browser.cjs','visual210-foundation-browser.cjs','visual210-arena-browser.cjs','visual210-cards-browser.cjs']){
+for(const file of ['visual210-creation.test.cjs','visual210-card-hooks.test.cjs','visual210-foundation-runtime.test.cjs','visual210-arena-runtime.test.cjs','visual210-creation-browser.cjs','visual210-map-browser.cjs','visual210-foundation-browser.cjs','visual210-arena-browser.cjs','visual210-cards-browser.cjs']){
  const p='tests/'+file;assert.ok(exists(p),'required test missing '+p);execFileSync(process.execPath,['--check',path.join(root,p)],{stdio:'inherit'});
 }
-for(const test of ['visual210-creation.test.cjs','visual210-foundation-runtime.test.cjs','visual210-card-hooks.test.cjs'])execFileSync(process.execPath,[path.join(root,'tests',test)],{cwd:root,stdio:'inherit',env:{...process.env,TB210_ROOT:root,TB_210_ROOT:root,TB_TEST_ROOT:root}});
+for(const test of ['visual210-creation.test.cjs','visual210-foundation-runtime.test.cjs','visual210-card-hooks.test.cjs','visual210-arena-runtime.test.cjs'])execFileSync(process.execPath,[path.join(root,'tests',test)],{cwd:root,stdio:'inherit',env:{...process.env,TB210_ROOT:root,TB_210_ROOT:root,TB_TEST_ROOT:root}});
 console.log('Visual210 integration PASS',JSON.stringify({domains,assets,referencedCSS:assetPaths.size,cache:worker.match(/const CACHE\s*=\s*'([^']+)'/)?.[1]}));

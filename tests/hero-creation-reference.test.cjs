@@ -38,7 +38,7 @@ for(const id of enabled){
 const markupScript=ui.slice(ui.indexOf('function createDialog(){'),ui.indexOf('\nfunction dailyChallengeDate()'));
 const artCode=ui.slice(ui.indexOf('const FEMALE_HERO_ART_CLASSES='),ui.indexOf('const mobPortraits='));
 for(const [id,data] of Object.entries(balance.classes.classes)){
-  const context={balance,dialogOpen:true,selectedClass:id,creationGender:'male',creationName:'Name & <test>',CHARACTER_ART_ROOT:'./assets/characters/',baseArt:id=>'./assets/characters/base/'+id+'-base.png',portrait:id=>'portrait/'+id,branchBadgePath:(_,id)=>'badge/'+id,specializationArtPath:()=>'',specializationDescription:()=>'',esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+  const context={window:{},balance,dialogOpen:true,selectedClass:id,creationGender:'male',creationName:'Name & <test>',CHARACTER_ART_ROOT:'./assets/characters/',baseArt:id=>'./assets/characters/base/'+id+'-base.png',portrait:id=>'portrait/'+id,branchBadgePath:(_,id)=>'badge/'+id,specializationArtPath:()=>'',specializationDescription:()=>'',esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
   vm.createContext(context);
   const html=vm.runInContext(artCode+markupScript+'createDialog()',context);
   assert.equal((html.match(/data-class="/g)||[]).length,7,'all classes available');
@@ -55,6 +55,11 @@ for(const [id,data] of Object.entries(balance.classes.classes)){
 assert.ok(ui.includes('[data-creation-gender]'),'delegated gender control is wired');
 assert.ok(ui.includes('data-hero-gender='));
 assert.ok(read('assassin-2d-rig.js').includes('heroGender==="female"'));
-assert.ok(read('class-2d-rigs.js').includes('heroGender==="female"'));
+// The class rig now resolves gender via a local variable (and validates the
+// actual female profile/class/branch); the former literal property comparison
+// belongs only to the legacy assassin shim.
+const rigs=read('class-2d-rigs.js'),resolveRig=rigs.slice(rigs.indexOf('function femaleKey(src)'),rigs.indexOf('function mount(img,spec)'));
+assert.ok(resolveRig.includes('stage.dataset.heroGender')&&resolveRig.includes('if(gender==="female")'),'actual class rig dispatch reads hero gender');
+assert.ok(resolveRig.includes('femaleKey(src)')&&resolveRig.includes('validateFemaleProfile(p)')&&resolveRig.includes('p.classId!==classId'),'female render uses the validated actual profile');
 for(const m of css.matchAll(/url\("\.\/(.*?)"\)/g))assert.ok(fs.existsSync(path.join(root,m[1]))||tracked.has(m[1]),m[1]+' exists');
 console.log('Creation reference: 7 classes, read-only branches, gender persistence/default and asset gating passed.');

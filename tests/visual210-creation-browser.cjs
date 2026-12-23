@@ -24,23 +24,36 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
    let release;let wait=new Promise(r=>{release=r});let released=false;
    await page.route('**/configs/balance/bundle.json*',async r=>{await wait;return r.continue()});
    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
-   const shot=async(label)=>{if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,viewport.width+'x'+viewport.height+'-'+label+'.png')})}};
+   const evidence=process.env.TB_EVIDENCE==='1'&&!!process.env.TB_CAPTURE&&viewport.width===440&&viewport.height===956&&reduced!=='reduce';
+   const evidenceTimes=[];
+   const shot=async(label,sel=null)=>{if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});const name=viewport.width+'x'+viewport.height+'-'+label+'.png';if(evidence&&sel){const observed=await page.locator(sel).first().evaluate(e=>({animation:getComputedStyle(e).animationName,opacity:getComputedStyle(e).opacity,transform:getComputedStyle(e).transform,animations:e.getAnimations().map(a=>({name:a.animationName,time:a.currentTime,playState:a.playState}))})).catch(()=>null);evidenceTimes.push({file:name,selector:sel,observed})}await page.screenshot({path:path.join(process.env.TB_CAPTURE,name)})}};
+   // Optional actual compositor clips complement the labelled screenshots. No
+   // animation clock manipulation, no DOM/CSS mods, no synthetic frames.
+   const beginClip=async(label,tail=450)=>{if(!evidence||kind!==chromium)return async()=>{};const helper=require(process.env.TB_CAPTURE_HELPER||path.join(__dirname,'visual210-native-capture.cjs'));return helper.startClip(page,process.env.TB_CAPTURE,'creation-'+label,{tail})};
    const tap=async sel=>{const loc=page.locator(sel).filter({visible:true}).first();await loc.waitFor({timeout:8000});await loc.scrollIntoViewIfNeeded();await loc.tap({timeout:8000})};
    try{
+    const endBoot=await beginClip('boot-logo-seal',200);
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.locator('.tbv210-boot .tbv210-seal').waitFor({timeout:8000});
     const boot=await page.locator('.tbv210-boot').evaluate(e=>({background:getComputedStyle(e).backgroundImage,logo:getComputedStyle(e.querySelector('.tbv210-boot-logo')).animationName,seal:getComputedStyle(e.querySelector('.tbv210-seal'),'::before').animationName,copy:e.textContent}));
     assert.match(boot.background,/choose_hero_bg/);assert.match(boot.copy,/ЗАГРУЗКА БАШНИ/);assert.equal(boot.logo,reduced==='reduce'?'none':'tbv210-logo');assert.equal(boot.seal,reduced==='reduce'?'none':'tbv210-seal');
-    await shot('boot');release();released=true;
+    if(evidence){await shot('boot-a','.tbv210-boot-logo');await page.waitForTimeout(490);await shot('boot-b','.tbv210-boot-logo')}
+    await shot('boot');await endBoot();release();released=true;
     const empty='.tb-character-select-shell button[data-action="new"]';await page.locator(empty).filter({visible:true}).first().waitFor({timeout:12000});await tap(empty);
     const seen=new Set();
     for(const gender of ['male','female']){
+     const endGender=gender==='female'?await beginClip('gender-reveal'):async()=>{};
      await tap('.tb-forge-dialog [data-creation-gender="'+gender+'"]');
      if(gender==='female'){
       await page.locator('.tb-forge-stage[data-tbv210-reveal="gender"]').waitFor();assert.equal(await page.locator('.tb-forge-hero').evaluate(e=>getComputedStyle(e).animationName),reduced==='reduce'?'none':'tbv210-gender-reveal');
+      if(evidence){await shot('gender-reveal-a','.tb-forge-hero');await page.waitForTimeout(450);await shot('gender-reveal-b','.tb-forge-hero')}
+      await endGender();
      }
      for(const id of classes){
+      const recordClass=evidence&&gender==='male'&&id==='bishop',endClass=recordClass?await beginClip('class-reveal'):async()=>{};
       await tap('.tb-forge-dialog [data-class="'+id+'"]');const stage=page.locator('.tb-forge-stage[data-tbv210-class="'+id+'"]');await stage.waitFor();
+      if(recordClass){await shot('class-reveal-a','.tb-forge-hero');await page.waitForTimeout(470);await shot('class-reveal-b','.tb-forge-hero');await endClass()}
+      if(evidence&&gender==='male'&&id==='elemental'){const endMotes=await beginClip('particles',750);await shot('particles-a','.tbv210-mote');await page.waitForTimeout(760);await shot('particles-b','.tbv210-mote');await endMotes()}
       const info=await stage.evaluate(async(e,id)=>{const fx=e.querySelector('.tbv210-stage-fx'),hero=e.querySelector('.tb-forge-hero'),img=new Image();img.src='./assets/ui/visual210/creation/stage-'+id+'.svg';await img.decode();await hero.decode();return{background:getComputedStyle(fx).backgroundImage,motes:fx.querySelectorAll('.tbv210-mote').length,animation:getComputedStyle(fx.querySelector('.tbv210-mote')).animationName,hero:hero.getAttribute('src'),imgWidth:img.naturalWidth,heroWidth:hero.naturalWidth,pointer:getComputedStyle(fx).pointerEvents}},id);
       assert.match(info.background,new RegExp('stage-'+id+'\\.svg'));assert.equal(info.motes,8);assert.ok(info.imgWidth&&info.heroWidth);assert.equal(info.pointer,'none');assert.equal(info.animation,reduced==='reduce'?'none':'tbv210-mote');assert.equal(info.hero.includes('/female/'),gender==='female');seen.add(info.background);
       const crest=page.locator('.tb-forge-class[data-class="'+id+'"] img[data-tbv210-crest="'+id+'"]');await crest.waitFor();assert.ok(await crest.evaluate(async e=>{await e.decode();return e.naturalWidth>0&&getComputedStyle(e).display!=='none'}));
@@ -57,9 +70,10 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     // Real roster button enters tower. Observe insertion/deletion passively; no
     // delayed routing, no overlays intercept hit tests.
     await page.evaluate(()=>{window.__gateProbe=[];new MutationObserver(()=>{const gate=document.querySelector('.tbv210-gate');if(gate)window.__gateProbe.push({pointer:getComputedStyle(gate).pointerEvents,doors:gate.querySelectorAll('.tbv210-gate-left,.tbv210-gate-right').length,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen})}).observe(document.body,{childList:true})});
+    const endGate=await beginClip('gate');
     await tap('.tb-enter-tower');await page.locator('#tbRpg .tb-v2[data-screen="map"]').waitFor();
-    if(reduced!=='reduce'){await page.waitForFunction(()=>window.__gateProbe.length>0);assert.ok((await page.evaluate(()=>window.__gateProbe)).every(g=>g.pointer==='none'&&g.doors===2&&g.screen==='map'));await shot('gate')}
-    await page.locator('.tbv210-gate').waitFor({state:'detached',timeout:2500});if(reduced==='reduce')assert.equal(await page.evaluate(()=>window.__gateProbe.length),0);
+    if(reduced!=='reduce'){await page.waitForFunction(()=>window.__gateProbe.length>0);assert.ok((await page.evaluate(()=>window.__gateProbe)).every(g=>g.pointer==='none'&&g.doors===2&&g.screen==='map'));if(evidence)await shot('gate-a','.tbv210-gate-left');await shot('gate')}
+    await page.locator('.tbv210-gate').waitFor({state:'detached',timeout:2500});if(evidence)await shot('gate-b','#tbRpg .tb-v2[data-screen="map"]');await endGate();if(reduced==='reduce')assert.equal(await page.evaluate(()=>window.__gateProbe.length),0);
     // Real reload preserves the hero and installs exactly one cinematic boot.
     wait=new Promise(r=>{release=r});released=false;await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('.tbv210-boot .tbv210-seal').waitFor({timeout:8000});
@@ -68,6 +82,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     assert.equal(await page.locator('.tbv210-boot').count(),0);assert.equal(await page.locator('.tbv210-gate').count(),0);
     await page.locator('.tb-selected-hero-art .tbv210-stage-fx').waitFor();assert.equal(await page.locator('.tb-selected-hero-art .tbv210-stage-fx').count(),1);
     assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters.length),1);
+    if(evidence)fs.writeFileSync(path.join(process.env.TB_CAPTURE,'440x956-creation-animation-observations.json'),JSON.stringify(evidenceTimes,null,2));
     assert.deepEqual(errors,[]);console.log(kind.name(),viewport,'PASS actual boot/reload, 14 class-sex previews, unique crest/backgrounds, real create and entry');
    }finally{if(!released)release();await page.close()}
   }}finally{await browser.close()}

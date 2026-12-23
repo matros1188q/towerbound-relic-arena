@@ -2,6 +2,7 @@
 // Native painted styles and real navigation. Disposable local hero only.
 // No bought/equipped items, grants, account writes or invented DOM decorations.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {startClip}=require('./visual210-native-capture.cjs');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),{chromium}=require(require.resolve('playwright',{paths:[root,__dirname]}));
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const scope='#tbRpg .tb-v2[data-screen="profile"]';
@@ -16,7 +17,8 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
    await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
-   const capture=async(name)=>{if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,tag+'-'+name+'.png'),animations:'disabled'});}};
+   const capture=async(name,animated=false)=>{if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:path.join(process.env.TB_CAPTURE,tag+'-'+name+'.png'),animations:animated?'allow':'disabled'});}};
+   const evidence=process.env.TB_EVIDENCE==='1'&&!!process.env.TB_CAPTURE&&viewport.height===956&&reducedMotion==='no-preference';
    const dismiss=async()=>{
     for(let i=0;i<8;i++){
      const p=await page.evaluate(()=>{for(const b of document.querySelectorAll('.tb-polish-backdrop.tb-levelup-burst button,[data-level-up-continue],.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close')){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(r.width&&r.height&&b.contains(document.elementFromPoint(x,y)))return{x,y}}return null;});
@@ -48,12 +50,13 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
     await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',10);const e=q.engine(),c=e.state.characters[0],cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')];c.cardDecks={active:'audit-starter',equipped:'',list:[{id:'audit-starter',name:'Проверочная колода',icon:0,cards}]};e.selectSavedDeck(c.id,'audit-starter');window.TowerboundSaveManager.save(e.state);window.TowerboundReworkUI.showMap()});
     await page.waitForFunction(()=>window.TowerboundVisual210Foundation.inspect().route==='home');let prev=await count();
     await dock('profile');await page.locator(scope+' .tb-hero-sheet').waitFor();await layers(prev,'profile:');await dockAndTabs('stats',true);
-    prev=await count();await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await decorated('.tb-equipment-heading','bronze');await title('.tb-equipment-heading h2','sword');
+    prev=await count();const finishMist=await startClip(page,process.env.TB_CAPTURE,'foundation-mist',{enabled:evidence,tail:500});await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await finishMist();await decorated('.tb-equipment-heading','bronze');await title('.tb-equipment-heading h2','sword');
     await layers(prev,'profile:');
     const empty=page.locator('.tb-equipment-empty[data-v210-empty]');await empty.waitFor({state:'visible'});assert.equal(await empty.locator('button,input,a,select').count(),0);assert.match(await empty.evaluate(e=>getComputedStyle(e).backgroundImage),/empty-seal\.svg/);
     const engrave=page.locator('[data-action="equip-best"][data-v210-engraved="primary"]');await engrave.waitFor({state:'visible'});const deco=await engrave.evaluate(e=>({bg:getComputedStyle(e).backgroundImage,before:getComputedStyle(e,'::before').backgroundImage,after:getComputedStyle(e,'::after').backgroundImage,shadow:getComputedStyle(e).boxShadow}));
     assert.ok([deco.bg,deco.before,deco.after].some(v=>v.includes('/visual210/foundation/')),'button etching actually painted '+JSON.stringify(deco));
     await dockAndTabs('gear',true);await capture('gear');
+    if(evidence){await capture('ambient-a',true);await page.waitForTimeout(3000);await capture('ambient-b',true);await empty.scrollIntoViewIfNeeded();await capture('empty-seal',true);}
     prev=await count();await tap(scope+' .tb-sheet-subnav [data-tab="bag"]');await decorated('.tb-inv-items','leather');await layers(prev,'profile:');await dockAndTabs('bag',true);await capture('bag');
     prev=await count();await tap(scope+' .tb-sheet-tabs button[data-tab="craft"]');await decorated('.tb-craft-main-card','bronze');await decorated('.tb-system-card','stone');await title('.tb-craft-main-card h3','anvil');await layers(prev,'profile:');await capture('craft');
     prev=await count();await dock('shop');await decorated('.tb-shop-item','obsidian');await decorated('.tb-shop-group-heading','bronze');await title('.tb-shop-group-heading h3','flask');await layers(prev,'shop');await dockAndTabs('shop');await capture('shop');
