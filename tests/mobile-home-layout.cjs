@@ -22,13 +22,15 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
     for(const viewport of [{width:440,height:956},{width:375,height:812}]){
       const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
       await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-      await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+      await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem("tb-new-player-guide-v1","1");});
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI,{timeout:15000});
       await page.evaluate(()=>{window.TowerboundBalanceQA.createCharacter('Mobile QA','assassin');window.TowerboundReworkUI.showMap();});
       await page.locator('.tb-home-scene').waitFor();
-      const guide=page.getByRole('button',{name:'НАЧАТЬ ПУТЬ'});if(await guide.count())await guide.click();
-      const close=page.locator('.tb-lira-close:visible').first();if(await close.count())await close.click();
+      await page.waitForTimeout(1000);
+      await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
+      await page.locator('.tb-lira-pop:not(.is-hidden)').waitFor({state:'hidden',timeout:3000});
+      assert.equal(await page.locator('.tb-polish-backdrop').count(),0,'Onboarding must not mask layout capture');
       const metrics=await page.evaluate(()=>{
         const rect=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,shown:getComputedStyle(el).display!=='none'}};
         return {nav:rect('#tbGlobalBottomNav'),quick:rect('.tb-home-quick-actions'),prestart:rect('.tb-home-prestart'),brand:rect('.tb-home-brand'),duplicate:rect('.tb-home-hero-medallion'),floor:rect('.tb-home-floor-card'),scene:rect('.tb-home-scene'),reset:rect('.tb-home-reset-button'),start:rect('.tb-home-start-button'),chat:rect('.tb-chat-orb'),lira:rect('.tb-lira-orb')};
