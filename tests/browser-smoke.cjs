@@ -696,6 +696,7 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
   const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
   const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
   for(const [name,type] of browserTargets)await councilJourney(type,name,url);
+  if(process.env.TB_COUNCIL_ONLY==="1")return;
   for(const [name,type] of browserTargets){
    for(const viewport of viewports)await journeyWithRetry(type,name,viewport,url,String(name).startsWith('WebKit'));
   }
