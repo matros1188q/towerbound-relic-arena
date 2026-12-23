@@ -2690,17 +2690,48 @@
    character.bag.push({id:id(),type:"healing_potion",quantity:balance.tutorial.reward.healing_potions});
    tutorial.rewardClaimed=true;return{silver:character.silver,reward:clone(balance.tutorial.reward)};
   }
+  function achievementClaimed(character,id){
+   return Array.isArray(character.achievements)&&character.achievements.some(item=>item===id||item?.id===id);
+  }
+  function achievementNumber(value){
+   if(typeof value!=="number"&&!(typeof value==="string"&&/^\d+(?:\.\d+)?$/.test(value.trim())))return 0;
+   const n=Number(value);return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.floor(n))?Math.floor(n):0;
+  }
+  function achievementMetric(character,metric){
+   // These three milestones are based on committed actions, never inferred
+   // from level, old battle snapshots, inventory contents or UI counters.
+   if(metric==="blockade_survival_once"){
+    const proof=character.unusualAchievements?.blockade,stage=proof?.stage,bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
+    return proof?.version===1&&proof.kind==="blockade"&&proof.rounds===3&&Number.isInteger(stage)&&stage>=6&&stage<=Number(balance.map.total_stages)&&stage%bossEvery!==0&&stage%3!==0&&typeof proof.nodeId==="string"&&proof.nodeId.length>0&&proof.nodeId.length<=128&&typeof proof.mapSeed==="string"&&proof.mapSeed.length>0&&proof.mapSeed.length<=128?1:0;
+   }
+   if(metric==="relic_echo_recycled"||metric==="dust_distinct_exchanges"){
+    const ledger=relicRecyclingLedger(character);if(!ledger)return 0;
+    if(metric==="relic_echo_recycled")return ledger.echoes.filter(row=>row.recycled).length;
+    const receipts=dustExchangeReceipts(character,ledger);return receipts?new Set(receipts.rows.map(row=>row.offerId)).size:0;
+   }
+   const derived={highest_stage:character.progress?.highestEver,lore_read:Array.isArray(character.loreRead)?character.loreRead.length:0,paragon_level:character.paragon?.level,account_level:accountLevel(),season_clear:character.stats?.season_clear};
+   const value=Object.hasOwn(derived,metric)?derived[metric]:Object.hasOwn(character.stats||{},metric)?character.stats[metric]:Object.hasOwn(character.progress||{},metric)?character.progress[metric]:0;
+   return achievementNumber(value);
+  }
+  function achievementState(characterId,achievementId){
+   const character=getChar(characterId),entry=balance.achievements.achievements.find(item=>item.id===achievementId);
+   if(!entry)throw new Error("Неизвестное достижение");
+   const target=achievementNumber(entry.target),progress=achievementMetric(character,entry.metric),claimed=achievementClaimed(character,achievementId),valid=Number.isInteger(entry.target)&&target>0&&(character.achievements===undefined||Array.isArray(character.achievements));
+   return {id:entry.id,progress,target,claimed,ready:valid&&!claimed&&progress>=target};
+  }
   function claimAchievement(characterId,achievementId){
    const character=getChar(characterId),entry=balance.achievements.achievements.find(item=>item.id===achievementId);
    if(!entry)throw new Error("Неизвестное достижение");
-   character.achievements=character.achievements||[];
-   if(character.achievements.includes(achievementId))throw new Error("Награда за достижение уже получена");
-   const derived={highest_stage:character.progress.highestEver||0,lore_read:(character.loreRead||[]).length,paragon_level:character.paragon?.level||0,account_level:accountLevel(),season_clear:character.stats.season_clear||0};
-   const progress=derived[entry.metric]??character.stats[entry.metric]??character.progress[entry.metric]??0;
-   if(progress<entry.target)throw new Error("Условие достижения ещё не выполнено");
-   character.achievements.push(achievementId);character.silver+=entry.reward.silver||0;
-   for(const cosmetic of entry.reward.cosmetic||[])if(!state.account.cosmetics.includes(cosmetic))state.account.cosmetics.push(cosmetic);
-   return clone(entry.reward);
+   const status=achievementState(characterId,achievementId);
+   if(status.claimed)throw new Error("Награда за достижение уже получена");
+   if(!status.ready)throw new Error("Условие достижения ещё не выполнено");
+   // Medal-only reward is the durable claimed achievement itself, not a fake
+   // inventory cosmetic or a gameplay stat bonus.
+   if(!Array.isArray(character.achievements))character.achievements=[];
+   character.achievements.push(achievementId);
+   const silver=achievementNumber(entry.reward?.silver);if(silver)character.silver+=silver;
+   for(const cosmetic of entry.reward?.cosmetic||[])if(!state.account.cosmetics.includes(cosmetic))state.account.cosmetics.push(cosmetic);
+   return clone(entry.reward||{silver:0,cosmetic:[]});
   }
   function readLore(characterId,loreId){
    const character=getChar(characterId),entry=balance.lore.entries.find(item=>item.id===loreId);
@@ -2960,7 +2991,7 @@
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
-   tutorialStep,claimTutorialReward,claimAchievement,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
+   tutorialStep,claimTutorialReward,claimAchievement,achievementState,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
@@ -2971,7 +3002,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=7");
+   const response=await fetch("./configs/balance/bundle.json?v=8");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");

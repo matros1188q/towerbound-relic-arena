@@ -6078,6 +6078,45 @@
           },
           "description": "Достигните 50-го уровня игрового аккаунта.",
           "metric_label": "Уровень аккаунта"
+        },
+        {
+          "id": "achievement_31",
+          "name": "Прорвать блокаду",
+          "metric": "blockade_survival_once",
+          "target": 1,
+          "reward": {
+            "silver": 0,
+            "cosmetic": [],
+            "medal": true
+          },
+          "description": "Переживите три полных раунда и прорвите блокаду, оставив хотя бы одного противника в живых.",
+          "metric_label": "Блокады прорваны"
+        },
+        {
+          "id": "achievement_32",
+          "name": "Пепел древности",
+          "metric": "relic_echo_recycled",
+          "target": 1,
+          "reward": {
+            "silver": 0,
+            "cosmetic": [],
+            "medal": true
+          },
+          "description": "Разберите одно полученное эхо реликвии. Настоящие реликвии остаются защищёнными.",
+          "metric_label": "Эха разобраны"
+        },
+        {
+          "id": "achievement_33",
+          "name": "Честный обмен",
+          "metric": "dust_distinct_exchanges",
+          "target": 2,
+          "reward": {
+            "silver": 0,
+            "cosmetic": [],
+            "medal": true
+          },
+          "description": "Совершите оба разных предложения обменника праха: зелье исцеления и противоядия.",
+          "metric_label": "Разных обменов"
         }
       ],
       "ui_language": "ru"
