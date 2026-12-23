@@ -1,0 +1,19 @@
+name: Visual210 narrow WebKit viewport and cards interaction QA
+on:
+  push:
+    branches: [dot/visual210-viewport-qa]
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [council, cards-webkit]
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: |
+          if [[ "${{ matrix.check }}" == council ]]; then TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs; else env -u TB_CAPTURE TB_EVIDENCE=0 TB_BROWSER=webkit node tests/visual210-cards-browser.cjs; fi
+        shell: bash
