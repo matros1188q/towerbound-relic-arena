@@ -23,6 +23,14 @@ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/c
    const live=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle);
    assert.ok(live.enemies.filter(e=>e.alive).every(e=>e.intent?.label&&Number.isFinite(e.intent.damage)));
    assert.ok(await page.locator('.new-enemy-intent').first().isVisible(),'Enemy intent is shown directly in the arena');
+   if(stage===3){
+    const guardian=live.enemies.find(enemy=>enemy.tactic==='guardian');
+    assert.ok(guardian,'stage 3 introduces allied guardian');
+    const badge=page.locator('.new-enemy-item[data-target="'+guardian.index+'"] .new-enemy-tactic');
+    assert.ok(await badge.isVisible(),'compact group reaction is visible on the actual portrait');
+    const box=await badge.boundingBox();assert.ok(box.height>0&&box.height<=30,'badge fits without expanding the fight');
+    assert.match(await badge.getAttribute('aria-label'),/Защитник/);
+   }
    if(stage===10){assert.ok(live.enemies.some(e=>e.type==='boss'));assert.ok(await page.locator('.tb-boss-break-meter').isVisible());const meter=await page.locator('.tb-boss-break-meter').boundingBox(),hud=await page.locator('.new-hero-side').boundingBox();assert.ok(meter.height>=12&&meter.y+meter.height<=hud.y+1,'Boss break meter is visible above command panel');assert.match(await page.locator('.tb-boss-phase').innerText(),/ФАЗА/);}
    if(live.objective)assert.ok(await page.locator('.tb-fight-objective').isVisible());
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-stage-'+stage+'.png'});
@@ -30,6 +38,7 @@ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/c
    await page.locator('#tbTactics').waitFor();
    await page.locator('#tbTactics [data-view="1"]').click();
    assert.match(await page.locator('#tbTactics section').innerText(),/противник/i);
+   if(stage===3)assert.match(await page.locator('#tbTactics section').innerText(),/Защитник/);
    await page.locator('#tbTactics [data-close]').click();
    assert.equal(errors.length,0,errors.join('; '));
    await page.close();
