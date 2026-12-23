@@ -1,0 +1,31 @@
+/* Compact live intentions without changing the existing arena zones. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-intent{
+ display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ max-height:27px!important;margin:0!important;padding:2px 2px!important;
+ font:700 clamp(8px,2.2vw,11px)/1.16 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;
+ color:#f8d5a5!important;background:#100d0bde!important;border:1px solid #886d43!important;border-radius:4px!important;
+ white-space:normal!important;text-align:center!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+ text-shadow:0 1px 2px #000!important;pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.tb-boss-phase{
+ display:block!important;font:700 10px/1.1 Georgia,serif!important;color:#ffd69c!important;text-shadow:0 1px 3px #000!important;
+ text-align:center!important;min-height:0!important;margin:0!important;white-space:normal!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-break-meter{
+ position:relative;display:grid;place-items:center;width:85%;max-width:170px;height:15px;overflow:hidden;border:1px solid #b78a47;border-radius:3px;
+ background:#16120f;color:#fff4d3;font:700 9px/1 Georgia,serif;text-shadow:0 1px 2px #000;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-break-meter i{
+ position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6e3b14,#dc9841);opacity:.85;pointer-events:none;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-break-meter span{position:relative;z-index:1;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy>.new-enemy-img{max-height:calc(100% - 112px)!important;}
+@media(max-height:700px){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-intent{font-size:8px!important;max-height:22px!important;}
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-fight-objective{
+ flex:0 0 auto;min-width:82px;max-width:145px;margin-left:auto;padding:3px 6px;display:grid;gap:2px;
+ border:1px solid #927549;border-radius:4px;background:#1a110b;color:#f1d4a9;
+ font:700 9px/1.1 Georgia,serif;text-align:left;white-space:normal;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-fight-objective small{font:400 8.5px/1.1 Georgia,serif;color:#d4be9e;}

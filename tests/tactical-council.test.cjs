@@ -10,7 +10,7 @@ async function run(id){
  const document={...element(),body,documentElement:element(),getElementById:key=>key==='tbRpg'?root:null,createElement(tag){let el=element();if(tag==='dialog'){panel=el;el.querySelector=()=>section}return el}};
  const ctx={console,document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams,crypto,structuredClone,innerWidth:390,innerHeight:844,TowerboundReworkReady:Promise.resolve(engine),TowerboundSaveManager:{load:()=>null},__TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true};
  ctx.window=ctx;vm.createContext(ctx);
- for(let file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
+ for(let file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
  vm.runInContext(ui.replace(' boot();',' window.testState=()=>battle;window.council=openTactics;window.showFight=battleScreen;boot();'),ctx);
  await new Promise(setImmediate);
  const qa=ctx.TowerboundBalanceQA;

@@ -5305,8 +5305,8 @@
           "phase": 3,
           "min_hp": 0.1,
           "max_hp": 0.4,
-          "telegraph": false,
-          "immediate_attack": true,
+          "telegraph": true,
+          "immediate_attack": false,
           "patterns": [
             "quake",
             "hex",

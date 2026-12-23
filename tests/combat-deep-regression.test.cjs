@@ -13,7 +13,7 @@ assert.match(ui,/turnOffset=battle\.actor\?\.type==="enemy"\?1:0/,'boss final-ph
 assert.match(ui,/function restoreSavedBattle\(character\)[\s\S]*?battle\.actor=\{type:state\.actorType,id:state\.actorType==="enemy"\?"enemy-phase":"player"/,"restored actor is assigned after persisted combat state is merged");
 assert.ok(ui.includes('spellPower=magicCard?Math.max(0,Number(battle.cardSpellPower)||0):0'),'spell power is applied to magical card attack scaling');
 assert.match(ui,/if\(nextPhase===2\)addSummonedBossMobs\(\)/,'phase two summons are connected');
-assert.match(ui,/phaseConfig\.immediate_attack/,'phase three immediate attack is connected');
+assert.match(ui,/if\(nextPhase===3\)\{target\.phaseSurgePending=true/,'phase three announces its next attack instead of hitting mid-card');
 assert.match(ui,/player_turn_deadline/,'phase four deadline is configured');
 assert.doesNotMatch(ui,/const threshold=target\.maxPhases>=3/,'legacy conflicting phase thresholds are removed');
 assert.match(ui,/combatState:Object\.fromEntries\(PERSISTED_BATTLE_FIELDS/,'battle snapshot stores combat state');
@@ -29,7 +29,7 @@ assert.match(ui,/else if\(type==="control"\)\{target\.stunned=Math\.max\(0,Numbe
 assert.match(ui,/target\.stunned=true;showFloatingText\(target,"ПАР · ОГЛУШЕНИЕ"/,'elemental reactions stun their actual target');
 assert.match(ui,/legacyStunTarget=battle\.enemies\.find[\s\S]*?legacyStunTarget\.stunned=true/,'old global stun saves migrate to the saved target');
 assert.match(ui,/decayEnemyDebuffs\(enemy\);notify\("Враг оглушён/,'stun advances debuff durations');
-assert.match(ui,/decayEnemyDebuffs\(enemy\);save\(\);render\(\);return;/,'sabotage advances debuff durations');
+assert.match(ui,/if\(enemy\.role==="saboteur"[\s\S]*?decayEnemyDebuffs\(enemy\);return;/,'sabotage advances debuff durations; queue cursor is persisted centrally');
 assert.match(ui,/burn:"Горение: в конце хода игрока наносит урон, затем снимается\."/,'burn timing is explained');
 assert.match(ui,/burn:\["status-fire\.png","Горение"\]/,"burn uses the prepared status art in live combat");
 assert.ok(ui.includes('save();savepoint=localStorage.getItem("tb-rpg-v2")'),'card action persists a rollback savepoint before mutation');
@@ -56,7 +56,7 @@ assert.equal(priceFor({isXCost:true},bloodHero,{}).cost,3);
 assert.equal(priceFor({isXCost:true},bloodHero,{nextCardCostReduction:2}).cost,1);
 
 assert.ok(ui.includes('if(c.classId==="assassin"&&attackCard&&Number(c.combo)>0)classMultiplier*='),'preview includes class damage modifiers');
-assert.ok(ui.includes('decayEnemyDebuffs(enemy);save();render();return;')&&!ui.includes('if(enemy.weak>0)enemy.weak=Math.max(0,enemy.weak-1);if(enemy.vulnerable>0)enemy.vulnerable=Math.max(0,enemy.vulnerable-1);\n   decayEnemyDebuffs(enemy);'),'sabotage does not decrement debuffs twice');
+assert.ok(ui.includes('decayEnemyDebuffs(enemy);return;')&&!ui.includes('if(enemy.weak>0)enemy.weak=Math.max(0,enemy.weak-1);if(enemy.vulnerable>0)enemy.vulnerable=Math.max(0,enemy.vulnerable-1);\n   decayEnemyDebuffs(enemy);'),'sabotage does not decrement debuffs twice');
 assert.ok(ui.includes('playerTurnCount>=Number(battle.bossDeadlineTurns)'),'boss deadline uses the configured turn boundary');
 assert.match(sw,/towerbound-v[0-9]+/);
 assert.match(ui,/const reflectRate=Number\(target\.reflectTurns\)>0 \? 0\.25 : \(target\.champion&&target\.mechanic==="reflect" \? 0\.15 : 0\)/,"boss mirror and champion reflect return their configured damage");
@@ -116,7 +116,7 @@ const mitigationSource=ui.slice(ui.indexOf('function mitigatedStrike('),ui.index
 const mitigate=require('node:vm').runInNewContext('('+mitigationSource+')',{engine:{mitigationMultiplier:()=>0.8},battle:{stage:1}});
 assert.equal(mitigate({}, {},100,1,{damageReduction:.25}),60,'equipment reduction applies after defense');
 assert.equal(mitigate({}, {},100,.5,{damageReduction:1}),10,'reduction caps at 75% before counters');
-assert.match(ui,/function enemyIntentDamage\(target\)[^}]*?mitigatedStrike\(c,target,raw,1,engine\.getCombatStats\(c\)\)/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
+assert.match(ui,/function enemyIntentHits\(target,action\)[^}]*?mitigatedStrike\(c,target,hit,1,engine\.getCombatStats\(c\)\)/,'enemy intent preview and actual enemy hits use the same damage-reduction stat');
 
 assert.ok(!ui.includes('engine.maxHp(c)*.05*stacks')&&!ui.includes('engine.maxHp(c)*.03*battle.playerBleed'),'old over-scaled status tick formulas are removed');
 

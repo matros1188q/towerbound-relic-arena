@@ -1,0 +1,35 @@
+name: Combat depth and mobile arena verification
+on:
+  push:
+    branches: [dot/combat-depth]
+jobs:
+  combat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/combat-depth-pass.test.cjs
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/combat-combos.test.cjs
+          node tests/combat-tactics.test.cjs
+          node tests/combat-objectives.test.cjs
+          node tests/auto-battle-card-synergy.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/balance-package.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/combat-animation-integration.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_LAYOUT_CAPTURE=depth-arena node tests/arena-reference-layout.cjs
+      - run: TB_LAYOUT_CAPTURE=depth-combat node tests/combat-depth-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-depth
+          path: |
+            depth-arena-*.png
+            depth-combat-*.png
