@@ -93,7 +93,7 @@
   function decorateLoot(){
     const overlay=root.querySelector('.tb-loot-overlay');if(!overlay||overlay.dataset.tbLootFeel==='1')return;
     overlay.dataset.tbLootFeel='1';const text=overlay.textContent||'';
-    if(/Легендарная|Богоподобная|Эпическая/.test(text)){lootTone('loot');try{if(/Легендарная|Богоподобная/.test(text)&&navigator.vibrate)navigator.vibrate([35,35,70]);}catch(_){}}
+    if(/Легендарная|Богоподобная|Эпическая/.test(text)){lootTone('loot');}
   }
   function decorate(){
     addHelpButtons();highlightUpgrades();decorateLoot();checkState();
