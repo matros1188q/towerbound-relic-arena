@@ -1,0 +1,49 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..');
+const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.json':'application/json', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml' };
+(async () => {
+  const server = http.createServer((req,res)=>{
+    const file=path.resolve(root, '.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname==='/'
+      ? '/index.html' : new URL(req.url,'http://localhost').pathname));
+    if(!file.startsWith(root+path.sep)) return res.writeHead(403).end();
+    fs.readFile(file,(error,data)=>error ? res.writeHead(404).end() :
+      res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'}).end(data));
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+    const url='http://127.0.0.1:'+server.address().port;
+    for(const viewport of [{width:440,height:956},{width:375,height:812}]){
+      const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+      await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI,{timeout:15000});
+      await page.evaluate(()=>{window.TowerboundBalanceQA.createCharacter('Mobile QA','assassin');window.TowerboundReworkUI.showMap();});
+      await page.locator('.tb-home-scene').waitFor();
+      const close=page.locator('.tb-lira-close:visible').first();if(await close.count())await close.click();
+      const metrics=await page.evaluate(()=>{
+        const rect=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,shown:getComputedStyle(el).display!=='none'}};
+        return {nav:rect('#tbGlobalBottomNav'),quick:rect('.tb-home-quick-actions'),prestart:rect('.tb-home-prestart'),brand:rect('.tb-home-brand'),duplicate:rect('.tb-home-hero-medallion'),floor:rect('.tb-home-floor-card'),scene:rect('.tb-home-scene'),reset:rect('.tb-home-reset-button'),start:rect('.tb-home-start-button'),chat:rect('.tb-chat-orb'),lira:rect('.tb-lira-orb')};
+      });
+      console.log(viewport,JSON.stringify(metrics));
+      if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.width+'.png'});
+      assert.ok(metrics.quick.bottom <= metrics.nav.y-4,'Quick links must not overlap the navigation dock');
+      assert.ok(metrics.brand.height<=76,'Brand should fit in 76 pixels');
+      assert.equal(metrics.duplicate.shown,false,'Duplicate character portrait should not be displayed');
+      assert.ok(metrics.floor.width<=metrics.scene.width*.30,'Floor plaque should not obscure the art');
+      assert.ok(metrics.reset.height<=54,'Reset should be a compact secondary action');
+      for(const orb of [metrics.chat,metrics.lira]){
+        assert.ok(!orb.shown||orb.y>=metrics.prestart.bottom||orb.bottom<=metrics.prestart.y,'Floating control overlaps pre-start options');
+      }
+      assert.ok(metrics.start.height>=44,'Primary action retains a large touch target');
+      await page.close();
+    }
+  } finally {await browser?.close();server.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

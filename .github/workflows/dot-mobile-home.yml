@@ -1,0 +1,20 @@
+name: Mobile home layout
+on:
+  push:
+    branches: [dot/mobile-home]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium
+      - run: TB_LAYOUT_CAPTURE=mobile-home node tests/mobile-home-layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-home
+          path: mobile-home-*.png
