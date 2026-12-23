@@ -18,6 +18,7 @@ jobs:
       - run: npm install --no-save playwright@1.54.2
       - run: npx playwright install chromium
       - run: TB_LAYOUT_CAPTURE=expedition node tests/combat-depth-browser.cjs
+      - run: node tests/roadmap10-tactics-browser.cjs
       - run: node tests/card-outcome-preview-browser.cjs
       - run: node tests/roadmap7-target-drag.test.cjs
       - run: node tests/roadmap8-status-browser.test.cjs
