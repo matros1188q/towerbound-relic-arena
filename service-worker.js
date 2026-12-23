@@ -90,7 +90,7 @@ const SHELL = [
   './animations-v1.js?v=14',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=42',
+  './lira-companion.js?v=43',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
