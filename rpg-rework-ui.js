@@ -1,6 +1,7 @@
 (function(){
  "use strict";
 let treeTierBranch=null,treeTierSelected=null,equipmentCollectionClassFilter=null;
+let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talentPathTarget=null;
  let root=document.getElementById("tbRpg");
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
@@ -1886,7 +1887,7 @@ function beginStage(){
  async function handleModernClick(event){
   const statusButton=event.target?.closest?.("[data-combat-status]");
   if(statusButton&&root.contains(statusButton)){stopAutoReplay();event.preventDefault();event.stopPropagation();showStatusTooltip(statusButton.dataset.statusSide,statusButton.dataset.combatStatus,statusButton.dataset.statusIndex);return;}
-  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node]");
+  const t=event.target?.closest?.("[data-action],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-delete-pick],[data-relic-buy],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(autoReplaySession&&t.dataset.action!=="auto-battle"&&t.dataset.action!=="auto-replay-resume")stopAutoReplay();
 
@@ -1960,8 +1961,12 @@ function beginStage(){
   if(t.dataset.tab){openProfileTab(t.dataset.tab);return;}
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}
   if(t.dataset.talent){try{engine.useTalentPoint(live().id,t.dataset.talent,3);save();render();}catch(e){notify(e.message);}return;}
-  if(t.dataset.treeBranch!==undefined){treeTierBranch=t.dataset.treeBranch;treeTierSelected=null;render();return;}
-  if(t.dataset.treeSelect!==undefined){treeTierSelected=t.dataset.treeSelect;render();return;}
+  if(t.dataset.treeSearchClear!==undefined){talentSearchQuery="";talentSearchExpanded=false;render();root.querySelector("#talentTreeSearch")?.focus();return;}
+  if(t.dataset.treeSearchResult!==undefined){selectTalentSearchNode(t.dataset.treeSearchResult,true);return;}
+  if(t.dataset.treePathClear!==undefined){talentPathTarget=null;render();return;}
+  if(t.dataset.treePathStep!==undefined){selectTalentSearchNode(t.dataset.treePathStep,false);return;}
+  if(t.dataset.treeBranch!==undefined){treeTierBranch=t.dataset.treeBranch;treeTierSelected=null;talentSearchExpanded=false;render();return;}
+  if(t.dataset.treeSelect!==undefined){selectTalentSearchNode(t.dataset.treeSelect,true);return;}
   if(t.dataset.treeNode!==undefined){purchaseTreeNode(t.dataset.treeNode);return;}
   if(t.dataset.bagFilter!==undefined){bagFilter=t.dataset.bagFilter;selectedItemId=null;renderWithScrollSave();return;}
   if(t.dataset.bagRarity!==undefined){bagRarityFilter=t.dataset.bagRarity;selectedItemId=null;renderWithScrollSave();return;}
@@ -4308,10 +4313,45 @@ function talentBonusDescription(talent,rank){
  const TREE_COLORS={crit:"#e65b64",bleed:"#d94d58",poison:"#5dbb78",exorcism:"#d9c16e",healing:"#65cfa0",blessing:"#78a9e8",fire:"#ed754b",ice:"#76c9ed",void:"#a58be8",fists:"#e47752",greatsword:"#d8b46a",arcane:"#7d9be8",darkness:"#a58be8",water:"#65bfe0",earth:"#b5a16b",dual:"#e4bb64",shield:"#72a9d9",rapier:"#c47de1",spirits:"#75c9a0",gods:"#a78be2",nature:"#83b86a",core:"#f0d18a"};
  let talentTreeConfig=null,treeCamera={scale:1.08,x:0,y:0},treePointers=new Map(),treePinch=null,treeDrag=null,treeTouchPoints=new Map(),treeTouchPinch=null,treeTouchDrag=null,treeTouchTap=null,treeDrawn=[];
   const treeIconCache=new Map();
- fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents")setTimeout(drawTierLinks,0);}).catch(e=>console.warn("Конфигурация дерева талантов",e));
+ fetch("./configs/talents_tree.json").then(r=>r.json()).then(d=>{talentTreeConfig=d;if(profileTab==="talents"){render();setTimeout(drawTierLinks,0);}}).catch(e=>console.warn("Конфигурация дерева талантов",e));
  function treePointsEarned(level){const n=Math.max(1,Number(level)||1);return n<10?0:Math.min(101,n-9)+Math.max(0,Math.floor((n-110)/10));}
  function ensureTalentTreeState(c){if(!c.talentTree||typeof c.talentTree!=="object")c.talentTree={ranks:{}};if(!c.talentTree.ranks||typeof c.talentTree.ranks!=="object")c.talentTree.ranks={};return c.talentTree;}
  function treeNodes(c){return(talentTreeConfig?.nodes||[]).filter(n=>n.classId===c.classId);}
+ function talentSearchText(value){return String(value??"").toLocaleLowerCase("ru-RU").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
+ function talentNodeType(n){return n.branch==="core"?"Сердце · Начало":n.shape==="diamond"?"Ключевой · Мастерство":n.shape==="square"?"Узловой · Усиленный":"Обычный";}
+ function searchTalentNodes(c,query){
+  const q=talentSearchText(query),tokens=q.split(" ").filter(Boolean);if(!tokens.length||!c)return[];
+  const branches=new Map((classData(c).branches||[]).map(b=>[b.id,b.name]));
+  return treeNodes(c).map((n,index)=>{const name=talentSearchText(n.name),other=talentSearchText([branches.get(n.branch),talentNodeType(n),n.id,...Object.entries(n.effect||{}).map(([k,v])=>treeEffectLabel(k,v))].join(" ")),description=talentSearchText(n.description),all=[name,other,description].join(" ");return{n,index,score:tokens.every(t=>all.includes(t))?tokens.reduce((sum,t)=>sum+(name.includes(t)?6:other.includes(t)?3:1),0):-1};}).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.n);
+ }
+ function planTalentPath(c,targetId){
+  const nodes=c?treeNodes(c):[],byId=new Map(nodes.map(n=>[n.id,n])),target=byId.get(targetId),initial={...(c?.talentTree?.ranks||{})},total=r=>Object.values(r).reduce((a,b)=>a+(Number(b)||0),0),rank=(r,id)=>Number(r[id])||0;
+  const spent=total(initial),freePoints=Math.max(0,treePointsEarned(c?.level)-spent),empty={ok:false,path:[],steps:[],additionalPoints:0,freePoints,missingPoints:0,reachableNow:false};
+  if(!target)return empty;
+  if(rank(initial,target.id)>=target.maxRank)return{...empty,ok:true,reachableNow:true,path:[target.id]};
+  const eligible=(r,n,sum)=>rank(r,n.id)<n.maxRank&&(rank(r,n.id)>0||((n.branch==="core"||(n.connections||[]).some(id=>rank(r,id)>0))&&sum>=(Number(n.requiredBranchPoints)||0)));
+  const routes=[];
+  function walk(n,after,seen){if(seen.has(n.id))return;const path=[n.id,...after];if(rank(initial,n.id)>0||n.branch==="core"){routes.push(path);return;}const next=new Set([...seen,n.id]);for(const id of new Set(n.connections||[])){const parent=byId.get(id);if(parent)walk(parent,path,next);}}
+  walk(target,[],new Set());
+  let best=null;
+  for(const path of routes){
+   const r={...initial},steps=[];let sum=spent,valid=true;
+   const add=(n,reason)=>{r[n.id]=rank(r,n.id)+1;sum++;steps.push({nodeId:n.id,rank:r[n.id],reason});};
+   for(let i=0;i<path.length;i++){
+    const n=byId.get(path[i]);if(rank(r,n.id)>0&&n.id!==target.id)continue;
+    if(!rank(r,n.id)){
+     const gate=Number(n.requiredBranchPoints)||0,future=new Set(path.slice(i));
+     while(sum<gate){const pool=nodes.filter(x=>!future.has(x.id)&&eligible(r,x,sum));const pick=pool.find(x=>rank(r,x.id)>0)||pool[0];if(!pick){valid=false;break;}add(pick,"gate");}
+    }
+    if(!valid||!eligible(r,n,sum)){valid=false;break;}add(n,n.id===target.id?"target":"prerequisite");
+   }
+   if(!valid)continue;
+   if(!best||steps.length<best.steps.length||(steps.length===best.steps.length&&path.length<best.path.length))best={path,steps};
+  }
+  if(!best)return empty;
+  const additionalPoints=best.steps.length,missingPoints=Math.max(0,additionalPoints-freePoints);
+  return{ok:true,...best,additionalPoints,freePoints,missingPoints,reachableNow:missingPoints===0};
+ }
  function treeVisibleNodes(c){const source=treeNodes(c),core=source.find(n=>n.branch==="core"),branches=classData(c).branches||[],visible=[];if(core)visible.push({...core,x:1125,y:1125});const angles=[-150,-30,90];branches.forEach((branch,branchIndex)=>{const a=(angles[branchIndex%angles.length])*Math.PI/180,nodes=source.filter(n=>n.branch===branch.id).sort((x,y)=>Number(x.id.split(".").pop())-Number(y.id.split(".").pop()));nodes.forEach((node,index)=>{const step=index+1,radius=360+(step-1)*188,curve=Math.sin((step-1)*.31)*72+(step-1)*1.8,dx=Math.cos(a)*radius-Math.sin(a)*curve,dy=Math.sin(a)*radius+Math.cos(a)*curve;visible.push({...node,x:1125+dx,y:1125+dy});});});return visible;}
  function readTreeCache(character){if(!character)return Object.create(null);const ranks=character.talentTree?.ranks||{},cache=Object.create(null);for(const node of treeNodes(character)){const rank=Math.max(0,Number(ranks[node.id])||0);if(!rank||!node.effect)continue;for(const [key,value] of Object.entries(node.effect)){const amount=Number(value)||0;if(amount)cache[key]=(Number(cache[key])||0)+amount*rank;}}return cache;}
  function rebuildTreeCache(character){if(!character)return Object.create(null);ensureTalentTreeState(character);const cache=readTreeCache(character);try{Object.defineProperty(character,"_treeCache",{value:cache,writable:true,configurable:true,enumerable:false});}catch(_){character._treeCache=cache;}return cache;}
@@ -4336,12 +4376,28 @@ function talentBonusDescription(talent,rank){
    svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML="";
    const pos=new Map();
    host.querySelectorAll("[data-tree-select]").forEach(el=>{const r=el.getBoundingClientRect();pos.set(el.dataset.treeSelect,{x:r.left-hr.left+host.scrollLeft+r.width/2,y:r.top-hr.top+host.scrollTop+r.height/2});});
-   const ranks=ensureTalentTreeState(c).ranks,byId=new Map(treeNodes(c).map(n=>[n.id,n])),drawn=new Set();
+   const ranks=ensureTalentTreeState(c).ranks,byId=new Map(treeNodes(c).map(n=>[n.id,n])),drawn=new Set(),guide=talentPathTarget?planTalentPath(c,talentPathTarget):null,pathEdges=new Set((guide?.path||[]).slice(1).map((id,i)=>[id,guide.path[i]].sort().join("|")));
    for(const id of pos.keys()){const n=byId.get(id);if(!n)continue;
     for(const o of new Set(n.connections||[])){if(!pos.has(o))continue;const key=[id,o].sort().join("|");if(drawn.has(key))continue;drawn.add(key);
      const a=pos.get(id),b=pos.get(o),ra=Number(ranks[id])||0,rb=Number(ranks[o])||0;
      const line=document.createElementNS(NS,"line");line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);
-     line.setAttribute("class",ra>0&&rb>0?"is-learned":(ra>0||rb>0)?"is-active":"is-locked");svg.appendChild(line);}}
+     line.setAttribute("class",(ra>0&&rb>0?"is-learned":(ra>0||rb>0)?"is-active":"is-locked")+(pathEdges.has(key)?" is-path-edge":""));svg.appendChild(line);}}
+  }
+  function selectTalentSearchNode(id,asTarget){
+   const c=live(),node=c&&treeNodes(c).find(n=>n.id===id);if(!node)return;
+   if(node.branch!=="core")treeTierBranch=node.branch;treeTierSelected=node.id;if(asTarget)talentPathTarget=node.id;talentSearchExpanded=false;render();
+   requestAnimationFrame(()=>{const el=[...root.querySelectorAll("[data-tree-select]")].find(button=>button.dataset.treeSelect===node.id);el?.scrollIntoView?.({block:"nearest",inline:"nearest",behavior:"auto"});});
+  }
+  function talentSearchResultsMarkup(c){
+   if(!talentSearchExpanded||!talentSearchQuery.trim())return"";
+   const results=searchTalentNodes(c,talentSearchQuery),branches=new Map((classData(c).branches||[]).map(b=>[b.id,b.name]));
+   if(!results.length)return '<p class="tb-tn-search-empty">Ничего не найдено</p>';
+   return '<small class="tb-tn-search-count">Найдено: '+results.length+(results.length>8?' · первые 8, уточни запрос':'')+'</small>'+results.slice(0,8).map(n=>{const rank=Number(c.talentTree?.ranks?.[n.id])||0;return '<button type="button" class="tb-tn-search-result" data-tree-search-result="'+esc(n.id)+'"><b>'+esc(n.name)+'</b><small>'+esc(branches.get(n.branch)||"Сердце")+' · '+esc(talentNodeType(n))+' · '+rank+'/'+n.maxRank+'</small></button>';}).join("");
+  }
+  function talentPathMarkup(c,plan,target){
+   if(!target||!plan?.ok||!plan.additionalPoints)return"";
+   const lookup=new Map(treeNodes(c).map(n=>[n.id,n])),branches=new Map((classData(c).branches||[]).map(b=>[b.id,b.name])),route=plan.steps.filter(step=>step.reason!=="gate"),filler=plan.steps.length-route.length,next=plan.steps[0],node=lookup.get(next?.nodeId);
+   return '<section class="tb-tn-path-summary" aria-label="Рекомендуемый путь"><div><b>Путь: '+esc(target.name)+'</b><small>'+plan.additionalPoints+' '+ruPoints(plan.additionalPoints)+' всего · '+(plan.missingPoints?'не хватает '+plan.missingPoints:'доступно сейчас')+'</small><button type="button" data-tree-path-clear aria-label="Скрыть путь">×</button></div>'+(node?'<button type="button" data-tree-path-step="'+esc(node.id)+'">Следующий: '+esc(node.name)+' · '+next.rank+'/'+node.maxRank+'</button>':'')+'<details><summary>Показать условия'+(filler?' · '+filler+' очков на выбор':'')+'</summary>'+(filler?'<p>'+filler+' '+ruPoints(filler)+' нужно распределить в любых доступных талантах дерева, чтобы открыть пороги. Это не обязательные конкретные узлы.</p>':'')+'<ol>'+route.map(step=>{const n=lookup.get(step.nodeId);return '<li><button type="button" data-tree-path-step="'+esc(n.id)+'">'+esc(n.name)+' · '+esc(branches.get(n.branch)||"Сердце")+'</button></li>';}).join("")+'</ol></details></section>';
   }
   function renderTalentTiers(c){
    const state=ensureTalentTreeState(c),ranks=state.ranks,branches=classData(c).branches||[];
@@ -4349,6 +4405,8 @@ function talentBonusDescription(talent,rank){
    if(!treeTierBranch||!branches.some(b=>b.id===treeTierBranch))treeTierBranch=branches[0]?.id||null;
    const branch=branches.find(b=>b.id===treeTierBranch)||branches[0]||{id:"",name:""};
    const source=treeNodes(c),core=source.find(n=>n.branch==="core");
+   if(talentSearchHero!==c.id){talentSearchHero=c.id;talentSearchQuery="";talentSearchExpanded=false;talentPathTarget=null;treeTierSelected=null;}
+   const pathTarget=source.find(n=>n.id===talentPathTarget),pathPlan=pathTarget?planTalentPath(c,pathTarget.id):null,pathIds=new Set(pathPlan?.path||[]);
    const nodes=source.filter(n=>n.branch===branch.id).sort((a,b)=>Number(a.id.split(".").pop())-Number(b.id.split(".").pop()));
    const tierOf=n=>{const i=Number(String(n.id).split(".").pop());return i<=6?0:i<=10?1:i<=17?2:i<=22?3:4;};
    const tiers=[[],[],[],[],[]];nodes.forEach(n=>tiers[tierOf(n)].push(n));
@@ -4359,18 +4417,18 @@ function talentBonusDescription(talent,rank){
    const tabs=branches.map(b=>'<button type="button" class="tb-tn-tab'+(b.id===branch.id?' is-active':'')+'" data-tree-branch="'+esc(b.id)+'" style="--branch-color:'+(TREE_COLORS[b.id]||"#d8b978")+'"><b>'+esc(b.name)+'</b><small>'+treeBranchSpent(c,b.id)+' '+ruPoints(treeBranchSpent(c,b.id))+'</small></button>').join("");
    const tierMarkup=tiers.map((list,i)=>'<section class="tb-tn-tier"><header><span>'+TREE_TIER_ROMAN[i]+' · '+TREE_TIER_NAMES[i].toUpperCase()+'</span></header><div class="tb-tn-row">'+list.map(n=>{
      const st=treeStatus(c,n),rank=Number(ranks[n.id])||0;
-     return '<button type="button" class="tb-tn tb-tn-'+st+(sel&&sel.id===n.id?' is-selected':'')+(n.branch==="core"?' is-core':'')+'" data-tree-select="'+esc(n.id)+'" aria-label="'+esc(n.name)+'" title="'+esc(n.name)+'"><span class="tb-tn-ring">'+(n.icon?'<img src="'+esc(n.icon)+'" alt="" loading="lazy">':'')+'</span><b class="tb-tn-rank">'+rank+'/'+n.maxRank+'</b></button>';
+     return '<button type="button" class="tb-tn tb-tn-'+st+(sel&&sel.id===n.id?' is-selected':'')+(n.branch==="core"?' is-core':'')+(pathIds.has(n.id)?' is-path-required':'')+(pathTarget?.id===n.id?' is-path-target':'')+'" data-tree-select="'+esc(n.id)+'" aria-label="'+esc(n.name)+'" title="'+esc(n.name)+'"><span class="tb-tn-ring">'+(n.icon?'<img src="'+esc(n.icon)+'" alt="" loading="lazy">':'')+'</span><b class="tb-tn-rank">'+rank+'/'+n.maxRank+'</b></button>';
    }).join("")+'</div></section>').join("");
    let card="";
    if(sel){
     const st=treeStatus(c,sel),rank=Number(ranks[sel.id])||0;
     const effects=Object.entries(sel.effect||{}).map(([k,v])=>'<li>'+esc(treeEffectLabel(k,v))+'</li>').join("");
-    const canBuy=st==="available"&&free>0&&rank<sel.maxRank&&c.level>=10;
+    const canBuy=(st==="available"||st==="owned")&&free>0&&rank<sel.maxRank&&c.level>=10;
     const linked=sel.branch==="core"||(sel.connections||[]).some(id=>Number(ranks[id])>0);const lockText=st==="locked"?(linked?"Нужно "+(Number(sel.requiredBranchPoints)||0)+" "+ruPoints(Number(sel.requiredBranchPoints)||0)+" в древе (сейчас "+spent+")":"Сначала открой связанный талант"):"";
-    const buyLabel=canBuy?'ИЗУЧИТЬ · 1 ОЧКО':(c.level<10?'С 10 УРОВНЯ':(free<=0?'НЕТ ОЧКОВ ТАЛАНТА':(st==='locked'?'НЕДОСТУПНО':'НЕЛЬЗЯ ИЗУЧИТЬ')));const action=rank>=sel.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(sel.id)+'"'+(canBuy?'':' disabled')+'>'+buyLabel+'</button>';
+    const buyLabel=canBuy?(rank?'УЛУЧШИТЬ · 1 ОЧКО':'ИЗУЧИТЬ · 1 ОЧКО'):(c.level<10?'С 10 УРОВНЯ':(free<=0?'НЕТ ОЧКОВ ТАЛАНТА':(st==='locked'?'НЕДОСТУПНО':'НЕЛЬЗЯ ИЗУЧИТЬ')));const action=rank>=sel.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(sel.id)+'"'+(canBuy?'':' disabled')+'>'+buyLabel+'</button>';
     card='<div class="tb-tn-card" aria-live="polite"><div class="tb-tn-card-icon">'+(sel.icon?'<img src="'+esc(sel.icon)+'" alt="">':'')+'</div><div class="tb-tn-card-copy"><b>'+esc(sel.name)+'</b><small>'+esc(sel.description||"")+'</small>'+(effects?'<ul>'+effects+'</ul>':'')+'<em>'+rank+' / '+sel.maxRank+(lockText?' · '+lockText:'')+'</em></div>'+action+'</div>';
    }
-   return sheetTabsMarkup("talents")+'<section class="tb-tn-screen tb-talent-tiers" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-tiers">'+tierMarkup+'</div>'+card+'</section>';
+   return sheetTabsMarkup("talents")+'<section class="tb-tn-screen tb-talent-tiers" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-search"><label for="talentTreeSearch">Найти талант</label><div><input id="talentTreeSearch" type="search" autocomplete="off" placeholder="Название, эффект, ветка" value="'+esc(talentSearchQuery)+'"><button type="button" data-tree-search-clear aria-label="Очистить поиск">×</button></div><div class="tb-tn-search-results" aria-live="polite">'+talentSearchResultsMarkup(c)+'</div></div><div class="tb-tn-tiers">'+tierMarkup+'</div>'+talentPathMarkup(c,pathPlan,pathTarget)+card+'</section>';
   }
  function showSeasonModifiersOverlay(){
   const c=live();if(!c)return;
@@ -5235,6 +5293,7 @@ function deckCardDetailMarkup(c,pick){
  root.addEventListener("pointerup",event=>{finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
  root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
  root.addEventListener("lostpointercapture",event=>finishCardDrag(event,true),true);
+ root.addEventListener("input",event=>{const field=event.target;if(field?.id!=="talentTreeSearch"||!root.contains(field))return;const c=live();if(!c)return;talentSearchQuery=field.value.slice(0,120);talentSearchExpanded=true;const host=root.querySelector(".tb-tn-search-results");if(host)host.innerHTML=talentSearchResultsMarkup(c);});
  root.addEventListener("input",event=>{const field=event.target;if(field?.id==="name"&&field.closest?.(".tb-forge-dialog")){creationName=field.value;const error=root.querySelector(".tb-forge-error");if(error)error.hidden=true;return;}if(!field?.closest?.(".tb-character-login"))return;if(field.id==="login")loginFormDraft.login=field.value;else if(field.id==="pass")loginFormDraft.password=field.value;});
   root.addEventListener("change",event=>{const field=event.target;if(field?.id==="rememberMe"&&field.closest?.(".tb-character-login"))loginFormDraft.remember=!!field.checked;});
   root.addEventListener("click",event=>{
