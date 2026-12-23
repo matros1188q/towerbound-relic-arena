@@ -2,7 +2,8 @@
 (function(w){
  'use strict';
  const d=w.document, tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
- const colors={assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
+ const colors={water:'#30c8de',earth:'#c79b61',arcane:'#ad84ff',light:'#ffe489',frost:'#78eaff',assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
+ const low=()=>d.body?.classList?.contains("tbp-low-effects");
  const reduce=w.matchMedia('(prefers-reduced-motion: reduce)');
  const art=el=>el?.matches('img')?el:el?.querySelector('.new-enemy-img,.new-hero-stage-img');
  const hero=()=>d.querySelector('#tbRpg .new-hero-stage-img');
@@ -10,7 +11,7 @@
  let canvas,ctx,raf,origin,scene,mist,expiry;
  function reset(){
   clearTimeout(expiry);
-  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;
+  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;d.querySelectorAll(".tb-strike-value").forEach(n=>n.remove());
  }
  function point(el){
   const r=art(el)?.getBoundingClientRect();
@@ -19,7 +20,7 @@
  }
  function frame(now){
   raf=0;
-  if(!d.body.classList.contains('tb-battle-lock')||reduce.matches||d.hidden){reset();return;}
+  if(!d.body.classList.contains('tb-battle-lock')||reduce.matches||low()||d.hidden){reset();return;}
   ctx.clearRect(0,0,origin.width,origin.height);
   for(let i=0;i<jobs.length;){
    const j=jobs[i],t=clamp((now-j.start)/j.duration);
@@ -31,7 +32,7 @@
   if(jobs.length)raf=requestAnimationFrame(frame);else reset();
  }
  function run(duration,paint){
-  if(reduce.matches||d.hidden)return;
+  if(reduce.matches||low()||d.hidden)return;
   if(!canvas){
    const field=d.querySelector('#tbRpg .new-battle-middle');
    if(!field)return;
@@ -124,7 +125,7 @@
   });
  }
  function burst(actor,amount,type,fatal,fast){
-  if(reduce.matches||!amount)return;
+  if(reduce.matches||low()||d.hidden||!amount)return;
   const p=point(actor),img=art(actor);if(!p)return;
   const c=colors[type]||'#ffb85b',box=img.getBoundingClientRect();
   // Capture before the model removes dead opponents. Split the silhouette into ash.
@@ -300,5 +301,5 @@
   if(device)try{if(device(...args))return true}catch{device=null}
   try{return software(...args)}catch{return false}
  }
- w.TowerboundArena={mount,cast,burst,recoil,mesh};
+ w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset};
 })(window);
