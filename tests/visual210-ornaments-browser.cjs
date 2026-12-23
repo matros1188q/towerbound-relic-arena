@@ -44,9 +44,9 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  assert.deepEqual(actual,expected);await capture('120-resource-icons','#tbRpg header.tb-ch-topbar');
  phase('119 actual native disclosure');
  assert.equal(await page.locator(scope+' .tb-sheet-more').evaluate(e=>e.open),false);
- const before=await style(summary,'::after','transform');
+ const before=await style(summary,'::after','content');assert.match(before,/▾/);
  await open();assert.equal(await page.locator(scope+' .tb-sheet-more').evaluate(e=>e.open),true);
- assert.notEqual(await style(summary,'::after','transform'),before,'actual disclosure state changes chevron');
+ const opened=await style(summary,'::after','content');assert.match(opened,/▴/);assert.notEqual(opened,before,'actual disclosure state changes static arrow in both motion modes');assert.equal(await style(summary,'::after','animationName'),'none');
  await capture('119-touch-affordance',summary);
  phase('113 information parchment');
  const desc=spec+' .tb-branch-description';
@@ -66,7 +66,19 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  await capture('116-active-highlight',spec+' .tb-branch-options');
  await tap(spec+' [data-action="cancel-branch"]');assert.deepEqual(await token(),initial);
  phase('120 actual talent points');
- await dock('profile');await tap('#tbRpg .tb-sheet-tabs [data-tab="talents"]');await page.locator('#tbRpg .tb-tree-points>b').waitFor();
+ // Stay on the actual stats tab after the cancelled preview rather than
+ // re-tapping the active dock item and racing its secondary render. If a
+ // genuine delayed Lira/levelup overlay intercepts, dismiss it and touch the
+ // still-visible talent tab again; do not simulate navigation or change data.
+ await dismiss();await page.locator(scope).waitFor();
+ const talentTab='#tbRpg .tb-sheet-tabs [data-tab="talents"]',talentScreen='#tbRpg .tb-tn-screen';
+ await tap(talentTab);
+ try{await page.locator(talentScreen).waitFor({timeout:3500})}catch(error){
+  await dismiss();
+  if(await page.locator(scope).isVisible()){await tap(talentTab)}
+  await page.locator(talentScreen).waitFor({timeout:6000}).catch(async e=>{console.log('ORNAMENTS_TALENT_ROUTE',await page.evaluate(()=>({screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,tabs:[...document.querySelectorAll('#tbRpg .tb-sheet-tabs [data-tab]')].map(x=>({tab:x.dataset.tab,active:x.getAttribute('aria-current')})),lira:!!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)')})));throw e});
+ }
+ await page.locator('#tbRpg .tb-tree-points>b').waitFor({timeout:7000});
  await paint('#tbRpg .tb-tree-points>b','::before','currency-talent.svg');
  phase('117 actual auth-state badges');
  for(const [kind,asset,shape] of [['online','badge-ok.svg','22px'],['pending','badge-wait.svg','4px'],['error','badge-error.svg','2px']]){
@@ -89,6 +101,8 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  await page.locator('.new-hero-resource-text[data-v210-resource="assassin"]').waitFor();
  await paint('.new-hero-resource-text','::before','resource-assassin.svg');
  await paint('.tb-energy-orb[data-v210-energy] small','::before','currency-energy.svg');
- assert.match(await page.locator('.new-hero-resource-text').innerText(),/Комбо/);
+ const resourceText=await page.locator('.new-hero-resource-text').innerText();
+ const resourceMatch=resourceText.match(/комбо\s*·\s*(\d+)\s*\/\s*(\d+)/i);assert.ok(resourceMatch,resourceText);
+ const real=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters.find(x=>x.id===e.state.activeCharacterId);return [Math.round(c.resource),Math.round(c.resourceMax)]});assert.deepEqual(resourceMatch.slice(1).map(Number),real,'exact actual HUD counter remains unchanged');
  await capture('120-class-resource','.new-hero-resource-text');
 }}).catch(e=>{console.error(e);process.exitCode=1});

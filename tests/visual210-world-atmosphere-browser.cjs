@@ -97,11 +97,13 @@ async function maps(api){
   await open(api,{floor});await checkEffect(api,kind,label);
  }
 }
-async function thumbnails(api){
+const expeditionKinds=['passage','battle','elite','treasure','cache','rest','merchant','event:healing','event:trap','event:seal_portal','event:destroy_portal'];
+const specialKinds=['altar','chest','wanderer','cache','healing','merchant','trial','champion','guardian','secret','secret_cache','secret_boss'];
+async function expeditionThumbnails(api,kinds=expeditionKinds){
  const {page,hero,phase,motion,screenshot,tap,dismiss}=api;
  await hero({classId:'assassin',branch:'bleed',level:75});await dismiss();
  phase('130 actual revealed expedition miniatures');
- for(const type of ['passage','battle','elite','treasure','cache','rest','merchant','event:healing','event:trap','event:seal_portal','event:destroy_portal']){
+ for(const type of kinds){
   const kind=type.replace('event:',''),entry=await open(api,{floor:13,find:type}),target='[data-expedition-node="'+entry.target+'"]',mini=page.locator(target+' [data-tb210-world-mini="'+kind+'"]');
   await mini.waitFor();assert.match(await mini.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('mini-'+kind+'\\.svg'));assert.equal(await page.locator(target).isEnabled(),true);
   // Native touch for each actual noncombat offer; combat, passage and rest
@@ -116,10 +118,15 @@ async function thumbnails(api){
    await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
   }
  }
- phase('130 real special floor event thumbnails');
+}
+async function specialThumbnails(api,kinds=specialKinds){
+ const {page,hero,phase,screenshot,tap,dismiss}=api;
+ await hero({classId:'assassin',branch:'bleed',level:75});await dismiss();
+ phase('130 real special floor event thumbnails: '+kinds.join(','));
  // Disposable fixture preselects existing event IDs; opening the actual
  // special-event offer by touch executes the same production route.
- for(const type of ['altar','chest','wanderer','cache','healing','merchant','trial','champion','guardian','secret','secret_cache','secret_boss']){
+ for(const type of kinds){
+  console.log('P3_SPECIAL_ACTUAL_EVENT',type);
   await open(api,{floor:13,special:type});await dismiss();await tap('[data-action="map-floor-event"]');
   const art=page.locator('.tb-map-event-overlay .tb-map-event-art[data-tb210-world-mini="'+type+'"]');await art.waitFor();
   assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+type+'\\.svg'));await screenshot('130-special-'+type,{selector:'.tb-map-event-modal'});
@@ -127,4 +134,24 @@ async function thumbnails(api){
   await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
  }
 }
-(async()=>{const cases=casesFromEnv(),scenes=process.env.TB_WORLD_SCENE?[process.env.TB_WORLD_SCENE]:['map','thumbnails'];for(const scene of scenes){assert.ok(['map','thumbnails'].includes(scene));await runNative({domain:'world-atmosphere',fixture:scene==='map'?maps:thumbnails,intercept,cases});}})().catch(error=>{console.error(error);process.exitCode=1;});
+// Every group gets independent fresh native browser processes/contexts from
+// runNative. WebKit no-preference accumulated ~23 map/modal remounts in the
+// old combined thumbnail journey. Keep every real test, bound remounts per
+// process, merge actual primary capture metadata (not synthetic images).
+async function runScene(config){
+ const out=process.env.TB_CAPTURE,prior=new Map();if(out&&fs.existsSync(out))for(const f of fs.readdirSync(out))if(/^captures-.*\.json$/.test(f))prior.set(f,JSON.parse(fs.readFileSync(path.join(out,f),'utf8')));
+ try{await runNative(config);}finally{if(out&&fs.existsSync(out))for(const [f,old] of prior){const file=path.join(out,f),next=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):[];const all=new Map([...old,...next].map(x=>[x.file,x]));fs.writeFileSync(file,JSON.stringify([...all.values()],null,2));}}
+}
+(async()=>{
+ const cases=casesFromEnv(),requested=process.env.TB_WORLD_SCENE||'all',webkit=(process.env.TB_BROWSER||'chromium')==='webkit';
+ const groups={
+  map:[maps],
+  expedition:webkit?[api=>expeditionThumbnails(api,expeditionKinds.slice(0,6)),api=>expeditionThumbnails(api,expeditionKinds.slice(6))]:[expeditionThumbnails],
+  special:[api=>specialThumbnails(api,specialKinds.slice(0,6)),api=>specialThumbnails(api,specialKinds.slice(6))]
+ };
+ groups.thumbnails=[...groups.expedition,...groups.special];groups.all=[...groups.map,...groups.thumbnails];
+ assert.ok(Object.hasOwn(groups,requested),'invalid TB_WORLD_SCENE');
+ const failures=[];
+ for(let i=0;i<groups[requested].length;i++)try{await runScene({domain:'world-atmosphere',fixture:groups[requested][i],intercept,cases});}catch(error){failures.push({group:i,error:String(error)});console.error('P3_WORLD_GROUP_FAILURE',i,String(error));}
+ assert.deepEqual(failures,[],'all independent real world journeys must pass');
+})().catch(error=>{console.error(error);process.exitCode=1;});

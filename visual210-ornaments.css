@@ -109,10 +109,13 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-mo
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more>summary::-webkit-details-marker{display:none!important}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more>summary::after{
- content:"";width:11px;height:11px;flex:0 0 11px;border-right:2px solid #f3d29a;border-bottom:2px solid #f3d29a;
- transform:rotate(45deg);margin-right:4px;pointer-events:none;
+ content:"▾"!important;display:grid!important;place-items:center!important;
+ width:18px;height:18px;flex:0 0 18px;color:#f3d29a!important;
+ font:700 20px/1 Georgia,serif!important;border:0!important;
+ transform:none!important;animation:none!important;transition:none!important;
+ margin-right:4px;pointer-events:none;
 }
-html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more[open]>summary::after{transform:rotate(225deg)}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more[open]>summary::after{content:"▴"!important}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more>summary:focus-visible{outline:2px solid #ffe8a3!important;outline-offset:2px!important}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-sheet-more>summary:active{box-shadow:inset 0 3px 5px #090609!important}
 /* #120 Actual resource icons: wallet silver + diamonds across shared header,
