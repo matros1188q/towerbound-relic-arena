@@ -75,6 +75,28 @@ async function openChestActivity(page,tap,dismiss){
  }
  throw Error('Actual reward activity did not open '+JSON.stringify(await chestDiagnostic(page)));
 }
+// The item sheet restores nested scroll on two subsequent frames after every
+// render. On short animated viewports an immediate second touch may land before
+// that restore settles. Wait for the actual preview receipt, not just dispatch.
+async function previewGem(page,tap){
+ const selector='.tb-item-detail-sheet [data-stone-preview="qa-reward-gem"]',choice='.tb-item-detail-sheet [data-stone-choice="qa-reward-gem"]';
+ const snapshot=()=>page.evaluate(()=>{
+  const sheet=document.querySelector('.tb-item-detail-sheet'),c=window.TowerboundRework.state.characters[0];
+  return {sheet:!!sheet,scroll:sheet?.scrollTop,previews:Array.from(sheet?.querySelectorAll('[data-stone-preview]')||[],e=>({id:e.dataset.stonePreview,pressed:e.getAttribute('aria-pressed')})),choice:Array.from(sheet?.querySelectorAll('[data-stone-choice]')||[],e=>({id:e.dataset.stoneChoice,disabled:e.disabled})),gem:!!c.bag.find(x=>x.id==='qa-reward-gem'),installed:c.gear[0].installedGems.length};
+ });
+ for(let attempt=0;attempt<3;attempt++){
+  // Restore scroll callbacks are nested rAFs, so allow three real frames.
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+  if(await page.locator(choice).isVisible())break;
+  const state=await snapshot();
+  assert.ok(state.sheet&&state.gem&&state.installed===0&&state.previews.some(x=>x.id==='qa-reward-gem'),'Real preview inaccessible '+JSON.stringify(state));
+  await tap(selector);
+  try{await page.locator(choice).waitFor({state:'visible',timeout:1500});break;}catch(error){console.log('P2_GEM_PREVIEW_RETRY',attempt+1,JSON.stringify(await snapshot()));}
+ }
+ const state=await snapshot();
+ assert.ok(state.previews.some(x=>x.id==='qa-reward-gem'&&x.pressed==='true')&&state.choice.some(x=>x.id==='qa-reward-gem'&&!x.disabled),'Actual preview did not select eligible gem '+JSON.stringify(state));
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+}
 async function shopForge(api){
  const {page,hero,tap,dock,dismiss,phase,motion,screenshot,clip,evidence}=api;
  await hero({classId:'assassin',branch:'bleed',level:25});await dismiss();await observe(page);
@@ -140,8 +162,9 @@ async function shopForge(api){
  assert.ok(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(x=>x.type==='enhancement_stone'&&x.level===2&&x.id!=='qa-reward-gem')));
  await receipt(page,'merge',motion,beforeMerge);await mergeClip();await clearFx(page);
  await tap('.tb-sheet-tabs button[data-tab="gear"]');await tap('.tb-paper-slot[data-slot-index="0"]');
- await tap('.tb-item-detail-sheet [data-stone-picker="qa-reward-weapon"]');await tap('.tb-item-detail-sheet [data-stone-preview="qa-reward-gem"]');
- const preInsert=await seen(page);await page.waitForTimeout(150);assert.equal(await seen(page),preInsert,'preview never emits an accepted effect');
+ const preInsert=await seen(page);
+ await tap('.tb-item-detail-sheet [data-stone-picker="qa-reward-weapon"]');await previewGem(page,tap);
+ await page.waitForTimeout(150);assert.equal(await seen(page),preInsert,'preview never emits an accepted effect');
  const insertClip=await clip('78-gem-insert',{tail:1100});await tap('.tb-item-detail-sheet [data-stone-choice="qa-reward-gem"]');
  await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[0].installedGems.length===1);
  assert.ok(await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return c.gear[0].installedGems[0].stoneId==='qa-reward-gem'&&!c.bag.some(x=>x.id==='qa-reward-gem');}));

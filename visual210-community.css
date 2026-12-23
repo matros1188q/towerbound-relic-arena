@@ -151,3 +151,22 @@ html body #socPanel[data-tab="leaderboard"] .soc-window .soc-season-awards>li[da
  html body #tbRpg#tbRpg .tb-v2 .tb-map-pvp[open]>summary::before,
  html body #tbRpg#tbRpg .tb-v2 .tb-pvp-feature .tb-feature-emblem{animation:none!important;transform:none!important}
 }
+
+/* In narrow Safari the naturally wrapped name/class/BP are taller than
+   the intended lower-place min-height. Stretch the shared grid row, then
+   inset the lower ranks by their exact step heights. Content can enlarge
+   the entire row (long translated names), never reverse the podium or clip. */
+@media(max-width:390px){
+ html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium{
+  align-items:stretch!important;
+ }
+ html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card{
+  align-self:stretch!important;height:auto!important;
+ }
+ html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card.place-2{
+  margin-top:14px!important;
+ }
+ html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-podium .soc-rating-podium-card.place-3{
+  margin-top:26px!important;
+ }
+}

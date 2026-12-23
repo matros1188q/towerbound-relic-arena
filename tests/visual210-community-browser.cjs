@@ -94,9 +94,11 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  await section('leaderboard','rating');await page.locator('.soc-rating-podium-card.place-1').waitFor();
  assert.equal(await page.locator('.soc-rating-podium-card').count(),3);
  assert.match(await page.locator('.soc-rating-podium-card.place-1').innerText(),/Северный Страж/);
- const podium=await page.evaluate(()=>[1,2,3].map(i=>{const el=document.querySelector('.soc-rating-podium-card.place-'+i),r=el.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}}));
+ const podium=await page.evaluate(()=>[1,2,3].map(i=>{const el=document.querySelector('.soc-rating-podium-card.place-'+i),r=el.getBoundingClientRect();const cs=getComputedStyle(el);return {x:r.x,y:r.y,h:r.height,bottom:r.bottom,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,marginTop:cs.marginTop,alignSelf:cs.alignSelf,minHeight:cs.minHeight,children:[...el.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>({name:e.className||e.tagName,height:e.getBoundingClientRect().height,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight}))}}));
  assert.ok(podium[1].x<podium[0].x&&podium[0].x<podium[2].x,'real rank podium horizontal positions');
- assert.ok(podium[0].h>podium[1].h&&podium[1].h>podium[2].h,'rank-specific plinth heights');
+ assert.ok(podium[0].h>podium[1].h&&podium[1].h>podium[2].h,'rank-specific plinth heights '+JSON.stringify(podium));
+ assert.ok(podium.every(p=>Math.abs(p.bottom-podium[0].bottom)<=1&&p.scrollHeight<=p.clientHeight+1),'podium shares one baseline, all text fits '+JSON.stringify(podium));
+ if(await page.evaluate(()=>innerWidth<=390)){assert.ok(Math.abs(podium[0].h-podium[1].h-14)<=1&&Math.abs(podium[0].h-podium[2].h-26)<=1,'narrow podium exact rank steps '+JSON.stringify(podium));}
  await capture('83-podium','.soc-rating-podium');await assertDock();
  phase('84 medals');
  for(const i of [1,2,3])await paint('.soc-rating-podium-card.place-'+i+' .soc-rating-place',null,'medal-'+i+'.svg');
