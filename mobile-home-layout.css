@@ -20,7 +20,7 @@
   html body #tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-home-reference-screen {
     min-height: 0 !important;
     height: auto !important;
-    padding: 8px 8px 10px !important;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 8px 10px !important;
     gap: 5px !important;
     overflow: visible !important;
   }
@@ -32,9 +32,9 @@
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-topbar {
     height: auto !important; min-height: 54px !important; margin: 0 !important; padding: 5px 7px !important;
   }
-  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-brand {
+  html body #tbRpg .tb-v2.tb-v2[data-screen="map"][data-screen="map"] .tb-home-reference-screen .tb-home-brand.tb-home-brand {
     width: min(250px, 70%) !important;
-    height: 62px !important; min-height: 0 !important; max-height: 62px !important;
+    height: 62px !important; min-height: 62px !important; max-height: 62px !important;
     margin: 0 auto !important; padding: 0 !important; aspect-ratio: auto !important;
     background-size: contain !important;
   }
@@ -99,12 +99,12 @@
     min-height: 0 !important; height: auto !important; background: linear-gradient(145deg,#19150f,#101112) !important;
     border: 1px solid #745b38 !important; box-shadow: none !important;
   }
-  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-prestart > header {
-    height:auto !important; min-height:0 !important; margin:0 !important; padding: 0 0 4px !important;
+  html body #tbRpg .tb-v2.tb-v2[data-screen="map"][data-screen="map"] .tb-home-reference-screen .tb-home-prestart.tb-home-prestart > header {
+    height:22px !important; min-height:22px !important; max-height:22px !important; width:100% !important; margin:0 !important; padding: 0 0 4px !important;
     background:none !important; border:0 !important;
   }
-  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-prestart > header > b {
-    font: 700 14px/1.1 Georgia,serif !important; padding:0 !important; background:none !important;
+  html body #tbRpg .tb-v2.tb-v2[data-screen="map"][data-screen="map"] .tb-home-reference-screen .tb-home-prestart.tb-home-prestart > header > b {
+    display:block !important; color:#f0d7a8 !important; font: 700 14px/1.1 Georgia,serif !important; padding:0 !important; background:none !important;
   }
   html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-prestart-grid {
     display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:5px !important;
@@ -143,6 +143,12 @@
     background-color: #100e0d !important; border-top: 1px solid #745b38 !important;
   }
   html body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) #tbGlobalBottomNav.tb-bottom-nav > button[data-nav-tab] > small {
-    font-size: clamp(7px, 2.15vw, 10px) !important; bottom: 14% !important; letter-spacing: 0 !important;
+    font-size: clamp(7px, 2.0vw, 9px) !important; bottom: 14% !important; letter-spacing: -.15px !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+  }
+}
+
+@media (max-width: 390px) {
+  html body #tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen .tb-home-scene {
+    height: 190px !important; min-height: 190px !important;
   }
 }

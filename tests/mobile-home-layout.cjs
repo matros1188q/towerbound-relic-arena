@@ -27,6 +27,7 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI,{timeout:15000});
       await page.evaluate(()=>{window.TowerboundBalanceQA.createCharacter('Mobile QA','assassin');window.TowerboundReworkUI.showMap();});
       await page.locator('.tb-home-scene').waitFor();
+      const guide=page.getByRole('button',{name:'НАЧАТЬ ПУТЬ'});if(await guide.count())await guide.click();
       const close=page.locator('.tb-lira-close:visible').first();if(await close.count())await close.click();
       const metrics=await page.evaluate(()=>{
         const rect=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,shown:getComputedStyle(el).display!=='none'}};
@@ -35,13 +36,14 @@ const mime = { '.html':'text/html', '.css':'text/css', '.js':'application/javasc
       console.log(viewport,JSON.stringify(metrics));
       if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.width+'.png'});
       assert.ok(metrics.quick.bottom <= metrics.nav.y-4,'Quick links must not overlap the navigation dock');
-      assert.ok(metrics.brand.height<=76,'Brand should fit in 76 pixels');
+      assert.ok(metrics.brand.height>=48 && metrics.brand.height<=76,'Brand should fit in 76 pixels');
       assert.equal(metrics.duplicate.shown,false,'Duplicate character portrait should not be displayed');
       assert.ok(metrics.floor.width<=metrics.scene.width*.30,'Floor plaque should not obscure the art');
       assert.ok(metrics.reset.height<=54,'Reset should be a compact secondary action');
       for(const orb of [metrics.chat,metrics.lira]){
         assert.ok(!orb.shown||orb.y>=metrics.prestart.bottom||orb.bottom<=metrics.prestart.y,'Floating control overlaps pre-start options');
       }
+      assert.ok(metrics.quick.bottom <= Math.min(metrics.chat.y,metrics.lira.y)-2,'Quick links must stay above utility buttons');
       assert.ok(metrics.start.height>=44,'Primary action retains a large touch target');
       await page.close();
     }
