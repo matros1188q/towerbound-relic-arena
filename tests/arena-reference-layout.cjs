@@ -44,6 +44,7 @@ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/c
       assert.ok(m.end.height>=44&&m.end.right<=viewport.width,'End turn remains usable');
       assert.match(m.frame,/card_frame_/,'Reference frame is actually applied');
       assert.ok(await page.locator('[data-action=toggle-fast-battle]').isVisible());
+      assert.ok(await page.locator('[data-action=battle-settings] svg').isVisible());
       await page.locator('[data-action=toggle-fast-battle]').click();
       await page.waitForFunction(()=>document.querySelector('[data-action=toggle-fast-battle]')?.getAttribute('aria-pressed')==='true');
       await page.close();
