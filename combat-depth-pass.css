@@ -90,3 +90,12 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 @media (max-height:800px){
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy>.new-enemy-img{max-height:calc(100% - 163px)!important;}
 }
+/* Bone Colossus: one compact third HUD line, preserving existing phase/intent rows. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-phase>[data-boss-armor-part]{
+ color:#f5e1ba!important;border-top:1px solid #e0cba750;padding-top:2px!important;width:100%!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-phase>[data-boss-armor-part="broken"]{color:#d5dda1!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy[data-boss-archetype="bone-colossus"]>.new-enemy-img{max-height:calc(100% - 180px)!important;}
+@media (max-height:800px){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy[data-boss-archetype="bone-colossus"]>.new-enemy-img{max-height:calc(100% - 188px)!important;}
+}
