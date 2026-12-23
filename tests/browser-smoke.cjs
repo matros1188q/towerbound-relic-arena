@@ -345,7 +345,10 @@ async function journey(type,name,viewport,url,lite=false){
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab]').count(),2,name+' Meta Progress has only Progress and Lore tabs');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="lore"]',name);
-   assert.match(await page.locator('#tbProgressionOverlay .tbp-content').innerText(),/лор|записк|хроник/i,name+' opens the lore section');
+   const lore=page.locator('#tbProgressionOverlay .tbp-content .tbp-lore');
+   await lore.waitFor({state:'visible',timeout:5000});
+   assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').getAttribute('aria-selected'),'true',name+' selects the lore tab');
+   assert.match(await lore.innerText(),/дневник лиры|записи лиры|история лиры/i,name+' opens Lira’s diary in the lore section');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' lore');
    await page.locator('#tbProgressionOverlay [data-tbp="close"]').first().evaluate(element=>element.click());
    await page.waitForFunction(()=>document.querySelector('#tbProgressionOverlay')?.hidden===true);
