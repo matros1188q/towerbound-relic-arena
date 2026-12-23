@@ -151,6 +151,25 @@
   const RELIC_ECHO_CAP=25;
   const echoFloor=stage=>Number.isInteger(stage)&&stage>=1&&stage<=Math.min(250,Number(balance.map.total_stages)||250)&&stage%Math.max(1,Number(balance.map.boss_every)||10)===0;
   const echoId=(character,stage)=>"relic-echo-"+String(character.id)+"-"+stage;
+  // Ordinary consumables only. Fixed weekly offer IDs are also the idempotency
+  // key; the immutable receipts stay outside run/checkpoint and survive refill.
+  const DUST_OFFERS=Object.freeze([
+   Object.freeze({id:"heal25",name:"Зелье исцеления · 25%",cost:1,quantity:1,type:"healing_potion",healFraction:.25}),
+   Object.freeze({id:"antidotes",name:"Противоядие ×2",cost:1,quantity:2,type:"antidote"})
+  ]);
+  function dustWeekAt(time){const d=new Date(time);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):null;}
+  const dustReceiptId=(character,week,offerId)=>"dust-exchange:"+String(character.id)+":"+week+":"+offerId;
+  function dustExchangeReceipts(character,ledger){
+   const rows=ledger.exchangeReceipts===undefined?[]:ledger.exchangeReceipts;
+   if(!Array.isArray(rows)||rows.length>RELIC_ECHO_CAP)return null;
+   const ids=new Set();let spent=0,lastWeek="";
+   for(const row of rows){
+    const offer=DUST_OFFERS.find(item=>item.id===row?.offerId);
+    if(!row||!offer||!Number.isFinite(row.createdAt)||row.createdAt<0||row.week!==dustWeekAt(row.createdAt)||typeof row.week!=="string"||row.week<lastWeek||row.id!==dustReceiptId(character,row.week,row.offerId)||ids.has(row.id)||row.cost!==offer.cost||row.quantity!==offer.quantity)return null;
+    ids.add(row.id);spent+=row.cost;lastWeek=row.week;
+   }
+   return {rows,spent,lastWeek};
+  }
   function relicRecyclingLedger(character){
    const data=character.relicRecycling;
    if(data===undefined)return{version:1,dust:0,echoes:[]};
@@ -160,7 +179,7 @@
     if(!row||!echoFloor(row.stage)||row.id!==echoId(character,row.stage)||floors.has(row.stage)||ids.has(row.id)||typeof row.relicId!=="string"||!Object.hasOwn(RELICS_DATABASE,row.relicId)||typeof row.locked!=="boolean"||typeof row.recycled!=="boolean"||!Number.isFinite(row.createdAt)||row.createdAt<0||row.recycled&&(!Number.isFinite(row.recycledAt)||row.recycledAt<row.createdAt)||!row.recycled&&row.recycledAt!=null)return null;
     floors.add(row.stage);ids.add(row.id);if(row.recycled)recycled++;
    }
-   if(data.dust>recycled)return null;
+   const exchange=dustExchangeReceipts(character,data);if(!exchange||data.dust+exchange.spent!==recycled)return null;
    return data;
   }
   function getRelicRecyclingSnapshot(characterId){
@@ -194,6 +213,45 @@
    if(ledger.dust>=RELIC_ECHO_CAP)throw new Error("Хранилище праха заполнено");
    const time=now();row.recycled=true;row.recycledAt=Math.max(row.createdAt,time);ledger.dust++;character.relicRecycling=ledger;
    return {quantity:1,dust:ledger.dust,echo:clone(row)};
+  }
+  function dustDeliveryPlan(character,offer,receiptId){
+   const bag=character.bag;if(!Array.isArray(bag))return{reason:"Рюкзак повреждён"};
+   const next=bag.slice();let addCount=offer.quantity;
+   if(offer.type==="healing_potion"){
+    const index=bag.findIndex(item=>item?.type==="healing_potion"&&item.healFraction===offer.healFraction),limit=Number(balance.healing.potion_stack_limit)+Math.max(0,Number(character.potionCapacityBonus)||0);
+    if(!Number.isFinite(limit)||limit<1)return{reason:"Недоступна вместимость зелий"};
+    if(index>=0){const item=bag[index];if(!Number.isInteger(item.quantity)||item.quantity<1||item.quantity+offer.quantity>limit)return{reason:"Стопка лечебных зелий заполнена"};next[index]={...item,quantity:item.quantity+offer.quantity};addCount=0;}
+   }
+   // Receipt-derived item IDs do not consume either game RNG or the item ID generator.
+   const occupied=new Set([...(state.stash||[]),...(state.characters||[]).flatMap(c=>[...(c.bag||[]),...(c.gear||[])])].map(item=>item?.id).filter(Boolean));
+   for(let i=0;i<addCount;i++){const id=receiptId+":item:"+i;if(occupied.has(id))return{reason:"Предмет этой операции уже существует"};next.push({id,type:offer.type,quantity:1,...(offer.type==="healing_potion"?{healFraction:offer.healFraction}:{})});}
+   return{bag:next};
+  }
+  function dustExchangeView(character,time){
+   const ledger=relicRecyclingLedger(character),week=dustWeekAt(time),receipts=ledger&&dustExchangeReceipts(character,ledger);
+   const nextReset=week?Date.parse(week+"T00:00:00Z")+7*86400000:null;
+   const baseReason=!ledger||!receipts?"Журнал праха повреждён":!week||week<receipts.lastWeek?"Дата обмена недоступна":state.activeCharacterId!==character.id||character.run.stage?"Обмен доступен между боями у выбранного героя":null;
+   const offers=DUST_OFFERS.map(offer=>{
+    const id=dustReceiptId(character,week,offer.id),used=!!receipts?.rows.some(row=>row.id===id);
+    const reason=baseReason||(used?"Лимит недели исчерпан":ledger.dust<offer.cost?"Недостаточно праха":dustDeliveryPlan(character,offer,id).reason||null);
+    return {...offer,remaining:used?0:1,available:!reason,reason};
+   });
+   return {valid:!!ledger&&!!receipts,dust:ledger?.dust||0,week,nextReset,offers,receipts:receipts?clone(receipts.rows):[]};
+  }
+  function getRelicDustExchangeSnapshot(characterId){return dustExchangeView(getChar(characterId),now());}
+  function exchangeRelicDust(characterId,offerId,expectedWeek,options={}){
+   if(options.confirmed!==true)throw new Error("Подтверди обмен праха");
+   const character=getChar(characterId),time=now(),view=dustExchangeView(character,time),offer=view.offers.find(item=>item.id===offerId);
+   if(!view.week||expectedWeek!==view.week)throw new Error("Неделя обмена обновилась; открой обменник снова");
+   if(!offer||!offer.available)throw new Error(offer?.reason||"Неизвестный обмен");
+   const ledger=relicRecyclingLedger(character),existing=dustExchangeReceipts(character,ledger),id=dustReceiptId(character,view.week,offer.id);
+   const delivery=dustDeliveryPlan(character,offer,id);if(delivery.reason)throw new Error(delivery.reason);
+   const row={id,week:view.week,offerId:offer.id,cost:offer.cost,quantity:offer.quantity,createdAt:time};
+   // Prepare both sides before committing; no purchase/refund, external callback,
+   // random loot, separate save or partial mutation.
+   const next={...ledger,dust:ledger.dust-offer.cost,exchangeReceipts:[...existing.rows,row]};
+   character.bag=delivery.bag;character.relicRecycling=next;
+   return {receipt:clone(row),dust:next.dust};
   }
   function relicEligible(relic,character){return !!relic&&(!relic.classId||(relic.classId===character.classId&&(!relic.branchId||relic.branchId===character.branch))); }
   const interpolation=(rows,value,xKey,yKey)=>{
@@ -2604,7 +2662,7 @@
   return{state,balance,accountLevel,getClassMastery,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
