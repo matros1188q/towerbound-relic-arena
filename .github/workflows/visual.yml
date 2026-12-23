@@ -1,4 +1,4 @@
-name: Verify published save chooser
+name: Test cloud chooser taps
 on:
   push:
     branches: ['audit/visual-1559']
@@ -7,21 +7,65 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bf4b1be8a787edbd7b329312e66c3c82e3f7f7fc
+          ref: 0023fa14e6b1b88eb4d34aed411887fd12a8865f
           persist-credentials: false
       - run: |
           set -eu
-          for i in 1 2 3 4 5; do
-            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/?cloud=1629' -o /tmp/home
-            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/towerbound-cloud.js?v=53' -o /tmp/cloud
-            if grep -q 'towerbound-cloud.js?v=53' /tmp/home && cmp /tmp/cloud towerbound-cloud.js; then
-              node tests/cloud-choice-race.cjs
-              exit 0
-            fi
+          node tests/cloud-choice-race.cjs
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps chromium webkit
+          cat > check-taps.cjs <<'JS'
+          const {webkit,chromium}=require("playwright"),assert=require("node:assert/strict");
+          (async()=>{
+          for(const engine of [webkit,chromium]){
+           const browser=await engine.launch();
+           try{
+           for(const pick of ["Remote","Local"]){
+            const p=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true});
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.route('**/*',r=>r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body></body>'}));
+            await p.goto("https://test.invalid/");
+            await p.evaluate(()=>{
+             const session={user:{id:'a',email:'test@example.org'}},key='tb-lira-companion-v2-a%3A%3Ahero0';
+             const game={characters:Array.from({length:6},(_,i)=>({id:'hero'+i,level:51,progress:{highestEver:191},bag:[{quantity:i===0?1715:1}]})),account:{diamonds:434}};
+             const bond={id:'a::hero0',accountId:'a',characterId:'hero0',trust:3};
+             localStorage.setItem('tb-remember-me','true');localStorage.setItem('tb-cloud-user-id','a');
+             localStorage.setItem(key,JSON.stringify(bond));localStorage.setItem('tb-rpg-v2',JSON.stringify(game));
+             const remote={revision:19989,save_data:{keys:{'tb-rpg-v2':JSON.stringify(game),[key]:JSON.stringify({...bond,trust:7})}}};
+             window.TowerboundReworkUI={inspect:()=>({screen:'characters',character:game.characters[0]})};
+             window.TowerboundCloud={session};window.writes=[];
+             window.TOWERBOUND_SUPABASE_CONFIG={url:"mock",publishableKey:"mock"};
+             window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session}}),onAuthStateChange(){}},
+              from(){return {select(){return this},eq(){return this},async maybeSingle(){await new Promise(r=>setTimeout(r,180));return {data:JSON.parse(JSON.stringify(remote))}}}},
+              rpc:async(_,args)=>{window.writes.push(args.p_expected_revision);return {data:{revision:19990}}}
+             })};
+            });
+            for(const path of ['lira-companion.js','towerbound-cloud.js'])await p.addScriptTag({path});
+            await p.locator('#tbCloudUseRemote').waitFor({timeout:10000});
+            await p.waitForTimeout(2400);
+            await p.locator('#tbCloudLocalSummary').tap();
+            await p.locator('#tbCloudUse'+pick).tap();
+            await p.waitForFunction(()=>window.TowerboundCloud.savesReady,null,{timeout:8000}).catch(async e=>{console.log(await p.locator('#tbCloudMessage').textContent());throw e});
+            await p.waitForTimeout(2300);
+            assert.equal(await p.locator('#tbCloudOverlay').isVisible(),false);
+            assert.equal(await p.evaluate(()=>window.TowerboundLira.getBond().trust),pick==='Remote'?7:3);
+            assert.deepEqual(await p.evaluate(()=>window.writes),pick==='Remote'?[]:[19989]);
+            assert.deepEqual(errors,[]);console.log(engine.name(),pick,'passed');await p.close();
+           }
+           }finally{await browser.close()}
+          }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          
+          JS
+          node check-taps.cjs
+          for i in 1 2 3 4 5 6; do
+            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/?v=1630' -o /tmp/home
+            curl -fsSL 'https://matros1188q.github.io/towerbound-relic-arena/lira-companion.js?v=57' -o /tmp/lira
+            if grep -q 'lira-companion.js?v=57' /tmp/home && cmp /tmp/lira lira-companion.js; then exit 0; fi
             sleep 10
           done
           exit 1
