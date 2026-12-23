@@ -21,9 +21,9 @@ jobs:
           node tests/event-combat-transition.test.cjs
   mobile:
     runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright@1.54.2
-      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/roadmap51-modifiers-browser.cjs
