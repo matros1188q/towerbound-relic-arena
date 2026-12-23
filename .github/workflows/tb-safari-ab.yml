@@ -1,0 +1,28 @@
+name: Phase2 exact live vs candidate normal WebKit round
+on:
+  push:
+    branches: [dot/tb-safari-ab]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [live,candidate]
+        scenario: [normal-956,normal-770,five-956]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: f328df87e97b059d90f06857989aeaed674f6dc7
+          path: live
+      - run: npm install --no-save playwright@1.54.2
+      - run: |
+          if [ "${{ matrix.version }}" = live ]; then export TB_ROOT="$PWD/live"; else export TB_ROOT="$PWD"; fi
+          case "${{ matrix.scenario }}" in
+            normal-956) TB_AB_HEIGHT=956 TB_AB_PHASE=combined TB_AB_SEED=42 TB_EXPECT_VISUAL210=1 node tests/visual210-webkit-ab.cjs ;;
+            normal-770) TB_AB_HEIGHT=770 TB_AB_PHASE=combined TB_AB_SEED=42 TB_EXPECT_VISUAL210=1 node tests/visual210-webkit-ab.cjs ;;
+            five-956) TB_AB_HEIGHT=956 TB_AB_PHASE=combined TB_AB_SEED=42 TB_EXPECT_VISUAL210=1 node tests/visual210-webkit-five.cjs ;;
+          esac
