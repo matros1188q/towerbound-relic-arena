@@ -202,3 +202,26 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip:disabled{border-color:#68583f;
 .tb-card-appearance-option>button:disabled{opacity:.63;cursor:default}
 .tb-card-appearance-shortcut{width:100%;margin:7px 0;padding:9px;font-size:12px}
 @media(max-width:350px){.tb-card-appearance-grid{gap:4px}.tb-card-appearance-option{padding:4px}.tb-card-appearance{padding:8px}}
+
+
+/* Search controls live with the result grid, not below the selected card. */
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-controls{display:grid;gap:6px;margin:6px 0 10px;padding:8px;min-width:0;border:1px solid #6f5731;border-radius:8px;background:linear-gradient(180deg,#211710,#110c08);color:#e8d9bd}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 6px;align-items:center}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-label{grid-column:1/-1;font:700 11px/1.2 Georgia,serif;color:#e8cf99}
+html body #tbRpg .tb-v2 .tb-deck-hub #tbDeckSearch{display:block;width:100%;min-width:0;min-height:44px!important;height:44px!important;box-sizing:border-box;padding:8px 10px!important;border:1px solid #8a6536!important;border-radius:6px!important;background:#100b08!important;color:#fff0d4!important;font:400 16px/1.3 system-ui,sans-serif!important;appearance:none;-webkit-appearance:none;outline-offset:2px}
+html body #tbRpg .tb-v2 .tb-deck-hub #tbDeckSearch::-webkit-search-cancel-button{display:none}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-controls button{min-height:44px!important;height:auto!important;min-width:0!important;padding:5px 6px!important;border:1px solid #6d5537!important;border-radius:6px!important;background:linear-gradient(180deg,#241a10,#120d08)!important;color:#e8cf99!important;font:700 11px/1.2 Georgia,serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;transform:none!important;white-space:normal!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-controls [data-deck-search-clear]{width:44px!important;font:700 24px/1 system-ui!important;color:#f4dfb2!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-type-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-type-row button.is-active{background:linear-gradient(180deg,#9a2a1e,#4a0f0a)!important;border-color:#e0a050!important;color:#fff0c8!important}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-extra-filters{margin:0;border:0;background:transparent;min-width:0}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-extra-filters summary{display:flex;align-items:center;gap:5px;min-height:44px;padding:6px 8px;box-sizing:border-box;border:1px solid #5c4226;border-radius:6px;background:#1a110b;color:#e1c48f;font:700 12px/1.25 Georgia,serif;cursor:pointer}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-extra-filters summary::before{content:"▸";color:#e6ac55}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-extra-filters[open] summary::before{content:"▾"}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-filter-select{display:grid;gap:4px;min-width:0;color:#e6cb99;font:700 11px/1 Georgia,serif;text-align:left}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-filter-select select{width:100%;min-width:0;min-height:44px!important;height:44px!important;box-sizing:border-box;border:1px solid #795b36!important;border-radius:6px!important;padding:5px 6px!important;background:#130d08!important;color:#f4dfb2!important;font:400 16px/1.2 system-ui,sans-serif!important;color-scheme:dark;white-space:normal;text-overflow:ellipsis}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-results-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px;align-items:center}
+html body #tbRpg .tb-v2 .tb-deck-hub [data-deck-result-count]{font:700 11px/1.25 Georgia,serif;color:#e8cf99;overflow-wrap:anywhere}
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-controls :is(button,input,select,summary):focus-visible{outline:2px solid #f5d28c!important;outline-offset:2px}
+@media(max-width:390px){html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-search-controls{padding:6px;gap:5px}html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-type-row button{font-size:10px!important;padding:4px 2px!important}html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-results-row{grid-template-columns:minmax(0,1fr) auto}html body #tbRpg .tb-v2 .tb-deck-hub [data-deck-result-count]{grid-column:1/-1}}
