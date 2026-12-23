@@ -1,0 +1,34 @@
+name: Exact Astra baseline versus Visual210 native WebKit
+on:
+  push:
+    branches: [dot/visual210-webkit-ab]
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [astra, candidate]
+        height: [956, 770]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: matrix.base == 'astra'
+        with:
+          ref: aaf993ec2d4361cbdb994f04442cfbce1992e6d4
+          path: exact-astra-baseline
+      - run: npm install --no-save playwright@1.54.2
+      - name: Real normal motion comparison
+        shell: bash
+        env:
+          AB_BASE: ${{ matrix.base }}
+          TB_AB_HEIGHT: ${{ matrix.height }}
+          TB_AB_PHASE: two,combined
+        run: |
+          if [[ "$AB_BASE" == astra ]]; then
+            TB_ROOT="$PWD/exact-astra-baseline" TB_EXPECT_VISUAL210=0 node tests/visual210-webkit-ab.cjs
+          else
+            TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 node tests/visual210-webkit-ab.cjs
+          fi
