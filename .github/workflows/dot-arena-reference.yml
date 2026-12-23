@@ -1,0 +1,18 @@
+name: Arena mobile reference layout
+on:
+  push:
+    branches: [dot/arena-reference]
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: TB_LAYOUT_CAPTURE=arena-reference node tests/arena-reference-layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-reference
+          path: arena-reference-*.png
