@@ -125,3 +125,6 @@ html.tbx-lite .tbx-smoke{display:none}
 .tb-home-start-button{animation:tbx-startpulse 2.4s ease-in-out infinite}
 .tb-home-start-button:active{animation:none;transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.tb-home-start-button,.tb-energy-orb.tbx-enpulse{animation:none!important}}
+
+/* empty-hand note: was squeezed into a ~70px column with letters stacked vertically */
+#tbRpg .tb-v2[data-screen="battle"] .tb-empty-hand-note{width:min(92vw,340px)!important;min-width:min(92vw,340px)!important;box-sizing:border-box;margin:0 auto;white-space:normal;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb}

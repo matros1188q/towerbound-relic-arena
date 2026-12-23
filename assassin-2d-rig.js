@@ -7,7 +7,7 @@
  const doc=root.document;
  if(!doc || root.__TB_ASSASSIN_RIG_V1__) return;
  root.__TB_ASSASSIN_RIG_V1__=true;
- const W=512,H=512, COLS=16,ROWS=22,FRAME_MS=1000/24;
+ const TEXC=new Map();const W=512,H=512, COLS=16,ROWS=22,FRAME_MS=1000/24;
  const SRC="./assets/characters/heroes/image-Photoroom.png";
  const STYLE=`
  .tb-assassin-rig-canvas{position:absolute;display:block;pointer-events:none;z-index:3;overflow:visible}
@@ -71,8 +71,8 @@
   this.img=img;this.stage=stage;this.mode="idle";this.started=performance.now();this.last=0;this.dead=false;this.canvas=doc.createElement("canvas");this.canvas.className="tb-assassin-rig-canvas";this.canvas.width=W;this.canvas.height=H;this.ctx=this.canvas.getContext("2d",{alpha:true,desynchronized:true});this.texture=doc.createElement("canvas");this.texture.width=W;this.texture.height=H;this.tctx=this.texture.getContext("2d",{alpha:true});this.loaded=false;this.source=img.currentSrc||img.src||SRC;
   this.wrap=doc.createElement("div");this.wrap.className="tb-assassin-rig-wrap";this.wrap.appendChild(this.canvas);
   const cs=root.getComputedStyle(stage);if(cs.position==="static")stage.style.position="relative";
-  stage.appendChild(this.wrap);this.img.classList.add("tb-assassin-rig-source");
-  this.image=new Image();this.image.onload=()=>{this.tctx.clearRect(0,0,W,H);this.tctx.drawImage(this.image,0,0,W,H);this.loaded=true;};this.image.onerror=()=>{this.restore();};this.image.src=this.source;
+  stage.appendChild(this.wrap);
+  this.image=new Image();this.image.onload=()=>{this.tctx.clearRect(0,0,W,H);this.tctx.drawImage(this.image,0,0,W,H);try{const k=doc.createElement("canvas");k.width=W;k.height=H;k.getContext("2d").drawImage(this.texture,0,0);TEXC.set(this.source,k);if(TEXC.size>12)TEXC.delete(TEXC.keys().next().value)}catch(e){}this.loaded=true;};this.image.onerror=()=>{this.restore();};{const hit=TEXC.get(this.source);if(hit){this.tctx.drawImage(hit,0,0,W,H);this.loaded=true}else this.image.src=this.source}
   this.resize();this.ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>this.resize()):null;if(this.ro)this.ro.observe(stage);this.mo=new MutationObserver(()=>{this.resize();this.checkClasses()});this.mo.observe(img,{attributes:true,attributeFilter:["class","src","data-hero-class"]});this.onCombatAnimation=e=>this.playFromClass(e.detail&&e.detail.className,true);img.addEventListener("tb:combat-animation",this.onCombatAnimation);this.checkClasses();this.tick=this.tick.bind(this);this.raf=requestAnimationFrame(this.tick);
  }
  Rig.prototype.resize=function(){const r=this.img.getBoundingClientRect(),p=this.stage.getBoundingClientRect();if(!r.width||!r.height)return;this.wrap.style.left=(r.left-p.left+this.stage.scrollLeft)+"px";this.wrap.style.top=(r.top-p.top+this.stage.scrollTop)+"px";this.wrap.style.width=r.width+"px";this.wrap.style.height=r.height+"px";const ratio=W/H;let fw=r.width,fh=fw/ratio;if(fh>r.height){fh=r.height;fw=fh*ratio;}this.canvas.style.width=fw+"px";this.canvas.style.height=fh+"px";this.canvas.style.left=((r.width-fw)/2)+"px";this.canvas.style.top=(r.height-fh)+"px";this.canvas.style.filter=root.getComputedStyle(this.img).filter;};
@@ -83,8 +83,9 @@
   const source=this.img.currentSrc||this.img.src||SRC;if(source&&source!==this.source){this.source=source;this.mode="idle";this.started=performance.now();this.canvas.style.opacity="1";this.canvas.style.transform="";this.tctx.clearRect(0,0,W,H);this.loaded=false;this.image.src=source;}
  };
  Rig.prototype.tick=function(now){if(this.dead)return;if(!this.loaded){this.raf=requestAnimationFrame(this.tick);return;}if(now-this.last<FRAME_MS){this.raf=requestAnimationFrame(this.tick);return;}this.last=now;let t=(now-this.started)/1000,clip=this.mode,duration=({attack:.76,hit:.42,death:1.05,victory:1.25})[clip]||Infinity;if(t>=duration){if(clip==="death"){t=duration;this.mode="dead";this.canvas.dataset.clip="dead";}else{this.mode="idle";this.started=now;t=0;clip="idle";}}
-  const angles=clipPose(clip,t),points=grid.map(v=>posePoint(v,angles)),ctx=this.ctx;ctx.clearRect(0,0,W,H);
+  const angles=clipPose(clip,t),points=grid.map(v=>posePoint(v,angles)),ctx=this.ctx;ctx.clearRect(0,0,W,H);if(!this.img.classList.contains("tb-assassin-rig-source")){this.__pend=1}
   for(const tri of triangles){const s=tri.map(i=>grid[i].p),d=tri.map(i=>points[i]),m=affine(s,d);if(!m)continue;ctx.save();ctx.beginPath();ctx.moveTo(d[0][0],d[0][1]);ctx.lineTo(d[1][0],d[1][1]);ctx.lineTo(d[2][0],d[2][1]);ctx.closePath();ctx.clip();ctx.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);ctx.drawImage(this.texture,0,0,W,H);ctx.restore();}
+  if(this.__pend){this.__pend=0;this.img.classList.add("tb-assassin-rig-source")}
   if(clip==="death"){this.canvas.style.opacity="1";this.canvas.style.transform="translateY("+Math.min(18,t*18)+"px) scale("+(1-.14*t/1.05)+")";}else{this.canvas.style.opacity="1";this.canvas.style.transform="";}
   if(this.mode!=="dead")this.raf=requestAnimationFrame(this.tick);
  };
