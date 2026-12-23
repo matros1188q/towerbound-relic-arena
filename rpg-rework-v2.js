@@ -146,6 +146,7 @@
    shaman_dark_gods_relic:{id:"shaman_dark_gods_relic",name:"Идол голодного божества",description:"Тёмные боги: резонанс усиливает урон и уязвимость.",icon:"🗿",classId:"shaman",branchId:"dark_gods",effect:{type:"branch_synergy_bonus",value:1}},
    shaman_nature_relic:{id:"shaman_nature_relic",name:"Сердце корневого леса",description:"Природа: резонанс усиливает яд, слабость и лечение.",icon:"🌿",classId:"shaman",branchId:"nature",effect:{type:"branch_synergy_bonus",value:1}},
   });
+  function relicEligible(relic,character){return !!relic&&(!relic.classId||(relic.classId===character.classId&&(!relic.branchId||relic.branchId===character.branch))); }
   const interpolation=(rows,value,xKey,yKey)=>{
    if(!Array.isArray(rows)||!rows.length)return 0;
    const sorted=rows.slice().sort((a,b)=>a[xKey]-b[xKey]);
@@ -756,7 +757,7 @@
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
    actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
-   stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.uiBattleSnapshot;delete stage.encounterResolution;
+   stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
@@ -1244,7 +1245,7 @@
    let relicChoices=[];
    if(done&&enemy.type==="boss"&&!quickExpedition){
     const ownedRelics=new Set(character.relics||[]);
-    const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&(!relic.classId||(relic.classId===character.classId&&relic.branchId===character.branch)));
+    const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&relicEligible(relic,character));
     let relicSeed=0;
     for(const char of String(character.id)+":"+stage)relicSeed=(Math.imul(relicSeed,31)+char.charCodeAt(0))>>>0;
     while(relicChoices.length<3&&availableRelics.length){
@@ -2226,7 +2227,7 @@
   function purchaseRelic(characterId,relicId){
    const character=getChar(characterId),relic=RELICS_DATABASE[relicId];
    if(!relic)throw new Error("Реликвия не найдена");
-   if(relic.classId&&(relic.classId!==character.classId||relic.branchId!==character.branch))throw new Error("Эта реликвия предназначена для другой специализации");
+   if(!relicEligible(relic,character))throw new Error("Эта реликвия предназначена для другой специализации");
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    if(Number(character.silver)<300)throw new Error("Недостаточно серебра: нужно 300");
    character.silver-=300;character.relics.push(relicId);
@@ -2238,7 +2239,7 @@
    if(!choices.includes(relicId))throw new Error("Эта реликвия не входит в награду босса");
    if((character.relics||[]).includes(relicId))throw new Error("Эта реликвия уже принадлежит персонажу");
    const relic=RELICS_DATABASE[relicId];if(!relic)throw new Error("Реликвия не найдена");
-   if(relic.classId&&(relic.classId!==character.classId||relic.branchId!==character.branch))throw new Error("Эта реликвия предназначена для другой специализации");
+   if(!relicEligible(relic,character))throw new Error("Эта реликвия предназначена для другой специализации");
    character.relics.push(relicId);character.run.pendingRelicChoices=null;
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
@@ -2269,7 +2270,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
