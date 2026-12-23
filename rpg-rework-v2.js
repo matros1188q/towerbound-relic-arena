@@ -1715,6 +1715,16 @@
    stageData.killedIndices.push(targetIndex);
    recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
+   // One cumulative, class-specific guild mission counter. The server captures
+   // a fresh cloud baseline at explicit enrollment; legacy stats are not backfilled.
+   if(character.run.active&&character.run.id!=="training"&&!stageData.temporaryEncounterType&&!stageData.autoReplay&&!character.run.dailyChallengeActive){
+    const type=enemy.type,qualifies=({assassin:true,bishop:done,dragonkin:type==="boss",destroyer:type==="elite",elemental:type==="normal",duelist:encounterComplete&&!(stageData.potionUsedTargets||[]).length,shaman:type==="elite"||type==="boss"})[character.classId];
+    if(qualifies){
+     const old=character.guildTaskV1;
+     if(old===undefined)character.guildTaskV1=1;
+     else if(Number.isSafeInteger(old)&&old>=0&&old<1000000000)character.guildTaskV1=old+1;
+    }
+   }
    if(secret&&encounterComplete)character.secretFloorReceipts=[...secretFloorReceipts(character),Number(stage)].sort((a,b)=>a-b);
    const nextTarget=stageData.mobs.findIndex((item,index)=>!stageData.killedIndices.includes(index));
    stageData.enemyIndex=done?stageData.mobs.length:nextTarget;

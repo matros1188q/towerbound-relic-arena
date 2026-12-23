@@ -15,6 +15,43 @@ function errorText(e){
 }
 async function rpc(name,args={}){const c=client();if(!cloud()?.signedIn||!c)throw new Error('AUTH_REQUIRED');const {data,error}=await c.rpc(name,args);if(error)throw error;return data;}
 function activeCharacter(){const e=game||window.TowerboundRework;return e?.state?.characters?.find(c=>c.id===e.state.activeCharacterId)||e?.state?.characters?.[0]||null;}
+// Weekly missions are opt-in and separate from raid damage, treasury and rewards.
+const classTasks={assassin:['Ассасин','Победи 12 противников',12],bishop:['Епископ','Заверши 3 этажа',3],dragonkin:['Драконорождённый','Победи 1 босса',1],destroyer:['Разрушитель','Победи 2 элитных противников',2],elemental:['Элементалист','Победи 10 обычных противников',10],duelist:['Дуэлянт','Заверши 3 столкновения без лечебного зелья',3],shaman:['Шаман','Победи 3 элитных противников или боссов',3]};
+const taskState={nonce:0,key:null,data:null,error:'',loading:false};
+function clearTasks(){taskState.nonce++;Object.assign(taskState,{key:null,data:null,error:'',loading:false});}
+function taskContext(){const uid=cloud()?.session?.user?.id,gid=snapshot?.member&&snapshot?.guild?.id,member=snapshot?.members?.find(m=>m.user_id===uid);return uid&&gid&&member?.joined_at?{uid,gid,since:member.joined_at,key:uid+'|'+gid+'|'+member.joined_at}:null;}
+function taskVisible(){return inside&&view==='tasks'&&$('#socPanel')?.dataset.tab==='guild'&&!document.hidden;}
+function ownTaskHero(ctx){try{if(!ctx||!cloud()?.savesReady||localStorage.getItem('tb-cloud-user-id')!==ctx.uid)return null;const c=activeCharacter(),e=game||window.TowerboundRework;return c?.id===e?.state?.activeCharacterId&&Object.hasOwn(classTasks,c.classId)?c:null;}catch(_){return null;}}
+function validTaskData(value){if(value?.verification!=='cloud_snapshot_not_anticheat'||typeof value.week_start!=='string')throw Error('TASK_STATUS_INVALID');const classes={};for(const id of Object.keys(classTasks)){const n=value.classes?.[id];classes[id]=Number.isSafeInteger(n)&&n>=0?n:0;}const r=value.mine;
+ let mine=null;if(r?.locked===true)mine={locked:true};else if(r){const cfg=classTasks[r.class_id];if(!Object.hasOwn(classTasks,r.class_id)||r.target!==cfg[2]||!Number.isInteger(r.progress)||r.progress<0||r.progress>r.target||typeof r.completed!=='boolean'||typeof r.active_match!=='boolean')throw Error('TASK_STATUS_INVALID');mine={class_id:r.class_id,target:r.target,progress:r.progress,completed:r.completed,active_match:r.active_match,locked:false};}return{week_start:value.week_start,classes,mine};}
+async function loadTasks(){const ctx=taskContext();if(!ctx||!taskVisible()){clearTasks();return;}const nonce=++taskState.nonce;Object.assign(taskState,{key:ctx.key,data:null,error:'',loading:true});renderSocial();try{if(navigator.onLine===false)throw Error('Нет подключения.');const data=validTaskData(await rpc('tb_guild_class_task_status',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid}));if(taskState.nonce===nonce&&taskContext()?.key===ctx.key&&taskVisible())taskState.data=data;}catch(e){if(taskState.nonce===nonce&&taskContext()?.key===ctx.key)taskState.error='Не удалось загрузить задания. '+errorText(e);}finally{if(taskState.nonce===nonce&&taskContext()?.key===ctx.key){taskState.loading=false;if(taskVisible())renderSocial();}}}
+function tasks(){
+ const ctx=taskContext(),data=ctx?.key===taskState.key?taskState.data:null,c=ownTaskHero(ctx),mine=data?.mine;
+ let personal='';
+ if(data){if(mine?.locked)personal='<p>На этой неделе задание уже закреплено за другим составом гильдии. Следующее доступно в понедельник.</p>';
+ else if(mine?.completed)personal='<div class="tbg-success">Вклад зачислен: '+esc(classTasks[mine.class_id][0])+' · '+mine.target+'/'+mine.target+'.</div>';
+ else if(mine){personal='<h4>'+esc(classTasks[mine.class_id][0])+'</h4><p>'+esc(classTasks[mine.class_id][1])+' · '+mine.progress+'/'+mine.target+' по облаку.</p>'+(!mine.active_match?'<p>Вернись к герою, который принял задание.</p>':'')+'<button class="tbg-primary" data-guild="task-claim" '+(!c||busy?'disabled':'')+'>Синхронизировать и зачислить вклад</button>';}
+ else if(c){personal='<h4>'+esc(classTasks[c.classId][0])+'</h4><p>'+esc(classTasks[c.classId][1])+'. Считаются действия после принятия.</p><button class="tbg-primary" data-guild="task-enroll" '+(busy?'disabled':'')+'>Принять задание на неделю</button>';}
+ else personal='<p>Дождись загрузки своего облачного сохранения и выбери героя.</p>';}
+ const rows=data?Object.entries(classTasks).map(([id,cfg])=>'<div class="tbg-rank"><b>◆</b><span>'+esc(cfg[0])+'<br><small>'+esc(cfg[1])+'</small></span><strong>'+fmt(data.classes[id])+'</strong></div>').join(''):'';
+ return '<article class="tbg-card"><div class="tbg-card-title"><h4>Классовые задания</h4><button data-guild="task-refresh" '+(taskState.loading||busy?'disabled':'')+'>Обновить</button></div><p>Один добровольный вклад от аккаунта в неделю. Проверка по облачному сохранению, не античит; без дополнительных валют, наград и расходов.</p>'+(data?'<small>Неделя с '+esc(data.week_start)+' · сброс в понедельник по Берлину</small>':'')+(taskState.error&&ctx?.key===taskState.key?'<p>'+esc(taskState.error)+'</p>':'')+(!data&&!taskState.error?'<p>Загружаем задания…</p>':'')+personal+'</article>'+(data?'<article class="tbg-card"><h4>Совместный вклад · выполнено</h4>'+rows+'</article>':'');
+}
+async function classTaskAction(kind){
+ const ctx=taskContext(),c=ownTaskHero(ctx),cl=cloud(),data=taskState.data;
+ if(!ctx||!c||taskState.key!==ctx.key||!data||!taskVisible()||!cl?.syncNow)throw Error('Дождись своего облачного сохранения и обнови задания.');
+ if(window.TowerboundReworkUI?.inspect?.()?.battle)throw Error('Сначала заверши бой');
+ const enroll=kind==='task-enroll',mine=data.mine;
+ if(enroll&&mine||!enroll&&(!mine||mine.locked||mine.completed))return;
+ const heroId=c.id,classId=c.classId;
+ if(!confirm(enroll?'Принять задание для героя '+c.name+' ('+classTasks[classId][0]+')? '+classTasks[classId][1]+'. Один герой и одна гильдия до понедельника.':'Синхронизировать результат и зачислить вклад за неделю?'))return;
+ const same=()=>taskContext()?.key===ctx.key&&ownTaskHero(ctx)?.id===heroId&&ownTaskHero(ctx)?.classId===classId&&taskVisible()&&taskState.key===ctx.key&&taskState.data?.week_start===data.week_start;
+ if(!same())throw Error('Сессия или герой изменились.');
+ window.saveTowerboundRework?.();await cl.syncNow();
+ if(!same()||!cl.savesReady)throw Error('Сессия или герой изменились.');
+ const result=validTaskData(await rpc('tb_guild_class_task_action',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid,p_expected_joined_at:ctx.since,p_expected_week:data.week_start,p_expected_hero:heroId,p_action:enroll?'enroll':'claim'}));
+ if(!same())return;
+ taskState.data=result;taskState.error='';notify(enroll?'Классовое задание принято.':'Вклад зачислен.');renderSocial();
+}
 function syncShortcut(){const button=$("#tbMyGuildShortcut");if(button)button.remove();}
 async function syncServerRevision(){
  const cl=cloud();if(!cl?.signedIn||!cl.loadGame)return;
@@ -45,7 +82,7 @@ function setRuntimeBuffs(){
  const buffs=snapshot?.member?(snapshot.buffs||{}):{},daily=snapshot?.member?(snapshot.daily_bonus||{}):{};
  for(const c of characters){if(!c)continue;try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
 }
-function nav(){const items=[['overview','Обзор'],['treasury','Казна'],['buffs','Бафы'],['members','Участники'],['chat','Чат'],['boss','Рейд']];return '<nav class="tbg-nav">'+items.map(([id,label])=>'<button type="button" data-guild="tab" data-tab="'+id+'" class="'+(view===id?'is-active':'')+'">'+label+'</button>').join('')+'</nav>'}
+function nav(){const items=[['overview','Обзор'],['treasury','Казна'],['buffs','Бафы'],['members','Участники'],['chat','Чат'],['boss','Рейд'],['tasks','Задания']];return '<nav class="tbg-nav">'+items.map(([id,label])=>'<button type="button" data-guild="tab" data-tab="'+id+'" class="'+(view===id?'is-active':'')+'">'+label+'</button>').join('')+'</nav>'}
 function overview(){
  const g=snapshot.guild,t=snapshot.treasury||{},b=snapshot.boss||{},d=snapshot.daily_bonus||{},leader=snapshot.leaderboard||[];
  return '<article class="tbg-card tbg-hero"><small>МОЯ ГИЛЬДИЯ</small><h3>'+esc(g.name)+' <span>['+esc(g.tag)+']</span></h3><div class="tbg-metrics"><div><small>УЧАСТНИКИ</small><b>'+snapshot.members.length+'</b></div><div><small>СЕРЕБРО</small><b>'+fmt(t.silver)+'</b></div><div><small>АЛМАЗЫ</small><b>'+fmt(t.diamonds)+' 💎</b></div></div><div class="tbg-daily"><span>Опыт сегодня <b>+'+(Number(d.exp_bonus_percent)||0)+'%</b></span><span>Шанс дропа <b>+'+(Number(d.drop_bonus_percent)||0)+'%</b></span></div><p>Твой вклад помогает всей гильдии. Босс, рейтинг и казна общие для всех участников.</p></article><div class="tbg-shortcuts"><button data-guild="tab" data-tab="treasury">▣ Казна гильдии</button><button data-guild="tab" data-tab="members">♙ Участники</button><button data-guild="tab" data-tab="chat">✉ Чат гильдии</button><button data-guild="tab" data-tab="boss">☠ Рейдовый босс</button><button data-guild="tab" data-tab="buffs">✦ Гильдейские бафы</button></div><article class="tbg-card"><div class="tbg-card-title"><h4>Топ 5 урона гильдии</h4><button data-guild="tab" data-tab="boss">Весь рейтинг</button></div>'+leader.slice(0,5).map((m,i)=>'<div class="tbg-rank"><b>#'+(i+1)+'</b><span>'+esc(m.nickname)+'</span><strong>'+fmt(m.damage)+'</strong></div>').join('')+(leader.length?'':'<p class="tbg-muted">На этой неделе пока нет попыток.</p>')+'</article>'+(g.is_leader?'<article class="tbg-card"><button class="tbg-danger" data-guild="disband">Распустить гильдию</button></article>':'<article class="tbg-card"><button class="tbg-danger" data-guild="leave">Покинуть гильдию</button></article>');
@@ -71,7 +108,7 @@ function boss(){
 }
 function myGuild(){
  const g=snapshot.guild;
- const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss():overview();
+ const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss():view==='tasks'?tasks():overview();
  return '<section class="tbg-shell">'+header(g)+nav()+'<main>'+content+'</main></section>';
 }
 function directory(){
@@ -130,8 +167,10 @@ async function startRaid(){
 async function action(name,b){
  if(name==='login'){cloud()?.requireLogin?.();return;}
  if(name==='enter'){inside=true;view='overview';renderSocial();return;}
- if(name==='back'){inside=false;view='directory';renderSocial();return;}
- if(name==='tab'){view=b.dataset.tab;renderSocial();return;}
+ if(name==='back'){clearTasks();inside=false;view='directory';renderSocial();return;}
+ if(name==='tab'){view=b.dataset.tab;if(view!=='tasks')clearTasks();renderSocial();if(view==='tasks')await loadTasks();return;}
+ if(name==='task-refresh'){await loadTasks();return;}
+ if(name==='task-enroll'||name==='task-claim'){await classTaskAction(name);return;}
  if(name==='refresh'){await refresh();return;}
  if(name==='search'){searchText=$('#tbgGuildSearch')?.value?.trim()||'';snapshot={member:false,guilds:await rpc('tb_guild_search',{p_query:searchText})};renderSocial();return;}
  if(name==='join'){await joinGuild(b.dataset.id);return;}
@@ -139,20 +178,22 @@ async function action(name,b){
  if(name==='buy-buff'){await buyBuff(b.dataset.buff);return;}
  if(name==='send'){await sendMessage();return;}
  if(name==='start-raid'){await startRaid();return;}
- if(name==='leave'){if(!confirm('Покинуть гильдию?'))return;await rpc('tb_guild_leave');inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
- if(name==='disband'){if(!confirm('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;await rpc('tb_guild_disband');inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
+ if(name==='leave'){if(!confirm('Покинуть гильдию?'))return;await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
+ if(name==='disband'){if(!confirm('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#socPanel .soc-primary-nav [data-soc="open-guild"]');if(b&&snapshot?.member){inside=true;view='overview';}},true);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('#socPanel [data-guild]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.guild==='tab')b.dataset.tab=b.dataset.tab||'overview';
- if(busy)return;busy=true;try{await action(b.dataset.guild,b);}catch(err){notify(errorText(err));}finally{busy=false;}
+ if(busy)return;busy=true;try{await action(b.dataset.guild,b);}catch(err){notify(errorText(err));}finally{busy=false;if(view==='tasks'&&taskVisible())renderSocial();}
 },true);
 document.addEventListener('submit',async e=>{
  const f=e.target.closest('#socPanel [data-guild-form]');if(!f)return;e.preventDefault();if(busy)return;busy=true;
  try{if(f.dataset.guildForm==='create')await createGuild();if(f.dataset.guildForm==='chat')await sendMessage();}catch(err){notify(errorText(err));}finally{busy=false;}
 },true);
-function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!cloud()?.signedIn)return;const panel=$('#socPanel');if(!panel||panel.hidden||!panel.getClientRects().length)return;const now=Date.now(),due=view==='chat'?5000:(view==='members'||view==='boss')?15000:30000;if(now-lastPresence<due||loadTask||now<nextLoadAt)return;try{await load(false);if(now-lastRevisionCheck>60000)await syncServerRevision();const main=panel.querySelector('main');if(main&&!main.querySelector('input:focus,textarea:focus')){const content=render();main.innerHTML=content;}}catch(e){console.warn('[guild] refresh failed; backing off',e)}},5000);}
-window.addEventListener('towerbound-auth-change',()=>{snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloud()?.signedIn&&snapshot?.member)load().catch(()=>{});});
+function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!cloud()?.signedIn)return;const panel=$('#socPanel');if(!panel||panel.hidden||!panel.getClientRects().length)return;const now=Date.now(),due=view==='chat'?5000:(view==='members'||view==='boss')?15000:30000;if(now-lastPresence<due||loadTask||now<nextLoadAt)return;try{await load(false);if(taskVisible()&&!busy)await loadTasks();if(now-lastRevisionCheck>60000)await syncServerRevision();const main=panel.querySelector('main');if(main&&!main.querySelector('input:focus,textarea:focus')){const content=render();main.innerHTML=content;}}catch(e){console.warn('[guild] refresh failed; backing off',e)}},5000);}
+window.addEventListener('towerbound-auth-change',()=>{clearTasks();snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTasks();if(view==='tasks')renderSocial();}else if(cloud()?.signedIn&&snapshot?.member)load().then(()=>{if(taskVisible())loadTasks();}).catch(()=>{});});
+window.addEventListener('offline',()=>{clearTasks();if(taskVisible()){taskState.key=taskContext()?.key;taskState.error='Нет подключения. Задания скрыты до обновления.';renderSocial();}});
+window.addEventListener('online',()=>{if(taskVisible())loadTasks();});
 window.TowerboundGuild={render,refresh,load,get snapshot(){return snapshot;}};
 const old=window.TowerboundEndgame?.renderCommunity;
 if(window.TowerboundEndgame&&typeof old==='function')window.TowerboundEndgame.renderCommunity=(tab='home')=>tab==='guild'?render():old(tab);
