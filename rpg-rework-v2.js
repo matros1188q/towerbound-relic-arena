@@ -1035,6 +1035,26 @@
      }
      return{valid:true,reason:""};
     }
+    function savedDeckSnapshot(deck){return{ id:deck.id,name:deck.name,cards:clone(deck.cards) };}
+    function migrateEquippedDeck(characterId){
+     const c=getChar(characterId),d=c.cardDecks;if(!d||Object.prototype.hasOwnProperty.call(d,"equippedSnapshot"))return;
+     const matches=(Array.isArray(d.list)?d.list:[]).filter(x=>x&&x.id===d.equipped);
+     d.equippedSnapshot=matches.length===1&&Array.isArray(matches[0].cards)?savedDeckSnapshot(matches[0]):null;
+    }
+    function equippedSavedDeck(characterId){
+     const c=getChar(characterId),d=c.cardDecks;migrateEquippedDeck(characterId);
+     if(!d?.equipped||!d.equippedSnapshot||d.equippedSnapshot.id!==d.equipped||!Array.isArray(d.list)||d.list.filter(x=>x?.id===d.equipped).length!==1)return null;
+     return clone(d.equippedSnapshot);
+    }
+    function selectSavedDeck(characterId,deckId){
+     const c=getChar(characterId),d=c.cardDecks,matches=(Array.isArray(d?.list)?d.list:[]).filter(x=>x&&x.id===deckId);
+     if(matches.length!==1)throw new Error("Колода не найдена или её ID повторяется");
+     const deck=matches[0],validation=validateSavedDeck(characterId,deck);if(!validation.valid)throw new Error(validation.reason);
+     d.equipped=deck.id;d.equippedSnapshot=savedDeckSnapshot(deck);return clone(d.equippedSnapshot);
+    }
+    function selectedDeckMatches(c,deck){
+     const applied=equippedSavedDeck(c.id);return !!applied&&applied.id===deck?.id&&applied.name===deck.name&&JSON.stringify(applied.cards)===JSON.stringify(deck.cards)&&validateSavedDeck(c.id,applied).valid;
+    }
     function presetLinkedDeck(c,deckId){
      if(deckId==null||deckId==="")return null;
      const matches=(Array.isArray(c.cardDecks?.list)?c.cardDecks.list:[]).filter(deck=>deck&&String(deck.id)===String(deckId));
@@ -1064,7 +1084,7 @@
      try{deck=presetLinkedDeck(c,preset.deckId);}catch(error){reason=reason||error.message;}
      reason=reason||errors.find(Boolean)||"";
      const ready=errors.map(error=>!error),gearCurrent=ready.every(Boolean)&&selected.every((item,i)=>String(item?.id||"")===String(c.gear?.[i]?.id||""));
-     return{ready,errors,reason,canApply:!reason,selected,deck,gearCurrent,current:gearCurrent&&(!preset.deckId||String(c.cardDecks?.equipped)===String(preset.deckId))&&!reason};
+     return{ready,errors,reason,canApply:!reason,selected,deck,gearCurrent,current:gearCurrent&&(!preset.deckId||selectedDeckMatches(c,deck))&&!reason};
     }
     function getEquipmentPresets(characterId){
      const character=getChar(characterId);
@@ -1097,7 +1117,7 @@
      const selected=plan.selected,selectedItems=new Set(selected.filter(Boolean)),oldItems=[...(character.bag||[]),...(character.gear||[]).filter(Boolean)];
      for(const item of selected)if(item)bindItemOnUse(characterId,item.id);
      character.bag=oldItems.filter(item=>item&&!selectedItems.has(item));character.gear=selected;
-     if(plan.deck)character.cardDecks.equipped=plan.deck.id; // next run only; never rebuild live card piles
+     if(plan.deck)selectSavedDeck(characterId,plan.deck.id); // next run only; never rebuild live card piles
      if(character.run?.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
      syncCheckpointSnapshot(character);
      return{preset:clone(preset),gear:clone(character.gear),equipped:character.gear.filter(Boolean).length,deckId:plan.deck?.id??null};
@@ -2310,7 +2330,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,RELICS_DATABASE,relicEligible,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,

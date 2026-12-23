@@ -1,0 +1,24 @@
+name: Roadmap 40 - draft and equipped deck isolation
+on:
+  push:
+    branches: [dot/roadmap-40]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/roadmap40-deck-drafts-red.test.cjs
+          node tests/roadmap39-deck-analysis-runtime.test.cjs
+          node tests/roadmap38-card-search.test.cjs
+          node tests/roadmap20-full-fights.cjs
+          node tests/event-combat-transition.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/roadmap40-deck-drafts-browser.cjs
