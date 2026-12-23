@@ -13,7 +13,12 @@
   const random=options.random||(typeof window!=="undefined"&&window.TowerboundDailyRandom)||Math.random;
   const now=options.now||Date.now;
   const state=options.state||{account:{diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[]},bank:{silver:0,transfers:{}},characters:[],activeCharacterId:null};
-  const id=()=>"tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);
+  // Reserve generated IDs within the engine, even under a fixed clock/RNG
+  // (daily replay or previews). Never rename an existing saved item.
+  const issuedIds=new Set(),visitedIds=new WeakSet();
+  const reserveExisting=value=>{if(!value||typeof value!=="object"||visitedIds.has(value))return;visitedIds.add(value);if(typeof value.id==="string")issuedIds.add(value.id);Object.values(value).forEach(reserveExisting);};
+  reserveExisting(state);
+  const id=()=>{const base="tb-"+now().toString(36)+"-"+Math.floor(random()*1000000000).toString(36);let candidate=base,n=0;while(issuedIds.has(candidate))candidate=base+"-"+(++n).toString(36);issuedIds.add(candidate);return candidate;};
   const CRAFT_MATERIAL_STACK_LIMIT=1000;
   function normalizeCraftMaterialStacks(character){
    const source=Array.isArray(character.bag)?character.bag:[],normalized=[],materialItems=[];
@@ -999,7 +1004,7 @@
      return clone(preset);
     }
     function applyEquipmentPreset(characterId,presetId){
-     const character=getChar(characterId),presets=equipmentPresetsFor(character),preset=presets.find(entry=>String(entry.id)===String(presetId));
+     const character=getChar(characterId);assertUniqueItemLayout(character);const presets=equipmentPresetsFor(character),preset=presets.find(entry=>String(entry.id)===String(presetId));
      if(!preset)throw new Error("Набор экипировки не найден");
      const branchId=typeof character.branch==="object"?(character.branch?.id||character.branch?.branchId):character.branch||null;
      if(preset.classId&&preset.classId!==character.classId)throw new Error("Этот набор предназначен для другого класса");
@@ -1014,9 +1019,8 @@
       return item;
      });
      if(selected[0]?.twoHanded&&selected[6])throw new Error("Двуручное оружие конфликтует со второй рукой. Набор не применён.");
-     const selectedIds=new Set(selected.filter(Boolean).map(item=>String(item.id))),oldGear=(character.gear||[]).filter(Boolean),bag=(character.bag||[]).filter(item=>!selectedIds.has(String(item?.id)));
-     const merged=[...bag,...oldGear.filter(item=>!selectedIds.has(String(item.id)))],seen=new Set();
-     character.bag=merged.filter(item=>{const key=String(item?.id||"");if(!item||!key||seen.has(key))return false;seen.add(key);return true;});
+     const selectedItems=new Set(selected.filter(Boolean)),oldItems=[...(character.bag||[]),...(character.gear||[]).filter(Boolean)];
+     character.bag=oldItems.filter(item=>item&&!selectedItems.has(item));
      character.gear=selected;
      if(character.run?.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
      syncCheckpointSnapshot(character);
@@ -1537,16 +1541,14 @@
    if(targetLevel>=balance.equipment.stone_max_level)throw new Error("Достигнут максимальный уровень камня усиления");
    const keyOf=value=>{if(value==null)return "";if(typeof value!=="object")return String(value);return String(value.id||[value.class_id||value.classId||"",value.branch_id||value.branchId||"",value.slot||""].join("|"));};
    const typeKey=keyOf(stoneType);
-   const stones=character.bag.filter(item=>item.type==="enhancement_stone"&&(Number(item.level)||1)===targetLevel&&keyOf(item.stoneType)===typeKey);
-   const total=stones.reduce((sum,item)=>sum+Math.max(1,Number(item.quantity)||1),0);
+   const stones=character.bag.filter(item=>item.type==="enhancement_stone"&&item.locked!==true&&itemQuantity(item)>0&&(Number(item.level)||1)===targetLevel&&keyOf(item.stoneType)===typeKey);
+   const total=stones.reduce((sum,item)=>sum+itemQuantity(item),0);
    if(total<count)throw new Error("Недостаточно подходящих камней усиления");
    let remaining=count;
    for(const stone of stones){
     if(remaining<=0)break;
-    const quantity=Math.max(1,Number(stone.quantity)||1),used=Math.min(remaining,quantity);
-    remaining-=used;
-    if(used>=quantity)character.bag=character.bag.filter(item=>item!==stone);
-    else stone.quantity=quantity-used;
+    const quantity=itemQuantity(stone),used=Math.min(remaining,quantity);
+    remaining-=used;consumeBagQuantity(character,stone,used);
    }
    const result={id:id(),type:"enhancement_stone",stoneType:clone(stones[0].stoneType||stoneType),level:targetLevel+1};
    character.bag.push(result);return clone(result);
@@ -1575,11 +1577,12 @@
    item.socketsAvailable=(Number(item.socketsAvailable)||0)+1;syncCheckpointSnapshot(character);return clone(item);
   }
   function insertGem(characterId,itemId,stoneId){
-   const character=getChar(characterId);
+   const character=getChar(characterId);assertUniqueItemLayout(character);
    const item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId&&entry.type==="equipment");
    const stone=character.bag.find(entry=>entry&&entry.id===stoneId&&entry.type==="enhancement_stone");
    if(!item)throw new Error("Предмет экипировки не найден");
-   if(!stone)throw new Error("Камень отсутствует в рюкзаке");
+   if(!stone||!itemQuantity(stone))throw new Error("Камень отсутствует в рюкзаке");
+   if(stone.locked===true)throw new Error("Камень защищён. Сначала сними защиту");
    const installedSource=Array.isArray(item.installedGems)&&item.installedGems.length
     ?item.installedGems:(Array.isArray(item.sockets)?item.sockets:[]);
    const openSockets=Math.max(0,Number(item.socketsAvailable)||0);
@@ -1598,17 +1601,18 @@
    item.installedGems=installedSource.map(entry=>clone(entry));
    item.installedGems.push(gem);
    item.sockets=item.installedGems.map(entry=>clone(entry));
-   character.bag=character.bag.filter(entry=>entry.id!==stoneId);
+   consumeBagQuantity(character,stone,1);
    syncCheckpointSnapshot(character);return clone(item);
   }
   function socketStone(characterId,itemId,stoneId){return insertGem(characterId,itemId,stoneId);}
   function extractGem(characterId,itemId,gemIndex){
    const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
    if(!item)throw new Error("Предмет экипировки не найден");
-   item.installedGems=Array.isArray(item.installedGems)?item.installedGems:(Array.isArray(item.sockets)?item.sockets.map(entry=>clone(entry)):[]);
-   if(!Number.isInteger(gemIndex)||gemIndex<0||gemIndex>=item.installedGems.length)throw new Error("Камень в этом гнезде не найден");
-   const [gem]=item.installedGems.splice(gemIndex,1),stoneType=gem.stoneType||gem.stone_type;
+   const gems=Array.isArray(item.installedGems)&&item.installedGems.length?item.installedGems:(Array.isArray(item.sockets)?item.sockets:[]);
+   if(!Number.isInteger(gemIndex)||gemIndex<0||gemIndex>=gems.length)throw new Error("Камень в этом гнезде не найден");
+   const gem=gems[gemIndex],stoneType=gem?.stoneType||gem?.stone_type;
    if(!stoneType)throw new Error("Невозможно извлечь камень: данные повреждены");
+   item.installedGems=gems.map(entry=>clone(entry));item.installedGems.splice(gemIndex,1);
    item.sockets=item.installedGems.map(entry=>clone(entry));
    const returned={id:id(),type:"enhancement_stone",stoneType:clone(stoneType),level:Math.max(1,Number(gem.level)||1)};
    character.bag.push(returned);syncCheckpointSnapshot(character);return clone(returned);
@@ -1619,7 +1623,7 @@
   }
   function refine(characterId,itemId,settings){
    settings=settings||{};
-   const character=getChar(characterId),item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
+   const character=getChar(characterId);assertUniqueItemLayout(character);const item=character.gear.find(entry=>entry&&entry.id===itemId)||character.bag.find(entry=>entry&&entry.id===itemId);
    if(!item)throw new Error("Предмет экипировки не найден");
    if(item.refine>=balance.equipment.refine_max)throw new Error("Достигнут максимальный уровень заточки");
    const tier=balance.equipment.refine_tiers.find(entry=>item.refine>=entry.from&&item.refine<=entry.to);
@@ -1628,6 +1632,7 @@
    if(!refineStone)throw new Error("В рюкзаке нет камня заточки");
    const safeItem=character.bag.find(entry=>(entry.type==="safe_refine"||entry.type==="refine_guard")&&Number(entry.quantity??1)>0);
    const safe=!!safeItem;
+   if(item.locked===true&&tier.failure==="destroy"&&!safe)throw new Error("Предмет защищён. Для опасной заточки нужен камень страховки или снятие защиты");
    const consumeOne=stack=>{if(Number(stack.quantity)>1)stack.quantity=Number(stack.quantity)-1;else character.bag=character.bag.filter(entry=>entry.id!==stack.id);};
    consumeOne(refineStone);
    item.refine=Math.max(0,Number(item.refine)||0);
@@ -1909,7 +1914,7 @@
    throw new Error("Этот тип товара не поддерживается магазином дуэлей");
   }
   function stashDeposit(characterId,itemId){
-   const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
+   const character=getChar(characterId);assertUniqueItemLayout(character);const item=character.bag.find(entry=>entry.id===itemId);
    const rank={Обычная:0,Редкая:1,Эпическая:2,Легендарная:3,Богоподобная:4};
    if(!item||rank[item.rarity]===undefined||rank[item.rarity]<rank[balance.stash.min_rarity])throw new Error("В общий тайник можно положить только эпические и более редкие предметы");
    if(item.bound)throw new Error("Привязанные предметы нельзя передавать");
@@ -2017,15 +2022,15 @@
    character.silver-=cost;character.paragon.stats={};return clone(character.paragon);
   }
   function equipmentSlotIndex(item){
-   if(Number.isInteger(item?.slot))return Math.max(0,Math.min(8,item.slot));
+   if(Number.isInteger(item?.slot))return item.slot>=0&&item.slot<9?item.slot:-1;
    return ({weapon:0,chest:1,head:2,legs:3,boots:3,hands:4,accessory:5,amulet:5,offhand:6,ring:7,belt:8})[item?.slot]??-1;
   }
   function equipmentScore(item){
    const s=item?.stats||{};return (s.attack||0)+(s.defense||0)*1.5+(s.health||0)*.08+(s.crit||0)*100+(s.critDamage||0)*30+(s.damageBonus||0)*500+(s.healthPercent||0)*100+(s.spellPower||0)*1.1+(s.fireDamage||0)+(s.iceDamage||0)+(s.darkDamage||0)+((s.fireResist||0)+(s.iceResist||0)+(s.darkResist||0)+(s.physicalResist||0))*.5;
   }
   function equipItem(characterId,itemId){
-   const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
-   if(!item||!item.stats||!item.rarity)throw new Error("Этот предмет нельзя надеть");if(item.legacyEquipment)throw new Error("Старое снаряжение выведено из игры");if(item.classId&&item.classId!==character.classId)throw new Error("Этот предмет предназначен для другого класса");
+   const character=getChar(characterId);assertUniqueItemLayout(character);const item=character.bag.find(entry=>entry.id===itemId);
+   if(!item||!item.stats||!item.rarity)throw new Error("Этот предмет нельзя надеть");if(item.legacyEquipment)throw new Error("Старое снаряжение выведено из игры");if((item.classId||item.class_id)&&(item.classId||item.class_id)!==character.classId)throw new Error("Этот предмет предназначен для другого класса");
    const slot=equipmentSlotIndex(item);if(slot<0)throw new Error("Неизвестный слот экипировки");
    if(slot===6&&character.gear[0]?.twoHanded)throw new Error("Двуручное оружие занимает вторую руку");
    item.cardId=item.cardId||equipmentCardId(item);
@@ -2033,34 +2038,129 @@
    if(slot===0&&item.twoHanded&&character.gear[6]){character.bag.push(character.gear[6]);character.gear[6]=null;}
    if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));syncCheckpointSnapshot(character);return clone(item);
   }
+  // Item protection is persistent item metadata, checked at the engine boundary.
+  function assertUniqueItemLayout(character){
+   const ids=new Set();
+   for(const item of [...(character.bag||[]),...(character.gear||[])]){
+    if(!item?.id)continue;const key=String(item.id);
+    if(ids.has(key))throw new Error("Повторяющийся ID предмета. Снаряжение сохранено без изменений");
+    ids.add(key);
+   }
+  }
+  function itemQuantity(item){const n=item?.quantity==null?1:Number(item.quantity);return Number.isSafeInteger(n)&&n>0?n:0;}
+  function isEquipmentItem(item){return !!(item&&item.stats&&item.rarity&&(item.type==="equipment"||equipmentSlotIndex(item)>=0));}
+  function itemProtection(character,item){
+   const preset=!!item?.id&&Array.isArray(character.equipmentPresets)&&character.equipmentPresets.some(p=>Array.isArray(p?.slots)&&p.slots.some(value=>value!=null&&String(value)===String(item.id)));
+   const locked=item?.locked===true,refined=Number(item?.refine)>0,gemmed=!!((Array.isArray(item?.installedGems)&&item.installedGems.length)||(Array.isArray(item?.sockets)&&item.sockets.length)),enchanted=!!item?.enchant;
+   const boss=item?.bossLoot===true,valuable=equipmentRarityScore(item)>=3;
+   return{locked,preset,refined,gemmed,enchanted,boss,valuable,autoPinned:locked||preset||refined||gemmed||enchanted,autoProtected:locked||preset||refined||gemmed||enchanted||boss||valuable};
+  }
+  function protectionForItem(characterId,itemId){
+   const character=getChar(characterId),item=[...(character.bag||[]),...(character.gear||[])].find(x=>x?.id===itemId);
+   if(!item)throw new Error("Предмет не найден");
+   return itemProtection(character,item);
+  }
+  function setItemLock(characterId,itemId,value){
+   const character=getChar(characterId);assertUniqueItemLayout(character);const item=[...(character.bag||[]),...(character.gear||[])].find(x=>x?.id===itemId);
+   if(!item)throw new Error("Предмет не найден");
+   if(!isEquipmentItem(item)&&item.type!=="enhancement_stone")throw new Error("Защита доступна для снаряжения и камней усиления");
+   item.locked=value===undefined?!item.locked:!!value;
+   syncCheckpointSnapshot(character);return clone(item);
+  }
+  function salvagePermission(character,item,options={}){
+   if(!isEquipmentItem(item)||!itemQuantity(item))return{allowed:false,reason:"Разбирать можно только экипировку"};
+   const p=itemProtection(character,item);
+   if(p.locked)return{allowed:false,reason:"Предмет защищён. Сначала сними защиту"};
+   if(p.boss)return{allowed:false,reason:"Награду босса нельзя разобрать"};
+   if(p.preset)return{allowed:false,reason:"Предмет сохранён в наборе экипировки"};
+   if(!Number.isFinite(balance.materials.salvage[item.rarity]))return{allowed:false,reason:"Предмет этой редкости нельзя разобрать"};
+   if(options.automatic&&p.autoProtected)return{allowed:false,reason:"Ценный предмет исключён из автоматического разбора"};
+   return{allowed:true,needsConfirmation:p.refined||p.gemmed||p.enchanted||p.valuable};
+  }
+  function canSalvageItem(characterId,itemId,options){
+   const c=getChar(characterId),item=c.bag.find(x=>x&&x.id===itemId);
+   return salvagePermission(c,item,options);
+  }
+  function consumeBagQuantity(character,item,count=1){
+   const quantity=itemQuantity(item);
+   if(!Number.isSafeInteger(count)||count<=0||count>quantity||!character.bag.includes(item))throw new Error("Недостаточно предметов");
+   if(count===quantity)character.bag.splice(character.bag.indexOf(item),1);else item.quantity=quantity-count;
+  }
+  // Workshop plans are read-only until every required unlocked unit is present.
+  function workshopStonePlan(character,quantity,level){
+   const plan=[];let left=quantity;
+   for(const item of character.bag||[]){
+    if(item?.type!=="enhancement_stone"||item.locked===true||level!=null&&Number(item.level)!==level||!itemQuantity(item))continue;
+    const count=Math.min(left,itemQuantity(item));plan.push({item,count});left-=count;if(!left)break;
+   }
+   if(left)throw new Error("Недостаточно незаблокированных камней: нужно "+quantity);
+   return plan;
+  }
+  function workshopStoneInputs(characterId,quantity,level){
+   const c=getChar(characterId);if(!Number.isInteger(quantity)||![1,3,10].includes(quantity))throw new Error("Неверное количество камней");
+   return workshopStonePlan(c,quantity,level).map(({item,count})=>({item:clone(item),count}));
+  }
+  function consumeWorkshopStones(characterId,inputs){
+   const c=getChar(characterId),plan=[],seen=new Set();
+   if(!Array.isArray(inputs)||!inputs.length)throw new Error("Не выбраны камни");
+   for(const input of inputs){
+    const item=c.bag.find(x=>x&&x.id===input?.item?.id),count=Number(input?.count);
+    if(!item||item.type!=="enhancement_stone"||item.locked===true||seen.has(item.id)||!Number.isSafeInteger(count)||count<=0||count>itemQuantity(item)||JSON.stringify(item)!==JSON.stringify(input.item))throw new Error("Набор камней изменился или предмет защищён");
+    seen.add(item.id);plan.push({item,count});
+   }
+   for(const {item,count} of plan)consumeBagQuantity(c,item,count);
+   return clone(inputs);
+  }
+  function mythicWorkshopInputs(characterId){
+   const c=getChar(characterId),items=c.bag.filter(item=>isEquipmentItem(item)&&item.rarity==="Легендарная"&&!itemProtection(c,item).autoPinned&&!item.bossLoot&&itemQuantity(item)===1);
+   if(items.length<4)throw new Error("Нужны 4 свободных легендарных предмета без защиты, заточки и камней в рюкзаке");
+   return clone(items.slice(0,4));
+  }
+  function forgeMythicWorkshop(characterId,inputs){
+   const c=getChar(characterId);
+   if(!Array.isArray(inputs)||inputs.length!==4||new Set(inputs.map(x=>x?.id)).size!==4)throw new Error("Нужны 4 разных легендарных предмета");
+   const chosen=inputs.map(entry=>c.bag.find(x=>x?.id===entry?.id));
+   if(chosen.some((item,i)=>!isEquipmentItem(item)||item.rarity!=="Легендарная"||itemProtection(c,item).autoPinned||item.bossLoot||itemQuantity(item)!==1||JSON.stringify(item)!==JSON.stringify(inputs[i])))throw new Error("Предмет защищён или набор изменился");
+   const result=chosen[0];for(const item of chosen)consumeBagQuantity(c,item,1);
+   result.rarity="Богоподобная";result.name=(result.name||"Легендарный предмет")+" · Вознесённый";
+   Object.keys(result.stats||{}).forEach(k=>{if(Number.isFinite(result.stats[k]))result.stats[k]=Math.round(result.stats[k]*1.5);});
+   c.bag.push(result);syncCheckpointSnapshot(c);return clone(result);
+  }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
   function equipBest(characterId){
-    const character=getChar(characterId);
-    const isGear=item=>{const itemClass=item?.classId||item?.class_id;return !!(item&&item.stats&&item.rarity&&!item.legacyEquipment&&equipmentSlotIndex(item)>=0&&(!itemClass||itemClass===character.classId));};
-    if(character.level<10)return{equipped:0,gear:clone(character.gear||[]),bag:character.bag.length,locked:true};
-    const candidates=[...(character.gear||[]).filter(isGear),...(character.bag||[]).filter(isGear)],chosen=new Map();
+   const character=getChar(characterId),oldGear=(character.gear||[]).filter(Boolean),oldBag=(character.bag||[]).filter(Boolean);
+   const unchanged=extra=>({equipped:0,gear:clone(character.gear||[]),bag:oldBag.length,...extra});
+   if(character.level<10)return unchanged({locked:true});
+   const all=[...oldBag,...oldGear],ids=new Set();
+   // An inconsistent duplicate ID must never be silently discarded by equipment selection.
+   for(const item of all){if(!item?.id)continue;const key=String(item.id);if(ids.has(key))return unchanged({conflict:true});ids.add(key);}
+   const valid=item=>{const cls=item?.classId||item?.class_id,slot=item?.slot;return !!(item?.id&&item.stats&&item.rarity&&!item.legacyEquipment&&(!Number.isInteger(slot)||slot>=0&&slot<9)&&equipmentSlotIndex(item)>=0&&(!cls||cls===character.classId));};
+   const pinned=new Map();
    for(let slot=0;slot<9;slot++){
-    const options=candidates.filter(item=>equipmentSlotIndex(item)===slot).sort((a,b)=>
-     equipmentScore(b)-equipmentScore(a)||equipmentRarityScore(b)-equipmentRarityScore(a)||
-     (Number(b.itemLevel)||0)-(Number(a.itemLevel)||0));
+    const item=character.gear?.[slot];
+    if(valid(item)&&equipmentSlotIndex(item)===slot&&itemProtection(character,item).autoPinned)pinned.set(slot,item);
+   }
+   if(pinned.get(0)?.twoHanded&&pinned.has(6))return unchanged({conflict:true});
+   const candidates=all.filter(item=>valid(item)&&!itemProtection(character,item).autoPinned),chosen=new Map(pinned);
+   for(let slot=0;slot<9;slot++){
+    if(chosen.has(slot))continue;
+    const options=candidates.filter(item=>equipmentSlotIndex(item)===slot&&!(slot===0&&pinned.has(6)&&item.twoHanded)).sort((a,b)=>
+     equipmentScore(b)-equipmentScore(a)||equipmentRarityScore(b)-equipmentRarityScore(a)||(Number(b.itemLevel)||0)-(Number(a.itemLevel)||0));
     if(options[0])chosen.set(slot,options[0]);
    }
    if(chosen.get(0)?.twoHanded)chosen.delete(6);
-   const selected=new Set([...chosen.values()].map(item=>String(item.id)));
-   const previousIds=new Set((character.gear||[]).filter(Boolean).map(item=>String(item.id)));
+   const selected=new Set(chosen.values());
+   // Partition source objects, including malformed/ineligible worn gear, rather
+   // than deduplicating by IDs or only recovering items from candidate slots.
    character.gear=Array.from({length:9},(_,slot)=>chosen.get(slot)||null);
-   character.gear.forEach(item=>{if(item)item.cardId=item.cardId||equipmentCardId(item);});
-   const leftovers=[...(character.bag||[]),...(candidates.filter(item=>previousIds.has(String(item.id))))];
-   const seen=new Set();character.bag=leftovers.filter(item=>{
-    if(!item||selected.has(String(item.id))||seen.has(String(item.id)))return false;
-    seen.add(String(item.id));return true;
-   });
+   character.gear.forEach(item=>{if(item){item.cardId=item.cardId||equipmentCardId(item);if(oldBag.includes(item)&&(item.stashOwner||item.transfers>0))item.bound=true;}});
+   character.bag=all.filter(item=>!selected.has(item));
    if(character.run.playerHp>0)character.run.playerHp=Math.min(character.run.playerHp,maxHp(character));
    syncCheckpointSnapshot(character);
    return{equipped:character.gear.filter(Boolean).length,gear:clone(character.gear),bag:character.bag.length};
   }
   function unequipItem(characterId,slotValue){
-   const character=getChar(characterId),slot=equipmentSlotIndex({slot:slotValue});
+   const character=getChar(characterId);assertUniqueItemLayout(character);const slot=equipmentSlotIndex({slot:slotValue});
    if(slot<0||slot>=9)throw new Error("Неизвестный слот экипировки");
    const item=character.gear[slot];
    if(!item)throw new Error("В этом слоте нет предмета");
@@ -2090,23 +2190,23 @@
    syncCheckpointSnapshot(character,{includeHealth:true});
    return clone(relic);
   }
-  function salvageGrayItems(characterId){
-   const character=getChar(characterId),gray=(character.bag||[]).filter(item=>item.stats&&item.rarity==="Обычная"&&!item.bossLoot),quantity=gray.reduce((sum,item)=>sum+(balance.materials.salvage[item.rarity]||0),0);
-   if(!gray.length)return{count:0,materials:0};
-   const ids=new Set(gray.map(item=>item.id));character.bag=character.bag.filter(item=>!ids.has(item.id));
-   addCraftMaterialStack(character,quantity);
-   character.stats.items_salvaged=(character.stats.items_salvaged||0)+gray.length;recordWeeklyProgress(character,"items_salvaged",gray.length);return{count:gray.length,materials:quantity};
+  function salvageGrayItems(characterId,options={}){
+   const character=getChar(characterId),threshold=Number(options.maxItemLevel);
+   try{assertUniqueItemLayout(character);}catch(_){return{count:0,materials:0,conflict:true};}
+   const gray=(character.bag||[]).filter(item=>item?.rarity==="Обычная"&&salvagePermission(character,item,{automatic:true}).allowed&&(!options.automatic||!Number.isFinite(threshold)||Number(item.itemLevel||1)<threshold));
+   const count=gray.reduce((sum,item)=>sum+itemQuantity(item),0),quantity=gray.reduce((sum,item)=>sum+(balance.materials.salvage[item.rarity]||0)*itemQuantity(item),0);
+   if(!count)return{count:0,materials:0};
+   character.bag=character.bag.filter(item=>!gray.includes(item));addCraftMaterialStack(character,quantity);
+   character.stats.items_salvaged=(character.stats.items_salvaged||0)+count;recordWeeklyProgress(character,"items_salvaged",count);return{count,materials:quantity,itemIds:gray.map(item=>item.id)};
   }
-  function salvageItem(characterId,itemId){
-   const character=getChar(characterId),item=character.bag.find(entry=>entry.id===itemId);
-   if(!item||!item.rarity)throw new Error("Разбирать можно только экипировку");
-   if(item.bossLoot)throw new Error("Награду босса нельзя разобрать");
-   const quantity=balance.materials.salvage[item.rarity];
-   if(!Number.isFinite(quantity))throw new Error("Предмет этой редкости нельзя разобрать");
-   character.bag=character.bag.filter(entry=>entry.id!==itemId);
-   addCraftMaterialStack(character,quantity);
+  function salvageItem(characterId,itemId,options={}){
+   const character=getChar(characterId);assertUniqueItemLayout(character);const item=character.bag.find(entry=>entry?.id===itemId),permission=salvagePermission(character,item,options);
+   if(!permission.allowed)throw new Error(permission.reason);
+   if(permission.needsConfirmation&&options.confirmed!==true)throw new Error("Подтверди разбор ценного предмета: улучшения будут утрачены");
+   const quantity=balance.materials.salvage[item.rarity],rarity=item.rarity;
+   consumeBagQuantity(character,item,1);addCraftMaterialStack(character,quantity);
    character.stats.items_salvaged=(character.stats.items_salvaged||0)+1;recordWeeklyProgress(character,"items_salvaged",1);
-   return{quantity,rarity:item.rarity};
+   return{quantity,rarity};
   }
   function leaderboard(){
    return state.characters.map(character=>({id:character.id,name:character.name,classId:character.classId,level:character.level,combatPower:combatPower(character),completionMs:character.stats.completionMs||0}))
@@ -2116,7 +2216,7 @@
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,previewEquipmentOperation,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,purchasePvpItem,publishGhostSnapshot,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,

@@ -1,0 +1,29 @@
+name: Roadmap 17 - protected items and inventory conservation
+on:
+  push:
+    branches: [dot/roadmap-17]
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/valuable-item-protection.test.cjs
+          node --test tests/roadmap16-equipment-preview.test.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
+          node tests/equipment-refine-glow.test.cjs
+          node tests/friends-system.test.cjs
+          node tests/balance-package.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install chromium
+      - run: node tests/valuable-item-protection-browser.cjs
+      - run: node tests/roadmap16-equipment-preview-browser.cjs
+      - run: node tests/roadmap6-mobile-geometry.test.cjs
