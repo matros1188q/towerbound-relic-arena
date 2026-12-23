@@ -716,9 +716,11 @@ async function councilJourney(type,name,url){
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+  await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
   await page.goto(url,{waitUntil:'load'});
-  await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&document.querySelector('#tbRpg .tb-v2'));
+  await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
   await page.evaluate(()=>{
    const qa=window.TowerboundBalanceQA;
    qa.createCharacter('Артур','assassin');
@@ -729,11 +731,45 @@ async function councilJourney(type,name,url){
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   for(const [width,height] of [[390,844],[320,568],[430,932]]){
    await page.setViewportSize({width,height});
+   // Safari/WebKit may deliver the resize before recomputing dvh/fixed descendants.
+   // Wait for actual rendered host and field to be fully inside the new viewport;
+   // no fake CSS, re-render or bypass. A persistently stale layout still fails.
+   const stableViewport=()=>page.evaluate(async({width,height})=>{
+    const sample=()=>{const root=document.querySelector('#tbRpg'),screen=root?.querySelector('.tb-v2[data-screen="battle"]'),arena=screen?.querySelector('.new-battle-wrap'),rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};return{viewport:[innerWidth,innerHeight],visual:window.visualViewport?[visualViewport.width,visualViewport.height]:null,root:rect(root),screen:rect(screen),arena:rect(arena),styles:[root,screen,arena].map(e=>{if(!e)return null;const s=getComputedStyle(e);return{width:s.width,height:s.height,minWidth:s.minWidth,minHeight:s.minHeight,maxWidth:s.maxWidth,maxHeight:s.maxHeight,position:s.position}})}};
+    const all=[];
+    for(let i=0;i<3;i++){await new Promise(requestAnimationFrame);all.push(sample());}
+    const good=x=>x.viewport[0]===width&&x.viewport[1]===height&&[x.root,x.screen,x.arena].every(r=>r&&Math.abs(r[0])<=2&&Math.abs(r[1])<=2&&Math.abs(r[2]-width)<=2&&Math.abs(r[3]-height)<=2);
+    return {all,ok:all.every(good)};
+   },{width,height});
+   let layout=await stableViewport();
+   for(let attempt=0;!layout.ok&&attempt<20;attempt++){await page.waitForTimeout(100);layout=await stableViewport();}
+   if(!layout.ok){console.error('COUNCIL_VIEWPORT_STALE',name,width,height,JSON.stringify(layout));await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+width+'-viewport-stale.png')}).catch(()=>{});}
+   assert.ok(layout.ok,'battle surface must settle within actual resized viewport');
    await page.waitForFunction(()=>{
     const images=Array.from(document.querySelectorAll('#cardHand .card-image'));
     return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
    },null,{timeout:10000});
-   await page.locator('[data-action="battle-settings"] svg').waitFor({state:'visible',timeout:3000});
+   const settings=page.locator('[data-action="battle-settings"]'),icon=settings.locator('svg');
+   const report=()=>page.evaluate(()=>{
+    const b=document.querySelector('[data-action="battle-settings"]'),svg=b?.querySelector('svg');
+    const info=e=>{if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {name:e.tagName,class:e.getAttribute('class'),rect:[r.x,r.y,r.width,r.height],display:s.display,visibility:s.visibility,opacity:s.opacity,stroke:s.stroke,overflow:s.overflow,clip:s.clipPath,html:e.outerHTML.slice(0,500)}};
+    const parents=[];for(let e=svg;e&&parents.length<7;e=e.parentElement)parents.push(info(e));
+    const r=b?.getBoundingClientRect(),hit=r?document.elementFromPoint(r.x+r.width/2,r.y+r.height/2):null;
+    const matching=[];for(const sheet of document.styleSheets){try{for(const rule of sheet.cssRules){if(rule.selectorText&&svg&&svg.matches(rule.selectorText)&&/display|visibility|opacity|width|height/.test(rule.style.cssText))matching.push({sheet:sheet.href,selector:rule.selectorText,style:rule.style.cssText.slice(0,240)})}}catch(_){}}
+    return{screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,body:document.body.className,viewport:[innerWidth,innerHeight],settings:info(b),icon:info(svg),parents,matching,hit:hit?.outerHTML.slice(0,400),canTap:!!b&&!!hit&&b.contains(hit),cloud:!!window.__TB_AUDIT_LOCAL_CLOUD};
+   });
+   try{
+    await settings.waitFor({state:'visible',timeout:3000});
+    await icon.waitFor({state:'visible',timeout:3000});
+    const actual=await report();console.log('COUNCIL_SETTINGS',name,width,height,JSON.stringify(actual));
+    assert.ok(actual.icon.rect[2]>=16&&actual.icon.rect[3]>=16&&actual.icon.opacity!=='0'&&actual.icon.stroke!=='none','painted settings glyph');
+    assert.ok(actual.canTap,'reachable battle settings');
+    await settings.tap({timeout:3000});
+    const dialog=page.locator('#tbBattleSettings .tb-battle-settings-card');
+    await dialog.waitFor({state:'visible',timeout:3000});
+    await dialog.locator('[data-bs="close"]').tap();
+    await dialog.waitFor({state:'detached',timeout:3000});
+   }catch(err){console.error('COUNCIL_SETTINGS_FAILURE',name,width,height,JSON.stringify(await report()));await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+width+'-settings-failure.png')}).catch(()=>{});throw err;}
    if(width===390)await page.screenshot({path:path.join(root,"artifacts","council-"+name+"-arena.png")});
    await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
    await council.waitFor({state:'visible',timeout:3000});
@@ -764,7 +800,8 @@ async function councilJourney(type,name,url){
     page.on('pageerror',e=>{errors.push(e.message);console.error(id,e.message)});
     page.on('console',m=>{if(/Skipped (cast animation|damage light|arena backdrop)/.test(m.text()))errors.push(m.text())});
     await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;});
+    await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
     await page.goto(url,{waitUntil:'load'});
     await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
     await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&document.querySelector('#tbRpg .tb-v2'));

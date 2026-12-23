@@ -1,0 +1,777 @@
+[
+  {
+    "id": 1,
+    "title": "Единая система объёмных готических рамок.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Готические рамки секций"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-shop.png",
+        "caption": "Готические рамки секций"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Материалы панелей: обсидиан, бронза, кожа, камень.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Бронза"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-bag.png",
+        "caption": "Кожа"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-craft.png",
+        "caption": "Камень"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-shop.png",
+        "caption": "Обсидиан"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Фирменная типографика заголовков.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Фирменные заголовки разделов"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-account.png",
+        "caption": "Фирменные заголовки разделов"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Тонкая гравировка по краям кнопок.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Гравировка по краям функциональных кнопок"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-shop.png",
+        "caption": "Гравировка по краям функциональных кнопок"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Объёмные тени и внутренние блики панелей.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Внутренние блики и объёмные тени панелей"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-craft.png",
+        "caption": "Внутренние блики и объёмные тени панелей"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Уникальные декоративные разделители по экрану.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Разные декоративные разделители заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-craft.png",
+        "caption": "Разные декоративные разделители заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-discoveries.png",
+        "caption": "Разные декоративные разделители заголовков"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Единый комплект прорисованных игровых иконок.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-gear.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-craft.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-account.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-shop.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-discoveries.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-friends.png",
+        "caption": "Единый стиль прорисованных медальонов заголовков"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Живое приглушённое освещение интерфейса.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-ambient-a.png",
+        "caption": "Фаза 1"
+      },
+      {
+        "glob": "foundation/440x956-no-preference-ambient-b.png",
+        "caption": "Фаза 2, через 3 с"
+      }
+    ],
+    "note": "Анимация: computed animation v210-ambient; reduced-motion выключает слой; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 9,
+    "title": "Переходы между экранами с тёмным туманом.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/clips/foundation-mist/frame-*.png",
+        "caption": "Переход характеристики → снаряжение"
+      }
+    ],
+    "note": "Анимация: настоящий переход, pointer-events none, reduced-motion без тумана; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 10,
+    "title": "Минимум пустот и случайных прямоугольных блоков.",
+    "domain": "foundation",
+    "images": [
+      {
+        "glob": "foundation/440x956-no-preference-empty-seal.png",
+        "caption": "Пустой список экипировки с печатью"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Кинематографическая заставка с башней.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-boot.png",
+        "caption": "Кинематографическая загрузка башни"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Анимированное появление логотипа.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-boot-a.png",
+        "caption": "Логотип на загрузке"
+      },
+      {
+        "glob": "creation/440x956-boot-b.png",
+        "caption": "Логотип на загрузке"
+      },
+      {
+        "glob": "creation/clips/creation-boot-logo-seal/frame-*.png",
+        "caption": "Логотип на загрузке"
+      }
+    ],
+    "note": "Анимация: ранняя и поздняя фаза появления логотипа; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 13,
+    "title": "Индикатор загрузки как магическая печать.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-boot-a.png",
+        "caption": "Вращение магической печати"
+      },
+      {
+        "glob": "creation/440x956-boot-b.png",
+        "caption": "Вращение магической печати"
+      },
+      {
+        "glob": "creation/clips/creation-boot-logo-seal/frame-*.png",
+        "caption": "Вращение магической печати"
+      }
+    ],
+    "note": "Анимация: реальные фазы загрузки; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 14,
+    "title": "Индивидуальный фон каждого класса.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-create-male-*.png",
+        "caption": "Семь разных сцен за героем"
+      },
+      {
+        "glob": "creation/440x956-create-female-*.png",
+        "caption": "Семь разных сцен за героем"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Появление героя из тени при выборе.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-class-reveal-a.png",
+        "caption": "Проявление силуэта при выборе класса"
+      },
+      {
+        "glob": "creation/440x956-class-reveal-b.png",
+        "caption": "Проявление силуэта при выборе класса"
+      },
+      {
+        "glob": "creation/clips/creation-class-reveal/frame-*.png",
+        "caption": "Проявление силуэта при выборе класса"
+      }
+    ],
+    "note": "Анимация: фактическая смена класса и tbv210-hero-reveal; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 16,
+    "title": "Частицы стихии вокруг героя.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-particles-a.png",
+        "caption": "Стихийные частицы за героем"
+      },
+      {
+        "glob": "creation/440x956-particles-b.png",
+        "caption": "Стихийные частицы за героем"
+      },
+      {
+        "glob": "creation/clips/creation-particles/frame-*.png",
+        "caption": "Стихийные частицы за героем"
+      }
+    ],
+    "note": "Анимация: две естественные фазы частиц; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 17,
+    "title": "Уникальные гербы семи классов.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-create-male-*.png",
+        "caption": "Семь гербов на кнопках классов"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Эффект смены портрета пола.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-gender-reveal-a.png",
+        "caption": "Смена пола"
+      },
+      {
+        "glob": "creation/440x956-gender-reveal-b.png",
+        "caption": "Смена пола"
+      },
+      {
+        "glob": "creation/clips/creation-gender-reveal/frame-*.png",
+        "caption": "Смена пола"
+      }
+    ],
+    "note": "Анимация: реальная смена портрета с мужского на женский; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 19,
+    "title": "Красивые силуэты пустых слотов персонажей.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-roster.png",
+        "caption": "Пустые слоты в выборе персонажа"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Раскрывающиеся врата при входе в Башню.",
+    "domain": "creation",
+    "images": [
+      {
+        "glob": "creation/440x956-gate-a.png",
+        "caption": "Две раскрывающиеся створки"
+      },
+      {
+        "glob": "creation/440x956-gate-b.png",
+        "caption": "Две раскрывающиеся створки"
+      },
+      {
+        "glob": "creation/clips/creation-gate/frame-*.png",
+        "caption": "Две раскрывающиеся створки"
+      }
+    ],
+    "note": "Анимация: настоящий вход в башню; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 21,
+    "title": "Параллакс планов башни.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-a.png",
+        "caption": "Слои башни, параллакс"
+      },
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-b.png",
+        "caption": "Слои башни, параллакс"
+      }
+    ],
+    "note": "Анимация: две проверенные позиции реальной CSS-анимации; QA временно установил время анимации для съёмки и возобновил её; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 22,
+    "title": "Движущиеся облака и туман маршрута.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-a.png",
+        "caption": "Облака и туман"
+      },
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-b.png",
+        "caption": "Облака и туман"
+      },
+      {
+        "glob": "map/440x956-22-map-cloud-light-a.png",
+        "caption": "Облака и туман"
+      },
+      {
+        "glob": "map/440x956-22-map-cloud-light-b.png",
+        "caption": "Облака и туман"
+      }
+    ],
+    "note": "Анимация: две проверенные позиции реальной CSS-анимации, временно зафиксированные тестом; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 23,
+    "title": "Живые окна, факелы и свет окружения.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-a.png",
+        "caption": "Окна, факелы и освещение башни"
+      },
+      {
+        "glob": "map/440x956-21-23-home-parallax-cloud-lights-b.png",
+        "caption": "Окна, факелы и освещение башни"
+      }
+    ],
+    "note": "Анимация: две проверенные позиции реальной CSS-анимации освещения; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 24,
+    "title": "Переход между этажами с движением камеры.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-24-new-floor-camera-a.png",
+        "caption": "Движение камеры на этаже 51"
+      },
+      {
+        "glob": "map/440x956-24-new-floor-camera-b.png",
+        "caption": "Движение камеры на этаже 51"
+      }
+    ],
+    "note": "Анимация: реальный переход нового этажа; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 25,
+    "title": "Разные цветовые атмосферы групп этажей.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-25-biome1.png",
+        "caption": "Первая глава"
+      },
+      {
+        "glob": "map/440x956-25-biome2.png",
+        "caption": "Вторая глава"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "title": "Объёмные пиктограммы узлов событий.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-26-28-29-node-rim-risk-locks.png",
+        "caption": "Объёмные иконки событий"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "title": "Светящиеся дорожки с движущимися искрами.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-27-sparks-a.png",
+        "caption": "Искры на доступных маршрутах"
+      },
+      {
+        "glob": "map/440x956-27-sparks-b.png",
+        "caption": "Искры на доступных маршрутах"
+      }
+    ],
+    "note": "Анимация: две позиции реальной SVG SMIL-анимации, зафиксированные тестом; количество искр связано с реальными путями; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 28,
+    "title": "Разные эффекты безопасного и опасного пути.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-26-28-29-node-rim-risk-locks.png",
+        "caption": "Безопасные и опасные маршруты"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "title": "Готическая печать недоступных событий.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-all-floors.png",
+        "caption": "Печати закрытых этажей и недоступных событий"
+      },
+      {
+        "glob": "map/440x956-26-28-29-node-rim-risk-locks.png",
+        "caption": "Печати закрытых этажей и недоступных событий"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "title": "Раскрытие тумана при новом участке.",
+    "domain": "map",
+    "images": [
+      {
+        "glob": "map/440x956-30-fog-before-real-passage.png",
+        "caption": "Туман перед проходом и после открытия участка"
+      },
+      {
+        "glob": "map/440x956-30-fog-reveal-a.png",
+        "caption": "Туман перед проходом и после открытия участка"
+      },
+      {
+        "glob": "map/440x956-30-fog-reveal-b.png",
+        "caption": "Туман перед проходом и после открытия участка"
+      }
+    ],
+    "note": "Анимация: настоящее событие прохода раскрывает новый участок; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 31,
+    "title": "Глубина многослойного окружения арены.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/arena-depth.png",
+        "caption": "Глубина окружения и выделение игровых персонажей"
+      }
+    ],
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 32,
+    "title": "Динамические тени героев и противников.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/arena-depth.png",
+        "caption": "Тени персонажей и динамика удара"
+      },
+      {
+        "glob": "arena/clips/arena-critical-hit/frame-*.png",
+        "caption": "Тени персонажей и динамика удара"
+      }
+    ],
+    "note": "Анимация: тени реально смонтированы и реагируют на удар; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 33,
+    "title": "Контровое освещение в зависимости от арен.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/arena-depth.png",
+        "caption": "Контровое освещение текущей сцены"
+      }
+    ],
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 34,
+    "title": "Мягкие вспышки при попаданиях.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-normal-hit/frame-*.png",
+        "caption": "Мягкая вспышка попадания"
+      }
+    ],
+    "note": "Анимация: реальный resolver уменьшил HP; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 35,
+    "title": "Разрез воздуха оружием.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-normal-hit/frame-*.png",
+        "caption": "Дуга рассечения оружием"
+      },
+      {
+        "glob": "arena/clips/arena-critical-hit/frame-*.png",
+        "caption": "Дуга рассечения оружием"
+      }
+    ],
+    "note": "Анимация: реальные физические удары; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 36,
+    "title": "Волны энергии и частицы мощного удара.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-critical-hit/frame-*.png",
+        "caption": "Энергетическая волна и частицы сильного удара"
+      }
+    ],
+    "note": "Анимация: настоящий гарантированный критический удар; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 37,
+    "title": "Появление босса с именем.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-boss-intro/frame-*.png",
+        "caption": "Появление босса и его имя"
+      }
+    ],
+    "note": "Анимация: имя соответствует действующему боссу; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 38,
+    "title": "Затемнение перед сильной атакой.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-threat/frame-*.png",
+        "caption": "Затемнение сильной атаки"
+      }
+    ],
+    "note": "Анимация: реальное намерение босса boss_heavy; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 39,
+    "title": "Разные анимации обычного и критического урона.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-normal-hit/frame-*.png",
+        "caption": "Обычный удар"
+      },
+      {
+        "glob": "arena/clips/arena-critical-hit/frame-*.png",
+        "caption": "Критический удар"
+      }
+    ],
+    "note": "Анимация: различные настоящие события resolver, true vs false; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 40,
+    "title": "Распад силуэта побеждённого врага на частицы.",
+    "domain": "arena",
+    "images": [
+      {
+        "glob": "arena/clips/arena-fatal/frame-*.png",
+        "caption": "Распад побеждённого противника"
+      }
+    ],
+    "note": "Анимация: реальный летальный удар, HP=0, alpha-фрагменты; файлы — реальные последовательные кадры CI, записаны в мобильном браузере.",
+    "engine_note": "Полный новый эффект: Chromium. iOS/WebKit: стабильный прежний режим арены; отдельная визуальная доводка открыта."
+  },
+  {
+    "id": 41,
+    "title": "Уникальные рамки карт каждого класса.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/class-*.png",
+        "caption": "Семь классовых рамок карт"
+      }
+    ],
+    "note": "Реальные карты каталога показаны действующим рендерером руки в изолированном тесте; чужие карты не разыгрываются."
+  },
+  {
+    "id": 42,
+    "title": "Угловые орнаменты редкостей.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/rarities.png",
+        "caption": "Углы редкостей карт"
+      }
+    ],
+    "note": "На снимке четыре существующие редкости каталога: обычная, редкая, эпическая, легендарная. Богоподобной карты в текущем каталоге нет; предусмотрен графический резерв, но не выдаётся за реальный снимок."
+  },
+  {
+    "id": 43,
+    "title": "Перелив золота легендарных карт.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-gold/frame-*.png",
+        "caption": "Перелив легендарной карты"
+      }
+    ],
+    "note": "Анимация: реальные фазы золотого перелива; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 44,
+    "title": "Подъём карты при перетаскивании.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/cards-chromium-440x956-frames.png",
+        "caption": "До жеста"
+      },
+      {
+        "glob": "cards/cards-chromium-440x956-drag-held.png",
+        "caption": "Во время настоящего drag"
+      }
+    ],
+    "note": "Анимация: проверен реальный touch, translate -9px, отмена без розыгрыша; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 45,
+    "title": "Магический след розыгрыша.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-accepted/frame-*.png",
+        "caption": "След принятого розыгрыша"
+      }
+    ],
+    "note": "Анимация: карта реально разыграна; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 46,
+    "title": "Разные эффекты сброса и исчерпания.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-accepted/frame-*.png",
+        "caption": "Сброс"
+      },
+      {
+        "glob": "cards/clips/card-exhaust/frame-*.png",
+        "caption": "Исчерпание"
+      }
+    ],
+    "note": "Анимация: реальные discard/exhaust receipts; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 47,
+    "title": "Анимированные кристаллы энергии.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-gold/frame-*.png",
+        "caption": "Кристаллы энергии"
+      },
+      {
+        "glob": "cards/cards-chromium-440x956-accepted.png",
+        "caption": "Кристаллы энергии"
+      }
+    ],
+    "note": "Анимация: кристаллы пульсируют; число соответствует действительной энергии; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 48,
+    "title": "Выразительные полосы здоровья и блока.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "arena/arena-depth.png",
+        "caption": "Полосы ОЗ и действительный блок"
+      },
+      {
+        "glob": "cards/cards-chromium-440x956-block.png",
+        "caption": "Полосы ОЗ и действительный блок"
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "title": "Анимированные иконки статусов.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-status/frame-*.png",
+        "caption": "Живой значок кровотечения"
+      }
+    ],
+    "note": "Анимация: настоящая карта bleed_x_apply, реальный статус; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  },
+  {
+    "id": 50,
+    "title": "Сгорающая печать завершения хода.",
+    "domain": "cards",
+    "images": [
+      {
+        "glob": "cards/clips/card-end-turn/frame-*.png",
+        "caption": "Сгорающая печать окончания хода"
+      }
+    ],
+    "note": "Анимация: фактический конец хода, cleanup; файлы — реальные последовательные кадры CI, записаны в мобильном браузере."
+  }
+]

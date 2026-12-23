@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1634';
+const CACHE = 'towerbound-v1635';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -120,6 +120,18 @@ function serveMedia(event, identity) {
 }
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
+  // visual210 phase 1 start
+  './visual210-foundation.css?v=1',
+  './visual210-foundation.js?v=1',
+  './visual210-creation.css?v=1',
+  './visual210-creation.js?v=1',
+  './visual210-map.css?v=1',
+  './visual210-map.js?v=1',
+  './visual210-arena.css?v=1',
+  './visual210-arena.js?v=1',
+  './visual210-cards.css?v=1',
+  './visual210-cards.js?v=1',
+  // visual210 phase 1 end
   './arena-light.js?v=5',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
@@ -545,7 +557,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1520',
+  './rpg-rework-ui.js?v=1521',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

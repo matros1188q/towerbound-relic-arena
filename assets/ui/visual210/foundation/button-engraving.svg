@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 32" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e6ba7b" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#a27345" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <!-- The existing button rim owns the border. These small incised corner
+       flourishes stretch to the actual control edges; its entire center is clear. -->
+  <g fill="none" stroke="url(#edge)" stroke-linecap="round" stroke-linejoin="round" stroke-width=".65">
+    <path d="M3 10V5L4.8 3h8l3 2H21M97 10V5l-1.8-2h-8l-3 2H79"/>
+    <path d="M3 22v5l1.8 2h8l3-2H21M97 22v5l-1.8 2h-8l-3-2H79" opacity=".72"/>
+    <path d="M5 10l2-3h3l-2 3 2 2M95 10l-2-3h-3l2 3-2 2" opacity=".55"/>
+    <path d="M5 22l2 3h3l-2-3 2-2M95 22l-2 3h-3l2-3-2-2" opacity=".45"/>
+  </g>
+</svg>
