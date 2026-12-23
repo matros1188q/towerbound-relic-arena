@@ -210,7 +210,14 @@ for (const relicId of [
   assert.match(ui, new RegExp(relicId + ':"\\./assets/relics/[a-z]+\\.png"'), `relic ${relicId} has an explicit atlas-art mapping`);
 }
 
-assert.ok(ui.includes('const statusArt={poison:["status-poison.png","Яд"],bleed:["status-bleed.png","Кровь"],burn:["status-fire.png","Горение"],weak:["status-weakness.png","Слабость"],vulnerable:["status-vulnerability.png","Уязвимость"],shield:["status-armor.png","Барьер"]}'),'live status renderer uses isolated status sprites');
+const statusArt = ui.slice(ui.indexOf('const STATUS_ART={'),ui.indexOf('const HERO_STATUS_FIELDS='));
+for(const [key,file] of Object.entries({poison:'status-poison.png',bleed:'status-bleed.png',burn:'status-fire.png',weak:'status-weakness.png',vulnerable:'status-vulnerability.png',shield:'status-armor.png'})){
+  assert.ok(statusArt.includes(key+':["'+file+'",'),'live status renderer keeps isolated sprite '+key);
+  assert.ok(fs.existsSync(path.join(__dirname,'../art/assets',file)),'live status sprite exists: '+file);
+}
+assert.match(ui,/function combatStatusMarkup\(side,key,owner,index\)/,'shared status renderer is present');
+assert.match(ui,/const icon=STATUS_ART\[key\]\[0\]/,'shared renderer references the isolated sprite atlas');
+assert.match(ui,/map\(key=>combatStatusMarkup\("enemy",key,target,targetIndex\)\)/,'enemy status chips use the shared renderer');
 assert.match(ui, /new-enemy-status-icon/);
 assert.match(ui, /data-relic-buy/);
 assert.match(ui, /data-relic-reward-pick/);
