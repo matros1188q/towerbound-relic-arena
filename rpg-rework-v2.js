@@ -181,7 +181,7 @@
   function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);return clone(q.reward);}
   function runModifierOptions(cid){const c=getChar(cid);if(c.run.active||c.run.stage)return[];if(!Array.isArray(c.run.offeredModifierIds)||c.run.offeredModifierIds.length!==3){const pool=(balance.run_modifiers?.modifiers||[]).slice(),picked=[];while(pool.length&&picked.length<3)picked.push(pool.splice(Math.floor(random()*pool.length),1)[0].id);c.run.offeredModifierIds=picked;}return c.run.offeredModifierIds.map(id=>(balance.run_modifiers.modifiers||[]).find(x=>x.id===id)).filter(Boolean).map(clone);}
   function setRunModifier(cid,mid){const c=getChar(cid);if(c.run.active||c.run.stage)throw new Error("Перед началом забега выбери модификатор");const m=(balance.run_modifiers?.modifiers||[]).find(x=>x.id===mid);if(!m)throw new Error("Неизвестный модификатор");if(!runModifierOptions(cid).some(x=>x.id===mid))throw new Error("Выбери один из трёх предложенных модификаторов");c.run.runModifierId=mid;return clone(m);}
-  function reviveFromDeath(cid){const c=getChar(cid);if(!c.run.stage)throw new Error("Нет активного боя для воскрешения");if(c.run.playerHp>0)throw new Error("Воскрешение доступно только после гибели");if(c.run.rescueUsed)throw new Error("В этом забеге воскрешение уже использовано");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Нужно "+price+" алмазов");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
+  function reviveFromDeath(cid){const c=getChar(cid);if(c.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");if(!c.run.stage)throw new Error("Нет активного боя для воскрешения");if(c.run.playerHp>0)throw new Error("Воскрешение доступно только после гибели");if(c.run.rescueUsed)throw new Error("В этом забеге воскрешение уже использовано");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Нужно "+price+" алмазов");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
   function chapterForStage(stage){return(balance.chapters?.chapters||[]).find(x=>stage>=x.stages[0]&&stage<=x.stages[1])||null;}
   function buyCosmeticChest(cid){const chest=(balance.cosmetics?.chests||[]).find(x=>x.id===cid);if(!chest)throw new Error("Неизвестный сундук");const owned=state.account.cosmetics||(state.account.cosmetics=[]),pool=(balance.cosmetics.items||[]).filter(x=>chest.pool.includes(x.id)&&!owned.includes(x.id));if(!pool.length)throw new Error("Сбор сундука завершён");if((state.account.diamonds||0)<chest.price)throw new Error("Недостаточно алмазов");const item=pool[Math.floor(random()*pool.length)];state.account.diamonds-=chest.price;owned.push(item.id);return clone(item);}
   function equipCosmetic(cosmeticId){const item=(balance.cosmetics?.items||[]).find(x=>x.id===cosmeticId);if(!item||!(state.account.cosmetics||[]).includes(cosmeticId))throw new Error("Этот облик ещё не открыт");state.account.activeCosmetics=state.account.activeCosmetics||{};state.account.activeCosmetics[item.type]=item.id;return clone(item);}
@@ -655,6 +655,7 @@
   }
   function beginStage(characterId,requestedStage,options){
    const character=getChar(characterId);
+   if(character.run.autoReplayDeathPending||character.run.active&&Number(character.run.playerHp)<=0)throw new Error("Сначала подтверди смерть персонажа");
    const stage=requestedStage||character.progress.currentStage;
    const highest=character.progress.highestEver;
    const skipFloors=options?.skipFloors===true;
@@ -703,9 +704,48 @@
    character.run.speed2=false;
    return clone(character.run.stage);
   }
+  function autoReplayReason(characterId){
+   const c=getChar(characterId),run=c.run,floor=Number(c.progress.currentStage),cap=Number(c.progress.highestEver)-balance.auto_battle.highest_ever_offset;
+   if(run.autoReplayDeathPending||run.active&&(!(Number(run.playerHp)>0)))return "Сначала подтверди смерть персонажа";
+   if(!difficultyOf(c).auto_battle)return "В режиме «Хардкор» автобой отключён";
+   if(run.stage)return "Автобой нельзя включить во время ручного боя";
+   if(!Number.isInteger(floor)||floor<1||floor>cap||floor>balance.map.total_stages)return "Нет ранее пройденных этапов для авто-боя";
+   if(floor%Math.max(1,Number(balance.map.boss_every)||10)===0)return "Босс требует ручного боя";
+   if(run.dailyChallengeActive||run.pendingTrial||run.pendingChampion||run.bonusReward||c.pendingCardReward?.length||run.pendingRelicChoices?.length||run.pendingEchoStage)return "Сначала заверши особое событие или получи награды";
+   if(run.mapEvents?.[floor]&&!run.completedMapEvents?.includes(floor))return "Особое событие требует ручного решения";
+   const map=run.expeditionMap;if(Number(map?.stage)===floor&&map.currentNodeId!=="start")return "Продолжи текущий маршрут вручную";
+   return "";
+  }
+  function beginAutoReplayStage(characterId){
+   const reason=autoReplayReason(characterId);if(reason)throw new Error(reason);
+   const c=getChar(characterId),floor=c.progress.currentStage;
+   beginStage(characterId,floor);const stage=c.run.stage;
+   stage.autoReplay={version:1,stage:floor,runId:String(c.run.id||"run"),originalMobs:stage.mobs.map(mob=>({type:mob.type}))};
+   return clone(stage);
+  }
+  function validAutoReplay(c,stage){
+   const replay=stage?.autoReplay,floor=Number(stage?.stage),original=replay?.originalMobs;
+   return replay?.version===1&&Number(replay.stage)===floor&&String(replay.runId)===String(c.run.id||"run")&&!stage.expedition&&!stage.boss&&!stage.temporaryEncounterType&&Number(c.progress.currentStage)===floor&&floor<=Number(c.progress.highestEver)-balance.auto_battle.highest_ever_offset&&floor%Math.max(1,Number(balance.map.boss_every)||10)!==0&&difficultyOf(c).auto_battle&&Array.isArray(original)&&original.length>0&&original.length<=stage.mobs.length&&original.every((m,i)=>["normal","elite"].includes(m.type)&&stage.mobs[i]?.type===m.type);
+  }
+  function finishAutoReplayEnemy(c,stage,targetIndex){
+   if(!validAutoReplay(c,stage)||!(Number(c.run.playerHp)>0)||c.run.autoReplayDeathPending)throw new Error("Автобой недоступен · подтверди результат боя");
+   stage.killedIndices.push(targetIndex);
+   const done=stage.killedIndices.length>=stage.mobs.length,next=stage.mobs.findIndex((_,i)=>!stage.killedIndices.includes(i));
+   let xp=0;stage.targetIndex=next;stage.enemyIndex=done?stage.mobs.length:next;stage.potionSlotUsed=!done&&(stage.potionUsedTargets||[]).includes(next);
+   // Exactly the previous replay economy: one aggregate award at successful floor completion,
+   // not per enemy, and no extra rewards from newly supported summons (original plan only).
+   if(done){
+    const floor=stage.stage,mult=xpMultiplier(c,floor,{auto:true}),original=stage.autoReplay.originalMobs,clear=balance.xp_curve.stage_clear_xp;
+    xp=awardXp(c,(original.reduce((sum,mob)=>sum+enemyXp(mob,floor),0)+clear.base+floor*clear.per_stage)*mult).amount;
+    c.stats.kills=(c.stats.kills||0)+original.length;c.progress.currentStage=floor+1;c.run.stage=null;
+    for(const pile of ["deck","hand","discard","exhaustPile"])c[pile]=(c[pile]||[]).filter(card=>!card?.autoTemporary&&!card?.sabotageSource);
+   }
+   return {xp,silver:0,loot:[],autoEquipped:0,autoReplay:true,stageComplete:done,encounterComplete:done,killedIndex:targetIndex,nextTargetIndex:done?null:next,progress:clone(c.progress),playerHp:c.run.playerHp,firstClear:false,relicChoices:[]};
+  }
   function setExpeditionEncounter(characterId,kind,finalFloor,actualBoss){
    const character=getChar(characterId),stage=character.run?.stage;
    if(!stage)throw new Error("Сначала начни этаж");
+   if(stage.autoReplay)throw new Error("Сначала заверши начатый автобой");
    if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
    const templates=stage.expeditionMobTemplates;
    const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
@@ -759,6 +799,7 @@
   function sanitizeActiveStage(characterId){
    const character=getChar(characterId),stage=character.run.stage;
    if(!stage)return{active:false,completed:false,targetIndex:null};
+   if(stage.autoReplay&&(character.run.autoReplayDeathPending||!(Number(character.run.playerHp)>0))){character.run.autoReplayDeathPending=true;delete stage.uiBattleSnapshot;return{active:false,completed:false,dead:true,targetIndex:null,processed:[]};}
    if(resolvedExpeditionEncounter(character)){delete stage.uiBattleSnapshot;return{active:false,completed:false,escaped:true,targetIndex:null,processed:[]};}
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];
    stage.potionUsedTargets=Array.isArray(stage.potionUsedTargets)?stage.potionUsedTargets:[];
@@ -1048,6 +1089,7 @@
    if(!enemy)throw new Error("Эта цель больше не активна");
    stageData.killedIndices=stageData.killedIndices||[];
    if(stageData.killedIndices.includes(targetIndex))throw new Error("Этот противник уже повержен");
+   if(stageData.autoReplay)return finishAutoReplayEnemy(character,stageData,targetIndex);
    const potionUsed=(stageData.potionUsedTargets||[]).includes(targetIndex);
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
@@ -1166,6 +1208,7 @@
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
+   if(character.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");
    if(!stage)throw new Error("Лечебное зелье можно использовать только во время боя");
    const currentStage=Math.max(1,Number(character.progress?.currentStage)||1);
    let lastPotionStage=character.run.lastPotionStage;
@@ -1217,6 +1260,7 @@
   }
   function checkpointHeal(characterId){
    const character=getChar(characterId),checkpoint=character.progress.currentStage-1,nextStage=character.progress.currentStage;
+   if(character.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");
    if(character.run.stage)throw new Error("Лечение на контрольной точке недоступно во время боя");
    if(!difficultyOf(character).checkpoints)throw new Error("В режиме «Хардкор» контрольные точки отключены");
    if(!balance.map.checkpoints.includes(checkpoint))throw new Error("Лечение доступно только сразу после контрольной точки");
@@ -1253,6 +1297,9 @@
   }
   function confirmDeath(characterId){
    const character=getChar(characterId),preview=deathPreview(characterId),difficulty=difficultyOf(character);
+   const autoReplayDeath=!!character.run.autoReplayDeathPending||!!character.run.stage?.autoReplay&&!(Number(character.run.playerHp)>0);
+   if(character.lastDeath?.autoReplay&&!autoReplayDeath&&Number(character.run.playerHp)>0)throw new Error("Смерть уже подтверждена");
+   delete character.run.autoReplayDeathPending;
    const deathStage=Math.max(1,Number(character.run.stage?.stage||character.progress.currentStage)||1);
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
    let checkpoint=character.run.snapshot&&typeof character.run.snapshot==="object"?clone(character.run.snapshot):null;
@@ -1278,7 +1325,7 @@
    }
    const livesBefore=Math.max(1,Math.min(difficulty.lives,character.run.lives||difficulty.lives));
    const livesRemaining=livesBefore-1;
-   character.lastDeath={...preview,itemLossChance:lossChance,lostItem:lost?lost.name:null,livesLost:1,livesRemaining,runEnded:false,ghostId:ghost.id};
+   character.lastDeath={...preview,...(autoReplayDeath?{autoReplay:true}:{}),itemLossChance:lossChance,lostItem:lost?lost.name:null,livesLost:1,livesRemaining,runEnded:false,ghostId:ghost.id};
    character.run.stage=null;character.run.experience=0;character.run.foundItemIds=[];
    character.run.healingPenaltyFrom=0;character.run.healingPenaltyUntil=0;character.run.checkpointHeals=0;character.run.speed2=false;
    if(checkpoint){
@@ -1309,6 +1356,7 @@
   }
   function voluntaryRestart(characterId){
    const character=getChar(characterId);
+   if(character.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");
    if(character.run.stage)throw new Error("Перезапуск доступен только между этажами");
    publishGhost(character,"restart");
    const difficulty=difficultyOf(character);
@@ -1458,6 +1506,7 @@
   function autoBattle(characterId,options){
    options=options||{};
    const character=getChar(characterId),limit=Math.min(options.maxStages||balance.auto_battle.default_max_stages,balance.auto_battle.default_max_stages);
+   if(character.run.autoReplayDeathPending||character.run.active&&!(Number(character.run.playerHp)>0))throw new Error("Сначала подтверди смерть персонажа");
    if(character.run.stage)throw new Error("Автобой нельзя включить во время ручного боя");
    if(!difficultyOf(character).auto_battle)throw new Error("В режиме «Хардкор» автобой отключён");
    if(!character.run.runModifierId){const offered=runModifierOptions(character.id);if(offered.length)character.run.runModifierId=offered[0].id;}
@@ -1470,7 +1519,7 @@
     if(plan.boss){result.stopped="Босс требует ручного боя";break;}
     const stats=getCombatStats(character),fight=simulateAutoCardStage(character,stage,plan,stats);
     result.cardsPlayed+=fight.cardsPlayed;result.cardDamage+=fight.cardDamage;result.statusDamage+=fight.statusDamage;result.blockGenerated+=fight.blockGenerated;result.synergyProcs+=fight.synergyProcs;result.potionsUsed+=fight.potionsUsed;result.turns+=fight.turns;
-    if(!fight.won){result.failedStage=stage;result.stopped="Авто-бой остановлен: колода не справилась с этапом "+stage;break;}
+    if(!fight.won){if(!(Number(character.run.playerHp)>0))character.run.autoReplayDeathPending=true;result.failedStage=stage;result.stopped="Авто-бой остановлен: колода не справилась с этапом "+stage;break;}
     let stageXp=0;
     for(const enemy of plan.mobs)stageXp+=enemyXp(enemy,stage)*xpMultiplier(character,stage,{auto:true});
     const clear=balance.xp_curve.stage_clear_xp;
@@ -2015,7 +2064,7 @@
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
-   speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,
+   speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getEquipmentCollection:equipmentCollectionSnapshot,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,purchaseRelic,claimRelic,RELICS_DATABASE,salvageGrayItems,salvageItem,addSocket,insertGem,socketStone,extractGem,refine,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
