@@ -1,0 +1,18 @@
+name: Roadmap 15b - evidence-based specialization microbalance
+on:
+  push:
+    branches: [dot/roadmap-15b]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node tests/balance-package.test.cjs
+          node tests/progression-balance.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/aoe-new-defeats-runtime.test.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
+      - run: TB_QA_STAGES=30,120,250 TB_QA_SEEDS=11 node tests/roadmap15-controlled-specializations.cjs
+      - run: TB_QA_MODE=calibrated TB_QA_BUILDS=earth,wand_shield TB_QA_STAGES=30,120,250 TB_QA_SEEDS=11,47,131 node tests/roadmap15-controlled-specializations.cjs

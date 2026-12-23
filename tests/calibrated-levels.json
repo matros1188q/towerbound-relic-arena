@@ -1,0 +1,229 @@
+{
+  "method": "reward-only all preceding floors cleared, neutral modifiers, no actual battle",
+  "levels": {
+    "30": 15,
+    "35": 16,
+    "120": 29,
+    "125": 30,
+    "245": 45,
+    "250": 45
+  },
+  "rows": [
+    {
+      "seed": 11,
+      "stage": 30,
+      "level": 15,
+      "xp": 17335
+    },
+    {
+      "seed": 11,
+      "stage": 35,
+      "level": 16,
+      "xp": 20810
+    },
+    {
+      "seed": 11,
+      "stage": 120,
+      "level": 29,
+      "xp": 94327
+    },
+    {
+      "seed": 11,
+      "stage": 125,
+      "level": 30,
+      "xp": 99390
+    },
+    {
+      "seed": 11,
+      "stage": 245,
+      "level": 45,
+      "xp": 247872
+    },
+    {
+      "seed": 11,
+      "stage": 250,
+      "level": 46,
+      "xp": 256287
+    },
+    {
+      "seed": 29,
+      "stage": 30,
+      "level": 15,
+      "xp": 17396
+    },
+    {
+      "seed": 29,
+      "stage": 35,
+      "level": 16,
+      "xp": 21137
+    },
+    {
+      "seed": 29,
+      "stage": 120,
+      "level": 29,
+      "xp": 93084
+    },
+    {
+      "seed": 29,
+      "stage": 125,
+      "level": 30,
+      "xp": 98148
+    },
+    {
+      "seed": 29,
+      "stage": 245,
+      "level": 45,
+      "xp": 249916
+    },
+    {
+      "seed": 29,
+      "stage": 250,
+      "level": 46,
+      "xp": 256891
+    },
+    {
+      "seed": 47,
+      "stage": 30,
+      "level": 15,
+      "xp": 18087
+    },
+    {
+      "seed": 47,
+      "stage": 35,
+      "level": 16,
+      "xp": 21563
+    },
+    {
+      "seed": 47,
+      "stage": 120,
+      "level": 29,
+      "xp": 91031
+    },
+    {
+      "seed": 47,
+      "stage": 125,
+      "level": 30,
+      "xp": 96231
+    },
+    {
+      "seed": 47,
+      "stage": 245,
+      "level": 45,
+      "xp": 244505
+    },
+    {
+      "seed": 47,
+      "stage": 250,
+      "level": 45,
+      "xp": 251779
+    },
+    {
+      "seed": 71,
+      "stage": 30,
+      "level": 15,
+      "xp": 17677
+    },
+    {
+      "seed": 71,
+      "stage": 35,
+      "level": 16,
+      "xp": 21064
+    },
+    {
+      "seed": 71,
+      "stage": 120,
+      "level": 29,
+      "xp": 92203
+    },
+    {
+      "seed": 71,
+      "stage": 125,
+      "level": 30,
+      "xp": 97955
+    },
+    {
+      "seed": 71,
+      "stage": 245,
+      "level": 45,
+      "xp": 246539
+    },
+    {
+      "seed": 71,
+      "stage": 250,
+      "level": 45,
+      "xp": 253723
+    },
+    {
+      "seed": 101,
+      "stage": 30,
+      "level": 15,
+      "xp": 18166
+    },
+    {
+      "seed": 101,
+      "stage": 35,
+      "level": 16,
+      "xp": 21699
+    },
+    {
+      "seed": 101,
+      "stage": 120,
+      "level": 29,
+      "xp": 91439
+    },
+    {
+      "seed": 101,
+      "stage": 125,
+      "level": 30,
+      "xp": 97134
+    },
+    {
+      "seed": 101,
+      "stage": 245,
+      "level": 45,
+      "xp": 245150
+    },
+    {
+      "seed": 101,
+      "stage": 250,
+      "level": 45,
+      "xp": 252220
+    },
+    {
+      "seed": 131,
+      "stage": 30,
+      "level": 15,
+      "xp": 17338
+    },
+    {
+      "seed": 131,
+      "stage": 35,
+      "level": 16,
+      "xp": 20901
+    },
+    {
+      "seed": 131,
+      "stage": 120,
+      "level": 29,
+      "xp": 90934
+    },
+    {
+      "seed": 131,
+      "stage": 125,
+      "level": 30,
+      "xp": 96135
+    },
+    {
+      "seed": 131,
+      "stage": 245,
+      "level": 45,
+      "xp": 246192
+    },
+    {
+      "seed": 131,
+      "stage": 250,
+      "level": 45,
+      "xp": 253055
+    }
+  ]
+}
