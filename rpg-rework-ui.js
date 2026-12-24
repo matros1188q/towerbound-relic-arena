@@ -1318,7 +1318,7 @@ function ensureLivingTrials(c,map){
  if(!c||map?.living?.version!==1||c.run.expeditionMap!==map||trainingSession||guildRaid||dailyBossSession||towerFloorSession||c.run.stage?.temporaryEncounterType)return false;
  const C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures;
  const old=map.living.combat;C?.ensure?.(map);const changed=!old&&!!map.living.combat;
- const a=A?.ensure?.(map,{questEnabled:false});return changed||!!a?.changed;
+ const a=A?.ensure?.(map,{questEnabled:true});return changed||!!a?.changed;
 }
 function prepareLivingTrials(c,plan){
  const API=window.TowerboundExpeditionMap,C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures,map=c?.run?.expeditionMap,stage=c?.run?.stage,node=API?.getNode(map,map?.currentNodeId);
@@ -1330,6 +1330,8 @@ function prepareLivingTrials(c,plan){
  if(stage.livingPreparationKey!==signature){
   for(const mob of stage.mobs||[]){
    if(adventure){mob.trialHpMultiplier=(Number(mob.trialHpMultiplier)||1)*adventure.hpMultiplier;mob.trialDamageMultiplier=(Number(mob.trialDamageMultiplier)||1)*adventure.damageMultiplier;}
+   if(ctx.final&&effects?.guardianHpMultiplier<1)mob.trialHpMultiplier=(Number(mob.trialHpMultiplier)||1)*effects.guardianHpMultiplier;
+   if(!ctx.final&&(node.livingWorld==="reflection"||node.livingWorld==="both"&&map.living.world==="reflection")){const echo=C.planEcho(map,node,mob,ctx);if(echo){mob.tactic=echo.tactic;mob.livingEcho=true;}}
   }
   stage.livingPreparationKey=signature;
  }
@@ -1344,6 +1346,8 @@ function applyLivingTrialOpening(c,prepared){
  if(flight.goal?.id==="rescue"){battle.objective={id:"rescue",label:"Спасти пленника",limit:5,description:"Победи элитного противника за 5 раундов, чтобы освободить пленника."};battle.prisonerRescue=true;}
  if(flight.goal)logCombatEvent("Цель пути · "+flight.goal.description,"#e6b978");
  if(adventure?.sources?.length)logCombatEvent("Последствия маршрута: "+adventure.sources.map(x=>({artifact:"ноша",debt:"долг",pursuer:"преследователь","smith-guard":"подготовка","smith-edge":"заточка","lira-deal":"сделка"}[x]||"испытание")).join(", "),"#d3a1de");
+ if(effects?.guardianHpMultiplier<1)logCombatEvent("Печати ослабили хранителя · здоровье −"+Math.round((1-effects.guardianHpMultiplier)*100)+"%","#e6b978");
+ if((battle.enemies||[]).some(x=>x.livingEcho))logCombatEvent("Эхо отражения · новая тактика противника","#d3a1de");
  if(effects?.weak)planEnemyIntents();
 }
 function livingTrialReceipt(c,map,node,verifiedBattle,ctx,won,stageComplete,firstClear){
@@ -1486,6 +1490,7 @@ function beginExpeditionBattle(plan){
    const result=E.complete(map,done.id,profile.data,{outcome,world:map.living.world});
    for(const notice of result?.notices||[]){if(result?.changed&&typeof notice==="string"&&!previous.has(notice))logExpeditionEvent(notice,"#dbc58c");}
   }}catch(error){console.warn("[TowerBound] route evolution receipt failed",error);}
+  if(outcome==="portal_sealed"&&window.TowerboundLivingCombatRules?.recordPreparation?.(map,done,{kind:"seal",outcome:"portal_sealed",actual:true}))logExpeditionEvent("Печать хранителя ослаблена · −5% здоровья финальной цели","#dbc58c");
   return done;
  }
  // Preview selection is presentation-only. Only the existing expedition entry
@@ -1506,7 +1511,7 @@ function beginExpeditionBattle(plan){
   const C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures,trialState=map.living.combat;
   const plannedGoal=selected&&trialState?C?.previewGoal?.(map,selected,livingCombatContext(c,map,selected)):null;
   const goal=plannedGoal?"Цель: "+plannedGoal.description+" — открыть тайник":!trialState&&selected&&API.livingVictoryTarget(map,selected)&&!blockadeForNode(c,map,selected)?"Цель: победить за 3 раунда — открыть тайник":null;
-  const trials=trialState?{oath:trialState.oath,options:C.oathOptions(map,livingCombatContext(c,map,current)),adventures:A?.describe?.(map,choices,adventureContext(c))}:null;
+  const trials=trialState?{oath:trialState.oath,options:C.oathOptions(map,livingCombatContext(c,map,current)),adventures:A?.describe?.(map,choices,adventureContext(c)),ritual:selected?.type==="boss"?engine.livingRitualOffer?.(c.id):null}:null;
   const env=selected&&chapterEnvironmentForNode(c,map,selected),detail=selected&&blockadeForNode(c,map,selected)?BLOCKADE_DESCRIPTION:env?env.label+" · "+env.description:selected?.secretFloor?"Тайный зал: один элитный бой вместо обычного события":null;
   const mark=map.living.victoryFork&&current?.id===map.living.victoryFork.nodeId&&current?.status==="cleared";
   const chapter=Number(map.biome?.chapterId);
@@ -1539,10 +1544,17 @@ function beginExpeditionBattle(plan){
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay tb-living-tower";
   overlay.innerHTML=html;
   overlay.addEventListener("click",event=>{
-   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world],button[data-living-oath]");
+   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world],button[data-living-oath],button[data-living-ritual]");
    if(!button||button.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||document.querySelector(".tb-map-event-overlay,.tb-rest-node-overlay,.tb-victory-overlay"))return;
    event.preventDefault();event.stopPropagation();
-   if(button.dataset.livingChoice){
+   if(button.hasAttribute("data-living-ritual")){
+    if(livingPreview?.id!=="boss"||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle)return;
+    const offer=engine.livingRitualOffer?.(c.id);if(!offer)return;
+    const result=engine.completeLivingRitual?.(c.id);if(!result)return;
+    overlay.remove();document.body.classList.remove("tb-expedition-map-open");document.getElementById("tbGlobalBottomNav")?.style.removeProperty("display");livingPreview=null;selectedStage=c.progress.currentStage;screen="map";save();render();
+    logExpeditionEvent("Ритуал двух рун · этаж "+offer.floor+" завершён без убийства хранителя","#d9c28d");
+    showVictoryScreen({eyebrow:"ЭТАЖ "+offer.floor+" ПРОЙДЕН",title:"Печать снята ритуалом",xp:result.xp,silver:result.silver,loot:result.loot},()=>{});return;
+   }else if(button.dataset.livingChoice){
     if(!API.availableNodes(map).some(n=>n.id===button.dataset.livingChoice&&(!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)))))return;
     livingPreview={map,world:map.living.world,id:button.dataset.livingChoice};
    }else if(button.dataset.livingOath){
@@ -2347,7 +2359,7 @@ function beginStage(){
    const threatMarkup=target.type==="boss"?'<div class="new-enemy-threat boss"><span data-tb-art-token="ghost" aria-hidden="true"></span> БОСС · ВЫСОКАЯ УГРОЗА</div>':target.champion?'<div class="new-enemy-threat elite"><span data-tb-art-token="crown" aria-hidden="true"></span> ЧЕМПИОН БАШНИ · ОСОБАЯ МЕХАНИКА</div>':target.type==="elite"?'<div class="new-enemy-threat elite"><span data-tb-art-token="star" aria-hidden="true"></span> ЭЛИТНЫЙ ПРОТИВНИК</div>':"";
    const statuses=["poison","bleed","burn","weak","vulnerable","shield","stunned","reflectTurns"].map(key=>combatStatusMarkup("enemy",key,target,targetIndex)).join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status"><span data-tb-art-token="mirror" aria-hidden="true"></span> Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status"><span data-tb-art-token="seal" aria-hidden="true"></span> Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status"><span data-tb-art-token="ghost" aria-hidden="true"></span> Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status"><span data-tb-art-token="fire" aria-hidden="true"></span> Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status"><span data-tb-art-token="poison" aria-hidden="true"></span> Ядовитые атаки</span>':"");
    const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),link=window.TowerboundTactics?.linkState?.(target,battle.enemies),tacticText=tactic?tactic.name+" · "+tactic.compact+" · "+tactic.detail:"",linkText=link?link.name+" · "+link.detail:"";
-   const tacticMarkup=tactic||link?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc(tactic.compact)+'</b>':'')+'</div>':"";
+   const tacticMarkup=tactic||link?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc((target.livingEcho?'Эхо · ':'')+tactic.compact)+'</b>':'')+'</div>':"";
    return '<div class="new-enemy-item'+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
     '<div class="new-enemy-name" title="'+esc(enemyName)+'">'+(weaknessIcon?'<span aria-label="Уязвимость">'+artPolishLabel(weaknessIcon)+'</span>':"")+esc(enemyName)+'</div>'+

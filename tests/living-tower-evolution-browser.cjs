@@ -6,7 +6,7 @@ const intercept=({url,file})=>{
  const s=fs.readFileSync(file,'utf8'),marker='\n boot();\n';assert.equal(s.split(marker).length,2);
  return s.replace(marker,`\n window.__evoQA={floor(){const c=live(),A=window.TowerboundExpeditionMap;const floor=173;
  c.progress.currentStage=floor;c.progress.highestEver=floor-1;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;c.run.completedMapEvents=[];c.run.mapEvents={[floor]:null};c.run.expeditionMapAttempts={};delete c.run.livingEvolutionProfile;
- let found=null;for(let i=0;i<2000;i++){const rid="evolution-qa-"+i,seed=String(c.id)+":"+floor+":"+rid+":attempt:0",m=A.createMap(floor,seed,{chapters:balance.chapters?.chapters,bossEvery:10});const node=A.availableNodes(m).find(n=>n.type==="event"&&n.eventKind==="seal_portal"&&n.routeId!=="swift");if(node){found={rid,id:node.id};break;}}
+ let found=null;for(let i=0;i<2000;i++){const rid="evolution-qa-"+i,seed=String(c.id)+":"+floor+":"+rid+":attempt:0",m=A.createMap(floor,seed,{chapters:balance.chapters?.chapters,bossEvery:10});A.enableLiving(m);window.TowerboundLivingAdventures.ensure(m,{questEnabled:true});if(m.living.adventures.quest)continue;const node=A.availableNodes(m).find(n=>n.type==="event"&&n.eventKind==="seal_portal"&&n.routeId!=="swift");if(node){found={rid,id:node.id};break;}}
  if(!found)throw Error("No portal fixture");c.run.id=found.rid;selectedStage=floor;screen="map";render();return found;},render:()=>renderExpeditionMap()};\n boot();\n`);
 };
 runNative({domain:'living-evolution',intercept,fixture:async({page,hero,dismiss,tap,screenshot,phase})=>{
