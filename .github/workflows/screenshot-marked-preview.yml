@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          node --test tests/marked-map-fix.test.cjs tests/marked-roster-fix.test.cjs tests/asset-polish-runtime.test.cjs
+          node --test tests/marked-map-fix.test.cjs tests/marked-roster-fix.test.cjs tests/asset-polish-runtime.test.cjs tests/marked-shop-fix-runtime.test.cjs tests/visual210-rewards-runtime.test.cjs
           node tests/combat-runtime.test.cjs
   native:
     name: ${{ matrix.scene }} / ${{ matrix.browser }} / ${{ matrix.height }}
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [map, roster]
+        scene: [map, roster, shop]
         browser: [chromium, webkit]
         height: ['956','770','812']
     steps:
@@ -51,6 +51,7 @@ jobs:
           case "$TB_SCENE" in
             map) node tests/marked-map-fix-browser.cjs ;;
             roster) node tests/marked-roster-fix-browser.cjs ;;
+            shop) node tests/marked-shop-fix-browser.cjs ;;
           esac
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium' && matrix.height == '956'

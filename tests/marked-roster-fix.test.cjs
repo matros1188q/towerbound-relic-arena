@@ -9,7 +9,7 @@ for(const [id,file] of Object.entries(classes)){
 }
 assert.match(css,/\.tb-selected-hero-branch\.is-badge>\.tbv2134-medal\s*\{[^}]*display:none!important/);
 assert.match(css,/\.tb-selected-hero-stats>div:nth-child\(2\)>svg\s*\{[^}]*display:none!important/);
-assert.ok(css.includes('asset-polish/tower.webp')&&css.includes('asset-polish/social.webp'));
+assert.ok(css.includes('asset-polish/tower-cutout.webp')&&css.includes('asset-polish/social.webp'));
 assert.ok(!css.includes('tbGlobalBottomNav')&&!css.includes('tb-sheet-tabs'),'only roster, not navigation');
 for(const rule of css.replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(x=>x.trim()).filter(Boolean))assert.ok(rule.includes('[data-screen="characters"]'),rule);
 console.log('PASS: roster-only raster classes, specialization deduplication, tower and empty slot art.');

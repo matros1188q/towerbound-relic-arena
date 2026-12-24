@@ -10,9 +10,9 @@ function context(){
  const win={document:doc,innerWidth:440,innerHeight:956,matchMedia:()=>({matches:reduced,addEventListener:(k,f)=>media[k]=f}),addEventListener:(k,f)=>events[k]=f,setTimeout:f=>{timers.set(++n,f);return n},clearTimeout:n=>timers.delete(n)};win.window=win;vm.createContext(win);vm.runInContext(src,win);
  return {api:win.TowerboundVisual210Rewards,button,body,doc,timers,flush:()=>{for(const f of [...timers.values()])f();},reduce:v=>{reduced=v;media.change?.()},event:k=>events[k]?.()};
 }
-test('14 actual potion product mappings use distinct local SVGs, unknown IDs unchanged',()=>{
+test('14 actual potion product mappings use distinct premium local WebP images, unknown IDs unchanged',()=>{
  const t=context(),ids=['heal_10','heal_25','heal_35','heal_50','xp_10','xp_20','xp_50','xp_100','drop_20','drop_50','drop_75','drop_100','antidote','pvp_xp_potion'];
- const paths=ids.map(id=>t.api.potionArt(id));assert.equal(new Set(paths).size,14);assert.ok(paths.every(x=>x.startsWith('./assets/ui/visual210/rewards/potion-')&&x.endsWith('.svg')));assert.equal(t.api.potionArt('toString'),null);assert.equal(t.api.potionArt('unknown'),null);assert.match(t.api.potionItemArt({type:'healing_potion',healFraction:.35}),/potion-heal-35/);assert.match(t.api.potionItemArt({type:'antidote'}),/potion-antidote/);assert.equal(t.api.potionItemArt({type:'equipment',itemId:'heal_10',stats:{attack:3}}),null);assert.equal(t.api.potionItemArt({type:'healing_potion',healFraction:.12}),null);
+ const paths=ids.map(id=>t.api.potionArt(id));assert.equal(new Set(paths).size,14);assert.ok(paths.every(x=>x.startsWith('./assets/ui/visual210/rewards/potion-')&&x.endsWith('.webp')));assert.equal(t.api.potionArt('toString'),null);assert.equal(t.api.potionArt('unknown'),null);assert.match(t.api.potionItemArt({type:'healing_potion',healFraction:.35}),/potion-heal-35/);assert.match(t.api.potionItemArt({type:'antidote'}),/potion-antidote/);assert.equal(t.api.potionItemArt({type:'equipment',itemId:'heal_10',stats:{attack:3}}),null);assert.equal(t.api.potionItemArt({type:'healing_potion',healFraction:.12}),null);
  const artRoot=process.env.TB_REWARDS_ASSET_ROOT||root;for(const f of paths)assert.ok(fs.existsSync(path.join(artRoot,f)),f);
 });
 test('only actual positive chest receipt, exact forge kind and accepted purchase emit bounded decorations',()=>{

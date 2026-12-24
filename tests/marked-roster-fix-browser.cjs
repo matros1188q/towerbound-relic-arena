@@ -27,7 +27,7 @@ runNative({domain:'marked-roster-fix',fixture:async({page,hero,phase,screenshot,
  });
  assert.match(info.name,/МАТРОСCHEG/);assert.match(info.crest,/icon_class_assassin\.png/);assert.ok(info.crestWidth>0);assert.equal(info.crestAnimation,'none');assert.ok(info.headingFits);
  assert.match(info.branch,/branch-badges\/assassin-bleed\.png/);assert.match(info.badgeAlt,/Кровотеч/);assert.ok(info.badgeWidth>0);assert.equal(info.medal,'none');assert.equal(info.medalBox,0);
- assert.match(info.towerArt,/asset-polish\/tower\.webp/);assert.ok(info.towerDecoded>0);assert.equal(info.svg,'none');assert.equal(info.floor,'191');
+ assert.match(info.towerArt,/asset-polish\/tower-cutout\.webp/);assert.ok(info.towerDecoded>0);assert.equal(info.svg,'none');assert.equal(info.floor,'191');
  assert.equal(Number(info.power),fixture.power);assert.match(info.empty,/asset-polish\/social\.webp/);assert.ok(info.emptyDecoded>0);assert.equal(info.emptyDisplay,'block');assert.notEqual(info.plus,'rgba(0, 0, 0, 0)');assert.equal(info.plusText,'+');assert.match(info.emptyAria,/Создать персонажа/);assert.ok(info.artWidth>0);
  console.log('MARKED_ROSTER_VISUAL',JSON.stringify(info));
  await screenshot('marked-roster-assassin',{selector:scope+' .tb-selected-hero-panel h2'});

@@ -18,9 +18,9 @@ runNative({domain:'marked-map-8093',intercept,fixture:async({page,hero,dismiss,t
  for(const active of [false,true]){
   phase('actual '+(active?'continued':'new')+' run and compact current floor');await page.evaluate(a=>window.__markedMapQA.floor(172,191,a),active);await page.locator(scope+' .tb210-cinema-silhouette[data-tb210-cinema-chapter="4"]').waitFor();await page.locator(scope+' .v210-tower-model progress').waitFor();
   await quiet();const p=await probe();console.log('MARKED_MAP',JSON.stringify(p));
-  assert.equal(p.cta.before,'none');assert.equal(p.cta.after,'none');assert.equal(p.cta.border,'0px');assert.equal(p.cta.shadow,'none');assert.match(p.cta.art.url,/start-capsule-.*\.png/);assert.equal(p.cta.label,'В бой');assert.equal(p.plate.floor,'172');assert.equal(p.plate.record,191);assert.match(p.plate.recText,/191\s*\/\s*250/);
+  assert.equal(p.cta.before,'none');assert.equal(p.cta.after,'none');assert.equal(p.cta.border,'0px');assert.equal(p.cta.shadow,'none');assert.match(p.cta.art.url,/sheet-v4\/fight\.png|start-capsule-.*\.png/);assert.equal(p.cta.label,'В бой');assert.equal(p.plate.floor,'172');assert.equal(p.plate.record,191);assert.match(p.plate.recText,/191\s*\/\s*250/);
   assert.ok(p.plate.rect.bottom<=p.cta.rect.y+2,'floor card overlaps actual CTA: '+JSON.stringify(p));assert.ok(p.tower.rect.bottom<=p.cta.rect.y+2,'tower overlaps actual CTA: '+JSON.stringify(p));
-  assert.match(p.tower.image.url,/asset-polish\/tower.webp/);assert.equal(p.tower.pointer,'none');assert.equal(p.tower.chapter,'4');assert.equal(p.mini,'none');
+  assert.match(p.tower.image.url,/asset-polish\/tower-cutout\.webp/);assert.equal(p.tower.pointer,'none');assert.equal(p.tower.chapter,'4');assert.equal(p.mini,'none');
   assert.match(p.avatar.image.url,/stats-ref\/avatar-ring.png/);assert.equal(p.avatar.oldFrame,'none');assert.ok(p.avatar.portrait.w>=24);assert.equal(p.avatar.level,'51');assert.equal(p.name.emblem,'none');assert.ok(p.name.medal===null||p.name.medal==='none');
   await screenshot(active?'marked-map-continued':'marked-map-new');
  }

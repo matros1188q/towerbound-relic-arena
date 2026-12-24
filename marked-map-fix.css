@@ -24,17 +24,16 @@ html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .t
 html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb210-cinema-silhouette{
   position:absolute!important;left:4%!important;top:5%!important;
   height:clamp(82px,27vw,119px)!important;width:auto!important;aspect-ratio:var(--tb-marked-tower-ratio,.79)!important;
-  background:url("./assets/ui/asset-polish/tower.webp") var(--tb-marked-tower-pos) / var(--tb-marked-tower-size) no-repeat!important;
-  background-color:transparent!important;opacity:.97!important;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 52%,#000 46%,#000 60%,transparent 94%)!important;
-  mask-image:radial-gradient(ellipse at 50% 52%,#000 46%,#000 60%,transparent 94%)!important;
+  background:url("./assets/ui/asset-polish/tower-cutout.webp") var(--tb-marked-tower-pos) / var(--tb-marked-tower-size) no-repeat!important;
+  background-color:transparent!important;opacity:1!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
   pointer-events:none!important;z-index:3!important;
 }
-.tb210-cinema-silhouette[data-tb210-cinema-chapter="1"]{--tb-marked-tower-pos:50% 0%;--tb-marked-tower-size:300% 237%;--tb-marked-tower-ratio:.79}
-.tb210-cinema-silhouette[data-tb210-cinema-chapter="2"]{--tb-marked-tower-pos:100% 0%;--tb-marked-tower-size:300% 237%;--tb-marked-tower-ratio:.79}
-.tb210-cinema-silhouette[data-tb210-cinema-chapter="3"]{--tb-marked-tower-pos:0% 100%;--tb-marked-tower-size:300% 173.4%;--tb-marked-tower-ratio:.62}
-.tb210-cinema-silhouette[data-tb210-cinema-chapter="4"]{--tb-marked-tower-pos:50% 100%;--tb-marked-tower-size:300% 173.4%;--tb-marked-tower-ratio:.62}
-.tb210-cinema-silhouette[data-tb210-cinema-chapter="5"]{--tb-marked-tower-pos:100% 100%;--tb-marked-tower-size:300% 173.4%;--tb-marked-tower-ratio:.62}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="1"]{--tb-marked-tower-pos:48.2% 0%;--tb-marked-tower-size:327.4% 240.2%;--tb-marked-tower-ratio:.73}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="2"]{--tb-marked-tower-pos:100% 0%;--tb-marked-tower-size:279.3% 240.2%;--tb-marked-tower-ratio:.86}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="3"]{--tb-marked-tower-pos:0% 100%;--tb-marked-tower-size:305.9% 172.25%;--tb-marked-tower-ratio:.56}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="4"]{--tb-marked-tower-pos:46.78% 100%;--tb-marked-tower-size:339.8% 172.25%;--tb-marked-tower-ratio:.51}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="5"]{--tb-marked-tower-pos:100% 100%;--tb-marked-tower-size:266.8% 172.25%;--tb-marked-tower-ratio:.645}
 /* Compact independent plaque: no second tower thumbnail or spill into the CTA.
    Floor, required power and actual record/progress remain visible and unchanged. */
 html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{

@@ -24,8 +24,8 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-branch
  * with the painted tower from the existing illustrated atlas. */
 html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-stats>div:nth-child(2)>svg{display:none!important;}
 html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-stats>div:nth-child(2)::before{
- content:"";display:block;width:36px;height:44px;flex:0 0 36px;
- background:url("./assets/ui/asset-polish/tower.webp") 100% 100%/300% 173.4% no-repeat;
+ content:"";display:block;width:30px;height:44px;flex:0 0 30px;
+ background:url("./assets/ui/asset-polish/tower-cutout.webp") 100% 100%/266.8% 172.25% no-repeat;
  border-radius:3px;pointer-events:none;
 }
 /* Empty create slot uses the generated anonymous portrait already shipped.

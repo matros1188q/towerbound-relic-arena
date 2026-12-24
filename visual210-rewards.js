@@ -5,10 +5,10 @@
  const doc=root.document,dir='./assets/ui/visual210/rewards/';
  const active=new Set();
  const potions=Object.freeze(Object.fromEntries([
-  ...[10,25,35,50].map(n=>['heal_'+n,'potion-heal-'+n+'.svg']),
-  ...[10,20,50,100].map(n=>['xp_'+n,'potion-xp-'+n+'.svg']),
-  ...[20,50,75,100].map(n=>['drop_'+n,'potion-drop-'+n+'.svg']),
-  ['antidote','potion-antidote.svg'],['pvp_xp_potion','potion-pvp-xp.svg']
+  ...[10,25,35,50].map(n=>['heal_'+n,'potion-heal-'+n+'.webp']),
+  ...[10,20,50,100].map(n=>['xp_'+n,'potion-xp-'+n+'.webp']),
+  ...[20,50,75,100].map(n=>['drop_'+n,'potion-drop-'+n+'.webp']),
+  ['antidote','potion-antidote.webp'],['pvp_xp_potion','potion-pvp-xp.webp']
  ]));
  function potionArt(id){return Object.hasOwn(potions,String(id))?dir+potions[String(id)]:null;}
  function potionItemArt(item){
