@@ -207,7 +207,9 @@ for (const relicId of [
   'destroyer_fists_relic', 'elemental_darkness_relic', 'elemental_water_relic', 'elemental_earth_relic',
   'duelist_dual_swords_relic', 'duelist_rapier_relic', 'shaman_spirits_relic', 'shaman_dark_gods_relic'
 ]) {
-  assert.match(ui, new RegExp(relicId + ':"\\./assets/relics/[a-z]+\\.png"'), `relic ${relicId} has an explicit atlas-art mapping`);
+  const artwork = `./assets/relics/illustrated/${relicId}.webp`;
+  assert.ok(ui.includes(relicId + ':"' + artwork + '"'), `relic ${relicId} has its explicit illustrated artwork mapping`);
+  assert.ok(fs.existsSync(path.resolve(__dirname, '..', artwork)), `relic ${relicId} illustrated asset exists`);
 }
 
 const statusArt = ui.slice(ui.indexOf('const STATUS_ART={'),ui.indexOf('const HERO_STATUS_FIELDS='));
