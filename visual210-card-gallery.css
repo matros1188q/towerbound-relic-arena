@@ -45,3 +45,35 @@ body[data-tb-card-appearance=card_runic]{--tb210-back:url('./assets/ui/visual210
 html body #tbRpg .tb-v2 :is(.v2-card .card-cost,.tb-dk-card .tb-dk-cost,.tb-dk-detail-card .tb-dk-cost){background-image:url('./assets/ui/visual210/card-gallery/crystal.svg')!important;background-size:100% 100%!important}
 html body #tbRpg .tb-v2[data-screen=battle] .new-enemy-intent{border:1px solid #8e7554!important;background:linear-gradient(110deg,#161016,#33251a,#161016)!important;border-radius:5px!important}
 html body #tbRpg .tb-v2[data-screen=battle] .new-enemy-intent[data-boss-urgent=true]{border-color:#ea6a54!important;color:#ffd3b8!important;background:linear-gradient(110deg,#361319,#672722,#361319)!important}
+
+/* #158: final-polish intentionally has display:contents for the counts wrapper
+   and hides the bare draw span. Elevate the two real visible pile controls
+   without adding rows or changing their dimensions / native interactions. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-battle-bottom :is(.tb-deck-viewer-trigger,.tb-discard-count){
+ box-shadow:inset 0 0 0 1px #e3c58c30,inset 0 -3px 0 #75563277,0 2px 0 -1px #af9466,0 4px 0 -2px #4e3720!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-battle-bottom :is(.tb-deck-viewer-trigger,.tb-discard-count)::before{
+ content:""!important;display:inline-block!important;flex:0 0 12px!important;width:12px!important;height:16px!important;margin:0 1px 0 0!important;vertical-align:middle!important;background:var(--tb210-back) center/contain no-repeat!important;filter:none!important;pointer-events:none;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-battle-bottom .tb-discard-count::before{rotate:12deg;}
+
+/* #154: retain existing title readability gradient, add actual selected seal
+   at an equivalent specificity to the deck hub rather than being overridden. */
+html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-card.is-selected::after{
+ background:url('./assets/ui/visual210/card-gallery/rune.svg') right 3px bottom 4px/25px auto no-repeat,linear-gradient(180deg,transparent 60%,#000b 100%)!important;
+}
+/* #160: final polish intentionally hides legacy detailed resource summary.
+   The existing actor HUD is visible; animate only its original class medallion. */
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource]::before{
+ animation:tb210-resource-glint 2.8s ease-in-out infinite;
+ background:var(--tb210-hud-resource-art,var(--v210-resource-art)) center/contain no-repeat!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="assassin"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-assassin.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="destroyer"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-destroyer.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="duelist"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-duelist.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="bishop"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-bishop.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="dragonkin"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-dragonkin.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="elemental"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-elemental.svg")}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="shaman"]{--tb210-hud-resource-art:url("./assets/ui/visual210/card-gallery/resource-shaman.svg")}
+@media(prefers-reduced-motion:reduce){html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource]::before{animation:none!important}}
+html body #tbRpg#tbRpg .tb-v2[data-screen=battle] #classResourceDisplay[data-v210-resource]>span:has(.tb210-resource-symbol)::before{display:none!important}

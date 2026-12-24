@@ -26,3 +26,7 @@
 @keyframes v210SuperCracks{0%{opacity:0;transform:scale(.7)}25%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.13)}}
 @media(prefers-reduced-motion:reduce){.v210-super-cracks{display:none!important}}
 #tbRpg .new-battle-middle:has(>.v210-super-cracks){position:relative}
+/* Native modal controls remain above the portrait animation's compositor
+   layer, in both full and reduced motion. Art is presentation only. */
+.v210-portrait-dialog img{pointer-events:none}
+.v210-portrait-dialog button{z-index:2;min-width:44px;min-height:44px}
