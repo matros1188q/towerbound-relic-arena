@@ -99,3 +99,49 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
  object-fit:contain!important;display:block!important;margin:auto!important;transform:none!important;
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-battle-hero-actions .new-hero-potions .tb-battle-potion>b{z-index:2!important;pointer-events:none}
+
+/* Equipment operation previews: only the outer row is a card. The nested
+   next-value span used to inherit inventory-chip padding, background and
+   border, which created a stray second card and obscured the amount. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span{
+ position:relative!important;display:block!important;min-width:0!important;
+ padding:7px 8px!important;overflow-wrap:normal!important;text-align:left!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span>small{
+ display:block!important;font-size:11px!important;line-height:1.25!important;
+ margin:0 0 4px!important;color:#bfb5a4!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span[data-tbv210-delta]>small{
+ padding-left:12px!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span[data-tbv210-delta]::before{
+ position:absolute!important;top:9px!important;left:8px!important;margin:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span>strong{
+ display:block!important;min-width:0!important;font:700 clamp(11px,3vw,13px)/1.35 system-ui,sans-serif!important;
+ font-variant-numeric:tabular-nums!important;overflow-wrap:normal!important;white-space:normal!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span>strong>span{
+ display:inline!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;color:inherit!important;
+ font:inherit!important;letter-spacing:inherit!important;white-space:nowrap!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span[data-tbv210-delta="down"]>strong>span{color:#f0a29b!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-bag-compare-panel .tb-item-stats>span[data-tbv210-delta="up"]>strong>span{color:#a1dbad!important}
+
+/* Map-only PvP reward offers (not the regular/VIP shop).
+   The shared shop-art class has a 78–94px minimum intended for a larger
+   shop tile. Its image was overflowing the arena's 42px clipped square.
+   Use the arena's actual cell as the wrapper and art sizing constraint. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-pvp .tb-system-product-art>.tb-item-art-wrap{
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;display:grid!important;place-items:center!important;
+ margin:0!important;padding:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-pvp .tb-system-product-art img.tb-shop-item-art{
+ display:block!important;box-sizing:border-box!important;position:static!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ margin:0!important;padding:2px!important;transform:none!important;filter:none!important;
+}

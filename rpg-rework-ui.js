@@ -1080,7 +1080,7 @@ function captureTemporaryCombat(c){
  }
  function finishDailyBoss(won){
   if(!dailyBossSession||!battle?.dailyBoss||dailyBossSession.finishing)return;const s=dailyBossSession,c=live();if(!c)return;s.finishing=true;
-  let result=null,error=null;try{result=engine.completeDailyBoss(c.id,!!won);if(won&&Number(s.config?.xp_reward)>0)engine.awardXp(c.id,Number(s.config.xp_reward));}catch(e){error=e;}
+  let result=null,error=null;try{result=engine.completeDailyBoss(c.id,!!won);if(won&&Number(s.config?.xp_reward)>0)engine.awardXp(c,Number(s.config.xp_reward));}catch(e){error=e;}
   stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;dailyBossSession=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
   if(error){notify("Не удалось завершить дневного босса · "+(error.message||"ошибка"));return;}
   if(won){const r=result?.reward||{};notify("Дневной босс повержен · +"+Number(s.config?.xp_reward||0)+" опыта · +"+Number(r.silver||0)+" серебра · +"+Number(r.diamonds||0)+" алмазов");}else notify("Дневной босс не побеждён · попытка на сегодня использована");
