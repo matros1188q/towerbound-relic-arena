@@ -53,7 +53,18 @@ assert.ok(uiScript.includes('relicIconHtml(item,item?.slot,"tb-bag-item-art-img"
 assert.ok(uiScript.includes('item?.itemId')&&uiScript.includes('ITEM_ART_BY_ID'),'Inventory art resolver must use catalog itemId before effect type.');
 assert.ok(uiScript.includes('RELIC_ART_BY_ID'),'Card relics must have dedicated semantic artwork.');
 assert.ok(itemArt.inventory.xp_hourglass==='../relics/hourglass.png','Hourglass must not reuse the coin JPEG.');
-assert.ok(itemArt.relics.assassin_blade==='../relics/fang.png'&&itemArt.relics.mirror_shard==='../relics/mirror.png','Relics must use dedicated matching artwork.');
+const relicIds=Object.keys(itemArt.relics).filter(id=>itemArt.relics[id].startsWith('../relics/illustrated/'));
+assert.equal(relicIds.length,40);
+const illustrated=new Set();
+for(const id of relicIds){
+ const asset=path.join('assets/Castoms',itemArt.relics[id]);
+ exists(asset);
+ assert.ok(uiScript.includes(id+':"./assets/relics/illustrated/'+id+'.webp"'),id);
+ const data=fs.readFileSync(asset);
+ assert.equal(data.toString('ascii',8,12),'WEBP');
+ illustrated.add(data.toString('base64'));
+}
+assert.equal(illustrated.size,40,'Each relic has a distinct illustration');
 assert.ok(uiScript.includes('chapterBackgrounds=["image_2.jpeg","image_3.jpeg","image_4.jpeg","image_5.jpeg","image.jpeg"]'),'Chapter JPEG backgrounds must be preserved');
 const sw=source['service-worker.js'];
 assert.ok(sw.includes('./assets/characters/enemies/grave-archer.png'),'Dedicated Grave Archer portrait is cached for offline play');
@@ -89,7 +100,7 @@ assert.notEqual(itemArt.inventory.refine_10,itemArt.inventory.refine_20,"Refinem
 assert.equal(new Set(Object.values(itemArt.mobDrops)).size,5,"Each mob-drop item type needs its own artwork");
 assert.equal(itemArt.mobDrops.enchant_scroll,itemArt.inventory.enchant_scroll,"Mob-drop scroll art must match backpack art");
 assert.ok(uiScript.includes('function itemArtVariantLabel(item)')&&uiScript.includes('tb-item-art-badge'),'Potion and refine tiers must have visible unique variant labels');
-assert.ok(uiScript.includes('customItemImageHtml(custom,"tb-shop-item-art",item)')&&uiScript.includes('customItemImageHtml(custom,"tb-bag-item-art-img",item)'),'Shop and backpack must share the same item image renderer');
+assert.ok(uiScript.includes('customItemImageHtml(custom,"tb-shop-item-art"+(potion?" tb210-potion-art":""),item)')&&uiScript.includes('customItemImageHtml(custom,"tb-bag-item-art-img",item)'),'Shop and backpack must share the same item image renderer');
 assert.ok(source['styles.css'].includes('.tb-bag-item-art>.tb-item-art-wrap')&&source['styles.css'].includes('.tb-bag-item-art img,#tbRpg .tb-v2 .tb-bag-item-art .tb-relic-atlas')&&source['styles.css'].includes('width:56px!important'),'Backpack artwork must use a normalized contain-sized image box');
 assert.equal(itemArt.inventory.craft_material,'../relics/image_6.png');
 assert.equal(itemArt.mobDrops.craft_material,'../relics/image_6.png');

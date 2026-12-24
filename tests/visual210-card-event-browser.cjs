@@ -100,6 +100,7 @@ const fixtures={
  await touchGalleryControl(api,'.tb-dk-card:not(.is-locked)[data-deck-card="'+chosenId+'"]');
  await page.locator('.tb-dk-card.is-selected[data-deck-card="'+chosenId+'"]').waitFor({state:'visible'});
  await touchGalleryControl(api,'.tb210-card-gallery summary');await page.locator('.tb210-card-gallery[open] img').waitFor();
+ assert.ok((await page.locator('.tb-dk-card .tb-deck-title-text').first().textContent()).trim().length>0);
  await screenshot('151-gallery',{selector:'.tb210-card-gallery[open]'});
  assert.match(await page.locator('.tb-dk-card.is-selected').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/rune.svg/);await screenshot('154-selected-rune',{selector:'.tb-dk-card.is-selected'});
  assert.match(await page.locator('.tb-dk-card.is-selected .tb-dk-cost').first().evaluate(e=>getComputedStyle(e).backgroundImage),/gem.webp/);await screenshot('153-cost-crystal',{selector:'.tb-dk-card.is-selected .tb-dk-cost'});
@@ -112,6 +113,8 @@ const fixtures={
  await touchNode(api,id);await page.locator('.tb-rest-node-overlay').waitFor();
  await screenshot('163-campfire-a',{selector:'.tb-rest-node-overlay .tb210-event-illustration'});if(motion!=='reduce'){await page.waitForTimeout(300);await screenshot('163-campfire-b',{selector:'.tb-rest-node-overlay .tb210-event-illustration'})}
  await tap('[data-node-rest-forge]');await page.locator('.tb210-upgrade-comparison').first().waitFor();
+ const art=page.locator('[data-node-upgrade] .tb-camp-card-art').first();
+ await art.evaluate(i=>i.decode());assert.ok(await art.evaluate(i=>i.naturalWidth>0));
  await screenshot('156-card-upgrade-comparison',{selector:'.tb210-upgrade-comparison'});
  const before=await page.evaluate(()=>window.TowerboundRework.state.characters[0].deck.filter(c=>c.isUpgraded).length);
  const done=await clip('155-upgrade-gold',{tail:950});await tap('[data-node-upgrade]');

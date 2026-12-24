@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1647';
+const CACHE = 'towerbound-v1648';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -158,7 +158,7 @@ const SHELL = [
   './visual210-chapter-cinema.js?v=1',
   './visual210-chapter-cinema.css?v=1647',
   './visual210-ornaments.js?v=1',
-  './visual210-ornaments.css?v=1647',
+  './visual210-ornaments.css?v=1648',
   './visual210-world-atmosphere.js?v=1647',
   './visual210-world-atmosphere.css?v=1647',
   './visual210-hero-relic.js?v=1647',
@@ -231,11 +231,11 @@ const SHELL = [
   // visual210 phase 3 end
   // visual210 phase 4 start
   './visual210-card-gallery.js?v=1',
-  './visual210-card-gallery.css?v=1647',
+  './visual210-card-gallery.css?v=1648',
   './visual210-event-scenes.js?v=1',
   './visual210-event-scenes.css?v=1',
   './visual210-collections.js?v=1',
-  './visual210-collections.css?v=1647',
+  './visual210-collections.css?v=1648',
   './visual210-profile-social.js?v=1647',
   './visual210-profile-social.css?v=1647',
   './visual210-final-polish.js?v=1',
@@ -666,7 +666,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1527',
+  './rpg-rework-ui.js?v=1648',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

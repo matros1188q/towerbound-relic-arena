@@ -77,3 +77,54 @@ html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v
 html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource="shaman"]{--tb210-hud-resource-art:url("./assets/ui/visual210/creation/crest-shaman.webp")}
 @media(prefers-reduced-motion:reduce){html body #tbRpg#tbRpg .tb-v2[data-screen=battle] .new-hero-resource-text[data-v210-resource]::before{animation:none!important}}
 html body #tbRpg#tbRpg .tb-v2[data-screen=battle] #classResourceDisplay[data-v210-resource]>span:has(.tb210-resource-symbol)::before{display:none!important}
+
+/* Use live card text on the banner, even on the smallest gallery tiles. */
+html body #tbRpg#tbRpg .tb-v2 .tb-deck-hub :is(.tb-dk-card,.tb-dk-detail-card) .tb-dk-name{
+ display:flex!important;position:absolute!important;z-index:6!important;inset:57.5% 7% auto!important;
+ width:auto!important;height:17%!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;transform:none!important;pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-deck-title-text{
+ display:block!important;width:100%;text-align:center;text-wrap:balance;white-space:normal!important;
+ font:700 clamp(6px,var(--title-size),16px)/1.02 Georgia,serif!important;letter-spacing:-.02em;
+ color:#fff1cc!important;text-shadow:0 1px 2px #090503,0 0 3px #100703,0 0 5px #150c07!important;
+}
+html body .tb-camp-modal.tb-camp-forge{
+ background:linear-gradient(180deg,#100b09aa,#100c0bf7 122px),url('./assets/ui/encampment/anvil.webp') center top/100% auto no-repeat,#100c0b!important;
+ border-color:#99703c!important;
+}
+html body .tb-camp-modal .tb-camp-card-grid button.tb-camp-upgrade-card.v2-card{
+ display:flex!important;position:relative!important;align-items:stretch!important;justify-content:flex-start!important;
+ gap:5px!important;padding:0 0 8px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ border:1px solid var(--forge-rim,#88673f)!important;background:linear-gradient(160deg,#32241a,#110d10 85%)!important;
+ border-radius:9px!important;overflow:hidden!important;text-align:left!important;
+}
+.tb-camp-modal .tb-camp-upgrade-card.rarity-rare{--forge-rim:#5485b2}
+.tb-camp-modal .tb-camp-upgrade-card.rarity-epic{--forge-rim:#ae73c4}
+.tb-camp-modal .tb-camp-upgrade-card:is(.rarity-legendary,.rarity-godlike){--forge-rim:#f6bf55}
+html body .tb-camp-modal .tb-camp-card-art{
+ display:block;width:100%!important;height:clamp(82px,26vw,138px)!important;
+ object-fit:cover;object-position:50% 27%;border-bottom:1px solid var(--forge-rim,#88673f);pointer-events:none;
+}
+html body .tb-camp-modal .tb-camp-upgrade-card>.card-cost{
+ position:absolute!important;inset:5px auto auto 5px!important;border-radius:50%;border:1px solid #deb062;
+ background:#12253c!important;color:white!important;width:24px!important;height:24px!important;
+ display:grid!important;place-items:center;font:bold 14px Georgia!important;box-shadow:0 2px 6px black;
+}
+html body .tb-camp-modal .tb-camp-upgrade-card>:is(.card-name,.card-desc,.tb-camp-card-source){
+ margin:0 8px!important;overflow-wrap:anywhere;line-height:1.24!important;
+}
+html body .tb-camp-modal .tb-camp-upgrade-card:has(.tb210-upgrade-comparison)>.card-desc{display:none!important}
+html body .tb-camp-modal .tb-camp-upgrade-card>.tb210-upgrade-comparison{
+ margin:auto 0 0!important;box-sizing:border-box;padding:0 5px;gap:3px;overflow-wrap:anywhere;
+}
+html body .tb-camp-modal .tb-camp-option{padding:0 0 12px!important;overflow:hidden;justify-content:flex-start!important;background:#1a110e!important}
+html body .tb-camp-modal .tb-camp-option>span{
+ width:100%;height:clamp(70px,23vw,124px);display:block;flex:none;font-size:0!important;
+ background:var(--camp-picture) center/cover no-repeat;border-bottom:1px solid #946a39;
+}
+.tb-camp-option:is([data-node-rest-heal],[data-camp-rest]){--camp-picture:url('./assets/ui/encampment/rest.webp')}
+.tb-camp-option:is([data-node-rest-forge],[data-camp-forge]){--camp-picture:url('./assets/ui/encampment/forge.webp')}
+.tb-camp-option[data-camp-remove-open]{--camp-picture:url('./assets/ui/encampment/remove.webp')}
+html body .tb-camp-modal .tb-camp-option>span>*{display:none!important}
+html body .tb-camp-option>small{padding:0 7px}

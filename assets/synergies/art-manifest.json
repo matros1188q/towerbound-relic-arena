@@ -7,14 +7,14 @@
       "name": "🔥 Огонь",
       "path": "assets/synergies/fire.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        64,
-        46,
-        890,
-        971
+        6,
+        1,
+        134,
+        144
       ]
     },
     {
@@ -22,14 +22,14 @@
       "name": "☠️ Яд",
       "path": "assets/synergies/poison.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        264,
-        236,
-        730,
-        838
+        6,
+        6,
+        144,
+        144
       ]
     },
     {
@@ -37,14 +37,14 @@
       "name": "⚡ Гроза",
       "path": "assets/synergies/storm.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        96,
-        194,
-        894,
-        874
+        3,
+        0,
+        142,
+        130
       ]
     },
     {
@@ -52,14 +52,14 @@
       "name": "🌀 Бездна",
       "path": "assets/synergies/abyss.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        258,
-        239,
-        737,
-        752
+        6,
+        10,
+        143,
+        139
       ]
     },
     {
@@ -67,14 +67,14 @@
       "name": "🌿 Жизнь",
       "path": "assets/synergies/life.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        76,
-        107,
-        935,
-        917
+        5,
+        0,
+        137,
+        136
       ]
     },
     {
@@ -82,14 +82,14 @@
       "name": "🏹 Залп",
       "path": "assets/synergies/volley.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        171,
-        199,
-        875,
-        834
+        0,
+        0,
+        137,
+        131
       ]
     },
     {
@@ -97,14 +97,14 @@
       "name": "❄️ Лёд",
       "path": "assets/synergies/ice.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        195,
-        102,
-        804,
-        903
+        14,
+        2,
+        131,
+        130
       ]
     },
     {
@@ -112,14 +112,14 @@
       "name": "🔮 Тайна",
       "path": "assets/synergies/mystery.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        193,
-        193,
-        786,
-        782
+        2,
+        0,
+        143,
+        144
       ]
     },
     {
@@ -127,14 +127,14 @@
       "name": "🪙 Удача",
       "path": "assets/synergies/luck.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        100,
-        126,
-        898,
-        940
+        19,
+        9,
+        125,
+        144
       ]
     },
     {
@@ -142,14 +142,14 @@
       "name": "🩸 Кровь",
       "path": "assets/synergies/blood.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        337,
-        203,
-        664,
-        783
+        17,
+        5,
+        127,
+        142
       ]
     },
     {
@@ -157,14 +157,14 @@
       "name": "🛡️ Стража",
       "path": "assets/synergies/guard.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        227,
-        142,
-        798,
-        867
+        18,
+        2,
+        126,
+        142
       ]
     },
     {
@@ -172,14 +172,14 @@
       "name": "🌟 Свет",
       "path": "assets/synergies/light.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        82,
-        52,
-        917,
-        960
+        0,
+        0,
+        141,
+        144
       ]
     },
     {
@@ -187,14 +187,14 @@
       "name": "⏳ Время",
       "path": "assets/synergies/time.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        133,
-        68,
-        859,
-        968
+        24,
+        0,
+        120,
+        130
       ]
     },
     {
@@ -202,14 +202,14 @@
       "name": "⚔️ Сталь",
       "path": "assets/synergies/steel.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        175,
-        126,
-        828,
-        876
+        9,
+        0,
+        135,
+        144
       ]
     },
     {
@@ -217,14 +217,14 @@
       "name": "🕯️ Дух",
       "path": "assets/synergies/spirit.png",
       "format": "png",
-      "width": 1024,
-      "height": 1024,
+      "width": 144,
+      "height": 144,
       "transparent": true,
       "alpha_bounds": [
-        205,
-        112,
-        788,
-        885
+        0,
+        0,
+        139,
+        144
       ]
     }
   ]

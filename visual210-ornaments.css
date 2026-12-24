@@ -17,7 +17,7 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block[data-v210-watermark]::before{
  content:"";position:absolute;inset:22% 8% 8%;pointer-events:none;
- background:var(--v210-watermark) center/contain no-repeat;
+ background:var(--v210-watermark) center/contain no-repeat;opacity:.13!important;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block[data-v210-watermark]>*{position:relative}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block[data-v210-watermark="assassin"]{--v210-watermark:url("./assets/ui/visual210/creation/crest-assassin.webp")}

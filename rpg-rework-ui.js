@@ -285,6 +285,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  }
  function rewardPotionArt(item){try{return window.TowerboundVisual210Rewards?.potionItemArt(item)||null;}catch(_){return null;}}
  function customItemArtPath(item){
+  if(Object.hasOwn(RELIC_ART_BY_ID,item?.id))return RELIC_ART_BY_ID[item.id];
   const potion=rewardPotionArt(item);if(potion)return potion;
   const semantic=newSemanticItemArtPath(item);if(semantic)return semantic;
   const ids=[item?.itemId,item?.id,item?.type,item?.effect,item?.kind].filter(Boolean).map(value=>String(value).toLowerCase());
@@ -319,34 +320,50 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   return "";
  }
  const RELIC_ART_BY_ID=Object.freeze({
-  bloodstone:"./assets/relics/rune.png",steel_heart:"./assets/relics/heart.png",greed:CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.coin,
-  assassin_blade:"./assets/relics/fang.png",scholar_lens:"./assets/relics/oracle.png",phoenix_feather:"./assets/relics/phoenix.png",
-  frost_sigil:"./assets/relics/frost.png",war_drums:"./assets/relics/spark.png",mirror_shard:"./assets/relics/mirror.png",
-  arcane_prism:"./assets/relics/stormglass.png",hunter_mark:"./assets/relics/quiver.png",lucky_coin:"./assets/relics/luckycoin.png",
-  // Ancient and specialization relics use their matching existing atlas crops.
-  ancient_destroyer_gauntlet:"./assets/relics/fang.png",
-  ancient_elemental_prism:"./assets/relics/stormglass.png",
-  ancient_duelist_mirror:"./assets/relics/mirror.png",
-  ancient_shaman_totem:"./assets/relics/ironbark.png",
-  assassin_bleed_relic:"./assets/relics/bloodpact.png",
-  assassin_poison_relic:"./assets/relics/venom.png",
-  assassin_execution_relic:"./assets/relics/soulharvest.png",
-  bishop_exorcism_relic:"./assets/relics/riftsigil.png",
-  bishop_buffs_relic:"./assets/relics/starfall.png",
-  dragonkin_ice_relic:"./assets/relics/glacier.png",
-  dragonkin_black_relic:"./assets/relics/void.png",
-  destroyer_fists_relic:"./assets/relics/fang.png",
-  elemental_darkness_relic:"./assets/relics/void.png",
-  elemental_water_relic:"./assets/relics/moon.png",
-  elemental_earth_relic:"./assets/relics/ironbark.png",
-  duelist_dual_swords_relic:"./assets/relics/multishot.png",
-  duelist_rapier_relic:"./assets/relics/swift.png",
-  shaman_spirits_relic:"./assets/relics/echo.png",
-  shaman_dark_gods_relic:"./assets/relics/plague.png"
+  bloodstone:"./assets/relics/illustrated/bloodstone.webp",
+  steel_heart:"./assets/relics/illustrated/steel_heart.webp",
+  greed:"./assets/relics/illustrated/greed.webp",
+  assassin_blade:"./assets/relics/illustrated/assassin_blade.webp",
+  scholar_lens:"./assets/relics/illustrated/scholar_lens.webp",
+  phoenix_feather:"./assets/relics/illustrated/phoenix_feather.webp",
+  frost_sigil:"./assets/relics/illustrated/frost_sigil.webp",
+  war_drums:"./assets/relics/illustrated/war_drums.webp",
+  mirror_shard:"./assets/relics/illustrated/mirror_shard.webp",
+  arcane_prism:"./assets/relics/illustrated/arcane_prism.webp",
+  hunter_mark:"./assets/relics/illustrated/hunter_mark.webp",
+  lucky_coin:"./assets/relics/illustrated/lucky_coin.webp",
+  ancient_assassin_eye:"./assets/relics/illustrated/ancient_assassin_eye.webp",
+  ancient_bishop_chalice:"./assets/relics/illustrated/ancient_bishop_chalice.webp",
+  ancient_dragon_heart:"./assets/relics/illustrated/ancient_dragon_heart.webp",
+  ancient_destroyer_gauntlet:"./assets/relics/illustrated/ancient_destroyer_gauntlet.webp",
+  ancient_elemental_prism:"./assets/relics/illustrated/ancient_elemental_prism.webp",
+  ancient_duelist_mirror:"./assets/relics/illustrated/ancient_duelist_mirror.webp",
+  ancient_shaman_totem:"./assets/relics/illustrated/ancient_shaman_totem.webp",
+  assassin_bleed_relic:"./assets/relics/illustrated/assassin_bleed_relic.webp",
+  assassin_poison_relic:"./assets/relics/illustrated/assassin_poison_relic.webp",
+  assassin_execution_relic:"./assets/relics/illustrated/assassin_execution_relic.webp",
+  bishop_exorcism_relic:"./assets/relics/illustrated/bishop_exorcism_relic.webp",
+  bishop_healing_relic:"./assets/relics/illustrated/bishop_healing_relic.webp",
+  bishop_buffs_relic:"./assets/relics/illustrated/bishop_buffs_relic.webp",
+  dragonkin_fire_relic:"./assets/relics/illustrated/dragonkin_fire_relic.webp",
+  dragonkin_ice_relic:"./assets/relics/illustrated/dragonkin_ice_relic.webp",
+  dragonkin_black_relic:"./assets/relics/illustrated/dragonkin_black_relic.webp",
+  destroyer_fists_relic:"./assets/relics/illustrated/destroyer_fists_relic.webp",
+  destroyer_greatsword_relic:"./assets/relics/illustrated/destroyer_greatsword_relic.webp",
+  destroyer_wand_shield_relic:"./assets/relics/illustrated/destroyer_wand_shield_relic.webp",
+  elemental_darkness_relic:"./assets/relics/illustrated/elemental_darkness_relic.webp",
+  elemental_water_relic:"./assets/relics/illustrated/elemental_water_relic.webp",
+  elemental_earth_relic:"./assets/relics/illustrated/elemental_earth_relic.webp",
+  duelist_dual_swords_relic:"./assets/relics/illustrated/duelist_dual_swords_relic.webp",
+  duelist_sword_shield_relic:"./assets/relics/illustrated/duelist_sword_shield_relic.webp",
+  duelist_rapier_relic:"./assets/relics/illustrated/duelist_rapier_relic.webp",
+  shaman_spirits_relic:"./assets/relics/illustrated/shaman_spirits_relic.webp",
+  shaman_dark_gods_relic:"./assets/relics/illustrated/shaman_dark_gods_relic.webp",
+  shaman_nature_relic:"./assets/relics/illustrated/shaman_nature_relic.webp"
  });
  function customRelicArtPath(item){
   const id=String(item?.id||"").toLowerCase();
-  if(RELIC_ART_BY_ID[id])return RELIC_ART_BY_ID[id];
+  if(Object.hasOwn(RELIC_ART_BY_ID,id))return RELIC_ART_BY_ID[id];
   const value=[item?.id,item?.name,item?.type,item?.slot].filter(Boolean).join(" ").toLowerCase().replace(/[_-]/g," ");
   if(value.includes("heart")||value.includes("сердц"))return "./assets/relics/heart.png";
   if(value.includes("stone")||value.includes("камень")||value.includes("rune")||value.includes("руна"))return "./assets/relics/rune.png";
@@ -1532,7 +1549,7 @@ function beginExpeditionBattle(plan){
   const maximum=engine.maxHp(c),healAmount=Math.max(1,Math.round(maximum*.2));
   if(view==="forge"){
    const cards=collectDeckCards(c).filter(entry=>!entry.card.isUpgraded&&!["curse","status"].includes(entry.card.type));
-   const grid=cards.map(entry=>{const card=entry.card;return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-node-upgrade="'+esc(entry.key)+'"><span class="card-cost">'+((card.costX||card.isXCost)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small>'+(window.TowerboundCardGallery210?.comparison(card,campCardUpgrade(card))||"")+'</button>';}).join("");
+   const grid=cards.map(entry=>{const card=entry.card;return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-node-upgrade="'+esc(entry.key)+'"><img class="tb-camp-card-art" src="'+esc(cardArtPath(card))+'" loading="lazy" decoding="async" alt=""><span class="card-cost">'+((card.costX||card.isXCost)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small>'+(window.TowerboundCardGallery210?.comparison(card,campCardUpgrade(card))||"")+'</button>';}).join("");
    overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge" role="dialog" aria-modal="true" aria-label="Кузница"><div class="tb-camp-eyebrow">ПРИВАЛ</div><h2>Кузница карт</h2><p>Выбери одну неулучшенную карту: её эффекты станут сильнее.</p>'+(grid?'<div class="tb-camp-card-grid">'+grid+'</div>':'<p class="tb-camp-empty">Нет карт, которые можно улучшить.</p>')+'<button type="button" data-node-rest-back>‹ Назад</button></section>';
   }else{
    overlay.innerHTML='<section class="tb-camp-modal" role="dialog" aria-modal="true" aria-label="Привал"><div class="tb-camp-eyebrow">БЕЗОПАСНОЕ МЕСТО</div>'+(window.TowerboundEventScenes210?.markup("rest")||"")+'<h2>Привал</h2><p>Выбери одно: восстановить силы или улучшить карту.</p><div class="tb-camp-options"><button type="button" class="tb-camp-option" data-node-rest-heal><span>🔥</span><b>Отдохнуть</b><small>+'+healAmount+' ОЗ (20% здоровья)</small></button><button type="button" class="tb-camp-option" data-node-rest-forge><span>⚒</span><b>Закалить карту</b><small>Улучшить одну карту в колоде</small></button></div></section>';
@@ -2856,7 +2873,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   const overlay=document.createElement("div");overlay.className="tb-camp-overlay";overlay.dataset.campStage=String(stage);
   const allCards=collectDeckCards(c),cards=allCards.filter(entry=>!entry.card.isUpgraded&&!["curse","status"].includes(entry.card.type));
   if(view==="remove"){
-   const removeMarkup=allCards.map(entry=>{const card=entry.card;return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-camp-remove="'+esc(entry.key)+'"><span class="card-cost">'+((card.isXCost||card.costX)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small><span class="tb-camp-card-source">'+esc(({deck:"Колода",hand:"Рука",discard:"Сброс",exhaustPile:"Истощение"})[entry.pile]||"Колода")+'</span></button>';}).join("");
+   const removeMarkup=allCards.map(entry=>{const card=entry.card;return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-camp-remove="'+esc(entry.key)+'"><img class="tb-camp-card-art" src="'+esc(cardArtPath(card))+'" loading="lazy" decoding="async" alt=""><span class="card-cost">'+((card.isXCost||card.costX)?"X":Number(card.cost)||0)+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small><span class="tb-camp-card-source">'+esc(({deck:"Колода",hand:"Рука",discard:"Сброс",exhaustPile:"Истощение"})[entry.pile]||"Колода")+'</span></button>';}).join("");
    overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge" role="dialog" aria-modal="true" aria-label="Удаление карты"><div class="tb-camp-eyebrow">ПРИВАЛ · ЭТАП '+stage+'</div><h2>Удалить карту</h2><p>Выбери карту для удаления из этого забега. Стоимость: 50 серебра · У тебя: '+Math.max(0,Number(c.silver)||0)+'</p><div class="tb-camp-card-grid">'+(removeMarkup||'<p class="tb-camp-empty">В колоде нет карт.</p>')+'</div><div class="tb-camp-actions"><button type="button" data-camp-back>НАЗАД</button><button type="button" data-camp-close>ЗАКРЫТЬ</button></div></section>';
   }else if(view==="forge"){
    const groups=[["attack","АТАКА"],["defense","ЗАЩИТА"],["skill","НАВЫКИ"],["power","СИЛЫ"]];
@@ -2864,7 +2881,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     const items=cards.filter(entry=>(entry.card.type||"skill")===type);
     return items.length?'<section class="tb-camp-card-group"><h4>'+label+' · '+items.length+'</h4><div class="tb-camp-card-grid">'+items.map(entry=>{
      const card=entry.card,cost=card.costX?"X":Number(card.cost)||0;
-     return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-camp-upgrade="'+esc(entry.key)+'"><span class="card-cost">'+cost+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small><span class="tb-camp-card-source">'+esc(({deck:"Колода",hand:"Рука",discard:"Сброс",exhaustPile:"Истощение"})[entry.pile]||"Колода")+'</span></button>';
+     return '<button type="button" class="tb-camp-upgrade-card v2-card '+esc(card.type||"skill")+' rarity-'+esc(card.rarity||"common")+'" data-camp-upgrade="'+esc(entry.key)+'"><img class="tb-camp-card-art" src="'+esc(cardArtPath(card))+'" loading="lazy" decoding="async" alt=""><span class="card-cost">'+cost+'</span><b class="card-name">'+esc(card.name||card.id)+'</b><small class="card-desc">'+esc(card.description||"")+'</small><span class="tb-camp-card-source">'+esc(({deck:"Колода",hand:"Рука",discard:"Сброс",exhaustPile:"Истощение"})[entry.pile]||"Колода")+'</span></button>';
     }).join("")+'</div></section>':'';
    }).join("");
    overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge" role="dialog" aria-modal="true" aria-label="Кузница"><div class="tb-camp-eyebrow">ПРИВАЛ · ЭТАП '+stage+'</div><h2>Кузница карт</h2><p>Выбери одну неулучшенную карту. Её описание и боевые эффекты станут сильнее.</p>'+(cardsMarkup||'<p class="tb-camp-empty">Нет карт, которые можно улучшить. Карты проклятий и статусов не улучшаются.</p>')+'<div class="tb-camp-actions"><button type="button" data-camp-back>НАЗАД</button><button type="button" data-camp-close>ЗАКРЫТЬ</button></div></section>';
@@ -5668,23 +5685,12 @@ function accountSettingsMarkup(){
   const icon=(src,alt)=>'<span class="tb-profile-hub-emoji" aria-hidden="true"><img src="./assets/ui/sections/'+src+'" alt="'+alt+'" loading="lazy"></span>';
   return '<section class="tb-profile-sections tb-profile-hub"><header><small>УПРАВЛЕНИЕ ГЕРОЕМ</small><h3>РАЗДЕЛЫ ПЕРСОНАЖА</h3></header><div class="tb-profile-hub-links"><button type="button" class="tb-profile-hub-card" data-tab="stats">'+icon('profile-assassin-closeup.jpg','Портрет героя')+'<span class="tb-profile-hub-copy"><b>ХАРАКТЕРИСТИКИ</b><small>Параметры, специализация и сила героя</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="talents">'+icon('talents-crystal-tree.jpg','Древо талантов')+'<span class="tb-profile-hub-copy"><b>ТАЛАНТЫ</b><small>Древо талантов и развитие способностей</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="skills">'+icon('card-library-floating-cards.jpg','Боевые карты')+'<span class="tb-profile-hub-copy"><b>КОЛОДА</b><small>Библиотека карт и боевые комбинации</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="gear">'+icon('profile-armored-knight.jpg','Экипировка героя')+'<span class="tb-profile-hub-copy"><b>СНАРЯЖЕНИЕ</b><small>Слоты героя, новые предметы, рюкзак, коллекция и реликвии</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="bag">Рюкзак</span><span role="button" tabindex="0" data-tab="relics">Реликвии</span><span role="button" tabindex="0" data-tab="stash">Стеш</span><span role="button" tabindex="0" data-tab="merchant">Торговец картами</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="craft">'+icon('forge-blacksmith.jpg','Кузница')+'<span class="tb-profile-hub-copy"><b>РАЗВИТИЕ</b><small>Крафт, улучшения и мастерская</small><span class="tb-profile-hub-subnav"><span role="button" tabindex="0" data-tab="speedrun">Спидран</span></span></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-tab="paragon">'+icon('talents-crystal-tree.jpg','Древо Парагона')+'<span class="tb-profile-hub-copy"><b>ПАРАГОН</b><small>Постоянные бонусы характеристик после 100 уровня</small></span><span class="tb-profile-hub-arrow">›</span></button><button type="button" class="tb-profile-hub-card" data-shop-open>'+icon('merchant-emerald-coins.jpg','Магазин')+'<span class="tb-profile-hub-copy"><b>МАГАЗИН БАШНИ</b><small>Зелья, усиления, материалы для кузницы и редкие товары</small></span><span class="tb-profile-hub-arrow">›</span></button></div></section>';
  }
- function curvedDeckNameMarkup(text){
-  const raw=String(text==null?"":text);
-  const escChar=ch=>ch==="&"?"&amp;":ch==="<"?"&lt;":ch===">"?"&gt;":ch==='"'?"&quot;":ch==="'"?"&#39;":ch;
-  const lines=[raw];
-  const maxLen=Math.max(...lines.map(l=>[...l].length||1));
-  const linesHtml=lines.map(line=>{
-    const chars=[...line],n=chars.length||1;
-    const html=chars.map((ch,i)=>{
-      if(ch===" ")return '<i class="is-space"></i>';
-      const fs=Math.max(5.6,Math.min(138/maxLen,12)),x=(i-(n-1)/2)*0.56*fs,K=3.4,A=40,
-        up=-K*(1-(x*x)/(A*A))/fs,rot=Math.atan(2*K*x/(A*A))*180/Math.PI;
-      return '<i style="transform:translateY('+up.toFixed(3)+'em) rotate('+rot.toFixed(1)+'deg)">'+escChar(ch)+'</i>';
-    }).join("");
-    return '<span class="tb-dk-name-line" aria-hidden="true">'+html+'</span>';
-  }).join("");
-  return '<span class="tb-dk-name-arc'+(lines.length>1?' is-two-line':'')+'" style="--len:'+maxLen+'" role="img" aria-label="'+raw.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'">'+linesHtml+'</span>';
-}
+ function deckTitleMarkup(text){
+  const name=String(text??"");
+  const longest=Math.max(1,...name.split(/\s+/).map(w=>[...w].length));
+  const size=Math.min(name.length>14?8.8:10.4,145/longest);
+  return '<span class="tb-deck-title-text" style="--title-size:'+size.toFixed(2)+'cqw">'+esc(name)+'</span>';
+ }
 function deckDescMarkup(text){
   const safe=String(text==null?"":text).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   return safe.replace(/(\d+)/g,'<b class="tb-dk-val">$1</b>');
@@ -5734,7 +5740,7 @@ function deckSearchModel(c,deck){
 }
 function deckSearchTileMarkup(model,card){
  const known=model.owned.has(card.id),image=cardArtPath(card),n=model.inDeck[card.id]||0;
- return '<button type="button" class="tb-dk-card rarity-'+esc(card.rarity||"common")+(known?'':' is-locked')+(model.pick?.id===card.id?' is-selected':'')+'" data-deck-card="'+esc(card.id)+'" aria-label="'+esc(known?card.name:"Не открыта")+'"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+deckCardCost(card)+'</b>'+(n?'<em class="tb-dk-copies">×'+n+'</em>':'')+'<span class="tb-dk-name">'+curvedDeckNameMarkup(known?card.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(card.description||"Без описания."):"Не открыта")+'</small>'+(known?'':'<i class="tb-dk-lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg></i>')+'</button>';
+ return '<button type="button" class="tb-dk-card rarity-'+esc(card.rarity||"common")+(known?'':' is-locked')+(model.pick?.id===card.id?' is-selected':'')+'" data-deck-card="'+esc(card.id)+'" aria-label="'+esc(known?card.name:"Не открыта")+'"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+deckCardCost(card)+'</b>'+(n?'<em class="tb-dk-copies">×'+n+'</em>':'')+'<span class="tb-dk-name">'+deckTitleMarkup(known?card.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(card.description||"Без описания."):"Не открыта")+'</small>'+(known?'':'<i class="tb-dk-lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg></i>')+'</button>';
 }
 function deckSearchGridMarkup(model){return model.shown.length?model.shown.map(card=>deckSearchTileMarkup(model,card)).join(""):'<p class="tb-inv-empty">Нет карт по этим условиям. Измени поиск или фильтры.</p>';}
 function deckSearchControls(c,model){
@@ -5775,7 +5781,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(Number(effects.damage)>0)chips.push(["Урон",Number(effects.damage)]);if(Number(effects.damageAll)>0)chips.push(["Урон всем",Number(effects.damageAll)]);if(Number(effects.block)>0)chips.push(["Броня",Number(effects.block)]);if(Number(effects.shield)>0)chips.push(["Щит",Number(effects.shield)]);if(Number(effects.heal)>0)chips.push(["Лечение",Number(effects.heal)]);if(Number(effects.draw)>0)chips.push(["Добор",Number(effects.draw)]);if(Number(effects.energy)>0)chips.push(["Энергия",Number(effects.energy)]);
   [["bleed","Кровотечение"],["poison","Яд"],["burn","Горение"],["weak","Слабость"],["vulnerable","Уязвимость"]].forEach(([key,label])=>{if(Number(effects[key])>0)chips.push([label,Number(effects[key])]);});
   const canAdd=known&&deckCardAllowed(c,pick)&&!!deck&&deck.cards.length<DECK_MAX&&copies<deckCardLimit(pick),canRemove=copies>0&&!!deck&&deck.cards.length>DECK_MIN;
-  return '<section class="tb-dk-detail rarity-'+esc(pick.rarity||"common")+'"><div class="tb-dk-detail-card rarity-'+esc(pick.rarity||"common")+(known?'':' is-locked')+'"><img src="'+esc(cardArtPath(pick))+'" alt="" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+cost+'</b>'+(copies?'<em class="tb-dk-copies">×'+copies+'</em>':'')+'<span class="tb-dk-name">'+curvedDeckNameMarkup(known?pick.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</small></div><div class="tb-dk-detail-info"><h4>'+esc(known?pick.name:"Не открыта")+'</h4><p class="tb-dk-rar">'+esc(rarityRu[pick.rarity]||"Обычная")+' карта'+((pick.classId==="common"||!pick.classId&&!pick.class_id)?' · общая':known&&deckCardBranch(pick)?' · '+esc((classData(c).branches||[]).find(b=>b.id===deckCardBranch(pick))?.name||'Специализация'):'')+'</p><p class="tb-dk-desc">'+esc(known?(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</p></div>'+(window.TowerboundCardGallery210?.gallery(known,cardArtPath(pick),pick.name)||"")+(known?'<dl class="tb-dk-facts"><div><dt>Тип карты</dt><dd>'+(pick.type==="attack"?'<img src="./assets/ui/deck-attack.png" alt="">':'')+esc(kind[pick.type]||"КАРТА")+'</dd></div><div><dt>Стоимость</dt><dd><img src="./assets/ui/deck-gem.png" alt="">'+cost+'</dd></div>'+chips.map(entry=>'<div><dt>'+esc(entry[0])+'</dt><dd>'+(entry[0]==="Кровотечение"?'<img src="./assets/ui/deck-drop.png" alt="">':'')+entry[1]+'</dd></div>').join("")+'</dl>':'')+'<div class="tb-dk-actions"><button type="button" class="tb-dk-primary" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-add="'+esc(pick.id)+'" '+(canAdd?'':'disabled')+'>Добавить<br>в колоду</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-remove="'+esc(pick.id)+'" '+(canRemove?'':'disabled')+'>Убрать<br>из колоды</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-reset="1">Сбросить<br>колоду</button></div></section>';
+  return '<section class="tb-dk-detail rarity-'+esc(pick.rarity||"common")+'"><div class="tb-dk-detail-card rarity-'+esc(pick.rarity||"common")+(known?'':' is-locked')+'"><img src="'+esc(cardArtPath(pick))+'" alt="" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+cost+'</b>'+(copies?'<em class="tb-dk-copies">×'+copies+'</em>':'')+'<span class="tb-dk-name">'+deckTitleMarkup(known?pick.name:"Не открыта")+'</span><small class="tb-dk-description">'+(known?deckDescMarkup(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</small></div><div class="tb-dk-detail-info"><h4>'+esc(known?pick.name:"Не открыта")+'</h4><p class="tb-dk-rar">'+esc(rarityRu[pick.rarity]||"Обычная")+' карта'+((pick.classId==="common"||!pick.classId&&!pick.class_id)?' · общая':known&&deckCardBranch(pick)?' · '+esc((classData(c).branches||[]).find(b=>b.id===deckCardBranch(pick))?.name||'Специализация'):'')+'</p><p class="tb-dk-desc">'+esc(known?(pick.description||"Без описания."):"Открой эту карту в награде после боя.")+'</p></div>'+(window.TowerboundCardGallery210?.gallery(known,cardArtPath(pick),pick.name)||"")+(known?'<dl class="tb-dk-facts"><div><dt>Тип карты</dt><dd>'+(pick.type==="attack"?'<img src="./assets/ui/deck-attack.png" alt="">':'')+esc(kind[pick.type]||"КАРТА")+'</dd></div><div><dt>Стоимость</dt><dd><img src="./assets/ui/deck-gem.png" alt="">'+cost+'</dd></div>'+chips.map(entry=>'<div><dt>'+esc(entry[0])+'</dt><dd>'+(entry[0]==="Кровотечение"?'<img src="./assets/ui/deck-drop.png" alt="">':'')+entry[1]+'</dd></div>').join("")+'</dl>':'')+'<div class="tb-dk-actions"><button type="button" class="tb-dk-primary" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-add="'+esc(pick.id)+'" '+(canAdd?'':'disabled')+'>Добавить<br>в колоду</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-remove="'+esc(pick.id)+'" '+(canRemove?'':'disabled')+'>Убрать<br>из колоды</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-reset="1">Сбросить<br>колоду</button></div></section>';
  }
  function profileScreen(){
   const c=live();if(!c)return characterList();
