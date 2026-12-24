@@ -98,7 +98,7 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
  }else if(mode==='victory'){
   phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});assert.match(await page.locator('.tb-victory-modal.v210-outcome').evaluate(e=>getComputedStyle(e).backgroundImage),/treasure.webp/);await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
  }else if(mode==='defeat'){
-  phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.lowHp();q.hand('strike');});await dismiss();for(let round=0;round<3;round++){
+  phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(10);q.lowHp();q.hand('strike');});await dismiss();await page.waitForFunction(()=>!document.querySelector('.tb-boss-cinematic,.v210-boss-intro,#tbAnimLayer .fx-banner'),null,{timeout:8000});for(let round=0;round<3;round++){
    await tap('[data-action="end-turn"]');
    await page.waitForFunction(()=>{const q=window.__v210P5QA;return q.state().screen==='death'||(q.battle()?.actor?.type==='player'&&!q.battle()?.busy&&!q.battle()?.enemyQueueState)},null,{timeout:15000});
    if((await q()).screen==='death')break;

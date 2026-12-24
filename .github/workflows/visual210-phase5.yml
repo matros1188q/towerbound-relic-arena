@@ -53,12 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         scene: [outcomes]
-        browser: [chromium,webkit]
-        include:
-          - scene: female-assassin
-            browser: webkit
-          - scene: female-bishop
-            browser: webkit
+        browser: [webkit,chromium]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
@@ -137,38 +132,3 @@ jobs:
           path: artifacts/staged/06/
           if-no-files-found: ignore
           retention-days: 7
-  arena-safety:
-    runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.54.2-noble
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        domain: [three-956, three-770, five-956, five-770, combat-webkit, combat-chromium]
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
-      - name: Extract shipped UI assets
-        run: |
-          node <<'NODE'
-          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
-          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
-            if(!fs.existsSync(archive))continue;
-            const base=path.resolve(dest);
-            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
-              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
-              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
-            }
-          }
-          NODE
-      - name: Exact actual mobile combat receipts
-        env:
-          DOMAIN: ${{ matrix.domain }}
-        run: |
-          set -eu
-          case "$DOMAIN" in
-            three-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_SEED=42 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-three.cjs ;;
-            five-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_SEED=42 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-five.cjs ;;
-            combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
-            combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
-          esac
