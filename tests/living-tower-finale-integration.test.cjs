@@ -31,3 +31,11 @@ const once=JSON.stringify(engine.state);assert.equal(engine.completeLivingRitual
 const resumed=createEngine(JSON.parse(JSON.stringify(balance)),{state:JSON.parse(once),random:()=>.25});assert.equal(resumed.completeLivingRitual(c.id),null);
 for(const floor of [175,180,200,250]){const x=fixture(floor);if(x){assert.equal(x.engine.livingRitualOffer(x.c.id),null,'protected boss/checkpoint '+floor);assert.equal(x.engine.completeLivingRitual(x.c.id),null);}}
 console.log('FINALE INTEGRATION PASS: two real rune receipts, unique nonkill reward and protected bosses');
+// The quest's actual realm lock must not promise a forbidden switch.
+const viewCtx={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../living-tower-view.js'),'utf8'),viewCtx);
+const qmap=A.createMap(173,'locked-message');A.enableLiving(qmap);A.setLivingWorld(qmap,'reflection');
+const view=viewCtx.window.TowerboundLivingTowerView.render({map:qmap,current:qmap.start,choices:A.availableNodes(qmap),selected:null,portrait:'hero',background:'bg',location:'QA',route:[qmap.start],trials:{adventures:{realmLocked:true,notices:['Оковы отражения: завершить 2 комнаты']}},canSwitch:true});
+assert(!view.includes('Можно вернуться в явь до выбора комнаты'),'locked quest must not promise a switch');
+assert.match(view,/Оковы отражения/);
+const gateView=viewCtx.window.TowerboundLivingTowerView.render({map:qmap,current:qmap.start,choices:[qmap.boss],selected:qmap.boss,portrait:'hero',background:'bg',location:'QA',route:[qmap.start],trials:{ritual:{healthCost:50}},canSwitch:true});
+assert.match(gateView,/tb-lt-card-image boss-art/,'final gate uses an illustrated frame instead of a blank transparent emblem');

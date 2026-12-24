@@ -112,3 +112,6 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-lt-ritual{margin:.65rem 0;padding:.65rem;border:1px solid #d1b47580;border-radius:9px;background:linear-gradient(140deg,#342c19,#14141d);color:#e2cc99}
 .tb-lt-ritual p{font-size:12px;line-height:1.35;margin:.3rem 0}
 .tb-lt-ritual button{width:100%;min-height:44px}
+
+.tb-living-tower .tb-lt-card-image.boss-art{background:#19121c url('assets/ui/asset-polish/events/portal.webp') center 52%/cover}
+.tb-living-tower .tb-lt-card-image.boss-art img{object-fit:contain;object-position:center;filter:drop-shadow(0 2px 5px #000)}
