@@ -18,18 +18,37 @@
   if(!r?.width||!r.height)return null;
   return {x:r.left+r.width*.5,y:r.top+r.height*.54,w:r.width,h:r.height};
  }
+ // Start visual time on the first frame, not during the synchronous card
+ // resolver/redraw. WebKit's software rig can delay that frame beyond the
+ // whole spell duration. Keep the wait bounded even if frames never run.
+ const FIRST_FRAME_GRACE=2000;
+ function armExpiry(){
+  clearTimeout(expiry);
+  if(!jobs.length)return;
+  const end=Math.max(...jobs.map(j=>(j.start===null?j.created+FIRST_FRAME_GRACE:j.start)+j.duration));
+  expiry=setTimeout(reset,Math.max(0,end-performance.now())+200);
+ }
  function frame(now){
   raf=0;
   if(!d.body.classList.contains('tb-battle-lock')||reduce.matches||low()||d.hidden){reset();return;}
   ctx.clearRect(0,0,origin.width,origin.height);
+  let started=false;
   for(let i=0;i<jobs.length;){
-   const j=jobs[i],t=clamp((now-j.start)/j.duration);
+   const j=jobs[i];
+   if(j.start===null){
+    const late=Math.max(0,now-j.created);
+    // On slow frames, show a brief real flash instead of extending a stale
+    // effect by the full duration and competing with the character rig.
+    if(late>150)j.duration=Math.min(j.duration,Math.max(180,j.duration-late));
+    j.start=now;started=true;
+   }
+   const t=clamp((now-j.start)/j.duration);
    if(t>=1){jobs.splice(i,1);continue;}
    ctx.save();
    try{j.paint(t)}catch(e){jobs.splice(i,1);ctx.restore();continue}
    ctx.restore();i++;
   }
-  if(jobs.length)raf=requestAnimationFrame(frame);else reset();
+  if(jobs.length){if(started)armExpiry();raf=requestAnimationFrame(frame);}else reset();
  }
  function run(duration,paint){
   if(reduce.matches||low()||d.hidden)return;
@@ -44,10 +63,8 @@
    ctx=canvas.getContext('2d');ctx.scale(scale,scale);d.body.appendChild(canvas);
   }
   if(jobs.length>=18)jobs.shift();
-  jobs.push({start:performance.now(),duration,paint(t){ctx.translate(-origin.x,-origin.y);paint(t)}});
-  // Throttled animation frames must not leave the last flash on screen.
-  clearTimeout(expiry);
-  expiry=setTimeout(reset,Math.max(...jobs.map(j=>j.start+j.duration))-performance.now()+200);
+  jobs.push({start:null,created:performance.now(),duration,paint(t){ctx.translate(-origin.x,-origin.y);paint(t)}});
+  armExpiry();
   if(!raf)raf=requestAnimationFrame(frame);
  }
  function glow(x,y,r,color,strength){
