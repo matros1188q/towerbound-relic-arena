@@ -19,7 +19,7 @@ runNative({domain:'art-polish-'+domain,fixture:async({page,hero,dock,dismiss,tap
  const quiet=async()=>{for(let i=0;i<10;i++){await dismiss();await page.waitForTimeout(180);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count()){await page.waitForTimeout(220);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count())return}}throw Error('ordinary popup remains visible')};
  if(domain==='map'){
    phase('actual tower and quick access');
-   await atlas(page,'.tb-art-tower-portrait','tower','::after');
+   await atlas(page,'.tb210-cinema-silhouette','tower');
    await atlas(page,'.tb-home-quick-actions [data-tb-art-token="chest"]','foundation');
    await quiet();await screenshot('map-art');
    await tap('[data-action="open-rewards"]');

@@ -1,0 +1,61 @@
+name: Marked screenshot mobile preview
+on:
+  push:
+    branches: ['dot/screenshot-marked-preview']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/marked-map-fix.test.cjs tests/marked-roster-fix.test.cjs tests/asset-polish-runtime.test.cjs
+          node tests/combat-runtime.test.cjs
+  native:
+    name: ${{ matrix.scene }} / ${{ matrix.browser }} / ${{ matrix.height }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [map, roster]
+        browser: [chromium, webkit]
+        height: ['956','770','812']
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Actual marked mobile control and artwork checks
+        env:
+          TB_SCENE: ${{ matrix.scene }}
+          TB_BROWSER: ${{ matrix.browser }}
+          TB_NATIVE_HEIGHT: ${{ matrix.height }}
+          TB_MOTION: normal
+          TB_EVIDENCE: '1'
+          TB_CAPTURE: artifacts/raw
+        run: |
+          case "$TB_SCENE" in
+            map) node tests/marked-map-fix-browser.cjs ;;
+            roster) node tests/marked-roster-fix-browser.cjs ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium' && matrix.height == '956'
+        with:
+          name: marked-${{ matrix.scene }}
+          path: artifacts/raw/
+          if-no-files-found: ignore
+          retention-days: 7

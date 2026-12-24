@@ -18,7 +18,7 @@ async function titleScenario(ctx){
  const {page,hero,phase,screenshot,clip,motion}=ctx;phase('101–109 actual home, chapter plaque, elite offer');
  await hero({classId:'assassin',branch:'bleed',level:25});
  await page.locator('.tb210-cinema-silhouette[data-tb210-cinema-chapter="1"]').waitFor({state:'visible'});
- const home1=await anim(page,'.tb210-cinema-silhouette');assert.match(home1.image,/tower-silhouettes.svg/);assert.equal(home1.pointer,'none');await screenshot('103-tower-silhouette1',{selector:'.tb-home-scene'});
+ const home1=await anim(page,'.tb210-cinema-silhouette');assert.match(home1.image,/asset-polish\/tower\.webp/);assert.equal(home1.pointer,'none');await screenshot('103-tower-silhouette1',{selector:'.tb-home-scene'});
  const lightning=await anim(page,'.tb210-cinema-lightning'),reflection=await anim(page,'.tb-home-floor-card .tb210-cinema-reflection');
  assert.equal(lightning.name,expected(motion,'tb210-distant-lightning'));assert.equal(reflection.name,expected(motion,'tb210-metal-reflection'));
  if(motion==='no-preference'){

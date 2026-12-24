@@ -70,7 +70,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     await page.locator('.tb-forge-dialog #name').fill('Визуал QA');
     await tap('.tb-forge-dialog [data-action="confirm-create"]');
     await page.locator('.tb-selected-hero-art img').waitFor();await page.locator('.tb-hero-slot-empty[data-tbv210-empty="1"]').first().waitFor();
-    assert.match(await page.locator('.tb-hero-slot-empty[data-tbv210-empty="1"]').first().evaluate(e=>getComputedStyle(e).backgroundImage),/empty-hero.svg/);
+    assert.match(await page.locator('.tb-hero-slot-empty[data-tbv210-empty="1"]').first().evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/asset-polish\/social\.webp/);
     const made=await page.evaluate(()=>{const c=window.TowerboundRework.state.characters[0];return{classId:c.classId,gender:c.gender,name:c.name,count:window.TowerboundRework.state.characters.length}});assert.deepEqual(made,{classId:'shaman',gender:'female',name:'Визуал QA',count:1});
     await shot('roster');
     // Real roster button enters tower. Observe insertion/deletion passively; no
