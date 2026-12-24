@@ -16,12 +16,12 @@ function fake(){
  const overlay=new Node('section','tb-lira-pop'),panel=new Node('div','tb-lira-panel'),stream=new Node('div','tb-lira-conversation');overlay.appendChild(panel);panel.appendChild(stream);
  return{api:win.TowerboundVisual210Lira,overlay,panel,stream};
 }
-test('all four actual ending IDs, only on ending event, have separate original vector art',()=>{
+test('all four actual ending IDs, only on ending event, have separate illustrations',()=>{
  const {api,overlay,panel}=fake();
  for(const suffix of ['rewrite','together','free','guardian']){
   const id='lira_ending_'+suffix;assert.match(story,new RegExp("id:'"+id+"',event:'ending'"));assert.equal(api.pick(id,'story','smirk').ending,null);
   assert.equal(api.decorate(overlay,id,'ending','flirt'),true);assert.equal(overlay.dataset.v210LiraEnding,'ending-'+suffix);
-  const art=panel.querySelector('.v210-lira-illustration');assert.equal(art.children[0].src,'./assets/ui/visual210/lira/ending-'+suffix+'.svg');assert.equal(panel.children.filter(e=>e.className==='v210-lira-illustration').length,1);
+  const art=panel.querySelector('.v210-lira-illustration');assert.equal(art.children[0].src,'./assets/ui/visual210/lira/ending-'+suffix+'.webp');assert.equal(panel.children.filter(e=>e.className==='v210-lira-illustration').length,1);
  }
  assert.equal(api.decorate(overlay,'welcome','welcome','smirk'),true);assert.equal(overlay.dataset.v210LiraEnding,undefined);assert.equal(panel.querySelector('.v210-lira-illustration'),null);
 });
@@ -36,9 +36,22 @@ test('hook invokes presentation only, original story and option mechanics preser
   const next=fs.readFileSync(candidate,'utf8');assert.equal(next.replace("try{window.TowerboundVisual210Lira?.decorate(overlay,line.id,line.event,line.mood)}catch(_){}",''),story);
  } else if(modulePath!==local)assert.match(story,/TowerboundVisual210Lira\?\.decorate\(overlay,line\.id,line\.event,line\.mood\)/);
 });
-test('all scene and hair art is original local lightweight SVG, four portrait paths remain native',()=>{
+test('legacy artwork stays available for cached clients, four portrait paths remain native',()=>{
  const assets=fs.existsSync(path.join(__dirname,'assets/ui/visual210/lira'))?path.join(__dirname,'assets/ui/visual210/lira'):path.join(root,'assets/ui/visual210/lira');
  const names=fs.readdirSync(assets).filter(n=>n.endsWith('.svg'));assert.equal(names.length,14);
  for(const n of names){const svg=fs.readFileSync(path.join(assets,n),'utf8');assert.match(svg,/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);assert.ok(Buffer.byteLength(svg)<16000,n);assert.doesNotMatch(svg,/<script|<image|https?:\/\/(?!www\.w3\.org)/i);}
  for(const m of ['smirk','laugh','annoyed','flirt']){assert.ok(names.includes('hair-'+m+'.svg'));assert.match(story,new RegExp('/assets/lira/'+m+'\\.jpg'));}
+});
+test('each story scene and ending loads a distinct WebP illustration',()=>{
+ const images=new Set();
+ for(const id of ['030','040','050','150','175','250'].map(n=>'lira_chapter_'+n).concat(['rewrite','together','free','guardian'].map(n=>'lira_ending_'+n))){
+  const {api,overlay,panel}=fake();
+  api.decorate(overlay,id,id.includes('ending')?'ending':'story','smirk');
+  const src=panel.querySelector('.v210-lira-illustration').children[0].src;
+  assert.match(src,/\.webp$/);
+  const bytes=fs.readFileSync(path.join(root,src));
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  images.add(bytes.toString('base64'));
+ }
+ assert.equal(images.size,10);
 });

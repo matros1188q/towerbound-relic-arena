@@ -31,7 +31,7 @@
   if(projection.ending)overlay.dataset.v210LiraEnding=projection.ending;
   else overlay.dataset.v210LiraScene=art;
   const picture=w.document.createElement('figure');picture.className='v210-lira-illustration';picture.dataset.v210LiraArt=art;picture.setAttribute('aria-hidden','true');
-  const img=w.document.createElement('img');img.alt='';img.decoding='async';img.src='./assets/ui/visual210/lira/'+art+'.svg';picture.appendChild(img);panel.insertBefore(picture,stream);
+  const img=w.document.createElement('img');img.alt='';img.decoding='async';img.src='./assets/ui/visual210/lira/'+art+'.webp';img.onerror=()=>picture.remove();picture.appendChild(img);panel.insertBefore(picture,stream);
   return true;
  }
  w.TowerboundVisual210Lira=Object.freeze({decorate,pick});

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1645';
+const CACHE = 'towerbound-v1646';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -141,8 +141,18 @@ const SHELL = [
   './visual210-rewards.css?v=1',
   './visual210-community.js?v=1',
   './visual210-community.css?v=1',
-  './visual210-lira-polish.js?v=1',
-  './visual210-lira-polish.css?v=1',
+  './visual210-lira-polish.js?v=2',
+  './visual210-lira-polish.css?v=2',
+  './assets/ui/visual210/lira/broken-seal.webp',
+  './assets/ui/visual210/lira/closed-door.webp',
+  './assets/ui/visual210/lira/ending-free.webp',
+  './assets/ui/visual210/lira/ending-guardian.webp',
+  './assets/ui/visual210/lira/ending-rewrite.webp',
+  './assets/ui/visual210/lira/ending-together.webp',
+  './assets/ui/visual210/lira/heart-seal.webp',
+  './assets/ui/visual210/lira/red-thread.webp',
+  './assets/ui/visual210/lira/threshold.webp',
+  './assets/ui/visual210/lira/winter-garden.webp',
   // visual210 phase 2 end
   // visual210 phase 3 start
   './visual210-chapter-cinema.js?v=1',
