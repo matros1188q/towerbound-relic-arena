@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [map, roster, shop]
+        scene: [map, route, roster, shop]
         browser: [chromium, webkit]
         height: ['956','770','812']
     steps:
@@ -50,6 +50,7 @@ jobs:
         run: |
           case "$TB_SCENE" in
             map) node tests/marked-map-fix-browser.cjs ;;
+            route) TB_MARKED_MAP_MODE=route node tests/marked-map-fix-browser.cjs ;;
             roster) node tests/marked-roster-fix-browser.cjs ;;
             shop) node tests/marked-shop-fix-browser.cjs ;;
           esac
