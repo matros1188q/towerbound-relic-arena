@@ -53,5 +53,5 @@ jobs:
           TB_BROWSER: webkit
           TB_NATIVE_HEIGHT: ${{ matrix.height }}
           TB_MOTION: normal
-          TB_EVO_RELOAD: '1'
+          TB_EVO_RELOAD: '0'
         run: node tests/living-tower-evolution-browser.cjs
