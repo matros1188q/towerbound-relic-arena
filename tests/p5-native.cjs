@@ -99,7 +99,10 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
   phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});assert.match(await page.locator('.tb-victory-modal.v210-outcome').evaluate(e=>getComputedStyle(e).backgroundImage),/treasure.webp/);await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
  }else if(mode==='defeat'){
   phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(10);q.lowHp();q.hand('strike');});await dismiss();await page.waitForFunction(()=>!document.querySelector('.tb-boss-cinematic,.v210-boss-intro,#tbAnimLayer .fx-banner'),null,{timeout:8000});for(let round=0;round<3;round++){
-   await tap('[data-action="end-turn"]');
+   // Boss initiative may legitimately defeat a 1-HP fixture before the first player turn.
+   await page.waitForFunction(()=>{const q=window.__v210P5QA,button=document.querySelector('[data-action="end-turn"]');return q.state().screen==='death'||(q.battle()?.actor?.type==='player'&&!q.battle()?.busy&&button&&!button.disabled&&button.getBoundingClientRect().width>0)},null,{timeout:15000});
+   if((await q()).screen==='death')break;
+   await dismiss();await tap('[data-action="end-turn"]');
    await page.waitForFunction(()=>{const q=window.__v210P5QA;return q.state().screen==='death'||(q.battle()?.actor?.type==='player'&&!q.battle()?.busy&&!q.battle()?.enemyQueueState)},null,{timeout:15000});
    if((await q()).screen==='death')break;
   }await page.locator('.tb-death.v210-outcome').waitFor({timeout:15000});assert.match(await page.locator('.tb-death.v210-outcome').evaluate(e=>getComputedStyle(e).backgroundImage),/crypt.webp/);await screenshot('207-defeat',{selector:'.tb-death'});assert.equal(await page.locator('[data-action="confirm-death"]').count(),1);
