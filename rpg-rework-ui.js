@@ -749,7 +749,7 @@ function enforceReadableText(){
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
   if(dealt>0)queueHitAnimation(target,options.visualType||damageType||"physical",options.fx);
-  else if(shieldBefore>Number(result.shield||0)&&typeof playSfx==="function")playSfx("block");
+  else if(shieldBefore>Number(result.shield||0)){if(battle)battle.animCrit=false;try{if(typeof playSfx==="function")playSfx("block");const el=combatActorElement(target);window.TowerboundAnim?.blockFx(el?.getBoundingClientRect(),battle.fastBattle);enqueueCombatPose(target,"block",{identity:animationEnemyId(target),role:target.role,type:target.type});}catch(_){}}
   return{damage,dealt,multiplier,absorbed:Math.max(0,shieldBefore-(Number(result.shield)||0)),killed:target.hp<=0,armorPartDamage:result.armorPartDamage,armorPartBroken:result.armorPartBroken};
  }
  function showEchoOfPastScreen(character,stage){
@@ -1899,10 +1899,10 @@ function beginStage(){
    if(last?.stageComplete&&last.autoReplay){completeAutoReplayUI(c,last);return;}
    if(last?.stageComplete){
     const completedMap=c.run.expeditionMap;if(completedMap&&Number(completedMap.stage)===Number(battle.stage)&&completedMap.currentNodeId==="boss"){completedMap.boss.status="cleared";completedMap.completed=true;}
-    const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
+    let bossFinish=null;try{const boss=(battle.enemies||[]).find(e=>e.type==="boss"&&e.hp<=0);if(boss)bossFinish=window.TowerboundVisual210CombatCinema?.bossReceipt?.({...boss,name:bossProfile(boss,Number(battle.stage)).name},last.stageComplete,combatActorElement(boss)?.querySelector(".new-enemy-img"))||null;}catch(_){}const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
     if(completedBossStage%10===0&&echoEntry){const bossEnemy=(battle.enemies||[]).find(enemy=>enemy?.type==="boss");c.run.pendingEchoStage=completedBossStage;c.run.pendingEchoBossName=String(bossEnemy?bossProfile(bossEnemy,completedBossStage).name:battle.enemy?.name||"Страж Башни");}
     resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);announceCardUnlocks(c);grantBossDeckProgress(c,completedBossStage);const offerCard=c.run.expeditionMap?.selectedRouteId!=="swift"&&shouldOfferCardReward(completedBossStage,battle.enemies);const cardOffer=offerCard?ensurePendingCardRewardOffer(c,completedBossStage,true):null;["deck","hand","discard","exhaustPile"].forEach(pile=>{c[pile]=(c[pile]||[]).filter(card=>!card?.sabotageSource);});logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
-    showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:"Победа",xp:last?.xp,silver:last?.silver,loot:last?.loot,relicEcho:last?.relicEcho},()=>{
+    showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:"Победа",xp:last?.xp,silver:last?.silver,loot:last?.loot,relicEcho:last?.relicEcho,bossFinish:bossFinish},()=>{
     if(live()?.id!==c.id)return;
     if(cardOffer&&c.pendingCardRewardOffer?.id===cardOffer.id)showCardRewardScreen(c.pendingCardReward);
     if(c.run.bonusReward)showBonusRewardOverlay();
@@ -2689,7 +2689,7 @@ let deleteHeroMode=false,deleteHeroPickId=null;
   overlay.className="tb-victory-overlay";
   overlay.innerHTML='<section class="tb-victory-modal" role="dialog" aria-modal="true" aria-label="Победа"><div class="tb-victory-eyebrow">'+esc2(data?.eyebrow||"ПОБЕДА")+'</div><h2>'+esc2(data?.title||"Победа")+'</h2>'+(live()?'<img class="tb-victory-hero-art" src="'+esc2(characterArt(live()))+'" alt="">':'')+(data?.relicEcho?'<p class="tb-relic-echo-victory">✧ Получено эхо реликвии · разбор в разделе «Реликвии»</p>':'')+'<div class="tb-victory-stats"><div data-v210-xp="'+String(Number(data?.xp)>0)+'"><small>ОПЫТ</small><b>+'+(Number(data?.xp)||0)+'</b></div><div><small>СЕРЕБРО</small><b>+'+(Number(data?.silver)||0)+'</b></div></div><small class="tb-victory-loot-title">ДОБЫЧА</small><ul class="tb-victory-loot">'+lootHtml+'</ul><button type="button" class="tb-victory-continue" data-victory-continue>ПРОДОЛЖИТЬ</button></section>';
   overlay._onContinue=onContinue;
-  document.body.appendChild(overlay);try{window.TowerboundAnim?.victory?.();}catch(_){}
+  document.body.appendChild(overlay);try{window.TowerboundAnim?.victory?.();window.TowerboundVisual210CombatCinema?.showBossFinish?.(overlay,data?.bossFinish);}catch(_){}
 }
  function showCardRewardScreen(cards){const c=live(),before=c?.pendingCardRewardOffer,offer=ensurePendingCardRewardOffer(c,null,false);if(!offer)return;if(before!==offer)save();const risk=currentRiskReward(c,offer);document.querySelector(".card-reward-overlay")?.remove();const options=c.pendingCardReward.slice(0,3);if(!options.length)return;const overlay=document.createElement("div");overlay.className="card-reward-overlay";overlay.setAttribute("style","z-index:2147483647!important;");overlay.dataset.rewardCharacter=String(c.id);overlay.dataset.rewardOffer=offer.id;overlay.setAttribute("role","presentation");overlay.innerHTML='<section class="card-reward-modal" role="dialog" aria-modal="true" aria-label="Выбор карты"><h3>Гарантированная награда · выберите карту</h3><div class="card-reward-grid" id="rewardGrid">'+options.map((card,index)=>{const cost=card.costX?"X":Number(card.cost)||0,type=card.type||"skill",rarity=card.rarity||"common";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(card.isUpgraded?' is-upgraded':'')+'" data-card-reward-pick="'+index+'"><span class="card-cost">'+cost+'</span><span class="card-img-wrapper"><img src="'+esc(cardArtPath(card))+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-type">'+esc(({attack:"АТАКА",defense:"ЗАЩИТА",skill:"НАВЫК",power:"СИЛА",curse:"ПРОКЛЯТИЕ"})[type]||"НАВЫК")+' · '+esc(rarity.toUpperCase())+'</span>'+(window.TowerboundDeckSynergy?'<span class="tb-card-tags">'+window.TowerboundDeckSynergy.tagsForCard(card).map(id=>{const t=window.TowerboundDeckSynergy.TAGS.find(x=>x.id===id);return t?t.icon+' '+t.label:'';}).filter(Boolean).join(' · ')+'</span>':'')+(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.roleBadge(card):'')+'<span class="card-desc">'+esc(card.description||"")+(card.exhaust?' · Истощение':'')+(card.retain?' · Сохранение':'')+(card.ethereal?' · Эфемерная':'')+(card.innate?' · Врождённая':'')+'</span></button>';}).join("")+'</div><div class="card-reward-actions"><button type="button" class="card-reward-skip" data-card-reward-skip>ПРОПУСТИТЬ</button>'+(risk?'<button type="button" class="card-reward-risk" data-card-reward-risk>ТЁМНАЯ СДЕЛКА · '+esc(risk.gift.name)+' ('+esc(({common:"обычная",rare:"редкая",epic:"эпическая",legendary:"легендарная"})[risk.gift.rarity]||risk.gift.rarity)+') + '+esc(risk.curse.name)+' · нельзя разыграть</button>':'')+'</div></section>';document.body.appendChild(overlay);}
  function showRelicAcquiredScreen(relic,source="RELIC"){
@@ -4122,7 +4122,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const current=syncCombatAnimationGeneration();if(!current||!window.TowerboundAnim||window.TowerboundAnim.reduced())return null;
   const isPlayer=target==="player",index=isPlayer?"player":Number(target.index);
   if(!isPlayer&&!(current.enemies||[]).includes(target))return null;
-  const now=Date.now(),priority={death:4,crit:3,flinch:3,"hero-hit":3,"class-attack":2,"enemy-attack":2}[kind]||1;
+  const now=Date.now(),priority={death:4,crit:3,flinch:3,block:3,"hero-hit":3,"class-attack":2,"enemy-attack":2}[kind]||1;
   const previous=pendingAnims.find(item=>item.target===index&&item.actor===target);
   // Death is terminal; a hit supersedes an attack in the same render, but a
   // subsequent accepted action can interrupt a reaction already displayed.
@@ -4161,12 +4161,12 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
    const defeated=target==="player"?Number(live()?.run?.playerHp)<=0:Number(target?.hp)<=0;
    const isPlayer=target==="player";
-   const event=enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch",isPlayer?{}:{identity:animationEnemyId(target),role:target.role,type:target.type});
+   const event=enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch",isPlayer?{}:{identity:animationEnemyId(target),role:target.role,type:target.type,reaction:type});
    if(!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect());A.defeatGhost?.(el,target.role,target.type,event.identity,event.eventId);}
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
- function queueLunge(attacker,dir){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker)});}catch(_){}}
+ function queueLunge(attacker,dir,technique="normal"){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker)});}catch(_){}}
  function flushCombatAnimations(){
   try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
    if(A&&current&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
@@ -4177,10 +4177,10 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
     const el=combatActorElement(item.target==="player"?"player":{index:item.target});
     if(!el||item.node===el)continue;const elapsed=item.node?Math.max(0,Date.now()-item.created):0;item.node=el;
     if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed);
-    else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed);
+    else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique);
     else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}
-    else if(item.kind==="hero-hit")A.heroHit?.(el,item.eventId,elapsed);
-    else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed);
+    else if(item.kind==="hero-hit"||item.kind==="block"&&item.target==="player")A.heroHit?.(el,item.eventId,elapsed,item.kind==="block"?"block":"normal");
+    else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction);
    }
   }catch(error){pendingAnims.length=0;}
  }
@@ -4232,7 +4232,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(blockedByCards>0){visualStatusPulse("block",blockedByCards);notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));}
   else notify("Враг наносит "+incoming+" урона");
   if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
-  else if(blockedByCards>0){playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
+  else if(blockedByCards>0){try{enqueueCombatPose("player","block");}catch(_){}playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0)endFromDamage();
  }
@@ -4838,7 +4838,7 @@ function enemyTurn(enemy){
   if(modeId!=="default"){const mode=cardChoiceOptions(originalCard,c,target,battle).find(option=>option.id===modeId);if(mode)logCombatEvent(card.name+" · "+mode.label,"#e8c77e");}
   if(freeTotem){c.totem=Math.max(0,Number(c.totem)-3);battle.shamanFreeMode=false;}else if(!battle.guildRaid)c.currentEnergy-=cost;if(freeDuelistSkill)battle.duelistFreeSkill=false;if(!battle.guildRaid&&!freeTotem&&(Number(battle.nextCardCostReductionCards)||0)>0){battle.nextCardCostReductionCards--;if(battle.nextCardCostReductionCards<=0)battle.nextCardCostReduction=0;}battle.cardsPlayedThisTurn=(Number(battle.cardsPlayedThisTurn)||0)+1;if(battle.objectiveStats)battle.objectiveStats.cardsPlayed=(Number(battle.objectiveStats.cardsPlayed)||0)+1;if(battle.guildRaid&&guildRaid)guildRaid.cards.push(String(card.id||card.instanceId||"card"));c.hand.splice(index,1);
    if(!battle.guildRaid&&c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"){damagePlayerHp(c,2);if(c.run.playerHp<=0){endFromDamage();return;}}if(card.exhaust||card.upgradedExhaust)c.exhaustPile.push(originalCard);else c.discard.push(originalCard);
-  if(isAttackCard(card,effects)||effects.poison||effects.bleed||effects.burn)queueLunge("player","right");
+  if(isAttackCard(card,effects)||effects.poison||effects.bleed||effects.burn)queueLunge("player","right",card.id?.endsWith("_x_bigaoe")&&card.rarity==="epic"&&card.exhaust?"ultimate":card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher"))?"finisher":"normal");
   battle.actionDamageLedger={};battle.actionIsSkill=true;battle.actionIsPrimaryHit=true;
   battle.turnCards=[...(battle.turnCards||[]),playedKind];
   if(combo?.list.length){battle.comboUsed=battle.comboUsed||{};for(const id of combo.once)battle.comboUsed[id]=true;const text="КОМБО · "+window.TowerboundCombos.label(combo);notify("⚡ "+text);logCombatEvent(text,"#ffd27a");}
@@ -4946,11 +4946,11 @@ function enemyTurn(enemy){
   if(Number(c.resource)<cost){notify("Недостаточно ресурса для "+ultimate.name);return false;}
   const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0),target=targets.find(enemy=>enemy.index===battle.targetIndex)||targets[0];if(!target)return false;
   c.resource=Math.max(0,Number(c.resource)-cost);battle.playerSkillUsed=true;battle.ultimateCooldownTurns=Math.max(0,Number(ultimate.cooldown_turns)||0);
-  queueLunge("player","right");const effect=ultimate.effect||"single_burst",stats=engine.getCombatStats(c),configuredMultiplier=Math.max(0,Number(ultimate.damage_multiplier)||2),damage=stats.dps*configuredMultiplier/3;
-  if(effect==="heal_shield"||effect==="heal_aoe"){const before=c.run.playerHp,heal=Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.heal_fraction||.25)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+heal);if(effect==="heal_shield")battle.cardBlock=(Number(battle.cardBlock)||0)+Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.shield_fraction||.2)));visualStatusPulse("heal",c.run.playerHp-before);logCombatEvent(ultimate.name+" · лечение +"+(c.run.playerHp-before),"#8ee0b0");}
-  if(effect!=="heal_shield"){const list=effect==="aoe_burst"||effect==="heal_aoe"?targets:[target];let total=0;for(const enemy of list){for(let hit=0;hit<3&&enemy.hp>0&&c.run.playerHp>0;hit++){const result=applyTargetDamage(enemy,Math.max(1,Math.round(damage)),ultimate.damage_type||"physical",{ultimate:true});total+=result.dealt;if(!battle||c.run.playerHp<=0)return true;}}logCombatEvent(ultimate.name+" · три удара · нанесено "+total+" урона","#f2ca78");}
+  queueLunge("player","right","ultimate");const effect=ultimate.effect||"single_burst",stats=engine.getCombatStats(c),configuredMultiplier=Math.max(0,Number(ultimate.damage_multiplier)||2),damage=stats.dps*configuredMultiplier/3;const visualOutcome={damage:0,healed:0,block:0};
+  if(effect==="heal_shield"||effect==="heal_aoe"){const before=c.run.playerHp,heal=Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.heal_fraction||.25)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+heal);if(effect==="heal_shield"){const shieldBefore=Number(battle.cardBlock)||0;battle.cardBlock=shieldBefore+Math.max(1,Math.round(engine.maxHp(c)*Number(ultimate.shield_fraction||.2)));visualOutcome.block=battle.cardBlock-shieldBefore;}visualOutcome.healed=c.run.playerHp-before;visualStatusPulse("heal",c.run.playerHp-before);logCombatEvent(ultimate.name+" · лечение +"+(c.run.playerHp-before),"#8ee0b0");}
+  if(effect!=="heal_shield"){const list=effect==="aoe_burst"||effect==="heal_aoe"?targets:[target];let total=0;for(const enemy of list){for(let hit=0;hit<3&&enemy.hp>0&&c.run.playerHp>0;hit++){const result=applyTargetDamage(enemy,Math.max(1,Math.round(damage)),ultimate.damage_type||"physical",{ultimate:true});total+=result.dealt;visualOutcome.damage+=Math.max(0,Number(result.dealt)||0);if(!battle||c.run.playerHp<=0)return true;}}logCombatEvent(ultimate.name+" · три удара · нанесено "+total+" урона","#f2ca78");}
   if(!battle)return true;if(c.run.playerHp<=0){endFromDamage();return true;}if((battle.enemies||[]).some(enemy=>enemy.hp<=0&&enemy.alive)){finishCurrentEnemy();if(!battle)return true;}
-  save();render();return true;
+  save();render();try{window.TowerboundVisual210CombatCinema?.showUltimate?.(ultimate,c.classId,c.branch,visualOutcome,battle.fastBattle||settings().disable_particles);}catch(_){}return true;
  }
 
  function endPlayerTurn(){

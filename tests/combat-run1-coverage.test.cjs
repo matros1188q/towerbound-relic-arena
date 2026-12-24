@@ -18,8 +18,8 @@ assert.equal(branches.length,21,'the balance matrix must cover all 21 class spec
 for(const id of expected){
  assert.match(animation,new RegExp('tbAttack'+id[0].toUpperCase()+id.slice(1)+'\\{'),'class attack choreography exists for '+id);
  assert.ok(animation.includes('tb-attack-'+id),'class attack CSS selector exists for '+id);
- assert.ok(ui.includes('enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch}'),'class attack is queued with the current specialization after the combat action');
- assert.ok(ui.includes('else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed)'),'queued class attack is applied to the rendered hero actor');
+ assert.ok(ui.includes('enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}'),'class attack is queued with the current specialization after the combat action');
+ assert.ok(ui.includes('else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique)'),'queued class attack is applied to the rendered hero actor');
  const entries=combos.filter(item=>item.class===id);
  assert.ok(entries.length>=2,'at least two authored combo patterns exist for '+id);
  for(const combo of entries){
@@ -39,5 +39,5 @@ assert.ok(ui.includes('A.hitFx(focus.getBoundingClientRect()'),'card/enemy hit r
 assert.ok(ui.includes('if(!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect())'),'lethal enemy hit triggers defeat burst');
 assert.ok(ui.includes('enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch"'),'lethal actor pose is queued for the post-render DOM node');
 assert.ok(ui.includes('else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}'),'deferred death pose is played after render');
-assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed)'),'non-lethal actor hit triggers recoil');
+assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction)'),'non-lethal actor hit triggers recoil');
 console.log('Combat run 1 coverage passed: 7 classes, 21 specializations, combo definitions, enemy roles, hit/death/victory and 5 status layers.');

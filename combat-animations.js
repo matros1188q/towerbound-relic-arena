@@ -134,11 +134,11 @@
 @keyframes tbHeroHitReact{0%{transform:translateX(0) rotate(0);filter:brightness(1)}22%{transform:translateX(-8px) rotate(-1.5deg);filter:brightness(1.8) saturate(.7)}48%{transform:translateX(5px) rotate(1deg);filter:brightness(1.25)}100%{transform:translateX(0) rotate(0);filter:none}}
 @keyframes tbActorDeath{0%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}25%{opacity:1;transform:translateY(-4px) scale(1.04);filter:brightness(1.8) saturate(.7)}100%{opacity:0;transform:translateY(18px) scale(.82);filter:brightness(1.8) grayscale(.8)}}
 @keyframes tbHeroVictoryPose{0%{transform:translateY(0) scale(1)}28%{transform:translateY(-7px) scale(1.035)}58%{transform:translateY(-2px) scale(1.015)}100%{transform:translateY(0) scale(1)}}
-@keyframes tbEnemyDeathHeavy{0%{opacity:1;transform:translateY(0) scale(1) rotate(0)}22%{transform:translateY(-7px) scale(1.05) rotate(-3deg)}58%{opacity:.9;transform:translateY(18px) scale(1.08,.88) rotate(5deg)}100%{opacity:0;transform:translateY(42px) scale(.78,.7) rotate(9deg);filter:grayscale(1) blur(4px)}}
-@keyframes tbEnemyDeathSwift{0%{opacity:1;transform:translateX(0) scale(1)}35%{opacity:.9;transform:translateX(-22px) scale(1.04,.96)}100%{opacity:0;transform:translateX(54px) scale(.62,.86) rotate(18deg);filter:blur(5px)}}
-@keyframes tbEnemyDeathCaster{0%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1.5)}35%{opacity:.9;transform:translateY(-18px) scale(1.08);filter:brightness(2) saturate(.5)}100%{opacity:0;transform:translateY(-76px) scale(.52);filter:brightness(2.4) blur(9px)}}
-@keyframes tbEnemyDeathBeast{0%{opacity:1;transform:translateY(0) rotate(0) scale(1)}28%{transform:translateY(-9px) rotate(-8deg) scale(1.08)}68%{opacity:.85;transform:translateY(16px) rotate(22deg) scale(1.02,.86)}100%{opacity:0;transform:translateY(32px) rotate(42deg) scale(.72,.58);filter:grayscale(.8) blur(4px)}}
-@keyframes tbBossActorDeath{0%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 16px #ff4d5e) brightness(1)}22%{opacity:1;transform:translateY(-10px) scale(1.1);filter:drop-shadow(0 0 34px #ff5265) brightness(2) saturate(1.5)}58%{opacity:.82;transform:translateY(-18px) scale(1.06) rotate(3deg);filter:drop-shadow(0 0 24px #ff9a52) grayscale(.2)}100%{opacity:0;transform:translateY(34px) scale(.55) rotate(16deg);filter:blur(7px) grayscale(1)}}
+@keyframes tbEnemyDeathHeavy{0%{opacity:1;transform:scale(1) rotate(0)}18%{transform:scale(1.03,.96) rotate(-3deg)}57%{opacity:.92;transform:translateY(5px) scale(1.08,.76) rotate(7deg)}100%{opacity:0;transform:translateY(12px) scale(.84,.46) rotate(16deg)}}
+@keyframes tbEnemyDeathSwift{0%{opacity:1;transform:scale(1)}22%{opacity:1;transform:translateX(-3px) rotate(-5deg)}62%{opacity:.85;transform:translateX(6px) scale(.96,.75) rotate(14deg)}100%{opacity:0;transform:translateX(12px) scale(.78,.44) rotate(27deg)}}
+@keyframes tbEnemyDeathCaster{0%{opacity:1;transform:scale(1)}28%{opacity:.88;transform:scale(.94,1.035) rotate(-2deg)}72%{opacity:.36;transform:scale(.88,.9) rotate(3deg)}100%{opacity:0;transform:scale(.72,.72)}}
+@keyframes tbEnemyDeathBeast{0%{opacity:1;transform:rotate(0) scale(1)}22%{transform:rotate(-5deg) scale(1.04,.94)}62%{opacity:.85;transform:translateY(6px) rotate(18deg) scale(1.02,.64)}100%{opacity:0;transform:translateY(10px) rotate(30deg) scale(.76,.38)}}
+@keyframes tbBossActorDeath{0%{opacity:1;transform:scale(1)}20%{opacity:1;transform:scale(1.06,.96) rotate(-4deg)}48%{opacity:.95;transform:translateY(4px) scale(1.03,.78) rotate(7deg)}70%{opacity:.8;transform:translateY(8px) scale(.95,.55) rotate(14deg)}100%{opacity:0;transform:translateY(14px) scale(.80,.32) rotate(22deg)}}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-tank{animation:tbEnemyAttackTank .62s cubic-bezier(.16,.8,.25,1)!important}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-ranged{animation:tbEnemyAttackRanged .52s ease-out!important}
 #tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-healer,#tbRpg .new-enemy-item .new-enemy-img.tb-enemy-attack-caster{animation:tbEnemyAttackCaster .72s ease-out!important}
@@ -158,6 +158,13 @@
 #tbRpg .new-hero-stage-img[data-tb-branch-motion][class*="tb-attack-"]{animation:tbBranchAttack var(--tb-motion-duration,.55s) cubic-bezier(.18,.8,.24,1)!important;transform-origin:50% 90%}
 @keyframes tbEnemyMelee{0%,100%{transform:none}30%{transform:translateX(4px) rotate(5deg)}55%{transform:translateX(-16px) rotate(-8deg)}}
 @keyframes tbEnemyBeast{0%,100%{transform:none}25%{transform:scale(1.02,.92) rotate(2deg)}55%{transform:translateX(-21px) scale(1.07,1.02) rotate(-4deg)}75%{transform:translateX(-6px) scale(1,.96)}}
+
+@keyframes tbEnemyCriticalReact{0%,100%{transform:none;opacity:1}17%{transform:translateX(var(--tb-hit-distance,10px)) rotate(7deg) scale(1.035,.95);opacity:1}45%{transform:translateX(-3px) rotate(-2deg)}72%{transform:translateX(1px)}}
+@keyframes tbEnemyBlockReact{0%,100%{transform:none}25%{transform:rotate(-3deg) scale(1.025,.97)}55%{transform:rotate(1deg)}}
+@keyframes tbEnemyPoisonReact{0%,100%{transform:none;opacity:1}22%{transform:rotate(-2deg) scale(1.01,.96);opacity:.84}52%{transform:rotate(1deg) scale(.99,.97)}78%{transform:scale(1,.99)}}
+#tbRpg .new-enemy-img.tb-enemy-hit-react[data-tb-reaction="critical"]{animation:tbEnemyCriticalReact .4s ease-out!important}
+#tbRpg .new-enemy-img.tb-enemy-hit-react[data-tb-reaction="block"]{animation:tbEnemyBlockReact .34s ease-out!important}
+#tbRpg .new-enemy-img.tb-enemy-hit-react[data-tb-reaction="poison"]{animation:tbEnemyPoisonReact .4s ease-out!important}
 @keyframes tbEnemyHit{0%,100%{transform:none}25%{transform:translateX(var(--tb-hit-distance,7px)) rotate(var(--tb-hit-angle,3deg));opacity:.8}60%{transform:translateX(2px)}}
 #tbRpg .new-enemy-img.tb-enemy-attack-melee{animation:tbEnemyMelee .52s ease-out!important;transform-origin:50% 90%}
 #tbRpg .new-enemy-img.tb-enemy-attack-beast{animation:tbEnemyBeast .58s ease-out!important;transform-origin:50% 90%}
@@ -169,7 +176,7 @@
 #tbAnimLayer .tb-defeat-ghost.tb-death-boss{animation:tbBossActorDeath 1.08s ease-out both}
 .tb-victory-hero-art{display:block;width:100%;height:clamp(64px,12vh,116px);object-fit:contain;margin:0 auto 3px;transform-origin:50% 100%}
 .tb-victory-hero-art.tb-hero-victory-pose{animation:tbHeroVictoryPose 1.25s ease-out both}
-@media(prefers-reduced-motion:reduce){#tbRpg .new-hero-stage-img[data-tb-branch-motion][class*="tb-attack-"],#tbRpg .new-enemy-img.tb-enemy-hit-react,#tbRpg .new-enemy-img.tb-enemy-attack-melee,#tbRpg .new-enemy-img.tb-enemy-attack-beast,.tb-victory-hero-art.tb-hero-victory-pose{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#tbRpg .new-enemy-img.tb-enemy-hit-react[data-tb-reaction],#tbRpg .new-hero-stage-img[data-tb-branch-motion][class*="tb-attack-"],#tbRpg .new-enemy-img.tb-enemy-hit-react,#tbRpg .new-enemy-img.tb-enemy-attack-melee,#tbRpg .new-enemy-img.tb-enemy-attack-beast,.tb-victory-hero-art.tb-hero-victory-pose{animation:none!important}}
 
 /* Status auras live on the enemy frame, not the artwork: idle/attack transforms stay intact.
    Each status has its own layer, so poison + bleed + burn can be shown together. */
@@ -408,11 +415,12 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const id=String(identity||actor?.dataset?.enemyId||"").toLowerCase().replace(/_/g,"-"),raw=String(role||actor?.dataset?.enemyRole||"").toLowerCase();
   return ENEMY_MORPHOLOGY[id]||(["tank","ranged","healer","poison","saboteur","caster"].includes(raw)?raw: type==="boss"?"boss":"melee");
  }
- function classAttack(actor,classId,branch,eventId,elapsed){
+ function classAttack(actor,classId,branch,eventId,elapsed,technique="normal"){
   if(!actor)return;
   const id=String(classId||"").toLowerCase(),key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
   if(!key)return;const art=actorArt(actor)||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);
   if(!art)return;
+  art.dataset.tbTechnique=technique;
   const motion=BRANCH_MOTIONS[key+"."+branch];
   delete art.dataset.tbBranchMotion;
   if(motion){const [wx,wr,cx,cr,fx,fr,duration]=motion;art.dataset.tbBranchMotion=key+"."+branch;
@@ -424,8 +432,9 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const key=enemyMotion(actor,role,type,identity);art.dataset.tbEnemyMotion=key;
   classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed});
  }
- function enemyHit(actor,role,type,identity,eventId,critical,elapsed){
+ function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction){
   const art=actorArt(actor);if(!art)return;const key=enemyMotion(actor,role,type,identity);
+  art.dataset.tbReaction=reaction==="block"?"block":critical?"critical":reaction==="poison"?"poison":reaction==="bleed"?"bleed":"normal";
   art.style.setProperty("--tb-hit-distance",(key==="tank"?3:critical?12:7)+"px");art.style.setProperty("--tb-hit-angle",(key==="tank"?1:key==="beast"?5:3)+"deg");
   classPlay(art,"tb-enemy-hit-react",400,{pose:true,eventId,identity,morphology:key,elapsed});
  }
@@ -438,7 +447,7 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const l=ensure(),ghost=doc.createElement("img");ghost.className="tb-defeat-ghost tb-death-"+k;ghost.src=art.currentSrc||art.src;ghost.alt="";ghost.dataset.tbAnimationEvent=String(eventId);Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
   const old=l.querySelectorAll(".tb-defeat-ghost");if(old.length>=4)old[0].remove();l.appendChild(ghost);ghost.addEventListener("animationend",()=>ghost.remove(),{once:true});setTimeout(()=>ghost.remove(),1150);
  }
- function heroHit(actor,eventId,elapsed){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);classPlay(art,"tb-hero-hit-react",460,{pose:true,eventId,elapsed});}
+ function heroHit(actor,eventId,elapsed,technique="normal"){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);if(art)art.dataset.tbTechnique=technique;classPlay(art,"tb-hero-hit-react",460,{pose:true,eventId,elapsed});}
  function bossDeathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#fff0bd","#ffb65c","#ff5367","#8f263b"],gravity:-16},34,Math.min(115,root.innerWidth*.26),1050,8);spawn("fx-ring",p.x,p.y,76,76,[{transform:"scale(.25) rotate(-18deg)",opacity:1},{transform:"scale(3.8) rotate(75deg)",opacity:0}],850,{border:"3px solid #ff7180",boxShadow:"0 0 36px #ff4d67"});spawn("fx-ring",p.x,p.y,46,46,[{transform:"scale(.4)",opacity:.9},{transform:"scale(2.7)",opacity:0}],620,{border:"2px solid #ffe4a0",boxShadow:"0 0 28px #ffca78"});}
  function death(actor){const art=actorArt(actor);const boss=!!(actor?.classList?.contains("tb-boss-enemy")||actor?.closest?.(".tb-boss-enemy"));if(boss&&art){classPlay(art,"tb-boss-actor-death",1120);bossDeathBurst(art.getBoundingClientRect());return;}if(!art)return;const hint=[actor?.dataset?.role,actor?.dataset?.enemyType,actor?.dataset?.type,actor?.className].join(" ").toLowerCase(),kind=/tank|heavy|brute|guardian/.test(hint)?"heavy":/assassin|rogue|saboteur|swift/.test(hint)?"swift":/mage|caster|shaman|witch|priest/.test(hint)?"caster":/beast|wolf|hound|boar|creature/.test(hint)?"beast":"";art.classList.remove("tb-death-heavy","tb-death-swift","tb-death-caster","tb-death-beast");if(kind)art.classList.add("tb-death-"+kind);classPlay(art,"tb-actor-death",kind==="swift"?560:kind==="caster"?920:kind==="heavy"?840:760);if(kind){const rect=art.getBoundingClientRect(),p=center(rect),colors=kind==="caster"?["#d8b7ff","#8d5cff"]:kind==="heavy"?["#ffcf85","#a76b35"]:kind==="beast"?["#ff9b70","#8d3434"]:["#e8e4d8","#8e9ba8"];burst(p,{c:colors,gravity:kind==="caster"?-30:18},kind==="heavy"?18:12,kind==="swift"?46:kind==="caster"?58:38,kind==="swift"?520:760,kind==="heavy"?8:6);}}
  function heroVictory(){classPlay(doc.querySelector(".tb-victory-overlay .tb-victory-hero-art")||doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300,{pose:true});}

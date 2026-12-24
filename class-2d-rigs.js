@@ -2134,7 +2134,7 @@ class Rig{
  deform(p,b,a){let q=p;for(let n of this.ch.get(b.id)){let z=a[n.id]||0;if(z){let o=n.a;for(let par of this.ch.get(n.id).slice(0,-1)){let v=a[par.id]||0;if(v)o=rot(o,par.a,v)}q=rot(q,o,z)}}return q}
  render(t){
   // Each bone chain is affine. Evaluate its basis once, then blend at each vertex.
-  const baseAngles=this.profile?femalePose(this.profile,this.mode,t):pose(this.k,this.mode,t),a=w.TowerboundVisual210RigDirection?.direct(baseAngles,this.k,this.stage.dataset.heroBranch,this.mode,t,!!this.profile)||baseAngles,matrices=new Map();
+  const baseAngles=this.profile?femalePose(this.profile,this.mode,t):pose(this.k,this.mode,t),a=w.TowerboundVisual210RigDirection?.direct(baseAngles,this.k,this.stage.dataset.heroBranch,this.mode,t,!!this.profile,this.img.dataset.tbTechnique)||baseAngles,matrices=new Map();
   // Long blades/staves must remain inside texture; soften the pose rather than
   // cropping tips. No global translation or grounding change.
   if(this.profile)for(let attempt=0;attempt<5;attempt++){
