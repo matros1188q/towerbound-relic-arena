@@ -12,29 +12,15 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          node <<'NODE'
-          const {createHash}=require('node:crypto'),assert=require('node:assert/strict');
-          const expected = require('./configs/cards/expansion_art_manifest.json').cards.concat(require('./assets/equipment-art/manifest.json').images.map(x=>({...x,path:'assets/equipment-art/'+x.path})));
-          global.self={};require('./media-hashes.js');
-          const base="https://matros1188q.github.io/towerbound-relic-arena/";
-          (async()=>{
-            for(let attempt=0;attempt<14;attempt++){
-              const url=base+"media-hashes.js?art=1639-"+Date.now(),resp=await fetch(url);
-              if(resp.ok){
-                const txt=await resp.text(),live=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
-                const count=expected.filter(r=>live[r.path]===self.TB_MEDIA_HASHES[r.path]).length;
-                console.log(count+" paths match the new published manifest");
-                if(count===782){
-                  for(let i of [0,100,226,340,461,462,618,781]){
-                    let r=expected[i],f=await fetch(base+r.path+"?art=1639");assert.ok(f.ok,r.path);
-                    assert.equal(createHash('sha256').update(Buffer.from(await f.arrayBuffer())).digest('hex'),r.sha256,r.path);
-                    console.log('Live PNG verified',r.path)
-                  }
-                  return;
-                }
-              }
-              await new Promise(resolve=>setTimeout(resolve,15000))
-            }
-            throw Error('New art not detected on Pages')
-          })().catch(e=>{console.error(e);process.exit(1)})
-          NODE
+          mkdir proof
+          npm install --no-save playwright@1.54.2 >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
+          sed -i 's/window.TowerboundBalanceQA={/window.demo={live,render,showDeckViewer,showCardInspect,showCardRewardScreen,openDeckBuilderForSelection};window.TowerboundBalanceQA={/' rpg-rework-ui.js
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          node proof.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof
+          path: proof
+          retention-days: 1
