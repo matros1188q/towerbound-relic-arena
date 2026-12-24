@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const base=path.resolve(__dirname,'..'),ui=fs.readFileSync(path.join(base,'rpg-rework-ui.js'),'utf8'),css=fs.readFileSync(path.join(base,'mobile-audit-polish.css'),'utf8');
+const helper=ui.match(/const battlePotionArt=(item=>\{[^}]+\})/)?.[1];
+assert.ok(helper,'battle potion has its own existing-art resolver');
+const ITEM_ART_BY_ID=Object.fromEntries([10,25,35,50].map(n=>['heal_'+n,'existing-'+n]));
+const pick=vm.runInNewContext('('+helper+')',{ITEM_ART_BY_ID});
+assert.equal(pick({healFraction:.1}),'existing-10');
+assert.equal(pick({healFraction:.25}),'existing-25');
+assert.equal(pick({healFraction:.35}),'existing-35');
+assert.equal(pick({healFraction:.5}),'existing-50');
+assert.equal(pick({}),'existing-35');
+assert.match(ui,/class="tb-potion-icon" src="'\+esc\(battlePotionArt\(item\)\)\+/,'active battle renderer uses the matching original potion art');
+assert.match(css,/\.tb-battle-potion img\.tb-potion-icon\s*\{[^}]*width:36px!important[^}]*height:36px!important/s,'combat-only icon enlarged within existing touch target');
+console.log('Battle potion original art and geometry contracts passed');

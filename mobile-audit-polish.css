@@ -89,3 +89,13 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-tabs>button>span {
   white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
   line-height:1.15!important;
 }
+
+/* Combat only: the old off-centre cropped potion sprite was difficult to
+   recognise at mobile size. Fill the existing hit area with the original
+   centered flask art; quantity sits above it, cooldown untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-battle-hero-actions .new-hero-potions .tb-battle-potion img.tb-potion-icon{
+ position:absolute!important;grid-area:auto!important;inset:0!important;inset-inline:0!important;inset-block:0!important;
+ width:36px!important;height:36px!important;min-width:0!important;max-width:36px!important;max-height:36px!important;
+ object-fit:contain!important;display:block!important;margin:auto!important;transform:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap .new-hero-side .tb-battle-hero-actions .new-hero-potions .tb-battle-potion>b{z-index:2!important;pointer-events:none}

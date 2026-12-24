@@ -2902,6 +2902,77 @@
    if(!Number.isSafeInteger(count)||count<=0||count>quantity||!character.bag.includes(item))throw new Error("Недостаточно предметов");
    if(count===quantity)character.bag.splice(character.bag.indexOf(item),1);else item.quantity=quantity-count;
   }
+  // Inventory chests are owned items, separate from shop and daily reward purchases.
+  function inventoryChestKind(item){
+   if(!item||item.slot!=null)return null;
+   if(item.type==="epic_chest")return"epic";
+   if(["secret_chest","secret_room_chest","secret_cache"].includes(item.type))return"secret";
+   if(["treasure_chest","treasure_cache"].includes(item.type))return item.name==="Сундук тайной комнаты"?"secret":"treasure";
+   return null;
+  }
+  function inventoryChestDescription(item){
+   const kind=inventoryChestKind(item);
+   if(kind==="secret")return"Награда: 12 ядер монстра, 2 камня заточки и 1 долото.";
+   if(kind==="treasure")return"Награда: 6 ядер монстра, 1 камень заточки и 100 серебра.";
+   if(kind==="epic")return"Одна эпическая Реликвия Бездонной короны в случайной ячейке, уровня героя.";
+   return null;
+  }
+  function openInventoryChest(characterId,itemId){
+   const character=getChar(characterId);assertUniqueItemLayout(character);
+   const source=character.bag.find(item=>item?.id===itemId),kind=inventoryChestKind(source);
+   if(typeof itemId!=="string"||!itemId||!kind)throw new Error("Сундук не найден в рюкзаке");
+   if(source.locked===true)throw new Error("Сундук защищён");
+   const quantity=itemQuantity(source);
+   if(!quantity)throw new Error("Некорректное количество сундуков");
+   // Build the reward transaction on a new bag. A quantity is consumed only
+   // after every reward has been prepared. Existing full/locked stacks survive.
+   const bag=character.bag.slice(),occupied=new Set([...bag,...character.gear].filter(Boolean).map(item=>item.id));
+   const nextId=()=>{let key=id();while(occupied.has(key))key=id();occupied.add(key);return key;};
+   const sourceIndex=bag.indexOf(source);
+   if(quantity===1)bag.splice(sourceIndex,1);else bag[sourceIndex]={...source,quantity:quantity-1};
+   const rewards=[],addStack=(type,amount,limit)=>{
+    let left=amount;
+    for(let i=0;i<bag.length&&left;i++){
+     const stack=bag[i],current=itemQuantity(stack);
+     if(stack?.type!==type||stack.locked===true||!current||current>=limit)continue;
+     const added=Math.min(left,limit-current);bag[i]={...stack,quantity:current+added};left-=added;
+    }
+    while(left){const added=Math.min(left,limit);bag.push({id:nextId(),type,quantity:added});left-=added;}
+    rewards.push({type,quantity:amount});
+   };
+   const silver=kind==="treasure"?100:0,ownedSilver=Number(character.silver);
+   if(silver&&(!Number.isFinite(ownedSilver)||ownedSilver<0||ownedSilver+silver>Number.MAX_SAFE_INTEGER))throw new Error("Не удалось зачислить серебро");
+   if(kind==="epic"){
+    // Keep the existing battle pass chest reward/archetype and its discovery.
+    const lv=Math.max(1,Number(character.level)||1),slots=["weapon","chest","head","legs","hands","accessory"];
+    const item={id:nextId(),name:"Реликвия Бездонной короны",rarity:"Эпическая",slot:slots[Math.min(slots.length-1,Math.floor(random()*slots.length))],itemLevel:lv,stats:{attack:Math.round(lv*2.4),defense:Math.round(lv*1.7),health:Math.round(lv*5)},bossLoot:true,unique:true,sockets:[],socketsAvailable:0,refine:0};
+    bag.push(item);rewards.push(clone(item));
+   }else{
+    addStack("craft_material",kind==="secret"?12:6,CRAFT_MATERIAL_STACK_LIMIT);
+    addStack("refine_stone",kind==="secret"?2:1,Number.MAX_SAFE_INTEGER);
+    if(kind==="secret")addStack("chisel",1,Number.MAX_SAFE_INTEGER);
+   }
+   const previousBag=character.bag,previousSilver=character.silver,previousSnapshot=character.run?.snapshot;
+   const previousBook=state.account.discoveryBook,hasBook=Object.prototype.hasOwnProperty.call(state.account,"discoveryBook");
+   // Prepare ancillary persistence on copies as well. This leaves a complete
+   // rollback even if a malformed legacy checkpoint/discovery book rejects it.
+   let nextSnapshot=previousSnapshot;
+   if(silver&&previousSnapshot){
+    const prepared={...character,bag,silver:ownedSilver+silver,run:{...character.run,snapshot:clone(previousSnapshot)}};
+    syncCheckpointSnapshot(prepared);nextSnapshot=prepared.run.snapshot;
+   }
+   const nextBook=kind==="epic"&&previousBook!=null?clone(previousBook):previousBook;
+   try{
+    character.bag=bag;if(silver){character.silver=ownedSilver+silver;if(previousSnapshot)character.run.snapshot=nextSnapshot;}
+    if(kind==="epic"){state.account.discoveryBook=nextBook;recordGenericChestDiscovery(characterId,rewards[0].id);}
+   }catch(error){
+    character.bag=previousBag;character.silver=previousSilver;
+    if(silver&&previousSnapshot)character.run.snapshot=previousSnapshot;
+    if(kind==="epic"){if(hasBook)state.account.discoveryBook=previousBook;else delete state.account.discoveryBook;}
+    throw error;
+   }
+   return{kind,remaining:quantity-1,silver,rewards};
+  }
   // Workshop plans are read-only until every required unlocked unit is present.
   function workshopStonePlan(character,quantity,level){
    const plan=[];let left=quantity;
@@ -3054,7 +3125,7 @@
   return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,

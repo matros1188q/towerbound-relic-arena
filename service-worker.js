@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1653';
+const CACHE = 'towerbound-v1654';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -176,7 +176,7 @@ const SHELL = [
   './assets/ui/asset-polish/tower-cutout.webp',
   './marked-roster-fix.css?v=1',
   './marked-shop-fix.css?v=1',
-  './mobile-audit-polish.css?v=1',
+  './mobile-audit-polish.css?v=1654',
   './community-approved-art.css?v=1',
   './assets/ui/asset-polish/community-blood-moon.webp',
   './assets/ui/asset-polish/section-title-plaque.webp',
@@ -398,7 +398,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './rpg-rework-v2.js?v=100',
+  './rpg-rework-v2.js?v=1654',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1171',
@@ -670,7 +670,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1653',
+  './rpg-rework-ui.js?v=1654',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1649',
@@ -682,7 +682,7 @@ const SHELL = [
   './progression-24.js?v=1649',
   './social-endgame.js?v=28',
   './towerbound-friends.js?v=13',
-  './endgame-systems.js?v=248',
+  './endgame-systems.js?v=1654',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=53',
