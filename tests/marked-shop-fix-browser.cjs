@@ -25,6 +25,12 @@ async function checkPotions(page,expected){
   await cards.nth(i).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await cards.nth(i).locator('.tb210-potion-art').evaluate(img=>img.decode());
  }
+ // Native Safari can briefly sample a transformed/zoomed commerce panel immediately
+ // after touch and scrollIntoView. Wait for its actual rendered purchase targets to
+ // recover their real layout size; do not lower or bypass the hit-size gate.
+ await page.waitForTimeout(550);
+ try{await page.waitForFunction(()=>[...document.querySelectorAll('.tb-shop-overlay .tb-shop-item:has(.tb210-potion-art) [data-shop-buy]')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=37.5}),null,{timeout:3500});}
+ catch(e){console.error('MARKED_SHOP_GEOMETRY',JSON.stringify(await page.locator('.tb-shop-overlay .tb-shop-item:has(.tb210-potion-art) [data-shop-buy]').first().evaluate(b=>{const parents=[];for(let n=b;n&&parents.length<9;n=n.parentElement){const s=getComputedStyle(n),r=n.getBoundingClientRect();parents.push({cls:n.className,width:r.width,height:r.height,offset:[n.offsetWidth,n.offsetHeight],transform:s.transform,scale:s.scale,zoom:s.zoom,animation:s.animationName})}return {parents,vv:window.visualViewport?{scale:visualViewport.scale,width:visualViewport.width,height:visualViewport.height}:null,inner:[innerWidth,innerHeight]}})));throw e;}
  const rows=await cards.evaluateAll(async nodes=>{
   const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
   return await Promise.all(nodes.map(async card=>{
@@ -49,12 +55,12 @@ runNative({domain:'marked-shop-fix',fixture:async({page,hero,dock,dismiss,tap,sc
  await dismiss();await dock('shop');await page.locator('.tb-shop-overlay').waitFor();
  phase('all groups without decorative obstructions');await checkGroups(page);
  phase('actual silver consumables');for(const [cat,ids] of [['heal',['heal_10','heal_25']],['xp',['xp_10','xp_20']],['drop',['drop_20','drop_50']]]){
-  await tap('[data-shop-tab="'+cat+'"]');await checkGroups(page);await checkPotions(page,ids);
+  await dismiss();await tap('[data-shop-tab="'+cat+'"]');await page.waitForTimeout(400);await checkGroups(page);await checkPotions(page,ids);
   if(cat==='heal'){await page.locator('[data-shop-buy="heal_10"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await point('[data-shop-buy="heal_10"]');await screenshot('marked-shop-healing',{selector:'.tb-shop-group-heading'});}
  }
  await tap('[data-shop-currency="diamond"]');
  phase('actual diamond consumables');for(const [cat,ids] of [['heal',['heal_35','heal_50']],['xp',['xp_50','xp_100']],['drop',['drop_75','drop_100']]]){
-  await tap('[data-shop-tab="'+cat+'"]');await checkGroups(page);await checkPotions(page,ids);
+  await dismiss();await tap('[data-shop-tab="'+cat+'"]');await page.waitForTimeout(400);await checkGroups(page);await checkPotions(page,ids);
   if(cat==='heal')await screenshot('marked-shop-vip-healing',{selector:'.tb-shop-group-heading'});
  }
  await tap('[data-shop-tab="all"]');await checkGroups(page);

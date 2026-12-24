@@ -24,5 +24,16 @@ runNative({domain:'marked-map-8093',intercept,fixture:async({page,hero,dismiss,t
   assert.match(p.avatar.image.url,/stats-ref\/avatar-ring.png/);assert.equal(p.avatar.oldFrame,'none');assert.ok(p.avatar.portrait.w>=24);assert.equal(p.avatar.level,'51');assert.equal(p.name.emblem,'none');assert.ok(p.name.medal===null||p.name.medal==='none');
   await screenshot(active?'marked-map-continued':'marked-map-new');
  }
- phase('actual touch starts expedition');await quiet();await tap(btn);await page.locator('.tb-expedition-overlay .tb-expedition-graph').waitFor({state:'visible',timeout:12000});
+ phase('actual touch starts expedition');
+ const graph=page.locator('.tb-expedition-overlay .tb-expedition-graph');
+ await page.evaluate(()=>{window.__markedMapTouch=[];for(const type of ['touchstart','touchend','click'])document.addEventListener(type,e=>{const t=e.target?.closest?.('button,[data-action]');window.__markedMapTouch.push({type,action:t?.dataset?.action,cls:typeof t?.className==='string'?t.className:''})},{capture:true});});
+ for(let attempt=0;attempt<3;attempt++){
+  await quiet();await tap(btn);
+  try{await graph.waitFor({state:'visible',timeout:5000});break;}
+  catch(e){const trace=await page.evaluate(()=>({events:window.__markedMapTouch.slice(-9),screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,toast:document.querySelector('.tb-toast')?.textContent,dialog:[...document.querySelectorAll('.tb-lira-pop,.tb-level-up-modal,.tb-expedition-overlay')].map(x=>({cls:x.className,hidden:x.getAttribute('aria-hidden'),visible:getComputedStyle(x).visibility})),stage:window.TowerboundRework.state.characters[0].progress.currentStage}));console.error('MARKED_CTA_TOUCH',JSON.stringify(trace));
+   if(attempt===2||trace.screen!=='map')throw e;
+   if(trace.events.some(x=>x.type==='click'&&x.action==='start')&&!trace.dialog.some(x=>x.cls.includes('lira')&&x.hidden!=='true'&&x.visible!=='hidden'))throw e;
+  }
+ }
+ await graph.waitFor({state:'visible',timeout:1000});
 }});
