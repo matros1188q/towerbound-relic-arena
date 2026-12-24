@@ -1308,12 +1308,12 @@ function resolveBattleObjective(c,stage){
   if(battle.path?.reward)c.run.bonusReward={champion:false,risk:true,label:battle.path.label,choices:buildTrialRewardChoices(c,stage)};
  }
 // Living combat policy is seeded by the actual expedition encounter, never UI animation.
-const LT_ADVENTURE_FEATURES=["burden","burden-delivery","debt","hunt","cursed"];
+const LT_ADVENTURE_FEATURES=["burden","burden-delivery","debt","hunt","cursed","guide","blacksmith","riddle","lore","class","lira","rival"];
 function livingCombatContext(c,map,node,stage=c?.run?.stage){
  const API=window.TowerboundExpeditionMap;
  return {mapSeed:map?.seed,floor:Number(map?.stage),nodeId:node?.id,encounterIndex:Number(stage?.expeditionEncounterIndex),expedition:stage?.expedition===true,final:stage?.expeditionFinal===true,temporary:!!stage?.temporaryEncounterType,guild:!!guildRaid,daily:!!dailyBossSession||!!c?.run?.dailyChallengeActive,endless:!!towerFloorSession||!!trainingSession,autoReplay:!!stage?.autoReplay,champion:!!c?.run?.pendingChampion,trial:!!c?.run?.pendingTrial,blockade:!!blockadeForNode(c,map,node),branchEligible:!!API?.livingVictoryTarget?.(map,node),canBlock:[...(c?.deck||[]),...(c?.hand||[]),...(c?.discard||[])].filter(card=>Number(cardEffects(card).block)>0).length>=2,canRescue:node?.type==="elite"&&!node.secretFloor&&!c?.run?.pendingChampion&&!c?.run?.pendingTrial,firstClear:Number(map?.stage)>Number(c?.progress?.highestEver||0)};
 }
-function adventureContext(c){return {classId:c?.classId,silver:Number(c?.silver)||0,hp:Number(c?.run?.playerHp)||0,maxHp:engine.maxHp(c),loreIds:[],features:LT_ADVENTURE_FEATURES};}
+function adventureContext(c){return {classId:c?.classId,silver:Number(c?.silver)||0,hp:Number(c?.run?.playerHp)||0,maxHp:engine.maxHp(c),loreIds:window.TowerboundLivingAdventures?.getLoreFragments?.(c).map(f=>f.id)||[],features:LT_ADVENTURE_FEATURES};}
 function ensureLivingTrials(c,map){
  if(!c||map?.living?.version!==1||c.run.expeditionMap!==map||trainingSession||guildRaid||dailyBossSession||towerFloorSession||c.run.stage?.temporaryEncounterType)return false;
  const C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures;
@@ -1470,22 +1470,22 @@ function beginExpeditionBattle(plan){
    return !!(profile.created||first?.changed||front?.changed);
   }catch(error){console.warn("[TowerBound] route evolution initialization failed",error);return false;}
  }
- function completeLivingCurrentNode(c,map,outcome="completed"){
+ function completeLivingCurrentNode(c,map,outcome="completed",detail={}){
   const API=window.TowerboundExpeditionMap,E=window.TowerboundLivingEvolution,node=API?.getNode(map,map?.currentNodeId);
   if(!API||!node)return null;
   const pending=node.status==="current",done=API.completeCurrentNode(map);
   if(!done||!pending||done.status!=="cleared"||!E)return done;
+  const A=window.TowerboundLivingAdventures;
+  if(A&&map.living?.adventures&&map===c?.run?.expeditionMap&&!trainingSession&&!guildRaid&&!dailyBossSession&&!towerFloorSession&&!c.run.stage?.temporaryEncounterType){
+   const normalized=["merchant_bought","event_investigated","left","merchant_left","event_left","blockade_completed"].includes(outcome)||outcome==="specialization_blessed"?"completed":outcome;
+   const result=A.complete(map,done,{outcome:normalized,prisonerRescued:detail.prisonerRescued===true});
+   for(const notice of result?.notices||[])logExpeditionEvent(notice,"#d3a1de");
+  }
   try{const profile=livingEvolutionProfile(c,map,true);if(profile){
    const previous=new Set(map.living.evolution?.notices||[]);
    const result=E.complete(map,done.id,profile.data,{outcome,world:map.living.world});
    for(const notice of result?.notices||[]){if(result?.changed&&typeof notice==="string"&&!previous.has(notice))logExpeditionEvent(notice,"#dbc58c");}
   }}catch(error){console.warn("[TowerBound] route evolution receipt failed",error);}
-  const A=window.TowerboundLivingAdventures;
-  if(A&&map.living?.adventures&&map===c?.run?.expeditionMap&&!trainingSession&&!guildRaid&&!dailyBossSession&&!towerFloorSession&&!c.run.stage?.temporaryEncounterType){
-   const normalized=["merchant_bought","event_investigated","left","merchant_left","event_left","blockade_completed"].includes(outcome)?"completed":outcome;
-   const result=A.complete(map,done,{outcome:normalized});
-   for(const notice of result?.notices||[])logExpeditionEvent(notice,"#d3a1de");
-  }
   return done;
  }
  // Preview selection is presentation-only. Only the existing expedition entry
@@ -1701,10 +1701,12 @@ function beginExpeditionBattle(plan){
   if(!map?.living?.adventures||!A||!node||node.status!=="current")return;
   const offer=A.offer(map,node,adventureContext(c)),modal=overlay.querySelector("section");if(!modal)return;
   const prep=map.living.combat,ambush=rest&&C&&prep&&!node.secretFloor&&!prep.pending?.ambush&&!prep.flight&&!prep.preparations.some(r=>r.nodeId===node.id);
-  if(offer||ambush){
+  const shrine=rest&&C&&prep&&!node.secretFloor&&!prep.pending?.shrine&&!prep.flight&&!prep.preparations.some(r=>r.nodeId===node.id)?C.planShrine(c.classId,c.branch):null;
+  if(offer||ambush||shrine){
    const panel=document.createElement("div");panel.className="tb-living-adventure-panel";
    panel.innerHTML=(offer?'<h3>'+esc(offer.title)+'</h3><p>'+esc(offer.description)+'</p>'+offer.choices.map(choice=>'<button type="button" class="tb-event-choice" data-living-adventure-action="'+esc(choice.id)+'" '+(Number(c.silver)<Number(choice.cost)?"disabled":"")+'>'+esc(choice.label)+(choice.cost?" · "+Number(choice.cost)+" серебра":"")+(choice.detail?" · "+esc(choice.detail):"")+'</button>').join(""):"")+
-    (ambush?'<button type="button" class="tb-event-choice" data-living-adventure-action="prepare-ambush">Подготовить засаду · +6 блока в следующем бою</button>':"");
+    (ambush?'<button type="button" class="tb-event-choice" data-living-adventure-action="prepare-ambush">Подготовить засаду · +6 блока в следующем бою</button>':"")+
+    (shrine?'<button type="button" class="tb-event-choice" data-living-adventure-action="specialization-shrine">Святилище специализации · '+esc(shrine.label)+'</button>':"");
    modal.appendChild(panel);
    overlay.addEventListener("click",event=>{
     const b=event.target?.closest?.("button[data-living-adventure-action]");if(!b||b.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||window.TowerboundExpeditionMap.getNode(map,map.currentNodeId)!==node||node.status!=="current")return;
@@ -1717,11 +1719,19 @@ function beginExpeditionBattle(plan){
      const made=C.recordPreparation(map,node,{kind:"ambush",outcome:"ambush_prepared",actual:true});
      save();overlay.remove();renderExpeditionMap();notify(made?"Засада подготовлена · +6 блока в следующем бою":"Привал завершён");return;
     }
+    if(action==="specialization-shrine"){
+     const p=map.living.combat,boon=C.planShrine(c.classId,c.branch);
+     if(!rest||node.type!=="rest"||node.secretFloor||!p||!boon||p.pending?.shrine||p.flight||p.preparations.some(r=>r.nodeId===node.id))return;
+     if(!completeLivingCurrentNode(c,map,"specialization_blessed"))return;
+     const made=C.recordPreparation(map,node,{kind:"shrine",outcome:"specialization_blessed",actual:true,classId:c.classId,specId:c.branch});
+     save();overlay.remove();renderExpeditionMap();notify(made?"Святилище · "+boon.label:"Привал завершён");return;
+    }
     let reward=null;
     const result=A.resolve(map,node,action,adventureContext(c),effects=>{
      const delta=Number(effects.silverDelta)||0,h=effects.health;
-     if(!Number.isSafeInteger(delta)||Number(c.silver)+delta<0||effects.loreFragment||h&&(h.before!==Math.floor(Number(c.run.playerHp))||h.after<1||h.after>engine.maxHp(c)))return false;
+     if(!Number.isSafeInteger(delta)||Number(c.silver)+delta<0||h&&(h.before!==Math.floor(Number(c.run.playerHp))||h.after<1||h.after>engine.maxHp(c)))return false;
      if(effects.grantReward&&!["cache","treasure"].includes(effects.grantReward))return false;
+     if(effects.loreFragment&&!A.recordLoreFragment(c,effects.loreFragment))return false;
      if(effects.grantReward)reward=engine.grantExpeditionReward(c.id,effects.grantReward);
      c.silver=(Number(c.silver)||0)+delta;if(h)c.run.playerHp=h.after;
      return true;
@@ -1730,7 +1740,7 @@ function beginExpeditionBattle(plan){
     const effect=result.effects,outcome=effect.grantReward===node.type&&["treasure","cache"].includes(node.type)?node.type+"_claimed":"adventure_settled";
     if(!completeLivingCurrentNode(c,map,outcome))return;
     if(outcome==="treasure_claimed")recordLiraRouteReceipt(c,map,node,outcome);
-    const details=[result.details];if(effect.silverDelta)details.push("Серебро "+(effect.silverDelta>0?"+":"")+effect.silverDelta);
+    const details=[result.details];if(effect.loreFragment)details.push(effect.loreFragment.text,"Фрагмент добавлен в летопись героя");if(effect.silverDelta)details.push("Серебро "+(effect.silverDelta>0?"+":"")+effect.silverDelta);
     if(effect.health?.amount)details.push("Здоровье "+(effect.health.kind==="heal"?"+":"−")+effect.health.amount);
     if(reward){details.push("Опыт +"+reward.xp+" · серебро +"+reward.silver);reward.loot?.forEach(item=>details.push("Добыча: "+String(item.name||item.type)));}
     save();
@@ -1821,7 +1831,7 @@ function completePortalVictoryNode(c,map,verifiedBattle=null){
   const opened=combat?receipt?.goalWon&&API?.recordLivingGoal?.(map,node.id,receipt):API?.recordLivingVictory?.(map,node.id,Number(verifiedBattle.round));
   if(opened)logExpeditionEvent("Цель боя выполнена · открылся тайный путь","#9bd49b");
  }
- return !!completeLivingCurrentNode(c,map,verifiedBattle?"battle_won":"completed");
+ return !!completeLivingCurrentNode(c,map,verifiedBattle?"battle_won":"completed",{prisonerRescued:verifiedBattle?.prisonerRescue===true&&verifiedBattle?.livingRescueResult==="saved"&&!verifiedBattle.alternativeWin&&verifiedBattle.characterId===c.id&&Number(verifiedBattle.stage)===Number(map.stage)&&c.run.stage?.expedition===true&&!c.run.stage?.temporaryEncounterType});
 }
 function resolveExpeditionNodeAction(action,sourceButton){
   const overlay=document.querySelector(".tb-map-event-overlay"),c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;

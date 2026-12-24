@@ -126,7 +126,7 @@
     const boon=SHRINES[String(classId)+'.'+String(specId)];
     return boon?{...boon,label:({strength:'Сила +1 на следующий бой',dexterity:'Ловкость +1 на следующий бой',draw:'Добор 1 карты в начале следующего боя',block:'6 блока в начале следующего боя',weak:'Слабость 1 основной цели в начале следующего боя'})[boon.effect]}:null;
   }
-  const PREP_TYPES={ambush:new Set(['rest','shrine','event']),seal:new Set(['shrine','event']),shrine:new Set(['shrine'])};
+  const PREP_TYPES={ambush:new Set(['rest','shrine','event']),seal:new Set(['shrine','event']),shrine:new Set(['shrine','rest'])};
   function isPreparationOutcome(n,kind,outcome){
     if(kind==='ambush')return outcome==='ambush_prepared';
     if(kind==='seal')return (n.type==='event'&&n.eventKind==='seal_portal'&&outcome==='portal_sealed')||(n.type==='shrine'&&outcome==='guardian_seal_invoked');

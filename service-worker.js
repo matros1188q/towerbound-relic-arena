@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1658';
+const CACHE = 'towerbound-v1659';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -297,12 +297,12 @@ const SHELL = [
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=5',
   './combat-depth.js?v=1',
-  './tower-expedition-map.js?v=1658',
-  './living-tower-evolution.js?v=1657',
-  './living-tower-combat-rules.js?v=1658',
-  './living-tower-adventures.js?v=1658',
-  './living-tower-view.js?v=1658',
-  './living-tower.css?v=1658',
+  './tower-expedition-map.js?v=1659',
+  './living-tower-evolution.js?v=1659',
+  './living-tower-combat-rules.js?v=1659',
+  './living-tower-adventures.js?v=1659',
+  './living-tower-view.js?v=1659',
+  './living-tower.css?v=1659',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
   './art/assets/TowerBound_UI_Assets/map-custom/map-route-sprite.jpg',
@@ -403,7 +403,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './rpg-rework-v2.js?v=1658',
+  './rpg-rework-v2.js?v=1659',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1171',
@@ -675,7 +675,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1658',
+  './rpg-rework-ui.js?v=1659',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1649',
@@ -684,7 +684,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1651',
   './class-2d-rigs.js?v=1651',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1649',
+  './progression-24.js?v=1659',
   './social-endgame.js?v=28',
   './towerbound-friends.js?v=13',
   './endgame-systems.js?v=1654',

@@ -49,14 +49,31 @@
   const choice=(id,label,cost=0,detail='')=>({id:'adv:'+id,label,cost,detail});
   const panel=(kind,title,description,choices)=>({kind,title,description,choices});
   const contextClass=c=>Object.hasOwn(CLASSES,c?.classId)?c.classId:null;
+  const loreCatalog=Object.freeze(LORE.flatMap((f,i)=>[0,1].map(j=>Object.freeze({id:'living-lore-'+(i+1)+'-'+(j+1),chapter:i+1,title:f[j*2],text:f[j*2+1]}))));
+  function getLoreFragments(c){
+    const ids=Array.isArray(c?.progression?.livingLoreIds)?c.progression.livingLoreIds:[];
+    return loreCatalog.filter(f=>ids.includes(f.id)).map(f=>({...f}));
+  }
+  function recordLoreFragment(c,f){
+    const canonical=loreCatalog.find(x=>x.id===f?.id);
+    if(!c||!canonical||canonical.chapter!==f.chapter||canonical.title!==f.title||canonical.text!==f.text)return false;
+    const ids=getLoreFragments(c).map(x=>x.id);if(ids.includes(f.id))return false;
+    c.progression=c.progression||{};c.progression.livingLoreIds=[...ids,f.id];return true;
+  }
   function loreChoice(m,s,c){
     const chapter=Math.min(5,Math.max(1,Number(m.biome?.chapterId)||Math.ceil(stage(m)/50)));
-    const f=LORE[chapter-1];
-    return [0,1].map(i=>({id:'living-lore-'+chapter+'-'+(i+1),chapter,title:f[i*2],text:f[i*2+1]})).find(x=>!s.fragments.includes(x.id)&&!(Array.isArray(c?.loreIds)&&c.loreIds.includes(x.id)))||null;
+    const f=loreCatalog.find(x=>x.chapter===chapter&&!s.fragments.includes(x.id)&&!(Array.isArray(c?.loreIds)&&c.loreIds.includes(x.id)));
+    return f?{...f}:null;
   }
   function riddle(m,n){return RIDDLES[key(m,n,'riddle')%RIDDLES.length];}
   function riddleAnswer(m,n){return 'adv:riddle-'+riddle(m,n)[2];}
   function eligible(n){return !!n&&!n.secretFloor&&!n.livingVictory&&n.type!=='boss'&&n.routeId!=='swift';}
+  function forkTarget(m,n,s){
+    if(!s||s.pendingFork?.sourceId!==undefined&&s.pendingFork.sourceId!==n.id||s.used.includes('branch-created'))return null;
+    const next=(n.next||[]).map(id=>node(m,id)).filter(Boolean);
+    if(next.some(x=>x.livingVictory||x.livingAdventure||x.livingEvolution))return null;
+    return next.find(x=>eligible(x)&&!x.livingOrigin&&x.status!=='cleared'&&['passage','battle','elite','treasure','rest','event','merchant','cache'].includes(x.type))||null;
+  }
   function makeOffer(m,n,c){
     const s=state(m);
     if(!s||!eligible(n)||s.decisions.some(d=>d.nodeId===n.id))return null;
@@ -72,10 +89,10 @@
     const kinds=['riddle','burden','lore','class','lira','rival'], start=key(m,n,'offer')%kinds.length;
     for(let i=0;i<kinds.length;i++){
       const kind=kinds[(start+i)%kinds.length];if(used(kind)||!allowed(kind))continue;
-      if(kind==='riddle'&&event){const [question,answers]=riddle(m,n);return panel(kind,'Загадка камня',question,answers.map((a,i)=>choice('riddle-'+i,a)));}
+      if(kind==='riddle'&&event&&forkTarget(m,n,s)){const [question,answers]=riddle(m,n);return panel(kind,'Загадка камня',question,answers.map((a,i)=>choice('riddle-'+i,a)));}
       if(kind==='burden'&&event&&!s.burden)return panel(kind,'Тяжёлый артефакт','Донеси артефакт до святилища. Пока несёшь, обычные враги крепче.',[choice('artifact-carry','Нести артефакт')]);
       if(kind==='lore'&&event){const f=loreChoice(m,s,c);if(f)return panel(kind,'Обрывок летописи','Найден фрагмент истории этой главы.',[choice('lore-read','Прочитать: '+f.title)]);}
-      if(kind==='class'&&event&&contextClass(c)){const id=contextClass(c),v=CLASSES[id];return panel(kind,v[0],'Твой класс позволяет решить событие иначе.',[choice('class-'+id,v[1])]);}
+      if(kind==='class'&&event&&contextClass(c)){const id=contextClass(c),v=CLASSES[id];if(!['heal','guide'].includes(v[2])&&!forkTarget(m,n,s))continue;return panel(kind,v[0],'Твой класс позволяет решить событие иначе.',[choice('class-'+id,v[1])]);}
       if(kind==='lira'&&event&&!s.pact)return panel(kind,'Сделка с Лирой','Выбери серебро с небольшой опасностью в следующем бою или поддержку проводника.',[choice('lira-deal','Заключить сделку',0,'Серебро: +'+cost+'; урон врагов: +7%'),choice('lira-guide','Попросить подсказку',cost)]);
       if(kind==='rival')return panel(kind,'Соперник-странник','Тоже ищет выход из башни. Торгуется за припасы и сведения.',[choice('rival-share','Поделиться припасами',cost,'Лечение: 15%'),choice('rival-intel','Купить сведения',Math.ceil(cost/2))]);
     }
@@ -140,10 +157,7 @@
   function frontier(m){
     const s=state(m),src=node(m,m?.currentNodeId);
     if(!s?.pendingFork||m.completed||!src||src.status!=='cleared'||s.used.includes('branch-created')||s.used.length>=LIMIT)return {changed:false,branch:null};
-    const next=(src.next||[]).map(id=>node(m,id)).filter(Boolean);
-    if(next.some(x=>x.livingVictory||x.livingAdventure||x.livingEvolution))return {changed:false,branch:null};
-    const origin=next.find(x=>eligible(x)&&!x.livingOrigin&&['passage','battle','elite','treasure','rest','event','merchant','cache'].includes(x.type));
-    if(!origin)return {changed:false,branch:null};
+    const origin=forkTarget(m,src,s);    if(!origin)return {changed:false,branch:null};
     const pending=s.pendingFork, mapKind={cache:['cache','Скрытый тайник',1,0,2],passage:['passage','Тихий проход',0,0,0],healing:['event','Целебный источник',1,1,1],elite:['elite','Вызов странника',4,2,3]},def=mapKind[pending.kind];
     if(!def)return {changed:false,branch:null};
     const id='adventure-'+src.id;
@@ -190,6 +204,7 @@
   function describe(m,choices,c){
     const s=state(m);if(!s)return {notices:[],previews:[],fragmentIds:[],realmLocked:false};
     const notices=[];
+    const prep=m.living.combat?.pending;if(prep?.ambush)notices.push('Засада: +6 блока в следующем бою');if(prep?.shrine)notices.push('Благословение: '+({strength:'сила +1',dexterity:'ловкость +1',draw:'добор 1 карты',block:'+6 блока',weak:'слабость 1'}[prep.shrine.effect]||'подготовка')+' в следующем бою');
     if(s.burden)notices.push('Артефакт: донести до святилища');
     if(s.debt)notices.push('Долг: '+s.debt.amount+' серебра · '+s.debt.remaining+' комнат');
     if(s.hunt?.phase==='pursuing')notices.push(s.hunt.remaining?'Преследователь отстаёт на '+s.hunt.remaining+' комнаты':'Преследователь настигнет в следующем обычном бою');
@@ -198,5 +213,5 @@
     if(s.quest?.phase==='active')notices.push('Оковы отражения: завершить '+s.quest.remaining+' комнаты');
     return {notices,previews:(Array.isArray(choices)?choices:[]).map(x=>node(m,x)).filter(Boolean).map(x=>({nodeId:x.id,offer:makeOffer(m,x,c)})).filter(x=>x.offer).map(x=>({nodeId:x.nodeId,kind:x.offer.kind,title:x.offer.title})),fragmentIds:s.fragments.slice(),realmLocked:!realmAllowed(m,'real')};
   }
-  return Object.freeze({VERSION,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,describe,riddleAnswer});
+  return Object.freeze({VERSION,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,describe,riddleAnswer,getLoreFragments,recordLoreFragment});
 });

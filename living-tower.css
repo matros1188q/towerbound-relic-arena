@@ -103,3 +103,8 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-living-adventure-panel h3{font:700 17px/1.2 Georgia,serif;color:#e4bd83;margin:0}
 .tb-living-adventure-panel p{color:#d2c1a8;font-size:12px;line-height:1.35;margin:0}
 .tb-living-adventure-panel button{width:100%;min-height:38px;padding:8px;font-weight:700}
+
+/* Actual collected Tower entries; no new art or changes to global navigation. */
+.tb-living-lore .tbp-living-lore-entry{border:1px solid #76634270;background:linear-gradient(135deg,#282118,#111116);border-radius:8px;margin:.6rem 0;padding:.7rem;color:#e6d3ad}
+.tb-living-lore .tbp-living-lore-entry summary{font-weight:700;cursor:pointer;line-height:1.4}
+.tb-living-lore .tbp-living-lore-entry p{color:#c9bda8;line-height:1.55;margin:.65rem 0 .2rem}

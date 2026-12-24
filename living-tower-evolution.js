@@ -155,7 +155,7 @@
  }
  function materializeBranch(map,current,s,rule){
   if(!rule||!TYPE[rule.type]||s.branches.length>=MAX_BRANCHES||
-    (current.next||[]).some(id=>{const n=get(map,id);return n?.livingEvolution||n?.livingVictory;}))return null;
+    (current.next||[]).some(id=>{const n=get(map,id);return n?.livingEvolution||n?.livingVictory||n?.livingAdventure;}))return null;
   const target=branchTarget(map,current);if(!target)return null;
   const id="evolution-"+rule.reason+"-"+current.id+"-"+target.id,def=TYPE[rule.type],meta=REASONS[rule.reason];
   if(get(map,id))return null;
