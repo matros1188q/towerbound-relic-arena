@@ -5,7 +5,7 @@ if(process.env.TB_CHROMIUM_PATH){const {chromium}=require('playwright'),launch=c
 const intercept=({url,file})=>{
  if(url.pathname!=='/rpg-rework-ui.js')return null;
  const s=fs.readFileSync(file,'utf8'),marker='\n boot();\n';assert.equal(s.split(marker).length,2);
- return s.replace(marker,'\n window.__ltQA={floor(n){const c=live();c.progress.currentStage=n;c.progress.highestEver=n-1;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;c.run.completedMapEvents=[];selectedStage=n;screen="map";render();},battle:()=>battle,kill(){for(const e of battle.enemies)e.hp=0;finishCurrentEnemy();},open:()=>showExpeditionMap(),render:()=>renderExpeditionMap()};\n boot();\n');
+ return s.replace('function notify(message){','function notify(message){window.__ltNotices=(window.__ltNotices||[]).concat(String(message));').replace(marker,'\n window.__ltQA={floor(n){const c=live();c.progress.currentStage=n;c.progress.highestEver=n-1;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;c.run.completedMapEvents=[];selectedStage=n;screen="map";render();},battle:()=>battle,kill(){for(const e of battle.enemies)e.hp=0;finishCurrentEnemy();},open:()=>showExpeditionMap(),render:()=>renderExpeditionMap()};\n boot();\n');
 };
 runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,screenshot,phase})=>{
  const mapState=()=>page.evaluate(()=>{const c=TowerboundRework.state.characters[0],m=c.run.expeditionMap,A=TowerboundExpeditionMap;return {id:m?.currentNodeId,world:m?.living?.world,choices:m?A.availableNodes(m).map(n=>({id:n.id,type:n.type,goal:!!A.livingVictoryTarget(m,n)&&!A.blockadeAvailable(m,n)})):[],fork:m?.living?.victoryFork,path:m?.living?.path,hp:c.run.playerHp,xp:c.xp,silver:c.silver,stage:c.run.stage?.stage};});
@@ -35,7 +35,15 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  assert(pick,'deterministic fixture must offer a combat with a next room');
  await safeTap('.tb-lt-card[data-living-choice="'+pick.id+'"]');assert.equal((await mapState()).id,'start','preview is not movement');assert.equal(await page.locator('.tb-lt-enter').getAttribute('data-expedition-node'),pick.id);
  phase('enter selected encounter using the actual confirm control');
- await safeTap('.tb-lt-enter');await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor({timeout:12000});assert.equal((await mapState()).id,pick.id);
+ await page.evaluate(()=>{window.__ltTouch=[];for(const name of ['touchstart','touchend','click'])document.addEventListener(name,e=>{const b=e.target?.closest?.('button');window.__ltTouch.push({name,action:b?.dataset?.action,node:b?.dataset?.expeditionNode,cls:b?.className});},true);});
+ for(let i=0;i<2;i++){
+  await safeTap('.tb-lt-enter');
+  try{await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor({timeout:12000});break;}
+  catch(e){const trace=await page.evaluate(()=>({notices:window.__ltNotices?.slice(-8),touch:window.__ltTouch?.slice(-8),node:TowerboundRework.state.characters[0].run.expeditionMap.currentNodeId,stage:TowerboundRework.state.characters[0].run.stage?.expedition,screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,battle:!!__ltQA.battle(),overlay:!!document.querySelector('.tb-living-tower'),lira:!!document.querySelector('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden)')}));console.log('LIVING_ENTER_TRACE',JSON.stringify(trace));
+   if(i!==0||trace.node!=='start'||!trace.lira||!trace.overlay)throw e;await quiet();
+  }
+ }
+ assert.equal((await mapState()).id,pick.id);
  await page.waitForFunction(()=>!!__ltQA.battle()?.enemies?.length);
  // This test-only zero-HP fixture exercises the production reward + victory resolver.
  phase('real combat completion opens one additional branch');
