@@ -123,7 +123,7 @@
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-deck-card,.tb-camp-upgrade-card,.tb-card-inspect-modal .v2-card) .card-name,:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-deck-card,.tb-camp-upgrade-card,.tb-card-inspect-modal .v2-card) .card-desc{height:auto!important;overflow:visible!important;padding:5px 6px!important;-webkit-line-clamp:unset!important;text-align:left!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-deck-card,.tb-camp-upgrade-card,.tb-card-inspect-modal .v2-card) :is(.card-type,.tb-deck-card-pile,.tb-camp-card-source){text-align:left!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-deck-card,.tb-camp-upgrade-card,.tb-card-inspect-modal .v2-card) .tb-card-role{position:static!important;width:fit-content!important;max-width:100%!important;height:auto!important;align-self:flex-start!important;margin-left:6px!important}
-:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-camp-upgrade-grid,.tb-deck-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-camp-card-grid,.tb-deck-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-inspect-modal{overflow:auto!important;max-height:90dvh!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-inspect-modal .v2-card{min-height:174px!important;padding-left:34%!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-inspect-modal .card-img-wrapper{width:33%!important}
@@ -133,3 +133,33 @@
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-appearance-preview>b{position:absolute!important;bottom:0!important;top:auto!important;left:0!important;padding:4px 5px 10px!important;font-size:11px!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-starter-card-choice{overflow:hidden!important;display:flex!important;flex-direction:column!important;text-align:center!important;align-items:stretch!important;height:auto!important;gap:4px!important;padding-bottom:13px!important}
 :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-starter-card-choice>span:last-child{padding:0 8px!important}
+/* Keep baselines aligned across cards, even when titles wrap. */
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .card-name,:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card) .tb-dk-name{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:wrap!important;gap:0 2px!important;text-align:center!important;
+ min-height:calc(var(--title)*2.25 + 8px)!important;
+}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .card-name{padding:3px 5px!important;font-size:var(--title)!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .folio-effect{min-height:calc(var(--body)*2.32)!important;color:#ffefcf!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .folio-effect .tb-dk-val{font-size:1.04em!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .tb210-card-type{letter-spacing:.03em!important;padding:1px 3px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .card-img-wrapper img{object-position:center 34%!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card).tb-dk-card .tb-dk-description{min-height:calc(var(--body)*3.48)!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card) .tb-dk-name{padding-block:3px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card).tb-dk-detail-card .tb-dk-name{padding-bottom:10px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card).is-selected{outline:2px solid #ffebae!important;outline-offset:1px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .card-reward-grid>.v2-card .card-type{font:600 10px/1.3 system-ui!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .card-reward-grid>.v2-card .tb-card-role{padding:2px 4px!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .card-reward-grid>.v2-card .card-desc{padding:7px 8px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .card-reward-grid>.v2-card .card-name{min-height:calc(var(--title)*2.25 + 10px)!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-deck-card,.tb-camp-upgrade-card,.tb-card-inspect-modal .v2-card) .card-name{padding-right:14px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-merchant-art img{border-radius:8px!important}
+:is(body,#tbRpg#tbRpg#tbRpg#tbRpg) .tb-card-appearance-preview>b{box-sizing:border-box!important}
+@media(max-height:700px){
+ :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .folio-effect{margin-top:2px!important}
+ :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card .tb210-card-type{font-size:7px!important}
+}
+@media(min-width:700px){
+ :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) :is(.tb-dk-card,.tb-dk-detail-card).tb-dk-detail-card{height:185px!important;--title:14px}
+ :is(body,#tbRpg#tbRpg#tbRpg#tbRpg) #cardHand.new-hand-row>.v2-card{--title:13px;--body:12px}
+}

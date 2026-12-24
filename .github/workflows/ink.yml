@@ -14,7 +14,7 @@ jobs:
       - run: |
           mkdir proof
           npm install --no-fund --no-audit --no-save playwright@1.54.2 >/dev/null
-          npx playwright install chromium webkit >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
           sed -i 's/window.TowerboundBalanceQA={/window.demo={live,render,showDeckViewer,showCardInspect,showCardRewardScreen,openDeckBuilderForSelection};window.TowerboundBalanceQA={/' rpg-rework-ui.js
           python3 -m http.server 8123 >/dev/null 2>&1 &
           node proof.cjs

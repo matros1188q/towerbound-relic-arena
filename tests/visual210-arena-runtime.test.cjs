@@ -17,7 +17,7 @@ function setup(ua=''){
  }
  const body=new Node('body'),wrap=new Node('new-battle-wrap'),field=new Node('new-battle-middle'),bg=new Node('tb-arena-bg-layer'),hero=new Node('new-hero-stage',rect(30,40,110,190)),foe=new Node('new-enemy-item tb-boss-enemy',artBox),hud=new Node('new-hero-side',rect(10,300,400,100)),art=new Node('new-enemy-img',artBox);
  hero.appendChild(new Node('new-hero-stage-img',hero.rect));foe.dataset.target='0';foe.appendChild(art);body.appendChild(wrap);wrap.append(bg,field);field.append(hero,foe,hud);bg.style.backgroundImage='url("https://local.test/arena/new-unrelated.webp")';
- const motion={matches:false,addEventListener(_,fn){changes=fn}},document={body,hidden:false,createdCanvas:0,createElement(tag){if(tag==='canvas')this.createdCanvas++;return new Node()},addEventListener(){}};
+ const motion={matches:false,addEventListener(_,fn){changes=fn}},document={body,documentElement:new Node("html"),hidden:false,createdCanvas:0,createElement(tag){if(tag==='canvas')this.createdCanvas++;return new Node()},addEventListener(){}};
  const calls={mount:0,clear:0,ghost:0,cast:0,impact:0,death:0},window={document,navigator:{userAgent:ua},innerWidth:440,innerHeight:780,devicePixelRatio:1,location:{href:'https://local.test/',origin:'https://local.test'},performance:{now:()=>t},Image:class {set src(url){this.onload?.()}},MutationObserver:class{observe(){}disconnect(){}},matchMedia:()=>motion,setTimeout(fn){timers.set(seq,fn);return seq++},clearTimeout(i){timers.delete(i)},requestAnimationFrame(fn){rafs.set(seq,fn);return seq++},cancelAnimationFrame(i){rafs.delete(i)},addEventListener(){},TowerboundArena:{mount(){calls.mount++},clearFx(){calls.clear++},cast(){calls.cast++;return 9}},TowerboundAnim:Object.freeze({bossIntro(){},hitFx(){calls.impact++},deathBurst(){calls.death++},defeatGhost(){calls.ghost++}})};
  const battle={round:1,animCrit:false,enemies:[{index:0,hp:100,maxHp:100,alive:true,intent:{type:'attack'}}]};
  vm.runInNewContext(source,{window,URL,console,Date,Math});const api=window.TowerboundVisual210Arena;
@@ -25,6 +25,7 @@ function setup(ua=''){
 }
 test('real mounted actor effects: actual crit bit only, alpha disintegration, bounded cleanup and no battle mutation',()=>{
  const h=setup(),A=h.window.TowerboundArena,S=h.api;
+ assert.equal(h.window.document.documentElement.dataset.v210ArenaNative,undefined);
  A.mount(h.field,h.battle);assert.equal(h.calls.mount,1);assert.equal(S.stats().shadows,2);assert.equal(S.stats().intros,1);assert.notDeepEqual([...S.palette()],['#d6c2a0','#8a8795']);assert.equal(h.body.querySelector('.v210-boss-intro').children[2].textContent,'Настоящий страж');
  const state=JSON.stringify(h.battle);A.burst(h.foe,90,'physical',false,false);assert.equal(S.stats().criticals,0);assert.equal(JSON.stringify(h.battle),state);assert.equal(h.body.querySelector('.v210-damage-value').dataset.v210Critical,'false');h.battle.animCrit=true;A.burst(h.foe,1,'fire',false,false);assert.equal(S.stats().criticals,1);assert.equal(h.body.querySelectorAll('.v210-damage-value').at(-1).dataset.v210Critical,'true');
  h.battle.animCrit=false;A.burst(h.foe,1,'physical',true,false);assert.equal(S.stats().disintegrations,1);assert.ok(S.stats().tiles>0&&S.stats().tiles<=54);
@@ -47,6 +48,7 @@ test('first mount before layout: shadows attach on next genuine layout and defer
 
 test('WebKit retains verified original combat APIs with zero additional overlay jobs',()=>{
  const h=setup('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/605.1.15'),A=h.window.TowerboundArena,S=h.api;
+ assert.equal(h.window.document.documentElement.dataset.v210ArenaNative,'true');
  A.mount(h.field,h.battle);assert.equal(h.calls.mount,1);assert.equal(S.stats().safeFallback,true);
  assert.equal(h.body.querySelector('.v210-arena-depth'),null);assert.equal(h.window.document.createdCanvas,0);
  assert.equal(A.cast(h.foe,'assassin','bleed',false,false),9);assert.equal(h.calls.cast,1);
