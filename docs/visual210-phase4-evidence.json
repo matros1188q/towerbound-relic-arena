@@ -418,7 +418,7 @@
     "domain": "profile-social",
     "images": [
       {
-        "glob": "profile-social/186-personal-record.png",
+        "glob": "collections/186-personal-record.png",
         "caption": "Реальный игровой экран"
       }
     ]

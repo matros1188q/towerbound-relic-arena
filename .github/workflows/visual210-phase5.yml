@@ -24,7 +24,9 @@ jobs:
           node --test tests/visual210-card-event-runtime.test.cjs
           TB_ROOT="$PWD" node tests/visual210-p4-collection-social-polish.test.cjs
       - name: Phase5 rig and receipt contracts
-        run: TB_ROOT="$PWD" node --test tests/p5-contracts.cjs
+        run: |
+          TB_ROOT="$PWD" node --test tests/p5-contracts.cjs
+          node --test --test-name-pattern="P5 existing|P5 established" tests/roadmap23-all-rigs.test.cjs
       - name: Existing phase1 and phase2 visual contracts
         run: |
           node tests/visual210-integration.test.cjs
@@ -50,8 +52,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [assassin,bishop,dragonkin,destroyer,elemental,duelist,shaman,scenes,outcomes]
+        scene: [assassin,bishop,dragonkin,destroyer,elemental,duelist,shaman,scenes,outcomes,archive-art]
         browser: [chromium,webkit]
+        include:
+          - scene: female-assassin
+            browser: chromium
+          - scene: female-bishop
+            browser: chromium
+          - scene: female-dragonkin
+            browser: chromium
+          - scene: female-destroyer
+            browser: chromium
+          - scene: female-elemental
+            browser: chromium
+          - scene: female-duelist
+            browser: chromium
+          - scene: female-shaman
+            browser: chromium
+          - scene: female-assassin
+            browser: webkit
+          - scene: female-bishop
+            browser: webkit
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
@@ -78,7 +99,8 @@ jobs:
           export TB_ROOT="$PWD"
           if [ "$TB_BROWSER" = chromium ]; then export TB_EVIDENCE=1 TB_CAPTURE="$PWD/artifacts/raw"; fi
           case "$SCENE" in
-            scenes|outcomes) TB_P5_MODE="$SCENE" node tests/p5-native.cjs ;;
+            scenes|outcomes|archive-art) TB_P5_MODE="$SCENE" node tests/p5-native.cjs ;;
+            female-*) TB_P5_MODE=rig TB_RIG_CLASS="${SCENE#female-}" TB_RIG_GENDER=female node tests/p5-native.cjs ;;
             *) TB_P5_MODE=rig TB_RIG_CLASS="$SCENE" node tests/p5-native.cjs ;;
           esac
       - name: Stage actual evidence
@@ -129,3 +151,38 @@ jobs:
           path: artifacts/staged/06/
           if-no-files-found: ignore
           retention-days: 7
+  arena-safety:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [three-956, three-770, five-956, five-770, combat-webkit, combat-chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped UI assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Exact actual mobile combat receipts
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          set -eu
+          case "$DOMAIN" in
+            three-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_SEED=42 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-three.cjs ;;
+            five-*) TB_ROOT="$PWD" TB_EXPECT_VISUAL210=1 TB_AB_SEED=42 TB_AB_HEIGHT="${DOMAIN##*-}" TB_AB_PHASE=combined node tests/visual210-webkit-five.cjs ;;
+            combat-webkit) TB_FINAL_BROWSER=webkit node tests/towerbound-final-combat-browser.cjs ;;
+            combat-chromium) TB_FINAL_BROWSER=chromium node tests/towerbound-final-combat-browser.cjs ;;
+          esac

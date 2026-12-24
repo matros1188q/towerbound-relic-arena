@@ -2120,10 +2120,10 @@ class Rig{
   const ratio=iw/ih,fh=Math.min(a.width/ratio,a.height),fw=fh*ratio;this.cv.style.cssText="position:absolute;pointer-events:none;width:"+fw+"px;height:"+fh+"px;left:"+((a.width-fw)/2)+"px;top:"+(a.height-fh)+"px;filter:"+getComputedStyle(this.img).filter;
   if(this.frameReady&&this.img.isConnected)this.img.classList.add("tb-class-rig-source");else this.wrap.style.visibility="hidden";return true;
  }
- play(m){this.rate=m==="attack"?(this.img.closest(".tb-fast-battle")?3.9:1.78):1;this.mode=m;this.cv.dataset.clip=m;this.start=performance.now();this.cv.style.opacity="1";
-  // A fast or throttled frame loop must not skip the entire accepted attack.
-  // Paint an actual wind-up synchronously; normal elapsed-time playback follows.
-  if(m==="attack"&&this.profile&&this.loaded&&!this.dead){try{this.render(.12);this.last=this.start;}catch(_){this.fail();}}
+ play(m){this.rate=m==="attack"?(this.img.closest(".tb-fast-battle")?3.9:1.78):1;this.mode=m;this.cv.dataset.clip=m;this.start=performance.now();this.cv.style.opacity="1";this.attackPainted=0;
+  // Preserve the established immediate female wind-up. Male rigs use
+  // their ordinary RAF; no new synchronous draws, timers or frame loops.
+  if(m==="attack"&&this.profile&&this.loaded&&!this.dead){try{this.render(.12);this.attackPainted=1;this.last=this.start;}catch(_){this.fail();}}
  }
  from(c,force){let m=c==="tb-attack-"+this.k?"attack":/tb-hero-hit-react|tb-flinch/.test(c)?"hit":c==="tb-actor-death"?"death":c==="tb-hero-victory-pose"?"victory":null;if(m&&(force||this.active!==c)){this.active=c;this.play(m)}}
  check(){if(this.dead)return;const next=resolve(this.img);if(next?.key!==this.key){this.restore();schedule();return}
@@ -2159,7 +2159,9 @@ class Rig{
   if(w.TowerboundArena?.mesh(this.ctx,this.tex,this.v,this.tr,pts,this.src))return;
   for(let tri of this.tr){let s=tri.map(i=>this.v[i].p),q=tri.map(i=>pts[i]),m=affine(s,q);if(!m)continue;this.ctx.save();this.ctx.beginPath();this.ctx.moveTo(...q[0]);this.ctx.lineTo(...q[1]);this.ctx.lineTo(...q[2]);this.ctx.closePath();this.ctx.clip();this.ctx.setTransform(...m);this.ctx.drawImage(this.tex,0,0,W,H);this.ctx.restore()}}
  tick(now){if(this.dead)return;if(!this.img.isConnected||resolve(this.img)?.key!==this.key||d.hidden||motion?.matches){this.restore();return}
- try{if(this.loaded&&now-this.last>=F){this.last=now;let dur=({attack:820,hit:440,death:1050,victory:1200})[this.mode],t=(now-this.start)*(this.rate||1)/1000;if(dur&&t>=dur/1000){if(this.mode==="death"){this.render(dur/1000);this.mode="dead";this.cv.dataset.clip="dead";this.cv.style.opacity=this.profile?"1":"0"}else{this.mode="idle";this.cv.dataset.clip="idle";this.rate=1;this.start=now;t=0}}if(this.mode!=="dead")this.render(this.mode==="attack"&&this.profile?Math.max(.12,t):t);if(this.mode==="death"&&!this.profile)this.cv.style.opacity=String(Math.max(0,1-t/1.05))}}catch(_){this.fail();return}
+ try{if(this.loaded&&now-this.last>=F){this.last=now;let dur=({attack:820,hit:440,death:1050,victory:1200})[this.mode],t=(now-this.start)*(this.rate||1)/1000;
+ if(this.mode==="attack"&&this.attackPainted<2){const sample=w.TowerboundVisual210RigDirection?.attackSample(t,this.attackPainted);if(sample){if(sample.time!==t)this.start=now-sample.time*1000/(this.rate||1);t=sample.time;this.attackPainted=sample.painted;}}
+ if(dur&&t>=dur/1000){if(this.mode==="death"){this.render(dur/1000);this.mode="dead";this.cv.dataset.clip="dead";this.cv.style.opacity=this.profile?"1":"0"}else{this.mode="idle";this.cv.dataset.clip="idle";this.rate=1;this.start=now;t=0}}if(this.mode!=="dead")this.render(this.mode==="attack"&&this.profile?Math.max(.12,t):t);if(this.mode==="death"&&!this.profile)this.cv.style.opacity=String(Math.max(0,1-t/1.05))}}catch(_){this.fail();return}
  this.raf=requestAnimationFrame(this.tick);
  }
  fail(){failed.set(this.img,this.key);this.restore();}

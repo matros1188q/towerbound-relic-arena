@@ -20,5 +20,15 @@ function direct(angles,k,b,m,t,female=false){
  if(cloth&&Object.hasOwn(angles,cloth))result[cloth]+=Math.sin(Math.PI*2*u)*envelope*(index-1)*.025;
  return result;
 }
-const api=Object.freeze({groups,direct});if(typeof module==='object'&&module.exports)module.exports=api;else w.TowerboundVisual210RigDirection=api;
+// Bound the first two *existing* mesh draws of an actual attack clip.
+// A backgrounded/throttled renderer can have elapsed > full clip before its
+// first callback. Advance via real wind-up/impact samples, then use normal
+// elapsed-time recovery; this never schedules frames or changes combat state.
+function attackSample(elapsed,painted){
+ if(!Number.isFinite(elapsed)||elapsed<0)return null;
+ if(painted===0)return {time:Math.max(.06,Math.min(.14,elapsed)),painted:1};
+ if(painted===1&&elapsed>=.32)return {time:Math.min(.46,elapsed),painted:2};
+ return {time:elapsed,painted};
+}
+const api=Object.freeze({groups,direct,attackSample});if(typeof module==='object'&&module.exports)module.exports=api;else w.TowerboundVisual210RigDirection=api;
 })(typeof window==='undefined'?globalThis:window);

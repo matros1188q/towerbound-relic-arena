@@ -24,10 +24,10 @@ function portrait(img,anchor){
 }
 function sceneArt(host){
  const active=q('.tb-sheet-subnav [data-tab].is-active,.tb-sheet-tabs [data-tab].is-active',host),panel=q('.tb-profile-content,.tb-talent-graph,.tb-talent-tiers',host),art=artMap[active?.dataset.tab]||(panel?.matches('.tb-talent-graph,.tb-talent-tiers')?'temple':null);if(!art||!panel||q('.v210-screen-art',panel))return;
- const img=d.createElement('img');img.className='v210-screen-art';img.alt='';img.src=asset(art);panel.prepend(img);
+ const img=d.createElement('img');img.className='v210-screen-art';img.alt='';img.src='./assets/ui/visual210/p5/'+art+'.webp';img.decoding='async';panel.prepend(img);
 }
 function intro(){if(introDone||w.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;introDone=true;
- const layer=d.createElement('div');layer.className='v210-intro';layer.setAttribute('aria-hidden','true');const img=d.createElement('img');img.alt='';img.src=asset('intro');layer.append(img);d.body.append(layer);layer.addEventListener('animationend',()=>layer.remove(),{once:true});setTimeout(()=>layer.remove(),1800);}
+ const layer=d.createElement('div');layer.className='v210-intro';layer.setAttribute('aria-hidden','true');const img=d.createElement('img');img.alt='';img.src='./assets/ui/visual210/p5/intro-storm.webp';img.decoding='async';const brand=d.createElement('div');brand.className='v210-intro-brand';brand.innerHTML='<small>ВОСХОЖДЕНИЕ В БАШНЮ</small><strong>TOWERBOUND</strong><span>RELIC ARENA</span>';layer.append(img,brand);d.body.append(layer);layer.addEventListener('animationend',e=>{if(e.target===layer)layer.remove();});setTimeout(()=>layer.remove(),2150);}
 function scan(){pending=false;const host=q('#tbRpg .tb-v2');if(!host)return;const s=host.dataset.screen;
  if(s==='map'){model(host);if(prev==='characters'&&introArmed&&!introDone){introArmed=false;setTimeout(()=>{if(q('#tbRpg .tb-v2')?.dataset.screen==='map')intro();},680);}}
  portrait(q('.tb-forge-hero',host),q('.tb-forge-stage',host));

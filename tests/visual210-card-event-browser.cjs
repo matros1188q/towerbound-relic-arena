@@ -42,6 +42,42 @@ async function touchNode(api,id){
   }
  }
 }
+// Compact WebKit may restore scroll during the first rAF after profile render.
+// Move real scrollports only; never synthesize click, ignore hit-testing, alter
+// CSS, or manufacture a card selection. The final tap is an actual touch.
+async function touchGalleryControl(api,selector){
+ const {page,point}=api,loc=page.locator(selector).filter({visible:true}).first();
+ await loc.waitFor({state:'visible'});
+ for(let attempt=0;attempt<7;attempt++){
+  await quiet(api);
+  const diagnostics=await loc.evaluate(el=>{
+   const ports=[];
+   for(let p=el.parentElement;p;p=p.parentElement){
+    const s=getComputedStyle(p);if((/auto|scroll|overlay/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+2)||(/auto|scroll|overlay/.test(s.overflowX)&&p.scrollWidth>p.clientWidth+2))ports.push(p);
+   }
+   for(const port of ports.reverse()){
+    const r=el.getBoundingClientRect(),p=port.getBoundingClientRect(),s=getComputedStyle(port);
+    const top=Math.max(0,p.top),bottom=Math.min(innerHeight-40,p.bottom),left=Math.max(0,p.left),right=Math.min(innerWidth,p.right);
+    // When a nested scrollport is wholly off-screen, center within its real
+    // own viewport. The next outer/inner pass then brings it into sight.
+    if(/auto|scroll|overlay/.test(s.overflowY)&&port.scrollHeight>port.clientHeight+2){
+     const y=bottom-top>48?top+(bottom-top)*.42:p.top+port.clientHeight*.42;
+     port.scrollTop+=r.top+r.height/2-y;
+    }
+    if(/auto|scroll|overlay/.test(s.overflowX)&&port.scrollWidth>port.clientWidth+2){
+     const x=right-left>48?left+(right-left)*.5:p.left+port.clientWidth*.5;
+     port.scrollLeft+=r.left+r.width/2-x;
+    }
+   }
+   const r=el.getBoundingClientRect();return {rect:[r.x,r.y,r.width,r.height],ports:ports.map(p=>({class:p.className,top:p.scrollTop,left:p.scrollLeft,clientHeight:p.clientHeight,scrollHeight:p.scrollHeight}))};
+  });
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+  try{
+   const hit=await point(selector,{scroll:false,timeout:850});assert.ok(hit.point&&hit.point.y>0&&hit.point.y<page.viewportSize().height);
+   await page.touchscreen.tap(hit.point.x,hit.point.y);return;
+  }catch(e){if(attempt===6)throw Error('Gallery native point unreachable '+selector+' '+JSON.stringify(diagnostics)+' '+e);}
+ }
+}
 async function open(api,floor,find,special){
  const {page,dismiss}=api;
  const result=await page.evaluate(({floor,find,special})=>{
@@ -58,12 +94,16 @@ async function open(api,floor,find,special){
 const fixtures={
  gallery:async api=>{
  const {page,hero,tap,dismiss,screenshot,dock}=api;await hero();await quiet(api);await dock('profile');await quiet(api);await tap('#tbRpg .tb-v2[data-screen=profile] .tb-sheet-tabs button[data-tab=skills]');
- await page.locator('.tb-dk-card:not(.is-locked)').first().waitFor();await tap('.tb-dk-card:not(.is-locked)');
- await tap('.tb210-card-gallery summary');await page.locator('.tb210-card-gallery[open] img').waitFor();
+ await page.locator('.tb-dk-card:not(.is-locked)').first().waitFor();
+ const chosen=page.locator('.tb-dk-card:not(.is-locked):not(.is-selected)').first();assert.ok(await chosen.count(),'at least two genuinely owned starter cards');
+ const chosenId=await chosen.getAttribute('data-deck-card');assert.ok(chosenId);
+ await touchGalleryControl(api,'.tb-dk-card:not(.is-locked)[data-deck-card="'+chosenId+'"]');
+ await page.locator('.tb-dk-card.is-selected[data-deck-card="'+chosenId+'"]').waitFor({state:'visible'});
+ await touchGalleryControl(api,'.tb210-card-gallery summary');await page.locator('.tb210-card-gallery[open] img').waitFor();
  await screenshot('151-gallery',{selector:'.tb210-card-gallery[open]'});
  assert.match(await page.locator('.tb-dk-card.is-selected').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/rune.svg/);await screenshot('154-selected-rune',{selector:'.tb-dk-card.is-selected'});
  assert.match(await page.locator('.tb-dk-card.is-selected .tb-dk-cost').first().evaluate(e=>getComputedStyle(e).backgroundImage),/crystal.svg/);await screenshot('153-cost-crystal',{selector:'.tb-dk-card.is-selected .tb-dk-cost'});
- await quiet(api);await tap('.tb-card-appearance-shortcut');await page.locator('.tb-card-appearance-grid').waitFor({state:'visible'});
+ await quiet(api);await touchGalleryControl(api,'.tb-card-appearance-shortcut');await page.locator('.tb-card-appearance-grid').waitFor({state:'visible'});
  const backs=page.locator('.tb210-card-gallery-back');assert.equal(await backs.count(),3);
  await screenshot('152-card-backs',{selector:'.tb-card-appearance-grid'});
  },
