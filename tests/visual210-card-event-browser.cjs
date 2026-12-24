@@ -149,7 +149,8 @@ if(process.env.TB_EXPECT_ILLUSTRATED==='1'){
    const loc=api.page.locator(selector).filter({visible:true}).first();await loc.waitFor();
    const info=await loc.evaluate(async el=>{const css=getComputedStyle(el),u=css.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];const im=new Image();im.src=u;await im.decode();return {u,scene:el.dataset.v210Scene||'',w:im.naturalWidth,h:im.naturalHeight,box:[el.offsetWidth,el.offsetHeight],pointer:css.pointerEvents}});
    assert.match(info.u,/asset-polish\/(events\/|foundation\.webp)/);assert.ok(info.w>400&&info.h>400&&info.box.every(x=>x>0),JSON.stringify(info));
-   if(info.scene)assert.ok(info.u.endsWith('/'+info.scene+'.webp'),JSON.stringify(info));assert.equal(info.pointer,'none');
+   if(info.scene){assert.ok(info.u.endsWith('/'+info.scene+'.webp'),JSON.stringify(info));assert.ok(info.box[0]>=220&&info.box[1]>=95,'actual illustrated event heading is not a tiny medallion '+JSON.stringify(info));}assert.equal(info.pointer,'none');
+   await api.page.waitForTimeout(580);
    console.log('ILLUSTRATED',key,label,JSON.stringify(info));
   }
   return old(label,opts)
