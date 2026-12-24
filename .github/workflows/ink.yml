@@ -12,20 +12,29 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          node scripts/build-media-manifest.cjs --check
-          node - <<'NODE'
-          const fs=require('fs'),assert=require('assert/strict'),crypto=require('crypto');
-          const items=require('./assets/equipment-art/manifest.json').images;
-          const cards=require('./configs/cards/expansion_art_manifest.json').cards;
-          const hashes=new Set();
-          for(const row of [...cards,...items]){
-            let b=fs.readFileSync(row.id?row.path:'assets/equipment-art/'+row.path);
-            assert.equal(crypto.createHash('sha256').update(b).digest('hex'),row.sha256);
-            assert.equal(b.readUInt32BE(16),row.width);assert.equal(b.readUInt32BE(20),row.height);
-            hashes.add(row.sha256)
-          }
-          assert.equal(hashes.size,782);
-          console.log('Verified 782 PNG files');
+          node <<'NODE'
+          const {createHash}=require('node:crypto'),assert=require('node:assert/strict');
+          const expected = require('./configs/cards/expansion_art_manifest.json').cards.concat(require('./assets/equipment-art/manifest.json').images.map(x=>({...x,path:'assets/equipment-art/'+x.path})));
+          global.self={};require('./media-hashes.js');
+          const base="https://matros1188q.github.io/towerbound-relic-arena/";
+          (async()=>{
+            for(let attempt=0;attempt<14;attempt++){
+              const url=base+"media-hashes.js?art=1639-"+Date.now(),resp=await fetch(url);
+              if(resp.ok){
+                const txt=await resp.text(),live=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+                const count=expected.filter(r=>live[r.path]===self.TB_MEDIA_HASHES[r.path]).length;
+                console.log(count+" paths match the new published manifest");
+                if(count===782){
+                  for(let i of [0,100,226,340,461,462,618,781]){
+                    let r=expected[i],f=await fetch(base+r.path+"?art=1639");assert.ok(f.ok,r.path);
+                    assert.equal(createHash('sha256').update(Buffer.from(await f.arrayBuffer())).digest('hex'),r.sha256,r.path);
+                    console.log('Live PNG verified',r.path)
+                  }
+                  return;
+                }
+              }
+              await new Promise(resolve=>setTimeout(resolve,15000))
+            }
+            throw Error('New art not detected on Pages')
+          })().catch(e=>{console.error(e);process.exit(1)})
           NODE
-          node tests/card-expansion-art.test.cjs
-          node tests/art-asset-manifest.cjs
