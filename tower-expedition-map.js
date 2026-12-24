@@ -262,8 +262,8 @@
     return true;
   }
   function livingVictoryTarget(map,source){
-    if(map?.living?.version!==1||map.living.victoryFork||map.completed||!source||source.secretFloor||source.routeId==="swift"||!["battle","elite"].includes(source.type))return null;
-    const candidates=(source.next||[]).map(id=>getNode(map,id)).filter(n=>n&&n.type!=="boss"&&!n.secretFloor&&!n.livingVictory&&n.status!=="cleared"&&Array.isArray(n.next)&&n.next.length);
+    if(map?.living?.version!==1||map.living.victoryFork||map.completed||!source||source.secretFloor||source.routeId==="swift"||!["battle","elite"].includes(source.type)||(source.next||[]).some(id=>getNode(map,id)?.livingEvolution))return null;
+    const candidates=(source.next||[]).map(id=>getNode(map,id)).filter(n=>n&&n.type!=="boss"&&!n.secretFloor&&!n.livingVictory&&!n.livingEvolution&&n.status!=="cleared"&&Array.isArray(n.next)&&n.next.length);
     return candidates.find(n=>n.routeId===source.routeId)||null;
   }
   function recordLivingVictory(map,nodeId,rounds){
@@ -289,6 +289,7 @@
     if(map.living?.version!==1)return choices;
     return choices.map(node=>{
       if(node.secretFloor)return current.id===node.secretFrom?node:null;
+      if(node.livingEvolution)return root.TowerboundLivingEvolution?.isAvailable?.(map,node)!==false?node:null;
       if(node.type==="boss"||node.livingVictory)return node;
       return map.living.world==="reflection"?getNode(map,"mirror-"+node.id):node;
     }).filter(node=>node&&node.status!=="cleared");
