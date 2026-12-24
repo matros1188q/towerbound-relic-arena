@@ -238,3 +238,61 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg>.tb-v2[data-screen="battle"]{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
 }
+
+/* Native compact (WebKit/iOS) art direction. No separate layer or artwork
+   replacement. The existing compact return marks <html>; retain every native
+   timer, input, actor animation, overlay, real arena image and render path. */
+/* 31: understated fixed rim on the existing stage, without layout changes. */
+html[data-v210-arena-native] body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle{
+ box-shadow:inset 0 1px 0 #b18b5d77,inset 0 -2px 0 #251b17ba!important;
+}
+/* 32–33: contact shadow and class accent on original small hero aura and
+   transparent enemy image itself. The enemy shadow travels with its existing
+   actor animation; the original status paint on the enemy frame is untouched. */
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="assassin"]{--v210-native-rim:#a761ce66}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="bishop"]{--v210-native-rim:#f6d38677}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="dragonkin"]{--v210-native-rim:#f4815266}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="destroyer"]{--v210-native-rim:#d9ab6866}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="duelist"]{--v210-native-rim:#84c9e377}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="elemental"]{--v210-native-rim:#899cf477}
+html[data-v210-arena-native] #tbRpg .new-hero-stage[data-hero-class="shaman"]{--v210-native-rim:#73c89177}
+html[data-v210-arena-native] body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-hero-stage .new-hero-stage-aura{
+ background:radial-gradient(ellipse at 50% 93%,#09070ccd 0 16%,transparent 43%),radial-gradient(ellipse at 50% 86%,var(--v210-native-rim,#b58a6355) 12%,transparent 67%)!important;
+}
+html[data-v210-arena-native] body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item .new-enemy-img{
+ background:radial-gradient(ellipse at 50% 96%,#09070cb3 0 19%,transparent 65%) center bottom/100% 16px no-repeat!important;
+}
+/* 34 and 36: sharpen existing contact flash and native impact wave; original
+   native timing, typed colors, slash SVGs and shield receipt are retained. */
+html[data-v210-arena-native] #tbAnimLayer .fx-flash{
+ box-sizing:border-box;border:1px solid #fff4d8a8!important;
+}
+html[data-v210-arena-native] #tbAnimLayer .fx-ring:not(.v210-native-block){
+ box-sizing:border-box;border-style:double!important;border-width:4px!important;box-shadow:none!important;
+}
+/* 37: real original boss title/engraved seal, with smaller paint cost.
+   This styles the existing intro only, not a second cinematics layer. */
+html[data-v210-arena-native] #tbAnimLayer .tb-boss-cinematic>div:nth-child(2){
+ border-style:double!important;border-width:3px!important;box-shadow:none!important;
+}
+html[data-v210-arena-native] #tbAnimLayer .tb-boss-cinematic>div:nth-child(2)>i{
+ box-shadow:none!important;
+}
+html[data-v210-arena-native] #tbAnimLayer .tb-boss-cinematic>div:nth-child(2)>b,
+html[data-v210-arena-native] #tbAnimLayer .tb-boss-cinematic~.fx-banner{
+ text-shadow:0 2px 0 #17080b!important;
+}
+html[data-v210-arena-native] #tbAnimLayer .tb-boss-cinematic~.fx-banner{
+ border-block:1px solid #b06b4d99!important;
+}
+/* 38: existing fatal-intent bit, not every boss or ordinary imminent hit.
+   Warm stage warning and enemy HP edge, without fullscreen dimming/animation. */
+html[data-v210-arena-native] body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle:has(.new-enemy-item>.new-enemy-intent[data-boss-urgent="true"]){
+ box-shadow:inset 0 2px 0 #ed8c76,inset 0 -2px 0 #a7383c!important;
+}
+html[data-v210-arena-native] body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item:has(>.new-enemy-intent[data-boss-urgent="true"])>.new-enemy-hp-bar{
+ outline:2px solid #f5987a!important;outline-offset:1px!important;
+}
+/* Prior native art/typed slash (#35), critical markers and death ghost
+   lifecycle are intentionally not overridden. The old strike-value span
+   has no true critical flag: do not infer critical from amount or color. */

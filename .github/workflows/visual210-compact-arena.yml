@@ -1,64 +1,26 @@
-name: Visual210 phase 5 native verification
+name: Visual210 compact arena fallback
 on:
   push:
-    branches: ['dot/visual210-phase5']
+    branches: ['dot/visual210-compact-arena']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   contracts:
-    name: Phase5 source, assets, game/save invariants
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install CSS parser
-        run: npm install --no-save --package-lock=false postcss@8.4.49
-      - name: Phase3 integration + real isolated domain receipts
-        run: node tests/visual210-phase3-integration.test.cjs
-      - name: Phase5 source and receipts
-        run: |
-          node --test tests/visual210-card-event-runtime.test.cjs
-          TB_ROOT="$PWD" node tests/visual210-p4-collection-social-polish.test.cjs
-      - name: Phase5 rig and receipt contracts
-        run: |
-          TB_ROOT="$PWD" node --test tests/p5-contracts.cjs
-          node --test --test-name-pattern="P5 existing|P5 established" tests/roadmap23-all-rigs.test.cjs
-      - name: Existing phase1 and phase2 visual contracts
-        run: |
-          node tests/visual210-integration.test.cjs
-          node tests/visual210-phase2-integration.test.cjs
-          node --test tests/visual210-card-light-runtime.test.cjs tests/visual210-arena-runtime.test.cjs
-      - name: Existing 84 fights, combat, save and cloud race protection
-        run: |
-          node tests/combat-depth-runtime.test.cjs
-          node tests/combat-depth-full-fights.test.cjs
-          node tests/combat-deep-regression.test.cjs
-          node tests/combat-runtime.test.cjs
-          node tests/turn-based-combat.cjs
-          node tests/event-combat-transition.test.cjs
-          node tests/expedition-map.test.cjs
-          node tests/save-economy-audit.cjs
-          node tests/cloud-choice-race.cjs
-          node tests/roadmap60-runtime.test.cjs
+      - run: node --test tests/visual210-arena-runtime.test.cjs
   native:
-    name: P5 native ${{ matrix.scene }} / ${{ matrix.browser }}
+    name: Native compact arena ${{ matrix.scene }} / ${{ matrix.browser }}
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.54.2-noble
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        scene: [outcomes]
-        browser: [chromium,webkit]
-        include:
-          - scene: female-assassin
-            browser: webkit
-          - scene: female-bishop
-            browser: webkit
+        scene: [attack,intro,fatal]
+        browser: [webkit]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
@@ -75,65 +37,58 @@ jobs:
             }
           }
           NODE
-      - name: Actual native journey
+      - name: Actual compact arena journey
         env:
           SCENE: ${{ matrix.scene }}
-          TB_BROWSER: ${{ matrix.browser }}
+          TB_BROWSER: webkit
           TB_MOTION: all
         run: |
-          set -eu
-          export TB_ROOT="$PWD"
-          if [ "$TB_BROWSER" = chromium ]; then export TB_EVIDENCE=1 TB_CAPTURE="$PWD/artifacts/raw"; fi
-          case "$SCENE" in
-            scenes|outcomes|archive-art) TB_P5_MODE="$SCENE" node tests/p5-native.cjs ;;
-            female-*) TB_P5_MODE=rig TB_RIG_CLASS="${SCENE#female-}" TB_RIG_GENDER=female node tests/p5-native.cjs ;;
-            *) TB_P5_MODE=rig TB_RIG_CLASS="$SCENE" node tests/p5-native.cjs ;;
-          esac
+          TB_ROOT="$PWD" TB_COMBAT_SCENE="$SCENE" TB_EVIDENCE=1 TB_ARENA_NATIVE_EVIDENCE=1 TB_CAPTURE="$PWD/artifacts/raw" node tests/visual210-arena-native-fallback-browser.cjs
       - name: Stage actual evidence
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         env:
           SCENE: ${{ matrix.scene }}
         run: |
           node tests/visual210-p4-stage-evidence.cjs artifacts/raw artifacts/staged "$SCENE"
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-01
+          name: visual210-compact-evidence-${{ matrix.scene }}-01
           path: artifacts/staged/01/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-02
+          name: visual210-compact-evidence-${{ matrix.scene }}-02
           path: artifacts/staged/02/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-03
+          name: visual210-compact-evidence-${{ matrix.scene }}-03
           path: artifacts/staged/03/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-04
+          name: visual210-compact-evidence-${{ matrix.scene }}-04
           path: artifacts/staged/04/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-05
+          name: visual210-compact-evidence-${{ matrix.scene }}-05
           path: artifacts/staged/05/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
+        if: always()
         with:
-          name: visual210-p5-evidence-${{ matrix.scene }}-06
+          name: visual210-compact-evidence-${{ matrix.scene }}-06
           path: artifacts/staged/06/
           if-no-files-found: ignore
           retention-days: 7

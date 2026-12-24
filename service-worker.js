@@ -127,8 +127,8 @@ const SHELL = [
   './visual210-creation.js?v=1',
   './visual210-map.css?v=1',
   './visual210-map.js?v=1',
-  './visual210-arena.css?v=1',
-  './visual210-arena.js?v=1',
+  './visual210-arena.css?v=2',
+  './visual210-arena.js?v=2',
   './visual210-cards.css?v=1',
   './visual210-cards.js?v=1',
   // visual210 phase 1 end
