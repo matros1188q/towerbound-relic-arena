@@ -1299,7 +1299,7 @@ function announceCardUnlocks(c){
  }
 function resolveBattleObjective(c,stage){
   const O=window.TowerboundObjectives;if(!O||!battle)return;
-  if(battle.prisonerRescue){const failed=O.failed(battle.objective,objectiveStatsNow(c));c.run.liraRescueOutcome={id:Date.now(),result:failed?'lost':'saved',stage:Number(stage)||Number(battle.stage)||1};}
+  if(battle.prisonerRescue){const failed=O.failed(battle.objective,objectiveStatsNow(c));battle.livingRescueResult=failed?'lost':'saved';c.run.liraRescueOutcome={id:Date.now(),result:battle.livingRescueResult,stage:Number(stage)||Number(battle.stage)||1};}
   if(c.run.bonusReward)return;
   if(battle.objective){
    if(O.failed(battle.objective,objectiveStatsNow(c))){notify("Цель не выполнена · "+battle.objective.label);}
@@ -1307,6 +1307,49 @@ function resolveBattleObjective(c,stage){
   }
   if(battle.path?.reward)c.run.bonusReward={champion:false,risk:true,label:battle.path.label,choices:buildTrialRewardChoices(c,stage)};
  }
+// Living combat policy is seeded by the actual expedition encounter, never UI animation.
+const LT_ADVENTURE_FEATURES=["burden","burden-delivery","debt","hunt","cursed"];
+function livingCombatContext(c,map,node,stage=c?.run?.stage){
+ const API=window.TowerboundExpeditionMap;
+ return {mapSeed:map?.seed,floor:Number(map?.stage),nodeId:node?.id,encounterIndex:Number(stage?.expeditionEncounterIndex),expedition:stage?.expedition===true,final:stage?.expeditionFinal===true,temporary:!!stage?.temporaryEncounterType,guild:!!guildRaid,daily:!!dailyBossSession||!!c?.run?.dailyChallengeActive,endless:!!towerFloorSession||!!trainingSession,autoReplay:!!stage?.autoReplay,champion:!!c?.run?.pendingChampion,trial:!!c?.run?.pendingTrial,blockade:!!blockadeForNode(c,map,node),branchEligible:!!API?.livingVictoryTarget?.(map,node),canBlock:[...(c?.deck||[]),...(c?.hand||[]),...(c?.discard||[])].filter(card=>Number(cardEffects(card).block)>0).length>=2,canRescue:node?.type==="elite"&&!node.secretFloor&&!c?.run?.pendingChampion&&!c?.run?.pendingTrial,firstClear:Number(map?.stage)>Number(c?.progress?.highestEver||0)};
+}
+function adventureContext(c){return {classId:c?.classId,silver:Number(c?.silver)||0,hp:Number(c?.run?.playerHp)||0,maxHp:engine.maxHp(c),loreIds:[],features:LT_ADVENTURE_FEATURES};}
+function ensureLivingTrials(c,map){
+ if(!c||map?.living?.version!==1||c.run.expeditionMap!==map||trainingSession||guildRaid||dailyBossSession||towerFloorSession||c.run.stage?.temporaryEncounterType)return false;
+ const C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures;
+ const old=map.living.combat;C?.ensure?.(map);const changed=!old&&!!map.living.combat;
+ const a=A?.ensure?.(map,{questEnabled:false});return changed||!!a?.changed;
+}
+function prepareLivingTrials(c,plan){
+ const API=window.TowerboundExpeditionMap,C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures,map=c?.run?.expeditionMap,stage=c?.run?.stage,node=API?.getNode(map,map?.currentNodeId);
+ if(!C||!node||!map?.living||!stage?.expedition||stage.temporaryEncounterType||!map.living.combat)return null;
+ const ctx=livingCombatContext(c,map,node,stage);
+ const flight=C.beginEncounter(map,node,ctx);if(!flight){C.invalidateOath(map,node,ctx);return null;}
+ const effects=C.openingEffects(map,node,ctx),adventure=A?.battlePlan?.(map,node);
+ const signature=String(map.seed)+":"+node.id+":"+ctx.encounterIndex;
+ if(stage.livingPreparationKey!==signature){
+  for(const mob of stage.mobs||[]){
+   if(adventure){mob.trialHpMultiplier=(Number(mob.trialHpMultiplier)||1)*adventure.hpMultiplier;mob.trialDamageMultiplier=(Number(mob.trialDamageMultiplier)||1)*adventure.damageMultiplier;}
+  }
+  stage.livingPreparationKey=signature;
+ }
+ plan.mobs=stage.mobs;
+ return {ctx,flight,effects,adventure,map,node};
+}
+function applyLivingTrialOpening(c,prepared){
+ if(!prepared||!battle)return;
+ const {effects,adventure,map,node,ctx,flight}=prepared,C=window.TowerboundLivingCombatRules;
+ if(effects){battle.cardBlock+=Number(effects.block)||0;if(effects.draw)drawCards(effects.draw);battle.strength=(Number(battle.strength)||0)+(Number(effects.strength)||0);battle.dexterity=(Number(battle.dexterity)||0)+(Number(effects.dexterity)||0);if(effects.weak&&battle.enemy)trackStatusValue(battle.enemy,"weak",(Number(battle.enemy.weak)||0)+effects.weak,"Святилище");C.markOpeningApplied(map,node,ctx);}
+ if(adventure?.openingBlock)battle.cardBlock+=adventure.openingBlock;
+ if(flight.goal?.id==="rescue"){battle.objective={id:"rescue",label:"Спасти пленника",limit:5,description:"Победи элитного противника за 5 раундов, чтобы освободить пленника."};battle.prisonerRescue=true;}
+ if(flight.goal)logCombatEvent("Цель пути · "+flight.goal.description,"#e6b978");
+ if(adventure?.sources?.length)logCombatEvent("Последствия маршрута: "+adventure.sources.map(x=>({artifact:"ноша",debt:"долг",pursuer:"преследователь","smith-guard":"подготовка","smith-edge":"заточка","lira-deal":"сделка"}[x]||"испытание")).join(", "),"#d3a1de");
+ if(effects?.weak)planEnemyIntents();
+}
+function livingTrialReceipt(c,map,node,verifiedBattle,ctx,won,stageComplete,firstClear){
+ const C=window.TowerboundLivingCombatRules;if(!C||!map?.living?.combat||!node||!ctx||!verifiedBattle)return null;
+ return C.settleBattle(map,node,{...ctx,won,stageComplete,firstClear,round:Number(verifiedBattle.round),objectiveStats:verifiedBattle.objectiveStats,prisonerRescue:verifiedBattle.prisonerRescue===true,objectiveId:verifiedBattle.objective?.id,rescueOutcome:verifiedBattle.livingRescueResult||null});
+}
 function beginExpeditionBattle(plan){
   const c=live();if(!c||!plan||expeditionBattleStarting)return;
   expeditionBattleStarting=true;
@@ -1332,8 +1375,9 @@ function beginExpeditionBattle(plan){
     const globalNav=document.getElementById("tbGlobalBottomNav");
     if(globalNav)globalNav.style.display="";
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
+    const livingPrep=prepareLivingTrials(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);screen="battle";applyRelicOpening(current);noteSelectedDeckDiscoveries(current,plan.stage);save();render();
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);noteSelectedDeckDiscoveries(current,plan.stage);save();render();
    }catch(error){
     battle=null;screen="map";
     try{render();}catch(renderError){console.error("[Towerbound] expedition fallback render failed",renderError);}
@@ -1436,6 +1480,12 @@ function beginExpeditionBattle(plan){
    const result=E.complete(map,done.id,profile.data,{outcome,world:map.living.world});
    for(const notice of result?.notices||[]){if(result?.changed&&typeof notice==="string"&&!previous.has(notice))logExpeditionEvent(notice,"#dbc58c");}
   }}catch(error){console.warn("[TowerBound] route evolution receipt failed",error);}
+  const A=window.TowerboundLivingAdventures;
+  if(A&&map.living?.adventures&&map===c?.run?.expeditionMap&&!trainingSession&&!guildRaid&&!dailyBossSession&&!towerFloorSession&&!c.run.stage?.temporaryEncounterType){
+   const normalized=["merchant_bought","event_investigated","left","merchant_left","event_left","blockade_completed"].includes(outcome)?"completed":outcome;
+   const result=A.complete(map,done,{outcome:normalized});
+   for(const notice of result?.notices||[])logExpeditionEvent(notice,"#d3a1de");
+  }
   return done;
  }
  // Preview selection is presentation-only. Only the existing expedition entry
@@ -1453,14 +1503,17 @@ function beginExpeditionBattle(plan){
   const route=(map.living.path||["start"]).map(id=>API.getNode(map,id)).filter(Boolean);
   const location=arenaLocationForStage(map.stage);
   const gate=engine.gateAt?.(map.stage);
-  const goal=selected&&API.livingVictoryTarget(map,selected)&&!blockadeForNode(c,map,selected)?"Цель: победить за 3 раунда — открыть тайник":null;
+  const C=window.TowerboundLivingCombatRules,A=window.TowerboundLivingAdventures,trialState=map.living.combat;
+  const plannedGoal=selected&&trialState?C?.previewGoal?.(map,selected,livingCombatContext(c,map,selected)):null;
+  const goal=plannedGoal?"Цель: "+plannedGoal.description+" — открыть тайник":!trialState&&selected&&API.livingVictoryTarget(map,selected)&&!blockadeForNode(c,map,selected)?"Цель: победить за 3 раунда — открыть тайник":null;
+  const trials=trialState?{oath:trialState.oath,options:C.oathOptions(map,livingCombatContext(c,map,current)),adventures:A?.describe?.(map,choices,adventureContext(c))}:null;
   const env=selected&&chapterEnvironmentForNode(c,map,selected),detail=selected&&blockadeForNode(c,map,selected)?BLOCKADE_DESCRIPTION:env?env.label+" · "+env.description:selected?.secretFloor?"Тайный зал: один элитный бой вместо обычного события":null;
   const mark=map.living.victoryFork&&current?.id===map.living.victoryFork.nodeId&&current?.status==="cleared";
   const chapter=Number(map.biome?.chapterId);
   const explorationNames={1:"Порог печатей",2:"Пепельные руины",3:"Залы собора",4:"Кузнечный зал",5:"Владения бездны"};
   const background=mark?"assets/ui/sections/reward-treasure-chest.jpg":world==="reflection"?"assets/ui/asset-polish/events/portal.webp":chapter===4?"assets/ui/sections/forge-lava-hall.jpg":map.biome?.background||location.src;
   let intelligence=null;try{const profile=livingEvolutionProfile(c,map);if(profile)intelligence=window.TowerboundLivingEvolution.describe(map,choices,profile.data);}catch(error){console.warn("[TowerBound] route intelligence unavailable",error);}
-  const html=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,intelligence,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата"});
+  const html=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,intelligence,trials,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата"});
   if(existingOverlay?.isConnected){
    const parsed=document.createElement("template");parsed.innerHTML=html;
    const next=parsed.content.firstElementChild;
@@ -1472,7 +1525,7 @@ function beginExpeditionBattle(plan){
      const ref=[...next.querySelectorAll(".tb-lt-card")].find(x=>x.dataset.livingChoice===card.dataset.livingChoice);
      if(ref)card.querySelector("em").textContent=ref.querySelector("em").textContent;
     }
-    for(const selector of [".tb-lt-route",".tb-lt-intelligence",".tb-lt-goal",".tb-lt-enter"]){
+    for(const selector of [".tb-lt-route",".tb-lt-intelligence",".tb-lt-trials",".tb-lt-goal",".tb-lt-enter"]){
      const from=next.querySelector(selector),to=existingOverlay.querySelector(selector);
      if(from&&to){to.innerHTML=from.innerHTML;if(selector===".tb-lt-enter"){const id=from.getAttribute("data-expedition-node");if(id)to.setAttribute("data-expedition-node",id);else to.removeAttribute("data-expedition-node");to.disabled=from.disabled;}}
     }
@@ -1486,12 +1539,16 @@ function beginExpeditionBattle(plan){
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay tb-living-tower";
   overlay.innerHTML=html;
   overlay.addEventListener("click",event=>{
-   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world]");
+   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world],button[data-living-oath]");
    if(!button||button.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||document.querySelector(".tb-map-event-overlay,.tb-rest-node-overlay,.tb-victory-overlay"))return;
    event.preventDefault();event.stopPropagation();
    if(button.dataset.livingChoice){
     if(!API.availableNodes(map).some(n=>n.id===button.dataset.livingChoice&&(!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)))))return;
     livingPreview={map,world:map.living.world,id:button.dataset.livingChoice};
+   }else if(button.dataset.livingOath){
+    const C=window.TowerboundLivingCombatRules,current=API.getNode(map,map.currentNodeId);
+    if(!C?.selectOath(map,button.dataset.livingOath,livingCombatContext(c,map,current)))return;
+    save();
    }else if(API.setLivingWorld(map,button.dataset.livingWorld)){livingPreview=null;save();}else return;
    renderLivingExpeditionMap(c,map,specialEventReady,overlay,!!button.dataset.livingChoice);
   });
@@ -1515,7 +1572,7 @@ function beginExpeditionBattle(plan){
   const specialEventReady=!!(eventTypeForStage(c,Number(map.stage))&&canOpenFloorEvent(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage)));
   if(window.TowerboundLivingTowerView&&API.enableLiving){
    if(API.enableLiving(map))save();
-   if(map.living?.version===1){if(ensureLivingEvolution(c,map))save();renderLivingExpeditionMap(c,map,specialEventReady);return;}
+   if(map.living?.version===1){const evolutionChanged=ensureLivingEvolution(c,map),trialChanged=ensureLivingTrials(c,map);if(evolutionChanged||trialChanged)save();renderLivingExpeditionMap(c,map,specialEventReady);return;}
   }
   const assetBase="./art/assets/TowerBound_UI_Assets/";const v2=assetBase+"v2/";
   const width=640,height=Math.round(width*(1055/917)),positions=new Map(),available=new Set(API.availableNodes(map).filter(node=>!node.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage))).map(node=>node.id));
@@ -1639,6 +1696,50 @@ function beginExpeditionBattle(plan){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   completeLivingCurrentNode(c,map,includeHealth===true?"rest_healed":"rest_forged");engine.syncCheckpointSnapshot?.(c.id,{includeHealth:includeHealth===true});save();document.querySelector(".tb-camp-overlay")?.remove();renderExpeditionMap();notify(message);
  }
+ function attachLivingAdventureChoices(c,map,node,overlay,rest=false){
+  const A=window.TowerboundLivingAdventures,C=window.TowerboundLivingCombatRules;
+  if(!map?.living?.adventures||!A||!node||node.status!=="current")return;
+  const offer=A.offer(map,node,adventureContext(c)),modal=overlay.querySelector("section");if(!modal)return;
+  const prep=map.living.combat,ambush=rest&&C&&prep&&!node.secretFloor&&!prep.pending?.ambush&&!prep.flight&&!prep.preparations.some(r=>r.nodeId===node.id);
+  if(offer||ambush){
+   const panel=document.createElement("div");panel.className="tb-living-adventure-panel";
+   panel.innerHTML=(offer?'<h3>'+esc(offer.title)+'</h3><p>'+esc(offer.description)+'</p>'+offer.choices.map(choice=>'<button type="button" class="tb-event-choice" data-living-adventure-action="'+esc(choice.id)+'" '+(Number(c.silver)<Number(choice.cost)?"disabled":"")+'>'+esc(choice.label)+(choice.cost?" · "+Number(choice.cost)+" серебра":"")+(choice.detail?" · "+esc(choice.detail):"")+'</button>').join(""):"")+
+    (ambush?'<button type="button" class="tb-event-choice" data-living-adventure-action="prepare-ambush">Подготовить засаду · +6 блока в следующем бою</button>':"");
+   modal.appendChild(panel);
+   overlay.addEventListener("click",event=>{
+    const b=event.target?.closest?.("button[data-living-adventure-action]");if(!b||b.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||window.TowerboundExpeditionMap.getNode(map,map.currentNodeId)!==node||node.status!=="current")return;
+    event.preventDefault();event.stopPropagation();
+    const action=b.dataset.livingAdventureAction;
+    if(action==="prepare-ambush"){
+     const p=map.living.combat;
+     if(!rest||node.type!=="rest"||node.secretFloor||!p||p.pending?.ambush||p.flight||p.preparations.some(r=>r.nodeId===node.id))return;
+     if(!completeLivingCurrentNode(c,map))return;
+     const made=C.recordPreparation(map,node,{kind:"ambush",outcome:"ambush_prepared",actual:true});
+     save();overlay.remove();renderExpeditionMap();notify(made?"Засада подготовлена · +6 блока в следующем бою":"Привал завершён");return;
+    }
+    let reward=null;
+    const result=A.resolve(map,node,action,adventureContext(c),effects=>{
+     const delta=Number(effects.silverDelta)||0,h=effects.health;
+     if(!Number.isSafeInteger(delta)||Number(c.silver)+delta<0||effects.loreFragment||h&&(h.before!==Math.floor(Number(c.run.playerHp))||h.after<1||h.after>engine.maxHp(c)))return false;
+     if(effects.grantReward&&!["cache","treasure"].includes(effects.grantReward))return false;
+     if(effects.grantReward)reward=engine.grantExpeditionReward(c.id,effects.grantReward);
+     c.silver=(Number(c.silver)||0)+delta;if(h)c.run.playerHp=h.after;
+     return true;
+    });
+    if(!result.ok){notify(result.reason==="insufficient-silver"?"Не хватает серебра":"Выбор больше недоступен");return;}
+    const effect=result.effects,outcome=effect.grantReward===node.type&&["treasure","cache"].includes(node.type)?node.type+"_claimed":"adventure_settled";
+    if(!completeLivingCurrentNode(c,map,outcome))return;
+    if(outcome==="treasure_claimed")recordLiraRouteReceipt(c,map,node,outcome);
+    const details=[result.details];if(effect.silverDelta)details.push("Серебро "+(effect.silverDelta>0?"+":"")+effect.silverDelta);
+    if(effect.health?.amount)details.push("Здоровье "+(effect.health.kind==="heal"?"+":"−")+effect.health.amount);
+    if(reward){details.push("Опыт +"+reward.xp+" · серебро +"+reward.silver);reward.loot?.forEach(item=>details.push("Добыча: "+String(item.name||item.type)));}
+    save();
+    let resultOverlay=overlay;
+    if(rest){overlay.remove();resultOverlay=document.createElement("div");resultOverlay.className="tb-map-event-overlay";resultOverlay._eventCharacter=c;resultOverlay._eventMap=map;resultOverlay._eventRun=c.run;resultOverlay.dataset.expeditionNodeId=node.id;document.body.appendChild(resultOverlay);}
+    showExpeditionNodeResult(resultOverlay,result.title,details);
+   });
+  }
+ }
  function showRestNodeOverlay(view){
   const c=live();if(!c||!pendingRestNode())return;
   document.querySelector(".tb-camp-overlay")?.remove();
@@ -1651,6 +1752,7 @@ function beginExpeditionBattle(plan){
   }else{
    overlay.innerHTML='<section class="tb-camp-modal" role="dialog" aria-modal="true" aria-label="Привал"><div class="tb-camp-eyebrow">БЕЗОПАСНОЕ МЕСТО</div>'+(window.TowerboundEventScenes210?.markup("rest")||"")+'<h2>Привал</h2><p>Выбери одно: восстановить силы или улучшить карту.</p><div class="tb-camp-options"><button type="button" class="tb-camp-option" data-node-rest-heal><span>🔥</span><b>Отдохнуть</b><small>+'+healAmount+' ОЗ (20% здоровья)</small></button><button type="button" class="tb-camp-option" data-node-rest-forge><span>⚒</span><b>Закалить карту</b><small>Улучшить одну карту в колоде</small></button></div></section>';
   }
+  if(view!=="forge")attachLivingAdventureChoices(c,c.run.expeditionMap,pendingRestNode(),overlay,true);
   document.body.appendChild(overlay);
  }
  function showExpeditionNodeOverlay(node){
@@ -1682,6 +1784,7 @@ function beginExpeditionBattle(plan){
   }else return;
   if(portalChallengePlan(c,map,node)){description+=" Можно войти в Эхо Разлома на 3 раунда: без наград и изменения здоровья, ресурсов или пути героя.";choices+='<button type="button" class="tb-event-choice" data-expedition-node-action="temporary-portal">Эхо Разлома · испытание на 3 раунда</button>';}
   overlay.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">ЭКСПЕДИЦИЯ · ЭТАЖ '+stage+'</div>'+mapEventArtworkMarkup(node.type,stage,node.eventKind)+'<h2>'+esc(title)+'</h2><p>'+esc(description)+'</p>'+choices+'</section>';
+  attachLivingAdventureChoices(c,map,node,overlay,false);
   document.body.appendChild(overlay);
 }
 function showExpeditionNodeResult(overlay,title,details){
@@ -1713,8 +1816,10 @@ function completeExpeditionSettlement(c,map,node,outcome,evolutionOutcome=outcom
 function completePortalVictoryNode(c,map,verifiedBattle=null){
  const API=window.TowerboundExpeditionMap,node=API?.getNode(map,map?.currentNodeId);
  if(node?.type==='event'&&node.eventKind==='destroy_portal')return completeExpeditionSettlement(c,map,node,'portal_destroyed');
- if(verifiedBattle&&node&&c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!verifiedBattle.alternativeWin&&verifiedBattle.characterId===c.id&&Number(verifiedBattle.stage)===Number(map.stage)&&API?.recordLivingVictory?.(map,node.id,Number(verifiedBattle.round))){
-  logExpeditionEvent("Победа за "+verifiedBattle.round+" раунда · открылся тайный путь","#9bd49b");
+ if(verifiedBattle&&node&&c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!verifiedBattle.alternativeWin&&verifiedBattle.characterId===c.id&&Number(verifiedBattle.stage)===Number(map.stage)){
+  const combat=map.living?.combat,receipt=combat?livingTrialReceipt(c,map,node,verifiedBattle,livingCombatContext(c,map,node),true,false,Number(map.stage)>Number(c.progress.highestEver||0)):null;
+  const opened=combat?receipt?.goalWon&&API?.recordLivingGoal?.(map,node.id,receipt):API?.recordLivingVictory?.(map,node.id,Number(verifiedBattle.round));
+  if(opened)logExpeditionEvent("Цель боя выполнена · открылся тайный путь","#9bd49b");
  }
  return !!completeLivingCurrentNode(c,map,verifiedBattle?"battle_won":"completed");
 }
@@ -1960,6 +2065,7 @@ function beginStage(){
    const queue=defeated;
    let last=null,relicIds=[];
    const archiveStage=c.run.stage;
+   const livingFinalMap=c.run.expeditionMap,livingFinalNode=window.TowerboundExpeditionMap?.getNode(livingFinalMap,livingFinalMap?.currentNodeId),livingFinalContext=livingFinalNode?livingCombatContext(c,livingFinalMap,livingFinalNode,archiveStage):null,livingFirstClear=Number(livingFinalMap?.stage)>Number(c.progress.highestEver||0);
    const bossArchiveEvidence=archiveStage?.boss&&Number(battle.stage)===Number(archiveStage.stage)&&battle.characterId===c.id&&!battle.guildRaid&&!battle.dailyBoss&&!battle.towerFloor&&!archiveStage.autoReplay&&!archiveStage.temporaryEncounterType?{
     version:1,stage:archiveStage.stage,runId:c.run.id,encounterIndex:Number(archiveStage.expeditionEncounterIndex)||0,classId:c.classId,branch:c.branch,level:Number(c.level),rounds:Number(battle.round),completedTurns:Number(battle.playerTurnCount)
    }:null;
@@ -2003,7 +2109,14 @@ function beginStage(){
    }
    if(last?.stageComplete&&last.autoReplay){completeAutoReplayUI(c,last);return;}
    if(last?.stageComplete){
-    const completedMap=c.run.expeditionMap;if(completedMap&&Number(completedMap.stage)===Number(battle.stage)&&completedMap.currentNodeId==="boss"){completedMap.boss.status="cleared";completedMap.completed=true;}
+    const completedMap=c.run.expeditionMap,C=window.TowerboundLivingCombatRules;
+    if(completedMap&&Number(completedMap.stage)===Number(battle.stage)&&completedMap.currentNodeId==="boss"){
+     // Final evidence was captured before finishEnemy advanced progress.
+     if(livingFinalMap===completedMap&&livingFinalNode===completedMap.boss&&livingFinalContext?.final)livingTrialReceipt(c,completedMap,livingFinalNode,battle,livingFinalContext,true,true,livingFirstClear);
+     completedMap.boss.status="cleared";completedMap.completed=true;
+     const oath=C?.claimOath?.(completedMap);
+     if(oath){const reward=engine.grantLivingOathReward?.(c.id,oath);if(reward){last.xp=(Number(last.xp)||0)+reward.xp;last.silver=(Number(last.silver)||0)+reward.silver;last.loot=[...(last.loot||[]),...reward.loot];logExpeditionEvent("Клятва этажа выполнена · тайник клятвы получен","#d9c28d");}}
+    }
     let bossFinish=null;try{const boss=(battle.enemies||[]).find(e=>e.type==="boss"&&e.hp<=0);if(boss)bossFinish=window.TowerboundVisual210CombatCinema?.bossReceipt?.({...boss,name:bossProfile(boss,Number(battle.stage)).name},last.stageComplete,combatActorElement(boss)?.querySelector(".new-enemy-img"))||null;}catch(_){}const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
     if(completedBossStage%10===0&&echoEntry){const bossEnemy=(battle.enemies||[]).find(enemy=>enemy?.type==="boss");c.run.pendingEchoStage=completedBossStage;c.run.pendingEchoBossName=String(bossEnemy?bossProfile(bossEnemy,completedBossStage).name:battle.enemy?.name||"Страж Башни");}
     resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);announceCardUnlocks(c);grantBossDeckProgress(c,completedBossStage);const offerCard=c.run.expeditionMap?.selectedRouteId!=="swift"&&shouldOfferCardReward(completedBossStage,battle.enemies);const cardOffer=offerCard?ensurePendingCardRewardOffer(c,completedBossStage,true):null;["deck","hand","discard","exhaustPile"].forEach(pile=>{c[pile]=(c[pile]||[]).filter(card=>!card?.sabotageSource);});logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
@@ -2033,7 +2146,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(){if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
+ function endFromDamage(){if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
   if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
@@ -2240,7 +2353,8 @@ function beginStage(){
   const heroStatusChips=["poison","bleed","weak"].map(key=>combatStatusMarkup("hero",key,battle)).join("");
   const renderedHand=renderHand();
   const handMarkup=renderedHand||'<div class="tb-empty-hand-note">КОЛОДА ВРЕМЕННО ПУСТА · ЗАВЕРШИ ХОД, ЧТОБЫ ПРОВЕРИТЬ СБРОС</div>';
-  const roundDetails=(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'ХОД '+Math.max(1,(Number(battle.playerTurnCount)||0)+1)+' · РАУНД '+battle.round+(window.TowerboundDeckSynergy?' · СИНЕРГИИ: '+window.TowerboundDeckSynergy.summary(c).slice(0,3).map(item=>item.icon+item.count).join(' '):'')+' · ЦЕПОЧКА: '+((battle.turnCards||[]).map(kind=>kind==="attack"?"АТАКА":kind==="defense"?"ЗАЩИТА":"НАВЫК").join(" → ")||"—")+' · ИНИЦИАТИВА';
+  const committedLivingGoal=c.run.expeditionMap?.living?.combat?.flight?.goal;
+  const roundDetails=(committedLivingGoal?"ЦЕЛЬ ПУТИ · "+esc(committedLivingGoal.description)+" · ":"")+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'ХОД '+Math.max(1,(Number(battle.playerTurnCount)||0)+1)+' · РАУНД '+battle.round+(window.TowerboundDeckSynergy?' · СИНЕРГИИ: '+window.TowerboundDeckSynergy.summary(c).slice(0,3).map(item=>item.icon+item.count).join(' '):'')+' · ЦЕПОЧКА: '+((battle.turnCards||[]).map(kind=>kind==="attack"?"АТАКА":kind==="defense"?"ЗАЩИТА":"НАВЫК").join(" → ")||"—")+' · ИНИЦИАТИВА';
   const healingPotionCount=(c.bag||[]).filter(item=>item&&item.type==="healing_potion").reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0);
   if(hpPct<=30&&!battle.lowHpWarningLogged){battle.lowHpWarningLogged=true;logExpeditionEvent("Здоровье ниже 30% · "+Math.ceil(c.run.playerHp)+" / "+hp+" ОЗ","#ff7777");}
   const hpWarningMarkup=hpPct<=30?'<div class="new-hero-warning '+(hpPct<=15?"critical":"") +'" role="status" aria-live="polite">'+(hpPct<=15?"⚠ КРИТИЧЕСКИ МАЛО ЗДОРОВЬЯ":"⚠ ЗДОРОВЬЕ НИЗКОЕ")+' · '+(healingPotionCount>0&&potionCooldown===0?"Зелье готово — используй его в свой ход":healingPotionCount>0?"Зелье на перезарядке · разыграй защиту":"Зелья нет · разыграй карты защиты")+'</div>':"";
@@ -2248,8 +2362,8 @@ function beginStage(){
   const initiativeActors=(battle.turnOrder?.length?battle.turnOrder:buildInitiative());
   const initiativeMarkup=initiativeActors.map(actor=>{const enemy=actor.type==="enemy"?(battle.enemies||[]).find(item=>item.index===actor.index):null;const active=actor.type===battle.actor?.type&&(actor.type==="player"||actor.index===battle.actor?.index);const src=actor.type==="player"?characterPortrait(c):(enemy?enemyPortrait(enemy):"");return '<span class="tb-initiative-token '+(active?"is-active":"")+(actor.type==="player"?" is-player":" is-enemy")+'" title="'+esc(actor.name||"Участник")+'"><img src="'+esc(src)+'" alt=""></span>';}).join("");
   const livingBattleMap=c.run.expeditionMap,livingBattleNode=window.TowerboundExpeditionMap?.getNode(livingBattleMap,livingBattleMap?.currentNodeId);
-  const livingBattleGoal=!!(c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!battle.alternativeWin&&window.TowerboundExpeditionMap?.livingVictoryTarget?.(livingBattleMap,livingBattleNode));
-  const objectiveBadge=battle.endlessChallenge?'<span class="tb-fight-objective" data-endless-challenge-hud><b>ИСПЫТАНИЕ · '+(battle.endlessChallenge==="iron"?"ЖЕЛЕЗНАЯ СТЕНА":"ЯРОСТЬ БАШНИ")+'</b><small>Этаж '+Number(battle.towerFloor)+' · без зелий и обычных наград</small></span>':c.run.stage?.autoReplay?'<button type="button" class="tb-fight-objective tb-auto-replay-control" data-action="'+(activeAutoReplay(c)?"auto-replay-stop":"auto-replay-resume")+'" title="Автобой на пройденных этажах · 50% опыта, без добычи и серебра"><b>'+(activeAutoReplay(c)?"АВТОБОЙ · СТОП":"АВТОБОЙ · ПРОДОЛЖИТЬ")+'</b><small>50% опыта · без добычи</small></button>':battle.alternativeWin?'<span class="tb-fight-objective tb-blockade-objective" title="'+esc(BLOCKADE_DESCRIPTION)+'" aria-label="'+esc(BLOCKADE_DESCRIPTION)+'"><b>✦ '+BLOCKADE_LABEL+'</b><small>'+Math.min(3,Number(battle.playerTurnCount)||0)+'/3 полных раунда · или победа</small></span>':battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description)+'">'+(window.TowerboundEventScenes210?.prisoner(battle.objective.id)||"")+'<b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':livingBattleGoal?'<span class="tb-fight-objective" title="Победи за 3 раунда, чтобы открыть скрытый путь"><b>✦ ТАЙНЫЙ ПУТЬ</b><small>'+(Number(battle.round)<=3?Math.max(1,Number(battle.round)||1)+"/3 раунда":"Цель не выполнена")+'</small></span>':"";
+  const livingBattleGoal=!!(!livingBattleMap?.living?.combat&&c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!battle.alternativeWin&&window.TowerboundExpeditionMap?.livingVictoryTarget?.(livingBattleMap,livingBattleNode));
+  const objectiveBadge=battle.endlessChallenge?'<span class="tb-fight-objective" data-endless-challenge-hud><b>ИСПЫТАНИЕ · '+(battle.endlessChallenge==="iron"?"ЖЕЛЕЗНАЯ СТЕНА":"ЯРОСТЬ БАШНИ")+'</b><small>Этаж '+Number(battle.towerFloor)+' · без зелий и обычных наград</small></span>':c.run.stage?.autoReplay?'<button type="button" class="tb-fight-objective tb-auto-replay-control" data-action="'+(activeAutoReplay(c)?"auto-replay-stop":"auto-replay-resume")+'" title="Автобой на пройденных этажах · 50% опыта, без добычи и серебра"><b>'+(activeAutoReplay(c)?"АВТОБОЙ · СТОП":"АВТОБОЙ · ПРОДОЛЖИТЬ")+'</b><small>50% опыта · без добычи</small></button>':battle.alternativeWin?'<span class="tb-fight-objective tb-blockade-objective" title="'+esc(BLOCKADE_DESCRIPTION)+'" aria-label="'+esc(BLOCKADE_DESCRIPTION)+'"><b>✦ '+BLOCKADE_LABEL+'</b><small>'+Math.min(3,Number(battle.playerTurnCount)||0)+'/3 полных раунда · или победа</small></span>':battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description+(committedLivingGoal?" · Путь: "+committedLivingGoal.description:""))+'">'+(window.TowerboundEventScenes210?.prisoner(battle.objective.id)||"")+'<b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':committedLivingGoal?'<span class="tb-fight-objective" title="'+esc(committedLivingGoal.description)+'"><b>✦ ЦЕЛЬ ПУТИ</b><small>'+esc(committedLivingGoal.label)+'</small></span>':livingBattleGoal?'<span class="tb-fight-objective" title="Победи за 3 раунда, чтобы открыть скрытый путь"><b>✦ ТАЙНЫЙ ПУТЬ</b><small>'+(Number(battle.round)<=3?Math.max(1,Number(battle.round)||1)+"/3 раунда":"Цель не выполнена")+'</small></span>':"";
   const healingStacks=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0);
   const healingPotions=healingStacks.length?[{...healingStacks[0],quantity:healingStacks.reduce((sum,item)=>sum+Number(item.quantity),0)}]:[];
   const potionMarkup=battle.endlessChallenge?'<span class="tb-no-potions">ЗЕЛЬЯ ЗАПРЕЩЕНЫ</span>':healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="'+esc(battlePotionArt(item))+'" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';

@@ -88,3 +88,18 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-living-tower .tb-lt-intel-unlock b,.tb-living-tower .tb-lt-intelligence p b{color:var(--lt-glow)}
 .tb-living-tower .tb-lt-intelligence p{margin:0;font:400 11px/1.35 system-ui,sans-serif}
 @media(max-height:810px){.tb-living-tower .tb-lt-intelligence{padding:5px 7px;gap:4px}.tb-living-tower .tb-lt-scene{min-height:160px;flex-basis:160px}}
+/* Optional oaths and genuine consequences, scoped to the Living Tower. */
+.tb-living-tower .tb-lt-trials:empty{display:none}
+.tb-living-tower .tb-lt-trials{flex:none;display:grid;gap:6px;padding:8px;border:1px solid #625348;border-radius:8px;background:#16151c;color:#d9c7aa}
+.tb-living-tower .tb-lt-oath-title,.tb-living-tower .tb-lt-oath-status{display:grid;gap:3px;font:700 10px/1.25 system-ui,sans-serif}
+.tb-living-tower .tb-lt-oath-title small,.tb-living-tower .tb-lt-oath-status span{font:400 10px/1.3 system-ui,sans-serif;color:#c2ae90}
+.tb-living-tower .tb-lt-oath-title b,.tb-living-tower .tb-lt-oath-status b{color:var(--lt-glow);letter-spacing:.6px}
+.tb-living-tower .tb-lt-oath-options{display:grid;gap:5px}
+.tb-living-tower .tb-lt-oath-options button{display:grid!important;gap:3px;text-align:left;color:#f1d8b1!important;border:1px solid #6f5738!important;border-radius:6px!important;background:#211b16!important;padding:6px 8px!important;margin:0!important}
+.tb-living-tower .tb-lt-oath-options b{font:700 12px/1.2 Georgia,serif}
+.tb-living-tower .tb-lt-oath-options small{font:400 10px/1.25 system-ui,sans-serif;color:#c9bca9}
+.tb-living-tower .tb-lt-adventure-notice{font:400 11px/1.35 system-ui,sans-serif;color:#d3b9e7;margin:0}
+.tb-living-adventure-panel{display:grid;gap:7px;margin-top:10px;padding:10px;border:1px solid #7b6150;border-radius:8px;background:linear-gradient(135deg,#201a21,#151318)}
+.tb-living-adventure-panel h3{font:700 17px/1.2 Georgia,serif;color:#e4bd83;margin:0}
+.tb-living-adventure-panel p{color:#d2c1a8;font-size:12px;line-height:1.35;margin:0}
+.tb-living-adventure-panel button{width:100%;min-height:38px;padding:8px;font-weight:700}
