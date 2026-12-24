@@ -1,0 +1,47 @@
+/* #151–160, independent of raw card art and original card interaction. */
+.tb210-card-gallery{grid-column:1/-1;min-width:0;margin:6px 0;color:#e8c994;border:1px solid #977749;background:#161313;border-radius:5px}
+.tb210-card-gallery summary{padding:10px 12px;min-height:44px;cursor:pointer;font-size:12px}
+.tb210-card-gallery figure{width:100%;margin:0;padding:9px;text-align:center;background:radial-gradient(ellipse,#493729,#111117 78%);border-top:1px solid #997948}
+.tb210-card-gallery figure img{display:block;width:min(100%,290px);max-height:42dvh;object-fit:contain;margin:auto;box-shadow:0 6px 18px #000b;border:3px double #c49a5e}
+.tb210-card-gallery figcaption{font-size:13px;font-weight:700;padding-top:8px}
+body{--tb210-back:url('./assets/ui/visual210/card-gallery/back-classic.svg')}
+body[data-tb-card-appearance=card_engraved]{--tb210-back:url('./assets/ui/visual210/card-gallery/back-engraved.svg')}
+body[data-tb-card-appearance=card_runic]{--tb210-back:url('./assets/ui/visual210/card-gallery/back-runic.svg')}
+.tb210-card-gallery-back{height:42px;width:28px;display:inline-block;background:var(--tb210-back) center/contain no-repeat;vertical-align:middle}
+#tbRpg .tb-draw-count,#tbRpg .tb-discard-count{border:1px solid #94775088;border-radius:4px;padding-inline:5px;box-shadow:0 2px 0 -1px #291b10,0 4px 0 -2px #94775080}
+#tbRpg .tb-draw-count::before,#tbRpg .tb-discard-count::before{content:"";display:inline-block;width:11px;height:15px;margin-right:3px;vertical-align:middle;background:var(--tb210-back) center/contain no-repeat}
+#tbRpg .tb-discard-count::before{rotate:12deg}
+#tbRpg :is(.card-cost,.tb-dk-cost){background-image:url('./assets/ui/visual210/card-gallery/crystal.svg')!important;background-size:100% 100%!important;background-position:center!important;text-shadow:0 1px 2px #000}
+#tbRpg .tb-dk-card.is-selected::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url('./assets/ui/visual210/card-gallery/rune.svg') right bottom/25px auto no-repeat;z-index:5}
+.tb210-card-type{position:absolute;right:2px;bottom:2px;display:block;padding:1px 3px;border:1px solid #b09266;background:#18141be8;color:#e5cda6;font:700 7px/1.2 Georgia,serif;letter-spacing:.025em;pointer-events:none}
+.tb210-card-type[data-v210-card-type=attack]{border-color:#b85f55;color:#ffd2be}
+.tb210-card-type[data-v210-card-type=defense]{border-color:#7baed1;color:#d9ecff}
+.tb210-card-type[data-v210-card-type=skill]{border-color:#8fba87;color:#d9f9cb}
+.tb210-card-type[data-v210-card-type=power]{border-color:#bd90d7;color:#f0d7ff}
+.tb210-upgrade-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:left;font-size:10px;line-height:1.35;grid-column:1/-1}
+.tb210-upgrade-comparison>span{display:block;min-width:0;padding:5px;border:1px solid #675347;background:#181516;color:#dbd0c0}
+.tb210-upgrade-comparison>span:last-child{border-color:#a9884d;color:#e6d7b3;background:#322719}
+.tb210-upgrade-comparison small{display:block;font-weight:700;color:#d5a65f;margin-bottom:3px}
+.tb210-upgrade-embers{position:absolute;z-index:3;inset:-10%;background:url('./assets/ui/visual210/card-gallery/embers.svg') center/contain no-repeat;pointer-events:none;animation:tb210-upgrade-embers .85s ease-out both}
+@keyframes tb210-upgrade-embers{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.25)}}
+#tbRpg .new-enemy-intent{border:1px solid #8e7554!important;background:linear-gradient(110deg,#161016,#33251a,#161016)!important;border-radius:5px!important;text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 1px #c2a16a38}
+#tbRpg .new-enemy-intent[data-boss-urgent=true]{border-color:#ea6a54!important;color:#ffd3b8!important;background:linear-gradient(110deg,#361319,#672722,#361319)!important}
+.tb210-resource-symbol{display:inline-block;width:15px;height:15px;vertical-align:middle;margin-right:3px;background:center/contain no-repeat;animation:tb210-resource-glint 2.8s ease-in-out infinite}
+@keyframes tb210-resource-glint{0%,100%{opacity:.72}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tb210-resource-symbol,.tb210-upgrade-embers{animation:none!important}}
+.tb210-resource-symbol[data-v210-resource=assassin]{background-image:url('./assets/ui/visual210/card-gallery/resource-assassin.svg')}
+.tb210-resource-symbol[data-v210-resource=destroyer]{background-image:url('./assets/ui/visual210/card-gallery/resource-destroyer.svg')}
+.tb210-resource-symbol[data-v210-resource=duelist]{background-image:url('./assets/ui/visual210/card-gallery/resource-duelist.svg')}
+.tb210-resource-symbol[data-v210-resource=bishop]{background-image:url('./assets/ui/visual210/card-gallery/resource-bishop.svg')}
+.tb210-resource-symbol[data-v210-resource=dragonkin]{background-image:url('./assets/ui/visual210/card-gallery/resource-dragonkin.svg')}
+.tb210-resource-symbol[data-v210-resource=elemental]{background-image:url('./assets/ui/visual210/card-gallery/resource-elemental.svg')}
+.tb210-resource-symbol[data-v210-resource=shaman]{background-image:url('./assets/ui/visual210/card-gallery/resource-shaman.svg')}
+
+.tb210-card-gallery-back[data-v210-back=classic]{background-image:url('./assets/ui/visual210/card-gallery/back-classic.svg')}
+.tb210-card-gallery-back[data-v210-back=card_engraved]{background-image:url('./assets/ui/visual210/card-gallery/back-engraved.svg')}
+.tb210-card-gallery-back[data-v210-back=card_runic]{background-image:url('./assets/ui/visual210/card-gallery/back-runic.svg')}
+.tb-rest-node-overlay .tb-camp-card-grid .tb-camp-upgrade-card:has(.tb210-upgrade-comparison){height:auto!important;min-height:145px!important;max-height:none!important;overflow:visible!important}
+.tb-rest-node-overlay .tb-camp-upgrade-card .tb210-upgrade-comparison{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:5px}
+html body #tbRpg .tb-v2 :is(.v2-card .card-cost,.tb-dk-card .tb-dk-cost,.tb-dk-detail-card .tb-dk-cost){background-image:url('./assets/ui/visual210/card-gallery/crystal.svg')!important;background-size:100% 100%!important}
+html body #tbRpg .tb-v2[data-screen=battle] .new-enemy-intent{border:1px solid #8e7554!important;background:linear-gradient(110deg,#161016,#33251a,#161016)!important;border-radius:5px!important}
+html body #tbRpg .tb-v2[data-screen=battle] .new-enemy-intent[data-boss-urgent=true]{border-color:#ea6a54!important;color:#ffd3b8!important;background:linear-gradient(110deg,#361319,#672722,#361319)!important}

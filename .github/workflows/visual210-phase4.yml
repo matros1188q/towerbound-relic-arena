@@ -1,20 +1,13 @@
-name: Visual210 phase 3 native verification
+name: Visual210 phase 4 native verification
 on:
   push:
-    branches: ['dot/visual210-phase3', 'dot/visual210-phase3-*']
-    paths:
-      - 'visual210-**'
-      - 'assets/ui/visual210/**'
-      - 'tests/visual210-**'
-      - 'index.html'
-      - 'service-worker.js'
-      - '.github/workflows/visual210-phase3.yml'
+    branches: ['dot/visual210-phase4']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   contracts:
-    name: Phase3 source, assets, game/save invariants
+    name: Phase4 source, assets, game/save invariants
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,6 +19,10 @@ jobs:
         run: npm install --no-save --package-lock=false postcss@8.4.49
       - name: Phase3 integration + real isolated domain receipts
         run: node tests/visual210-phase3-integration.test.cjs
+      - name: Phase4 source and receipts
+        run: |
+          node --test tests/visual210-card-event-runtime.test.cjs
+          TB_ROOT="$PWD" node tests/visual210-p4-collection-social-polish.test.cjs
       - name: Existing phase1 and phase2 visual contracts
         run: |
           node tests/visual210-integration.test.cjs
@@ -44,20 +41,19 @@ jobs:
           node tests/cloud-choice-race.cjs
           node tests/roadmap60-runtime.test.cjs
   native:
-    name: P3 native ${{ matrix.domain }} / ${{ matrix.browser }}
+    name: P4 native ${{ matrix.scene }} / ${{ matrix.browser }}
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.54.2-noble
-    timeout-minutes: 25
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        domain: [chapter-cinema, ornaments, world-atmosphere, hero-relic, combat-status]
-        browser: [chromium, webkit]
+        scene: [gallery,camp,battle,rescue,merchant,altar,portal,treasure,archive,inventory,battle-progress,social,account,polish]
+        browser: [chromium,webkit]
     steps:
       - uses: actions/checkout@v4
-      - name: Install matching browser test package
-        run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
-      - name: Extract shipped UI assets
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
         run: |
           node <<'NODE'
           const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
@@ -70,71 +66,71 @@ jobs:
             }
           }
           NODE
-      - name: Native normal and reduced motion / actual receipts / touch
+      - name: Actual native journey
         env:
-          DOMAIN: ${{ matrix.domain }}
+          SCENE: ${{ matrix.scene }}
           TB_BROWSER: ${{ matrix.browser }}
           TB_MOTION: all
         run: |
           set -eu
-          if [ "$TB_BROWSER" = chromium ]; then
-            mkdir -p "artifacts/visual210/$DOMAIN"
-            TB_EVIDENCE=1 TB_CAPTURE="artifacts/visual210/$DOMAIN" node "tests/visual210-$DOMAIN-browser.cjs"
-          else
-            env -u TB_CAPTURE TB_EVIDENCE=0 node "tests/visual210-$DOMAIN-browser.cjs"
-          fi
-      - name: Stage native evidence, 24 MiB max per transfer
+          export TB_ROOT="$PWD"
+          if [ "$TB_BROWSER" = chromium ]; then export TB_EVIDENCE=1 TB_CAPTURE="$PWD/artifacts/raw"; fi
+          case "$SCENE" in
+            gallery|camp|battle|rescue|merchant|altar|portal|treasure|archive) TB_P4_JOURNEY="$SCENE" node tests/visual210-card-event-browser.cjs ;;
+            *) TB_P4_SCENE="$SCENE" node tests/visual210-p4-collection-social-polish-browser.cjs ;;
+          esac
+      - name: Stage actual evidence
         if: always() && matrix.browser == 'chromium'
         env:
-          DOMAIN: ${{ matrix.domain }}
-        run: node tests/visual210-p3-stage-evidence.cjs "$DOMAIN"
+          SCENE: ${{ matrix.scene }}
+        run: |
+          case "$SCENE" in
+            inventory|battle-progress) PREFIX=collections ;;
+            social|account) PREFIX=profile-social ;;
+            polish) PREFIX=final-polish ;;
+            *) PREFIX=card-event ;;
+          esac
+          node tests/visual210-p4-stage-evidence.cjs artifacts/raw artifacts/staged "$PREFIX"
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-01
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/01/
+          name: visual210-p4-evidence-${{ matrix.scene }}-01
+          path: artifacts/staged/01/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-02
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/02/
+          name: visual210-p4-evidence-${{ matrix.scene }}-02
+          path: artifacts/staged/02/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-03
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/03/
+          name: visual210-p4-evidence-${{ matrix.scene }}-03
+          path: artifacts/staged/03/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-04
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/04/
+          name: visual210-p4-evidence-${{ matrix.scene }}-04
+          path: artifacts/staged/04/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-05
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/05/
+          name: visual210-p4-evidence-${{ matrix.scene }}-05
+          path: artifacts/staged/05/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && matrix.browser == 'chromium'
         with:
-          name: visual210-p3-evidence-${{ matrix.domain }}-06
-          path: artifacts/visual210-p3-evidence/${{ matrix.domain }}/06/
-          if-no-files-found: ignore
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser == 'chromium'
-        with:
-          name: visual210-p3-diagnostics-${{ matrix.domain }}-${{ github.run_id }}
-          path: artifacts/visual210/
+          name: visual210-p4-evidence-${{ matrix.scene }}-06
+          path: artifacts/staged/06/
           if-no-files-found: ignore
           retention-days: 7
   arena-safety:

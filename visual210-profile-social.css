@@ -1,0 +1,30 @@
+/* #181–190. Scoped to native friend/guild/ranking/account surfaces; no nav edits. */
+html body #socPanel .tbf-profile{padding:10px 8px;border:1px solid #9a7a4c99;border-radius:8px;background:linear-gradient(120deg,#352a25,#161921 55%,#242024);box-shadow:inset 0 0 0 2px #121319,0 3px 8px #0006;gap:8px}
+html body #socPanel .tbf-avatar{background:url("./assets/ui/visual210/social/friend.svg") center/70% no-repeat,#33271f;border:1px solid #b0915b;text-shadow:0 2px 3px #000;color:#ffe8b6;box-shadow:inset 0 0 0 2px #19151a}
+html body #socPanel .soc-rating-podium-card.place-1 .soc-rating-avatar{outline:2px solid #ebcd89;outline-offset:3px;box-shadow:0 0 0 5px #715025}
+html body #socPanel .soc-rating-podium-card.place-2 .soc-rating-avatar{outline:2px solid #c0c6d6;outline-offset:3px;box-shadow:0 0 0 5px #4e5464}
+html body #socPanel .soc-rating-podium-card.place-3 .soc-rating-avatar{outline:2px solid #cf9063;outline-offset:3px;box-shadow:0 0 0 5px #6b4230}
+html body #socPanel .tbg-head[data-v210-heraldry],html body #socPanel .tbg-hero[data-v210-heraldry]{border-bottom:3px double #c49a5d!important;box-shadow:inset 0 0 0 2px #5c432e,0 5px 12px #0008}
+html body #socPanel .tbg-head[data-v210-heraldry] h3:before,html body #socPanel .tbg-hero[data-v210-heraldry] h3:before{content:"";display:inline-block;width:22px;height:24px;vertical-align:middle;margin-right:5px;background:url("./assets/ui/visual210/social/banner.svg") center/contain no-repeat}
+html body #socPanel .tbg-rank[data-v210-task]>b{width:28px;min-width:28px;height:28px;color:transparent;background:var(--v210-task-icon) center/24px no-repeat,#1b1a1b;border:1px solid #9d7c49;border-radius:6px}
+html body #socPanel .soc-rating-row,html body #socPanel .soc-season-row{background:linear-gradient(170deg,#353332 0,#23272b 50%,#191b20 51%,#292929 100%);border:1px solid #8e785b88;box-shadow:inset 0 1px #ddc5a140,0 3px 5px #0008;border-radius:6px}
+html body #socPanel .soc-rating-row .soc-rating-rank{color:#e8c999;background:url("./assets/ui/visual210/social/stone.svg") center/contain no-repeat;min-height:32px;align-content:center;text-shadow:0 2px #000}
+html body #socPanel .soc-rating-summary>div{background:linear-gradient(115deg,#493522,#221e21);border:1px solid #b48d5688;box-shadow:inset 0 0 0 2px #171217}
+html body #socPanel .soc-rating-summary>div:nth-child(2) small{display:block;padding-left:21px;background:url("./assets/ui/visual210/social/record.svg") left center/17px no-repeat}
+html body #socPanel .soc-season-awards>li[data-v210-medal]{border-bottom:1px solid #987a4d66;padding-bottom:7px;box-shadow:inset 0 -1px #17151a}
+html body #socPanel .soc-season-ranking .soc-rating-crown{background:url("./assets/ui/visual210/social/seal.svg") center/contain no-repeat;color:#fff4c2;text-shadow:0 2px #2c1e19}
+html body #tbRpg .tb-account-actions button:is([data-action="account-sync"],[data-action="account-logout"],[data-action="account-login"],[data-action="account-register"]){padding-left:30px;background-position:9px center;background-size:17px}
+html body #tbRpg .tb-account-actions [data-action="account-sync"]{background:url("./assets/ui/visual210/social/sync.svg") 9px center/18px no-repeat,linear-gradient(160deg,#493124,#211c23)}
+html body #tbRpg .tb-account-actions [data-action="account-logout"]{background:url("./assets/ui/visual210/social/exit.svg") 9px center/18px no-repeat,linear-gradient(160deg,#493124,#211c23)}
+html body #tbRpg .tb-account-actions :is([data-action="account-login"],[data-action="account-register"]){background:url("./assets/ui/visual210/social/key.svg") 9px center/18px no-repeat,linear-gradient(160deg,#493124,#211c23)}
+html body #tbRpg .tb-account-setting.tb-account-volume{border:1px solid #92744a99;padding:8px 10px 8px 34px;border-radius:8px;background:url("./assets/ui/visual210/social/sound.svg") 8px 9px/20px no-repeat,linear-gradient(130deg,#342821,#191d23);box-shadow:inset 0 0 0 2px #151319}
+html body #tbRpg .tb-account-setting:has(input[data-setting="clean_ui"]),html body #tbRpg .tb-account-setting:has(input[data-setting="disable_screen_shake"]){padding-left:35px;background:url("./assets/ui/visual210/social/graphics.svg") 9px center/19px no-repeat,linear-gradient(130deg,#302920,#191b22)}
+html body #tbRpg .tb-account-setting input[type=range]{accent-color:#dbb574}
+html body #tbRpg .tb-account-auth>.tb-account-status:is(.is-online,.is-error,.is-pending)::before{background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;content:""!important;display:inline-block;width:22px;height:22px;vertical-align:middle;margin-right:5px}
+html body #tbRpg .tb-account-auth>.tb-account-status.is-online::before{background-image:url("./assets/ui/visual210/social/check.svg")!important}
+html body #tbRpg .tb-account-auth>.tb-account-status.is-error::before{background-image:url("./assets/ui/visual210/social/warning.svg")!important}
+html body #tbRpg .tb-account-auth>.tb-account-status.is-pending::before{background-image:url("./assets/ui/visual210/social/pending.svg")!important}
+@media(min-width:0px) and (max-width:390px){html body #socPanel .tbf-profile{gap:5px;padding:8px 5px}html body #tbRpg .tb-account-actions button:is([data-action="account-sync"],[data-action="account-logout"],[data-action="account-login"],[data-action="account-register"]){padding-left:26px;background-position:5px center}}
+html body #socPanel .soc-rating-summary>div:last-child{box-shadow:inset 0 0 0 2px #171217}
+html body #tbProgressionOverlay .tbp-overview-stats>.tbp-stat-row:nth-child(3){background:url("./assets/ui/visual210/social/record.svg") right 3px center/21px no-repeat,linear-gradient(90deg,#403322,#221e20);padding-right:28px;border-bottom:1px solid #c0a26966}
+html body #tbProgressionOverlay .tbp-trophy-row[data-trophy-boss] .tbp-trophy-tags>span{border:1px solid #c0a26988;background:url("./assets/ui/visual210/social/seal.svg") left 3px center/13px no-repeat,#332920;padding-left:17px}
