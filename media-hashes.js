@@ -2249,6 +2249,7 @@ self.TB_MEDIA_HASHES = {
  "assets/ui/asset-polish/foundation.webp": "9b413a5b733396ea24db0a3e9ac8e3d37a025b18",
  "assets/ui/asset-polish/jewelry.webp": "60dfa0c8ad14fe91da03b2b4af28fadc9c9d0ed9",
  "assets/ui/asset-polish/slots.webp": "f728dccea620700ab99b6d990420e9666822e5ed",
+ "assets/ui/asset-polish/social.webp": "a13cccd9c4f773afac724bf6ee08e42e6dea9772",
  "assets/ui/asset-polish/tower.webp": "bb2abdb123f39f37f8b37092980ab2e0cc2ec5ab",
  "assets/ui/battle-arena/a1-01.png": "c6353a1417fa4893b55206b94f8dfddfe8ff330d",
  "assets/ui/battle-arena/a1-02.png": "81f78317473b85a2c67450336555b03f92dfe74d",

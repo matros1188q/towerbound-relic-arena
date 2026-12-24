@@ -1,0 +1,24 @@
+/* Replace actual generic social placeholders only; real supplied portraits stay intact. */
+[data-tb-art-token="silver-pile"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:197% 195%;--tb-art-position:100% 0%;}
+[data-tb-art-token="letter"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:203% 205%;--tb-art-position:0% 100%;}
+[data-tb-art-token="generic-trophy"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:197% 205%;--tb-art-position:100% 100%;}
+html body #socPanel .soc-rating-avatar.is-unknown,
+html body #socPanel[data-tab="duels"] .soc-window .tbf-profile .tbf-avatar:not([data-friend-class="assassin"],[data-friend-class="bishop"],[data-friend-class="destroyer"],[data-friend-class="dragonkin"],[data-friend-class="duelist"],[data-friend-class="elemental"],[data-friend-class="shaman"]){
+ background:url("./assets/ui/asset-polish/social.webp") 0 0/203% 195% no-repeat!important;
+ font-size:0!important;
+}
+html body #socPanel .tbg-shell .tbg-wallet>div>span[data-tb-art-token]{
+ display:inline-block;width:29px;height:29px;vertical-align:middle;border-radius:4px;
+}
+html body #socPanel .tbg-shell .tbg-shortcuts button>span[data-tb-art-token]{
+ width:1.3em;height:1.3em;vertical-align:-.25em;margin-right:2px;
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-art>span[data-tb-art-token="generic-trophy"]{
+ width:100%;height:100%;border-radius:4px;
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-trophy-row[data-trophy-boss] .tbp-trophy-art:has(>img[hidden]){
+ background:url("./assets/ui/asset-polish/social.webp") 100% 100%/197% 205% no-repeat!important;
+}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tbp-archive-heading>span[data-tb-art-token="generic-trophy"]{
+ background:var(--tb-art-image) var(--tb-art-position)/var(--tb-art-size) no-repeat!important;
+}
