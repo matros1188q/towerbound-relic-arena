@@ -1,0 +1,41 @@
+/* Living Tower route UI. Every selectable choice is supplied by the expedition API. */
+(function(root){
+"use strict";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const artBase="assets/ui/asset-polish/events/";
+const typeArt={start:"assets/ui/sections/profile-crystal-corridor.jpg",passage:"assets/ui/sections/profile-crystal-corridor.jpg",battle:artBase+"trial.webp",elite:"assets/characters/enemies/cursed-knight.png",boss:"art/assets/TowerBound_UI_Assets/map-custom/floor-boss-emblem.webp",treasure:"assets/ui/sections/reward-treasure-chest.jpg",cache:"assets/ui/sections/reward-treasure-chest.jpg",rest:"assets/ui/encampment/rest.webp",merchant:artBase+"merchant.webp"};
+const eventArt={healing:artBase+"spring.webp",trap:artBase+"trap.webp",seal_portal:artBase+"portal.webp",destroy_portal:artBase+"portal.webp"};
+const title={start:"Вход",passage:"Тихий проход",battle:"Сражение",elite:"Элитный страж",boss:"Финальные врата",treasure:"Клад",cache:"Тайник",rest:"Привал",merchant:"Торговец"};
+const descriptions={passage:"Без боя и добычи",battle:"Бой с противником Башни",elite:"Более опасный бой",boss:"Заверши этаж в бою",treasure:"Открыть клад или уйти",cache:"Забрать припасы или уйти",rest:"Лечение или улучшение карты",merchant:"Торговая встреча",event:"Решение с последствиями"};
+function label(n){return n?.livingVictory?"Скрытый тайник":n?.secretFloor?"Тайный зал":n?.type==="event"?String(n.label||"Событие").replace(/ отражения$/,""):title[n?.type]||"Неизвестный путь";}
+function art(n){return n?.type==="event"?eventArt[n.eventKind]||artBase+"secret.webp":typeArt[n?.type]||typeArt.passage;}
+function risk(n){return n?.livingVictory?["new","НОВЫЙ ПУТЬ"]:n?.secretFloor?["new","ТАЙНЫЙ"]:n?.type==="boss"?["danger","ФИНАЛ"]:n?.risk>=4?["danger","ОПАСНО"]:n?.risk>=2?["fight","БОЙ"]:n?.risk===1?["unknown","РИСК"]:["safe","БЕЗОПАСНО"];}
+function render({map,current,choices,selected,portrait,background,location,route,goal,detail,special,canSwitch,bossName}){
+ const shadow=map.living?.world==="reflection",fork=map.living?.victoryFork;
+ const last=map.living?.path||["start"],visited=route.filter(n=>n.id!=="start"&&n.id!=="boss"&&n.status==="cleared").length;
+ const count=map.nodes.filter(n=>!n.livingWorld&&!n.secretFloor).length;
+ const discovered=new Set((map.discovered||[]).map(id=>String(id).replace(/^mirror-/,"")));
+ const open=map.nodes.filter(n=>!n.livingWorld&&!n.secretFloor&&discovered.has(n.id)).length;
+ const progress=Math.max(0,Math.min(100,Math.round(open/Math.max(1,count)*100)));
+ const active=selected||null,mark=fork&&current?.id===fork.nodeId&&current?.status==="cleared";
+ const sceneTitle=mark?"Башня перестроилась":shadow?(location+" · отражение"):location;
+ const info=mark?"Победа за "+fork.rounds+" раунда открыла скрытую ветку. Она заменяет один следующий участок.":shadow?"В отражении другие испытания. Можно вернуться в явь до выбора комнаты.":"Выбери путь. Решения в комнатах и быстрые победы могут менять маршрут.";
+ const worldLabel=mark?"ОТКРЫТ НОВЫЙ ПУТЬ":shadow?"ДРУГОЙ МИР":current?.status==="current"?"СОБЫТИЕ В ПРОЦЕССЕ":"ЭТАЖ "+map.stage;
+ const path=route.slice(active?-3:-4).map((n,i,a)=>'<span class="tb-lt-step '+(i===a.length-1?"current":"done")+'"><strong>'+(i===a.length-1?"◈":"✓")+'</strong><small>'+esc(label(n))+'</small></span>').join('<i class="tb-lt-link"></i>');
+ const cards=choices.map(n=>{const [cls,txt]=risk(n);return '<button type="button" class="tb-lt-card '+(n.id===active?.id?"selected":"")+'" data-living-choice="'+esc(n.id)+'" aria-pressed="'+(n.id===active?.id)+'" aria-label="'+esc(label(n)+", "+txt)+'"><span class="tb-lt-card-image '+(n.type==="elite"?"elite-art":"")+'"><img src="'+esc(art(n))+'" alt="" decoding="async"><i class="tb-lt-risk '+cls+'">'+txt+'</i></span><b>'+esc(label(n))+'</b><small>'+esc(n.livingVictory?"Дополнительная добыча":n.type==="event"?descriptions.event:descriptions[n.type]||"Исследовать комнату")+'</small><em>'+(n.id===active?.id?"◆ ВЫБРАНО":n.livingWorld==="reflection"?"ОТРАЖЕНИЕ":esc(n.routeLabel||"К ВРАТАМ"))+'</em></button>';}).join("");
+ const labelAction=active?active.type==="battle"||active.type==="elite"||active.type==="boss"?"В БОЙ · "+label(active):"ВОЙТИ · "+label(active):"ЗАВЕРШИ ТЕКУЩЕЕ СОБЫТИЕ";
+ return '<section class="tb-lt-screen '+(shadow?"is-reflection":"")+(mark?" is-victory":"")+'" role="dialog" aria-modal="true" aria-label="Живая башня" data-living-world="'+(shadow?"reflection":"real")+'">'+
+ '<header class="tb-lt-head"><button class="tb-lt-back" type="button" data-action="expedition-back" aria-label="Вернуться к этажам">‹</button><img class="tb-lt-avatar" src="'+esc(portrait)+'" alt=""><div class="tb-lt-brand"><small>TOWERBOUND</small><b>Живая башня</b></div><div class="tb-lt-floor"><small>ЭТАЖ</small><b>'+Number(map.stage)+'</b></div></header>'+
+ '<h2 class="tb-lt-chapter">'+esc(map.biome?.label||"Башня")+'</h2><div class="tb-lt-meta"><span>Открыто '+open+'/'+count+' событий</span><progress value="'+progress+'" max="100" aria-label="Открытая часть этажа"></progress><span>Пройдено '+visited+'</span></div>'+
+ '<div class="tb-lt-worlds" aria-label="Измерение"><button data-living-world="real" type="button" aria-pressed="'+!shadow+'" '+(!canSwitch||!shadow?"disabled":"")+' class="'+(!shadow?"on":"")+'">✧ ЯВЬ</button><button data-living-world="reflection" type="button" aria-pressed="'+shadow+'" '+(!canSwitch||shadow?"disabled":"")+' class="'+(shadow?"on":"")+'">◈ ОТРАЖЕНИЕ</button></div>'+
+ '<div class="tb-lt-content">'+
+ '<section class="tb-lt-scene"><img class="tb-lt-bg" src="'+esc(background)+'" alt=""><div class="tb-lt-scene-wash"></div><span class="tb-lt-badge">'+esc(worldLabel)+'</span><div class="tb-lt-scene-copy"><small>'+esc(mark?"ПОСЛЕДСТВИЕ БОЯ":shadow?"ТА ЖЕ КОМНАТА · ДРУГОЙ МИР":"ТЕКУЩИЙ УЧАСТОК")+'</small><h3>'+esc(sceneTitle)+'</h3><p>'+esc(info)+'</p></div></section>'+
+ (special?'<button class="tb-lt-special" type="button" data-action="map-floor-event">✦ Особое событие этажа <span>Открыть ›</span></button>':"")+
+ '<section class="tb-lt-route"><small>ТВОЙ ПУТЬ НА ЭТАЖЕ</small><div>'+path+(active&&active.type!=="boss"?'<i class="tb-lt-link"></i><span class="tb-lt-step planned"><strong>◇</strong><small>'+esc(label(active))+'</small></span>':"")+'<i class="tb-lt-link"></i><span class="tb-lt-step future"><strong>♜</strong><small>'+esc(bossName||"Врата")+'</small></span></div></section>'+
+ '<p class="tb-lt-goal"><b>✦</b> '+esc(goal||detail||(mark?"Тайник доступен в любой реальности":"Выбор комнаты определяет следующий участок"))+'</p>'+
+ '<div class="tb-lt-choices-heading"><h3>'+esc(mark?"Открывшиеся пути":"Выбери следующий шаг")+'</h3><span>'+choices.length+' направления</span></div>'+
+ '<div class="tb-lt-choices" data-choice-count="'+choices.length+'">'+cards+(choices.length?"":'<p>Заверши текущее событие, чтобы открыть дальнейший путь.</p>')+'</div></div>'+
+ '<footer class="tb-lt-footer"><button class="tb-lt-enter" type="button" '+(active?'data-expedition-node="'+esc(active.id)+'"':"disabled")+'>'+esc(labelAction)+' <span>›</span></button><small>Выбор необратим после входа в комнату</small></footer></section>';
+}
+root.TowerboundLivingTowerView=Object.freeze({render,label,art});
+})(typeof window!=="undefined"?window:globalThis);

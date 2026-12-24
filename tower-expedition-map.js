@@ -227,11 +227,71 @@
     return (map.nodes || []).find(node => node.id === id) || null;
   }
 
+  // Living Tower is additive to version-four saves. Original nodes, IDs, edges and
+  // engine receipts remain intact; reflection alternatives share the same successor
+  // set, so a decision trades one encounter for another, never duplicates its loot.
+  function enableLiving(map) {
+    const current=getNode(map,map?.currentNodeId);
+    if(!map||map.living||map.completed||!current||current.status!=="cleared"||!Array.isArray(map.nodes))return false;
+    const originals=map.nodes.slice();
+    const ids=new Set(originals.map(n=>n.id));
+    const reflection=[];
+    for(const node of originals){
+      if(node.secretFloor||node.livingWorld||!Array.isArray(node.next))continue;
+      const random=randomFrom(map.seed+":reflection:"+node.id),id="mirror-"+node.id;
+      if(ids.has(id))return false;
+      const safe=node.routeId==="swift";
+      let type=safe?({passage:"rest",rest:"passage",merchant:"passage"}[node.type]||"passage"):
+        ({passage:"battle",rest:"event",merchant:"event",treasure:"battle",cache:"battle",battle:"elite",elite:"battle",event:"elite"}[node.type]||"battle");
+      if(type==="elite"&&Number(map.stage)<5)type="battle";
+      const def=NODE_TYPES[type],event=type==="event"?EVENT_KINDS[Math.floor(random()*EVENT_KINDS.length)]:null;
+      const label=(event?event.label:def.label)+" отражения";
+      reflection.push({...node,id,type,label,eventKind:event?.id||null,position:{...node.position},reward:{xp:def.xp,loot:def.loot},risk:Math.min(5,def.risk+(Number(map.stage)>=100&&type==="elite"?1:0)),status:"locked",next:node.next.slice(),livingWorld:"reflection",livingOrigin:node.id});
+    }
+    // Only the frontier can be entered. No historic room changes or reward resets.
+    const past=originals.filter(n=>n.status==="cleared").sort((a,b)=>a.layer-b.layer).map(n=>n.id);
+    map.living={version:1,world:"real",path:["start",...past],victoryFork:null};
+    map.nodes.push(...reflection);
+    return true;
+  }
+  function setLivingWorld(map,world){
+    const c=getNode(map,map?.currentNodeId);
+    if(map?.living?.version!==1||!["real","reflection"].includes(world)||map.completed||c?.status!=="cleared"||map.living.world===world)return false;
+    map.living.world=world;
+    map.discovered=Array.from(new Set([...(map.discovered||[]),...availableNodes(map).map(n=>n.id)]));
+    return true;
+  }
+  function livingVictoryTarget(map,source){
+    if(map?.living?.version!==1||map.living.victoryFork||map.completed||!source||source.secretFloor||source.routeId==="swift"||!["battle","elite"].includes(source.type))return null;
+    const candidates=(source.next||[]).map(id=>getNode(map,id)).filter(n=>n&&n.type!=="boss"&&!n.secretFloor&&!n.livingVictory&&n.status!=="cleared"&&Array.isArray(n.next)&&n.next.length);
+    return candidates.find(n=>n.routeId===source.routeId)||null;
+  }
+  function recordLivingVictory(map,nodeId,rounds){
+    const node=getNode(map,nodeId),n=Number(rounds);
+    if(!node||map.currentNodeId!==nodeId||node.status!=="current"||!Number.isInteger(n)||n<1||n>3)return false;
+    const target=livingVictoryTarget(map,node);
+    if(!target)return false;
+    const id="victory-cache-"+node.id;
+    if(getNode(map,id))return false;
+    const def=NODE_TYPES.cache;
+    const fork={...target,id,type:"cache",label:"Скрытый тайник · путь открыт победой",eventKind:null,routeId:node.routeId,routeLabel:node.routeLabel,position:{...target.position},risk:def.risk,reward:{xp:def.xp,loot:def.loot},status:"locked",next:target.next.slice(),livingWorld:"both",livingOrigin:target.id,livingVictory:true};
+    map.nodes.push(fork);node.next.push(id);
+    map.living.victoryFork={nodeId,id,rounds:n};
+    map.discovered=Array.from(new Set([...(map.discovered||[]),id]));
+    return true;
+  }
+
   function availableNodes(map) {
     const current = getNode(map, map && map.currentNodeId);
     // The current encounter must resolve before its successors become selectable.
     if (!current || map.completed || current.status !== "cleared") return [];
-    return (current.next || []).map(id => getNode(map, id)).filter(node => node && node.status !== "cleared" && (!node.secretFloor || validSecretFloorNode(map,node)));
+    const choices=(current.next || []).map(id => getNode(map,id)).filter(node => node && node.status !== "cleared" && (!node.secretFloor || validSecretFloorNode(map,node)));
+    if(map.living?.version!==1)return choices;
+    return choices.map(node=>{
+      if(node.secretFloor)return current.id===node.secretFrom?node:null;
+      if(node.type==="boss"||node.livingVictory)return node;
+      return map.living.world==="reflection"?getNode(map,"mirror-"+node.id):node;
+    }).filter(node=>node&&node.status!=="cleared");
   }
 
   function selectNode(map, id) {
@@ -243,6 +303,7 @@
     const previous = getNode(map, map.currentNodeId);
     if (previous && previous.type !== "start") previous.status = "cleared";
     map.currentNodeId = node.id;
+    if(map.living?.version===1){map.living.path=Array.isArray(map.living.path)?map.living.path:["start"];map.living.path.push(node.id);}
     map.discovered = Array.from(new Set([...(map.discovered || ["start"]), node.id, ...(node.next || [])]));
     if (node.type === "boss") map.completed = true;
     return node;
@@ -262,6 +323,6 @@
   root.TowerboundExpeditionMap = Object.freeze({
     VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, EVENT_KINDS, BIOMES,
     getBiomeForStage, createMap, getNode, availableNodes, selectNode, blockadeAvailable, secretFloorEligible, validSecretFloorNode,
-    completeCurrentNode, snapshot
+    completeCurrentNode, snapshot, enableLiving, setLivingWorld, livingVictoryTarget, recordLivingVictory
   });
 })(typeof window !== "undefined" ? window : globalThis);

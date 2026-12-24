@@ -1180,13 +1180,19 @@
    if(secret&&(!canUseSecretFloor(characterId,stage.stage)||kind!=="elite"||finalFloor||actualBoss))throw new Error("Тайный зал уже пройден или сейчас недоступен");
    if(!Array.isArray(stage.expeditionMobTemplates)||!stage.expeditionMobTemplates.length)stage.expeditionMobTemplates=clone(stage.mobs||[]);
    const templates=stage.expeditionMobTemplates;
-   const template=templates[Math.abs(Number(stage.expeditionEncounterIndex)||0)%templates.length]||templates[0]||{};
+   const map=character.run.expeditionMap,room=map?.nodes?.find(node=>node.id===map.currentNodeId);
+   // Reflected fights reuse the existing chapter creatures, but rotate the
+   // encounter lineup deterministically. The final gate and secret receipt
+   // never change identity; stats and reward formulas stay untouched.
+   const reflected=!!(!finalFloor&&!secret&&map?.living?.version===1&&room?.status==="current"&&room.livingWorld==="reflection"&&room.id==="mirror-"+room.livingOrigin&&map.nodes.some(node=>node.id===room.livingOrigin&&!node.livingWorld));
+   const encounterIndex=Math.abs(Number(stage.expeditionEncounterIndex)||0);
+   const template=templates[(encounterIndex+(reflected?1:0))%templates.length]||templates[0]||{};
    actualBoss=actualBoss===undefined?!!finalFloor:!!actualBoss;const type=actualBoss?"boss":kind==="elite"?"elite":"normal";
    const mob={...clone(template),index:0,type,role:actualBoss?"boss":(template.role==="boss"?"normal":template.role||"normal"),mechanic:type==="elite"?(template.mechanic||balance.map.elite_mechanics[0]):template.mechanic};
    delete stage.secretFloorNodeId;delete stage.secretFloorMapSeed;
    if(secret){stage.secretFloorNodeId=secret.id;stage.secretFloorMapSeed=character.run.expeditionMap.seed;}
    if(!secret&&!actualBoss&&!stage.temporaryEncounterType){
-    expeditionFoe(mob,Number(stage.stage),Number(stage.expeditionEncounterIndex)||0,finalFloor,character.heroic,balance.mobs.roles||{});
+    expeditionFoe(mob,Number(stage.stage),encounterIndex+(reflected?1:0),finalFloor,character.heroic,balance.mobs.roles||{});
     if(gateFor(mob,stage.stage))actualBoss=true;
    }
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.arenaObject;delete stage.chapterEnvironment;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;

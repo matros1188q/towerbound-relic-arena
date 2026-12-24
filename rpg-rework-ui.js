@@ -1375,7 +1375,9 @@ function beginExpeditionBattle(plan){
     else if(current?.status==="current"&&["battle","elite","boss"].includes(current.type)){
      current.status="locked";
      const previous=current.secretFloor?API.getNode(map,current.secretFrom):current.layer===0?map.start:current.type==="boss"?(map.nodes.find(node=>node.routeId===map.selectedRouteId&&node.next.includes("boss"))||map.start):map.nodes.find(node=>node.routeId===current.routeId&&node.layer===current.layer-1);
-     map.currentNodeId=previous?.id||"start";map.completed=false;
+     const history=map.living?.path,prior=Array.isArray(history)&&history.at(-1)===current.id?API.getNode(map,history.at(-2)):null;
+     if(prior?.status==="cleared"){history.pop();map.currentNodeId=prior.id;}else map.currentNodeId=previous?.id||"start";
+     map.completed=false;
     }
     engine.beginStage(c.id,selectedStage);
     // beginStage may replace the run object when it opens a fresh run; keep writes on the live object.
@@ -1407,10 +1409,63 @@ function beginExpeditionBattle(plan){
    save();renderExpeditionMap();
   }catch(error){notify(error.message||"Не удалось открыть карту этажа");}
  }
+ // Preview selection is presentation-only. Only the existing expedition entry
+ // handler commits the chosen node, preserving event and encounter receipts.
+ let livingPreview=null;
+ function renderLivingExpeditionMap(c,map,specialEventReady){
+  const API=window.TowerboundExpeditionMap,V=window.TowerboundLivingTowerView;
+  const current=API.getNode(map,map.currentNodeId),choices=API.availableNodes(map).filter(n=>!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)));
+  const world=map.living.world;
+  if(!livingPreview||livingPreview.map!==map||livingPreview.world!==world||!choices.some(n=>n.id===livingPreview.id)){
+   const preferred=choices.find(n=>n.livingVictory)||choices.find(n=>n.routeId==="standard")||choices[0];
+   livingPreview={map,world,id:preferred?.id||null};
+  }
+  const selected=choices.find(n=>n.id===livingPreview.id)||null;
+  const route=(map.living.path||["start"]).map(id=>API.getNode(map,id)).filter(Boolean);
+  const location=arenaLocationForStage(map.stage);
+  const gate=engine.gateAt?.(map.stage);
+  const goal=selected&&API.livingVictoryTarget(map,selected)&&!blockadeForNode(c,map,selected)?"Цель: победить за 3 раунда — открыть тайник":null;
+  const env=selected&&chapterEnvironmentForNode(c,map,selected),detail=selected&&blockadeForNode(c,map,selected)?BLOCKADE_DESCRIPTION:env?env.label+" · "+env.description:selected?.secretFloor?"Тайный зал: один элитный бой вместо обычного события":null;
+  const mark=map.living.victoryFork&&current?.id===map.living.victoryFork.nodeId&&current?.status==="cleared";
+  const chapter=Number(map.biome?.chapterId);
+  const explorationNames={1:"Порог печатей",2:"Пепельные руины",3:"Залы собора",4:"Кузнечный зал",5:"Владения бездны"};
+  const background=mark?"assets/ui/sections/reward-treasure-chest.jpg":world==="reflection"?"assets/ui/asset-polish/events/portal.webp":chapter===4?"assets/ui/sections/forge-lava-hall.jpg":map.biome?.background||location.src;
+  const overlay=document.createElement("div");overlay.className="tb-expedition-overlay tb-living-tower";
+  overlay.innerHTML=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата"});
+  overlay.addEventListener("click",event=>{
+   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world]");
+   if(!button||button.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||document.querySelector(".tb-map-event-overlay,.tb-rest-node-overlay,.tb-victory-overlay"))return;
+   event.preventDefault();event.stopPropagation();
+   if(button.dataset.livingChoice){
+    if(!API.availableNodes(map).some(n=>n.id===button.dataset.livingChoice&&(!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)))))return;
+    livingPreview={map,world:map.living.world,id:button.dataset.livingChoice};
+   }else if(API.setLivingWorld(map,button.dataset.livingWorld)){livingPreview=null;save();}else return;
+   const y=overlay.querySelector(".tb-lt-content")?.scrollTop||0;
+   renderExpeditionMap();
+   const next=document.querySelector(".tb-living-tower .tb-lt-content");if(next)next.scrollTop=y;
+  });
+  mountExpeditionOverlay(c,map,overlay);
+ }
+ function mountExpeditionOverlay(c,map,overlay){
+  const API=window.TowerboundExpeditionMap;
+  document.body.appendChild(overlay);
+  document.body.classList.add("tb-expedition-map-open");
+  document.getElementById("tbGlobalBottomNav")?.style.setProperty("display","none","important");
+  if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
+  const pendingNode=API?.getNode?.(map,map.currentNodeId);
+  // A passage carries no reward. Recovery is safe and idempotent.
+  if(pendingNode?.status==="current"&&pendingNode.type==="passage"){API.completeCurrentNode(map);save();renderExpeditionMap();return;}
+  if(pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)&&!document.querySelector(".tb-map-event-overlay"))showExpeditionNodeOverlay(pendingNode);
+  if(pendingNode?.status==="current"&&pendingNode.type==="event"&&!document.querySelector(".tb-map-event-overlay")&&!isPendingPortalCombat(c,map,pendingNode))showExpeditionNodeOverlay(pendingNode);
+ }
  function renderExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
   document.querySelector(".tb-expedition-overlay")?.remove();
   const specialEventReady=!!(eventTypeForStage(c,Number(map.stage))&&canOpenFloorEvent(c,Number(map.stage))&&!c.run.completedMapEvents?.includes(Number(map.stage)));
+  if(window.TowerboundLivingTowerView&&API.enableLiving){
+   if(API.enableLiving(map))save();
+   if(map.living?.version===1){renderLivingExpeditionMap(c,map,specialEventReady);return;}
+  }
   const assetBase="./art/assets/TowerBound_UI_Assets/";const v2=assetBase+"v2/";
   const width=640,height=Math.round(width*(1055/917)),positions=new Map(),available=new Set(API.availableNodes(map).filter(node=>!node.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage))).map(node=>node.id));
   const all=[map.start,...map.nodes,map.boss],discovered=new Set(map.discovered||["start",...available]);
@@ -1526,16 +1581,7 @@ function beginExpeditionBattle(plan){
     <b class="tb-expedition-boss-copy">${esc(map.boss.label||"Финальное сражение")}</b>
   </footer>
 </section>`;
-  document.body.appendChild(overlay);
-  document.body.classList.add("tb-expedition-map-open");
-  document.getElementById("tbGlobalBottomNav")?.style.setProperty("display","none","important");
-  if(pendingRestNode()&&!document.querySelector(".tb-rest-node-overlay"))showRestNodeOverlay("home");
-  const pendingNode=window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);
-  // A passage has no decision or reward; a save interrupted before its final
-  // synchronous completion can safely resolve it on restoration.
-  if(pendingNode?.status==="current"&&pendingNode.type==="passage"){API.completeCurrentNode(map);save();renderExpeditionMap();return;}
-  if(pendingNode?.status==="current"&&["treasure","cache","merchant"].includes(pendingNode.type)&&!document.querySelector(".tb-map-event-overlay"))showExpeditionNodeOverlay(pendingNode);
-  if(pendingNode?.status==="current"&&pendingNode.type==="event"&&!document.querySelector(".tb-map-event-overlay")&&!isPendingPortalCombat(c,map,pendingNode))showExpeditionNodeOverlay(pendingNode);
+  mountExpeditionOverlay(c,map,overlay);
  }
  function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
  function finishRestNode(message,includeHealth){
@@ -1613,9 +1659,12 @@ function completeExpeditionSettlement(c,map,node,outcome){
  if(outcome)recordLiraRouteReceipt(c,map,node,outcome);
  return true;
 }
-function completePortalVictoryNode(c,map){
+function completePortalVictoryNode(c,map,verifiedBattle=null){
  const API=window.TowerboundExpeditionMap,node=API?.getNode(map,map?.currentNodeId);
  if(node?.type==='event'&&node.eventKind==='destroy_portal')return completeExpeditionSettlement(c,map,node,'portal_destroyed');
+ if(verifiedBattle&&node&&c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!verifiedBattle.alternativeWin&&verifiedBattle.characterId===c.id&&Number(verifiedBattle.stage)===Number(map.stage)&&API?.recordLivingVictory?.(map,node.id,Number(verifiedBattle.round))){
+  logExpeditionEvent("Победа за "+verifiedBattle.round+" раунда · открылся тайный путь","#9bd49b");
+ }
  return !!API?.completeCurrentNode(map);
 }
 function resolveExpeditionNodeAction(action,sourceButton){
@@ -1875,7 +1924,7 @@ function beginStage(){
     resolveBonusBattle(c,Number(battle.stage)||0,Number(battle.round)||1);
     resolveBattleObjective(c,Number(battle.stage)||0);
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
-    if(API&&map){const portal=API.getNode(map,map.currentNodeId)?.eventKind==="destroy_portal";const settled=completePortalVictoryNode(c,map);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();notify("Событие пройдено · путь открыт");showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});if(portal&&settled)rewardVisual("portal",captureRewardVisual(document.querySelector(".tb-victory-modal .tb-victory-hero-art")));return;}
+    if(API&&map){const portal=API.getNode(map,map.currentNodeId)?.eventKind==="destroy_portal";const settled=completePortalVictoryNode(c,map,battle);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;save();render();notify("Событие пройдено · путь открыт");showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});if(portal&&settled)rewardVisual("portal",captureRewardVisual(document.querySelector(".tb-victory-modal .tb-victory-hero-art")));return;}
    }
    // Defensive completion path: animation hooks or an interrupted UI update must
    // never leave the player in an empty arena after the final enemy is gone.
@@ -1886,7 +1935,7 @@ function beginStage(){
     if(allEngineEnemiesDefeated){
      resolveBonusBattle(c,Number(battle.stage)||0,Number(battle.round)||1);
      resolveBattleObjective(c,Number(battle.stage)||0);
-     if(API&&map)completePortalVictoryNode(c,map);
+     if(API&&map)completePortalVictoryNode(c,map,battle);
      if(c.run.stage)c.run.stage.uiBattleSnapshot=null;
      battle=null;screen="map";save();render();notify("Последний противник повержен · бой завершён");
      showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:last?.xp,silver:last?.silver,loot:last?.loot},()=>{if(API&&map)showExpeditionMap();if(c.run.bonusReward)showBonusRewardOverlay();});return;
@@ -2143,7 +2192,9 @@ function beginStage(){
   const relicMarkup=(c.relics||[]).map(id=>engine.RELICS_DATABASE?.[id]).filter(Boolean).map(relic=>'<span class="new-battle-relic" title="'+esc(relic.name+": "+relic.description)+'">'+esc(relic.icon||"✦")+'</span>').join("");
   const initiativeActors=(battle.turnOrder?.length?battle.turnOrder:buildInitiative());
   const initiativeMarkup=initiativeActors.map(actor=>{const enemy=actor.type==="enemy"?(battle.enemies||[]).find(item=>item.index===actor.index):null;const active=actor.type===battle.actor?.type&&(actor.type==="player"||actor.index===battle.actor?.index);const src=actor.type==="player"?characterPortrait(c):(enemy?enemyPortrait(enemy):"");return '<span class="tb-initiative-token '+(active?"is-active":"")+(actor.type==="player"?" is-player":" is-enemy")+'" title="'+esc(actor.name||"Участник")+'"><img src="'+esc(src)+'" alt=""></span>';}).join("");
-  const objectiveBadge=battle.endlessChallenge?'<span class="tb-fight-objective" data-endless-challenge-hud><b>ИСПЫТАНИЕ · '+(battle.endlessChallenge==="iron"?"ЖЕЛЕЗНАЯ СТЕНА":"ЯРОСТЬ БАШНИ")+'</b><small>Этаж '+Number(battle.towerFloor)+' · без зелий и обычных наград</small></span>':c.run.stage?.autoReplay?'<button type="button" class="tb-fight-objective tb-auto-replay-control" data-action="'+(activeAutoReplay(c)?"auto-replay-stop":"auto-replay-resume")+'" title="Автобой на пройденных этажах · 50% опыта, без добычи и серебра"><b>'+(activeAutoReplay(c)?"АВТОБОЙ · СТОП":"АВТОБОЙ · ПРОДОЛЖИТЬ")+'</b><small>50% опыта · без добычи</small></button>':battle.alternativeWin?'<span class="tb-fight-objective tb-blockade-objective" title="'+esc(BLOCKADE_DESCRIPTION)+'" aria-label="'+esc(BLOCKADE_DESCRIPTION)+'"><b>✦ '+BLOCKADE_LABEL+'</b><small>'+Math.min(3,Number(battle.playerTurnCount)||0)+'/3 полных раунда · или победа</small></span>':battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description)+'">'+(window.TowerboundEventScenes210?.prisoner(battle.objective.id)||"")+'<b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':"";
+  const livingBattleMap=c.run.expeditionMap,livingBattleNode=window.TowerboundExpeditionMap?.getNode(livingBattleMap,livingBattleMap?.currentNodeId);
+  const livingBattleGoal=!!(c.run.stage?.expedition&&!c.run.stage.expeditionFinal&&!c.run.stage.temporaryEncounterType&&!battle.alternativeWin&&window.TowerboundExpeditionMap?.livingVictoryTarget?.(livingBattleMap,livingBattleNode));
+  const objectiveBadge=battle.endlessChallenge?'<span class="tb-fight-objective" data-endless-challenge-hud><b>ИСПЫТАНИЕ · '+(battle.endlessChallenge==="iron"?"ЖЕЛЕЗНАЯ СТЕНА":"ЯРОСТЬ БАШНИ")+'</b><small>Этаж '+Number(battle.towerFloor)+' · без зелий и обычных наград</small></span>':c.run.stage?.autoReplay?'<button type="button" class="tb-fight-objective tb-auto-replay-control" data-action="'+(activeAutoReplay(c)?"auto-replay-stop":"auto-replay-resume")+'" title="Автобой на пройденных этажах · 50% опыта, без добычи и серебра"><b>'+(activeAutoReplay(c)?"АВТОБОЙ · СТОП":"АВТОБОЙ · ПРОДОЛЖИТЬ")+'</b><small>50% опыта · без добычи</small></button>':battle.alternativeWin?'<span class="tb-fight-objective tb-blockade-objective" title="'+esc(BLOCKADE_DESCRIPTION)+'" aria-label="'+esc(BLOCKADE_DESCRIPTION)+'"><b>✦ '+BLOCKADE_LABEL+'</b><small>'+Math.min(3,Number(battle.playerTurnCount)||0)+'/3 полных раунда · или победа</small></span>':battle.objective?'<span class="tb-fight-objective" title="'+esc(battle.objective.description)+'">'+(window.TowerboundEventScenes210?.prisoner(battle.objective.id)||"")+'<b>✦ '+esc(battle.objective.label)+'</b><small>'+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+'</small></span>':livingBattleGoal?'<span class="tb-fight-objective" title="Победи за 3 раунда, чтобы открыть скрытый путь"><b>✦ ТАЙНЫЙ ПУТЬ</b><small>'+(Number(battle.round)<=3?Math.max(1,Number(battle.round)||1)+"/3 раунда":"Цель не выполнена")+'</small></span>':"";
   const healingStacks=(c.bag||[]).filter(item=>item&&item.type==="healing_potion"&&Number(item.quantity)>0);
   const healingPotions=healingStacks.length?[{...healingStacks[0],quantity:healingStacks.reduce((sum,item)=>sum+Number(item.quantity),0)}]:[];
   const potionMarkup=battle.endlessChallenge?'<span class="tb-no-potions">ЗЕЛЬЯ ЗАПРЕЩЕНЫ</span>':healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="Использовать зелье исцеления, осталось '+Number(item.quantity)+'" title="Зелье исцеления · осталось '+Number(item.quantity)+'" '+(battle.actor?.type!=="player"||battle.paused||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="'+esc(battlePotionArt(item))+'" alt=""><span class="tb-potion-label">Лечение</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
