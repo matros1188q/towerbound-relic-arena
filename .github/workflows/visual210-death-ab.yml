@@ -1,0 +1,34 @@
+name: Real native defeat A/B visual isolation
+on:
+  push:
+    branches: ['dot/visual210-death-ab']
+permissions:
+  contents: read
+jobs:
+  defeat:
+    name: defeat ${{ matrix.variant }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [full,deathArtOff,compactOff,both]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+          TB_ROOT="$PWD" TB_BROWSER=webkit TB_MOTION=normal TB_DEATH_VARIANT="$VARIANT" node tests/visual210-defeat-ab.cjs
