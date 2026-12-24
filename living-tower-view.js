@@ -10,7 +10,7 @@ const descriptions={passage:"Без боя и добычи",battle:"Бой с п
 function label(n){return n?.livingVictory?"Скрытый тайник":n?.livingEvolution?n.livingEvolutionLabel||"Новая дверь":n?.secretFloor?"Тайный зал":n?.type==="event"?String(n.label||"Событие").replace(/ отражения$/,""):title[n?.type]||"Неизвестный путь";}
 function art(n){return n?.type==="event"?eventArt[n.eventKind]||artBase+"secret.webp":typeArt[n?.type]||typeArt.passage;}
 function risk(n){return n?.livingVictory?["new","НОВЫЙ ПУТЬ"]:n?.secretFloor?["new","ТАЙНЫЙ"]:n?.type==="boss"?["danger","ФИНАЛ"]:n?.risk>=4?["danger","ОПАСНО"]:n?.risk>=2?["fight","БОЙ"]:n?.risk===1?["unknown","РИСК"]:["safe","БЕЗОПАСНО"];}
-function render({map,current,choices,selected,portrait,background,location,route,goal,detail,intelligence,special,canSwitch,bossName}){
+function render({map,current,choices,selected,portrait,background,location,route,goal,detail,intelligence,trials,special,canSwitch,bossName}){
  const shadow=map.living?.world==="reflection",fork=map.living?.victoryFork;
  const last=map.living?.path||["start"],visited=route.filter(n=>n.id!=="start"&&n.id!=="boss"&&n.status==="cleared").length;
  const count=map.nodes.filter(n=>!n.livingWorld&&!n.secretFloor).length;
@@ -19,7 +19,8 @@ function render({map,current,choices,selected,portrait,background,location,route
  const progress=Math.max(0,Math.min(100,Math.round(open/Math.max(1,count)*100)));
  const active=selected||null,mark=fork&&current?.id===fork.nodeId&&current?.status==="cleared";
  const sceneTitle=mark?"Башня перестроилась":shadow?(location+" · отражение"):location;
- const info=mark?"Победа за "+fork.rounds+" раунда открыла скрытую ветку. Она заменяет один следующий участок.":shadow?"В отражении другие испытания. Можно вернуться в явь до выбора комнаты.":"Выбери путь. Решения в комнатах и быстрые победы могут менять маршрут.";
+ const goalName=fork?.goalId?root.TowerboundLivingCombatRules?.GOALS?.[fork.goalId]?.label:null;
+ const info=mark?(goalName?"Цель «"+goalName+"» выполнена. ":"Победа за "+fork.rounds+" раунда. ")+"Открылась скрытая ветка вместо следующего участка.":shadow?"В отражении другие испытания. Можно вернуться в явь до выбора комнаты.":"Выбери путь. Решения в комнатах и быстрые победы могут менять маршрут.";
  const worldLabel=mark?"ОТКРЫТ НОВЫЙ ПУТЬ":shadow?"ДРУГОЙ МИР":current?.status==="current"?"СОБЫТИЕ В ПРОЦЕССЕ":"ЭТАЖ "+map.stage;
  const intel=intelligence?.enabled?intelligence:null,scout=intel?.choices?.find(entry=>entry.id===active?.id),openBranch=intel?.branch;
  const path=route.slice(active?-3:-4).map((n,i,a)=>'<span class="tb-lt-step '+(i===a.length-1?"current":"done")+'"><strong>'+(i===a.length-1?"◈":"✓")+'</strong><small>'+esc(label(n))+'</small></span>').join('<i class="tb-lt-link"></i>');
@@ -36,6 +37,11 @@ function render({map,current,choices,selected,portrait,background,location,route
  (intel?'<section class="tb-lt-intelligence" aria-label="Разведка и руны"><div class="tb-lt-intel-chips"><span title="Руна каждого мира приобретается за реально пройденное испытание">РУНЫ <b>'+((intel.runes?.real)?"◆":"◇")+' '+((intel.runes?.reflection)?"◆":"◇")+' '+Number(intel.runeCount)+'/2</b></span><span title="Давление растёт только после пройденных комнат отражения">ДАВЛЕНИЕ <b>'+Number(intel.pressure)+'/3</b></span>'+(intel.profile?.style==="safe"?'<span title="Башня запомнила безопасный стиль маршрута">ПАМЯТЬ <b>Бережный путь</b></span>':'')+'</div>'+
  (openBranch?'<div class="tb-lt-intel-unlock"><b>'+esc(openBranch.label)+'</b> · '+esc(openBranch.available?"Новая дверь доступна":openBranch.requiredWorld==="reflection"?"Перейди в отражение":"Вернись в явь")+'</div>':"")+
  (scout?'<p><b>Разведка:</b> '+esc(scout.riskLabel)+' · '+esc(scout.prediction)+(scout.evolutionDescription?' '+esc(scout.evolutionDescription):'')+'</p>':"")+'</section>':"")+
+ (trials?'<section class="tb-lt-trials" aria-label="Клятва и последствия">'+
+ (trials.oath?'<div class="tb-lt-oath-status"><b>КЛЯТВА '+(trials.oath.failed?"НЕ ВЫПОЛНЕНА":"АКТИВНА")+'</b><span>'+esc(root.TowerboundLivingCombatRules?.OATHS?.[trials.oath.id]?.label||"Испытание")+' · '+Number(trials.oath.fights)+'/2 боёв'+(trials.oath.id==="guard_master"?" · блок "+Number(trials.oath.fullBlocks)+"/2":"")+'</span></div>':trials.options?.length?'<div class="tb-lt-oath-title"><b>ДОБРОВОЛЬНАЯ КЛЯТВА</b><small>Первое прохождение · тайник за выполнение</small></div><div class="tb-lt-oath-options">'+trials.options.map(o=>'<button type="button" data-living-oath="'+esc(o.id)+'" title="'+esc(o.description)+'"><b>'+esc(o.label)+'</b><small>'+esc(o.description)+'</small></button>').join("")+'</div>':"")+
+ ((trials.adventures?.notices||[]).map(n=>'<p class="tb-lt-adventure-notice">✦ '+esc(n)+'</p>').join(""))+
+ (trials.adventures?.previews?.find(n=>n.nodeId===active?.id)?'<p class="tb-lt-adventure-notice">В комнате: '+esc(trials.adventures.previews.find(n=>n.nodeId===active.id).title)+'</p>':"")+
+ '</section>':"")+
  '<p class="tb-lt-goal"><b>✦</b> '+esc(goal||detail||(mark?"Тайник доступен в любой реальности":"Выбор комнаты определяет следующий участок"))+'</p>'+
  '<div class="tb-lt-choices-heading"><h3>'+esc(mark?"Открывшиеся пути":"Выбери следующий шаг")+'</h3><span>'+choices.length+' направления</span></div>'+
  '<div class="tb-lt-choices" data-choice-count="'+choices.length+'">'+cards+(choices.length?"":'<p>Заверши текущее событие, чтобы открыть дальнейший путь.</p>')+'</div></div>'+

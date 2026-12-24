@@ -8,7 +8,7 @@ const intercept=({url,file})=>{
  return s.replace('function notify(message){','function notify(message){window.__ltNotices=(window.__ltNotices||[]).concat(String(message));').replace(marker,'\n window.__ltQA={floor(n){const c=live();c.progress.currentStage=n;c.progress.highestEver=n-1;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;c.run.completedMapEvents=[];selectedStage=n;screen="map";render();},battle:()=>battle,kill(){for(const e of battle.enemies)e.hp=0;finishCurrentEnemy();},open:()=>showExpeditionMap(),render:()=>renderExpeditionMap()};\n boot();\n');
 };
 runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,screenshot,phase})=>{
- const mapState=()=>page.evaluate(()=>{const c=TowerboundRework.state.characters[0],m=c.run.expeditionMap,A=TowerboundExpeditionMap;return {id:m?.currentNodeId,world:m?.living?.world,choices:m?A.availableNodes(m).map(n=>({id:n.id,type:n.type,goal:!!A.livingVictoryTarget(m,n)&&!A.blockadeAvailable(m,n)})):[],fork:m?.living?.victoryFork,path:m?.living?.path,hp:c.run.playerHp,xp:c.xp,silver:c.silver,stage:c.run.stage?.stage};});
+ const mapState=()=>page.evaluate(()=>{const c=TowerboundRework.state.characters[0],m=c.run.expeditionMap,A=TowerboundExpeditionMap;return {id:m?.currentNodeId,world:m?.living?.world,choices:m?A.availableNodes(m).map(n=>({id:n.id,type:n.type,goal:!!A.livingVictoryTarget(m,n)&&!A.blockadeAvailable(m,n)})):[],fork:m?.living?.victoryFork,combat:m?.living?.combat,path:m?.living?.path,hp:c.run.playerHp,xp:c.xp,silver:c.silver,stage:c.run.stage?.stage};});
  const quiet=async()=>{
   for(let i=0;i<10;i++){await dismiss();await page.waitForTimeout(180);
    if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count()){await page.waitForTimeout(180);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count())return;}
@@ -58,13 +58,13 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  // This test-only zero-HP fixture exercises the production reward + victory resolver.
  phase('real combat completion opens one additional branch');
  const rounds=Number(process.env.TB_LIVING_ROUNDS)||3;await page.evaluate(n=>{__ltQA.battle().round=n;__ltQA.kill();},rounds);
- await page.locator('.tb-victory-overlay').waitFor({timeout:10000});let after=await mapState();if(rounds<=3){assert(after.fork,'real battle victory must open a branch');assert(after.choices.some(n=>n.id===after.fork.id&&n.type==='cache'));assert.equal(after.fork.rounds,3);}else assert.equal(after.fork,null,'late victory must not open a hidden path');assert.equal(after.path.at(-1),pick.id);
+ await page.locator('.tb-victory-overlay').waitFor({timeout:10000});let after=await mapState();const receipt=after.combat.receipts.at(-1);assert.equal(receipt.won,true);assert.equal(receipt.round,rounds);if(receipt.goalWon){assert(after.fork,'real completed goal must open a branch');assert(after.choices.some(n=>n.id===after.fork.id&&n.type==='cache'));assert.equal(after.fork.rounds,rounds);assert.equal(after.fork.goalId,receipt.goalId);}else assert.equal(after.fork,null,'an unmet goal cannot open a hidden path');if(receipt.goalId==='swift')assert.equal(receipt.goalWon,rounds<=3);assert.equal(after.path.at(-1),pick.id);
  await tap('[data-victory-continue]');await page.locator('.tb-living-tower').waitFor();
  await page.waitForTimeout(950);await screenshot('living-after-victory');
  const snapshot=await mapState();
  // Re-render the same saved map. The alternate branch and route receipt are stable.
  await page.evaluate(()=>__ltQA.render());assert.deepEqual(await mapState(),snapshot);
-  if(rounds<=3&&process.env.TB_LIVING_RELOAD==="1"){
+  if(snapshot.fork&&process.env.TB_LIVING_RELOAD==="1"){
   phase('persist the real map through game save manager and reload');
   await page.evaluate(()=>TowerboundSaveManager.save(TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__ltQA&&window.TowerboundRework?.state?.characters?.[0]?.run?.expeditionMap?.living?.victoryFork);

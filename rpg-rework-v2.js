@@ -1203,6 +1203,17 @@
   }
   function grantExpeditionReward(characterId,kind){
    const character=getChar(characterId),stage=Math.max(1,Number(character.run?.stage?.stage)||Number(character.progress.currentStage)||1);
+   return grantExpeditionRewardAt(character,kind,stage);
+  }
+  function grantLivingOathReward(characterId,receipt){
+   const character=getChar(characterId),map=character.run?.expeditionMap,combat=map?.living?.combat,oath=combat?.oath;
+   if(!receipt||!map?.completed||map.boss?.status!=="cleared"||!combat?.final?.firstClear||!oath?.claimed||oath.failed||oath.rewardGranted||receipt.floor!==map.stage||receipt.id!==oath.id||receipt.receiptKey!==["living-oath",map.seed,map.stage,oath.id].join("|")||Number(character.progress.highestEver)<Number(map.stage)||character.run.stage)return null;
+   oath.rewardGranted=true;
+   const reward=grantExpeditionRewardAt(character,"cache",Math.max(1,Number(map.stage)||1));
+   oath.reward={xp:reward.xp,silver:reward.silver,lootCount:reward.loot.length};
+   return reward;
+  }
+  function grantExpeditionRewardAt(character,kind,stage){
    const elite=kind==="cache"||kind==="elite",enemy={type:elite?"elite":"normal",role:"normal"};
    const multiplier=xpMultiplier(character,stage,{speed2:false});
    const baseXp=kind==="treasure"?Math.round(8+stage*1.2):kind==="cache"?Math.round(12+stage*1.8):Math.round(5+stage*.7);
@@ -3129,7 +3140,7 @@
   }
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
