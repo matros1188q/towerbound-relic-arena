@@ -77,3 +77,15 @@ html body>.tb-map-event-overlay .tb-map-event-art>img {
 body:has(>.tb-map-event-overlay,>.tb-rest-node-overlay)>.tb-expedition-overlay {
  visibility:hidden!important;
 }
+
+/* Illuminate only genuinely reachable, non-combat event miniature icons.
+   Do not animate the actual button/route geometry or undiscovered nodes. */
+.tb-expedition-overlay .tb-expedition-node.is-available:not(.is-cleared):not(:disabled)>.tb-node-glyph>.tb210-world-node-mini:is([data-tb210-world-mini=treasure],[data-tb210-world-mini=cache],[data-tb210-world-mini=rest],[data-tb210-world-mini=merchant],[data-tb210-world-mini=seal_portal],[data-tb210-world-mini=destroy_portal],[data-tb210-world-mini=healing]){
+ animation:tb-world-node-breathe 3.2s ease-in-out 3;
+}
+@keyframes tb-world-node-breathe{0%,100%{opacity:.68;transform:scale(.95)}50%{opacity:1;transform:scale(1.11)}}
+body:has(>.tb-map-event-overlay,>.tb-rest-node-overlay,>.tb-victory-overlay) .tb-expedition-overlay .tb210-world-node-mini{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.tb-expedition-overlay .tb-expedition-node>.tb-node-glyph>.tb210-world-node-mini{animation:none!important;transform:none!important}}
+body:is(.tbp-low-effects,.tbv2199-low) .tb-expedition-overlay :is(.tb210-world-particle,.tb210-world-mechanism>i,.tb210-world-node-mini,.tb210-world-barrier){animation:none!important;transform:none!important}
+body:is(.tbp-low-effects,.tbv2199-low) .tb-expedition-overlay .tb210-world-particle{display:none!important}
+body:is(.tbp-low-effects,.tbv2199-low) .tb-expedition-overlay .tb210-world-mechanism::before{animation:none!important}

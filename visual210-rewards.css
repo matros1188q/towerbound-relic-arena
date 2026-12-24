@@ -138,3 +138,52 @@ html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="
 html body:has(>.tb-victory-overlay) > #tbGlobalBottomNav#tbGlobalBottomNav {
  display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
+
+/* Actual action receipts: closed chest pauses, lid lifts into a gold bloom;
+   altar, sealed rift and workshop each have a separate motion language.
+   Reuse existing local assets; no new image or canvas. */
+.tb210-rewards-fx{width:128px;height:128px;z-index:2147483647!important;animation-duration:1.16s}
+.tb210-chest-reveal>img{width:128px;height:96px;inset:14px 0 auto}
+/* Result seal is just 54px tall. Keep the receipt on its emblem and out of
+   the title/description. Legacy map and forge receipts can retain full size. */
+.tb210-rewards-fx.tb210-rewards-anchored{width:76px;height:76px}
+.tb210-chest-reveal.tb210-rewards-anchored>img{width:100%;height:75%;inset:8px 0 auto}
+.tb210-chest-reveal.tb210-rewards-anchored::after{font-size:13px;top:3px}
+
+.tb210-chest-reveal>.tb210-chest-body{animation:tb-world-chest-closed 1.16s ease-out both}
+.tb210-chest-reveal>.tb210-chest-lid{animation:tb-world-chest-open 1.16s cubic-bezier(.15,.7,.25,1) both}
+.tb210-chest-reveal::before,.tb210-chest-reveal::after{animation-duration:1.16s}
+@keyframes tb-world-chest-closed{0%,27%{opacity:1;transform:scale(.96)}37%,100%{opacity:0;transform:scale(1)}}
+@keyframes tb-world-chest-open{0%,25%{opacity:0;transform:translateY(6px) scale(.93)}40%{opacity:1;transform:translateY(-8px) scale(1.1)}72%,100%{opacity:1;transform:translateY(0) scale(1)}}
+.tb210-rewards-fx:is(.tb210-rewards-altar-pray,.tb210-rewards-altar-defile,.tb210-rewards-portal,.tb210-rewards-forge-card,.tb210-rewards-reforge,.tb210-rewards-craft-stone)::before,
+.tb210-rewards-fx:is(.tb210-rewards-altar-pray,.tb210-rewards-altar-defile,.tb210-rewards-portal,.tb210-rewards-forge-card,.tb210-rewards-reforge,.tb210-rewards-craft-stone)::after{
+ content:"";position:absolute;inset:7%;border-radius:50%;pointer-events:none;
+}
+.tb210-rewards-altar-pray::before{background:radial-gradient(circle,#fff6cfae,#dcb76652 32%,transparent 70%);animation:tb-world-receipt-glow 1.16s ease-out both}
+.tb210-rewards-altar-defile::before{background:radial-gradient(circle,#ffd4a99e,#aa3c694a 34%,transparent 70%);animation:tb-world-receipt-glow 1.16s ease-out both}
+.tb210-rewards-altar-pray::after,.tb210-rewards-altar-defile::after{border:2px solid #e9c278;animation:tb-world-receipt-ring 1.16s ease-out both}
+.tb210-rewards-fx:is(.tb210-rewards-altar-pray,.tb210-rewards-altar-defile)>.tb210-rune-art{animation:tb-world-rite 1.16s ease-out both}
+.tb210-rewards-portal::before{background:radial-gradient(ellipse,#dbbaffbd,#9a75eb63 35%,transparent 71%);animation:tb-world-receipt-glow 1.16s ease-out both}
+.tb210-rewards-portal::after{border:2px solid #d5b9ff;animation:tb-world-rift-close 1.16s ease-out both}
+.tb210-rewards-portal>.tb210-rune-art{animation:tb-world-rift-close 1.16s ease-in both}
+.tb210-rewards-fx:is(.tb210-rewards-forge-card,.tb210-rewards-reforge,.tb210-rewards-craft-stone)::before{background:radial-gradient(circle,#fff5c7be,#ef873b70 34%,transparent 71%);animation:tb-world-forge-flare 1.16s ease-out both}
+.tb210-rewards-fx:is(.tb210-rewards-forge-card,.tb210-rewards-reforge,.tb210-rewards-craft-stone)::after{border:1px solid #f3bb70;animation:tb-world-receipt-ring 1.16s ease-out both}
+.tb210-rewards-fx:is(.tb210-rewards-forge-card,.tb210-rewards-reforge,.tb210-rewards-craft-stone)>.tb210-rune-art{animation:tb-world-forge-impact 1.16s ease-out both}
+@keyframes tb-world-receipt-glow{0%{opacity:0;transform:scale(.55)}35%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes tb-world-receipt-ring{0%{opacity:.2;transform:scale(.5)}33%{opacity:.95}100%{opacity:0;transform:scale(1.3)}}
+@keyframes tb-world-rite{0%{opacity:.25;transform:scale(.65) rotate(-23deg)}35%{opacity:1;transform:scale(1.07) rotate(0)}100%{opacity:0;transform:scale(1.18) rotate(12deg)}}
+@keyframes tb-world-rift-close{0%{opacity:.5;transform:scale(.74,1)}31%{opacity:1;transform:scale(1.03,1.03)}65%{opacity:.9;transform:scale(.3,1.04)}100%{opacity:0;transform:scale(.06,.68)}}
+@keyframes tb-world-forge-flare{0%,17%{opacity:0;transform:scale(.4)}27%{opacity:1;transform:scale(1.05)}39%{opacity:.34;transform:scale(.85)}48%{opacity:.9;transform:scale(1.12)}100%{opacity:0;transform:scale(1.23)}}
+@keyframes tb-world-forge-impact{0%{transform:translateY(-7px) scale(.77);opacity:.2}26%{transform:translateY(2px) scale(1.08);opacity:1}41%{transform:translateY(-2px) scale(.96)}54%{transform:translateY(1px) scale(1.03)}100%{transform:scale(1.08);opacity:.15}}
+/* Keep the existing forge artwork and warm coals; the small layer breathes
+   in both opacity and vertical scale (never filter the modal or its controls). */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
+html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="weapon"],[data-tbp="mythic"],[data-tbp="runeword"],[data-tbp="buy-stone"]) .tbp-content::before{transform-origin:bottom center;animation:tb-world-coals 3.8s ease-in-out infinite}
+@keyframes tb-world-coals{0%,100%{opacity:.38;transform:scaleY(.9)}50%{opacity:.87;transform:scaleY(1.03)}}
+@media(prefers-reduced-motion:reduce){
+ .tb210-rewards-fx{display:none!important;animation:none!important}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,html body #tbProgressionOverlay .tbp-content::before{animation:none!important;transform:none!important}
+}
+body:is(.tbp-low-effects,.tbv2199-low) .tb210-rewards-fx{display:none!important;animation:none!important}
+html body:is(.tbp-low-effects,.tbv2199-low) #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
+html body:is(.tbp-low-effects,.tbv2199-low) #tbProgressionOverlay .tbp-content::before{animation:none!important;transform:none!important;opacity:.4!important}

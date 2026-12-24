@@ -22,7 +22,7 @@ const wallet={};
 function currencies(){$$('.tb-home-currency').forEach((c,i)=>{const b=$('b',c);if(!b||b.dataset.tbxCount)return;const v=num(b.textContent);if(v===null)return;const prev=wallet[i];wallet[i]=v;
  if(prev!==undefined&&prev!==v){countUp(b,prev,v,800);c.classList.remove('tbx-pulse');void c.offsetWidth;c.classList.add('tbx-pulse')}})}
 /* ---- 1. Chest / treasure ---- */
-function chest(){const ov=$('.tb-map-event-overlay[data-expedition-node-state="result"]');if(!ov||ov.dataset.tbxDone)return;ov.dataset.tbxDone='1';const m=$('.tb-map-event-modal',ov);if(!m)return;
+function chest(){const ov=$('.tb-map-event-overlay[data-expedition-node-state="result"]');if(!ov||ov.dataset.tbxDone||ov.dataset.livingResult==='true')return;ov.dataset.tbxDone='1';const m=$('.tb-map-event-modal',ov);if(!m)return;
  const title=($('h2',m)||{}).textContent||'';if(!/клад|тайник|содержимое|порта|эликсир/i.test(title))return;ov.classList.add('tbx-chest');
  const b=document.createElement('div');b.className='tbx-chest-burst';b.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';m.prepend(b);
  setTimeout(()=>{const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,{n:16,dist:110,dur:900,gravity:40})},250)}

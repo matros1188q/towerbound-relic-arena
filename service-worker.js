@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1651';
+const CACHE = 'towerbound-v1652';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -137,8 +137,8 @@ const SHELL = [
   './visual210-gear.css?v=1647',
   './visual210-progression.js?v=1',
   './visual210-progression.css?v=1647',
-  './visual210-rewards.js?v=1647',
-  './visual210-rewards.css?v=1647',
+  './visual210-rewards.js?v=1652',
+  './visual210-rewards.css?v=1652',
   './visual210-community.js?v=1',
   './visual210-community.css?v=1647',
   './visual210-lira-polish.js?v=2',
@@ -160,7 +160,7 @@ const SHELL = [
   './visual210-ornaments.js?v=1',
   './visual210-ornaments.css?v=1648',
   './visual210-world-atmosphere.js?v=1647',
-  './visual210-world-atmosphere.css?v=1647',
+  './visual210-world-atmosphere.css?v=1652',
   './visual210-hero-relic.js?v=1647',
   './visual210-hero-relic.css?v=1647',
   './visual210-combat-status.js?v=1',
@@ -237,7 +237,7 @@ const SHELL = [
   './visual210-card-gallery.js?v=1',
   './visual210-card-gallery.css?v=1648',
   './visual210-event-scenes.js?v=1',
-  './visual210-event-scenes.css?v=1',
+  './visual210-event-scenes.css?v=1652',
   './visual210-collections.js?v=1',
   './visual210-collections.css?v=1648',
   './visual210-profile-social.js?v=1647',
@@ -351,7 +351,7 @@ const SHELL = [
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
-  './animations-v1.js?v=16',
+  './animations-v1.js?v=1652',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
   './lira-companion.js?v=1649',
@@ -670,7 +670,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1651',
+  './rpg-rework-ui.js?v=1652',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1649',
