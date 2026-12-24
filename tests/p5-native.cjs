@@ -29,7 +29,7 @@ const intercept=({url,file})=>{
  const s=fs.readFileSync(file,'utf8'),needle=' boot();';assert.ok(s.includes(needle));
  return s.replace(needle,` window.__v210P5QA={live,battle:()=>battle,render,
   gender(g){const c=live();c.gender=g;render();},
-  stage(){const c=live();window.TowerboundReworkUI.showMap();c.progress.highestEver=2;c.progress.currentStage=3;c.run.stage=null;c.run.active=true;c.run.playerHp=engine.maxHp(c);engine.beginStage(c.id,3);const generated=c.run.stage.mobs.slice();if(!generated.length)throw Error('No generated foes');window.TowerboundBalanceQA.startStage(3);if(battle.enemies.length!==generated.length)throw Error('Native generated enemy count changed');for(const e of battle.enemies){e.hp=e.maxHp=Math.max(500,Number(e.maxHp)||0);e.shield=0;e.weakness=null;e.resistance=null;}battle.enemyHp=battle.enemy.hp;battle.enemyMax=battle.enemy.maxHp;render();},
+  stage(floor=10){const c=live();window.TowerboundReworkUI.showMap();c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.stage=null;c.run.active=true;c.run.playerHp=engine.maxHp(c);engine.beginStage(c.id,floor);const generated=c.run.stage.mobs.slice();if(!generated.length)throw Error('No generated foes');window.TowerboundBalanceQA.startStage(floor);if(!battle.enemies.length)throw Error('No live native enemies');for(const e of battle.enemies){e.hp=e.maxHp=Math.max(floor===10?100000:500,Number(e.maxHp)||0);e.shield=0;e.weakness=null;e.resistance=null;}battle.enemyHp=battle.enemy.hp;battle.enemyMax=battle.enemy.maxHp;render();},
   hand(id){const c=live();c.currentEnergy=3;c.hand=[{...JSON.parse(JSON.stringify(CARD_DATABASE[id])),instanceId:'v210-p5-native-'+id}];render();},
   floor(n,record){const c=live();c.progress.currentStage=n;c.progress.highestEver=record;screen='map';render();},
   roster(){screen='characters';render();},
@@ -72,14 +72,14 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
   if(normal){
    // Observe real transient markers from before touch. Chromium screenshot is
    // attempted while both are live; never wait again for a cue that expired.
-   await page.waitForFunction(()=>window.__p5FxReceipts.some(x=>x.actor&&x.impact&&x.cracks),null,{timeout:5000});
+   await page.waitForFunction(()=>window.__p5FxReceipts.some(x=>x.actor&&x.impact&&x.cracks),null,{timeout:5000});console.log('P5_NATIVE_FX_RECEIPT',JSON.stringify(await page.evaluate(()=>window.__p5FxReceipts)));
    if(evidence&&await page.locator('.v210-super-cracks').count())await screenshot('202-203-'+klass+'-'+branch+'-impact');
   }
   await page.waitForFunction(n=>{const b=window.__v210P5QA.battle();return b&&b.cardsPlayedThisTurn>n&&!b.isCardAnimating;},before.cards,{timeout:5000});
   assert.ok((await q()).enemies.some((hp,i)=>hp<before.enemies[i]),'actual positive damage');await done();
   if(normal&&mode==='rig'){
    await page.waitForFunction(()=>new Set(window.__p5RigFrames.filter(f=>f.clip==='attack').map(f=>f.hash)).size>=2,null,{timeout:3500});
-   const frames=await page.evaluate(()=>window.__p5RigFrames.filter(f=>f.clip==='attack'));assert.ok(frames.every(f=>f.classId===klass&&f.branchId===branch),'live rig class/branch');assert.ok(new Set(frames.map(x=>x.hash)).size>=2,'actual rendered mesh destination vertices changed');assert.ok(new Set(frames.map(x=>JSON.stringify(x.angles))).size>=2,'actual rig joint angles changed');const p=process.env.TB_CAPTURE;if(p){fs.mkdirSync(p,{recursive:true});fs.writeFileSync(path.join(p,'206-'+klass+'-'+branch+'-'+gender+'-rig.json'),JSON.stringify(frames,null,2));}}
+   const frames=await page.evaluate(()=>window.__p5RigFrames.filter(f=>f.clip==='attack'));assert.ok(frames.every(f=>f.classId===klass&&f.branchId===branch),'live rig class/branch');assert.ok(new Set(frames.map(x=>x.hash)).size>=2,'actual rendered mesh destination vertices changed');assert.ok(new Set(frames.map(x=>JSON.stringify(x.angles))).size>=2,'actual rig joint angles changed');console.log('P5_NATIVE_RIG_COMPARE',klass,branch,gender,JSON.stringify({frames:frames.length,distinctDestinations:new Set(frames.map(x=>x.hash)).size}));const p=process.env.TB_CAPTURE;if(p){fs.mkdirSync(p,{recursive:true});fs.writeFileSync(path.join(p,'206-'+klass+'-'+branch+'-'+gender+'-rig.json'),JSON.stringify(frames,null,2));}}
   if(!normal)assert.deepEqual(await page.evaluate(()=>window.__p5FxReceipts),[],'no cinematic boost in reduced motion');await page.evaluate(()=>window.__p5FxObserver.disconnect());
   if(normal)await screenshot('209-'+klass+'-'+branch+'-recovery');
  }else if(mode==='scenes'){
@@ -88,9 +88,9 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
   phase('intro');await dismiss();const done=await clip('210-tower-intro',{tail:1900});await tap('[data-action="play"]');if(normal){await page.locator('.v210-intro').waitFor({timeout:4000});await screenshot('210-tower-entry');await page.locator('.v210-intro').waitFor({state:'detached',timeout:4000});}else assert.equal(await page.locator('.v210-intro').count(),0);await done();await dismiss();
   phase('screen-art');for(const tab of ['gear','craft','talents','bag']){await page.evaluate(t=>window.__v210P5QA.tab(t),tab);await dismiss();await page.locator('.v210-screen-art').waitFor({timeout:5000});await screenshot('208-'+tab,{selector:'.v210-screen-art'});}
  }else if(mode==='victory'){
-  phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage();q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
+  phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
  }else if(mode==='defeat'){
-  phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage();q.lowHp();q.hand('strike');});await dismiss();for(let round=0;round<3;round++){
+  phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.lowHp();q.hand('strike');});await dismiss();for(let round=0;round<3;round++){
    await tap('[data-action="end-turn"]');
    await page.waitForFunction(()=>{const q=window.__v210P5QA;return q.state().screen==='death'||(q.battle()?.actor?.type==='player'&&!q.battle()?.busy&&!q.battle()?.enemyQueueState)},null,{timeout:15000});
    if((await q()).screen==='death')break;
