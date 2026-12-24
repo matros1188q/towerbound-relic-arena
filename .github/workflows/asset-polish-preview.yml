@@ -1,0 +1,59 @@
+name: Illustrated placeholder native preview
+on:
+  push:
+    branches: ['dot/asset-polish-preview']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/asset-polish-runtime.test.cjs tests/arena-enemy-fit-contract.test.cjs tests/equipment-modal-viewport-regression.test.cjs tests/visual210-equipment-occlusion.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/event-combat-transition.test.cjs
+  native:
+    name: ${{ matrix.scene }} / ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [map, profile, battle]
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Native portrait and real glyph checks
+        env:
+          TB_ART_SCENE: ${{ matrix.scene }}
+          TB_BROWSER: ${{ matrix.browser }}
+          TB_NATIVE_HEIGHT: '956'
+          TB_MOTION: normal
+          TB_EVIDENCE: '1'
+          TB_CAPTURE: artifacts/raw
+        run: node tests/asset-polish-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: art-polish-${{ matrix.scene }}
+          path: artifacts/raw/
+          if-no-files-found: ignore
+          retention-days: 7

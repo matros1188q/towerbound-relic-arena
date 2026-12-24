@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1641';
+const CACHE = 'towerbound-v1642';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -157,7 +157,12 @@ const SHELL = [
   './visual210-combat-status.css?v=1',
   './visual210-rig-direction.js?v=1',
   './visual210-combat-cinema.js?v=1',
-  './visual210-scenes.js?v=1',
+  './visual210-scenes.js?v=2',
+  './visual210-art-polish.js?v=1',
+  './visual210-art-polish.css?v=1',
+  './assets/ui/asset-polish/foundation.webp',
+  './assets/ui/asset-polish/combat.webp',
+  './assets/ui/asset-polish/tower.webp',
   './visual210-final.css?v=1',
   './assets/ui/visual210/p5/archive.svg',
   './assets/ui/visual210/p5/defeat.svg',
@@ -618,7 +623,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1526',
+  './rpg-rework-ui.js?v=1527',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
