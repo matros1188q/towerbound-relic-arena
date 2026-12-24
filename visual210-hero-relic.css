@@ -79,9 +79,11 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv2138-clasp{
  display:none!important;background:none!important;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-set-panel.is-complete>header h3::before{
- content:"";display:inline-block;width:15px;height:15px;margin-right:4px;
- vertical-align:-2px;pointer-events:none;
- background:url("./assets/ui/visual210/collections/seal.svg") center/contain no-repeat;
+ content:""!important;display:inline-block!important;position:static!important;
+ width:15px!important;height:15px!important;margin:0 4px -2px 0!important;
+ vertical-align:baseline!important;pointer-events:none!important;
+ background:url("./assets/ui/visual210/collections/seal.svg") center/contain no-repeat!important;
+ border:0!important;box-shadow:none!important;border-radius:0!important;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv2139-effect{
  display:inline-block;width:22px;height:22px;flex:0 0 22px;vertical-align:-4px;margin-right:4px;

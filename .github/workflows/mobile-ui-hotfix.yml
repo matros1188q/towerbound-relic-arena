@@ -122,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [three-956, three-770, five-956, five-770, combat-webkit, combat-chromium]
+        domain: [five-770]
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2

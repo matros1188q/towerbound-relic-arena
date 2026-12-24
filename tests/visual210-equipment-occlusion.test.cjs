@@ -6,7 +6,7 @@ assert.doesNotMatch(collections,/thread\.svg|\[data-tbv2138-set="complete"\]\s*\
 assert.match(collections,/\.tb-equipment-set-panel\.is-complete \.tb-equipment-set-progress>i/);
 assert.match(hero,/\.tbv2138-clasp\s*\{\s*display:none!important;background:none!important/);
 assert.doesNotMatch(heroJS,/add\(el,'tbv2138-clasp'\)/);
-assert.match(hero,/\.tb-equipment-set-panel\.is-complete>header h3::before\{[\s\S]*?width:15px;height:15px/);
+assert.match(hero,/\.tb-equipment-set-panel\.is-complete>header h3::before\{[\s\S]*?width:15px!important;height:15px!important/);
 assert.match(hero,/\.tbv2135-trace\{[\s\S]*?background:none;border-top:1px/);
 assert.match(gear,/\.tbv210-gear-frame\{[\s\S]*?border:1px solid[\s\S]*?box-shadow:none;background:none/);
 assert.match(gear,/\.tbv210-engraving\{[\s\S]*?width:10px;height:10px/);

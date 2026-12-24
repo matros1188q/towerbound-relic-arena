@@ -34,14 +34,24 @@ runNative({domain:'equipment-modal-viewport',fixture:async({page,phase,hero,dock
  await page.locator(scroll).waitFor();
  const measure=()=>page.evaluate(()=>{
   const o=document.querySelector('.tb-item-detail-overlay'),s=o.querySelector('.tb-item-detail-sheet'),p=s.querySelector('.tb-item-detail-scroll'),c=s.querySelector('.tb-item-detail-close'),host=o.parentElement,r=e=>{const q=e.getBoundingClientRect();return {x:q.x,y:q.y,right:q.right,bottom:q.bottom,w:q.width,h:q.height}};
-  return {viewport:[innerWidth,innerHeight],overlay:r(o),sheet:r(s),content:r(p),close:r(c),top:p.scrollTop,max:p.scrollHeight-p.clientHeight,overflow:getComputedStyle(p).overflowY,outer:getComputedStyle(s).overflowY,padTop:parseFloat(getComputedStyle(o).paddingTop),padBottom:parseFloat(getComputedStyle(o).paddingBottom),hostBottom:host.getBoundingClientRect().bottom};
+  const sr=s.getBoundingClientRect(),pr=p.getBoundingClientRect();
+  const hitFrame=document.elementFromPoint(sr.x+sr.width/2,sr.bottom-3),hitContent=document.elementFromPoint(pr.x+pr.width/2,pr.bottom-3);
+  const ancestors=[];
+  for(let n=o;n;n=n.parentElement){const v=getComputedStyle(n);ancestors.push({node:n.id||String(n.className)||n.tagName,rect:r(n),position:v.position,overflow:v.overflow,transform:v.transform,filter:v.filter,contain:v.contain,willChange:v.willChange});}
+  return {viewport:[innerWidth,innerHeight],overlay:r(o),sheet:r(s),content:r(p),close:r(c),top:p.scrollTop,max:p.scrollHeight-p.clientHeight,overflow:getComputedStyle(p).overflowY,outer:getComputedStyle(s).overflowY,padTop:parseFloat(getComputedStyle(o).paddingTop),padBottom:parseFloat(getComputedStyle(o).paddingBottom),hostBottom:host.getBoundingClientRect().bottom,frameBottomHit:!!hitFrame&&s.contains(hitFrame),contentBottomHit:!!hitContent&&p.contains(hitContent),frameHit:hitFrame?.className,contentHit:hitContent?.className,ancestors};
  });
  const geom=(m,insets={top:8,bottom:8})=>{
   assert.ok(m.sheet.y>=insets.top-2&&m.sheet.bottom<=m.viewport[1]-insets.bottom+2,'safe area '+JSON.stringify(m));
   assert.ok(m.sheet.y<insets.top+3&&m.sheet.bottom>m.viewport[1]-insets.bottom-3,'no blank bottom strip '+JSON.stringify(m));
   assert.ok(m.close.w>=44&&m.close.h>=44&&m.close.y>=m.sheet.y&&m.close.bottom<=m.content.y+1,'nonoverlapping 44px toolbar '+JSON.stringify(m));
   assert.ok(m.close.right<=m.sheet.right&&m.close.x>m.sheet.x+m.sheet.w/2,'close aligned right');
-  assert.ok(m.hostBottom>=m.viewport[1]-2,'full profile host while genuine modal open');assert.equal(m.overflow,'auto');assert.equal(m.outer,'hidden');assert.ok(m.max>60,'independent content must genuinely scroll');
+  // The dialog is fixed, not a normal-flow child. Its behind-the-dialog
+  // profile host can be shorter than the visual viewport without clipping
+  // the dialog. Require real bottom hit testing plus deep content scrolling,
+  // not irrelevant underlying host geometry.
+  assert.ok(m.frameBottomHit&&m.contentBottomHit,'actual visible frame and scrollport bottom, not clipped by any ancestor '+JSON.stringify(m));
+  assert.equal(m.overflow,'auto');assert.equal(m.outer,'hidden');
+  console.log('EQUIPMENT_MODAL_GEOMETRY',JSON.stringify(m));
  };
  phase('equipped level171 boots: actual read-only refinement prediction');
  const preview=page.locator(sheet+' [data-equipment-preview="refine"]');assert.doesNotMatch(await preview.innerText(),/Предмет экипировки не найден/);assert.match(await preview.innerText(),/100%/);
@@ -51,9 +61,9 @@ runNative({domain:'equipment-modal-viewport',fixture:async({page,phase,hero,dock
  // claim that desktop WebKit is a physical iPhone or Safari browser chrome.
  phase('viewport and nonzero safe-area / real bottom scroll');
  await page.locator('.tb-item-detail-overlay').evaluate(o=>{o.style.setProperty('--tb-item-safe-top','47px');o.style.setProperty('--tb-item-safe-bottom','34px');});await frames();
- const safe=await measure();geom(safe,{top:47,bottom:34});
+ const safe=await measure();geom(safe,{top:47,bottom:34});assert.ok(safe.max>60,'independent content must genuinely scroll at every mobile safe-area viewport '+JSON.stringify(safe));
  await page.locator(scroll).evaluate(p=>p.scrollTo({top:p.scrollHeight,behavior:'instant'}));await frames();
- const bottom=await measure();assert.ok(Math.abs(bottom.top-bottom.max)<2,'real deepest scroll position');
+ const bottom=await measure();assert.ok(Math.abs(bottom.top-bottom.max)<2,'real deepest scroll position');assert.ok(bottom.frameBottomHit&&bottom.contentBottomHit,'bottom remained visible at maximum scroll '+JSON.stringify(bottom));
  assert.deepEqual(bottom.close,safe.close,'close must not drift when content scrolls');
  const last=page.locator(sheet+' [data-stone-picker="'+boot+'"]');assert.ok((await last.evaluate(stableProbe)).point,'last real stone action reachable at bottom');
  await screenshot('equipment-modal-bottom-safe-area',{selector:sheet});
