@@ -1746,7 +1746,11 @@ function selectExpeditionNode(id){
     if(!c.run.stage&&!prepareBattleDeckForNewRun(c))return;
     if(!c.run.stage)engine.beginStage(c.id,selectedStage);
     const isFinalEncounter=node.type==="boss",isBossFloor=isFinalEncounter&&Number(map.stage)%Math.max(1,Number(balance.map.boss_every)||10)===0,encounterKind=isFinalEncounter?(isBossFloor?"boss":"elite"):node.type==="elite"?"elite":"normal",plan=engine.setExpeditionEncounter(c.id,encounterKind,isFinalEncounter,isBossFloor);
-    assignChapterEnvironment(c,map,node);save();renderExpeditionMap();document.querySelector(".tb-expedition-overlay")?.remove();
+    assignChapterEnvironment(c,map,node);save();
+    // Living Tower is already a fullscreen surface. Never mount another full
+    // map just to remove it in the same event before creating the arena.
+    if(!map.living)renderExpeditionMap();
+    document.querySelector(".tb-expedition-overlay")?.remove();
     beginExpeditionBattle(plan);return;
    }
    if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
