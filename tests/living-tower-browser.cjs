@@ -9,10 +9,16 @@ const intercept=({url,file})=>{
 };
 runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,screenshot,phase})=>{
  const mapState=()=>page.evaluate(()=>{const c=TowerboundRework.state.characters[0],m=c.run.expeditionMap,A=TowerboundExpeditionMap;return {id:m?.currentNodeId,world:m?.living?.world,choices:m?A.availableNodes(m).map(n=>({id:n.id,type:n.type,goal:!!A.livingVictoryTarget(m,n)&&!A.blockadeAvailable(m,n)})):[],fork:m?.living?.victoryFork,path:m?.living?.path,hp:c.run.playerHp,xp:c.xp,silver:c.silver,stage:c.run.stage?.stage};});
- await hero({classId:"assassin",branch:"bleed",level:52});await page.evaluate(()=>__ltQA.floor(173));await dismiss();
+ const quiet=async()=>{
+  for(let i=0;i<10;i++){await dismiss();await page.waitForTimeout(180);
+   if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count()){await page.waitForTimeout(180);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count())return;}
+  }
+ };
+ const safeTap=async(selector)=>{for(let i=0;i<4;i++){await quiet();try{await tap(selector);return;}catch(e){if(i===3||!String(e).includes("tb-lira"))throw e;}}};
+ await hero({classId:"assassin",branch:"bleed",level:52});await page.evaluate(()=>__ltQA.floor(173));await quiet();
  phase('touch ordinary route and view actual choices');
  const home='#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button';
- for(let i=0;i<3;i++){await dismiss();await tap(home);try{await page.locator('.tb-living-tower').waitFor({timeout:5000});break}catch(e){if(i===2)throw e;}}
+ for(let i=0;i<3;i++){await safeTap(home);try{await page.locator('.tb-living-tower').waitFor({timeout:5000});break}catch(e){if(i===2)throw e;}}
  await page.locator('.tb-living-tower').waitFor();await dismiss();
  let a=await mapState();assert.equal(a.id,'start');assert.equal(a.world,'real');assert.equal(a.choices.length,3);
  await page.locator('.tb-living-tower .tb-lt-bg').evaluate(img=>img.decode());await page.locator('.tb-living-tower .tb-lt-avatar').evaluate(img=>img.decode());
@@ -20,16 +26,16 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  const geometry=await page.evaluate(()=>{const a=document.querySelector('.tb-lt-enter').getBoundingClientRect(),b=document.querySelector('.tb-lt-screen').getBoundingClientRect();return {a:{y:a.y,bottom:a.bottom,w:a.width},b:{height:b.height},viewport:innerHeight}});assert.ok(geometry.a.bottom<=geometry.viewport&&geometry.a.y>=0&&geometry.a.w>260&&geometry.b.height>=geometry.viewport-2,JSON.stringify(geometry));
  await screenshot('living-real');
  phase('choose reflection via actual touch, no reward or progression change');
- await tap('.tb-living-tower button[data-living-world="reflection"]');let b=await mapState();assert.equal(b.world,'reflection');assert.equal(a.id,b.id);assert.equal(a.xp,b.xp);assert.equal(a.silver,b.silver);assert.deepEqual(b.choices.map(x=>x.id),a.choices.map(x=>'mirror-'+x.id));
+ await safeTap('.tb-living-tower button[data-living-world="reflection"]');let b=await mapState();assert.equal(b.world,'reflection');assert.equal(a.id,b.id);assert.equal(a.xp,b.xp);assert.equal(a.silver,b.silver);assert.deepEqual(b.choices.map(x=>x.id),a.choices.map(x=>'mirror-'+x.id));
  await page.locator('.tb-living-tower .tb-lt-bg').evaluate(img=>img.decode());
  await screenshot('living-reflection');
  // At least one first reflection or ordinary choice supports a fast-victory branch.
  let pick=b.choices.find(x=>x.goal);
- if(!pick){await tap('.tb-living-tower button[data-living-world="real"]');b=await mapState();pick=b.choices.find(x=>x.goal);}
+ if(!pick){await safeTap('.tb-living-tower button[data-living-world="real"]');b=await mapState();pick=b.choices.find(x=>x.goal);}
  assert(pick,'deterministic fixture must offer a combat with a next room');
- await tap('.tb-lt-card[data-living-choice="'+pick.id+'"]');assert.equal((await mapState()).id,'start','preview is not movement');assert.equal(await page.locator('.tb-lt-enter').getAttribute('data-expedition-node'),pick.id);
+ await safeTap('.tb-lt-card[data-living-choice="'+pick.id+'"]');assert.equal((await mapState()).id,'start','preview is not movement');assert.equal(await page.locator('.tb-lt-enter').getAttribute('data-expedition-node'),pick.id);
  phase('enter selected encounter using the actual confirm control');
- await tap('.tb-lt-enter');await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor({timeout:12000});assert.equal((await mapState()).id,pick.id);
+ await safeTap('.tb-lt-enter');await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor({timeout:12000});assert.equal((await mapState()).id,pick.id);
  await page.waitForFunction(()=>!!__ltQA.battle()?.enemies?.length);
  // This test-only zero-HP fixture exercises the production reward + victory resolver.
  phase('real combat completion opens one additional branch');
@@ -44,10 +50,10 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
   phase('persist the real map through game save manager and reload');
   await page.evaluate(()=>TowerboundSaveManager.save(TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__ltQA&&window.TowerboundRework?.state?.characters?.[0]?.run?.expeditionMap?.living?.victoryFork);
-  const bootRestored=await mapState();assert.deepEqual(bootRestored.path,snapshot.path);assert.deepEqual(bootRestored.fork,snapshot.fork);await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await dismiss();await tap('#tbRpg [data-action="play"]');await page.locator(home).waitFor();await dismiss();await tap(home);await page.locator('.tb-living-tower').waitFor({timeout:10000});await dismiss();
+  const bootRestored=await mapState();assert.deepEqual(bootRestored.path,snapshot.path);assert.deepEqual(bootRestored.fork,snapshot.fork);await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await dismiss();await safeTap('#tbRpg [data-action="play"]');await page.locator(home).waitFor();await safeTap(home);await page.locator('.tb-living-tower').waitFor({timeout:10000});await dismiss();
   const restored=await mapState();assert.deepEqual(restored.path,snapshot.path);assert.deepEqual(restored.fork,snapshot.fork);assert.equal(restored.world,snapshot.world);assert.equal(restored.xp,snapshot.xp);assert.equal(restored.silver,snapshot.silver);
   phase('enter and claim the new cache exactly once');
-  await tap('.tb-lt-card[data-living-choice="'+restored.fork.id+'"]');await tap('.tb-lt-enter');
+  await safeTap('.tb-lt-card[data-living-choice="'+restored.fork.id+'"]');await safeTap('.tb-lt-enter');
   await page.locator('.tb-map-event-overlay [data-expedition-node-action="claim"]').waitFor();
   await tap('.tb-map-event-overlay [data-expedition-node-action="claim"]');
   await page.locator('.tb-map-event-overlay [data-expedition-node-action="continue"]').waitFor();
