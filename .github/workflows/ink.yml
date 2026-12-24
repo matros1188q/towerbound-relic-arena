@@ -1,0 +1,24 @@
+name: Art inventory
+on:
+  push:
+    branches: [audit/ink-1a640c73]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir inventory
+          node -e "for(const c of Object.values(require('./cards-expansion.js').cards))console.log(c.image)" > inventory/list
+          find assets/equipment-art -name '*.png' >> inventory/list
+          tar -cf inventory/images.tar -T inventory/list
+          git grep -lE 'equipment-art/|bleed_x_atk1.png|cards-expansion.js' -- '*.cjs' '*.mjs' | head -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory
+          path: inventory
+          retention-days: 1
