@@ -2,8 +2,14 @@
 const assert=require('node:assert/strict');
 const {runNative,LOCAL_CLOUD,stableProbe}=require('./visual210-p2-native.cjs');
 const cloudBody=LOCAL_CLOUD+'window.__ornamentCloudKind="online";window.TowerboundCloud.status=()=>({kind:window.__ornamentCloudKind,text:"Локальная QA-проверка"});';
-runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction(()=>window.TowerboundVisual210Ornaments),fixture:async({page,phase,point:rawPoint,dock,hero,dismiss,screenshot})=>{
- await hero({classId:'assassin',branch:'bleed',level:10,name:'Артур',deck:true});await dismiss();await dock('profile');
+// WebKit's page process can terminate after multiple independently heavy
+// screens in one browser journey. Keep every genuine assertion but isolate
+// the independent journeys in fresh native processes. Chromium retains its
+// original continuous flow and evidence names.
+const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screenshot})=>{
+ const includes=name=>journey==='all'||journey===name;
+ await hero({classId:'assassin',branch:'bleed',level:10,name:'Артур',deck:true});await dismiss();
+ if(includes('profile')||includes('talents'))await dock('profile');
  const scope='#tbRpg .tb-hero-sheet';
  // A delayed genuine Lira or level-up dialogue may appear during a
  // native profile/map journey. Dismiss its real control, wait for the real
@@ -45,6 +51,7 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  const capture=(label,selector)=>screenshot(label,{selector});
  const summary=scope+' .tb-sheet-more>summary',spec=scope+' .tb-stats-specialization';
  const open=async()=>{if(!await page.locator(scope+' .tb-sheet-more').evaluate(e=>e.open))await tap(summary);await page.locator(spec).waitFor()};
+ if(includes('profile')){
  await page.locator(scope+' .tb-hs-title').waitFor();
  phase('111 tower heraldry');
  await paint(scope+' .tb-hs-title>span','::before','tower-motif.svg');
@@ -100,6 +107,8 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  assert.deepEqual(await token(),initial,'preview never buys/respecs');
  await capture('116-active-highlight',spec+' .tb-branch-options');
  await tap(spec+' [data-action="cancel-branch"]');assert.deepEqual(await token(),initial);
+ }
+ if(includes('talents')){
  phase('120 actual talent points');
  // Stay on the actual stats tab after the cancelled preview rather than
  // re-tapping the active dock item and racing its secondary render. If a
@@ -115,6 +124,8 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  }
  await page.locator('#tbRpg .tb-tree-points>b').waitFor({timeout:7000});
  await paint('#tbRpg .tb-tree-points>b','::before','currency-talent.svg');
+ }
+ if(includes('account')){
  phase('117 actual auth-state badges');
  for(const [kind,asset,shape] of [['online','badge-ok.svg','22px'],['pending','badge-wait.svg','4px'],['error','badge-error.svg','2px']]){
   await page.evaluate(k=>{window.__ornamentCloudKind=k},kind);await dock('account');
@@ -123,14 +134,20 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
   if(kind==='online')await capture('117-purpose-badges',sel);
   else await capture('117-purpose-badges-'+kind,sel);
  }
+ }
+ if(includes('community')){
  phase('120 actual pass BP');
  await dock('community');await page.locator('#socPanel .soc-home').waitFor();await tap('#socPanel [data-soc="open-pass"]');await page.locator('.soc-pass-progress-caption>b').waitFor();
  await paint('.soc-pass-progress-caption>b','::before','currency-bp.svg');
  await tap('#socPanel .soc-back-home[data-soc="home"]');await tap('#socPanel .soc-home [data-soc="close"]');
+ }
+ if(includes('map')){
  phase('120 actual PvP points');
  await dock('map');await dismiss();await page.locator('.tb-home-more>summary').waitFor();
  if(!await page.locator('.tb-home-more').evaluate(e=>e.open))await tap('.tb-home-more>summary');
  await paint('.tb-map-pvp>summary>b','::before','currency-pvp.svg');
+ }
+ if(includes('combat')){
  phase('120 actual combat resource HUD');
  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,c=qa.engine().state.characters[0];c.progress.highestEver=0;c.progress.currentStage=1;c.run.active=true;qa.startStage(1)});
  await page.locator('.new-hero-resource-text[data-v210-resource="assassin"]').waitFor();
@@ -140,4 +157,15 @@ runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction((
  const resourceMatch=resourceText.match(/комбо\s*·\s*(\d+)\s*\/\s*(\d+)/i);assert.ok(resourceMatch,resourceText);
  const real=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters.find(x=>x.id===e.state.activeCharacterId);return [Math.round(c.resource),Math.round(c.resourceMax)]});assert.deepEqual(resourceMatch.slice(1).map(Number),real,'exact actual HUD counter remains unchanged');
  await capture('120-class-resource','.new-hero-resource-text');
-}}).catch(e=>{console.error(e);process.exitCode=1});
+ }
+};
+(async()=>{
+ const journeys=process.env.TB_BROWSER==='webkit'?['profile','talents','account','community','map','combat']:['all'];
+ const failures=[];
+ for(const journey of journeys){
+  const domain=journey==='all'?'ornaments':'ornaments-'+journey;
+  try{await runNative({domain,cloudBody,ready:async page=>page.waitForFunction(()=>window.TowerboundVisual210Ornaments),fixture:fixture(journey)});}
+  catch(error){failures.push(error);console.error('ORNAMENTS_JOURNEY_FAILURE',journey,error);}
+ }
+ if(failures.length)throw new AggregateError(failures,'All ornaments native journeys must pass');
+})().catch(e=>{console.error(e);process.exitCode=1});

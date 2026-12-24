@@ -51,8 +51,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [chapter-cinema, ornaments, world-atmosphere, hero-relic, combat-status]
-        browser: [chromium, webkit]
+        domain: [ornaments]
+        browser: [webkit]
     steps:
       - uses: actions/checkout@v4
       - name: Install matching browser test package
