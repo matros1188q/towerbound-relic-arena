@@ -7,8 +7,8 @@
 }
 .tb-expedition-overlay .tb-expedition-graph>.tb210-world-particle.is-left{left:3%;top:11%}
 .tb-expedition-overlay .tb-expedition-graph>.tb210-world-particle.is-right{right:3%;top:30%}
-.tb-expedition-overlay .tb-expedition-graph>.tb210-world-ravens{background-image:url('./assets/ui/visual210/world/ravens.svg');animation:tb210-world-flight 6.7s ease-in-out infinite;height:45px}
-.tb-expedition-overlay .tb-expedition-graph>.tb210-world-bats{background-image:url('./assets/ui/visual210/world/bats.svg');animation:tb210-world-flight 5.8s ease-in-out infinite;height:40px}
+.tb-expedition-overlay .tb-expedition-graph>.tb210-world-ravens{background-image:url('./assets/ui/visual210/world/ravens.webp');animation:tb210-world-flight 6.7s ease-in-out infinite;height:45px}
+.tb-expedition-overlay .tb-expedition-graph>.tb210-world-bats{background-image:url('./assets/ui/visual210/world/bats.webp');animation:tb210-world-flight 5.8s ease-in-out infinite;height:40px}
 .tb-expedition-overlay .tb-expedition-graph>.tb210-world-ember{background-image:url('./assets/ui/visual210/world/ember.svg');animation:tb210-world-rise 4s linear infinite}
 .tb-expedition-overlay .tb-expedition-graph>.tb210-world-frost{background-image:url('./assets/ui/visual210/world/frost.svg');animation:tb210-world-frost 6s ease-in-out infinite;top:4%}
 .tb-expedition-overlay .tb-expedition-graph>.tb210-world-web{background-image:url('./assets/ui/visual210/world/web.svg');transform-origin:top left;animation:tb210-world-sway 7s ease-in-out infinite}
@@ -30,7 +30,7 @@
 .tb-expedition-overlay .tb-expedition-node>.tb-node-glyph>.tb210-world-mechanism{
  position:absolute;inset:13% 7%;pointer-events:none!important;z-index:2;
 }
-.tb210-world-mechanism>i{position:absolute;display:block;width:34%;aspect-ratio:1;background:url('./assets/ui/visual210/world/gear.svg') center/contain no-repeat}
+.tb210-world-mechanism>i{position:absolute;display:block;width:34%;aspect-ratio:1;background:url('./assets/ui/visual210/world/gear.webp') center/contain no-repeat}
 .tb210-world-mechanism>i:first-child{left:-16%;top:7%;animation:tb210-world-cog 3.6s linear infinite}
 .tb210-world-mechanism>i:last-child{right:-16%;top:18%;animation:tb210-world-cog 3.6s linear infinite reverse}
 @keyframes tb210-world-cog{to{transform:rotate(360deg)}}
@@ -47,7 +47,7 @@
 
 /* The open gate grille retracts in its existing available-node emblem; never
    animate a gate through the closed state of an unavailable path. */
-.tb210-world-mechanism::before{content:"";position:absolute;left:22%;width:56%;top:1%;height:40%;background:url("./assets/ui/visual210/world/portcullis.svg") center/contain no-repeat;opacity:.85;animation:tb210-world-grille 3.6s ease-in-out infinite}
+.tb210-world-mechanism::before{content:"";position:absolute;left:22%;width:56%;top:1%;height:40%;background:url("./assets/ui/visual210/world/portcullis.webp") center/contain no-repeat;opacity:.85;animation:tb210-world-grille 3.6s ease-in-out infinite}
 @keyframes tb210-world-grille{0%,100%{transform:translateY(-8px)}50%{transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){.tb210-world-mechanism::before{animation:none;transform:translateY(-8px)}}
 /* No off-screen decoration work behind an actual modal; the map container is

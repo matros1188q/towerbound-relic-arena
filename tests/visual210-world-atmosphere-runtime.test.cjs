@@ -35,8 +35,8 @@ test('every actual expedition and special event category has a genuine original 
  const data=source.slice(source.indexOf('function showMapEventOverlay()'),source.indexOf('function resolveMapEventChoice('));
  const special=Array.from(data.matchAll(/(?:\{|,)([a-z_]+):\["[^"]*","[^"]*","[^"]*"/g),m=>m[1]);
  assert.ok(special.length>=12,JSON.stringify(special));
- for(const kind of [...Object.keys(M.NODE_TYPES),'start','boss',...special]){const result=W.miniature(kind);assert.ok(result,kind);assert.ok(assets.has('mini-'+result.id+'.svg'));}
- for(const {id} of M.EVENT_KINDS){const result=W.miniature('event',id);assert.equal(result.id,id);assert.ok(assets.has('mini-'+id+'.svg'));}
+ for(const kind of [...Object.keys(M.NODE_TYPES),'start','boss',...special]){const result=W.miniature(kind);assert.ok(result,kind);assert.ok(assets.has(path.basename(result.src)));}
+ for(const {id} of M.EVENT_KINDS){const result=W.miniature('event',id);assert.equal(result.id,id);assert.ok(assets.has(path.basename(result.src)));}
  assert.equal(W.miniature('bad\"><script>'),null);
  assert.equal(W.miniature('event','unknown').id,'event');
 });

@@ -45,13 +45,13 @@ html body #tbRpg .tbv210-boot-copy{
 
 /* Actual selected class exposes one visual theme. This does not touch data-class
  * or selected gender; the renderer remains the sole controller. */
-[data-tbv210-class="assassin"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-assassin.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-assassin.svg");--tbv210-accent:#e46e80;--tbv210-glow:#86263d80;}
-[data-tbv210-class="bishop"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-bishop.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-bishop.svg");--tbv210-accent:#ffe1a1;--tbv210-glow:#97753b80;}
-[data-tbv210-class="dragonkin"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-dragonkin.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-dragonkin.svg");--tbv210-accent:#ffb45f;--tbv210-glow:#a6402180;}
-[data-tbv210-class="destroyer"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-destroyer.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-destroyer.svg");--tbv210-accent:#f18a43;--tbv210-glow:#8d3b2480;}
-[data-tbv210-class="elemental"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-elemental.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-elemental.svg");--tbv210-accent:#ba99ff;--tbv210-glow:#62419585;}
-[data-tbv210-class="duelist"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-duelist.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-duelist.svg");--tbv210-accent:#a8dcf1;--tbv210-glow:#406e8c80;}
-[data-tbv210-class="shaman"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-shaman.svg");--tbv210-crest:url("./assets/ui/visual210/creation/crest-shaman.svg");--tbv210-accent:#9cdea6;--tbv210-glow:#29755580;}
+[data-tbv210-class="assassin"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-assassin.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-assassin.webp");--tbv210-accent:#e46e80;--tbv210-glow:#86263d80;}
+[data-tbv210-class="bishop"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-bishop.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-bishop.webp");--tbv210-accent:#ffe1a1;--tbv210-glow:#97753b80;}
+[data-tbv210-class="dragonkin"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-dragonkin.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-dragonkin.webp");--tbv210-accent:#ffb45f;--tbv210-glow:#a6402180;}
+[data-tbv210-class="destroyer"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-destroyer.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-destroyer.webp");--tbv210-accent:#f18a43;--tbv210-glow:#8d3b2480;}
+[data-tbv210-class="elemental"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-elemental.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-elemental.webp");--tbv210-accent:#ba99ff;--tbv210-glow:#62419585;}
+[data-tbv210-class="duelist"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-duelist.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-duelist.webp");--tbv210-accent:#a8dcf1;--tbv210-glow:#406e8c80;}
+[data-tbv210-class="shaman"]{--tbv210-stage:url("./assets/ui/visual210/creation/stage-shaman.webp");--tbv210-crest:url("./assets/ui/visual210/creation/crest-shaman.webp");--tbv210-accent:#9cdea6;--tbv210-glow:#29755580;}
 
 html body #tbRpg#tbRpg :is(.tb-forge-stage,.tb-selected-hero-art)[data-tbv210-class]{
   position:relative!important;isolation:isolate!important;
@@ -61,7 +61,7 @@ html body #tbRpg#tbRpg .tb-forge-stage[data-tbv210-class]::before{
 }
 html body #tbRpg#tbRpg .tbv210-stage-fx{
   position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:var(--tbv210-stage) center/100% 100% no-repeat;
+  background:var(--tbv210-stage) center/cover no-repeat;
 }
 html body #tbRpg#tbRpg .tbv210-stage-halo{
   position:absolute;inset:5% 6% 18%;background:radial-gradient(ellipse at 50% 54%,var(--tbv210-glow),transparent 68%);
@@ -113,7 +113,7 @@ html body #tbRpg#tbRpg .tb-forge-dialog .tb-forge-header>img{animation:tbv210-lo
 /* Empty roster slots keep native action/aria label. A real anonymous hooded
  * silhouette + integrated plus mark replaces the blank art, not the control. */
 html body #tbRpg#tbRpg .tb-character-select-shell .tb-hero-roster .tb-hero-slot-empty[data-tbv210-empty="1"]{
-  background:center/contain no-repeat url("./assets/ui/visual210/creation/empty-hero.svg"),linear-gradient(145deg,#29221d,#100d11)!important;
+  background:center/cover no-repeat url("./assets/ui/visual210/creation/empty-hero.webp"),linear-gradient(145deg,#29221d,#100d11)!important;
   border-color:#8a6945!important;
 }
 html body #tbRpg#tbRpg .tb-character-select-shell .tb-hero-roster .tb-hero-slot-empty[data-tbv210-empty="1"] .tb-hero-slot-plus{

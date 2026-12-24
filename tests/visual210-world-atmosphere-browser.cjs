@@ -67,7 +67,7 @@ async function observeRealMotion(page,loc,selector,initial,kind){
 async function checkEffect(api,kind,label){
  const {page,motion,screenshot}=api,selector='.tb-expedition-graph>[data-tb210-world-effect="'+kind+'"]';
  const item=page.locator(selector).first();await item.waitFor();
- const a=await motionSnapshot(item);assert.ok(a.width>0&&a.height>0&&a.background.includes('/'+kind+'.svg')&&a.pointer==='none');
+ const a=await motionSnapshot(item);assert.ok(a.width>0&&a.height>0&&a.background.includes('/'+kind+(['bats','ravens','portcullis','gear'].includes(kind)?'.webp':'.svg'))&&a.pointer==='none');
  assert.equal(await page.locator('.tb-expedition-graph>.tb210-world-particle').count(),2);
  if(motion==='reduce'){assert.equal(a.animation,'none');return;}
  assert.match(a.animation,/^tb210-world-/);
@@ -105,14 +105,14 @@ async function expeditionThumbnails(api,kinds=expeditionKinds){
  phase('130 actual revealed expedition miniatures');
  for(const type of kinds){
   const kind=type.replace('event:',''),entry=await open(api,{floor:13,find:type}),target='[data-expedition-node="'+entry.target+'"]',mini=page.locator(target+' [data-tb210-world-mini="'+kind+'"]');
-  await mini.waitFor();assert.match(await mini.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('mini-'+kind+'\\.svg'));assert.equal(await page.locator(target).isEnabled(),true);
+  await mini.waitFor();assert.match(await mini.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('mini-'+kind+'\\.webp'));assert.equal(await page.locator(target).isEnabled(),true);
   // Native touch for each actual noncombat offer; combat, passage and rest
   // retain their original route icons and are not forced into fake modals.
   await screenshot('130-mini-'+kind,{selector:target});
   if(['treasure','cache','merchant'].includes(type)||type.startsWith('event:')){
    await dismiss();await tap(target);
    const art=page.locator('.tb-map-event-overlay .tb-map-event-art[data-tb210-world-mini="'+kind+'"]');await art.waitFor();
-   assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+kind+'\\.svg'));await screenshot('130-offer-'+kind,{selector:'.tb-map-event-modal'});
+   assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+kind+'\\.webp'));await screenshot('130-offer-'+kind,{selector:'.tb-map-event-modal'});
    await tap('.tb-map-event-overlay [data-expedition-node-action="leave"]');const proceed=page.locator('[data-expedition-node-action="continue"]');
    if(await proceed.isVisible())await tap('[data-expedition-node-action="continue"]');
    await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
@@ -129,7 +129,7 @@ async function specialThumbnails(api,kinds=specialKinds){
   console.log('P3_SPECIAL_ACTUAL_EVENT',type);
   await open(api,{floor:13,special:type});await dismiss();await tap('[data-action="map-floor-event"]');
   const art=page.locator('.tb-map-event-overlay .tb-map-event-art[data-tb210-world-mini="'+type+'"]');await art.waitFor();
-  assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+type+'\\.svg'));await screenshot('130-special-'+type,{selector:'.tb-map-event-modal'});
+  assert.match(await art.locator('img').getAttribute('src'),new RegExp('mini-'+type+'\\.webp'));await screenshot('130-special-'+type,{selector:'.tb-map-event-modal'});
   await tap('.tb-map-event-overlay [data-map-event-choice="'+(type==='wanderer'?'pay':'leave')+'"]');
   await page.waitForFunction(()=>!document.querySelector('.tb-map-event-overlay'));
  }

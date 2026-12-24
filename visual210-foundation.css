@@ -174,7 +174,7 @@ html.v210-foundation body #tbProgressionOverlay .tbp-modal [data-v210-empty] {
  min-height:0!important;height:auto!important;
  padding:9px 10px 9px 48px!important;margin-block:6px!important;
  background:
- url("./assets/ui/visual210/foundation/empty-seal.svg") 8px center/32px 32px no-repeat,
+ url("./assets/ui/visual210/collections/seal.webp") 8px center/32px 32px no-repeat,
  linear-gradient(100deg,#39261c7a,#170e137d 65%,#0b090c55)!important;
  border:1px dashed #9b774f77!important;border-image:none!important;border-radius:4px!important;
  color:var(--v210-sub)!important;font:400 13px/1.42 var(--v210-type-copy)!important;

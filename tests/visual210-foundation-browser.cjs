@@ -108,7 +108,7 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
     await dock('profile');await page.locator(scope+' .tb-hero-sheet').waitFor();await layers(prev,'profile:');await dockAndTabs('stats',true);
     prev=await count();const finishMist=await startClip(page,process.env.TB_CAPTURE,'foundation-mist',{enabled:evidence,tail:500});await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await finishMist();await decorated('.tb-equipment-heading','bronze');await title('.tb-equipment-heading h2','sword');
     await layers(prev,'profile:');
-    const empty=page.locator('.tb-equipment-empty[data-v210-empty]');await empty.waitFor({state:'visible'});assert.equal(await empty.locator('button,input,a,select').count(),0);assert.match(await empty.evaluate(e=>getComputedStyle(e).backgroundImage),/empty-seal\.svg/);
+    const empty=page.locator('.tb-equipment-empty[data-v210-empty]');await empty.waitFor({state:'visible'});assert.equal(await empty.locator('button,input,a,select').count(),0);assert.match(await empty.evaluate(e=>getComputedStyle(e).backgroundImage),/seal\.webp/);
     const engrave=page.locator('[data-action="equip-best"][data-v210-engraved="primary"]');await engrave.waitFor({state:'visible'});const deco=await engrave.evaluate(e=>({bg:getComputedStyle(e).backgroundImage,before:getComputedStyle(e,'::before').backgroundImage,after:getComputedStyle(e,'::after').backgroundImage,shadow:getComputedStyle(e).boxShadow}));
     assert.ok([deco.bg,deco.before,deco.after].some(v=>v.includes('/visual210/foundation/')),'button etching actually painted '+JSON.stringify(deco));
     await dockAndTabs('gear',true);await capture('gear');

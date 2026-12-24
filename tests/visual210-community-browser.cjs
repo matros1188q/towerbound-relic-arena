@@ -99,9 +99,9 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  const tag=await page.locator('.tbg-head[data-v210-heraldry]').getAttribute('data-v210-heraldry');
  assert.equal(await page.locator('.tbg-hero').getAttribute('data-v210-heraldry'),tag);
  assert.match(await page.locator('.tbg-head h3').innerText(),/Стражи Алого Дозора.*TWR/s);
- await paint('.tbg-head','::before','banner-'+tag+'.svg');await capture('81-banner','.tbg-head');await assertDock();
+ await paint('.tbg-head','::before','banner-'+tag+'.webp');await capture('81-banner','.tbg-head');await assertDock();
  phase('82 guild hall');
- await paint('.tbg-hero',null,'hall-vault.svg');assert.match(await page.locator('.tbg-hero').innerText(),/24\s?200/);
+ await paint('.tbg-hero',null,'hall-vault.webp');assert.match(await page.locator('.tbg-hero').innerText(),/24\s?200/);
  await capture('82-guild-hall','.tbg-hero');
  phase('89 guild boss');
  await tap('.tbg-nav [data-tab="boss"]');await page.locator('.tbg-boss').waitFor();
@@ -118,13 +118,13 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  if(await page.evaluate(()=>innerWidth<=390)){assert.ok(Math.abs(podium[0].h-podium[1].h-14)<=1&&Math.abs(podium[0].h-podium[2].h-26)<=1,'narrow podium exact rank steps '+JSON.stringify(podium));}
  await capture('83-podium','.soc-rating-podium');await assertDock();
  phase('84 medals');
- for(const i of [1,2,3])await paint('.soc-rating-podium-card.place-'+i+' .soc-rating-place',null,'medal-'+i+'.svg');
+ for(const i of [1,2,3])await paint('.soc-rating-podium-card.place-'+i+' .soc-rating-place',null,'medal-'+i+'.webp');
  await capture('84-medals','.soc-rating-podium');
  phase('90 seasonal medals');
  await tap('#socPanel [data-soc="rating-tab"][data-tab="season"]');
  await page.locator('.soc-season-awards > li[data-v210-medal="honor"]').waitFor();
  assert.equal(await page.locator('.soc-season-awards > li').count(),3);
- for(const [rank,name] of [['1','medal-1.svg'],['3','medal-3.svg'],['honor','season-honor.svg']])await paint('.soc-season-awards > li[data-v210-medal="'+rank+'"]','::before',name);
+ for(const [rank,name] of [['1','medal-1.webp'],['3','medal-3.webp'],['honor','season-honor.webp']])await paint('.soc-season-awards > li[data-v210-medal="'+rank+'"]','::before',name);
  assert.equal(await page.locator('[data-soc="season-claim"]').count(),0,'already claimed award must remain claimed');
  await capture('90-season-medals','.soc-season-awards');await assertDock();
  phase('85 pass');
@@ -132,15 +132,15 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  const first='.soc-pass-reward-card.is-free:has([data-eg="claim-free"][data-level="5"])';
  const button='button[data-eg="claim-free"][data-level="5"]';
  assert.equal(await page.locator('.soc-pass-milestone').count(),10);
- await paint('.soc-pass-milestone','::before','seal-closed.svg');
- await paint(first,'::after','seal-closed.svg');
+ await paint('.soc-pass-milestone','::before','seal-closed.webp');
+ await paint(first,'::after','seal-closed.webp');
  assert.equal(await page.locator(button).isEnabled(),true);
  await capture('85-pass','.soc-pass-milestone');await assertDock();
  phase('86 real pass claim');
  const effect=await clip('86-pass-claim',{tail:850});
  await capture('86-pass-claim-a',first);
  await tap(button);await page.waitForFunction(()=>window.TowerboundVisual210Community.inspect().played===1);
- assert.equal(await page.locator(button).isDisabled(),true);await paint(first,'::after','seal-open.svg');
+ assert.equal(await page.locator(button).isDisabled(),true);await paint(first,'::after','seal-open.webp');
  if(motion==='reduce')assert.equal(await style(first,'::after','animationName'),'none');
  else assert.equal(await style(first,'::after','animationName'),'v210-seal-open');
  await capture('86-pass-claim-b',first);await effect();
@@ -149,7 +149,7 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  assert.equal(await page.evaluate(()=>window.TowerboundVisual210Community.inspect().played),1);
  phase('87 endgame');
  await section('endgame','endgame');
- for(const [s,name] of [['[data-eg="open-tower"]','tower'],['[data-soc="open-pass"]','pass'],['[data-soc="open-guild"]','raid']])await paint('.soc-endgame-tiles .soc-endgame-link'+s,null,'endgame-'+name+'.svg');
+ for(const [s,name] of [['[data-eg="open-tower"]','tower'],['[data-soc="open-pass"]','pass'],['[data-soc="open-guild"]','raid']])await paint('.soc-endgame-tiles .soc-endgame-link'+s,null,({tower:'tower-cathedral',pass:'battle-pass-book',raid:'guild-fellowship'})[name]+'.webp');
  await capture('87-endgame','.soc-endgame-tiles');await assertDock();
  assert.deepEqual(await dockSnapshot(),initialDock,'protected global dock identical across community pages');
  phase('88 living portal');
@@ -157,7 +157,7 @@ runNative({domain:'community',cloudBody:'('+fakeCloud.toString()+')();',ready:as
  await dismiss();await page.locator('.tb-home-more > summary').waitFor();
  if(!await page.locator('.tb-home-more').evaluate(e=>e.open))await tap('.tb-home-more > summary');
  await page.locator('.tb-map-pvp > summary').waitFor();
- await paint('.tb-map-pvp > summary','::before','portal.svg');
+ await paint('.tb-map-pvp > summary','::before','portal.webp');
  const portalClip=await clip('88-pvp',{tail:1200});
  await capture('88-pvp-a','.tb-map-pvp > summary');
  if(!await page.locator('.tb-map-pvp').evaluate(e=>e.open))await tap('.tb-map-pvp > summary');

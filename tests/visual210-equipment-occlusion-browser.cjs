@@ -42,7 +42,7 @@ runNative({domain:'equipment-occlusion',fixture:async({page,hero,dock,dismiss,ta
  }
  assert.equal(cells[0].trace?.background,'none');assert.equal(cells[0].trace?.border,'1px');assert.match(cells[0].meta,/\+10/);
  const badge=await page.locator('.tb-equipment-set-panel.is-complete>header h3').evaluate(el=>({image:getComputedStyle(el,'::before').backgroundImage,width:getComputedStyle(el,'::before').width,header:el.closest('header').textContent}));
- assert.match(badge.image,/seal.svg/);assert.equal(badge.width,'15px');assert.match(badge.header,/9\s*\/\s*9/);
+ assert.match(badge.image,/seal.webp/);assert.equal(badge.width,'15px');assert.match(badge.header,/9\s*\/\s*9/);
  console.log('EQUIPMENT_OCCLUSION_NATIVE',JSON.stringify(cells));
  await screenshot('equipment-9-of-9-mixed',{selector:grid});
  await screenshot('equipment-dagger-plus10-purple',{selector:grid+' [data-slot-index="0"]'});

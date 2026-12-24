@@ -102,7 +102,7 @@ const fixtures={
  await touchGalleryControl(api,'.tb210-card-gallery summary');await page.locator('.tb210-card-gallery[open] img').waitFor();
  await screenshot('151-gallery',{selector:'.tb210-card-gallery[open]'});
  assert.match(await page.locator('.tb-dk-card.is-selected').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/rune.svg/);await screenshot('154-selected-rune',{selector:'.tb-dk-card.is-selected'});
- assert.match(await page.locator('.tb-dk-card.is-selected .tb-dk-cost').first().evaluate(e=>getComputedStyle(e).backgroundImage),/crystal.svg/);await screenshot('153-cost-crystal',{selector:'.tb-dk-card.is-selected .tb-dk-cost'});
+ assert.match(await page.locator('.tb-dk-card.is-selected .tb-dk-cost').first().evaluate(e=>getComputedStyle(e).backgroundImage),/gem.webp/);await screenshot('153-cost-crystal',{selector:'.tb-dk-card.is-selected .tb-dk-cost'});
  await quiet(api);await touchGalleryControl(api,'.tb-card-appearance-shortcut');await page.locator('.tb-card-appearance-grid').waitFor({state:'visible'});
  const backs=page.locator('.tb210-card-gallery-back');assert.equal(await backs.count(),3);
  await screenshot('152-card-backs',{selector:'.tb-card-appearance-grid'});
@@ -123,10 +123,10 @@ const fixtures={
  await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];c.progress.highestEver=2;c.progress.currentStage=3;c.run.active=true;c.run.stage=null;E.beginStage(c.id,3);window.__v210P4QA.start(3);});await page.locator('#cardHand').waitFor();
  await screenshot('157-battle-type-label',{selector:'.tb210-card-type'});
  const piles=await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0],deck=document.querySelector('.tb-deck-viewer-trigger'),discard=document.querySelector('.tb-discard-count');return {total:Number(deck.querySelector('#deckViewerCount').textContent),expected:c.deck.length+c.hand.length+c.discard.length+(c.exhaustPile||[]).length,discard:Number(discard.querySelector('#discardCount').textContent),expectedDiscard:c.discard.length,deckArt:getComputedStyle(deck,'::before').backgroundImage,discardArt:getComputedStyle(discard,'::before').backgroundImage,deckVisible:!!deck.getBoundingClientRect().width,discardVisible:!!discard.getBoundingClientRect().width};});
- assert.equal(piles.total,piles.expected);assert.equal(piles.discard,piles.expectedDiscard);assert.ok(piles.deckVisible&&piles.discardVisible);assert.match(piles.deckArt,/back-classic.svg/);assert.match(piles.discardArt,/back-classic.svg/);
+ assert.equal(piles.total,piles.expected);assert.equal(piles.discard,piles.expectedDiscard);assert.ok(piles.deckVisible&&piles.discardVisible);assert.match(piles.deckArt,/back-classic.webp/);assert.match(piles.discardArt,/back-classic.webp/);
  await screenshot('158-draw-discard',{selector:'.tb-deck-viewer-trigger'});
  const intent=page.locator('.new-enemy-intent').first();assert.ok((await intent.innerText()).trim());await screenshot('159-intent',{selector:'.new-enemy-intent'});
- const resource='.new-hero-resource-text[data-v210-resource=assassin]';await page.locator(resource).waitFor({state:'visible'});const hud=await page.locator(resource).evaluate(e=>{const s=getComputedStyle(e,'::before');return {art:s.backgroundImage,anim:s.animationName,opacity:s.opacity,text:e.textContent}});assert.match(hud.art,/resource-assassin.svg/);assert.match(hud.text,/\d+ \/ \d+/);assert.equal(hud.anim,motion==='reduce'?'none':'tb210-resource-glint');
+ const resource='.new-hero-resource-text[data-v210-resource=assassin]';await page.locator(resource).waitFor({state:'visible'});const hud=await page.locator(resource).evaluate(e=>{const s=getComputedStyle(e,'::before');return {art:s.backgroundImage,anim:s.animationName,opacity:s.opacity,text:e.textContent}});assert.match(hud.art,/crest-assassin.webp/);assert.match(hud.text,/\d+ \/ \d+/);assert.equal(hud.anim,motion==='reduce'?'none':'tb210-resource-glint');
  await screenshot('160-class-resource-a',{selector:resource});if(motion!=='reduce'){await page.waitForTimeout(320);await screenshot('160-class-resource-b',{selector:resource})}
  },
  rescue:async api=>{

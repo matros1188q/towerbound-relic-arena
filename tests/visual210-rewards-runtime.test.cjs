@@ -18,7 +18,7 @@ test('14 actual potion product mappings use distinct premium local WebP images, 
 test('only actual positive chest receipt, exact forge kind and accepted purchase emit bounded decorations',()=>{
  const t=context(),r=t.api.capture(t.button);t.api.chest(r,{type:'silver',amount:0});t.api.chest(r,{type:'unknown',amount:1});assert.equal(t.body.children.length,0);
  t.api.chest(r,{type:'silver',amount:50});assert.equal(t.body.children.length,1);assert.match(t.body.children[0].className,/tb210-rewards-chest/);
- assert.equal(t.body.children[0].children.length,2);assert.match(t.body.children[0].children[1].src,/chest-lid/);
+ assert.equal(t.body.children[0].children.length,2);assert.match(t.body.children[0].children[1].src,/chest-open\.webp/);
  t.api.forge(r,'preview');assert.equal(t.body.children.length,1);
  t.api.forge(r,'merge');assert.equal(t.body.children.length,2);t.api.forge(r,'insert');assert.equal(t.body.children.length,2);assert.ok(t.body.children.some(x=>x.className.includes('insert')));
  t.api.purchased(r);assert.equal(t.body.children.length,2);assert.ok(t.body.children.some(x=>x.className.includes('purchase')));

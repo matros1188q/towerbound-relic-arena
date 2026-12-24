@@ -13,11 +13,11 @@ const classColors={assassin:'#d17d87',bishop:'#d6b77c',dragonkin:'#ef9a62',destr
 const materialNames={craft_material:'core',refine_stone:'refine',chisel:'chisel',enhancement_stone:'stone',enchant_scroll:'scroll',refine_guard:'guard',safe_refine:'guard'};
 const supportedEffects=['damage','health','defense','skillPower','crit','damageReduction'];
 const branchId=c=>typeof c?.branch==='object'?(c.branch?.id||c.branch?.branchId):c?.branch;
-function branchTheme(c){const b=branchId(c),id=c?.classId,color=colors[id]?.[b];return color?{color,asset:'medal-'+id+'-'+b+'.svg',id:b,classId:id}:null;}
+function branchTheme(c){const b=branchId(c),id=c?.classId,color=colors[id]?.[b];return color?{color,asset:'medal-'+id+'-'+b+'.webp',id:b,classId:id}:null;}
 function slotKey(value){if(Number.isInteger(value))return slots[value]||null;const s=({legs:'boots',boot:'boots',accessory:'amulet',shield:'offhand'})[value]||value;return slots.includes(s)?s:null;}
 function setPiece(c,i){return !!(c&&i&&i.type==='equipment'&&!i.legacyEquipment&&(!i.classId||!i.class_id||i.classId===i.class_id)&&(i.classId||i.class_id)===c.classId&&slotKey(i.slot));}
 function relicOwned(c,id){return typeof id==='string'&&Array.isArray(c?.relics)&&c.relics.includes(id);}
-function materialAsset(type){return materialNames[type]?'material-'+materialNames[type]+'.svg':null;}
+function materialAsset(type){return materialNames[type]?'material-'+materialNames[type]+'.webp':null;}
 function effectKeys(set){if(!set?.complete||!Array.isArray(set.bonuses))return [];return [...new Set(set.bonuses.filter(x=>supportedEffects.includes(x?.key)&&typeof x.value==='number'&&Number.isFinite(x.value)&&x.value>0).map(x=>x.key))];}
 function pageNeighbors(ids,current){const list=[...new Set((ids||[]).filter(x=>typeof x==='string'&&x.length>0))],i=list.indexOf(current);return i<0?null:{prev:list[i-1]||null,next:list[i+1]||null,index:i+1,total:list.length};}
 const api={branchTheme,setPiece,relicOwned,materialAsset,effectKeys,pageNeighbors};
@@ -37,14 +37,14 @@ function accent(el,c){
 }
 function portrait(el,c){
  if(!el||!classes.includes(c?.classId))return;
- accent(el,c);attr(el,'data-tbv2133-portrait',c.classId);cssAsset(el,'--tbv2133-backdrop','portrait-'+c.classId+'.svg');
+ accent(el,c);attr(el,'data-tbv2133-portrait',c.classId);prop(el,'--tbv2133-backdrop','url("'+CLASS+'stage-'+c.classId+'.webp")');
 }
 let lastIdentity='';
 function nameEmblem(el,c){
  if(!el||!classes.includes(c?.classId))return;
  const key=(el.closest('.tb-v2')?.dataset.screen||'')+':'+String(c.id)+':'+c.classId,old=el.getAttribute('data-tbv2132-emblem');
  if(old!==c.classId){
-  attr(el,'data-tbv2132-emblem',c.classId);prop(el,'--tbv2132-crest','url("'+CLASS+'crest-'+c.classId+'.svg")');
+  attr(el,'data-tbv2132-emblem',c.classId);prop(el,'--tbv2132-crest','url("'+CLASS+'crest-'+c.classId+'.webp")');
   // Only genuine new selected hero/identity presentation, not repetitive
   // rerenders after unrelated button taps or currency updates.
   attr(el,'data-tbv2132-enter',lastIdentity!==key?'1':null);
@@ -78,7 +78,7 @@ function equippedDecorations(scope,c){
  const rows=[...scope.querySelectorAll('.tb-equipment-set-active-bonuses>span')],effects=effectKeys(set);
  // The renderer and canonical set api share exact order; do not tag a stale
  // partial panel or fabricate an effect without the active complete set.
- if(rows.length===effects.length)rows.forEach((row,i)=>{const n=add(row,'tbv2139-effect');attr(n,'data-tbv2139-effect',effects[i]);cssAsset(n,'--tbv2139-icon','effect-'+effects[i]+'.svg')});
+ if(rows.length===effects.length)rows.forEach((row,i)=>{const n=add(row,'tbv2139-effect');attr(n,'data-tbv2139-effect',effects[i]);cssAsset(n,'--tbv2139-icon','effect-'+effects[i]+'.webp')});
 }
 function relics(scope,c){
  for(const card of scope.querySelectorAll('.tb-relic-shop-card')){

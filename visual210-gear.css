@@ -4,7 +4,7 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-hero,.tb-inv-
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hs-art[data-tbv210-doll]{isolation:isolate;}
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-doll]>.tbv210-pedestal{
   position:absolute;z-index:1;left:8%;right:8%;bottom:1%;height:14%;max-height:54px;
-  background:url("./assets/ui/visual210/gear/pedestal.svg") center bottom/100% 100% no-repeat;
+  background:url("./assets/ui/visual210/gear/pedestal.webp") center bottom/100% 100% no-repeat;
   pointer-events:none;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-hero[data-tbv210-doll]>.tbv210-pedestal{bottom:28px;}
@@ -104,7 +104,7 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-installed-gem[data-tbv2
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-gem-facet{
  width:26px;height:30px;display:block;pointer-events:none;
- background:url("./assets/ui/visual210/gear/gem.svg") center/contain no-repeat,radial-gradient(ellipse at 35% 30%,var(--tbv210-gem-light,#a9bdde),#15131c 72%);
+ background:url("./assets/ui/visual210/gear/gem.webp") center/contain no-repeat,radial-gradient(ellipse at 35% 30%,var(--tbv210-gem-light,#a9bdde),#15131c 72%);
  border-radius:6px;box-shadow:0 0 5px color-mix(in srgb,var(--tbv210-gem-light,#a9bdde) 60%,transparent);
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-installed-gem[data-tbv210-gem]>button{min-height:44px!important;}

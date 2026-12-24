@@ -31,8 +31,8 @@
   const width=Number(root.innerWidth)||440,height=Number(root.innerHeight)||956;
   el.style.setProperty('--x',Math.max(60,Math.min(width-60,receipt.x))+'px');el.style.setProperty('--y',Math.max(70,Math.min(height-70,receipt.y))+'px');
   function img(file,cls){const i=doc.createElement('img');i.src=dir+file;i.alt='';i.className=cls;el.appendChild(i);}
-  if(kind==='chest'){img('chest-body.svg','tb210-chest-body');img('chest-lid.svg','tb210-chest-lid');}
-  else img('rune-'+kind+'.svg','tb210-rune-art');
+  if(kind==='chest'){img('../world/mini-chest.webp','tb210-chest-body');img('chest-open.webp','tb210-chest-lid');}
+  else img('rune-'+kind+'.webp','tb210-rune-art');
   doc.body.appendChild(el);const item={el,timer:null};active.add(item);
   const finish=event=>{if(event&&event.target!==el)return;if(!active.delete(item))return;root.clearTimeout(item.timer);el.remove();};
   el.addEventListener('animationend',finish);el.addEventListener('animationcancel',finish);item.timer=root.setTimeout(finish,1250);

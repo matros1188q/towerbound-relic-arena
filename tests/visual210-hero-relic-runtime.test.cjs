@@ -5,7 +5,7 @@ const root=process.env.TB_ROOT||moduleRoot,api=require(path.join(moduleRoot,'vis
 const config=require(path.join(root,'configs/balance/bundle.json')).configs,asset=f=>fs.readFileSync(path.join(moduleRoot,'assets/ui/visual210/hero',f),'utf8');
 test('all seven canonical classes and 21 actual specialization ids have distinct original medallions and colors',()=>{
  const colors=[],art=[],background=[];
- for(const [id,c] of Object.entries(config.classes.classes)){background.push(asset('portrait-'+id+'.svg'));for(const b of c.branches){const theme=api.branchTheme({classId:id,branch:b.id});assert.ok(theme,id+':'+b.id);assert.match(theme.color,/^#[a-f0-9]{6}$/i);assert.equal(theme.asset,'medal-'+id+'-'+b.id+'.svg');colors.push(theme.color);art.push(asset(theme.asset));assert.deepEqual(api.branchTheme({classId:id,branch:{id:b.id}}),theme)}}
+ for(const [id,c] of Object.entries(config.classes.classes)){background.push(asset('portrait-'+id+'.svg'));for(const b of c.branches){const theme=api.branchTheme({classId:id,branch:b.id});assert.ok(theme,id+':'+b.id);assert.match(theme.color,/^#[a-f0-9]{6}$/i);assert.equal(theme.asset,'medal-'+id+'-'+b.id+'.webp');colors.push(theme.color);art.push(asset(theme.asset));assert.deepEqual(api.branchTheme({classId:id,branch:{id:b.id}}),theme)}}
  assert.equal(colors.length,21);assert.equal(new Set(colors).size,21);assert.equal(new Set(art).size,21);assert.equal(new Set(background).size,7);
  assert.equal(api.branchTheme({classId:'assassin',branch:'nature'}),null);assert.equal(api.branchTheme({classId:'shaman',branch:null}),null);
 });
@@ -27,7 +27,7 @@ test('actual engine complete set effects only; 9 real eligible pieces and six ex
  const slots=['weapon','chest','head','boots','hands','amulet','offhand','ring','belt'];
  const item=(slot,ix)=>({id:'piece-'+ix,name:'Gear',type:'equipment',classId:'assassin',slot,rarity:'Богоподобная',itemLevel:25,refine:1,stats:{attack:5},installedGems:[]});
  c.gear=slots.slice(0,8).map(item);c.gear.push(null);const before=JSON.stringify(e.state),incomplete=e.getSetBonuses(c.id);assert.equal(incomplete.complete,false);assert.deepEqual(api.effectKeys(incomplete),[]);assert.equal(JSON.stringify(e.state),before);
- c.gear[8]=item('belt',8);const complete=e.getSetBonuses(c.id);assert.equal(complete.complete,true);assert.deepEqual(api.effectKeys(complete),['damage','health','defense','skillPower','crit','damageReduction']);for(const k of api.effectKeys(complete))assert.ok(asset('effect-'+k+'.svg'));
+ c.gear[8]=item('belt',8);const complete=e.getSetBonuses(c.id);assert.equal(complete.complete,true);assert.deepEqual(api.effectKeys(complete),['damage','health','defense','skillPower','crit','damageReduction']);for(const k of api.effectKeys(complete))assert.ok(asset('effect-'+k+'.webp'));
  const stable=JSON.stringify(e.state);for(const gear of c.gear)assert.ok(api.setPiece(c,gear));assert.equal(JSON.stringify(e.state),stable);
  assert.deepEqual(api.effectKeys({complete:true,bonuses:[{key:'damage',value:0},{key:'unknown',value:1},{key:'crit',value:NaN}]}),[]);
 });

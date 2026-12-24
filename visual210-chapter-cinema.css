@@ -7,7 +7,7 @@
 /* Current chapter: existing live heading stays visible and interactive header stays put. */
 html body .tb-expedition-overlay .tb-expedition-heading[data-tb210-cinema-chapter]{
   position:relative!important;isolation:isolate;border-radius:6px;
-  background-image:linear-gradient(90deg,#090c13a6,#10121ad1 25%,#10121ab8 75%,#090c1388),url('./assets/ui/visual210/cinema/chapter-reliefs.svg')!important;
+  background-image:linear-gradient(90deg,#090c13a6,#10121ad1 25%,#10121ab8 75%,#090c1388),url('./assets/ui/visual210/cinema/chapter-reliefs.webp')!important;
   background-size:100% 100%,500% 100%!important;background-position:center,var(--tb210-cinema-x) center!important;
   background-repeat:no-repeat!important;
 }
@@ -51,11 +51,11 @@ html body .tb-expedition-overlay[data-tb210-cinema-gate] .tb210-cinema-dust{
 /* Elite challenge crown and scroll are only on the existing real event offer. */
 html body>.tb-map-event-overlay:is([data-event-type="trial"],[data-event-type="champion"],[data-event-type="guardian"],[data-event-type="secret_boss"]) .tb-map-event-modal h2::before{
   content:"";display:block;width:48px;height:29px;margin:0 auto 3px;pointer-events:none;
-  background:url('./assets/ui/visual210/cinema/elite-crown.svg') center/contain no-repeat;
+  background:url('./assets/ui/visual210/cinema/elite-crown.webp') center/contain no-repeat;
 }
 html body>.tb-map-event-overlay[data-event-type] .tb-map-event-art .tb210-cinema-scroll{
   position:absolute;z-index:3;left:5%;top:10%;width:27%;aspect-ratio:152 / 102;
-  pointer-events:none!important;background:url('./assets/ui/visual210/cinema/scroll.svg') center/contain no-repeat;
+  pointer-events:none!important;background:url('./assets/ui/visual210/cinema/scroll.webp') center/contain no-repeat;
   transform-origin:50% 8%;animation:tb210-scroll-reveal .78s ease-out both;
 }
 @keyframes tb210-scroll-reveal{from{transform:scaleY(.06);opacity:.35}to{transform:scaleY(1);opacity:1}}

@@ -1,23 +1,23 @@
 /* Visual210 #71–80: shop/reward/forge only. No dock, upper hero tabs, raw equipment/card art or prices. */
 html body #tbRpg#tbRpg .tb-shop-overlay{
- --v210-shop-category:url('./assets/ui/visual210/rewards/category-all.svg');
+ --v210-shop-category:url('./assets/ui/visual210/rewards/category-all.webp');
 }
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="all"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-all.svg");}
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="heal"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-heal.svg");}
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="xp"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-xp.svg");}
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="drop"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-drop.svg");}
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="forge"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-forge.svg");}
-html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="trip"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-trip.svg");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="all"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-all.webp");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="heal"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-heal.webp");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="xp"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-xp.webp");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="drop"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-drop.webp");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="forge"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-forge.webp");}
+html body #tbRpg#tbRpg .tb-shop-overlay:has([data-shop-tab="trip"].is-active){--v210-shop-category:url("./assets/ui/visual210/rewards/category-trip.webp");}
 html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel{
  background-image:var(--v210-shop-category),linear-gradient(150deg,#241912,#100d11 62%,#160d10)!important;
- background-position:50% 0,center!important;background-size:100% auto,100% 100%!important;background-repeat:no-repeat!important;
+ background-position:center 6px,center!important;background-size:27px 27px,100% 100%!important;background-repeat:no-repeat!important;
 }
 html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading{
- background:var(--v210-shop-category) center 38%/100% auto no-repeat,linear-gradient(180deg,#38271e,#151111)!important;border:1px solid #99734a!important;
- border-radius:5px!important;position:relative!important;padding-left:20px!important;padding-right:20px!important;
+ background:var(--v210-shop-category) left 7px center/23px 23px no-repeat,linear-gradient(180deg,#38271e,#151111)!important;border:1px solid #99734a!important;
+ border-radius:5px!important;position:relative!important;padding-left:36px!important;padding-right:20px!important;
 }
 html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading::before{
- content:"";position:absolute;inset:0;background:url('./assets/ui/visual210/rewards/shelf.svg') center/100% 100% no-repeat;
+ content:"";position:absolute;inset:0;background:url('./assets/ui/visual210/rewards/shelf.webp') center/100% 100% no-repeat;
  opacity:.76;pointer-events:none;
 }
 html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item{
@@ -99,7 +99,7 @@ html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-craft-main-card::before,
 html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="weapon"],[data-tbp="mythic"],[data-tbp="runeword"],[data-tbp="buy-stone"]) .tbp-content::before{
  content:"";position:absolute;left:0;right:0;bottom:0;height:100%;z-index:-1;pointer-events:none;
- background:url('./assets/ui/visual210/rewards/forge-coals.svg') center bottom/100% auto no-repeat;
+ background:url('./assets/ui/visual210/rewards/forge-coals.webp') center bottom/100% auto no-repeat;
  animation:tb210-coals 3.6s ease-in-out infinite;
 }
 @keyframes tb210-coals{0%,100%{opacity:.36}50%{opacity:.86}}
@@ -109,11 +109,13 @@ html body #tbProgressionOverlay .tbp-modal:has([data-tbp="exchange"],[data-tbp="
 .tb210-rewards-fx>.tb210-rune-art{width:100%;height:100%;object-fit:contain;animation:tb210-rune-turn .94s ease-out both;}
 .tb210-chest-reveal>img{position:absolute;inset:14px 0 auto;width:120px;height:90px;object-fit:contain;}
 .tb210-chest-reveal::before{content:"";position:absolute;inset:5px 8px;background:radial-gradient(ellipse at 50% 55%,#ffdc88ba,transparent 65%);opacity:0;animation:tb210-chest-light .94s ease-out both;}
-.tb210-chest-reveal>.tb210-chest-lid{animation:tb210-lid .94s ease-out both;transform-origin:18% 37%;}
+.tb210-chest-reveal>.tb210-chest-lid{animation:tb210-lid .94s ease-out both;transform-origin:center;}
 .tb210-chest-reveal::after{content:"✦  ✧  ✦";position:absolute;left:8px;right:8px;top:10px;text-align:center;color:#ffe6a2;font-size:22px;animation:tb210-chest-light .94s ease-out both;}
 @keyframes tb210-receipt{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}23%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:.94}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
 @keyframes tb210-rune-turn{from{transform:rotate(-22deg)}to{transform:rotate(28deg)}}
-@keyframes tb210-lid{0%{transform:rotate(0)}35%,100%{transform:translateY(-15px) rotate(-14deg)}}
+.tb210-chest-reveal>.tb210-chest-body{animation:tb210-close-fade .94s ease-out both}
+@keyframes tb210-close-fade{0%,19%{opacity:1}32%,100%{opacity:0}}
+@keyframes tb210-lid{0%,18%{opacity:0;transform:scale(.88)}36%{opacity:1;transform:scale(1.09)}100%{opacity:1;transform:scale(1)}}
 @keyframes tb210-chest-light{0%{opacity:0;transform:scale(.65)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){
  html body .tb-victory-overlay .tb-victory-loot>li[data-v210-loot-rarity],

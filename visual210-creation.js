@@ -45,7 +45,7 @@
  }
  const useCrest=(img,id)=>{
   if(!img||!IDS.includes(id))return;
-  attr(img,'data-tbv210-crest',id);const src=path+'crest-'+id+'.svg';
+  attr(img,'data-tbv210-crest',id);const src=path+'crest-'+id+'.webp';
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
  };
  function decorate(){

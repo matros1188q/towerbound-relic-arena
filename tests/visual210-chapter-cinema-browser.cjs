@@ -17,13 +17,14 @@ const expected=(motion,name)=>motion==='reduce'?'none':name;
 async function titleScenario(ctx){
  const {page,hero,phase,screenshot,clip,motion}=ctx;phase('101–109 actual home, chapter plaque, elite offer');
  await hero({classId:'assassin',branch:'bleed',level:25});
+ await ctx.dismiss();
  await page.locator('.tb210-cinema-silhouette[data-tb210-cinema-chapter="1"]').waitFor({state:'visible'});
  const home1=await anim(page,'.tb210-cinema-silhouette');assert.match(home1.image,/asset-polish\/tower-cutout\.webp/);assert.equal(home1.pointer,'none');await screenshot('103-tower-silhouette1',{selector:'.tb-home-scene'});
  const lightning=await anim(page,'.tb210-cinema-lightning'),reflection=await anim(page,'.tb-home-floor-card .tb210-cinema-reflection');
  assert.equal(lightning.name,expected(motion,'tb210-distant-lightning'));assert.equal(reflection.name,expected(motion,'tb210-metal-reflection'));
  if(motion==='no-preference'){
   // Native CSS animation progresses naturally, without seeking or pausing.
-  for(const [label,selector,timeA,timeB] of [['107-distant-lightning','.tb210-cinema-lightning',0,6080],['109-metal-reflection','.tb-home-floor-card .tb210-cinema-reflection',0,2900]]){
+  for(const [label,selector,timeA,timeB] of [['107-distant-lightning','.tb210-cinema-lightning',0,6080]]){
    // Observe real painted CSS frames without forcing a compositor currentTime.
    // WebKit can retain accelerated animation backing surfaces after seeking.
    const a=await page.locator(selector).evaluate(e=>getComputedStyle(e).opacity);await screenshot(label+'-a',{selector:'.tb-home-scene'});
@@ -35,8 +36,14 @@ async function titleScenario(ctx){
  // Real UI still computes availability and renders its original offer.
  await page.evaluate(()=>{const c=window.TowerboundBalanceQA.engine().state.characters[0];c.run.mapEvents[1]='trial';window.TowerboundReworkUI.showMap();});
  const gate=await clip('108-gate-dust',{tail:1000});await route(ctx,'.tb-home-start-button','.tb-expedition-overlay[data-tb210-cinema-gate]');const dust=await anim(page,'.tb210-cinema-dust');assert.match(dust.image,/gate-dust.svg/);assert.equal(dust.name,expected(motion,'tb210-gate-dust'));await screenshot('108-gate-dust',{selector:'.tb-expedition-graph'});await gate();
- const h='.tb-expedition-heading[data-tb210-cinema-chapter="1"]';await page.locator(h).waitFor();assert.equal(await page.locator(h+' h2').getAttribute('data-tb210-cinema-roman'),'I');const plate=await anim(page,h);assert.match(plate.image,/chapter-reliefs.svg/);await screenshot('101-chapter1-title',{selector:h});await screenshot('102-chapter1-relief',{selector:h});
- const scrollClip=await clip('105-special-scroll',{tail:900});await touch(ctx,'.tb-expedition-special-event');const special='.tb-map-event-overlay[data-event-type="trial"]';await page.locator(special).waitFor();const name=await page.locator(special+' h2').innerText();assert.match(name,/Испытание Башни/);assert.match((await anim(page,special+' h2','::before')).image,/elite-crown.svg/);assert.equal((await anim(page,special+' .tb210-cinema-scroll')).name,expected(motion,'tb210-scroll-reveal'));await screenshot('104-elite-crown',{selector:special+' h2'});await screenshot('105-special-scroll',{selector:special+' .tb210-cinema-scroll'});await scrollClip();
+ const h='.tb-expedition-heading[data-tb210-cinema-chapter="1"]';await page.locator(h).waitFor();assert.equal(await page.locator(h+' h2').getAttribute('data-tb210-cinema-roman'),'I');const plate=await anim(page,h);assert.match(plate.image,/chapter-reliefs.webp/);await screenshot('101-chapter1-title',{selector:h});await screenshot('102-chapter1-relief',{selector:h});
+ // The compact home plaque hides this highlight. Verify motion on the visible floor badge.
+ assert.equal(await page.locator('.tb-home-floor-card .tb210-cinema-reflection').isVisible(),false);
+ const badge='.tb-expedition-floor-badge .tb210-cinema-reflection';
+ await page.locator(badge).waitFor();
+ const glint=await anim(page,badge);assert.equal(glint.name,expected(motion,'tb210-metal-reflection'));
+ if(motion==='no-preference')await page.waitForFunction(({badge,a})=>Math.abs(Number(getComputedStyle(document.querySelector(badge)).opacity)-a)>.12,{badge,a:Number(glint.opacity)},{timeout:8000});
+ const scrollClip=await clip('105-special-scroll',{tail:900});await touch(ctx,'.tb-expedition-special-event');const special='.tb-map-event-overlay[data-event-type="trial"]';await page.locator(special).waitFor();const name=await page.locator(special+' h2').innerText();assert.match(name,/Испытание Башни/);assert.match((await anim(page,special+' h2','::before')).image,/elite-crown.webp/);assert.equal((await anim(page,special+' .tb210-cinema-scroll')).name,expected(motion,'tb210-scroll-reveal'));await screenshot('104-elite-crown',{selector:special+' h2'});await screenshot('105-special-scroll',{selector:special+' .tb210-cinema-scroll'});await scrollClip();
  await touch(ctx,special+' [data-map-event-choice="leave"]');await page.locator(special).waitFor({state:'detached'});await touch(ctx,'.tb-expedition-back');
  // Actual current floor is an isolated QA setup, and actual tower stage touch opens
  // new chapter as regular player would. Never invent a displayed chapter title.

@@ -54,21 +54,21 @@ const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screen
  if(includes('profile')){
  await page.locator(scope+' .tb-hs-title').waitFor();
  phase('111 tower heraldry');
- await paint(scope+' .tb-hs-title>span','::before','tower-motif.svg');
- await paint(scope+' .tb-hs-title>span','::after','tower-motif.svg');
+ await paint(scope+' .tb-hs-title>span','::before','floor.webp');
+ await paint(scope+' .tb-hs-title>span','::after','floor.webp');
  await capture('111-tower-ornament',scope+' .tb-hs-title');
  phase('112 real class watermark');
  await page.locator(scope+' .tb-hs-block[data-v210-watermark="assassin"]').first().waitFor();
  assert.equal(await page.locator(scope+' .tb-hs-block[data-v210-watermark="assassin"]').count(),2);
- await paint(scope+' .tb-hs-block','::before','watermark-assassin.svg');
+ await paint(scope+' .tb-hs-block','::before','crest-assassin.webp');
  await capture('112-class-watermark',scope+' .tb-hs-block');
  phase('114 rivet corners');
  const rivets=await style(scope+' .tb-hs-panel','::after','backgroundImage');
  assert.equal((rivets.match(/rivet\.svg/g)||[]).length,4);
  await capture('114-rivets',scope+' .tb-hs-panel');
  phase('115 semantic heading seals');
- await paint(scope+' .tb-hs-block>h3','::before','heading-stats.svg');
- await paint(scope+' .tb-hs-block+.tb-hs-block>h3','::before','heading-combat.svg');
+ await paint(scope+' .tb-hs-block>h3','::before','album.webp');
+ await paint(scope+' .tb-hs-block+.tb-hs-block>h3','::before','heading-combat.webp');
  await capture('115-heading-seals',scope+' .tb-hs-block+.tb-hs-block');
  phase('118 unaltered numerals');
  const number=await page.locator(scope+' .tb-hs-row>b').first().innerText();
@@ -78,9 +78,9 @@ const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screen
  assert.equal(Number(number.replace(/\s/g,'')),hp,'actual HP not reformatted into different value');
  await capture('118-numerals',scope+' .tb-hs-block');
  phase('120 real wallet and XP resource icons');
- await paint('#tbRpg header.tb-ch-topbar .tb-home-coin',null,'currency-silver.svg');
- await paint('#tbRpg header.tb-ch-topbar .tb-home-gem',null,'currency-diamond.svg');
- await paint(scope+' .tb-hs-xp-num','::before','currency-xp.svg');
+ await paint('#tbRpg header.tb-ch-topbar .tb-home-coin',null,'currency-silver.webp');
+ await paint('#tbRpg header.tb-ch-topbar .tb-home-gem',null,'currency-diamond.webp');
+ await paint(scope+' .tb-hs-xp-num','::before','currency-xp.webp');
  const expected=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters.find(x=>x.id===e.state.activeCharacterId);return [c.silver,e.state.account.diamonds]});
  const actual=(await page.locator('#tbRpg header.tb-ch-topbar .tb-home-currency>b').allTextContents()).map(x=>Number(x.replace(/\s/g,'')));
  assert.deepEqual(actual,expected);await capture('120-resource-icons','#tbRpg header.tb-ch-topbar');
@@ -92,7 +92,7 @@ const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screen
  await capture('119-touch-affordance',summary);
  phase('113 information parchment');
  const desc=spec+' .tb-branch-description';
- await paint(desc,null,'parchment.svg');assert.match(await page.locator(desc).innerText(),/\S{5}/);
+ await paint(desc,null,'parchment.webp');assert.match(await page.locator(desc).innerText(),/\S{5}/);
  assert.match(await style(desc,null,'color'),/60, 41, 32/);
  await capture('113-parchment',desc);
  phase('116 selected specialization preview');
@@ -123,11 +123,11 @@ const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screen
   await page.locator(talentScreen).waitFor({timeout:6000}).catch(async e=>{console.log('ORNAMENTS_TALENT_ROUTE',await page.evaluate(()=>({screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,tabs:[...document.querySelectorAll('#tbRpg .tb-sheet-tabs [data-tab]')].map(x=>({tab:x.dataset.tab,active:x.getAttribute('aria-current')})),lira:!!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)')})));throw e});
  }
  await page.locator('#tbRpg .tb-tree-points>b').waitFor({timeout:7000});
- await paint('#tbRpg .tb-tree-points>b','::before','currency-talent.svg');
+ await paint('#tbRpg .tb-tree-points>b','::before','currency-talent.webp');
  }
  if(includes('account')){
  phase('117 actual auth-state badges');
- for(const [kind,asset,shape] of [['online','badge-ok.svg','22px'],['pending','badge-wait.svg','4px'],['error','badge-error.svg','2px']]){
+ for(const [kind,asset,shape] of [['online','check.webp','22px'],['pending','pending.webp','4px'],['error','warning.webp','2px']]){
   await page.evaluate(k=>{window.__ornamentCloudKind=k},kind);await dock('account');
   const sel='#tbRpg .tb-account-status.is-'+kind;await page.locator(sel).waitFor();
   await paint(sel,'::before',asset);assert.equal(await style(sel,null,'borderTopLeftRadius'),shape);
@@ -138,21 +138,21 @@ const fixture=journey=>async({page,phase,point:rawPoint,dock,hero,dismiss,screen
  if(includes('community')){
  phase('120 actual pass BP');
  await dock('community');await page.locator('#socPanel .soc-home').waitFor();await tap('#socPanel [data-soc="open-pass"]');await page.locator('.soc-pass-progress-caption>b').waitFor();
- await paint('.soc-pass-progress-caption>b','::before','currency-bp.svg');
+ await paint('.soc-pass-progress-caption>b','::before','currency-bp.webp');
  await tap('#socPanel .soc-back-home[data-soc="home"]');await tap('#socPanel .soc-home [data-soc="close"]');
  }
  if(includes('map')){
  phase('120 actual PvP points');
  await dock('map');await dismiss();await page.locator('.tb-home-more>summary').waitFor();
  if(!await page.locator('.tb-home-more').evaluate(e=>e.open))await tap('.tb-home-more>summary');
- await paint('.tb-map-pvp>summary>b','::before','currency-pvp.svg');
+ await paint('.tb-map-pvp>summary>b','::before','currency-pvp.webp');
  }
  if(includes('combat')){
  phase('120 actual combat resource HUD');
  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,c=qa.engine().state.characters[0];c.progress.highestEver=0;c.progress.currentStage=1;c.run.active=true;qa.startStage(1)});
  await page.locator('.new-hero-resource-text[data-v210-resource="assassin"]').waitFor();
- await paint('.new-hero-resource-text','::before','resource-assassin.svg');
- await paint('.tb-energy-orb[data-v210-energy] small','::before','currency-energy.svg');
+ await paint('.new-hero-resource-text','::before','crest-assassin.webp');
+ await paint('.tb-energy-orb[data-v210-energy] small','::before','currency-energy.webp');
  const resourceText=await page.locator('.new-hero-resource-text').innerText();
  const resourceMatch=resourceText.match(/комбо\s*·\s*(\d+)\s*\/\s*(\d+)/i);assert.ok(resourceMatch,resourceText);
  const real=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters.find(x=>x.id===e.state.activeCharacterId);return [Math.round(c.resource),Math.round(c.resourceMax)]});assert.deepEqual(resourceMatch.slice(1).map(Number),real,'exact actual HUD counter remains unchanged');

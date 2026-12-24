@@ -29,7 +29,7 @@ function mapMarkup(location,biome){return locationEffects(location,biome).map((p
 function miniature(kind,eventKind){
  const actual=kind==="event"&&kinds.has(eventKind)?eventKind:kind;
  if(!minis.has(actual))return null;
- return {id:actual,src:base+"mini-"+actual+".svg"};
+ return {id:actual,src:base+"mini-"+actual+(["start","boss"].includes(actual)?".svg":".webp")};
 }
 function nodeMarkup(type,status,enabled,eventKind,mechanism,barrier){
  const mini=miniature(type,eventKind);let html="";

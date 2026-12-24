@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1646';
+const CACHE = 'towerbound-v1647';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -121,11 +121,11 @@ function serveMedia(event, identity) {
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   // visual210 phase 1 start
-  './visual210-foundation.css?v=1',
+  './visual210-foundation.css?v=1647',
   './visual210-foundation.js?v=1',
-  './visual210-creation.css?v=1',
-  './visual210-creation.js?v=1',
-  './visual210-map.css?v=1',
+  './visual210-creation.css?v=1647',
+  './visual210-creation.js?v=1647',
+  './visual210-map.css?v=1647',
   './visual210-map.js?v=1',
   './visual210-arena.css?v=2',
   './visual210-arena.js?v=2',
@@ -134,13 +134,13 @@ const SHELL = [
   // visual210 phase 1 end
   // visual210 phase 2 start
   './visual210-gear.js?v=1',
-  './visual210-gear.css?v=2',
+  './visual210-gear.css?v=1647',
   './visual210-progression.js?v=1',
-  './visual210-progression.css?v=1',
-  './visual210-rewards.js?v=2',
-  './visual210-rewards.css?v=1',
+  './visual210-progression.css?v=1647',
+  './visual210-rewards.js?v=1647',
+  './visual210-rewards.css?v=1647',
   './visual210-community.js?v=1',
-  './visual210-community.css?v=1',
+  './visual210-community.css?v=1647',
   './visual210-lira-polish.js?v=2',
   './visual210-lira-polish.css?v=2',
   './assets/ui/visual210/lira/broken-seal.webp',
@@ -156,13 +156,13 @@ const SHELL = [
   // visual210 phase 2 end
   // visual210 phase 3 start
   './visual210-chapter-cinema.js?v=1',
-  './visual210-chapter-cinema.css?v=1',
+  './visual210-chapter-cinema.css?v=1647',
   './visual210-ornaments.js?v=1',
-  './visual210-ornaments.css?v=1',
-  './visual210-world-atmosphere.js?v=1',
-  './visual210-world-atmosphere.css?v=1',
-  './visual210-hero-relic.js?v=2',
-  './visual210-hero-relic.css?v=2',
+  './visual210-ornaments.css?v=1647',
+  './visual210-world-atmosphere.js?v=1647',
+  './visual210-world-atmosphere.css?v=1647',
+  './visual210-hero-relic.js?v=1647',
+  './visual210-hero-relic.css?v=1647',
   './visual210-combat-status.js?v=1',
   './visual210-combat-status.css?v=1',
   './visual210-rig-direction.js?v=1',
@@ -231,15 +231,15 @@ const SHELL = [
   // visual210 phase 3 end
   // visual210 phase 4 start
   './visual210-card-gallery.js?v=1',
-  './visual210-card-gallery.css?v=1',
+  './visual210-card-gallery.css?v=1647',
   './visual210-event-scenes.js?v=1',
   './visual210-event-scenes.css?v=1',
   './visual210-collections.js?v=1',
-  './visual210-collections.css?v=2',
-  './visual210-profile-social.js?v=1',
-  './visual210-profile-social.css?v=1',
+  './visual210-collections.css?v=1647',
+  './visual210-profile-social.js?v=1647',
+  './visual210-profile-social.css?v=1647',
   './visual210-final-polish.js?v=1',
-  './visual210-final-polish.css?v=1',
+  './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
   './arena-light.js?v=5',
   './tactical-council.css?v=1',
@@ -393,7 +393,7 @@ const SHELL = [
   './assets/map-icons/passage.svg',
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
-  './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
+  './towerbound-engine.js?v=1647',
   './rpg-rework-v2.js?v=100',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
