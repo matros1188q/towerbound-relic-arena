@@ -18,8 +18,10 @@ html body #tbProgressionOverlay #tbp-title~* .tbp-floor-route,html body #tbProgr
 html body #tbProgressionOverlay .tbp-archive-mode.is-earned [data-archive-best]{display:block;padding:5px 3px 5px 25px;background:url("./assets/ui/visual210/collections/record.svg") 4px center/18px no-repeat,linear-gradient(95deg,#583a25,#2a2420);border:1px solid #a9794b;border-radius:5px;color:#f6dfa9}
 html body #tbProgressionOverlay .tbp-feature-card[data-v210-max-level="true"]{border:1px solid #efcd87!important;box-shadow:inset 0 0 0 3px #6c4a26,0 3px 8px #0007}
 #tbProgressionOverlay .tbp-feature-card[data-v210-max-level="true"] h3{padding-left:24px;background:url("./assets/ui/visual210/collections/crown.svg") left center/19px no-repeat}
-html body #tbRpg [data-tbv2138-set="complete"]{outline:2px solid #efd387;outline-offset:-3px}
-html body #tbRpg [data-tbv2138-set="complete"] .tbv2138-clasp{background:url("./assets/ui/visual210/collections/thread.svg") center/contain no-repeat!important}
+/* #180: the golden thread belongs to the actual 9/9 set progress, never to the art/labels of individual equipment slots. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-set-panel.is-complete .tb-equipment-set-progress>i{
+ background:linear-gradient(90deg,#84622c,#e9c779 55%,#f3db9b)!important;box-shadow:0 0 3px #d4b16a70!important;
+}
 @media(max-width:390px){html body #tbRpg .tb-equip-journal-head>strong{padding-right:30px;background-size:27px,auto}}
 @media(prefers-reduced-motion:reduce){.tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art>:is(img,.tb-item-art-wrap){animation:none}}
 body.tbp-low-effects .tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art>:is(img,.tb-item-art-wrap){animation:none}

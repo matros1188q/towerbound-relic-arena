@@ -25,10 +25,23 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-hero-stage .new-hero-stage-img{width:110%!important;max-width:110%!important;max-height:100%!important;flex:0 0 110%!important;object-position:center bottom!important;}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-hero-stage .tb-arena-hero-bars{display:grid!important;visibility:visible!important;opacity:1!important;bottom:9px!important;left:8px!important;right:9px!important;gap:1px 5px!important;}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc){padding:6px 6px 10px 40%!important;gap:1px!important;}
-html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item{max-width:150px!important;gap:2px!important;}
-html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item>.new-enemy-img{width:163%!important;max-height:calc(100% - 65px)!important;object-fit:contain!important;object-position:center bottom!important;pointer-events:none!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item{max-width:150px!important;gap:2px!important;padding-top:4px!important;}
+/* Keep the actual portrait inside its actor cell. The old non-shrinking
+   163% image could force the bottom-aligned stack above the arena whenever
+   the live intent/status/HP labels used more than its fixed 65px reserve.
+   Shrink the portrait, never the existing labels, and keep the hit cell. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item>.new-enemy-img{
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+ flex:0 1 auto!important;max-height:calc(100% - 65px)!important;
+ object-fit:contain!important;object-position:center bottom!important;pointer-events:none!important;
+}
+/* Existing boss-specific height reservations remain higher specificity.
+   Dense enemy groups keep HP bars within their own touch target. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item>.new-enemy-hp-bar{
+ min-width:0!important;
+}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item:only-child{max-width:220px!important;}
-html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item:only-child>.new-enemy-img{width:108%!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item:only-child>.new-enemy-img{width:100%!important;}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side:not(.tb-summon-arc)>.new-enemy-item.selected{flex-grow:1!important;}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-hero-side {height:var(--arena-hud)!important;min-height:0!important;max-height:none!important;
  grid-template-columns:clamp(48px,14vw,62px) minmax(0,1fr) clamp(60px,17vw,80px) clamp(112px,31vw,138px)!important;

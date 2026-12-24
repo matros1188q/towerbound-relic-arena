@@ -69,7 +69,7 @@ function equippedDecorations(scope,c){
  for(const el of scope.querySelectorAll('.tb-hs-slot.is-filled,.tb-sheet-slot.is-filled,.tb-paper-slot.is-filled,.tb-inv-slot.is-filled')){
   const item=equippedElementItem(el,c);if(!item)continue;
   if(setPiece(c,item)){
-   attr(el,'data-tbv2138-set',set?.complete&&set?.rarity?'complete':'piece');add(el,'tbv2138-clasp');
+   attr(el,'data-tbv2138-set',set?.complete&&set?.rarity?'complete':'piece');el.querySelector(':scope > .tbv2138-clasp')?.remove();
   }
   if(item.type==='equipment'&&slotKey(item.slot)==='weapon'&&!item.legacyEquipment){
    accent(el,c);attr(el,'data-tbv2135-weapon','1');add(el,'tbv2135-trace');
@@ -127,14 +127,15 @@ function pageControls(scope,c){
   attr(detail,'data-tbv2140-turn',committedPage.direction);
  else if(committedPage&&committedPage.key!==key)committedPage=null;
  lastDetail=key;
- if(detail.querySelector(':scope > .tbv2140-pages'))return;
+ const content=detail.querySelector(':scope > .tb-item-detail-scroll')||detail;
+ if(content.querySelector(':scope > .tbv2140-pages'))return;
  // Two ordinary buttons reuse the existing delegated data-item-select contract.
  // No routing interception, no direct state updates, no new game action.
  const controls=document.createElement('nav');controls.className='tbv2140-pages';controls.setAttribute('aria-label','Просмотр предметов');
  const btn=(to,direction,label)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!to;b.setAttribute('aria-label',direction==='prev'?'Предыдущий предмет':'Следующий предмет');attr(b,'data-tbv2140-page',direction);if(to)b.setAttribute('data-item-select',to);return b};
  const count=document.createElement('span');count.textContent=nav.index+' / '+nav.total;count.setAttribute('aria-live','polite');
  controls.append(btn(nav.prev,'prev','‹'),count,btn(nav.next,'next','›'));
- const heading=detail.querySelector(':scope > h3');if(heading)heading.after(controls);else detail.append(controls);
+ const heading=content.querySelector(':scope > h3');if(heading)heading.after(controls);else content.append(controls);
 }
 let frame=0,installed=false,watcher=null;
 function decorate(){
