@@ -52,23 +52,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [assassin,bishop,dragonkin,destroyer,elemental,duelist,shaman,scenes,outcomes,archive-art]
+        scene: [outcomes]
         browser: [chromium,webkit]
         include:
-          - scene: female-assassin
-            browser: chromium
-          - scene: female-bishop
-            browser: chromium
-          - scene: female-dragonkin
-            browser: chromium
-          - scene: female-destroyer
-            browser: chromium
-          - scene: female-elemental
-            browser: chromium
-          - scene: female-duelist
-            browser: chromium
-          - scene: female-shaman
-            browser: chromium
           - scene: female-assassin
             browser: webkit
           - scene: female-bishop

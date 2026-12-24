@@ -10,8 +10,10 @@
 .v210-portrait-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(100%,520px);height:min(100%,850px);padding:10px;border:1px solid #ba9258;background:radial-gradient(ellipse at 50% 32%,#51413e,#18141d 65%,#0b0b10);color:#f4dfaa;text-align:center;z-index:2147483647}
 .v210-portrait-dialog::backdrop{background:#08080be8}.v210-portrait-dialog img{width:100%;height:calc(100% - 55px);object-fit:contain;animation:v210PortraitLight 5s ease-in-out infinite alternate}.v210-portrait-dialog h2{margin:0;font:600 18px Georgia,serif}.v210-portrait-dialog button{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;color:#ffe7b0;border:1px solid #ad8c52;background:#19141e;border-radius:50%}
 @keyframes v210PortraitLight{from{opacity:.9}to{opacity:1}}
-.tb-victory-modal.v210-outcome,.tb-death.v210-outcome{background-image:linear-gradient(180deg,#0b0a10a0,#0a080deb 64%),url('./assets/ui/visual210/p5/treasure.webp');background-size:cover;background-position:center top;background-repeat:no-repeat;}
-.tb-death.v210-outcome{background-image:linear-gradient(180deg,#0b0a10a0,#090810eb 64%),url('./assets/ui/visual210/p5/crypt.webp')}
+/* Win and death are the existing real outcomes; these override only the old
+   forced background, leaving all existing rewards, buttons and geometry. */
+html body>.tb-victory-overlay .tb-victory-modal.v210-outcome{background-image:linear-gradient(180deg,#09070a45 0%,#09070ae0 62%,#09070af5),url('./assets/ui/visual210/p5/treasure.webp')!important;background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="death"] .tb-death.v210-outcome{background-image:linear-gradient(180deg,#080b1255 0%,#080b12ba 45%,#090810f2 100%),url('./assets/ui/visual210/p5/crypt.webp')!important;background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important}
 .v210-screen-art{height:62px;width:100%;display:block;object-fit:cover;object-position:center 55%;pointer-events:none;border:1px solid #9a744d55;border-radius:5px;opacity:.94;box-sizing:border-box}
 /* Original storm-Tower image, one bounded still with a cinematic camera glide. */
 .v210-intro{position:fixed;inset:0;z-index:2147483646;background:#0a1013;display:grid;place-items:center;pointer-events:none;overflow:hidden;animation:v210Intro 2s ease both;}

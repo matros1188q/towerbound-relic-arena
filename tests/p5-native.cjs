@@ -61,6 +61,8 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
    const cue='.v210-super-actor,.v210-super-impact,.v210-super-cracks';const observer=new MutationObserver(rs=>{if(rs.some(r=>r.type==='attributes'?r.target.matches?.(cue):[...r.addedNodes].some(n=>n.nodeType===1&&n.matches?.(cue))))scan();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});window.__p5FxObserver=observer;
   });
   await page.evaluate(()=>window.__v210P5QA.stage());await page.locator('.new-battle-wrap').waitFor();await dismiss();
+  // Wait for the genuine boss-entry layer to finish; it must not obscure the hero proof.
+  await page.waitForFunction(()=>!document.querySelector('.tb-boss-cinematic,.v210-boss-intro,#tbAnimLayer .fx-banner'),null,{timeout:8000});
   const id=branch+'_x_bigaoe';await page.evaluate(id=>window.__v210P5QA.hand(id),id);const before=await q();assert.equal(before.hand[0],id);
   if(normal&&mode==='rig'){
    await page.locator(rigSelector).waitFor({state:'visible',timeout:15000});
@@ -94,12 +96,12 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
    const target=page.locator(selector).first();await target.waitFor({state:'visible',timeout:8000});assert.match(await target.evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp(art.replace('.','\\.')));await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await screenshot('208-'+name,{selector});
   }await tap('#tbProgressionOverlay:not([hidden]) button[data-tbp="close"]');
  }else if(mode==='victory'){
-  phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
+  phase('real-victory');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.killable();q.hand('bleed_x_bigaoe');});await dismiss();await tap('#cardHand [data-card-play="0"]');await page.locator('.tb-victory-modal.v210-outcome').waitFor({timeout:12000});assert.match(await page.locator('.tb-victory-modal.v210-outcome').evaluate(e=>getComputedStyle(e).backgroundImage),/treasure.webp/);await screenshot('207-victory',{selector:'.tb-victory-modal'});await tap('[data-victory-continue]');await dismiss();
  }else if(mode==='defeat'){
   phase('real-defeat');await page.evaluate(()=>{const q=window.__v210P5QA;q.stage(3);q.lowHp();q.hand('strike');});await dismiss();for(let round=0;round<3;round++){
    await tap('[data-action="end-turn"]');
    await page.waitForFunction(()=>{const q=window.__v210P5QA;return q.state().screen==='death'||(q.battle()?.actor?.type==='player'&&!q.battle()?.busy&&!q.battle()?.enemyQueueState)},null,{timeout:15000});
    if((await q()).screen==='death')break;
-  }await page.locator('.tb-death.v210-outcome').waitFor({timeout:15000});await screenshot('207-defeat',{selector:'.tb-death'});assert.equal(await page.locator('[data-action="confirm-death"]').count(),1);
+  }await page.locator('.tb-death.v210-outcome').waitFor({timeout:15000});assert.match(await page.locator('.tb-death.v210-outcome').evaluate(e=>getComputedStyle(e).backgroundImage),/crypt.webp/);await screenshot('207-defeat',{selector:'.tb-death'});assert.equal(await page.locator('[data-action="confirm-death"]').count(),1);
  }else throw Error('Unknown native P5 fixture '+mode);
 }}).catch(e=>{console.error(e);process.exitCode=1;});
