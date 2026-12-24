@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1638';
+const CACHE = 'towerbound-v1639';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -155,6 +155,24 @@ const SHELL = [
   './visual210-hero-relic.css?v=1',
   './visual210-combat-status.js?v=1',
   './visual210-combat-status.css?v=1',
+  './visual210-rig-direction.js?v=1',
+  './visual210-combat-cinema.js?v=1',
+  './visual210-scenes.js?v=1',
+  './visual210-final.css?v=1',
+  './assets/ui/visual210/p5/archive.svg',
+  './assets/ui/visual210/p5/defeat.svg',
+  './assets/ui/visual210/p5/forge.svg',
+  './assets/ui/visual210/p5/impact.svg',
+  './assets/ui/visual210/p5/intro.svg',
+  './assets/ui/visual210/p5/temple.svg',
+  './assets/ui/visual210/p5/throne.svg',
+  './assets/ui/visual210/p5/tower-1.svg',
+  './assets/ui/visual210/p5/tower-2.svg',
+  './assets/ui/visual210/p5/tower-3.svg',
+  './assets/ui/visual210/p5/tower-4.svg',
+  './assets/ui/visual210/p5/tower-5.svg',
+  './assets/ui/visual210/p5/treasure.svg',
+  './assets/ui/visual210/p5/victory.svg',
   // visual210 phase 3 end
   // visual210 phase 4 start
   './visual210-card-gallery.js?v=1',
@@ -593,14 +611,14 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1524',
+  './rpg-rework-ui.js?v=1525',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=22',
-  './assassin-2d-rig.js?v=8',
-  './class-2d-rigs.js?v=18',
+  './assassin-2d-rig.js?v=9',
+  './class-2d-rigs.js?v=19',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=56',
   './social-endgame.js?v=28',
