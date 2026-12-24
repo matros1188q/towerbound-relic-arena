@@ -24,7 +24,12 @@ function portrait(img,anchor){
 }
 function sceneArt(host){
  const active=q('.tb-sheet-subnav [data-tab].is-active,.tb-sheet-tabs [data-tab].is-active',host),panel=q('.tb-profile-content,.tb-talent-graph,.tb-talent-tiers',host),art=artMap[active?.dataset.tab]||(panel?.matches('.tb-talent-graph,.tb-talent-tiers')?'temple':null);if(!art||!panel||q('.v210-screen-art',panel))return;
- const img=d.createElement('img');img.className='v210-screen-art';img.alt='';img.src='./assets/ui/visual210/p5/'+art+'.webp';img.decoding='async';panel.prepend(img);
+ const heading=art==='temple'?q('.tb-tree-toolbar,.tb-talent-graph-head',panel):art==='forge'?q('.tb-equipment-heading',panel):art==='treasure'?q('.tb-inv-items',panel):null;
+ const img=d.createElement('img');img.className='v210-screen-art'+(heading&&art!=='treasure'?' v210-screen-art-backdrop':'');img.alt='';img.src='./assets/ui/visual210/p5/'+art+'.webp';img.decoding='async';
+ // Existing illustrated heading or bag panel owns the image. Never reserve a
+ // separate letterboxed strip above a screen whose title is already present.
+ if(heading&&art==='treasure'){img.classList.add('v210-bag-art');heading.prepend(img);}
+ else (heading||panel).prepend(img);
 }
 function intro(){if(introDone||w.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;introDone=true;
  const layer=d.createElement('div');layer.className='v210-intro';layer.setAttribute('aria-hidden','true');const img=d.createElement('img');img.alt='';img.src='./assets/ui/visual210/p5/intro-storm.webp';img.decoding='async';const brand=d.createElement('div');brand.className='v210-intro-brand';brand.innerHTML='<small>ВОСХОЖДЕНИЕ В БАШНЮ</small><strong>TOWERBOUND</strong><span>RELIC ARENA</span>';layer.append(img,brand);d.body.append(layer);layer.addEventListener('animationend',e=>{if(e.target===layer)layer.remove();});setTimeout(()=>layer.remove(),2150);}

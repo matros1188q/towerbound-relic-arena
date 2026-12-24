@@ -146,7 +146,7 @@ html body:has(>.tb-victory-overlay) > #tbGlobalBottomNav#tbGlobalBottomNav {
 .tb210-chest-reveal>img{width:128px;height:96px;inset:14px 0 auto}
 /* Result seal is just 54px tall. Keep the receipt on its emblem and out of
    the title/description. Legacy map and forge receipts can retain full size. */
-.tb210-rewards-fx.tb210-rewards-anchored{width:76px;height:76px}
+.tb210-rewards-fx.tb210-rewards-anchored{width:76px;height:76px;top:calc(var(--y) - 5px)}
 .tb210-chest-reveal.tb210-rewards-anchored>img{width:100%;height:75%;inset:8px 0 auto}
 .tb210-chest-reveal.tb210-rewards-anchored::after{font-size:13px;top:3px}
 

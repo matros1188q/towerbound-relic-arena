@@ -57,3 +57,129 @@ html body #tbProgressionOverlay:not([hidden]) [data-trophy-hall]>summary{backgro
 @keyframes tbTerminalBossCollapse{0%{opacity:.94;transform:none}18%{opacity:.88;transform:rotate(-3deg) scale(1.02,.96)}48%{opacity:.73;transform:rotate(8deg) scale(.96,.75)}78%{opacity:.45;transform:translateY(4px) rotate(15deg) scale(.9,.48)}100%{opacity:0;transform:translateY(8px) rotate(22deg) scale(.82,.26)}}
 @media(prefers-reduced-motion:reduce){.v210-terminal-boss-ghost{display:none!important}}
 :is(.tbp-low-effects,.tbv2199-low) .v210-terminal-boss-ghost{display:none!important}
+
+/* Premium phone interface: existing scenery integrated into the real heading.
+   No protected dock, upper character tabs, art sources or game values changed. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-tree-toolbar,.tb-talent-graph-head,.tb-equipment-heading):has(>.v210-screen-art-backdrop){
+ position:relative!important;isolation:isolate;overflow:hidden!important;background:#151015!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-tree-toolbar,.tb-talent-graph-head,.tb-equipment-heading)>.v210-screen-art-backdrop{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center 46%!important;opacity:.76!important;border:0!important;border-radius:0!important;
+ z-index:0!important;pointer-events:none!important;margin:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-tree-toolbar,.tb-talent-graph-head,.tb-equipment-heading):has(>.v210-screen-art-backdrop)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(90deg,#0d090de8 0%,#100b1099 55%,#130c10b0 100%);
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-tree-toolbar,.tb-talent-graph-head,.tb-equipment-heading):has(>.v210-screen-art-backdrop)>:not(.v210-screen-art-backdrop){
+ position:relative;z-index:2;
+}
+/* Other original scene photos are genuine, content-sized panoramas; do not
+   let generic hero img object-fit rules letterbox them into a narrow stamp. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .v210-screen-art:not(.v210-screen-art-backdrop){
+ object-fit:cover!important;object-position:center 51%!important;max-width:100%!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-items>.v210-bag-art{
+ height:64px!important;flex:0 0 64px!important;margin-bottom:6px;
+}
+/* Bag inventory itself comes first in DOM order and remains immediately
+   reachable. The full hero preview is retained below, never deleted. */
+@media(max-width:540px){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content>.tb-sheet-subnav:has(>[data-tab="bag"]){
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content>.tb-sheet-subnav:has(>[data-tab="bag"])>span{
+  min-height:44px!important;padding:4px 3px!important;font-size:clamp(10px,2.7vw,12px)!important;
+  line-height:1.15!important;white-space:normal!important;overflow-wrap:normal!important;text-align:center!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-heading-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-heading-actions>button{
+  min-width:0!important;min-height:44px!important;width:100%!important;padding:6px 4px!important;white-space:normal!important;
+  font-size:clamp(10px,2.8vw,12px)!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-heading>div>small{font-size:10px!important}
+ /* The genuine equipped-card fan remains, beside the current collection
+    copy rather than spending a full additional row below its button. */
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-loadout.is-equipped:has(>.tb210-deck-fan){
+  display:grid!important;grid-template-columns:minmax(0,1fr) 92px!important;align-items:center!important;
+  grid-template-areas:"copy fan" "action action";gap:7px!important;padding:9px!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-loadout.is-equipped:has(>.tb210-deck-fan)>.tb-dk-loadout-copy{grid-area:copy;min-width:0}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-loadout.is-equipped:has(>.tb210-deck-fan)>.tb210-deck-fan{grid-area:fan;width:92px;align-self:center}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-loadout.is-equipped:has(>.tb210-deck-fan)>.tb210-deck-fan>i{left:28px}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-loadout.is-equipped:has(>.tb210-deck-fan)>.tb-dk-equip{grid-area:action;min-height:44px!important;width:100%!important}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-card-appearance-shortcut{margin-block:4px!important;min-height:44px!important}
+}
+/* Header XP is actual text over the existing track, not a 6px decorative
+   inscription. Keep top header geometry and every navigation target. */
+html body #tbRpg#tbRpg .tb-v2[data-screen]:not([data-screen="battle"]) header.tb-ch-topbar.tb-home-topbar .tb-home-xp-num,
+html body #socPanel#socPanel .soc-window header.tb-ch-topbar.tb-home-topbar .tb-home-xp-num,
+html body #tbProgressionOverlay#tbProgressionOverlay header.tb-ch-topbar .tb-home-xp-num{
+ font-size:clamp(8px,2.1vw,10px)!important;font-variant-numeric:tabular-nums;
+ line-height:9px!important;color:#fff4d8!important;
+}
+/* Compact shop header: save vertical space for real products, without shrinking
+   any tab under 44px or changing its icon/price/category semantics. */
+@media(max-width:540px){
+ html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-tabs button{min-height:60px!important;padding-block:4px!important}
+ html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item{padding:7px 8px!important;gap:4px 8px!important}
+ html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-buy button{min-height:44px!important}
+}
+/* Supporting social category/button frames use their own old border-image
+   slices. The six illustrated community home tiles remain completely intact. */
+html body #socPanel#socPanel[data-tab="duels"] .soc-window :is(.tbf-tabs>button,.tbf-primary,.tbf-small,.tbf-quiet,.tbf-refresh,.tbf-icon),
+html body #socPanel#socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-nav button,.tbg-primary,.tbg-shortcuts button,.tbg-input-row button,.tbg-chat-form button,.tbg-guild-list-row button,.tbg-card-title button,.tbg-head button),
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .soc-rating-tabs>button,
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .soc-pass-tabs>button{
+ border:1px solid #9a764b!important;border-image:none!important;border-radius:6px!important;
+ min-height:44px!important;box-shadow:inset 0 0 0 2px #100b0b99,inset 0 1px #e1b66f30,0 2px 6px #0005!important;
+}
+html body #socPanel#socPanel[data-tab="duels"] .soc-window :is(.tbf-tabs>button.is-active,.tbf-primary),
+html body #socPanel#socPanel[data-tab="guild"] .soc-window .tbg-shell :is(.tbg-nav button.is-active,.tbg-primary),
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .soc-rating-tabs>button.is-active,
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .soc-pass-tabs>button.is-active{
+ border-color:#deb77b!important;box-shadow:inset 0 0 0 2px #49160d,inset 0 1px #ffe2a34a,0 2px 6px #0006!important;
+}
+@media(max-width:540px){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-tabs{
+  display:grid!important;grid-template-columns:minmax(44px,.8fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(44px,.8fr)!important;gap:3px!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-tabs>button{
+  min-width:0!important;min-height:44px!important;padding-inline:1px!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inv-tabs>button>span{
+  font-size:clamp(8.5px,2.4vw,10px)!important;white-space:nowrap!important;line-height:1.15!important;
+ }
+}
+/* A compact two-action deck toolbar frees a full row for actual cards. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-shortcuts{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch;margin:0 0 8px;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-shortcuts>.tb-training-entry{
+ display:block!important;min-width:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-shortcuts :is(.tb-training-entry>button,.tb-card-appearance-shortcut){
+ width:100%!important;height:100%!important;min-height:64px!important;margin:0!important;padding:7px 5px!important;
+ display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px!important;
+ font-size:clamp(11px,3vw,13px)!important;line-height:1.15!important;white-space:normal!important;text-align:center!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-shortcuts .tb-training-entry>button>small{
+ font-size:10px!important;line-height:1.18!important;color:inherit!important;font-weight:600!important;
+}
+@media(max-width:540px){
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-decklist>.tb-dk-deck{
+  flex:0 0 calc((100% - 7px)/2)!important;min-width:0!important;max-width:none!important;
+  white-space:normal!important;padding:7px 5px!important;gap:5px!important;
+ }
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-decklist>.tb-dk-deck>span{min-width:0!important;overflow-wrap:anywhere!important}
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-decklist>.tb-dk-deck>span>b{white-space:normal!important;font-size:12px!important;line-height:1.16!important}
+ /* Keep selected talent detail above the unchanged dock, including short
+    phones; retain the graph space reclaimed by moving the painted header. */
+ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-tn-screen{
+  height:calc(100dvh - clamp(110px,33.333vw,253px) - 66px)!important;
+  max-height:calc(100dvh - clamp(110px,33.333vw,253px) - 66px)!important;
+ }
+}

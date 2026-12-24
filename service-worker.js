@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1652';
+const CACHE = 'towerbound-v1653';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -121,7 +121,7 @@ function serveMedia(event, identity) {
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
   // visual210 phase 1 start
-  './visual210-foundation.css?v=1647',
+  './visual210-foundation.css?v=1653',
   './visual210-foundation.js?v=1',
   './visual210-creation.css?v=1647',
   './visual210-creation.js?v=1647',
@@ -138,7 +138,7 @@ const SHELL = [
   './visual210-progression.js?v=1',
   './visual210-progression.css?v=1647',
   './visual210-rewards.js?v=1652',
-  './visual210-rewards.css?v=1652',
+  './visual210-rewards.css?v=1653',
   './visual210-community.js?v=1',
   './visual210-community.css?v=1647',
   './visual210-lira-polish.js?v=2',
@@ -167,7 +167,7 @@ const SHELL = [
   './visual210-combat-status.css?v=1',
   './visual210-rig-direction.js?v=1651',
   './visual210-combat-cinema.js?v=1651',
-  './visual210-scenes.js?v=2',
+  './visual210-scenes.js?v=1653',
   './visual210-art-polish.js?v=1',
   './visual210-art-polish.css?v=1',
   './visual210-art-scenes.css?v=1',
@@ -210,7 +210,7 @@ const SHELL = [
   './assets/ui/asset-polish/foundation.webp',
   './assets/ui/asset-polish/combat.webp',
   './assets/ui/asset-polish/tower.webp',
-  './visual210-final.css?v=1651',
+  './visual210-final.css?v=1653',
   './assets/ui/visual210/p5/archive.svg',
   './assets/ui/visual210/p5/defeat.svg',
   './assets/ui/visual210/p5/forge.svg',
@@ -670,7 +670,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1652',
+  './rpg-rework-ui.js?v=1653',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1649',
