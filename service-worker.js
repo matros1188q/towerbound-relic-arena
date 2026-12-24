@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1642';
+const CACHE = 'towerbound-v1643';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -160,6 +160,19 @@ const SHELL = [
   './visual210-scenes.js?v=2',
   './visual210-art-polish.js?v=1',
   './visual210-art-polish.css?v=1',
+  './visual210-art-scenes.css?v=1',
+  './assets/ui/asset-polish/events/altar.webp',
+  './assets/ui/asset-polish/events/camp.webp',
+  './assets/ui/asset-polish/events/merchant.webp',
+  './assets/ui/asset-polish/events/portal.webp',
+  './assets/ui/asset-polish/events/prisoner.webp',
+  './assets/ui/asset-polish/events/secret.webp',
+  './assets/ui/asset-polish/events/spring.webp',
+  './assets/ui/asset-polish/events/trap.webp',
+  './assets/ui/asset-polish/events/treasure.webp',
+  './assets/ui/asset-polish/events/trial.webp',
+  './assets/ui/asset-polish/slots.webp',
+  './assets/ui/asset-polish/jewelry.webp',
   './assets/ui/asset-polish/foundation.webp',
   './assets/ui/asset-polish/combat.webp',
   './assets/ui/asset-polish/tower.webp',

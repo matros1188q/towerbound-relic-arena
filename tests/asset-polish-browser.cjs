@@ -16,15 +16,16 @@ async function atlas(page,selector,name,pseudo){
 }
 runNative({domain:'art-polish-'+domain,fixture:async({page,hero,dock,dismiss,tap,screenshot,phase})=>{
  await hero({classId:'assassin',branch:'poison',level:10});await dismiss();
+ const quiet=async()=>{for(let i=0;i<10;i++){await dismiss();await page.waitForTimeout(180);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count()){await page.waitForTimeout(220);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count())return}}throw Error('ordinary popup remains visible')};
  if(domain==='map'){
    phase('actual tower and quick access');
    await atlas(page,'.tb-art-tower-portrait','tower','::after');
    await atlas(page,'.tb-home-quick-actions [data-tb-art-token="chest"]','foundation');
-   await screenshot('map-art');
+   await quiet();await screenshot('map-art');
    await tap('[data-action="open-rewards"]');
    await atlas(page,'.tb-activity-rewards .tb-feature-emblem','foundation');
    assert.ok(await page.locator('[data-action="claim-reward"]').isEnabled());
-   await screenshot('reward-art');
+   await quiet();await screenshot('reward-art');
    await tap('[data-action="close-activity"]');await dismiss();
    await page.locator('.tb-home-floor-card').first().waitFor();
  }else if(domain==='profile'){
@@ -34,7 +35,12 @@ runNative({domain:'art-polish-'+domain,fixture:async({page,hero,dock,dismiss,tap
    await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await dismiss();
    const h=scope+' .tb-equipment-heading h2[data-v210-title][data-v210-icon="sword"]';
    await atlas(page,h,'foundation','::before');
-   await screenshot('profile-art',{selector:h});
+   await quiet();await screenshot('profile-art',{selector:h});
+   const slots=page.locator(scope+' .tb-paper-doll-grid .tb-paper-slot[data-tbv210-slot]');await slots.first().waitFor();
+   const painted=await slots.evaluateAll(nodes=>nodes.map(el=>{const art=el.querySelector('.tbv210-slot-silhouette'),css=art&&getComputedStyle(art);return {slot:el.dataset.tbv210Slot,filled:el.classList.contains('is-filled'),bg:css?.backgroundImage,opacity:css?.opacity,txt:el.textContent};}));
+   assert.equal(new Set(painted.map(x=>x.slot)).size,9,JSON.stringify(painted));
+   assert.ok(painted.every(x=>!x.filled&&/asset-polish\/(slots|jewelry)\.webp/.test(x.bg)&&Number(x.opacity)<1),JSON.stringify(painted));
+   await screenshot('empty-equipment-art',{selector:scope+' .tb-paper-doll-grid'});
  }else if(domain==='battle'){
    phase('actual enemy intent preserves text and accessible forecast');
    await page.evaluate(()=>window.TowerboundBalanceQA.startStage(1));
