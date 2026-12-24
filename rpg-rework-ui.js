@@ -1412,7 +1412,7 @@ function beginExpeditionBattle(plan){
  // Preview selection is presentation-only. Only the existing expedition entry
  // handler commits the chosen node, preserving event and encounter receipts.
  let livingPreview=null;
- function renderLivingExpeditionMap(c,map,specialEventReady){
+ function renderLivingExpeditionMap(c,map,specialEventReady,existingOverlay=null,previewOnly=false){
   const API=window.TowerboundExpeditionMap,V=window.TowerboundLivingTowerView;
   const current=API.getNode(map,map.currentNodeId),choices=API.availableNodes(map).filter(n=>!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)));
   const world=map.living.world;
@@ -1430,8 +1430,31 @@ function beginExpeditionBattle(plan){
   const chapter=Number(map.biome?.chapterId);
   const explorationNames={1:"Порог печатей",2:"Пепельные руины",3:"Залы собора",4:"Кузнечный зал",5:"Владения бездны"};
   const background=mark?"assets/ui/sections/reward-treasure-chest.jpg":world==="reflection"?"assets/ui/asset-polish/events/portal.webp":chapter===4?"assets/ui/sections/forge-lava-hall.jpg":map.biome?.background||location.src;
+  const html=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата"});
+  if(existingOverlay?.isConnected){
+   const parsed=document.createElement("template");parsed.innerHTML=html;
+   const next=parsed.content.firstElementChild;
+   if(previewOnly){
+    // Browsing a choice must not replace already decoded backgrounds, cards,
+    // or the full-screen surface. This avoids extra compositor layers on iOS.
+    for(const card of existingOverlay.querySelectorAll(".tb-lt-card")){
+     const picked=card.dataset.livingChoice===selected?.id;card.classList.toggle("selected",picked);card.setAttribute("aria-pressed",String(picked));
+     const ref=[...next.querySelectorAll(".tb-lt-card")].find(x=>x.dataset.livingChoice===card.dataset.livingChoice);
+     if(ref)card.querySelector("em").textContent=ref.querySelector("em").textContent;
+    }
+    for(const selector of [".tb-lt-route",".tb-lt-goal",".tb-lt-enter"]){
+     const from=next.querySelector(selector),to=existingOverlay.querySelector(selector);
+     if(from&&to){to.innerHTML=from.innerHTML;if(selector===".tb-lt-enter"){const id=from.getAttribute("data-expedition-node");if(id)to.setAttribute("data-expedition-node",id);else to.removeAttribute("data-expedition-node");to.disabled=from.disabled;}}
+    }
+   }else{
+    const y=existingOverlay.querySelector(".tb-lt-content")?.scrollTop||0;
+    existingOverlay.replaceChildren(next);
+    const content=existingOverlay.querySelector(".tb-lt-content");if(content)content.scrollTop=y;
+   }
+   return;
+  }
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay tb-living-tower";
-  overlay.innerHTML=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата"});
+  overlay.innerHTML=html;
   overlay.addEventListener("click",event=>{
    const button=event.target?.closest?.("button[data-living-choice],button[data-living-world]");
    if(!button||button.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||document.querySelector(".tb-map-event-overlay,.tb-rest-node-overlay,.tb-victory-overlay"))return;
@@ -1440,9 +1463,7 @@ function beginExpeditionBattle(plan){
     if(!API.availableNodes(map).some(n=>n.id===button.dataset.livingChoice&&(!n.secretFloor||engine.canUseSecretFloor(c.id,Number(map.stage)))))return;
     livingPreview={map,world:map.living.world,id:button.dataset.livingChoice};
    }else if(API.setLivingWorld(map,button.dataset.livingWorld)){livingPreview=null;save();}else return;
-   const y=overlay.querySelector(".tb-lt-content")?.scrollTop||0;
-   renderExpeditionMap();
-   const next=document.querySelector(".tb-living-tower .tb-lt-content");if(next)next.scrollTop=y;
+   renderLivingExpeditionMap(c,map,specialEventReady,overlay,!!button.dataset.livingChoice);
   });
   mountExpeditionOverlay(c,map,overlay);
  }

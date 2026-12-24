@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - {height: '956', rounds: '3', reload: '1'}

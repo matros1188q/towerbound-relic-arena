@@ -14,7 +14,7 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
    if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count()){await page.waitForTimeout(180);if(!await page.locator('.tb-lira-pop:not([aria-hidden=true]):not(.is-hidden),.tb-level-up-modal,.tb-levelup-burst').filter({visible:true}).count())return;}
   }
  };
- const safeTap=async(selector)=>{for(let i=0;i<4;i++){await quiet();try{await tap(selector);return;}catch(e){if(i===3||!String(e).includes("tb-lira"))throw e;}}};
+ const safeTap=async(selector)=>{for(let i=0;i<4;i++){if(i>0||selector===home||selector.includes('data-action="play"'))await quiet();try{await tap(selector);return;}catch(e){if(i===3||!String(e).includes("tb-lira"))throw e;}}};
  await hero({classId:"assassin",branch:"bleed",level:52});await page.evaluate(()=>__ltQA.floor(173));await quiet();
  phase('touch ordinary route and view actual choices');
  const home='#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button';
