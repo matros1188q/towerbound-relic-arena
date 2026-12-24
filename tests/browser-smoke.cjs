@@ -844,6 +844,13 @@ async function councilJourney(type,name,url){
      return (img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth&&
        [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
     },null,{timeout:12000});
+    await page.waitForFunction(()=>{
+     const sprite=document.querySelector('.new-enemy-item.selected .tb-foe-mesh');
+     if(!sprite||getComputedStyle(sprite).pointerEvents!=='none')return false;
+     const pixels=sprite.getContext('2d').getImageData(0,0,sprite.width,sprite.height).data;
+     for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10)return true;
+     return false;
+    },null,{timeout:12000});
     console.log(name,id,'rig ready');
     await page.waitForTimeout(300);
     await page.locator('[data-card-play]').first().waitFor({state:'visible'});

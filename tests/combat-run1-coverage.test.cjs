@@ -39,5 +39,5 @@ assert.ok(ui.includes('A.hitFx(focus.getBoundingClientRect()'),'card/enemy hit r
 assert.ok(ui.includes('if(!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect())'),'lethal enemy hit triggers defeat burst');
 assert.ok(ui.includes('enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch"'),'lethal actor pose is queued for the post-render DOM node');
 assert.ok(ui.includes('else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}'),'deferred death pose is played after render');
-assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction)'),'non-lethal actor hit triggers recoil');
+assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction,item.contact)'),'non-lethal actor hit forwards the contact delay for recoil');
 console.log('Combat run 1 coverage passed: 7 classes, 21 specializations, combo definitions, enemy roles, hit/death/victory and 5 status layers.');
