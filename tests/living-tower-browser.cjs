@@ -45,6 +45,7 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  }
  assert.equal((await mapState()).id,pick.id);
  await page.waitForFunction(()=>!!__ltQA.battle()?.enemies?.length);
+ if(process.env.TB_LIVING_MAP_ONLY==='1'){console.log('LIVING_MAP_ONLY',JSON.stringify({before:a,after:await mapState(),geometry}));return;}
  // This test-only zero-HP fixture exercises the production reward + victory resolver.
  phase('real combat completion opens one additional branch');
  const rounds=Number(process.env.TB_LIVING_ROUNDS)||3;await page.evaluate(n=>{__ltQA.battle().round=n;__ltQA.kill();},rounds);
