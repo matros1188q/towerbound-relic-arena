@@ -12,6 +12,8 @@
  // Preserve the previously verified arena implementation on iOS/WebKit.
  // Chromium retains the full new presentation. Do not wrap legacy hooks here.
  if(compact){
+  // CSS can style original nodes without mounting any new effect.
+  if(d.documentElement)d.documentElement.dataset.v210ArenaNative='true';
   w.TowerboundVisual210Arena=Object.freeze({attach:()=>true,stats:()=>({compact:true,safeFallback:true,activeJobs:0,timers:0,layer:false,depth:false,peakCanvasPixels:0}),palette:()=>['#d6c2a0','#8a8795']});
   return;
  }

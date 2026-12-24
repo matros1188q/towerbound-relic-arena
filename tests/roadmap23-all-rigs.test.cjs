@@ -57,3 +57,26 @@ test('female accepted attack renders meaningful pose immediately even if next rA
  f.frame(50);assert.deepEqual(f.draws.at(-1).p,attack.p,'first scheduled frame before wind-up must not jump backwards');
  f.frame(1000);assert.equal(rig.mode,'idle','existing real-time clip expiry remains');
 });
+test('P5 existing male mesh holds genuine windup and impact when RAF skips past duration',()=>{
+ const f=env();f.w.TowerboundVisual210RigDirection=require(path.join(repo,'visual210-rig-direction.js'));
+ const {img}=f.hero('bishop','exorcism','male','https://fixture/assets/characters/image_2-Photoroom(1).png');
+ f.api.scan();f.images[0].onload();
+ const rig=img.__tbRig;assert.ok(rig);const before=f.draws.length;
+ rig.from('tb-attack-bishop',true);assert.equal(f.draws.length,before,'no new synchronous male mesh draw');
+ f.frame(1000);assert.equal(rig.mode,'attack');assert.equal(rig.attackPainted,1);
+ const first=f.draws.at(-1).p;
+ f.frame(2200);assert.equal(rig.mode,'attack');assert.equal(rig.attackPainted,2);
+ const second=f.draws.at(-1).p;
+ assert.ok(second.some((pt,i)=>Math.hypot(pt[0]-first[i][0],pt[1]-first[i][1])>.1),'two actual destination vertex frames');
+ f.frame(3400);assert.equal(rig.mode,'idle','ordinary recovery after required poses');
+});
+test('P5 established female immediate windup followed by actual impact under delayed RAF',()=>{
+ const f=env();f.w.TowerboundVisual210RigDirection=require(path.join(repo,'visual210-rig-direction.js'));
+ const {img}=f.hero('assassin','bleed','female','https://fixture/assets/characters/female/specializations/assassin-bleed.webp');
+ f.api.scan();f.images[0].onload();const rig=img.__tbRig;
+ rig.from('tb-attack-assassin',true);assert.equal(rig.attackPainted,1);const first=f.draws.at(-1).p;
+ f.frame(1000);assert.equal(rig.mode,'attack');assert.equal(rig.attackPainted,2);
+ const second=f.draws.at(-1).p;
+ assert.ok(second.some((pt,i)=>Math.hypot(pt[0]-first[i][0],pt[1]-first[i][1])>.1));
+ f.frame(2200);assert.equal(rig.mode,'idle');
+});
