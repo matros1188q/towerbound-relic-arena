@@ -72,6 +72,24 @@ async function selectTowerFloor(page,stage){
   throw error;
  }
  if(await page.locator('.tb-expedition-overlay').count()){
+  if(await page.locator('.tb-living-tower').count()){
+   const metrics=await page.locator('.tb-living-tower').evaluate(async root=>{
+    const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+    const screen=root.querySelector('.tb-lt-screen'),action=root.querySelector('.tb-lt-enter'),cards=[...root.querySelectorAll('.tb-lt-card')],map=window.TowerboundRework.state.characters.find(c=>c.id===window.TowerboundRework.state.activeCharacterId).run.expeditionMap;
+    const images=[...root.querySelectorAll('.tb-lt-avatar,.tb-lt-bg,.tb-lt-card-image img')];await Promise.all(images.map(img=>img.decode()));
+    return{screen:rect(screen),action:rect(action),viewport:{width:innerWidth,height:innerHeight},cards:cards.map(card=>({id:card.dataset.livingChoice,rect:rect(card)})),available:window.TowerboundExpeditionMap.availableNodes(map).map(n=>n.id),world:map.living.world,preview:action.dataset.expeditionNode,images:images.map(img=>({src:img.getAttribute('src'),loaded:img.complete&&img.naturalWidth>0}))};
+   });
+   assert.ok(metrics.screen.height>=metrics.viewport.height-2,'Living Tower fills full viewport: '+JSON.stringify(metrics));
+   assert.ok(metrics.action.top>=0&&metrics.action.bottom<=metrics.viewport.height+1&&metrics.action.width>0,'confirmed room action remains reachable');
+   assert.ok(metrics.cards.length&&metrics.cards.every(card=>metrics.available.includes(card.id)&&card.rect.left>=0&&card.rect.right<=metrics.viewport.width+1),'every displayed choice is an actual reachable room');
+   assert.ok(metrics.cards.some(card=>card.id===metrics.preview),'confirm action matches actual selected preview');
+   assert.ok(metrics.images.length&&metrics.images.every(img=>img.loaded),'Living Tower image assets load');
+   assert.ok(['real','reflection'].includes(metrics.world),'valid persisted realm');
+   const viewport=page.viewportSize(),browserName=page.context().browser()?.browserType().name()||'browser';
+   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
+   await page.screenshot({path:path.join(root,'artifacts','living-tower-'+browserName+'-'+viewport.width+'x'+viewport.height+'.png')});
+   console.log('LIVING TOWER LAYOUT AUDIT',JSON.stringify(metrics));return;
+  }
   const metrics=await page.locator('.tb-expedition-overlay').evaluate(root=>{
    const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
    const overlay=rect(root),scroll=root.querySelector('.tb-expedition-scroll'),graph=root.querySelector('.tb-expedition-graph'),g=rect(graph),s=rect(scroll);
@@ -568,9 +586,19 @@ await page.locator('[data-action="bottom-progress"]').click();
   });
   // Exercise the real event modal and its destructive-portal battle action.
   // This is the regression path that previously left the event layer covering the arena.
-  const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
-  await nextNode.waitFor({state:'visible',timeout:5000});
-  await nextNode.evaluate(button=>button.click());
+  if(await page.locator('.tb-living-tower').count()){
+   const card=page.locator('.tb-living-tower .tb-lt-card').first();
+   await card.waitFor({state:'visible',timeout:5000});
+   const id=await card.getAttribute('data-living-choice');
+   await card.evaluate(button=>button.click());
+   const confirm=page.locator('.tb-living-tower .tb-lt-enter');
+   assert.equal(await confirm.getAttribute('data-expedition-node'),id,'room preview selects the injected portal fixture without entering');
+   await confirm.evaluate(button=>button.click());
+  }else{
+   const nextNode=page.locator('.tb-expedition-overlay .tb-expedition-node:not([disabled])').first();
+   await nextNode.waitFor({state:'visible',timeout:5000});
+   await nextNode.evaluate(button=>button.click());
+  }
   const destroyPortal=page.locator('.tb-map-event-overlay [data-expedition-node-action="destroy-portal"]');
   await destroyPortal.waitFor({state:'visible',timeout:5000});
   await destroyPortal.click();
