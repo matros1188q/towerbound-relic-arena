@@ -13,6 +13,27 @@ async function scenario(browser,url,klass,gender,motion,viewport){const context=
  const branch=groups[klass][klass==='bishop'?1:0];await page.evaluate(({klass,branch,gender})=>{const qa=TowerboundBalanceQA;qa.createCharacter('Аудит',klass,gender);qa.prepareSpecialization(branch,10);const q=window.__premiumQA,c=q.live();c.run.active=true;c.run.mapEvents[1]=null;qa.startStage(1);const b=q.battle();if(!b)throw Error('stage not opened');for(const e of b.enemies){e.hp=e.maxHp=100000;e.shield=0;e.weakness=null;e.resistance=null;}b.enemyHp=b.enemy.hp;b.enemyMax=b.enemy.maxHp;c.currentEnergy=3;const def=qa.cardDatabase()[branch+'_x_bigaoe'];if(!def)throw Error('missing real card');c.hand=[{...def,instanceId:'premium-qa-card'}];q.render();},{klass,branch,gender});
  await page.waitForFunction(()=>{const h=document.querySelector('.new-hero-stage-img');return h?.naturalWidth&&h.complete&&[...document.querySelectorAll('.new-enemy-img')].every(e=>e.complete&&e.naturalWidth)&&document.querySelector('.card-image')?.complete;},{},{timeout:60000});
  if(motion!=='reduce')await page.waitForFunction(()=>document.querySelector('.tb-assassin-rig-source,.tb-class-rig-source'),{},{timeout:25000});
+ // Test the actual arena sprites before dispatching the production touch.
+ if(motion==='reduce'){
+  assert.equal(await page.locator('.tb-foe-mesh').count(),0);
+ }else{
+  await page.waitForFunction(()=>document.querySelector('.tb-foe-mesh'),null,{timeout:12000});
+  const foe=await page.evaluate(async()=>{
+   const c=document.querySelector('.tb-foe-mesh'),img=c.parentElement.querySelector('.new-enemy-img');
+   const read=()=>new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);
+   const first=read();
+   for(let i=0;i<10;i++){
+    await new Promise(r=>setTimeout(r,90));
+    const next=read();
+    if(next.some((pixel,index)=>pixel!==first[index]))return {
+     sprite:getComputedStyle(img).visibility, input:getComputedStyle(c).pointerEvents,
+     visible:first.some(Boolean)&&next.some(Boolean)
+    };
+   }
+   return null;
+  });
+  assert.deepEqual(foe,{sprite:'hidden',input:'none',visible:true});
+ }
  // Install before touch. Observe actual existing canvas points, receipts and
  // marker transitions during the callback; don't poll after a short clip.
  await page.evaluate(()=>{window.__premiumEvents=[];window.__premiumFrames=[];const q=window.__premiumQA;document.addEventListener('tb:combat-animation',e=>{window.__premiumEvents.push({kind:e.detail.className,technique:e.target.dataset.tbTechnique,reaction:e.target.dataset.tbReaction,cards:q.battle()?.cardsPlayedThisTurn})},true);const old=window.TowerboundArena;window.TowerboundArena={...old,mesh(ctx,tex,vertices,triangles,points,src){if(ctx.canvas.dataset.clip==='attack'&&points?.length&&window.__premiumFrames.length<40){let hash=2166136261;for(let i=11;i<points.length;i+=23){hash=Math.imul(hash^Math.round(points[i][0]*100),16777619);hash=Math.imul(hash^Math.round(points[i][1]*100),16777619);}window.__premiumFrames.push({hash,cards:q.battle()?.cardsPlayedThisTurn,canvas:ctx.canvas.className});}return old.mesh(ctx,tex,vertices,triangles,points,src)}};const scan=()=>{const title=document.querySelector('.v210-super-title');if(title&&!window.__premiumEvents.some(e=>e.kind==='super'))window.__premiumEvents.push({kind:'super',name:title.textContent,cards:q.battle()?.cardsPlayedThisTurn});};new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});});

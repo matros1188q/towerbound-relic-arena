@@ -7,7 +7,7 @@
  const doc=root.document;
  if(!doc || root.__TB_ASSASSIN_RIG_V1__) return;
  root.__TB_ASSASSIN_RIG_V1__=true;
- const TEXC=new Map(),registry=new Set(),failed=new WeakMap();const W=512,H=512, COLS=16,ROWS=22,FRAME_MS=1000/24;
+ const TEXC=new Map(),registry=new Set(),failed=new WeakMap();const W=512,H=512, COLS=16,ROWS=22,FRAME_MS=1000/30;
  const SRC="./assets/characters/heroes/image-Photoroom.png";
  const STYLE=`
  .tb-assassin-rig-canvas{position:absolute;display:block;pointer-events:none;z-index:3;overflow:visible}
@@ -59,8 +59,8 @@
   if(name==="attack"){
    const u=t/.76;
    if(u<.28){const k=ease(u/.28);set("torso",-.16*k);set("leftUpperArm",-.28*k);set("leftForearm",-.34*k);set("rightUpperArm",-.24*k);set("rightForearm",-.18*k);set("leftDagger",-.12*k);set("rightDagger",.12*k);set("cloak",-.14*k);}
-   else if(u<.66){const k=ease((u-.28)/.38);set("torso",lerp(-.16,.18,k));set("leftUpperArm",lerp(-.28,.88,k));set("leftForearm",lerp(-.34,-.66,k));set("rightUpperArm",lerp(-.24,-.72,k));set("rightForearm",lerp(-.18,.88,k));set("leftDagger",.34*k);set("rightDagger",-.38*k);set("leftThigh",.07*k);set("rightThigh",-.045*k);set("cloak",.22*k);}
-   else{const k=1-ease((u-.66)/.34);set("torso",.18*k);set("leftUpperArm",.88*k);set("leftForearm",-.66*k);set("rightUpperArm",-.72*k);set("rightForearm",.88*k);set("leftDagger",.34*k);set("rightDagger",-.38*k);set("cloak",.22*k);}
+   else if(u<.66){const k=ease((u-.28)/.38);set("torso",lerp(-.16,.18,k));set("leftUpperArm",lerp(-.28,.88,k));set("leftForearm",lerp(-.34,-.66,k));set("rightUpperArm",lerp(-.24,-.72,k));set("rightForearm",lerp(-.18,.88,k));set("leftDagger",lerp(-.12,.34,k));set("rightDagger",lerp(.12,-.38,k));set("leftThigh",.07*k);set("rightThigh",-.045*k);set("cloak",lerp(-.14,.22,k));}
+   else{const k=1-ease((u-.66)/.34);set("torso",.18*k);set("leftUpperArm",.88*k);set("leftForearm",-.66*k);set("rightUpperArm",-.72*k);set("rightForearm",.88*k);set("leftDagger",.34*k);set("rightDagger",-.38*k);set("leftThigh",.07*k);set("rightThigh",-.045*k);set("cloak",.22*k);}
   }
   if(name==="hit"){const k=t<.12?ease(t/.12):1-ease((t-.12)/.3);set("torso",-.16*k);set("head",.19*k);set("leftUpperArm",-.18*k);set("rightUpperArm",.16*k);set("leftForearm",.12*k);set("rightForearm",-.14*k);set("cloak",-.30*k);set("leftDagger",-.12*k);set("rightDagger",.14*k);}
   if(name==="death"){const k=ease(Math.min(1,t/1.05));set("torso",.56*k);set("head",-.24*k);set("leftUpperArm",-.55*k);set("rightUpperArm",.62*k);set("leftForearm",-.38*k);set("rightForearm",.46*k);set("leftThigh",.27*k);set("rightThigh",-.22*k);set("leftShin",-.28*k);set("rightShin",.24*k);set("cloak",.58*k);set("leftDagger",-.28*k);set("rightDagger",.32*k);}
@@ -83,9 +83,9 @@
   if(!c.contains("tb-actor-death")&&!c.contains("tb-attack-assassin")&&!c.contains("tb-hero-hit-react")&&!c.contains("tb-flinch")&&!c.contains("tb-hero-victory-pose")){this.activeClass="";if(this.mode==="dead"&&!this.deathResetTimer)this.deathResetTimer=setTimeout(()=>{if(!this.dead&&this.mode==="dead"){this.mode="idle";this.rate=1;this.started=performance.now();this.canvas.style.opacity="1";this.canvas.style.transform="";this.canvas.dataset.clip="idle";}this.deathResetTimer=0;},450);}
   const source=this.img.currentSrc||this.img.src||SRC;if(source&&source!==this.source){this.source=source;this.mode="idle";this.rate=1;this.started=performance.now();this.canvas.style.opacity="1";this.canvas.style.transform="";this.tctx.clearRect(0,0,W,H);this.loaded=false;this.frameReady=false;this.wrap.style.visibility="hidden";this.img.classList.remove("tb-assassin-rig-source");this.image.src=source;}
  };
- Rig.prototype.tick=function(now){if(this.dead)return;if(!this.img.isConnected||motionBlocked()){this.restore();return}if(!this.loaded){this.raf=requestAnimationFrame(this.tick);return;}if(now-this.last<FRAME_MS){this.raf=requestAnimationFrame(this.tick);return;}this.last=now;let t=(now-this.started)*(this.rate||1)/1000,clip=this.mode,duration=({attack:.76,hit:.42,death:1.05,victory:1.25})[clip]||Infinity;
+ Rig.prototype.tick=function(now){if(this.dead)return;if(!this.img.isConnected||motionBlocked()){this.restore();return}if(!this.loaded){this.raf=requestAnimationFrame(this.tick);return;}if(now-this.last<(this.mode==="idle"?FRAME_MS:1000/60)-1){this.raf=requestAnimationFrame(this.tick);return;}this.last=now;let t=(now-this.started)*(this.rate||1)/1000,clip=this.mode,duration=({attack:.76,hit:.42,death:1.05,victory:1.25})[clip]||Infinity;
   if(clip==="attack"&&this.attackPainted<2){const sample=root.TowerboundVisual210RigDirection?.attackSample(t,this.attackPainted);if(sample){if(sample.time!==t)this.started=now-sample.time*1000/(this.rate||1);t=sample.time;this.attackPainted=sample.painted;}}
-  if(t>=duration){if(clip==="death"){t=duration;this.mode="dead";this.canvas.dataset.clip="dead";}else{this.mode="idle";this.rate=1;this.started=now;t=0;clip="idle";}}
+  if(t>=duration){if(clip==="death"){t=duration;this.mode="dead";this.canvas.dataset.clip="dead";}else{this.mode="idle";this.rate=1;this.started=now;t=0;clip="idle";this.canvas.dataset.clip="idle";}}
   const baseAngles=clipPose(clip,t),angles=root.TowerboundVisual210RigDirection?.direct(baseAngles,"assassin",this.stage.dataset.heroBranch,clip,t,false,this.img.dataset.tbTechnique)||baseAngles,points=grid.map(v=>posePoint(v,angles)),ctx=this.ctx;ctx.clearRect(0,0,W,H);
   if(!root.TowerboundArena?.mesh(ctx,this.texture,grid,triangles,points,this.source))for(const tri of triangles){const s=tri.map(i=>grid[i].p),d=tri.map(i=>points[i]),m=affine(s,d);if(!m)continue;ctx.save();ctx.beginPath();ctx.moveTo(d[0][0],d[0][1]);ctx.lineTo(d[1][0],d[1][1]);ctx.lineTo(d[2][0],d[2][1]);ctx.closePath();ctx.clip();ctx.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);ctx.drawImage(this.texture,0,0,W,H);ctx.restore();}
   if(!this.frameReady){this.frameReady=true;this.resize();}

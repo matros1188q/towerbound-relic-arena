@@ -386,6 +386,7 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
  }
  // One hit: the attack visual (if any), then the impact on the target.
  function hitFx(toRect,fromRect,o,critical,fast){
+  if(o?.contact>0)return delayFx(()=>hitFx(toRect,fromRect,{...o,contact:0},critical,fast),o.contact);
   if(reduced()||!toRect)return;
   const type=(o&&o.type)||"physical",style=(o&&o.style)||"",weaponStyle=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].includes(style)?style:"",p=center(toRect);
   if(style.indexOf("dot-")===0){splash(style.slice(4),p,fast);return;}
@@ -432,11 +433,11 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const key=enemyMotion(actor,role,type,identity);art.dataset.tbEnemyMotion=key;
   classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed});
  }
- function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction){
+ function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction,contact=0){
   const art=actorArt(actor);if(!art)return;const key=enemyMotion(actor,role,type,identity);
   art.dataset.tbReaction=reaction==="block"?"block":critical?"critical":reaction==="poison"?"poison":reaction==="bleed"?"bleed":"normal";
   art.style.setProperty("--tb-hit-distance",(key==="tank"?3:critical?12:7)+"px");art.style.setProperty("--tb-hit-angle",(key==="tank"?1:key==="beast"?5:3)+"deg");
-  classPlay(art,"tb-enemy-hit-react",400,{pose:true,eventId,identity,morphology:key,elapsed});
+  classPlay(art,"tb-enemy-hit-react",400+contact,{pose:true,eventId,identity,morphology:key,elapsed,contact});
  }
  // A removed enemy cannot animate its old DOM node. Keep only the original image
  // and measured rect, never an interactive actor/HUD clone. At most four ghosts.

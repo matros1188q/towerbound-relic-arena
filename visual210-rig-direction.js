@@ -34,6 +34,20 @@ function direct(angles,k,b,m,t,female=false,technique='normal'){
   add('torso',-.04*envelope);add('head',.035*envelope);add('leftUpperArm',-.15*envelope);add('rightUpperArm',.14*envelope);
   add('leftForearm',-.31*envelope);add('rightForearm',.28*envelope);return result;
  }
+ // Breathing and grip adjustments have separate phases. Ramp after a pose
+ // transition so a new stance starts at rest and the feet stay planted.
+ if(m==='idle'){
+  const load=({assassin:2.55,duelist:2.35,destroyer:1.65,bishop:1.55,dragonkin:1.95,elemental:1.7,shaman:1.88})[k];
+  const ramp=smooth(Math.min(1,Math.max(0,t*2.6))),phase=t*load;
+  const wave=(shift=0)=>ramp*Math.sin(phase-shift);
+  const ready=ramp*Math.max(0,Math.sin(t*.93))**6;
+  add('torso',.014*wave()+.015*ready);add('head',-.013*wave(.42)-.026*ready);
+  add('leftUpperArm',-.029*wave(.28)-.036*ready);add('rightUpperArm',.024*wave(.42)+.045*ready);
+  add('leftForearm',.04*wave(.64)+.05*ready);add('rightForearm',-.042*wave(.72)-.062*ready);
+  add('cloak',.034*wave(1.05));add('cloth',.031*wave(1.1));
+  add('leftDagger',.045*wave(.97));add('rightDagger',-.05*wave(1.18));
+  return result;
+ }
  if(m!=='attack')return angles;
  const u=Math.max(0,Math.min(1,t/(k==='assassin'&&!female?.76:.82)));if(!u||u===1)return angles;
  const contact=({assassin:.49,bishop:.57,dragonkin:.55,destroyer:.61,elemental:.52,duelist:.43,shaman:.56})[k];

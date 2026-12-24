@@ -13,7 +13,7 @@ function setup(){
 }
 test('real nonlethal hero damage queues before replacement and dispatches once on rendered node',()=>{
  const t=setup(),old=t.nodes.get('player');t.api.queueHitAnimation('player','physical');assert.equal(t.calls.filter(c=>c[0]==='hero').length,0);
- const next=t.newNode();t.nodes.set('player',next);t.api.flushCombatAnimations();t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='hero').slice(1),[next,1,0]);assert.notEqual(old,next);
+ const next=t.newNode();t.nodes.set('player',next);t.api.flushCombatAnimations();t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='hero').slice(1),[next,1,0,'normal']);assert.notEqual(old,next);
  t.advance(1000);t.nodes.set('player',t.newNode());t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='hero').length,1);
 });
 test('battle/actor identity prevents stale events when identical slot reused',()=>{
@@ -21,7 +21,7 @@ test('battle/actor identity prevents stale events when identical slot reused',()
  const old=t.ctx.battle.enemies[0];t.api.queueLunge(old,'down');t.ctx.battle.enemies[0]={...old};t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='enemy').length,0);
 });
 test('real branch identity, mob identity, death priority and no duplicate ghosts',()=>{
- const t=setup();t.api.queueLunge('player','right');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='attack').slice(2),['assassin','poison',1,0]);
+ const t=setup();t.api.queueLunge('player','right');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='attack').slice(2),['assassin','poison',1,0,'normal']);
  t.api.queueLunge(t.e,'down');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='enemy').slice(2),['normal','normal','ash-wolf',2,0]);
  t.e.hp=0;t.api.queueHitAnimation(t.e,'physical');t.api.queueHitAnimation(t.e,'physical');t.api.queueLunge(t.e,'down');t.nodes.delete(0);t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='ghost').length,1);assert.equal(t.calls.filter(c=>c[0]==='enemy').length,1);
  t.ctx.screen='map';t.api.flushCombatAnimations();assert.equal(t.api.pendingAnims.length,0);

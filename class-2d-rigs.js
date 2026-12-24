@@ -1,7 +1,7 @@
 /* Per-class skeletal mesh animation for TowerBound hero art v3. */
 (function(w){
 "use strict";const d=w.document;if(!d||w.__TB_CLASS_RIGS_V2__)return;w.__TB_CLASS_RIGS_V2__=1;
-const W=512,H=512,C=16,R=20,F=1000/24;
+const W=512,H=512,C=16,R=20,F=1000/30;
 const P={
 assassin:{src:/image_1-Photoroom\.png/i,b:[["root",null,255,300,255,300,170],["torso","root",255,300,255,145,82],["head","torso",255,145,255,48,48],["leftUpperArm","torso",220,155,170,205,50],["leftForearm","leftUpperArm",170,205,105,270,38],["rightUpperArm","torso",295,155,345,195,52],["rightForearm","rightUpperArm",345,195,375,255,42],["leftHand","leftForearm",105,270,95,282,22],["rightHand","rightForearm",375,255,390,265,22],["leftThigh","root",235,300,215,390,52],["leftShin","leftThigh",215,390,205,485,36],["leftFoot","leftShin",205,485,220,495,22],["rightThigh","root",275,300,295,390,52],["rightShin","rightThigh",295,390,305,485,36],["rightFoot","rightShin",305,485,290,495,22],["coat","torso",255,180,255,440,66],["blade","leftHand",105,270,8,350,18]]},
 bishop:{src:/image_2-Photoroom\(1\)\.png/i,b:[[ "root",null,255,315,255,315,180],["torso","root",255,315,255,160,86],["head","torso",255,160,255,72,52],["leftUpperArm","torso",210,165,170,195,54],["leftForearm","leftUpperArm",170,195,166,155,42],["rightUpperArm","torso",300,165,330,205,54],["rightForearm","rightUpperArm",330,205,290,235,42],["leftHand","leftForearm",166,155,166,170,22],["rightHand","rightForearm",290,235,270,245,22],["leftThigh","root",235,315,220,400,54],["leftShin","leftThigh",220,400,220,485,38],["leftFoot","leftShin",220,485,232,495,22],["rightThigh","root",275,315,290,400,54],["rightShin","rightThigh",290,400,290,485,38],["rightFoot","rightShin",290,485,305,495,22],["mantle","torso",255,190,255,465,76],["staff","leftHand",166,155,166,350,22]]},
@@ -2159,7 +2159,7 @@ class Rig{
   if(w.TowerboundArena?.mesh(this.ctx,this.tex,this.v,this.tr,pts,this.src))return;
   for(let tri of this.tr){let s=tri.map(i=>this.v[i].p),q=tri.map(i=>pts[i]),m=affine(s,q);if(!m)continue;this.ctx.save();this.ctx.beginPath();this.ctx.moveTo(...q[0]);this.ctx.lineTo(...q[1]);this.ctx.lineTo(...q[2]);this.ctx.closePath();this.ctx.clip();this.ctx.setTransform(...m);this.ctx.drawImage(this.tex,0,0,W,H);this.ctx.restore()}}
  tick(now){if(this.dead)return;if(!this.img.isConnected||resolve(this.img)?.key!==this.key||motionBlocked()){this.restore();return}
- try{if(this.loaded&&now-this.last>=F){this.last=now;let dur=({attack:820,hit:440,death:1050,victory:1200})[this.mode],t=(now-this.start)*(this.rate||1)/1000;
+ try{if(this.loaded&&now-this.last>=(this.mode==="idle"?F:1000/60)-1){this.last=now;let dur=({attack:820,hit:440,death:1050,victory:1200})[this.mode],t=(now-this.start)*(this.rate||1)/1000;
  if(this.mode==="attack"&&this.attackPainted<2){const sample=w.TowerboundVisual210RigDirection?.attackSample(t,this.attackPainted);if(sample){if(sample.time!==t)this.start=now-sample.time*1000/(this.rate||1);t=sample.time;this.attackPainted=sample.painted;}}
  if(dur&&t>=dur/1000){if(this.mode==="death"){this.render(dur/1000);this.mode="dead";this.cv.dataset.clip="dead";this.cv.style.opacity=this.profile?"1":"0"}else{this.mode="idle";this.cv.dataset.clip="idle";this.rate=1;this.start=now;t=0}}if(this.mode!=="dead")this.render(this.mode==="attack"&&this.profile?Math.max(.12,t):t);if(this.mode==="death"&&!this.profile)this.cv.style.opacity=String(Math.max(0,1-t/1.05))}}catch(_){this.fail();return}
  this.raf=requestAnimationFrame(this.tick);

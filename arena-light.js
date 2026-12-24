@@ -319,5 +319,12 @@
   if(device)try{if(device(...args))return true}catch{device=null}
   try{return software(...args)}catch{return false}
  }
- w.TowerboundArena={mount,cast,burst,recoil,mesh,clearFx:reset};
+ // Independent texture binding keeps the hero and enemy atlases resident.
+ let partyDevice;
+ function partyMesh(...args){
+  if(partyDevice===undefined){try{partyDevice=gpu()}catch{partyDevice=null}}
+  if(partyDevice)try{if(partyDevice(...args))return true}catch{partyDevice=null}
+  try{return software(...args)}catch{return false}
+ }
+ w.TowerboundArena={mount,cast,burst,recoil,mesh,partyMesh,clearFx:reset};
 })(window);

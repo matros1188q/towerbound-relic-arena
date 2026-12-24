@@ -1716,6 +1716,7 @@ function beginExpeditionBattle(plan){
   const shrine=rest&&C&&prep&&!node.secretFloor&&!prep.pending?.shrine&&!prep.flight&&!prep.preparations.some(r=>r.nodeId===node.id)?C.planShrine(c.classId,c.branch):null;
   if(offer||ambush||shrine){
    const panel=document.createElement("div");panel.className="tb-living-adventure-panel";
+   if(offer)panel.dataset.story=offer.kind;
    panel.innerHTML=(offer?'<h3>'+esc(offer.title)+'</h3><p>'+esc(offer.description)+'</p>'+offer.choices.map(choice=>'<button type="button" class="tb-event-choice" data-living-adventure-action="'+esc(choice.id)+'" '+(Number(c.silver)<Number(choice.cost)?"disabled":"")+'>'+esc(choice.label)+(choice.cost?" · "+Number(choice.cost)+" серебра":"")+(choice.detail?" · "+esc(choice.detail):"")+'</button>').join(""):"")+
     (ambush?'<button type="button" class="tb-event-choice" data-living-adventure-action="prepare-ambush">Подготовить засаду · +6 блока в следующем бою</button>':"")+
     (shrine?'<button type="button" class="tb-event-choice" data-living-adventure-action="specialization-shrine">Святилище специализации · '+esc(shrine.label)+'</button>':"");
@@ -4417,10 +4418,15 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
    const focus=el.querySelector(fromPlayer?".new-enemy-img":".new-hero-stage-img")||el;
-   A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style:fromPlayer?attackFxStyle(type,fx):""},crit,fast);
    const defeated=target==="player"?Number(live()?.run?.playerHp)<=0:Number(target?.hp)<=0;
+   // Only a fresh weapon swing has a wind-up. DOTs and lethal impacts are immediate.
+   const swing=fromPlayer&&!defeated&&pendingAnims.find(a=>!a.node&&a.kind==="class-attack"&&a.expires>=Date.now());
+   const style=fromPlayer?attackFxStyle(type,fx):"";
+   const contact=swing&&(type==="physical"||style==="bleed")&&!style.startsWith("dot-")
+    ?Math.round((fast?.45:1)*({assassin:140,duelist:145,destroyer:205}[swing.classId]||170)):0;
+   A.hitFx(focus.getBoundingClientRect(),fromEl&&!window.TowerboundArena?fromEl.getBoundingClientRect():null,{type,style,contact},crit,fast);
    const isPlayer=target==="player";
-   const event=enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch",isPlayer?{}:{identity:animationEnemyId(target),role:target.role,type:target.type,reaction:type});
+   const event=enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch",isPlayer?{}:{identity:animationEnemyId(target),role:target.role,type:target.type,reaction:type,contact});
    if(!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect());A.defeatGhost?.(el,target.role,target.type,event.identity,event.eventId);}
    if(crit){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
@@ -4434,12 +4440,14 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
     const item=pendingAnims[i];
     if(item.expires<Date.now()||(item.target!=="player"&&!(current.enemies||[]).includes(item.actor))){pendingAnims.splice(i,1);continue;}
     const el=combatActorElement(item.target==="player"?"player":{index:item.target});
-    if(!el||item.node===el)continue;const elapsed=item.node?Math.max(0,Date.now()-item.created):0;item.node=el;
+    if(!el||item.node===el)continue;if(!item.node)item.firstPaint=Date.now();
+    const elapsed=item.node?Math.max(0,Date.now()-item.firstPaint):0;item.node=el;
+    if(item.kind!=="death"&&elapsed>(battle.fastBattle?245:535))continue;
     if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed);
     else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique);
     else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}
     else if(item.kind==="hero-hit"||item.kind==="block"&&item.target==="player")A.heroHit?.(el,item.eventId,elapsed,item.kind==="block"?"block":"normal");
-    else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction);
+    else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction,item.contact);
    }
   }catch(error){pendingAnims.length=0;}
  }
