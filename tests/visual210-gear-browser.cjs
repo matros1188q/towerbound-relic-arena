@@ -31,8 +31,8 @@ runNative({domain:'gear',fixture:async({page,tap:rawTap,dock,dismiss,hero,screen
 
  });
  phase('54–55 exact five rarity and refinement frames');await gear();await readyGear(page);
- const tiers=await page.locator(scope+' .tb-paper-slot[data-tbv210-rarity]').evaluateAll(nodes=>nodes.map(el=>({rarity:el.dataset.tbv210Rarity,band:el.dataset.tbv210Refine,glow:getComputedStyle(el.querySelector('.tbv210-refine-rim')).borderTopColor,frame:getComputedStyle(el.querySelector('.tbv210-gear-frame')).borderTopColor,art:!!el.querySelector('.tb-item-art-wrap img')})));
- assert.deepEqual(tiers.map(x=>x.rarity),['common','rare','epic','legendary','godlike']);assert.deepEqual(tiers.map(x=>x.band),['cyan','deep-blue','purple','soft-red','bright-red']);assert.deepEqual(tiers.map(x=>x.glow),['rgb(145, 239, 255)','rgb(76, 113, 255)','rgb(189, 134, 255)','rgb(255, 156, 166)','rgb(255, 52, 64)']);assert.ok(tiers.every(x=>x.art));assert.equal(new Set(tiers.map(x=>x.frame)).size,5);
+ const tiers=await page.locator(scope+' .tb-paper-slot[data-tbv210-rarity]').evaluateAll(nodes=>nodes.map(el=>({rarity:el.dataset.tbv210Rarity,band:el.dataset.tbv210Refine,glow:getComputedStyle(el).getPropertyValue('--tb-refine-edge').trim(),shadow:getComputedStyle(el).boxShadow,duplicate:getComputedStyle(el.querySelector('.tbv210-refine-rim')).display,frame:getComputedStyle(el.querySelector('.tbv210-gear-frame')).borderTopColor,art:!!el.querySelector('.tb-item-art-wrap img')})));
+ assert.deepEqual(tiers.map(x=>x.rarity),['common','rare','epic','legendary','godlike']);assert.deepEqual(tiers.map(x=>x.band),['cyan','deep-blue','purple','soft-red','bright-red']);assert.deepEqual(tiers.map(x=>x.glow),['#90e9ff','#4465f5','#bd83ff','#ff909b','#ff343e']);assert.ok(tiers.every(x=>x.duplicate==='none'&&x.shadow.includes('1.5px')),'single native refine rim, not double overlay');assert.ok(tiers.every(x=>x.art));assert.equal(new Set(tiers.map(x=>x.frame)).size,5);
  await screenshot('54-rarity-frames',{selector:scope+' .tb-paper-slot[data-tbv210-rarity]'});await screenshot('55-refine-bands',{selector:scope+' .tb-paper-slot[data-tbv210-refine="purple"]'});
  phase('56 class-specific original engraving');await gear();
  // Current game deliberately excludes ALL equipment from Backpack (visibleBag
@@ -95,14 +95,14 @@ runNative({domain:'gear',fixture:async({page,tap:rawTap,dock,dismiss,hero,screen
  // Wait for that actual restore; center only the real sheet scrollport, then
  // hit-test the control without a competing page-level auto-scroll.
  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
- const gemStage=()=>page.evaluate(()=>{const panel=document.querySelector('.tb-item-detail-sheet'),c=window.TowerboundRework.state.characters[0],g=c.gear[0],preview=panel?.querySelector('[data-stone-preview="v-gem"]'),choice=panel?.querySelector('[data-stone-choice="v-gem"]');return{sheet:!!panel,scrollTop:panel?.scrollTop,scrollHeight:panel?.scrollHeight,clientHeight:panel?.clientHeight,eligible:!!c.bag.find(x=>x.id==='v-gem'),installed:g?.installedGems?.some(x=>x.stoneId==='v-gem')||false,preview:!!preview,pressed:preview?.getAttribute('aria-pressed')==='true',choice:!!choice&&!choice.disabled}});
+ const gemStage=()=>page.evaluate(()=>{const panel=document.querySelector('.tb-item-detail-scroll'),c=window.TowerboundRework.state.characters[0],g=c.gear[0],preview=panel?.querySelector('[data-stone-preview="v-gem"]'),choice=panel?.querySelector('[data-stone-choice="v-gem"]');return{sheet:!!panel,scrollTop:panel?.scrollTop,scrollHeight:panel?.scrollHeight,clientHeight:panel?.clientHeight,eligible:!!c.bag.find(x=>x.id==='v-gem'),installed:g?.installedGems?.some(x=>x.stoneId==='v-gem')||false,preview:!!preview,pressed:preview?.getAttribute('aria-pressed')==='true',choice:!!choice&&!choice.disabled}});
  const sheetTouch=async(selector,accepted,label)=>{
   let problem=null;
   for(let attempt=0;attempt<4;attempt++){
    await quiet();await settle();let s=await gemStage();if(accepted(s))return;
    assert.ok(s.sheet&&s.eligible&&!s.installed,label+' no real eligible target '+JSON.stringify(s));
    const loc=page.locator(selector).filter({visible:true}).first();await loc.waitFor({state:'visible',timeout:3000});
-   await loc.evaluate(el=>{const panel=el.closest('.tb-item-detail-sheet');if(!panel)throw Error('actual item sheet missing');const r=el.getBoundingClientRect(),p=panel.getBoundingClientRect();if(panel.scrollHeight>panel.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(panel).overflowY)){const center=(Math.max(0,p.top)+Math.min(innerHeight,p.bottom))/2;panel.scrollTo({top:panel.scrollTop+r.y+r.height/2-center,behavior:'instant'});}else el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});});
+   await loc.evaluate(el=>{const panel=el.closest('.tb-item-detail-scroll');if(!panel)throw Error('actual item content scrollport missing');const r=el.getBoundingClientRect(),p=panel.getBoundingClientRect();if(panel.scrollHeight>panel.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(panel).overflowY)){const center=(Math.max(0,p.top)+Math.min(innerHeight,p.bottom))/2;panel.scrollTo({top:panel.scrollTop+r.y+r.height/2-center,behavior:'instant'});}else el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});});
    await settle();
    // Retry only if the real state is still untouched after an actual attempt.
    // Never force a click, or repeat installation after its receipt.

@@ -2369,7 +2369,13 @@
   function previewEquipmentOperation(characterId,request={}){
    const time=now(),source=clone(state),make=(draw)=>{
     const detached=createEngine(balance,{state:clone(source),random:()=>draw,now:()=>time,recordRefinementHistory:false,recordArtisanContracts:false});
-    if(request.kind==="reforge"){const original=source.characters.find(c=>c.id===characterId),copy=detached.state.characters.find(c=>c.id===characterId);if(original&&copy){copy.bag=clone(original.bag||[]);copy.gear=clone(original.gear||[]);}}
+    // A preview predicts an operation on the current live inventory, not on
+    // the inventory produced by a new save-load migration. The detached
+    // engine can otherwise archive visible equipped items from a live cloud
+    // character whose migration marker is absent. Copy only the exact
+    // already-loaded holdings back into the detached copy (never live state).
+    const original=source.characters.find(c=>c.id===characterId),copy=detached.state.characters.find(c=>c.id===characterId);
+    if(original&&copy){copy.bag=clone(original.bag||[]);copy.gear=clone(original.gear||[]);}
     if(loadoutCardRules)detached.configureLoadoutCardRules(loadoutCardRules.catalog,loadoutCardRules.starterDecks);
     if(typeof window!=="undefined")window.TowerboundProgression?.decoratePracticeEngine?.(detached);
     return detached;

@@ -539,6 +539,17 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   if(screen==="profile"){
    const mounted=root.querySelector(".tb-v2"),itemOverlay=mounted?.querySelector(".tb-item-detail-overlay");
    if(itemOverlay&&itemOverlay.parentElement!==mounted)mounted.appendChild(itemOverlay);
+   // The dialog shell and close toolbar must not scroll with the contents.
+   // Keep the existing real controls, attributes and delegated root events.
+   const itemSheet=itemOverlay?.querySelector(".tb-item-detail-sheet"),close=itemSheet?.querySelector(":scope > .tb-item-detail-close");
+   if(itemSheet&&close){
+    const toolbar=document.createElement("div"),caption=document.createElement("b"),scroll=document.createElement("div");
+    toolbar.className="tb-item-detail-toolbar";caption.textContent="ПРЕДМЕТ";close.setAttribute("aria-label","Закрыть сведения о предмете");
+    toolbar.append(caption,close);scroll.className="tb-item-detail-scroll";scroll.tabIndex=0;
+    scroll.setAttribute("aria-label","Сведения и управление предметом");
+    while(itemSheet.firstChild)scroll.appendChild(itemSheet.firstChild);
+    itemSheet.append(toolbar,scroll);
+   }
   }
   const globalRefinementHistory=root.querySelector('[data-refinement-history="global"]');globalRefinementHistory?.addEventListener("toggle",()=>{if(globalRefinementHistory.isConnected)refinementHistoryOpen=globalRefinementHistory.open;});
   if(oldHero){

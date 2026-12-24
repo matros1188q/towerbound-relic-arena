@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1640';
+const CACHE = 'towerbound-v1641';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -134,7 +134,7 @@ const SHELL = [
   // visual210 phase 1 end
   // visual210 phase 2 start
   './visual210-gear.js?v=1',
-  './visual210-gear.css?v=1',
+  './visual210-gear.css?v=2',
   './visual210-progression.js?v=1',
   './visual210-progression.css?v=1',
   './visual210-rewards.js?v=1',
@@ -151,8 +151,8 @@ const SHELL = [
   './visual210-ornaments.css?v=1',
   './visual210-world-atmosphere.js?v=1',
   './visual210-world-atmosphere.css?v=1',
-  './visual210-hero-relic.js?v=1',
-  './visual210-hero-relic.css?v=1',
+  './visual210-hero-relic.js?v=2',
+  './visual210-hero-relic.css?v=2',
   './visual210-combat-status.js?v=1',
   './visual210-combat-status.css?v=1',
   './visual210-rig-direction.js?v=1',
@@ -187,7 +187,7 @@ const SHELL = [
   './visual210-event-scenes.js?v=1',
   './visual210-event-scenes.css?v=1',
   './visual210-collections.js?v=1',
-  './visual210-collections.css?v=1',
+  './visual210-collections.css?v=2',
   './visual210-profile-social.js?v=1',
   './visual210-profile-social.css?v=1',
   './visual210-final-polish.js?v=1',
@@ -201,9 +201,9 @@ const SHELL = [
   './community-visual-reference-pass.css?v=2',
   './pass-rating-visual-reference-pass.css?v=1',
   './endgame-tower-visual-reference-pass.css?v=1',
-  './arena-visual-reference-pass.css?v=1',
+  './arena-visual-reference-pass.css?v=2',
   './creation-visual-reference-pass.css?v=1',
-  './equipment-refine-glow.css?v=2',
+  './equipment-refine-glow.css?v=3',
   './combat-depth-pass.css?v=5',
   './roadmap6-mobile-geometry.css?v=1',
   './roadmap7-target-drag.css?v=1',
@@ -346,7 +346,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=combat-choreography-stage7-seven-class-idle-1',
-  './rpg-rework-v2.js?v=99',
+  './rpg-rework-v2.js?v=100',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1171',
@@ -618,7 +618,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1525',
+  './rpg-rework-ui.js?v=1526',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',
