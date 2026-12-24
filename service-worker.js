@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1662';
+const CACHE = 'towerbound-v1663';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -245,7 +245,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=1662',
+  './arena-light.js?v=1663',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -682,7 +682,7 @@ const SHELL = [
   './towerbound-polish.js?v=1649',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=1662',
-  './enemy-rigs.js?v=1662',
+  './enemy-rigs.js?v=1663',
   './assassin-2d-rig.js?v=1662',
   './class-2d-rigs.js?v=1662',
   './assets/vfx/physical-slash.svg',

@@ -1,4 +1,4 @@
-// Scenery-independent enemy poses. A single 512px atlas and one mesh draw for the party.
+// Scenery-independent enemy poses. A single shared atlas and one mesh draw for the party.
 (function(w,d){
  'use strict';
  const motion=w.matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,6 +8,21 @@
  const band=(y,a,b)=>smooth((y-a)/(b-a));
  const actions=new WeakMap();
  let scene,scheduled=false;
+ const loading=new WeakMap();
+ function ready(img){
+  if(img.matches('.tb-actor-death,.tb-boss-actor-death'))return false;
+  if(img.complete&&img.naturalWidth&&img.offsetWidth&&img.offsetHeight)return true;
+  // Image load can precede decode or the first measurable layout on WebKit.
+  if(loading.get(img)!==img.src){
+   const src=img.src;loading.set(img,src);
+   const retry=()=>{if(img.isConnected&&img.src===src)request()};
+   img.decode?.().then(retry,()=>{});
+   for(const ms of [80,250,650,1500,3200])setTimeout(()=>{
+    if(img.isConnected&&img.src===src&&!img.classList.contains('tb-rigged-foe'))retry();
+   },ms);
+  }
+  return false;
+ }
  function stop(){
   if(!scene)return;
   cancelAnimationFrame(scene.frame);
@@ -21,19 +36,20 @@
  }
  function mount(){
   if(blocked()||!w.TowerboundArena?.partyMesh)return stop();
-  const list=[...d.querySelectorAll(selector)].filter(img=>img.complete&&img.naturalWidth&&img.offsetWidth&&img.offsetHeight&&!img.matches('.tb-actor-death,.tb-boss-actor-death')).slice(0,4);
+  const list=[...d.querySelectorAll(selector)].filter(ready).slice(0,9);
   if(scene&&scene.actors.length===list.length&&scene.actors.every((a,i)=>a.img===list[i]&&a.src===a.img.src))return;
   stop();if(!list.length)return;
   const tex=d.createElement('canvas'),out=d.createElement('canvas');
-  tex.width=tex.height=out.width=out.height=512;
+  const edge=w.TowerboundArena.partySize?.()||512;
+  tex.width=tex.height=out.width=out.height=edge;
   const source=tex.getContext('2d'),ctx=out.getContext('2d');
-  const side=list.length===1?512:256,size=side*.76,grid=[],tri=[],points=[],actors=[];
+  const cols=Math.ceil(Math.sqrt(list.length)),side=Math.floor(edge/cols),size=side*.76,grid=[],tri=[],points=[],actors=[];
   scene={actors,frame:0};
   list.forEach((img,i)=>{
    const host=img.parentElement,id=host.dataset.enemyId||'',role=host.dataset.enemyRole;
    const beast=/wolf|spider|imp/.test(id),heavy=/golem|knight|colossus|minotaur|titan/.test(id)||role==='tank';
    const ranged=/archer|witch|alchemist|abbot/.test(id)||['ranged','caster','healer'].includes(role);
-   const x=i%2*side,y=(i>>1)*side,pad=(side-size)/2;
+   const x=i%cols*side,y=Math.floor(i/cols)*side,pad=(side-size)/2;
    const scale=size/Math.max(img.naturalWidth,img.naturalHeight),width=scale*img.naturalWidth,height=scale*img.naturalHeight;
    const left=x+(side-width)/2,top=y+pad+size-height;
    source.drawImage(img,left,top,width,height);
@@ -42,7 +58,7 @@
    const a={img,src:img.src,host,canvas,paint:canvas.getContext('2d'),x,y,beast,heavy,ranged,phase:i*2.17+id.length*.32,vertices:[]};
    actors.push(a);
    // Blend chest, neck, weapon side and far shoulder into an anchored pelvis.
-   const N=14;
+   const N=edge===512?14:10;
    for(let j=0;j<=N;j++)for(let k=0;k<=N;k++){
     const u=k/N,v=j/N,px=left+u*width,py=top+v*height,index=grid.length;
     const chest=1-band(v,beast?.28:.36,.88),head=(1-band(v,.14,.34))*(beast?1-u:1);
@@ -87,7 +103,7 @@
       v.point[1]=v.py+size*(lift*v.chest+nod*v.head*.45+(.012*Math.sin(clock-.9)-.054*wind+(a.ranged?-.049:.017)*drive)*v.hand+.012*breath*v.back);
      }
     }
-    ctx.clearRect(0,0,512,512);
+    ctx.clearRect(0,0,edge,edge);
     if(!w.TowerboundArena.partyMesh(ctx,tex,grid,tri,points,'party'))return stop();
     for(const a of actors){
      a.paint.clearRect(0,0,side,side);a.paint.drawImage(out,a.x,a.y,side,side,0,0,side,side);
@@ -110,7 +126,7 @@
  },true);
  d.addEventListener('load',e=>{if(e.target.matches?.(selector))request()},true);
  d.addEventListener('visibilitychange',()=>d.hidden?stop():request());
- motion.addEventListener('change',request);
+ motion.addEventListener('change',()=>motion.matches?stop():request());
  const watch=new MutationObserver(records=>{
   if(records.some(r=>r.target===d.body||r.target.matches?.(selector)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))request();
  });

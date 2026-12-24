@@ -287,11 +287,12 @@
  // Software fallback for WebKit without WebGL. Rasterize the same triangles
  // directly instead of clipping hundreds of full-size canvases on each frame.
  function software(ctx,tex,grid,tri,pts,key){
+  const edge=tex.width;
   let cache=tex.__mesh;
   if(!cache||cache.key!==key){
-   const image=ctx.createImageData(512,512);
+   const image=ctx.createImageData(edge,edge);
    cache=tex.__mesh={key,image,out:new Uint32Array(image.data.buffer),
-    src:new Uint32Array(tex.getContext('2d').getImageData(0,0,512,512).data.buffer)};
+    src:new Uint32Array(tex.getContext('2d').getImageData(0,0,edge,edge).data.buffer)};
   }
   const {out,src,image}=cache;
   out.fill(0);
@@ -300,15 +301,15 @@
    const dx=x1-x,dy=y1-y,ex=x2-x,ey=y2-y,det=dx*ey-dy*ex;
    if(Math.abs(det)<.001)continue;
    const [u,v]=grid[a].p,[u1,v1]=grid[b].p,[u2,v2]=grid[c].p;
-   const l=Math.max(0,Math.floor(Math.min(x,x1,x2))),r=Math.min(512,Math.ceil(Math.max(x,x1,x2)));
-   const top=Math.max(0,Math.floor(Math.min(y,y1,y2))),bot=Math.min(512,Math.ceil(Math.max(y,y1,y2)));
+   const l=Math.max(0,Math.floor(Math.min(x,x1,x2))),r=Math.min(edge,Math.ceil(Math.max(x,x1,x2)));
+   const top=Math.max(0,Math.floor(Math.min(y,y1,y2))),bot=Math.min(edge,Math.ceil(Math.max(y,y1,y2)));
    for(let j=top;j<bot;j++){
     const ty=j+.5-y;
     for(let i=l;i<r;i++){
      const tx=i+.5-x,s=(tx*ey-ty*ex)/det,t=(ty*dx-tx*dy)/det;
      if(s<-.00001||t<-.00001||s+t>1.00001)continue;
-     const px=Math.min(511,(u+s*(u1-u)+t*(u2-u))|0),py=Math.min(511,(v+s*(v1-v)+t*(v2-v))|0);
-     out[(j<<9)+i]=src[(py<<9)+px];
+     const px=Math.min(edge-1,(u+s*(u1-u)+t*(u2-u))|0),py=Math.min(edge-1,(v+s*(v1-v)+t*(v2-v))|0);
+     out[j*edge+i]=src[py*edge+px];
     }
    }
   }
@@ -321,10 +322,13 @@
  }
  // Independent texture binding keeps the hero and enemy atlases resident.
  let partyDevice;
- function partyMesh(...args){
+ function partySize(){
   if(partyDevice===undefined){try{partyDevice=gpu()}catch{partyDevice=null}}
+  return partyDevice?512:320;
+ }
+ function partyMesh(...args){
   if(partyDevice)try{if(partyDevice(...args))return true}catch{partyDevice=null}
   try{return software(...args)}catch{return false}
  }
- w.TowerboundArena={mount,cast,burst,recoil,mesh,partyMesh,clearFx:reset};
+ w.TowerboundArena={mount,cast,burst,recoil,mesh,partyMesh,partySize,clearFx:reset};
 })(window);

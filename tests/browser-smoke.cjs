@@ -864,6 +864,21 @@ async function councilJourney(type,name,url){
      // Non-lethal, accepted card receipt: a rejected or finishing hit must not
      // create an unrelated cast toward a replacement enemy.
      const before=qa.snapshot().battle.cardsPlayedThisTurn;
+     // Arm before the touch, so an expensive WebKit redraw cannot hide
+     // the entire effect between browser automation round trips.
+     window.councilStrikeFrame=null;
+     const deadline=performance.now()+5000;
+     function captureStrike(){
+      const canvas=document.querySelector('#tbStrikeLight');
+      if(canvas?.width&&canvas.height&&qa.snapshot().battle?.cardsPlayedThisTurn>before){
+       const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+       for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10){
+        window.councilStrikeFrame=canvas.toDataURL();return;
+       }
+      }
+      if(performance.now()<deadline)requestAnimationFrame(captureStrike);
+     }
+     requestAnimationFrame(captureStrike);
      me.currentEnergy=3;
      me.hand[0]={...qa.cardDatabase().strike,instanceId:'council-motion-qa',effects:{damage:1,damageType:'physical'}};
      const btn=document.querySelector('[data-card-play="0"]');
@@ -875,15 +890,8 @@ async function councilJourney(type,name,url){
     // Capture a nontransparent frame in the same polling callback as the
     // accepted receipt. A separate round trip can miss the short-lived canvas
     // on software-rendered WebKit while the rig is being redrawn.
-    const painted=await page.waitForFunction(before=>{
-     if(!(window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before))return false;
-     const canvas=document.querySelector('#tbStrikeLight');
-     if(!canvas?.width||!canvas.height)return false;
-     const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-     for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10)return canvas.toDataURL();
-     return false;
-    },result.before,{timeout:5000});
-    const png=await painted.jsonValue();
+    await page.waitForFunction(()=>!!window.councilStrikeFrame,null,{timeout:6000});
+    const png=await page.evaluate(()=>window.councilStrikeFrame);
     assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
     fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
     await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
