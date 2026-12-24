@@ -30,7 +30,9 @@ runNative({domain:'art-polish-'+domain,fixture:async({page,hero,dock,dismiss,tap
  }else if(domain==='profile'){
    phase('actual profile header');
    await dock('profile');await dismiss();
-   const h='#tbRpg .tb-v2[data-screen="profile"] [data-v210-title][data-v210-icon]';
+   const scope='#tbRpg .tb-v2[data-screen="profile"]';
+   await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await dismiss();
+   const h=scope+' .tb-equipment-heading h2[data-v210-title][data-v210-icon="sword"]';
    await atlas(page,h,'foundation','::before');
    await screenshot('profile-art',{selector:h});
  }else if(domain==='battle'){
