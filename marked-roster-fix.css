@@ -1,0 +1,49 @@
+/* Replace flat roster-only crest with actual textured class art. Restrict
+ * to selected hero names, not profile/map/other decorated headings. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="assassin"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_assassin.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="bishop"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_bishop.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="dragonkin"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_dragoon.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="destroyer"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_destroyer.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="elemental"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_elementalist.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="duelist"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_duelist.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem="shaman"]{--tb-roster-crest:url("./assets/ui/hero-select/icon_class_shaman.png");}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel h2[data-tbv2132-emblem]::before{
+ background:var(--tb-roster-crest,var(--tbv2132-crest)) center/contain no-repeat!important;
+ width:.76em;height:.84em;vertical-align:-.08em;margin-right:.18em;
+ -webkit-background-clip:border-box!important;background-clip:border-box!important;
+ animation:none!important;pointer-events:none;
+}
+/* The authentic branch badge contains both title and effect illustration.
+ * The old decorative medal repeats the same icon and crowds the label. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-branch.is-badge>.tbv2134-medal{display:none!important;}
+/* No blood symbol should be shown for an unknown/unmapped branch. The native
+ * actual branch text remains as the safe fallback. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-branch:not(.is-badge)>img{display:none!important;}
+
+/* Replace the hard-coded white castle glyph beside the saved floor count
+ * with the painted tower from the existing illustrated atlas. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-stats>div:nth-child(2)>svg{display:none!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-stats>div:nth-child(2)::before{
+ content:"";display:block;width:30px;height:44px;flex:0 0 30px;
+ background:url("./assets/ui/asset-polish/tower-cutout.webp") 100% 100%/266.8% 172.25% no-repeat;
+ border-radius:3px;pointer-events:none;
+}
+/* Empty create slot uses the generated anonymous portrait already shipped.
+ * Its real native '+' stays readable, and the same button remains tappable. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell .tb-hero-roster .tb-hero-slot-empty[data-tbv210-empty="1"]{
+ background:linear-gradient(180deg,#1c1b19,#090908)!important;
+ border-color:#80633d!important;border-style:solid!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell .tb-hero-roster .tb-hero-slot-empty[data-tbv210-empty="1"]::before{
+ content:"";display:block!important;position:absolute;inset:0 0 auto;aspect-ratio:1;
+ background:url("./assets/ui/asset-polish/social.webp") 0 0/203% 195% no-repeat;
+ z-index:0;pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell .tb-hero-roster .tb-hero-slot-empty[data-tbv210-empty="1"]>.tb-hero-slot-plus{
+ position:absolute!important;bottom:4px;left:50%;transform:translateX(-50%);
+ display:grid!important;place-items:center;width:22px;height:22px;z-index:1;
+ border:1px solid #977545;border-radius:50%;
+ font:700 19px/1 Georgia,serif!important;color:#f5d894!important;
+ background:linear-gradient(180deg,#634520,#302215)!important;text-shadow:0 1px 2px #000!important;
+ pointer-events:none;
+}

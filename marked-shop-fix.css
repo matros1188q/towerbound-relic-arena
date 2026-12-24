@@ -1,0 +1,77 @@
+/* Screenshot IMG_8094 — shop headings and potion plates only.
+ * Remove the legacy shelf/candles and duplicated divider, never obscure
+ * real title, description, count, product badge or purchase target. */
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading[data-v210-material]{
+ border-image:none!important;
+ border:1px solid #89633b!important;
+ border-radius:6px!important;
+ background:linear-gradient(115deg,#302018,#151014 68%,#130d10)!important;
+ background-clip:padding-box!important;
+ box-shadow:inset 0 1px 0 #e0b37622,0 2px 6px #0007!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) max-content!important;
+ align-items:start!important;gap:7px!important;
+ padding:8px 10px 7px!important;
+ margin:0 0 8px!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading::before{
+ content:none!important;display:none!important;background:none!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading h3::after{
+ content:none!important;display:none!important;background:none!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading .tb-shop-group-title{
+ display:flex!important;flex-direction:column!important;gap:4px!important;align-items:flex-start!important;min-width:0!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading h3[data-v210-title]{
+ font-size:clamp(15px,4.35vw,19px)!important;
+ line-height:1.21!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-title p{
+ font-size:clamp(10px,2.65vw,12px)!important;line-height:1.35!important;margin:0!important;overflow-wrap:break-word!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group-heading small{
+ padding:3px 0 0!important;white-space:nowrap!important;color:#c4aa7f!important;align-self:start!important;font-size:clamp(9px,2.4vw,11px)!important;
+}
+/* Real product identity scopes the corresponding artwork; no global motif. */
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group:has([data-shop-buy^="heal_"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/potion-heal-25.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group:has([data-shop-buy^="xp_"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/potion-xp-20.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group:has([data-shop-buy^="drop_"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/potion-drop-50.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group:has([data-shop-buy^="refine_"],[data-shop-buy="stone_cache"],[data-shop-buy="extra_socket"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/asset-polish/foundation.webp') 0% 0%/400% 422% no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-group:has([data-shop-buy="repair_kit"],[data-shop-buy="potion_case"],[data-shop-buy="silver_charm"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/asset-polish/foundation.webp') 100% 100%/400% 392% no-repeat!important;
+}
+/* A percent is the factual variant label, not a second decoration over the art. */
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame:has(.tb210-potion-art){
+ padding:2px!important;
+ background:#110e0c!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame>.tb-item-art-wrap:has(.tb210-potion-art){
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:0!important;
+ align-items:center!important;justify-items:center!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame>.tb-item-art-wrap:has(.tb210-potion-art):not(:has(.tb-item-art-badge)){
+ grid-template-rows:minmax(0,1fr)!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame img.tb210-potion-art{
+ grid-row:1!important;grid-column:1!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
+ padding:0!important;margin:0!important;object-fit:contain!important;object-position:center!important;filter:none!important;
+}
+html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-item-art-frame .tb-item-art-wrap:has(.tb210-potion-art)>.tb-item-art-badge{
+ grid-row:2!important;grid-column:1!important;position:static!important;justify-self:center!important;align-self:center!important;
+ min-width:0!important;height:auto!important;padding:1px 3px 2px!important;margin:0!important;
+ border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ font:700 clamp(10px,2.9vw,13px)/1.15 Georgia,serif!important;color:#f5dcad!important;letter-spacing:0!important;white-space:nowrap!important;
+ transform:none!important;
+}

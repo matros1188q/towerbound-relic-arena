@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1644';
+const CACHE = 'towerbound-v1645';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -137,7 +137,7 @@ const SHELL = [
   './visual210-gear.css?v=2',
   './visual210-progression.js?v=1',
   './visual210-progression.css?v=1',
-  './visual210-rewards.js?v=1',
+  './visual210-rewards.js?v=2',
   './visual210-rewards.css?v=1',
   './visual210-community.js?v=1',
   './visual210-community.css?v=1',
@@ -162,6 +162,24 @@ const SHELL = [
   './visual210-art-polish.css?v=1',
   './visual210-art-scenes.css?v=1',
   './visual210-art-social.css?v=1',
+  './marked-map-fix.css?v=1',
+  './assets/ui/asset-polish/tower-cutout.webp',
+  './marked-roster-fix.css?v=1',
+  './marked-shop-fix.css?v=1',
+  './assets/ui/visual210/rewards/potion-antidote.webp',
+  './assets/ui/visual210/rewards/potion-drop-100.webp',
+  './assets/ui/visual210/rewards/potion-drop-20.webp',
+  './assets/ui/visual210/rewards/potion-drop-50.webp',
+  './assets/ui/visual210/rewards/potion-drop-75.webp',
+  './assets/ui/visual210/rewards/potion-heal-10.webp',
+  './assets/ui/visual210/rewards/potion-heal-25.webp',
+  './assets/ui/visual210/rewards/potion-heal-35.webp',
+  './assets/ui/visual210/rewards/potion-heal-50.webp',
+  './assets/ui/visual210/rewards/potion-pvp-xp.webp',
+  './assets/ui/visual210/rewards/potion-xp-10.webp',
+  './assets/ui/visual210/rewards/potion-xp-100.webp',
+  './assets/ui/visual210/rewards/potion-xp-20.webp',
+  './assets/ui/visual210/rewards/potion-xp-50.webp',
   './assets/ui/asset-polish/social.webp',
   './assets/ui/asset-polish/events/altar.webp',
   './assets/ui/asset-polish/events/camp.webp',

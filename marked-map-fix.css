@@ -1,0 +1,84 @@
+/* Screenshot 8093: a real portrait and readable name, not stacked vector badges. */
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-avatar{
+  background:url("./assets/ui/stats-ref/avatar-ring.png") center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow:visible!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-avatar > img{
+  position:absolute!important;left:18%!important;top:12%!important;width:64%!important;height:64%!important;
+  border-radius:50%!important;object-fit:cover!important;object-position:50% 20%!important;
+  border:none!important;box-shadow:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-avatar::after,
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-profile-copy > b[data-tbv2132-emblem]::before{
+  content:none!important;display:none!important;animation:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-avatar > i{
+  z-index:3!important;right:0!important;bottom:0!important;width:34%!important;height:34%!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen] header.tb-ch-topbar.tb-home-topbar .tb-home-sub > .tbv2134-medal{
+  display:none!important;
+}
+/* Real five-tier Firefly towers replace the older line-art skyline at left.
+   The same actual chapter value drives its art; the card only needs record text. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb210-cinema-silhouette{
+  position:absolute!important;left:4%!important;top:5%!important;
+  height:clamp(82px,27vw,119px)!important;width:auto!important;aspect-ratio:var(--tb-marked-tower-ratio,.79)!important;
+  background:url("./assets/ui/asset-polish/tower-cutout.webp") var(--tb-marked-tower-pos) / var(--tb-marked-tower-size) no-repeat!important;
+  background-color:transparent!important;opacity:1!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
+  pointer-events:none!important;z-index:3!important;
+}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="1"]{--tb-marked-tower-pos:48.2% 0%;--tb-marked-tower-size:327.4% 240.2%;--tb-marked-tower-ratio:.73}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="2"]{--tb-marked-tower-pos:100% 0%;--tb-marked-tower-size:279.3% 240.2%;--tb-marked-tower-ratio:.86}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="3"]{--tb-marked-tower-pos:0% 100%;--tb-marked-tower-size:305.9% 172.25%;--tb-marked-tower-ratio:.56}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="4"]{--tb-marked-tower-pos:46.78% 100%;--tb-marked-tower-size:339.8% 172.25%;--tb-marked-tower-ratio:.51}
+.tb210-cinema-silhouette[data-tb210-cinema-chapter="5"]{--tb-marked-tower-pos:100% 100%;--tb-marked-tower-size:266.8% 172.25%;--tb-marked-tower-ratio:.645}
+/* Compact independent plaque: no second tower thumbnail or spill into the CTA.
+   Floor, required power and actual record/progress remain visible and unchanged. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card{
+  right:8px!important;top:8px!important;width:clamp(119px,32vw,148px)!important;
+  min-width:0!important;max-width:45%!important;height:auto!important;min-height:0!important;
+  padding:7px 7px 6px!important;gap:1px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card > small{
+  display:block!important;font:700 8.5px/1.1 Georgia,serif!important;white-space:nowrap!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card > b{
+  font:700 13px/1.1 Georgia,serif!important;margin:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card > strong{
+  font:700 clamp(29px,8.5vw,39px)/1 Georgia,serif!important;margin:1px 0!important;white-space:nowrap!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card > i{
+  font:600 9px/1.2 Georgia,serif!important;width:100%!important;max-width:100%!important;
+  text-align:center!important;white-space:normal!important;margin:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .tb-home-floor-info{
+  display:none!important; /* decorative 'i', not a control */
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .v210-tower-model{
+  display:flex!important;width:100%!important;min-width:0!important;margin:3px 0 0!important;
+  padding:2px 2px 0!important;gap:0!important;border:0!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;font:600 9px/1.2 Georgia,serif!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .v210-tower-model .tb-art-tower-portrait{display:none!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .v210-tower-model > span{width:100%!important;min-width:0!important;white-space:nowrap!important;text-align:center!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .v210-tower-model progress{display:block!important;width:100%!important;height:4px!important;margin:2px 0 0!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-floor-card .tb210-cinema-reflection{display:none!important;}
+/* The capsule already has real artwork. The 2 legacy pseudo-element frames
+   were drawing a plain rectangular outline outside it. Preserve target,
+   label, image, true focus and existing CTA placement. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button{
+  border:none!important;border-radius:0!important;box-shadow:none!important;
+  background-color:transparent!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button::before,
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button::after{
+  content:none!important;display:none!important;border:none!important;box-shadow:none!important;animation:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button:not(:focus-visible){outline:none!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-home-scene .tb-home-start-button:focus-visible{
+  outline:2px solid #f3d9a8!important;outline-offset:3px!important;
+}
