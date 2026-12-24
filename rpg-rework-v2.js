@@ -1205,6 +1205,38 @@
    const character=getChar(characterId),stage=Math.max(1,Number(character.run?.stage?.stage)||Number(character.progress.currentStage)||1);
    return grantExpeditionRewardAt(character,kind,stage);
   }
+  // A ritual is an alternative floor clear, never an enemy kill or a boss archive receipt.
+  function livingRitualOffer(characterId){
+   const c=getChar(characterId),run=c.run,map=run?.expeditionMap,data=run?.stage,floor=Number(map?.stage),living=map?.living,evo=living?.evolution,combat=living?.combat;
+   if(!run?.active||!data||!Number.isInteger(floor)||floor<20||floor>=balance.map.total_stages||floor%Math.max(1,Number(balance.map.boss_every)||10)===0||gateAt(floor)||balance.map.checkpoints.includes(floor)||Number(c.progress.currentStage)!==floor||Number(c.progress.highestEver)>=floor)return null;
+   if(Number(data.stage)!==floor||data.autoReplay||data.temporaryEncounterType||data.expeditionFinal||data.uiBattleSnapshot||run.autoReplayDeathPending||run.pendingChampion||run.pendingTrial||run.dailyChallengeActive||run.bonusReward||living?.version!==1||living.ritual||map.completed||map.boss?.status!=="locked"||combat?.flight||combat?.oath&&!combat.oath.failed||living.adventures?.quest?.phase==="active")return null;
+   const current=map.nodes?.find(n=>n.id===map.currentNodeId);if(!current||current.status!=="cleared"||!current.next?.includes("boss")||living.path?.at(-1)!==current.id)return null;
+   const ids=["real","reflection"].map(world=>{
+    const id=evo?.runes?.[world],node=map.nodes?.find(n=>n.id===id);
+    const key=JSON.stringify([String(map.seed),String(id)]);
+    if(!id||node?.status!=="cleared"||!living.path.includes(id)||!evo.receipts?.includes(key)||!evo.history?.some(h=>h.id===id&&h.key===key&&h.world===world&&h.route!=="swift"&&["battle_won","blockade_survived","blockade_completed","portal_sealed","portal_destroyed","event_investigated"].includes(h.outcome)))return null;
+    return id;
+   });
+   if(ids.some(x=>!x)||ids[0]===ids[1])return null;
+   const healthCost=Math.max(1,Math.ceil(maxHp(c)*.15));if(Number(run.playerHp)<=healthCost)return null;
+   return {floor,healthCost,sourceNodeId:current.id,runeIds:ids};
+  }
+  function completeLivingRitual(characterId){
+   const offer=livingRitualOffer(characterId);if(!offer)return null;
+   const c=getChar(characterId),run=c.run,map=run.expeditionMap,living=map.living,stage=offer.floor;
+   // Commit the exact map frontier before any reward or progression; a replay cannot re-enter.
+   living.ritual={kind:"twin-runes",floor:stage,seed:map.seed,sourceNodeId:offer.sourceNodeId,runeIds:offer.runeIds.slice(),healthCost:offer.healthCost};
+   map.currentNodeId="boss";map.boss.status="cleared";map.completed=true;living.path.push("boss");map.discovered=Array.from(new Set([...(map.discovered||[]),"boss"]));
+   run.playerHp-=offer.healthCost;
+   const reward=grantExpeditionRewardAt(c,"cache",stage);
+   c.progress.highestEver=stage;c.progress.currentStage=stage+1;c.stats.highest_stage=Math.max(c.stats.highest_stage||0,stage);
+   if(c.difficulty==="hardcore")c.stats.hardcore_clears=(c.stats.hardcore_clears||0)+1;
+   if(c.heroic)c.stats.heroic_clears=(c.stats.heroic_clears||0)+1;
+   recordDailyProgress(c.id,"stages_cleared",1);recordWeeklyProgress(c,"stages_cleared",1);if(c.heroic)recordWeeklyProgress(c,"heroic_stages",1);submitWeeklyRating(c.id);
+   run.stage=null;syncCheckpointSnapshot(c);
+   living.ritual.reward={xp:reward.xp,silver:reward.silver,lootCount:reward.loot.length};
+   return {...reward,stageComplete:true,ritual:true,healthCost:offer.healthCost};
+  }
   function grantLivingOathReward(characterId,receipt){
    const character=getChar(characterId),map=character.run?.expeditionMap,combat=map?.living?.combat,oath=combat?.oath;
    if(!receipt||!map?.completed||map.boss?.status!=="cleared"||!combat?.final?.firstClear||!oath?.claimed||oath.failed||oath.rewardGranted||receipt.floor!==map.stage||receipt.id!==oath.id||receipt.receiptKey!==["living-oath",map.seed,map.stage,oath.id].join("|")||Number(character.progress.highestEver)<Number(map.stage)||character.run.stage)return null;
@@ -3140,7 +3172,7 @@
   }
   function saveSnapshot(){return clone(state);}
   return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,

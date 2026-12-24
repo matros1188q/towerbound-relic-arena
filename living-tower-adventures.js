@@ -204,7 +204,7 @@
   function describe(m,choices,c){
     const s=state(m);if(!s)return {notices:[],previews:[],fragmentIds:[],realmLocked:false};
     const notices=[];
-    const prep=m.living.combat?.pending;if(prep?.ambush)notices.push('Засада: +6 блока в следующем бою');if(prep?.shrine)notices.push('Благословение: '+({strength:'сила +1',dexterity:'ловкость +1',draw:'добор 1 карты',block:'+6 блока',weak:'слабость 1'}[prep.shrine.effect]||'подготовка')+' в следующем бою');
+    const prep=m.living.combat?.pending;if(prep?.sealCount)notices.push('Ослабление хранителя: −'+(prep.sealCount*5)+'% здоровья');if(prep?.ambush)notices.push('Засада: +6 блока в следующем бою');if(prep?.shrine)notices.push('Благословение: '+({strength:'сила +1',dexterity:'ловкость +1',draw:'добор 1 карты',block:'+6 блока',weak:'слабость 1'}[prep.shrine.effect]||'подготовка')+' в следующем бою');
     if(s.burden)notices.push('Артефакт: донести до святилища');
     if(s.debt)notices.push('Долг: '+s.debt.amount+' серебра · '+s.debt.remaining+' комнат');
     if(s.hunt?.phase==='pursuing')notices.push(s.hunt.remaining?'Преследователь отстаёт на '+s.hunt.remaining+' комнаты':'Преследователь настигнет в следующем обычном бою');
