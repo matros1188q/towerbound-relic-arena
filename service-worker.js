@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1641';
+const CACHE = 'towerbound-v1640';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -192,7 +192,6 @@ const SHELL = [
   './visual210-profile-social.css?v=1',
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1',
-  './card-folio.css?v=1',
   // visual210 phase 4 end
   './arena-light.js?v=5',
   './tactical-council.css?v=1',
@@ -619,7 +618,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1526',
+  './rpg-rework-ui.js?v=1525',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=10',

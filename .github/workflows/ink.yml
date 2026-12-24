@@ -12,10 +12,10 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          mkdir proof
+          mkdir proof; tar -czf proof/runtime.tar.gz *.css visual210-*.js battle-stage*.js assets/ui/visual210/*/*.svg || true
           npm install --no-fund --no-audit --no-save playwright@1.54.2 >/dev/null
-          npx playwright install --with-deps chromium webkit >/dev/null
-          sed -i 's/window.TowerboundBalanceQA={/window.demo={live,render,showDeckViewer,showCardInspect,showCardRewardScreen,openDeckBuilderForSelection};window.TowerboundBalanceQA={/' rpg-rework-ui.js
+          npx playwright install chromium >/dev/null
+          sed -i 's/window.TowerboundBalanceQA={/window.demo={get battle(){return battle},live,render,showDeckViewer,showCardInspect,showCardRewardScreen,openDeckBuilderForSelection};window.TowerboundBalanceQA={/' rpg-rework-ui.js
           python3 -m http.server 8123 >/dev/null 2>&1 &
           node proof.cjs
       - uses: actions/upload-artifact@v4
