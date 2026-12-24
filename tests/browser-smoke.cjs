@@ -826,13 +826,17 @@ async function councilJourney(type,name,url){
      const c=document.querySelector('.new-hero-stage canvas');
      const visible=c.getBoundingClientRect().height>20&&getComputedStyle(c).display!=='none';
      const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0];
-     let index=me.hand.findIndex(card=>(card.effects?.damage||card.effects?.damageAll)&&card.cost<=me.currentEnergy);
-     if(index<0)index=me.hand.findIndex(card=>card.cost<=me.currentEnergy);
-     const btn=document.querySelector('[data-card-play="'+index+'"]');
+     // Non-lethal, accepted card receipt: a rejected or finishing hit must not
+     // create an unrelated cast toward a replacement enemy.
+     const before=qa.snapshot().battle.cardsPlayedThisTurn;
+     me.currentEnergy=3;
+     me.hand[0]={...qa.cardDatabase().strike,instanceId:'council-motion-qa',effects:{damage:1,damageType:'physical'}};
+     const btn=document.querySelector('[data-card-play="0"]');
      if(btn)btn.click();
-     return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el};
+     return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el,before};
     });
-    assert.ok(result.visible&&result.target&&result.cast,name+' starts '+id+' cast '+JSON.stringify(result));
+    assert.ok(result.visible&&result.target&&!result.cast,name+' only queues '+id+' cast until receipt '+JSON.stringify(result));
+    await page.waitForFunction(before=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before&&!!document.querySelector('#tbStrikeLight'),result.before,{timeout:5000});
     const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');
     if(name==='WebKit'){
      // Read the light layer directly without blocking the WebKit compositor.
