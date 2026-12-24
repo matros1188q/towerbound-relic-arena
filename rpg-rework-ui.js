@@ -531,6 +531,14 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const oldHero=isBattle&&battle===renderedEncounter?root.querySelector(".new-hero-stage"):null;
   renderedEncounter=isBattle?battle:null;
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+finalMarkup+'</div>';
+  // Keep the genuine modal outside animated/scrolling profile panels. A
+  // transformed tab-content ancestor becomes the containing block for fixed
+  // descendants (notably after scrolling to a bag item on mobile Safari).
+  // Keep it inside the screen/root for the existing delegated item handlers.
+  if(screen==="profile"){
+   const mounted=root.querySelector(".tb-v2"),itemOverlay=mounted?.querySelector(".tb-item-detail-overlay");
+   if(itemOverlay&&itemOverlay.parentElement!==mounted)mounted.appendChild(itemOverlay);
+  }
   const globalRefinementHistory=root.querySelector('[data-refinement-history="global"]');globalRefinementHistory?.addEventListener("toggle",()=>{if(globalRefinementHistory.isConnected)refinementHistoryOpen=globalRefinementHistory.open;});
   if(oldHero){
    const fresh=root.querySelector(".new-hero-stage");

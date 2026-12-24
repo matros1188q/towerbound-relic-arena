@@ -21,7 +21,8 @@ test('actual rendered floor selects only corresponding chapter, no game access',
  f.number.textContent='51';f.screen('map');assert.equal(f.scene.children.filter(e=>e.className==='tb210-cinema-silhouette').length,1);assert.equal(f.scene.children.find(e=>e.className==='tb210-cinema-silhouette').dataset.tb210CinemaChapter,'2');
  const a=f.makeMap(51),wrong=f.makeMap(51,'chapter-1');f.mount('.tb-expedition-overlay',wrong.o);assert.equal(wrong.h.dataset.tb210CinemaChapter,undefined);
  f.mount('.tb-expedition-overlay',a.o);assert.equal(a.h.dataset.tb210CinemaChapter,'2');assert.equal(a.title.dataset.tb210CinemaRoman,'II');assert.equal(a.h.dataset.tb210CinemaChapterEnter,'');
- const b=f.makeMap(52);f.mount('.tb-expedition-overlay',b.o,a.o);assert.equal(b.h.dataset.tb210CinemaChapterEnter,undefined);
+ const remount=f.makeMap(51);f.mount('.tb-expedition-overlay',remount.o,a.o);assert.equal(remount.h.dataset.tb210CinemaChapterEnter,'','actual entry marker survives same floor remount');
+ const b=f.makeMap(52);f.mount('.tb-expedition-overlay',b.o,remount.o);assert.equal(b.h.dataset.tb210CinemaChapterEnter,undefined);
 });
 test('gate dust only after actual open trigger, not repeated map redraw',()=>{
  const f=boot(),a=f.makeMap(1);f.mount('.tb-expedition-overlay',a.o);assert.equal(a.o.dataset.tb210CinemaGate,undefined);f.gate();const b=f.makeMap(1);f.mount('.tb-expedition-overlay',b.o,a.o);assert.equal(b.o.dataset.tb210CinemaGate,'');assert.ok(b.g.children.some(e=>e.className==='tb210-cinema-dust'));const c=f.makeMap(1);f.mount('.tb-expedition-overlay',c.o,b.o);assert.equal(c.o.dataset.tb210CinemaGate,undefined);

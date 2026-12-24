@@ -54,3 +54,26 @@
    detached by existing navigation. Native Safari supports :has on target OS. */
 body:has(>.tb-map-event-overlay,>.tb-rest-node-overlay,>.tb-victory-overlay) .tb-expedition-overlay :is(.tb210-world-particle,.tb210-world-mechanism>i,.tb210-world-barrier),
 body:has(>.tb-map-event-overlay,>.tb-rest-node-overlay,>.tb-victory-overlay) .tb-expedition-overlay .tb210-world-mechanism::before{animation-play-state:paused!important}
+
+/* Native Safari cannot reliably composite a full-screen live backdrop blur
+   over the animated map SVG and another animated modal blur. The original
+   event surface is already 90% opaque. Use a dark static scrim and keep every
+   real event illustration, choice, scroll reveal and treasure glint visible.
+   The same treatment applies to the actual rest modal when it covers a map. */
+html body>.tb-map-event-overlay,
+html body>.tb-rest-node-overlay {
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background-color:#050709f5!important;
+}
+html body>.tb-map-event-overlay .tb-map-event-modal,
+html body>.tb-map-event-overlay .tb-map-event-art,
+html body>.tb-map-event-overlay .tb-map-event-art::before,
+html body>.tb-map-event-overlay .tb-map-event-art>img {
+ filter:none!important;-webkit-filter:none!important;
+}
+/* The modal owns the real focus and hit surface. Hide the covered expedition
+   backing from paint while preserving it, its route and its scroll position.
+   Restore automatically as soon as the real modal has been removed. */
+body:has(>.tb-map-event-overlay,>.tb-rest-node-overlay)>.tb-expedition-overlay {
+ visibility:hidden!important;
+}

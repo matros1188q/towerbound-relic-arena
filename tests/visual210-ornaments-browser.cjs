@@ -1,10 +1,45 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {runNative,LOCAL_CLOUD}=require('./visual210-p2-native.cjs');
+const {runNative,LOCAL_CLOUD,stableProbe}=require('./visual210-p2-native.cjs');
 const cloudBody=LOCAL_CLOUD+'window.__ornamentCloudKind="online";window.TowerboundCloud.status=()=>({kind:window.__ornamentCloudKind,text:"Локальная QA-проверка"});';
-runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction(()=>window.TowerboundVisual210Ornaments),fixture:async({page,phase,tap,dock,hero,dismiss,screenshot})=>{
+runNative({domain:'ornaments',cloudBody,ready:async page=>page.waitForFunction(()=>window.TowerboundVisual210Ornaments),fixture:async({page,phase,point:rawPoint,dock,hero,dismiss,screenshot})=>{
  await hero({classId:'assassin',branch:'bleed',level:10,name:'Артур',deck:true});await dismiss();await dock('profile');
  const scope='#tbRpg .tb-hero-sheet';
+ // A delayed genuine Lira or level-up dialogue may appear during a
+ // native profile/map journey. Dismiss its real control, wait for the real
+ // scroll restoration, and acquire a fresh hit-tested point. Do not retry
+ // after dispatching a touch, and never force or synthesize a click.
+ const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+ const tap=async(selector,opts={})=>{
+  let failure;
+  for(let i=0;i<5;i++){
+   await dismiss();await frames();
+   const target=page.locator(selector).filter({visible:true}).nth(opts.index||0);
+   await target.waitFor({timeout:4000});
+   const initial=await target.evaluate(stableProbe,opts.vertical??.5);
+   if(!initial.point){
+    await target.evaluate(el=>{
+     const dock=document.querySelector('#tbGlobalBottomNav'),d=dock?.getBoundingClientRect();
+     const limit=d&&d.height>0&&getComputedStyle(dock).display!=='none'?Math.min(innerHeight,d.top):innerHeight;
+     for(let p=el.parentElement;p;p=p.parentElement){
+      const css=getComputedStyle(p),max=p.scrollHeight-p.clientHeight;
+      if(max>1&&['scroll','auto'].includes(css.overflowY)){
+       const q=p.getBoundingClientRect(),r=el.getBoundingClientRect(),top=Math.max(q.top,0),bottom=Math.min(q.bottom,limit);
+       if(bottom>top+8)p.scrollTop=Math.max(0,Math.min(max,p.scrollTop+r.y+r.height/2-(top+bottom)/2));
+      }
+      if(p.matches('.tb-v2,#socPanel'))break;
+     }
+    });await frames();
+   }
+   await dismiss();
+   let hit;
+   try{hit=await rawPoint(selector,{...opts,scroll:false,timeout:1400});}
+   catch(e){failure=e;continue;}
+   await page.touchscreen.tap(hit.point.x,hit.point.y);
+   return;
+  }
+  throw failure||Error('Native touch not reached '+selector);
+ };
  const style=async(selector,pseudo,prop)=>page.locator(selector).first().evaluate((e,{pseudo,prop})=>getComputedStyle(e,pseudo)[prop],{pseudo,prop});
  const paint=async(selector,pseudo,name)=>assert.ok((await style(selector,pseudo,'backgroundImage')).includes(name),'actual painted '+name+' on '+selector);
  const capture=(label,selector)=>screenshot(label,{selector});

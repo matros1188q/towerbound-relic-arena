@@ -135,3 +135,10 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv2139-effect{order:-1;ma
 html body #tbRpg#tbRpg .tb-v2 [data-tbv2133-portrait]>img{
   box-sizing:border-box!important;padding:2px!important;
 }
+
+/* The viewport modal is mounted directly under the actual profile screen.
+ * Do not apply a tab-entry translation to the full-screen fixed overlay. The
+ * original sheet's own entrance animation and internal scrolling stay intact. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-item-detail-overlay{
+ animation:none!important;transform:none!important;
+}

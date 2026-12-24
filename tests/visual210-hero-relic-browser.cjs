@@ -24,8 +24,12 @@ runNative({domain:'hero-relic',fixture:async({page,point:rawPoint,dock,dismiss,h
      const host=el.closest('.tb-v2[data-screen="profile"]'),sheet=el.closest('.tb-item-detail-sheet'),dock=document.querySelector('#tbGlobalBottomNav')?.getBoundingClientRect(),limit=sheet?innerHeight:Math.min(innerHeight,dock?.top||innerHeight);const changes=[];
      for(let p=el.parentElement;p;p=p.parentElement){
       const css=getComputedStyle(p),max=p.scrollHeight-p.clientHeight,before=p.scrollTop;if(max>1&&['auto','scroll'].includes(css.overflowY)){
-       const q=p.getBoundingClientRect(),r=el.getBoundingClientRect(),top=Math.max(0,q.top),bottom=Math.min(limit,q.bottom),center=bottom>top+4?(bottom+top)/2:q.y+q.height/2;
-       p.scrollTop=Math.max(0,Math.min(max,before+r.y+r.height/2-center));changes.push({node:p.id||String(p.className),before,after:p.scrollTop,target:el.getBoundingClientRect().y});
+       const q=p.getBoundingClientRect(),r=el.getBoundingClientRect(),top=Math.max(0,q.top),bottom=Math.min(limit,q.bottom);
+       // Never scroll a modal that is itself outside the viewport. A
+       // scrolling-ancestor containment regression must remain a failure.
+       if(bottom<=top+4){changes.push({node:p.id||String(p.className),rect:[q.y,q.bottom],offscreen:true,target:r.y});continue;}
+       const center=(bottom+top)/2;
+       p.scrollTop=Math.max(0,Math.min(max,before+r.y+r.height/2-center));changes.push({node:p.id||String(p.className),before,after:p.scrollTop,rect:[q.y,q.bottom],target:el.getBoundingClientRect().y});
       }
       if(p===host||p===sheet)break;
      }return changes;

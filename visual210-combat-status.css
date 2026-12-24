@@ -9,9 +9,10 @@
 }
 @keyframes v210-shield-ring{0%,100%{rotate:0deg}22%{rotate:-6deg}46%{rotate:4deg}68%{rotate:-2deg}}
 /* Actual receipt marks use only the existing aura's already-authored pseudo.
-   They coexist with original actor rig/pose. No persistent fake buff/icon. */
+   Keep the receipt glyph within a fixed 64px paint area; animate opacity only,
+   leaving motion to the already active native pose and block ring. No fake buff/icon. */
 html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage:is(.tb-combat-pulse-v210-block,.tb-combat-pulse-v210-blessing,.tb-combat-pulse-v210-evade,.tb-combat-pulse-v210-heal) .new-hero-stage-aura::after{
- left:0!important;right:0!important;height:100%!important;bottom:0!important;
+ left:50%!important;right:auto!important;width:64px!important;max-width:100%!important;height:64px!important;max-height:100%!important;bottom:0!important;margin-left:-32px!important;transform:none!important;border-radius:0!important;
  background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;
  border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;opacity:.85;
  pointer-events:none!important;
@@ -21,30 +22,30 @@ html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v
  animation:v210-shield-shake .48s ease-out both!important;
 }
 @keyframes v210-shield-shake{
- 0%{transform:translateX(0) scale(.78);opacity:.25}
- 22%{transform:translateX(-3px) scale(1);opacity:1}
- 45%{transform:translateX(3px) scale(.95);opacity:.9}
- 74%{transform:translateX(-1px) scale(1.02);opacity:.7}
- 100%{transform:translateX(0) scale(1.08);opacity:0}
+ 0%{opacity:.25}
+ 22%{opacity:1}
+ 45%{opacity:.9}
+ 74%{opacity:.7}
+ 100%{opacity:0}
 }
 /* 143 actual bishop buff branch granted positive block; no passive class icon. */
 html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-blessing .new-hero-stage-aura::after{
  background-image:url('./assets/ui/visual210/combat/blessing.svg')!important;
  animation:v210-blessing .48s ease-out both!important;
 }
-@keyframes v210-blessing{0%{transform:scale(.7);opacity:.2}32%{transform:scale(1);opacity:1}100%{transform:scale(1.12);opacity:.3}}
+@keyframes v210-blessing{0%{opacity:.2}32%{opacity:1}100%{opacity:.3}}
 /* 148 exact consumed evade counter, not ordinary misses or mere priming. */
 html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-evade .new-hero-stage-aura::after{
  background-image:url('./assets/ui/visual210/combat/evade.svg')!important;
  animation:v210-evade .46s ease-out both!important;
 }
-@keyframes v210-evade{0%{transform:translateX(10px) scale(.78);opacity:.25}30%{transform:translateX(0) scale(1);opacity:.95}100%{transform:translateX(-14px) scale(1.08);opacity:0}}
+@keyframes v210-evade{0%{opacity:.25}30%{opacity:.95}100%{opacity:0}}
 /* 149 actual positive HP delta, not a zero-heal attempt. */
 html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-heal .new-hero-stage-aura::after{
  background-image:url('./assets/ui/visual210/combat/heal.svg')!important;
  animation:v210-heal-wave .5s ease-out both!important;
 }
-@keyframes v210-heal-wave{0%{transform:scale(.48);opacity:.22}35%{transform:scale(.95);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes v210-heal-wave{0%{opacity:.22}35%{opacity:1}100%{opacity:0}}
 /* 142 true weapon contact native slash. Keep its original art and native
    timeline; a lightweight etched spark image is a second background only. */
 #tbAnimLayer .fx-slash-art{

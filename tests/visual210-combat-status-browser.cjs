@@ -14,24 +14,43 @@ runNative({domain:'combat-status',root,intercept,ready:page=>page.waitForFunctio
  const stage=async()=>{await page.evaluate(count=>window.__v210StatusQA.stage(count),count);await page.locator('.new-battle-wrap').waitFor();await dismiss();const b=await state();assert.equal(b.enemies.length,count,JSON.stringify(b));assert.equal(b.actor,'player');};
  const hand=ids=>page.evaluate(ids=>window.__v210StatusQA.hand(ids),ids);
  const newHero=async(name,id,branch)=>{await page.evaluate(({name,id,branch,count})=>{window.__v210StatusQA.newHero(name,id,branch);window.__v210StatusQA.stage(count)},{name,id,branch,count});await page.locator('.new-battle-wrap').waitFor();await dismiss();assert.equal((await state()).enemies.length,count);};
- const showPulse=async(kind,asset,label)=>{const sel='.new-hero-stage.tb-combat-pulse-v210-'+kind;const handle=await page.waitForFunction(({sel,asset})=>{const e=document.querySelector(sel),x=e?.querySelector('.new-hero-stage-aura');if(!x)return false;const s=getComputedStyle(x,'::after'),d={bg:s.backgroundImage,anim:s.animationName,opacity:s.opacity,body:document.body.className};return d.bg.includes(asset+'.svg')?d:false;},{sel,asset},{timeout:2200,polling:'raf'});const d=await handle.jsonValue();await handle.dispose();assert.match(d.bg,new RegExp(asset+'\\.svg'),JSON.stringify(d));if(!normal)assert.equal(d.anim,'none');else assert.match(d.anim,/v210-/);await screenshot(label);return d;};
+ // Arm a native DOM receipt observer before touching the control, instead
+ // of repeatedly forcing pseudo-style layout while WebKit is hit-testing it.
+ const armPulse=async(kind,asset)=>{
+  await page.evaluate(({kind,asset})=>{
+   window.__v210PulseProbe?.observer.disconnect();
+   const cls='tb-combat-pulse-v210-'+kind,record={proof:null,observer:null};
+   const observe=records=>{for(const r of records){
+    const e=r.target;if(!e.isConnected||!e.matches('.new-hero-stage.'+cls))continue;
+    const x=e.querySelector('.new-hero-stage-aura');if(!x)continue;
+    const s=getComputedStyle(x,'::after'),d={bg:s.backgroundImage,anim:s.animationName,opacity:s.opacity,body:document.body.className};
+    if(d.bg.includes(asset+'.svg')){record.proof=d;record.observer.disconnect();break;}
+   }};
+   record.observer=new MutationObserver(observe);record.observer.observe(document.querySelector('#tbRpg'),{attributes:true,attributeFilter:['class'],subtree:true});
+   window.__v210PulseProbe=record;
+  },{kind,asset});
+ };
+ const showPulse=async(kind,asset,label)=>{
+  const handle=await page.waitForFunction(()=>window.__v210PulseProbe?.proof,null,{timeout:5000,polling:100});
+  const d=await handle.jsonValue();await handle.dispose();assert.match(d.bg,new RegExp(asset+'\\.svg'),JSON.stringify(d));if(!normal)assert.equal(d.anim,'none');else assert.match(d.anim,/v210-/);await screenshot(label);return d;
+ };
  const play=async(id,{label,fx,pulse,after}={})=>{
   const before=await state(),index=before.hand.indexOf(id);assert.ok(index>=0,JSON.stringify({id,before}));
   const finish=label?await clip(label,{tail:550}):async()=>{};
-  const sel='#cardHand [data-card-play="'+index+'"]';const pulseProof=pulse?showPulse(pulse,pulse,label):null;if(pulseProof)pulseProof.catch(()=>{});await tap(sel);if(pulseProof)await pulseProof;
+  const sel='#cardHand [data-card-play="'+index+'"]';if(pulse)await armPulse(pulse,pulse);await tap(sel);if(pulse)await showPulse(pulse,pulse,label);
   if(fx&&normal){await page.waitForFunction(sel=>!!document.querySelector(sel),fx.selector,{timeout:2500});const d=await page.locator(fx.selector).first().evaluate(e=>({bg:getComputedStyle(e).backgroundImage,rect:e.getBoundingClientRect().toJSON()}));assert.match(d.bg,new RegExp(fx.art+'\\.svg'),JSON.stringify(d));assert.ok(d.rect.width>0&&d.rect.height>0);if(label)await screenshot(label);}
   await page.waitForFunction(n=>{const b=window.__v210StatusQA.battle();return b&&b.cardsPlayedThisTurn>n&&!b.isCardAnimating;},before.cards,{timeout:4500});
   const post=await state();if(after)await after(before,post);
   if(fx&&!normal)assert.equal(await page.locator(fx.selector).count(),0,'reduced motion native effect suppressed');
   await finish();return {before,post};
  };
- const turn=async(label,pulse,verify)=>{const before=await state(),finish=await clip(label,{tail:650});await tap('#endturn',{scroll:false});const mark=await showPulse(pulse,pulse==='block'?'shield':pulse,label);const during=await state();if(verify)verify(before,during);await finish();await page.waitForFunction(r=>{const b=window.__v210StatusQA.battle();return b?.actor?.type==='player'&&b.round>r;},before.round,{timeout:20000});return {before,during,mark};};
+ const turn=async(label,pulse,verify)=>{const before=await state(),finish=await clip(label,{tail:650});await armPulse(pulse,pulse==='block'?'shield':pulse);await tap('#endturn',{scroll:false});const mark=await showPulse(pulse,pulse==='block'?'shield':pulse,label);const during=await state();if(verify)verify(before,during);await finish();await page.waitForFunction(r=>{const b=window.__v210StatusQA.battle();return b?.actor?.type==='player'&&b.round>r;},before.round,{timeout:20000});return {before,during,mark};};
  phase('bishop-blessing-heal-block');await hero({classId:'bishop',branch:'buffs',level:10,name:'Страж QA'});await stage();
  await page.evaluate(()=>{const h=window.__v210StatusQA,c=h.hero();c.run.playerHp=Math.max(1,h.snapshot().maxHp-35);h.render();});
  await hand(['buffs_x_blockdraw','bishop_prayer','defend']);
- await play('buffs_x_blockdraw',{label:'143-blessing',pulse:'blessing',after:(a,b)=>assert.ok(b.block>a.block,JSON.stringify({a,b}))});
- await play('bishop_prayer',{label:'149-heal',pulse:'heal',after:(a,b)=>assert.ok(b.hp>a.hp,JSON.stringify({a,b}))});
- await play('defend');const block=await turn('141-block','block',(a,b)=>{assert.ok(a.block>0);assert.ok(b.block<a.block,JSON.stringify({a,b}));});console.log('ACTUAL_BLOCK',JSON.stringify(block));
+ phase('bishop-blessing');await play('buffs_x_blockdraw',{label:'143-blessing',pulse:'blessing',after:(a,b)=>assert.ok(b.block>a.block,JSON.stringify({a,b}))});
+ phase('bishop-heal');await play('bishop_prayer',{label:'149-heal',pulse:'heal',after:(a,b)=>assert.ok(b.hp>a.hp,JSON.stringify({a,b}))});
+ phase('bishop-block');await play('defend');const block=await turn('141-block','block',(a,b)=>{assert.ok(a.block>0);assert.ok(b.block<a.block,JSON.stringify({a,b}));});console.log('ACTUAL_BLOCK',JSON.stringify(block));
  phase('assassin-rapid-stack-select-evade');await newHero('Тень QA','assassin','poison');
  await page.evaluate(()=>{const h=window.__v210StatusQA,c=h.hero();c.resource=Math.max(30,Number(c.resource)||0);h.render()});await hand(['strike','assassin_poison_blade','assassin_bleed']);
  // Genuine target changed through native hit-tested mobile target control.
