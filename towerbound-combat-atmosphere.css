@@ -157,3 +157,10 @@ html body.rpg-open.tb-battle-lock #tbRpg .tb-v2[data-screen="battle"] .new-enemy
   #tbRpg .tb-vault-light svg,#tbRpg .tb-vault-light:after,#tbRpg .new-hero-stage .new-hero-stage-aura:after,
   #tbRpg .new-battle-middle .new-enemies-side .new-enemy-item.selected:before{animation:none!important}
 }
+
+/* The account's compact graphics preference is equivalent to reduced ambient motion. */
+body:is(.tbp-low-effects,.tbv2199-low) #tbRpg .tb-vault-light i{display:none!important}
+body:is(.tbp-low-effects,.tbv2199-low) #tbRpg .tb-vault-light svg,
+body:is(.tbp-low-effects,.tbv2199-low) #tbRpg .tb-vault-light:after,
+body:is(.tbp-low-effects,.tbv2199-low) #tbRpg .new-hero-stage .new-hero-stage-aura:after,
+body:is(.tbp-low-effects,.tbv2199-low) #tbRpg .new-battle-middle .new-enemies-side .new-enemy-item.selected:before{animation:none!important}

@@ -38,10 +38,12 @@
     if(localStorage.getItem(GUIDE)==='1')return;
     modal('guide','Добро пожаловать в Башню','<p>Твоя цель — пройти <b>250 этапов</b>, победить стражей и собрать легендарную экипировку.</p><ul><li><b>Экипировка:</b> сравнивай характеристики предметов и надевай лучшие вещи.</li><li><b>Специализация:</b> на 10 уровне выбери одну из трёх веток своего класса.</li><li><b>Таланты и камни:</b> усиливай атаку, защиту и особые свойства экипировки.</li><li><b>Пошаговый бой:</b> выбирай действие, следи за намерениями врагов и завершай ход.</li></ul><p>Прогресс сохраняется автоматически. Удачи в Башне!</p>','НАЧАТЬ ПУТЬ',()=>localStorage.setItem(GUIDE,'1'));
   }
-  function showLevelUp(from,to){
-    const gained=Math.max(0,to-from),points=gained;
+  function showLevelUp(from,to,hero){
+    const ranks=hero?.talentTree?.ranks||hero?.talents||{};
+    const spent=Object.values(ranks).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);
+    const points=to<10?0:Math.max(0,(Number(hero?.talentPoints)||0)-spent);
     const unlocks=[];for(const level of [10,20,30,40,50,60,70,80,90,100])if(level>from&&level<=to)unlocks.push(level===10?'Открыт выбор специализации': 'Открыт новый рубеж развития · '+level+' уровень');
-    const body='<div class="tb-levelup-number">'+to+'</div><p><b>Новый уровень!</b></p><p>Доступно очков талантов: <b>'+points+'</b></p>'+(unlocks.length?'<ul>'+unlocks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>Твои характеристики стали выше. Загляни в таланты и проверь новые возможности.</p>');
+    const body='<div class="tb-levelup-number">'+to+'</div><p><b>Новый уровень!</b></p>'+(to<10?'<p>Таланты откроются на 10 уровне.</p>':'<p>Доступно очков талантов: <b>'+points+'</b></p>')+' '+(unlocks.length?'<ul>'+unlocks.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>Твои характеристики стали выше. Загляни в таланты и проверь новые возможности.</p>');
     modal('level','Уровень повышен',body,'ПРОДОЛЖИТЬ');
     try{lootTone('level')}catch(_){}
   }
@@ -87,7 +89,7 @@
   function checkState(){
     const next=read(),nextChar=active(next),level=Number(nextChar?.level)||0,count=(next.characters||[]).length;
     if(count>lastCount&&lastCount===0&&nextChar)showGuide();
-    if(level>lastLevel&&lastLevel>0)showLevelUp(lastLevel,level);
+    if(nextChar?.id&&nextChar.id===active(state)?.id&&level>lastLevel&&lastLevel>0&&!document.querySelector('.tb-level-up-overlay'))showLevelUp(lastLevel,level,nextChar);
     lastCount=count;lastLevel=level;state=next;
   }
   function decorateLoot(){

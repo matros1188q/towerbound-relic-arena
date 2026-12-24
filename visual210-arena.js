@@ -47,7 +47,7 @@
   sampleBackdrop();
  }
  const elements=Object.freeze({physical:'#e9d8b4',bleed:'#f27b8b',fire:'#ff9e54',ice:'#a9e9ff',frost:'#a9e9ff',water:'#80d6ef',earth:'#d5b576',poison:'#a5d86d',dark:'#bba0ef',arcane:'#c7a6ff',magic:'#c7a6ff',holy:'#ffdf86',light:'#ffdf86',lightning:'#a8ddff'});
- const motion=w.matchMedia?.('(prefers-reduced-motion: reduce)'),reduced=()=>!!motion?.matches||d.body?.classList.contains('tbp-low-effects'),visible=()=>!d.hidden;
+ const motion=w.matchMedia?.('(prefers-reduced-motion: reduce)'),reduced=()=>!!motion?.matches||d.body?.classList.contains('tbp-low-effects')||d.body?.classList.contains('tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true,visible=()=>!d.hidden;
  const actorArt=actor=>actor?.matches?.('img')?actor:actor?.querySelector?.('.new-enemy-img,.new-hero-stage-img');
  const activeActor=(art)=>art?.closest?.('.new-enemy-item,.new-hero-stage')||null;
  const strong=intent=>!!intent&&(intent.bossFatal||intent.phaseSurge||['boss_heavy','boss_double','boss_quake','heavy','strong_hit'].includes(String(intent.type)));
@@ -239,7 +239,7 @@
   d.addEventListener('tb:combat-animation',shadowMotion,true);return true;
  }
  function onResize(){resetFx();if(resizeRaf)w.cancelAnimationFrame(resizeRaf);resizeRaf=w.requestAnimationFrame(()=>{resizeRaf=0;if(field?.isConnected){updateDepth();scheduleActorLayout()}});}
- motion?.addEventListener?.('change',()=>{resetFx();if(field?.isConnected)updateDepth()});w.addEventListener('resize',onResize);d.addEventListener('visibilitychange',()=>{if(!visible())resetFx()});w.addEventListener('pagehide',clearScene);
+ motion?.addEventListener?.('change',()=>{resetFx();if(field?.isConnected)updateDepth()});let previousReduced=reduced();if(w.MutationObserver&&d.body)new w.MutationObserver(()=>{const active=reduced();if(active&&!previousReduced)resetFx();previousReduced=active;}).observe(d.body,{attributes:true,attributeFilter:['class']});w.addEventListener('resize',onResize);d.addEventListener('visibilitychange',()=>{if(!visible())resetFx()});w.addEventListener('pagehide',clearScene);
  if(!attach())d.addEventListener('DOMContentLoaded',attach,{once:true});
  w.TowerboundVisual210Arena=Object.freeze({attach,stats:()=>({...stats,activeJobs:jobs.length,timers:timers.size,layer:!!layer?.isConnected,depth:!!depth?.isConnected,shadows:depth?.querySelectorAll('.v210-shadow').length||0,activeRaf:!!raf,activeExpiry:!!expiry}),palette:()=>currentPalette.slice(),strong:intent=>!!strong(intent)});
 })(window);

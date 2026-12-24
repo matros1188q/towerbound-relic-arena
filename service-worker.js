@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1648';
+const CACHE = 'towerbound-v1649';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -128,7 +128,7 @@ const SHELL = [
   './visual210-map.css?v=1647',
   './visual210-map.js?v=1',
   './visual210-arena.css?v=2',
-  './visual210-arena.js?v=2',
+  './visual210-arena.js?v=1649',
   './visual210-cards.css?v=1',
   './visual210-cards.js?v=1',
   // visual210 phase 1 end
@@ -176,6 +176,10 @@ const SHELL = [
   './assets/ui/asset-polish/tower-cutout.webp',
   './marked-roster-fix.css?v=1',
   './marked-shop-fix.css?v=1',
+  './mobile-audit-polish.css?v=1',
+  './community-approved-art.css?v=1',
+  './assets/ui/asset-polish/community-blood-moon.webp',
+  './assets/ui/asset-polish/section-title-plaque.webp',
   './assets/ui/visual210/rewards/potion-antidote.webp',
   './assets/ui/visual210/rewards/potion-drop-100.webp',
   './assets/ui/visual210/rewards/potion-drop-20.webp',
@@ -241,7 +245,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=5',
+  './arena-light.js?v=1649',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -283,7 +287,7 @@ const SHELL = [
   './towerbound-visual-polish.css?v=2',
   './towerbound-visual-polish.js?v=2',
   './towerbound-visual-evolution.css?v=5',
-  './towerbound-combat-atmosphere.css?v=2',
+  './towerbound-combat-atmosphere.css?v=1649',
   './towerbound-visual-evolution.js?v=4',
   './towerbound-design-system.css?v=1',
   './towerbound-motion.css?v=13',
@@ -350,7 +354,7 @@ const SHELL = [
   './animations-v1.js?v=16',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=60',
+  './lira-companion.js?v=1649',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -666,16 +670,16 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1648',
+  './rpg-rework-ui.js?v=1649',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
-  './towerbound-polish.js?v=10',
+  './towerbound-polish.js?v=1649',
   './combat-visuals.js?v=10',
-  './combat-animations.js?v=22',
-  './assassin-2d-rig.js?v=9',
-  './class-2d-rigs.js?v=19',
+  './combat-animations.js?v=1649',
+  './assassin-2d-rig.js?v=1649',
+  './class-2d-rigs.js?v=1649',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=57',
+  './progression-24.js?v=1649',
   './social-endgame.js?v=28',
   './towerbound-friends.js?v=13',
   './endgame-systems.js?v=248',
@@ -684,7 +688,7 @@ const SHELL = [
   './towerbound-cloud.js?v=53',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=7',
-  './towerbound-guild.js?v=27',
+  './towerbound-guild.js?v=1649',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=8',
   './configs/talents_tree.json',

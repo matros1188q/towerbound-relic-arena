@@ -3,7 +3,7 @@
  'use strict';
  const d=w.document, tau=2*Math.PI, clamp=x=>Math.min(1,Math.max(0,x));
  const colors={water:'#30c8de',earth:'#c79b61',arcane:'#ad84ff',light:'#ffe489',frost:'#78eaff',assassin:'#fa3855',bishop:'#ffd36c',dragonkin:'#ff7626',destroyer:'#ffad58',duelist:'#a4ddff',elemental:'#9c8bff',shaman:'#4fffc1',fire:'#ff7626',ice:'#78eaff',poison:'#8cdc4b',dark:'#bd70ff',bleed:'#ed3053',holy:'#ffe489',lightning:'#9ee8ff'};
- const low=()=>d.body?.classList?.contains("tbp-low-effects");
+ const low=()=>d.body?.classList?.contains("tbp-low-effects")||d.body?.classList?.contains("tbv2199-low")||w.TowerboundRework?.state?.account?.settings?.disable_particles===true;
  const reduce=w.matchMedia('(prefers-reduced-motion: reduce)');
  const art=el=>el?.matches('img')?el:el?.querySelector('.new-enemy-img,.new-hero-stage-img');
  const hero=()=>d.querySelector('#tbRpg .new-hero-stage-img');
@@ -124,9 +124,18 @@
    if(v>0)glow(b.x,b.y,45+v*22,c,fade*.56);
   });
  }
+ function damageValue(p,amount,fatal,fast,staticOnly){
+  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);n.setAttribute('aria-hidden','true');
+  n.style.left=p.x+'px';n.style.top=(p.y-p.h*.25)+'px';n.style.color=fatal?'#ffbf74':'#fff4cd';
+  d.body.appendChild(n);
+  if(staticOnly||!n.animate){n.style.transform='translate(-50%,0)';setTimeout(()=>n.remove(),620);return;}
+  const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});
+  anim.onfinish=anim.oncancel=()=>n.remove();setTimeout(()=>n.remove(),fast?660:970);
+ }
  function burst(actor,amount,type,fatal,fast){
-  if(reduce.matches||low()||d.hidden||!amount)return;
+  if(d.hidden||!Number.isFinite(Number(amount))||Number(amount)<=0)return;
   const p=point(actor),img=art(actor);if(!p)return;
+  if(reduce.matches||low()){damageValue(p,amount,fatal,fast,true);return;}
   const c=colors[type]||'#ffb85b',box=img.getBoundingClientRect();
   // Capture before the model removes dead opponents. Split the silhouette into ash.
   let ash;
@@ -153,14 +162,10 @@
     ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+vx*.065,dy+(vy+88*t)*.065);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.stroke();
    }
   });
-  const n=d.createElement('span');n.className='tb-strike-value';n.textContent='−'+Math.ceil(amount);
-  n.style.left=p.x+'px';n.style.top=(p.y-p.h*.25)+'px';n.style.color=fatal?'#ffbf74':'#fff4cd';
-  d.body.appendChild(n);
-  const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});
-  anim.onfinish=anim.oncancel=()=>n.remove();
+  damageValue(p,amount,fatal,fast,false);
  }
  function recoil(actor,attack){
-  const img=art(actor);if(!img||reduce.matches||!img.animate)return;
+  const img=art(actor);if(!img||reduce.matches||low()||d.hidden||!img.animate)return;
   const fast=actor.closest('.tb-fast-battle'),dx=attack?-12:6;
   img.style.transformOrigin='50% 92%';
   img.animate([{translate:'0px',rotate:'0deg'},{translate:dx+'px',rotate:(attack?-7:6)+'deg',offset:attack?.38:.16},{translate:-dx*.16+'px',rotate:'-1deg',offset:.72},{translate:'0px',rotate:'0deg'}],{duration:(attack?500:325)*(fast?.58:1),easing:'ease-out'});
@@ -182,14 +187,9 @@
   if(changed){reset();scene=battle;d.querySelectorAll('.tb-strike-value').forEach(n=>n.remove())}
   if(!field){mist=null;return}
   field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
-  if(!reduce.matches&&w.Element.prototype.animate){
-   field.querySelectorAll('.new-enemy-img').forEach((img,i)=>{
-    const role=img.parentElement.dataset.enemyRole;
-    const breath=role==='tank' ? 1.014 : 1.029;
-    img.animate([{scale:'1 1'},{scale:(2-breath*.99)+' '+breath},{scale:'1 1'}],
-      {id:"tbBreath",duration:3200+i*370,iterations:Infinity,easing:'ease-in-out',delay:-(performance.now()+i*780)});
-   });
-  }
+  // The actual actor CSS already owns its grounded idle cycle. Never layer a
+  // second infinite Web Animation on it on every renderer mount.
+  field.querySelectorAll('.new-enemy-img').forEach(img=>img.getAnimations?.().filter(a=>a.id==='tbBreath').forEach(a=>a.cancel()));
   if(!changed&&mist){field.prepend(mist);return}
   const motes=d.createElement('div');motes.className='tb-vault-light';motes.setAttribute('aria-hidden','true');
   motes.innerHTML=engraving;
@@ -215,6 +215,7 @@
  });
  w.addEventListener('resize',reset);
  d.addEventListener('visibilitychange',()=>{if(d.hidden)reset()});
+ let wasLow=low();if(w.MutationObserver&&d.body)new MutationObserver(()=>{const active=low();if(active&&!wasLow)reset();wasLow=active;}).observe(d.body,{attributes:true,attributeFilter:['class']});
  // Shared mesh pipeline. Texture coordinates and triangle indices change only on
  // hero swaps. Submit the deformed character in one indexed draw per frame.
  let device=null,initialized=false;
