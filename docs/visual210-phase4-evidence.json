@@ -1,0 +1,588 @@
+[
+  {
+    "id": 151,
+    "title": "Увеличенный просмотр иллюстраций с рамкой-галереей.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/gallery/151-gallery.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "title": "Текстуры обратной стороны карт.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/gallery/152-card-backs.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 153,
+    "title": "Кристаллы стоимости.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/gallery/153-cost-crystal.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 154,
+    "title": "Рунический отпечаток выбора.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/gallery/154-selected-rune.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 155,
+    "title": "Золотые частицы улучшения.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/camp/155-upgrade-gold.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/camp/clips/155-upgrade-gold/frame-*.png",
+        "caption": "Фазы фактической анимации"
+      }
+    ]
+  },
+  {
+    "id": 156,
+    "title": "Сравнение карты до/после улучшения.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/camp/156-card-upgrade-comparison.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 157,
+    "title": "Ярлыки типов карт.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/battle/157-battle-type-label.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "title": "Объёмные стопки колоды и сброса.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/battle/158-draw-discard.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 159,
+    "title": "Художественное окно намерений.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/battle/159-intent.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 160,
+    "title": "Анимированные символы ресурсов классов.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/battle/160-class-resource-a.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/battle/160-class-resource-b.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "title": "Иллюстрации обстановки существующих сюжетных событий.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/altar/161-story-event.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 162,
+    "title": "Композиция встречи с торговцем.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/merchant/162-merchant.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 163,
+    "title": "Живой костёр привала.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/camp/163-campfire-a.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/camp/163-campfire-b.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 164,
+    "title": "Пламя свечей алтаря.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/altar/164-altar-a.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/altar/164-altar-b.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 165,
+    "title": "Волны пространства временных порталов.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/portal/165-portal-a.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/portal/165-portal-b.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 166,
+    "title": "Лучи из сокровищниц.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/treasure/166-treasure-a.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "card-event/treasure/166-treasure-b.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 167,
+    "title": "Печать окна результата события.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/portal/167-result-seal.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 168,
+    "title": "Иллюстрации пленников.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/rescue/168-rescue.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 169,
+    "title": "Таблички типов этажей.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/merchant/169-floor-signs.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 170,
+    "title": "Миниатюры посещённых локаций в архиве.",
+    "domain": "card-event",
+    "images": [
+      {
+        "glob": "card-event/archive/170-visited-archive.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 171,
+    "title": "Коллекция карт как альбом.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/171-card-album.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 172,
+    "title": "Появление иллюстрации нового предмета.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/172-loot-reveal.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "collections/clips/172-loot-reveal/frame-*.png",
+        "caption": "Фазы фактической анимации"
+      }
+    ]
+  },
+  {
+    "id": 173,
+    "title": "Силуэты ненайденных реликвий.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/173-relic-silhouette.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 174,
+    "title": "Гравированная печать прогресса коллекции.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/174-collection-seal.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 175,
+    "title": "Подставки реликвий каталога.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/175-relic-stand.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 176,
+    "title": "Иллюминированные разделы энциклопедии врагов (без добавления контента врагов; если нет энциклопедии, визуал имеющегося архива боёв).",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/176-bestiary.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 177,
+    "title": "История пройденных этажей.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/177-floor-history.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 178,
+    "title": "Витрина лучших результатов.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/178-best-results.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 179,
+    "title": "Декор максимального уровня.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/179-max-level.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 180,
+    "title": "Золотая нить собранных частей комплекта.",
+    "domain": "collections",
+    "images": [
+      {
+        "glob": "collections/180-complete-set.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 181,
+    "title": "Карточки профилей друзей.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/181-friend-card.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 182,
+    "title": "Рамки аватаров по существующим званиям.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/182-avatar-ranks.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 183,
+    "title": "Баннеры гильдий.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/183-guild-banner.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 184,
+    "title": "Иллюстрации существующих задач гильдии.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/184-guild-task-icons.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 185,
+    "title": "Рейтинг как каменный мемориал.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/185-stone-ranking.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 186,
+    "title": "Печати личных рекордов.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "collections/186-personal-record.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 187,
+    "title": "Знаки сезонных испытаний.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/187-season-seal.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 188,
+    "title": "Иконки управления аккаунтом.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/188-account-icons.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 189,
+    "title": "Декоративные настройки звука и графики.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/189-settings.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 190,
+    "title": "Отметки облачной синхронизации.",
+    "domain": "profile-social",
+    "images": [
+      {
+        "glob": "profile-social/190-cloud-stamp.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 191,
+    "title": "Многослойные модальные рамки.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/191-modal-frame.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 192,
+    "title": "Уведомления как свитки.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/192-toast-scroll.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 193,
+    "title": "Единые подтверждения и предупреждения.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/193-warning.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 194,
+    "title": "Анимация ошибок без красного мигания.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/194-error.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "final-polish/clips/194-error/frame-*.png",
+        "caption": "Фазы фактической анимации"
+      }
+    ]
+  },
+  {
+    "id": 195,
+    "title": "Плавное раскрытие панелей.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/195-expansion.png",
+        "caption": "Реальный игровой экран"
+      },
+      {
+        "glob": "final-polish/clips/195-expansion/frame-*.png",
+        "caption": "Фазы фактической анимации"
+      }
+    ]
+  },
+  {
+    "id": 196,
+    "title": "Выразительный фокус.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/196-focus.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 197,
+    "title": "Градиенты затухания прокруток.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/197-scroll-edge.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 198,
+    "title": "Согласованная глубина слоёв.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/198-layer-depth.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 199,
+    "title": "Облегчённые эффекты для слабых устройств.",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/199-low-effects.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  },
+  {
+    "id": 200,
+    "title": "Финальная согласованная цветокоррекция активных ассетов (не трогать исходные арты Астры).",
+    "domain": "final-polish",
+    "images": [
+      {
+        "glob": "final-polish/200-color-harmony.png",
+        "caption": "Реальный игровой экран"
+      }
+    ]
+  }
+]
