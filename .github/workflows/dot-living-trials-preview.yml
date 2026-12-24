@@ -1,0 +1,72 @@
+name: v1658 living trials preview
+on:
+  push:
+    branches: ['dot/v1658-living-trials-preview3']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check living-tower-combat-rules.js
+          node --check living-tower-adventures.js
+          node tests/living-tower-combat-rules.test.js
+          node tests/living-tower-adventures.test.cjs
+          node tests/living-tower-trials-integration.test.cjs
+          node tests/roadmap51-temporary-ui.test.cjs
+          node tests/living-tower-evolution.test.cjs
+          node tests/living-tower-map.test.cjs
+          node tests/expedition-map.test.cjs
+          node tests/expedition-reward-conservation.test.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/roadmap49-secret-floor-red.test.cjs
+          node tests/roadmap50-portal-runtime.test.cjs
+          node tests/roadmap11-blockade-runtime.test.cjs
+  native:
+    name: ${{ matrix.height }} / ${{ matrix.scenario }} / WebKit
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - height: '812'
+            scenario: trials
+          - height: '956'
+            scenario: cursed
+          - height: '956'
+            scenario: ambush
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Native trial or adventure scenario
+        env:
+          TB_BROWSER: webkit
+          TB_NATIVE_HEIGHT: ${{ matrix.height }}
+          TB_MOTION: normal
+          TB_ADVENTURE_CASE: ${{ matrix.scenario }}
+          TB_ADVENTURE_OPENING_ONLY: '1'
+        run: |
+          if [ "$TB_ADVENTURE_CASE" = trials ]; then
+            node tests/living-tower-trials-browser.cjs
+          else
+            node tests/living-tower-adventure-browser.cjs
+          fi
