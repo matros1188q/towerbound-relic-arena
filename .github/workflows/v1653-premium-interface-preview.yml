@@ -1,0 +1,47 @@
+name: v1653 premium interface preview
+on:
+  push:
+    branches: ['dot/v1653-premium-interface-preview']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/premium-interface-runtime.test.cjs tests/motion-receipts-lifecycle.test.cjs tests/living-world-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/expedition-reward-conservation.test.cjs
+  native:
+    name: community approved art and pass / native normal WebKit
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        height: ['956']
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Actual mobile interface geometry and controls
+        env:
+          TB_BROWSER: webkit
+          TB_NATIVE_HEIGHT: ${{ matrix.height }}
+          TB_SCENE: community
+          TB_MOTION: normal
+        run: node tests/mobile-audit-v1649-browser.cjs
