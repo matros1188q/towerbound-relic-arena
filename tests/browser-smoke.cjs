@@ -836,19 +836,21 @@ async function councilJourney(type,name,url){
      return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el,before};
     });
     assert.ok(result.visible&&result.target&&!result.cast,name+' only queues '+id+' cast until receipt '+JSON.stringify(result));
-    await page.waitForFunction(before=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before&&!!document.querySelector('#tbStrikeLight'),result.before,{timeout:5000});
     const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');
-    if(name==='WebKit'){
-     // Read the light layer directly without blocking the WebKit compositor.
-     const png=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
-      resolve(document.querySelector('#tbStrikeLight')?.toDataURL());
-     })));
-     assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
-     fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
-    }else{
-     await page.waitForTimeout(115);
-     await page.screenshot({path:shot});
-    }
+    // Capture a nontransparent frame in the same polling callback as the
+    // accepted receipt. A separate round trip can miss the short-lived canvas
+    // on software-rendered WebKit while the rig is being redrawn.
+    const painted=await page.waitForFunction(before=>{
+     if(!(window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before))return false;
+     const canvas=document.querySelector('#tbStrikeLight');
+     if(!canvas?.width||!canvas.height)return false;
+     const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+     for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10)return canvas.toDataURL();
+     return false;
+    },result.before,{timeout:5000});
+    const png=await painted.jsonValue();
+    assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
+    fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
     await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
     await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
     const after=await page.evaluate(()=>{
