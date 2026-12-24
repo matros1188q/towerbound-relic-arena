@@ -1,0 +1,135 @@
+name: Visual210 phase 4 native verification
+on:
+  push:
+    branches: ['dot/visual210-phase4']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    name: Phase4 source, assets, game/save invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install CSS parser
+        run: npm install --no-save --package-lock=false postcss@8.4.49
+      - name: Phase3 integration + real isolated domain receipts
+        run: node tests/visual210-phase3-integration.test.cjs
+      - name: Phase4 source and receipts
+        run: |
+          node --test tests/visual210-card-event-runtime.test.cjs
+          TB_ROOT="$PWD" node tests/visual210-p4-collection-social-polish.test.cjs
+      - name: Existing phase1 and phase2 visual contracts
+        run: |
+          node tests/visual210-integration.test.cjs
+          node tests/visual210-phase2-integration.test.cjs
+          node --test tests/visual210-card-light-runtime.test.cjs tests/visual210-arena-runtime.test.cjs
+      - name: Existing 84 fights, combat, save and cloud race protection
+        run: |
+          node tests/combat-depth-runtime.test.cjs
+          node tests/combat-depth-full-fights.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/event-combat-transition.test.cjs
+          node tests/expedition-map.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/cloud-choice-race.cjs
+          node tests/roadmap60-runtime.test.cjs
+  native:
+    name: P4 native ${{ matrix.scene }} / ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [gallery,battle-progress,social]
+        browser: [webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Actual native journey
+        env:
+          SCENE: ${{ matrix.scene }}
+          TB_BROWSER: ${{ matrix.browser }}
+          TB_MOTION: all
+        run: |
+          set -eu
+          export TB_ROOT="$PWD"
+          if [ "$TB_BROWSER" = chromium ]; then export TB_EVIDENCE=1 TB_CAPTURE="$PWD/artifacts/raw"; fi
+          case "$SCENE" in
+            gallery|camp|battle|rescue|merchant|altar|portal|treasure|archive) TB_P4_JOURNEY="$SCENE" node tests/visual210-card-event-browser.cjs ;;
+            *) TB_P4_SCENE="$SCENE" node tests/visual210-p4-collection-social-polish-browser.cjs ;;
+          esac
+      - name: Stage actual evidence
+        if: always() && matrix.browser == 'chromium'
+        env:
+          SCENE: ${{ matrix.scene }}
+        run: |
+          case "$SCENE" in
+            inventory|battle-progress) PREFIX=collections ;;
+            social|account) PREFIX=profile-social ;;
+            polish) PREFIX=final-polish ;;
+            *) PREFIX=card-event ;;
+          esac
+          node tests/visual210-p4-stage-evidence.cjs artifacts/raw artifacts/staged "$PREFIX"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-01
+          path: artifacts/staged/01/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-02
+          path: artifacts/staged/02/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-03
+          path: artifacts/staged/03/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-04
+          path: artifacts/staged/04/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-05
+          path: artifacts/staged/05/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: visual210-p4-evidence-${{ matrix.scene }}-06
+          path: artifacts/staged/06/
+          if-no-files-found: ignore
+          retention-days: 7
