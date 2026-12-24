@@ -2,7 +2,7 @@
 [data-tb-art-token="silver-pile"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:197% 195%;--tb-art-position:100% 0%;}
 [data-tb-art-token="letter"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:203% 205%;--tb-art-position:0% 100%;}
 [data-tb-art-token="generic-trophy"]{--tb-art-image:url("./assets/ui/asset-polish/social.webp");--tb-art-size:197% 205%;--tb-art-position:100% 100%;}
-html body #socPanel .soc-rating-avatar.is-unknown,
+html body #socPanel[data-tab="leaderboard"] .soc-window[data-soc-tab="leaderboard"] .soc-rating-avatar.is-unknown,
 html body #socPanel[data-tab="duels"] .soc-window .tbf-profile .tbf-avatar:not([data-friend-class="assassin"],[data-friend-class="bishop"],[data-friend-class="destroyer"],[data-friend-class="dragonkin"],[data-friend-class="duelist"],[data-friend-class="elemental"],[data-friend-class="shaman"]){
  background:url("./assets/ui/asset-polish/social.webp") 0 0/203% 195% no-repeat!important;
  font-size:0!important;

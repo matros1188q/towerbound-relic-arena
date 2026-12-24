@@ -8,8 +8,8 @@ const source=fakeCloud.toString().replace('const friends=[','const friends=['+un
 const cloudBody='('+source+')();';
 async function painted(page,sel,atlas,pseudo){
  const loc=page.locator(sel).filter({visible:true}).first();await loc.waitFor({state:'visible',timeout:10000});
- const data=await loc.evaluate(async(el,pseudo)=>{const s=getComputedStyle(el,pseudo||null),u=s.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];const im=new Image();im.src=u;await im.decode();return {u,w:im.naturalWidth,h:im.naturalHeight,box:[el.offsetWidth,el.offsetHeight]}},pseudo);
- assert.match(data.u,new RegExp(atlas));assert.ok(data.w>100&&data.h>100&&data.box.every(x=>x>0),JSON.stringify(data));
+ const data=await loc.evaluate(async(el,pseudo)=>{const s=getComputedStyle(el,pseudo||null),u=s.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!u)return {u:null,css:s.backgroundImage,w:0,h:0,box:[el.offsetWidth,el.offsetHeight]};const im=new Image();im.src=u;await im.decode();return {u,w:im.naturalWidth,h:im.naturalHeight,box:[el.offsetWidth,el.offsetHeight]}},pseudo);
+ assert.match(data.u||JSON.stringify(data),new RegExp(atlas));assert.ok(data.w>100&&data.h>100&&data.box.every(x=>x>0),JSON.stringify(data));
 }
 runNative({domain:'art-social-'+scene,cloudBody,fixture:async({page,hero,dock,tap,dismiss,screenshot,phase})=>{
  await hero({classId:'assassin',branch:'poison',level:25,name:'QA'});await dismiss();await dock('community');
