@@ -256,19 +256,29 @@
   }
   function setLivingWorld(map,world){
     const c=getNode(map,map?.currentNodeId);
-    if(map?.living?.version!==1||!["real","reflection"].includes(world)||map.completed||c?.status!=="cleared"||map.living.world===world)return false;
+    if(map?.living?.version!==1||!["real","reflection"].includes(world)||map.completed||c?.status!=="cleared"||map.living.world===world||root.TowerboundLivingAdventures?.realmAllowed?.(map,world)===false)return false;
     map.living.world=world;
     map.discovered=Array.from(new Set([...(map.discovered||[]),...availableNodes(map).map(n=>n.id)]));
     return true;
   }
   function livingVictoryTarget(map,source){
-    if(map?.living?.version!==1||map.living.victoryFork||map.completed||!source||source.secretFloor||source.routeId==="swift"||!["battle","elite"].includes(source.type)||(source.next||[]).some(id=>getNode(map,id)?.livingEvolution))return null;
-    const candidates=(source.next||[]).map(id=>getNode(map,id)).filter(n=>n&&n.type!=="boss"&&!n.secretFloor&&!n.livingVictory&&!n.livingEvolution&&n.status!=="cleared"&&Array.isArray(n.next)&&n.next.length);
+    if(map?.living?.version!==1||map.living.victoryFork||map.completed||!source||source.secretFloor||source.routeId==="swift"||!["battle","elite"].includes(source.type)||(source.next||[]).some(id=>(getNode(map,id)?.livingEvolution||getNode(map,id)?.livingAdventure)))return null;
+    const candidates=(source.next||[]).map(id=>getNode(map,id)).filter(n=>n&&n.type!=="boss"&&!n.secretFloor&&!n.livingVictory&&!n.livingEvolution&&!n.livingAdventure&&n.status!=="cleared"&&Array.isArray(n.next)&&n.next.length);
     return candidates.find(n=>n.routeId===source.routeId)||null;
   }
   function recordLivingVictory(map,nodeId,rounds){
-    const node=getNode(map,nodeId),n=Number(rounds);
-    if(!node||map.currentNodeId!==nodeId||node.status!=="current"||!Number.isInteger(n)||n<1||n>3)return false;
+    const n=Number(rounds);
+    if(!Number.isInteger(n)||n<1||n>3)return false;
+    return buildLivingVictoryFork(map,nodeId,n,null);
+  }
+  function recordLivingGoal(map,nodeId,receipt){
+    if(!receipt||receipt.goalWon!==true||!receipt.goalId||!Number.isInteger(receipt.round)||receipt.round<1||receipt.nodeId!==nodeId||receipt.mapSeed!==map?.seed||receipt.floor!==map?.stage)return false;
+    const proof=map?.living?.combat?.receipts?.find(r=>r.nodeId===nodeId&&r.encounterIndex===receipt.encounterIndex&&r.goalId===receipt.goalId&&r.goalWon===true&&r.won===true&&r.round===receipt.round&&r.mapSeed===map.seed&&r.floor===map.stage);
+    return !!proof&&buildLivingVictoryFork(map,nodeId,receipt.round,receipt.goalId);
+  }
+  function buildLivingVictoryFork(map,nodeId,n,goalId){
+    const node=getNode(map,nodeId);
+    if(!node||map.currentNodeId!==nodeId||node.status!=="current")return false;
     const target=livingVictoryTarget(map,node);
     if(!target)return false;
     const id="victory-cache-"+node.id;
@@ -276,7 +286,7 @@
     const def=NODE_TYPES.cache;
     const fork={...target,id,type:"cache",label:"Скрытый тайник · путь открыт победой",eventKind:null,routeId:node.routeId,routeLabel:node.routeLabel,position:{...target.position},risk:def.risk,reward:{xp:def.xp,loot:def.loot},status:"locked",next:target.next.slice(),livingWorld:"both",livingOrigin:target.id,livingVictory:true};
     map.nodes.push(fork);node.next.push(id);
-    map.living.victoryFork={nodeId,id,rounds:n};
+    map.living.victoryFork={nodeId,id,rounds:n,...(goalId?{goalId}:{})};
     map.discovered=Array.from(new Set([...(map.discovered||[]),id]));
     return true;
   }
@@ -289,6 +299,7 @@
     if(map.living?.version!==1)return choices;
     return choices.map(node=>{
       if(node.secretFloor)return current.id===node.secretFrom?node:null;
+      if(node.livingAdventure)return root.TowerboundLivingAdventures?.isAvailable?.(map,node)!==false?node:null;
       if(node.livingEvolution)return root.TowerboundLivingEvolution?.isAvailable?.(map,node)!==false?node:null;
       if(node.type==="boss"||node.livingVictory)return node;
       return map.living.world==="reflection"?getNode(map,"mirror-"+node.id):node;
@@ -324,6 +335,6 @@
   root.TowerboundExpeditionMap = Object.freeze({
     VERSION, EVENT_MIN, EVENT_MAX, NODE_TYPES, EVENT_KINDS, BIOMES,
     getBiomeForStage, createMap, getNode, availableNodes, selectNode, blockadeAvailable, secretFloorEligible, validSecretFloorNode,
-    completeCurrentNode, snapshot, enableLiving, setLivingWorld, livingVictoryTarget, recordLivingVictory
+    completeCurrentNode, snapshot, enableLiving, setLivingWorld, livingVictoryTarget, recordLivingVictory, recordLivingGoal
   });
 })(typeof window !== "undefined" ? window : globalThis);
