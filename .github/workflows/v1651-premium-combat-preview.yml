@@ -1,0 +1,64 @@
+name: v1651 premium combat preview
+on:
+  push:
+    branches: ['dot/v1651-premium-combat-preview']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --test tests/rpg-combat-motion.test.cjs tests/motion-receipts-lifecycle.test.cjs
+          node tests/arena-first-frame.test.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          npm run test:motion
+  native:
+    name: ${{ matrix.class }} / WebKit
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.54.2-noble
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {class: bishop, gender: female, height: '812'}
+          - {class: duelist, gender: female, height: '812'}
+          - {class: elemental, gender: male, height: '956'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.54.2 fflate@0.8.2
+      - name: Extract shipped assets
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),{unzipSync}=require('fflate');
+          for(const [archive,dest] of [['art/assets/TowerBound_Arena_UI_Assets.zip','art/assets/'],['art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip','assets/ui/equipment-sheet/']]){
+            if(!fs.existsSync(archive))continue;
+            const base=path.resolve(dest);
+            for(const [name,bytes] of Object.entries(unzipSync(fs.readFileSync(archive)))){
+              const file=path.resolve(base,name);if(!file.startsWith(base+path.sep))throw Error('Invalid asset archive path');
+              if(name.endsWith('/'))fs.mkdirSync(file,{recursive:true});else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
+            }
+          }
+          NODE
+      - name: Real mobile class motion
+        env:
+          TB_RIG_CLASS: ${{ matrix.class }}
+          TB_BROWSER: webkit
+          TB_RIG_GENDER: ${{ matrix.gender }}
+          TB_NATIVE_HEIGHT: ${{ matrix.height }}
+          TB_REACTIONS: "0"
+        run: node tests/rpg-combat-motion-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: premium-${{ matrix.class }}
+          path: artifacts/raw/
+          if-no-files-found: ignore
+          retention-days: 7
