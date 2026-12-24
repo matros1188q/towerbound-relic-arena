@@ -1,0 +1,27 @@
+/* #171–180: actual collection album, archive and existing progress surfaces. */
+html body #tbRpg .tb-dk-grid {background:linear-gradient(90deg,#161014,#51402a 49%,#110f13 50%,#342619 51%,#20171b);border:1px solid #97774980;border-radius:8px;box-shadow:inset 0 1px #e9c98555,inset 0 -3px #100c10,0 4px 8px #0006;padding:6px;gap:8px}
+html body #tbRpg .tb-dk-grid .tb-dk-card:not(.is-locked){outline:1px solid #c5a77466;outline-offset:-3px}
+#tbProgressionOverlay .tbp-discovery-heading{background:url("./assets/ui/visual210/collections/album.svg") right 12px top 12px/42px no-repeat,linear-gradient(105deg,#372720,#181519);padding-right:60px;border-bottom:1px solid #b99455}
+#tbProgressionOverlay .tbp-discovery-row[data-v210-kind="cards"]{background:linear-gradient(90deg,#463826,#241d20 52%,#1b1518);border:1px solid #b58b5477;box-shadow:inset 0 0 0 3px #15101480}
+#tbProgressionOverlay .tbp-discovery-row[data-v210-kind="cards"] .tbp-discovery-art{border:1px solid #e6c68b75;box-shadow:0 2px 6px #0008}
+.tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art{box-shadow:inset 0 0 0 1px #d5b87988,0 3px 5px #0009;border-radius:5px}
+.tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art>:is(img,.tb-item-art-wrap){animation:tbv2172Reveal .48s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--v210-row,0),5)*55ms)}
+@keyframes tbv2172Reveal{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+html body #tbRpg .tb-relic-shop-card:not(.is-owned) .tb-relic-shop-icon{background:radial-gradient(ellipse,#19151c 30%,#514135 71%,#1a1317);position:relative}
+html body #tbRpg .tb-relic-shop-card:not(.is-owned) .tb-relic-shop-icon img{opacity:.42;filter:grayscale(1)}
+html body #tbRpg .tb-relic-shop-card:not(.is-owned) .tb-relic-shop-icon:after{content:"";position:absolute;inset:auto 2px 2px auto;width:19px;height:19px;background:url("./assets/ui/visual210/collections/relic.svg") center/contain no-repeat;pointer-events:none}
+html body #tbRpg .tb-equip-journal-head>strong,#tbProgressionOverlay .tbp-discovery-summary>span:first-child{background:url("./assets/ui/visual210/collections/seal.svg") right 2px center/50px no-repeat,linear-gradient(135deg,#402c20,#231b1c);box-shadow:inset 0 0 0 1px #a37a45;border-radius:8px;padding:8px 50px 8px 8px;color:#f9ddab}
+html body #tbRpg .tb-relic-shop-card.is-owned .tb-relic-shop-icon{background:url("./assets/ui/visual210/collections/stand.svg") center bottom/80% 56% no-repeat,radial-gradient(ellipse at 50% 25%,#735d3b88,transparent 70%);box-shadow:0 5px 8px #0006;border-bottom:2px solid #bb9257;padding-bottom:7px}
+#tbProgressionOverlay .tbp-bestiary-line{padding:7px 8px 7px 29px;background:url("./assets/ui/visual210/collections/beast.svg") 5px center/20px no-repeat,linear-gradient(90deg,#423125,#1d1b1b);border-bottom:1px solid #b48d5955}
+html body #tbProgressionOverlay #tbp-title~* .tbp-floor-route,html body #tbProgressionOverlay .tbp-floor-route{background:linear-gradient(180deg,#302619,#14151a);border:1px solid #a08851aa;box-shadow:inset 0 0 0 3px #0e1016}
+#tbProgressionOverlay .tbp-floor-marker.is-cleared i{background:url("./assets/ui/visual210/collections/floor.svg") center/70% no-repeat,#332717;color:#fff4ce;text-shadow:0 2px #1c1009}
+html body #tbProgressionOverlay .tbp-archive-mode.is-earned [data-archive-best]{display:block;padding:5px 3px 5px 25px;background:url("./assets/ui/visual210/collections/record.svg") 4px center/18px no-repeat,linear-gradient(95deg,#583a25,#2a2420);border:1px solid #a9794b;border-radius:5px;color:#f6dfa9}
+html body #tbProgressionOverlay .tbp-feature-card[data-v210-max-level="true"]{border:1px solid #efcd87!important;box-shadow:inset 0 0 0 3px #6c4a26,0 3px 8px #0007}
+#tbProgressionOverlay .tbp-feature-card[data-v210-max-level="true"] h3{padding-left:24px;background:url("./assets/ui/visual210/collections/crown.svg") left center/19px no-repeat}
+html body #tbRpg [data-tbv2138-set="complete"]{outline:2px solid #efd387;outline-offset:-3px}
+html body #tbRpg [data-tbv2138-set="complete"] .tbv2138-clasp{background:url("./assets/ui/visual210/collections/thread.svg") center/contain no-repeat!important}
+@media(max-width:390px){html body #tbRpg .tb-equip-journal-head>strong{padding-right:30px;background-size:27px,auto}}
+@media(prefers-reduced-motion:reduce){.tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art>:is(img,.tb-item-art-wrap){animation:none}}
+body.tbp-low-effects .tb-victory-overlay .tb-victory-loot li[data-v210-loot-rarity] .tb210-loot-art>:is(img,.tb-item-art-wrap){animation:none}
+html body #tbProgressionOverlay .tbp-trophy-list .tbp-trophy-row[data-trophy-boss]{background:linear-gradient(150deg,#453221,#231e21);border:1px solid #b8945eaa;box-shadow:inset 0 0 0 2px #1c191c}
+html body #tbProgressionOverlay .tbp-trophy-list .tbp-trophy-row[data-trophy-boss] .tbp-trophy-art{border-bottom:2px solid #d5b57b;background:url("./assets/ui/visual210/collections/record.svg") center/contain no-repeat,#30261f}

@@ -1,0 +1,102 @@
+/* Visual210 #141–150. Paint existing actual actor/status/native FX elements.
+   No new nodes, canvas, overlay layers, masks, blur or animation scheduling. */
+/* 141 native actual full block ring now contains a readable shield glyph.
+   Existing WAAPI transform/opacity retained; small independent rotate only. */
+#tbAnimLayer .fx-ring.v210-native-block{
+ background-image:url('./assets/ui/visual210/combat/shield.svg')!important;
+ background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;
+ border-color:#a7dcff!important;box-shadow:none!important;animation:v210-shield-ring .38s ease-out both;
+}
+@keyframes v210-shield-ring{0%,100%{rotate:0deg}22%{rotate:-6deg}46%{rotate:4deg}68%{rotate:-2deg}}
+/* Actual receipt marks use only the existing aura's already-authored pseudo.
+   Keep the receipt glyph within a fixed 64px paint area; animate opacity only,
+   leaving motion to the already active native pose and block ring. No fake buff/icon. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage:is(.tb-combat-pulse-v210-block,.tb-combat-pulse-v210-blessing,.tb-combat-pulse-v210-evade,.tb-combat-pulse-v210-heal) .new-hero-stage-aura::after{
+ left:50%!important;right:auto!important;width:64px!important;max-width:100%!important;height:64px!important;max-height:100%!important;bottom:0!important;margin-left:-32px!important;transform:none!important;border-radius:0!important;
+ background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;
+ border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;opacity:.85;
+ pointer-events:none!important;
+}
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-block .new-hero-stage-aura::after{
+ background-image:url('./assets/ui/visual210/combat/shield.svg')!important;
+ animation:v210-shield-shake .48s ease-out both!important;
+}
+@keyframes v210-shield-shake{
+ 0%{opacity:.25}
+ 22%{opacity:1}
+ 45%{opacity:.9}
+ 74%{opacity:.7}
+ 100%{opacity:0}
+}
+/* 143 actual bishop buff branch granted positive block; no passive class icon. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-blessing .new-hero-stage-aura::after{
+ background-image:url('./assets/ui/visual210/combat/blessing.svg')!important;
+ animation:v210-blessing .48s ease-out both!important;
+}
+@keyframes v210-blessing{0%{opacity:.2}32%{opacity:1}100%{opacity:.3}}
+/* 148 exact consumed evade counter, not ordinary misses or mere priming. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-evade .new-hero-stage-aura::after{
+ background-image:url('./assets/ui/visual210/combat/evade.svg')!important;
+ animation:v210-evade .46s ease-out both!important;
+}
+@keyframes v210-evade{0%{opacity:.25}30%{opacity:.95}100%{opacity:0}}
+/* 149 actual positive HP delta, not a zero-heal attempt. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage.tb-combat-pulse-v210-heal .new-hero-stage-aura::after{
+ background-image:url('./assets/ui/visual210/combat/heal.svg')!important;
+ animation:v210-heal-wave .5s ease-out both!important;
+}
+@keyframes v210-heal-wave{0%{opacity:.22}35%{opacity:1}100%{opacity:0}}
+/* 142 true weapon contact native slash. Keep its original art and native
+   timeline; a lightweight etched spark image is a second background only. */
+#tbAnimLayer .fx-slash-art{
+ background-image:url('./assets/ui/visual210/combat/contact-sparks.svg'),url('./assets/vfx/physical-slash.svg')!important;
+ background-size:contain,contain!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important;
+}
+/* 144 selected actual enemy. Retain native sprite contour and add a readable
+   target band on its existing name/HP elements, never geometry or hit area. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected[aria-pressed="true"]>.new-enemy-name{
+ color:#fff0be!important;text-shadow:0 1px 2px #000,0 0 5px #e3b969!important;
+}
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.selected[aria-pressed="true"]>.new-enemy-hp-bar{
+ outline:1px solid #fff0bb!important;outline-offset:1px!important;box-shadow:0 0 5px #fac57da0!important;
+}
+/* 146–147 true persisted stack state already projected by native render.
+   Static, local paint behind current actor, never independent particles or
+   opacity layer. Distinct combined state when both actual stacks coexist. */
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-status-poison{
+ background-image:radial-gradient(ellipse at 50% 47%,#9ce86722 25%,#548e4164 48%,transparent 74%)!important;
+ background-size:95% 80%!important;background-repeat:no-repeat!important;background-position:center 20%!important;
+}
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-status-bleed{
+ background-image:url('./assets/ui/visual210/combat/bleed-streaks.svg')!important;
+ background-size:94% 70%!important;background-repeat:no-repeat!important;background-position:center 18%!important;
+}
+html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-status-poison.tb-status-bleed{
+ background-image:url('./assets/ui/visual210/combat/bleed-streaks.svg'),radial-gradient(ellipse at 50% 47%,#9ce86722 25%,#548e4164 48%,transparent 74%)!important;
+ background-size:94% 70%,95% 80%!important;background-repeat:no-repeat!important;background-position:center 18%,center 20%!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="battle"] [data-combat-status="poison"]{
+ outline:1px solid #8fe391!important;outline-offset:-1px!important;color:#d4ffbd!important;background-color:#254d2e!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="battle"] [data-combat-status="bleed"]{
+ outline:1px solid #ff8893!important;outline-offset:-1px!important;color:#ffd2cb!important;background-color:#50222d!important;
+}
+/* 145 and 150: original natural native typed element shapes; fresh artwork
+   fits those already-animated 40–80px FX nodes. No dedicated freeze mechanic
+   exists, so ice/frost is a real impact effect only, never a fabricated debuff. */
+#tbAnimLayer :is(.fx-element-fire,.fx-element-ice,.fx-element-frost,.fx-element-water,.fx-element-earth,.fx-element-dark){
+ background-color:transparent!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+ clip-path:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;filter:none!important;
+}
+#tbAnimLayer .fx-element-fire{background-image:url('./assets/ui/visual210/combat/fire.svg')!important}
+#tbAnimLayer :is(.fx-element-ice,.fx-element-frost){background-image:url('./assets/ui/visual210/combat/ice.svg')!important}
+#tbAnimLayer .fx-element-water{background-image:url('./assets/ui/visual210/combat/water.svg')!important}
+#tbAnimLayer .fx-element-earth{background-image:url('./assets/ui/visual210/combat/earth.svg')!important}
+#tbAnimLayer .fx-element-dark{background-image:url('./assets/ui/visual210/combat/dark.svg')!important}
+@media(prefers-reduced-motion:reduce){
+ #tbAnimLayer .fx-ring.v210-native-block,
+ html #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage:is(.tb-combat-pulse-v210-block,.tb-combat-pulse-v210-blessing,.tb-combat-pulse-v210-evade,.tb-combat-pulse-v210-heal) .new-hero-stage-aura::after{
+  animation:none!important;rotate:none!important;transform:none!important;opacity:.8!important;
+ }
+}
+html body.tbp-low-effects #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-stage:is(.tb-combat-pulse-v210-block,.tb-combat-pulse-v210-blessing,.tb-combat-pulse-v210-evade,.tb-combat-pulse-v210-heal) .new-hero-stage-aura::after{animation:none!important;transform:none!important}

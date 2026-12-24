@@ -1,0 +1,26 @@
+/* Non-interactive illustrated replacement medallions. Existing backdrop remains. */
+.tb-map-event-art .tb210-event-illustration{position:absolute;inset:0;pointer-events:none;z-index:1;background:center/contain no-repeat;opacity:.97}
+.tb-map-event-art:has(.tb210-event-illustration)>img{visibility:hidden}
+.tb210-event-illustration[data-v210-scene=merchant]{background-image:url('./assets/ui/visual210/events/merchant.svg')}
+.tb210-event-illustration[data-v210-scene=treasure]{background-image:url('./assets/ui/visual210/events/treasure.svg')}
+.tb210-event-illustration[data-v210-scene=camp]{background-image:url('./assets/ui/visual210/events/camp.svg')}
+.tb210-event-illustration[data-v210-scene=altar]{background-image:url('./assets/ui/visual210/events/altar.svg')}
+.tb210-event-illustration[data-v210-scene=spring]{background-image:url('./assets/ui/visual210/events/spring.svg')}
+.tb210-event-illustration[data-v210-scene=trap]{background-image:url('./assets/ui/visual210/events/trap.svg')}
+.tb210-event-illustration[data-v210-scene=portal]{background-image:url('./assets/ui/visual210/events/portal.svg')}
+.tb210-event-illustration[data-v210-scene=secret]{background-image:url('./assets/ui/visual210/events/secret.svg')}
+.tb210-event-illustration[data-v210-scene=trial]{background-image:url('./assets/ui/visual210/events/trial.svg')}
+.tb-camp-modal>.tb210-event-illustration{position:relative;display:block;width:100%;height:100px;background:url('./assets/ui/visual210/events/camp.svg') center/contain no-repeat;pointer-events:none}
+.tb210-event-illustration i{display:block;position:absolute;inset:18% 32%;pointer-events:none}
+.tb210-event-illustration[data-v210-scene=camp] i,.tb210-event-illustration[data-v210-scene=altar] i{background:radial-gradient(ellipse,#ffcc7777,transparent 65%);animation:tb210-camp-glow 2.2s ease-in-out infinite alternate}
+.tb210-event-illustration[data-v210-scene=portal] i{border:2px solid #b79aff88;border-radius:50%;animation:tb210-portal-wave 2.8s ease-out infinite}
+.tb210-event-illustration[data-v210-scene=treasure] i{background:conic-gradient(from 330deg at 50% 88%,#f8cb7a77,transparent 10deg,#f8cb7a66 22deg,transparent 46deg,#f8cb7a77 60deg,transparent 62deg);animation:tb210-camp-glow 2.9s ease-in-out infinite alternate}
+@keyframes tb210-camp-glow{0%{opacity:.34;transform:scale(.87)}100%{opacity:.9;transform:scale(1.09)}}
+@keyframes tb210-portal-wave{0%{opacity:.8;transform:scale(.68)}100%{opacity:0;transform:scale(1.3)}}
+.tb210-event-result-seal{width:54px;height:54px;display:block;margin:4px auto;background:url('./assets/ui/visual210/events/seal.svg') center/contain no-repeat}
+.tb210-rescue-art{width:22px;height:28px;float:left;margin-right:4px;background:url('./assets/ui/visual210/events/prisoner.svg') center/contain no-repeat;pointer-events:none}
+.tb-expedition-heading h2,.tb-expedition-floor-badge{border-bottom:1px solid #cdad6b77;text-shadow:0 2px 2px #000}
+.tb-expedition-node:not(.tb-expedition-node-ghost) .tb-node-accessible-label{background:#1b1716d9!important;border:1px solid #a48a56!important;border-radius:3px;padding:1px 3px}
+.tb210-location-archive{display:block;width:100%;height:54px;overflow:hidden;border:1px solid #9a7f51;border-radius:5px;margin:6px 0}
+.tb210-location-archive img{width:100%;height:100%;object-fit:cover;object-position:center}
+@media(prefers-reduced-motion:reduce){.tb210-event-illustration i{animation:none!important;opacity:.55}}

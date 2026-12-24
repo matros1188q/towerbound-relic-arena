@@ -1,0 +1,749 @@
+[
+  {
+    "id": 101,
+    "title": "Титульные экраны глав Башни.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/101-chapter*.png",
+        "caption": "Реальные главы Башни"
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "title": "Барельефы истории этажа.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/102-chapter*-relief.png",
+        "caption": "Барельефы фактических этажей/глав"
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "title": "Меняющийся силуэт Башни.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/103-tower*.png",
+        "caption": "Силуэт Башни в разных действительных главах"
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "title": "Корона имени элитного испытания.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/104-elite*.png",
+        "caption": "Название действительного элитного испытания"
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "title": "Раскрытие свитка особого события.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/105-special-scroll.png",
+        "caption": "Свиток настоящего события"
+      },
+      {
+        "glob": "chapter-cinema/clips/105-special-scroll/frame-*.png",
+        "caption": "Фазы раскрытия"
+      }
+    ],
+    "note": "Анимация: реальное открытие специального события, не тестовый макет; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 106,
+    "title": "Затемнение краёв сюжетных сцен.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/106-echo-story-vignette.png",
+        "caption": "Сюжетная сцена с виньеткой"
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "title": "Далёкие молнии за окнами.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/107-distant-lightning-a.png",
+        "caption": "Дальняя молния — фаза 1"
+      },
+      {
+        "glob": "chapter-cinema/107-distant-lightning-b.png",
+        "caption": "Дальняя молния — фаза 2"
+      }
+    ],
+    "note": "Анимация: нативные кадры реальной среды; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 108,
+    "title": "Пыль открытия каменных дверей.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/108-gate-dust.png",
+        "caption": "Пыль у дверей"
+      },
+      {
+        "glob": "chapter-cinema/clips/108-gate-dust/frame-*.png",
+        "caption": "Фазы пыли"
+      }
+    ],
+    "note": "Анимация: действительный переход через ворота; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 109,
+    "title": "Отражения огней в камне и металле.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/109-metal-reflection-a.png",
+        "caption": "Отблески на металле — фаза 1"
+      },
+      {
+        "glob": "chapter-cinema/109-metal-reflection-b.png",
+        "caption": "Отблески на металле — фаза 2"
+      }
+    ],
+    "note": "Анимация: фазы действующей CSS-анимации; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 110,
+    "title": "Индивидуальные переходы в бой, привал, сокровищницу.",
+    "domain": "chapter-cinema",
+    "images": [
+      {
+        "glob": "chapter-cinema/110-*.png",
+        "caption": "Три различных действительных перехода"
+      },
+      {
+        "glob": "chapter-cinema/clips/110-battle-entry/frame-*.png",
+        "caption": "В бой"
+      },
+      {
+        "glob": "chapter-cinema/clips/110-rest-entry/frame-*.png",
+        "caption": "Привал"
+      },
+      {
+        "glob": "chapter-cinema/clips/110-treasure-entry/frame-*.png",
+        "caption": "Сокровищница"
+      }
+    ],
+    "note": "Анимация: три реальных узла маршрута и различимые входы; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 111,
+    "title": "Орнаменты символики Башни.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/111-tower-ornament.png",
+        "caption": "Орнаменты Башни на реальном экране"
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "title": "Водяные знаки классов.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/112-class-watermark.png",
+        "caption": "Классовый водяной знак"
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "title": "Пергамент описаний.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/113-parchment.png",
+        "caption": "Пергамент в существующем описании"
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "title": "Заклёпки рамок.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/114-rivets.png",
+        "caption": "Заклёпки рамок"
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "title": "Печати заголовков.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/115-heading-seals.png",
+        "caption": "Печати настоящих заголовков"
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "title": "Подсветка только важных активных элементов.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/116-active-highlight.png",
+        "caption": "Подсветка фактически выбранной важной цели"
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "title": "Формы информационных плашек по назначению.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/117-purpose-badges.png",
+        "caption": "Различимые формы информационных плашек"
+      },
+      {
+        "glob": "ornaments/117-purpose-badges-pending.png",
+        "caption": "Фактическое ожидающее состояние"
+      },
+      {
+        "glob": "ornaments/117-purpose-badges-error.png",
+        "caption": "Фактическое состояние ошибки"
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "title": "Единый вид чисел и процентов.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/118-numerals.png",
+        "caption": "Числа и проценты в единой типографике"
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "title": "Визуально отличимые интерактивные элементы.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/119-touch-affordance.png",
+        "caption": "Визуально различимая реальная кнопка/раскрытие"
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "title": "Иконки всех ресурсов.",
+    "domain": "ornaments",
+    "images": [
+      {
+        "glob": "ornaments/120-resource-icons.png",
+        "caption": "Ресурсные иконки действующих значений"
+      },
+      {
+        "glob": "ornaments/120-class-resource.png",
+        "caption": "Реальный классовый ресурс в бою"
+      }
+    ]
+  },
+  {
+    "id": 121,
+    "title": "Движение механизмов древних ворот.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/121-mechanism-a.png",
+        "caption": "Механизм действующих ворот — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/121-mechanism-b.png",
+        "caption": "Механизм действующих ворот — кадр 2"
+      }
+    ],
+    "note": "Анимация: настоящие двери/граф, без изменения маршрута; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 122,
+    "title": "Вороны и тени летучих мышей.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/122-ravens-a.png",
+        "caption": "Вороны — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/122-ravens-b.png",
+        "caption": "Вороны — кадр 2"
+      },
+      {
+        "glob": "world-atmosphere/122-bats-a.png",
+        "caption": "Тени летучих мышей — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/122-bats-b.png",
+        "caption": "Тени летучих мышей — кадр 2"
+      }
+    ],
+    "note": "Анимация: нативные фазы окружающей среды; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 123,
+    "title": "Пепел огненных этажей.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/123-embers-a.png",
+        "caption": "Пепел огненных этажей — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/123-embers-b.png",
+        "caption": "Пепел огненных этажей — кадр 2"
+      }
+    ],
+    "note": "Анимация: настоящая огненная локация; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 124,
+    "title": "Снег и морозный налёт ледяных локаций.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/124-frost-a.png",
+        "caption": "Снег и морозный налёт — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/124-frost-b.png",
+        "caption": "Снег и морозный налёт — кадр 2"
+      }
+    ],
+    "note": "Анимация: настоящая ледяная локация; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 125,
+    "title": "Колышущиеся паутины и пыль.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/125-web-a.png",
+        "caption": "Паутина и пыль — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/125-web-b.png",
+        "caption": "Паутина и пыль — кадр 2"
+      }
+    ],
+    "note": "Анимация: настоящая локация; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 126,
+    "title": "Светлячки и споры природных локаций.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/126-spores-a.png",
+        "caption": "Светлячки/споры — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/126-spores-b.png",
+        "caption": "Светлячки/споры — кадр 2"
+      }
+    ],
+    "note": "Анимация: настоящая природная локация; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 127,
+    "title": "Текущая вода затопленных коридоров.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/127-water-a.png",
+        "caption": "Водный коридор — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/127-water-b.png",
+        "caption": "Водный коридор — кадр 2"
+      }
+    ],
+    "note": "Анимация: действительная затопленная локация; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 128,
+    "title": "Трещины лавы.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/128-lava-a.png",
+        "caption": "Трещины лавы — кадр 1"
+      },
+      {
+        "glob": "world-atmosphere/128-lava-b.png",
+        "caption": "Трещины лавы — кадр 2"
+      }
+    ],
+    "note": "Анимация: действительная локация с лавой; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 129,
+    "title": "Магический барьер закрытых проходов.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/129-passage-before.png",
+        "caption": "Реальный закрытый проход до действия"
+      },
+      {
+        "glob": "world-atmosphere/129-passage-after.png",
+        "caption": "Доступность после принятого действия"
+      }
+    ],
+    "note": "Проверяется исходная доступность и фактический hit; изображение не делает проход доступным."
+  },
+  {
+    "id": 130,
+    "title": "Миниатюры всех типов событий.",
+    "domain": "world-atmosphere",
+    "images": [
+      {
+        "glob": "world-atmosphere/130-mini-*.png",
+        "caption": "Фактические типы узлов"
+      },
+      {
+        "glob": "world-atmosphere/130-offer-*.png",
+        "caption": "Действительные предложения"
+      },
+      {
+        "glob": "world-atmosphere/130-special-*.png",
+        "caption": "Специальные события"
+      }
+    ]
+  },
+  {
+    "id": 131,
+    "title": "Цветовые акценты 21 специализации.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/131-branch-accents*.png",
+        "caption": "Акценты действительных специализаций"
+      }
+    ],
+    "note": "Проверены 21 реальная ветка; снимки показывают фактически отрисованные выбранные образцы."
+  },
+  {
+    "id": 132,
+    "title": "Анимированная эмблема класса рядом с именем.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/132-class-emblem-a.png",
+        "caption": "Фаза эмблемы 1"
+      },
+      {
+        "glob": "hero-relic/132-class-emblem-b.png",
+        "caption": "Фаза эмблемы 2"
+      },
+      {
+        "glob": "hero-relic/clips/132-class-emblem/frame-*.png",
+        "caption": "Нативные фазы"
+      }
+    ],
+    "note": "Анимация: эмблема рядом с реальным именем; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 133,
+    "title": "Фоны карточек портретов.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/133-portrait-background.png",
+        "caption": "Фон действующего портрета"
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "title": "Медальоны специализаций.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/134-specialization-medal.png",
+        "caption": "Медальон текущей специализации"
+      }
+    ]
+  },
+  {
+    "id": 135,
+    "title": "Следы магии оружия.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/135-weapon-trace.png",
+        "caption": "След магии действительного оружия"
+      },
+      {
+        "glob": "hero-relic/clips/135-weapon-trace/frame-*.png",
+        "caption": "Нативные фазы следа"
+      }
+    ],
+    "note": "Анимация: локальная анимация реального оружия; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 136,
+    "title": "Освещение надетых реликвий.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/136-owned-relic-light.png",
+        "caption": "Световой акцент реально надетой/владеемой реликвии"
+      }
+    ]
+  },
+  {
+    "id": 137,
+    "title": "Арты материалов крафта.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/137-craft-materials.png",
+        "caption": "Арты реальных материалов крафта"
+      }
+    ]
+  },
+  {
+    "id": 138,
+    "title": "Рамки комплектных предметов.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/138-set-frames.png",
+        "caption": "Рамки действительного комплекта"
+      }
+    ]
+  },
+  {
+    "id": 139,
+    "title": "Миниатюры эффектов комплектов.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/139-set-effects.png",
+        "caption": "Миниатюры фактических эффектов комплекта"
+      }
+    ]
+  },
+  {
+    "id": 140,
+    "title": "Перелистывание предметов в карточке.",
+    "domain": "hero-relic",
+    "images": [
+      {
+        "glob": "hero-relic/140-item-page-a.png",
+        "caption": "Исходная карточка"
+      },
+      {
+        "glob": "hero-relic/140-item-page-b.png",
+        "caption": "Следующая карточка"
+      },
+      {
+        "glob": "hero-relic/clips/140-item-page/frame-*.png",
+        "caption": "Фазы перехода"
+      }
+    ],
+    "note": "Анимация: реальное перелистывание без изменения предметов; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 141,
+    "title": "Дрожание щита при блоке.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/141-block.png",
+        "caption": "Реально поглощённый щитом удар"
+      },
+      {
+        "glob": "combat-status/clips/141-block/frame-*.png",
+        "caption": "Фазы дрожания щита"
+      }
+    ],
+    "note": "Анимация: фактический блок и расход поглощения; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 142,
+    "title": "Искры соприкосновения оружия.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/142-contact.png",
+        "caption": "Фактическое соприкосновение оружия"
+      },
+      {
+        "glob": "combat-status/clips/142-contact/frame-*.png",
+        "caption": "Кадры искр"
+      }
+    ],
+    "note": "Анимация: реальный резолвер попадания; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 143,
+    "title": "Символы благословения под ногами.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/143-blessing.png",
+        "caption": "Символ фактического благословения под героем"
+      },
+      {
+        "glob": "combat-status/clips/143-blessing/frame-*.png",
+        "caption": "Фазы благословения"
+      }
+    ],
+    "note": "Анимация: фактическая принятая карта и прирост блока; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 144,
+    "title": "Светящийся контур выбранной цели.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/144-selected.png",
+        "caption": "Контур действительной выбранной цели"
+      }
+    ]
+  },
+  {
+    "id": 145,
+    "title": "Морозная корка при заморозке.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/145-ice.png",
+        "caption": "Морозный налёт фактического ледяного попадания"
+      },
+      {
+        "glob": "combat-status/clips/145-ice/frame-*.png",
+        "caption": "Фазы ледяного удара"
+      }
+    ],
+    "note": "Анимация: реальная принятая карта и уменьшение здоровья цели; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 146,
+    "title": "Зелёная аура яда.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/146-poison.png",
+        "caption": "Зелёная аура фактического яда"
+      }
+    ]
+  },
+  {
+    "id": 147,
+    "title": "Красные штрихи кровотечения.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/147-bleed.png",
+        "caption": "Красные штрихи действительного кровотечения"
+      }
+    ]
+  },
+  {
+    "id": 148,
+    "title": "Шлейфы уклонения.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/148-evade.png",
+        "caption": "Настоящее уклонение"
+      },
+      {
+        "glob": "combat-status/clips/148-evade/frame-*.png",
+        "caption": "Фазы шлейфа"
+      }
+    ],
+    "note": "Анимация: принятое игровым резолвером уклонение; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 149,
+    "title": "Волны восстановления здоровья.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/149-heal.png",
+        "caption": "Действительное восстановление здоровья"
+      },
+      {
+        "glob": "combat-status/clips/149-heal/frame-*.png",
+        "caption": "Фазы волны"
+      }
+    ],
+    "note": "Анимация: принятое лечение, фактический прирост здоровья; нужны реальные разные кадры CI."
+  },
+  {
+    "id": 150,
+    "title": "Цветовые стили пяти стихий.",
+    "domain": "combat-status",
+    "images": [
+      {
+        "glob": "combat-status/150-fire.png",
+        "caption": "Огонь"
+      },
+      {
+        "glob": "combat-status/150-ice.png",
+        "caption": "Лёд"
+      },
+      {
+        "glob": "combat-status/150-water.png",
+        "caption": "Вода"
+      },
+      {
+        "glob": "combat-status/150-earth.png",
+        "caption": "Земля"
+      },
+      {
+        "glob": "combat-status/150-dark.png",
+        "caption": "Тьма"
+      },
+      {
+        "glob": "combat-status/clips/150-fire/frame-*.png",
+        "caption": "Фазы: огонь"
+      },
+      {
+        "glob": "combat-status/clips/150-ice/frame-*.png",
+        "caption": "Фазы: лёд"
+      },
+      {
+        "glob": "combat-status/clips/150-water/frame-*.png",
+        "caption": "Фазы: вода"
+      },
+      {
+        "glob": "combat-status/clips/150-earth/frame-*.png",
+        "caption": "Фазы: земля"
+      },
+      {
+        "glob": "combat-status/clips/150-dark/frame-*.png",
+        "caption": "Фазы: тьма"
+      }
+    ],
+    "note": "Анимация: пять реальных принятых классовых карт, настоящие типы стихии и изменение HP; нужны реальные разные кадры CI."
+  }
+]

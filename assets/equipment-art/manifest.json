@@ -81,9 +81,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "4d1c7cc2d83321b0a552c319a1e3bcf7665bc6823e7c915a65970275ec7ebf6c",
+      "sha256": "e9b6544bab7b111729770f5eb8fc79bd1490384bea900fb090ef3cb8e3818e21",
       "source": "all",
-      "bytes": 9916
+      "bytes": 8274
     },
     {
       "path": "assassin/amulet_epic.png",
@@ -91,9 +91,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "c47276c1c2bab6a53587638a1504f69c79c6192f5c6288a0e83968959b62f791",
+      "sha256": "19841dbb077dc9ba035fa35c280fdd4c8c617f255e016e00bb9ac700f36a19b6",
       "source": "all",
-      "bytes": 11908
+      "bytes": 11022
     },
     {
       "path": "assassin/amulet_godlike.png",
@@ -101,9 +101,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "482cde1befbdfb3013fcef3766c396b012b23a139911b27c178315a4a2106a5b",
+      "sha256": "481d48a365d2e89f00be0e19a872670646606313efe77f46e71fedcaf9e4a81b",
       "source": "all",
-      "bytes": 13644
+      "bytes": 12930
     },
     {
       "path": "assassin/amulet_legendary.png",
@@ -111,9 +111,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0e31b0947db0ba70e95966ef2b23b79d20c0fcbf79cec3ec9e905559fcfa3764",
+      "sha256": "4cc4a544bc328690119ddf42be169bb540df141c6d791647365ce92e890bb157",
       "source": "all",
-      "bytes": 13376
+      "bytes": 11549
     },
     {
       "path": "assassin/amulet_rare.png",
@@ -121,9 +121,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "fba7084f0ca3896865d29cdd07e6a027ee8c2db4e40e823aa199be220e21755e",
+      "sha256": "80f72afd3dc9faee7b7d70e0524596ff9fcd7eff116f95aef71ffca3fa75a190",
       "source": "all",
-      "bytes": 11582
+      "bytes": 9891
     },
     {
       "path": "assassin/armor_common.png",
@@ -131,9 +131,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "3a4651391c731bde3bfdd8eb14035f0770b9d52bf93ff428a79a8ef4d01e8e6f",
+      "sha256": "17c2239794d262458c580051d21d881e623f3e5adc6695d4036f746e5e77518e",
       "source": "all",
-      "bytes": 12192
+      "bytes": 10137
     },
     {
       "path": "assassin/armor_epic.png",
@@ -141,9 +141,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "b39ad7b75e5319f0719f2fdf58a001032d4d3e3a3bd438bec47e7d5767a2192a",
+      "sha256": "61e1f40fce923ac53d2f46c8bee42cd4175a7a3604baf22354d45b01a3ef9885",
       "source": "all",
-      "bytes": 13048
+      "bytes": 11821
     },
     {
       "path": "assassin/armor_godlike.png",
@@ -151,9 +151,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "cbffd29764bb31fd58e352a5cbffd5cc4fd580e26fb95796ac777a23b8908e31",
+      "sha256": "9bf3cd6671b27a338c1d2593c0f5f72ba1fd4515ab786731a80d6698dd4fda94",
       "source": "all",
-      "bytes": 14671
+      "bytes": 13140
     },
     {
       "path": "assassin/armor_legendary.png",
@@ -161,9 +161,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "ec4572666ccc8c504935404110be5be7d628487eea647a9a72220c2635d90a67",
+      "sha256": "19b8217281c38234be169fb2abb916ee75259d0ecce7cfe9222596745413142e",
       "source": "all",
-      "bytes": 13965
+      "bytes": 12841
     },
     {
       "path": "assassin/armor_rare.png",
@@ -171,9 +171,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "1f3720255cc28c34008867de6fe117c04a52abc543a4983969f7c86c460139a7",
+      "sha256": "683776a4b8ece2dc5d1363732274d55ae260fc47b9d1316b946498900fb9a20a",
       "source": "all",
-      "bytes": 12795
+      "bytes": 11316
     },
     {
       "path": "assassin/belt_common.png",
@@ -181,9 +181,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "6e85d408a328d8997c4380717fccefa2da07e4017982caddda780d87ef006be0",
+      "sha256": "f0df0871438a231755205356a9f74947f28466276d48c1f84ea234410d159fff",
       "source": "all",
-      "bytes": 10984
+      "bytes": 9002
     },
     {
       "path": "assassin/belt_epic.png",
@@ -191,9 +191,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "1780f7e8edc3ca53b43103601cae38130d45506696629b481822e6ad686f6456",
+      "sha256": "40b434e2e6d96448a43ab4b556d6f24d48838b3e8167d7ac8ebd053f0469fddd",
       "source": "all",
-      "bytes": 12534
+      "bytes": 11267
     },
     {
       "path": "assassin/belt_godlike.png",
@@ -201,9 +201,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "ac58c7f672ff74651469bde0cbec0795b1a63b3c667f2f91489570d14888da04",
+      "sha256": "ce233eea2cce9acb2cec69378dd5e9fbc8e9a389002fbb9622d27038e0767c0a",
       "source": "all",
-      "bytes": 13832
+      "bytes": 12494
     },
     {
       "path": "assassin/belt_legendary.png",
@@ -211,9 +211,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0705f201ea331c69791177e63aed4f9ffbc13074a7c5665d8d3a76cf2374562f",
+      "sha256": "1d4fac699d79cfa83dbfb8f7910770224d630e01cd39c89dc331f1a6d6c630c7",
       "source": "all",
-      "bytes": 13266
+      "bytes": 12281
     },
     {
       "path": "assassin/belt_rare.png",
@@ -221,9 +221,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "f0d2766d19bb63c201ac58c42976062fe9f186fbe73798d91b8f0cda45471773",
+      "sha256": "c3d842f7a041e1eeb681895fdec3a74893eaacd468604e4ab11f3b3ec182ec6c",
       "source": "all",
-      "bytes": 11885
+      "bytes": 10561
     },
     {
       "path": "assassin/boots_common.png",
@@ -231,9 +231,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "0ae2e14066d768dfad0a40c4b288df9d863e2a5e2061fde5d5b192b15e4e03ff",
+      "sha256": "888ba5961e5c3b84be356c896d0c0db25e5798466844ffe3644308dbc0a13291",
       "source": "all",
-      "bytes": 10590
+      "bytes": 9530
     },
     {
       "path": "assassin/boots_epic.png",
@@ -241,9 +241,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f530a76c2fab3e5b1c0da8b729496cdc67a50a9b0aaf82f196f6f1eb098afe92",
+      "sha256": "96988c196a7364f3461b107f03f89c86950032a9ecf0a7be6a40e272e37a03d8",
       "source": "all",
-      "bytes": 11897
+      "bytes": 10703
     },
     {
       "path": "assassin/boots_godlike.png",
@@ -251,9 +251,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c1b224c775f09439a6b5e29ae52f732629bd64976c4bb48cf4e25f5b33be0cff",
+      "sha256": "05113b6e269b7a0883b7d8df82121e25263d0ee619d73001d4aacaf92d45b985",
       "source": "all",
-      "bytes": 13685
+      "bytes": 12346
     },
     {
       "path": "assassin/boots_legendary.png",
@@ -261,9 +261,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "6092c7c7de5aad50131bc5f87c30ff45ac9e922839c50cc83580b0d6ae15ba16",
+      "sha256": "af1ca3836eff2a11455784785ae4bfd6d8cce945f086294daf9a4dab9db08f4e",
       "source": "all",
-      "bytes": 13433
+      "bytes": 11638
     },
     {
       "path": "assassin/boots_rare.png",
@@ -271,9 +271,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "ca14b3f94b88b6705756af4380f686f56dadee47616d0efad84f9b3b7e22c614",
+      "sha256": "01fb699bfc8c894829358259f2b5e7e20333388c4d2c6a9b0834ea1760d91858",
       "source": "all",
-      "bytes": 11928
+      "bytes": 10333
     },
     {
       "path": "assassin/gloves_common.png",
@@ -281,9 +281,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "070bf19f7496c52c46afb4b62380eb8362000bf2443053c2a9d6986bb40a673b",
+      "sha256": "0a9ffbb9cb554576c8f3214d9cdaa3241ff26ae61299656de07ba6fbedb724d9",
       "source": "all",
-      "bytes": 10990
+      "bytes": 8524
     },
     {
       "path": "assassin/gloves_epic.png",
@@ -291,9 +291,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "093c35e4881bed46767f54ffed805f11686a1e91c73f1ee3e3ee9e05c6d232e4",
+      "sha256": "adbb65f740a5be9b3935afa0f8130caf704425d5fed7507f39308d12020726c7",
       "source": "all",
-      "bytes": 12372
+      "bytes": 9987
     },
     {
       "path": "assassin/gloves_godlike.png",
@@ -301,9 +301,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "916847dcceea7c9f70de2c53e804a1ffc0ee0606b775b2555e5e7d950d03a90f",
+      "sha256": "54229feafaf8125826922d324b19aa76d4ae5cc98a337ac63429acc51fe0176d",
       "source": "all",
-      "bytes": 13805
+      "bytes": 11713
     },
     {
       "path": "assassin/gloves_legendary.png",
@@ -311,9 +311,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "4fc82f4f767ec0ad101ee187a0b1371e428af434a3ea76ea64bc4d70ec7cbfd0",
+      "sha256": "e2cc092c9c662a9018381dac7cc7d0c800c003de51aedf7f55282c60bc4abd1a",
       "source": "all",
-      "bytes": 13474
+      "bytes": 10288
     },
     {
       "path": "assassin/gloves_rare.png",
@@ -321,9 +321,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "ab5c0154cbad2065cb56a51f04683024a0d7f19dfa7b6848cbb252381fb31117",
+      "sha256": "da00848a1b8883a1b3dc90bc84e672761bf658deaac1fb447f4b78d2513e002e",
       "source": "all",
-      "bytes": 11879
+      "bytes": 9680
     },
     {
       "path": "assassin/helmet_common.png",
@@ -331,9 +331,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "216b4f214958b50499144fd505c8f9eb440883f390612e533773723a8881fd4e",
+      "sha256": "83a53ebbae07618728f38071f91cbe0dbd2add04e383673235817592e3d5d3f6",
       "source": "all",
-      "bytes": 10790
+      "bytes": 8807
     },
     {
       "path": "assassin/helmet_epic.png",
@@ -341,9 +341,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "12dc51c28ef048690cf0255a4e87002b86dd347b1ee07999c122f14b0208a8c3",
+      "sha256": "d469ed9b951eaef7f356590ba00c0e83f934e47232b75d940bcc8ffe855175bf",
       "source": "all",
-      "bytes": 12252
+      "bytes": 10924
     },
     {
       "path": "assassin/helmet_godlike.png",
@@ -351,9 +351,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "cb1098f1602f63c9862419892f7cf93766cc6b00955fc628a08d736f65973c7b",
+      "sha256": "af23b9767710e351e622b18dbbfa4eea25b9a027e102aae9c257793127f1b46f",
       "source": "all",
-      "bytes": 13492
+      "bytes": 11955
     },
     {
       "path": "assassin/helmet_legendary.png",
@@ -361,9 +361,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "6522e89476d5b4fcb70a6ac66e0722142737a02794ab1109cf94ee75ffeda6d4",
+      "sha256": "6da99dcc1acbf22b2fc3bee296e6bea9994adb220c31d415f2a13c4bb417006e",
       "source": "all",
-      "bytes": 13359
+      "bytes": 11506
     },
     {
       "path": "assassin/helmet_rare.png",
@@ -371,9 +371,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "8d59f3f431f5f3e50c8a92994c0f36743d47a30125b583cece05b30b485cf376",
+      "sha256": "8f42210f066df36e411d1cb32515a9bce49e8e944724b404d1358d7836612843",
       "source": "all",
-      "bytes": 11811
+      "bytes": 9899
     },
     {
       "path": "assassin/ring_common.png",
@@ -381,9 +381,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "35f6589cab7b49cba111dd93b6ce79a9ba6499a4a1a6f49d7a9172d93a7975d9",
+      "sha256": "51ab02a9b3d4144c1b6181e59ee4b6c9b05a0baecf65d8ce77460d64c8704163",
       "source": "all",
-      "bytes": 10767
+      "bytes": 8330
     },
     {
       "path": "assassin/ring_epic.png",
@@ -391,9 +391,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "d375f7606d4ceeb7471c827f08bcdb7c9e27c9e0280104656938fe4843e333f1",
+      "sha256": "30664236027371bd5bc4677aa897a6486d46b25fcf220b3293680c5e75f06f27",
       "source": "all",
-      "bytes": 12379
+      "bytes": 10481
     },
     {
       "path": "assassin/ring_godlike.png",
@@ -401,9 +401,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "93b09a94fa0d375e120cc5d70d7bc5af4d2c773397ee29e70abfe067c4f1567a",
+      "sha256": "d2cf695b1af13370532194825470386b6a4dc28de67ffd90756e42ccd88d1588",
       "source": "all",
-      "bytes": 13625
+      "bytes": 11851
     },
     {
       "path": "assassin/ring_legendary.png",
@@ -411,9 +411,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "ed3801944b687830bc14798ff471d01facfbf01089497cf2f31f3b48a4a53c68",
+      "sha256": "31d1710a2212723a0aae50c1ca5e6dc82272b411bf53c95f6588733774455f71",
       "source": "all",
-      "bytes": 13410
+      "bytes": 11011
     },
     {
       "path": "assassin/ring_rare.png",
@@ -421,9 +421,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "0ce7363998d0841eb74ea423ea9fa61a304f0ee60e7b7a74046b0f8d0132bbec",
+      "sha256": "b9a24025a7aa694a8b1bb7e44d2556dd0cb38a1589cedf1f451a878370381142",
       "source": "all",
-      "bytes": 11961
+      "bytes": 9595
     },
     {
       "path": "assassin/weapon_common.png",
@@ -431,9 +431,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "e72efc3e2bd3aa7bb96d850759edaee0e5fa39556cd57a1b1008fe45cfcb17a6",
+      "sha256": "a500447f40d2e87d07fe3cabc38a43ad0c154d59f2061462a7e869b852f3c273",
       "source": "all",
-      "bytes": 9428
+      "bytes": 7471
     },
     {
       "path": "assassin/weapon_epic.png",
@@ -441,9 +441,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "82214f7cc3f85a1353d852758a8467e4ddab2ec5956609282ac26741a3925d2e",
+      "sha256": "22deeb5e79133267f16b5accc5c195b4c62ccfb94977d7a31b3a5712b2ccc572",
       "source": "all",
-      "bytes": 11297
+      "bytes": 9149
     },
     {
       "path": "assassin/weapon_godlike.png",
@@ -451,9 +451,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "12e581b21210bc6e1c13d498dd5185301b42a71111383a1b6250d11174dedac8",
+      "sha256": "3f84a12f0d32bef95521a5afc0df9f9b511e4decd27c41f359aafac7e9576bab",
       "source": "all",
-      "bytes": 13297
+      "bytes": 11623
     },
     {
       "path": "assassin/weapon_legendary.png",
@@ -461,9 +461,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "1d94432c09ed053bd2a9aab23a72c7a93747a8e5addb25b014b33b7286e016f3",
+      "sha256": "ef88fb11f237803944672607d471a030e488172b01522eaaeade6aad3a5e995d",
       "source": "all",
-      "bytes": 12825
+      "bytes": 10013
     },
     {
       "path": "assassin/weapon_rare.png",
@@ -471,9 +471,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "a55802e619670e1c44bba789052e2604869bbb38ebaeb9724a5c148365f676cf",
+      "sha256": "0f124a1ecf3c9ae6c8b783a50e703c5e3c31ec5dfeb8ef39e48a1493ae53c93a",
       "source": "all",
-      "bytes": 10845
+      "bytes": 8402
     },
     {
       "path": "bishop/amulet_common.png",
@@ -481,9 +481,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "da0cad2ff982d31734248ecfeece99811c913b31d6789ea7d55c41cf3937a6d7",
+      "sha256": "8eb844ea658dc22bb119c3a8202a6f3949239b76a0d26d8c845a7f9a1cc5f76a",
       "source": "all",
-      "bytes": 8729
+      "bytes": 9233
     },
     {
       "path": "bishop/amulet_epic.png",
@@ -491,9 +491,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "ab8aa937cf1b3f9dd935e291031f1eab6427cc763a8893c39e4809950eef2c72",
+      "sha256": "e7517db24ce20ab8a70805645e36759d2d17b2cc048842c4fa9d28d755dda9ce",
       "source": "all",
-      "bytes": 11307
+      "bytes": 12515
     },
     {
       "path": "bishop/amulet_godlike.png",
@@ -501,9 +501,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "86a2a2a3bb434a0833b9b58712938c1d4a75cfe20a2b488a7c11a5abf7f4bdea",
+      "sha256": "471d07546be9e4cb9fb9b2060f5e688499346c4266c3c2ec8e160a71885e052d",
       "source": "all",
-      "bytes": 13813
+      "bytes": 13718
     },
     {
       "path": "bishop/amulet_legendary.png",
@@ -511,9 +511,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "dd7292f60348868f3765e5b992ea42fcba2cc8b14bfa545bd0856ee7fd03a539",
+      "sha256": "bea7d222d4dbd229f89b72a02f62ec379924ec0016fcad988edcc2df91a569ca",
       "source": "all",
-      "bytes": 13103
+      "bytes": 12005
     },
     {
       "path": "bishop/amulet_rare.png",
@@ -521,9 +521,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "65f5a2d038f4c458132c6a675cb9505e36708d8a1a9d66b31d4382e7ee285c27",
+      "sha256": "8d581dfe6df67c592397957563e1d2c914689aa249f1e43987684845ea5aa305",
       "source": "all",
-      "bytes": 11256
+      "bytes": 9811
     },
     {
       "path": "bishop/armor_common.png",
@@ -531,9 +531,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b1cfa1e40cf9435f83db6d2768de8e1690fe904609addbcc5e736edca845139d",
+      "sha256": "b2ac32664efb89c5e1336395dba62c4a855c0d1430de911f922836be684bc0c8",
       "source": "all",
-      "bytes": 11653
+      "bytes": 9487
     },
     {
       "path": "bishop/armor_epic.png",
@@ -541,9 +541,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "0177fb9b3acf8a07eb9349831e6d5cb2127795254a590716e05c609ce43731f3",
+      "sha256": "df70b54a27ee43def3d29091b175a0769c78a1ea75e1bd87a13436e6d3a80586",
       "source": "all",
-      "bytes": 13063
+      "bytes": 12433
     },
     {
       "path": "bishop/armor_godlike.png",
@@ -551,9 +551,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f6b7dc5ce5399e598dcc19bd5384ba1d8ecd9a52b086b21f827a2b0be0b0219f",
+      "sha256": "87806be36da9bb4791642fe80c22c88774b6ecb72f996b5f0548c3528db930a5",
       "source": "all",
-      "bytes": 14266
+      "bytes": 13526
     },
     {
       "path": "bishop/armor_legendary.png",
@@ -561,9 +561,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7ec72459a3b347c2976ea3b244b32ee1385fdc6aa4e622b52089be963520e379",
+      "sha256": "27454a0a5a2cfbde3164027f2e9b3108715c3377a5fbe87349d477246ad0ef90",
       "source": "all",
-      "bytes": 14501
+      "bytes": 13090
     },
     {
       "path": "bishop/armor_rare.png",
@@ -571,9 +571,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "201fc780cf7ea4b08074a1a5db51fcc27bad79545293ed6546be88425cd42d8b",
+      "sha256": "0e06eb9d7311068fbe897bdbc10af9b5f7a06554e7e0df49a80db8e766274c4b",
       "source": "all",
-      "bytes": 13322
+      "bytes": 11110
     },
     {
       "path": "bishop/belt_common.png",
@@ -581,9 +581,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "5a06a507356bc402441bc1ec52308ad0ed9cccb8218c581736b3e391c679be17",
+      "sha256": "68e40c1406eb80256331944747f1458bc5b0688c3a0cf069fee19327c5ec4673",
       "source": "all",
-      "bytes": 10490
+      "bytes": 8736
     },
     {
       "path": "bishop/belt_epic.png",
@@ -591,9 +591,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "7f7aeebeb57395c43235347ee309a2b567bc1d60f5a2da4cfc264f6146f7e74b",
+      "sha256": "06b29ca0d24b95d1a84a113764e370a2768b264c290e78f9e22313b8bb75586f",
       "source": "all",
-      "bytes": 11954
+      "bytes": 11181
     },
     {
       "path": "bishop/belt_godlike.png",
@@ -601,9 +601,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "4231618ecc958fd3d570f720e66f44515b83b2fdd8f843014251f37062be2684",
+      "sha256": "d5d0c14369cd69cf7823141cc7e3b087cb7fdc2f0267a081850373326a629405",
       "source": "all",
-      "bytes": 13871
+      "bytes": 12699
     },
     {
       "path": "bishop/belt_legendary.png",
@@ -611,9 +611,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "60713f7b6152859252fa75fcdac189f54db107043aad71acd9da5a45b9ad2110",
+      "sha256": "0708a7d109059bb7bdb8bb646bdf5fb3f160149c41f64a7a744b5fa63ca72bb2",
       "source": "all",
-      "bytes": 12861
+      "bytes": 12038
     },
     {
       "path": "bishop/belt_rare.png",
@@ -621,9 +621,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "bd45e51810e1f813206d3c789821233a6599c08dcab44f6fb0643bd1f91da580",
+      "sha256": "7369364593b3d2688ce696e736f196b3dba047848928b41d9a8f0f863480b64f",
       "source": "all",
-      "bytes": 11218
+      "bytes": 10055
     },
     {
       "path": "bishop/boots_common.png",
@@ -631,9 +631,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b6030ffebf8c70bfd93b1185f6947d8142a802b2195ac9dcf7fd08f12e4eabdd",
+      "sha256": "bc5fafa217c431077a3450cf6d3964d6a5541a2930ce7d1d0a9e5ae776a7614e",
       "source": "all",
-      "bytes": 10260
+      "bytes": 9248
     },
     {
       "path": "bishop/boots_epic.png",
@@ -641,9 +641,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "395d0522ff6b37511204a72cd94e4f1e97a38495bae245abd317718d1677ea07",
+      "sha256": "9d6d407d83cfc05707af652abd5853a80dfac2d80409e21161c599f5dcb0a596",
       "source": "all",
-      "bytes": 11342
+      "bytes": 10925
     },
     {
       "path": "bishop/boots_godlike.png",
@@ -651,9 +651,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c5ea41ad6517934b8f62f236faf652e0966e21ea6e887af5a73ba6057fca6983",
+      "sha256": "366452af4afa1ca8c75b4a64230a3bef728f26b959893cf1a2ddf86fdf354bd4",
       "source": "all",
-      "bytes": 13916
+      "bytes": 12523
     },
     {
       "path": "bishop/boots_legendary.png",
@@ -661,9 +661,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "78cdbe5852bbf7827bf8d742ad5961904c5830f7758274437f33baa3e9cd2d15",
+      "sha256": "2f5e8cabef04263e03074a7539e28ec2f22f4466396d4f8f93b3d0def3844307",
       "source": "all",
-      "bytes": 13362
+      "bytes": 11994
     },
     {
       "path": "bishop/boots_rare.png",
@@ -671,9 +671,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "2da5e8a3a1bcba8272a70c21c916c7bd93b7864ecd346320de37f3e320aeec3c",
+      "sha256": "9a0eb61bc6fd4657adec6e3f72c4c1582e30758918d7b67506781c2466d130a6",
       "source": "all",
-      "bytes": 11666
+      "bytes": 10332
     },
     {
       "path": "bishop/gloves_common.png",
@@ -681,9 +681,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "8ed6fec60e09524ed0ba381f3f2604d71dbb3a990dd02897c393552aac98bb9a",
+      "sha256": "321071ad977c85096a4dcaa6bdd68ff21def5a42aa4caeb224298544006e8451",
       "source": "all",
-      "bytes": 10680
+      "bytes": 8684
     },
     {
       "path": "bishop/gloves_epic.png",
@@ -691,9 +691,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "31d147c2faf50c2b23c3e0cc3990a8e14cb015e44bf55d71e3352d024c80ba58",
+      "sha256": "3d18bf7223bbcbc4ff372559293e78e8da55bd51b059e4badc0a4a7cf76fd4d1",
       "source": "all",
-      "bytes": 11931
+      "bytes": 11241
     },
     {
       "path": "bishop/gloves_godlike.png",
@@ -701,9 +701,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "d0ae045f4070a54da8886091ef138e5a302029ca7a6db80c560dcf34f41cabe7",
+      "sha256": "3e59502db6da2b4eb0f7334f4f0cd10d3949e92026a4e077c301d5eb5fdfe717",
       "source": "all",
-      "bytes": 13898
+      "bytes": 12340
     },
     {
       "path": "bishop/gloves_legendary.png",
@@ -711,9 +711,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "35247d237e5fd38c992304b9b271646c76304e3c5d8f4adc905d57921094d84b",
+      "sha256": "1e1de91d3c60ca60686747fa24cb85a509c24f7b02364583bf31c9255cd8c4e1",
       "source": "all",
-      "bytes": 13173
+      "bytes": 11594
     },
     {
       "path": "bishop/gloves_rare.png",
@@ -721,9 +721,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "4f6974cdb2a13c27ee83ea59d3fb27105c973525cf782ceae82ef4450905aa9d",
+      "sha256": "da7ce47a96fac0dbe8daf2898c3916cac8e5a6215fe3ee30d1f0f173dd821faf",
       "source": "all",
-      "bytes": 11885
+      "bytes": 9600
     },
     {
       "path": "bishop/helmet_common.png",
@@ -731,9 +731,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "23851cc3053c6981b6c8a30baf60d32e50f313ca6f0d2d15daa3fc76b63df3de",
+      "sha256": "14d262d8c89b200854ab1bb93748250919ef15216b26aa80603e217b20f6134a",
       "source": "all",
-      "bytes": 9827
+      "bytes": 9032
     },
     {
       "path": "bishop/helmet_epic.png",
@@ -741,9 +741,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "04f1cc7762d4aa24d31cd59c4c4637fe9d60fb8aca682c235f3352863cde8c77",
+      "sha256": "8ecb4a5ebd7b5e6a0abf95f86be3487c9aab9efbbcbcc189c687d38155940330",
       "source": "all",
-      "bytes": 12471
+      "bytes": 10834
     },
     {
       "path": "bishop/helmet_godlike.png",
@@ -751,9 +751,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "ae049f72dca39e220ee7797ff21859ce0201c4f268868022e9d70c4083c5ad9d",
+      "sha256": "3673aebd2e7b2c9f91af1600242d06fdbd6a5ee64ad157acfd0ed62625549720",
       "source": "all",
-      "bytes": 13728
+      "bytes": 12547
     },
     {
       "path": "bishop/helmet_legendary.png",
@@ -761,9 +761,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "1586de3005ed176b61e6eebb281816c468dfcfe34b6307f0370403a9c697b829",
+      "sha256": "cebe0fe822c9952a906020324e7d0119df25bd61b1872bfde2ffe9a2f3cab2ee",
       "source": "all",
-      "bytes": 13423
+      "bytes": 11626
     },
     {
       "path": "bishop/helmet_rare.png",
@@ -771,9 +771,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "b753f05b0d1defae6f3b3948fa95994bfab4472fb73b4ed21b0fb9107dbb2861",
+      "sha256": "b1f869e75fe101ce954c94d14fd7fa75bafe7892908ab8ad224ee4fa04b3bfaf",
       "source": "all",
-      "bytes": 11667
+      "bytes": 9749
     },
     {
       "path": "bishop/ring_common.png",
@@ -781,9 +781,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "34f3c205bb76b06ab55a9c7573facced0cacf589587986304a00d5050de2a051",
+      "sha256": "79f26bb3cfb64fd24ec18651f4a29a500f35123ab4a169d9ae59c572f575524b",
       "source": "all",
-      "bytes": 10837
+      "bytes": 8767
     },
     {
       "path": "bishop/ring_epic.png",
@@ -791,9 +791,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "189ef3b0d8880e8a6ceaacb631e83d8c04b5f68b0f188e32bfe3e05c08c9e763",
+      "sha256": "cdac6634d18377155576849cc74f86bb3042f19a4ede4c4ecf8e6ad3c99add7a",
       "source": "all",
-      "bytes": 12076
+      "bytes": 10497
     },
     {
       "path": "bishop/ring_godlike.png",
@@ -801,9 +801,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "beeb6c08b47b45c8df0d25d5169ba76a04b6aa947e429a9cfa07fe9f6377b2e4",
+      "sha256": "68c0143b893d400bd3a29aaca15cf2df926a869460e3d2b146769bbaaa43e8d3",
       "source": "all",
-      "bytes": 13816
+      "bytes": 12062
     },
     {
       "path": "bishop/ring_legendary.png",
@@ -811,9 +811,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "69d6bb52bebf3f049b8afdb894527f608970d7cea74d6a85d9fdd4aae092b2f1",
+      "sha256": "c527c8af8df468c04513643c7fd5a0bcff0920a4e5519d9c2735f30974470b8f",
       "source": "all",
-      "bytes": 13122
+      "bytes": 10749
     },
     {
       "path": "bishop/ring_rare.png",
@@ -821,9 +821,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "717b0985bc817c3ec211c3f6b1e7bd3c531193a18554ffa78f88c69d2dfb6eca",
+      "sha256": "f7e240bdcc53667992bcc01abe40f83e0700fedcb837d4a07ddb29f4897ba9d3",
       "source": "all",
-      "bytes": 11769
+      "bytes": 9827
     },
     {
       "path": "bishop/shield_common.png",
@@ -831,9 +831,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "cb46ee14318356057d0eab2492ae0364c0fddc544c038685d9aa12fc19ecd2e9",
+      "sha256": "a56cfaae37967f757e2079cb8f89662ac58b7403d3c2c22fd3b4be6554cc4a6f",
       "source": "all",
-      "bytes": 10568
+      "bytes": 8275
     },
     {
       "path": "bishop/shield_epic.png",
@@ -841,9 +841,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "ff9eb675bdf68445da671731d2d2d985d06c683a1533a919b158689d2eb449e4",
+      "sha256": "416a60469d013db83d5daf4f2b39f58b5502a960430da30608b209d95df012e4",
       "source": "all",
-      "bytes": 12189
+      "bytes": 10158
     },
     {
       "path": "bishop/shield_godlike.png",
@@ -851,9 +851,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "edaefe96b9a302440cf5c12d84859ef25b7decfaa24d6d02b68fdf13823e5f17",
+      "sha256": "b3e18308a900710b0dbd5a91b2ca2390d320677bcf809dc4a94ec8ab20e5b61a",
       "source": "all",
-      "bytes": 14665
+      "bytes": 12978
     },
     {
       "path": "bishop/shield_legendary.png",
@@ -861,9 +861,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "5e9de66efdc78eacbba8e32c4bcaa6fe2e774618a71fb091a33e4906a053db48",
+      "sha256": "a6a4f27c26d2e074a932850ae3f3898a9ea8d31093a2589673acdfc35cedddba",
       "source": "all",
-      "bytes": 13204
+      "bytes": 11661
     },
     {
       "path": "bishop/shield_rare.png",
@@ -871,9 +871,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "7fe420edf4ab7bbf1d2380139fc7e2ba2a77b9ed20bfdbc254160d611e60fa30",
+      "sha256": "f5bb1ab414adfa78d0682e8ef80afb35d42df594f562b44c01eee40d6e2eba70",
       "source": "all",
-      "bytes": 11717
+      "bytes": 9555
     },
     {
       "path": "bishop/weapon_common.png",
@@ -881,9 +881,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b3c562323f75d93eac96861d6cabcf999d46cb323b846fa773a2758161a8c00f",
+      "sha256": "ef889ea10bf10543b97abb7ab6f847ac346389fc96d6c7afa7d731d9cc11a21a",
       "source": "all",
-      "bytes": 8770
+      "bytes": 6257
     },
     {
       "path": "bishop/weapon_epic.png",
@@ -891,9 +891,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "1073ca0c3fdd2176f905c47763689b44793ad569df6e69d28a5271dac13be243",
+      "sha256": "6bb81d5d20dbfbbc3e6e916aa9e94b8403e01ed4a56cdf77e6154f1606160650",
       "source": "all",
-      "bytes": 10977
+      "bytes": 9947
     },
     {
       "path": "bishop/weapon_godlike.png",
@@ -901,9 +901,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "372ddcaea589c068874f47df62c2d8128ddfb796116781329cbb24e1d5baa779",
+      "sha256": "6cd131e56a29b9af3b3c82444dda3b51cf2b0c11c12a67eb789f28211c516d21",
       "source": "all",
-      "bytes": 13339
+      "bytes": 11439
     },
     {
       "path": "bishop/weapon_legendary.png",
@@ -911,9 +911,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "28a350a7ba61c35b231c439879e8c42e753e8c434ca4b839071a9b1d83107f73",
+      "sha256": "1c82168a8068b6e962184401c45b05441167acc74bd3c9d2fd34eed6df5630f8",
       "source": "all",
-      "bytes": 12721
+      "bytes": 9399
     },
     {
       "path": "bishop/weapon_rare.png",
@@ -921,9 +921,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "29c5f40d7498e59eb81f881d6cb3023e880511762a60ca2f13b4ccd112b4cfed",
+      "sha256": "9eec95f0b024b34a5367dba29b58f50c3d74373a3e3da3bdbc2f6bd88a51b767",
       "source": "all",
-      "bytes": 10885
+      "bytes": 7528
     },
     {
       "path": "destroyer/amulet_common.png",
@@ -931,9 +931,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "593b752dc9bc1bc0156b224f13159f06af26388a19bccc1da462976ba2bdfcb3",
+      "sha256": "6cba8b18d0fc6486f2fa5e0a0e60d2b3e2cf6bac0eb71aeed100150a36c5299d",
       "source": "all",
-      "bytes": 8753
+      "bytes": 7796
     },
     {
       "path": "destroyer/amulet_epic.png",
@@ -941,9 +941,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f475da0b94bb0956f9ba6cfcd04b781fc728818c512efa8621183010ccaa3741",
+      "sha256": "55a7c994bdabe4111ff3614bd0ad7b80c4e74f16809f8459f2b8ade85c16d6cd",
       "source": "all",
-      "bytes": 11819
+      "bytes": 10384
     },
     {
       "path": "destroyer/amulet_godlike.png",
@@ -951,9 +951,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "a1c4be9cab195c6446d1cd838018cbbcc5260921eb28e5ed31a79b455f6f6b20",
+      "sha256": "c94495179ff510c5e447ba4fbdf4d8a44556a1867f2738d45d2ca1227ea13b66",
       "source": "all",
-      "bytes": 13683
+      "bytes": 13120
     },
     {
       "path": "destroyer/amulet_legendary.png",
@@ -961,9 +961,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "e3be9153f427853945b7688f0a809701f5853d8ba032fabb1c59c2def347a367",
+      "sha256": "377695ad84b3e1eec9de58bccb32dc3951aad2213c288ae24874d68dca747689",
       "source": "all",
-      "bytes": 13116
+      "bytes": 10924
     },
     {
       "path": "destroyer/amulet_rare.png",
@@ -971,9 +971,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "97768813bc15ee1acaf8f3d4bf44cb403d2142cb3925a181875f579273a384c1",
+      "sha256": "52a3e80ea9df7064c7ab41592dacfc33cf020368ed38bf961faac58734b70de7",
       "source": "all",
-      "bytes": 11328
+      "bytes": 8691
     },
     {
       "path": "destroyer/armor_common.png",
@@ -981,9 +981,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "2f3712155d17212844fe8bc767294d8bb813276e19cb1aa038437148b21b47d2",
+      "sha256": "1dcf1452113c309b7ea99cb54e319b64d3c191005457b5ad55f368afde491fdc",
       "source": "all",
-      "bytes": 12011
+      "bytes": 10125
     },
     {
       "path": "destroyer/armor_epic.png",
@@ -991,9 +991,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f5d54677320b595fda89188ba11b26b17d5c7e7e0ead8dd359ae71ca85cc1bdb",
+      "sha256": "ba6bec9342cc6ec9638d8fd853b9d33d2082177f44b07118c0fd6db9b4641e99",
       "source": "all",
-      "bytes": 13307
+      "bytes": 12183
     },
     {
       "path": "destroyer/armor_godlike.png",
@@ -1001,9 +1001,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0741d654430da4afe60d1190032e89188e71bb3025632ecde063f5bc4928b222",
+      "sha256": "e3741f0b0e020d121abe2a485cecde59f98e21ab4079561e54fa5a9cb870f665",
       "source": "all",
-      "bytes": 14528
+      "bytes": 13308
     },
     {
       "path": "destroyer/armor_legendary.png",
@@ -1011,9 +1011,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "e90c6875f32179bc4242433bf2881abc1b2e082f7bc01e549e249b24352ece56",
+      "sha256": "e45b1df1872b3d9fea6745fab931bb65e6e587e8414b0f260cbc6cec93e7ab12",
       "source": "all",
-      "bytes": 14428
+      "bytes": 13018
     },
     {
       "path": "destroyer/armor_rare.png",
@@ -1021,9 +1021,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "c0da84c20a1a839701274711fa9fb40e00f52599a322a5e7328877b0595b9334",
+      "sha256": "9db47827e316d9ded2aeb59724b9cb61c993756d9386dcef79046185047d9ff0",
       "source": "all",
-      "bytes": 12828
+      "bytes": 11457
     },
     {
       "path": "destroyer/belt_common.png",
@@ -1031,9 +1031,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "4d631a9d5dc41d35ce56459ec827f6a32cc0855424a85771ae3b52328195c3f2",
+      "sha256": "d5b686335f34e87add58243059b40f8080b5c2f37e8c5e0585f3d0a2c5f82a60",
       "source": "all",
-      "bytes": 9906
+      "bytes": 8690
     },
     {
       "path": "destroyer/belt_epic.png",
@@ -1041,9 +1041,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "8e63bd6ba557f245a0db79286bb6f14ee04e74c5d9e7b3d7fd848e7a1b6093dd",
+      "sha256": "3e704e512f477cba8ecb3303dca084f9eb7f0e6d0ecab7bf1ece80f4e9bf5582",
       "source": "all",
-      "bytes": 11993
+      "bytes": 10840
     },
     {
       "path": "destroyer/belt_godlike.png",
@@ -1051,9 +1051,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c28474a726c9c0b158b25b56600711ee50df65ff287cf8dd5c5512a1fcfe5cfb",
+      "sha256": "bb476bddf3d766215e368e800ba7bc027f8fd322ba490aa1d2afa4e971645c2d",
       "source": "all",
-      "bytes": 13351
+      "bytes": 12647
     },
     {
       "path": "destroyer/belt_legendary.png",
@@ -1061,9 +1061,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "2a8c76be439fdfcc9b4f785f03a5d770df683377ec520d44de18d4cd2d9be8d6",
+      "sha256": "c62561a64b66fcfc424a3c03ddf0d36c9f05b619130105143cadc2fda735ef72",
       "source": "all",
-      "bytes": 12988
+      "bytes": 11567
     },
     {
       "path": "destroyer/belt_rare.png",
@@ -1071,9 +1071,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "098e07f45acaf91dd944452c8c83e5030082af2aafaa4d8f2e4a27b1f0c910ef",
+      "sha256": "f98f688551ce2380faee16736bbeb10e176ed131a66c5c3c3ff8b26616dc7f08",
       "source": "all",
-      "bytes": 11387
+      "bytes": 10129
     },
     {
       "path": "destroyer/boots_common.png",
@@ -1081,9 +1081,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "6374dd00dd4a06021c95dcd5616249527f64524f71839b632020e09a426c1208",
+      "sha256": "1c0b80c22145f752ee0f069640a8cb4bc3b300dad88df5696751c16cda1534fa",
       "source": "all",
-      "bytes": 10435
+      "bytes": 9116
     },
     {
       "path": "destroyer/boots_epic.png",
@@ -1091,9 +1091,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "8f16de41ec292c380243d099f54a542a43b854a54076d00343df7fdaa9c2be3d",
+      "sha256": "01f920d0621899494f035dc40e64768f59b3710317338f4eae6cf47b6c3f1726",
       "source": "all",
-      "bytes": 11998
+      "bytes": 10197
     },
     {
       "path": "destroyer/boots_godlike.png",
@@ -1101,9 +1101,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "aae107b57446ab80f221d63a6966a259bbcddb36bb59340241ba2e0b06c369d0",
+      "sha256": "799d95af6338cd0c63c9c57b7cd93e4d175ef3b6c99b15e4bf98e519e0ef6136",
       "source": "all",
-      "bytes": 13679
+      "bytes": 11531
     },
     {
       "path": "destroyer/boots_legendary.png",
@@ -1111,9 +1111,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "eef370be591fdce692b1f3b6e1b9bea969e9ed8b4208b625661fc14c32ad96c4",
+      "sha256": "5dc2e70791c06f7082030f2152e2dabc370dfe1368fc3582f336c1388f7832e6",
       "source": "all",
-      "bytes": 13456
+      "bytes": 11425
     },
     {
       "path": "destroyer/boots_rare.png",
@@ -1121,9 +1121,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "9748d8d7b28f4ab7592ed32d982e5b945bef28334ec16be69731f53a841882b3",
+      "sha256": "55d898385a87ac65e1f37fecbbd18d3c38e351d49f3abc754a36f9b574559576",
       "source": "all",
-      "bytes": 12020
+      "bytes": 9992
     },
     {
       "path": "destroyer/fists_common.png",
@@ -1131,9 +1131,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "0ea323b9a98b42d7332e1a94c48638ce16e7881fce847def0a801e544c892d5b",
+      "sha256": "a6c5f1d4ca20872c106f052939bec47dfe6974292fcbeddabe9f9c07274043c6",
       "source": "all",
-      "bytes": 10066
+      "bytes": 8056
     },
     {
       "path": "destroyer/fists_epic.png",
@@ -1141,9 +1141,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "e8edf1ef44455ac880e51a2031880ef159948f6c8c952eab3b57cb1b1244ef35",
+      "sha256": "90509b1a6a75eaf83dac636719ad90f30c21d56cb6df7fece218b78868eb0543",
       "source": "all",
-      "bytes": 12098
+      "bytes": 10755
     },
     {
       "path": "destroyer/fists_godlike.png",
@@ -1151,9 +1151,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "e73f5ebc8cc2ff28bbbd6451da0a47c11065e5f9584fdc16363198c8b2df22db",
+      "sha256": "e901515e5c9ebc5008108b66ee59219c31c6e9e32cb701c68d4e48507873f9f6",
       "source": "all",
-      "bytes": 13999
+      "bytes": 11514
     },
     {
       "path": "destroyer/fists_legendary.png",
@@ -1161,9 +1161,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "20fa4b815d8350b2142988a2ebda43ab62434293af560299bac2377c9d215989",
+      "sha256": "a4a657c38f204a3e9596eac6a5ba75d6eea2a067e86b8bac1b2755bad88efe3a",
       "source": "all",
-      "bytes": 13314
+      "bytes": 10545
     },
     {
       "path": "destroyer/fists_rare.png",
@@ -1171,9 +1171,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "4e94ac3c17079cd264d04809277e2e324dcae0985c38b609fd50a9f1b5e4107f",
+      "sha256": "b2f036aa054100f45aa151d1b9ef13e632b4d50c2234dcae0020a0a2b4f18a9c",
       "source": "all",
-      "bytes": 11899
+      "bytes": 9423
     },
     {
       "path": "destroyer/gloves_common.png",
@@ -1181,9 +1181,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "ba0eac80b2780af0b4e87abdf9c58137470b8f0174ef6d3f8193a8413ea95dfa",
+      "sha256": "04e4a21de054217b3a63fde5ef3b5888d849f62c8ae16c0ab4a47285480d51b9",
       "source": "all",
-      "bytes": 10374
+      "bytes": 8559
     },
     {
       "path": "destroyer/gloves_epic.png",
@@ -1191,9 +1191,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "859a7fd51bcefd190fd1df3d77c99ec892c26daf78ac9a1a9be380bfdfda30c9",
+      "sha256": "2fac33038ec38cb639c467e0afa5196778309d8b4da3c1b67281dac3f29db0e9",
       "source": "all",
-      "bytes": 11904
+      "bytes": 9678
     },
     {
       "path": "destroyer/gloves_godlike.png",
@@ -1201,9 +1201,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "7b51c6dc82796fe7764a4c22a7552a2070c2ed4d4b7e648264d131a162388da1",
+      "sha256": "32e93818b8974040a1f2b6ff8a5de05af57096d3a918b0890c264d538b543ba0",
       "source": "all",
-      "bytes": 13513
+      "bytes": 11172
     },
     {
       "path": "destroyer/gloves_legendary.png",
@@ -1211,9 +1211,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "41eec17282fad0468e510765615320649328b8b20143c82a305fbb05a68cc988",
+      "sha256": "b9f8718f41e9efc44ea563ea835b5a07a2b8405871f6129145a51721c76a0e3f",
       "source": "all",
-      "bytes": 13073
+      "bytes": 10540
     },
     {
       "path": "destroyer/gloves_rare.png",
@@ -1221,9 +1221,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "89dc4b648df984e837ff3546366491da3f36123169222cb638f9f528a6e4a0a3",
+      "sha256": "219fa6d9c0c691e7548f2611509b6653ef3af9d9fe97350ada2ab1b6c8945201",
       "source": "all",
-      "bytes": 11827
+      "bytes": 9527
     },
     {
       "path": "destroyer/helmet_common.png",
@@ -1231,9 +1231,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "46cd23b186dd37d91e998099d4b00ea5698245579c730d67aaff6f936de97e27",
+      "sha256": "7893d38b9a767a56f3f40bbb2c5db9a88f54ea30dd57d6c46569dd2c5fcc0f81",
       "source": "all",
-      "bytes": 10124
+      "bytes": 8160
     },
     {
       "path": "destroyer/helmet_epic.png",
@@ -1241,9 +1241,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "869c159531e8135ed193291864be62cacf468f3f0ebfe55ca41de4cab1975a79",
+      "sha256": "07fe19638f5f2951d9fbb13cc36126bbb4f88e1b70a6d204dbf167ca21431ee2",
       "source": "all",
-      "bytes": 12270
+      "bytes": 10040
     },
     {
       "path": "destroyer/helmet_godlike.png",
@@ -1251,9 +1251,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "bcf5176e66232c5816bd0443fb0a5d20593d31cac2a421d14e4db8d169ed6bc8",
+      "sha256": "5d71a6f547585626ebed3a482f37aef1a55b164938223ad7293ff2d83ff02363",
       "source": "all",
-      "bytes": 13505
+      "bytes": 11992
     },
     {
       "path": "destroyer/helmet_legendary.png",
@@ -1261,9 +1261,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "388a03cea53e29373c2167d95d10042c0cba71bcc25df562e585e8699597e07c",
+      "sha256": "bd521a3257d9b911e0b589f6a3eb6d776c42844f0f65d29811d6bbcc880a70fc",
       "source": "all",
-      "bytes": 13081
+      "bytes": 10664
     },
     {
       "path": "destroyer/helmet_rare.png",
@@ -1271,9 +1271,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "832394c7f4e23aeee2a13a7265ed7eb36aea9830d2696d773bc77eaf7168ff30",
+      "sha256": "cb0c1e8568fa488280533778e7223a465b095f907bf10adb04a89f8d933ec2a8",
       "source": "all",
-      "bytes": 12229
+      "bytes": 8998
     },
     {
       "path": "destroyer/mace_common.png",
@@ -1281,9 +1281,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "a88bb6e152bb1a5f37780224f019e3bf84b9e2e46374dbd17afaa47d5de1af65",
+      "sha256": "f600943bc86c0e8c08465fd34edefb3d5e6dbc5c8cba69b6271982ab638d896f",
       "source": "all",
-      "bytes": 9664
+      "bytes": 7168
     },
     {
       "path": "destroyer/mace_epic.png",
@@ -1291,9 +1291,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "8374992c750abc1b2d0256adfa48cc4cb0d4b40afb5b816a6c24b2ea298a3836",
+      "sha256": "80f7ab250773ee420e8f2d7c49bd632c3df170a286bda806169b65b337be3277",
       "source": "all",
-      "bytes": 11113
+      "bytes": 9315
     },
     {
       "path": "destroyer/mace_godlike.png",
@@ -1301,9 +1301,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6939cb6a58621e5b030ad2ca85c5c6992a004f60024bf26ab4fe38991db2a1ff",
+      "sha256": "643f570b62ea8abfd582d4d983a9c1eed1236f1d4192e2c45a5f6a0ab6d71adf",
       "source": "all",
-      "bytes": 13379
+      "bytes": 11101
     },
     {
       "path": "destroyer/mace_legendary.png",
@@ -1311,9 +1311,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "32012150e399d6ffb0b11423ca61a05a5e3e7c9951359f80948fc867cb1663da",
+      "sha256": "f3a71ef4970768a354ff397e75fb4f9de00b3c365a773b1c90b9cb551cdc720c",
       "source": "all",
-      "bytes": 12491
+      "bytes": 9583
     },
     {
       "path": "destroyer/mace_rare.png",
@@ -1321,9 +1321,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "d1f6392a4cda275bf4273529e3b71edcf42654a473b79a91504898cf86754292",
+      "sha256": "f852f0d9ea7e212b5bddbdf01fd6ea7c6bcb89dac978b35c5c320ff54fa1324a",
       "source": "all",
-      "bytes": 10846
+      "bytes": 7688
     },
     {
       "path": "destroyer/ring_common.png",
@@ -1331,9 +1331,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "64e78545c2812ee9159c808a78dcac14d4c20feb3d628c40eb03c442d98f8b65",
+      "sha256": "6ff812bf99bda9716f67a437ed32bc9fb7a0f02026081327af30d174346b1fdc",
       "source": "all",
-      "bytes": 10278
+      "bytes": 7994
     },
     {
       "path": "destroyer/ring_epic.png",
@@ -1341,9 +1341,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "31bb44bf1639af8e3aa41cd84d3cfadc8d27aac2a68921a963980eeddab4695b",
+      "sha256": "c45ea96dfc265f13401633c3946004f9a1831c32e93e983f21d8a75d11920585",
       "source": "all",
-      "bytes": 11947
+      "bytes": 9970
     },
     {
       "path": "destroyer/ring_godlike.png",
@@ -1351,9 +1351,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "b9a9bce58235314f61ff6bdae35fb174321a35041dee15e784111b65cafa6b1d",
+      "sha256": "16f16e854344c67acbd44a08d8f6b25c1d2bb682fcff06bab857c2958ec5d1f0",
       "source": "all",
-      "bytes": 13664
+      "bytes": 11329
     },
     {
       "path": "destroyer/ring_legendary.png",
@@ -1361,9 +1361,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7afdd270269b11d95b3790d526232c9a4522c9ff5dda7fb9693aebc2c8d4a667",
+      "sha256": "0c3f16b082c4793409bfa86e210ab1d39a8f61aba3fa7e67eb25426600954155",
       "source": "all",
-      "bytes": 13032
+      "bytes": 10472
     },
     {
       "path": "destroyer/ring_rare.png",
@@ -1371,9 +1371,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "4e25641521d2fddce8bb2a02d144cbd1dc89ca62cb9adf4ca2389a3c71365e71",
+      "sha256": "c135ca97544cca83f79d1de0eece80db3dd3494bafe01bef56a908a3be05c259",
       "source": "all",
-      "bytes": 11878
+      "bytes": 9201
     },
     {
       "path": "destroyer/shield_common.png",
@@ -1381,9 +1381,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "f1b7aa5829282e648f8989540603c28313345ad9c8cd268c8d89330604d700c4",
+      "sha256": "170cc5e9987c29c6211617df49f84cfe3ef09a5e88481d5e4bbd14c52b3b5b6f",
       "source": "all",
-      "bytes": 10925
+      "bytes": 9010
     },
     {
       "path": "destroyer/shield_epic.png",
@@ -1391,9 +1391,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "b50b8ef0f358d3f875e3ac3203c2f697426f806bb10af031b322c589d4636805",
+      "sha256": "02d26098d57869e76f7f46b491a34ff13a118a33a629968448aedde5de5746d1",
       "source": "all",
-      "bytes": 12627
+      "bytes": 10555
     },
     {
       "path": "destroyer/shield_godlike.png",
@@ -1401,9 +1401,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "3ad6744403e7a8db1a6d478119a8db2b5dc0b4e73d901b056096cda444f1e905",
+      "sha256": "f5f2360380513f7bd0f73ddb37bcbd6173d58c925aab81a17f59c62968b1cd8f",
       "source": "all",
-      "bytes": 14300
+      "bytes": 13411
     },
     {
       "path": "destroyer/shield_legendary.png",
@@ -1411,9 +1411,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "4df09e69150df61400984d09313e924b49246c39fdde2dd5b5a6d2abcd72ba92",
+      "sha256": "724a40f6177d821ed1d613acef04c701237e08af3ec6f6d5606de6e3a72effbc",
       "source": "all",
-      "bytes": 13629
+      "bytes": 11794
     },
     {
       "path": "destroyer/shield_rare.png",
@@ -1421,9 +1421,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "fa72e19ba787d6ca36ac686c5e758043eda8a76d301abf6373c66a5c951d2d3d",
+      "sha256": "d9f20b2ce7c7f2388280a059a802007095fbf37c95113fbd41827c20e2e1b05f",
       "source": "all",
-      "bytes": 12270
+      "bytes": 10150
     },
     {
       "path": "destroyer/weapon_common.png",
@@ -1431,9 +1431,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "7ca650e29b88f45faca048f6a8a4b26b6e31e2d0d11f8bcf0099ce3f35cf446b",
+      "sha256": "6d0582419e650cac3a026cea6dffb2279f0eddf19241ebf78128d73e34683434",
       "source": "all",
-      "bytes": 9357
+      "bytes": 7065
     },
     {
       "path": "destroyer/weapon_epic.png",
@@ -1441,9 +1441,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "bb3c46f0b28df97c30c1eaf690066e4211217c609d6ce422c9504843b262921a",
+      "sha256": "4fee057cca99c860e00e28e486356ec93c586e4d64501c7e7acd6edb24566d96",
       "source": "all",
-      "bytes": 12339
+      "bytes": 8803
     },
     {
       "path": "destroyer/weapon_godlike.png",
@@ -1451,9 +1451,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6e219c3848cdd56bb15d49233f79386c55a8f14d06b6cd0607b0fe7a0a60dea5",
+      "sha256": "52dc842fd9aa1aefdf90005396adf69e56ab6cf50fe97499031249d4d7c2a2ba",
       "source": "all",
-      "bytes": 13707
+      "bytes": 11310
     },
     {
       "path": "destroyer/weapon_legendary.png",
@@ -1461,9 +1461,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "f47666058dfa037499b1447536d33d2729f78b5919fad3dd9a2204e8168df913",
+      "sha256": "ded642fc321efac16abe9a6341ab59dcda773864170c2f41c74129b954c553d8",
       "source": "all",
-      "bytes": 13205
+      "bytes": 9593
     },
     {
       "path": "destroyer/weapon_rare.png",
@@ -1471,9 +1471,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "08a4e6a8a39e44ca6c5d5bce9dcd1b88d5fdb100c915dfa6823631146af7d1d9",
+      "sha256": "d1dd36c8b296b76a2f91e5d5ad8c15c7cc2f00dfd4be193a48f3cdd199d0a05b",
       "source": "all",
-      "bytes": 10904
+      "bytes": 8061
     },
     {
       "path": "dragonkin/amulet_common.png",
@@ -1481,9 +1481,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "f44c3a9a42f1c6ad27650b48836ae2f82fe9c9f99850607672570675edcec1b6",
+      "sha256": "21c3ed619e5ee5c7fd23df20ffea66db0fe1653eef9c561cf61eca84c4453224",
       "source": "all",
-      "bytes": 9013
+      "bytes": 8691
     },
     {
       "path": "dragonkin/amulet_epic.png",
@@ -1491,9 +1491,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "a5ba3d9594e6f3d1e068c9b8a6b2f4cf70ce2dae32631a433918ffb082f7ea1c",
+      "sha256": "5ea751d78c48265416acbddfffd825e9455970b4631196d84b64494f471637fc",
       "source": "all",
-      "bytes": 11471
+      "bytes": 11253
     },
     {
       "path": "dragonkin/amulet_godlike.png",
@@ -1501,9 +1501,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6cf07865cd198d8bdd3cb9df001fd1c9913e90307ad60f067d3edab401983643",
+      "sha256": "1fa747511f534d7a105452ab3e5b50a08b49d7e41762c093b1190ab78b27aa7c",
       "source": "all",
-      "bytes": 13411
+      "bytes": 13570
     },
     {
       "path": "dragonkin/amulet_legendary.png",
@@ -1511,9 +1511,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "635a172cfc99b3506677aa089edfe54ef51559b2fba9e4a0fa369cce3e08286b",
+      "sha256": "987d006dd69e90f85dd300c0b2d5ae41bacbfbc806407959f55549b7a0a99ebe",
       "source": "all",
-      "bytes": 12909
+      "bytes": 12225
     },
     {
       "path": "dragonkin/amulet_rare.png",
@@ -1521,9 +1521,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "82a20233c45f577a7813b6e14f947464c68e70366f50690903f9fe9722cd47b2",
+      "sha256": "78277f09f1b3d8c423d1aa1d2e8e607bdc890ff5fd2fda6b719f2856384ed6fc",
       "source": "all",
-      "bytes": 10583
+      "bytes": 10244
     },
     {
       "path": "dragonkin/armor_common.png",
@@ -1531,9 +1531,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "4666de7e110935b7f309232456d6c0dd3e70e07455a6432542203d2fad6ddb6b",
+      "sha256": "5061a42cf5dc65ae08194aa988624dd08d2fafea3e323e6daf227667dce48357",
       "source": "all",
-      "bytes": 11944
+      "bytes": 9864
     },
     {
       "path": "dragonkin/armor_epic.png",
@@ -1541,9 +1541,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "9e157f2563f5951afc3fdcd7a3992f785caf44f8da0b7219392512ed6a4f3d6b",
+      "sha256": "54678ceec3599938b2ad10cb1050e553c09cd85f2300e1cfad243fe8f3e23218",
       "source": "all",
-      "bytes": 13204
+      "bytes": 11984
     },
     {
       "path": "dragonkin/armor_godlike.png",
@@ -1551,9 +1551,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "d4bc3765404d9b3e2be148cad7b2736c0be5205ab19bc8aeaeca7a327d89efbd",
+      "sha256": "084fc61cb7e4dd922be9182afd0a53b660f78cbc5a954edc71ddd27047c37a69",
       "source": "all",
-      "bytes": 14745
+      "bytes": 12788
     },
     {
       "path": "dragonkin/armor_legendary.png",
@@ -1561,9 +1561,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7b4066916d06346b9b75af2f2448eadc27d42341b9e1ea56ccfa208bf905267a",
+      "sha256": "70aa7618d101bfd86b04a16a2978e23ba6ccd42e739ca540acacebf1d53686c6",
       "source": "all",
-      "bytes": 14561
+      "bytes": 12635
     },
     {
       "path": "dragonkin/armor_rare.png",
@@ -1571,9 +1571,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "8f28deda24f6f084bb82315d2e090e8167ac890d3a4af12a6016be5d1832f404",
+      "sha256": "bdbac7cbe60f76e181699f1570580649b3391789094f3624bebe877e8f47e7ee",
       "source": "all",
-      "bytes": 13121
+      "bytes": 11233
     },
     {
       "path": "dragonkin/belt_common.png",
@@ -1581,9 +1581,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "dbee44b0562091a8701a68f9cccf844ddd520fd4d6452822f2fdf8d059bc877d",
+      "sha256": "eac3a63141c370114bcf7b1bba9d51a8e2efcd4b265806aa48aac682c0bf416d",
       "source": "all",
-      "bytes": 9931
+      "bytes": 8919
     },
     {
       "path": "dragonkin/belt_epic.png",
@@ -1591,9 +1591,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "0bffaa82a31895097c1fe777fb21a35d3b6c100475de12d0e6bdb34cbee6d062",
+      "sha256": "abda5e5ca8c90893930590508d9f8e9347c41693e2980a19584235a608af14c9",
       "source": "all",
-      "bytes": 11877
+      "bytes": 11041
     },
     {
       "path": "dragonkin/belt_godlike.png",
@@ -1601,9 +1601,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c3b0f45f33fe1c15e0eb0bd57278bee52c671e5a0de2ed6f50916aa913d89916",
+      "sha256": "d71b8379b3f9247c8b120ecde5afb1c34cd9972d70a05b35a848f8e692e0e742",
       "source": "all",
-      "bytes": 13261
+      "bytes": 11908
     },
     {
       "path": "dragonkin/belt_legendary.png",
@@ -1611,9 +1611,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "15b1a6f74a6504de2ff30421db9277c842fd7ea292b5059f7cd31372a5f7c95d",
+      "sha256": "60486bc2083aacafa3bb5b76a3f0907a821ae4c1f7f410ac156cee2f2c087ec6",
       "source": "all",
-      "bytes": 12940
+      "bytes": 11975
     },
     {
       "path": "dragonkin/belt_rare.png",
@@ -1621,9 +1621,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "28ee05776c88fe17e066737dcb5fcc01d7e4313c3f4060c729d39ab71e58ea5f",
+      "sha256": "baadfc07799d443b21e4bc0300ec3d7260ae99b8c3433e2a2dcbf5feb2dc1522",
       "source": "all",
-      "bytes": 11600
+      "bytes": 10159
     },
     {
       "path": "dragonkin/boots_common.png",
@@ -1631,9 +1631,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "aaca133d3350efd07c5fd9c92290a0fbdd6622811865f12e4e9d8dd0f8a349a0",
+      "sha256": "5f15b3605d2a741c89b3c23dce9ad1733afa425684e37189d107709e86f6ed12",
       "source": "all",
-      "bytes": 10290
+      "bytes": 9266
     },
     {
       "path": "dragonkin/boots_epic.png",
@@ -1641,9 +1641,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "7c55df612de7c793847aec8060a6dc7c7413213d2b29904c96a2128c40f6baf4",
+      "sha256": "47a1a9ecbf3df9a96d9d67ff8692d1bbaf71ebfa43a467c9ddb73ac1fd3d1a78",
       "source": "all",
-      "bytes": 12106
+      "bytes": 10733
     },
     {
       "path": "dragonkin/boots_godlike.png",
@@ -1651,9 +1651,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "ce5d90a54f6a55f92303381ca0d9e5a550ba1ba86290f4f883b076572c88033f",
+      "sha256": "4d11d438c5aaffde913ab0d7ce9c0d2319185a62cd7071921e7ffa827bf42f7b",
       "source": "all",
-      "bytes": 13873
+      "bytes": 12307
     },
     {
       "path": "dragonkin/boots_legendary.png",
@@ -1661,9 +1661,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "fee097f79e25052af0b2e8b3f80a383f4e3718b7b5d10cd09a651cd65f979dc7",
+      "sha256": "de4ab56384c314e6a92d67fba943d1100988b669fae8c06379d57bbc6f9171b4",
       "source": "all",
-      "bytes": 13114
+      "bytes": 11644
     },
     {
       "path": "dragonkin/boots_rare.png",
@@ -1671,9 +1671,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "3b055f1756fc0e8b46d99f398fdb9a359ff51f3d5994794418bdb802c4a080b2",
+      "sha256": "9929d5640c6a86e2539b38c9c89d1bead84a7fca4960f5cb23d1cccbbcdb0730",
       "source": "all",
-      "bytes": 11630
+      "bytes": 10480
     },
     {
       "path": "dragonkin/gloves_common.png",
@@ -1681,9 +1681,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "6571b0770fc460bc571e238340394fec222e10a1975403358892ec92146ef357",
+      "sha256": "6076886d45a5ccdac0870a2d733bf3a9dd13a1cfefbb89c4501346893d322bf3",
       "source": "all",
-      "bytes": 10291
+      "bytes": 8501
     },
     {
       "path": "dragonkin/gloves_epic.png",
@@ -1691,9 +1691,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "409614bc0fd3fb4e16d277ce08af019dafc003941e7363f250752e7d2b90263a",
+      "sha256": "36efc4fce4fe13917c8d57cc41471521e4d717aafe5a2c3be4ec803d47c88071",
       "source": "all",
-      "bytes": 11858
+      "bytes": 10062
     },
     {
       "path": "dragonkin/gloves_godlike.png",
@@ -1701,9 +1701,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "4c7fbb4fd81781465d48ef6d6dc57f46af6a65e94b2251a6882ee029d3bb6f9d",
+      "sha256": "57da19c1b0db11667128b33d9b602e7ef89635cdbd622ff48aba1d53000a82ba",
       "source": "all",
-      "bytes": 13615
+      "bytes": 11102
     },
     {
       "path": "dragonkin/gloves_legendary.png",
@@ -1711,9 +1711,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "58a2756b071bfc09400ca4b23e6b644ec0aea40aa5a256a86af7a72c83650397",
+      "sha256": "7c013bd868a73aec8d2b9dfcb6500d643e279de724d20b9b3b1e9d8509ad0730",
       "source": "all",
-      "bytes": 13101
+      "bytes": 10532
     },
     {
       "path": "dragonkin/gloves_rare.png",
@@ -1721,9 +1721,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "a8765a0c215aad61a5a147f5ad56d95e5640294f4a22f5bef80d51d863a7ecfb",
+      "sha256": "cd90b641a8441990ea9d6fc8675e3dbdeda3c776d23103c6b8a053792682cb82",
       "source": "all",
-      "bytes": 11745
+      "bytes": 9848
     },
     {
       "path": "dragonkin/helmet_common.png",
@@ -1731,9 +1731,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "644d75d5a8ce500582379918e1a12010926717c21102f73815de2f92fe4bfab6",
+      "sha256": "6e6ca217a3aaf3637e2d702c187754c1b94daeab6e06f477eeffaa7543cb2db8",
       "source": "all",
-      "bytes": 9611
+      "bytes": 8859
     },
     {
       "path": "dragonkin/helmet_epic.png",
@@ -1741,9 +1741,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "11584dd8f527e016badb9e071b08009b4f8e71e9682d6b44f83423486dac58eb",
+      "sha256": "c5e1b60408a658a21278f70e8243fe3b828315be679552f1c9082e69c59cb899",
       "source": "all",
-      "bytes": 12141
+      "bytes": 10794
     },
     {
       "path": "dragonkin/helmet_godlike.png",
@@ -1751,9 +1751,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "442f4ae138ab84d584428472b7422c5072b71d1f83617383f254702a4bd37072",
+      "sha256": "fe329315008e0e2899a7d2c4e5d9ffba36f16f29e3bca421bdc40edbc0f40f07",
       "source": "all",
-      "bytes": 13943
+      "bytes": 11759
     },
     {
       "path": "dragonkin/helmet_legendary.png",
@@ -1761,9 +1761,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "849a9ef147eff1570fbfe6c38663367c68c422c12a401cf4b58f3cca6b7be247",
+      "sha256": "5b263f155b8b815abee88f66834d60770e98631c5aec5a9ffd338505062818c7",
       "source": "all",
-      "bytes": 13086
+      "bytes": 11323
     },
     {
       "path": "dragonkin/helmet_rare.png",
@@ -1771,9 +1771,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "0b510486b13d28289d4035768b9b1c188a747b2f7561c5330bf49c245ba6cb5c",
+      "sha256": "fa5c4956f888b2d3203d21be0dfcbcc5f925c43be88f9bb8209299db2962b1c4",
       "source": "all",
-      "bytes": 12057
+      "bytes": 10123
     },
     {
       "path": "dragonkin/ring_common.png",
@@ -1781,9 +1781,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "af214ce0bcbb8afbd32ed3983fa43ff52538e2a7f5a878fd51adeed68e55f5ed",
+      "sha256": "a6dc19ae7ec562be482ea0f987d6f6363ecbadb6214928a5c5471923b826e370",
       "source": "all",
-      "bytes": 10646
+      "bytes": 8962
     },
     {
       "path": "dragonkin/ring_epic.png",
@@ -1791,9 +1791,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "095811a9ee00f1f91fe203c2de32b905b3366ac517ab9e32fc2ac6edc95cf711",
+      "sha256": "3875dc9cd15ef21175a5cc1f5484d00818ee2e523cf2c5cda9e330c496e54cd3",
       "source": "all",
-      "bytes": 11987
+      "bytes": 11180
     },
     {
       "path": "dragonkin/ring_godlike.png",
@@ -1801,9 +1801,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "bd34b9cffb0785197d487ff0afdcbfb309a9826538b1e14d4be0daae5873fede",
+      "sha256": "511c17b4340cdabf596e42c48f934ccc70f20b929fa6f2a0d5e2a3bccd99aa24",
       "source": "all",
-      "bytes": 13661
+      "bytes": 11380
     },
     {
       "path": "dragonkin/ring_legendary.png",
@@ -1811,9 +1811,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "e9e304f1bb1f185a273a2eac6a2ff2bcbcdbaeca4c7a3caac1279c68ea08f59e",
+      "sha256": "bfda3ab102704324aed3bd8e82c159c8e097a3be382ea4346c7cfc92ef044ef1",
       "source": "all",
-      "bytes": 13168
+      "bytes": 11115
     },
     {
       "path": "dragonkin/ring_rare.png",
@@ -1821,9 +1821,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "c0e404226bb491c3f73bb07ffa987ca01003d5ca47b15728f5c01ce1533511ee",
+      "sha256": "22c984084d419d5f729146bbccfe5681db12c9c4fad57430db0382301d74fc4e",
       "source": "all",
-      "bytes": 11840
+      "bytes": 9730
     },
     {
       "path": "dragonkin/weapon_common.png",
@@ -1831,9 +1831,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "dc0a566b6f8592291644dfcdfc14c52124f74b5485b74203f331515f58fc33ba",
+      "sha256": "c021793be84e8d10fad93905ce76ed14b31bc40adff6e83dc65f726ca5f11d39",
       "source": "all",
-      "bytes": 8709
+      "bytes": 6803
     },
     {
       "path": "dragonkin/weapon_epic.png",
@@ -1841,9 +1841,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f4761e35d3880f1ad08a2a2dfe34df43276e530725dbb3b0fab9408d94fd72ee",
+      "sha256": "c6a357368ff821de7afa5966844dbedf77016d9961b3141ce21f80b2da8aad2a",
       "source": "all",
-      "bytes": 10698
+      "bytes": 8969
     },
     {
       "path": "dragonkin/weapon_godlike.png",
@@ -1851,9 +1851,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "bd4c0e0bc1818b6b7b4c53ae9ef6d25f71bf683046a91e5c3eb0a566ee252d54",
+      "sha256": "a047ba1d27e64d721b0c62e90b1da13e4c7cd14bdaf1bd57b91f7ec27abf4f75",
       "source": "all",
-      "bytes": 12943
+      "bytes": 10658
     },
     {
       "path": "dragonkin/weapon_legendary.png",
@@ -1861,9 +1861,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "90b75e40c680839d0bf1295bb96b8ac34762e7d67618df445d30134401e8ca40",
+      "sha256": "7cda8a631018a96fce2fe65bbf88b61ed1d328f76171c262c7cc7f375cb17758",
       "source": "all",
-      "bytes": 12241
+      "bytes": 9347
     },
     {
       "path": "dragonkin/weapon_rare.png",
@@ -1871,9 +1871,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "1c21359d0a63b6ed1e28344e976177221071b075b916e73e05622b0be021a92e",
+      "sha256": "584275f94a47abcab0c9069218229e10c8f0ec6a9b5ad4e7ac7b6d307c4d42f5",
       "source": "all",
-      "bytes": 10617
+      "bytes": 7315
     },
     {
       "path": "duelist/amulet_common.png",
@@ -1881,9 +1881,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b76639822a349d031ab57b5593417bdbef807afb318f368659949e5325dba970",
+      "sha256": "4e7893b023cb61a8157756a3256cbae5fc40f13a9d58b941e2ff14df28e320cd",
       "source": "all",
-      "bytes": 9827
+      "bytes": 8352
     },
     {
       "path": "duelist/amulet_epic.png",
@@ -1891,9 +1891,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "59b68acbf9d7b164304c716c17eb5bc492f0544d5a6aa36bd333c2fb20adef22",
+      "sha256": "e896bdba278b3e68d30f961380b87a3efb768341b6b7362373f6e7715b5fd1f3",
       "source": "all",
-      "bytes": 11521
+      "bytes": 11639
     },
     {
       "path": "duelist/amulet_godlike.png",
@@ -1901,9 +1901,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "3e20c3cfbdf6a39e51664036e14f8e1aaacdefaf45a33d7fac2f4a65a9def2e3",
+      "sha256": "04bfd6cce4dcff981b129dc72f603f98eb725b5719ef357104fa50342ee2af33",
       "source": "all",
-      "bytes": 13798
+      "bytes": 13488
     },
     {
       "path": "duelist/amulet_legendary.png",
@@ -1911,9 +1911,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "24d6f75ef797ef7271fbfa3b3c9cd536e5b316e3c5ba39591f25cab7ce31c8d0",
+      "sha256": "69efd284092cc3592d61b7e18b1e9610045018f4e08ce8e980ff65dce34c1bb5",
       "source": "all",
-      "bytes": 13106
+      "bytes": 12743
     },
     {
       "path": "duelist/amulet_rare.png",
@@ -1921,9 +1921,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "12a4fc10651f1748be7ed424e13afbe7784699fc2f5e2028f568065cc17426ae",
+      "sha256": "6dd1f9823a0bb9571a90882a1b3bb8b4a84469a2d8986e2141239f6650f9d5f1",
       "source": "all",
-      "bytes": 11360
+      "bytes": 9328
     },
     {
       "path": "duelist/armor_common.png",
@@ -1931,9 +1931,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "52af84a910bcf7d46cd4e5968602c14a7b9d95422fc0998470deaa57ed655db1",
+      "sha256": "b5aba178cdff255268385afc3ea855fbd2aef5d6922852a60c6d03a76fc0be4d",
       "source": "all",
-      "bytes": 10498
+      "bytes": 10266
     },
     {
       "path": "duelist/armor_epic.png",
@@ -1941,9 +1941,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "3b4fca3c6c0d7f479db52eb1cdb1abc015cc8e6c305e5ba581c14cc84b4763ba",
+      "sha256": "61dd17d36b35b4903eaafc49846b07c4ae243274f6340ac1a32adfec1d251592",
       "source": "all",
-      "bytes": 12866
+      "bytes": 12514
     },
     {
       "path": "duelist/armor_godlike.png",
@@ -1951,9 +1951,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "aa5c12ecc10050391d4c36d326bddf25f3936e3740ce24ca9ed67f2be2d843fe",
+      "sha256": "8ebdcf68cf21f2901f9e6c1047c672a1c51dd5e0a18360c1fd71201d31548383",
       "source": "all",
-      "bytes": 14823
+      "bytes": 13450
     },
     {
       "path": "duelist/armor_legendary.png",
@@ -1961,9 +1961,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "ef138860213d73728832974e4999230c2a9ffdfa70eb7833cd1a3bb776f2d10f",
+      "sha256": "2f7c186ad11c93ddf7e4b47f9a3e3d349fc21963f5a4d1216dbe172d9fcbb77d",
       "source": "all",
-      "bytes": 14124
+      "bytes": 13504
     },
     {
       "path": "duelist/armor_rare.png",
@@ -1971,9 +1971,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "2768217b5ce54dad9f70e3cd6ac174a02600aa999a4d40497e0d6093775e5142",
+      "sha256": "3295bc4de8cc7fa6116bd026de51effe8499236a8727ccb6e042cdb60da3b026",
       "source": "all",
-      "bytes": 12452
+      "bytes": 11581
     },
     {
       "path": "duelist/belt_common.png",
@@ -1981,9 +1981,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "735124977d9bf999d0c43eebca8d06ad695e53c2a3db4cad07579ee859f6a992",
+      "sha256": "703600f7a15c5ab818080484ecf60cf7cead1033e7255daf261873b3a1d19269",
       "source": "all",
-      "bytes": 10258
+      "bytes": 8854
     },
     {
       "path": "duelist/belt_epic.png",
@@ -1991,9 +1991,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "33419103c3a4dc0bf3aecb5337ba63a3cc9e15df29998e8cbf00dd76bea4b21b",
+      "sha256": "5e55b1e20c4e64ea0e035090f9779f9b4c7403c7cee19b9baf7e67b73ae7a546",
       "source": "all",
-      "bytes": 11862
+      "bytes": 10517
     },
     {
       "path": "duelist/belt_godlike.png",
@@ -2001,9 +2001,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "25afe7ca77605d460e751016133875c04f8d000ad0dc4d7882f9aa8aff102b28",
+      "sha256": "ff595148fb785a61fd4ab2f87f9bd65ab6271dfe3ffebecc81e3c16d0ca026d9",
       "source": "all",
-      "bytes": 13250
+      "bytes": 12285
     },
     {
       "path": "duelist/belt_legendary.png",
@@ -2011,9 +2011,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "c2a20324cfd044069ac8ba4241e4f7ec7d96e7d06a2442a2fd1f8ee5ef9483b2",
+      "sha256": "a69d64ac6536447e1166bbde36deefc71ac528fc179e6adcd47f57ef0bb186cc",
       "source": "all",
-      "bytes": 12721
+      "bytes": 11781
     },
     {
       "path": "duelist/belt_rare.png",
@@ -2021,9 +2021,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "35dbed46c1da10eef461512420072920ef4aa0a5296a15cd991072d251cd475e",
+      "sha256": "2ec5e104ee1d45294ead7c532fa495f34c8386d96e220c5439253d80d27b8234",
       "source": "all",
-      "bytes": 11687
+      "bytes": 9983
     },
     {
       "path": "duelist/boots_common.png",
@@ -2031,9 +2031,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "91a2cfe6b4d8e9d2e54f88fedfd9383e5c85d29e5f6fe512f495b4ef2183e1ed",
+      "sha256": "3f974b3ac6f8c09774d737d0064a5a12e8707c95e32cbc6bcfb238a3ced0c0a0",
       "source": "all",
-      "bytes": 10318
+      "bytes": 8930
     },
     {
       "path": "duelist/boots_epic.png",
@@ -2041,9 +2041,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "51e49492913fd70160a0012e467a8733edc9fe22370ffecb1386f4f10b6342b1",
+      "sha256": "b3e53e6b455e3326cd92a3b5a209f7cebdaa5dbf0e159440ae1b6861c0561065",
       "source": "all",
-      "bytes": 11433
+      "bytes": 10544
     },
     {
       "path": "duelist/boots_godlike.png",
@@ -2051,9 +2051,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6bf99a4fd89d267ea72afdbd566dc1fdfc7520ef1fc14878fa88dfd361a90049",
+      "sha256": "080e2fb03de5faa15f17dcb628cbc78c022e4522b5c5e95d4113666958e2597f",
       "source": "all",
-      "bytes": 13670
+      "bytes": 12465
     },
     {
       "path": "duelist/boots_legendary.png",
@@ -2061,9 +2061,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "a660292c971a6eb35e9a2cc8e9d0149278f8d88dac0926ec8bcfa916ed6c5876",
+      "sha256": "897a9f19c1362f3f73bd3092c0d371a25d9ddfbb82555bb2e83fae3afb40d205",
       "source": "all",
-      "bytes": 12914
+      "bytes": 11296
     },
     {
       "path": "duelist/boots_rare.png",
@@ -2071,9 +2071,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "611c7dfd9cce7e1c372f3657a7dcf088fe43479665ad45ad5d93e7a7f0f45ffe",
+      "sha256": "7a6efec77c22559ced407c40e9d75482df13467c74f464209f5d04bb7aec4d08",
       "source": "all",
-      "bytes": 11501
+      "bytes": 9897
     },
     {
       "path": "duelist/gloves_common.png",
@@ -2081,9 +2081,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "7f7ee92cc24c1c5e4d830203ebb3df3f494f3e6b2261bbf1e4c2134ae51c801b",
+      "sha256": "42c5f6e7583998638700c6c8f2d01f6338a9c6867da7ce79dd32939f71d3cef7",
       "source": "all",
-      "bytes": 9995
+      "bytes": 8120
     },
     {
       "path": "duelist/gloves_epic.png",
@@ -2091,9 +2091,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "af5193e734efded1da8ae708beb2acb196506753a6cce67633b269be42b187c9",
+      "sha256": "8edc930b46b8b59d65c833c72ca579456b0c22a384d0855ddf19815792821aef",
       "source": "all",
-      "bytes": 12045
+      "bytes": 9919
     },
     {
       "path": "duelist/gloves_godlike.png",
@@ -2101,9 +2101,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "308fe2b566456f1d5d511b4181ce1b18df73bbe4c7b225fbd44808131f85bd51",
+      "sha256": "e4d163f231a5b270ebccbdf5071e0bcd5457515162ccc57ae19fa6b2c53c6753",
       "source": "all",
-      "bytes": 13760
+      "bytes": 11576
     },
     {
       "path": "duelist/gloves_legendary.png",
@@ -2111,9 +2111,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "5a6e97becf4884d2406af1e01dac314bda309271293f16f57eddda62ae7edcd8",
+      "sha256": "85a8568332db79dff918d4afefe89508d5eb017cce50a2071caa97615b16ef35",
       "source": "all",
-      "bytes": 13084
+      "bytes": 10297
     },
     {
       "path": "duelist/gloves_rare.png",
@@ -2121,9 +2121,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "5a4f32ce155e41597df8dcc51ae301c77fa9ebe2eeba7c9ca300975cbe25c018",
+      "sha256": "292d6af377249d5c42a80bac00e2fc148d485d65e5338d09920521e40c447e6e",
       "source": "all",
-      "bytes": 11783
+      "bytes": 9718
     },
     {
       "path": "duelist/helmet_common.png",
@@ -2131,9 +2131,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b5bce257c42ff252a5de2b207580346d48531ae3e69d944ee32e6d6aa8ce27bb",
+      "sha256": "5c139d6f774752af5f0bb816a60b6f76935463f35bd46d3a1ac4c00989c229c6",
       "source": "all",
-      "bytes": 9722
+      "bytes": 8465
     },
     {
       "path": "duelist/helmet_epic.png",
@@ -2141,9 +2141,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "c9c5b6216855d5418aebdcf5d835838692a93db4cdd9e975db405491ca9d3e66",
+      "sha256": "adf8d0fcb12a35ae225b2d5b1b6c81f2ef3e00bf1ad24b48cbf907404cd2eb2b",
       "source": "all",
-      "bytes": 12046
+      "bytes": 9829
     },
     {
       "path": "duelist/helmet_godlike.png",
@@ -2151,9 +2151,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "953f73f77e35735163f534060f2d47bdc05c2af095fb3e489da730cfc34665b2",
+      "sha256": "2327641333b233f83603435df19b368a67e07ed97734f5b661e5dcee1fd74a35",
       "source": "all",
-      "bytes": 13665
+      "bytes": 12192
     },
     {
       "path": "duelist/helmet_legendary.png",
@@ -2161,9 +2161,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "940e0138ca5c046950383006b03b96f78bfbbac1849d2c01bcf50b5b1eb76f9e",
+      "sha256": "95096cd5311c7c869813cd53166a84cde9c8cac6ceb1c14db111dcff347189a9",
       "source": "all",
-      "bytes": 12858
+      "bytes": 11418
     },
     {
       "path": "duelist/helmet_rare.png",
@@ -2171,9 +2171,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "c5f38b1ee1c09b5d854a0ecf4d62ce6c1fcf3044a52f9e4d14bd9918749815ab",
+      "sha256": "30548bec5674b46c5dfedb5db43a921fda2b97af151c522e90a3759b79230d1d",
       "source": "all",
-      "bytes": 11831
+      "bytes": 10341
     },
     {
       "path": "duelist/ring_common.png",
@@ -2181,9 +2181,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "a5b80c965c2712a08a5a780a5ece4108a0c7f6c072076482e805a116ecb5f272",
+      "sha256": "3bec700e0ebfba1bd32ec832fbbbe5c071bd759b4fcd90474d75ffd192fd98bb",
       "source": "all",
-      "bytes": 10703
+      "bytes": 8408
     },
     {
       "path": "duelist/ring_epic.png",
@@ -2191,9 +2191,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f7cb10a3b2d1391d265e502e4781003ae7482cd990f1d46dbbaec37a14f05ec1",
+      "sha256": "278b46a173361ba5856195445f99ff46bdbf572c4fd7b44fbc1f020b5ffa6968",
       "source": "all",
-      "bytes": 12015
+      "bytes": 10135
     },
     {
       "path": "duelist/ring_godlike.png",
@@ -2201,9 +2201,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "dd83432e3be9d738e3029e1e46cbc0eb876499110ec510a461e9b62ee5145dbe",
+      "sha256": "98ab611a40c0cea2171fa96cd92ebf59420c8bc1b6cd9081921b2fda516e1518",
       "source": "all",
-      "bytes": 13567
+      "bytes": 11436
     },
     {
       "path": "duelist/ring_legendary.png",
@@ -2211,9 +2211,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "db02e14465dbb3924c39ed9e5bff7c19e3c148bc5c78af1372aa4c4c7db0ccc7",
+      "sha256": "6f06c5fe17bacb7a497c1805cd6bc9a3f37ff16dd711fcc64c5076f663e01fc9",
       "source": "all",
-      "bytes": 13011
+      "bytes": 10350
     },
     {
       "path": "duelist/ring_rare.png",
@@ -2221,9 +2221,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "a581999378d18b74c0a2acfb87de3357eb38c373a4e7dfe1b4f11d347c4e4411",
+      "sha256": "d5dea3e899003f52915737cf6d96dd95bb8adcee558976100c9bcb65580fcd25",
       "source": "all",
-      "bytes": 11914
+      "bytes": 9292
     },
     {
       "path": "duelist/shield_common.png",
@@ -2231,9 +2231,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "60e58e8292dfdcf859ad5bb7de1afb7e34a9b23639431d954d8cfdf36cbc05a8",
+      "sha256": "66ecfeded08e150500bc7cf1567492fcd9721339c454da7921593219c0db70f0",
       "source": "all",
-      "bytes": 10248
+      "bytes": 8979
     },
     {
       "path": "duelist/shield_epic.png",
@@ -2241,9 +2241,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "c2eeb8f61cc3990e28a1fc8215681590b35e763e0ccde8ca47038ef5ee14d794",
+      "sha256": "bb99cf5ef55a7041db44e3f8c3121c877fae59aa740bfd1f81b1b0081da9a0ca",
       "source": "all",
-      "bytes": 13299
+      "bytes": 10501
     },
     {
       "path": "duelist/shield_godlike.png",
@@ -2251,9 +2251,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "1e944a93c1f8d33a2be582582ff0922ca4c5b9dd367fe45ff2079ca1544d8a8f",
+      "sha256": "41d5680b42107db28adddf8e7876483cb353f9ae766e6ef1db5dd2110d681984",
       "source": "all",
-      "bytes": 15063
+      "bytes": 12105
     },
     {
       "path": "duelist/shield_legendary.png",
@@ -2261,9 +2261,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "1cc975c8c5cb71c6badeca847f670ecf9fff2443cb9847359f7751f269b63a44",
+      "sha256": "2cac64a054ced893a5808007f637115471bd5b7e4f5975ae586d496f359f41cb",
       "source": "all",
-      "bytes": 14087
+      "bytes": 11479
     },
     {
       "path": "duelist/shield_rare.png",
@@ -2271,9 +2271,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "b5aaa3853abb9daac152af4581d247253e325ffed43a4e9ecee494d6d1971bfd",
+      "sha256": "dc40482a6b8e38e4c132304c6eca18b4e8cf11c702e60e063acca6be76dca0db",
       "source": "all",
-      "bytes": 12769
+      "bytes": 10156
     },
     {
       "path": "duelist/sword_common.png",
@@ -2281,9 +2281,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "c35edbc331b46471c1f71432e805a991d763cf26381be0694788c7a5962d481d",
+      "sha256": "f2463cd647d24f1ea93f5e37da33e88633026c90a685b0b453ff94670abaf3bc",
       "source": "all",
-      "bytes": 9438
+      "bytes": 6524
     },
     {
       "path": "duelist/sword_epic.png",
@@ -2291,9 +2291,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "407155a3a4941b5a463c0a137c0e9abe472e0394836db5ccd77c7f08ef56b9a5",
+      "sha256": "949a50eab908e4de12a3542932cfa38af837f4995b7d79c0928ca49992166cb7",
       "source": "all",
-      "bytes": 10802
+      "bytes": 9331
     },
     {
       "path": "duelist/sword_godlike.png",
@@ -2301,9 +2301,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "d2d889e490135fe8a0610681951c5f2d61d45bb0ba3ef91e4fb432244a0ba800",
+      "sha256": "9e7f395abcc709ee20f966ab41550b99caf3b75f4e277c2dd6e198d8ef21f509",
       "source": "all",
-      "bytes": 13194
+      "bytes": 10613
     },
     {
       "path": "duelist/sword_legendary.png",
@@ -2311,9 +2311,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "7c631f6538a73b5159edd154436f7953740d74f57ecab2446f1b1dec5ed72cb6",
+      "sha256": "eb3b57942908f5cf823f908d3aa8fd113d6e82183c6997cc3477db8c70ea982b",
       "source": "all",
-      "bytes": 12401
+      "bytes": 9411
     },
     {
       "path": "duelist/sword_rare.png",
@@ -2321,9 +2321,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "28a9a0c2dee7a801cdf8a09bb92b8ac89133f14c67c7f48ee2a8fa76015258eb",
+      "sha256": "882c91addbfabceb2ce8a7b60927e718351821407d4c322e15cdd8610ad134e6",
       "source": "all",
-      "bytes": 10729
+      "bytes": 7490
     },
     {
       "path": "duelist/weapon_common.png",
@@ -2331,9 +2331,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "49b46eaff0b929701d4b8de58dc5512aaa0823cf641aaf655b644f0a80e53b3d",
+      "sha256": "ff856dc282cf7d11ab1ea9964293c81f9b87c538a391fe0ca10564b9894ea556",
       "source": "all",
-      "bytes": 8883
+      "bytes": 6233
     },
     {
       "path": "duelist/weapon_epic.png",
@@ -2341,9 +2341,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f5f4e0c90f4b58b986ed7f36a3648e904524613072b618fed984a021947e944c",
+      "sha256": "148154cafc36aea337167813f7675f994d13387120e906fa210b70e50da2d1e2",
       "source": "all",
-      "bytes": 11351
+      "bytes": 8747
     },
     {
       "path": "duelist/weapon_godlike.png",
@@ -2351,9 +2351,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6af1eef63be181ced137e0310298940968546d4be32c2674f0cc0fc5f703c577",
+      "sha256": "4bf618a2cbf7cadbaddcf7c9896c061bfbca5c2df223831f044d9fd757fa39aa",
       "source": "all",
-      "bytes": 12903
+      "bytes": 10873
     },
     {
       "path": "duelist/weapon_legendary.png",
@@ -2361,9 +2361,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "3e83888965723476a2f63e0141eb94eab31c18a889a6f70bb9786be7e5716903",
+      "sha256": "a251d62255c4aa0b08c60490b1802611863e4a02bf0d4147ab7d6e3d559d464c",
       "source": "all",
-      "bytes": 12522
+      "bytes": 9234
     },
     {
       "path": "duelist/weapon_rare.png",
@@ -2371,9 +2371,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "d1ef26e4a69ff953067a8f1e3605f6d66044fc52aa444c6cd7f1ef541490792e",
+      "sha256": "a9c4b5cd175e5e0fb4b3c76db0f455cd4decf9feb307eb3c85d63bef604af7aa",
       "source": "all",
-      "bytes": 10995
+      "bytes": 7237
     },
     {
       "path": "elemental/amulet_common.png",
@@ -2381,9 +2381,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "9c1fa6371effe801873b1afb438ed52f7d3188e4c374705708685fff44f3047d",
+      "sha256": "a7c64e3073d2662473b72f564f8ea4a921f85e7873a5ad94c6ce26ebd6c00651",
       "source": "all",
-      "bytes": 8939
+      "bytes": 8124
     },
     {
       "path": "elemental/amulet_epic.png",
@@ -2391,9 +2391,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "70d154da4cd90435150ef6823e3d6d56367e642f863c45ae5ec7c8d5ff58fbbe",
+      "sha256": "67efb4d9a0d5f580d86c509a3f8224d51581fb7420394588b897e1bf9872f7e4",
       "source": "all",
-      "bytes": 11832
+      "bytes": 10658
     },
     {
       "path": "elemental/amulet_godlike.png",
@@ -2401,9 +2401,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6f49a26475d042d064735483d02af06fa265fb416e378778397b57cd3ef1cdc2",
+      "sha256": "00859d40978e6f98396eccf82799d700b9c2115e276f95306eb652c282d70407",
       "source": "all",
-      "bytes": 13648
+      "bytes": 12709
     },
     {
       "path": "elemental/amulet_legendary.png",
@@ -2411,9 +2411,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "d648ebe6fca20187165cb655cf36b3f9af19367f0261fd7ec7557ba59b527352",
+      "sha256": "7caf88f09d1f756bd599f4780dd77e3f3fcb3e2d7fdbae2902ce7573311a7a20",
       "source": "all",
-      "bytes": 13133
+      "bytes": 11051
     },
     {
       "path": "elemental/amulet_rare.png",
@@ -2421,9 +2421,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "455584bdaa2905d2ce4e37162c66857fccb6c2275d555c48ad8aabc4380dc9ea",
+      "sha256": "fd2d6c63befce5b34779c1904a46b6d672ed3ce2369068a739ba28d720d899ae",
       "source": "all",
-      "bytes": 10335
+      "bytes": 9472
     },
     {
       "path": "elemental/armor_common.png",
@@ -2431,9 +2431,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "ad18bb5d1d03c111191e4456678a4201ab9405de25ef16a33b95a51b87b2a7ba",
+      "sha256": "e6ab392c9b9b3c9cafbf44ae5ebd3ccce8a62ddb995cb8c26dd3244f8d4cbc2e",
       "source": "all",
-      "bytes": 11266
+      "bytes": 9886
     },
     {
       "path": "elemental/armor_epic.png",
@@ -2441,9 +2441,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "b73b63a5f84c43ccb739eac5360fbff58fccb5cc8798d82c13d207bdd46839c9",
+      "sha256": "f05907e0ad6b452a49a74691e751a780e25d2e270b937ab871ad6d80fd9f4eb2",
       "source": "all",
-      "bytes": 13212
+      "bytes": 12187
     },
     {
       "path": "elemental/armor_godlike.png",
@@ -2451,9 +2451,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f31293b99c51a7e9088870325c1101e0ecd39e9f87768358a96c055cb6bab2fe",
+      "sha256": "e2587e6f07e1c2ea0ea130bbb53f2bb6f9e8e65c46949f18e8ae6e686aca70ca",
       "source": "all",
-      "bytes": 14576
+      "bytes": 13350
     },
     {
       "path": "elemental/armor_legendary.png",
@@ -2461,9 +2461,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "6cc2ffe6f2fd30c0bc648befbb7d71232256b4044cde1161728aa09ca2d789df",
+      "sha256": "0d829f120172a88018619836ad7ccf369e06a1c50f1629296d91b971cf81f969",
       "source": "all",
-      "bytes": 14344
+      "bytes": 12388
     },
     {
       "path": "elemental/armor_rare.png",
@@ -2471,9 +2471,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "dc579e2cdb330768008d3f96b51bb1ef2664d8cdf923ab41ea42ac57730f2c38",
+      "sha256": "99c1b7451c123c538641f8a8784a942191270ce5950a2f49d460a120a0fb6e21",
       "source": "all",
-      "bytes": 13309
+      "bytes": 11022
     },
     {
       "path": "elemental/belt_common.png",
@@ -2481,9 +2481,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "ba444a4e39a2ee5bc7b76ebec91dabc09a28b7468376df3086d77f9d48bd12a6",
+      "sha256": "818060b24d7a3e4aa4087a8119edad0618948b7235d75c52fe50bf210bdc4cd8",
       "source": "all",
-      "bytes": 9953
+      "bytes": 8233
     },
     {
       "path": "elemental/belt_epic.png",
@@ -2491,9 +2491,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "ec045a0f76c944f61213cb85f713359bc9dab47061977c31aceb80d0e7ed4724",
+      "sha256": "e2e873522366ec5ebb543fbbc95f3c7a672d9249e91feef3de2229532ab744a1",
       "source": "all",
-      "bytes": 12297
+      "bytes": 11332
     },
     {
       "path": "elemental/belt_godlike.png",
@@ -2501,9 +2501,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "f6492cee792108efa3c64e59468dc65cf5881b7d544edd4d0a0bacb09f93a2f2",
+      "sha256": "a4a6b55d18fc183e562742dc0056e367db1ec565a838d696e43e4fafff38f312",
       "source": "all",
-      "bytes": 13125
+      "bytes": 12516
     },
     {
       "path": "elemental/belt_legendary.png",
@@ -2511,9 +2511,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "b111a7e915599af75ea6dea220209cd784992fc14cf76738abe81bb28d800f86",
+      "sha256": "f2296c48a55914bd2592298595b63183daed3f6fccc0e2abee0109e1cee0f1a3",
       "source": "all",
-      "bytes": 12848
+      "bytes": 11949
     },
     {
       "path": "elemental/belt_rare.png",
@@ -2521,9 +2521,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "dcd69cc3d8e3c98ae140f491d93051656ded419754d4db825e8683bb747902de",
+      "sha256": "9215f0dc081d06c0b50993573cdf6ff1f6f9dd8c732ec232b59c227f48e30cfd",
       "source": "all",
-      "bytes": 12073
+      "bytes": 10111
     },
     {
       "path": "elemental/boots_common.png",
@@ -2531,9 +2531,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "5a435808c79a21b5003dede4231f9d0d998a8cbf667cc551a6f94caceccc8948",
+      "sha256": "1c4091f2c702c46d6ad6c5ca36424213e595210f77662c8c83e1182fa15c8b9a",
       "source": "all",
-      "bytes": 10312
+      "bytes": 8842
     },
     {
       "path": "elemental/boots_epic.png",
@@ -2541,9 +2541,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "c131ab48e6632287d21a68cf43db164dee78c4418670fcfc542dcac28abd15f4",
+      "sha256": "feab053b45ac0c2181d1328f198069071d0c0c15be7be116f96727e919d51dfd",
       "source": "all",
-      "bytes": 11695
+      "bytes": 10304
     },
     {
       "path": "elemental/boots_godlike.png",
@@ -2551,9 +2551,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "6f80ad3b6f86867554a655820be9ee8592e946a84c9196524a772f69735a2259",
+      "sha256": "bb46603f54addfa2bf50be1927d7429a1629f705969c29e8e045d1da3901e763",
       "source": "all",
-      "bytes": 13680
+      "bytes": 11649
     },
     {
       "path": "elemental/boots_legendary.png",
@@ -2561,9 +2561,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "87aa64aedbaf0b5542487649b9d698417a2448013bac8648769860c48f1936d3",
+      "sha256": "dd40fa7868335e47bb39deab9706efa2f117693badfb28dbb58bd3b3ffdf1415",
       "source": "all",
-      "bytes": 13184
+      "bytes": 10617
     },
     {
       "path": "elemental/boots_rare.png",
@@ -2571,9 +2571,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "73e6081cb498d9541f26cc3775f505736e4ca138964c7af156f0662cc540644d",
+      "sha256": "519e8dce47a69453d2ca79e91b70d8ecadbf0ed43feb06153c056920e5c81461",
       "source": "all",
-      "bytes": 11791
+      "bytes": 9735
     },
     {
       "path": "elemental/gloves_common.png",
@@ -2581,9 +2581,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "a43bf048678b8b4b02c4a004caa9b0531c138762b70d0147f729f1317324f8fc",
+      "sha256": "4197452c12ab03ba26e073a253843dbc170153a385691c89874bfb58ff74159d",
       "source": "all",
-      "bytes": 10722
+      "bytes": 8489
     },
     {
       "path": "elemental/gloves_epic.png",
@@ -2591,9 +2591,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f4cdde54704eae80d05c0849ce985a1d64d073c28826244355614ac154540af8",
+      "sha256": "8eefa8a0ef4a7f099fabbbde1ac82a02565b95946be9aa2f07039c7d02b2084d",
       "source": "all",
-      "bytes": 11836
+      "bytes": 9737
     },
     {
       "path": "elemental/gloves_godlike.png",
@@ -2601,9 +2601,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "c398e8017d110188bb7243eac0796a9b1d72ea3c35e0fe8225f8aa8513fa024a",
+      "sha256": "533af49e1e1c3c52d910f2a2efab4cc5dc43c2d08ad83ee2b636e57722d47366",
       "source": "all",
-      "bytes": 13409
+      "bytes": 10731
     },
     {
       "path": "elemental/gloves_legendary.png",
@@ -2611,9 +2611,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "70fa42de82b4dccb98a03cfe6c6db42e30c8a2c6a2d4a24326c9d9d01822ca75",
+      "sha256": "f709b4e1dd537e61024c8bad161c594aa2aeb220e5da483d2ebd49b0fa61bb45",
       "source": "all",
-      "bytes": 13138
+      "bytes": 10119
     },
     {
       "path": "elemental/gloves_rare.png",
@@ -2621,9 +2621,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "40f2b6e0fc769ce0e413c065412601d929aa15734c5490fdb766b04d59fe8a9d",
+      "sha256": "953faa7a450531f3186b82ff236a88548a6b0c358730fa6a1dba8bbe0247fe96",
       "source": "all",
-      "bytes": 11511
+      "bytes": 9424
     },
     {
       "path": "elemental/grimoire_common.png",
@@ -2631,9 +2631,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "2d11a02e10f6c0727b37e075fcb2ea7f2bf8081a9a32d94c60c94c45f5415a37",
+      "sha256": "36e026cadbf64621df6b418c86f4c48eb1d2084b252ba6afa16438ec46030c36",
       "source": "all",
-      "bytes": 11039
+      "bytes": 9351
     },
     {
       "path": "elemental/grimoire_epic.png",
@@ -2641,9 +2641,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "6f1c1532074246ed159d9d762ad945a080229ff6abac88018c56d15e3f250dc5",
+      "sha256": "e02585c9bf63130fe2f6ec102d20bffc6360ffab2ce8d7784f66708c6343477a",
       "source": "all",
-      "bytes": 12736
+      "bytes": 11968
     },
     {
       "path": "elemental/grimoire_godlike.png",
@@ -2651,9 +2651,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "a3e714bbbe126d2b47b8226f2d165a80891ba1014fbee1647cd4ae3f8b6a39ea",
+      "sha256": "7f6bea9c996c6fe1d374c54fe998703185e3b078355abc28075358ff20cf77b1",
       "source": "all",
-      "bytes": 14451
+      "bytes": 13113
     },
     {
       "path": "elemental/grimoire_legendary.png",
@@ -2661,9 +2661,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "759fcadb116192388f8d6bd6d74696b055a4c7c49d3b29cc2afba2bc420ea2a6",
+      "sha256": "720fe47904584d820ca78b0ddab1f5dd26a392f192455baeb85989b5665a5b9c",
       "source": "all",
-      "bytes": 13859
+      "bytes": 12698
     },
     {
       "path": "elemental/grimoire_rare.png",
@@ -2671,9 +2671,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "f54a8d171ff53b23cc8242dea5453a692c19c586080a60ab0cd58440da8d62d7",
+      "sha256": "cc70c4cb4b9de434e7d0dc77323ea0384d289b94a3d56a6b74d92365fa354c04",
       "source": "all",
-      "bytes": 12314
+      "bytes": 10939
     },
     {
       "path": "elemental/helmet_common.png",
@@ -2681,9 +2681,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "dd13dfcf5480c6e094b744d59a37d9b8b1a13663e8e76f9532dcb55b1c1d7186",
+      "sha256": "58c444afd58dda16934c2520378ed49dd6b627030fd1b915bec50cd8cd283615",
       "source": "all",
-      "bytes": 10394
+      "bytes": 8881
     },
     {
       "path": "elemental/helmet_epic.png",
@@ -2691,9 +2691,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "289d44caca743220015756ff4ff450b4e186cf85db96f931530914184f564f05",
+      "sha256": "09fb6696fedc925393123bc43961651731765e61b828947a8d3f5b0c9e46c7a8",
       "source": "all",
-      "bytes": 11984
+      "bytes": 10592
     },
     {
       "path": "elemental/helmet_godlike.png",
@@ -2701,9 +2701,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "babe7407b012b8e7b40b26ccc9d0c14d1cee13e4c7184464f9273012d37f7a9d",
+      "sha256": "db8c29972effc09841d3948dcc873a2ca055762fd3ddb75177f07dd389e7ac72",
       "source": "all",
-      "bytes": 13418
+      "bytes": 11408
     },
     {
       "path": "elemental/helmet_legendary.png",
@@ -2711,9 +2711,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "617647f672a372aacbddab85602cc873837d90efe801263587c7f38da817c5e6",
+      "sha256": "9ff00b749ac24d156e915eea74285c3b4ab6bf82c85088da1c731263967fb0ed",
       "source": "all",
-      "bytes": 13131
+      "bytes": 10894
     },
     {
       "path": "elemental/helmet_rare.png",
@@ -2721,9 +2721,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "2bd1f5552c60b057fc95431a13bfeb1ce2aa9a40257f9d26058000bc609e7ddc",
+      "sha256": "99e4ca3f7f7e8a5f766066193d04c7c3a279100686deb1e3e8e65f34b5ba0e74",
       "source": "all",
-      "bytes": 11548
+      "bytes": 9607
     },
     {
       "path": "elemental/ring_common.png",
@@ -2731,9 +2731,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "1d92945ea488135566ff750eb2e8195e69c7c84de899e46c1bb36d298409f5c4",
+      "sha256": "706672bc5e16ccc813817192a159069537c271ff9f0b48ff566ff0df95fd0c7a",
       "source": "all",
-      "bytes": 10475
+      "bytes": 7992
     },
     {
       "path": "elemental/ring_epic.png",
@@ -2741,9 +2741,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "7d13700c1963af81c650807d37090b83cce4119602131de7fe45fa0746bedd46",
+      "sha256": "0263f181d952d3c27bcdc60606fc19d9512dad25848f9e96fc181c8819d4856e",
       "source": "all",
-      "bytes": 12040
+      "bytes": 9768
     },
     {
       "path": "elemental/ring_godlike.png",
@@ -2751,9 +2751,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "87769aba6dd593e0387affc6ae72845b1ab6f404f0a88d5414dbf16ca1db4c4e",
+      "sha256": "70e3368ac038acad8fee0da95484c6d3262fd0d599bae059670e18de7cea1cf5",
       "source": "all",
-      "bytes": 13353
+      "bytes": 10946
     },
     {
       "path": "elemental/ring_legendary.png",
@@ -2761,9 +2761,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0c87490f2518ac5cc1e9de118af11e7db02daf3c207d4aa1b7f0f43e2219c041",
+      "sha256": "9ae6cfb361ff10925b68c9cb8f940b0d867313f625a23383f24de73aa29ebbdd",
       "source": "all",
-      "bytes": 12930
+      "bytes": 10197
     },
     {
       "path": "elemental/ring_rare.png",
@@ -2771,9 +2771,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "ef0a937970a2e744ac666e369394dc3565eee3cd5242f1dcf487901f9bdd11ca",
+      "sha256": "270007ed933c5999635662684e6386206b22ddbbfa74f28c095bde3a95f9f275",
       "source": "all",
-      "bytes": 11924
+      "bytes": 8935
     },
     {
       "path": "elemental/wand_common.png",
@@ -2781,9 +2781,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "9271543614d084483ac5b9ec3f5b31c28a04699d77c1c24e379b1deddc7a64dc",
+      "sha256": "819aa43c6a2a07c7f972d708835962e79806bc1d50f9621e6737e11451828a6e",
       "source": "all",
-      "bytes": 8311
+      "bytes": 6108
     },
     {
       "path": "elemental/wand_epic.png",
@@ -2791,9 +2791,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "26719efee455959786c95c8a898fd4706797d4d3efa6ccbb6fc6c4e5df0ae3bd",
+      "sha256": "3ea87dda99b294286e13ee80d4466bc5990664ab0a64217797b2368f467d09eb",
       "source": "all",
-      "bytes": 10757
+      "bytes": 8672
     },
     {
       "path": "elemental/wand_godlike.png",
@@ -2801,9 +2801,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "42a7441dbb26f953a434d90704a9867ae4df74b5fd6008760f77167552a7bb8a",
+      "sha256": "f0561d1423443c022d8d4ed57fc2923c25e5aa0763dd98b018061d86b713df86",
       "source": "all",
-      "bytes": 12756
+      "bytes": 10093
     },
     {
       "path": "elemental/wand_legendary.png",
@@ -2811,9 +2811,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0374cf10ab9bc56dcc65b484c6d5094547235eddb4786739ebadc9e30f9034a0",
+      "sha256": "cb677863deb6608fec16e4364111b9847ed91a7db67ad101877394981150a172",
       "source": "all",
-      "bytes": 12284
+      "bytes": 9332
     },
     {
       "path": "elemental/wand_rare.png",
@@ -2821,9 +2821,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "f5c2b9423958802c3f7c1a814f3e94fe95d99c0f5a312a59cd2094c3ffce4597",
+      "sha256": "04a95dd57dea0ed4d5f018513e35ca6d813b0acfa2cf2af4224918c98018b97f",
       "source": "all",
-      "bytes": 10358
+      "bytes": 7532
     },
     {
       "path": "elemental/weapon_common.png",
@@ -2831,9 +2831,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "28f6af386b15cd6cacd538f14e6c33982d43dd7d49ee63dd38ad4c8fa834327f",
+      "sha256": "c897264d9e969d9eec980f7f28f600c84dc730ca4daf6bfbea13e05e85fce4f4",
       "source": "all",
-      "bytes": 8658
+      "bytes": 6610
     },
     {
       "path": "elemental/weapon_epic.png",
@@ -2841,9 +2841,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "f3dbec5fb6d6350b576e893282234d4af9d537d6259cfc8934ea549a2e7b4f34",
+      "sha256": "18b6382a2a50c2d151d08d9133be8c44d411593e119babbd18ee8a317dbde737",
       "source": "all",
-      "bytes": 11065
+      "bytes": 9129
     },
     {
       "path": "elemental/weapon_godlike.png",
@@ -2851,9 +2851,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "700b82ad5125749cdd39ed73929109eb0f154002a75a65790a2fe2795dc12dca",
+      "sha256": "aa70cc4f5ded4f5600d00026bdb8ef7d84557155acad9dac9f85a93e7fbf6160",
       "source": "all",
-      "bytes": 12943
+      "bytes": 10963
     },
     {
       "path": "elemental/weapon_legendary.png",
@@ -2861,9 +2861,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "1f3e1bc072b2dc9e16d0364a037fb2e31af430897cc262356907289b063d1f31",
+      "sha256": "b05d04690d2aabc55a1e66c6077804261896d70cabec7765ba4ea83d1db13174",
       "source": "all",
-      "bytes": 12685
+      "bytes": 10068
     },
     {
       "path": "elemental/weapon_rare.png",
@@ -2871,9 +2871,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "62f3c1d7bc49789c92c7bf91ba2245c7327a3d5c87595fcdcc87bb2f17b6fb86",
+      "sha256": "118af611c5bddfcaa804f8cdbda5d994e45cc86792c2fc39efedc380ea4f05fa",
       "source": "all",
-      "bytes": 10557
+      "bytes": 7932
     },
     {
       "path": "shaman/amulet_common.png",
@@ -2881,9 +2881,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "6e2d077b895de7e98daa500aaee2fd9e618fbc2c5b97a64cd0d3a30cd8c57616",
+      "sha256": "9710ea511c132b71540bfdc48203a3ff5c5624e0b30b6888f67b1a59eea85a01",
       "source": "all",
-      "bytes": 9745
+      "bytes": 8745
     },
     {
       "path": "shaman/amulet_epic.png",
@@ -2891,9 +2891,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "bcb01cd94a3714ac9b4667da1ca71a1940a8aa4baa0b5969d64894231b2b0591",
+      "sha256": "aa534d20c466a058b8d89fc470af74eb8de49d3fb834aafee27174dfe95b65ae",
       "source": "all",
-      "bytes": 11493
+      "bytes": 11950
     },
     {
       "path": "shaman/amulet_godlike.png",
@@ -2901,9 +2901,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "704f577fcad27848b14fb76091efaa2d69d38d0d2528c984e2b26f0ea6f61e9d",
+      "sha256": "37ae3cabd79b332f13460d939d7ddc866de5d11f66f18c0e763d442a6faea6fb",
       "source": "all",
-      "bytes": 13947
+      "bytes": 13017
     },
     {
       "path": "shaman/amulet_legendary.png",
@@ -2911,9 +2911,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "b312258f25c34217935d34b38fbafd23e1ee5ce28f101b68440f501d90df6eb4",
+      "sha256": "089e6afd9fb96c0efc190a4638b7f5d12e01b272360fcc66779b54e834be81b3",
       "source": "all",
-      "bytes": 12908
+      "bytes": 12509
     },
     {
       "path": "shaman/amulet_rare.png",
@@ -2921,9 +2921,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "2dbb06f804418d2c917a5198437e7fe96e585bca8b991dfdffa716d368d601bf",
+      "sha256": "3a70c166bec8cf964e2b284887326ff6dc55e6b9d763a0238fd1cf23b71260fa",
       "source": "all",
-      "bytes": 10928
+      "bytes": 10241
     },
     {
       "path": "shaman/armor_common.png",
@@ -2931,9 +2931,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "e0b3fc12f6e556cf398951e98fce94f847a6590b072fb9bbeb18fbb1641207be",
+      "sha256": "6878ed69b3f9e2b322a6ccc273ca003228437e4956022ddd9e9181c94ff7a138",
       "source": "all",
-      "bytes": 12100
+      "bytes": 10702
     },
     {
       "path": "shaman/armor_epic.png",
@@ -2941,9 +2941,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "17719d15e47182cd34e28d6ea1fb712bd7b5776b96afbf67c423a4d7de1372cf",
+      "sha256": "8563654d33a1d39fc15c1c99838658c7fbdc237a751922c571a68c8cba90db9a",
       "source": "all",
-      "bytes": 12835
+      "bytes": 12374
     },
     {
       "path": "shaman/armor_godlike.png",
@@ -2951,9 +2951,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "339facdfc053de2fbb64894b9777c40d6d84e7a978987ec7e1d1fcb5a952681e",
+      "sha256": "fc2bcac395a4e908f1d96cf8188fe8382682c23738932a7b91c697761cf98ae0",
       "source": "all",
-      "bytes": 14872
+      "bytes": 13899
     },
     {
       "path": "shaman/armor_legendary.png",
@@ -2961,9 +2961,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "08ed55449c4fd0a0d1e997f351bff9168eb0a4be6a47b4c6df2bff5ccc489354",
+      "sha256": "2858f0e81b49ca0991c58902d0196c311d4e0f19c84285896cfc75459a9b106e",
       "source": "all",
-      "bytes": 14269
+      "bytes": 13551
     },
     {
       "path": "shaman/armor_rare.png",
@@ -2971,9 +2971,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "afe02e63df7ae0aa088bfc936eda274e36ca73454e9f92ada6305a2af761b0c6",
+      "sha256": "f8163e9316240755354d62620c41be99fb2ba050c202cf07360c452697dd8202",
       "source": "all",
-      "bytes": 12739
+      "bytes": 11622
     },
     {
       "path": "shaman/belt_common.png",
@@ -2981,9 +2981,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "8cc9d4557dc3a26cfd58a8e1af6f7205ec67b2fa5b2ab8d0aa473fd3cd20ef1e",
+      "sha256": "41ebf66997b2ac9cdbcbc4f7479d41b8d86d322b26fb554ff64e7ac90a0bd608",
       "source": "all",
-      "bytes": 10981
+      "bytes": 8629
     },
     {
       "path": "shaman/belt_epic.png",
@@ -2991,9 +2991,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "0a4e0c1b524c70ef5898b308a50c902e0a1713ea2fdf3c151d8e1cf4dc6f5dbf",
+      "sha256": "1b4aa779fc3dc28d8499ccc8617d4763fde9a0f33fb50a9270fcbb43906cebcf",
       "source": "all",
-      "bytes": 11959
+      "bytes": 11305
     },
     {
       "path": "shaman/belt_godlike.png",
@@ -3001,9 +3001,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "8da5a318d02777c2c6618380c74ef9056dee0beb9dc4fbd18464ba4b73698077",
+      "sha256": "916e63edd7b5855a03897db9c21d665769bd4e74c8f3a475ab16cb11a02ac130",
       "source": "all",
-      "bytes": 13047
+      "bytes": 12748
     },
     {
       "path": "shaman/belt_legendary.png",
@@ -3011,9 +3011,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "29a886ef7b2554dd605802495e500f2e55600647dcdb190e9784103321dcc790",
+      "sha256": "856a33dc7a9a69d7d9b1d49569674759e6c41bd7037919286ac8864a5d4c2132",
       "source": "all",
-      "bytes": 13204
+      "bytes": 11916
     },
     {
       "path": "shaman/belt_rare.png",
@@ -3021,9 +3021,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "8e5a447f48c660c572e3cfc5c387f5db6971e04aaf4ccf356a23dbe9c5321f99",
+      "sha256": "03a4db088969e04e08de935eaadcc7312b82ee5194cbb8970e83246cf9bf8daa",
       "source": "all",
-      "bytes": 11930
+      "bytes": 10118
     },
     {
       "path": "shaman/boots_common.png",
@@ -3031,9 +3031,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "e4b636221c3946e4932ca40bb0c415005fbfe5369be86197b73aaadbdeee664d",
+      "sha256": "d6f444b076ab7e888d11b3f3a34354f57f90bd8539b4fa0844df897f8ee609aa",
       "source": "all",
-      "bytes": 11069
+      "bytes": 9971
     },
     {
       "path": "shaman/boots_epic.png",
@@ -3041,9 +3041,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "4791cf76734c5d0c7bb332067b09ce02afe10d0aed3796777e334006554ffd73",
+      "sha256": "7c19493fcebd93f2a0332bdd7b542e301c1e46a75104c9ce74df137be634b081",
       "source": "all",
-      "bytes": 12222
+      "bytes": 11786
     },
     {
       "path": "shaman/boots_godlike.png",
@@ -3051,9 +3051,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0e121d32d1ec96d86736d0b3ef2a50f33b16525b3c528c73b23e76577b5a943b",
+      "sha256": "0080fb73465cb21bc910b89d9a5471251de12e63a42689b5266942af46d3bbde",
       "source": "all",
-      "bytes": 13825
+      "bytes": 12797
     },
     {
       "path": "shaman/boots_legendary.png",
@@ -3061,9 +3061,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "c4b6d746a8aca8289de50108ccaa061fb6027151c7648de0efaebaae00bdfaae",
+      "sha256": "990b9858757c4925941d73052f9b0d26c60dc69c71810d70afee523e963dab91",
       "source": "all",
-      "bytes": 13291
+      "bytes": 12314
     },
     {
       "path": "shaman/boots_rare.png",
@@ -3071,9 +3071,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "9d4b0ffaca50b4bb4209ad79fa1533b2294a04f894d5b55650e3112692956fc5",
+      "sha256": "e2583c48eb2a9cc4366b1c4e65503fcf66274ec437c58be32f70770bd0575ec7",
       "source": "all",
-      "bytes": 12295
+      "bytes": 11051
     },
     {
       "path": "shaman/gloves_common.png",
@@ -3081,9 +3081,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "0aafac7429bd80875608e8a770f6df7ba99fc8e447beaf2d85f6b182ad2efe39",
+      "sha256": "6f58820b0f3cd96f785eddf1e08e35a326077533e333e46191d270040449399d",
       "source": "all",
-      "bytes": 10658
+      "bytes": 8887
     },
     {
       "path": "shaman/gloves_epic.png",
@@ -3091,9 +3091,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "494ee588d2e0dae79033996fe21b61a76914fe2e168a1592da46cb4fef6c5de7",
+      "sha256": "5d908ffdd36ca5698e39b9d3f4c2b565511abc3e578ba81ae800c8cf436b58ba",
       "source": "all",
-      "bytes": 12184
+      "bytes": 10590
     },
     {
       "path": "shaman/gloves_godlike.png",
@@ -3101,9 +3101,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "0a7c189a68480e55a097ed185a7a5242e1be1a6f1fadaa57594576d5567307ec",
+      "sha256": "7a1a931ede8fc282fae01f8d041f7110de8ca15e4c6066c3072e8e0a321f075c",
       "source": "all",
-      "bytes": 13837
+      "bytes": 11355
     },
     {
       "path": "shaman/gloves_legendary.png",
@@ -3111,9 +3111,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "c670678fc70178153a87f96c39bbf7dcf20c9cdc8db679ce360b96f83f264b96",
+      "sha256": "050c3fe76d3ebd1eea2ebbadaadab8843a2ab44526c73f043bcdaf656c314f87",
       "source": "all",
-      "bytes": 13216
+      "bytes": 10759
     },
     {
       "path": "shaman/gloves_rare.png",
@@ -3121,9 +3121,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "7df0ee8e5b174065614ef04d09ddedf4a32b34d2bd35c29d1a8fbd3b5bae1ef5",
+      "sha256": "27c55e35458017ce795370c1b1ee0e092a6309240a4b6411cbdbc38cf57d12cc",
       "source": "all",
-      "bytes": 12174
+      "bytes": 9767
     },
     {
       "path": "shaman/helmet_common.png",
@@ -3131,9 +3131,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "db03fa4067852fbcb1873f2e2fe841aa06f692b9ef25128fd09abdf1f641efe1",
+      "sha256": "fe3530231fc615f5a7b7e5faa9cca22a41611231c23e714e4e3eabdbcde3ce3c",
       "source": "all",
-      "bytes": 10943
+      "bytes": 9273
     },
     {
       "path": "shaman/helmet_epic.png",
@@ -3141,9 +3141,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "427734094296e1fb05f7ff9c6d168c9e23d22ef462bcd5716024b6d2e3090fec",
+      "sha256": "fb9b0296127b1a1b575e70a427e1c8e2c36167b9282a16fef3247c2012af9c70",
       "source": "all",
-      "bytes": 12408
+      "bytes": 11622
     },
     {
       "path": "shaman/helmet_godlike.png",
@@ -3151,9 +3151,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "fdaeff3268a5cde9f2b547bec71c5649d0ac5ab46d9fa0950b577f7122d8444e",
+      "sha256": "ff34526fcd586719aed7964b3b3d85a4fac0d565f89f0a5aa747964cc0ea88bd",
       "source": "all",
-      "bytes": 14145
+      "bytes": 12844
     },
     {
       "path": "shaman/helmet_legendary.png",
@@ -3161,9 +3161,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "03e6580172dbf1af8fc7d3cca520b3006ee34a691081250c5d8906d698eaf7af",
+      "sha256": "6a1e538298d2c94dadad0b6186ba0ccd79076fff68c727305ea49a481fffc4a5",
       "source": "all",
-      "bytes": 13662
+      "bytes": 12376
     },
     {
       "path": "shaman/helmet_rare.png",
@@ -3171,9 +3171,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "ba135eb0a79ab3e4978b23ba08308466858bb5212063cf7b7ee6f84eb0eb0678",
+      "sha256": "d04b950e576f00b12bbcf766ab16347f408a3b49e177a2b2c5c4d9a47d0d6b5b",
       "source": "all",
-      "bytes": 12712
+      "bytes": 10478
     },
     {
       "path": "shaman/ring_common.png",
@@ -3181,9 +3181,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "bf7c494df8f40ad6f1f81c35be1791d63c63ed53edbd21800bb70b0f8002e8b1",
+      "sha256": "d76ed8c2a181a88e7338456b1e3c16694b8d0adcf5d18f12fb9634932c5f659f",
       "source": "all",
-      "bytes": 10740
+      "bytes": 8571
     },
     {
       "path": "shaman/ring_epic.png",
@@ -3191,9 +3191,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "cfdae1c413b89a390a934c20097c8967f07954abf959a6487d4daeee114c57bb",
+      "sha256": "181f96235584a7e135ac3648b31df565b9713f9501012dfe6487d668a17cce48",
       "source": "all",
-      "bytes": 12024
+      "bytes": 10343
     },
     {
       "path": "shaman/ring_godlike.png",
@@ -3201,9 +3201,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "d12b93286c87cd4c92ea9706fb6b0d343a54c158f46ebcf7a8d4de2fc4277760",
+      "sha256": "8255627de2d6aa9296ee26f055eb8ec787df738f649230214d27321803af311e",
       "source": "all",
-      "bytes": 13671
+      "bytes": 11772
     },
     {
       "path": "shaman/ring_legendary.png",
@@ -3211,9 +3211,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "0deba1560948126bc1a2d260c825c627e982e715b63ce3a20981310ab922b6ce",
+      "sha256": "502abdc59b426523a770dbd957723d128cc95c69854a6ed945a5d3ad31541e97",
       "source": "all",
-      "bytes": 13026
+      "bytes": 10593
     },
     {
       "path": "shaman/ring_rare.png",
@@ -3221,9 +3221,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "18dacc1e9ead9aab61238bc39fb7af2cc0f30046bf1f7ec44326a4eed440714a",
+      "sha256": "df4b556a6d3baf79e0dcd873da123d71c1a0f2355f78957f2ecd63c905a56aa4",
       "source": "all",
-      "bytes": 11833
+      "bytes": 9481
     },
     {
       "path": "shaman/weapon_common.png",
@@ -3231,9 +3231,9 @@
       "rarity": "common",
       "width": 80,
       "height": 80,
-      "sha256": "b42678dae8e41b1219de14af699da2195b169ab13a6c82da7712a22ed951a6ad",
+      "sha256": "18dce6d24b640dcd8cde4d321fa1629e44288c06b23f44f189c6cde97d05abdc",
       "source": "all",
-      "bytes": 9043
+      "bytes": 7043
     },
     {
       "path": "shaman/weapon_epic.png",
@@ -3241,9 +3241,9 @@
       "rarity": "epic",
       "width": 80,
       "height": 80,
-      "sha256": "c79be1a9e86ef56ea14052f98fdb131999846de60f0c6647c68317ce13a4586d",
+      "sha256": "be48aef89fde9718939710d96f53ee4d75cb64530991e30de7c0d40db53e613b",
       "source": "all",
-      "bytes": 11060
+      "bytes": 10096
     },
     {
       "path": "shaman/weapon_godlike.png",
@@ -3251,9 +3251,9 @@
       "rarity": "godlike",
       "width": 80,
       "height": 80,
-      "sha256": "91e9d5b2e0153d5a9fd210a0c5fc6c26e6da3096c47e4c52312e188b84682758",
+      "sha256": "e222033aad5c8b90e66ae0a64fd6da3ec111e968d4f7bb36a13912ab90713aad",
       "source": "all",
-      "bytes": 13311
+      "bytes": 12140
     },
     {
       "path": "shaman/weapon_legendary.png",
@@ -3261,9 +3261,9 @@
       "rarity": "legendary",
       "width": 80,
       "height": 80,
-      "sha256": "5a2bf24c941b2f7de7dc12c67f36a0b0a6950d49df9d583b9af12b9d7d81896b",
+      "sha256": "855814127d52290513db9765a2d1f6b8a79a37468d44e1be1bb51fdebf922220",
       "source": "all",
-      "bytes": 12666
+      "bytes": 10696
     },
     {
       "path": "shaman/weapon_rare.png",
@@ -3271,9 +3271,9 @@
       "rarity": "rare",
       "width": 80,
       "height": 80,
-      "sha256": "833797af1ac458e1ea9d2db716a038cece0382b771916f77bb942f385c973818",
+      "sha256": "4f6928c5e40952396e6192a9c1b5e17b6188366035d2c20f98afd25e3b4363cf",
       "source": "all",
-      "bytes": 11077
+      "bytes": 8673
     }
   ]
 }

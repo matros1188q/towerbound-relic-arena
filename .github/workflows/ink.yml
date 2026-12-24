@@ -12,13 +12,20 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          mkdir inventory
-          node -e "for(const c of Object.values(require('./cards-expansion.js').cards))console.log(c.image)" > inventory/list
-          find assets/equipment-art -name '*.png' >> inventory/list
-          tar -cf inventory/images.tar -T inventory/list
-          git grep -lE 'equipment-art/|bleed_x_atk1.png|cards-expansion.js' -- '*.cjs' '*.mjs' | head -80
-      - uses: actions/upload-artifact@v4
-        with:
-          name: inventory
-          path: inventory
-          retention-days: 1
+          node scripts/build-media-manifest.cjs --check
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),crypto=require('crypto');
+          const items=require('./assets/equipment-art/manifest.json').images;
+          const cards=require('./configs/cards/expansion_art_manifest.json').cards;
+          const hashes=new Set();
+          for(const row of [...cards,...items]){
+            let b=fs.readFileSync(row.id?row.path:'assets/equipment-art/'+row.path);
+            assert.equal(crypto.createHash('sha256').update(b).digest('hex'),row.sha256);
+            assert.equal(b.readUInt32BE(16),row.width);assert.equal(b.readUInt32BE(20),row.height);
+            hashes.add(row.sha256)
+          }
+          assert.equal(hashes.size,782);
+          console.log('Verified 782 PNG files');
+          NODE
+          node tests/card-expansion-art.test.cjs
+          node tests/art-asset-manifest.cjs
