@@ -141,4 +141,20 @@ const fixtures={
  treasure:async api=>{const{hero,tap,screenshot,page,motion}=api;await hero();const id=await open(api,7,'treasure');await touchNode(api,id);await screenshot('166-treasure-a',{selector:'[data-v210-scene=treasure]'});if(motion!=='reduce'){await page.waitForTimeout(400);await screenshot('166-treasure-b',{selector:'[data-v210-scene=treasure]'})}},
  archive:async api=>{const{page,hero,dock,tap,dismiss,screenshot}=api;await hero({deck:false});await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];c.progress.highestEver=9;c.progress.currentStage=10;c.run.active=true;c.run.stage=null;E.beginStage(c.id,10);E.setExpeditionEncounter(c.id,'boss',true,true);const r=E.finishEnemy(c.id,{targetIndex:0});if(!r.stageComplete)throw Error('actual boss not defeated');window.TowerboundReworkUI.showMap()});await dismiss();await dock('progress');await tap('[data-boss-victory-archive]>summary');const earned=page.locator('[data-archive-floor="10"] .tb210-location-archive');await earned.waitFor();assert.equal(await page.locator('.tbp-archive-row:not(:has(.tbp-archive-mode.is-earned)) .tb210-location-archive').count(),0);await screenshot('170-visited-archive',{selector:'[data-archive-floor="10"] .tb210-location-archive'})}
 };
-(async()=>{const out=process.env.TB_CAPTURE;for(const key of (process.env.TB_P4_JOURNEY||Object.keys(fixtures).join(',')).split(',')){assert.ok(fixtures[key],key);if(out)process.env.TB_CAPTURE=path.join(out,key);await runNative({domain:'p4-'+key,root,intercept,fixture:fixtures[key]})}if(out)process.env.TB_CAPTURE=out})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const out=process.env.TB_CAPTURE;for(const key of (process.env.TB_P4_JOURNEY||Object.keys(fixtures).join(',')).split(',')){assert.ok(fixtures[key],key);if(out)process.env.TB_CAPTURE=path.join(out,key);await runNative({domain:'p4-'+key,root,intercept,fixture:async api=>{
+if(process.env.TB_EXPECT_ILLUSTRATED==='1'){
+ const old=api.screenshot;api.screenshot=async(label,opts={})=>{
+  const selector=opts.selector;
+  if(selector&&/tb210-event-illustration|data-v210-scene|tb210-rescue-art|tb210-event-result-seal/.test(selector)){
+   const loc=api.page.locator(selector).filter({visible:true}).first();await loc.waitFor();
+   const info=await loc.evaluate(async el=>{const css=getComputedStyle(el),u=css.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];const im=new Image();im.src=u;await im.decode();return {u,scene:el.dataset.v210Scene||'',w:im.naturalWidth,h:im.naturalHeight,box:[el.offsetWidth,el.offsetHeight],pointer:css.pointerEvents}});
+   assert.match(info.u,/asset-polish\/(events\/|foundation\.webp)/);assert.ok(info.w>400&&info.h>400&&info.box.every(x=>x>0),JSON.stringify(info));
+   if(info.scene){assert.ok(info.u.endsWith('/'+info.scene+'.webp'),JSON.stringify(info));assert.ok(info.box[0]>=220&&info.box[1]>=95,'actual illustrated event heading is not a tiny medallion '+JSON.stringify(info));}assert.equal(info.pointer,'none');
+   await api.page.waitForTimeout(580);
+   console.log('ILLUSTRATED',key,label,JSON.stringify(info));
+  }
+  return old(label,opts)
+ };
+}
+await fixtures[key](api)
+}})}if(out)process.env.TB_CAPTURE=out})().catch(e=>{console.error(e);process.exitCode=1});

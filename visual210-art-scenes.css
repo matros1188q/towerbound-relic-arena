@@ -1,0 +1,52 @@
+/* True illustrated event scenery and empty-slot art. Only presentation.
+   No enemy/arena, item, card, effect receipt, inventory or route data changes. */
+/* The previous circular 66px placeholder cannot show a scenic painting.
+   Keep the same modal/control flow; put the real illustration in a compact
+   full-width header, without introducing a second overlay or empty bottom strip. */
+html body>.tb-map-event-overlay .tb-map-event-art:has(>.tb210-event-illustration){
+ width:100%!important;height:clamp(96px,32vw,145px)!important;
+ max-height:18dvh!important;max-width:100%!important;min-width:0!important;
+ margin:7px 0 10px!important;border-radius:8px!important;
+ flex:none!important;overflow:hidden!important;
+}
+html body>.tb-map-event-overlay .tb-map-event-art>.tb210-event-illustration{
+ border-radius:7px!important;opacity:1!important;
+}
+.tb-map-event-art .tb210-event-illustration{
+ background-size:cover;background-position:center 55%;border-radius:16px 16px 0 0;
+}
+.tb210-event-illustration[data-v210-scene=merchant]{background-image:url("./assets/ui/asset-polish/events/merchant.webp");background-position:center 54%;}
+.tb210-event-illustration[data-v210-scene=treasure]{background-image:url("./assets/ui/asset-polish/events/treasure.webp");background-position:center 57%;}
+.tb210-event-illustration[data-v210-scene=camp]{background-image:url("./assets/ui/asset-polish/events/camp.webp");background-position:center 72%;}
+.tb210-event-illustration[data-v210-scene=altar]{background-image:url("./assets/ui/asset-polish/events/altar.webp");background-position:center 42%;}
+.tb210-event-illustration[data-v210-scene=spring]{background-image:url("./assets/ui/asset-polish/events/spring.webp");background-position:center 72%;}
+.tb210-event-illustration[data-v210-scene=trap]{background-image:url("./assets/ui/asset-polish/events/trap.webp");background-position:center 61%;}
+.tb210-event-illustration[data-v210-scene=portal]{background-image:url("./assets/ui/asset-polish/events/portal.webp");background-position:center 60%;}
+.tb210-event-illustration[data-v210-scene=secret]{background-image:url("./assets/ui/asset-polish/events/secret.webp");background-position:center 65%;}
+.tb210-event-illustration[data-v210-scene=trial]{background-image:url("./assets/ui/asset-polish/events/trial.webp");background-position:center 64%;}
+.tb-camp-modal>.tb210-event-illustration[data-v210-scene=camp]{
+ background:url("./assets/ui/asset-polish/events/camp.webp") center 74%/cover no-repeat;
+ border-radius:8px;
+}
+.tb210-rescue-art{
+ background:url("./assets/ui/asset-polish/events/prisoner.webp") center 65%/cover no-repeat;border-radius:3px;
+}
+.tb210-event-result-seal{
+ background:url("./assets/ui/asset-polish/foundation.webp") 100% 64.7%/400% 376% no-repeat;border-radius:5px;pointer-events:none;
+}
+/* Art from the inspected source sheets, not fictitious owned equipment. */
+[data-tbv210-slot="weapon"]{--tb-empty-art:url("./assets/ui/asset-polish/slots.webp");--tb-empty-size:329% 279%;--tb-empty-pos:0% 0%;}
+[data-tbv210-slot="chest"]{--tb-empty-art:url("./assets/ui/asset-polish/slots.webp");--tb-empty-size:281.3% 279%;--tb-empty-pos:47.17% 0%;}
+[data-tbv210-slot="head"]{--tb-empty-art:url("./assets/ui/asset-polish/slots.webp");--tb-empty-size:293.7% 279%;--tb-empty-pos:100% 0%;}
+[data-tbv210-slot="legs"]{--tb-empty-art:url("./assets/ui/asset-polish/slots.webp");--tb-empty-size:329% 293%;--tb-empty-pos:0% 54.5%;}
+[data-tbv210-slot="hands"]{--tb-empty-art:url("./assets/ui/asset-polish/slots.webp");--tb-empty-size:293.7% 293%;--tb-empty-pos:100% 54.5%;}
+[data-tbv210-slot="amulet"]{--tb-empty-art:url("./assets/ui/asset-polish/jewelry.webp");--tb-empty-size:206% 194%;--tb-empty-pos:0% 0%;}
+[data-tbv210-slot="offhand"]{--tb-empty-art:url("./assets/ui/asset-polish/jewelry.webp");--tb-empty-size:194% 194%;--tb-empty-pos:100% 0%;}
+[data-tbv210-slot="ring"]{--tb-empty-art:url("./assets/ui/asset-polish/jewelry.webp");--tb-empty-size:206% 206%;--tb-empty-pos:0% 100%;}
+[data-tbv210-slot="belt"]{--tb-empty-art:url("./assets/ui/asset-polish/jewelry.webp");--tb-empty-size:194% 206%;--tb-empty-pos:100% 100%;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] [data-tbv210-slot]:not(.is-filled)>.tbv210-slot-silhouette{
+ background:var(--tb-empty-art,var(--tbv210-slot-art)) var(--tb-empty-pos,center)/var(--tb-empty-size,contain) no-repeat;
+ opacity:.92;border-radius:4px;
+}
+/* Maintain the existing 'empty' labels and prevent artwork intercepting taps. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tbv210-slot-silhouette{pointer-events:none;}
