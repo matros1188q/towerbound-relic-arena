@@ -1,7 +1,7 @@
 /* One deterministic finite-deck resolver for online and AI duels. No Tower state is mutated. */
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.TowerboundArenaTournament=api;})(typeof window!=='undefined'?window:globalThis,function(){
 'use strict';
-const VERSION=1,DECK_SIZE=20,ROUND_MS=15000,MATCHES=10,MAX_ROUNDS=48,copy=x=>JSON.parse(JSON.stringify(x)),n=x=>Number.isFinite(Number(x))?Number(x):0,clamp=(x,a,b)=>Math.max(a,Math.min(b,n(x)));
+const VERSION=1,DECK_SIZE=20,ROUND_MS=30000,MATCHES=10,MAX_ROUNDS=48,copy=x=>JSON.parse(JSON.stringify(x)),n=x=>Number.isFinite(Number(x))?Number(x):0,clamp=(x,a,b)=>Math.max(a,Math.min(b,n(x)));
 function hash(s){let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return h>>>0;}
 function rand(seed){let x=hash(seed)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
 function shuffle(xs,seed){const a=[...xs],r=rand(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -37,7 +37,7 @@ for(let idx=0;idx<plan.length;idx++){const row=plan[idx],card=s.hand.find(x=>x.u
  if(e.selfDiscard){const candidate=s.hand.find(x=>x.uid!==card.uid&&!used.has(x.uid));if(candidate)used.add(candidate.uid);}
 }
 s.strength=strength;s.dexterity=dex;s.spellPower=spell;s.nextAttack=next;s.fury=fury;s.charges=charges;
-const kept=s.hand.filter(x=>!used.has(x.uid)&&(x.fresh||C[x.id]?.retain)&&!C[x.id]?.ethereal);s.discarded+=s.hand.length-kept.length;s.hand=kept.map(x=>{delete x.fresh;return x;});draw(s,out.draw);return out;}
+const kept=s.hand.filter(x=>!used.has(x.uid));s.discarded+=s.hand.length-kept.length;s.hand=kept.map(x=>{delete x.fresh;return x;});draw(s,out.draw);return out;}
 function advance(b,C,now){if(b.finished)return b;if(n(now)<b.deadline&&b.sides.some(s=>s.plan===null))return b;const s=b.sides;for(const side of s)if(side.plan===null)side.plan=[];const a=prepare(b,0,C),z=prepare(b,1,C),p=[a,z],damage=[0,0];for(let i=0;i<2;i++){const own=s[i],incoming=p[1-i],out=p[i];const hit=Math.max(0,incoming.damage-own.block)+incoming.pierce;const reduction=clamp(own.profile.damageReduction,0,.75);const direct=Math.round(hit*(1-reduction));own.block=Math.max(0,own.block-incoming.damage);own.hp=Math.min(own.maxHp,own.hp+out.heal);own.hp=Math.max(0,own.hp-direct);damage[i]=direct;}
 for(let i=0;i<2;i++){const own=s[i],incoming=p[1-i],out=p[i];for(const k of ['poison','bleed','burn','weak','vulnerable'])own[k]=Math.min(100,Math.max(0,own[k]-1)+incoming[k]+(k==='weak'?out.selfWeak:0));const dot=Math.round(own.poison+own.bleed+own.burn);own.hp=Math.max(0,own.hp-dot);damage[i]+=dot;}
 b.history.push({round:b.round,cards:[a.cards,z.cards],damage,heals:[a.heal,z.heal],hp:s.map(x=>x.hp)});

@@ -662,6 +662,8 @@ function enforceReadableText(){
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
+  const oldArenaHand=host?.querySelector(".tb-at-hand[data-hand-key]");
+  const arenaHandScroll=oldArenaHand?{key:oldArenaHand.dataset.handKey,left:oldArenaHand.scrollLeft}:null;
   const oldItem=host?.querySelector(".tb-item-detail-overlay"),oldItemScroll=oldItem?.querySelector(".tb-item-detail-scroll");
   const itemScroll=oldItemScroll?{id:oldItem.dataset.itemModalId,top:oldItemScroll.scrollTop}:null;
   const nestedScroll=[];
@@ -688,6 +690,7 @@ function enforceReadableText(){
    if(screen!=="battle")window.scrollTo(pageX,pageY);
   };
   renderView();
+  if(arenaHandScroll){const nextHand=root.querySelector(".tb-at-hand[data-hand-key]");if(nextHand?.dataset.handKey===arenaHandScroll.key)nextHand.scrollLeft=arenaHandScroll.left;}
   if(sameView){requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});}
   else{
    const resetPage=()=>{const next=root.querySelector(".tb-v2");if(next)next.scrollTop=0;window.scrollTo(0,0);};
