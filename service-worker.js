@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1663';
+const CACHE = 'towerbound-v1664';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -676,7 +676,7 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './rpg-rework-ui.js?v=1662',
+  './rpg-rework-ui.js?v=1664',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1649',
@@ -692,7 +692,7 @@ const SHELL = [
   './endgame-systems.js?v=1654',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=53',
+  './towerbound-cloud.js?v=54',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=7',
   './towerbound-guild.js?v=1649',

@@ -570,7 +570,7 @@ async function chooseSource(remote){
  const local=localSnapshot(),localExists=hasLocal(local),owner=localStorage.getItem('tb-cloud-user-id')||'',sameUser=owner===session.user.id;
  const base=knownSyncedBase();
  if(!remote){
-  if(owner&&!sameUser&&snapshotHasCharacters(local))throw new Error('Локальное сохранение принадлежит другому аккаунту; оно не будет перенесено.');
+  if(owner&&!sameUser&&snapshotHasCharacters(local))throw Object.assign(new Error('Локальное сохранение принадлежит другому аккаунту; оно не будет перенесено.'),{code:'SAVE_OWNER_MISMATCH'});
   revision=0;const hasCharacters=snapshotHasCharacters(local);say('В облаке пока нет сохранения.');
   if(hasCharacters){await writeRemote(local,0);setStatus('ОБЛАКО · СОХРАНЕНО','online');say('Локальный прогресс привязан к аккаунту и сохранён в облаке.');}
   else{revision=0;await rememberSynced(local,0);setStatus('ОБЛАКО · ГОТОВО','online');say('Аккаунт подключён. После создания персонажа прогресс будет сохранён.');}
@@ -620,8 +620,8 @@ async function onSession(next,force=false){
    if(!conflict){savesReady=true;$('#tbCloudIntro').textContent='Облако подключено. Прогресс готов к синхронизации.';say('Облако подключено. Сохранение готово к синхронизации.');if(dirty)queueSave();}
   }catch(e){
    if(!isCurrent())return;
-   savesReady=false;lastCloudError='Не удалось загрузить облачное сохранение';
-   window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');setStatus('ОБЛАКО · ОШИБКА','error');
+   savesReady=false;lastCloudError=e?.code==='SAVE_OWNER_MISMATCH'?'Локальное сохранение принадлежит другому аккаунту. Оно не изменено.':'Не удалось загрузить облачное сохранение';
+   window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');setStatus('ОБЛАКО · ОШИБКА','error');status.detail=e?.code==='SAVE_OWNER_MISMATCH'?'SAVE_OWNER_MISMATCH':'CLOUD_LOAD_FAILED';
    $('#tbCloudIntro').textContent='Не удалось подключить облачное сохранение.';
    say('Не удалось загрузить сохранение: '+lastCloudError+'. Локальные данные не изменены.','error');
   }finally{
