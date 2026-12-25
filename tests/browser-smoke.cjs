@@ -914,13 +914,14 @@ async function councilJourney(type,name,url){
      const before=qa.snapshot().battle.cardsPlayedThisTurn;
      // Arm before the touch, so an expensive WebKit redraw cannot hide
      // the entire effect between browser automation round trips.
-     window.councilStrikeFrame=null;window.councilRearFrame=null;
+     window.councilStrikeFrame=null;window.councilRearFrame=null;window.councilRearEffect=null;
      const deadline=performance.now()+5000;
      function captureStrike(){
       const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);
       if(rear&&activeImg?.className.includes('tb-attack-')&&pose?.animationName.includes('tbRearPerspectiveAttack')&&pose.translate!=='none'&&Math.abs(parseFloat(pose.translate.split(' ')[1]||'0'))>.5){
        window.councilRearFrame={translate:pose.translate,scale:pose.scale,animation:pose.animationName};
       }
+      if(rear&&qa.snapshot().battle?.cardsPlayedThisTurn>before){const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'){window.councilRearEffect={width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage};if(window.councilRearFrame)return;}}
       const canvas=document.querySelector('#tbStrikeLight');
       if(canvas?.width&&canvas.height&&qa.snapshot().battle?.cardsPlayedThisTurn>before){
        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
@@ -942,13 +943,21 @@ async function councilJourney(type,name,url){
     // Capture a nontransparent frame in the same polling callback as the
     // accepted receipt. A separate round trip can miss the short-lived canvas
     // on software-rendered WebKit while the rig is being redrawn.
-    await page.waitForFunction(()=>!!window.councilStrikeFrame,null,{timeout:6000});
-    const png=await page.evaluate(()=>window.councilStrikeFrame);
-    assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
-    fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
-    await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
-    if(result.rear){await page.waitForFunction(()=>!!window.councilRearFrame,null,{timeout:5000});const pose=await page.evaluate(()=>window.councilRearFrame);assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);}
-    else await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
+    if(result.rear){
+     await page.waitForFunction(()=>!!window.councilRearFrame&&!!window.councilRearEffect,null,{timeout:8000});
+     const {pose,effect}=await page.evaluate(()=>({pose:window.councilRearFrame,effect:window.councilRearEffect}));
+     assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
+     assert.ok(effect.width>5&&Number(effect.opacity)>.12&&effect.gradient!=='none',name+' actual painted native cast '+id);
+     await page.screenshot({path:shot});
+     await page.locator('.tb-rear-cast-effect').waitFor({state:'detached',timeout:5000});
+    }else{
+     await page.waitForFunction(()=>!!window.councilStrikeFrame,null,{timeout:6000});
+     const png=await page.evaluate(()=>window.councilStrikeFrame);
+     assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
+     fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
+     await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
+     await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
+    }
     const after=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
      return !img||(img.closest('.new-hero-stage')?.dataset.heroRear==='true'? !img.__tbRig&&!img.__tbAssassinRig:window.oldRig===(img.__tbRig||img.__tbAssassinRig));

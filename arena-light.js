@@ -11,7 +11,7 @@
  let canvas,ctx,raf,origin,scene,mist,expiry;
  function reset(){
   clearTimeout(expiry);
-  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;d.querySelectorAll(".tb-strike-value").forEach(n=>n.remove());
+  cancelAnimationFrame(raf);raf=0;jobs.length=0;canvas?.remove();canvas=ctx=null;d.querySelectorAll(".tb-strike-value,.tb-rear-cast-effect").forEach(n=>n.remove());
  }
  function point(el){
   const r=art(el)?.getBoundingClientRect();
@@ -93,6 +93,20 @@
  function cast(actor,id,fx,fast,support){
   const a=point(hero()),b=support?a:point(actor);if(!a||!b||reduce.matches)return;
   const c=support?'#7ddbff':colors[fx]||colors[id]||'#f9ce83';
+  // Perspective mode uses a short native light trail instead of a second
+  // full-scene raster on top of the new large central character artwork.
+  // This method is called only after the actual played-card receipt.
+  if(hero()?.closest('.tb-perspective-pve')){
+   if(low()||d.hidden)return;
+   const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
+   node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
+   const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
+   if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width='54px';node.style.height='54px';}
+   else{node.style.left=fromX+'px';node.style.top=fromY+'px';node.style.width=Math.max(16,Math.hypot(dx,dy))+'px';node.style.height='8px';node.style.setProperty('--rear-cast-angle',Math.atan2(dy,dx)+'rad');}
+   const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');d.body.append(node);
+   while(d.querySelectorAll('.tb-rear-cast-effect').length>3)d.querySelector('.tb-rear-cast-effect')?.remove();
+   setTimeout(()=>node.remove(),duration+100);return;
+  }
   const ms=fast?100:220,tail=fast?200:370;
   const x=a.x+a.w*.18,y=a.y,dx=b.x-x,dy=b.y-y;
   run(ms+tail,t=>{
