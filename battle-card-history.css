@@ -1,0 +1,28 @@
+/* Right-side card receipts, compact on portrait phones. No reserved strip below arena. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle.tb-card-history-active {
+ grid-template-columns:minmax(0,1fr) clamp(42px,11vw,56px)!important;
+ grid-template-areas:"arena history" "hero hero"!important;
+ column-gap:3px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle.tb-card-history-active>.new-hero-stage,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle.tb-card-history-active>.new-enemies-side {grid-area:arena!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle.tb-card-history-active>.new-hero-side {grid-area:hero!important;}
+.tb-card-history-rail{grid-area:history;position:relative;z-index:6;display:flex;flex-direction:column;min-height:0;min-width:0;max-height:100%;overflow:hidden;border-left:1px solid #81684660;background:linear-gradient(90deg,#090b10bb,#111018e8);padding:3px;box-sizing:border-box}
+.tb-card-history-label{font-size:8px;letter-spacing:.08em;text-align:center;color:#ddc39a;margin:1px 0 4px;line-height:11px}
+.tb-card-history-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+.tb-card-history-mini{flex:none;display:block;width:100%;aspect-ratio:3/4;min-height:42px;padding:0!important;border-radius:4px;border:1px solid #c5aa6b;overflow:hidden;background:#151315;box-shadow:none!important}
+.tb-card-history-mini.is-enemy{border-color:#d26765}
+.tb-card-history-mini img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tb-card-history-dialog{position:fixed;inset:0;margin:auto;max-height:85dvh;overflow:auto;overscroll-behavior:contain;width:min(330px,90vw);box-sizing:border-box;padding:16px;border:1px solid #b79865;border-radius:12px;background:#141218;color:#e8d8ba;z-index:2147483640;font:inherit;text-align:center}
+.tb-card-history-dialog::backdrop{background:#000b}
+.tb-card-history-close{position:sticky;top:0;float:right;min-width:42px;min-height:42px;background:#221d24;color:#e9ceb1;border:1px solid #a48b6a;border-radius:8px;font-size:26px;z-index:1}
+.tb-card-history-art{height:clamp(100px,24dvh,200px);max-width:70%;object-fit:contain;display:block;margin:auto;border-radius:5px}
+.tb-card-history-meta{margin-top:8px;font-size:12px;color:#c1a17f}
+.tb-card-history-dialog h2{margin:8px 0;font-size:18px;color:#f6dfa7}
+.tb-card-history-dialog p{font-size:13px;line-height:1.45}
+.tb-card-history-values{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tb-card-history-values span{background:#211c24;border:1px solid #5b4536;padding:8px 10px;border-radius:6px;font-size:12px}
+.tb-card-history-values b{display:block;color:#ffdfaa;font-size:18px}
+.tb-card-history-effect{margin-top:6px;padding:5px 8px;background:#ffffff06;border-bottom:1px solid #ffffff0f;font-size:12px;text-align:left}
+.tb-defeat-analysis{padding:10px 12px;margin:10px 0;border:1px solid #86644988;text-align:left;border-radius:8px;background:#1a141b}
+.tb-defeat-analysis h2{font-size:16px;color:#e6caa0}.tb-defeat-analysis p{font-size:13px;line-height:1.4;margin:5px 0}

@@ -883,6 +883,95 @@
    const unlockLevel=Number.isFinite(Number(skill.unlock_level))?Number(skill.unlock_level):1;
    return character.level>=unlockLevel&&(!skill.branch_id||!character.branch||character.branch===skill.branch_id);
   }
+  const familiarCatalog=Object.freeze([
+   {id:"wolf",name:"Пепельный волк",floor:0,chance:.10,effect:"heal",description:"10% в начале боя: восстановить 5% максимального здоровья."},
+   {id:"raven",name:"Ворон сумрака",floor:3,chance:.05,effect:"free",description:"5% на розыгрыш платной карты без расхода энергии (не X). Не более раза за бой."},
+   {id:"bat",name:"Ночная летучая мышь",floor:6,chance:.10,effect:"draw",description:"10% в начале боя: взять дополнительную карту."},
+   {id:"golem",name:"Каменный фамильяр",floor:9,chance:.10,effect:"block",description:"10% в начале боя: получить броню в размере 3% максимального здоровья."},
+   {id:"owl",name:"Сова затмения",floor:12,chance:.10,effect:"weak",description:"10% в начале боя: наложить 1 слабость на основного врага."}
+  ]);
+  const familiarById=value=>familiarCatalog.find(f=>f.id===value);
+  function trailLedger(c){
+   if(!c.towerTrail||typeof c.towerTrail!=="object"||Array.isArray(c.towerTrail))c.towerTrail={version:1,familiar:null,nemesis:null,trophies:[],nemesisHistory:[],nemesisKills:0};
+   const t=c.towerTrail;
+   if(!Array.isArray(t.trophies))t.trophies=[];
+   if(!Array.isArray(t.nemesisHistory))t.nemesisHistory=[];
+   return t;
+  }
+  function trailHash(key){let h=2166136261;for(const x of String(key)){h=Math.imul(h^x.charCodeAt(0),16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return ((h^h>>>16)>>>0)/4294967296;}
+  function trailEligible(c,data=c.run?.stage){
+   return !!(c.run?.active&&c.run.id&&c.run.id!=="training"&&data&&!data.autoReplay&&!data.temporaryEncounterType&&!c.run.dailyChallengeActive&&!c.run.autoReplayDeathPending&&!data.secretFloorNodeId);
+  }
+  function trailEncounterKey(c,data){
+   const map=c.run.expeditionMap;
+   return JSON.stringify([c.id,c.run.id,data.stage,data.expedition?map?.seed||"":null,data.expedition?map?.currentNodeId||data.expeditionEncounterIndex||0:null]);
+  }
+  function familiarOffer(c){const ledger=trailLedger(c);return {selected:ledger.familiar,options:familiarCatalog.map(f=>({...f,unlocked:Number(c.progress?.highestEver)>=f.floor})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies)};}
+  function chooseFamiliar(c,value){if(value!==null&&(!familiarById(value)||Number(c.progress.highestEver)<familiarById(value).floor))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
+  function lockFamiliar(c,stage=c.run?.stage){
+   if(!trailEligible(c,stage))return null;
+   const key=trailEncounterKey(c,stage);
+   if(stage.familiarV1?.key===key)return stage.familiarV1;
+   // Old saved battles cannot gain a new opening proc on upgrade.
+   const f=familiarById(trailLedger(c).familiar),available=f&&Number(c.progress.highestEver)>=f.floor&&!stage.uiBattleSnapshot;
+   return stage.familiarV1={key,id:available?f.id:null,opened:false,attempts:0,proc:null};
+  }
+  function familiarOpening(c){
+   const record=lockFamiliar(c),f=familiarById(record?.id);
+   if(!record||record.opened)return null;
+   record.opened=true;
+   if(!f||f.effect==="free"||trailHash(record.key+":"+f.id+":opening")>=f.chance)return null;
+   const max=maxHp(c),amount=f.effect==="heal"?Math.max(0,Math.min(max-c.run.playerHp,Math.floor(max*.05))):f.effect==="block"?Math.max(1,Math.floor(max*.03)):1;
+   if(f.effect==="heal")c.run.playerHp+=amount;
+   return record.proc={name:f.name,effect:f.effect,amount};
+  }
+  function familiarPrice(c,cost,isX){const rec=c.run?.stage?.familiarV1;return !!(trailEligible(c)&&rec?.key===trailEncounterKey(c,c.run.stage)&&rec.id==="raven"&&!rec.proc&&cost>0&&!isX&&trailHash(rec.key+":raven:card:"+rec.attempts)<.05);}
+  function familiarSpend(c,cost,isX){const rec=c.run?.stage?.familiarV1;if(!trailEligible(c)||rec?.key!==trailEncounterKey(c,c.run.stage)||rec.id!=="raven"||rec.proc||cost<=0||isX)return null;const free=familiarPrice(c,cost,isX);rec.attempts++;return free?(rec.proc={name:familiarById("raven").name,effect:"free",amount:cost}):null;}
+  const huntNames=["Серебряный хищник","Безымянный охотник","Хранитель багрового следа","Пожиратель сумерек","Проклятый вожак"];
+  const huntFloors=[7,27,67,117,177];
+  function trailRoom(c,data,mob,room,kind,finalFloor){
+   if(!trailEligible(c,data)||finalFloor||kind!=="normal"||room?.type!=="battle"||mob.type!=="normal"||!room||room.status!=="current"||data.expeditionRoute==="swift"||Number(c.progress.highestEver)>=Number(data.stage))return;
+   const ledger=trailLedger(c),key=trailEncounterKey(c,data),floor=Number(data.stage),n=ledger.nemesis;
+   if(n&&!n.defeated&&floor>=n.returnFloor&&(!n.key||n.key===key||floor>Number(n.lastFloor||0))){
+    n.key=key;n.lastFloor=floor;
+    Object.assign(mob,{mobId:n.mobId||mob.mobId,role:n.role||mob.role,name:n.name,roleIcon:balance.mobs.roles?.[n.role]?.icon||"",speed:balance.mobs.roles?.[n.role]?.speed||1,trailNemesisId:n.id});return;
+   }
+   const index=huntFloors.findIndex((start,i)=>floor>=start&&floor<start+4&&!ledger.trophies.some(t=>t.id==="hunt-"+i));
+   if(index>=0&&trailHash(c.id+":"+floor+":hunt")<.45){mob.name=huntNames[index];mob.trailHuntId="hunt-"+index;}
+  }
+  function trailDeath(c){
+   const stage=c.run?.stage;if(!trailEligible(c,stage)||Number(c.run.playerHp)>0||!stage.expedition||stage.expeditionFinal||stage.boss)return;
+   const killer=stage.mobs?.find(m=>m.index===stage.trailKillerIndex);
+   if(!killer||killer.type!=="normal"||stage.killedIndices?.includes(killer.index))return;
+   const ledger=trailLedger(c),key=trailEncounterKey(c,stage);
+   if(ledger.lastDeathKey===key)return;
+   ledger.lastDeathKey=key;
+   let n=ledger.nemesis;
+   if(n&&!n.defeated){
+    if(killer.trailNemesisId===n.id)n.wins=Math.min(999,(Number(n.wins)||1)+1);
+    n.returnFloor=Math.min(249,Math.max(2,Number(stage.stage)+1));n.key=null;
+    return;
+   }
+   if((Number(ledger.nemesisKills)||0)>=10)return;
+   const roles=["normal","tank","poison","healer","bleed","saboteur"];
+   const name=String(killer.name||balance.mobs.roles?.[killer.role]?.name||"Противник").slice(0,60);
+   ledger.nemesis={id:"nemesis-"+(Number(ledger.nemesisKills)||0),name:"Мститель · "+name,mobId:killer.mobId||null,role:roles.includes(killer.role)?killer.role:"normal",wins:1,deathFloor:Number(stage.stage),returnFloor:Math.min(249,Math.max(2,Number(stage.stage)+1)),key:null,defeated:false};
+  }
+  function trailWin(c,stage,enemy){
+   if(!trailEligible(c,stage)||!stage.expedition||stage.expeditionFinal||stage.expeditionRoute==="swift"||Number(c.progress.highestEver)>=Number(stage.stage)||enemy.type!=="normal")return null;
+   const ledger=trailLedger(c),key=trailEncounterKey(c,stage),n=ledger.nemesis;
+   if(enemy.trailNemesisId&&n&&!n.defeated&&n.id===enemy.trailNemesisId&&n.key===key){
+    n.defeated=true;ledger.nemesisKills=(Number(ledger.nemesisKills)||0)+1;
+    ledger.nemesisHistory.push({...n,victoryFloor:stage.stage});ledger.nemesisHistory=ledger.nemesisHistory.slice(-10);
+    return {name:n.name,quantity:3};
+   }
+   const i=huntFloors.findIndex((_,index)=>enemy.trailHuntId==="hunt-"+index);
+   if(i>=0&&Number(stage.stage)>=huntFloors[i]&&Number(stage.stage)<huntFloors[i]+4&&!ledger.trophies.some(t=>t.id===enemy.trailHuntId)){
+    ledger.trophies.push({id:enemy.trailHuntId,name:huntNames[i],floor:Number(stage.stage),reward:"5 ядер монстра"});
+    return {name:huntNames[i],quantity:5};
+   }
+   return null;
+  }
   function stagePlan(character,stage){
    const map=balance.map,boss=stage%map.boss_every===0,range=(map.gauntlet_ranges||[]).find(item=>stage>=item.min&&stage<=item.max);
    let count=map.boss_mob_count;
@@ -1199,6 +1288,7 @@
    }
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.arenaObject;delete stage.chapterEnvironment;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
+   trailRoom(character,stage,mob,room,kind,finalFloor);
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
    return clone(stage);
@@ -1368,6 +1458,7 @@
    const baseInterval=Number.isFinite(configuredInterval)&&configuredInterval>0?configuredInterval:1;
    hp=Math.max(1,Math.round(hp*Math.max(.1,Number(enemy?.trialHpMultiplier)||1)));
    damage=Math.max(1,Math.round(damage*Math.max(.1,Number(enemy?.trialDamageMultiplier)||1)));
+   if(enemy?.trailNemesisId||enemy?.trailHuntId){hp=Math.max(1,Math.round(hp*1.15));damage=Math.max(1,Math.round(damage*1.08));}
    const safeSpeedMultiplier=Number.isFinite(speedMultiplier)&&speedMultiplier>0?speedMultiplier:1;
    const attackInterval=baseInterval/safeSpeedMultiplier;
    const attackIntervalMs=Math.round(attackInterval*1000);
@@ -1818,6 +1909,8 @@
     }else{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);}
     character.stats.items_found=(character.stats.items_found||0)+1;
    };
+   const pursuitReward=trailWin(character,stageData,enemy);
+   if(pursuitReward)addMaterial({id:id(),type:"craft_material",quantity:pursuitReward.quantity,foundRunId:character.run.id,bossLoot:false});
    if(eligibility.chisel&&random()<Math.min(1,balance.equipment.chisel_drop_chance*dropMultiplier))
     addMaterial({id:id(),type:"chisel",quantity:1,foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
    if(eligibility.enhancementStone&&character.branch&&random()<Math.min(1,balance.equipment.stone_drop_chance*dropMultiplier)){
@@ -1939,7 +2032,7 @@
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!card)return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
-   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
+   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
@@ -2048,6 +2141,7 @@
    const wasActive=!!character.run.active;
    if(!autoReplayDeath&&Number(character.run.playerHp)<=0&&Number.isInteger(character.run.stage?.stage))recordFriendRunGhost(character,character.run.stage.stage,"defeat");
 
+   if(!autoReplayDeath)trailDeath(character);
    const ghost=publishGhost(character,"death");
    character.xp=Math.max(0,character.xp-preview.experienceLoss);recalcLevel(character);
    const lossWeights=balance.difficulty.item_loss_by_rarity||[];
@@ -2118,7 +2212,8 @@
    const combatDepth=globalThis.TowerboundCombatDepth||(typeof module!=="undefined"&&module.exports?require("./combat-depth.js"):null);
    const comboApi=globalThis.TowerboundCombos||(typeof module!=="undefined"&&module.exports?require("./combat-combos.js"):null);
    const tacticsApi=globalThis.TowerboundTactics||(typeof module!=="undefined"&&module.exports?require("./combat-tactics.js"):null);
-   let lastTactics=null,adaptiveChoices={};
+   const enemyCardApi=globalThis.TowerboundEnemyCards||(typeof module!=="undefined"&&module.exports?require("./enemy-cards.js"):null);
+   let lastTactics=null,adaptiveChoices={},enemyCardChoices={};
    const generatedCatalog=globalThis.TowerboundCards?.database||globalThis.TowerboundCardExpansion?.cards||{};
    let history=[],usedCombos={},playerPoison=0,playerBleed=0,nextJammed=[];
    let battleStrength=0,battleDexterity=0;
@@ -2145,6 +2240,13 @@
     turns++;history=[];usedCombos={};tryAutoPotion();
     adaptiveChoices=!character.run.dailyChallengeActive?(tacticsApi?.planAdaptiveMobs?.({stage,enemies,history:lastTactics})||{}):{};
     for(const enemy of alive()){const decision=adaptiveChoices[enemy.index];if(decision)enemy.adaptiveLastPlannedTurn=decision.turn;}
+    enemyCardChoices={};
+    if(enemyCardApi&&!character.run.dailyChallengeActive&&!character.run.stage?.temporaryEncounterType)for(const enemy of alive()){
+     const turn=enemy.turnsTaken+1,adaptive=adaptiveChoices[enemy.index];
+     const ally=enemy.role==="healer"&&!enemy.provoked&&turn%2===0?alive().filter(other=>other!==enemy&&other.hp<other.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]:null;
+     const base=adaptive||{turn,type:enemy.role==="poison"?"poison":enemy.role==="bleed"?"bleed":enemy.role==="saboteur"?"sabotage":enemy.role==="tank"&&turn%3===0?"defend":ally?"heal":"attack",...(ally?{targetIndex:ally.index}:{}),...(enemy.role==="saboteur"?{cardId:random()<.5?"curse_wound":"status_slime"}:{})};
+     enemyCardChoices[enemy.index]=enemyCardApi.plan(enemy,stage,base);
+    }
     if(character.classId==="shaman")character.totem=Math.min(3,(Number(character.totem)||0)+1);
     let freeCardAvailable=character.classId==="shaman"&&Number(character.totem)>=3,playedThisTurn=0;
     while(playedThisTurn<20&&hp>0&&alive().length){
@@ -2220,25 +2322,28 @@
      enemy.turnsTaken++;
      const decay=()=>{enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);};
      if(Number(enemy.stun)>0){enemy.stun--;decay();continue;}
-     const planned=adaptiveChoices[enemy.index]?.turn===enemy.turnsTaken?adaptiveChoices[enemy.index]:null;
+     const planned=enemyCardChoices[enemy.index]||(adaptiveChoices[enemy.index]?.turn===enemy.turnsTaken?adaptiveChoices[enemy.index]:null);
+     if(planned?.enemyCardId&&!enemyCardApi.accept(enemy,planned)){decay();continue;}
+     if(planned?.type==="heal"&&!planned.adaptive){const ally=alive().find(x=>x.index===planned.targetIndex&&x.hp<x.maxHp);if(ally&&!enemy.provoked)ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(ally.maxHp*.2));enemy.provoked=false;decay();continue;}
      if(planned&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(planned.type)){
       const {target,amount}=tacticsApi.adaptiveSupport(planned,enemy,enemies);
       if(target&&amount>0){if(planned.type==="heal")target.hp=Math.min(target.maxHp,target.hp+amount);else if(planned.type==="adaptive_cleanse")target[planned.status]=Math.max(0,(Number(target[planned.status])||0)-amount);else target.shield=(Number(target.shield)||0)+amount;}
       if(planned.type==="heal")enemy.provoked=false;decay();continue;
      }
      if(!planned&&enemy.role==="healer"&&!enemy.provoked&&enemy.turnsTaken%2===0){const ally=alive().filter(other=>other.index!==enemy.index&&other.hp<other.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(ally){ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(ally.maxHp*.2));enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;}}
-     if(enemy.role==="saboteur"){
+     if(planned?.type==="sabotage"||enemy.role==="saboteur"&&!planned?.enemyCardId){
       nextJammed.push({id:planned?.cardId||(random()<.5?"curse_wound":"status_slime"),type:"status",cost:0,effects:{unplayable:true},autoTemporary:true});enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;
      }
      if(enemy.role==="tank"&&enemy.turnsTaken%3===0)enemy.guardCharges=Math.max(1,enemy.guardCharges||0);
      const statusRules=balance.combat.turn_based?.status_damage||{};
      if(enemy.role==="healer")enemy.provoked=false;
-     if(enemy.role==="poison"&&!planned)playerPoison=Math.min(Math.max(1,Number(statusRules.poison_max_stacks)||4),playerPoison+1);
-     if(enemy.role==="bleed"&&!planned)playerBleed=Math.min(Math.max(1,Number(statusRules.bleed_max_stacks)||3),playerBleed+1);
-     const raw=Math.max(1,Math.round(enemy.damage*(enemy.weak>0?.75:1)*(tacticsApi?.adaptiveDamageMultiplier?.(planned)||1))),mitigation=mitigationMultiplier(stats.defense,stage);
+     if(planned?.type==="poison"||enemy.role==="poison"&&!planned)playerPoison=Math.min(Math.max(1,Number(statusRules.poison_max_stacks)||4),playerPoison+1);
+     if(planned?.type==="bleed"||enemy.role==="bleed"&&!planned)playerBleed=Math.min(Math.max(1,Number(statusRules.bleed_max_stacks)||3),playerBleed+1);
+     const raw=Math.max(1,Math.round(enemy.damage*(enemy.weak>0?.75:1)*(tacticsApi?.adaptiveDamageMultiplier?.(planned)||1)*(enemyCardApi?.damageMultiplier(enemy,planned?.type)||1))),mitigation=mitigationMultiplier(stats.defense,stage);
      let incoming=combatDepth?combatDepth.autoIncoming(raw,mitigation,stats.damageReduction):Math.max(0,Math.round(raw*mitigation*(1-Math.min(.75,Math.max(0,Number(stats.damageReduction)||0)))));
      const routed=tacticsApi?.resolveAdaptiveBlock?.(incoming,block,planned)||{block:Math.max(0,block-incoming),incoming:Math.max(0,incoming-block)};block=routed.block;incoming=routed.incoming;
      hp=Math.max(0,hp-incoming);
+     if(planned?.type==="boss_double"&&hp>0){const secondRaw=Math.max(1,Math.round(raw*.6));let second=combatDepth?combatDepth.autoIncoming(secondRaw,mitigation,stats.damageReduction):Math.round(secondRaw*mitigation*(1-Math.min(.75,Math.max(0,Number(stats.damageReduction)||0))));const absorbed=Math.min(block,second);block-=absorbed;hp=Math.max(0,hp-(second-absorbed));}
      enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);
      if(hp<=0)break;
     }
@@ -3227,7 +3332,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,

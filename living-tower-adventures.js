@@ -243,5 +243,36 @@
     if(s.quest?.phase==='active')notices.push('Оковы отражения: завершить '+s.quest.remaining+' комнаты');
     return {notices,previews:(Array.isArray(choices)?choices:[]).map(x=>node(m,x)).filter(Boolean).map(x=>({nodeId:x.id,offer:makeOffer(m,x,c)})).filter(x=>x.offer).map(x=>({nodeId:x.nodeId,kind:x.offer.kind,title:x.offer.title})),fragmentIds:s.fragments.slice(),realmLocked:!realmAllowed(m,'real')};
   }
-  return Object.freeze({VERSION,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment});
+  // One bounded story per chapter. The player chooses at the entrance, then
+  // follows the thread across seven consecutive first-clear floors.
+  function storyView(c,m){
+    const floor=stage(m), start=Math.floor((floor-1)/50)*50+1, end=start+6, id='echo-'+start;
+    if(!c||!m?.living||floor<start||floor>end||Number(c.progress?.highestEver)>=floor)return null;
+    const records=c.progression?.towerStories||{}, row=records[id];
+    if(row?.claimed)return null;
+    const entrance=m.currentNodeId==='start';
+    if(!row)return floor===start&&entrance?{id,title:'Семь печатей: потерянный голос',description:'Подслушанный голос просит вернуть семь осколков. Выбери, кому довериться; история длится семь этажей.',options:[{id:'memory',label:'Сохранить память · награда серебром'},{id:'mercy',label:'Освободить голос · восстановление ОЗ'}]}:null;
+    if(row.start!==start||!['memory','mercy'].includes(row.path)||!Number.isInteger(row.last)||row.last<start-1||row.last>end)return null;
+    return {id,title:'Семь печатей · '+(row.path==='memory'?'Память':'Милосердие'),description:'Осколков '+(row.last-start+1)+' / 7. '+(floor===end?'Последняя печать: пройди этаж до финала.':'Башня помнит решение. Заверши этаж.'),options:floor===start+3&&entrance&&!row.second?[{id:'keep',label:'Удержать обещание · награда усилена'},{id:'release',label:'Отпустить осколок · лечение сейчас'}]:[]};
+  }
+  function chooseStory(c,m,choice,maxHp){
+    const v=storyView(c,m);if(!v?.options.some(o=>o.id===choice))return false;
+    c.progression=c.progression||{};c.progression.towerStories=c.progression.towerStories||{};
+    const rows=c.progression.towerStories,row=rows[v.id];
+    if(!row){const start=stage(m);rows[v.id]={start,path:choice,last:start-1,second:null,claimed:false};}
+    else{row.second=choice;if(choice==='release'&&Number(maxHp)>0)c.run.playerHp=Math.min(maxHp,Math.max(1,Number(c.run.playerHp)||1)+Math.round(maxHp*.1));}
+    return true;
+  }
+  function finishStory(c,m,maxHp){
+    if(!m?.completed||!c?.progression?.towerStories)return null;
+    const floor=stage(m),start=Math.floor((floor-1)/50)*50+1,end=start+6,id='echo-'+start,row=c.progression.towerStories[id];
+    if(!row||row.claimed||row.last!==floor-1||row.start!==start||!['memory','mercy'].includes(row.path)||floor>end)return null;
+    row.last=floor;
+    if(floor!==end)return 'Семь печатей: осколок '+(floor-start+1)+' / 7.';
+    row.claimed=true;const boost=row.second==='keep'?1.5:1;
+    if(row.path==='memory'){const silver=Math.min(300,Math.round((70+start*.5)*boost));c.silver=wallet(c)+silver;return 'Семь печатей завершены · +'+silver+' серебра. Награда получена один раз.';}
+    if(Number(maxHp)>0)c.run.playerHp=Math.min(maxHp,Math.max(1,Number(c.run.playerHp)||1)+Math.round(maxHp*.25*boost));
+    return 'Семь печатей завершены · голос освобождён, восстановлено до '+Math.round(25*boost)+'% ОЗ.';
+  }
+  return Object.freeze({VERSION,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
 });
