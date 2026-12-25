@@ -29,7 +29,7 @@ function positionActors(enemies,form){
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
   const slot=actor.dataset.perspectiveSlot,main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left'),reserve=slot?.startsWith('reserve');
   const box=main?{left:'2%',right:'2%',top:'2%',bottom:'0',width:'auto',height:'auto'}:reserve?{left:'35%',right:'35%',top:'25%',bottom:'auto',width:'auto',height:'35%'}:{left:left?'0':'auto',right:left?'auto':'0',top:'auto',bottom:high?'45%':'0',width:'31%',height:high?'42%':'57%'};
-  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'none','z-index':main?2:high?3:4});
+  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?2:high?3:4});
   const art=actor.querySelector('.new-enemy-img'),boss=actor.classList.contains('tb-boss-enemy');
   setLayout(art,{'position':'absolute','left':main?(boss?'7%':'14%'):'0','right':'auto','top':'auto','bottom':main?'0':'18%','width':main?(boss?'86%':'72%'):'100%','height':main?'100%':'83%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','z-index':'2','transform':'none'});
  }

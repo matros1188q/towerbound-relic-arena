@@ -887,7 +887,9 @@ async function councilJourney(type,name,url){
     },id);
     await page.waitForFunction(()=>{
      const img=document.querySelector('.new-hero-stage-img');
-     return (img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth&&
+     const rear=img?.closest('.new-hero-stage')?.dataset.heroRear==='true';
+     const rearReady=rear&&img.complete&&img.naturalWidth&&img.getBoundingClientRect().height>20&&!img.__tbRig&&!img.__tbAssassinRig;
+     return (rearReady||((img?.__tbRig||img?.__tbAssassinRig)?.loaded&&img.naturalWidth))&&
        [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
     },null,{timeout:12000});
     await page.waitForFunction(()=>{
@@ -904,22 +906,26 @@ async function councilJourney(type,name,url){
      const img=document.querySelector('.new-hero-stage-img');
      window.oldRig=img.__tbRig||img.__tbAssassinRig;
      const el=document.querySelector('.new-enemy-item.selected');
-     const c=document.querySelector('.new-hero-stage canvas');
-     const visible=c.getBoundingClientRect().height>20&&getComputedStyle(c).display!=='none';
+     const c=document.querySelector('.new-hero-stage canvas'),rear=img.closest('.new-hero-stage')?.dataset.heroRear==='true';
+     const visible=rear?img.getBoundingClientRect().height>20&&getComputedStyle(img).visibility==='visible'&&!window.oldRig:!!c&&c.getBoundingClientRect().height>20&&getComputedStyle(c).display!=='none';
      const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0];
      // Non-lethal, accepted card receipt: a rejected or finishing hit must not
      // create an unrelated cast toward a replacement enemy.
      const before=qa.snapshot().battle.cardsPlayedThisTurn;
      // Arm before the touch, so an expensive WebKit redraw cannot hide
      // the entire effect between browser automation round trips.
-     window.councilStrikeFrame=null;
+     window.councilStrikeFrame=null;window.councilRearFrame=null;
      const deadline=performance.now()+5000;
      function captureStrike(){
+      const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);
+      if(rear&&activeImg?.className.includes('tb-attack-')&&pose?.animationName.includes('tbRearPerspectiveAttack')&&pose.translate!=='none'&&Math.abs(parseFloat(pose.translate.split(' ')[1]||'0'))>.5){
+       window.councilRearFrame={translate:pose.translate,scale:pose.scale,animation:pose.animationName};
+      }
       const canvas=document.querySelector('#tbStrikeLight');
       if(canvas?.width&&canvas.height&&qa.snapshot().battle?.cardsPlayedThisTurn>before){
        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
        for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10){
-        window.councilStrikeFrame=canvas.toDataURL();return;
+        window.councilStrikeFrame=canvas.toDataURL();if(!rear||window.councilRearFrame)return;
        }
       }
       if(performance.now()<deadline)requestAnimationFrame(captureStrike);
@@ -929,7 +935,7 @@ async function councilJourney(type,name,url){
      me.hand[0]={...qa.cardDatabase().strike,instanceId:'council-motion-qa',effects:{damage:1,damageType:'physical'}};
      const btn=document.querySelector('[data-card-play="0"]');
      if(btn)btn.click();
-     return {visible,cast:!!document.querySelector('#tbStrikeLight'),target:!!el,before};
+     return {visible,rear,cast:!!document.querySelector('#tbStrikeLight'),target:!!el,before};
     });
     assert.ok(result.visible&&result.target&&!result.cast,name+' only queues '+id+' cast until receipt '+JSON.stringify(result));
     const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');
@@ -941,10 +947,11 @@ async function councilJourney(type,name,url){
     assert.ok(png?.startsWith('data:image/png;base64,'),name+' painted '+id);
     fs.writeFileSync(shot,Buffer.from(png.split(',')[1],'base64'));
     await page.locator('#tbStrikeLight').waitFor({state:'detached',timeout:5000});
-    await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
+    if(result.rear){await page.waitForFunction(()=>!!window.councilRearFrame,null,{timeout:5000});const pose=await page.evaluate(()=>window.councilRearFrame);assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);}
+    else await page.waitForFunction(()=>window.oldRig.dead||window.oldRig.mode==='idle',null,{timeout:5000});
     const after=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
-     return !img||window.oldRig===(img.__tbRig||img.__tbAssassinRig);
+     return !img||(img.closest('.new-hero-stage')?.dataset.heroRear==='true'? !img.__tbRig&&!img.__tbAssassinRig:window.oldRig===(img.__tbRig||img.__tbAssassinRig));
     });
     assert.ok(after,name+' reuses rig for '+id);
     console.log(name+' '+id+' motion passed');
