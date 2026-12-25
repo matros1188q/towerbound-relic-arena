@@ -138,8 +138,88 @@
   }
   return {icon:tactic.icon,name:tactic.name,compact,detail};
  }
+
+ // Five chapter tiers. Intent choices are made once from the previous observed
+ // turn and immutable board data, never from unplayed cards or future inputs.
+ const ADAPTIVE_START=8, ADAPTIVE_COOLDOWN=3;
+ const ADAPTIVE_HELP=Object.freeze({
+  brace:{name:"Читает натиск",text:"После серии атак ставит себе щит до 12% ОЗ вместо удара."},
+  triage:{name:"Срочное лечение",text:"Лечит заранее выбранного раненого союзника вместо атаки. Удар по лекарю срывает лечение."},
+  cover:{name:"Прикрытие союзника",text:"Даёт выбранному союзнику до 12% ОЗ щита, общий предел 18%. Уничтожение цели срывает защиту."},
+  disrupt:{name:"Саботаж ритма",text:"Выбирает помеху по картам прошлого хода: навыки — слизь, серия атак — рана."},
+  feint:{name:"Обход брони",text:"Удар слабее обычного на 15%, но 25% входящего урона обходит броню карт; слабость и барьеры действуют."},
+  cleanse:{name:"Очищение союзника",text:"Вместо атаки снимает до 2 зарядов указанного яда или кровотечения. Цель фиксирована."}
+ });
+ const nonnegative=value=>Number.isFinite(Number(value))?Math.max(0,Number(value)):0;
+ function observePlayerTactics(history,block){
+  const cards=(Array.isArray(history)?history:[]).slice(-20).filter(k=>["attack","defense","skill"].includes(k));
+  return {attacks:cards.filter(k=>k==="attack").length,defenses:cards.filter(k=>k==="defense").length,skills:cards.filter(k=>k==="skill").length,block:nonnegative(block),played:cards.length};
+ }
+ const ratio=e=>nonnegative(e.hp)/Math.max(1,nonnegative(e.maxHp)||nonnegative(e.hp));
+ const shieldCap=(e,fraction)=>Math.max(1,Math.round((nonnegative(e.maxHp)||nonnegative(e.hp)||1)*fraction));
+ function adaptiveEligible(e,enemies){
+  if(!alive(e)||e.stunned||!Number.isInteger(e.index)||e.type==="boss"||e.champion||e.summoned||/^(boss-add-|tactic-add-|elite-add-)/.test(String(e.id||"")))return false;
+  if(["summon","reflect","teleport","berserk"].includes(e.mechanic))return false;
+  const turn=nonnegative(e.turnsTaken)+1,prev=nonnegative(e.adaptiveLastPlannedTurn);
+  return (!prev||turn-prev>=ADAPTIVE_COOLDOWN)&&!willSummonNext(e,enemies)&&!willShieldNext(e,enemies);
+ }
+ function planAdaptiveMobs({stage,enemies,history}={}){
+  const floor=Math.floor(nonnegative(stage)),all=(Array.isArray(enemies)?enemies:[]).filter(alive);
+  if(floor<ADAPTIVE_START||all.some(e=>e.type==="boss"))return {};
+  const tier=Math.min(5,Math.ceil(floor/50)),available=all.filter(e=>adaptiveEligible(e,all)),candidates=[];
+  const observed=nonnegative(history?.played)>0,opening=!observed&&tier>=4&&all.length>=2&&all.every(e=>nonnegative(e.turnsTaken)===0)&&all.some(e=>["tank","healer"].includes(e.role));
+  if(!observed&&!opening)return {};
+  const propose=(e,type,adaptive,priority,extra={})=>candidates.push({e,priority,decision:{type,adaptive,turn:nonnegative(e.turnsTaken)+1,...extra}});
+  for(const e of available){
+   const rest=all.filter(x=>x.index!==e.index),wounded=rest.filter(x=>ratio(x)<=.46).sort((a,b)=>ratio(a)-ratio(b)||a.index-b.index)[0];
+   if(opening){
+    if(["normal","bleed","poison"].includes(e.role))propose(e,"adaptive_feint","feint",85);
+    if(tier>=5&&e.role==="tank"){
+     const priority=rest.filter(x=>["healer","saboteur"].includes(x.role)&&nonnegative(x.shield)<shieldCap(x,.18)).sort((a,b)=>a.index-b.index)[0];
+     if(priority)propose(e,"shield_ally","cover",90,{targetIndex:priority.index});
+    }
+    continue;
+   }
+   if(tier>=5&&["healer","tank"].includes(e.role)){
+    const afflicted=all.flatMap(x=>["poison","bleed"].map(status=>({x,status,stacks:nonnegative(x[status])}))).filter(x=>x.stacks>=4).sort((a,b)=>b.stacks-a.stacks||a.x.index-b.x.index||a.status.localeCompare(b.status))[0];
+    if(afflicted)propose(e,"adaptive_cleanse","cleanse",95,{targetIndex:afflicted.x.index,status:afflicted.status});
+   }
+   if(tier>=2&&e.role==="healer"&&!e.provoked&&wounded)propose(e,"heal","triage",90,{targetIndex:wounded.index});
+   if(tier>=2&&(e.role==="tank"||e.tactic==="guardian")){
+    const covered=rest.filter(x=>ratio(x)<=.65&&nonnegative(x.shield)<shieldCap(x,.18)).sort((a,b)=>ratio(a)-ratio(b)||a.index-b.index)[0];
+    if(covered)propose(e,"shield_ally","cover",80,{targetIndex:covered.index});
+   }
+   if(tier>=4&&["normal","tank","bleed","poison"].includes(e.role)&&(nonnegative(history.defenses)>=2||nonnegative(history.block)>=Math.max(8,Math.floor(floor/12))))propose(e,"adaptive_feint","feint",70);
+   if(tier>=3&&e.role==="saboteur"&&(nonnegative(history.skills)>=2||nonnegative(history.attacks)>=3))propose(e,"sabotage","disrupt",65,{cardId:nonnegative(history.skills)>=2?"status_slime":"curse_wound"});
+   if(nonnegative(history.attacks)>=3&&["normal","tank"].includes(e.role)&&nonnegative(e.shield)<shieldCap(e,.12))propose(e,"adaptive_brace","brace",45,{targetIndex:e.index});
+  }
+  candidates.sort((a,b)=>b.priority-a.priority||a.e.index-b.e.index);
+  const out={},supportTargets=new Set(),budget=tier>=5&&all.length>=4?2:1;
+  for(const {e,decision} of candidates){
+   if(Object.keys(out).length>=budget)break;
+   if(out[e.index]||decision.targetIndex!=null&&supportTargets.has(decision.targetIndex))continue;
+   out[e.index]=decision;if(decision.targetIndex!=null)supportTargets.add(decision.targetIndex);
+  }
+  return out;
+ }
+ function adaptiveSupport(intent,enemy,enemies){
+  const def=ADAPTIVE_HELP[intent?.adaptive],target=(enemies||[]).find(x=>x.index===intent?.targetIndex&&alive(x))||null;
+  if(!def||!target||!alive(enemy))return{target:null,amount:0};
+  let amount=0;
+  if(intent.adaptive==="triage"&&!enemy.provoked&&target!==enemy&&enemy.role==="healer")amount=Math.min(Math.max(0,nonnegative(target.maxHp)-nonnegative(target.hp)),shieldCap(target,.2));
+  if(intent.adaptive==="cover"&&target!==enemy)amount=Math.min(shieldCap(target,.12),Math.max(0,shieldCap(target,.18)-nonnegative(target.shield)));
+  if(intent.adaptive==="brace"&&target===enemy)amount=Math.max(0,shieldCap(target,.12)-nonnegative(target.shield));
+  if(intent.adaptive==="cleanse"&&["poison","bleed"].includes(intent.status))amount=Math.min(2,Math.floor(nonnegative(target[intent.status])));
+  return{target,amount:Math.max(0,Math.floor(amount))};
+ }
+ function adaptiveDamageMultiplier(intent){return intent?.type==="adaptive_feint"&&intent.adaptive==="feint"?.85:1;}
+ function resolveAdaptiveBlock(incoming,block,intent){
+  incoming=nonnegative(incoming);block=nonnegative(block);
+  const bypass=intent?.type==="adaptive_feint"&&intent.adaptive==="feint"?Math.floor(incoming*.25):0,absorbed=Math.min(block,Math.max(0,incoming-bypass));
+  return {absorbed,incoming:incoming-absorbed,block:block-absorbed};
+ }
  const BOMB_FRACTION=.1;
- const api=Object.freeze({TACTICS,ORDER,BOMB_FRACTION,LINK_MULTIPLIER,assignLinkedGroup,projectLinkedDeaths,linkState,linkPartner,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
+ const api=Object.freeze({TACTICS,ORDER,ADAPTIVE_HELP,observePlayerTactics,planAdaptiveMobs,adaptiveSupport,adaptiveDamageMultiplier,resolveAdaptiveBlock,BOMB_FRACTION,LINK_MULTIPLIER,assignLinkedGroup,projectLinkedDeaths,linkState,linkPartner,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
  root.TowerboundTactics=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

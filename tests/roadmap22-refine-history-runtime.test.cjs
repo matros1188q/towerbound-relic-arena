@@ -20,10 +20,26 @@ async function createUI(){let roll=.25,confirmed=true,confirmCount=0,draws=0;con
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',25);const c=E.state.characters[0];c.gear[0]=item('QA success','weapon',0);c.bag=[{id:'refiner',type:'refine_stone',quantity:3},{id:'guard',type:'safe_refine',quantity:1},item('QA protected','chest',16,true),item('QA doomed','head',16)];return{E,c,r,h:ctx.historyHooks,setRoll:v=>roll=v,setConfirm:v=>confirmed=v,confirms:()=>confirmCount,draws:()=>draws};}
 async function refineClick(f,id){const el={dataset:{refineItem:id},matches:()=>false,hasAttribute:()=>false};await f.h.click({target:{closest:selector=>selector==='[data-combat-status]'?null:el},preventDefault:noop,stopPropagation:noop})}
 test('actual UI click history in equipped and backpack details, cancelled confirmation, destroyed item visible in global journal',async()=>{
- const f=await createUI(),{E,c,r,h}=f;h.select(null);const before=JSON.stringify(E.state),rng=f.draws();h.select('QA success');assert.match(r.innerHTML,/data-refinement-history="item" open/);assert.match(r.innerHTML,/Пока нет реальных попыток/);assert.equal(JSON.stringify(E.state),before);assert.equal(f.draws(),rng);
+ const f=await createUI(),{E,c,r,h}=f;h.select(null);const before=JSON.stringify(E.state),rng=f.draws();h.select('QA success');assert.match(r.innerHTML,/data-unequip-slot="0"/);assert.doesNotMatch(r.innerHTML,/data-equipment-preview="unequip"/);assert.match(r.innerHTML,/data-refine-item="QA success"[\s\S]*?data-add-socket="QA success"[\s\S]*?data-refinement-history="item"/);assert.doesNotMatch(r.innerHTML,/data-refinement-history="item" open/);assert.match(r.innerHTML,/Пока нет реальных попыток/);assert.equal(JSON.stringify(E.state),before);assert.equal(f.draws(),rng);
  await refineClick(f,'QA success');assert.equal(E.getRefinementHistory(c.id).length,1);assert.equal(f.draws()-rng,1);assert.match(r.innerHTML,/data-refinement-result="success"/);assert.match(r.innerHTML,/\+0 → \+1/);assert.match(r.innerHTML,/Камень заточки ×1/);assert.equal(c.bag.find(x=>x.id==='refiner').quantity,2);
- h.select('QA success','bag');assert.match(r.innerHTML,/data-refinement-history="item" open/);assert.match(r.innerHTML,/\+0 → \+1/);
+ h.select('QA success','bag');assert.doesNotMatch(r.innerHTML,/data-refinement-history="item" open/);assert.match(r.innerHTML,/\+0 → \+1/);
  f.setRoll(.999);h.select('QA protected');await refineClick(f,'QA protected');assert.equal(E.getRefinementHistory(c.id).length,2);assert.match(r.innerHTML,/НЕУДАЧА · ЗАСТРАХОВАН/);assert.equal(c.bag.some(x=>x.id==='guard'),false);assert.equal(c.bag.find(x=>x.id==='refiner').quantity,1);
  h.select('QA doomed');f.setConfirm(false);const unchanged=JSON.stringify(E.state),draws=f.draws();await refineClick(f,'QA doomed');assert.equal(JSON.stringify(E.state),unchanged);assert.equal(f.draws(),draws);assert.equal(f.confirms(),1);
  f.setConfirm(true);await refineClick(f,'QA doomed');assert.equal(f.draws()-draws,1);assert.equal(E.getRefinementHistory(c.id).length,3);assert.equal(E.getRefinementHistory(c.id)[0].after,null);assert.equal(c.bag.some(x=>x.id==='QA doomed'||x.id==='refiner'),false);assert.match(r.innerHTML,/data-refinement-history="global" open/);assert.match(r.innerHTML,/QA doomed/);assert.match(r.innerHTML,/data-refinement-result="destroyed"/);assert.doesNotMatch(r.innerHTML,/data-refine-item="QA doomed"/);
+});
+
+test('live item modal keeps gem picker and all mutations before its collapsed journal; unequipped comparison retained',async()=>{
+ const f=await createUI(),{E,c,r,h}=f,item=c.gear[0];item.socketsAvailable=2;
+ const stoneType=config.equipment.stone_types.find(x=>x.class_id==='assassin'&&x.branch_id==='poison'&&x.slot==='weapon');
+ c.bag.push({id:'qa-gem',type:'enhancement_stone',level:1,stoneType});h.select(item.id,'bag');
+ assert.match(r.innerHTML,/<dialog class="tb-item-detail-overlay"/);
+ assert.doesNotMatch(r.innerHTML,/data-equipment-preview="unequip"/);
+ assert.match(r.innerHTML,/data-unequip-slot="0"[\s\S]*?data-stone-picker="QA success"[\s\S]*?data-refinement-history="item"/);
+ const click=async(dataset)=>{const el={dataset,matches:()=>false,hasAttribute:()=>false};await h.click({target:{closest:selector=>selector==='[data-combat-status]'?null:el},preventDefault:noop,stopPropagation:noop})};
+ await click({stonePicker:item.id});assert.match(r.innerHTML,/data-stone-preview="qa-gem"[\s\S]*?data-refinement-history="item"/);
+ await click({stonePreview:'qa-gem'});assert.match(r.innerHTML,/data-equipment-preview="gem"[\s\S]*?data-stone-choice="qa-gem"[\s\S]*?data-refinement-history="item"/);
+ await click({stoneChoice:'qa-gem',stoneItem:item.id});assert.equal(item.installedGems.length,1);assert.equal(c.bag.some(x=>x.id==='qa-gem'),false);
+ assert.match(r.innerHTML,/data-extract-gem="QA success"[\s\S]*?data-refinement-history="item"/);
+ await click({extractGem:item.id,gemIndex:'0'});assert.equal(item.installedGems.length,0);assert.ok(c.bag.some(x=>x.type==='enhancement_stone'&&x.stoneType.id===stoneType.id));
+ h.select('QA protected','gear');assert.match(r.innerHTML,/data-equipment-preview="equip"/);assert.match(r.innerHTML,/data-equip="QA protected"/);
 });

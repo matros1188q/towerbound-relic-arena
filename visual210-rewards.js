@@ -34,7 +34,9 @@
   if(kind==='chest'){img('../world/mini-chest.webp','tb210-chest-body');img('chest-open.webp','tb210-chest-lid');}
   else if(kind==='portal')img('../world/mini-seal_portal.webp','tb210-rune-art');
   else img(settledKinds.has(kind)?'rune-craft.webp':'rune-'+kind+'.webp','tb210-rune-art');
-  doc.body.appendChild(el);const item={el,timer:null,observer:null};active.add(item);
+  // Item management uses the native dialog top layer; preserve its existing
+  // forge/merge feedback above the modal, rather than behind the backdrop.
+  (doc.querySelector?.("dialog.tb-item-detail-overlay[open] .tb-item-detail-sheet")||doc.body).appendChild(el);const item={el,timer:null,observer:null};active.add(item);
   const finish=event=>{if(event&&event.target!==el)return;if(!active.delete(item))return;root.clearTimeout(item.timer);item.observer?.disconnect();el.remove();};
   // Result dialogs live directly under body. Observe only their removal while
   // a receipt is active; old source controls may have been destroyed by

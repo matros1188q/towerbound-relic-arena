@@ -32,15 +32,19 @@ runNative({domain:'equipment-modal-viewport',fixture:async({page,phase,hero,dock
  await native('.tb-paper-slot[data-item-select="'+boot+'"]');
  const dialog=page.locator(sheet);await dialog.waitFor();
  await page.locator(scroll).waitFor();
+ assert.equal(await dialog.locator('[data-equipment-preview="unequip"]').count(),0);
+ assert.equal(await dialog.locator('[data-refinement-history="item"]').evaluate(e=>e.open),false);
+ assert.equal(await page.locator(scroll).evaluate(e=>e.lastElementChild?.dataset.refinementHistory),'item');
  const measure=()=>page.evaluate(()=>{
   const o=document.querySelector('.tb-item-detail-overlay'),s=o.querySelector('.tb-item-detail-sheet'),p=s.querySelector('.tb-item-detail-scroll'),c=s.querySelector('.tb-item-detail-close'),host=o.parentElement,r=e=>{const q=e.getBoundingClientRect();return {x:q.x,y:q.y,right:q.right,bottom:q.bottom,w:q.width,h:q.height}};
   const sr=s.getBoundingClientRect(),pr=p.getBoundingClientRect();
   const hitFrame=document.elementFromPoint(sr.x+sr.width/2,sr.bottom-3),hitContent=document.elementFromPoint(pr.x+pr.width/2,pr.bottom-3);
   const ancestors=[];
   for(let n=o;n;n=n.parentElement){const v=getComputedStyle(n);ancestors.push({node:n.id||String(n.className)||n.tagName,rect:r(n),position:v.position,overflow:v.overflow,transform:v.transform,filter:v.filter,contain:v.contain,willChange:v.willChange});}
-  return {viewport:[innerWidth,innerHeight],overlay:r(o),sheet:r(s),content:r(p),close:r(c),top:p.scrollTop,max:p.scrollHeight-p.clientHeight,overflow:getComputedStyle(p).overflowY,outer:getComputedStyle(s).overflowY,padTop:parseFloat(getComputedStyle(o).paddingTop),padBottom:parseFloat(getComputedStyle(o).paddingBottom),hostBottom:host.getBoundingClientRect().bottom,frameBottomHit:!!hitFrame&&s.contains(hitFrame),contentBottomHit:!!hitContent&&p.contains(hitContent),frameHit:hitFrame?.className,contentHit:hitContent?.className,ancestors};
+  return {viewport:[visualViewport?.width||innerWidth,visualViewport?.height||innerHeight],isModal:o.matches(':modal'),overlay:r(o),sheet:r(s),content:r(p),close:r(c),top:p.scrollTop,max:p.scrollHeight-p.clientHeight,overflow:getComputedStyle(p).overflowY,outer:getComputedStyle(s).overflowY,padTop:parseFloat(getComputedStyle(o).paddingTop),padBottom:parseFloat(getComputedStyle(o).paddingBottom),hostBottom:host.getBoundingClientRect().bottom,frameBottomHit:!!hitFrame&&s.contains(hitFrame),contentBottomHit:!!hitContent&&p.contains(hitContent),frameHit:hitFrame?.className,contentHit:hitContent?.className,ancestors};
  });
  const geom=(m,insets={top:8,bottom:8})=>{
+  assert.equal(m.isModal,true,'real native modal is in top layer beyond profile clipping');
   assert.ok(m.sheet.y>=insets.top-2&&m.sheet.bottom<=m.viewport[1]-insets.bottom+2,'safe area '+JSON.stringify(m));
   assert.ok(m.sheet.y<insets.top+3&&m.sheet.bottom>m.viewport[1]-insets.bottom-3,'no blank bottom strip '+JSON.stringify(m));
   assert.ok(m.close.w>=44&&m.close.h>=44&&m.close.y>=m.sheet.y&&m.close.bottom<=m.content.y+1,'nonoverlapping 44px toolbar '+JSON.stringify(m));
@@ -74,6 +78,14 @@ runNative({domain:'equipment-modal-viewport',fixture:async({page,phase,hero,dock
   await loc.evaluate(e=>{const p=e.closest('.tb-item-detail-scroll'),r=e.getBoundingClientRect(),b=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top+r.height/2-b.top-b.height/2,behavior:'instant'});});await frames();
   assert.ok((await loc.evaluate(stableProbe)).point,'real reachable '+selector);
  }
+ phase('native gem picker, install, extract and collapsed journal after all actions');
+ await native(sheet+' [data-stone-picker="'+boot+'"]',{inside:true});
+ await native(sheet+' [data-stone-preview="qa-gem"]',{inside:true});
+ await native(sheet+' [data-stone-choice="qa-gem"]',{inside:true});
+ await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[3].installedGems.length===2);
+ await native(sheet+' [data-extract-gem="'+boot+'"][data-gem-index="1"]',{inside:true});
+ await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].gear[3].installedGems.length===1);
+ assert.equal(await page.locator(scroll).evaluate(e=>e.lastElementChild?.dataset.refinementHistory),'item');
  phase('actual native refinement and close from deep bottom');
  await native(sheet+' [data-refine-item="'+boot+'"]',{inside:true});
  await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].gear[3]?.id===id&&window.TowerboundRework.state.characters[0].gear[3]?.refine===1,boot);

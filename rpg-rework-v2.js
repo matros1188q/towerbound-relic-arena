@@ -2117,13 +2117,15 @@
    const shuffle=list=>{const out=list.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
    const combatDepth=globalThis.TowerboundCombatDepth||(typeof module!=="undefined"&&module.exports?require("./combat-depth.js"):null);
    const comboApi=globalThis.TowerboundCombos||(typeof module!=="undefined"&&module.exports?require("./combat-combos.js"):null);
+   const tacticsApi=globalThis.TowerboundTactics||(typeof module!=="undefined"&&module.exports?require("./combat-tactics.js"):null);
+   let lastTactics=null,adaptiveChoices={};
    const generatedCatalog=globalThis.TowerboundCards?.database||globalThis.TowerboundCardExpansion?.cards||{};
    let history=[],usedCombos={},playerPoison=0,playerBleed=0,nextJammed=[];
    let battleStrength=0,battleDexterity=0;
    let draw=shuffle(cards),hand=[],discard=[],exhaust=[],synergyProcs=0,energy=Math.max(1,Math.min(6,Number(character.energy)||3)),hp=Math.max(1,Math.min(maxHp(character),Number(character.run.playerHp)||maxHp(character))),block=0,turns=0,cardsPlayed=0,cardDamage=0,statusDamage=0,blockGenerated=0,nextAttackDamage=0,spellPowerBonus=0,potionsUsed=0;
    const enemies=plan.mobs.map((mob,index)=>{const value=getEnemyStats(character.id,stage,mob);return{...mob,index,hp:value.hp,maxHp:value.hp,damage:value.damage,alive:true,poison:0,bleed:0,burn:0,weak:0,vulnerable:0,guardCharges:0,turnsTaken:0,shield:0};});
    const drawCards=count=>{let drawn=0;for(let n=0;n<count;n++){if(hand.length>=10)break;if(!draw.length&&discard.length){draw=shuffle(discard);discard=[];}if(!draw.length)break;hand.push(draw.shift());drawn++;}return drawn;};
-   const damage=(target,raw,type,ignoreArmor)=>{if(!target?.alive||target.hp<=0)return 0;let value=Math.max(0,Math.round(raw*damageTypeMultiplier(target,type||"physical")*(target.vulnerable>0?1.5:1)));if(!ignoreArmor&&target.role==="tank"&&target.guardCharges>0){value=Math.round(value*(1-(balance.mobs.roles.tank.shield_fraction||.1)));target.guardCharges--;}if(target.type==="boss")value=capBossDamage(target,value,0);const dealt=Math.min(target.hp,value);target.hp=Math.max(0,target.hp-value);if(target.hp<=0)target.alive=false;if(dealt>0){if(target.role==="healer")target.provoked=true;character.run.playerHp=hp;applyVampirism(character.id,dealt);hp=character.run.playerHp;}return dealt;};
+   const damage=(target,raw,type,ignoreArmor)=>{if(!target?.alive||target.hp<=0)return 0;let value=Math.max(0,Math.round(raw*damageTypeMultiplier(target,type||"physical")*(target.vulnerable>0?1.5:1)));if(!ignoreArmor&&target.role==="tank"&&target.guardCharges>0){value=Math.round(value*(1-(balance.mobs.roles.tank.shield_fraction||.1)));target.guardCharges--;}if(target.type==="boss")value=capBossDamage(target,value,0);if(Number(target.shield)>0){const absorbed=Math.min(value,Number(target.shield));target.shield-=absorbed;value-=absorbed;}const dealt=Math.min(target.hp,value);target.hp=Math.max(0,target.hp-value);if(target.hp<=0)target.alive=false;if(dealt>0){if(target.role==="healer")target.provoked=true;character.run.playerHp=hp;applyVampirism(character.id,dealt);hp=character.run.playerHp;}return dealt;};
    const alive=()=>enemies.filter(enemy=>enemy.alive&&enemy.hp>0);
    const chooseTarget=()=>alive().sort((a,b)=>a.type==="boss"?-1:b.type==="boss"?1:combatDepth?combatDepth.autoTargetScore(a)-combatDepth.autoTargetScore(b):a.hp/a.maxHp-b.hp/b.maxHp)[0]||null;
    const comboFor=(card,target,cost)=>{const e=card.effects||{},kind=(card.type==="attack"||Number(e.damage)>0||Number(e.damageAll)>0||Number(e.damagePerEnergy)>0||Number(e.damagePerPoison)>0||Number(e.damagePerBleed)>0||Number(e.damageMissingHp)>0)?"attack":Number(e.block)>0?"defense":"skill";const branch=typeof character.branch==="object"?character.branch?.id||character.branch?.branchId:character.branch;return {kind,combo:comboApi?.evaluate({branch,kind,history,used:usedCombos,target,others:alive().filter(x=>x!==target).length,anyPoisoned:alive().some(x=>Number(x.poison)>0),hp,maxHp:maxHp(character),playerBlock:block,cardBlock:Number(e.block)||0,cardHeal:Number(e.heal)||0,cardPoison:Number(e.poison)||0,...comboApi.cardContext?.(card,e,cost)})};};
@@ -2141,6 +2143,8 @@
    drawCards(Math.max(5,Number(character.cardDrawPerTurn)||5));
    while(turns<120&&hp>0&&alive().length){
     turns++;history=[];usedCombos={};tryAutoPotion();
+    adaptiveChoices=!character.run.dailyChallengeActive?(tacticsApi?.planAdaptiveMobs?.({stage,enemies,history:lastTactics})||{}):{};
+    for(const enemy of alive()){const decision=adaptiveChoices[enemy.index];if(decision)enemy.adaptiveLastPlannedTurn=decision.turn;}
     if(character.classId==="shaman")character.totem=Math.min(3,(Number(character.totem)||0)+1);
     let freeCardAvailable=character.classId==="shaman"&&Number(character.totem)>=3,playedThisTurn=0;
     while(playedThisTurn<20&&hp>0&&alive().length){
@@ -2203,27 +2207,37 @@
      if(hp<=0)break;
     }
     if(!alive().length||hp<=0)break;
+    lastTactics=tacticsApi?.observePlayerTactics?.(history,block)||null;
     // End-of-turn damage-over-time happens before enemy initiative, matching the card battle.
     for(const enemy of alive()){
-     const tick=(Number(enemy.poison)||0)+(Number(enemy.bleed)||0)+(Number(enemy.burn)||0);
+     const burn=Math.max(0,Number(enemy.burn)||0),shieldBurn=Math.min(Math.max(0,Number(enemy.shield)||0),burn);enemy.shield=Math.max(0,(Number(enemy.shield)||0)-shieldBurn);
+     const tick=(Number(enemy.poison)||0)+(Number(enemy.bleed)||0)+burn-shieldBurn;
      if(tick>0){const dealt=Math.min(enemy.hp,tick);enemy.hp-=dealt;statusDamage+=dealt;if(enemy.hp<=0)enemy.alive=false;}
      enemy.poison=Math.max(0,(Number(enemy.poison)||0)-1);enemy.bleed=Math.max(0,(Number(enemy.bleed)||0)-1);enemy.burn=0;
     }
     if(!alive().length)break;
     for(const enemy of alive()){
-     if(Number(enemy.stun)>0){enemy.stun--;continue;}
      enemy.turnsTaken++;
-     if(enemy.role==="healer"&&!enemy.provoked&&enemy.turnsTaken%2===0){const ally=alive().filter(other=>other.index!==enemy.index&&other.hp<other.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(ally){ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(ally.maxHp*.2));enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;}}
+     const decay=()=>{enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);};
+     if(Number(enemy.stun)>0){enemy.stun--;decay();continue;}
+     const planned=adaptiveChoices[enemy.index]?.turn===enemy.turnsTaken?adaptiveChoices[enemy.index]:null;
+     if(planned&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(planned.type)){
+      const {target,amount}=tacticsApi.adaptiveSupport(planned,enemy,enemies);
+      if(target&&amount>0){if(planned.type==="heal")target.hp=Math.min(target.maxHp,target.hp+amount);else if(planned.type==="adaptive_cleanse")target[planned.status]=Math.max(0,(Number(target[planned.status])||0)-amount);else target.shield=(Number(target.shield)||0)+amount;}
+      if(planned.type==="heal")enemy.provoked=false;decay();continue;
+     }
+     if(!planned&&enemy.role==="healer"&&!enemy.provoked&&enemy.turnsTaken%2===0){const ally=alive().filter(other=>other.index!==enemy.index&&other.hp<other.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(ally){ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(ally.maxHp*.2));enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;}}
      if(enemy.role==="saboteur"){
-      nextJammed.push({id:random()<.5?"curse_wound":"status_slime",type:"status",cost:0,effects:{unplayable:true},autoTemporary:true});enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;
+      nextJammed.push({id:planned?.cardId||(random()<.5?"curse_wound":"status_slime"),type:"status",cost:0,effects:{unplayable:true},autoTemporary:true});enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);continue;
      }
      if(enemy.role==="tank"&&enemy.turnsTaken%3===0)enemy.guardCharges=Math.max(1,enemy.guardCharges||0);
      const statusRules=balance.combat.turn_based?.status_damage||{};
-     if(enemy.role==="poison")playerPoison=Math.min(Math.max(1,Number(statusRules.poison_max_stacks)||4),playerPoison+1);
-     if(enemy.role==="bleed")playerBleed=Math.min(Math.max(1,Number(statusRules.bleed_max_stacks)||3),playerBleed+1);
-     const raw=enemy.damage*(enemy.weak>0?.75:1),mitigation=mitigationMultiplier(stats.defense,stage);
+     if(enemy.role==="healer")enemy.provoked=false;
+     if(enemy.role==="poison"&&!planned)playerPoison=Math.min(Math.max(1,Number(statusRules.poison_max_stacks)||4),playerPoison+1);
+     if(enemy.role==="bleed"&&!planned)playerBleed=Math.min(Math.max(1,Number(statusRules.bleed_max_stacks)||3),playerBleed+1);
+     const raw=Math.max(1,Math.round(enemy.damage*(enemy.weak>0?.75:1)*(tacticsApi?.adaptiveDamageMultiplier?.(planned)||1))),mitigation=mitigationMultiplier(stats.defense,stage);
      let incoming=combatDepth?combatDepth.autoIncoming(raw,mitigation,stats.damageReduction):Math.max(0,Math.round(raw*mitigation*(1-Math.min(.75,Math.max(0,Number(stats.damageReduction)||0)))));
-     const absorbed=Math.min(block,incoming);block-=absorbed;incoming-=absorbed;
+     const routed=tacticsApi?.resolveAdaptiveBlock?.(incoming,block,planned)||{block:Math.max(0,block-incoming),incoming:Math.max(0,incoming-block)};block=routed.block;incoming=routed.incoming;
      hp=Math.max(0,hp-incoming);
      enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);
      if(hp<=0)break;

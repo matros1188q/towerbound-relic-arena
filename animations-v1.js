@@ -13,7 +13,7 @@ if(!reduce){try{const s=document.createElement('div');s.id='tbxSplash';s.innerHT
 /* ---- helpers ---- */
 function burst(x,y,opts){if(reduce)return;const o=Object.assign({n:10,colors:['#ffd978','#ffb347','#fff3c4'],dist:70,size:6,dur:700},opts||{});
  for(let i=0;i<o.n;i++){const p=document.createElement('i');p.className='tbx-spark';const a=Math.random()*Math.PI*2,d=o.dist*(.5+Math.random()*.7),s=o.size*(.6+Math.random()*.8);
-  p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:'+o.colors[i%o.colors.length]+';box-shadow:0 0 6px '+o.colors[i%o.colors.length];document.body.appendChild(p);
+  p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:'+o.colors[i%o.colors.length]+';box-shadow:0 0 6px '+o.colors[i%o.colors.length];(o.host||document.body).appendChild(p);
   const an=p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d+(o.gravity||0))+'px)) scale(.2)',opacity:0}],{duration:o.dur*(.8+Math.random()*.4),easing:'cubic-bezier(.2,.7,.3,1)'});an.onfinish=()=>p.remove()}}
 function countUp(el,from,to,dur,prefix){if(reduce||from===to){return}
  const t0=performance.now();el.dataset.tbxCount='1';(function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(prefix||'')+fmt(from+(to-from)*e);if(k<1&&el.isConnected)requestAnimationFrame(step);else{el.textContent=(prefix||'')+fmt(to);delete el.dataset.tbxCount}})(t0)}
@@ -40,9 +40,9 @@ function victory(){const ov=$('.tb-victory-overlay');if(!ov||ov.dataset.tbxDone)
 let lastToast='';
 function toast(){const t=$('.tb-toast.show');if(!t){lastToast='';return}const s=t.textContent;if(s===lastToast)return;lastToast=s;
  const ok=/Заточка успешна/.test(s),bad=/Заточка не удалась/.test(s);if(!ok&&!bad)return;
- const target=$('.tb-item-detail-overlay')||document.body,r=target.getBoundingClientRect(),x=innerWidth/2,y=Math.min(innerHeight*.4,r.top+r.height*.3||innerHeight*.4);
- if(ok){burst(x,y,{n:22,dist:120,size:7,dur:900});flash('gold')}else{burst(x,y,{n:12,dist:70,colors:['#8a8f98','#5b5f68','#c04a3a'],size:6,gravity:60,dur:800});flash('red')}}
-function flash(kind){if(reduce)return;const f=document.createElement('div');f.className='tbx-flash '+kind;document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
+ const target=$('.tb-item-detail-overlay')||document.body,r=target.getBoundingClientRect(),x=innerWidth/2,y=Math.min(innerHeight*.4,r.top+r.height*.3||innerHeight*.4),host=$('dialog.tb-item-detail-overlay[open] .tb-item-detail-sheet')||document.body;
+ if(ok){burst(x,y,{n:22,dist:120,size:7,dur:900,host});flash('gold',host)}else{burst(x,y,{n:12,dist:70,colors:['#8a8f98','#5b5f68','#c04a3a'],size:6,gravity:60,dur:800,host});flash('red',host)}}
+function flash(kind,host=document.body){if(reduce)return;const f=document.createElement('div');f.className='tbx-flash '+kind;host.appendChild(f);setTimeout(()=>f.remove(),650)}
 /* ---- 3. Enemy death ---- */
 let enemies={};
 function deaths(){const inBattle=!!$('#cardHand')||!!$('.tb-victory-overlay');if(!inBattle&&!$('.new-enemy-item')){enemies={};return}const now={};$$('.new-enemy-item[data-target]').forEach(e=>{const k=e.dataset.enemyId||e.getAttribute('data-target');const r=e.getBoundingClientRect();now[k]={x:r.left+r.width/2,y:r.top+r.height/2,boss:e.classList.contains('tb-boss-enemy')}});

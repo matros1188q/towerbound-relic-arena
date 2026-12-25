@@ -9,7 +9,7 @@ const snapshot=p=>p.evaluate(()=>{const e=TowerboundRework,c=e.state.characters[
 runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap,screenshot})=>{
  await hero({classId:'assassin',branch:'poison',level:52});await dismiss();
  if(kind==='gear'){
-  phase('real equipped offhand preview, 2 columns and no nested pills');
+  phase('real equipped offhand details, no removal preview');
   await page.evaluate(()=>{const c=TowerboundRework.state.characters[0],slots=['weapon','chest','head','legs','hands','amulet','offhand','ring','belt'];
    c.gear=slots.map((slot,i)=>({id:'marked-gear-'+i,slot,name:'Эпический предмет QA',type:'equipment',rarity:'Эпическая',classId:'assassin',itemLevel:120,stats:{attack:131+i,health:1800+i*20,defense:45+i,damageBonus:.052,weaponDamage:30.3},refine:0,socketsAvailable:1,installedGems:[]}));
    c.run.playerHp=17873;
@@ -17,26 +17,11 @@ runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap
   });
   const before=await snapshot(page);await dismiss();await dock('profile');await dismiss();await tap('.tb-sheet-tabs [data-tab="gear"]');await dismiss();
   await tap('.tb-paper-slot[data-item-select="marked-gear-6"]');
-  const preview=page.locator('.tb-item-detail-sheet [data-equipment-preview="unequip"] .tb-item-stats');await preview.waitFor();
-  await page.waitForTimeout(400);
-  await preview.evaluate(el=>{const p=el.closest('.tb-item-detail-scroll');if(p){const r=el.getBoundingClientRect(),b=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.y-b.y-12,behavior:'instant'});}else el.scrollIntoView({block:'center'});});
-  await page.waitForTimeout(180);await screenshot('marked-equipment-compare');
-  const result=await preview.evaluate(el=>{
-   const r=node=>{const a=node.getBoundingClientRect();return {left:a.left,top:a.top,right:a.right,bottom:a.bottom,width:a.width,height:a.height}};
-   return {rect:r(el),columns:getComputedStyle(el).gridTemplateColumns,rows:[...el.children].map(box=>{const label=box.querySelector('small'),values=box.querySelector('strong'),next=values.querySelector('span'),s=getComputedStyle(next),v=getComputedStyle(values);return {text:box.textContent,box:r(box),label:r(label),values:r(values),next:r(next),padding:s.padding,border:s.borderTopWidth,background:s.backgroundColor,valuesLineHeight:parseFloat(v.lineHeight),nextColor:s.color,styleColor:next.style.color,delta:box.dataset.tbv210Delta};})};
-  });
-  console.log('GEAR_COMPARE_GEOMETRY',JSON.stringify(result));assert.ok(result.rows.length>=5);
-  assert.equal(result.columns.split(' ').length,2);
-  for(const row of result.rows){
-   assert.ok(row.label.bottom<=row.values.top+1,'label must be above transition '+JSON.stringify(row));
-   assert.equal(row.padding,'0px','no padded inner pill');
-   assert.equal(row.border,'0px','no inner pill border');
-   assert.equal(row.background,'rgba(0, 0, 0, 0)','no inner pill background');
-   assert.ok(row.values.height<=row.valuesLineHeight+2,'transition fits one line '+JSON.stringify(row));
-   assert.ok(row.next.right<=row.box.right+1&&row.next.left>=row.box.left-1,'value inside own cell '+JSON.stringify(row));
-   if(row.delta==='down')assert.equal(row.nextColor,'rgb(240, 162, 155)');
-   if(row.delta==='up')assert.equal(row.nextColor,'rgb(161, 219, 173)');
-  }
+  const sheet=page.locator('.tb-item-detail-sheet');await sheet.waitFor();
+  assert.equal(await sheet.locator('[data-equipment-preview="unequip"]').count(),0);
+  assert.equal(await sheet.locator('[data-unequip-slot="6"]').count(),1);
+  assert.ok(await sheet.locator('.tb-item-stats').count()>0,'regular item stats retained');
+  await screenshot('marked-equipment-no-removal-comparison');
   assert.equal(await snapshot(page),before,'preview must remain read-only');
  }else{
   phase('real nine arena reward thumbnails, full unclipped art and prices unchanged');

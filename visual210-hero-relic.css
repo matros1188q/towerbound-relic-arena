@@ -154,11 +154,29 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-item-detail-overlay{
  --tb-item-safe-right:env(safe-area-inset-right,0px);
  --tb-item-safe-bottom:env(safe-area-inset-bottom,0px);
  --tb-item-safe-left:env(safe-area-inset-left,0px);
- position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;
- min-height:0!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;
+ /* The actual dialog enters the browser top layer; width/height/offsets
+  * track VisualViewport when Safari expands or retracts browser controls. */
+ position:fixed!important;inset:auto!important;top:var(--tb-item-vv-top,0px)!important;
+ left:var(--tb-item-vv-left,0px)!important;right:auto!important;bottom:auto!important;
+ width:100vw!important;width:var(--tb-item-vv-width,100vw)!important;
+ height:100vh!important;height:var(--tb-item-vv-height,100dvh)!important;
+ min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;
+ border:0!important;margin:0!important;box-sizing:border-box!important;color:inherit!important;
  padding:max(8px,var(--tb-item-safe-top)) max(8px,var(--tb-item-safe-right)) max(8px,var(--tb-item-safe-bottom)) max(8px,var(--tb-item-safe-left))!important;
  display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;
  overscroll-behavior:contain!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>dialog.tb-item-detail-overlay:not([open]){display:none!important;}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>dialog.tb-item-detail-overlay::backdrop{background:rgba(5,5,8,.78);}
+/* Native inertness blocks controls; also prevent background wheel/touch scroll
+ * while the top-layer modal is open. Removed automatically on close. */
+html:has(dialog.tb-item-detail-overlay[open]),body:has(dialog.tb-item-detail-overlay[open]){
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-item-detail-overlay>.tb-toast{
+ position:absolute!important;bottom:calc(max(8px,var(--tb-item-safe-bottom)) + 12px)!important;
+ max-width:calc(100% - 32px)!important;z-index:2147482001!important;pointer-events:none!important;
+ transform:translateX(-50%)!important;animation:none!important;
 }
 html body #tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-item-detail-overlay>.tb-item-detail-sheet{
  display:grid!important;grid-template-rows:48px minmax(0,1fr)!important;gap:0!important;
