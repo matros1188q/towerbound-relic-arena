@@ -893,7 +893,12 @@ async function councilJourney(type,name,url){
        [...document.querySelectorAll('.new-enemy-img,.card-image')].every(i=>i.naturalWidth);
     },null,{timeout:12000});
     await page.waitForFunction(()=>{
-     const sprite=document.querySelector('.new-enemy-item.selected .tb-foe-mesh');
+     const actor=document.querySelector('.new-enemy-item.selected'),sprite=actor?.querySelector('.tb-foe-mesh'),native=actor?.querySelector('.new-enemy-img');
+     const ua=navigator.userAgent,webkit=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
+     if(webkit&&actor?.closest('.tb-perspective-pve')){
+      if(!native||!native.complete||!native.naturalWidth||sprite||native.classList.contains('tb-rigged-foe'))return false;
+      const r=native.getBoundingClientRect(),cs=getComputedStyle(native);return r.width>20&&r.height>20&&cs.visibility==='visible'&&Number(cs.opacity)>.3&&actor.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.42));
+     }
      if(!sprite||getComputedStyle(sprite).pointerEvents!=='none')return false;
      const pixels=sprite.getContext('2d').getImageData(0,0,sprite.width,sprite.height).data;
      for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10)return true;

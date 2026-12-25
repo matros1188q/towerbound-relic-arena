@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1688';
+const CACHE = 'towerbound-v1689';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -128,9 +128,9 @@ const SHELL = [
   './visual210-map.css?v=1647',
   './visual210-map.js?v=1',
   './visual210-arena.css?v=2',
-  './visual210-arena.js?v=1649',
+  './visual210-arena.js?v=1689',
   './visual210-cards.css?v=1',
-  './visual210-cards.js?v=1',
+  './visual210-cards.js?v=1689',
   // visual210 phase 1 end
   // visual210 phase 2 start
   './visual210-gear.js?v=1',
@@ -245,7 +245,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=1686',
+  './arena-light.js?v=1689',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -357,7 +357,7 @@ const SHELL = [
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
-  './animations-v1.js?v=1668',
+  './animations-v1.js?v=1689',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
   './lira-companion.js?v=1666',
@@ -706,6 +706,13 @@ const SHELL = [
   './assets/ui/visual210/symbols/skull.webp',
   './assets/ui/visual210/hero/effect-health.webp',
   './pve-perspective.js?v=1688',
+  './pve-cinema.js?v=1689',
+  './pve-cinema.css?v=1689',
+  './assets/ui/visual210/symbols/idol.webp',
+  './assets/ui/main-menu/v2/swords-crossed.png',
+  './assets/ui/visual210/symbols/fireball.webp',
+  './assets/ui/visual210/symbols/lightning.webp',
+  './assets/ui/visual210/symbols/nature.webp',
   './pve-perspective.css?v=1688',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
@@ -725,13 +732,13 @@ const SHELL = [
   './assets/characters/rear/female-duelist.webp',
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
-  './rpg-rework-ui.js?v=1684',
+  './rpg-rework-ui.js?v=1689',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
-  './combat-visuals.js?v=10',
-  './combat-animations.js?v=1662',
-  './enemy-rigs.js?v=1663',
+  './combat-visuals.js?v=1689',
+  './combat-animations.js?v=1689',
+  './enemy-rigs.js?v=1689',
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',

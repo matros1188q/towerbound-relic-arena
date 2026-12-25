@@ -26,7 +26,7 @@
    }catch(_){}
   }
  }
- function capture(node,owner,targetIndex,support){
+ function capture(node,owner,targetIndex,support){if(root.TowerboundPveCinema?.isActive()){const ticket=root.TowerboundPveCinema.capture(node,owner,targetIndex,support);return ticket?{...ticket,cine:true}:null;}
   if(reduced()||!node||!stage())return null;
   const origin=point(node),target=point(support?doc.querySelector('.new-hero-stage'):doc.querySelector('.new-enemy-item[data-target="'+Number(targetIndex)+'"]'));
   if(!origin)return null;
@@ -51,7 +51,7 @@
   el.addEventListener('animationcancel',finish,{once:true});
   item.timer=root.setTimeout(finish,900);
  }
- function accepted(receipt,pile){
+ function accepted(receipt,pile,element){if(receipt?.cine){root.TowerboundPveCinema?.accepted(receipt,pile,element);return;}
   if(!receipt||!stage()||reduced())return;
   if(receipt.target)add('card-trail',receipt.origin,receipt.target,tones[receipt.owner]);
   if(pile==='discard')add('card-discard',receipt.origin,point(doc.querySelector('.tb-discard-count')),tones[receipt.owner]);
@@ -61,7 +61,7 @@
   if(reduced()||!stage())return null;
   return {seal:point(doc.querySelector('#endturn')),hand:[...doc.querySelectorAll('#cardHand [data-card-play]')].map(point)};
  }
- function endTurn(receipt,piles){
+ function endTurn(receipt,piles){if(root.TowerboundPveCinema?.isActive()){root.TowerboundPveCinema.endTurn?.(receipt,piles);return;}
   if(!receipt||!stage()||reduced())return;
   add('turn-seal',receipt.seal,null,'#edba69');
   // Bounded representative effects from real pile destinations, never fabricate counts.
@@ -76,7 +76,7 @@
   if(!wrap||!battleKey){clear();lastBattle=null;return;}
   if(lastBattle!==battleKey){clear();lastBattle=battleKey;}
   const orb=wrap.querySelector('.tb-energy-orb'),value=orb?.querySelector('#energyDisplay')?.textContent?.trim();
-  if(orb&&value){
+  if(orb&&value&&!wrap.classList.contains("tb-perspective-pve")){
    const m=/^(\d+)\s*\/\s*(\d+)$/.exec(value);
    if(m){const current=Number(m[1]),max=Math.min(6,Number(m[2]));let crystals=orb.querySelector('.tb210-energy-crystals');
     if(!crystals){crystals=doc.createElement('span');crystals.className='tb210-energy-crystals';crystals.setAttribute('aria-hidden','true');orb.appendChild(crystals);}

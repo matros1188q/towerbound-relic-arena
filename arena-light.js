@@ -98,13 +98,13 @@
   // This method is called only after the actual played-card receipt.
   if(hero()?.closest('.tb-perspective-pve')){
    if(low()||d.hidden)return;
-   const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
+   w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
    node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
    if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width='54px';node.style.height='54px';}
    else{node.style.left=fromX+'px';node.style.top=fromY+'px';node.style.width=Math.max(16,Math.hypot(dx,dy))+'px';node.style.height='8px';node.style.setProperty('--rear-cast-angle',Math.atan2(dy,dx)+'rad');}
    const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');d.body.append(node);
-   while(d.querySelectorAll('.tb-rear-cast-effect').length>3)d.querySelector('.tb-rear-cast-effect')?.remove();
+   while(d.querySelectorAll('.tb-rear-cast-effect').length>1)d.querySelector('.tb-rear-cast-effect')?.remove();
    setTimeout(()=>node.remove(),duration+100);return;
   }
   const ms=fast?100:220,tail=fast?200:370;
@@ -163,7 +163,7 @@
   const anim=n.animate([{opacity:0,transform:'translate(-50%,8px) scale(.7)'},{opacity:1,transform:'translate(-50%,-6px) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-14px)',offset:.6},{opacity:0,transform:'translate(-50%,-35px)'}],{duration:fast?460:770});
   anim.onfinish=anim.oncancel=()=>n.remove();setTimeout(()=>n.remove(),fast?660:970);
  }
- function burst(actor,amount,type,fatal,fast){
+ function burst(actor,amount,type,fatal,fast){if(w.TowerboundPveCinema?.isActive()){w.TowerboundPveCinema.hit(actor,amount,type,fatal,fast,false,0);return;}
   if(d.hidden||!Number.isFinite(Number(amount))||Number(amount)<=0)return;
   const p=point(actor),img=art(actor);if(!p)return;
   if(reduce.matches||low()){damageValue(p,amount,fatal,fast,true);return;}
@@ -216,7 +216,7 @@
  function mount(field,battle){
   const changed=scene!==battle;
   if(changed){reset();scene=battle;d.querySelectorAll('.tb-strike-value').forEach(n=>n.remove())}
-  if(!field){mist=null;return}
+  if(!field){mist=null;return}if(field.closest(".tb-perspective-pve")){mist?.remove();mist=null;return}
   field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
   // The actual actor CSS already owns its grounded idle cycle. Never layer a
   // second infinite Web Animation on it on every renderer mount.

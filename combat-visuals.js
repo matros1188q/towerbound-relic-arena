@@ -63,11 +63,11 @@ style.textContent=[
 '@keyframes tb-status-rise{0%{opacity:0;transform:translate(-50%,12px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-48px) scale(1.1)}}'
 ].join(String.fromCharCode(10));document.head.appendChild(style);
 let stageSeen=0,bossSeen='',lastHp='';
-function ancientProc(event){const root=getRoot();if(!root)return;const hero=root.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;const kind=String(event.detail?.kind||"magic"),tier=Math.min(4,Math.max(2,Number(event.detail?.tier)||2)),className="tb-ancient-proc-"+kind;hero.classList.remove("tb-ancient-proc", "tb-ancient-proc-critical","tb-ancient-proc-block","tb-ancient-proc-magic");void hero.offsetWidth;hero.classList.add("tb-ancient-proc",className);setTimeout(()=>hero.classList.remove("tb-ancient-proc",className),900);const labels={critical:"✦ КРИТИЧЕСКИЙ УДАР",block:"◈ ЩИТ ДРЕВНИХ",magic:"✧ РЕЗОНАНС СТИХИЙ"};window.TowerboundCombatVisuals?.status(labels[kind]||"✧ ПРОБУЖДЕНИЕ");}
+function ancientProc(event){if(window.TowerboundPveCinema?.isActive()){const k=event.detail?.kind;window.TowerboundPveCinema.banner(k==="magic"?"РЕЗОНАНС СТИХИЙ":k==="block"?"ЩИТ ДРЕВНИХ":"КРИТИЧЕСКИЙ УДАР","combo","#e7c980");return;}const root=getRoot();if(!root)return;const hero=root.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;const kind=String(event.detail?.kind||"magic"),tier=Math.min(4,Math.max(2,Number(event.detail?.tier)||2)),className="tb-ancient-proc-"+kind;hero.classList.remove("tb-ancient-proc", "tb-ancient-proc-critical","tb-ancient-proc-block","tb-ancient-proc-magic");void hero.offsetWidth;hero.classList.add("tb-ancient-proc",className);setTimeout(()=>hero.classList.remove("tb-ancient-proc",className),900);const labels={critical:"✦ КРИТИЧЕСКИЙ УДАР",block:"◈ ЩИТ ДРЕВНИХ",magic:"✧ РЕЗОНАНС СТИХИЙ"};window.TowerboundCombatVisuals?.status(labels[kind]||"✧ ПРОБУЖДЕНИЕ");}
 document.addEventListener("tb:ancient-relic-proc",ancientProc);
 
 function ancientBurst(event){
- const root=getRoot(),hero=root?.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;
+ if(window.TowerboundPveCinema?.isActive())return;const root=getRoot(),hero=root?.querySelector(".new-hero-side.tb-ancient-awakened");if(!hero)return;
  const kind=String(event.detail?.kind||"magic"),tier=Math.min(4,Math.max(2,Number(event.detail?.tier)||2));
  const targetIndex=Number(event.detail?.targetIndex),target=Number.isInteger(targetIndex)?root.querySelector('.new-enemy-item[data-target="'+targetIndex+'"]'):null;
  const anchor=kind==="critical"&&target?target:hero;
@@ -97,6 +97,7 @@ function update(){
  if(cacheDirty||visualCache.root!==root)rebuildVisualCache(root);
  const {arena,stageLabel,heroHp,enemyBars,targetCards,enemyTitle,focus,focusHp}=visualCache;
  if(!arena){if(root.classList.contains('tb-low-hp'))root.classList.remove('tb-low-hp');return;}
+ if(arena.classList.contains("tb-perspective-pve")){arena.querySelector(".tb-weather")?.remove();root.classList.remove("tb-low-hp");return;}
  const match=(stageLabel?.textContent||'').match(/ЭТАП\s+(\d+)/i),stage=Number(match?.[1]||0);
  if(stage){
   const chapter=Math.floor((stage-1)/50)%3;

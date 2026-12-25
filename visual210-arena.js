@@ -221,7 +221,7 @@
  }
  function mount(next,battle){
   try{originalArena.mount?.(next,battle)}catch(error){console.warn('[visual210] original arena mount skipped',error)}
-  if(!next||!battle){clearScene();return;}if(scene!==battle){clearScene();scene=battle;}
+  if(!next||!battle||next.closest(".tb-perspective-pve")){clearScene();return;}if(scene!==battle){clearScene();scene=battle;}
   if(field!==next)stopActorWatch();field=next;stats.mounts++;if(!depth?.isConnected||depth.parentElement!==next)attachDepth(next);else if(!compact)updateDepth();announceThreat();
   if(!introShown&&Number(battle.round||1)<=1){const boss=next.querySelector('.tb-boss-enemy .new-enemy-img'),name=boss?.alt||boss?.closest('.tb-boss-enemy')?.querySelector('.new-enemy-name')?.title;if(name)intro(name);}
  }

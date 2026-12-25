@@ -35,7 +35,8 @@
   requestAnimationFrame(()=>{scheduled=false;try{mount()}catch(err){console.warn("enemy mesh",err);stop()}});
  }
  function mount(){
-  if(blocked()||!w.TowerboundArena?.partyMesh)return stop();
+  const webkit=/AppleWebKit/i.test(String(w.navigator?.userAgent||''))&&(/iPhone|iPad|iPod/i.test(String(w.navigator?.userAgent||''))||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(String(w.navigator?.userAgent||'')));
+  if(blocked()||(webkit&&d.querySelector('.tb-perspective-pve'))||!w.TowerboundArena?.partyMesh)return stop();
   const list=[...d.querySelectorAll(selector)].filter(ready).slice(0,9);
   if(scene&&scene.actors.length===list.length&&scene.actors.every((a,i)=>a.img===list[i]&&a.src===a.img.src))return;
   stop();if(!list.length)return;

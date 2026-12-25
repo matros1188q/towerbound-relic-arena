@@ -27,7 +27,7 @@ function chest(){const ov=$('.tb-map-event-overlay[data-expedition-node-state="r
  const b=document.createElement('div');b.className='tbx-chest-burst';b.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';m.prepend(b);
  setTimeout(()=>{const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,{n:16,dist:110,dur:900,gravity:40})},250)}
 /* ---- 4. Victory ---- */
-function victory(){const ov=$('.tb-victory-overlay');if(!ov||ov.dataset.tbxDone)return;ov.dataset.tbxDone='1';ov.classList.add('tbx-victory');
+function victory(){const ov=$('.tb-victory-overlay');if(!ov||ov.dataset.tbxDone||ov.classList.contains('tb-cine-victory'))return;ov.dataset.tbxDone='1';ov.classList.add('tbx-victory');
  const m=$('.tb-victory-modal',ov);if(m){const r=document.createElement('div');r.className='tbx-rays';m.prepend(r)}
  // The new XP receipt uses CSS emphasis without altering the settled value.
  // Reduced motion must never write +0: countUp returns early in that mode.
@@ -45,7 +45,7 @@ function toast(){const t=$('.tb-toast.show');if(!t){lastToast='';return}const s=
 function flash(kind,host=document.body){if(reduce)return;const f=document.createElement('div');f.className='tbx-flash '+kind;host.appendChild(f);setTimeout(()=>f.remove(),650)}
 /* ---- 3. Enemy death ---- */
 let enemies={};
-function deaths(){const inBattle=!!$('#cardHand')||!!$('.tb-victory-overlay');if(!inBattle&&!$('.new-enemy-item')){enemies={};return}const now={};$$('.new-enemy-item[data-target]').forEach(e=>{const k=e.dataset.enemyId||e.getAttribute('data-target');const r=e.getBoundingClientRect();now[k]={x:r.left+r.width/2,y:r.top+r.height/2,boss:e.classList.contains('tb-boss-enemy')}});
+function deaths(){if($('.tb-perspective-pve,.tb-cine-victory')){enemies={};return;}const inBattle=!!$('#cardHand')||!!$('.tb-victory-overlay');if(!inBattle&&!$('.new-enemy-item')){enemies={};return}const now={};$$('.new-enemy-item[data-target]').forEach(e=>{const k=e.dataset.enemyId||e.getAttribute('data-target');const r=e.getBoundingClientRect();now[k]={x:r.left+r.width/2,y:r.top+r.height/2,boss:e.classList.contains('tb-boss-enemy')}});
  if(inBattle)for(const k in enemies)if(!(k in now)){const e=enemies[k];burst(e.x,e.y,{n:e.boss?28:16,dist:e.boss?150:90,size:8,colors:['#ff6a3a','#ffd978','#3a2a2a','#fff3c4'],dur:850,gravity:30});const f=document.createElement('div');f.className='tbx-deathring';f.style.cssText='left:'+e.x+'px;top:'+e.y+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),700);
   for(let i=0;i<(e.boss?5:3);i++){const c=document.createElement('i');c.className='tbx-coin small';c.style.cssText='left:'+e.x+'px;top:'+e.y+'px';document.body.appendChild(c);const dx=(Math.random()-.5)*90;c.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% - 50px)) scale(1)',opacity:1,offset:.4},{transform:'translate(calc(-50% + '+dx*1.2+'px),calc(-50% + 20px)) scale(.8)',opacity:0}],{duration:900,delay:i*80,fill:'both'}).onfinish=()=>c.remove()}}
  enemies=now}
@@ -59,13 +59,13 @@ function typing(){if(reduce)return;const rows=$$('.tb-lira-conversation .tb-lira
  let i=0;el.textContent='';const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}i+=2;el.textContent=full.slice(0,i);const box=el.closest('.tb-lira-conversation');if(box)box.scrollTop=box.scrollHeight;if(i>=full.length){clearInterval(iv);el.textContent=full}},22)}
 /* ---- 1. Hand: deal-in + press lift ---- */
 let handN=0;
-function hand(){if(reduce)return;const h=$('#cardHand');if(!h){handN=0;return}const cards=[...h.querySelectorAll('[data-card-play]')];const n=cards.length;
+function hand(){if(reduce)return;const h=$('#cardHand');if(!h){handN=0;return}const cards=[...h.querySelectorAll('[data-card-play]')];const n=cards.length;if(h.closest('.tb-perspective-pve')){handN=n;return;}
  if(n&&(handN===0||n>handN)){const from=handN===0?0:handN;cards.slice(from).forEach((c,i)=>{if(c.dataset.tbxDeal)return;c.dataset.tbxDeal='1';c.animate([{translate:'0 70px',opacity:0,scale:'.8'},{translate:'0 -10px',opacity:1,scale:'1.04',offset:.7},{translate:'0 0',opacity:1,scale:'1'}],{duration:420,delay:i*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})})}
  handN=n}
 /* ---- 2. Crit impact: screen shake, enemy flash, hit-stop ---- */
 const seenDmg=new WeakSet();
 const HITCOL={poison:['#65e58b','#b8ffd0'],bleed:['#ff5c61','#ffb0b3'],fire:['#ff8a32','#ffd978'],burn:['#ff8a32','#ffd978'],ice:['#7fd8ff','#e4f8ff'],heal:['#7dffa0','#e8fff0'],crit:['#ffd34e','#fff3c4','#ff9d00']};
-function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seenDmg.has(d))return;seenDmg.add(d);
+function impact(){if(reduce||document.querySelector(".tb-perspective-pve"))return;$$('.tb-floating-damage').forEach(d=>{if(seenDmg.has(d))return;seenDmg.add(d);
  const m=d.className.match(/is-([a-z0-9_-]+)/);const kind=m?m[1]:'damage';const num=parseInt(String(d.textContent).replace(/\D/g,''),10)||0;
  d.style.setProperty('--tbx-dx',((Math.random()-.5)*56).toFixed(0)+'px');if(num>=1000)d.classList.add('tbx-big');
  {const r0=d.getBoundingClientRect();if(r0.width){const cols=HITCOL[kind]||['#fff3c4','#ffd978'];burst(r0.left+r0.width/2,r0.top+r0.height/2,{n:kind==='crit'?14:(kind==='heal'?8:6),dist:kind==='crit'?85:48,size:kind==='crit'?7:5,colors:cols,dur:520,gravity:kind==='heal'?-18:14})}}
@@ -76,7 +76,7 @@ function impact(){if(reduce)return;$$('.tb-floating-damage').forEach(d=>{if(seen
  const root=document.documentElement;root.classList.add('tbx-hitstop');setTimeout(()=>root.classList.remove('tbx-hitstop'),90)})}
 /* ---- 3. Boss phase change ---- */
 let bossPhase=null;
-function boss(){if(reduce)return;const b=$('.new-enemy-item.tb-boss-enemy');if(!b){bossPhase=null;return}const ph=b.getAttribute('data-boss-phase');
+function boss(){if(reduce||$('.tb-perspective-pve'))return;const b=$('.new-enemy-item.tb-boss-enemy');if(!b){bossPhase=null;return}const ph=b.getAttribute('data-boss-phase');
  if(bossPhase!==null&&ph!==bossPhase){const w=$('.new-battle-wrap');if(w){w.classList.remove('tbx-bigshake');void w.offsetWidth;w.classList.add('tbx-bigshake');setTimeout(()=>w.classList.remove('tbx-bigshake'),380)}
   const f=document.createElement('div');f.className='tbx-bossflash';document.body.appendChild(f);setTimeout(()=>f.remove(),900);
   b.classList.add('tbx-bossrage');setTimeout(()=>b.classList.remove('tbx-bossrage'),1400)}
@@ -118,7 +118,7 @@ document.addEventListener('pointerdown',e=>{if(reduce)return;const b=e.target.cl
 /* ---- Arena: dust, embers, light shafts, contact shadows, enemy-turn & low-HP vignettes ---- */
 let arenaSeed=null;
 function arena(){const wrap=$('.new-battle-wrap');let L=$('#tbxArena');
- if(!wrap){if(L)L.remove();arenaSeed=null;return}
+ if(!wrap||wrap.classList.contains('tb-perspective-pve')){if(L)L.remove();arenaSeed=null;return}
  if(!L||L.parentElement!==wrap){if(L)L.remove();L=document.createElement('div');L.id='tbxArena';L.setAttribute('aria-hidden','true');
   if(!arenaSeed){arenaSeed=[];const n=window.TowerboundArena||reduce?0:root.classList.contains('tbx-lite')?8:20;for(let i=0;i<n;i++)arenaSeed.push({x:Math.random()*100,y:12+Math.random()*52,d:7+Math.random()*9,o:Math.random()*16,dx:(Math.random()-.5)*50,e:Math.random()<.3,sz:1.5+Math.random()*2.5})}
   const t=performance.now()/1000;let h='<i class="tbx-shaft a"></i><i class="tbx-shaft b"></i><i class="tbx-vig-enemy"></i><i class="tbx-vig-low"></i>';

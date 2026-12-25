@@ -240,7 +240,7 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
  root.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",()=>{if(reduced())clearFx();});
  if(typeof MutationObserver!=="undefined"&&doc.body)new MutationObserver(()=>{if(fxBlocked())clearFx();}).observe(doc.body,{attributes:true,attributeFilter:["class"]});
  function spawn(cls,x,y,w,h,keyframes,duration,extra){
-  if(fxBlocked())return null;
+  if(fxBlocked()||root.TowerboundPveCinema?.isActive())return null;
   while(liveFx.size>=72){const oldest=liveFx.values().next().value;oldest();}
   const l=ensure(),n=doc.createElement("div");n.className="fx "+cls;
   n.style.left=(x-w/2)+"px";n.style.top=(y-h/2)+"px";if(w)n.style.width=w+"px";if(h)n.style.height=h+"px";
