@@ -2891,7 +2891,7 @@
   function getPvpPending(){const daily=state.account.pvpDaily,pending=daily?.date===dayKey(now())?daily.pending:null;return pending?clone({...pending,receiptId:pvpReceiptId(pending)}):null;}
   function discardPvpDuel(characterId,expectedId,author){
    getChar(characterId);const daily=ensurePvpDaily(),pending=daily.pending;
-   if(typeof author!=="string"||!author||author==="local"||!pending||pvpReceiptId(pending)!==expectedId||pending.version===1&&pending.author!==author)throw new Error("Вызов уже устарел или принадлежит другому аккаунту");
+   if(typeof author!=="string"||!author||author==="local"&&!pending?.opponent?.bot||!pending||pvpReceiptId(pending)!==expectedId||pending.version===1&&pending.author!==author)throw new Error("Вызов уже устарел или принадлежит другому аккаунту");
    daily.pending=null;return true;
   }
   function matchmakePvp(characterId,externalOpponent,author){
@@ -2931,6 +2931,41 @@
    daily.duels++;daily.pending=modern?{version:1,id:id(),author,characterId:character.id,opponentId:opponent.id,opponent:clone(opponent),ownSnapshot:clone(ownSnapshot),startedAt:now(),tier:tier.id}:{opponentId:opponent.id,opponent:clone(opponent),startedAt:now(),tier:tier.id};
    return{opponent,duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:!!opponent.bot};
   }
+  // Synthetic arena opponents are explicitly marked as AI, never published as users.
+  const arenaNames=["Морвен","Сайрен","Астериус","Воронар","Равенна","Дракор","Тальмор","Ноктюрн","Эльвар","Серис","Вельгор","Мираэль","Кайрос","Тенебрис","Лиандра","Варрик"];
+  const arenaTitles=["из Пепла","из Тени","из Бездны","из Кузни","из Руин","из Льда","из Башни","из Ночи"];
+  const arenaActions=Object.freeze(["attack","guard","technique"]),arenaCosts=Object.freeze({attack:1,guard:0,technique:2});
+  function matchmakePvpBot(characterId,author){
+   if(!balance.pvp.enabled||typeof author!=="string"||!author)throw new Error("Арена недоступна");
+   const c=getChar(characterId),daily=ensurePvpDaily(),limit=state.account.premiumUntil>now()?balance.pvp.daily_duels.premium:balance.pvp.daily_duels.free;
+   if(daily.pending)throw new Error("Сначала заверши текущую дуэль");if(daily.duels>=limit)throw new Error("На сегодня лимит дуэлей исчерпан");
+   if(c.run?.stage?.uiBattleSnapshot||c.run?.stage?.temporaryEncounterType)throw new Error("Заверши текущий бой");
+   const own=verifiedPvpSnapshot(createPvpGhostBuild(characterId)),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))],min=Math.ceil(own.bp*.85),max=Math.floor(own.bp*1.15),bp=min+Math.floor(random()*(max-min+1)),factor=own.bp>0?bp/own.bp:1;
+   const classId=pick(Object.keys(classTable)),branches=classTable[classId].branches||[],branch=own.level>=10&&branches.length?(typeof branches[0]==="string"?pick(branches):pick(branches).id):null;
+   const name=pick(arenaNames)+" "+pick(arenaTitles),level=pvpBound(own.level+Math.floor((factor-1)*Math.max(3,own.level/2)),1,100),kind={assassin:[1.1,.85,.95],bishop:[.85,1.05,1.1],dragonkin:[1.04,1,1.02],destroyer:[1.12,.96,1.02],elemental:[1.06,.9,.98],duelist:[1.02,1.02,.98],shaman:[.92,1.04,1.08]}[classId]||[1,1,1];
+   const opponent=verifiedPvpSnapshot({id:"arena-ai-"+id(),name,classId,level,bp,maxStage:own.maxStage,stats:{attack:pvpBound(own.stats.attack*factor*kind[0],0,PVP_STAT_LIMIT),defense:pvpBound(own.stats.defense*factor*kind[1],0,PVP_STAT_LIMIT),maxHp:pvpBound(own.stats.maxHp*factor*kind[2],1,PVP_STAT_LIMIT)},build:{version:1,visibility:"public",branch,deckScore:Math.min(PVP_SCORE_LIMIT,own.build.deckScore*factor),skillScore:Math.min(PVP_SKILL_LIMIT,own.build.skillScore*factor)}});
+   opponent.bot=true;opponent.online=false;opponent.gender=random()<.5?"female":"male";
+   const tier=tierForBp(own.bp);daily.duels++;daily.pending={version:1,id:id(),author,characterId:c.id,opponentId:opponent.id,opponent,ownSnapshot:own,startedAt:now(),tier:tier.id};
+   return{opponent:clone(opponent),duelsRemaining:limit-daily.duels,points:state.account.pvpPoints||0,tier,bot:true};
+  }
+  function arenaSession(cid,receipt,author){const c=getChar(cid),daily=ensurePvpDaily(),p=daily.pending;
+   if(!p||p.version!==1||p.id!==receipt||p.author!==author||p.characterId!==c.id||author==="local"&&!p.opponent?.bot)throw new Error("Вызов уже устарел или принадлежит другому герою");
+   const own=verifiedPvpSnapshot(p.ownSnapshot),enemy=verifiedPvpSnapshot(p.opponent);if(own.id!==c.id||own.classId!==c.classId||enemy.id!==p.opponentId||Math.abs(enemy.bp-own.bp)>Math.max(1,own.bp*.15))throw new Error("Данные дуэли не прошли проверку");
+   return{c,daily,p,own,enemy};}
+  function arenaIntent(p,round){const bias={assassin:["attack","technique","attack","guard"],bishop:["guard","technique","guard","attack"],dragonkin:["attack","guard","attack","technique"],destroyer:["attack","attack","guard","technique"],elemental:["technique","attack","technique","guard"],duelist:["guard","attack","technique","attack"],shaman:["technique","guard","technique","attack"]}[p.opponent.classId]||arenaActions;return bias[Math.floor(trailHash(p.id+":"+round)*bias.length)];}
+  function arenaView(p){return{...clone(p.arena),actions:[...arenaActions],costs:clone(arenaCosts),intent:arenaIntent(p,p.arena.round)};}
+  function startArenaDuel(cid,receipt,author){const {p,own,enemy}=arenaSession(cid,receipt,author);if(!p.arena){const ratio=(enemy.bp+1)/(own.bp+1);p.arena={version:1,round:1,energy:2,heroHp:100,heroMax:100,enemyHp:Math.max(85,Math.min(115,Math.round(100*ratio))),enemyMax:Math.max(85,Math.min(115,Math.round(100*ratio))),log:[]};}return arenaView(p);}
+  function playArenaRound(cid,receipt,author,expectedRound,action){
+   const {c,daily,p,own,enemy}=arenaSession(cid,receipt,author),a=p.arena;
+   if(!a||a.version!==1||a.round!==expectedRound||!arenaActions.includes(action)||arenaCosts[action]>a.energy)throw new Error("Ход уже завершён или карта недоступна");
+   const intent=arenaIntent(p,a.round),matrix={attack:{attack:15,guard:5,technique:24},guard:{attack:12,guard:4,technique:7},technique:{attack:10,guard:23,technique:17}},fatigue=Math.max(0,a.round-9)*2;
+   const strength=(s,o)=>Math.max(.82,Math.min(1.18,Math.sqrt((s.bp+1)/(o.bp+1))*(1+Math.max(-.04,Math.min(.04,(s.build.deckScore-o.build.deckScore)/2500)))));
+   const dealt=Math.max(1,Math.round((matrix[action][intent]+fatigue)*strength(own,enemy))),taken=Math.max(1,Math.round((matrix[intent][action]+fatigue)*strength(enemy,own)));
+   a.energy=Math.min(3,a.energy-arenaCosts[action]+1);a.heroHp=Math.max(0,a.heroHp-taken);a.enemyHp=Math.max(0,a.enemyHp-dealt);a.log.push({round:a.round,action,intent,dealt,taken});
+   if(a.heroHp===0||a.enemyHp===0||a.round>=18){const heroRatio=a.heroHp/a.heroMax,enemyRatio=a.enemyHp/a.enemyMax,won=heroRatio>enemyRatio||heroRatio===enemyRatio&&trailHash(p.id+":tie")>=.5;
+    const final=settlePvpDuel(c,daily,won),result={...final,finished:true,rounds:a.round,duelId:p.id,opponent:p.opponent.name,bot:!!p.opponent.bot,heroHp:a.heroHp,enemyHp:a.enemyHp,log:clone(a.log)};daily.lastArena=clone(result);return result;}
+   a.round++;return{finished:false,duel:arenaView(p)};
+  }
   function resolvePvpDuel(characterId,won){
    const character=getChar(characterId),daily=ensurePvpDaily();
    // Legacy offline API retained; recorded online duels cannot award a caller-supplied result.
@@ -2951,6 +2986,7 @@
    if(!pending?.opponent)throw new Error("Данные о сопернике недоступны");
    const tier=(balance.bp.tiers||[]).find(x=>x.id===pending.tier)||balance.bp.tiers[0];
    if(pending.version===1){
+    if(pending.arena||pending.opponent?.bot)throw new Error("Заверши пошаговую дуэль");
     if(pending.id!==expectedId||pending.author!==author||pending.characterId!==character.id||author==="local")throw new Error("Вызов уже устарел или принадлежит другому персонажу");
     const own=verifiedPvpSnapshot(pending.ownSnapshot),enemy=verifiedPvpSnapshot(pending.opponent);
     if(own.id!==character.id||own.classId!==character.classId||enemy.id!==pending.opponentId||enemy.id===author||Math.abs(enemy.bp-own.bp)>Math.max(1,own.bp*.15))throw new Error("Данные записанной дуэли не прошли проверку");
@@ -3430,7 +3466,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
