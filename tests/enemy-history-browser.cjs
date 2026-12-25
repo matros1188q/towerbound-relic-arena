@@ -7,8 +7,9 @@ if(process.env.TB_CHROMIUM_PATH){const launch=chromium.launch.bind(chromium);chr
 const intercept=({url,file})=>{
  if(url.pathname==='/rpg-rework-ui.js')return fs.readFileSync(file,'utf8').replace(' boot();',` window.enemyHistoryQA={
  state:()=>battle,
- setup(){const c=live(),b=battle;const e=b.enemies.find(x=>x.alive);
- Object.assign(e,{name:"Зеркальный Страж",champion:true,tactic:"mirror",role:"normal",mechanic:null,type:"normal",maxHp:100000,hp:100000,turnsTaken:0,shield:0,poison:0,bleed:0,weak:0,stunned:false});
+ setup(mirror=true){const c=live(),b=battle;const e=b.enemies.find(x=>x.alive);
+ Object.assign(e,{name:mirror?"Зеркальный Страж":"Страж испытания",champion:mirror,tactic:mirror?"mirror":null,role:"normal",mechanic:null,type:"normal",maxHp:100000,hp:100000,turnsTaken:0,shield:0,poison:0,bleed:0,weak:0,stunned:false});
+ b.cardHistory=[];b.cardHistorySerial=0;
  delete e.enemyCardDeck;delete e.enemyCardLastPlayed;delete b.adaptiveMobPlan;
  b.enemies=[e];b.count=1;c.run.stage.mobs=c.run.stage.mobs.slice(0,1);c.run.stage.count=1;c.run.stage.targetIndex=e.index;c.run.stage.enemyIndex=e.index;
  b.targetIndex=e.index;b.enemy=e;b.enemyHp=e.hp;c.run.playerHp=engine.maxHp(c);planEnemyIntents();render();
@@ -27,6 +28,23 @@ runNative({domain:'enemy-card-history',intercept,init:async page=>page.addInitSc
  phase('new test hero and actual first-stage battle');
  await hero({classId:'assassin',branch:'bleed',level:10,name:'QA History'});
  await page.evaluate(()=>TowerboundBalanceQA.startStage(1));await dismiss();
+ await page.evaluate(()=>enemyHistoryQA.setup(false));
+ phase('approved normal enemy illustration');
+ const normalIntent=await page.evaluate(()=>enemyHistoryQA.state().enemies[0].intent);
+ assert.match(normalIntent.enemyCardId,/^enemy_ch[1-5]_[0-9]{2}$/);
+ await tap('[data-action="end-turn"]',{scroll:false});
+ await page.waitForFunction(()=>enemyHistoryQA.receipt()?.side==='enemy');
+ const normalRow=await page.evaluate(()=>enemyHistoryQA.receipt());
+ assert.equal(normalRow.cardId,normalIntent.enemyCardId);
+ const newPath='./assets/cards/enemy/'+normalRow.cardId+'.webp';
+ const normalMini=page.locator('.tb-card-history-mini.is-enemy img').first();
+ await normalMini.evaluate(el=>el.decode());assert.equal(await normalMini.getAttribute('src'),newPath);
+ await tap('.tb-card-history-mini.is-enemy',{scroll:false});
+ const normalDialog=page.locator('.tb-card-history-dialog');await normalDialog.waitFor({state:'visible'});
+ const normalArt=normalDialog.locator('.tb-card-history-art');await normalArt.evaluate(el=>el.decode());assert.equal(await normalArt.getAttribute('src'),newPath);
+ assert.match(await normalDialog.innerText(),new RegExp('Урон\\s*'+normalRow.damage));
+ if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:process.env.TB_CAPTURE+'/approved-enemy-art-'+viewport.width+'x'+viewport.height+'.png'});}
+ await tap('.tb-card-history-close');await normalDialog.waitFor({state:'detached'});
  await page.evaluate(()=>enemyHistoryQA.setup());
  const before=await page.evaluate(()=>enemyHistoryQA.state().enemies[0].intent);
  assert.ok(before.enemyCardId);

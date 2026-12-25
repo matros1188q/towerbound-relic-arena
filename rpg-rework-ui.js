@@ -6672,20 +6672,20 @@ function accountSettingsMarkup(){
  const trailFamiliarArt={
   wolf:{path:"./assets/characters/enemies/ash-wolf.png"},
   raven:{path:"./assets/ui/visual210/world/ravens.webp"},
-  bat:{path:"./assets/ui/visual210/symbols/moon.webp",sign:"ЛУННЫЙ ЗНАК"},
+  bat:{path:"./assets/familiars/bat.webp",portrait:true},
   golem:{path:"./assets/characters/enemies/rune-golem.png"},
-  owl:{path:"./assets/relics/illustrated/ancient_assassin_eye.webp",sign:"ЗНАК ЗАТМЕНИЯ"}
+  owl:{path:"./assets/familiars/owl.webp",portrait:true}
  };
  const trailTrophyArt={
   "legendary-hunt-silver-fang":{path:"./assets/relics/fang.png"},
   "legendary-hunt-nameless-medallion":{path:"./assets/equipment-art/shaman/amulet_legendary.png"},
   "legendary-hunt-crimson-seal":{path:"./assets/ui/visual210/collections/seal.webp"},
   "legendary-hunt-twilight-lens":{path:"./assets/relics/illustrated/scholar_lens.webp"},
-  "legendary-hunt-cursed-crown":{path:"./assets/ui/visual210/collections/crown.webp",sign:"ЗНАК ВОЖАКА"}
+  "legendary-hunt-cursed-crown":{path:"./assets/relics/illustrated/legendary-hunt-cursed-crown.webp",portrait:true}
  };
  const trailHuntArt={path:"./assets/gothic/stories/hunt.webp"};
  function trailArtMarkup(art,name){
-  return '<figure class="tb-trail-art'+(art?.sign?' is-signet':'')+'"><img src="'+esc(art.path)+'" alt="'+esc(art.sign||name||"")+'" loading="lazy" decoding="async">'+(art.sign?'<figcaption>'+esc(art.sign)+'</figcaption>':'')+'</figure>';
+  return '<figure class="tb-trail-art'+(art?.sign?' is-signet':'')+(art?.portrait?' is-portrait':'')+'"><img src="'+esc(art.path)+'" alt="'+esc(art.sign||name||"")+'" loading="lazy" decoding="async">'+(art.sign?'<figcaption>'+esc(art.sign)+'</figcaption>':'')+'</figure>';
  }
  function trailPanel(title,label,description,content,variant=""){
   return '<section class="tb-trail-panel '+variant+'"><header class="tb-trail-head"><div><small>'+esc(label)+'</small><h3>'+esc(title)+'</h3></div></header><p class="tb-trail-intro">'+esc(description)+'</p>'+content+'</section>';

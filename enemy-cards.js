@@ -24,8 +24,8 @@
  ];
  const catalog={};const pad=i=>String(i).padStart(2,"0"),id=(chapter,slot)=>"enemy_ch"+chapter+"_"+pad(slot);
  for(let chapter=1;chapter<=5;chapter++)for(let n=0;n<12;n++){
-  const [action,cost,description,art]=defs[n],key=id(chapter,n+1);
-  catalog[key]=Object.freeze({id:key,name:names[chapter-1][n],chapter,slot:n+1,action,cost,description,artPath:"./assets/cards/"+art+".png"});
+  const [action,cost,description]=defs[n],key=id(chapter,n+1);
+  catalog[key]=Object.freeze({id:key,name:names[chapter-1][n],chapter,slot:n+1,action,cost,description,artPath:"./assets/cards/enemy/"+key+".webp"});
  }
  Object.freeze(catalog);
  const slots={attack:1,boss_heavy:2,adaptive_feint:2,boss_double:3,defend:4,adaptive_brace:4,boss_guard:4,boss_mirror:4,boss_adaptive_shell:4,boss_adaptive_veil:4,shield_ally:5,boss_adaptive_rally:5,heal:6,boss_drain:6,boss_adaptive_mend:6,poison:7,boss_poison:7,bleed:8,boss_bleed:8,boss_quake:8,boss_hex:9,sabotage:10,boss_adaptive_jam:10,summon_minion:11,boss_summon:11,adaptive_cleanse:12,boss_adaptive_purge:12};

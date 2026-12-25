@@ -219,3 +219,6 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-pro
 #tbRpg#tbRpg .tb-trail-empty .tb-trail-art{height:82px;align-self:center;}
 #tbRpg#tbRpg .tb-trail-card button:focus-visible{outline:2px solid #ffdc8a!important;outline-offset:2px;}
 @media(max-width:390px){#tbRpg#tbRpg .tb-trail-panel{padding:9px;}#tbRpg#tbRpg .tb-trail-card{grid-template-columns:73px minmax(0,1fr);padding:7px;gap:8px;}#tbRpg#tbRpg .tb-trail-art{height:90px;}#tbRpg#tbRpg .tb-trail-head h3{font-size:18px!important;}}
+/* Approved portrait illustrations: fill the available frame without cutting wings or crown. */
+#tbRpg#tbRpg .tb-trail-art.is-portrait{background:#0b0b11}
+#tbRpg#tbRpg .tb-trail-art.is-portrait img{inset:0;width:100%!important;height:100%!important;object-fit:contain!important}

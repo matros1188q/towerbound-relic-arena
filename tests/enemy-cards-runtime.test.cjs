@@ -37,7 +37,7 @@ function setup(t,stage,roles,history=P){
  assert.equal(Object.keys(api.catalog).length,60);
  for(let c=1;c<=5;c++)for(let n=1;n<=12;n++){
   const id='enemy_ch'+c+'_'+String(n).padStart(2,'0'),card=api.get(id);
-  assert.ok(card.name&&card.description&&card.cost>=1&&card.cost<=2&&api.artPath(id).endsWith('.png'));
+  assert.ok(card.name&&card.description&&card.cost>=1&&card.cost<=2);assert.equal(api.artPath(id),'./assets/cards/enemy/'+id+'.webp');const art=fs.readFileSync(path.join(root,api.artPath(id)));assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
  }
  for(let floor of [1,51,101,151,201]){
   for(let role of ['normal','tank','healer','poison','bleed','saboteur']){

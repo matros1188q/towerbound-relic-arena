@@ -44,7 +44,7 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
     };
     await tapAction('[data-familiar-id="raven"]');assert.equal((await selected()).selected,'raven');
     await tapAction('[data-trophy-id="legendary-hunt-twilight-lens"]');assert.equal((await selected()).huntGear.selected,'legendary-hunt-twilight-lens');
-    assert.ok(await journal.locator('.is-signet').count()<=3);for(const sign of await journal.locator('.is-signet figcaption').all())assert.match(await sign.textContent(),/ЗНАК/);
+    assert.equal(await journal.locator('.is-signet').count(),0,'no temporary signs remain');for(const art of ['./assets/familiars/bat.webp','./assets/familiars/owl.webp','./assets/relics/illustrated/legendary-hunt-cursed-crown.webp'])assert.equal(await journal.locator('img[src="'+art+'"]').count(),1);
     const widths=await journal.evaluate(el=>[...el.querySelectorAll('.tb-trail-panel,.tb-trail-card')].map(e=>({w:e.getBoundingClientRect().width,scroll:e.scrollWidth,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})));assert.ok(widths.every(r=>r.left>=-1&&r.right<=viewport.width+1&&r.scroll<=r.w+2),JSON.stringify(widths));
     if(process.env.TB_TRAIL_SHOTS){fs.mkdirSync(process.env.TB_TRAIL_SHOTS,{recursive:true});for(const [index,name] of ['familiars','nemesis','trophies'].entries()){const panel=journal.locator('.tb-trail-panel').nth(index);await panel.evaluate(el=>el.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(process.env.TB_TRAIL_SHOTS,name+'-'+viewport.width+'x'+viewport.height+'.png')});}}
     assert.deepEqual(errors,[]);console.log(kind.name(),viewport,'PASS twelve native images, 44px touch, two real selections, panel width');

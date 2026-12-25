@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1674';
+const CACHE = 'towerbound-v1675';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -263,7 +263,7 @@ const SHELL = [
   './roadmap10-reactions.css?v=2',
   './roadmap13-training.css?v=1674',
   './final-roster-home-map.css?v=2',
-  './final-profile-reconstruction.css?v=1674',
+  './final-profile-reconstruction.css?v=1675',
   './final-shop-account-lira.css?v=1',
   './final-community-reconstruction.css?v=1',
   './final-combat-reconstruction.css?v=1',
@@ -676,12 +676,12 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './enemy-cards.js?v=1671',
+  './enemy-cards.js?v=1675',
   './run-deck-systems.js?v=1674',
   './combat-card-history.js?v=1674',
   './battle-card-history.css?v=1670',
   './run-systems-polish.css?v=1674',
-  './rpg-rework-ui.js?v=1674',
+  './rpg-rework-ui.js?v=1675',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
