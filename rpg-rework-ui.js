@@ -1102,9 +1102,62 @@ function captureTemporaryCombat(c){
   records[key]={score,round,seed:plan.seed};const entries=Object.entries(records).sort((a,b)=>a[0].localeCompare(b[0])).slice(-55);
   try{localStorage.setItem(tacticalRecordKey(),JSON.stringify(Object.fromEntries(entries)));return{saved:true,score,best:score};}catch(_){return{saved:false,score};}
  }
+
+ // Ranked v2 is a separate, server-authoritative tournament ruleset. The
+ // browser sends only card-instance or end-turn commands; never a score/HP.
+ // The existing offline challenge and normal battles remain untouched.
+ function rankedWeeklyError(error){
+  const msg=String(error?.message||"");
+  if(error?.code==="PGRST202"||error?.code==="42883"||/schema cache|function.*not found/i.test(msg))return "Сетевой турнир ещё не подключён на сервере. Локальная тренировка доступна отдельно.";
+  if(/STALE_ACTION|WEEK_CHANGED/.test(msg))return "Состояние изменилось. Нажми «Обновить», чтобы продолжить с сервера.";
+  if(/ATTEMPT_LIMIT/.test(msg))return "Лимит недели: 100 попыток.";
+  if(/AUTH_REQUIRED|JWT|permission denied/i.test(msg))return "Войди в аккаунт и обнови турнир.";
+  if(/CARD_NOT_IN_HAND|NO_ENERGY|INVALID_ACTION/.test(msg))return "Сервер отклонил действие. Обнови состояние боя.";
+  return "Не удалось связаться с турниром. Твой прогресс в основной игре не затронут.";
+ }
+ function rankedWeeklyMarkup(snapshot,busy,error=""){
+  const board=Array.isArray(snapshot?.board)?snapshot.board:[],state=snapshot?.state,enabled=!busy&&!error,attrs=enabled?"":" disabled";
+  const progress=(value,max,color)=>'<div aria-hidden="true" style="height:5px;background:#1a1215;border:1px solid #634e31;border-radius:4px;overflow:hidden"><div style="background:'+color+';width:'+Math.max(0,Math.min(100,Number(value)/Math.max(1,Number(max))*100))+'%;height:100%"></div></div>';
+  const content=state?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;background:linear-gradient(0deg,#0d1016aa,#0d101633),url(./assets/chapters/image_2.jpeg);background-size:cover;background-position:center;border:1px solid #84623c;border-radius:10px;padding:8px"><div><b>Ассасин · '+esc(state.playerHp)+'/'+esc(state.maxHp)+'</b>'+progress(state.playerHp,state.maxHp,"#aa3a3f")+'<img src="'+esc(baseArt("assassin"))+'" alt="Ассасин" style="width:100%;height:clamp(90px,18vh,180px);object-fit:contain;object-position:bottom"><small>Броня '+esc(state.block)+'</small></div><div><b>Страж турнира · '+esc(state.enemyHp)+'/'+esc(state.enemyMax)+'</b>'+progress(state.enemyHp,state.enemyMax,"#aa3a3f")+'<img src="./assets/characters/enemies/bone-warden.png" alt="Страж" style="width:100%;height:clamp(90px,18vh,180px);object-fit:contain;object-position:bottom"><small>Следующий удар '+esc(state.intent)+' · яд '+esc(state.poison)+' · кровь '+esc(state.bleed)+' · слабость '+esc(state.weak)+'</small></div></div><p style="margin:8px 0">Ход '+esc(state.round)+'/6 · Энергия '+esc(state.energy)+'/3 · колода '+esc(state.deckCount)+' · сброс '+esc(state.discardCount)+'</p><p role="status" style="min-height:1.5em;margin:4px 0">'+esc(state.last||"")+'</p>':"";
+  const hand=state?.outcome==="active"?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">'+(Array.isArray(state.hand)?state.hand:[]).map(card=>'<button type="button" class="tb-primary" data-ranked-card="'+esc(card.i)+'" '+(!enabled||Number(card.cost)>Number(state.energy)?"disabled":"")+' style="min-width:0;padding:5px;min-height:100px;display:grid;gap:3px;text-align:left;align-content:start"><img src="'+esc(cardArtPath({id:card.id}))+'" alt="" style="width:100%;height:62px;object-fit:cover;border-radius:4px"><b style="font-size:11px;line-height:1.2">'+esc(card.name)+' · '+esc(card.cost)+' Э</b><small style="font-size:10px;line-height:1.25">'+esc(card.text)+'</small></button>').join("")+'</div><button type="button" class="tb-primary" data-ranked-card="0"'+attrs+'>ЗАВЕРШИТЬ ХОД</button>':state?'<h3 role="status">'+(state.outcome==="win"?"ПОБЕДА · "+esc(state.score)+" очков":state.outcome==="timeout"?"Время вышло · 6 ходов":"ПОРАЖЕНИЕ")+'</h3>':"";
+  return '<header style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="tbWeeklyRankedTitle">Еженедельный турнир</h2><button type="button" aria-label="Закрыть" data-ranked-close style="min-width:44px;min-height:44px">×</button></header><p>Рейтинг v2 · одинаковый ассасин, 45 ОЗ и 12 карт. Все действия, результат и очки проверяет сервер. Персонаж и его ресурсы не участвуют. Результат виден в рейтинге под недельным псевдонимом.</p>'+(snapshot?'<p>Неделя с '+esc(snapshot.week)+' UTC · попытка '+esc(snapshot.attempt||"—")+'/100 · рекорд '+esc(snapshot.best||"—")+' · место '+esc(snapshot.rank||"—")+'</p>':"")+(error?'<p role="alert" style="color:#ffb6a4">'+esc(error)+'</p>':busy?'<p role="status">Связь с сервером…</p>':"")+content+hand+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"><button type="button" data-ranked-refresh'+(busy?" disabled":"")+'>ОБНОВИТЬ</button>'+(!state?'<button type="button" class="tb-primary" data-ranked-start'+attrs+'>НАЧАТЬ</button>':'<button type="button" data-ranked-restart'+attrs+'>'+(state.outcome==="active"?"СБРОСИТЬ ПОПЫТКУ":"СЫГРАТЬ ЕЩЁ")+'</button>')+'</div><details '+(!state||state.outcome!=="active"?"open":"")+'><summary>РЕЙТИНГ НЕДЕЛИ · ТОП 50</summary><p>Очки: 1000 − 100 за каждый дополнительный ход + до 100 очков за оставшееся здоровье. Одинаковые очки: раньше подтверждённая победа выше.</p>'+(error&&!snapshot?'<p>Сетевой рейтинг недоступен.</p>':board.length?board.map(row=>'<div class="tb-system-row"><b>#'+esc(row.rank)+' · '+esc(row.alias)+(row.own?" (ты)":"")+'</b><span>'+esc(row.score)+' очков · '+esc(row.turn)+' ход.</span></div>').join(""):'<p>Пока нет подтверждённых побед.</p>')+'</details>';
+ }
+ function openRankedWeekly(){
+  if(!canStartTraining()){notify("Заверши текущий бой и получи награды");return false;}
+  const cloud=window.TowerboundCloud,client=cloud?.client,owner=actionAuthor();
+  if(!client?.rpc||owner==="local"){notify("Для сетевого турнира войди в аккаунт");return false;}
+  document.getElementById("tbWeeklyRanked")?.remove();
+  const panel=document.createElement("dialog");panel.id="tbWeeklyRanked";panel.className="tb-training-setup";panel.setAttribute("aria-labelledby","tbWeeklyRankedTitle");panel.setAttribute("style","width:min(96vw,550px);max-height:92dvh;overflow:auto;box-sizing:border-box;padding:12px;background:#19141e;color:#f2e4c4;border:1px solid #927048;border-radius:12px;overscroll-behavior:contain");
+  document.body.appendChild(panel);let snapshot=null,busy=false,error="",closed=false,confirmRestart=false;
+  const close=()=>{closed=true;try{panel.close?.();}catch(_){}panel.remove();};
+  const paint=()=>{if(!closed)panel.innerHTML=rankedWeeklyMarkup(snapshot,busy,error)+(confirmRestart?'<p>Текущий бой будет сброшен. Рекорд сохранится.</p><button type="button" data-ranked-restart-confirm>ДА, НАЧАТЬ ЗАНОВО</button><button type="button" data-ranked-restart-cancel>НЕТ</button>':"");};
+  const request=async(name,args={})=>{
+   if(closed||busy)return;if(actionAuthor()!==owner){close();notify("Аккаунт изменился · открой турнир снова");return;}
+   busy=true;error="";confirmRestart=false;paint();
+   try{const response=await client.rpc("tb_weekly_ranked_"+name,args);if(closed)return;if(actionAuthor()!==owner){close();return;}if(response.error)throw response.error;
+    if(response.data?.ruleset!==2||typeof response.data.week!=="string")throw new Error("INVALID_RESPONSE");
+    snapshot=response.data;
+   }catch(e){if(!closed)error=rankedWeeklyError(e);}finally{busy=false;paint();}
+  };
+  panel.addEventListener("cancel",e=>{e.preventDefault();close();});
+  panel.addEventListener("click",e=>{
+   const t=e.target.closest?.("button");if(!t||!panel.contains(t))return;e.stopPropagation();
+   if(t.hasAttribute("data-ranked-close")){close();return;}
+   if(busy)return;
+   if(t.hasAttribute("data-ranked-refresh")){request("status");return;}
+   if(error)return;
+   if(t.hasAttribute("data-ranked-start")){request("start",{p_restart:false});return;}
+   if(t.hasAttribute("data-ranked-restart")){if(snapshot?.state?.outcome==="active"){confirmRestart=true;paint();panel.querySelector("[data-ranked-restart-confirm]")?.scrollIntoView?.({block:"nearest"});return;}request("start",{p_restart:true,p_attempt:snapshot.attempt,p_revision:snapshot.state.revision});return;}
+   if(t.hasAttribute("data-ranked-restart-cancel")){confirmRestart=false;paint();return;}
+   if(t.hasAttribute("data-ranked-restart-confirm")){request("start",{p_restart:true,p_attempt:snapshot.attempt,p_revision:snapshot.state.revision});return;}
+   if(t.hasAttribute("data-ranked-card")&&snapshot?.state?.outcome==="active"){const i=Number(t.getAttribute("data-ranked-card")),card=snapshot.state.hand?.find(c=>c.i===i);if(!Number.isInteger(i)||i<0||i>12||(i!==0&&(!card||card.cost>snapshot.state.energy)))return;request("act",{p_week:snapshot.week,p_attempt:snapshot.attempt,p_revision:snapshot.state.revision,p_action:i});}
+  });
+  if(panel.showModal)panel.showModal();else panel.setAttribute("open","");
+  request("status");return true;
+ }
  function tacticalMarkup(){
   const records=tacticalRecords(),weekly=fixedChallengePlan("weekly");
-  return '<section class="tb-weekly-tasks" aria-label="Тактические испытания"><div class="tb-system-row"><div><b>ИСПЫТАНИЕ НЕДЕЛИ</b><small>'+esc(weekly.week)+' UTC · одинаковый ассасин I уровня, без экипировки и зелий; фиксированные колода, враг и случайность. Победа за 6 ходов: 1000 − 100 за каждый дополнительный ход + до 100 за остаток здоровья. Личный рекорд на этом устройстве: '+(Number(records[tacticalRecordId(weekly)]?.score)||"—")+'. Не сетевой рейтинг.</small></div></div><button type="button" class="tb-primary" data-action="tactical-weekly">В ИСПЫТАНИЕ</button><div class="tb-system-row"><div><b>ТАКТИЧЕСКИЕ ГОЛОВОЛОМКИ</b><small>Победи с заданной рукой за 1 или 2 хода. Неограниченные попытки; без опыта, добычи или расхода предметов героя.</small></div></div>'+["puzzle-1","puzzle-2"].map(id=>'<button type="button" class="tb-primary" data-action="tactical-'+id+'">'+esc(fixedChallengePlan(id).title)+(records[id]?.score?" · ✓":"")+'</button>').join("")+'</section>';
+  return '<section class="tb-weekly-tasks" aria-label="Тактические испытания"><div class="tb-system-row"><div><b>ИСПЫТАНИЕ НЕДЕЛИ</b><small>'+esc(weekly.week)+' UTC · одинаковый ассасин I уровня, без экипировки и зелий; фиксированные колода, враг и случайность. Победа за 6 ходов: 1000 − 100 за каждый дополнительный ход + до 100 за остаток здоровья. Личный рекорд на этом устройстве: '+(Number(records[tacticalRecordId(weekly)]?.score)||"—")+'. Не сетевой рейтинг.</small></div></div><button type="button" class="tb-primary" data-action="ranked-weekly">СЕТЕВОЙ ТУРНИР · РЕЙТИНГ</button><button type="button" data-action="tactical-weekly">ЛОКАЛЬНАЯ ТРЕНИРОВКА · ДРУГИЕ ПРАВИЛА</button><div class="tb-system-row"><div><b>ТАКТИЧЕСКИЕ ГОЛОВОЛОМКИ</b><small>Победи с заданной рукой за 1 или 2 хода. Неограниченные попытки; без опыта, добычи или расхода предметов героя.</small></div></div>'+["puzzle-1","puzzle-2"].map(id=>'<button type="button" class="tb-primary" data-action="tactical-'+id+'">'+esc(fixedChallengePlan(id).title)+(records[id]?.score?" · ✓":"")+'</button>').join("")+'</section>';
  }
  function startTactical(id){const plan=fixedChallengePlan(id);if(!plan)return false;return startTraining("normal",1,{challenge:plan});}
  function openTrainingSetup(){
@@ -2418,8 +2471,8 @@ function beginStage(){
   const dailyDiscount=c.run?.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?1:0;
   const ordinaryCost=state.guildRaid||freeTotem||freeDuelistSkill?0:Math.max(0,baseCost-dailyDiscount-Math.max(0,Number(state.nextCardCostReduction)||0));
   const useArcaneDiscount=!isXCost&&ordinaryCost>0&&Number(state.arcaneHuntDiscount)>0,originalPaidCost=ordinaryCost-(useArcaneDiscount?1:0);
-  const familiarEligibleCost=!state.guildRaid&&!state.dailyBoss&&!state.towerFloor&&!trainingSession&&!dailyBossSession&&!towerFloorSession&&!isXCost&&!useArcaneDiscount&&ordinaryCost===baseCost?originalPaidCost:0;
-  const familiarFree=familiarEligibleCost>0&&engine.familiarPrice?.(c.id,familiarEligibleCost,isXCost),cost=familiarFree?0:originalPaidCost;
+  const familiarEligibleCost=!state.familiarPreviewDisabled&&!state.guildRaid&&!state.dailyBoss&&!state.towerFloor&&(typeof trainingSession==='undefined'||!trainingSession)&&(typeof dailyBossSession==='undefined'||!dailyBossSession)&&(typeof towerFloorSession==='undefined'||!towerFloorSession)&&!isXCost&&!useArcaneDiscount&&ordinaryCost===baseCost?originalPaidCost:0;
+  const familiarFree=familiarEligibleCost>0&&typeof engine!=='undefined'&&engine?.familiarPrice?.(c.id,familiarEligibleCost,isXCost),cost=familiarFree?0:originalPaidCost;
   return {cost,useArcaneDiscount,freeTotem,freeDuelistSkill,isXCost,familiarEligibleCost,xEnergy:state.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,healthCost:!state.guildRaid&&dailyDiscount?2:0};
  }
  function tacticalLock(card,c,effects){
@@ -2440,7 +2493,7 @@ function beginStage(){
     if(row.lock||path.includes(row)||row.card.isXCost||row.card.costX)continue;
     const price=tacticalPrice(row.card,c,s);
     if(price.cost>c.currentEnergy)continue;
-    const next={...s};
+    const next={...s,familiarPreviewDisabled:s.familiarPreviewDisabled||price.familiarEligibleCost>0};
     if(price.freeTotem)next.shamanFreeMode=false;
     if(price.freeDuelistSkill)next.duelistFreeSkill=false;
     if(price.useArcaneDiscount)next.arcaneHuntDiscount=0;
@@ -3068,6 +3121,7 @@ function beginStage(){
    case "open-pvp-store":activityScreen=null;activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
    case "delete-hero-open":case "delete-hero-cancel":case "delete-hero-confirm":break;// handled above, before the switch
    case "training-open":openTrainingSetup();break;
+   case "ranked-weekly":openRankedWeekly();break;
    case "tactical-weekly":startTactical("weekly");break;
    case "tactical-puzzle-1":startTactical("puzzle-1");break;
    case "tactical-puzzle-2":startTactical("puzzle-2");break;

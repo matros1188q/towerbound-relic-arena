@@ -45,6 +45,7 @@ assert.deepEqual(plan(false),[3,0]);
 assert.deepEqual(plan(true),[1,3,2]);
 assert.equal(api.tacticalPrice(rows[1].card,hero,{duelistFreeSkill:true}).cost,0);
 assert.equal(api.tacticalPrice(rows[2].card,hero,{duelistFreeSkill:true}).cost,1);
+api.engine={familiarPrice:()=>true};assert.equal(api.tacticalPrice(rows[2].card,hero,{}).cost,0);assert.equal(api.tacticalPrice(rows[2].card,hero,{familiarPreviewDisabled:true}).cost,1);delete api.engine;
 assert.ok(api.tacticalLock({finisher:true},hero,{}));
 assert.deepEqual(plan(false,{cardsPlayedThisTurn:20}),[]);
 const result=api.tacticalForecast([{stunned:true},{intent:{type:'boss_guard'}},{},{}],8,3,()=>[10,6]);

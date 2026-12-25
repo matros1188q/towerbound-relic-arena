@@ -347,7 +347,16 @@ async function journey(type,name,viewport,url,lite=false){
   await waitForLiraClosed(page);
   await auditLiraInteractionState(page,name+' after manual close');
   await page.locator('[data-action="start"]').click();
+  // First entry now offers an explicit ready-made 15-card deck OR manual configuration.
+  // Choose configuration and the original starter deck to exercise draft/save/equip.
+  await page.waitForSelector('.tb-quick-deck-overlay',{timeout:15000});
+  assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' requires the player to choose a deck');
+  assert.match(await page.locator('.tb-quick-deck-modal').innerText(),/15\/15/);
+  await page.locator('[data-quick-deck-configure]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
+  const originalStarter=await page.evaluate(()=>window.TowerboundRework?.state?.characters?.[0]?.cardDecks?.list?.find(x=>x.cards.length===10)?.id);
+  assert.ok(originalStarter,name+' preserves original starter deck');
+  await page.locator('[data-deck-pick="'+originalStarter+'"]').click();
   if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' smoke startup, Lira and deck gate\\n');return;}
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
