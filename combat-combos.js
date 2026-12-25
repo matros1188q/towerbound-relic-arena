@@ -44,19 +44,60 @@
   nature:sign("Прорастание","Раз в ход: не атакующая карта добавляет 2 яда всем отравленным врагам",ctx=>ctx.kind!=="attack"&&ctx.anyPoisoned?{spread:{key:"poison",amount:2,onlyPoisoned:true}}:null,true)
  });
 
+ // Masteries reward a specific tactical decision, not a passive stat increase.
+ // They require an active-branch card and share the existing persisted once/turn ledger.
+ const hasTarget=ctx=>!!ctx.target&&num(ctx.target.hp)>0;
+ const statusCount=ctx=>STATUSES.filter(key=>num(ctx.target?.[key])>0).length;
+ const ownHp=ctx=>num(ctx.maxHp)>0?num(ctx.hp)/num(ctx.maxHp):1;
+ const paid=ctx=>num(ctx.cardCost)>0;
+ const MASTERIES=Object.freeze({
+  bleed:sign("Кровавый посев","Раз в ход: карта ветки с кровотечением по цели с 3+ ран сохраняет накопленные раны вместо вскрытия и добавляет ещё 1.",ctx=>attack(ctx)&&num(ctx.cardBleed)>0&&num(ctx.target.bleed)>=3?{replaceSignature:true,add:{bleed:1}}:null,true),
+  poison:sign("Концентрированная доза","Раз в ход: если остался один враг с 3+ яда, ядовитая карта ветки добавляет ещё 4 яда и 2 слабости.",ctx=>hasTarget(ctx)&&!ctx.others&&num(ctx.cardPoison)>0&&num(ctx.target.poison)>=3?{add:{poison:4,weak:2}}:null,true),
+  execution:sign("Метка жертвы","Раз в ход: навык ветки по цели с 60% здоровья или больше накладывает 2 уязвимости, готовя казнь.",ctx=>hasTarget(ctx)&&ctx.kind==="skill"&&paid(ctx)&&hpShare(ctx.target)>=.6?{add:{vulnerable:2}}:null,true),
+  exorcism:sign("Священная печать","Раз в ход: платный навык ветки по уязвимой цели накладывает 1 слабость на неё и остальных врагов.",ctx=>hasTarget(ctx)&&ctx.kind==="skill"&&paid(ctx)&&num(ctx.target.vulnerable)>0?{add:{weak:1},spread:{key:"weak",amount:1}}:null,true),
+  healing:sign("Чудо милосердия","Раз в ход: карта ветки с лечением при здоровье до 65% восстанавливает ещё 2% максимума и даёт 2 брони.",ctx=>num(ctx.cardHeal)>0&&ownHp(ctx)<=.65?{healPercent:.02,blockBonus:2}:null,true),
+  buffs:sign("Освящённый обряд","Раз в ход: платное постоянное благословение ветки сразу после защиты возвращает 1 энергию и даёт 3 брони.",ctx=>ctx.kind==="skill"&&paid(ctx)&&ctx.cardPower&&last(ctx)==="defense"?{energy:1,blockBonus:3}:null,true),
+  fire_dragon:sign("Испепеление жара","Раз в ход: атака ветки за 2+ энергии без нового горения взрывает 4+ горения на цели, снимая его: +55% урона вместо пожара.",ctx=>attack(ctx)&&num(ctx.cardCost)>=2&&!num(ctx.cardBurn)&&num(ctx.target.burn)>=4?{replaceSignature:true,consume:["burn"],damageBonus:.55}:null,true),
+  ice_dragon:sign("Зимнее кольцо","Раз в ход: защитная карта ветки против ослабленной цели даёт 3 брони и накладывает 1 слабость на остальных.",ctx=>ctx.kind==="defense"&&hasTarget(ctx)&&num(ctx.cardBlock)>0&&num(ctx.target.weak)>0?{blockBonus:3,spread:{key:"weak",amount:1}}:null,true),
+  black_dragon:sign("Голод бездны","Раз в ход: ядовитая карта ветки по уязвимой цели при здоровье до 75% лечит ещё 2% максимума и ослабляет цель.",ctx=>hasTarget(ctx)&&ownHp(ctx)<=.75&&num(ctx.target.vulnerable)>0&&num(ctx.cardPoison)>0?{healPercent:.02,add:{weak:1}}:null,true),
+  fists:sign("Ритм нокаута","Раз в ход: многоударная карта ветки после атаки даёт 1 карту и 3 брони.",ctx=>attack(ctx)&&num(ctx.cardHits)>=2&&last(ctx)==="attack"?{draw:1,blockBonus:3}:null,true),
+  greatsword:sign("Разгон клинка","Раз в ход: первая атака ветки за 2+ энергии сразу после навыка наносит +30% урона и накладывает 1 уязвимость.",ctx=>attack(ctx)&&num(ctx.cardCost)>=2&&last(ctx)==="skill"&&!ctx.history.includes("attack")?{damageBonus:.3,add:{vulnerable:1}}:null,true),
+  wand_shield:sign("Разряд бастиона","Раз в ход: атака ветки за 2+ энергии при 8+ брони расходует 4 текущей брони, чтобы нанести ещё +20% урона и наложить 1 слабость.",ctx=>attack(ctx)&&num(ctx.cardCost)>=2&&num(ctx.playerBlock)>=8?{blockCost:4,damageBonus:.2,add:{weak:1}}:null,true),
+  darkness:sign("Заражение тенями","Раз в ход: платный навык ветки по цели с 2+ разными эффектами добавляет ей 1 уязвимость, остальным 1 слабость.",ctx=>hasTarget(ctx)&&ctx.kind==="skill"&&paid(ctx)&&statusCount(ctx)>=2?{add:{vulnerable:1},spread:{key:"weak",amount:1}}:null,true),
+  water:sign("Возвратный поток","Раз в ход: защитная карта ветки после атаки и навыка (в любом порядке) даёт 1 карту и 4 брони.",ctx=>ctx.kind==="defense"&&num(ctx.cardBlock)>0&&ctx.history.includes("attack")&&ctx.history.includes("skill")?{draw:1,blockBonus:4}:null,true),
+  earth:sign("Движение плит","Раз в ход: атака ветки сразу после двух защит наносит ещё +15% урона, даёт 4 брони и накладывает 1 слабость на остальных врагов.",ctx=>attack(ctx)&&ctx.history.slice(-2).length===2&&ctx.history.slice(-2).every(k=>k==="defense")?{damageBonus:.15,blockBonus:4,spread:{key:"weak",amount:1}}:null,true),
+  dual_swords:sign("Игра лезвий","Раз в ход: атака ветки за 0–1 энергию сразу после атаки по цели с 2+ кровотечения наносит ещё +10% урона, даёт 1 карту и 1 кровотечение.",ctx=>attack(ctx)&&num(ctx.cardCost)<=1&&last(ctx)==="attack"&&num(ctx.target.bleed)>=2?{damageBonus:.1,draw:1,add:{bleed:1}}:null,true),
+  sword_shield:sign("Возврат в стойку","Раз в ход: защитная карта ветки сразу после атаки даёт ещё 30% своей брони, 1 карту и накладывает 1 слабость на цель.",ctx=>ctx.kind==="defense"&&num(ctx.cardBlock)>0&&last(ctx)==="attack"?{blockBonus:Math.ceil(num(ctx.cardBlock)*.3),draw:1,add:{weak:1}}:null,true),
+  rapier:sign("Выпад на открытие","Раз в ход: первая атака ветки после навыка по уязвимому врагу наносит ещё +15% урона; убийство возвращает 1 энергию.",ctx=>attack(ctx)&&last(ctx)==="skill"&&!ctx.history.includes("attack")&&num(ctx.target.vulnerable)>0?{damageBonus:.15,onKill:{energy:1}}:null,true),
+  spirits:sign("Покров предков","Раз в ход: неатакующая карта ветки по цели с ядом и кровотечением лечит 2% максимума и переносит 1 кровотечение на остальных.",ctx=>hasTarget(ctx)&&ctx.kind!=="attack"&&num(ctx.target.poison)>0&&num(ctx.target.bleed)>0?{healPercent:.02,spread:{key:"bleed",amount:1}}:null,true),
+  dark_gods:sign("Договор с бездной","Раз в ход: платный навык ветки при здоровье до 50% возвращает 1 энергию и накладывает 1 уязвимость на цель.",ctx=>hasTarget(ctx)&&ctx.kind==="skill"&&paid(ctx)&&ownHp(ctx)<=.5?{energy:1,add:{vulnerable:1}}:null,true),
+  nature:sign("Связующие корни","Раз в ход: защитная карта ветки при наличии отравленных врагов даёт 4 брони и накладывает 1 слабость и 1 яд на каждого отравленного.",ctx=>ctx.kind==="defense"&&num(ctx.cardBlock)>0&&ctx.anyPoisoned?{blockBonus:4,spreads:[{key:"weak",amount:1,onlyPoisoned:true},{key:"poison",amount:1,onlyPoisoned:true}]}:null,true)
+ });
+ // Manual and automatic play agree on branch card identity and actual price.
+ function cardContext(card,effects,cost){
+  const e=effects||{};
+  return {cardBranch:card?.branchId||card?.branch_id||card?.specializationId||null,cardCost:num(cost),
+   cardHits:Math.max(1,num(e.hits)),cardPower:!!(card?.isPower||card?.type==="power"),
+   cardBlock:num(e.block),cardHeal:num(e.heal),cardPoison:num(e.poison),cardBleed:num(e.bleed),cardBurn:num(e.burn)};
+ }
+
+ function spendBlock(block,combo){return Math.max(0,num(block)-num(combo?.blockCost));}
  function evaluate(input){
   const ctx={history:[],used:{},others:0,...input};
-  const result={list:[],damageBonus:0,blockBonus:0,add:{},consume:[],spreads:[],healPercent:0,energy:0,draw:0,onKillEnergy:0,overhealToBlock:false,once:[]};
-  const signature=SIGNATURES[ctx.branch];
-  const rules=signature?[...COMMON,{...signature,id:ctx.branch,signature:true}]:COMMON;
+  const result={list:[],damageBonus:0,blockBonus:0,add:{},consume:[],spreads:[],healPercent:0,energy:0,draw:0,onKillEnergy:0,overhealToBlock:false,blockCost:0,once:[]};
+  const signature=SIGNATURES[ctx.branch],mastery=MASTERIES[ctx.branch],masteryId="mastery:"+ctx.branch;
+  const masteryHit=mastery&&ctx.cardBranch===ctx.branch&&!ctx.used[masteryId]?mastery.run(ctx):null;
+  const rules=[...COMMON];
+  if(signature&&!masteryHit?.replaceSignature)rules.push({...signature,id:ctx.branch,signature:true});
+  if(masteryHit)rules.push({...mastery,id:masteryId,signature:true,mastery:true,run:()=>masteryHit});
   for(const rule of rules){
    if(rule.once&&ctx.used[rule.id])continue;
    const hit=rule.run(ctx);if(!hit)continue;
-   result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature});
-   result.damageBonus+=num(hit.damageBonus);result.blockBonus+=num(hit.blockBonus);
+   result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature,mastery:!!rule.mastery});
+   result.damageBonus+=num(hit.damageBonus);result.blockBonus+=num(hit.blockBonus);result.blockCost+=num(hit.blockCost);
    for(const [key,value] of Object.entries(hit.add||{}))result.add[key]=num(result.add[key])+value;
    result.consume.push(...(hit.consume||[]));
-   if(hit.spread&&hit.spread.amount>0)result.spreads.push(hit.spread);
+   for(const spread of (hit.spreads||[hit.spread]))if(spread&&spread.amount>0)result.spreads.push(spread);
    result.healPercent+=num(hit.healPercent);result.energy+=num(hit.energy);result.draw+=num(hit.draw);
    result.onKillEnergy+=num(hit.onKill?.energy);result.overhealToBlock=result.overhealToBlock||!!hit.overhealToBlock;
    result.once.push(rule.id);
@@ -67,12 +108,12 @@
  // Short label for a card in hand: the signature first, then the damage bonus.
  function label(result){
   if(!result?.list.length)return "";
-  const main=result.list.find(item=>item.signature)||result.list[0];
+  const main=result.list.find(item=>item.mastery)||result.list.find(item=>item.signature)||result.list[0];
   const more=result.list.length>1?" +"+(result.list.length-1):"";
   return main.name+more+(result.damageBonus>0?" · +"+pct(result.damageBonus)+"%":"");
  }
  function describe(result){if(!result?.list?.length)return "";return result.list.map(item=>item.text||item.name).join(" · ");}
- const api=Object.freeze({COMMON,SIGNATURES,evaluate,label,describe});
+ const api=Object.freeze({COMMON,SIGNATURES,MASTERIES,cardContext,spendBlock,evaluate,label,describe});
  root.TowerboundCombos=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

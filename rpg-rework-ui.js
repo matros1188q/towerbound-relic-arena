@@ -3465,12 +3465,9 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(box){box.innerHTML=entries.map(item=>'<div class="tb-combat-log-entry" style="color:'+esc(item.color)+'">'+esc(item.text)+'</div>').join("");box.scrollLeft=box.scrollWidth;box.scrollTop=box.scrollHeight;}
  }
   function styleHintMarkup(c){
-  const style=window.TowerboundCombos?.SIGNATURES[c?.branch];if(!style||battle?.guildRaid)return "";
-  if(c?.classId==="assassin"&&c?.branch==="bleed"){
-   const compact=[["Вскрытие ран","3+ кровотечения: снять, +15% урона за заряд"],["Заражённые раны","Яд + кровотечение: +30% урона"],["Добивание","Цель ≤25% здоровья: +25% урона"],["Контрудар","Атака после защиты: +25% урона"],["Натиск","3-я атака подряд: +30% урона"],["Против слабого","Ослабленная цель: +40% брони"]];
-   return '<details class="tb-style-hint tb-style-hint-assassin"><summary>⚡ Приёмы Убийцы · 6 бонусов</summary><ul>'+compact.map(rule=>'<li><b>'+esc(rule[0])+'</b> — '+esc(rule[1])+'</li>').join("")+'</ul></details>';
-  }
-  return '<details class="tb-style-hint"><summary>⚡ Твой приём: <b>'+esc(style.name)+'</b></summary><p>'+esc(style.text)+'</p><ul>'+window.TowerboundCombos.COMMON.map(rule=>'<li><b>'+esc(rule.name)+':</b> '+esc(rule.text)+'</li>').join("")+'</ul></details>';
+  const api=window.TowerboundCombos,style=api?.SIGNATURES[c?.branch],mastery=api?.MASTERIES?.[c?.branch];if(!style||battle?.guildRaid)return "";
+  const used=!!battle?.comboUsed?.["mastery:"+c.branch],masteryText=mastery?'<li><b>Мастерство · '+esc(mastery.name)+' ('+(used?"использовано":"доступно")+')</b> — '+esc(mastery.text)+'</li>':"";
+  return '<details class="tb-style-hint'+(c.branch==="bleed"?' tb-style-hint-assassin':'')+'"><summary>⚡ '+(mastery?'Мастерство: <b>'+esc(mastery.name)+'</b> · '+(used?"потрачено":"готово"):'Твой приём: <b>'+esc(style.name)+'</b>')+'</summary><ul>'+masteryText+'<li><b>'+esc(style.name)+':</b> '+esc(style.text)+'</li>'+api.COMMON.map(rule=>'<li><b>'+esc(rule.name)+':</b> '+esc(rule.text)+'</li>').join("")+'</ul></details>';
  }
  function combatLogMarkup(){const history=live()?.run?.expeditionLog||battle?.combatLog||[],entries=history.slice(-20),latest=entries.length?entries[entries.length-1]:null;return '<details class="tb-combat-log v2-combat-log"><summary><span class="tb-log-title">📜 ЖУРНАЛ ЭКСПЕДИЦИИ <span>'+history.length+'/40</span></span><span class="tb-log-latest" style="color:'+esc(latest?.color||"#f1dfbd")+'">'+esc(latest?latest.text:"Бой начинается")+'</span></summary><div class="tb-combat-log-list" id="tbCombatLogList">'+entries.map(entry=>'<div class="tb-combat-log-entry" style="color:'+esc(entry.color)+'">'+esc(entry.text)+'</div>').join("")+'</div></details>';}
  function handPrimaryText(card,plan,target){
@@ -3479,6 +3476,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(plan.deadFromCost)return "Летальная стоимость";
   const row=plan.byTarget[target?.index];
   if(isAttackCard(card,effects)||Number(effects.damagePerCardPlayed)>0)parts.push((Number(effects.damageAll)>0?"Урон по цели ":"Урон сейчас: ")+previewDamageText(row));
+  if(Number(plan.combo?.blockCost)>0)parts.push("Расход брони −"+plan.combo.blockCost);
   if(plan.block>0)parts.push("Броня "+(plan.blockConditional?"≈":"")+plan.block);
   if(Number(effects.heal)>0)parts.push("Лечение +"+Number(effects.heal));
   if(Number(effects.draw)>0)parts.push("Добор "+Math.floor(Number(effects.draw)));
@@ -3582,6 +3580,8 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    const amount=Math.max(0,(Number(effects.statuses?.[key])||0)+(Number(effects[key])||0)+conditionalBleed);
    if(amount>0){const whole=Math.floor(amount),fraction=amount-whole;parts.push(label+" +"+whole+(fraction>0?" (ещё +1: "+Math.round(fraction*100)+"%)":""));}
   }
+  if(Number(plan.combo?.blockCost)>0)parts.push("Расход текущей брони: −"+plan.combo.blockCost);
+  const mastery=plan.combo?.list?.find(item=>item.mastery);if(mastery)parts.push("Мастерство: "+mastery.name+" — "+mastery.text);
   if(Number(effects.energy)>0)parts.push("Энергия +"+Number(effects.energy)+" (до лимита)");
   if(Number(effects.draw)>0){const n=Number(effects.draw),whole=Math.floor(n);parts.push("Добор "+whole+(n>whole?" (ещё +1: "+Math.round((n-whole)*100)+"%)":""));}
   if(Number(effects.heal)>0||Number(effects.healPerBleed)>0)parts.push("Лечение "+(Number(effects.heal)>0?"+"+Math.round(engine.cardHealAmount(live(),effects.heal)):"")+(Number(effects.healPerBleed)>0?" за кровотечение":"")+" (до бонусов талантов и лимита ОЗ)");
@@ -4030,7 +4030,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   duelist:{dual_swords:"Фокус на высоком темпе атак. Наносит урон сериями ударов, накапливая заряды для мощных добивающих умений. Хорош против одиночных целей, но требует внимания к защите.",sword_shield:"Сражается мечом и щитом, получая заряды за точные попадания и превращая их в усиленные ответные выпады. Сочетает стабильный урон с блокированием и подходит для сбалансированной игры.",rapier:"Мастерски владеет шпагой, использует точные выпады и парирование. Наказывает врага за неверный ход контратакой, но требует точного расчёта момента и внимательного чтения намерений противника."},
   shaman:{spirits:"Призывает духов предков, получает поддержку, использует самолечение и восстанавливает здоровье во время боя. Ветка рассчитана на выживание и постепенное преимущество: чем дольше длится сражение, тем больше пользы от духов.",dark_gods:"Заключает договоры с тёмными богами и насылает проклятия, поражающие сразу несколько целей. Обладает мощным магическим уроном и ослаблением врагов, но делает меньший упор на прямое исцеление.",nature:"Использует силу природы, тотемы и живые корни для урона, контроля и восстановления. Универсальная специализация, которая удерживает противников на месте и постепенно возвращает здоровье."}
  };
- function specializationDescription(classId,branchId){return specializationDescriptions[classId]?.[branchId]||"Уникальная специализация: "+(balance.classes.classes[classId]?.branches||[]).find(b=>b.id===branchId)?.name+". Изучай умения ветки и подбирай экипировку под её стиль.";}
+ function specializationDescription(classId,branchId){const base=specializationDescriptions[classId]?.[branchId]||"Уникальная специализация: "+(balance.classes.classes[classId]?.branches||[]).find(b=>b.id===branchId)?.name+". Изучай умения ветки и подбирай экипировку под её стиль.";const mastery=window.TowerboundCombos?.MASTERIES?.[branchId];return base+(mastery?" Мастерство «"+mastery.name+"»: "+mastery.text:"");}
 
  const heroFullBody={assassin:"image-Photoroom.png",bishop:"image_2-Photoroom(1).png",dragonkin:"image_3-Photoroom.png",destroyer:"image_4-Photoroom.png",elemental:"image_5-Photoroom.png",shaman:"image_6-Photoroom.png",duelist:"image_7-Photoroom.png"};
  const heroPortraits={assassin:"hero-assassin.png",bishop:"hero-bishop.png",dragonkin:"hero-dragonkin.png",destroyer:"hero-destroyer.png",elemental:"hero-elemental-lord.png",shaman:"hero-shaman.png",duelist:"hero-duelist.png"};
@@ -5002,7 +5002,8 @@ function enemyTurn(enemy){
  function evaluateCardCombo(character,card,effects,target){
   if(!battle||battle.guildRaid||!character||!card||card.type==="curse"||card.type==="status")return null;
   const living=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);
-  return window.TowerboundCombos?.evaluate({branch:String(character.branch||""),kind:cardKind(card),history:battle.turnCards||[],used:battle.comboUsed||{},target:target||null,others:target?living.filter(enemy=>enemy!==target).length:0,anyPoisoned:living.some(enemy=>Number(enemy.poison)>0),hp:Number(character.run?.playerHp)||0,maxHp:engine.maxHp(character),playerBlock:Number(battle.cardBlock)||0,cardBlock:Number(effects.block)||0,cardHeal:Number(effects.heal)||0,cardPoison:Number(effects.poison)||0})||null;
+  const api=window.TowerboundCombos,branch=typeof character.branch==="object"?character.branch?.id||character.branch?.branchId:character.branch;
+  return api?.evaluate({branch:String(branch||""),kind:cardKind(card),history:battle.turnCards||[],used:battle.comboUsed||{},target:target||null,others:target?living.filter(enemy=>enemy!==target).length:0,anyPoisoned:living.some(enemy=>Number(enemy.poison)>0),hp:Number(character.run?.playerHp)||0,maxHp:engine.maxHp(character),playerBlock:Number(battle.cardBlock)||0,cardBlock:Number(effects.block)||0,cardHeal:Number(effects.heal)||0,cardPoison:Number(effects.poison)||0,...api.cardContext?.(card,effects,tacticalPrice(card,character,battle).cost)})||null;
  }
  // Talent rules: effects of talent nodes that are more than a number.
  function cardRuleScale(c,target,state=battle,cache=null,hp=c.run?.playerHp){
@@ -5071,7 +5072,7 @@ function enemyTurn(enemy){
   const value=key==="element"?(c.element||"fire"):Math.min(max,Math.max(0,Number(c[key])||0));
   return {label,key,max,value,text:key==="element"?(names[value]||value):value+" / "+max,description:description+(key==="combo"?" Атаки в этом наборе: "+Math.min(2,Number(state.assassinAttacksThisTurn)||0)+" / 3.":"")};
  }
- function classResourceHudMarkup(c){const d=classResourceSpec(c);return d?'<button type="button" class="new-hero-resource-text tb-class-resource-control" data-action="class-resource-info" aria-label="'+esc(d.label+' '+d.text+' · подробности')+'">'+esc(d.label+' · '+d.text)+'</button>':"";}
+ function classResourceHudMarkup(c){const d=classResourceSpec(c);return d?'<button type="button" class="new-hero-resource-text tb-class-resource-control" data-action="class-resource-info" aria-label="'+esc(d.label+' '+d.text+' · '+(c.branch?"подробности ресурса и мастерства":"подробности"))+'">'+esc(d.label+' · '+d.text)+(c.branch?' <span aria-hidden="true" title="Ресурс и мастерство">✦</span>':"")+'</button>':"";}
  function classResourceCardGain(c,state,effects,meta){
   if(state.guildRaid)return;
   const paid=meta.cost>0||meta.useArcaneDiscount;
@@ -5093,8 +5094,10 @@ function enemyTurn(enemy){
   document.querySelector(".tb-card-inspect-overlay")?.remove();
   const o=document.createElement("div");o.className="tb-card-inspect-overlay tb-class-resource-overlay";
   const active=b.actor?.type==="player"&&!b.busy&&!b.paused&&!b.isCardAnimating&&!b.enemyQueueState&&!b.guildRaid;
+  const mastery=!b.guildRaid?window.TowerboundCombos?.MASTERIES?.[c.branch]:null,masterySpent=!!b.comboUsed?.["mastery:"+c.branch];
+  const masteryMarkup=mastery?'<div class="tb-class-mastery-info"><h3>Мастерство · '+esc(mastery.name)+'</h3><p><b>'+(masterySpent?"Использовано в этом ходу":"Не потрачено · один раз за ход")+'</b></p><p>'+esc(mastery.text)+'</p></div>':"";
   const button=c.classId==="shaman"&&active&&d.value>=3?(b.shamanFreeMode?"ОТМЕНИТЬ БЕСПЛАТНУЮ КАРТУ":"3 ТОТЕМА · БЕСПЛАТНАЯ КАРТА"):active&&d.value>=3&&b.classResourceSpentRound!==(b.round||1)?(c.classId==="destroyer"?"3 ЯРОСТИ · +6 БЛОКА":c.classId==="duelist"?"3 ЗАРЯДА · +4 К УДАРУ":""):"";
-  o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true" aria-labelledby="tbClassResourceTitle"><div class="tb-eyebrow">РЕСУРС КЛАССА</div><h2 id="tbClassResourceTitle">'+esc(d.label)+' · '+esc(d.text)+'</h2><p>'+esc(d.description)+'</p>'+((c.classId==="destroyer"||c.classId==="duelist")?'<p>Дополнительная трата: не чаще одного раза за ход.</p>':'')+(button?'<button type="button" class="tb-event-choice" data-resource-spend>'+esc(button)+'</button>':'')+'<button type="button" class="tb-event-choice" data-resource-close>ЗАКРЫТЬ</button></section>';
+  o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true" aria-labelledby="tbClassResourceTitle"><div class="tb-eyebrow">РЕСУРС КЛАССА</div><h2 id="tbClassResourceTitle">'+esc(d.label)+' · '+esc(d.text)+'</h2><p>'+esc(d.description)+'</p>'+((c.classId==="destroyer"||c.classId==="duelist")?'<p>Дополнительная трата: не чаще одного раза за ход.</p>':'')+masteryMarkup+(button?'<button type="button" class="tb-event-choice" data-resource-spend>'+esc(button)+'</button>':'')+'<button type="button" class="tb-event-choice" data-resource-close>ЗАКРЫТЬ</button></section>';
   document.body.appendChild(o);const close=()=>{o.remove();root.querySelector(".tb-class-resource-control")?.focus({preventScroll:true});};
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-resource-close]")){close();return;}if(!e.target.closest("[data-resource-spend]"))return;close();if(live()!==c||battle!==b)return;if(c.classId==="shaman"){toggleShamanFreeMode();return;}if(classResourceSpend(c,b)){const after=classResourceSpec(c,b);logCombatEvent("РЕСУРС · "+after.label+" "+d.text+" → "+after.text,"#e8c77e");showFloatingText("player",c.classId==="destroyer"?"ЯРОСТЬ · ЩИТ +6":"ЗАРЯДЫ · УДАР +4","#e8c77e");save();render();}});
   o.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();close();}});o.querySelector("[data-resource-close]")?.focus({preventScroll:true});
@@ -5321,6 +5324,7 @@ function enemyTurn(enemy){
   battle.actionIsSkill=false;battle.actionIsPrimaryHit=false;if(c.run.playerHp<=0){endFromDamage();return;}
   if(Number(effects.strength)){battle.strength=Math.max(0,(Number(battle.strength)||0)+Number(effects.strength));showFloatingText("player","СИЛА +"+Number(effects.strength),"#ff9b5c");logCombatEvent("Сила: +"+Number(effects.strength)+" к урону до конца боя","#ff9b5c");}
   if(Number(effects.dexterity)){battle.dexterity=(Number(battle.dexterity)||0)+Number(effects.dexterity);showFloatingText("player","ЛОВКОСТЬ +"+Number(effects.dexterity),"#78c9ff");logCombatEvent("Ловкость: +"+Number(effects.dexterity)+" к броне до конца боя","#78c9ff");}
+  if(Number(combo?.blockCost)>0){const spent=Math.min(Number(battle.cardBlock)||0,combo.blockCost);battle.cardBlock=window.TowerboundCombos.spendBlock(battle.cardBlock,combo);logCombatEvent("МАСТЕРСТВО · −"+spent+" текущей брони","#ebc784");}
   if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block");battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");visualStatusPulse("blessing",block,card);triggerAncientRelicProc("block");}
   if(Number(combo?.blockBonus)>0){const bonus=Math.round(combo.blockBonus*(1+Math.max(0,Number(stats.defense)||0)/100));battle.cardBlock=(Number(battle.cardBlock)||0)+bonus;showFloatingText("player","КОМБО ЩИТ +"+bonus,"#78c9ff");}
   if(combo?.consume.length&&target)for(const key of combo.consume)target[key]=0;
