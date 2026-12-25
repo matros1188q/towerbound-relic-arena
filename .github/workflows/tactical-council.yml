@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - 'arena-light.js'
+      - 'pve-cinema.js'
+      - 'pve-cinema.css'
+      - 'tests/pve-cinema.test.cjs'
+      - 'tests/combat-run1-coverage.test.cjs'
+      - '.github/workflows/tactical-council.yml'
       - 'tests/browser-smoke.cjs'
       - 'class-2d-rigs.js'
       - 'assassin-2d-rig.js'
@@ -43,6 +48,7 @@ jobs:
           node tests/combat-animation-integration.test.cjs
           node tests/combat-run1-coverage.test.cjs
           node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
       - name: Prepare browser engines
         run: |
           npm install --no-save playwright@1.54.2
