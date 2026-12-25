@@ -4810,7 +4810,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen">'+
-    topIdentity+brandMarkup+heroStats+sceneMarkup+prestartMarkup+quickActions+'<section class="tb-arena-quick-entry"><button type="button" data-action="open-pvp"><img src="./assets/ui/asset-polish/events/portal.webp" alt=""><span><b>PvP-АРЕНА</b><small>20 карт · 10 боёв · ИИ и онлайн</small></span><strong>В БОЙ ›</strong></button></section>'+pvpPanel+tacticalMarkup()+moreMarkup+
+    topIdentity+brandMarkup+heroStats+sceneMarkup+prestartMarkup+quickActions+'<section class="tb-arena-quick-entry"><button type="button" data-action="open-pvp"><img src="./assets/ui/arena-tournament/shield.webp" alt=""><span><b>PvP-АРЕНА</b><small>20 карт · 10 боёв · ИИ и онлайн</small></span><strong>В БОЙ ›</strong></button></section>'+pvpPanel+tacticalMarkup()+moreMarkup+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }
