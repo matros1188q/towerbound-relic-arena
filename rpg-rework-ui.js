@@ -645,7 +645,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
   syncGameToast();
-  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}}else window.TowerboundPveCinema?.sync(null);
+  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}}else window.TowerboundPveCinema?.sync(null);
   syncCardChoiceDialog();
  }
 function enforceReadableText(){

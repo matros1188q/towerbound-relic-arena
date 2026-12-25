@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1690';
+const CACHE = 'towerbound-v1691';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -301,7 +301,7 @@ const SHELL = [
   './living-tower-evolution.js?v=1661',
   './living-tower-combat-rules.js?v=1666',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1676',
+  './living-tower-view.js?v=1691',
   './living-tower.css?v=1676',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
@@ -705,7 +705,15 @@ const SHELL = [
   './assets/ui/visual210/symbols/blood.webp',
   './assets/ui/visual210/symbols/skull.webp',
   './assets/ui/visual210/hero/effect-health.webp',
-  './pve-perspective.js?v=1690',
+  './assets/characters/rear/specializations/male-assassin-bleed.webp',
+  './assets/characters/rear/specializations/male-assassin-poison.webp',
+  './assets/characters/rear/specializations/male-assassin-execution.webp',
+  './assets/characters/rear/specializations/female-assassin-bleed.webp',
+  './assets/characters/rear/specializations/female-assassin-poison.webp',
+  './assets/characters/rear/specializations/female-assassin-execution.webp',
+  './pve-world-art.js?v=1691',
+  './pve-world-art.css?v=1691',
+  './pve-perspective.js?v=1691',
   './pve-cinema.js?v=1690',
   './pve-cinema.css?v=1689',
   './assets/ui/visual210/symbols/idol.webp',
@@ -732,7 +740,7 @@ const SHELL = [
   './assets/characters/rear/female-duelist.webp',
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
-  './rpg-rework-ui.js?v=1689',
+  './rpg-rework-ui.js?v=1691',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
