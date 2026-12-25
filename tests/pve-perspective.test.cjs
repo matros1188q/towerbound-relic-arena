@@ -14,6 +14,13 @@ for(const gender of ['male','female'])for(const cls of ['assassin','bishop','des
 }
 assert.equal(Object.keys(P.APPROVED).length,14);
 for(const k of ['hud-wing','hud-medallion','draw-deck','discard-deck'])assert(fs.existsSync(path.join(root,'assets/ui/pve-perspective-hud/'+k+'.webp')),'approved HUD asset '+k);
+assert.equal(P.intentArt({type:'poison'}),'./assets/ui/visual210/symbols/poison.webp');
+assert.equal(P.intentArt({type:'boss_bleed'}),'./assets/ui/visual210/symbols/blood.webp');
+assert.match(P.intentArt({type:'shield_ally'}),/shield-ornate-dark/);
+assert.match(P.intentArt({type:'heal'}),/effect-health/);
+assert.match(P.intentArt({type:'attack'}),/axe/);
+assert.match(P.intentArt({type:'summon_minion'}),/skull/);
+assert.match(P.intentArt({type:'unknown'}),/arcane/);
 assert.equal(P.rearArt({classId:'invalid',gender:'male'}),null);
 const roster=[{index:4,type:'normal'},{index:2,type:'boss'},{index:5,type:'normal'}];
 assert.deepEqual(P.formation(roster),{main:2,slots:{2:'main',4:'left',5:'right'},count:3});

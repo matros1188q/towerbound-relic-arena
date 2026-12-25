@@ -921,13 +921,13 @@ async function councilJourney(type,name,url){
      const deadline=performance.now()+12000;window.councilMotionDiag={samples:0,accepted:before,pose:null,casts:0};
      document.addEventListener('tb:combat-animation',e=>{if(e.detail?.className?.startsWith('tb-attack-'))window.councilMotionDiag.motionEvent=e.detail.className;},true);
      function captureStrike(){
-      const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);window.councilMotionDiag.samples++;window.councilMotionDiag.accepted=qa.snapshot().battle?.cardsPlayedThisTurn;window.councilMotionDiag.pose=pose?.animationName;if(document.querySelector('.tb-rear-cast-effect'))window.councilMotionDiag.casts++;
+      const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);window.councilMotionDiag.samples++;window.councilMotionDiag.pose=pose?.animationName;if(document.querySelector('.tb-rear-cast-effect'))window.councilMotionDiag.casts++;
       if(rear&&activeImg?.className.includes('tb-attack-')&&pose?.animationName.includes('tbRearPerspectiveAttack')&&pose.translate!=='none'&&Math.abs(parseFloat(pose.translate.split(' ')[1]||'0'))>.5){
        window.councilRearFrame={translate:pose.translate,scale:pose.scale,animation:pose.animationName};
       }
-      if(rear&&qa.snapshot().battle?.cardsPlayedThisTurn>before){const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'){window.councilRearEffect={width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage};if(window.councilRearFrame)return;}}
+      if(rear){const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'){window.councilRearEffect={width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage};if(window.councilRearFrame)return;}}
       const canvas=document.querySelector('#tbStrikeLight');
-      if(canvas?.width&&canvas.height&&qa.snapshot().battle?.cardsPlayedThisTurn>before){
+      if(canvas?.width&&canvas.height){
        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
        for(let i=3;i<pixels.length;i+=4)if(pixels[i]>10){
         window.councilStrikeFrame=canvas.toDataURL();if(!rear||window.councilRearFrame)return;
@@ -939,7 +939,8 @@ async function councilJourney(type,name,url){
      return {visible,rear,cast:!!document.querySelector('#tbStrikeLight,.tb-rear-cast-effect'),target:!!el,before};
     });
     assert.ok(result.visible&&result.target&&!result.cast,name+' only queues '+id+' cast until receipt '+JSON.stringify(result));
-    await page.locator('[data-card-play="0"]').tap({timeout:5000});
+    const tapPoint=await page.locator('[data-card-play="0"]').evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width*.5,y=r.y+r.height*.45;return{x,y,hit:el.contains(document.elementFromPoint(x,y)),enabled:!el.disabled};});
+    assert.ok(tapPoint.hit&&tapPoint.enabled,name+' card must be genuinely tappable '+JSON.stringify(tapPoint));await page.touchscreen.tap(tapPoint.x,tapPoint.y);
     const motionChoice=page.locator('[data-card-choice="default"]');if(await motionChoice.count())await motionChoice.tap();
     await page.waitForFunction(before=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before,result.before,{timeout:8000});
     const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');

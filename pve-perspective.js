@@ -52,6 +52,42 @@ function makeConsole(bottom,forecast,stats){
 }
 function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
 function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
+// Reuse TowerBound's already approved illustrated icon set. Intent type is
+// the actual planned action, not the enemy's class or a guessed damage value.
+function intentArt(intent){
+ const t=String(intent?.type||''),base='./assets/ui/visual210/symbols/';
+ if(/poison/.test(t))return base+'poison.webp';
+ if(/bleed|drain/.test(t))return base+'blood.webp';
+ if(/shield|guard|defend|brace/.test(t))return './assets/ui/main-menu/v2/shield-ornate-dark.png';
+ if(/heal|cleanse/.test(t))return './assets/ui/visual210/hero/effect-health.webp';
+ if(/summon/.test(t))return base+'skull.webp';
+ if(/attack|heavy|double|quake|feint/.test(t))return base+'axe.webp';
+ return base+'arcane.webp';
+}
+function polishIntent(node,enemy){
+ if(!node||node.querySelector('.tb-perspective-intent-art'))return;
+ const d=node.ownerDocument,icon=el(d,'tb-perspective-intent-art','img');
+ icon.src=intentArt(enemy?.intent||enemy?.telegraph);icon.alt='';icon.setAttribute('aria-hidden','true');
+ const text=el(d,'tb-perspective-intent-copy','span');
+ for(const child of [...node.childNodes])text.append(child);
+ // Original text and title are authoritative, decorative legacy icon only superseded.
+ node.append(icon,text);
+}
+function anchorEnemyPlate(actor){
+ const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
+ if(!plate||!art)return;
+ const align=()=>{
+  if(!actor.isConnected||!art.naturalWidth||!art.naturalHeight)return;
+  const r=art.getBoundingClientRect(),box=actor.getBoundingClientRect();
+  const drawnHeight=Math.min(r.height,r.width*art.naturalHeight/art.naturalWidth);
+  // object-fit:contain; object-position:center bottom. Follow the actual
+  // sprite's letterboxed bounds rather than its oversized hit rectangle.
+  const top=Math.max(0,Math.min(box.height*.44,r.bottom-box.top-drawnHeight-plate.offsetHeight-3));
+  plate.style.setProperty('top',top+'px','important');
+ };
+ if(art.complete)align();else art.addEventListener('load',align,{once:true});
+ if(actor.ownerDocument.defaultView)actor.ownerDocument.defaultView.requestAnimationFrame(align);
+}
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
  const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
@@ -62,10 +98,20 @@ function mount(arena,b,location){
   if(!actor.querySelector('.tb-perspective-enemy-meta')){
    const meta=el(d,'tb-perspective-enemy-meta'),intent=el(d,'tb-perspective-enemy-plan');
    for(const node of [...actor.children]){if(node.matches('.new-enemy-img,.v2-damage-preview'))continue;if(node.matches('.new-enemy-intent,.new-enemy-countdown,.tb-announced-card'))intent.append(node);else meta.append(node);}
-   actor.append(meta,intent);
+   const plate=el(d,'tb-perspective-enemy-plate');
+   const enemy=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));
+   polishIntent(intent.querySelector('.new-enemy-intent'),enemy);
+   plate.append(meta,intent);actor.append(plate);
   }
  }
  positionActors(enemies,form);
+ for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
+ // Compact only the visible copy, retaining full live description in the
+ // card's accessible label and inspector.
+ for(const node of bottom.querySelectorAll('#cardHand .tb-card-live-effect')){
+  const copy=node.textContent;
+  if(copy.includes('Урон сейчас:'))node.textContent=copy.replace('Урон сейчас:','Урон:');
+ }
  if(!bottom.querySelector('.tb-perspective-footer')){
   const footer=el(d,'tb-perspective-footer'),commands=hud.querySelector('.tb-battle-hero-actions'),potion=commands?.querySelector('.new-hero-potions'),end=commands?.querySelector('#endturn'),set=commands?.querySelector('.tb-battle-set-mark'),log=bottom.querySelector('.new-log-row'),energy=hud.querySelector('.tb-energy-orb'),stats=bottom.querySelector('.new-stats-row');
   if(set)hud.append(set);if(potion)footer.append(potion);if(end)footer.append(end);if(log)footer.append(log);if(energy&&stats)stats.append(energy);
@@ -77,5 +123,5 @@ function mount(arena,b,location){
  orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
-return Object.freeze({APPROVED,rearArt,active,formation,mount,preview,resetPreview});
+return Object.freeze({APPROVED,rearArt,active,formation,intentArt,mount,preview,resetPreview});
 });
