@@ -354,18 +354,19 @@ async function journey(type,name,viewport,url,lite=false){
   assert.match(await page.locator('.tb-quick-deck-modal').innerText(),/15\/15/);
   await page.locator('[data-quick-deck-configure]').click();
   await page.waitForSelector('#tbRpg .tb-deck-hub',{timeout:15000});
-  const originalStarter=await page.evaluate(()=>window.TowerboundRework?.state?.characters?.[0]?.cardDecks?.list?.find(x=>x.cards.length===10)?.id);
-  assert.ok(originalStarter,name+' preserves original starter deck');
-  await page.locator('[data-deck-pick="'+originalStarter+'"]').click();
+  const originalStarter=await page.evaluate(()=>{const d=window.TowerboundRework?.state?.characters?.[0]?.cardDecks;return d?.list?.find(x=>x.id===d.active);});
+  assert.equal(originalStarter?.cards?.length,15,name+' offers a complete starter deck without equipping it');
   if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' smoke startup, Lira and deck gate\\n');return;}
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
-  for(let i=0;i<2;i++)await page.locator('[data-deck-add="strike"]').click();
+  await page.locator('[data-deck-remove="strike"]').click();
   await page.locator('[data-deck-card="defend"]').first().click();
-  for(let i=0;i<3;i++)await page.locator('[data-deck-add="defend"]').click();
-  const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active),draft=d?.drafts?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,draftCount:draft?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
+  await page.locator('[data-deck-add="defend"]').click();
+  const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active),draft=d?.drafts?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,savedCards:active?.cards||[],draftCards:draft?.cards||[],draftCount:draft?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
   assert.equal(deckState.draftCount,15,name+' fills the starter deck draft to the required 15 cards: '+JSON.stringify(deckState));
-  assert.equal(deckState.count,10,name+' draft does not alter saved deck until explicit Save');
+  assert.equal(deckState.count,15,name+' saved deck remains complete');
+  assert.deepEqual(deckState.savedCards,originalStarter.cards,name+' draft does not alter saved deck until explicit Save');
+  assert.notDeepEqual(deckState.draftCards,deckState.savedCards,name+' draft changes composition');
   assert.equal(deckState.equipped,null,name+' draft does not automatically equip');
   const saveButton=page.locator('[data-deck-save="'+deckState.active+'"]');
   assert.equal(await saveButton.isDisabled(),false,name+' enables explicit Save for valid draft');
@@ -839,6 +840,24 @@ async function councilJourney(type,name,url){
    await council.locator('[data-close]').tap();
    await council.waitFor({state:'detached'});
   }
+  // Focused native receipt check runs before the much longer account/map journey.
+  const strikeIndex=await page.evaluate(()=>{const h=window.TowerboundRework.state.characters[0].hand;for(const id of ['strike','defend','dash','assassin_poison_blade','assassin_bleed','precise_shot','assassin_shadow']){const i=h.findIndex(c=>c.id===id);if(i>=0)return i;}return 0;});
+  await page.locator('#cardHand [data-card-play="'+strikeIndex+'"]').tap();
+  const choice=page.locator('[data-card-choice="default"]');
+  if(await choice.count())await choice.tap();
+  const receipt=page.locator('.tb-card-history-mini.is-hero').first();
+  await receipt.waitFor({state:'visible',timeout:8000});
+  for(const [width,height] of [[440,956],[375,812],[440,770]]){
+   await page.setViewportSize({width,height});
+   await page.waitForFunction(({width,height})=>{const rail=document.querySelector('.tb-card-history-rail'),pic=rail?.querySelector('img');if(!rail||!pic)return false;const r=rail.getBoundingClientRect();return innerWidth===width&&innerHeight===height&&r.left>=width*.7&&r.right<=width+2&&r.height>0&&pic.complete&&pic.naturalWidth>0;},{width,height},{timeout:8000});
+   await receipt.tap({timeout:5000});
+   const info=page.locator('.tb-card-history-dialog');await info.waitFor({state:'visible',timeout:3000});
+   assert.match(await info.innerText(),/Урон.*?\d+/s,name+' played-card receipt contains damage at '+width+'x'+height);
+   await info.locator('.tb-card-history-close').tap();
+   await info.waitFor({state:'detached'});
+   await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-receipt-'+width+'x'+height+'.png')});
+  }
+  console.log(name+' card receipt rail: real tap, image, damage and close at three mobile sizes PASS');
   if(process.env.TB_ARENA_MOTION==='1'){
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
