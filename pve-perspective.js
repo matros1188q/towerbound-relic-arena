@@ -1,0 +1,68 @@
+/* Approved rear-view art and presentation only. The existing battle owns all actors, cards, rules and saves. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.TowerboundPerspectivePvE=api;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const APPROVED=Object.freeze({
+ 'male-assassin':'./assets/characters/rear/male-assassin.webp',
+ 'male-destroyer':'./assets/characters/rear/male-destroyer.webp',
+ 'male-dragonkin':'./assets/characters/rear/male-dragonkin.webp',
+ 'male-bishop':'./assets/characters/rear/male-bishop.webp',
+ 'male-duelist':'./assets/characters/rear/male-duelist.webp',
+ 'male-elemental':'./assets/characters/rear/male-elemental.webp',
+ 'male-shaman':'./assets/characters/rear/male-shaman.webp',
+ 'female-assassin':'./assets/characters/rear/female-assassin.webp',
+ 'female-bishop':'./assets/characters/rear/female-bishop.webp',
+ 'female-destroyer':'./assets/characters/rear/female-destroyer.webp',
+ 'female-dragonkin':'./assets/characters/rear/female-dragonkin.webp',
+ 'female-duelist':'./assets/characters/rear/female-duelist.webp',
+ 'female-elemental':'./assets/characters/rear/female-elemental.webp',
+ 'female-shaman':'./assets/characters/rear/female-shaman.webp'
+});
+function rearArt(c){return APPROVED[(c?.gender==='female'?'female':'male')+'-'+String(c?.classId||'')]||null;}
+function active(c,b,training=false){return !!rearArt(c)&&!!b&&!training&&!b.guildRaid&&!b.dailyBoss&&!b.towerFloor;}
+function formation(enemies){const es=[...(enemies||[])].filter(x=>x&&Number.isInteger(x.index)&&x.alive!==false&&(x.hp===undefined||x.hp>0)).sort((a,b)=>a.index-b.index);const primary=es.find(x=>x.type==='boss')||es.find(x=>Number(x.summonsUsed)>0)||es.find(x=>x.type==='elite')||es[0];if(!primary)return{main:null,slots:{},count:0};const slots={[primary.index]:'main'},flanks=es.filter(x=>x!==primary);if(flanks.length===1)slots[flanks[0].index]='right';else flanks.forEach((x,i)=>slots[x.index]=i===0?'left':i===1?'right':i===2?'left-high':i===3?'right-high':'reserve-'+i);return{main:primary.index,slots,count:es.length};}
+function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return n;}
+// These geometry constraints are deliberately local to the new scene. Old
+// formation and footer styles exist in several earlier theme releases.
+function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props))node.style.setProperty(key,String(value),'important');}
+function positionActors(enemies,form){
+ setLayout(enemies,{'display':'block','position':'absolute','inset':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
+ for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
+  const slot=actor.dataset.perspectiveSlot,main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left'),reserve=slot?.startsWith('reserve');
+  const box=main?{left:'2%',right:'2%',top:'2%',bottom:'0',width:'auto',height:'auto'}:reserve?{left:'35%',right:'35%',top:'25%',bottom:'auto',width:'auto',height:'35%'}:{left:left?'0':'auto',right:left?'auto':'0',top:'auto',bottom:high?'45%':'0',width:'31%',height:high?'42%':'57%'};
+  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'none','z-index':main?2:high?3:4});
+  const art=actor.querySelector('.new-enemy-img'),boss=actor.classList.contains('tb-boss-enemy');
+  setLayout(art,{'position':'absolute','left':main?(boss?'7%':'14%'):'0','right':'auto','top':'auto','bottom':main?'0':'18%','width':main?(boss?'86%':'72%'):'100%','height':main?'100%':'83%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','z-index':'2','transform':'none'});
+ }
+}
+function orderControls(bottom,footer){const forecast=bottom.querySelector('.tb-perspective-forecast'),stats=bottom.querySelector('.new-stats-row'),hand=bottom.querySelector('#cardHand');setLayout(forecast,{order:'0'});setLayout(stats,{order:'1','grid-area':'auto'});setLayout(hand,{order:'2','grid-area':'auto'});setLayout(footer,{order:'3','display':'grid','grid-template-columns':'49px minmax(0,1fr) 59px','grid-template-rows':'46px','grid-template-areas':'none','gap':'5px','padding':'0','margin':'0','height':'46px','min-height':'46px','max-height':'46px','flex':'0 0 46px'});
+ for(const [selector,column] of [['.new-hero-potions',1],['#endturn',2],['.new-log-row',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1','width':'100%','min-width':'0','max-width':'none','height':'46px','min-height':'46px','max-height':'46px','order':'0','position':'relative','inset':'auto','transform':'none','margin':'0'});
+}
+function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
+function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ТЕКУЩАЯ ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери или перетащи карту');}
+function mount(arena,b,location){
+ if(!arena?.classList.contains('tb-perspective-pve'))return false;
+ const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
+ const round=arena.querySelector('.new-round-label');if(round&&location&&!round.querySelector('.tb-perspective-location')){const label=el(d,'tb-perspective-location','small'),name=el(d,'tb-perspective-round','b');label.textContent='ЭТАЖ '+Number(b.stage||1)+' · '+location;name.textContent=round.textContent;round.replaceChildren(label,name);setLayout(round,{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'center','gap':'2px','height':'36px','min-height':'36px','max-height':'36px','padding':'2px 4px','overflow':'hidden','line-height':'1.1'});}
+ const form=formation(b?.enemies);enemies.dataset.perspectiveCount=String(form.count);
+ for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
+  actor.dataset.perspectiveSlot=form.slots[Number(actor.dataset.target)]||'main';
+  if(!actor.querySelector('.tb-perspective-enemy-meta')){
+   const meta=el(d,'tb-perspective-enemy-meta'),intent=el(d,'tb-perspective-enemy-plan');
+   for(const node of [...actor.children]){if(node.matches('.new-enemy-img,.v2-damage-preview'))continue;if(node.matches('.new-enemy-intent,.new-enemy-countdown,.tb-announced-card'))intent.append(node);else meta.append(node);}
+   actor.append(meta,intent);
+  }
+ }
+ positionActors(enemies,form);
+ if(!bottom.querySelector('.tb-perspective-footer')){
+  const footer=el(d,'tb-perspective-footer'),commands=hud.querySelector('.tb-battle-hero-actions'),potion=commands?.querySelector('.new-hero-potions'),end=commands?.querySelector('#endturn'),set=commands?.querySelector('.tb-battle-set-mark'),log=bottom.querySelector('.new-log-row'),energy=hud.querySelector('.tb-energy-orb'),stats=bottom.querySelector('.new-stats-row');
+  if(set)hud.append(set);if(potion)footer.append(potion);if(end)footer.append(end);if(log)footer.append(log);if(energy&&stats)stats.append(energy);
+  if(commands&&!commands.children.length)commands.remove();
+  const forecast=el(d,'tb-perspective-forecast','section');forecast.setAttribute('aria-live','polite');const left=el(d,'tb-perspective-forecast-left'),right=el(d,'tb-perspective-forecast-right');
+  for(const [parent,key,tag] of [[left,'title','small'],[left,'card','b'],[right,'value','b'],[right,'detail','small']]){const n=d.createElement(tag);n.dataset.pvePreview=key;parent.append(n);}forecast.append(left,right);
+  bottom.prepend(forecast);bottom.append(footer);
+ }
+ orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
+ resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
+}
+return Object.freeze({APPROVED,rearArt,active,formation,mount,preview,resetPreview});
+});

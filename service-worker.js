@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1683';
+const CACHE = 'towerbound-v1684';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -695,15 +695,31 @@ const SHELL = [
   './assets/ui/arena-tournament/defeat.webp',
   './assets/ui/arena-tournament/button.webp',
   './assets/ui/arena-tournament/shield.webp',
-  './rpg-rework-ui.js?v=1682',
+  './pve-perspective.js?v=1684',
+  './pve-perspective.css?v=1684',
+  './assets/characters/rear/male-assassin.webp',
+  './assets/characters/rear/male-destroyer.webp',
+  './assets/characters/rear/male-dragonkin.webp',
+  './assets/characters/rear/male-bishop.webp',
+  './assets/characters/rear/male-duelist.webp',
+  './assets/characters/rear/male-elemental.webp',
+  './assets/characters/rear/male-shaman.webp',
+  './assets/characters/rear/female-assassin.webp',
+  './assets/characters/rear/female-bishop.webp',
+  './assets/characters/rear/female-destroyer.webp',
+  './assets/characters/rear/female-dragonkin.webp',
+  './assets/characters/rear/female-duelist.webp',
+  './assets/characters/rear/female-elemental.webp',
+  './assets/characters/rear/female-shaman.webp',
+  './rpg-rework-ui.js?v=1684',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
   './combat-visuals.js?v=10',
   './combat-animations.js?v=1662',
   './enemy-rigs.js?v=1663',
-  './assassin-2d-rig.js?v=1662',
-  './class-2d-rigs.js?v=1662',
+  './assassin-2d-rig.js?v=1684',
+  './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=1666',
   './social-endgame.js?v=28',

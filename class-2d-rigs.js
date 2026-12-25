@@ -2170,7 +2170,7 @@ class Rig{
 const registry=new Set(),failed=new WeakMap(),motion=w.matchMedia?.("(prefers-reduced-motion: reduce)");
 function femaleKey(src){const x=String(src||"").split(/[?#]/)[0];const match=x.match(/(?:^|\/)assets\/characters\/female\/(.+)$/);return match?.[1]||"";}
 function resolve(img){
- const stage=img.closest(".new-hero-stage");if(!stage)return null;const gender=stage.dataset.heroGender||"male",classId=String(stage.dataset.heroClass||img.dataset.heroClass||"").toLowerCase(),branch=String(stage.dataset.heroBranch||""),src=img.src||img.currentSrc||img.getAttribute("src")||"";
+ const stage=img.closest(".new-hero-stage");if(!stage||stage.dataset.heroRear==="true")return null;const gender=stage.dataset.heroGender||"male",classId=String(stage.dataset.heroClass||img.dataset.heroClass||"").toLowerCase(),branch=String(stage.dataset.heroBranch||""),src=img.src||img.currentSrc||img.getAttribute("src")||"";
  if(gender==="female"){const key=femaleKey(src),p=FP[key];if(!p||!validateFemaleProfile(p)||p.classId!==classId||(p.branch&&p.branch!==branch))return null;return{k:classId,profile:p,key:"female:"+key+":"+branch+":"+src};}
  let k=Object.keys(P).find(k=>classId.includes(k));if(!k)k=Object.keys(P).find(k=>P[k].src.test(src));if(!k||(k==="assassin"&&w.__TB_ASSASSIN_RIG_V1__))return null;return{k,profile:null,key:"male:"+k+":"+branch+":"+src};
 }
