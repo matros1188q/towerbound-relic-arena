@@ -1,0 +1,156 @@
+/* v1698 — approved three-school view. Only native presentation. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen.tb-talent-schools{
+ display:flex!important;flex-direction:column!important;gap:6px!important;padding:8px 8px 9px!important;overflow:hidden!important;isolation:isolate!important;
+ background:radial-gradient(ellipse at 50% 0,#302330,#16131d 75%)!important;min-height:0!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tree-toolbar{
+ flex:none!important;min-height:58px!important;height:auto!important;padding:7px 10px!important;margin:0!important;align-items:center!important;border:1px solid #92714b!important;border-radius:8px!important;background:linear-gradient(115deg,#342534,#16121b)!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tree-toolbar h2{font:700 clamp(18px,4.7vw,22px)/1.1 Georgia,serif!important;color:#f2d4a0!important;letter-spacing:.04em!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tree-toolbar p{margin:2px 0 0!important;font-size:11px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tree-points{min-width:76px!important;padding:5px 8px!important;border:1px solid #a87d45!important;border-radius:7px!important;background:linear-gradient(160deg,#493522,#1a141a)!important;color:#ffdf9a!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tree-points>b{font:700 21px/1 Georgia,serif!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap{
+ display:grid!important;grid-template-columns:52px minmax(0,1fr) minmax(60px,auto)!important;padding:6px 8px!important;border:1px solid #c49854!important;border-radius:8px!important;gap:8px!important;align-items:center!important;flex:0 0 auto!important;min-height:72px!important;max-height:none!important;margin:0!important;background:linear-gradient(125deg,#4c3322,#1e1820 82%)!important;overflow:hidden!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap>.tb-tn{
+ width:52px!important;height:62px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:1px!important;position:relative!important;inset:auto!important;margin:0!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-ring{width:47px!important;height:47px!important;filter:drop-shadow(0 0 6px #dca35a55)!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-school-node-name{display:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-rank{margin:0!important;padding:0!important;background:none!important;border:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-card-copy>b{font:700 15px/1.1 Georgia,serif!important;color:#ffdf9a!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-card-copy>small{font:11px/1.25 system-ui,sans-serif!important;color:#d9c5a5!important}
+.tb-tn-root-state{font:700 10px/1.1 system-ui,sans-serif;color:#d9be89;text-align:center}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search{flex:none!important;margin:0!important;padding:0!important;z-index:6!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search #talentTreeSearch{height:36px!important;min-height:36px!important;max-height:36px!important;font:13px/1.2 system-ui,sans-serif!important;background:#151219!important;border:1px solid #73573d!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search [data-tree-search-clear]{height:36px!important;min-height:36px!important;width:36px!important;min-width:36px!important;flex:0 0 36px!important}
+.tb-tn-school-headings,.tb-tn-school-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.tb-tn-school-headings{flex:0 0 auto;padding:0 1px}
+.tb-tn-school-head{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:49px;min-width:0;padding:4px 3px;text-align:center;border:1px solid color-mix(in srgb,var(--school-color) 66%,#15131a);border-radius:7px;background:linear-gradient(160deg,color-mix(in srgb,var(--school-color) 26%,#19151c),#17131d);color:var(--school-color)}
+.tb-tn-school-head>b{font:700 clamp(11px,2.9vw,13px)/1.15 Georgia,serif;color:inherit;overflow-wrap:anywhere;letter-spacing:0}
+.tb-tn-school-head>small{font:10px/1.1 system-ui,sans-serif;color:#ccbda3}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-tiers{
+ display:block!important;position:relative!important;isolation:isolate!important;flex:1 1 0%!important;min-height:0!important;height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#806446 #151019!important;padding:0 1px 5px!important;border:0!important;border-radius:7px!important;background:none!important;-webkit-overflow-scrolling:touch;
+}
+.tb-tn-school-tier{padding:0 0 8px;margin:0!important;min-width:0;display:block}
+.tb-tn-school-tier>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 3px 6px;color:#dabf88;border-bottom:1px solid #70553b56;margin-bottom:5px;background:none}
+.tb-tn-school-tier>header>b{font:700 12px/1 Georgia,serif;letter-spacing:.12em}
+.tb-tn-school-tier>header>small{font:10px system-ui;color:#b59471}
+.tb-tn-school-lane{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;padding:5px 3px 3px;border:1px solid color-mix(in srgb,var(--school-color),#282129 55%);border-radius:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--school-color) 14%,#201822),#15121b 95%);position:relative;isolation:isolate}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn{
+ position:relative!important;inset:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:none!important;min-width:0!important;height:78px!important;min-height:78px!important;max-height:none!important;padding:2px 1px!important;margin:0!important;gap:2px!important;overflow:visible!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#14111a00,#18131ec9 65%,#19141e)!important;box-shadow:none!important;z-index:1!important;opacity:1!important;filter:none!important;cursor:pointer!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn[data-school-edge]::before{
+ content:"";position:absolute;z-index:-1;top:-11px;left:calc(50% - 1px);width:2px;height:20px;background:repeating-linear-gradient(to bottom,var(--school-color) 0 3px,transparent 3px 6px);opacity:.65;pointer-events:none;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn:first-child::before{height:8px;top:-6px}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn[data-school-edge="active"]::before{background:var(--school-color);opacity:.95}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn[data-school-edge="learned"]::before{background:#e8c67d;opacity:1;box-shadow:0 0 6px #f1ce7b75}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane .tb-tn-ring{
+ width:42px!important;height:42px!important;flex:0 0 42px!important;box-shadow:0 2px 5px #000b!important;background:#211620!important;border:1px solid color-mix(in srgb,var(--school-color),#282129 40%)!important;border-radius:8px!important;overflow:hidden!important;position:relative!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane .tb-tn-ring img{width:100%!important;height:100%!important;object-fit:contain!important;opacity:1!important;filter:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-node-name{display:block!important;min-height:21px!important;max-height:24px!important;width:100%!important;text-align:center!important;overflow:hidden!important;line-height:1.04!important;font-size:10px!important;font-family:Georgia,serif!important;font-weight:700!important;color:#e3cdb3!important;white-space:normal!important;text-wrap:balance;overflow-wrap:anywhere;position:relative!important;z-index:2!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane .tb-tn-rank{margin:0!important;padding:0 3px!important;font:700 9px/1 system-ui,sans-serif!important;line-height:1!important;border:0!important;background:none!important;color:#c7b397!important;position:relative!important;z-index:2!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn.tb-tn-locked .tb-tn-ring{opacity:.79!important;filter:saturate(.82)!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn:is(.tb-tn-available,.tb-tn-owned,.tb-tn-maxed,.is-selected) .tb-tn-ring{border-color:#e6bc76!important;box-shadow:0 0 7px #d2a35c77!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn.is-selected{background:linear-gradient(145deg,#58352499,#231a24)!important;box-shadow:inset 0 0 0 1px #b78a54!important}
+.tb-tn-school-cross{position:absolute;top:3px;right:4px;color:#d8b8ec;font:700 12px/1 system-ui;font-style:normal;z-index:4}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-detail{
+ flex:0 0 auto!important;margin:0!important;max-height:clamp(82px,20dvh,154px)!important;overflow-y:auto!important;overflow-x:hidden!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) minmax(65px,auto)!important;align-items:start!important;gap:7px!important;padding:8px!important;border-radius:8px!important;border:1px solid #a37c4a!important;background:linear-gradient(145deg,#30232c,#1b1520)!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-card-icon{height:44px!important;width:44px!important;flex-basis:44px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-buy{min-height:44px!important;max-width:92px!important;padding:6px 7px!important;white-space:normal!important;line-height:1.15!important;border-radius:7px!important;font:700 10px/1.15 Georgia,serif!important;align-self:center!important;box-shadow:0 2px 3px #0009!important}
+.tb-tn-school-crosslinks{display:flex;flex-wrap:wrap;gap:3px;align-items:center;color:#d9bce2}
+.tb-tn-school-crosslinks button{font:10px/1.2 system-ui,sans-serif;min-height:30px;padding:4px 6px;background:#30243c;border:1px solid #8b699e;border-radius:4px;color:#e3c4f4}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-path-summary{margin:0!important;max-height:70px!important;overflow-y:auto!important;padding:4px 6px!important;flex:none!important}
+@media(max-height:820px){html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen.tb-talent-schools{gap:4px!important;padding:5px!important}.tb-tn-school-head{min-height:42px}.tb-tn-school-columns,.tb-tn-school-headings{gap:4px}.tb-tn-school-lane{padding:3px 2px;gap:4px}}
+/* No clipping of approved specialization emblems: use the actual 21-sigil art atlas. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-approved-branch-chip>.tb-approved-branch-icon{width:30px!important;height:30px!important;flex:0 0 30px!important;background-image:url("./assets/ui/visual210/progression/branch-sigils.webp")!important;background-size:700% 300%!important;background-position:var(--sigil-x) var(--sigil-y)!important;background-repeat:no-repeat!important;border-radius:0!important;overflow:visible!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-approved-branch-chip{min-height:32px!important;padding:2px 8px 2px 4px!important;gap:4px!important;overflow:visible!important}
+/* Visible paper-doll labels have dedicated lines; full item name remains in the native details. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-equipment-screen .tb-paper-doll-grid{
+ height:auto!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(5,76px)!important;grid-template-columns:clamp(76px,21vw,92px) minmax(0,1fr) clamp(76px,21vw,92px)!important;gap:5px!important;padding:7px!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot{
+ display:grid!important;grid-template-rows:33px 14px 14px!important;align-content:center!important;justify-items:center!important;align-items:center!important;gap:2px!important;padding:5px 3px!important;overflow:hidden!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>.tb-paper-slot-art{grid-row:1!important;width:36px!important;height:33px!important;min-height:0!important;max-height:33px!important;align-self:center!important;justify-self:center!important;margin:0!important;position:relative!important;inset:auto!important;transform:none!important;flex:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>.tb-paper-slot-art :is(img,.tb-item-art){width:100%!important;height:100%!important;max-height:33px!important;object-fit:contain!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>small{grid-row:2!important;display:block!important;width:100%!important;min-height:14px!important;max-height:14px!important;margin:0!important;line-height:14px!important;padding:0!important;font:700 10.5px/14px system-ui!important;color:#f0d7b1!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>b{grid-row:3!important;display:block!important;width:100%!important;height:14px!important;min-height:14px!important;max-height:14px!important;font:10px/14px system-ui!important;line-height:14px!important;text-align:center!important;margin:0!important;padding:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>em{display:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>.tb-paper-slot-refine{position:absolute!important;right:3px!important;top:3px!important;margin:0!important;z-index:5!important;font-size:10px!important}
+/* Existing illustration replaces vector placeholders in Paragon. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paragon-node-icon{width:44px!important;height:44px!important;flex:0 0 44px!important;border:1px solid #927149!important;border-radius:9px!important;background:radial-gradient(ellipse,#443124,#19141c)!important;display:grid!important;place-items:center!important;padding:3px!important;overflow:visible!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paragon-node-icon>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+/* Real alpha-foot alignment to existing pedestal top, screenshot-safe. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hs-main[data-approved-stats="1"] .tb-hs-art>img[data-pedestal-aligned]{position:absolute!important;inset:auto!important;top:var(--tb-pedestal-y)!important;left:var(--tb-pedestal-x)!important;width:var(--tb-pedestal-w)!important;height:var(--tb-pedestal-h)!important;max-width:none!important;max-height:none!important;object-fit:fill!important;transform:none!important;translate:none!important;margin:0!important;z-index:2!important}
+
+.tb-approved-branch-chip[data-branch$="-bleed"]{--sigil-x:0.000000%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-poison"]{--sigil-x:16.666667%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-execution"]{--sigil-x:33.333333%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-exorcism"]{--sigil-x:50.000000%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-healing"]{--sigil-x:66.666667%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-buffs"]{--sigil-x:83.333333%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-fire_dragon"]{--sigil-x:100.000000%;--sigil-y:0%}
+.tb-approved-branch-chip[data-branch$="-ice_dragon"]{--sigil-x:0.000000%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-black_dragon"]{--sigil-x:16.666667%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-fists"]{--sigil-x:33.333333%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-greatsword"]{--sigil-x:50.000000%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-wand_shield"]{--sigil-x:66.666667%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-darkness"]{--sigil-x:83.333333%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-water"]{--sigil-x:100.000000%;--sigil-y:50%}
+.tb-approved-branch-chip[data-branch$="-earth"]{--sigil-x:0.000000%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-dual_swords"]{--sigil-x:16.666667%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-sword_shield"]{--sigil-x:33.333333%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-rapier"]{--sigil-x:50.000000%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-spirits"]{--sigil-x:66.666667%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-dark_gods"]{--sigil-x:83.333333%;--sigil-y:100%}
+.tb-approved-branch-chip[data-branch$="-nature"]{--sigil-x:100.000000%;--sigil-y:100%}/* Legacy flex-basis and duplicate pseudo-label were intended for the old 3-wide row. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn-school-lane>.tb-tn{flex:0 0 78px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools .tb-tn:not([data-tb210-talent-receipt])::after{content:none!important;display:none!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap>.tb-tn{flex:none!important;max-width:52px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-ring{flex:0 0 47px!important;min-height:47px!important;border-radius:8px!important}
+/* Original frame art and measured rarity-window geometry kept intact. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card[data-deck-card]{position:relative!important;aspect-ratio:3/4.55!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;isolation:isolate!important;padding:0!important;overflow:hidden!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card[data-deck-card]>img,
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub div.tb-dk-detail-card>img{
+ position:absolute!important;inset:auto!important;left:var(--ax1,14.6%)!important;top:var(--ay1,10.8%)!important;width:calc(var(--ax2,90.2%) - var(--ax1,14.6%))!important;height:calc(var(--ay2,58.8%) - var(--ay1,10.8%))!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center center!important;filter:none;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;margin:0!important;transform:none!important;z-index:2!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card.is-locked>img{filter:grayscale(1) brightness(.35)!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card .tb-dk-name{position:absolute!important;inset:58.3% 8% auto!important;height:16%!important;min-height:0!important;max-height:none!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:1px 2px!important;z-index:6!important;background:none!important;border:0!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card .tb-dk-description{position:absolute!important;inset:75.5% 8% 5%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:hidden!important;font:10px/1.12 Georgia,serif!important;white-space:normal!important;text-wrap:pretty;z-index:6!important;}
+/* Compact illustrated chronicle. Actual name, conditions and diary data are read-only. */
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel{
+ display:block!important;position:relative!important;isolation:isolate!important;min-width:0!important;padding:14px 12px 12px!important;margin:0 0 8px!important;border:1px solid #b08a50!important;border-radius:10px!important;background:radial-gradient(ellipse at 50% 0,#5b303c80,#211722 65%),linear-gradient(155deg,#35252e,#18141d)!important;box-shadow:0 4px 13px #0007!important;
+}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel>small{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:0 0 8px!important;color:#e5c28a!important;font:700 12px/1.2 Georgia,serif!important;letter-spacing:.13em!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel>small::before{content:"";width:38px;height:38px;display:block;background:url("./assets/lira/smirk-orb.png") center/contain no-repeat;flex:none}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel .tb-name-letters{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;padding:0 10px!important;margin:4px 0 8px!important;width:100%!important;justify-content:center!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel .tb-name-letters>i{min-width:0!important;width:100%!important;max-width:none!important;height:39px!important;min-height:39px!important;margin:0!important;border-radius:7px!important;font:700 22px/1 Georgia,serif!important;display:grid!important;place-items:center!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-panel>p{margin:8px 0!important;font:12px/1.4 system-ui,sans-serif!important;color:#e0cbbb!important;text-align:center!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-goals{display:grid!important;gap:6px!important;margin:9px 0 0!important;padding:0!important;list-style:none!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-goals>li{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;padding:6px 7px 10px!important;border:1px solid #775a40!important;border-radius:6px!important;background:#241a24!important;font:11px/1.2 system-ui,sans-serif!important;overflow:hidden!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tb-name-goals>li::after{content:"";position:absolute;bottom:2px;left:7px;right:7px;height:3px;border-radius:4px;background:linear-gradient(to right,#dbaf62 var(--tb-name-progress,0%),#493242 var(--tb-name-progress,0%));pointer-events:none}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero{display:flex!important;flex-direction:column!important;margin:0 0 8px!important;border:1px solid #af8652!important;border-radius:10px!important;overflow:hidden!important;background:#201827!important;position:relative!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero>.tbp-lore-art{width:100%!important;height:144px!important;min-height:144px!important;max-height:144px!important;background:linear-gradient(180deg,transparent 25%,#201827 100%),url("./assets/ui/sections/community/tower-cathedral.webp") center 27%/cover!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero>.tbp-lore-art>.tbp-lore-castle{visibility:hidden!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-hero>.tbp-lore-copy{padding:0 13px 10px!important;margin:-22px 0 0!important;position:relative!important;z-index:1!important;display:grid!important;gap:8px!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy>h3{font:700 22px/1.12 Georgia,serif!important;text-align:left!important;margin:0 0 5px!important;color:#ffdea3!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy>p{font:12px/1.4 system-ui,sans-serif!important;color:#d9c6b3!important;margin:0!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-copy>h4{font:700 14px/1.15 Georgia,serif!important;color:#ecd198!important;margin:7px 0 0!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-events{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px!important;margin:0!important;padding:0!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-events>li{min-height:42px!important;display:flex!important;gap:5px!important;align-items:center!important;padding:6px!important;border:1px solid #6f5440!important;border-radius:6px!important;background:#18131e!important;font:11px/1.2 system-ui,sans-serif!important;color:#b9a593!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore-events>li.is-open{border-color:#b78f52!important;color:#f1d7a2!important;background:linear-gradient(145deg,#443123,#201826)!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lore{padding:0!important;gap:8px!important;background:none!important;border:0!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta :is(.tbp-lira-bond,.tbp-lira-diary,.tbp-lora-achievements){margin:0!important;padding:11px!important;border:1px solid #967047!important;border-radius:9px!important;background:linear-gradient(145deg,#2c202a,#17141d)!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-diary-entry{border:1px solid #74543c!important;border-radius:6px!important;background:#201822!important;margin:6px 0!important;overflow:hidden!important}
+html body #tbProgressionOverlay#tbProgressionOverlay .tbp-modal.tbp-meta .tbp-lira-diary-entry.is-next{border-color:#d6a762!important;background:linear-gradient(150deg,#473020,#201923)!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-approved-branch-chip>.tb-approved-branch-icon{transition:none!important;animation:none!important}
+/* Keep numerical highlights inline, not separate flex fragments. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card .tb-dk-description{display:block!important;align-content:center!important;line-height:1.13!important;overflow-wrap:normal!important;word-break:normal!important;padding:1px 2px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card .tb-dk-description .tb-dk-val{display:inline!important;white-space:nowrap!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card[data-deck-card]{aspect-ratio:3/4.85!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card .tb-dk-description{inset:74.7% 8% 3.2%!important;font:clamp(9.5px,2.4vw,10.5px)/1.1 Georgia,serif!important;align-content:center!important;}

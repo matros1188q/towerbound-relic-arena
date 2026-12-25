@@ -171,6 +171,18 @@ function speedrunPath(profile){
  }path.append(milestones);path.append(make('p','tb-approved-speedrun-note','До вершины: '+(total-best)+' этажей'));
  q(panel,'.speedrun-record-row')?.after(path);
 }
+/* Fit the actual visible figure, not transparent canvas margins, to the existing pedestal. */
+let statueObserved=null,statueWatcher=null;
+function alignStatue(doll){
+ const image=q(doll,':scope>img'),base=q(doll,':scope>.tbv210-pedestal');if(!image||!base)return;
+ if(!image.complete&&!observedImages.has(image)){observedImages.add(image);image.addEventListener('load',()=>alignStatue(doll),{once:true});}
+ const a=alphaBounds(image),r=doll.getBoundingClientRect(),p=base.getBoundingClientRect();if(!a||r.width<50||r.height<100||p.height<5)return;
+ const feet=p.top-r.top+p.height*.34,h=Math.min((feet-4)/Math.max(.15,a.b-a.t),r.width*.96/Math.max(.1,(a.r-a.l)*a.ratio)),w=h*a.ratio;
+ const x=r.width*.5-(a.l+a.r)*w/2,y=feet-a.b*h;
+ for(const [k,v] of Object.entries({'--tb-pedestal-x':x+'px','--tb-pedestal-y':y+'px','--tb-pedestal-w':w+'px','--tb-pedestal-h':h+'px'}))if(image.style.getPropertyValue(k)!==v)image.style.setProperty(k,v);
+ image.dataset.pedestalAligned='';image.dataset.approvedFeet=feet.toFixed(2);
+}
+function loreProgress(overlay){for(const row of overlay.querySelectorAll('.tb-name-goals>li')){const m=q(row,'b')?.textContent?.match(/(\d+)\s*\/\s*(\d+)/);if(m&&Number(m[2])>0){const value=Math.max(0,Math.min(100,Number(m[1])/Number(m[2])*100))+'%';if(row.style.getPropertyValue('--tb-name-progress')!==value)row.style.setProperty('--tb-name-progress',value);}}}
 let pending=false;
 function refresh(){
  pending=false;
@@ -178,9 +190,10 @@ function refresh(){
  if(stage!==stageObserved){resizeWatcher?.disconnect();stageObserved=stage;if(stage&&typeof ResizeObserver==='function'){resizeWatcher=new ResizeObserver(()=>normalizeFighters(stage));resizeWatcher.observe(stage);}}
  if(stage)normalizeFighters(stage);
  if(hand)decorateHand(hand);if(preview&&(!hand||hand.dataset.handKey!==previewHandKey))closePreview();
- const overlay=document.getElementById('tbProgressionOverlay');if(overlay&&!overlay.hidden)workshopRecipes(overlay);
+ const overlay=document.getElementById('tbProgressionOverlay');if(overlay&&!overlay.hidden){workshopRecipes(overlay);loreProgress(overlay);}
  const map=document.querySelector('#tbRpg .tb-tower-map-overlay');if(map)floorChapters(map);
  const root=document.querySelector('#tbRpg .tb-v2[data-screen="profile"]');if(root){stashGrid(root);speedrunPath(root);}
+ const doll=q(root,".tb-hs-main[data-approved-stats=\"1\"] .tb-hs-art");if(doll!==statueObserved){statueWatcher?.disconnect();statueObserved=doll;if(doll&&typeof ResizeObserver==="function"){statueWatcher=new ResizeObserver(()=>alignStatue(doll));statueWatcher.observe(doll);}}if(doll)alignStatue(doll);
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh);}}
 function boot(){refresh();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}

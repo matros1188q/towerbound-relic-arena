@@ -663,6 +663,7 @@ function enforceReadableText(){
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
+  const oldSchools=host?.querySelector(".tb-talent-schools"),oldSchoolsScroll=oldSchools?.querySelector(".tb-tn-tiers"),schoolScroll=oldSchoolsScroll?{hero:oldSchools.dataset.schoolHero,top:oldSchoolsScroll.scrollTop}:null;
   const oldArenaHand=host?.querySelector(".tb-at-hand[data-hand-key], .tb-perspective-pve #cardHand[data-hand-key]");
   const arenaHandScroll=oldArenaHand?{key:oldArenaHand.dataset.handKey,left:oldArenaHand.scrollLeft}:null;
   const oldItem=host?.querySelector(".tb-item-detail-overlay"),oldItemScroll=oldItem?.querySelector(".tb-item-detail-scroll");
@@ -686,6 +687,7 @@ function enforceReadableText(){
     for(const index of saved.path)target=target?.children?.[index];
     if(target){target.scrollTop=saved.top;target.scrollLeft=saved.left;}
    });
+   const newSchools=next.querySelector(".tb-talent-schools");if(schoolScroll&&newSchools?.dataset.schoolHero===schoolScroll.hero){const scroll=newSchools.querySelector(".tb-tn-tiers");if(scroll)scroll.scrollTop=schoolScroll.top;}
    const nextItem=next.querySelector(".tb-item-detail-overlay");
    if(itemScroll&&nextItem?.dataset.itemModalId===itemScroll.id){const content=nextItem.querySelector(".tb-item-detail-scroll");if(content)content.scrollTop=itemScroll.top;}
    if(screen!=="battle")window.scrollTo(pageX,pageY);
@@ -6191,7 +6193,7 @@ function talentBonusDescription(talent,rank){
    return sheetTabsMarkup("talents")+'<section class="tb-talent-graph" aria-label="Древо талантов"><header class="tb-talent-graph-head"><div><small>ПУТЬ МАСТЕРСТВА</small><b>ДРЕВО ТАЛАНТОВ</b></div><span>'+free+' свободн. очк.</span></header><div class="tb-tree-viewport tb-talent-graph-viewport"><canvas id="talentTreeCanvas" aria-label="Граф талантов"></canvas><div id="talentTreeTooltip" class="tb-tree-tooltip" hidden></div></div><p class="tb-talent-graph-hint">Тяни, чтобы двигать, щипай, чтобы масштабировать. Нажми на талант, чтобы увидеть описание.</p></section>';
   }
   function drawTierLinks(){
-   const host=root.querySelector(".tb-tn-tiers");const c=live();if(!host||!c)return;
+   const host=root.querySelector(".tb-tn-tiers");const c=live();if(!host||!c||host.closest(".tb-talent-schools"))return;
    if(!window.__tbTierResize){window.__tbTierResize=true;window.addEventListener("resize",()=>{if(profileTab==="talents")setTimeout(drawTierLinks,0);});}
    const NS="http://www.w3.org/2000/svg";let svg=host.querySelector(":scope>svg.tb-tn-links");
    if(!svg){svg=document.createElementNS(NS,"svg");svg.setAttribute("class","tb-tn-links");host.prepend(svg);}
@@ -6209,7 +6211,7 @@ function talentBonusDescription(talent,rank){
   function selectTalentSearchNode(id,asTarget){
    const c=live(),node=c&&treeNodes(c).find(n=>n.id===id);if(!node)return;
    if(node.branch!=="core")treeTierBranch=node.branch;treeTierSelected=node.id;if(asTarget)talentPathTarget=node.id;talentSearchExpanded=false;render();
-   requestAnimationFrame(()=>{const el=[...root.querySelectorAll("[data-tree-select]")].find(button=>button.dataset.treeSelect===node.id);el?.scrollIntoView?.({block:"nearest",inline:"nearest",behavior:"auto"});});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=[...root.querySelectorAll("[data-tree-select]")].find(button=>button.dataset.treeSelect===node.id),port=el?.closest(".tb-tn-tiers");if(port){const a=el.getBoundingClientRect(),b=port.getBoundingClientRect();if(a.top<b.top+4)port.scrollTop+=a.top-b.top-8;else if(a.bottom>b.bottom-4)port.scrollTop+=a.bottom-b.bottom+8;}else if(!el?.closest(".tb-talent-schools"))el?.scrollIntoView?.({block:"nearest",inline:"nearest",behavior:"auto"});}));
   }
   function talentSearchResultsMarkup(c){
    if(!talentSearchExpanded||!talentSearchQuery.trim())return"";
@@ -6225,33 +6227,34 @@ function talentBonusDescription(talent,rank){
   function renderTalentTiers(c){
    const state=ensureTalentTreeState(c),ranks=state.ranks,branches=classData(c).branches||[];
    const spent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0),free=Math.max(0,treePointsEarned(c.level)-spent);
-   if(!treeTierBranch||!branches.some(b=>b.id===treeTierBranch))treeTierBranch=branches[0]?.id||null;
-   const branch=branches.find(b=>b.id===treeTierBranch)||branches[0]||{id:"",name:""};
-   const source=treeNodes(c),core=source.find(n=>n.branch==="core");
+   const source=treeNodes(c),core=source.find(n=>n.branch==="core"),byId=new Map(source.map(n=>[n.id,n]));
    if(talentSearchHero!==c.id){talentSearchHero=c.id;talentSearchQuery="";talentSearchExpanded=false;talentPathTarget=null;treeTierSelected=null;}
-   const pathTarget=source.find(n=>n.id===talentPathTarget),pathPlan=pathTarget?planTalentPath(c,pathTarget.id):null,pathIds=new Set(pathPlan?.path||[]);
-   const nodes=source.filter(n=>n.branch===branch.id).sort((a,b)=>Number(a.id.split(".").pop())-Number(b.id.split(".").pop()));
+   const sel=byId.get(treeTierSelected)||core||source[0]||null;
+   treeTierSelected=sel?.id||null;
+   const pathTarget=byId.get(talentPathTarget),pathPlan=pathTarget?planTalentPath(c,pathTarget.id):null,pathIds=new Set(pathPlan?.path||[]);
    const tierOf=n=>{const i=Number(String(n.id).split(".").pop());return i<=6?0:i<=10?1:i<=17?2:i<=22?3:4;};
-   const tiers=[[],[],[],[],[]];nodes.forEach(n=>tiers[tierOf(n)].push(n));
-   if(core)tiers[0].unshift(core);
-   const all=core?[core,...nodes]:nodes;
-   const sel=all.find(n=>n.id===treeTierSelected)||core||nodes[0]||null;
-   treeTierSelected=sel?sel.id:null;
-   const tabs=branches.map(b=>'<button type="button" class="tb-tn-tab'+(b.id===branch.id?' is-active':'')+'" data-tree-branch="'+esc(b.id)+'" style="--branch-color:'+(TREE_COLORS[b.id]||"#d8b978")+'"><b>'+esc(b.name)+'</b><small>'+treeBranchSpent(c,b.id)+' '+ruPoints(treeBranchSpent(c,b.id))+'</small></button>').join("");
-   const tierMarkup=tiers.map((list,i)=>'<section class="tb-tn-tier"><header><span>'+TREE_TIER_ROMAN[i]+' · '+TREE_TIER_NAMES[i].toUpperCase()+'</span></header><div class="tb-tn-row">'+list.map(n=>{
-     const st=treeStatus(c,n),rank=Number(ranks[n.id])||0;
-     return '<button type="button" class="tb-tn tb-tn-'+st+(sel&&sel.id===n.id?' is-selected':'')+(n.branch==="core"?' is-core':'')+(pathIds.has(n.id)?' is-path-required':'')+(pathTarget?.id===n.id?' is-path-target':'')+'" data-tree-select="'+esc(n.id)+'" aria-label="'+esc(n.name)+'" title="'+esc(n.name)+'"><span class="tb-tn-ring">'+(n.icon?'<img src="'+esc(n.icon)+'" alt="" loading="lazy">':'')+'</span><b class="tb-tn-rank">'+rank+'/'+n.maxRank+'</b></button>';
-   }).join("")+'</div></section>').join("");
+   const branchColors={bleed:"#d47d71",poison:"#9cb65c",execution:"#b7a0db",exorcism:"#d8b567",healing:"#6fcda3",buffs:"#8faad9",fire_dragon:"#e77854",ice_dragon:"#74c8ee",black_dragon:"#b29bd4",fists:"#d18565",greatsword:"#dbc06d",wand_shield:"#a1a7d7",darkness:"#b698eb",water:"#5cb8e0",earth:"#9bab66",dual_swords:"#e1b06f",sword_shield:"#79b0d8",rapier:"#c999d0",spirits:"#75c9a0",dark_gods:"#b497e0",nature:"#83b86a"};
+   const branchNodes=branches.map(b=>source.filter(n=>n.branch===b.id).sort((a,b)=>Number(a.id.split(".").pop())-Number(b.id.split(".").pop())));
+   const nodeMarkup=(n,prev)=>{const st=treeStatus(c,n),rank=Number(ranks[n.id])||0,linked=prev&&((n.connections||[]).includes(prev.id)||(prev.connections||[]).includes(n.id)),cross=n.branch!=="core"&&(n.connections||[]).some(id=>byId.get(id)?.branch!==n.branch&&byId.get(id)?.branch!=="core");
+    const edge=linked?' data-school-edge="'+(rank>0&&Number(ranks[prev.id])>0?'learned':Number(ranks[prev.id])>0?'active':'locked')+'"':"";
+    return '<button type="button" class="tb-tn tb-tn-'+st+(sel?.id===n.id?' is-selected':'')+(n.branch==="core"?' is-core':'')+(pathIds.has(n.id)?' is-path-required':'')+(pathTarget?.id===n.id?' is-path-target':'')+'" data-tree-select="'+esc(n.id)+'"'+edge+' aria-label="'+esc(n.name)+'" title="'+esc(n.name)+'"><span class="tb-tn-ring">'+(n.icon?'<img src="'+esc(n.icon)+'" alt="" loading="lazy">':'')+'</span><span class="tb-tn-school-node-name">'+esc(n.name)+'</span><b class="tb-tn-rank">'+rank+'/'+n.maxRank+'</b>'+(cross?'<i class="tb-tn-school-cross" title="Связь с другой школой" aria-label="Связь с другой школой">↗</i>':'')+'</button>';
+   };
+   const actionMarkup=n=>{const rank=Number(ranks[n.id])||0,st=treeStatus(c,n),canBuy=(st==="available"||st==="owned")&&free>0&&rank<n.maxRank&&c.level>=7;
+    const buyLabel=canBuy?(rank?'УЛУЧШИТЬ · 1 ОЧКО':'ИЗУЧИТЬ · 1 ОЧКО'):(c.level<7?'С 7 УРОВНЯ':(free<=0?'НЕТ ОЧКОВ ТАЛАНТА':(st==='locked'?'НЕДОСТУПНО':'НЕЛЬЗЯ ИЗУЧИТЬ')));
+    return rank>=n.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(n.id)+'"'+(canBuy?'':' disabled')+'>'+buyLabel+'</button>';
+   };
+   const rootMarkup=core?'<div class="tb-tn-root-wrap tb-tn-card" aria-label="Сердце мастерства">'+nodeMarkup(core,null)+'<div class="tb-tn-card-copy"><b>'+esc(core.name)+'</b><small>'+esc(core.description||"")+'</small></div>'+(sel?.id===core.id?actionMarkup(core):'<span class="tb-tn-root-state">'+(Number(ranks[core.id])?'ИЗУЧЕНО':'ВЫБЕРИ')+'</span>')+'</div>':'';
+   const headings=branches.map((b,i)=>'<div class="tb-tn-school-head" style="--school-color:'+esc(branchColors[b.id]||["#d47d71","#9cb65c","#b7a0db"][i%3])+'"><b>'+esc(b.name)+'</b><small>'+treeBranchSpent(c,b.id)+' '+ruPoints(treeBranchSpent(c,b.id))+'</small></div>').join('');
+   const tierMarkup=TREE_TIER_NAMES.map((title,tier)=>'<section class="tb-tn-school-tier"><header><b>'+TREE_TIER_ROMAN[tier]+' · '+esc(title.toUpperCase())+'</b><small>'+branchNodes.reduce((sum,nodes)=>sum+nodes.filter(n=>tierOf(n)===tier&&Number(ranks[n.id])>0).length,0)+' / '+branchNodes.reduce((sum,nodes)=>sum+nodes.filter(n=>tierOf(n)===tier).length,0)+'</small></header><div class="tb-tn-school-columns">'+branches.map((b,i)=>'<div class="tb-tn-school-lane" data-school="'+esc(b.id)+'" style="--school-color:'+esc(branchColors[b.id]||["#d47d71","#9cb65c","#b7a0db"][i%3])+'">'+branchNodes[i].filter(n=>tierOf(n)===tier).map(n=>nodeMarkup(n,branchNodes[i][branchNodes[i].indexOf(n)-1]||core)).join('')+'</div>').join('')+'</div></section>').join('');
    let card="";
-   if(sel){
-    const st=treeStatus(c,sel),rank=Number(ranks[sel.id])||0;
-    const effects=Object.entries(sel.effect||{}).map(([k,v])=>'<li>'+esc(treeEffectLabel(k,v))+'</li>').join("");
-    const canBuy=(st==="available"||st==="owned")&&free>0&&rank<sel.maxRank&&c.level>=7;
+   if(sel&&sel.id!==core?.id){
+    const st=treeStatus(c,sel),rank=Number(ranks[sel.id])||0,effects=Object.entries(sel.effect||{}).map(([k,v])=>'<li>'+esc(treeEffectLabel(k,v))+'</li>').join("");
     const linked=sel.branch==="core"||(sel.connections||[]).some(id=>Number(ranks[id])>0);const lockText=st==="locked"?(linked?"Нужно "+(Number(sel.requiredBranchPoints)||0)+" "+ruPoints(Number(sel.requiredBranchPoints)||0)+" в древе (сейчас "+spent+")":"Сначала открой связанный талант"):"";
-    const buyLabel=canBuy?(rank?'УЛУЧШИТЬ · 1 ОЧКО':'ИЗУЧИТЬ · 1 ОЧКО'):(c.level<7?'С 7 УРОВНЯ':(free<=0?'НЕТ ОЧКОВ ТАЛАНТА':(st==='locked'?'НЕДОСТУПНО':'НЕЛЬЗЯ ИЗУЧИТЬ')));const action=rank>=sel.maxRank?'<span class="tb-tn-done">ИЗУЧЕНО</span>':'<button type="button" class="tb-tn-buy" data-tree-node="'+esc(sel.id)+'"'+(canBuy?'':' disabled')+'>'+buyLabel+'</button>';
-    card='<div class="tb-tn-card" aria-live="polite"><div class="tb-tn-card-icon">'+(sel.icon?'<img src="'+esc(sel.icon)+'" alt="">':'')+'</div><div class="tb-tn-card-copy"><b>'+esc(sel.name)+'</b><small>'+esc(sel.description||"")+'</small>'+(effects?'<ul>'+effects+'</ul>':'')+'<em>'+rank+' / '+sel.maxRank+(lockText?' · '+lockText:'')+'</em></div>'+action+'</div>';
+    const links=[...new Set(sel.connections||[])].map(id=>byId.get(id)).filter(n=>n&&n.branch!==sel.branch&&n.branch!=="core");
+    const linkMarkup=links.length?'<div class="tb-tn-school-crosslinks"><small>Связи школ:</small>'+links.map(n=>'<button type="button" data-tree-path-step="'+esc(n.id)+'">'+esc(n.name)+'</button>').join("")+'</div>':'';
+    card='<div class="tb-tn-card tb-tn-detail" aria-live="polite"><div class="tb-tn-card-icon">'+(sel.icon?'<img src="'+esc(sel.icon)+'" alt="">':'')+'</div><div class="tb-tn-card-copy"><b>'+esc(sel.name)+'</b><small>'+esc(sel.description||"")+'</small>'+(effects?'<ul>'+effects+'</ul>':'')+'<em>'+rank+' / '+sel.maxRank+(lockText?' · '+lockText:'')+'</em>'+linkMarkup+'</div>'+actionMarkup(sel)+'</div>';
    }
-   return sheetTabsMarkup("talents")+'<section class="tb-tn-screen tb-talent-tiers" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ДРЕВО ТАЛАНТОВ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span></div></header><nav class="tb-tn-tabs" aria-label="Ветки талантов">'+tabs+'</nav><div class="tb-tn-search"><label for="talentTreeSearch">Найти талант</label><div><input id="talentTreeSearch" type="search" autocomplete="off" placeholder="Название, эффект, ветка" value="'+esc(talentSearchQuery)+'"><button type="button" data-tree-search-clear aria-label="Очистить поиск">×</button></div><div class="tb-tn-search-results" aria-live="polite">'+talentSearchResultsMarkup(c)+'</div></div><div class="tb-tn-tiers">'+tierMarkup+'</div>'+talentPathMarkup(c,pathPlan,pathTarget)+card+'</section>';
+   return sheetTabsMarkup("talents")+'<section class="tb-tn-screen tb-talent-tiers tb-talent-schools" data-school-hero="'+esc(c.id)+'" aria-label="Древо талантов"><header class="tb-tree-toolbar"><div class="tb-tree-heading"><small>ПУТЬ МАСТЕРСТВА · '+esc(clsName(c)).toUpperCase()+'</small><h2>ТРИ ШКОЛЫ</h2><p>Уровень '+c.level+' · Изучено '+spent+'</p></div><div class="tb-tree-toolbar-side"><span class="tb-tree-points"><b>'+free+'</b><small>СВОБОДНЫХ ОЧКОВ</small></span></div></header>'+rootMarkup+'<div class="tb-tn-search"><div><input id="talentTreeSearch" type="search" autocomplete="off" aria-label="Найти талант" placeholder="Найти талант, эффект или школу" value="'+esc(talentSearchQuery)+'"><button type="button" data-tree-search-clear aria-label="Очистить поиск">×</button></div><div class="tb-tn-search-results" aria-live="polite">'+talentSearchResultsMarkup(c)+'</div></div><div class="tb-tn-school-headings">'+headings+'</div><div class="tb-tn-tiers" tabindex="0" aria-label="Прокрутить три школы">'+tierMarkup+'</div>'+talentPathMarkup(c,pathPlan,pathTarget)+card+'</section>';
   }
  function modifierRatio(value){return Number.isFinite(Number(value))?Number(value).toLocaleString("ru-RU",{maximumFractionDigits:4}):"1";}
  function modifierSummary(plan){
@@ -7104,7 +7107,7 @@ function deckCardDetailMarkup(c,pick,model){
    ];
    const nodes=definitions.map(item=>{
     const rank=Math.max(0,Number(stats[item.id])||0),bonus=rank*item.rate,canAdd=unlocked&&free>0&&rank<cap;
-    return '<article class="tb-paragon-node tb-paragon-'+item.tone+'"><div class="tb-paragon-node-head"><span class="tb-paragon-node-icon"><svg viewBox="0 0 100 100" aria-hidden="true">'+item.icon+'</svg></span><span class="tb-paragon-rank">'+rank+' / '+cap+'</span></div><h3>'+item.name+'</h3><p>'+item.desc+'</p><strong class="tb-paragon-bonus">+'+formatPct(bonus)+'%</strong><small>+'+formatPct(item.rate)+'% за очко</small><button type="button" data-paragon-assign="'+item.id+'" '+(canAdd?'':'disabled')+'>ВЛОЖИТЬ ОЧКО</button></article>';
+    return '<article class="tb-paragon-node tb-paragon-'+item.tone+'"><div class="tb-paragon-node-head"><span class="tb-paragon-node-icon"><img src="./assets/ui/stats-ref/ico-'+({critical:"crit",resistance:"resist"}[item.id]||item.id)+'.png" alt=""></span><span class="tb-paragon-rank">'+rank+' / '+cap+'</span></div><h3>'+item.name+'</h3><p>'+item.desc+'</p><strong class="tb-paragon-bonus">+'+formatPct(bonus)+'%</strong><small>+'+formatPct(item.rate)+'% за очко</small><button type="button" data-paragon-assign="'+item.id+'" '+(canAdd?'':'disabled')+'>ВЛОЖИТЬ ОЧКО</button></article>';
    }).join("");
    const resetCost=Math.max(0,Number(config.reset_cost_silver)||0),canReset=spent>0&&Number(c.silver)>=resetCost;
    body='<section class="tb-paragon-panel"><header class="tb-paragon-heading"><div><span class="tb-eyebrow">ПОСТОЯННОЕ РАЗВИТИЕ · ПОСЛЕ 100 УРОВНЯ</span><h2>ПАРАГОН</h2><p>Первое очко выдаётся на 100 уровне; далее — по одному за каждые '+xpPer.toLocaleString('ru-RU')+' опыта.</p></div><div class="tb-paragon-level"><b>'+Number(p.level||0)+'<small> / '+maxLevel+'</small></b><span>УРОВЕНЬ ПАРАГОНА</span></div></header><div class="tb-paragon-progress"><div class="tb-paragon-progress-copy"><span>'+(unlocked?(Number(p.level)>=maxLevel?'МАКСИМАЛЬНЫЙ УРОВЕНЬ ПАРАГОНА':'ОПЫТ ДО СЛЕДУЮЩЕГО ОЧКА'):'ДО ОТКРЫТИЯ ПАРАГОНА · УРОВЕНЬ ГЕРОЯ '+c.level+' / '+unlock)+'</span><b>'+Math.round(progress)+'%</b></div><div class="tb-paragon-progress-track"><i style="width:'+progress+'%"></i></div></div><div class="tb-paragon-points"><div><span>ДОСТУПНО ОЧКОВ</span><b>'+free+'</b></div><div><span>РАСПРЕДЕЛЕНО</span><b>'+spent+' / '+available+'</b></div><div><span>СЕРЕБРО</span><b>'+Number(c.silver||0).toLocaleString('ru-RU')+'</b></div></div>'+(unlocked?'':'<p class="tb-paragon-locked">Парагон откроется после достижения 100 уровня. Уже сейчас можно посмотреть все ветви и их бонусы.</p>')+'<div class="tb-paragon-tree"><div class="tb-paragon-core"><span>✦</span><b>ПУТЬ ГЕРОЯ</b><small>'+Number(p.level||0)+' ОЧКОВ СИЛЫ</small></div><div class="tb-paragon-nodes">'+nodes+'</div></div><footer class="tb-paragon-footer"><p>Каждое очко усиливает выбранную характеристику навсегда. В каждой ветви можно вложить до '+cap+' '+ruPoints(cap)+'.</p><button type="button" data-paragon-reset '+(canReset?'':'disabled')+'>СБРОСИТЬ РАСПРЕДЕЛЕНИЕ · '+resetCost.toLocaleString('ru-RU')+' СЕРЕБРА</button></footer></section>';
