@@ -902,6 +902,9 @@ async function councilJourney(type,name,url){
     console.log(name,id,'rig ready');
     await page.waitForTimeout(300);
     await page.locator('[data-card-play]').first().waitFor({state:'visible'});
+    // Install a nonlethal fixture before rendering its real, enabled card
+    // button. Then use an actual native touch, not a stale script-click.
+    await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0],target=Number(document.querySelector('.new-enemy-item.selected')?.dataset.target);me.currentEnergy=3;me.hand[0]={...qa.cardDatabase().strike,instanceId:'council-motion-qa',effects:{damage:1,damageType:'physical'}};qa.setTarget(target);});
     const result=await page.evaluate(()=>{
      const img=document.querySelector('.new-hero-stage-img');
      window.oldRig=img.__tbRig||img.__tbAssassinRig;
@@ -915,9 +918,10 @@ async function councilJourney(type,name,url){
      // Arm before the touch, so an expensive WebKit redraw cannot hide
      // the entire effect between browser automation round trips.
      window.councilStrikeFrame=null;window.councilRearFrame=null;window.councilRearEffect=null;
-     const deadline=performance.now()+5000;
+     const deadline=performance.now()+12000;window.councilMotionDiag={samples:0,accepted:before,pose:null,casts:0};
+     document.addEventListener('tb:combat-animation',e=>{if(e.detail?.className?.startsWith('tb-attack-'))window.councilMotionDiag.motionEvent=e.detail.className;},true);
      function captureStrike(){
-      const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);
+      const activeImg=document.querySelector('.new-hero-stage-img'),pose=activeImg&&getComputedStyle(activeImg);window.councilMotionDiag.samples++;window.councilMotionDiag.accepted=qa.snapshot().battle?.cardsPlayedThisTurn;window.councilMotionDiag.pose=pose?.animationName;if(document.querySelector('.tb-rear-cast-effect'))window.councilMotionDiag.casts++;
       if(rear&&activeImg?.className.includes('tb-attack-')&&pose?.animationName.includes('tbRearPerspectiveAttack')&&pose.translate!=='none'&&Math.abs(parseFloat(pose.translate.split(' ')[1]||'0'))>.5){
        window.councilRearFrame={translate:pose.translate,scale:pose.scale,animation:pose.animationName};
       }
@@ -932,19 +936,18 @@ async function councilJourney(type,name,url){
       if(performance.now()<deadline)requestAnimationFrame(captureStrike);
      }
      requestAnimationFrame(captureStrike);
-     me.currentEnergy=3;
-     me.hand[0]={...qa.cardDatabase().strike,instanceId:'council-motion-qa',effects:{damage:1,damageType:'physical'}};
-     const btn=document.querySelector('[data-card-play="0"]');
-     if(btn)btn.click();
-     return {visible,rear,cast:!!document.querySelector('#tbStrikeLight'),target:!!el,before};
+     return {visible,rear,cast:!!document.querySelector('#tbStrikeLight,.tb-rear-cast-effect'),target:!!el,before};
     });
     assert.ok(result.visible&&result.target&&!result.cast,name+' only queues '+id+' cast until receipt '+JSON.stringify(result));
+    await page.locator('[data-card-play="0"]').tap({timeout:5000});
+    const motionChoice=page.locator('[data-card-choice="default"]');if(await motionChoice.count())await motionChoice.tap();
+    await page.waitForFunction(before=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn>before,result.before,{timeout:8000});
     const shot=path.join(root,'artifacts','council-'+name+'-'+id+'.png');
     // Capture a nontransparent frame in the same polling callback as the
     // accepted receipt. A separate round trip can miss the short-lived canvas
     // on software-rendered WebKit while the rig is being redrawn.
     if(result.rear){
-     await page.waitForFunction(()=>!!window.councilRearFrame&&!!window.councilRearEffect,null,{timeout:8000});
+     try{await page.waitForFunction(()=>!!window.councilRearFrame&&!!window.councilRearEffect,null,{timeout:10000});}catch(e){console.error('REAR_MOTION_DIAG',name,id,JSON.stringify(await page.evaluate(()=>({diag:window.councilMotionDiag,pose:window.councilRearFrame,effect:window.councilRearEffect,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,body:document.body.className}))));throw e;}
      const {pose,effect}=await page.evaluate(()=>({pose:window.councilRearFrame,effect:window.councilRearEffect}));
      assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
      assert.ok(effect.width>5&&Number(effect.opacity)>.12&&effect.gradient!=='none',name+' actual painted native cast '+id);

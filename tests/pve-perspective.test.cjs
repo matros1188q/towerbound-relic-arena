@@ -13,6 +13,7 @@ for(const gender of ['male','female'])for(const cls of ['assassin','bishop','des
  assert(!P.active({classId:cls,gender},{stage:37},true));
 }
 assert.equal(Object.keys(P.APPROVED).length,14);
+for(const k of ['hud-wing','hud-medallion','draw-deck','discard-deck'])assert(fs.existsSync(path.join(root,'assets/ui/pve-perspective-hud/'+k+'.webp')),'approved HUD asset '+k);
 assert.equal(P.rearArt({classId:'invalid',gender:'male'}),null);
 const roster=[{index:4,type:'normal'},{index:2,type:'boss'},{index:5,type:'normal'}];
 assert.deepEqual(P.formation(roster),{main:2,slots:{2:'main',4:'left',5:'right'},count:3});

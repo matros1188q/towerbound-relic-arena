@@ -37,8 +37,21 @@ function positionActors(enemies,form){
 function orderControls(bottom,footer){const forecast=bottom.querySelector('.tb-perspective-forecast'),stats=bottom.querySelector('.new-stats-row'),hand=bottom.querySelector('#cardHand');setLayout(forecast,{order:'0'});setLayout(stats,{order:'1','grid-area':'auto'});setLayout(hand,{order:'2','grid-area':'auto'});setLayout(footer,{order:'3','display':'grid','grid-template-columns':'49px minmax(0,1fr) 59px','grid-template-rows':'46px','grid-template-areas':'none','gap':'5px','padding':'0','margin':'0','height':'46px','min-height':'46px','max-height':'46px','flex':'0 0 46px'});
  for(const [selector,column] of [['.new-hero-potions',1],['#endturn',2],['.new-log-row',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1','width':'100%','min-width':'0','max-width':'none','height':'46px','min-height':'46px','max-height':'46px','order':'0','position':'relative','inset':'auto','transform':'none','margin':'0'});
 }
+const HUD_ART='./assets/ui/pve-perspective-hud/';
+function icon(d,key){const i=d.createElement('img');i.className='tb-perspective-hud-art';i.src=HUD_ART+key+'.webp';i.alt='';i.setAttribute('aria-hidden','true');return i;}
+function makeConsole(bottom,forecast,stats){
+ if(!forecast||!stats||bottom.querySelector('.tb-perspective-console'))return;
+ const d=bottom.ownerDocument,consolePanel=el(d,'tb-perspective-console','section'),controls=stats.querySelector('.new-deck-controls'),discard=controls?.querySelector('#discardCount'),draw=controls?.querySelector('#deckCount'),deck=controls?.querySelector('[data-deck-viewer]'),total=deck?.querySelector('#deckViewerCount'),energy=stats.querySelector('.tb-energy-orb');
+ if(!controls||!discard||!draw||!deck||!total||!energy)return;
+ consolePanel.setAttribute('aria-label','Цель и ресурсы боя');
+ const left=el(d,'tb-console-pile tb-console-discard'),leftText=el(d,'tb-console-pile-text'),leftLabel=d.createElement('small');leftLabel.textContent='СБРОС';leftText.append(leftLabel,discard);left.append(icon(d,'discard-deck'),leftText);
+ const right=el(d,'tb-console-pile-text'),deckLabel=d.createElement('small'),counts=el(d,'tb-console-deck-count');deckLabel.textContent='КОЛОДА';counts.append(draw,d.createTextNode(' / '),total);right.append(deckLabel,counts);deck.replaceChildren(right,icon(d,'draw-deck'));deck.classList.add('tb-console-pile','tb-console-draw');deck.setAttribute('aria-label','Открыть колоду и сброс');
+ energy.classList.add('tb-console-energy');stats.classList.add('tb-perspective-resource-row');stats.append(left,energy,deck);controls.remove();
+ const hp=el(d,'tb-console-foe-hp','span');hp.setAttribute('aria-hidden','true');forecast.querySelector('.tb-perspective-forecast-right')?.append(hp);
+ consolePanel.append(forecast,stats);bottom.prepend(consolePanel);
+}
 function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
-function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ТЕКУЩАЯ ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери или перетащи карту');}
+function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
  const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
@@ -59,7 +72,7 @@ function mount(arena,b,location){
   if(commands&&!commands.children.length)commands.remove();
   const forecast=el(d,'tb-perspective-forecast','section');forecast.setAttribute('aria-live','polite');const left=el(d,'tb-perspective-forecast-left'),right=el(d,'tb-perspective-forecast-right');
   for(const [parent,key,tag] of [[left,'title','small'],[left,'card','b'],[right,'value','b'],[right,'detail','small']]){const n=d.createElement(tag);n.dataset.pvePreview=key;parent.append(n);}forecast.append(left,right);
-  bottom.prepend(forecast);bottom.append(footer);
+  bottom.prepend(forecast);bottom.append(footer);makeConsole(bottom,forecast,stats);
  }
  orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;

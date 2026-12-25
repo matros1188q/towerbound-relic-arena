@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1686';
+const CACHE = 'towerbound-v1687';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -695,8 +695,12 @@ const SHELL = [
   './assets/ui/arena-tournament/defeat.webp',
   './assets/ui/arena-tournament/button.webp',
   './assets/ui/arena-tournament/shield.webp',
-  './pve-perspective.js?v=1685',
-  './pve-perspective.css?v=1686',
+  './pve-perspective.js?v=1687',
+  './pve-perspective.css?v=1687',
+  './assets/ui/pve-perspective-hud/hud-wing.webp',
+  './assets/ui/pve-perspective-hud/hud-medallion.webp',
+  './assets/ui/pve-perspective-hud/draw-deck.webp',
+  './assets/ui/pve-perspective-hud/discard-deck.webp',
   './assets/characters/rear/male-assassin.webp',
   './assets/characters/rear/male-destroyer.webp',
   './assets/characters/rear/male-dragonkin.webp',
