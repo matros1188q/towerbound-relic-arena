@@ -560,6 +560,33 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   // Retain a visible close control without moving the independent content.
   close.focus?.({preventScroll:true});
  }
+ // Toasts are not part of the dock; their lower edge follows the actual
+ // visible floating menu rather than assuming a fixed pixel height.
+ function gameToastDockOffset(bottom,rect,visible){
+  const y=Number(rect?.top),h=Number(rect?.height),w=Number(rect?.width),limit=Number(bottom);
+  if(!visible||!Number.isFinite(y)||!Number.isFinite(limit)||h<=0||w<=0||y>=limit)return 0;
+  return Math.max(0,Math.ceil(limit-y+12));
+ }
+ function positionGameToast(toast=root.querySelector(".tb-toast")){
+  if(!toast||toast.closest(".tb-item-detail-overlay"))return;
+  const dock=document.getElementById("tbGlobalBottomNav"),rect=dock?.getBoundingClientRect(),css=dock?window.getComputedStyle(dock):null,vp=window.visualViewport;
+  const bottom=Math.max(Number(window.innerHeight)||0,(Number(vp?.height)||0)+(Number(vp?.offsetTop)||0));
+  const visible=!!dock&&css?.display!=="none"&&css?.visibility!=="hidden"&&Number(css?.opacity??1)>0;
+  toast.style.setProperty("--tb-toast-dock-bottom",gameToastDockOffset(bottom,rect,visible)+"px");
+ }
+ let toastViewportListening=false;
+ function syncGameToast(){
+  if(!toastMessage)return;
+  const host=root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector(".tb-v2");if(!host)return;
+  let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");}
+  if(toast.parentElement!==host)host.appendChild(toast);
+  if(toast.textContent!==toastMessage)toast.textContent=toastMessage;toast.classList.add("show");positionGameToast(toast);
+  if(!toastViewportListening){
+   toastViewportListening=true;
+   const refresh=()=>positionGameToast();
+   window.addEventListener("resize",refresh,{passive:true});window.visualViewport?.addEventListener("resize",refresh,{passive:true});window.visualViewport?.addEventListener("scroll",refresh,{passive:true});
+  }
+ }
  function renderView(){
   if(!engine)return;
   const statsOpen=false; /* character tabs share one screen with the bottom navigation visible */
@@ -614,9 +641,9 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   try{window.TowerboundArena?.mount(root.querySelector(".new-battle-middle"),renderedEncounter)}catch(error){console.warn("Skipped arena backdrop",error)}
   requestAnimationFrame(enforceReadableText);
   if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
-  if(toastMessage){let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";(root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector(".tb-v2"))?.appendChild(toast);}if(toast)toast.textContent=toastMessage;}
   root.querySelectorAll(".tb-map-node").forEach(node=>{if(Number(node.dataset.stage)===selectedStage)node.classList.add("selected");});
   ensureBottomNav();
+  syncGameToast();
   if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena)applyArenaBackground(arena,battle.stage);}
   syncCardChoiceDialog();
  }
@@ -4164,7 +4191,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   }
   if(window.__TB_BALANCE_TEST_MODE)return;window.TowerboundSaveManager.save(engine.state);diagnosticLocalWriteObserved=true;diagnosticLocalSaveFailed=false;window.TowerboundCloud?.queueSave?.();window.TowerboundOnline?.queuePublish();
  }catch(e){diagnosticLocalSaveFailed=true;window.TowerboundErrorJournal?.record("LOCAL_WRITE_FAILED",{screen,error:e});notify("Не удалось сохранить прогресс · LOCAL_WRITE_FAILED");}}
- function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=message;let el=root.querySelector(".tb-toast");if(!el){const host=root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector(".tb-v2");if(host){el=document.createElement("div");el.className="tb-toast";el.setAttribute("role","status");host.appendChild(el);}}if(el){el.textContent=message;el.classList.add("show");}clearTimeout(toastTimer);toastTimer=setTimeout(()=>{const x=root.querySelector(".tb-toast");if(x)x.classList.remove("show");},3200);}
+ function notify(message){if(window.__TB_BALANCE_TEST_MODE)return;toastMessage=String(message??"");syncGameToast();clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastMessage="";root.querySelector(".tb-toast")?.classList.remove("show");},3800);}
  function button(action,label,attrs){return '<button type="button" data-action="'+action+'" '+(attrs||"")+'>'+label+'</button>';}
  function header(){return '<header class="tb-header" aria-label="TowerBound Relic Arena"><div class="tb-brand"><img class="game-logo" src="./assets/icons/image.png" alt="T" width="34" height="34" decoding="async"><strong class="tb-brand-title">TowerBound Relic Arena</strong></div></header>';}
  function heroProfileTopBar(c,gearAttrs){

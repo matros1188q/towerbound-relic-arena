@@ -200,3 +200,12 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-class-resource-control:focus-visible {outline:1px solid #e8c77e!important;outline-offset:1px}
 .tb-class-resource-overlay .tb-card-inspect-modal {max-height:85dvh;overflow-y:auto}
 .tb-class-resource-overlay .tb-event-choice {margin-top:8px;min-height:44px}
+
+/* Toast stays above the actual floating dock at every screen size. The native
+ * item dialog has its own safe-area placement and is deliberately excluded. */
+html body #tbRpg#tbRpg .tb-v2>.tb-toast{
+ bottom:max(calc(106px + env(safe-area-inset-bottom,0px)),var(--tb-toast-dock-bottom,0px))!important;
+ max-width:min(90vw,540px)!important;width:max-content!important;
+ font:700 14px/1.35 system-ui,sans-serif!important;overflow-wrap:anywhere!important;
+ color:#fff1d2!important;pointer-events:none!important;z-index:2147483602!important;
+}
