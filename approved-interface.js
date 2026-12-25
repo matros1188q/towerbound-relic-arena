@@ -71,6 +71,7 @@ function profile(root){
  }
  const gear=q(root,'.tb-equipment-screen'),heading=q(gear,'.tb-equipment-heading'),actions=q(heading,'.tb-equipment-heading-actions'),doll=q(gear,'.tb-paper-doll-grid');
  if(gear&&actions&&doll&&actions.parentElement===heading){doll.after(actions);}
+ const equipmentLabel=q(heading,'small');if(equipmentLabel&&equipmentLabel.textContent!=='ЭКИПИРОВКА ГЕРОЯ')equipmentLabel.textContent='ЭКИПИРОВКА ГЕРОЯ';
  const stats=q(root,'.tb-hs-main'),dollStats=q(stats,'.tb-hs-doll');
  if(stats&&dollStats&&stats.dataset.approvedStats!=='1'){
    stats.dataset.approvedStats='1';
