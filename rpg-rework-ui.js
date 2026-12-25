@@ -650,14 +650,16 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  }
 function enforceReadableText(){
   const host=root.querySelector(".tb-v2");if(!host)return;
+  const corrections=[];
   host.querySelectorAll("small,p,span,b,em,li,button,strong,dd,dt,label,time").forEach(el=>{
     if(el.closest("#tbGlobalBottomNav,.tb-bottom-nav,.tb-create-path-badge,.tb-tn-card-copy ul,.tb-home-stat-row,.tb-home-profile-copy,.tb-sheet-tabs,.new-hand-row")||el.children.length>2)return;
     const text=(el.textContent||"").trim();if(text.length<3)return;
     const cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return;
     const size=parseFloat(cs.fontSize)||0;
     const floor=el.tagName==="P"?11:(el.tagName==="SMALL"||el.tagName==="EM"?9.6:9.8);
-    if(size>0&&size<floor){el.style.setProperty("font-size",floor+"px","important");if(el.tagName==="P"&&parseFloat(cs.lineHeight)<15)el.style.setProperty("line-height","1.45","important");}
+    if(size>0&&size<floor)corrections.push([el,floor,el.tagName==="P"&&parseFloat(cs.lineHeight)<15]);
   });
+  for(const [el,floor,line] of corrections){el.style.setProperty("font-size",floor+"px","important");if(line)el.style.setProperty("line-height","1.45","important");}
 }
  function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";if(render.audioScreen!==screen){render.audioScreen=screen;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
@@ -669,7 +671,7 @@ function enforceReadableText(){
   const oldItem=host?.querySelector(".tb-item-detail-overlay"),oldItemScroll=oldItem?.querySelector(".tb-item-detail-scroll");
   const itemScroll=oldItemScroll?{id:oldItem.dataset.itemModalId,top:oldItemScroll.scrollTop}:null;
   const nestedScroll=[];
-  if(host)host.querySelectorAll("*").forEach(el=>{
+  if(host)host.querySelectorAll(host.querySelector(".tb-perspective-pve")?".tb-card-history-scroll,.tb-initiative-row":"*").forEach(el=>{
    if(el===oldItemScroll)return;
    if(el.scrollHeight<=el.clientHeight+4)return;
    if(!/(auto|scroll)/.test(window.getComputedStyle(el).overflowY))return;
@@ -3005,8 +3007,13 @@ function beginStage(){
   if(!g.vertical)return;
   if(event.cancelable)event.preventDefault();
   if(g.ghost){const x=Math.max(1,Math.min(window.innerWidth-g.ghostW-1,Number(event.clientX)-g.ghostW/2)),y=Math.max(8,Number(event.clientY)-g.ghostH*.72);g.ghost.style.transform="translate3d("+x+"px,"+y+"px,0) rotate(-2deg)";}
-  const drop=dragDropAt(g,event);clearDragTarget();
-  if(drop?.support)root.querySelector(".new-hero-stage")?.classList.add("tb-drag-target");
+  const drop=dragDropAt(g,event),dropNode=drop?.support?root.querySelector(".new-hero-stage"):drop?.node||null;
+  // Movement within a single target does not change the preview; avoid
+  // repeatedly simulating the card and rebuilding its DOM at touch frequency.
+  // Node identity also invalidates the cache after a genuine re-render.
+  if(g.dropNode===dropNode)return;
+  g.dropNode=dropNode;clearDragTarget();
+  if(drop?.support)dropNode?.classList.add("tb-drag-target");
   else if(drop?.node){if(g.mode==="area")root.querySelectorAll(".new-enemy-item[data-target]").forEach(el=>el.classList.add("tb-drag-target"));else drop.node.classList.add("tb-drag-target");const at=gestureIndex(g);if(at>=0)showCardDamagePreview(at,drop.index);}
  }
  function finishCardDrag(event,cancelled=false){
@@ -7473,11 +7480,11 @@ function deckCardDetailMarkup(c,pick,model){
    }
   });
 
- document.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("#cardHand [data-card-play]");if(card&&root.contains(card)&&startCardDrag(event,event.pointerType==="touch"))showCardDamagePreview(Number(card.dataset.cardPlay));},true);
+ document.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("#cardHand [data-card-play]");if(card&&root.contains(card)&&startCardDrag(event,event.pointerType==="touch")&&event.pointerType!=="touch")showCardDamagePreview(Number(card.dataset.cardPlay));},true);
  document.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{capture:true,passive:false});
- root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
- root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
- root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(event.pointerType==="touch"||cardDragState||!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
+ root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(event.pointerType==="touch"||cardDragState||!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
+ root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(!cardDragState?.touch&&card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("focusout",event=>{if(event.target?.closest?.("[data-card-play]"))clearCardDamagePreview();});
  // Safety net for every in-game button: persist the resulting local snapshot and queue cloud sync.
  root.addEventListener("click",event=>{

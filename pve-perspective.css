@@ -249,3 +249,13 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-console-energy .tb-energy-orb-value{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;translate:none!important;width:max-content!important;font:700 17px/1 Georgia!important;line-height:1!important;letter-spacing:0!important;text-align:center!important;padding:0!important;margin:0!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-console-energy small{position:absolute!important;left:50%!important;bottom:2px!important;transform:translateX(-50%)!important;translate:none!important;display:block!important;width:max-content!important;font:700 7px/1 system-ui!important;line-height:1!important;letter-spacing:0!important;text-align:center!important;padding:0!important;margin:0!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-enemy-item.selected::before{top:var(--tb-actor-marker-top,48%)!important}
+
+/* The live battlefield is always row 2. Legacy decoration must never become
+   an implicit grid row (a full-size canvas previously collapsed the field).
+   Defensive isolation also covers a stale cached legacy visual script. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve>.new-battle-middle{
+ grid-area:2/1/3/2!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve>:is(.tb-ve-particles,.tb-visual-embers){
+ position:absolute!important;inset:0!important;display:none!important;pointer-events:none!important;contain:strict!important;
+}

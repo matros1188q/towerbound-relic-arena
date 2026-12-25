@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1700';
+const CACHE = 'towerbound-v1701';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -285,10 +285,10 @@ const SHELL = [
   './assets/ui/reference-pass/progression/thorn-frame.svg',
   './towerbound-motion.js?v=2',
   './towerbound-visual-polish.css?v=2',
-  './towerbound-visual-polish.js?v=2',
+  './towerbound-visual-polish.js?v=1701',
   './towerbound-visual-evolution.css?v=5',
   './towerbound-combat-atmosphere.css?v=1649',
-  './towerbound-visual-evolution.js?v=4',
+  './towerbound-visual-evolution.js?v=1701',
   './towerbound-design-system.css?v=1',
   './towerbound-motion.css?v=13',
   './combat-tactics.js?v=1668',
@@ -763,7 +763,7 @@ const SHELL = [
   './assets/ui/visual210/symbols/fireball.webp',
   './assets/ui/visual210/symbols/lightning.webp',
   './assets/ui/visual210/symbols/nature.webp',
-  './pve-perspective.css?v=1690',
+  './pve-perspective.css?v=1701',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
   './assets/ui/pve-perspective-hud/draw-deck.webp',
@@ -782,7 +782,7 @@ const SHELL = [
   './assets/characters/rear/female-duelist.webp',
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
-  './rpg-rework-ui.js?v=1700',
+  './rpg-rework-ui.js?v=1701',
   './approved-interface.css?v=1696',
   './approved-interface.js?v=1696',
   './approved-audit.css?v=1697',

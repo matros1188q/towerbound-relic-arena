@@ -9,7 +9,9 @@ const getArena=()=>getRoot()?.querySelector('.new-battle-wrap')||getRoot()?.quer
 const layers=new WeakMap();
 const colors=['#d99b52','#f4d18a','#c65d45','#8e6eaf'];
 function makeLayer(arena){
- if(!arena||layers.has(arena)||reduced()||arena.querySelector(".tb-vault-light"))return;
+ // The modern perspective scene has its own bounded cinematic presentation.
+ // Do not create a full-screen canvas or resize observer in that scene.
+ if(!arena||arena.classList.contains('tb-perspective-pve')||layers.has(arena)||reduced()||arena.querySelector(".tb-vault-light"))return;
  const canvas=document.createElement('canvas');
  canvas.className='tb-ve-particles';
  canvas.setAttribute('aria-hidden','true');
@@ -43,10 +45,10 @@ function getPoint(el){
  return r?{x:Math.max(0,Math.min(ar.width,r.left+r.width/2-ar.left)),y:Math.max(0,Math.min(ar.height,r.top+r.height/2-ar.top))}:{x:ar.width/2,y:ar.height/2};
 }
 function burst(el,power){
- const a=getArena();if(!a)return;makeLayer(a);const s=layers.get(a),p=getPoint(el);if(p)s?.burst(p.x,p.y,power);
+ const a=getArena();if(!a||a.classList.contains('tb-perspective-pve'))return;makeLayer(a);const s=layers.get(a),p=getPoint(el);if(p)s?.burst(p.x,p.y,power);
 }
 function decorate(){
- const r=getRoot();if(!r)return;
+ const r=getRoot();if(!r||r.querySelector('.tb-perspective-pve'))return;
  r.querySelectorAll('.new-battle-wrap,.tb-arena').forEach(a=>{if(a.matches('.tb-arena')&&a.closest('.new-battle-wrap'))return;makeLayer(a);if(a.dataset.tbVePointer)return;a.dataset.tbVePointer='1';
   a.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduced())return;const b=a.getBoundingClientRect();a.style.setProperty('--tb-ve-px',((e.clientX-b.left)/b.width-.5)*7+'px');a.style.setProperty('--tb-ve-py',((e.clientY-b.top)/b.height-.5)*5+'px');},{passive:true});
   a.addEventListener('pointerleave',()=>{a.style.setProperty('--tb-ve-px','0px');a.style.setProperty('--tb-ve-py','0px');},{passive:true});
@@ -54,7 +56,7 @@ function decorate(){
  r.querySelectorAll('.new-hero-side,.new-enemy-item').forEach(el=>el.classList.add('tb-ve-depth'));
 }
 function shake(){
- const a=getArena();if(!a||reduced())return;a.classList.remove('tb-ve-impact');void a.offsetWidth;a.classList.add('tb-ve-impact');
+ const a=getArena();if(!a||a.classList.contains('tb-perspective-pve')||reduced())return;a.classList.remove('tb-ve-impact');void a.offsetWidth;a.classList.add('tb-ve-impact');
  a.addEventListener('animationend',()=>a.classList.remove('tb-ve-impact'),{once:true});
 }
 function hook(){
