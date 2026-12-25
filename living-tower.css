@@ -143,3 +143,28 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-living-tower .tb-lt-story-seals .is-next{background:#967ac5;border-color:#c4a5ed}
 .tb-living-tower .tb-lt-story-body p{margin:2px 0;color:#e2d4c3;line-height:1.4;font-size:12px}
 .tb-living-tower .tb-lt-story-body button{min-height:44px;width:100%;white-space:normal;line-height:1.2}
+
+/* Permanent Tower factions: existing chapter paintings, compact mobile accordions. */
+.tb-living-tower .tb-lt-factions{min-width:0;border:1px solid #aa8959;background:#171119;border-radius:9px;overflow:hidden}
+.tb-living-tower .tb-lt-factions>summary{box-sizing:border-box;min-height:44px;padding:13px 10px;color:#edcf98;font:800 12px/1.35 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.tb-living-tower .tb-lt-factions>p{margin:0 10px 9px;color:#e3d3bd;font-size:12px;line-height:1.45}
+.tb-living-tower .tb-faction-card{margin:9px;min-width:0;overflow:hidden;border:1px solid #8b6d48;background:#1a141c;border-radius:8px}
+.tb-living-tower .tb-faction-art{position:relative;isolation:isolate;min-height:120px;padding:10px;display:flex;align-items:flex-end}
+.tb-living-tower .tb-faction-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;z-index:-2}
+.tb-living-tower .tb-faction-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100d16ee,#100d1622 75%);z-index:-1}
+.tb-living-tower .tb-faction-art>div{display:grid;gap:4px}
+.tb-living-tower .tb-faction-art small{font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.07em;color:#e3ba80}
+.tb-living-tower .tb-faction-art b{font:700 18px/1.15 Georgia,serif;color:#fff0cd;text-shadow:0 2px 6px #000}
+.tb-living-tower .tb-faction-copy{display:grid;gap:8px;padding:10px}
+.tb-living-tower .tb-faction-copy>p{margin:0;color:#e3d4c3;font-size:12px;line-height:1.4}
+.tb-living-tower .tb-faction-copy ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.tb-living-tower .tb-faction-copy li{display:grid;gap:4px;padding:8px;border:1px solid #5b4539;border-radius:5px;background:#231b25}
+.tb-living-tower .tb-faction-copy li b{font:700 13px/1.2 Georgia,serif;color:#ead4ac}
+.tb-living-tower .tb-faction-copy li small{color:#d9c9b9;font-size:11px;line-height:1.35}
+.tb-living-tower .tb-faction-copy li span{color:#d8b576;font-size:11px;line-height:1.3}
+.tb-living-tower .tb-faction-copy li.is-done{border-color:#718b65;background:#202820}
+.tb-living-tower .tb-faction-copy li.is-done span{color:#bddf9f}
+.tb-living-tower .tb-faction-copy button{width:100%;min-height:44px;white-space:normal}
+.tb-living-tower .tb-faction-reputation{display:grid;gap:5px;color:#e1c98d;font-size:12px}
+.tb-living-tower .tb-faction-reputation progress{width:100%;height:9px;accent-color:#cba362}
+.tb-living-tower .tb-faction-card[data-faction="hunters"] .tb-faction-art>img{object-position:center 13%}

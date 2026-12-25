@@ -29,12 +29,75 @@
  }
  Object.freeze(catalog);
  const slots={attack:1,boss_heavy:2,adaptive_feint:2,boss_double:3,defend:4,adaptive_brace:4,boss_guard:4,boss_mirror:4,boss_adaptive_shell:4,boss_adaptive_veil:4,shield_ally:5,boss_adaptive_rally:5,heal:6,boss_drain:6,boss_adaptive_mend:6,poison:7,boss_poison:7,bleed:8,boss_bleed:8,boss_quake:8,boss_hex:9,sabotage:10,boss_adaptive_jam:10,summon_minion:11,boss_summon:11,adaptive_cleanse:12,boss_adaptive_purge:12};
+ // Each boss has a curated 4-phase finite action deck. Tokens distinguish
+ // effects that reuse the same approved illustration (e.g. mirror vs guard).
+ const bossRows={
+  "abyss-queen":["poison double hex guard poison","poison double guard hex double","hex poison quake heavy poison","poison double hex heavy double"],
+  "ash-patriarch":["heavy quake heavy guard double","quake guard heavy double quake","quake heavy hex guard heavy","heavy quake double heavy quake"],
+  "bone-colossus":["guard heavy double guard heavy","guard quake double heavy guard","guard heavy quake double heavy","heavy double guard heavy double"],
+  "ice-abbot":["hex heavy double hex guard","hex guard double heavy hex","hex quake heavy hex double","hex double mirror heavy hex"],
+  "mirror-executioner":["mirror heavy mirror double guard","mirror guard double heavy mirror","mirror hex heavy drain double","mirror double heavy mirror heavy"],
+  "root-titan":["guard quake heavy poison guard","guard quake heavy poison double","quake guard drain heavy quake","quake guard double heavy quake"],
+  "soul-devourer":["drain hex drain heavy guard","drain hex guard double drain","drain quake drain hex heavy","drain heavy double hex drain"],
+  "void-hunter-boss":["double poison heavy double guard","double poison guard double heavy","double hex quake heavy double","double poison double heavy hex"],
+  "crimson-regent":["bleed heavy double bleed guard","bleed double guard heavy bleed","bleed quake drain heavy double","bleed double heavy bleed quake"],
+  "heart-of-tower":["summon guard quake double heavy","summon guard double quake heavy","quake mirror hex heavy double","heavy mirror quake double hex"],
+  "warden-20":["guard heavy double bleed guard","heavy double guard bleed heavy","double guard bleed heavy hex","bleed heavy double guard heavy"],
+  "warden-21":["quake guard double heavy quake","guard double quake heavy quake","double quake heavy guard bleed","heavy guard quake double quake"],
+  "warden-22":["hex guard bleed heavy hex","guard bleed hex heavy hex","bleed hex heavy guard drain","heavy guard hex bleed heavy"],
+  "warden-23":["bleed drain guard double bleed","drain guard bleed double drain","guard bleed double drain heavy","double drain bleed heavy bleed"],
+  "warden-24":["heavy quake guard double heavy","quake guard heavy double quake","guard heavy double quake heavy","double quake heavy guard quake"],
+  "warden-25":["drain double hex heavy drain","double hex drain heavy guard","hex drain heavy double drain","heavy double drain hex drain"],
+  "warden-26":["bleed heavy quake guard heavy","heavy quake bleed guard heavy","quake bleed guard heavy quake","guard heavy bleed quake heavy"],
+  "warden-27":["poison guard drain heavy poison","guard drain poison heavy poison","drain poison heavy guard hex","heavy guard poison drain poison"],
+  "warden-28":["double guard bleed heavy double","guard bleed double heavy guard","bleed double heavy guard double","heavy guard double bleed double"],
+  "warden-29":["hex drain quake guard drain","drain quake hex guard drain","quake hex guard drain heavy","guard drain hex quake drain"],
+  "warden-30":["mirror poison double drain poison","poison double mirror drain poison","double mirror drain poison heavy","drain poison mirror double drain"],
+  "warden-31":["guard quake heavy hex guard","quake heavy guard hex guard","heavy guard hex quake heavy","hex quake guard heavy quake"],
+  "warden-32":["double quake guard heavy double","quake guard double heavy quake","guard double heavy quake double","heavy quake double guard double"],
+  "warden-33":["mirror double hex guard hex","double hex mirror guard double","hex mirror guard double heavy","guard double mirror hex double"],
+  "warden-34":["guard hex heavy quake guard","hex heavy guard quake hex","heavy guard quake hex heavy","quake hex guard heavy hex"],
+  "warden-35":["quake double bleed heavy double","double bleed quake heavy double","bleed quake heavy double bleed","heavy double quake bleed quake"],
+  "warden-36":["hex mirror drain heavy hex","mirror drain hex heavy drain","drain hex heavy mirror hex","heavy mirror hex drain heavy"],
+  "warden-37":["drain poison guard quake drain","poison guard drain quake poison","guard drain quake poison drain","quake poison drain guard drain"],
+  "warden-38":["bleed mirror heavy double bleed","mirror heavy bleed double heavy","heavy bleed double mirror bleed","double mirror bleed heavy double"],
+  "warden-39":["mirror hex quake heavy hex","hex quake mirror heavy hex","quake mirror heavy hex quake","heavy hex mirror quake hex"]
+ };
+ const BOSS_DECKS=Object.freeze(Object.fromEntries(Object.entries(bossRows).map(([key,rows])=>[key,Object.freeze(rows.map(row=>Object.freeze(row.split(" "))))])));
+ function bossMiniTurn(enemy,d,intent,options){
+  const profile=BOSS_DECKS[enemy.bossArchetype],phase=Math.max(1,Math.min(4,Math.floor(Number(options?.phase)||1))),turn=Number(intent.turn)||1;
+  if(enemy.type!=="boss"||!profile||!options)return null;
+  let m=d.bossMini;
+  // Version-1 saves can already contain a displayed scripted card. Install
+  // the mini-deck on their NEXT turn, never replace that existing selection.
+  if(!m&&d.last?.turn===turn)return null;
+  // A phase replaces the hand only at the next turn. Mandatory phase surge
+  // and adaptations are scripted extra cards, not a way to consume the deck.
+  if(!m||m.profile!==enemy.bossArchetype||m.turn!==turn&&m.phase!==phase){
+   m=d.bossMini={profile:enemy.bossArchetype,phase,turn:0,draw:profile[phase-1].map(a=>"boss_"+a),hand:[],discard:[],cycle:0,choice:null};
+  }
+  if(m.turn!==turn){
+   m.turn=turn;m.choice=null;
+   while(m.hand.length<3){
+    if(!m.draw.length&&m.discard.length){m.draw=shuffle(m.discard,d.seed+(++m.cycle)*733+phase*313);m.discard=[];}
+    if(!m.draw.length)break;
+    m.hand.push(m.draw.shift());
+   }
+  }
+  if(intent.phaseSurge||intent.bossReactionId)return null;
+  if(m.choice&&m.hand.includes(m.choice))return {type:m.choice,phase:m.phase};
+  // Keep the first authored opening; thereafter avoid consecutive plain
+  // guard turns when the hand offers another action. No peek at current hero cards.
+  const choice=m.hand[0]==="boss_guard"&&enemy.enemyCardLastPlayed?.type==="boss_guard"?m.hand.find(a=>a!=="boss_guard")||m.hand[0]:m.hand[0];
+  if(!choice)return null;
+  m.choice=choice;return {type:choice,phase:m.phase};
+ }
  const rolePools={normal:[1,1,2,3],poison:[7,7,1,2],bleed:[8,8,1,3],tank:[4,4,1,2,5,12],healer:[6,6,1,3,12],saboteur:[10,10,1,9]};
  const chapterFor=stage=>Math.max(1,Math.min(5,Math.ceil(Math.max(1,Number(stage)||1)/50)));
  const seedOf=enemy=>Array.from(String(enemy.id||enemy.mobId||enemy.index||0)).reduce((acc,char)=>Math.imul(acc,31)+char.charCodeAt(0)|0,0);
  function shuffle(list,seed){const out=list.slice();let x=seed|0;for(let i=out.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)|0;const j=(x>>>0)%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out;}
  function pool(enemy,chapter){
-  let base=enemy.type==="boss"?Array.from({length:12},(_,i)=>i+1):(rolePools[enemy.role]||rolePools.normal).slice();
+  let base=enemy.type==="boss"?Array.from({length:12},(_,i)=>i+1):enemy.type==="elite"&&globalThis.TowerboundEliteTactics?globalThis.TowerboundEliteTactics.pool(enemy):(rolePools[enemy.role]||rolePools.normal).slice();
   if(enemy.type!=="boss"&&chapter>=2&&enemy.role==="normal")base.push(3);
   if(enemy.type!=="boss"&&chapter>=3&&enemy.role==="normal")base.push(2);
   if(enemy.tactic==="summoner")base.push(11);
@@ -103,15 +166,17 @@
   const action=enemy.type==="boss"?requested:mirrorAction[card.family];
   return {id:card.id,name:card.name,cost:card.cost,type:action,description:mirrorDescription[action],mirrored:true};
  }
- function plan(enemy,stage,intent,heroCards){
+ function plan(enemy,stage,intent,heroCards,bossOptions){
   const d=ensure(enemy,stage),turn=Number(intent.turn)||((Number(enemy.turnsTaken)||0)+1);
   if(d.turn!==turn){d.discard.push(...d.hand);d.hand=[];d.turn=turn;d.energy=2;d.last=null;refill(d);}
+  const mini=bossMiniTurn(enemy,d,intent,bossOptions);
+  if(mini)intent={...intent,type:mini.type,bossMiniPhase:mini.phase};
   const mirror=mirrorPick(enemy,d,intent,turn,heroCards);
-  if(mirror){d.last={turn,id:mirror.id,requested:intent.type||"attack",action:mirror.type,mirrorCard:mirror};return {...intent,type:mirror.type,enemyCardId:mirror.id,enemyCardCost:mirror.cost,enemyMirrorCard:mirror};}
+  if(mirror){d.last={turn,id:mirror.id,requested:intent.type||"attack",action:mirror.type,mirrorCard:mirror,miniAction:mini?.type};return {...intent,type:mirror.type,enemyCardId:mirror.id,enemyCardCost:mirror.cost,enemyMirrorCard:mirror};}
   let action=intent.type||"attack",cardId= null;
   // Normal role attacks select from the actual hand, including the role-specific
   // attack card. Scripted support, adaptations and boss responses stay authoritative.
-  if(["attack","poison","bleed","sabotage"].includes(action)&&!intent.adaptive&&enemy.type!=="boss"){
+  if(["attack","poison","bleed","sabotage"].includes(action)&&!intent.adaptive&&!intent.eliteTactic&&enemy.type!=="boss"){
    if(d.last?.requested===action&&d.last.turn===turn){action=d.last.action;cardId=d.last.id;}
    else{
     const supported=[1,2,3,...(action==="poison"?[7]:action==="bleed"?[8]:action==="sabotage"?[10]:[])];
@@ -121,16 +186,19 @@
   }
   cardId=cardId||id(d.chapter,slots[action]||1);
   const card=catalog[cardId];reserve(d,cardId);
-  d.last={turn,id:cardId,requested:intent.type||"attack",action};
+  d.last={turn,id:cardId,requested:intent.type||"attack",action,miniAction:mini?.type};
   return {...intent,type:action,enemyCardId:cardId,enemyCardCost:card.cost};
  }
  function accept(enemy,intent){
   const d=enemy.enemyCardDeck,turn=Number(enemy.turnsTaken)||0;
   const mirror=d?.last?.mirrorCard,card=mirror||catalog[intent?.enemyCardId],hand=mirror?d?.mirror?.hand:d?.hand,discard=mirror?d?.mirror?.discard:d?.discard;
   if(!d||!card||d.turn!==turn||d.last?.id!==card.id||intent.enemyCardId!==card.id||d.last?.action!==intent.type||d.energy<card.cost||!hand?.includes(card.id)||enemy.enemyCardLastPlayed?.turn===turn)return null;
+  const mini=d.last.miniAction,m=d.bossMini;
+  if(mini&&(!m||m.turn!==turn||!m.hand.includes(mini)||intent.type!==mini))return null;
   hand.splice(hand.indexOf(card.id),1);discard.push(card.id);d.energy-=card.cost;
+  if(mini){m.hand.splice(m.hand.indexOf(mini),1);m.discard.push(mini);}
   return enemy.enemyCardLastPlayed={id:card.id,turn,type:intent.type,cost:card.cost,...(mirror?{card:{...mirror}}:{})};
  }
  function damageMultiplier(enemy,action){if(enemy.type==="boss")return 1;return action==="boss_heavy"?1.15:action==="boss_double"?.65:1;}
- return Object.freeze({catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier,isMirror,mirrorPool});
+ return Object.freeze({BOSS_DECKS,catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier,isMirror,mirrorPool});
 });

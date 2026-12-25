@@ -48,3 +48,8 @@
 html body .tb-camp-modal .tb-camp-option>.tb-run-camp-art{width:100%!important;height:clamp(70px,23vw,124px)!important;object-fit:cover!important;object-position:center!important;border:0!important;border-bottom:1px solid #946a39!important;border-radius:10px 10px 0 0!important;margin:0!important}
 html body .tb-camp-modal .tb-run-mutation-choice{padding:10px!important;justify-content:center!important;align-items:flex-start!important}
 .tb-mutation-options>.tb-run-mutation-choice:last-child:nth-child(odd){grid-column:1/-1}
+#tbTactics .tc-enemy .tb-announced-card{display:grid!important;grid-template-columns:48px minmax(0,1fr);align-items:center;text-align:left;gap:8px;padding:6px;border:1px solid #8e6354;border-radius:6px;background:linear-gradient(100deg,#382222bb,#151019);width:100%;box-sizing:border-box}
+#tbTactics .tc-enemy .tb-announced-card>img{display:block;width:48px;height:68px;object-fit:cover;border:1px solid #b98a64;border-radius:4px}
+#tbTactics .tc-enemy .tb-announced-card>span{display:grid;min-width:0;gap:3px}
+#tbTactics .tc-enemy .tb-announced-card small{color:#caa782;font-size:9px;letter-spacing:.07em}
+#tbTactics .tc-enemy .tb-announced-card b{color:#f3dec0;font-size:13px;font-weight:650;overflow-wrap:anywhere}

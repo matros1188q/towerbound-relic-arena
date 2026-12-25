@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1675';
+const CACHE = 'towerbound-v1676';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -301,8 +301,8 @@ const SHELL = [
   './living-tower-evolution.js?v=1661',
   './living-tower-combat-rules.js?v=1666',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1674',
-  './living-tower.css?v=1674',
+  './living-tower-view.js?v=1676',
+  './living-tower.css?v=1676',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -404,7 +404,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './rpg-rework-v2.js?v=1671',
+  './rpg-rework-v2.js?v=1676',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1171',
@@ -676,12 +676,15 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './enemy-cards.js?v=1675',
+  './elite-tactics.js?v=1676',
+  './enemy-cards.js?v=1676',
   './run-deck-systems.js?v=1674',
   './combat-card-history.js?v=1674',
   './battle-card-history.css?v=1670',
-  './run-systems-polish.css?v=1674',
-  './rpg-rework-ui.js?v=1675',
+  './run-systems-polish.css?v=1676',
+  './deep-build-combos.js?v=1676',
+  './tower-factions.js?v=1676',
+  './rpg-rework-ui.js?v=1676',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',

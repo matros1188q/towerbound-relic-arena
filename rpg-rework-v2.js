@@ -1480,8 +1480,27 @@
     if(modifier.enemy_damage_multiplier)damage=Math.round(damage*modifier.enemy_damage_multiplier);
     if(modifier.id==="cursed_levels"&&stage%10===5){hp=Math.round(hp*modifier.cursed_stage_multiplier);damage=Math.round(damage*modifier.cursed_stage_multiplier);}
    }
-   // Build pressure on early campaign encounters without touching bosses, elite or side modes.
-   if(floor<=10&&enemy?.type==="normal"&&!enemy.raw&&!enemy.modifierScope){
+   // Early campaign pressure had a steep 10-floor cliff just as equipment opened.
+   // Preserve almost the same first-floor durability, then taper through the
+   // first 40 floors. Standard enemy attacks become a meaningful reason to
+   // defend, without touching boss/elite cards, final builds or side modes.
+   const oldEarlyPressure=floor<=10&&enemy?.type==="normal"&&!enemy.raw&&!enemy.modifierScope;
+   const ordinaryCampaign=enemy?.type==="normal"&&!enemy.raw&&!enemy.modifierScope&&!options.ignoreRunModifiers&&!character.run?.stage?.temporaryEncounterType&&!character.run?.dailyChallengeActive&&!enemy.trailNemesisId&&!enemy.trailHuntId&&!enemy.champion&&!character.run?.pendingTrial&&!character.run?.pendingChampion;
+   if(ordinaryCampaign&&floor<41){
+    const taper=(41-floor)/40;
+    const starterTaper=Math.max(0,(11-floor)/10);
+    hp=Math.round(hp*(1+Math.max(.45*starterTaper,.40*taper)));
+    damage=Math.round(damage+Math.max(12*starterTaper,13.5*taper));
+    // Living Tower rooms usually contain one foe instead of the traditional
+    // floor's group of three. Ramp only nonfinal ordinary solo encounters
+    // after floor 3, at a fixed floor-based rate (never scale to player gear).
+    const encounter=character.run?.stage;
+    if(encounter?.expedition===true&&!encounter.expeditionFinal&&encounter.mobs?.length===1){
+     const soloRamp=Math.max(0,Math.min(1,(floor-3)/6));
+     damage+=Math.round(36*soloRamp*taper);
+    }
+   }else if(oldEarlyPressure&&!ordinaryCampaign){
+    // Leave pre-existing variant/side-mode stats unchanged.
     const taper=(11-floor)/10;
     hp=Math.round(hp*(1+.45*taper));
     damage=Math.round(damage+12*taper);
@@ -1761,7 +1780,7 @@
       if(!card)return{valid:false,reason:"В сборке есть неизвестная карта."};
       if([card.classId,card.class_id].some(value=>value&&value!=="common"&&value!==c.classId)||["curse","status"].includes(card.type)||card.effects?.unplayable)return{valid:false,reason:"Карта не предназначена для колоды этого героя: "+String(card.name||id)+"."};
       if(!owned.has(id))return{valid:false,reason:"В сборке есть закрытая карта: "+String(card.name||id)+"."};
-      const limit=["strike","defend","dash"].includes(id)?5:card.rarity==="legendary"?1:2,count=(counts.get(id)||0)+1;counts.set(id,count);
+      const limit=["strike","defend","dash"].includes(id)?5:(card.rarity==="legendary"||card.eliteTrophy)?1:2,count=(counts.get(id)||0)+1;counts.set(id,count);
       if(count>limit)return{valid:false,reason:"Слишком много копий карты: "+String(card.name||id)+"."};
      }
      return{valid:true,reason:""};
