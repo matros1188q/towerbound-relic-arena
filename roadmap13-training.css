@@ -42,3 +42,16 @@ html body #tbTrainingSetup .tb-rematch-gallery select{min-width:0;max-width:100%
 html body #tbTrainingSetup .tb-rematch-gallery button{min-height:44px;white-space:normal}
 html body #tbTrainingSetup [data-boss-rematch-form]{display:grid;gap:8px;min-width:0}
 html body #tbTrainingSetup [data-boss-rematch-form]>label{display:grid;gap:4px;min-width:0}
+
+html body #tbTrainingSetup .tb-short-expedition-card{margin-top:14px;min-width:0;overflow:hidden;border:1px solid #a58150;border-radius:10px;background:#17101c}
+html body #tbTrainingSetup .tb-short-expedition-art{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:100px;padding:12px}
+html body #tbTrainingSetup .tb-short-expedition-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+html body #tbTrainingSetup .tb-short-expedition-art:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#100c17f2,#100c171a)}
+html body #tbTrainingSetup .tb-short-expedition-art small{font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.08em;color:#e9c48b}
+html body #tbTrainingSetup .tb-short-expedition-art h3{margin:5px 0 0;font:700 19px/1.2 Georgia,serif;color:#ffebc5;text-shadow:0 2px 6px #000}
+html body #tbTrainingSetup .tb-short-expedition-copy{padding:10px;display:grid;gap:9px}
+html body #tbTrainingSetup .tb-short-expedition-route{display:grid;grid-template-columns:repeat(4,1fr) 2fr;gap:5px}
+html body #tbTrainingSetup .tb-short-expedition-route>*{min-width:0;padding:5px 2px;border:1px solid #735b42;background:#291e25;text-align:center;border-radius:4px;font:800 10px/1.3 system-ui,sans-serif;color:#e8c995}
+html body #tbTrainingSetup .tb-short-expedition-route>b{border-color:#bc7e5d;background:#4b2224;color:#ffd2af}
+html body #tbTrainingSetup .tb-short-expedition-copy p{margin:0}
+html body #tbTrainingSetup .tb-short-expedition-copy button{width:100%;white-space:normal}

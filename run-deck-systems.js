@@ -50,7 +50,7 @@
  duelist:{name:"Зеркальная сталь",cards:["duelist_riposte","duelist_parry"],relic:"duelist_rapier_relic",effect:{block:7,draw:1},text:"+7 брони, +1 карта"},
  shaman:{name:"Дыхание духов",cards:["shaman_spirit","shaman_totem"],relic:"shaman_spirits_relic",effect:{poison:2,block:5},text:"+2 яда, +5 брони"}
  };
- function secret(c){const s=SECRETS[c?.classId];if(!s||!(c.relics||[]).includes(s.relic)||!(c.gear||[]).some(g=>g&&g.type==="equipment"&&(g.slot==="weapon"||g.slot===0)))return null;const ids=piles.flatMap(p=>(c[p]||[]).filter(playable).map(card=>card.id));return s.cards.every(id=>ids.includes(id))?s:null;}
- function secretPlan(c,card,b){const s=secret(c);return !b||b.guildRaid||b.dailyBoss||b.towerFloor||b.secretBuildUsed||!s||!playable(card)||card?.id!==s.cards[0]?null:s;}
+ function secret(c,state){const s=SECRETS[c?.classId];if(!s||!(c.relics||[]).includes(s.relic)||!(c.gear||[]).some(g=>g&&g.type==="equipment"&&(g.slot==="weapon"||g.slot===0)))return null;const ids=[...piles.flatMap(p=>c[p]||[]),state?.reservedReaction?.card,state?.chargedSpell?.card].filter(playable).map(card=>card.id);return s.cards.every(id=>ids.includes(id))?s:null;}
+ function secretPlan(c,card,b){const s=secret(c,b);return !b||b.guildRaid||b.dailyBoss||b.towerFloor||b.secretBuildUsed||!s||!playable(card)||card?.id!==s.cards[0]?null:s;}
  return{mutations,applyMutation,reserve,swap,SECRETS,secret,secretPlan,playable};
 });

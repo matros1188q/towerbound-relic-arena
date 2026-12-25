@@ -36,10 +36,15 @@
   const roundDamage=new Map();for(const row of incoming)roundDamage.set(num(row.round),(roundDamage.get(num(row.round))||0)+num(row.damage));
   const hardest=[...roundDamage.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0],worstRound=hardest&&hardest[1]>0?{round:hardest[0],damage:hardest[1]}:null;
   const unused=wasted.slice(-5).map(t=>({round:num(t.round),energy:num(t.energy),names:(Array.isArray(t.names)?t.names:[]).slice(0,10).map(x=>text(x,60))}));
+  const causeLabels={"boss-deadline":"Истёк срок победы над боссом","status":"Яд или кровотечение","enemy-attack":"Атака противника","blood-cost":"Плата здоровьем за карту"};
+  const cause=Object.hasOwn(causeLabels,context.cause)?context.cause:null,causeLabel=cause?causeLabels[cause]:null;
+  if(cause==="boss-deadline")hints.push("Срок победы истёк. Следи за таймером ярости; планируй добивание и накопление урона заранее.");
+  if(cause==="status")hints.push("Яд или кровотечение исчерпали здоровье. Следи за ожидаемым уроном состояния и используй лечение или очищение заранее.");
+  if(cause==="blood-cost")hints.push("Карта стоила здоровья из-за модификатора. Перед розыгрышем проверь остаток ОЗ.");
   if(worst)hints.push("Самый опасный приём: "+worst.name+". В следующий раз проверь намерение врага, слабость и доступную защиту перед завершением хода.");
   if(wasted.length)hints.push("В "+wasted.length+" ходах остались доступные карты. Проверь прежде всего защиту и бесплатный добор перед завершением хода.");
   if(!hints.length)hints.push("Проверь соотношение дешёвых атак, защиты и добора в колоде перед следующей попыткой.");
-  return{stage:num(context.stage),round:num(context.round),played:cards.filter(x=>x.side==="hero").length,damage:cards.filter(x=>x.side==="hero").reduce((s,x)=>s+num(x.damage),0),incoming:incoming.reduce((s,x)=>s+num(x.damage),0),wastedTurns:wasted.length,worst,worstRound,unused,scope:cards.length>=MAX_RECEIPTS?"Последние 60 карт":"Зафиксированные карты",hints:hints.slice(0,3),recent:cards.slice(-8).map(x=>({side:x.side,name:text(x.name,100),actor:text(x.actor,70),damage:num(x.damage),round:num(x.round)}))};
+  return{stage:num(context.stage),round:num(context.round),cause,causeLabel,played:cards.filter(x=>x.side==="hero").length,damage:cards.filter(x=>x.side==="hero").reduce((s,x)=>s+num(x.damage),0),incoming:incoming.reduce((s,x)=>s+num(x.damage),0),wastedTurns:wasted.length,worst,worstRound,unused,scope:cards.length>=MAX_RECEIPTS?"Последние 60 карт":"Зафиксированные карты",hints:hints.slice(0,3),recent:cards.slice(-8).map(x=>({side:x.side,name:text(x.name,100),actor:text(x.actor,70),damage:num(x.damage),round:num(x.round)}))};
  }
  const api=Object.freeze({MAX_RECEIPTS,MAX_TURNS,snapshot,begin,hit,heroDamage,heroBlock,finish,append,observeTurn,defeat});
  root.TowerboundCardReceipts=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;

@@ -13,7 +13,7 @@ async function create(classId='assassin',floor=13,{special=false,final=false}={}
  ctx.window=ctx;vm.createContext(ctx);
  for(const name of ['tower-expedition-map','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(name+'.js'),ctx);
  const source=read('rpg-rework-ui.js'),marker=' boot();';assert.ok(source.includes(marker));
- vm.runInContext(source.replace(marker,`window.blockadeHooks={state:()=>battle,screen:()=>screen,save,restore:c=>{battle=null;const ok=restoreSavedBattle(c);if(ok)screen="battle";return ok},stage:n=>{selectedStage=n;screen="map"},select:selectExpeditionNode,begin:beginExpeditionBattle,finish:finishCurrentEnemy,resume:resumeEnemyTurnQueue,queue:runEnemyTurnQueue,render,plan:planEnemyIntents,showMap:showExpeditionMap};boot();`),ctx);
+ vm.runInContext(source.replace(marker,`window.blockadeHooks={state:()=>battle,queueManeuver:queueCombatManeuver,screen:()=>screen,save,restore:c=>{battle=null;const ok=restoreSavedBattle(c);if(ok)screen="battle";return ok},stage:n=>{selectedStage=n;screen="map"},select:selectExpeditionNode,begin:beginExpeditionBattle,finish:finishCurrentEnemy,resume:resumeEnemyTurnQueue,queue:runEnemyTurnQueue,render,plan:planEnemyIntents,showMap:showExpeditionMap};boot();`),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;qa.createCharacter('Blockade QA',classId);
  const c=engine.state.characters[0],h=ctx.blockadeHooks,M=ctx.TowerboundExpeditionMap;
  c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.active=true;
@@ -77,3 +77,5 @@ test('first ordinary enemy action actually applies damage; subsequent full queue
  const f=await create();blockade(f);const e=f.h.state().enemies[0];e.stunned=false;f.h.plan();const hp=f.c.run.playerHp;
  f.qa.endTurn();assert.ok(f.c.run.playerHp<hp&&f.c.run.playerHp>0,'actual first enemy hit must be survived');assert.equal(f.h.state().round,2);fullRound(f);assert.equal(f.node.status,'current');fullRound(f);assert.equal(f.node.status,'cleared');
 });
+
+test("a queued real defense card survives blockade alternative victory",async()=>{const f=await create();blockade(f);fullRound(f);fullRound(f);const c=f.c,card=[...c.deck,...c.hand,...c.discard].find(x=>x.id==="defend");assert.ok(card);if(!c.hand.includes(card)){for(const p of ["deck","discard"])if(c[p].includes(card))c[p].splice(c[p].indexOf(card),1);c.hand.push(card);}c.currentEnergy=3;assert.equal(f.h.queueManeuver(c.hand.indexOf(card),"reaction"),true);fullRound(f);assert.equal(f.h.state(),null);assert.equal([...c.deck,...c.hand,...c.discard,...c.exhaustPile].filter(x=>x.instanceId===card.instanceId).length,1);});

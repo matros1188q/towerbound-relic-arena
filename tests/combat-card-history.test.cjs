@@ -19,3 +19,6 @@ assert.equal(rows[0].id,100-H.MAX_RECEIPTS+1);
 const result=H.defeat([r,q],[{round:1,energy:1,affordable:1,names:["Защита"]},{round:2,energy:0,affordable:0}],{round:2,stage:14});assert.equal(result.worst.name,'Копьё');assert.equal(result.wastedTurns,1);assert.equal(result.stage,14);
 assert.ok(result.hints.length>=1);assert.deepEqual(result.unused[0].names,['Защита']);assert.equal(result.worstRound.damage,11);
 console.log('Card receipts: actual damage, armor, healing, statuses, bounded history, no repeat, grounded defeat summary PASS');
+
+const deadline=H.defeat([],[],{round:16,stage:5,cause:"boss-deadline"});assert.equal(deadline.cause,"boss-deadline");assert.ok(deadline.hints.some(x=>/таймер|срок/i.test(x)));
+const dots=H.defeat([],[],{stage:2,round:3,cause:"status"});assert.equal(dots.cause,"status");assert.ok(dots.hints.some(x=>/яд|кровотеч/i.test(x)));

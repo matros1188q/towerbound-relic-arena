@@ -126,3 +126,20 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-living-tower .tb-lt-oath-options small{font-size:10px}
 .tb-living-tower .tb-lt-content{scroll-padding-bottom:12px}
 @media(max-height:810px){.tb-living-tower .tb-lt-scene{flex-basis:110px;min-height:110px;max-height:110px}.tb-living-tower .tb-lt-scene-copy p{font-size:10px}.tb-living-tower .tb-lt-card-image{height:60px;flex-basis:60px}}
+
+/* Narrative quest: reuse the existing TowerBound chapter illustrations. */
+.tb-living-tower .tb-lt-story{overflow:hidden;min-width:0;border:1px solid #aa8959;background:#171119;border-radius:10px;box-shadow:0 3px 12px #0007}
+.tb-living-tower .tb-lt-story-art{isolation:isolate;position:relative;min-height:96px;display:flex;align-items:flex-end;padding:10px;background:#1a1420}
+.tb-living-tower .tb-lt-story-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.tb-living-tower .tb-lt-story-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100d16ee,#100d1633 70%);z-index:-1}
+.tb-living-tower .tb-lt-story-art>div{display:grid;gap:4px}
+.tb-living-tower .tb-lt-story-art small{font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.08em;color:#e3ba80}
+.tb-living-tower .tb-lt-story-art b{font:700 17px/1.1 Georgia,serif;color:#fff0cd;text-shadow:0 2px 6px #000}
+.tb-living-tower .tb-lt-story-body{display:grid;gap:6px;padding:9px}
+.tb-living-tower .tb-lt-story-progress{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#d9bd87}
+.tb-living-tower .tb-lt-story-seals{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.tb-living-tower .tb-lt-story-seals i{height:5px;background:#392d3e;border:1px solid #68563e;border-radius:2px}
+.tb-living-tower .tb-lt-story-seals .is-cleared{background:#d7ad64;border-color:#e4c28b}
+.tb-living-tower .tb-lt-story-seals .is-next{background:#967ac5;border-color:#c4a5ed}
+.tb-living-tower .tb-lt-story-body p{margin:2px 0;color:#e2d4c3;line-height:1.4;font-size:12px}
+.tb-living-tower .tb-lt-story-body button{min-height:44px;width:100%;white-space:normal;line-height:1.2}

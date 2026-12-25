@@ -10,8 +10,8 @@ async function create(classId,branch){
  const document={...element(),body,documentElement:element(),getElementById:key=>key==='tbRpg'?r:null,createElement:()=>element()};
  const ctx={console,document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
  ctx.window=ctx;vm.createContext(ctx);
- for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,choose:chooseCombatPosition,offer:maneuverCardOffer,queue:queueCombatManeuver,trigger:triggerReservedReaction,settle:settleCombatManeuvers,positionMultiplier:positionCardMultiplier,mitigate:(enemy,raw)=>mitigatedStrike(live(),enemy,raw,1,engine.getCombatStats(live())),markup:combatManeuverMarkup};boot();'),ctx);
+ for(const file of ['combat-card-history','run-deck-systems','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,make:createCardInstance,ensure:ensureCardDeck,finish:finishCurrentEnemy,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,choose:chooseCombatPosition,offer:maneuverCardOffer,queue:queueCombatManeuver,trigger:triggerReservedReaction,settle:settleCombatManeuvers,positionMultiplier:positionCardMultiplier,mitigate:(enemy,raw)=>mitigatedStrike(live(),enemy,raw,1,engine.getCombatStats(live())),markup:combatManeuverMarkup};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
  if(branch)qa.prepareSpecialization(branch,10);
@@ -58,5 +58,52 @@ async function create(classId,branch){
  assert.equal(dh.queue(mage.hand.length-1,'charge'),true);const oldHp=foe.hp;
  D.qa.endTurn();combat=dh.state();assert.ok(combat?.round>=2);assert.ok(combat.enemies[0].hp<oldHp,JSON.stringify({hp:combat.enemies[0].hp,oldHp,charge:combat.chargedSpell,round:combat.round,actor:combat.actor,enemy:combat.enemies.map(x=>({hp:x.hp,stunned:x.stunned,intent:x.intent?.type})),hero:mage.run.playerHp}));assert.equal(combat.chargedSpell,undefined);
  assert.ok([...mage.deck,...mage.hand,...mage.discard,...mage.exhaustPile].filter(card=>card.id==='queue-fire').length===1);
+ // Baseline cards are real required cards, not unattached test cards.
+ const E=await create('assassin',null), e=E.c,eh=E.h;
+ let eb=eh.state();
+ e.currentEnergy=3;
+ const piles=()=>[...e.deck,...e.hand,...e.discard,...e.exhaustPile];
+ const original=piles().find(x=>x.id==='defend');
+ assert.ok(original);
+ if(!e.hand.includes(original)){for(const p of ['deck','discard','exhaustPile']){const i=e[p].indexOf(original);if(i>=0)e[p].splice(i,1);}e.hand.push(original);}
+ const baseline=piles().filter(x=>x.id==='defend').length;
+ assert.ok(eh.offer(original,'reaction'));assert.equal(eh.queue(e.hand.indexOf(original),'reaction'),true);
+ eh.ensure(e);assert.equal(piles().filter(x=>x.id==='defend').length+1,baseline,'queued mandatory card must not regenerate');
+ eh.save();assert.equal(eh.restore(e),true);eb=eh.state();eh.ensure(e);
+ assert.equal(piles().filter(x=>x.id==='defend').length+1,baseline,'restored receipt must not regenerate base card');
+ eb.actor={type:'enemy'};eb.cardBlock=0;assert.equal(eh.trigger(e,1000),true);
+ assert.equal(piles().filter(x=>x.id==='defend').length,baseline,'trigger returns exactly one real card');
+ const history=eb.cardHistory.find(x=>x.cardId==='defend');assert.ok(history);
+ assert.ok(!history.effects.some(x=>/^(Энергия|Карты в руке) \+/.test(x)),JSON.stringify(history));
+ // Win before a queued reaction can fire: no lost upgraded/persistent card.
+ const G=await create('assassin',null),heroG=G.c,gh=G.h;
+ const gb=gh.state(),shieldG=[...heroG.deck,...heroG.hand].find(card=>card.id==='defend');
+ assert.ok(shieldG);heroG.currentEnergy=3;
+ if(!heroG.hand.includes(shieldG)){heroG.deck.splice(heroG.deck.indexOf(shieldG),1);heroG.hand.push(shieldG);}
+ const instance=shieldG.instanceId;
+ assert.equal(gh.queue(heroG.hand.indexOf(shieldG),'reaction'),true);
+ for(const enemy of gb.enemies){enemy.hp=0;enemy.alive=false;}
+ gh.finish();
+ assert.equal([...heroG.deck,...heroG.hand,...heroG.discard,...heroG.exhaustPile].filter(card=>card.instanceId===instance).length,1,'winning returns the exact paid card');
+ // The 16-turn boss deadline is lethal independently of remaining HP.
+ const F=await create('assassin',null), f=F.c,fh=F.h;
+ const fb=fh.state(),boss=fb.enemies[0];boss.type='boss';boss.hp=1000;boss.maxHp=1000;fb.bossTurns=15;
+ f.run.playerHp=12000;fh.enemyTurn(boss);
+ assert.equal(f.run.playerHp,0);assert.equal(f.run.lastDefeatAnalysis.cause,'boss-deadline');
+ assert.ok(f.run.lastDefeatAnalysis.hints.some(x=>/таймер|срок/i.test(x)));
+ // Real secret and mutation pipeline, not just computed preview.
+ const J=await create('assassin',null), j=J.c,jh=J.h;let jb=jh.state(),je=jb.enemies[0];je.hp=1000;je.maxHp=1000;j.currentEnergy=3;
+ j.gear[0]={id:'secret-weapon',type:'equipment',slot:'weapon',rarity:'common',stats:{attack:0}};
+ j.relics.push('ancient_assassin_eye');
+ const poison=[...j.deck,...j.hand].find(card=>card.id==='assassin_poison_blade'), shadow=[...j.deck,...j.hand].find(card=>card.id==='assassin_shadow');
+ assert.ok(poison&&shadow);
+ if(!j.hand.includes(poison)){j.deck.splice(j.deck.indexOf(poison),1);j.hand.push(poison);}
+ const runDeck=require('../run-deck-systems.js');
+ assert(runDeck.applyMutation(poison,'guard',runDeck.mutations(poison,{effects:poison.upgradedEffects,description:poison.upgradedDescription}),'fixture-rest'));
+ const oldBlock=Number(jb.cardBlock)||0;J.qa.playCard(j.hand.indexOf(poison));
+ assert.equal(jb.secretBuildUsed,true);assert.ok(Number(jb.cardBlock)>oldBlock,'real guard mutation and secret both grant block');assert.ok(je.weak>=2);
+ jh.save();assert.equal(jh.restore(j),true);jb=jh.state();assert.equal(jb.secretBuildUsed,true);
+ const upgraded=[...j.deck,...j.hand,...j.discard,...j.exhaustPile].find(card=>card.instanceId===poison.instanceId);
+ assert.equal(upgraded.mutation.choice,'guard');assert.equal(upgraded.upgradedEffects.block,5);
  console.log('PASS: positions (price, same round, restored cover forecast), reaction (saved card, real block, no double activation, unused discard), charged magic (saved actual card, real delayed damage, prepaid energy, interrupted by HP loss, no double activation).');
 })().catch(error=>{console.error(error);process.exitCode=1});

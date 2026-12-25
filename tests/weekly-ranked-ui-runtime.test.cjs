@@ -27,14 +27,14 @@ const deps=process.env.TB_WEEKLY_DEPS||'/tmp/tb-weekly-pg/node_modules';
  // Execute the actual production functions, with only the surrounding game
  // and transport substituted. SQL behind each RPC is unchanged.
  const start=ui.indexOf(' function rankedWeeklyError('),end=ui.indexOf(' function tacticalMarkup()',start);
- assert.ok(start>0&&end>start);const ctx={document,window:{TowerboundCloud:{client:{rpc}}},notify:t=>notices.push(t),canStartTraining:()=>allow,actionAuthor:()=>owner,baseArt:()=>'/assets/characters/base/assassin-base.png',cardArtPath:c=>'/assets/cards/'+c.id+'.png',esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+ assert.ok(start>0&&end>start);const ctx={document,window:{TowerboundCloud:{client:{rpc}}},notify:t=>notices.push(t),canStartTraining:()=>allow,actionAuthor:()=>owner,baseArt:()=>'/assets/characters/base/assassin-base.png',cardArtPath:c=>'/assets/cards/'+c.id+'.png',cardDefinition:id=>({id,rarity:'rare',type:'attack'}),displayCardType:()=> 'attack',esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
  vm.createContext(ctx);vm.runInContext(ui.slice(start,end),ctx);
  const panel=()=>document.getElementById('tbWeeklyRanked'),wait=async test=>{for(let i=0;i<200;i++){if(test())return;await new Promise(r=>setTimeout(r,5));}throw Error('DOM timeout');};
  const click=selector=>{const el=panel().querySelector(selector);assert.ok(el,selector);assert.ok(!el.hasAttribute('disabled'),selector+' enabled');el.dispatchEvent(new Event('click',{bubbles:true}));};
  allow=false;assert.equal(ctx.openRankedWeekly(),false);allow=true;owner='local';assert.equal(ctx.openRankedWeekly(),false);owner=id;
  fail=true;assert.equal(ctx.openRankedWeekly(),true);await wait(()=>panel()?.textContent.includes('ещё не подключён'));click('[data-ranked-close]');assert.equal(panel(),null);
  fail=false;ctx.openRankedWeekly();await wait(()=>panel()?.querySelector('[data-ranked-start]:not([disabled])'));click('[data-ranked-start]');await wait(()=>panel()?.querySelector('[data-ranked-card="0"]:not([disabled])'));
- assert.ok(panel().textContent.includes('45/45'));assert.ok(panel().querySelector('img[src*="/assets/cards/"]'));
+ assert.ok(panel().textContent.includes('45 / 45'));assert.ok(panel().querySelector('img[src*="/assets/cards/"]'));
  const first=panel().querySelector('[data-ranked-card]:not([data-ranked-card="0"]):not([disabled])');assert.ok(first);click('[data-ranked-card="'+first.getAttribute('data-ranked-card')+'"]');
  await wait(()=>panel()?.querySelector('[data-ranked-card="0"]:not([disabled])'));const status=() => rpc('tb_weekly_ranked_status',{});
  assert.equal((await status()).data.state.revision,1);

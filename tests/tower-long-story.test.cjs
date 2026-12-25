@@ -27,3 +27,22 @@ for(let f=51;f<=57;f++){
 }
 assert.equal(second.run.playerHp,65);assert.equal(second.silver,0);
 console.log('Story: 7 first-clear floors, branch and consequence, reload, duplicate/out-of-order denied');
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../living-tower-view.js'),'utf8'),ctx);
+const render=ctx.window.TowerboundLivingTowerView.render;
+const skipped={progress:{highestEver:0},run:{playerHp:40}};
+assert(A.chooseStory(skipped,map(1),'memory',100));
+assert.equal(A.storyView(skipped,map(3)).path,'Цепочка прервана');
+assert.deepEqual(A.storyView(skipped,map(3)).options,[]);
+assert.equal(A.finishStory(skipped,{...map(3),completed:true},100),null);
+const titles=[],arts=[];
+for(const floor of [1,51,101,151,201]){
+ const hero={progress:{highestEver:floor-1},run:{playerHp:50}};
+ const m={...map(floor),nodes:[{id:'start',type:'start',status:'cleared'}]};
+ const story=A.storyView(hero,m);titles.push(story.title);arts.push(story.art);
+ assert.equal(story.progress,0);
+ const html=render({map:m,current:m.nodes[0],choices:[],selected:null,portrait:'hero.png',background:story.art,location:'Test',route:m.nodes,trials:{story,options:[]},hp:50,maxHp:100});
+ assert.match(html,/class="tb-lt-story"/);assert.ok(html.includes('src="'+story.art+'"'));assert.ok(html.includes('0 / 7 печатей'));
+ assert.equal((html.match(/data-living-story=/g)||[]).length,2);
+}
+assert.equal(new Set(titles).size,5);assert.equal(new Set(arts).size,5);

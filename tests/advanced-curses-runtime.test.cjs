@@ -33,3 +33,14 @@ test('Advanced curses gate post-250 and affect real encounters, only one title r
  for(let i=1;i<=10;i++){if(i>1)f.ctx.launchChallenge('hollow');f.ctx.finishChallengeAttempt(true,100,f.launches.at(-1).attempt);}
  assert.equal(f.saves(),1);
 });
+test('Challenge visual cards show real art, locks and precise restriction',()=>{
+ const f=fixture();f.c.progress.highestEver=249;let markup=f.ctx.challengePanel();
+ assert.match(markup,/tb-curse-card is-locked is-advanced/);
+ assert.match(markup,/src="assets\/ui\/asset-polish\/events\/portal.webp"/);
+ assert.match(markup,/src="assets\/ui\/asset-polish\/community-blood-moon.webp"/);
+ assert.match(markup,/data-mode="hollow" disabled/);
+ assert.match(markup,/ОТКРОЕТСЯ ПОСЛЕ 250/);
+ f.c.progress.highestEver=250;markup=f.ctx.challengePanel();
+ assert.doesNotMatch(markup,/data-mode="hollow" disabled/);
+ assert.match(markup,/ОЗ врагов \+10–30%, урон \+15–45%/);
+});

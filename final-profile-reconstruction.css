@@ -181,3 +181,41 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-pro
  html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equip-presets-list{grid-template-columns:minmax(0,1fr)!important;}
  html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dk-deck{flex-basis:195px!important;}
 }
+
+/* Tower trail: only the familiar, personal enemy and hunt trophy panels.
+   Existing TowerBound illustrations, no synthetic placeholders or menu changes. */
+#tbRpg#tbRpg .tb-trail-journal{display:grid;gap:12px;width:100%;min-width:0;margin:12px 0;color:#e5d5b9;}
+#tbRpg#tbRpg .tb-trail-panel{min-width:0;padding:12px;border:1px solid #6c4a2d;border-radius:12px;background:linear-gradient(145deg,#241a19,#100e12 70%);box-shadow:inset 0 0 0 2px #100a0a,0 6px 15px #08070888;}
+#tbRpg#tbRpg .tb-trail-head{display:flex;align-items:center;min-height:42px;padding:3px 4px 9px;border-bottom:1px solid #87623d88;background:linear-gradient(90deg,transparent,#9e69421a,transparent);}
+#tbRpg#tbRpg .tb-trail-head small{display:block;color:#ccab76;font-size:10px;font-weight:700;letter-spacing:1px;line-height:1.35;overflow-wrap:anywhere;}
+#tbRpg#tbRpg .tb-trail-head h3{margin:4px 0 0!important;font-size:20px!important;font-weight:700;line-height:1.15;color:#f3dfae!important;text-align:left!important;}
+#tbRpg#tbRpg .tb-trail-intro{margin:9px 3px 10px!important;font-size:12px;line-height:1.45;color:#c3b39f;}
+#tbRpg#tbRpg .tb-trail-list{display:grid;gap:8px;min-width:0;}
+#tbRpg#tbRpg .tb-trail-card{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;padding:8px;min-width:0;min-height:104px;box-sizing:border-box;border:1px solid #644831;border-radius:8px;overflow:hidden;background:linear-gradient(125deg,#2c2020,#151117 65%);box-shadow:inset 0 0 0 1px #0e090b;}
+#tbRpg#tbRpg .tb-trail-card.is-selected{border-color:#d6a858;background:linear-gradient(125deg,#483421,#19141c 74%);box-shadow:inset 0 0 0 1px #7f5a2c,0 0 10px #dca35b18;}
+#tbRpg#tbRpg .tb-trail-card.is-locked{border-color:#51443a;background:linear-gradient(125deg,#292626,#141215 72%);}
+#tbRpg#tbRpg .tb-trail-art{position:relative;width:100%;height:100px;margin:0!important;align-self:stretch;min-height:84px;display:grid;place-items:center;overflow:hidden;border:1px solid #84623d;border-radius:6px;box-shadow:inset 0 0 0 1px #090708;background:radial-gradient(ellipse at 50% 46%,#73514773,#2a2029 54%,#121015 82%);}
+#tbRpg#tbRpg .tb-trail-art img{display:block;position:absolute;inset:5px;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center;}
+#tbRpg#tbRpg .tb-trail-art.is-signet img{inset:4px 5px 16px;height:calc(100% - 20px)!important;}
+#tbRpg#tbRpg .tb-trail-art figcaption{position:absolute;inset:auto 0 2px;text-align:center;font-size:8px;line-height:1.2;color:#dbbe88;letter-spacing:.25px;}
+#tbRpg#tbRpg .tb-trail-copy{min-width:0;align-self:center;}
+#tbRpg#tbRpg .tb-trail-copy h4{margin:3px 0 4px!important;color:#f1ddba!important;font-size:14px!important;font-weight:700;line-height:1.25!important;overflow-wrap:anywhere;text-align:left!important;}
+#tbRpg#tbRpg .tb-trail-copy p{margin:3px 0!important;line-height:1.35;font-size:12px;color:#cfc1ad;overflow-wrap:anywhere;}
+#tbRpg#tbRpg .tb-trail-kicker,#tbRpg#tbRpg .tb-trail-rarity{display:block;font-size:9px;line-height:1.3;font-weight:700;letter-spacing:.45px;color:#d4ad75;}
+#tbRpg#tbRpg .tb-trail-origin{color:#af987a!important;font-size:10px!important;}
+#tbRpg#tbRpg .tb-trail-action,#tbRpg#tbRpg .tb-trail-reset{display:block;min-height:44px!important;width:100%;min-width:0;box-sizing:border-box;padding:8px 10px!important;margin:6px 0 0!important;border:1px solid #c09a5a!important;border-radius:6px!important;background:linear-gradient(180deg,#493425,#271a18)!important;color:#ffebbd!important;text-shadow:0 1px 2px #000;font-size:11px!important;line-height:1.2;font-weight:700;letter-spacing:.6px;touch-action:manipulation;white-space:normal;}
+#tbRpg#tbRpg .tb-trail-action:disabled,#tbRpg#tbRpg .tb-trail-reset:disabled{opacity:1!important;filter:none!important;cursor:default;border-color:#514840!important;background:#241e20!important;color:#aea18f!important;}
+#tbRpg#tbRpg .tb-trail-card.is-selected .tb-trail-action{border-color:#9c7946!important;background:linear-gradient(180deg,#51422c,#372c22)!important;color:#f5dc9e!important;}
+#tbRpg#tbRpg .tb-trail-card.is-selected .tb-trail-art{border-color:#d4a857;}
+#tbRpg#tbRpg .tb-trail-reset{margin-top:8px!important;background:linear-gradient(180deg,#2b2223,#171419)!important;}
+#tbRpg#tbRpg .tb-trail-blood{border-color:#70433c;background:linear-gradient(145deg,#30191a,#130f13 70%);}
+#tbRpg#tbRpg .tb-trail-enemy.is-active{border-color:#a75c47;background:linear-gradient(125deg,#492423,#181115 74%);}
+#tbRpg#tbRpg .tb-trail-enemy.is-active .tb-trail-art{border-color:#b47455;background:radial-gradient(ellipse at 50% 46%,#92524188,#42202b 54%,#170e12 82%);}
+#tbRpg#tbRpg .tb-trail-enemy.is-active .tb-trail-kicker{color:#f3aa89;}
+#tbRpg#tbRpg .tb-trail-enemy.is-defeated .tb-trail-kicker{color:#b4c29b;}
+#tbRpg#tbRpg .tb-trail-gold{border-color:#a47b40;}
+#tbRpg#tbRpg .tb-trail-legendary .tb-trail-art{border-color:#c49b4f;background:radial-gradient(ellipse at 50% 46%,#77542177,#2d2026 54%,#111016 82%);}
+#tbRpg#tbRpg .tb-trail-legendary .tb-trail-rarity{color:#f7d17c;}
+#tbRpg#tbRpg .tb-trail-empty .tb-trail-art{height:82px;align-self:center;}
+#tbRpg#tbRpg .tb-trail-card button:focus-visible{outline:2px solid #ffdc8a!important;outline-offset:2px;}
+@media(max-width:390px){#tbRpg#tbRpg .tb-trail-panel{padding:9px;}#tbRpg#tbRpg .tb-trail-card{grid-template-columns:73px minmax(0,1fr);padding:7px;gap:8px;}#tbRpg#tbRpg .tb-trail-art{height:90px;}#tbRpg#tbRpg .tb-trail-head h3{font-size:18px!important;}}

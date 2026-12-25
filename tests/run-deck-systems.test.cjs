@@ -48,3 +48,6 @@ const ec={CARD_DATABASE:{strike:{id:"strike"},other:{id:"other"}},currentEnergyL
 vm.createContext(ec);vm.runInContext(src.slice(ensureStart,ensureEnd),ec);
 ec.ensureCardDeck(base);assert.equal(base.deck.length,15);assert.equal(base.deck.filter(card=>card.id==="other").length,1);assert.equal(base.deck.filter(card=>card.id==="strike").length,14);
 console.log("real deck reconciliation preserves sideboard swap");
+
+const bishop=D.SECRETS.bishop,bishopHero={classId:"bishop",relics:[bishop.relic],gear:[{type:"equipment",slot:"weapon"}],deck:[{id:bishop.cards[0]}]};
+assert(D.secretPlan(bishopHero,bishopHero.deck[0],{reservedReaction:{card:{id:bishop.cards[1]}}}),"a reserved companion card is still in the active build");

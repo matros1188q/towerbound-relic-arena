@@ -1,0 +1,50 @@
+/* Run-system art reuses the actual cards, trophies and forged materials. */
+.tb-run-visual-panel{border:1px solid #91704680!important;border-radius:10px!important;background:linear-gradient(145deg,#272019e0,#111018e8)!important;box-shadow:inset 0 1px #e6c08520}
+.tb-run-visual-panel>summary{padding:10px;color:#edce95}
+.tb-run-visual-panel>p,.tb-run-visual-panel [data-deck-reserve-select],.tb-run-visual-panel [data-deck-reserve-add]{margin:8px;max-width:calc(100% - 16px)}
+.tb-run-visual-panel [data-deck-reserve-select]{display:block;width:calc(100% - 16px);min-height:44px;background:#1a161e;color:#ead7b4;border:1px solid #806443;border-radius:7px;padding:4px 8px;box-sizing:border-box}
+.tb-run-visual-list,.tb-run-visual-preview,.tb-run-secret-pair{display:grid;gap:6px;padding:4px 8px 8px}
+.tb-run-visual-preview[hidden]{display:none!important}
+.tb-run-visual-card{display:grid!important;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.28}
+.tb-run-visual-card>img{display:block!important;box-sizing:border-box;aspect-ratio:2/3;width:52px!important;height:72px!important;object-fit:cover!important;object-position:center!important;border:1px solid #9c8057;border-radius:5px;flex-shrink:0;box-shadow:0 2px 6px #000b}
+.tb-run-visual-card>span{display:grid!important;gap:4px;min-width:0}
+.tb-run-visual-card b{display:block!important;color:#f4dfb9;font-size:13px;font-weight:650}
+.tb-run-visual-card small{display:block!important;color:#cbb799;font-size:12px;line-height:1.35;white-space:normal!important}
+.tb-run-visual-card.rarity-rare>img{border-color:#76a4db}.tb-run-visual-card.rarity-epic>img{border-color:#b88fe0}.tb-run-visual-card.rarity-legendary>img{border-color:#e4bd70}
+.tb-run-visual-action,.tb-run-position,.tb-run-committed,.tb-run-visual-preview{border:1px solid #86664380!important;background:linear-gradient(110deg,#352720b0,#15121bcf)!important;border-radius:8px!important;padding:7px!important;min-height:46px;box-sizing:border-box}
+.tb-run-visual-action{display:block!important;width:100%;text-align:left}
+.tb-run-visual-action:disabled,.tb-run-position:disabled{opacity:.68}
+.tb-secret-visual{border-color:#9c70c58a!important}
+.tb-run-secret-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tb-run-secret-pair .tb-run-visual-card{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;border:1px solid #9c70c550;border-radius:8px;padding:8px;background:#14101999}
+.tb-run-secret-pair .tb-run-visual-card>img{width:min(88px,100%)!important;height:auto!important;aspect-ratio:2/3}
+.tb-run-secret-pair .tb-run-visual-card b{text-align:center}
+.tb-run-visual-modal{background:linear-gradient(175deg,#17121ce8,#0b0b12fa)!important;max-height:min(90dvh,700px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+.tb-run-mutation-hero{padding:12px;margin:6px 0 10px;border:1px solid #bc904853;border-radius:9px;background:linear-gradient(90deg,#090a10cc,#1c1016e6),url("./assets/ui/encampment/forge.webp") center / cover}
+.tb-run-mutation-hero .tb-run-visual-card{grid-template-columns:78px minmax(0,1fr)}
+.tb-run-mutation-hero .tb-run-visual-card>img{height:110px!important;width:78px!important}
+.tb-run-mutation-choice{min-height:68px!important;text-align:left!important;border:1px solid #a48a56!important;border-radius:9px!important;background:linear-gradient(120deg,#51371e70,#17121de0)!important;color:#f5ddaf!important;padding:10px!important}
+.tb-run-mutation-choice[data-run-mutation="guard"],.tb-run-mutation-choice[data-run-mutation="ward"]{border-color:#739cc8!important;background:linear-gradient(120deg,#29436366,#15151ee0)!important}
+.tb-run-mutation-choice[data-run-mutation="control"],.tb-run-mutation-choice[data-run-mutation="flow"]{border-color:#aa80d5!important;background:linear-gradient(120deg,#523c6a73,#17121de0)!important}
+.tb-run-mutation-choice small{font-size:12px;line-height:1.35}
+.tb-run-swap-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tb-run-swap-pair label{display:grid;gap:6px;min-width:0;border:1px solid #7d6146;padding:7px;border-radius:8px;background:#1d1720}
+.tb-run-swap-pair label>select{min-width:0;width:100%;min-height:44px;color:#f0d7b1;background:#141018;border:1px solid #8e714c;border-radius:6px}
+.tb-run-swap-pair .tb-run-visual-card{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.tb-run-swap-pair .tb-run-visual-card>img{width:min(96px,100%)!important;height:auto!important;aspect-ratio:2/3}
+.tb-run-visual-empty{color:#baa98c;font-size:12px;display:block;padding:8px}
+#tbTactics .tc-enemy .tb-run-visual-card{grid-template-columns:48px minmax(0,1fr)}
+#tbTactics .tc-enemy .tb-run-visual-card>img{width:48px!important;height:66px!important}
+#tbTactics .tc-enemy .tb-run-visual-card b{font-size:13px}
+#tbTactics .tb-run-committed{border-color:#84b1d6!important;box-shadow:inset 0 0 12px #6896bd20}
+@media(max-width:350px){.tb-run-secret-pair{gap:4px;padding:4px}.tb-run-swap-pair{gap:4px}.tb-run-swap-pair label{padding:5px}.tb-run-visual-card{gap:6px}}
+.tb-run-secret-relic{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:8px;margin:2px 8px 8px;padding:8px;border:1px solid #9c70c54a;border-radius:8px;background:#1a1424}
+.tb-run-secret-relic>img{width:58px;height:58px;object-fit:contain;display:block}
+.tb-run-secret-relic>span{display:grid;gap:4px;color:#edcfad;font-size:12px}
+.tb-run-secret-relic small{display:block;color:#baa6bd;font-size:11px}
+.tb-run-camp-art{display:block!important;float:none!important;width:54px!important;height:54px!important;object-fit:cover!important;object-position:center;border:1px solid #a48a56;border-radius:7px;flex-shrink:0;margin:0 auto 4px!important}
+/* Camp's earlier decorative span rule intentionally hides children. Real art
+   uses a direct img and keeps the existing visible button title/description. */
+html body .tb-camp-modal .tb-camp-option>.tb-run-camp-art{width:100%!important;height:clamp(70px,23vw,124px)!important;object-fit:cover!important;object-position:center!important;border:0!important;border-bottom:1px solid #946a39!important;border-radius:10px 10px 0 0!important;margin:0!important}
+html body .tb-camp-modal .tb-run-mutation-choice{padding:10px!important;justify-content:center!important;align-items:flex-start!important}
+.tb-mutation-options>.tb-run-mutation-choice:last-child:nth-child(odd){grid-column:1/-1}

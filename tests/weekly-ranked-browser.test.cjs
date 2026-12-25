@@ -23,7 +23,7 @@ const root=process.env.TB_ROOT||path.join(__dirname,'..'),ui=process.env.TB_RANK
     const data=(await db.query(sql,values)).rows[0].data;res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({data,error:null}));
    }catch(error){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({data:null,error:{message:error.message}}));}return;
   }
-  const f=p==='/rpg-rework-ui.js'?ui:path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(f!==ui&&!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));
+  const local=path.resolve(__dirname,'..','.'+decodeURIComponent(p));const base=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));const override=p==='/rpg-rework-ui.js'?ui:p==='/towerbound-stage4-6-polish.css'&&process.env.TB_RANKED_CSS?process.env.TB_RANKED_CSS:p.startsWith('/assets/')&&local.startsWith(path.resolve(__dirname,'../assets')+path.sep)&&fs.existsSync(local)?local:null;const f=override||base;if(!override&&!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b));
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;let browser;
  try{
@@ -35,20 +35,45 @@ const root=process.env.TB_ROOT||path.join(__dirname,'..'),ui=process.env.TB_RANK
   await page.evaluate(id=>{window.TowerboundBalanceQA.createCharacter('Артур','assassin');window.TowerboundReworkUI.showMap();window.TowerboundCloud={...window.TowerboundCloud,session:{user:{id}},client:{rpc:async(name,args)=>await (await fetch('/__ranked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})})).json()},signedIn:true};},id);
   await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
   await page.locator('.tb-home-more > summary').click();const entry=page.locator('[data-action=ranked-weekly]');await entry.scrollIntoViewIfNeeded();
-  await entry.click();const modal=page.locator('#tbWeeklyRanked');await modal.waitFor();await modal.locator('[data-ranked-start]:enabled').click();
+  await entry.tap();const modal=page.locator('#tbWeeklyRanked');await modal.waitFor();await modal.locator('[data-ranked-start]:enabled').tap();
   await modal.locator('[data-ranked-card="0"]:enabled').waitFor();
   const box=await modal.boundingBox();assert.ok(box.width<=440&&box.height<=770,'modal fits phone');
-  if(process.env.TB_SCREENSHOT)await page.screenshot({path:process.env.TB_SCREENSHOT});
+  for(const viewport of [{width:440,height:956},{width:440,height:770},{width:375,height:812}]){
+   await page.setViewportSize(viewport);await page.waitForFunction(v=>innerWidth===v.width&&innerHeight===v.height,viewport);await page.waitForTimeout(100);
+   const fit=await modal.evaluate(el=>{const a=el.getBoundingClientRect(),scroll=el.querySelector('.tb-ranked-scroll'),end=el.querySelector('[data-ranked-card="0"]').getBoundingClientRect();return {width:a.width,height:a.height,left:a.left,right:a.right,top:a.top,bottom:a.bottom,endTop:end.top,endBottom:end.bottom,endHeight:end.height,scroll:scroll.scrollHeight,visible:scroll.clientHeight};});
+   assert.ok(fit.left>=0&&fit.right<=viewport.width+1&&fit.top>=0&&fit.bottom<=viewport.height+1,'modal inside viewport');
+   assert.ok(fit.endHeight>=44&&fit.endTop>=0&&fit.endBottom<=viewport.height,'end turn remains tappable');
+   const hand=await modal.locator('.tb-ranked-hand').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth,rect:el.getBoundingClientRect().toJSON()}));assert.ok(hand.scroll>hand.client,'hand can swipe horizontally');assert.ok(hand.rect.bottom<=fit.endTop+1,'entire card row fits above pinned footer');
+   await modal.locator('.tb-ranked-scroll').evaluate(el=>el.scrollTop=0);
+   const decoded=await modal.locator('img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{try{await img.decode()}catch(_){}return {src:img.getAttribute('src'),width:img.naturalWidth};})));
+   assert.ok(decoded.every(i=>i.width>0),'all displayed actual game art decoded: '+JSON.stringify(decoded));
+   if(process.env.TB_SCREENSHOT)await page.screenshot({path:process.env.TB_SCREENSHOT.replace(/\.png$/, '-'+viewport.width+'x'+viewport.height+'.png')});
+  }
+  await page.setViewportSize({width:440,height:770});
   const first=(await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data;
   const before=await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state));
-  const card=modal.locator('[data-ranked-card]:not([data-ranked-card="0"]):enabled').first();await card.click();await page.waitForFunction(()=>!!document.querySelector('#tbWeeklyRanked [data-ranked-card="0"]:enabled'));
+  const card=modal.locator('[data-ranked-card]:not([data-ranked-card="0"]):enabled').last();await card.scrollIntoViewIfNeeded();await card.tap();await page.waitForFunction(()=>!!document.querySelector('#tbWeeklyRanked [data-ranked-card="0"]:enabled'));
   const current=(await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data;assert.equal(current.state.revision,1);
   await modal.locator('[data-ranked-close]').click();await entry.click();await modal.locator('[data-ranked-card="0"]:enabled').waitFor();assert.equal((await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data.state.revision,1);
   assert.equal(await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state)),before,'main hero untouched');
   await modal.locator('[data-ranked-restart]').click();await modal.locator('[data-ranked-restart-cancel]').click();assert.equal((await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data.state.revision,1);
   await modal.locator('[data-ranked-restart]').click();await modal.locator('[data-ranked-restart-confirm]').click();await modal.locator('[data-ranked-card="0"]:enabled').waitFor();
   const restarted=(await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data;assert.equal(restarted.attempt,2);assert.deepEqual(restarted.state,first.state);
+  await modal.locator('[data-ranked-close]').tap();
+  const puzzle=page.locator('[data-action=tactical-puzzle-1]');
+  await puzzle.scrollIntoViewIfNeeded();await puzzle.tap();
+  await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
+  for(const name of ['Отравленный клинок','Кровопускание','Точный выстрел']){
+   const card=page.locator('#cardHand [data-card-play]:enabled').filter({hasText:name}).first();
+   await card.waitFor();await card.scrollIntoViewIfNeeded();await card.tap();
+   await page.waitForTimeout(700);
+  }
+  const outcome=page.locator('#tbTacticalResult');await outcome.waitFor({timeout:15000});
+  assert.ok((await outcome.textContent()).includes('Головоломка решена'));assert.equal(await page.evaluate(()=>window.TowerboundReworkUI.isTraining()),false);
+  if(process.env.TB_SCREENSHOT)await page.screenshot({path:process.env.TB_SCREENSHOT.replace(/\.png$/,'-puzzle-result.png')});
+  await outcome.locator('[data-tactical-result-retry]').tap();await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());await page.locator('[data-action=training-exit]').tap();
+  await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());assert.equal(await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state)),before,'local puzzle/retry leaves hero unchanged');
   assert.ok(calls.some(x=>x.name==='tb_weekly_ranked_act'));assert.equal(errors.length,0,errors.join('\n'));
-  console.log('Local Chromium mobile: actual entry, RPC start, real card click, resume, confirmation/restart, main state untouched PASS');
+  console.log('Local Chromium mobile: three viewport/touch/art decode, actual entry, RPC start/card, resume, confirmation/restart, main state untouched PASS');
  }finally{await browser?.close();server.close();await db.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

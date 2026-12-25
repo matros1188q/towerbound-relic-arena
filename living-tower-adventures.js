@@ -251,9 +251,19 @@
     const records=c.progression?.towerStories||{}, row=records[id];
     if(row?.claimed)return null;
     const entrance=m.currentNodeId==='start';
-    if(!row)return floor===start&&entrance?{id,title:'Семь печатей: потерянный голос',description:'Подслушанный голос просит вернуть семь осколков. Выбери, кому довериться; история длится семь этажей.',options:[{id:'memory',label:'Сохранить память · награда серебром'},{id:'mercy',label:'Освободить голос · восстановление ОЗ'}]}:null;
+    const chapter=Math.floor((start-1)/50);
+    const episodes=[
+      ['Потерянный голос','Голос отзывается из рунического камня.','Первый след проходит сквозь печать.','В камне загорается знакомое имя.','Осколок напоминает голос; удержать обещание или отдать часть силы?','За дверью шепчет тот же голос.','Следы сходятся у заключительной печати.','Последняя печать: доведи поиски до конца.'],
+      ['Пепельная клятва','Из пепла проступил уцелевший знак.','Осколок отзывается теплом.','В пепле виднеются имена путников.','Огонь требует отпустить часть памяти.','Знак светится перед воротами.','Пламя становится почти белым.','Последняя печать: верни долг огню.'],
+      ['Песнь глубины','Под сводом затопленной крипты раздаётся голос.','В воде проступает отражение печати.','Отголосок ведёт сквозь собор.','Вода просит вернуть один осколок.','Незнакомая песня становится яснее.','Слышна последняя нота.','Последняя печать: закончи песнь.'],
+      ['Звезда в пепле','В небесной кузне найдено холодное зерно.','Осколок звенит над наковальней.','След ведёт к закрытым воротам.','Кузница просит вернуть часть жара.','Голос крепнет в раскалённом металле.','Последний осколок зовёт из глубины.','Последняя печать: заверши ковку.'],
+      ['Последняя дверь','Из-за трона слышен незнакомый голос.','Отражение повторяет знак.','Осколок зовёт к пустому трону.','Тень требует оставить часть памяти.','Из темноты слышится ответ.','У конечной двери вспыхивает печать.','Последняя печать: открой голосу путь.']
+    ][chapter]||[];
+    const title='Семь печатей: '+episodes[0],art=['assets/ui/asset-polish/events/altar.webp','assets/ui/sections/forge-lava-hall.jpg','assets/ui/asset-polish/events/portal.webp','assets/ui/sections/forge-workshop-wide.jpg','assets/ui/sections/community/tower-cathedral.webp'][chapter];
+    if(!row)return floor===start&&entrance?{id,title,art,progress:0,start,end,description:episodes[1]+' Верни семь осколков на семи этажах подряд. Пропуск этажей прервёт историю.',options:[{id:'memory',label:'Сохранить память · награда серебром'},{id:'mercy',label:'Освободить голос · восстановление ОЗ'}]}:null;
     if(row.start!==start||!['memory','mercy'].includes(row.path)||!Number.isInteger(row.last)||row.last<start-1||row.last>end)return null;
-    return {id,title:'Семь печатей · '+(row.path==='memory'?'Память':'Милосердие'),description:'Осколков '+(row.last-start+1)+' / 7. '+(floor===end?'Последняя печать: пройди этаж до финала.':'Башня помнит решение. Заверши этаж.'),options:floor===start+3&&entrance&&!row.second?[{id:'keep',label:'Удержать обещание · награда усилена'},{id:'release',label:'Отпустить осколок · лечение сейчас'}]:[]};
+    if(row.last+1!==floor)return {id,title,art,progress:row.last-start+1,start,end,path:'Цепочка прервана',description:'Этаж был пропущен. Продолжить эту историю и получить её награду уже нельзя.',options:[]};
+    return {id,title,art,progress:row.last-start+1,start,end,path:row.path==='memory'?'Память':'Милосердие',description:episodes[floor-start+1]+' Заверши этаж.',options:floor===start+3&&entrance&&!row.second?[{id:'keep',label:'Удержать обещание · награда +50%'},{id:'release',label:'Отпустить осколок · до 10% ОЗ сейчас'}]:[]};
   }
   function chooseStory(c,m,choice,maxHp){
     const v=storyView(c,m);if(!v?.options.some(o=>o.id===choice))return false;
