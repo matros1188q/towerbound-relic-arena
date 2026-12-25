@@ -895,7 +895,7 @@ async function councilJourney(type,name,url){
     await page.waitForFunction(()=>{
      const actor=document.querySelector('.new-enemy-item.selected'),sprite=actor?.querySelector('.tb-foe-mesh'),native=actor?.querySelector('.new-enemy-img');
      const ua=navigator.userAgent,webkit=/AppleWebKit/i.test(ua)&&(/iPhone|iPad|iPod/i.test(ua)||!/(Chrome|Chromium|Edg|OPR|Android)/i.test(ua));
-     if(webkit&&actor?.closest('.tb-perspective-pve')){
+     if(actor?.closest('.tb-perspective-pve')){
       if(!native||!native.complete||!native.naturalWidth||sprite||native.classList.contains('tb-rigged-foe'))return false;
       const r=native.getBoundingClientRect(),cs=getComputedStyle(native);return r.width>20&&r.height>20&&cs.visibility==='visible'&&Number(cs.opacity)>.3&&actor.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.42));
      }
@@ -957,8 +957,14 @@ async function councilJourney(type,name,url){
      const {pose,effect}=await page.evaluate(()=>({pose:window.councilRearFrame,effect:window.councilRearEffect}));
      assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
      assert.ok(effect.width>5&&Number(effect.opacity)>.12&&effect.gradient!=='none',name+' actual painted native cast '+id);
-     await page.screenshot({path:shot});
+     console.log(name,id,'accepted native pose/cast',JSON.stringify({pose,effect}));
      await page.locator('.tb-rear-cast-effect').waitFor({state:'detached',timeout:5000});
+     // WebKit's screenshot endpoint previously hung after real positive
+     // animation assertions; capture when transient compositing is settled.
+     if(name==='WebKit'){
+      try{await page.screenshot({path:shot,animations:'disabled',timeout:8000});}
+      catch(e){console.warn('WebKit screenshot-only limitation',id,String(e).slice(0,200));const live=await page.evaluate(()=>{const end=document.querySelector('#endturn'),r=end?.getBoundingClientRect();return !!r&&r.width>0&&end.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});assert.ok(live,'WebKit must remain responsive after capture limitation');}
+     }else await page.screenshot({path:shot});
     }else{
      await page.waitForFunction(()=>!!window.councilStrikeFrame,null,{timeout:6000});
      const png=await page.evaluate(()=>window.councilStrikeFrame);

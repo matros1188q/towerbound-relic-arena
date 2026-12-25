@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1689';
+const CACHE = 'towerbound-v1690';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -705,15 +705,15 @@ const SHELL = [
   './assets/ui/visual210/symbols/blood.webp',
   './assets/ui/visual210/symbols/skull.webp',
   './assets/ui/visual210/hero/effect-health.webp',
-  './pve-perspective.js?v=1688',
-  './pve-cinema.js?v=1689',
+  './pve-perspective.js?v=1690',
+  './pve-cinema.js?v=1690',
   './pve-cinema.css?v=1689',
   './assets/ui/visual210/symbols/idol.webp',
   './assets/ui/main-menu/v2/swords-crossed.png',
   './assets/ui/visual210/symbols/fireball.webp',
   './assets/ui/visual210/symbols/lightning.webp',
   './assets/ui/visual210/symbols/nature.webp',
-  './pve-perspective.css?v=1688',
+  './pve-perspective.css?v=1690',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
   './assets/ui/pve-perspective-hud/draw-deck.webp',
@@ -738,7 +738,7 @@ const SHELL = [
   './towerbound-polish.js?v=1666',
   './combat-visuals.js?v=1689',
   './combat-animations.js?v=1689',
-  './enemy-rigs.js?v=1689',
+  './enemy-rigs.js?v=1690',
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',

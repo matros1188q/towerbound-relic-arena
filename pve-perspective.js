@@ -24,14 +24,28 @@ function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return
 // These geometry constraints are deliberately local to the new scene. Old
 // formation and footer styles exist in several earlier theme releases.
 function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props))node.style.setProperty(key,String(value),'important');}
+function slotBox(slot,count){
+ // Every actor gets a disjoint horizontal lane. With five foes paired rows
+ // are level, regardless of each PNG's native aspect ratio or transparent margins.
+ if(count<=5){
+  const main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left');
+  if(main)return {left:count===1?'14%':'29%',right:count===1?'14%':'29%',top:'0%',bottom:'0%',width:'auto',height:'auto'};
+  const twoRows=count>=4;
+  return {left:left?'0%':'auto',right:left?'auto':'0%',top:twoRows?(high?'0%':'50%'):'18%',bottom:'auto',width:'28%',height:twoRows?'50%':'82%'};
+ }
+ const rows=Math.ceil(count/3),mainIndex=rows>2?4:1;
+ const cells=Array.from({length:rows*3},(_,i)=>i).filter(i=>i!==mainIndex);
+ const ordinal={left:0,right:1,'left-high':2,'right-high':3}[slot]??Number(String(slot).split('-').at(-1));
+ const cell=slot==='main'?mainIndex:cells[Math.max(0,ordinal)]??cells.at(-1);
+ return {left:(cell%3)*(100/3)+'%',right:'auto',top:Math.floor(cell/3)*100/rows+'%',bottom:'auto',width:(100/3-1)+'%',height:100/rows+'%'};
+}
 function positionActors(enemies,form){
- setLayout(enemies,{'display':'block','position':'absolute','inset':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
+ setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 43% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  const slot=actor.dataset.perspectiveSlot,main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left'),reserve=slot?.startsWith('reserve');
-  const box=main?{left:'2%',right:'2%',top:'2%',bottom:'0',width:'auto',height:'auto'}:reserve?{left:'35%',right:'35%',top:'25%',bottom:'auto',width:'auto',height:'35%'}:{left:left?'0':'auto',right:left?'auto':'0',top:'auto',bottom:high?'45%':'0',width:'31%',height:high?'42%':'57%'};
-  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?2:high?3:4});
-  const art=actor.querySelector('.new-enemy-img'),boss=actor.classList.contains('tb-boss-enemy');
-  setLayout(art,{'position':'absolute','left':main?(boss?'7%':'14%'):'0','right':'auto','top':'auto','bottom':main?'0':'18%','width':main?(boss?'86%':'72%'):'100%','height':main?'100%':'83%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','z-index':'2','transform':'none'});
+  const slot=actor.dataset.perspectiveSlot,main=slot==='main',box=slotBox(slot,form.count);
+  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?3:2});
+  const art=actor.querySelector('.new-enemy-img');
+  setLayout(art,{'position':'absolute','left':'0','right':'auto','top':'auto','bottom':'0','width':'100%','height':'75%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','visibility':'visible','opacity':'1','z-index':'2','transform':'none'});
  }
 }
 function orderControls(bottom,footer){const forecast=bottom.querySelector('.tb-perspective-forecast'),stats=bottom.querySelector('.new-stats-row'),hand=bottom.querySelector('#cardHand');setLayout(forecast,{order:'0'});setLayout(stats,{order:'1','grid-area':'auto'});setLayout(hand,{order:'2','grid-area':'auto'});setLayout(footer,{order:'3','display':'grid','grid-template-columns':'49px minmax(0,1fr) 59px','grid-template-rows':'46px','grid-template-areas':'none','gap':'5px','padding':'0','margin':'0','height':'46px','min-height':'46px','max-height':'46px','flex':'0 0 46px'});
@@ -77,15 +91,23 @@ function anchorEnemyPlate(actor){
  const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
  if(!plate||!art)return;
  const align=()=>{
-  if(!actor.isConnected||!art.naturalWidth||!art.naturalHeight)return;
-  const r=art.getBoundingClientRect(),box=actor.getBoundingClientRect();
-  const drawnHeight=Math.min(r.height,r.width*art.naturalHeight/art.naturalWidth);
-  // object-fit:contain; object-position:center bottom. Follow the actual
-  // sprite's letterboxed bounds rather than its oversized hit rectangle.
-  const top=Math.max(0,Math.min(box.height*.44,r.bottom-box.top-drawnHeight-plate.offsetHeight-3));
-  plate.style.setProperty('top',top+'px','important');
+  if(!actor.isConnected)return;
+  // Paired captions share the row's top edge; art begins directly below
+  // its caption in a dedicated non-overlapping slot.
+  plate.style.setProperty('top','0px','important');
+  const box=actor.getBoundingClientRect(),clearance=Math.min(Math.max(24,plate.offsetHeight+3),Math.max(20,box.height-24));
+  const main=actor.dataset.perspectiveSlot==='main',compact=Number(actor.closest('.new-enemies-side')?.dataset.perspectiveCount)>5;
+  if(main&&!compact){
+   const reserve=Math.max(24,box.height*.23),height=Math.max(24,box.height-clearance-reserve);
+   art.style.setProperty('top',clearance+'px','important');art.style.setProperty('bottom','auto','important');art.style.setProperty('height',height+'px','important');art.style.setProperty('object-position','center center','important');
+   actor.style.setProperty('--tb-actor-marker-top',(clearance+height*.48)+'px');
+  }else{
+   const height=Math.max(24,box.height-clearance);art.style.setProperty('height',height+'px','important');art.style.setProperty('top',clearance+'px','important');art.style.setProperty('bottom','auto','important');art.style.setProperty('object-position','center top','important');
+   const actual=art.naturalWidth&&art.naturalHeight?Math.min(height,box.width*art.naturalHeight/art.naturalWidth):height;
+   actor.style.setProperty('--tb-actor-marker-top',(clearance+actual*.48)+'px');
+  }
  };
- if(art.complete)align();else art.addEventListener('load',align,{once:true});
+ align();if(!art.complete)art.addEventListener('load',align,{once:true});
  if(actor.ownerDocument.defaultView)actor.ownerDocument.defaultView.requestAnimationFrame(align);
 }
 function mount(arena,b,location){
@@ -123,5 +145,5 @@ function mount(arena,b,location){
  orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
-return Object.freeze({APPROVED,rearArt,active,formation,intentArt,mount,preview,resetPreview});
+return Object.freeze({APPROVED,rearArt,active,formation,slotBox,intentArt,mount,preview,resetPreview});
 });

@@ -26,4 +26,7 @@ const roster=[{index:4,type:'normal'},{index:2,type:'boss'},{index:5,type:'norma
 assert.deepEqual(P.formation(roster),{main:2,slots:{2:'main',4:'left',5:'right'},count:3});
 assert.deepEqual(P.formation([{index:0,type:'normal'}]),{main:0,slots:{0:'main'},count:1});
 assert.deepEqual(P.formation([{index:0,type:'normal'},{index:1,type:'elite'}]),{main:1,slots:{0:'right',1:'main'},count:2});
+assert.equal(P.slotBox('left-high',5).top,P.slotBox('right-high',5).top);
+assert.equal(P.slotBox('left',5).top,P.slotBox('right',5).top);
+for(let count=6;count<=12;count++){const f=P.formation(Array.from({length:count},(_,index)=>({index,type:'normal'}))),boxes=Object.values(f.slots).map(slot=>P.slotBox(slot,count));assert.equal(new Set(boxes.map(b=>b.left+'|'+b.top)).size,count,'unique slot for each actor at count '+count);}
 console.log('Perspective art registry, ordinary PvE gating, stable enemy formation PASS');
