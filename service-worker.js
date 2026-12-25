@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1670';
+const CACHE = 'towerbound-v1671';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -404,7 +404,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './rpg-rework-v2.js?v=1670',
+  './rpg-rework-v2.js?v=1671',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=3',
   './styles.css?v=1171',
@@ -676,11 +676,11 @@ const SHELL = [
   './rpg-rework-ui.css.js?v=1015',
   './deck-synergy.js?v=3',
   './towerbound-haptics.js?v=1',
-  './enemy-cards.js?v=1670',
+  './enemy-cards.js?v=1671',
   './run-deck-systems.js?v=1670',
   './combat-card-history.js?v=1670',
   './battle-card-history.css?v=1670',
-  './rpg-rework-ui.js?v=1670',
+  './rpg-rework-ui.js?v=1671',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',

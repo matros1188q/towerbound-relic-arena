@@ -741,6 +741,15 @@ function enforceReadableText(){
    const suffix=({heal:" ОЗ восстановлено",draw:" карта добрана",block:" брони",weak:" слабость"})[familiar.effect]||"";
    logCombatEvent("ФАМИЛЬЯР · "+familiar.name+" · "+familiar.amount+suffix,"#e8c77e");
   }
+  const trophy=!battle.guildRaid&&!battle.dailyBoss&&!battle.towerFloor&&!trainingSession&&!dailyBossSession&&!towerFloorSession?engine.huntTrophyOpening?.(c.id):null;
+  if(trophy){
+   const target=battle.enemies.find(enemy=>enemy.alive&&enemy.hp>0);
+   if(trophy.effect==="draw")trophy.amount=c.hand.length<10?drawCards(1):0;
+   if(trophy.effect==="block")battle.cardBlock=(Number(battle.cardBlock)||0)+trophy.amount;
+   if(trophy.effect==="weak"||trophy.effect==="bleed"){if(target)trackStatusValue(target,trophy.effect,(Number(target[trophy.effect])||0)+1,trophy.name);else trophy.amount=0;}
+   const suffix=({heal:" ОЗ восстановлено",draw:" карта добрана",block:" брони",weak:" слабость",bleed:" кровотечение"})[trophy.effect]||"";
+   logCombatEvent("ЛЕГЕНДАРНЫЙ ТРОФЕЙ · "+trophy.name+" · "+trophy.amount+suffix,"#e8c77e");
+  }
   const weak=Math.max(0,Number(stage.relicStartWeak)||0),damage=Math.max(0,Number(stage.relicStartDamage)||0);
   battle.actionDamageLedger={};
   for(const enemy of [...battle.enemies]){
@@ -2318,7 +2327,7 @@ function beginStage(){
     const silverBefore=Number(c.silver)||0;
     last=engine.finishEnemy(c.id,{speed2:!!c.run.speed2,targetIndex:enemy.index,...(bossArchiveEvidence?{bossArchiveEvidence}:{})});
     appendEncounterReceipt(battle,last,(Number(c.silver)||0)-silverBefore);
-    if(last?.pursuitReward)notify("ТРОФЕЙ · "+last.pursuitReward.name+" · +"+last.pursuitReward.quantity+" ядер монстра");
+    if(last?.pursuitReward){const trophy=last.pursuitReward.legendaryTrophy;notify(trophy?"ЛЕГЕНДАРНЫЙ ТРОФЕЙ · "+trophy.name+" · +"+last.pursuitReward.quantity+" ядер монстра":"ТРОФЕЙ · "+last.pursuitReward.name+" · +"+last.pursuitReward.quantity+" ядер монстра");}
     if(window.TowerboundHaptics&&last?.loot?.some(item=>["Легендарная","Богоподобная"].includes(item?.rarity)))tactileFeedback("loot");
     enemy.hp=0;enemy.alive=false;enemy.dead=true;
     applyDefeatedEnemyReactions(c,enemy,last.stageComplete);
@@ -2877,6 +2886,7 @@ function beginStage(){
   if(statusButton&&root.contains(statusButton)){stopAutoReplay();event.preventDefault();event.stopPropagation();showStatusTooltip(statusButton.dataset.statusSide,statusButton.dataset.combatStatus,statusButton.dataset.statusIndex);return;}
   const t=event.target?.closest?.("[data-action],[data-card-appearance-unlock],[data-card-appearance-equip],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-cancel],[data-deck-save],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reserve-add],[data-deck-reserve-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-deck-search-clear],[data-deck-search-reset],[data-delete-pick],[data-relic-buy],[data-relic-echo-lock],[data-relic-echo-recycle],[data-dust-exchange],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-artisan-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-arena-object],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-open-inventory-chest],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
+  if(t.dataset.action==="trail-trophy"){const c=live();if(!c||battle)return;try{engine.chooseHuntTrophy(c.id,t.dataset.trophyId||null);save();render();notify("Охотничий трофей изменён");}catch(error){notify(error.message);}return;}
   if(t.dataset.action==="trail-familiar"){const c=live();if(!c||battle)return;try{engine.chooseFamiliar(c.id,t.dataset.familiarId||null);save();render();notify("Пассивный спутник изменён");}catch(error){notify(error.message);}return;}
   if(autoReplaySession&&t.dataset.action!=="auto-battle"&&t.dataset.action!=="auto-replay-resume")stopAutoReplay();
 
@@ -4181,9 +4191,9 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    if(!frozen&&window.TowerboundTactics?.willSummonNext(enemy,enemyList))intent={type:"summon_minion",turn,label:"☠ Призыв"};
    else if(!frozen&&window.TowerboundTactics?.willShieldNext(enemy,enemyList))intent={type:"shield_ally",turn};
    if(!frozen&&enemy.type!=="boss"&&mobPlan[enemy.index]?.turn===turn)intent={...mobPlan[enemy.index]};
-   if(!frozen&&bossReactionEnabled(c,battle)&&!trainingSession&&window.TowerboundEnemyCards){intent=window.TowerboundEnemyCards.plan(enemy,battle.stage,intent);}
+   if(!frozen&&bossReactionEnabled(c,battle)&&!trainingSession&&window.TowerboundEnemyCards){const mirrorCards=window.TowerboundEnemyCards.isMirror(enemy)?[...(c.deck||[]),...(c.hand||[]),...(c.discard||[]),...(c.exhaustPile||[])].filter(card=>CARD_DATABASE[card?.id]&&!isBattleTemporaryCard(card)):null;intent=window.TowerboundEnemyCards.plan(enemy,battle.stage,intent,mirrorCards);}
    if(intent.adaptive)intent.adaptiveDetails=window.TowerboundTactics?.ADAPTIVE_HELP?.[intent.adaptive]?.text||"";
-   if(intent.type==="boss_guard"&&bossForecast)intent.amount=bossGuardAmount(bossForecast.enemy);
+   if(intent.type==="boss_guard"&&(bossForecast||intent.enemyMirrorCard))intent.amount=bossGuardAmount(bossForecast?.enemy||enemy);
    intent.label=enemyActionBaseLabel(intent);
    if(intent.adaptive&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(intent.type)){
     const info=window.TowerboundTactics.adaptiveSupport(intent,enemy,enemyList),ally=info.target,amount=info.amount;
@@ -4223,6 +4233,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     if(bossForecast.fatalDeadline)intent.label="☠ Срок · "+intent.label;
     if(bossForecast.uncertain)intent.label="≈ "+intent.label;
    }
+   if(intent.enemyMirrorCard)intent.label+=" · "+intent.enemyMirrorCard.name;
    enemy.intent=intent;
   }
  }
@@ -5031,7 +5042,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   cardHistoryFrames.push(f);return f;
  }
  function beginEnemyCardHistory(enemy){
-  const H=window.TowerboundCardReceipts,c=live(),b=battle,r=enemy?.enemyCardLastPlayed,card=window.TowerboundEnemyCards?.get(r?.id);
+  const H=window.TowerboundCardReceipts,c=live(),b=battle,r=enemy?.enemyCardLastPlayed,card=r?.card||window.TowerboundEnemyCards?.get(r?.id);
   if(!H||!c||!b||!card||r.turn!==enemy.turnsTaken)return null;
   const f=H.begin("enemy",card,enemy.name||enemy.mobId||"Враг",r.cost,c,b);f.hero=c;f.state=b;cardHistoryFrames.push(f);return f;
  }
@@ -5049,7 +5060,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const affordable=(c.hand||[]).filter(card=>!tacticalLock(card,c,cardEffects(card))&&tacticalPrice(card,c,b).cost<=c.currentEnergy).length;
   b.cardHistoryTurns=H.observeTurn(b.cardHistoryTurns,{round:b.round,energy:c.currentEnergy,affordable});
  }
- function historyArt(r){return r.side==="enemy"?window.TowerboundEnemyCards?.artPath(r.cardId)||"./assets/cards/strike.png":cardArtPath({id:r.cardId});}
+ function historyArt(r){return r.side==="enemy"&&window.TowerboundEnemyCards?.get(r.cardId)?window.TowerboundEnemyCards.artPath(r.cardId):cardArtPath({id:r.cardId});}
  function battleCardHistoryMarkup(b){
   if(!window.TowerboundCardReceipts)return "";
   return '<aside class="tb-card-history-rail" aria-label="Разыгранные карты"><span class="tb-card-history-label">ХОДЫ</span><div class="tb-card-history-scroll">'+(b.cardHistory||[]).slice(-60).reverse().map(r=>'<button type="button" class="tb-card-history-mini '+(r.side==="enemy"?"is-enemy":"is-hero")+'" data-action="card-history-open" data-history-id="'+Number(r.id)+'" aria-label="'+esc(r.actor+": "+r.name)+'" title="'+esc(r.name)+'"><img loading="lazy" decoding="async" src="'+esc(historyArt(r))+'" alt=""></button>').join("")+'</div></aside>';
@@ -5130,7 +5141,7 @@ function enemyTurnActual(enemy){
     logCombatEvent("ПРИЁМ БОССА · "+message,"#c9ad8b");notify(message);decayEnemyDebuffs(enemy);return;
    }
    if(planned?.bossReactionId){const tactic=window.TowerboundCombatDepth?.BOSS_REACTIONS?.[planned.bossReactionId];if(tactic)logCombatEvent("ПРИЁМ БОССА · "+tactic.name,"#ffb36b");}
-   if(plannedAction==="boss_guard"){const guard=bossGuardAmount(enemy);trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent("Босс укрепляет защиту","#8fcfff");decayEnemyDebuffs(enemy);return;}
+   if(plannedAction==="boss_guard"){const guard=bossGuardAmount(enemy);trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent(enemy.type==="boss"?"Босс укрепляет защиту":"Зеркальная копия · щит","#8fcfff");decayEnemyDebuffs(enemy);return;}
    if(plannedAction==="boss_mirror"){trackStatusValue(enemy,"reflectTurns",1,statusSourceName(enemy)+" · зеркало");showFloatingText(enemy,"ЗЕРКАЛО","#c59cff");logCombatEvent("Зеркальный барьер: следующий удар вернёт 25% урона","#c59cff");}
    if(plannedAction==="boss_summon"){addSummonedBossMobs();if(!battle)return;}
    if(enemy.mechanic==="summon"&&enemy.type==="elite"&&!enemy.eliteSummoned){enemy.eliteSummoned=true;for(let n=0;n<2;n++){const index=battle.enemies.length,mob={index,type:"normal",role:n===0?"poison":"normal",weakness:enemy.weakness,resistance:enemy.resistance,statMultiplier:.55},summonStats=engine.getEnemyStats(c.id,battle.stage,mob),hp=Math.max(1,Math.round(summonStats.hp*(balance.elite_mechanics.summon.minion_health_fraction||.2)));c.run.stage.mobs.push(mob);battle.enemies.push({...mob,id:"elite-add-"+index,hp,maxHp:hp,alive:true,shield:0,turnsTaken:0,speed:1});}battle.count=battle.enemies.length;notify("Элитный противник призвал двух прислужников");}
@@ -6562,10 +6573,14 @@ function accountSettingsMarkup(){
   return '<section class="tb-account-settings"><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label><label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+toggle("music_enabled","Музыка","Фоновая музыка башни")+hapticSettingMarkup(prefs)+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы")+'<button type="button" class="tb-account-notifications" data-action="push-notifications">'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">На iPhone добавь игру на экран «Домой» и открывай её значком. Для отправки уведомлений с сервера позже подключим ключ и подписку устройства.</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button>'+cardAppearanceMarkup()+diagnosticPanelMarkup()+'</section>';
  }
 
+ function huntGearMarkup(view){
+  const gear=view.huntGear;if(!gear)return "";
+  return '<h3>Легендарные трофеи</h3><p>Один активный трофей · отдельная ячейка, не заменяет экипировку · действует в боях Башни.</p>'+gear.items.map(item=>'<div class="tb-profile-hub-card"><small style="color:#e8c77e">ЛЕГЕНДАРНЫЙ ТРОФЕЙ</small><b>'+esc(item.name)+'</b><p>'+esc(item.description)+'</p><button type="button" class="tb-profile-hub-card" data-action="trail-trophy" data-trophy-id="'+esc(item.itemId)+'" '+(gear.selected===item.itemId?'disabled':'')+'>'+(gear.selected===item.itemId?'НАДЕТ':'НАДЕТЬ')+'</button></div>').join("")+(gear.items.length?'<button type="button" data-action="trail-trophy" data-trophy-id="" '+(gear.selected?'':'disabled')+'>Снять трофей</button>':'<p>Победи именного охотника, чтобы получить его уникальный трофей.</p>');
+ }
  function towerTrailMarkup(c){
   if(!engine.familiarOffer)return "";
   const view=engine.familiarOffer(c.id),nemesis=view.nemesis;
-  return '<section class="tb-profile-section"><h3>Фамильяры</h3><p>Один спутник · пассивный эффект · не чаще раза за бой.</p>'+view.options.map(f=>'<div class="tb-profile-hub-card"><b>'+esc(f.name)+'</b><p>'+esc(f.description)+'</p><button type="button" class="tb-profile-hub-card" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(!f.unlocked||view.selected===f.id?'disabled':'')+'>'+(view.selected===f.id?'ВЫБРАН':f.unlocked?'ВЫБРАТЬ':'ОТКРОЕТСЯ НА ЭТАЖЕ '+f.floor)+'</button></div>').join("")+'<button type="button" data-action="trail-familiar" data-familiar-id="" '+(view.selected?'':'disabled')+'>Без спутника</button><h3>Личный враг</h3><p>'+(nemesis&&!nemesis.defeated?esc(nemesis.name)+' · Побед над героем: '+nemesis.wins+' · Возвращение после '+nemesis.returnFloor+' этажа':"Пока никто не преследует героя.")+'</p>'+view.history.map(n=>'<p>'+esc(n.name)+' · побеждён на этаже '+esc(n.victoryFloor)+'</p>').join("")+'<h3>Трофеи редкой охоты · '+view.trophies.length+'/5</h3><p>Именные охотники могут встретиться на неизведанных этажах. Каждый трофей уникален.</p>'+view.trophies.map(t=>'<p>'+esc(t.name)+' · этаж '+esc(t.floor)+' · '+esc(t.reward)+'</p>').join("")+'</section>';
+  return '<section class="tb-profile-section"><h3>Фамильяры</h3><p>Один спутник · пассивный эффект · не чаще раза за бой.</p>'+view.options.map(f=>'<div class="tb-profile-hub-card"><b>'+esc(f.name)+'</b><p>'+esc(f.description)+'</p><button type="button" class="tb-profile-hub-card" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(!f.unlocked||view.selected===f.id?'disabled':'')+'>'+(view.selected===f.id?'ВЫБРАН':f.unlocked?'ВЫБРАТЬ':'ОТКРОЕТСЯ НА ЭТАЖЕ '+f.floor)+'</button></div>').join("")+'<button type="button" data-action="trail-familiar" data-familiar-id="" '+(view.selected?'':'disabled')+'>Без спутника</button><h3>Личный враг</h3><p>'+(nemesis&&!nemesis.defeated?esc(nemesis.name)+' · Побед над героем: '+nemesis.wins+' · Возвращение после '+nemesis.returnFloor+' этажа':"Пока никто не преследует героя.")+'</p>'+view.history.map(n=>'<p>'+esc(n.name)+' · побеждён на этаже '+esc(n.victoryFloor)+'</p>').join("")+'<h3>Трофеи редкой охоты · '+view.trophies.length+'/5</h3><p>Именные охотники могут встретиться на неизведанных этажах. Каждый трофей уникален.</p>'+view.trophies.map(t=>'<p>'+esc(t.name)+' · этаж '+esc(t.floor)+' · '+esc(t.reward)+'</p>').join("")+huntGearMarkup(view)+'</section>';
  }
  function openProfileTab(tab){
   if(trainingSession)return finishTraining("abort");

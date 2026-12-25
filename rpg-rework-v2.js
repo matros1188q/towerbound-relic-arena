@@ -906,7 +906,42 @@
    const map=c.run.expeditionMap;
    return JSON.stringify([c.id,c.run.id,data.stage,data.expedition?map?.seed||"":null,data.expedition?map?.currentNodeId||data.expeditionEncounterIndex||0:null]);
   }
-  function familiarOffer(c){const ledger=trailLedger(c);return {selected:ledger.familiar,options:familiarCatalog.map(f=>({...f,unlocked:Number(c.progress?.highestEver)>=f.floor})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies)};}
+  const huntGear=Object.freeze([
+   {id:"hunt-0",itemId:"legendary-hunt-silver-fang",name:"Клык серебряного хищника",effect:"heal",description:"В начале боя восстанавливает 1,5% максимального здоровья."},
+   {id:"hunt-1",itemId:"legendary-hunt-nameless-medallion",name:"Медальон безымянного охотника",effect:"block",description:"В начале боя даёт броню: 2% максимального здоровья (не более 40)."},
+   {id:"hunt-2",itemId:"legendary-hunt-crimson-seal",name:"Печать багрового следа",effect:"bleed",description:"В начале боя накладывает 1 кровотечение на основного врага."},
+   {id:"hunt-3",itemId:"legendary-hunt-twilight-lens",name:"Линза сумеречного пожирателя",effect:"draw",description:"В начале боя берёшь 1 дополнительную карту."},
+   {id:"hunt-4",itemId:"legendary-hunt-cursed-crown",name:"Коронная кость проклятого вожака",effect:"weak",description:"В начале боя накладывает 1 слабость на основного врага."}
+  ]);
+  const huntItemById=value=>huntGear.find(item=>item.itemId===value);
+  function ownsHuntItem(c,item){
+   if(!item)return false;
+   const index=huntGear.indexOf(item),floor=huntFloors[index];
+   return trailLedger(c).trophies.some(t=>t?.id===item.id&&Number.isInteger(t.floor)&&t.floor>=floor&&t.floor<floor+4);
+  }
+  function huntGearView(c){
+   const ledger=trailLedger(c),selected=huntItemById(ledger.selectedHuntTrophy);
+   return {selected:ownsHuntItem(c,selected)?selected.itemId:null,items:huntGear.filter(item=>ownsHuntItem(c,item)).map(item=>({...item,rarity:"Легендарная"}))};
+  }
+  function chooseHuntTrophy(c,value){
+   if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить охотничий трофей можно между боями");
+   if(value!==null&&!ownsHuntItem(c,huntItemById(value)))throw new Error("Сначала добудь этот трофей в охоте");
+   trailLedger(c).selectedHuntTrophy=value;
+   return huntGearView(c);
+  }
+  function huntTrophyOpening(c){
+   const stage=c.run?.stage;
+   if(!trailEligible(c,stage))return null;
+   const key=trailEncounterKey(c,stage);
+   if(stage.huntTrophyV1?.key===key)return null;
+   const item=huntItemById(trailLedger(c).selectedHuntTrophy),eligible=!stage.uiBattleSnapshot&&ownsHuntItem(c,item);
+   const record=stage.huntTrophyV1={key,itemId:eligible?item.itemId:null,receipt:null};
+   if(!eligible)return null;
+   const max=maxHp(c),amount=item.effect==="heal"?Math.max(0,Math.min(max-c.run.playerHp,Math.floor(max*.015))):item.effect==="block"?Math.min(40,Math.max(1,Math.floor(max*.02))):1;
+   if(item.effect==="heal")c.run.playerHp+=amount;
+   return record.receipt={itemId:item.itemId,name:item.name,effect:item.effect,amount};
+  }
+  function familiarOffer(c){const ledger=trailLedger(c);return {selected:ledger.familiar,options:familiarCatalog.map(f=>({...f,unlocked:Number(c.progress?.highestEver)>=f.floor})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies),huntGear:huntGearView(c)};}
   function chooseFamiliar(c,value){if(value!==null&&(!familiarById(value)||Number(c.progress.highestEver)<familiarById(value).floor))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
   function lockFamiliar(c,stage=c.run?.stage){
    if(!trailEligible(c,stage))return null;
@@ -967,8 +1002,9 @@
    }
    const i=huntFloors.findIndex((_,index)=>enemy.trailHuntId==="hunt-"+index);
    if(i>=0&&Number(stage.stage)>=huntFloors[i]&&Number(stage.stage)<huntFloors[i]+4&&!ledger.trophies.some(t=>t.id===enemy.trailHuntId)){
-    ledger.trophies.push({id:enemy.trailHuntId,name:huntNames[i],floor:Number(stage.stage),reward:"5 ядер монстра"});
-    return {name:huntNames[i],quantity:5};
+    const item=huntGear[i];
+    ledger.trophies.push({id:enemy.trailHuntId,name:huntNames[i],floor:Number(stage.stage),reward:"5 ядер монстра",itemId:item.itemId});
+    return {name:huntNames[i],quantity:5,legendaryTrophy:{itemId:item.itemId,name:item.name,rarity:"Легендарная",description:item.description}};
    }
    return null;
   }
@@ -2245,7 +2281,7 @@
      const turn=enemy.turnsTaken+1,adaptive=adaptiveChoices[enemy.index];
      const ally=enemy.role==="healer"&&!enemy.provoked&&turn%2===0?alive().filter(other=>other!==enemy&&other.hp<other.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]:null;
      const base=adaptive||{turn,type:enemy.role==="poison"?"poison":enemy.role==="bleed"?"bleed":enemy.role==="saboteur"?"sabotage":enemy.role==="tank"&&turn%3===0?"defend":ally?"heal":"attack",...(ally?{targetIndex:ally.index}:{}),...(enemy.role==="saboteur"?{cardId:random()<.5?"curse_wound":"status_slime"}:{})};
-     enemyCardChoices[enemy.index]=enemyCardApi.plan(enemy,stage,base);
+     enemyCardChoices[enemy.index]=enemyCardApi.plan(enemy,stage,base,enemyCardApi.isMirror(enemy)?cards:null);
     }
     if(character.classId==="shaman")character.totem=Math.min(3,(Number(character.totem)||0)+1);
     let freeCardAvailable=character.classId==="shaman"&&Number(character.totem)>=3,playedThisTurn=0;
@@ -2324,6 +2360,7 @@
      if(Number(enemy.stun)>0){enemy.stun--;decay();continue;}
      const planned=enemyCardChoices[enemy.index]||(adaptiveChoices[enemy.index]?.turn===enemy.turnsTaken?adaptiveChoices[enemy.index]:null);
      if(planned?.enemyCardId&&!enemyCardApi.accept(enemy,planned)){decay();continue;}
+     if(planned?.enemyMirrorCard&&planned.type==="boss_guard"){enemy.shield=Math.max(0,Number(enemy.shield)||0)+Math.max(1,Math.round(enemy.maxHp*.1));decay();continue;}
      if(planned?.type==="heal"&&!planned.adaptive){const ally=alive().find(x=>x.index===planned.targetIndex&&x.hp<x.maxHp);if(ally&&!enemy.provoked)ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(ally.maxHp*.2));enemy.provoked=false;decay();continue;}
      if(planned&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(planned.type)){
       const {target,amount}=tacticsApi.adaptiveSupport(planned,enemy,enemies);
@@ -3332,7 +3369,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,

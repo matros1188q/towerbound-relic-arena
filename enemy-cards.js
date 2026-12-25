@@ -54,9 +54,60 @@
   for(const stack of [d.draw,d.discard]){const n=stack.indexOf(key);if(n>=0){stack.splice(n,1);d.hand.push(key);return;}}
   d.hand.push(key);
  }
- function plan(enemy,stage,intent){
+ // A mirror copies only the active combat deck, never the entire collection.
+ // Its snapshot is bounded and serializable: cards are reduced to safe effect families,
+ // so class multipliers, procs, exotic effects and arbitrary hero damage cannot leak.
+ function isMirror(enemy){return enemy?.tactic==="mirror"||enemy?.bossArchetype==="mirror-executioner"||enemy?.champion&&enemy?.name==="Зеркальный Страж";}
+ function mirrorPool(cards){
+  const out=[],seen=new Set();
+  for(const card of cards||[]){
+   if(!card||typeof card.id!=="string"||!/^[-a-zA-Z0-9_]{1,100}$/.test(card.id)||seen.has(card.id)||["curse","status"].includes(card.type)||card.effects?.unplayable||card.isXCost||card.costX||card.sourceType==="equipment"||card.battleGenerated||card.sabotageSource||card.autoTemporary)continue;
+   const e=card.effects||{},attack=Number(e.damage)>0||Number(e.damageAll)>0,poison=Number(e.poison)>0||Number(e.statuses?.poison)>0;
+   const family=poison?"poison":attack&&Number(e.hits)>1?"double":attack?"attack":Number(e.block)>0?"guard":null;
+   if(!family)continue;
+   seen.add(card.id);out.push({id:card.id,name:String(card.name||card.id).slice(0,120),family,cost:Math.min(2,Math.max(1,Math.floor(Number(card.cost)||1)))});
+   if(out.length>=60)break;
+  }
+  return out;
+ }
+ function prepareMirror(enemy,d,turn,cards){
+  if(!isMirror(enemy))return null;
+  let m=d.mirror;
+  if(!m){
+   const list=mirrorPool(cards);if(!list.length)return null;
+   m=d.mirror={cards:Object.fromEntries(list.map(card=>[card.id,card])),draw:shuffle(list.map(card=>card.id),d.seed^17321),hand:[],discard:[],turn:0,cycle:0};
+  }
+  if(m.turn!==turn){
+   m.discard.push(...m.hand);m.hand=[];m.turn=turn;
+   while(m.hand.length<3){
+    if(!m.draw.length&&m.discard.length){m.draw=shuffle(m.discard,d.seed+(++m.cycle)*577);m.discard=[];}
+    if(!m.draw.length)break;
+    m.hand.push(m.draw.shift());
+   }
+  }
+  return m;
+ }
+ const mirrorAction={attack:"attack",double:"boss_double",poison:"poison",guard:"boss_guard"};
+ const mirrorDescription={attack:"Зеркальная копия: обычный удар, сила зависит от противника.",boss_heavy:"Зеркальная копия: тяжёлый удар босса, без бонусов героя.",boss_double:"Зеркальная копия: два удара; второй слабее первого.",poison:"Зеркальная копия: удар и один стак яда, если нет сопротивления.",boss_poison:"Зеркальная копия: удар и один стак яда.",boss_guard:"Зеркальная копия: щит на себя, 10% максимального здоровья (с поправкой на сломанную броню босса).",boss_mirror:"Зеркальная копия: удар и барьер, отражающий часть следующей атаки героя."};
+ function mirrorPick(enemy,d,intent,turn,cards){
+  const m=prepareMirror(enemy,d,turn,cards);if(!m||intent.adaptive||intent.bossReactionId||intent.phaseSurge)return null;
+  const requested=intent.type||"attack";
+  if(d.last?.mirrorCard&&d.last.turn===turn&&d.last.requested===requested)return d.last.mirrorCard;
+  let families;
+  if(enemy.type==="boss"){
+   families={boss_heavy:["attack"],boss_double:["double"],boss_guard:["guard"],boss_mirror:["guard"],boss_poison:["poison"]}[requested];
+  }else if(requested==="attack")families=["attack","double","poison","guard"];
+  if(!families)return null;
+  const card=m.hand.map(id=>m.cards[id]).find(card=>card&&families.includes(card.family)&&card.cost<=d.energy);
+  if(!card)return null;
+  const action=enemy.type==="boss"?requested:mirrorAction[card.family];
+  return {id:card.id,name:card.name,cost:card.cost,type:action,description:mirrorDescription[action],mirrored:true};
+ }
+ function plan(enemy,stage,intent,heroCards){
   const d=ensure(enemy,stage),turn=Number(intent.turn)||((Number(enemy.turnsTaken)||0)+1);
   if(d.turn!==turn){d.discard.push(...d.hand);d.hand=[];d.turn=turn;d.energy=2;d.last=null;refill(d);}
+  const mirror=mirrorPick(enemy,d,intent,turn,heroCards);
+  if(mirror){d.last={turn,id:mirror.id,requested:intent.type||"attack",action:mirror.type,mirrorCard:mirror};return {...intent,type:mirror.type,enemyCardId:mirror.id,enemyCardCost:mirror.cost,enemyMirrorCard:mirror};}
   let action=intent.type||"attack",cardId= null;
   // Normal role attacks select from the actual hand, including the role-specific
   // attack card. Scripted support, adaptations and boss responses stay authoritative.
@@ -74,11 +125,12 @@
   return {...intent,type:action,enemyCardId:cardId,enemyCardCost:card.cost};
  }
  function accept(enemy,intent){
-  const d=enemy.enemyCardDeck,card=catalog[intent?.enemyCardId],turn=Number(enemy.turnsTaken)||0;
-  if(!d||!card||d.turn!==turn||d.last?.id!==card.id||d.last?.action!==intent.type||d.energy<card.cost||!d.hand.includes(card.id)||enemy.enemyCardLastPlayed?.turn===turn)return null;
-  d.hand.splice(d.hand.indexOf(card.id),1);d.discard.push(card.id);d.energy-=card.cost;
-  return enemy.enemyCardLastPlayed={id:card.id,turn,type:intent.type,cost:card.cost};
+  const d=enemy.enemyCardDeck,turn=Number(enemy.turnsTaken)||0;
+  const mirror=d?.last?.mirrorCard,card=mirror||catalog[intent?.enemyCardId],hand=mirror?d?.mirror?.hand:d?.hand,discard=mirror?d?.mirror?.discard:d?.discard;
+  if(!d||!card||d.turn!==turn||d.last?.id!==card.id||intent.enemyCardId!==card.id||d.last?.action!==intent.type||d.energy<card.cost||!hand?.includes(card.id)||enemy.enemyCardLastPlayed?.turn===turn)return null;
+  hand.splice(hand.indexOf(card.id),1);discard.push(card.id);d.energy-=card.cost;
+  return enemy.enemyCardLastPlayed={id:card.id,turn,type:intent.type,cost:card.cost,...(mirror?{card:{...mirror}}:{})};
  }
  function damageMultiplier(enemy,action){if(enemy.type==="boss")return 1;return action==="boss_heavy"?1.15:action==="boss_double"?.65:1;}
- return Object.freeze({catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier});
+ return Object.freeze({catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier,isMirror,mirrorPool});
 });

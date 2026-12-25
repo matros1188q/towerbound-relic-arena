@@ -327,8 +327,13 @@ async function journey(type,name,viewport,url,lite=false){
   await page.waitForSelector('[data-action="start"]',{timeout:15000});
   await page.waitForSelector('.tb-lira-orb',{state:'visible',timeout:10000});
   assert.equal(await page.locator('.tb-lira-orb').isVisible(),true,name+' shows Lira launcher on the map after character creation');
-  await page.waitForSelector('.tb-lira-pop',{timeout:7000});
-  assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' automatically introduces Lira when the hero enters the Tower');
+  // The actual Lira contract is non-blocking: queue the introduction and signal the orb,
+  // then show it only on a deliberate tap (roadmap28 runtime contract).
+  await page.waitForSelector('.tb-lira-orb.has-hint',{timeout:7000});
+  assert.equal(await page.locator('.tb-lira-pop:not([aria-hidden="true"])').count(),0,name+' does not interrupt the map with Lira');
+  await activateTouchAwareControl(page,'.tb-lira-orb',name);
+  await page.waitForSelector('.tb-lira-pop:not([aria-hidden="true"])',{timeout:7000});
+  assert.match(await page.locator('.tb-lira-pop').innerText(),/Ассасин|ЛИРА|Башн/i,name+' opens the queued first dialogue when requested');
   await auditLiraCloseHit(page,name+' intro');
   await activateTouchAwareControl(page,'.tb-lira-pop .tb-lira-close',name);
   await waitForLiraClosed(page);
@@ -663,6 +668,16 @@ await page.locator('[data-action="bottom-progress"]').click();
   assert.ok(await attack.count(),name+' has a playable attack card');
   await attack.click();
   await page.waitForFunction(()=>document.querySelectorAll('.new-hand-row .v2-card').length===4,{timeout:10000});
+  // The actual played card must produce a touchable receipt. Keep the hero panel full-width.
+  const historyRail=page.locator('.tb-card-history-rail'),heroReceipt=historyRail.locator('.tb-card-history-mini.is-hero').first();
+  await heroReceipt.waitFor({state:'visible',timeout:5000});
+  const railRect=await historyRail.boundingBox(),screenRect=page.viewportSize();
+  assert.ok(railRect.x>=screenRect.width*.7&&railRect.x+railRect.width<=screenRect.width+2,name+' history fits right edge');
+  await activateTouchAwareControl(page,'.tb-card-history-mini.is-hero',name);
+  await page.locator('.tb-card-history-dialog').waitFor({state:'visible',timeout:5000});
+  assert.match(await page.locator('.tb-card-history-dialog').innerText(),/Урон.*?\d+/s,name+' receipt reports actual damage');
+  await activateTouchAwareControl(page,'.tb-card-history-close',name);
+  await page.locator('.tb-card-history-dialog').waitFor({state:'detached',timeout:5000});
   await page.locator('[data-action="end-turn"]').click();
   await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&button.disabled&&button.textContent.replace(/\s+/g,'').includes('ХОДПРОТИВНИКА');},{timeout:10000});
   // Pause during the enemy queue, keep it paused, then resume the exact pending enemy.
@@ -675,6 +690,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   assert.ok((await pause.getAttribute('aria-label'))==='Продолжить бой',name+' remains paused without consuming the enemy queue');
   await pause.click();
   await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.replace(/\s+/g,'').includes('ЗАВЕРШИТЬХОД');},{timeout:15000});
+  await historyRail.locator('.tb-card-history-mini.is-enemy').first().waitFor({state:'visible',timeout:5000});
   const savedBattleBeforeMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
   await page.locator('[data-action="bottom-map"]').click();
   await page.waitForSelector('[data-panel="tb-tower-hero"]',{timeout:10000});
