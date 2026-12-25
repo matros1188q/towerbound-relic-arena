@@ -61,14 +61,21 @@ function makeConsole(bottom,forecast,stats){
  consolePanel.setAttribute('aria-label','Цель и ресурсы боя');
  const left=el(d,'tb-console-pile tb-console-discard'),leftText=el(d,'tb-console-pile-text'),leftLabel=d.createElement('small');leftLabel.textContent='СБРОС';leftText.append(leftLabel,discard);left.append(icon(d,'discard-deck'),leftText);
  const right=el(d,'tb-console-pile-text'),deckLabel=d.createElement('small'),counts=el(d,'tb-console-deck-count');deckLabel.textContent='КОЛОДА';counts.append(draw,d.createTextNode(' / '),total);right.append(deckLabel,counts);deck.replaceChildren(right,icon(d,'draw-deck'));deck.classList.add('tb-console-pile','tb-console-draw');deck.setAttribute('aria-label','Открыть колоду и сброс');
- energy.classList.add('tb-console-energy');
- // Override legacy theme sizes on the actual live value and label, including Safari.
- setLayout(energy,{'position':'relative','display':'block','width':'48px','min-width':'48px','max-width':'48px','height':'48px','min-height':'48px','max-height':'48px','padding':'0','margin':'0','overflow':'visible'});
- setLayout(energy.querySelector('.tb-energy-orb-value'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'24px','bottom':'auto','transform':'translate(-50%,-50%)','translate':'none','font':'700 17px/1 Georgia','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','text-align':'center','margin':'0','padding':'0'});
- setLayout(energy.querySelector('small'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'34px','bottom':'auto','transform':'translateX(-50%)','translate':'none','font':'700 7px/1 system-ui','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','letter-spacing':'0','text-align':'center','margin':'0','padding':'0'});
- stats.classList.add('tb-perspective-resource-row');stats.append(left,energy,deck);controls.remove();
+ energy.classList.add('tb-console-energy','tb-pve-side-energy');
+ const field=bottom.closest('.new-battle-wrap')?.querySelector('.new-battle-middle');
+ const rail=field?.querySelector('.tb-card-history-rail');
+ if(field&&rail){
+  const piles=el(d,'tb-pve-side-piles','div');piles.setAttribute('aria-label','Колода и сброс');piles.append(deck,left);rail.prepend(piles);field.append(energy);stats.remove();
+  // The number is centered on the medallion itself, with a separate caption
+  // below. No resource occupies a vertical row of the card hand.
+  setLayout(energy,{'position':'absolute','display':'block','left':'7px','right':'auto','top':'auto','bottom':'calc(34% + 13px)','width':'54px','min-width':'54px','max-width':'54px','height':'54px','min-height':'54px','max-height':'54px','padding':'0','margin':'0','overflow':'visible','transform':'none','z-index':'10'});
+  setLayout(energy.querySelector('.tb-energy-orb-value'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'50%','bottom':'auto','transform':'translate(-50%,-50%)','translate':'none','font':'700 19px/1 Georgia','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','text-align':'center','margin':'0','padding':'0'});
+  setLayout(energy.querySelector('small'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'auto','bottom':'-11px','transform':'translateX(-50%)','translate':'none','font':'700 8px/1 system-ui','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','letter-spacing':'0','text-align':'center','margin':'0','padding':'2px 4px'});
+  requestAnimationFrame(()=>{if(!energy.isConnected)return;const hero=field.querySelector('.new-hero-side');if(hero){const h=hero.getBoundingClientRect().height;setLayout(energy,{bottom:Math.max(68,Math.ceil(h)+21)+'px'});}});
+  consolePanel.classList.add('tb-pve-side-console');
+ }else{stats.classList.add('tb-perspective-resource-row');stats.append(left,energy,deck);controls.remove();consolePanel.append(stats);}
  const hp=el(d,'tb-console-foe-hp','span');hp.setAttribute('aria-hidden','true');forecast.querySelector('.tb-perspective-forecast-right')?.append(hp);
- consolePanel.append(forecast,stats);bottom.prepend(consolePanel);
+ consolePanel.prepend(forecast);bottom.prepend(consolePanel);
 }
 function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
 function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1698';
+const CACHE = 'towerbound-v1699';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -755,7 +755,7 @@ const SHELL = [
   './assets/ui/pve-foreground/void.webp',
   './pve-world-art.js?v=1693',
   './pve-world-art.css?v=1693',
-  './pve-perspective.js?v=1693',
+  './pve-perspective.js?v=1699',
   './pve-cinema.js?v=1690',
   './pve-cinema.css?v=1689',
   './assets/ui/visual210/symbols/idol.webp',
@@ -782,12 +782,13 @@ const SHELL = [
   './assets/characters/rear/female-duelist.webp',
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
-  './rpg-rework-ui.js?v=1698',
+  './rpg-rework-ui.js?v=1699',
   './approved-interface.css?v=1696',
   './approved-interface.js?v=1696',
   './approved-audit.css?v=1697',
-  './approved-audit.js?v=1698',
+  './approved-audit.js?v=1699',
   './talent-schools.css?v=1698',
+  './pve-gestures.css?v=1699',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',

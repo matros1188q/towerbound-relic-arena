@@ -56,40 +56,41 @@ function closePreview(){
  preview=null;previewHandKey=null;previewTrigger=null;
  if(trigger?.isConnected)try{trigger.focus({preventScroll:true});}catch(_){}
 }
-function cardPreview(card,trigger,hand){
+function cardPreview(card,hand){
  closePreview();
- const modal=make('dialog','tb-approved-card-inspector');
- modal.setAttribute('aria-label','Описание карты');modal.setAttribute('aria-modal','true');
+ const modal=make('dialog','tb-approved-card-inspector');modal.dataset.atPeek='';
+ modal.setAttribute('aria-label','Описание карты');modal.setAttribute('role','status');
  const title=q(card,'b')?.textContent?.trim()||'Карта';
- const header=make('header','tb-approved-card-inspector-head');
- const name=make('h2','',title),close=make('button','tb-approved-card-inspector-close','×');close.type='button';close.setAttribute('aria-label','Закрыть описание');
- header.append(name,close);
+ const header=make('header','tb-approved-card-inspector-head');header.append(make('h2','',title));
  const figure=make('div','tb-approved-card-inspector-art');figure.dataset.rarity=card.dataset.rarity||'common';
  const image=q(card,'.tb-at-card-art img');if(image)figure.append(art(image.currentSrc||image.src,title));
  const info=make('div','tb-approved-card-inspector-info');
  const cost=q(card,'small')?.textContent?.trim();if(cost)info.append(make('p','tb-approved-card-inspector-cost',cost));
  for(const field of card.querySelectorAll('p,em')){if(!field.textContent?.trim()||/^№\d+$/.test(field.textContent.trim()))continue;info.append(make('p','',field.textContent.trim()));}
- const note=make('p','tb-approved-card-inspector-note','Таймер хода продолжает идти. Описание не выбирает и не разыгрывает карту.');
- const done=make('button','tb-approved-card-inspector-done','ЗАКРЫТЬ');done.type='button';
- modal.append(header,figure,info,note,done);document.body.append(modal);
- preview=modal;previewTrigger=trigger;previewHandKey=hand.dataset.handKey;
- close.addEventListener('click',closePreview);done.addEventListener('click',closePreview);
- modal.addEventListener('cancel',e=>{e.preventDefault();closePreview();});
- modal.addEventListener('click',e=>{if(e.target===modal)closePreview();});
- try{modal.showModal();}catch(_){modal.open=true;}
+ const note=make('p','tb-approved-card-inspector-note','Отпусти палец, чтобы закрыть. Таймер не останавливается; карта не выбирается.');
+ modal.append(header,figure,info,note);document.body.append(modal);
+ preview=modal;previewTrigger=null;previewHandKey=hand.dataset.handKey;
+ try{modal.show();}catch(_){modal.open=true;}
 }
 function decorateHand(hand){
  if(!hand)return;
- // No nested buttons: the real select action remains its own button and the
- // neighboring info control is a separate native button. Hand identity and
- // scroll retention stay in the original .tb-at-hand container.
  for(const card of [...hand.children].filter(x=>x.classList.contains('tb-at-hand-card'))){
-   const cell=make('div','tb-approved-hand-cell'),info=make('button','tb-approved-card-info','i');
-   info.type='button';info.setAttribute('aria-label','Описание: '+(q(card,'b')?.textContent||'карта'));
-   card.before(cell);cell.append(card,info);
-   info.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cardPreview(card,info,hand);});
+   const cell=make('div','tb-approved-hand-cell');card.before(cell);cell.append(card);
+   card.setAttribute('title','Нажми для выбора · удерживай для описания');
  }
 }
+// PvP uses the same transient preview, while only native taps queue a card.
+// This does not resolve or lock a simultaneous turn, reset its timer, or
+// consume a card. Horizontal swipes remain scroll gestures.
+let pvpHold=null,pvpGestureReceipt=null;
+function endPvpHold(e,cancel=false){const g=pvpHold;if(!g||e&&g.id!==e.pointerId)return;pvpHold=null;clearTimeout(g.timer);if(!g.shown)return;closePreview();if(!cancel&&e){pvpGestureReceipt={time:Date.now(),x:e.clientX,y:e.clientY};if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}}
+document.addEventListener('pointerdown',e=>{pvpGestureReceipt=null;const card=e.target?.closest?.('.tb-at-hand-card'),hand=card?.closest('.tb-at-hand');if(!hand||pvpHold||e.pointerType==='mouse'&&e.button!==0)return;const g={id:e.pointerId,x:e.clientX,y:e.clientY,card,hand,key:hand.dataset.handKey,shown:false,timer:null};pvpHold=g;g.timer=setTimeout(()=>{if(pvpHold===g&&g.card.isConnected&&g.hand.dataset.handKey===g.key){g.shown=true;cardPreview(g.card,g.hand);}},1000);},true);
+document.addEventListener('pointermove',e=>{const g=pvpHold;if(!g||g.id!==e.pointerId||g.shown)return;if(Math.abs(e.clientX-g.x)+Math.abs(e.clientY-g.y)>11)endPvpHold(e,true);},true);
+document.addEventListener('pointerup',e=>endPvpHold(e),true);
+document.addEventListener('pointercancel',e=>endPvpHold(e,true),true);
+document.addEventListener('click',e=>{const r=pvpGestureReceipt;pvpGestureReceipt=null;if(e.detail!==0&&r&&Date.now()-r.time<700&&Math.abs(e.clientX-r.x)<32&&Math.abs(e.clientY-r.y)<32){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('contextmenu',e=>{if(e.target?.closest?.('.tb-at-hand-card'))e.preventDefault();},true);
+window.addEventListener('blur',()=>endPvpHold(null,true));document.addEventListener('visibilitychange',()=>{if(document.hidden)endPvpHold(null,true);});
 function workshopRecipes(overlay){
  const modal=q(overlay,'.tbp-modal:not(.tbp-meta)'),article=q(modal,'.tbp-content article');
  if(!modal||!article||article.dataset.approvedRecipe)return;

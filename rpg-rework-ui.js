@@ -594,7 +594,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   document.body.classList.toggle("tb-stats-open",statsOpen);
   document.documentElement.classList.remove("tb-shop-open");
   document.body.classList.remove("tb-shop-open");
-  const isBattle=screen==="battle"&&!!battle;if(!isBattle)document.querySelector(".tb-card-history-dialog")?.remove();
+  const isBattle=screen==="battle"&&!!battle;if(!isBattle){document.querySelector(".tb-card-history-dialog")?.remove();cancelCardGesture();}
   document.body.classList.toggle("tb-battle-lock",isBattle);
   document.documentElement.classList.toggle("tb-battle-lock",isBattle);
   // Activity screens are independent: never re-render and mutate hidden Tower map events on every arena turn.
@@ -2955,9 +2955,10 @@ function beginStage(){
    ensureCardDeck(c);syncEquipmentCards(c);save();render();notify("Персонаж создан");
   }catch(error){creationError(error.message);}
  }
- let cardDragState=null;
- // Resolve the target from the visible hit-test, not from the selected enemy or
- // an arbitrary screen-height threshold. Support cards retain the upward cast.
+ let cardDragState=null,cardGestureReceipt=null;
+ // A valid upward cast uses the currently selected live target, unless the
+ // player deliberately releases on another live enemy. Native card resolution
+ // still owns costs, choice dialogs, availability, effects and receipts.
  function cardDragMode(card){
   const effects=cardEffects(card);
   if(Number(effects.damageAll)>0)return "area";
@@ -2965,66 +2966,68 @@ function beginStage(){
    ["poison","bleed","burn","weak","vulnerable","stun","conditionalBleed","healPerBleed"].some(key=>Number(effects[key])>0)||
    Object.values(effects.statuses||{}).some(value=>Number(value)>0)?"enemy":"support";
  }
+ function gestureIndex(g){const hand=live()?.hand||[];return hand.findIndex(x=>x===g.instance||(g.instanceId&&x?.instanceId===g.instanceId));}
  function dragDropAt(drag,event){
   const x=Number(event.clientX),y=Number(event.clientY);
-  if(!Number.isFinite(x)||!Number.isFinite(y)||!drag.card.isConnected||battle!==drag.battle||live()?.hand?.[drag.index]!==drag.instance)return null;
-  const hit=document.elementsFromPoint(x,y).find(node=>!drag.card.contains(node));
-  if(!hit||!root.contains(hit))return null;
-  if(drag.mode==="support"){
-   return hit.closest(".new-hero-stage,.new-hero-side")||y<window.innerHeight*.5&&hit.closest(".new-battle-middle")?{support:true}:null;
-  }
-  const node=hit.closest(".new-enemy-item[data-target]");
-  const index=Number(node?.dataset.target),enemy=battle.enemies?.find(e=>e.index===index&&e.alive&&e.hp>0);
-  return node&&enemy?{index,node}:null;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||battle!==drag.battle)return null;
+  if(drag.mode==="support")return{support:true};
+  const target=document.elementsFromPoint(x,y).map(node=>node.closest?.(".new-enemy-item[data-target]")).find(node=>node&&root.contains(node));
+  const index=Number(target?.dataset.target),enemy=battle.enemies?.find(e=>e.index===index&&e.alive&&e.hp>0);
+  return target&&enemy?{index,node:target}:null;
  }
  function clearDragTarget(){
-  root.querySelectorAll(".tb-drag-target").forEach(node=>node.classList.remove("tb-drag-target"));
-  clearCardDamagePreview();
+  root.querySelectorAll(".tb-drag-target").forEach(node=>node.classList.remove("tb-drag-target"));clearCardDamagePreview();
  }
+ function closeCardPeek(){document.querySelector(".tb-card-inspect-overlay[data-card-peek]")?.remove();}
+ function makeGestureGhost(g){if(g.ghost)return;const r=g.card.getBoundingClientRect(),ghost=document.createElement("div");ghost.className="tb-card-gesture-ghost";ghost.setAttribute("aria-hidden","true");ghost.style.width=Math.max(86,r.width)+"px";ghost.style.height=Math.min(210,Math.max(145,r.height*.84))+"px";const src=g.card.querySelector(".card-image")?.src||cardArtPath(g.instance);const title=String(g.instance.name||"");ghost.innerHTML='<img src="'+esc(src)+'" alt=""><b>'+esc(title)+'</b><small>'+esc(g.card.querySelector(".tb-card-live-effect")?.textContent||"")+'</small>';document.body.appendChild(ghost);g.ghost=ghost;g.ghostW=ghost.offsetWidth;g.ghostH=ghost.offsetHeight;}
+ function resetGestureVisual(g){if(!g)return;clearTimeout(g.timer);g.ghost?.remove();g.card?.classList.remove("tb-card-dragging");if(g.card){g.card.style.transition="";g.card.style.transform="";}clearDragTarget();closeCardPeek();}
+ function cancelCardGesture(){const g=cardDragState;cardDragState=null;resetGestureVisual(g);closeCardPeek();}
  function startCardDrag(event,touch){
   if(battle?.pendingCardChoice||event.target?.closest?.("[data-card-inspect]"))return false;
-  const card=event.target?.closest?.("[data-card-play]"),index=Number(card?.dataset.cardPlay),instance=live()?.hand?.[index];
-  if(cardDragState||!card||!instance||!root.contains(card)||card.disabled||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)return false;
+  const card=event.target?.closest?.("#cardHand [data-card-play]"),index=Number(card?.dataset.cardPlay),instance=live()?.hand?.[index];
+  if(cardDragState||!card||!instance||!root.contains(card)||!battle||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.enemyQueueState)return false;
   if(event.pointerType==="mouse"&&event.button!==0)return false;
-  cardDragState={card,index,instance,battle,mode:cardDragMode(instance),pointerId:event.pointerId,startX:Number(event.clientX)||0,startY:Number(event.clientY)||0,moved:false,touch:!!touch};
-  try{card.setPointerCapture(event.pointerId);}catch(_){}
+  const g={card,index,instance,instanceId:instance.instanceId,battle,round:battle.round,mode:cardDragMode(instance),pointerId:event.pointerId,startX:Number(event.clientX)||0,startY:Number(event.clientY)||0,vertical:false,horizontal:false,cancelled:false,peek:false,touch:!!touch,timer:null};
+  cardDragState=g;try{root.setPointerCapture(event.pointerId);}catch(_){}
+  g.timer=setTimeout(()=>{if(cardDragState!==g||g.vertical||g.horizontal||g.cancelled||battle!==g.battle||battle?.pendingCardChoice)return;const at=gestureIndex(g);if(at<0)return;g.peek=true;showCardInspect(at);const peek=document.querySelector(".tb-card-inspect-overlay:not(.tb-class-resource-overlay)");if(peek){peek.dataset.cardPeek="";peek.setAttribute("role","status");peek.querySelector("[role=dialog]")?.removeAttribute("aria-modal");peek.querySelector("[data-card-inspect-close]")?.remove();const title=peek.querySelector(".tb-eyebrow");if(title)title.textContent="УДЕРЖИВАЙ · ОТПУСТИ, ЧТОБЫ ЗАКРЫТЬ";}},1000);
   return true;
  }
  function moveCardDrag(event,touch){
-  const drag=cardDragState;if(!drag||drag.pointerId!==event.pointerId)return;
-  drag.touch=drag.touch||!!touch;
-  const dx=(Number(event.clientX)||0)-drag.startX,dy=(Number(event.clientY)||0)-drag.startY;
-  if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){
-   drag.moved=true;drag.card.classList.add("tb-card-dragging");
-   try{window.TowerboundVisual210Cards?.beginDrag(drag.card);}catch(_){}
-   
+  const g=cardDragState;if(!g||g.pointerId!==event.pointerId)return;g.touch=g.touch||!!touch;
+  const dx=(Number(event.clientX)||0)-g.startX,dy=(Number(event.clientY)||0)-g.startY;
+  if(g.peek){if(event.cancelable)event.preventDefault();return;}
+  if(!g.vertical&&!g.horizontal&&!g.cancelled&&Math.abs(dx)+Math.abs(dy)>11){
+   clearTimeout(g.timer);
+   if(Math.abs(dx)>Math.abs(dy)*1.25){g.horizontal=true;return;}
+   if(dy>=0){g.cancelled=true;return;}
+   g.vertical=true;g.card.classList.add("tb-card-dragging");makeGestureGhost(g);try{window.TowerboundVisual210Cards?.beginDrag(g.card);}catch(_){}
   }
-  if(!drag.moved)return;
+  if(!g.vertical)return;
   if(event.cancelable)event.preventDefault();
-  drag.card.style.transition="transform .05s linear";
-  drag.card.style.transform="translate3d("+dx+"px,"+dy+"px,0) scale(1.06)";
-  const drop=dragDropAt(drag,event);
-  clearDragTarget();
-  if(drop?.support){root.querySelector(".new-hero-stage")?.classList.add("tb-drag-target");}
-  else if(drop){
-   if(drag.mode==="area")root.querySelectorAll(".new-enemy-item[data-target]").forEach(node=>node.classList.add("tb-drag-target"));
-   else drop.node.classList.add("tb-drag-target");
-   showCardDamagePreview(drag.index,drop.index);
-  }
+  if(g.ghost){const x=Math.max(1,Math.min(window.innerWidth-g.ghostW-1,Number(event.clientX)-g.ghostW/2)),y=Math.max(8,Number(event.clientY)-g.ghostH*.72);g.ghost.style.transform="translate3d("+x+"px,"+y+"px,0) rotate(-2deg)";}
+  const drop=dragDropAt(g,event);clearDragTarget();
+  if(drop?.support)root.querySelector(".new-hero-stage")?.classList.add("tb-drag-target");
+  else if(drop?.node){if(g.mode==="area")root.querySelectorAll(".new-enemy-item[data-target]").forEach(el=>el.classList.add("tb-drag-target"));else drop.node.classList.add("tb-drag-target");const at=gestureIndex(g);if(at>=0)showCardDamagePreview(at,drop.index);}
  }
  function finishCardDrag(event,cancelled=false){
-  const drag=cardDragState;if(!drag||drag.pointerId!==event.pointerId)return;
-  cardDragState=null;if(!drag.moved){if(cancelled)clearDragTarget();return;}
-  const drop=!cancelled?dragDropAt(drag,event):null;
-  drag.card.dataset.tbDragClickUntil=String(Date.now()+350);
-  drag.card.classList.remove("tb-card-dragging");
-  drag.card.style.transition="transform .18s ease,filter .18s ease";
-  drag.card.style.transform="translate3d(0,0,0) scale(1)";
-  clearDragTarget();
-  if(drop&&battle===drag.battle&&battle.actor?.type==="player"&&!battle.busy&&!battle.paused&&!battle.isCardAnimating){
-   if(drop.support||selectBattleTarget(drop.index,false))playCard(drag.index,window.TowerboundHaptics?.ticket(event));
-  }
-  window.setTimeout(()=>{if(drag.card.isConnected){if(Number(drag.card.dataset.tbDragClickUntil)<=Date.now())delete drag.card.dataset.tbDragClickUntil;drag.card.style.transition="";drag.card.style.transform="";}},400);
+  const g=cardDragState;if(!g||g.pointerId!==event.pointerId)return false;
+  const dx=(Number(event.clientX)||0)-g.startX,dy=(Number(event.clientY)||0)-g.startY;
+  const cast=!cancelled&&!g.peek&&!g.horizontal&&!g.cancelled&&(g.vertical?dy<=-42&&Math.abs(dy)>=Math.abs(dx)*.65:Math.abs(dx)+Math.abs(dy)<=14);
+  const drop=g.vertical&&!cancelled?dragDropAt(g,event):null;
+  cardDragState=null;resetGestureVisual(g);
+  // Suppress only the compatibility click from this completed pointer. No
+  // suppression carries to the next physical gesture or keyboard activation.
+  cardGestureReceipt={time:Date.now(),x:Number(event.clientX)||0,y:Number(event.clientY)||0};
+  if(event.cancelable)event.preventDefault();
+  if(!cast||battle!==g.battle||battle.round!==g.round)return true;
+  // If a second distinct card is tapped during the first card's animation,
+  // finish the already accepted receipt once and resolve the intended identity
+  // against the new hand; never replay an index that shifted under the finger.
+  if(battle.isCardAnimating&&pendingCardAction)flushPendingCardAction();
+  if(battle!==g.battle||battle.round!==g.round||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||battle.pendingCardChoice)return true;
+  const at=gestureIndex(g);if(at<0)return true;
+  if(drop?.node&&g.mode!=="support"){if(!selectBattleTarget(drop.index,false))return true;}
+  playCard(at,window.TowerboundHaptics?.ticket(event));return true;
  }
  // Scope repeatable purchases to the actual account/hero, currency and SKU.
  const recentPurchases=new Map();
@@ -3098,7 +3101,7 @@ function beginStage(){
   if(t.dataset.relicBuy!==undefined){const c=live();if(!c)return;try{const relic=engine.purchaseRelic(c.id,t.dataset.relicBuy);save();render();notify("Реликвия куплена: "+String(relic.name||"Реликвия"));}catch(error){notify(error.message||"Не удалось купить реликвию");}return;}
   if(t.dataset.stashDeposit!==undefined){const c=live();if(!c)return;try{const item=engine.stashDeposit(c.id,t.dataset.stashDeposit);save();render();notify("Предмет помещён в общий стеш: "+String(item.name||"Экипировка"));}catch(error){notify(error.message||"Не удалось переместить предмет");}return;}
   if(t.dataset.stashWithdraw!==undefined){const c=live();if(!c)return;try{const item=engine.stashWithdraw(c.id,t.dataset.stashWithdraw);save();render();notify("Предмет забран из общего стеша: "+String(item.name||"Экипировка"));}catch(error){notify(error.message||"Не удалось забрать предмет");}return;}
-  if(t.dataset.cardPlay!==undefined&&Number(t.dataset.tbDragClickUntil)>Date.now()){delete t.dataset.tbDragClickUntil;event.preventDefault();return;}
+  
   if(t.dataset.navTab){activeNavSection=t.dataset.navTab;root.querySelectorAll(".tb-bottom-nav [data-nav-tab]").forEach(button=>{const on=button===t;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});}
   if(t.dataset.battlePotion){useBattlePotion(t.dataset.battlePotion);return;}
   if(t.hasAttribute("data-deck-viewer")){showDeckViewer();return;}
@@ -3944,7 +3947,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(!parts.length){const status=previewEffectSummary(plan,target).replace(/^ · /,"");if(status)parts.push(status);else parts.push(cardDescriptionWithTraits(card));}
   return parts.slice(0,3).join(" · ");
  }
-  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=readTreeCache(c);return c.hand.map((card,index)=>{const previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),outcome=previewCardOutcome(card,previewTarget,prepareCardPreview(card,c,previewTarget,handTreeCache)),price=outcome.price,cost=price.isXCost?"X":price.cost,displayEffects=outcome.effects,talentCardBonus=treeCardBonusDescription(card,handTreeCache),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewRow=outcome.byTarget[previewTarget?.index],previewDamage=previewRow?.damage||0,previewBlock=outcome.block,baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!outcome.lock||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||battle?.isCardAnimating,type=displayCardType(card,displayEffects),rarity=card.rarity||"common",image=cardArtPath(card),hasChoice=cardChoiceOptions(card,c,previewTarget,battle).length>1,comboResult=disabled?null:outcome.combo,comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-v210-card-class="'+esc(card.classId&&card.classId!=="common"?card.classId:c.classId)+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(card.name)+', '+cost+' энергии. '+esc(handPrimaryText(card,outcome,previewTarget))+'. Подробности: значок i или удержание.'+'"><span class="card-cost">'+cost+'</span>'+(comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'">'+(window.TowerboundCardGallery210?.typeBadge(type)||"")+'</span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="tb-card-inspect-trigger" data-card-inspect="'+index+'" title="Подробности" aria-hidden="true">i</span><span class="card-desc"><b class="tb-card-live-effect">'+esc(handPrimaryText(card,outcome,previewTarget))+'</b>'+(price.isXCost?'<small class="tb-card-live-cost">Цена: '+price.cost+' энергии, X='+price.xEnergy+'</small>':'')+(hasChoice?'<small class="tb-card-live-cost">Выбор эффекта</small>':'')+(card.exhaust||card.retain?'<small class="tb-card-live-cost">'+(card.exhaust?'Истощение':'')+(card.exhaust&&card.retain?' · ':'')+(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join("");}
+  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=readTreeCache(c);return c.hand.map((card,index)=>{const previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),outcome=previewCardOutcome(card,previewTarget,prepareCardPreview(card,c,previewTarget,handTreeCache)),price=outcome.price,cost=price.isXCost?"X":price.cost,displayEffects=outcome.effects,talentCardBonus=treeCardBonusDescription(card,handTreeCache),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewRow=outcome.byTarget[previewTarget?.index],previewDamage=previewRow?.damage||0,previewBlock=outcome.block,baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!outcome.lock||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||battle?.isCardAnimating,type=displayCardType(card,displayEffects),rarity=card.rarity||"common",image=cardArtPath(card),hasChoice=cardChoiceOptions(card,c,previewTarget,battle).length>1,comboResult=disabled?null:outcome.combo,comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-v210-card-class="'+esc(card.classId&&card.classId!=="common"?card.classId:c.classId)+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(card.name)+', '+cost+' энергии. '+esc(handPrimaryText(card,outcome,previewTarget))+'. Свайп вверх или касание — применить. Удержание — описание.'+'"><span class="card-cost">'+cost+'</span>'+(comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'">'+(window.TowerboundCardGallery210?.typeBadge(type)||"")+'</span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-desc"><b class="tb-card-live-effect">'+esc(handPrimaryText(card,outcome,previewTarget))+'</b>'+(price.isXCost?'<small class="tb-card-live-cost">Цена: '+price.cost+' энергии, X='+price.xEnergy+'</small>':'')+(hasChoice?'<small class="tb-card-live-cost">Выбор эффекта</small>':'')+(card.exhaust||card.retain?'<small class="tb-card-live-cost">'+(card.exhaust?'Истощение':'')+(card.exhaust&&card.retain?' · ':'')+(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join("");}
 
  function cardDynamicDamage(c,effects,target,state){
   if(!target)return 0;
@@ -7411,12 +7414,14 @@ function deckCardDetailMarkup(c,pick,model){
   queueMicrotask(()=>openProfileTab(destination));
  },true);
 
- let inspectPointerReceipt=null;
- document.addEventListener("pointerdown",()=>{inspectPointerReceipt=null;},true);
- document.addEventListener("click",event=>{const receipt=inspectPointerReceipt;inspectPointerReceipt=null;if(receipt&&Date.now()-receipt.time<700&&Math.abs(Number(event.clientX)-receipt.x)<32&&Math.abs(Number(event.clientY)-receipt.y)<32){event.preventDefault();event.stopImmediatePropagation();}},true);
- root.addEventListener("pointerup",event=>{const inspect=event.target?.closest?.("[data-card-inspect]");if(inspect?.dataset?.cardInspect!==undefined&&root.contains(inspect)){event.preventDefault();event.stopImmediatePropagation();inspectPointerReceipt={time:Date.now(),x:Number(event.clientX),y:Number(event.clientY)};showCardInspect(Number(inspect.dataset.cardInspect));return;}finishCardDrag(event,false);if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
- root.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
- root.addEventListener("lostpointercapture",event=>finishCardDrag(event,true),true);
+ document.addEventListener("pointerdown",()=>{cardGestureReceipt=null;},true);
+ document.addEventListener("click",event=>{const receipt=cardGestureReceipt;cardGestureReceipt=null;if(event.detail!==0&&receipt&&Date.now()-receipt.time<700&&Math.abs(Number(event.clientX)-receipt.x)<32&&Math.abs(Number(event.clientY)-receipt.y)<32){event.preventDefault();event.stopImmediatePropagation();}},true);
+ document.addEventListener("pointerup",event=>{if(finishCardDrag(event,false))event.stopImmediatePropagation();},true);
+ document.addEventListener("pointercancel",event=>finishCardDrag(event,true),true);
+ root.addEventListener("lostpointercapture",event=>{if(cardDragState?.pointerId===event.pointerId)finishCardDrag(event,true);},true);
+ root.addEventListener("pointerup",event=>{if(event.target?.closest?.(".tb-v2"))event.stopImmediatePropagation();},true);
+ window.addEventListener("blur",cancelCardGesture);document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelCardGesture();});
+ root.addEventListener("contextmenu",event=>{if(event.target?.closest?.("#cardHand [data-card-play]"))event.preventDefault();});
  root.addEventListener("click",event=>{const target=event.target?.closest?.("[data-reforge-action]");if(!target||!root.contains(target))return;event.preventDefault();event.stopImmediatePropagation();if(event.isTrusted===true&&!target.disabled)handleReforgeAction(target);},true);
  root.addEventListener("click",event=>{const target=event.target?.closest?.("[data-diagnostic-action]");if(!target||!root.contains(target))return;event.preventDefault();event.stopImmediatePropagation();if(event.isTrusted===true)handleDiagnosticAction(target.dataset.diagnosticAction);},true);
  root.addEventListener("input",event=>{const field=event.target;if(field?.id!=="tbDeckSearch"||!root.contains(field)||deckSearchHero!==live()?.id)return;deckQuery=field.value.slice(0,120);updateDeckSearchResults();});
@@ -7468,8 +7473,8 @@ function deckCardDetailMarkup(c,pick,model){
    }
   });
 
- root.addEventListener("pointerdown",event=>{if(event.target?.closest?.("[data-card-inspect]"))return;const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card)){startCardDrag(event,event.pointerType==="touch");showCardDamagePreview(Number(card.dataset.cardPlay));}});
- root.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{passive:false});
+ document.addEventListener("pointerdown",event=>{const card=event.target?.closest?.("#cardHand [data-card-play]");if(card&&root.contains(card)&&startCardDrag(event,event.pointerType==="touch"))showCardDamagePreview(Number(card.dataset.cardPlay));},true);
+ document.addEventListener("pointermove",event=>moveCardDrag(event,event.pointerType==="touch"),{capture:true,passive:false});
  root.addEventListener("pointerover",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||!root.contains(card)||card.contains(event.relatedTarget))return;showCardDamagePreview(Number(card.dataset.cardPlay));});
  root.addEventListener("pointerout",event=>{const card=event.target?.closest?.("[data-card-play]");if(cardDragState||!card||card.contains(event.relatedTarget))return;clearCardDamagePreview();});
  root.addEventListener("focusin",event=>{const card=event.target?.closest?.("[data-card-play]");if(card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});
