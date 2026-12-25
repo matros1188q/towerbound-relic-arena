@@ -5111,8 +5111,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function recordCardHistoryHeroBlock(amount){window.TowerboundCardReceipts?.heroBlock(cardHistoryFrames[cardHistoryFrames.length-1],amount);}
  function recordHistoryTurn(c,b){
   const H=window.TowerboundCardReceipts;if(!H||!b)return;
-  const affordable=(c.hand||[]).filter(card=>!tacticalLock(card,c,cardEffects(card))&&tacticalPrice(card,c,b).cost<=c.currentEnergy).length;
-  b.cardHistoryTurns=H.observeTurn(b.cardHistoryTurns,{round:b.round,energy:c.currentEnergy,affordable});
+  const available=(c.hand||[]).filter(card=>!tacticalLock(card,c,cardEffects(card))&&tacticalPrice(card,c,b).cost<=c.currentEnergy);
+  b.cardHistoryTurns=H.observeTurn(b.cardHistoryTurns,{round:b.round,energy:c.currentEnergy,affordable:available.length,names:available.map(card=>card.name||card.id)});
  }
  function historyArt(r){return r.side==="enemy"&&window.TowerboundEnemyCards?.get(r.cardId)?window.TowerboundEnemyCards.artPath(r.cardId):cardArtPath({id:r.cardId});}
  function battleCardHistoryMarkup(b){
@@ -5128,7 +5128,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function defeatAnalysisMarkup(c){
   const r=c.run?.lastDefeatAnalysis;if(!r)return "";
-  return '<section class="tb-defeat-analysis"><h2>Разбор поражения</h2><p>Этаж '+Number(r.stage)+' · раунд '+Number(r.round)+'</p><p>Урон картами: '+Number(r.damage)+' · получено от карт: '+Number(r.incoming)+'</p>'+(r.worst?'<p>Самая опасная карта: '+esc(r.worst.name)+' · '+Number(r.worst.damage)+' урона</p>':'')+(r.hints||[]).map(x=>'<p>'+esc(x)+'</p>').join("")+'</section>';
+  return '<section class="tb-defeat-analysis"><h2>Разбор поражения</h2><p>Этаж '+Number(r.stage)+' · раунд '+Number(r.round)+'</p><p>'+esc(r.scope||'Зафиксированные карты')+' · урон: '+Number(r.damage)+' · получено от карт: '+Number(r.incoming)+'</p>'+(r.worst?'<p>Самая опасная карта: '+esc(r.worst.name)+' · '+Number(r.worst.damage)+' урона</p>':'')+(r.worstRound?'<p>Самый тяжёлый раунд по картам врага: '+Number(r.worstRound.round)+' · '+Number(r.worstRound.damage)+' урона</p>':'')+(r.unused||[]).filter(t=>t.names?.length).map(t=>'<p>Раунд '+Number(t.round)+' · оставалось энергии: '+Number(t.energy)+'<br>Доступны: '+t.names.map(n=>esc(n)).join(', ')+'</p>').join('')+(r.hints||[]).map(x=>'<p>'+esc(x)+'</p>').join("")+'</section>';
  }
 
 function enemyTurn(enemy){const mark=cardHistoryFrames.length;try{return enemyTurnActual(enemy);}finally{finishCardHistorySince(mark);}}
@@ -5767,7 +5767,7 @@ function enemyTurnActual(enemy){
   // No active RELICS_DATABASE entry declares an event-only effect for these hooks.
   return false;
  }
- function resolveCardPlay(...args){const mark=cardHistoryFrames.length;try{return resolveCardPlayActual(...args);}finally{finishCardHistorySince(mark);}}
+ function resolveCardPlay(cardIndex){const mark=cardHistoryFrames.length;try{return resolveCardPlayActual(...arguments);}finally{finishCardHistorySince(mark);}}
  function resolveCardPlayActual(cardIndex){
   const modeId=arguments[1]??"default",expectedChoice=arguments[2]||null,objectId=arguments[3]||null,prepaid=arguments[4]||null;
   if(objectId)return resolveArenaObject(objectId);

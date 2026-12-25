@@ -29,14 +29,17 @@
   return {id:num(id),side:f.side,cardId:f.cardId,name:f.name,description:f.description,actor:f.actor,cost:f.cost,round:f.round,damage:player?dealt:f.received,absorbed:player?absorbed:f.heroBlocked,heal:player?heroHeal:0,received:f.received,blockDelta,targets:player?f.hits.slice(0,8):[],effects:effects.slice(0,16)};
  }
  function append(rows,receipt){return [...(Array.isArray(rows)?rows:[]).filter(x=>x&&Number.isFinite(Number(x.id))).slice(-(MAX_RECEIPTS-1)),receipt].filter(Boolean).slice(-MAX_RECEIPTS);}
- function observeTurn(rows,turn){return [...(Array.isArray(rows)?rows:[]).filter(x=>x&&Number(x.round)!==Number(turn.round)).slice(-(MAX_TURNS-1)),{round:num(turn.round),energy:num(turn.energy),affordable:num(turn.affordable)}].slice(-MAX_TURNS);}
+ function observeTurn(rows,turn){return [...(Array.isArray(rows)?rows:[]).filter(x=>x&&Number(x.round)!==Number(turn.round)).slice(-(MAX_TURNS-1)),{round:num(turn.round),energy:num(turn.energy),affordable:num(turn.affordable),names:(Array.isArray(turn.names)?turn.names:[]).slice(0,10).map(x=>text(x,60))}].slice(-MAX_TURNS);}
  function defeat(rows,turns,context={}){
   const cards=(Array.isArray(rows)?rows:[]).slice(-MAX_RECEIPTS),incoming=cards.filter(x=>x.side==="enemy").sort((a,b)=>num(b.damage)-num(a.damage)),worst=incoming[0]&&num(incoming[0].damage)>0?{name:text(incoming[0].name,100),actor:text(incoming[0].actor,70),round:num(incoming[0].round),damage:num(incoming[0].damage)}:null;
-  const wasted=(Array.isArray(turns)?turns:[]).filter(t=>num(t.energy)>0&&num(t.affordable)>0),hints=[];
+  const wasted=(Array.isArray(turns)?turns:[]).filter(t=>num(t.affordable)>0),hints=[];
+  const roundDamage=new Map();for(const row of incoming)roundDamage.set(num(row.round),(roundDamage.get(num(row.round))||0)+num(row.damage));
+  const hardest=[...roundDamage.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0],worstRound=hardest&&hardest[1]>0?{round:hardest[0],damage:hardest[1]}:null;
+  const unused=wasted.slice(-5).map(t=>({round:num(t.round),energy:num(t.energy),names:(Array.isArray(t.names)?t.names:[]).slice(0,10).map(x=>text(x,60))}));
   if(worst)hints.push("Самый опасный приём: "+worst.name+". В следующий раз проверь намерение врага, слабость и доступную защиту перед завершением хода.");
-  if(wasted.length)hints.push("В "+wasted.length+" ходах остались энергия и доступные карты. Не оставляй защиту или добор неиспользованными без причины.");
+  if(wasted.length)hints.push("В "+wasted.length+" ходах остались доступные карты. Проверь прежде всего защиту и бесплатный добор перед завершением хода.");
   if(!hints.length)hints.push("Проверь соотношение дешёвых атак, защиты и добора в колоде перед следующей попыткой.");
-  return{stage:num(context.stage),round:num(context.round),played:cards.filter(x=>x.side==="hero").length,damage:cards.filter(x=>x.side==="hero").reduce((s,x)=>s+num(x.damage),0),incoming:incoming.reduce((s,x)=>s+num(x.damage),0),wastedTurns:wasted.length,worst,hints:hints.slice(0,3),recent:cards.slice(-8).map(x=>({side:x.side,name:text(x.name,100),actor:text(x.actor,70),damage:num(x.damage),round:num(x.round)}))};
+  return{stage:num(context.stage),round:num(context.round),played:cards.filter(x=>x.side==="hero").length,damage:cards.filter(x=>x.side==="hero").reduce((s,x)=>s+num(x.damage),0),incoming:incoming.reduce((s,x)=>s+num(x.damage),0),wastedTurns:wasted.length,worst,worstRound,unused,scope:cards.length>=MAX_RECEIPTS?"Последние 60 карт":"Зафиксированные карты",hints:hints.slice(0,3),recent:cards.slice(-8).map(x=>({side:x.side,name:text(x.name,100),actor:text(x.actor,70),damage:num(x.damage),round:num(x.round)}))};
  }
  const api=Object.freeze({MAX_RECEIPTS,MAX_TURNS,snapshot,begin,hit,heroDamage,heroBlock,finish,append,observeTurn,defeat});
  root.TowerboundCardReceipts=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
