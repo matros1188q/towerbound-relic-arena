@@ -3197,7 +3197,7 @@ function beginStage(){
   switch(t.dataset.action){
    case "open-rewards":activityScreen="rewards";render();break;
    case "open-daily-boss":activityScreen="boss";render();break;
-   case "open-pvp":activityScreen="pvp";render();break;
+   case "open-pvp":activityScreen="pvp";arenaTournamentUI()?.open();render();break;
    case "close-activity":activityScreen=null;render();break;
    case "claim-reward":{activityScreen=null;const c=live();if(!c)break;try{const fx=captureRewardVisual(t),reward=engine.claimDailyChest(c.id);save();render();rewardVisual("chest",fx,reward);notify(reward.type==="silver"?"Сундук открыт · +"+reward.amount+" серебра":reward.type==="potion"?"Сундук открыт · зелье лечения × "+reward.amount:"Сундук открыт · материалы × "+reward.amount);}catch(error){notify(error.message);}break;}
    case "start-daily-boss":activityScreen=null;startDailyBoss();break;
@@ -3232,20 +3232,7 @@ function beginStage(){
    case "cancel-branch":{pendingBranchId=null;render();const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;break;}
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
    case "tree-center":centerTalentTreeOnCore();break;
-   case "pvp-match":{
-    const c=live();if(!c||t.disabled)break;
-    if(engine.ensurePvpDaily().pending){notify("Сначала заверши текущую дуэль");break;}
-    const author=actionAuthor(),epoch=actionAuthEpoch;
-    if(pvpSearchOperation?.author===author&&pvpSearchOperation?.epoch===epoch&&pvpSearchOperation?.character===c)break;
-    const operation={author,epoch,character:c};pvpSearchOperation=operation;const searchButton=t;t.disabled=true;
-    try{
-     if(window.TowerboundCloud?.configured&&window.TowerboundCloud?.savesReady!==true)throw new Error("Сначала загрузи облачное сохранение");
-     let opponent=null;try{if(window.TowerboundOnline?.findGhost)opponent=await Promise.race([window.TowerboundOnline.findGhost(c,engine),new Promise(resolve=>setTimeout(()=>resolve(null),3500))]);}catch(_){/* No suitable published player: create a visibly labelled local AI opponent. */}
-     if(pvpSearchOperation!==operation||actionAuthor()!==author||actionAuthEpoch!==epoch||live()!==c||battle||trainingSession)break;
-     const match=opponent?engine.matchmakePvp(c.id,opponent,author):engine.matchmakePvpBot(c.id,author);save();activityScreen="pvp";render();root.querySelector(".tb-v2")?.scrollTo?.(0,0);
-    }catch(error){if(pvpSearchOperation===operation&&live()===c&&actionAuthor()===author&&actionAuthEpoch===epoch)notify(error.message||"Не удалось найти соперника");}
-    finally{if(pvpSearchOperation===operation)pvpSearchOperation=null;if(searchButton?.isConnected)searchButton.disabled=false;}break;
-   }
+   case "pvp-match":activityScreen="pvp";arenaTournamentUI()?.open();render();break;
    case "pvp-fight":{const c=live();if(!c||!t.dataset.duelId||battle)break;try{engine.startArenaDuel(c.id,t.dataset.duelId,actionAuthor());save();activityScreen="pvp";render();root.querySelector(".tb-v2")?.scrollTo?.(0,0);}catch(error){notify(error.message||"Не удалось провести дуэль");}break;}
    case "pvp-play-card":{const c=live();if(!c||battle||!t.dataset.duelId)break;try{const result=engine.playArenaRound(c.id,t.dataset.duelId,actionAuthor(),Number(t.dataset.round),t.dataset.arenaCard);save();activityScreen=result.finished?"pvp-result":"pvp";render();}catch(error){notify(error.message||"Ход не сыгран");}break;}
    case "pvp-result-back":activityScreen="pvp";render();break;
@@ -4676,13 +4663,9 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const rows=dailyChallengeLeaderboard().slice(0,5);
   return '<section class="tb-daily-challenge-board"><h3>ЛОКАЛЬНЫЙ РЕЙТИНГ · ЕЖЕДНЕВНЫЙ ВЫЗОВ</h3>'+(rows.length?rows.map((row,index)=>'<div class="tb-daily-challenge-row"><b>#'+(index+1)+' '+esc(row.name)+'</b><span>'+esc(row.className)+' · этап '+row.stage+' · '+row.xp+' опыта</span></div>').join(""):'<small>Пока нет завершённых вызовов.</small>')+'</section>';
  }
- function pvpDuelControls(c,pending){
-  if(!pending)return '<div class="tb-system-actions">'+button("pvp-match","В БОЙ · НАЙТИ СОПЕРНИКА")+'</div>';
-  const owner=actionAuthor(),modern=pending.version===1,owns=!modern||pending.author===owner,ready=modern&&pending.characterId===c.id&&owns&&(owner!=="local"||pending.opponent?.bot),attrs='data-duel-id="'+esc(pending.receiptId)+'"';
-  const detail=modern?'<div class="tb-system-row"><div><b>'+esc(pending.opponent?.name||"Соперник")+' · '+esc(balance.classes.classes[pending.opponent?.classId]?.name||pending.opponent?.classId||"")+'</b><small>'+esc(pending.opponent?.bp)+' BP · колода '+esc(pending.opponent?.build?.deckScore)+' · умения '+esc(pending.opponent?.build?.skillScore)+'</small><small>Твоя записанная сборка: колода '+esc(pending.ownSnapshot?.build?.deckScore)+' · умения '+esc(pending.ownSnapshot?.build?.skillScore)+'. Изменения экипировки после поиска не учитываются.</small></div><span>ЗАПИСАННЫЙ СОПЕРНИК</span></div>':'<p>Старый вызов без проверяемой записанной сборки. Его можно отменить без награды.</p>';
-  const warning=modern&&!ready?'<p>'+esc(!owns?"Вызов другого аккаунта недоступен.":"Вызов принадлежит другому герою. Выбери его для боя.")+'</p>':"";
-  return detail+warning+'<div class="tb-system-actions">'+(ready?button("open-pvp","ОТКРЫТЬ ВЫЗОВ · "+esc(pending.opponent?.name||"СОПЕРНИК"),attrs):"")+((owner!=="local"||pending.opponent?.bot)&&owns?button("pvp-cancel","ОТМЕНИТЬ · БЕЗ НАГРАДЫ И ВОЗВРАТА ПОПЫТКИ",attrs):"")+'</div>';
- }
+ let tournamentUI=null;
+ function arenaTournamentUI(){if(!tournamentUI&&window.TowerboundArenaTournamentUI)tournamentUI=window.TowerboundArenaTournamentUI.create({root,engine:()=>engine,hero:live,catalog:()=>CARD_DATABASE,unlocked:unlockedCardIds,cardArt:cardArtPath,heroArt:characterArt,notify,save,render,visible:()=>activityScreen==="pvp"});return tournamentUI;}
+ function pvpDuelControls(c,pending){return '<div class="tb-system-actions">'+button("open-pvp","ОТКРЫТЬ КАРТОЧНЫЙ ТУРНИР")+'</div>';}
  function pvpGhostConsentMarkup(){
   return '<div class="tb-system-row"><div><b>Публикация сборки для асинхронных дуэлей</b><small>Только по твоему выбору, на 7 дней. Игроки увидят имя героя, класс, специализацию, уровень, боевую мощь, боевые характеристики и суммарные оценки сборки. Инвентарь, предметы, отдельные карты и таланты не публикуются. Скрытие исключает новые вызовы, уже назначенные сохраняют снимок до конца дня.</small></div></div><div class="tb-system-actions">'+button("pvp-ghost-publish","ОПУБЛИКОВАТЬ / ОБНОВИТЬ СНИМОК")+button("pvp-ghost-withdraw","СКРЫТЬ СНИМОК")+'</div>';
  }
@@ -4706,6 +4689,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function arenaResultMarkup(c){const r=engine.state.account.pvpDaily?.lastArena;if(!r)return '<main class="tb-arena-exclusive"><button data-action="pvp-result-back">К АРЕНЕ</button></main>';return '<main class="tb-arena-exclusive tb-arena-result"><img src="./assets/ui/main-menu/v2/gem-medal.png" alt=""><small>ДУЭЛЬ ЗАВЕРШЕНА</small><h1>'+(r.won?'ПОБЕДА':'ПОРАЖЕНИЕ')+'</h1><h2>'+esc(r.opponent)+'</h2><p>'+r.rounds+' раундов · '+(r.bot?'соперник ИИ':'записанный соперник')+'</p><strong>+'+r.pointsAwarded+' очков арены</strong><div class="tb-arena-result-log">'+r.log.slice(-5).map(x=>'<p>Раунд '+x.round+' · '+esc(arenaActionName(x.action))+' · '+x.dealt+' / −'+x.taken+' ОЗ</p>').join('')+'</div>'+button("pvp-result-back","ВЕРНУТЬСЯ К АРЕНЕ")+'</main>';}
  function activityScreenMarkup(){
   const c=live();if(!c)return characterList();
+  if(activityScreen==="pvp"&&arenaTournamentUI())return arenaTournamentUI().markup();
   const account=engine.state.account||{},chest=engine.dailyChestSnapshot(c.id),pending=engine.getPvpPending();
   if(activityScreen==="pvp-result")return arenaResultMarkup(c);
   if(activityScreen==="pvp"&&pending?.version===1&&pending.characterId===c.id&&pending.author===actionAuthor())return pending.arena?arenaDuelMarkup(pending,c):arenaOpponentPreview(pending,c);
@@ -4815,7 +4799,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const artisanPanel='<section class="tb-weekly-tasks" aria-label="Ремесленные контракты"><div class="tb-system-row"><div><b>РЕМЕСЛЕННЫЕ КОНТРАКТЫ</b><small>Неделя с '+esc(artisan.week)+' · общие для всех героев. Печати — памятные знаки без боевых бонусов. В журнале за последние 52 недели: '+artisan.seals.length+'</small>'+(!artisan.valid||artisan.clockBlocked?'<small>Журнал недоступен: проверь дату устройства.</small>':'')+'</div><span>✦</span></div>'+artisanRows+artisanJournal+'</section>';
   const weeklyPanel='<details class="tb-system-card tb-weekly-panel"><summary><b>ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ</b><span>'+weekly.filter(q=>q.complete).length+'/'+weekly.length+' выполнено · обновление в понедельник</span></summary><div class="tb-weekly-tasks">'+weeklyRows+'</div>'+artisanPanel+'</details>';
   const achievementPanel='<details class="tb-system-card tb-achievements-panel"><summary><b>ДОСТИЖЕНИЯ</b><span>'+claimedAchievementCount+'/'+(balance.achievements?.achievements||[]).length+' получено · '+readyAchievementCount+' доступны</span></summary><div class="tb-achievement-list">'+achievementRows+'</div></details>';
-  const pvpPanel='<details class="tb-system-card tb-map-pvp"><summary><b>PvP-АРЕНА · '+(account.pvpPoints||0)+' ОЧКОВ</b><span>Асинхронные дуэли и награды</span></summary><div class="tb-map-pvp-content"><p>Подбор соперника по боевой мощи ±15%. Если нет подходящего игрока, выйдет соперник ИИ. Сборки фиксируются при назначении.</p>'+pvpDuelControls(c,pendingPvp)+pvpGhostConsentMarkup()+'<div class="tb-system-products">'+pvpStore+'</div><p class="tb-online-warning">Результат и очки проверяются локально по записанным сборкам. Серверный античит и подтверждённый рейтинг дуэлей отсутствуют.</p></div></details>';
+  const pvpPanel='<details class="tb-system-card tb-map-pvp"><summary><b>PvP-АРЕНА · '+(account.pvpPoints||0)+' ОЧКОВ</b><span>10 боёв · одна колода</span></summary><div class="tb-map-pvp-content"><p>20 карт из всей коллекции аккаунта · 10 боёв · одновременные ходы. Реальный соперник или ИИ в пределах ±15% мощи.</p>'+pvpDuelControls(c,pendingPvp)+'<div class="tb-system-products">'+pvpStore+'</div><p class="tb-online-warning">Турнир рассчитывает ходы на сервере. Тренировка с ИИ использует те же правила без сетевых очков.</p></div></details>';
   const chapterPanel='<section class="tb-chapter-card" style="background-image:linear-gradient(90deg,#0b1020ed,#0b102080),url(\''+(chapter?.background||"")+'\')"><div class="tb-eyebrow">ГЛАВА '+(chapter?.id||1)+' / 5 · ЭТАПЫ '+(chapter?.stages?.join("–")||"1–50")+'</div><h2>'+esc(chapter?.name||"Порог семи печатей")+'</h2><p>'+esc(chapter?.lore||"")+'</p></section>';
   const penaltyMarkup=penalty?'<div class="tb-penalty">−20% ОПЫТА АКТИВНО · ОСТАЛОСЬ '+remaining+' ЭТАЖЕЙ</div>':"";
   const endlessMarkup=c.level>=50?'<div class="tb-map-mode-actions"><span class="tb-tower-map-record">♜ Рекорд Башни: '+(window.TowerboundEndgame?.getTowerRecord?.()||0)+' этаж</span><button type="button" class="tb-tower-map-button" data-eg-launch="tower">♜ БЕСКОНЕЧНАЯ БАШНЯ</button></div>':"";
@@ -4826,7 +4810,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen">'+
-    topIdentity+brandMarkup+heroStats+sceneMarkup+prestartMarkup+quickActions+'<section class="tb-arena-quick-entry"><button type="button" data-action="open-pvp"><img src="./assets/ui/asset-polish/events/portal.webp" alt=""><span><b>PvP-АРЕНА</b><small>Дуэли · ИИ и записанные соперники</small></span><strong>В БОЙ ›</strong></button></section>'+pvpPanel+tacticalMarkup()+moreMarkup+
+    topIdentity+brandMarkup+heroStats+sceneMarkup+prestartMarkup+quickActions+'<section class="tb-arena-quick-entry"><button type="button" data-action="open-pvp"><img src="./assets/ui/asset-polish/events/portal.webp" alt=""><span><b>PvP-АРЕНА</b><small>20 карт · 10 боёв · ИИ и онлайн</small></span><strong>В БОЙ ›</strong></button></section>'+pvpPanel+tacticalMarkup()+moreMarkup+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }
@@ -7488,7 +7472,7 @@ function deckCardDetailMarkup(c,pick,model){
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
   if(towerFloorSession?.challengeOriginalEngine)finishChallengeTowerFloor(false,{abort:true,silent:true,skipResult:true});
-  actionAuthEpoch++;pvpSearchOperation=null;familiarChestSpin=null;recentPurchases.clear();
+  actionAuthEpoch++;pvpSearchOperation=null;familiarChestSpin=null;tournamentUI?.reset();recentPurchases.clear();
   const signedIn=!!window.TowerboundCloud?.signedIn;
   if(signedIn)loginFormDraft={login:"",password:"",remember:false};else captureLoginFormDraft();
   try{

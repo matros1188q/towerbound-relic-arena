@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1678';
+const CACHE = 'towerbound-v1679';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -684,7 +684,11 @@ const SHELL = [
   './run-systems-polish.css?v=1678',
   './deep-build-combos.js?v=1677',
   './tower-factions.js?v=1676',
-  './rpg-rework-ui.js?v=1678',
+  './arena-tournament.js?v=1679',
+  './arena-tournament-profile.js?v=1679',
+  './arena-tournament-ui.js?v=1679',
+  './arena-tournament.css?v=1679',
+  './rpg-rework-ui.js?v=1679',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
