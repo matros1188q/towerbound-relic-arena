@@ -7,6 +7,7 @@ assert.equal(sandbox.tacticalPrice({cost:2},c,s).cost,1,'arcane hunt actually re
 assert.equal(sandbox.tacticalPrice({isXCost:true},c,s).cost,3);
 assert.equal(sandbox.tacticalPrice({cost:0},c,s).useArcaneDiscount,false);
 assert.equal(sandbox.tacticalPrice({cost:2},c,{arcaneHuntDiscount:0}).cost,2);
+vm.runInContext(ui.slice(ui.indexOf(' function mainCampaignCards('),ui.indexOf(' function cardHealingValue(')),sandbox);
 vm.runInContext(ui.slice(ui.indexOf(' function classResourceSpec('),ui.indexOf(' function classResourceMarkup(')),sandbox);
 for(const [classId,key,expected] of [['assassin','combo',3],['destroyer','rage',10],['duelist','charges',5],['bishop','faith',5],['elemental','magicCharge',10],['shaman','totem',3]]) assert.equal(sandbox.classResourceSpec({classId,[key]:99}).value,expected);
 assert.equal(sandbox.classResourceSpec({classId:'dragonkin',element:'ice'}).text,'Лёд');

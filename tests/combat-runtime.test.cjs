@@ -132,7 +132,7 @@ for(const classId of classes){
 {
  const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
  const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
- assert.match(ui,/if\(c\.classId==="dragonkin"&&element&&element!==String\(c\.element\|\|"fire"\)\)\{c\.element=element;battle\.cardBlock=\(Number\(battle\.cardBlock\)\|\|0\)\+5/,"Dragonkin element shift grants a five-point block bonus");
+ assert.match(ui,/if\(c\.classId==="dragonkin"&&element&&element!==String\(c\.element\|\|"fire"\)\)\{c\.element=element;const shield=scaledFlatArmor\(c,5,battle\);battle\.cardBlock=\(Number\(battle\.cardBlock\)\|\|0\)\+shield/,"Dragonkin element shift grants five base points of scaled armor");
  assert.match(ui,/loadBattleEnemy\(result\.nextTargetIndex\);[\s\S]*?if\(c\.classId==="destroyer"\)[\s\S]*?battle\.playerDamageBuff=balance\.procs\.destroyer\.value/,'Destroyer kill proc is applied after the target reset');
  assert.deepEqual(Object.keys(balance.procs).sort(),classes.slice().sort(),'all seven class combat procs remain configured');assert.ok(ui.includes('balance.procs.destroyer')&&ui.includes('c.classId==="dragonkin"'),'turn-based runtime applies the active Destroyer and Dragonkin proc hooks');
  assert.match(ui,/function processCombo\([\s\S]*?combo\.bonus\.damage_mult/,'combo completion grants configured damage bonus');
