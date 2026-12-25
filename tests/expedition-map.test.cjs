@@ -109,7 +109,7 @@ assert.ok(character.run.stage, 'floor remains active between route events');
 encounter = engine.setExpeditionEncounter(character.id, 'elite', true, false);
 result = engine.finishEnemy(character.id, { targetIndex: 0 });
 assert.equal(result.stageComplete, true, 'final encounter completes the floor');
-assert.equal(result.xp, 0, 'quick route also suppresses final-floor experience');
+assert.ok(result.xp > 0, 'quick route final grants reduced but meaningful experience');
 assert.equal(result.loot.length, 0, 'quick route suppresses final gear drops');
 assert.equal(character.run.stage, null, 'floor state closes only after final encounter');
 assert.equal(character.progress.currentStage, 2, 'floor progression advances exactly once');

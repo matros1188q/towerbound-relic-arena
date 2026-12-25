@@ -43,17 +43,18 @@
   }
   function pick(seed,pool){let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}return pool[(h>>>0)%pool.length];}
   const routeSalt=(m,n,s)=>[m.seed,m.stage,m.attempt||0,n.id,s].join('|');
-  const excluded=c=>c?.temporary||c?.guild||c?.daily||c?.endless||c?.autoReplay||c?.blockade||c?.champion||c?.trial;
-  const normal=(m,n)=>existing(m,n)&&!n.secretFloor&&['battle','elite','boss'].includes(n.type);
+  const excluded=c=>c?.temporary||c?.guild||c?.daily||c?.endless||c?.autoReplay||c?.blockade||(c?.champion&&!c?.portal)||c?.trial;
+  const normal=(m,n)=>existing(m,n)&&(['battle','elite','boss'].includes(n.type)||n.type==='event'&&n.eventKind==='destroy_portal');
   const current=(m,n)=>normal(m,n)&&m.currentNodeId===n.id&&n.status==='current';
-  const goalEligible=(m,n,c)=>valid(m)&&normal(m,n)&&n.type!=='boss'&&!excluded(c)&&c?.branchEligible===true&&m.living.victoryFork==null&&n.routeId!=='swift'&&['available','locked','current'].includes(n.status);
+  const goalEligible=(m,n,c)=>valid(m)&&normal(m,n)&&!n.secretFloor&&['battle','elite'].includes(n.type)&&!excluded(c)&&c?.branchEligible===true&&m.living.victoryFork==null&&n.routeId!=='swift'&&['available','locked','current'].includes(n.status);
   function previewGoal(m,n,c={}){
     if(!goalEligible(m,n,c))return null;
     const flight=state(m)?.flight;if(flight?.nodeId===n.id&&flight.goal)return {...flight.goal};
     const pool=['swift','potionless','vitality'];
     if(c.canBlock===true)pool.push('guard_master');
     if(n.type==='elite'&&c.canRescue===true)pool.push('rescue');
-    const id=pick(routeSalt(m,n,'goal'),pool);
+    const oath=state(m)?.oath;
+    const id=oath&&!oath.failed&&oath.id==='guard_master'&&c.canBlock===true?'guard_master':oath&&!oath.failed&&oath.id==='potionless'?'potionless':oath&&!oath.failed&&oath.id==='vitality'?'vitality':pick(routeSalt(m,n,'goal'),pool);
     return {id,...GOALS[id]};
   }
   function exact(m,n,c){return current(m,n)&&!excluded(c)&&c.expedition===true&&c.floor===m.stage&&c.mapSeed===m.seed&&c.nodeId===n.id&&Number.isInteger(c.encounterIndex)&&c.encounterIndex>=0&&c.encounterIndex<MAX_RECEIPTS&&c.final===(n.type==='boss');}
@@ -80,8 +81,34 @@
       default:return false;
     }
   }
+  // Upper bound using actual graph edges and both selectable worlds. A short
+  // route stays short; a forecast never promises a room that is not reachable.
+  function routeCapacity(m,start){
+    if(!m||!start)return 0;
+    const memo=new Map(),visiting=new Set();
+    function visit(n){
+      if(!n||visiting.has(n.id))return 0;
+      if(n.type==='boss')return 1;
+      if(memo.has(n.id))return memo.get(n.id);
+      visiting.add(n.id);
+      const next=(n.next||[]).flatMap(id=>[canonical(m,id),canonical(m,'mirror-'+id)]).filter(x=>x&&x.status!=='cleared'&&!x.secretFloor);
+      const count=(['battle','elite'].includes(n.type)||n.type==='event'&&n.eventKind==='destroy_portal'?1:0)+Math.max(0,...next.map(visit));
+      visiting.delete(n.id);memo.set(n.id,count);return count;
+    }
+    return visit(start);
+  }
+  function oathReachable(m,start){
+    const oath=state(m)?.oath;
+    return !oath||oath.failed||oath.fights+routeCapacity(m,start)>=2;
+  }
+  function markRouteChoice(m,start){
+    const oath=state(m)?.oath;
+    if(!oath||oath.failed||oathReachable(m,start))return false;
+    oath.failed=true;oath.failureReason='На выбранном пути недостаточно боёв для клятвы';return true;
+  }
   function oathOptions(m,c={}){
     if(!valid(m)||m.completed||m.currentNodeId!=='start'||m.living.path?.length!==1||c.firstClear!==true||state(m)?.oath)return [];
+    if(m.start?.next?.length&&routeCapacity(m,m.start)<2)return [];
     return ['potionless','vitality',...(c.canBlock===true?['guard_master']:[])].map(id=>({id,...OATHS[id]}));
   }
   function selectOath(m,id,c={}){
@@ -92,12 +119,12 @@
   }
   function recordOath(s,e){
     const o=s.oath;if(!o||o.claimed)return;
-    if(e.won!==true){o.failed=true;return;}
-    o.fights++;
+    if(e.won!==true){o.failed=true;o.failureReason='Бой проигран';return;}
+    o.fights=Math.min(2,o.fights+1);
     if(o.id==='guard_master'){
       if(!numeric(e.objectiveStats?.fullBlocks))o.failed=true;
       else o.fullBlocks=Math.min(2,o.fullBlocks+e.objectiveStats.fullBlocks);
-    }else if(!judge(o.id,e))o.failed=true;
+    }else if(!judge(o.id,e)){o.failed=true;o.failureReason='Нарушено условие клятвы в бою';}
   }
   function settleBattle(m,n,e={}){
     if(!valid(m)||!exact(m,n,e)||typeof e.won!=='boolean')return null;
@@ -107,7 +134,8 @@
     const receipt={nodeId:f.nodeId,floor:f.floor,mapSeed:f.mapSeed,encounterIndex:f.encounterIndex,final:f.final,won:e.won,goalId:f.goal?.id||null,goalWon,round:Number.isInteger(e.round)&&e.round>0?Math.min(e.round,9999):null};
     s.receipts.push(receipt);s.flight=null;
     recordOath(s,e);
-    if(e.final&&e.won)s.final={nodeId:n.id,firstClear:e.firstClear===true};
+    if(e.final&&e.won){s.final={nodeId:n.id,firstClear:e.firstClear===true};
+      if(s.oath&&!s.oath.failed&&(s.oath.fights<2||s.oath.id==='guard_master'&&s.oath.fullBlocks<2)){s.oath.failed=true;s.oath.failureReason='Условия клятвы не выполнены до финала';}}
     return {...receipt,branchReason:goalWon?f.goal.id:null};
   }
   function invalidateOath(m,n,c={}){
@@ -163,5 +191,5 @@
     if(pick(routeSalt(m,n,'echo-'+(mob.mobId||mob.id)),[0,1,2,3])!==0)return null;
     return {tactic:pick(routeSalt(m,n,'echo-role-'+String(mob.role||'')+'-'+(mob.mobId||mob.id)),TACTICS)};
   }
-  return Object.freeze({VERSION,GOALS,OATHS,SHRINES,ensure,previewGoal,beginEncounter,settleBattle,oathOptions,selectOath,invalidateOath,claimOath,planShrine,recordPreparation,openingEffects,markOpeningApplied,planEcho});
+  return Object.freeze({VERSION,GOALS,OATHS,SHRINES,ensure,previewGoal,beginEncounter,settleBattle,oathOptions,selectOath,routeCapacity,oathReachable,markRouteChoice,invalidateOath,claimOath,planShrine,recordPreparation,openingEffects,markOpeningApplied,planEcho});
 });

@@ -361,7 +361,9 @@
    for(const [source,modifier] of [["season",season],["daily",daily],["run",chosen]]){
     const status=!modifier?"pending":excluded?"excluded":seen.has(modifier.id)?"duplicate":"active";
     if(status==="active")seen.add(modifier.id);
-    entries.push({source,modifier:modifier||null,status});
+    // Normalize the old locked labels/effects in the derived plan, not in saved data.
+    const normalized=modifier?.id==="swift_enemies"?{...modifier,name:"Натиск врагов +20%",enemy_damage_multiplier:1.2}:modifier?.id==="arcane_hunt"?{...modifier,description:"Первая платная карта боя −1 энергия, обычный лут −20%.",first_paid_card_discount:1}:modifier;
+    entries.push({source,modifier:normalized||null,status});
    }
    return entries;
   }
@@ -827,7 +829,7 @@
   }
   function talentPointsForLevel(level){
    const value=Math.max(1,Math.floor(Number(level)||1));
-   return value<10?0:Math.min(101,value-9)+Math.max(0,Math.floor((value-110)/10));
+   return value<7?0:value<10?1:Math.min(101,value-9)+Math.max(0,Math.floor((value-110)/10));
   }
   function recalcLevel(character){
    const previous=character.level;
@@ -841,7 +843,7 @@
      if(spent<=character.talentPoints)break;
     }
    }
-   if(character.level<10)character.branch=null;
+   if(character.level<5)character.branch=null;
    const paragon=recalcParagon(character);
    return{previous,level:character.level,lost:Math.max(0,previous-character.level),talentPoints:character.talentPoints,paragon:paragon.level};
   }
@@ -1241,21 +1243,31 @@
    const character=getChar(characterId),map=character.run?.expeditionMap,combat=map?.living?.combat,oath=combat?.oath;
    if(!receipt||!map?.completed||map.boss?.status!=="cleared"||!combat?.final?.firstClear||!oath?.claimed||oath.failed||oath.rewardGranted||receipt.floor!==map.stage||receipt.id!==oath.id||receipt.receiptKey!==["living-oath",map.seed,map.stage,oath.id].join("|")||Number(character.progress.highestEver)<Number(map.stage)||character.run.stage)return null;
    oath.rewardGranted=true;
-   const reward=grantExpeditionRewardAt(character,"cache",Math.max(1,Number(map.stage)||1));
+   const reward=grantExpeditionRewardAt(character,"oath-cache",Math.max(1,Number(map.stage)||1));
    oath.reward={xp:reward.xp,silver:reward.silver,lootCount:reward.loot.length};
    return reward;
   }
   function grantExpeditionRewardAt(character,kind,stage){
-   const elite=kind==="cache"||kind==="elite",enemy={type:elite?"elite":"normal",role:"normal"};
+   const special=kind==="hidden-cache"||kind==="oath-cache",elite=special||kind==="cache"||kind==="elite",enemy={type:elite?"elite":"normal",role:"normal"};
    const multiplier=xpMultiplier(character,stage,{speed2:false});
-   const baseXp=kind==="treasure"?Math.round(8+stage*1.2):kind==="cache"?Math.round(12+stage*1.8):Math.round(5+stage*.7);
+   const baseXp=special?Math.round(30+stage*3):kind==="treasure"?Math.round(8+stage*1.2):kind==="cache"?Math.round(12+stage*1.8):Math.round(5+stage*.7);
    const gained=awardXp(character,Math.round(baseXp*multiplier));
-   const silver=Math.max(1,Math.round(stageSilver(stage,elite?"elite":"normal")*(kind==="treasure"?1.5:kind==="cache"?1.2:.5)));
+   const silver=Math.max(1,Math.round(stageSilver(stage,elite?"elite":"normal")*(special?3.5:kind==="treasure"?1.5:kind==="cache"?1.2:.5)));
    character.silver+=silver;
    let loot=[];
-   if(kind==="treasure"||kind==="cache"){
+   if(kind==="treasure"||kind==="cache"||special){
     loot=rollLoot(character,enemy,stage,false,false,kind==="treasure"?"expedition_treasure":"expedition_cache")||[];
     // rollLoot/createDrop already insert the obtained item, found ID and discovery statistics.
+   }
+   if(special){
+    const quantity=kind==="oath-cache"?8:6;
+    const chunks=addCraftMaterialStack(character,quantity,{foundRunId:character.run.id});
+    character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];
+    for(const chunk of chunks){
+     if(!character.run.foundItemIds.includes(chunk.item.id))character.run.foundItemIds.push(chunk.item.id);
+     loot.push({...clone(chunk.item),name:"Ядро монстра",quantity:chunk.added});
+    }
+    character.stats.items_found=(character.stats.items_found||0)+1;
    }
    return{xp:gained.amount,silver,loot:clone(loot)};
   }
@@ -1342,6 +1354,12 @@
     if(modifier.enemy_damage_multiplier)damage=Math.round(damage*modifier.enemy_damage_multiplier);
     if(modifier.id==="cursed_levels"&&stage%10===5){hp=Math.round(hp*modifier.cursed_stage_multiplier);damage=Math.round(damage*modifier.cursed_stage_multiplier);}
    }
+   // Build pressure on early campaign encounters without touching bosses, elite or side modes.
+   if(floor<=10&&enemy?.type==="normal"&&!enemy.raw&&!enemy.modifierScope){
+    const taper=(11-floor)/10;
+    hp=Math.round(hp*(1+.45*taper));
+    damage=Math.round(damage+12*taper);
+   }
    const speedMultiplier=modifiers.reduce((multiplier,modifier)=>{
     const configured=Number(modifier.enemy_attack_speed_multiplier);
     return multiplier*(Number.isFinite(configured)&&configured>0?configured:1);
@@ -1354,6 +1372,22 @@
    const attackInterval=baseInterval/safeSpeedMultiplier;
    const attackIntervalMs=Math.round(attackInterval*1000);
    return{hp,damage,attackInterval,attackIntervalMs:Number.isFinite(attackIntervalMs)&&attackIntervalMs>0?attackIntervalMs:1000,weakness:enemy?.weakness||null,resistance:enemy?.resistance||null,role:enemy?.role||"normal"};
+  }
+  function playerStatusRules(stage){
+   const rules=balance.combat.turn_based?.status_damage||{};
+   const early=Math.max(0,Math.min(1,(11-Math.max(1,Number(stage)||11))/10));
+   return {...rules,poison_per_stack_max_hp_fraction:Math.max(0,Number(rules.poison_per_stack_max_hp_fraction??.02))*(1-.5*early)};
+  }
+  function playerStatusDamage(character,stage,poisonStacks,bleedStacks){
+   const rules=playerStatusRules(stage),maximum=maxHp(character),poisonTick=Math.round(maximum*rules.poison_per_stack_max_hp_fraction*Math.max(0,Number(poisonStacks)||0)),bleedTick=Math.round(maximum*Math.max(0,Number(rules.bleed_per_stack_max_hp_fraction??.0125))*Math.max(0,Number(bleedStacks)||0));
+   return {poisonTick,bleedTick,tick:Math.min(poisonTick+bleedTick,Math.round(maximum*Math.max(0,Math.min(.25,Number(rules.combined_max_hp_fraction??.1)))))};
+  }
+  function cardHealAmount(character,base){
+   const heal=Math.max(0,Number(base)||0);
+   if(character?.classId!=="bishop")return heal;
+   const scale=Math.min(9,Math.max(1.6,maxHp(character)/220));
+   const branch=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")];
+   return heal*scale*(Number(branch?.healing_multiplier)||1);
   }
   function capBossDamage(target,rawDamage,alreadyDealt,kind){
    const raw=Math.max(0,Number(rawDamage)||0);if(target?.type!=="boss")return raw;
@@ -1407,13 +1441,15 @@
   function awardXp(character,amount){
    const legacyCap=character.legacyBonusUntil?Array.from({length:Math.max(0,character.legacyBonusUntil-1)},(_,i)=>requiredXp(i+1)).reduce((sum,x)=>sum+x,0):0;
    const legacyRemaining=Math.max(0,legacyCap-character.xp),legacyAmount=Math.min(Math.max(0,amount),legacyRemaining),value=Math.max(0,Math.round(legacyAmount*(1+(character.legacyBonus||0))+Math.max(0,amount-legacyRemaining))),before=character.level,beforeTalentPoints=Number(character.talentPoints)||0;
+   const hpBefore=maxHp(character);
    character.xp+=value;character.run.experience+=value;
    state.account.xp=Math.max(0,(state.account.xp||0)+value);
    recalcLevel(character);
    const paragon=character.paragon||(character.paragon={level:0,xp:0,stats:{}});
    character.stats.account_level=accountLevel();
+   if(character.level>before&&character.run?.playerHp>0)character.run.playerHp=Math.min(maxHp(character),character.run.playerHp+Math.max(0,maxHp(character)-hpBefore));
    const levelUp=character.level>before,gainedTalentPoints=Math.max(0,(Number(character.talentPoints)||0)-beforeTalentPoints);
-   if(levelUp&&typeof window!=="undefined"&&typeof window.TowerboundLevelUpModal==="function")window.TowerboundLevelUpModal(character.level,gainedTalentPoints);
+   if(levelUp&&typeof window!=="undefined"&&typeof window.TowerboundLevelUpModal==="function")window.TowerboundLevelUpModal(character.level,gainedTalentPoints,character,before);
    return{amount:value,total:character.xp,level:character.level,levelUp,accountLevel:accountLevel(),accountXp:state.account.xp,paragonLevel:paragon.level};
   }
   function enemyXp(enemy,stage){
@@ -1771,7 +1807,7 @@
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
    const multiplier=xpMultiplier(character,stage,{speed2:use2x}),quickExpedition=!!stageData.expedition&&stageData.expeditionRoute==="swift";
-   const gained=quickExpedition?{amount:0}:awardXp(character,enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
+   const gained=quickExpedition&&!stageData.expeditionFinal?{amount:0}:awardXp(character,quickExpedition?Math.max(1,Math.round(enemyXp(enemy,stage)*multiplier*(enemy.type==="boss"?.5:.25))):enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
    const loot=quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
    const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
    const addMaterial=item=>{
@@ -1800,7 +1836,7 @@
     addMaterial({id:id(),type:"enchant_scroll",slot:"armor",foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
    if(eligibility.weaponScroll&&random()<Math.min(1,balance.equipment.enchantment.weapon_scroll_chance*dropMultiplier))
     addMaterial({id:id(),type:"enchant_scroll",slot:"weapon",foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
-   const autoResult=character.level>=10&&character.branch?equipBest(character.id):{equipped:0};
+   const autoResult=character.level>=2?equipBest(character.id,{fillEmpty:true}):{equipped:0};
    const equippedIds=new Set((character.gear||[]).filter(Boolean).map(item=>item.id));
    for(const item of loot){if(item.type==="equipment")item.disposition=item.autoSalvaged?"salvaged":equippedIds.has(item.id)?"equipped":"bag";else if(item.type==="auto_salvage")item.disposition="salvaged";else item.disposition="bag";}
    character.stats.kills++;
@@ -2091,7 +2127,7 @@
    const alive=()=>enemies.filter(enemy=>enemy.alive&&enemy.hp>0);
    const chooseTarget=()=>alive().sort((a,b)=>a.type==="boss"?-1:b.type==="boss"?1:combatDepth?combatDepth.autoTargetScore(a)-combatDepth.autoTargetScore(b):a.hp/a.maxHp-b.hp/b.maxHp)[0]||null;
    const comboFor=(card,target)=>{const e=card.effects||{},kind=(card.type==="attack"||Number(e.damage)>0||Number(e.damageAll)>0||Number(e.damagePerEnergy)>0)?"attack":Number(e.block)>0?"defense":"skill";return {kind,combo:comboApi?.evaluate({branch:character.branch,kind,history,used:usedCombos,target,others:alive().filter(x=>x!==target).length,anyPoisoned:alive().some(x=>Number(x.poison)>0),hp,maxHp:maxHp(character),playerBlock:block,cardBlock:Number(e.block)||0,cardHeal:Number(e.heal)||0,cardPoison:Number(e.poison)||0})};};
-   const playScore=(card,target,freeCardAvailable)=>{const e=card?.effects||{},cost=freeCardAvailable?0:(card.isXCost||card.costX)?energy:Math.max(0,Number(card.cost)||0),expectedIncoming=alive().reduce((sum,enemy)=>sum+Math.max(1,Math.round(enemy.damage*mitigationMultiplier(stats.defense,stage))),0),attackCards=hand.filter(item=>item.type==="attack"||Number(item.effects?.damage)>0||Number(item.effects?.damageAll)>0).length,magicCards=hand.filter(item=>["fire","ice","dark","lightning","water","earth","arcane"].includes(String(item.effects?.damageType||item.damageType||"").toLowerCase())).length;let score=((Number(e.damage)||0)+(Number(e.damageAll)||0)*Math.max(1,alive().length))+(Number(e.damagePerEnergy)||0)*((card.isXCost||card.costX)?energy:0)+(Number(e.damagePerPoison)||0)*(target?.poison||0)+(Number(e.damagePerBleed)||0)*(target?.bleed||0)+(Number(e.damageMissingHp)||0)*Math.max(0,maxHp(character)-hp);score*=Math.max(.1,stats.damageMultiplier||1);score+=Math.max(0,Number(e.poison)||0)*3+Math.max(0,Number(e.bleed)||0)*2.5+Math.max(0,Number(e.burn)||0)*2.5+Math.max(0,Number(e.vulnerable)||0)*Math.max(2,target?.hp*.035||2)+Math.max(0,Number(e.weak)||0)*expectedIncoming*.12;const blockNeed=Math.max(0,expectedIncoming-block),usefulBlock=Math.min(Math.max(0,Number(e.block)||0),blockNeed);score+=usefulBlock*(hp<maxHp(character)*.35?1.2:hp<maxHp(character)*.7?.8:.25);score+=Math.min(Math.max(0,Number(e.heal)||0),Math.max(0,maxHp(character)-hp))*(hp<maxHp(character)*.85?1.7:0);score+=Math.max(0,Number(e.draw)||0)*(hand.length<3?3:1.5)+Math.max(0,Number(e.energy)||0)*5;score+=Math.max(0,Number(e.nextAttackDamage)||0)*(attackCards?2.5:0);score+=Math.max(0,Number(e.fury)||0)*(character.classId==="destroyer"?9:0);score+=Math.max(0,Number(e.spellPower)||0)*(magicCards?2.5:0);score+=Math.max(0,Number(e.totem)||0)*(character.classId==="shaman"?4:0);score+=Math.max(0,Number(e.stun)||0)*expectedIncoming*.35;return{score,cost};};
+   const playScore=(card,target,freeCardAvailable)=>{const e=card?.effects||{},cost=freeCardAvailable?0:(card.isXCost||card.costX)?energy:Math.max(0,Number(card.cost)||0),expectedIncoming=alive().reduce((sum,enemy)=>sum+Math.max(1,Math.round(enemy.damage*mitigationMultiplier(stats.defense,stage))),0),attackCards=hand.filter(item=>item.type==="attack"||Number(item.effects?.damage)>0||Number(item.effects?.damageAll)>0).length,magicCards=hand.filter(item=>["fire","ice","dark","lightning","water","earth","arcane"].includes(String(item.effects?.damageType||item.damageType||"").toLowerCase())).length;let score=((Number(e.damage)||0)+(Number(e.damageAll)||0)*Math.max(1,alive().length))+(Number(e.damagePerEnergy)||0)*((card.isXCost||card.costX)?energy:0)+(Number(e.damagePerPoison)||0)*(target?.poison||0)+(Number(e.damagePerBleed)||0)*(target?.bleed||0)+(Number(e.damageMissingHp)||0)*Math.max(0,maxHp(character)-hp);score*=Math.max(.1,stats.damageMultiplier||1);score+=Math.max(0,Number(e.poison)||0)*3+Math.max(0,Number(e.bleed)||0)*2.5+Math.max(0,Number(e.burn)||0)*2.5+Math.max(0,Number(e.vulnerable)||0)*Math.max(2,target?.hp*.035||2)+Math.max(0,Number(e.weak)||0)*expectedIncoming*.12;const blockNeed=Math.max(0,expectedIncoming-block),usefulBlock=Math.min(Math.max(0,Number(e.block)||0),blockNeed);score+=usefulBlock*(hp<maxHp(character)*.35?1.2:hp<maxHp(character)*.7?.8:.25);score+=Math.min(cardHealAmount(character,e.heal),Math.max(0,maxHp(character)-hp))*(hp<maxHp(character)*.85?1.7:0);score+=Math.max(0,Number(e.draw)||0)*(hand.length<3?3:1.5)+Math.max(0,Number(e.energy)||0)*5;score+=Math.max(0,Number(e.nextAttackDamage)||0)*(attackCards?2.5:0);score+=Math.max(0,Number(e.fury)||0)*(character.classId==="destroyer"?9:0);score+=Math.max(0,Number(e.spellPower)||0)*(magicCards?2.5:0);score+=Math.max(0,Number(e.totem)||0)*(character.classId==="shaman"?4:0);score+=Math.max(0,Number(e.stun)||0)*expectedIncoming*.35;return{score,cost};};
    const tryAutoPotion=()=>{
     if(hp>maxHp(character)*.38||!difficultyOf(character).potion_belt)return false;
     const last=character.run.lastPotionStage;
@@ -2153,7 +2189,7 @@
      if(Number(effects.stun)>0)target.stun=Math.max(Number(target.stun)||0,Number(effects.stun));
      if(Number(effects.strength)>0)battleStrength+=Math.floor(Number(effects.strength));if(Number(effects.dexterity)>0)battleDexterity+=Math.floor(Number(effects.dexterity));
      if(Number(effects.block)>0||Number(combo?.blockBonus)>0){const value=Math.max(0,Math.round(((Number(effects.block)||0)+battleDexterity+(Number(combo?.blockBonus)||0))*(1+Math.max(0,Number(stats.defense)||0)/100)*(1+specializationPower)));block+=value;blockGenerated+=value;}
-     if(Number(effects.heal)>0){const heal=Math.max(1,Math.round(Number(effects.heal)*(1+specializationPower)));if(combo?.overhealToBlock){const extra=Math.max(0,hp+heal-maxHp(character));block+=extra;blockGenerated+=extra;}hp=Math.min(maxHp(character),hp+heal);}
+     if(Number(effects.heal)>0){const heal=Math.max(1,Math.round(cardHealAmount(character,effects.heal)*(1+specializationPower)));if(combo?.overhealToBlock){const extra=Math.max(0,hp+heal-maxHp(character));block+=extra;blockGenerated+=extra;}hp=Math.min(maxHp(character),hp+heal);}
      if(combo){if(target.alive)for(const [key,value] of Object.entries(combo.add||{}))target[key]=(Number(target[key])||0)+value;
       for(const spread of combo.spreads||[])for(const enemy of alive()){if(spread.onlyPoisoned?!(Number(enemy.poison)>0):enemy===target)continue;enemy[spread.key]=(Number(enemy[spread.key])||0)+spread.amount;}
       if(combo.healPercent>0)hp=Math.min(maxHp(character),hp+Math.max(1,Math.round(maxHp(character)*combo.healPercent)));
@@ -2191,8 +2227,7 @@
      enemy.weak=Math.max(0,(Number(enemy.weak)||0)-1);enemy.vulnerable=Math.max(0,(Number(enemy.vulnerable)||0)-1);
      if(hp<=0)break;
     }
-    const statusRules=balance.combat.turn_based?.status_damage||{},maximum=maxHp(character);
-    const statusTick=Math.min(Math.round(maximum*(Number(statusRules.combined_max_hp_fraction??.1)||0)),Math.round(maximum*(Number(statusRules.poison_per_stack_max_hp_fraction??.02)||0)*playerPoison)+Math.round(maximum*(Number(statusRules.bleed_per_stack_max_hp_fraction??.0125)||0)*playerBleed));
+    const statusTick=playerStatusDamage(character,stage,playerPoison,playerBleed).tick;
     hp=Math.max(0,hp-statusTick);playerPoison=Math.max(0,playerPoison-1);playerBleed=Math.max(0,playerBleed-1);
     energy=Math.max(1,Math.min(6,Number(character.energy)||3));block=0;character.run.playerHp=hp;
     for(const card of hand)if(!card.retain){if(card.ethereal)exhaust.push(card);else discard.push(card);}
@@ -2578,7 +2613,7 @@
   }
   function chooseBranch(characterId,branchId,price){
    const character=getChar(characterId),available=classTable[character.classId].branches.map(entry=>typeof entry==="string"?entry:entry.id);
-   if(character.level<10)throw new Error("Специализация открывается на 10 уровне");
+   if(character.level<5)throw new Error("Специализация открывается на 5 уровне");
    if(!available.includes(branchId))throw new Error("Неизвестная специализация");
    if(character.branch===branchId)return branchId;
    const cost=character.branch===null?0:(price===undefined?balance.classes.respec_cost:price);
@@ -2889,6 +2924,11 @@
    if(Number.isInteger(item?.slot))return item.slot>=0&&item.slot<9?item.slot:-1;
    return ({weapon:0,chest:1,head:2,legs:3,boots:3,hands:4,accessory:5,amulet:5,offhand:6,ring:7,belt:8})[item?.slot]??-1;
   }
+  function equipmentSlotUnlockLevel(item){
+   const slot=equipmentSlotIndex(item);
+   return [2,2,4,4,4,8,2,8,8][slot]??Infinity;
+  }
+  function equipmentSlotAvailable(character,item){return character.level>=equipmentSlotUnlockLevel(item);}
   function equipmentScore(item){
    const s=item?.stats||{};return (s.attack||0)+(s.defense||0)*1.5+(s.health||0)*.08+(s.crit||0)*100+(s.critDamage||0)*30+(s.damageBonus||0)*500+(s.healthPercent||0)*100+(s.spellPower||0)*1.1+(s.fireDamage||0)+(s.iceDamage||0)+(s.darkDamage||0)+((s.fireResist||0)+(s.iceResist||0)+(s.darkResist||0)+(s.physicalResist||0))*.5;
   }
@@ -2896,6 +2936,7 @@
    const character=getChar(characterId);assertUniqueItemLayout(character);const item=character.bag.find(entry=>entry.id===itemId);
    if(!item||!item.stats||!item.rarity)throw new Error("Этот предмет нельзя надеть");if(item.legacyEquipment)throw new Error("Старое снаряжение выведено из игры");if((item.classId||item.class_id)&&(item.classId||item.class_id)!==character.classId)throw new Error("Этот предмет предназначен для другого класса");
    const slot=equipmentSlotIndex(item);if(slot<0)throw new Error("Неизвестный слот экипировки");
+   if(!equipmentSlotAvailable(character,item))throw new Error("Этот слот откроется на "+equipmentSlotUnlockLevel(item)+" уровне");
    if(slot===6&&character.gear[0]?.twoHanded)throw new Error("Двуручное оружие занимает вторую руку");
    item.cardId=item.cardId||equipmentCardId(item);
    bindItemOnUse(characterId,itemId);const old=character.gear[slot];character.gear[slot]=item;character.bag=character.bag.filter(entry=>entry.id!==itemId);if(old){old.cardId=old.cardId||equipmentCardId(old);character.bag.push(old);}
@@ -3063,10 +3104,10 @@
    c.bag.push(result);recordEquipmentCollection(c,result,{source:"mythic"});syncCheckpointSnapshot(c);return clone(result);
   }
   function equipmentRarityScore(item){return({"Обычная":1,"Редкая":2,"Эпическая":3,"Легендарная":4,"Богоподобная":5}[item?.rarity]||0);}
-  function equipBest(characterId){
+  function equipBest(characterId,options={}){
    const character=getChar(characterId),oldGear=(character.gear||[]).filter(Boolean),oldBag=(character.bag||[]).filter(Boolean);
    const unchanged=extra=>({equipped:0,gear:clone(character.gear||[]),bag:oldBag.length,...extra});
-   if(character.level<10)return unchanged({locked:true});
+   if(character.level<2)return unchanged({locked:true});
    const all=[...oldBag,...oldGear],ids=new Set();
    // An inconsistent duplicate ID must never be silently discarded by equipment selection.
    for(const item of all){if(!item?.id)continue;const key=String(item.id);if(ids.has(key))return unchanged({conflict:true});ids.add(key);}
@@ -3074,10 +3115,10 @@
    const pinned=new Map();
    for(let slot=0;slot<9;slot++){
     const item=character.gear?.[slot];
-    if(valid(item)&&equipmentSlotIndex(item)===slot&&itemProtection(character,item).autoPinned)pinned.set(slot,item);
+    if(valid(item)&&equipmentSlotIndex(item)===slot&&(options.fillEmpty||itemProtection(character,item).autoPinned||!equipmentSlotAvailable(character,item)))pinned.set(slot,item);
    }
    if(pinned.get(0)?.twoHanded&&pinned.has(6))return unchanged({conflict:true});
-   const candidates=all.filter(item=>valid(item)&&!itemProtection(character,item).autoPinned),chosen=new Map(pinned);
+   const candidates=all.filter(item=>valid(item)&&equipmentSlotAvailable(character,item)&&!itemProtection(character,item).autoPinned),chosen=new Map(pinned);
    for(let slot=0;slot<9;slot++){
     if(chosen.has(slot))continue;
     const options=candidates.filter(item=>equipmentSlotIndex(item)===slot&&!(slot===0&&pinned.has(6)&&item.twoHanded)).sort((a,b)=>
@@ -3171,10 +3212,10 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
-   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
+  return{state,balance,accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+   gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
@@ -3189,7 +3230,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=8");
+   const response=await fetch("./configs/balance/bundle.json?v=1666");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");

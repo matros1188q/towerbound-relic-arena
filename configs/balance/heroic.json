@@ -15,8 +15,9 @@
   "map_modifiers": [
     {
       "id": "swift_enemies",
-      "name": "Мобы быстрее на 20%",
+      "name": "Натиск врагов +20%",
       "enemy_attack_speed_multiplier": 1.2,
+      "enemy_damage_multiplier": 1.2,
       "reward_silver_multiplier": 1.2
     },
     {

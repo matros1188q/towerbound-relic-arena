@@ -22,6 +22,10 @@ hero.bag.push(
   { id: 'synergy-mantle', type: 'equipment', name: 'Мантия испытателя', slot: 'chest', armorType: 'mantle', rarity: 'Редкая', stats: { defense: 3 } },
   { id: 'synergy-ring', type: 'equipment', name: 'Кольцо силы', slot: 'accessory', rarity: 'Редкая', stats: { attack: 3 } }
 );
+assert.throws(()=>engine.equipItem(hero.id,'synergy-staff'),/2 уровне/,'fresh hero cannot bypass the slot lock');
+hero.level=2;
+assert.throws(()=>engine.equipItem(hero.id,'synergy-ring'),/8 уровне/,'jewelry unlocks later');
+hero.level=8; // This fixture tests card synergy, not a level-one equipment bypass.
 assert.equal(engine.equipItem(hero.id, 'synergy-staff').cardId, 'gear_staff_bolt');
 assert.equal(engine.equipItem(hero.id, 'synergy-mantle').cardId, 'gear_evasion');
 assert.equal(engine.equipItem(hero.id, 'synergy-ring').cardId, 'gear_power_surge');

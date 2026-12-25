@@ -19,11 +19,11 @@
  }
  // stats: {round,hpStart,hpNow,maxHp,cardsPlayed,potionUsed}
  function damageTaken(stats){return Number.isFinite(stats?.damageTaken)?Math.max(0,stats.damageTaken):Math.max(0,(Number(stats?.hpStart)||0)-(Number(stats?.hpNow)||0));}
- function lostPercent(stats){const max=Math.max(1,Number(stats?.maxHp)||1);return Math.ceil(damageTaken(stats)/max*100);}
+ function lostPercent(stats,objective){const max=Math.max(1,Number(objective?.basis==='start'?stats?.hpStart:stats?.maxHp)||1);return Math.ceil(damageTaken(stats)/max*100);}
  function failed(objective,stats){
   if(!objective)return false;
   if(objective.id==="swift")return(Number(stats?.round)||1)>objective.limit;
-  if(objective.id==="vitality")return lostPercent(stats)>objective.limit;
+  if(objective.id==="vitality")return lostPercent(stats,objective)>objective.limit;
   if(objective.id==="economical")return(Number(stats?.cardsPlayed)||0)>objective.limit;
   if(objective.id==="potionless")return!!stats?.potionUsed;
   if(objective.id==="flawless")return damageTaken(stats)>0;
@@ -35,11 +35,11 @@
  function progress(objective,stats){
   if(!objective)return"";
   if(objective.id==="swift")return"раунд "+(Number(stats?.round)||1)+"/"+objective.limit;
-  if(objective.id==="vitality")return"потеряно "+lostPercent(stats)+"%/"+objective.limit+"%";
+  if(objective.id==="vitality")return"потеряно "+lostPercent(stats,objective)+"%/"+objective.limit+"%";
   if(objective.id==="economical")return"карт "+(Number(stats?.cardsPlayed)||0)+"/"+objective.limit;
   if(objective.id==="flawless")return damageTaken(stats)===0?"без урона":"урон получен";
   if(objective.id==="no_reinforcements")return stats?.summons?"подкрепление призвано":"призыва не было";
-  if(objective.id==="guard_master")return "блоков "+(Number(stats?.fullBlocks)||0)+"/"+objective.limit;
+  if(objective.id==="guard_master")return (Number(stats?.fullBlocks)||0)>=objective.limit?"✓ защита выполнена":"блоков "+Math.min(objective.limit,Number(stats?.fullBlocks)||0)+"/"+objective.limit;
   if(objective.id==="rescue")return"освободить до раунда "+Math.max(1,Number(objective.limit)||5);
   return stats?.potionUsed?"зелье использовано":"зелья не тронуты";
  }

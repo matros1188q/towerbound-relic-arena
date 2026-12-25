@@ -28,16 +28,16 @@ test('uncommitted captured click must not manufacture a route choice or trigger 
  assert.equal(f.h.state().history.length,before);
  assert.ok(!f.h.state().pendingStory.includes('portal_offer'));
 });
-test('community overlay defers automatic dialogue and preserves pending story for the map',()=>{
+test('community overlay defers dialogue and preserves pending story for manual opening',()=>{
  const f=harness(1);f.allSeen(['welcome']);f.social(true);
  f.h.process();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));assert.ok(!f.h.state().seen.includes('welcome'));
  f.h.showManual();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));
- f.social(false);f.later();f.h.process();assert.equal(f.shown?.id,'welcome');assert.equal(f.h.state().pendingLine?.id,'welcome');
+ f.social(false);f.later();f.h.process();assert.equal(f.shown,null);assert.equal(f.h.state().pendingLine?.id,'welcome');f.h.showManual();assert.equal(f.shown?.id,'welcome');
 });
-test('automatic first dialogue waits for guide and never interrupts a different screen',()=>{
+test('first dialogue waits for guide, never interrupts another screen, and opens on request',()=>{
  const f=harness(1);f.allSeen(['welcome']);f.modal(true);f.h.process();assert.equal(f.shown,null);assert.ok(!f.h.state().seen.includes('welcome'));
  f.modal(false);f.active.screen='profile';f.later();f.h.process();assert.equal(f.shown,null);
- f.active.screen='map';f.later();f.h.process();assert.equal(f.shown?.id,'welcome');
+ f.active.screen='map';f.later();f.h.process();assert.equal(f.shown,null);assert.equal(f.h.state().pendingLine?.id,'welcome');f.h.showManual();assert.equal(f.shown?.id,'welcome');
 });
 test('manual talk never unlocks a future-floor milestone on floor 1',()=>{
  const f=harness(1);f.allSeen(['deal_offer','memory_offer','trust_confession']);

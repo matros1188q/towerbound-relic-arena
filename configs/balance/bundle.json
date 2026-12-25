@@ -1711,8 +1711,9 @@
       "map_modifiers": [
         {
           "id": "swift_enemies",
-          "name": "Мобы быстрее на 20%",
+          "name": "Натиск врагов +20%",
           "enemy_attack_speed_multiplier": 1.2,
+          "enemy_damage_multiplier": 1.2,
           "reward_silver_multiplier": 1.2
         },
         {
@@ -6333,8 +6334,9 @@
       "modifiers": [
         {
           "id": "swift_enemies",
-          "name": "Мобы быстрее на 20%",
+          "name": "Натиск врагов +20%",
           "enemy_attack_speed_multiplier": 1.2,
+          "enemy_damage_multiplier": 1.2,
           "reward_silver_multiplier": 1.1
         },
         {
@@ -7025,8 +7027,9 @@
         {
           "id": "arcane_hunt",
           "name": "Арканная охота",
-          "description": "Перезарядка −20%, обычный лут −20%.",
+          "description": "Первая платная карта боя −1 энергия, обычный лут −20%.",
           "skill_cooldown_multiplier": 0.8,
+          "first_paid_card_discount": 1,
           "normal_loot_multiplier": 0.8
         },
         {

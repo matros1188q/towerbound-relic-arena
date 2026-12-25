@@ -87,7 +87,7 @@ const expeditionFinish=ui.slice(ui.indexOf('function finishCurrentEnemy(){'),ui.
 const intermediateEncounter=expeditionFinish.slice(expeditionFinish.indexOf('if(last?.encounterComplete&&!last.stageComplete){'),expeditionFinish.indexOf('if(last?.stageComplete){'));
 assert.ok(intermediateEncounter.includes('resolveBattleObjective(c,Number(battle.stage)||0)'), 'optional objectives resolve when an intermediate expedition encounter ends');
 assert.ok(intermediateEncounter.indexOf('resolveBattleObjective(')<intermediateEncounter.indexOf('battle=null'), 'intermediate objective is evaluated before the battle state is discarded');
-assert.ok(intermediateEncounter.includes('if(c.run.bonusReward)showBonusRewardOverlay()'), 'successful intermediate objectives present their reward choice on the route map');
+assert.ok(intermediateEncounter.includes('pumpRewardFlow(c)')&&ui.includes('if(c.run?.bonusReward?.choices?.length){showBonusRewardOverlay();return true;}'), 'successful intermediate objectives present their reward choice on the route map');
 
 const combatBalance=JSON.parse(fs.readFileSync(path.join(root,'configs/balance/combat.json'),'utf8'));
 assert.equal(combatBalance.turn_based.player_hp_multiplier,0.85,'card combat has a survivable HP baseline');
@@ -107,12 +107,12 @@ assert.ok(ui.includes('document.querySelector(".tb-relic-reward-overlay")?.remov
 const balancePilot=fs.readFileSync(path.join(root,'tests/towerbound-card-balance.cjs'),'utf8');
 assert.ok(balancePilot.includes('Number(e.damagePerPoison)||0')&&balancePilot.includes('Number(e.damagePerBleed)||0')&&balancePilot.includes('Number(e.damageMissingHp)||0'),'balance pilot values conditional poison, bleed and missing-health damage at the same time as the game');
 
-assert.ok(ui.includes('const statusDamageCap=Math.round(statusMaxHp*statusDamageCapFraction);'),'player poison and bleed share a combined per-turn damage cap');
+assert.ok(ui.includes('engine.playerStatusDamage(c,battle.stage,poisonStacks,bleedStacks)'),'player poison and bleed share a combined per-turn damage cap');
 const hitStart=ui.indexOf('function applyEnemyHit(attacker,raw){');
 const hitEnd=ui.indexOf('function ',hitStart+30);
 const hitRuntime=ui.slice(hitStart,hitEnd);
 assert.ok(hitRuntime.includes('mitigatedStrike(c,attacker,raw,counterDamageMultiplier,engine.getCombatStats(c))'),'enemy hits use shared mitigation with current stats');
-const mitigationSource=ui.slice(ui.indexOf('function mitigatedStrike('),ui.indexOf('function battleScreen('));
+const mitigationSource=ui.slice(ui.indexOf('function mitigatedStrike('),ui.indexOf('function battlePotionBlockReason('));
 const mitigate=require('node:vm').runInNewContext('('+mitigationSource+')',{engine:{mitigationMultiplier:()=>0.8},battle:{stage:1}});
 assert.equal(mitigate({}, {},100,1,{damageReduction:.25}),60,'equipment reduction applies after defense');
 assert.equal(mitigate({}, {},100,.5,{damageReduction:1}),10,'reduction caps at 75% before counters');

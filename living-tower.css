@@ -115,3 +115,14 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 
 .tb-living-tower .tb-lt-card-image.boss-art{background:#19121c url('assets/ui/asset-polish/events/portal.webp') center 52%/cover}
 .tb-living-tower .tb-lt-card-image.boss-art img{object-fit:contain;object-position:center;filter:drop-shadow(0 2px 5px #000)}
+/* Map audit: put route choices first and retain clear tap targets. */
+.tb-living-tower .tb-lt-scene{flex:0 0 146px;min-height:146px;max-height:146px}
+.tb-living-tower .tb-lt-health{font-weight:700;color:#f8bcbb;white-space:nowrap;font-size:10px}
+.tb-living-tower .tb-lt-choice-price{color:#d9c48e!important}
+.tb-living-tower .tb-lt-choice-warning{color:#ffb1a1!important;font-weight:700!important}
+.tb-living-tower .tb-lt-oath-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tb-living-tower .tb-lt-oath-options button{min-width:0;min-height:44px;padding:5px!important}
+.tb-living-tower .tb-lt-oath-options b{font-size:11px}
+.tb-living-tower .tb-lt-oath-options small{font-size:10px}
+.tb-living-tower .tb-lt-content{scroll-padding-bottom:12px}
+@media(max-height:810px){.tb-living-tower .tb-lt-scene{flex-basis:110px;min-height:110px;max-height:110px}.tb-living-tower .tb-lt-scene-copy p{font-size:10px}.tb-living-tower .tb-lt-card-image{height:60px;flex-basis:60px}}

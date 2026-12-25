@@ -145,3 +145,58 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-pvp .tb-system-product-
  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
  margin:0!important;padding:2px!important;transform:none!important;filter:none!important;
 }
+
+/* Stable encounter formation: the primary is not the selected target.
+   Three opponents occupy a two-row arc on the right, with a large primary. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-middle>.new-enemies-side.tb-formation-trio{
+ display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ gap:3px!important;padding:5px 5px 8px 40%!important;align-items:stretch!important;justify-items:stretch!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemies-side.tb-formation-trio>.new-enemy-item{
+ width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ transform:none!important;align-self:stretch!important;justify-content:center!important;gap:2px!important;padding:2px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.tb-formation-main{grid-column:2!important;grid-row:1/span 2!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.tb-formation-upper{grid-column:1!important;grid-row:1!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.tb-formation-lower{grid-column:1!important;grid-row:2!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.new-enemy-item>.new-enemy-img{
+ transform:none!important;object-fit:contain!important;width:100%!important;max-width:100%!important;min-height:0!important;
+ height:clamp(38px,9vh,84px)!important;max-height:42%!important;flex:0 1 auto!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.tb-formation-main>.new-enemy-img{height:clamp(95px,19vh,200px)!important;max-height:56%!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-intent{
+ max-height:none!important;min-height:0!important;overflow-wrap:normal!important;overflow:visible!important;
+ font:700 10px/1.1 Georgia,serif!important;white-space:normal!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item>.new-enemy-statuses{
+ max-height:56px!important;flex-shrink:0!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-formation-trio>.new-enemy-item>.new-enemy-hp-text{font-size:11px!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-boss-phase{font-size:10px!important;line-height:1.13!important;max-height:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-potion-cooldown{white-space:normal!important;text-align:center!important;line-height:1.15!important}
+.v210-boss-intro>b{min-width:0;width:100%;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-potions.tb-potion-blocked>.tb-battle-potion{
+ opacity:1!important;filter:none!important;overflow:hidden!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-potions.tb-potion-blocked>.tb-battle-potion>.tb-potion-icon{
+ opacity:.22!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-potions.tb-potion-blocked>.tb-battle-potion>.tb-potion-label{
+ display:grid!important;place-items:center!important;position:absolute!important;grid-area:auto!important;inset:2px!important;transform:none!important;
+ margin:0!important;width:auto!important;height:auto!important;padding:0!important;
+ font:700 9px/1.1 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ color:#ffd2ca!important;text-align:center!important;text-shadow:0 1px 2px #000!important;z-index:2!important;
+}
+
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-potions.tb-potion-blocked>.tb-battle-potion>b{display:none!important}
+
+/* The class resource is an actual HUD control, not the legacy 100-point meter. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-class-resource-control {
+  appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  min-height:0!important;min-width:0!important;height:auto!important;width:100%!important;
+  padding:2px 0!important;cursor:pointer!important;pointer-events:auto!important;
+  text-decoration:underline dotted;text-underline-offset:2px;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-hero-side .tb-class-resource-control:focus-visible {outline:1px solid #e8c77e!important;outline-offset:1px}
+.tb-class-resource-overlay .tb-card-inspect-modal {max-height:85dvh;overflow-y:auto}
+.tb-class-resource-overlay .tb-event-choice {margin-top:8px;min-height:44px}

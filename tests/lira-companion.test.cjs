@@ -21,7 +21,7 @@ assert.match(css,/\.tb-lira-portrait img\{[\s\S]*?mix-blend-mode:normal/,'portra
 assert.match(html,/lira-companion\.css\?v=\d+/,'the Lira companion styling is loaded');
 assert.match(html,/rpg-rework-ui\.js\?v=\d+/,'the page loads the cache-busted active UI state bridge');
 assert.match(worker,/rpg-rework-ui\.js\?v=\d+/,'the service worker precaches the current active UI bundle');
-assert.match(ui,/if\(!selected\.valid\)\{openDeckBuilderForSelection\(/,'a new expedition is blocked until a valid 15-card deck is equipped');
+assert.match(ui,/if\(!selected\.valid\)\{if\(quickStart\)showQuickDeckStart\(c\);else openDeckBuilderForSelection\(/,'a new expedition is blocked until a valid 15-card deck is equipped');
 assert.match(ui,/currentStage:Number\(c\.progress\?\.currentStage\)\|\|1[\s\S]*?bossKills:Number\(c\.stats\?\.boss_kills\)\|\|0/,'Lira receives real floor and boss progression from the active character');
 assert.match(ui,/window\.TowerboundReworkUI=\{[\s\S]*?inspect:\(\)=>\{if\(trainingSession\|\|towerFloorSession\?\.challengeOriginalEngine\)return null;const c=live\(\);return\{screen,character:c\?/,'the live game exposes a read-only character/screen bridge for Lira');
 assert.match(companion,/window\.TowerboundReworkUI\?\.inspect\?\.\(\)/,'Lira reads live game state instead of relying only on test-only globals');

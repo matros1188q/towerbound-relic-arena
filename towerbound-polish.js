@@ -89,7 +89,7 @@
   function checkState(){
     const next=read(),nextChar=active(next),level=Number(nextChar?.level)||0,count=(next.characters||[]).length;
     if(count>lastCount&&lastCount===0&&nextChar)showGuide();
-    if(nextChar?.id&&nextChar.id===active(state)?.id&&level>lastLevel&&lastLevel>0&&!document.querySelector('.tb-level-up-overlay'))showLevelUp(lastLevel,level,nextChar);
+    if(nextChar?.id&&nextChar.id===active(state)?.id&&level>lastLevel&&lastLevel>0&&!window.TowerboundLevelUpModal&&!document.querySelector('.tb-level-up-overlay'))showLevelUp(lastLevel,level,nextChar);
     lastCount=count;lastLevel=level;state=next;
   }
   function decorateLoot(){

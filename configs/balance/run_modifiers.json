@@ -27,8 +27,9 @@
     {
       "id": "arcane_hunt",
       "name": "Арканная охота",
-      "description": "Перезарядка −20%, обычный лут −20%.",
+      "description": "Первая платная карта боя −1 энергия, обычный лут −20%.",
       "skill_cooldown_multiplier": 0.8,
+      "first_paid_card_discount": 1,
       "normal_loot_multiplier": 0.8
     },
     {
