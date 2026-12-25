@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1699';
+const CACHE = 'towerbound-v1700';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -782,13 +782,14 @@ const SHELL = [
   './assets/characters/rear/female-duelist.webp',
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
-  './rpg-rework-ui.js?v=1699',
+  './rpg-rework-ui.js?v=1700',
   './approved-interface.css?v=1696',
   './approved-interface.js?v=1696',
   './approved-audit.css?v=1697',
   './approved-audit.js?v=1699',
   './talent-schools.css?v=1698',
   './pve-gestures.css?v=1699',
+  './community-astral.css?v=1700',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
@@ -799,7 +800,7 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=1666',
-  './social-endgame.js?v=28',
+  './social-endgame.js?v=1700',
   './towerbound-friends.js?v=13',
   './endgame-systems.js?v=1674',
   './juice-pwa.js?v=10',
