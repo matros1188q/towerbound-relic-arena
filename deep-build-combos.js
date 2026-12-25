@@ -53,7 +53,7 @@
   if(!recipe)return {ready:false,branch:false,relic:false,familiar:false,gear:false,first:false,second:false};
   const ids=Array.isArray(deckIds)?deckIds:cardsIn(c,state);
   const selected=state?lockedFamiliar(c):c?.towerTrail?.familiar;
-  const checks={branch:recipe.classId===c?.classId&&recipe.branch===branchOf(c),relic:Array.isArray(c?.relics)&&c.relics.includes(recipe.relic),familiar:selected===recipe.familiar&&Number(c?.progress?.highestEver)>=familiars[recipe.familiar].floor,gear:gearMatches(c,recipe),first:ids.includes(recipe.first),second:ids.includes(recipe.second)};
+  const checks={branch:recipe.classId===c?.classId&&recipe.branch===branchOf(c),relic:Array.isArray(c?.relics)&&c.relics.includes(recipe.relic),familiar:selected===recipe.familiar,gear:gearMatches(c,recipe),first:ids.includes(recipe.first),second:ids.includes(recipe.second)};
   return {...checks,ready:Object.values(checks).every(Boolean)};
  }
  function validBattle(c,state){

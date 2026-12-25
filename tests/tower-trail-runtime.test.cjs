@@ -9,14 +9,14 @@ function fixture(floor,id='hero-1'){
  return {e,c};
 }
 test('legacy/new saves: selection gating, deterministic opening heal, idempotent on reload',()=>{
- const {e,c}=fixture(1);assert.equal(c.towerTrail,undefined);assert.equal(e.familiarOffer(c.id).options.length,5);assert.throws(()=>e.chooseFamiliar(c.id,'raven'));e.chooseFamiliar(c.id,'wolf');
+ const {e,c}=fixture(1);assert.equal(c.towerTrail,undefined);assert.equal(e.familiarOffer(c.id).options.length,5);assert.throws(()=>e.chooseFamiliar(c.id,'raven'));e.state.account.familiarChest.owned.push('wolf');e.chooseFamiliar(c.id,'wolf');
  let result;
  for(let i=0;i<100&&!result;i++){c.run.id='run-'+i;c.run.playerHp=1;delete c.run.stage.familiarV1;result=e.familiarOpening(c.id);}
  assert.ok(result);assert.equal(result.amount,Math.floor(e.maxHp(c)*.05));assert.equal(c.run.playerHp,1+result.amount);
  const r=engine(structuredClone(e.state)),u=r.state.characters[0];assert.equal(r.familiarOpening(u.id),null);assert.equal(u.run.playerHp,c.run.playerHp);assert.equal(r.familiarOffer(u.id).selected,'wolf');
 });
 test('raven: no reroll on price previews/reload and only one paid non-X card discounted',()=>{
- const {e,c}=fixture(4);e.chooseFamiliar(c.id,'raven');e.familiarOpening(c.id);assert.equal(e.familiarPrice(c.id,2,true),false);assert.equal(e.familiarSpend(c.id,2,true),null);
+ const {e,c}=fixture(4);e.state.account.familiarChest.owned.push('raven');e.chooseFamiliar(c.id,'raven');e.familiarOpening(c.id);assert.equal(e.familiarPrice(c.id,2,true),false);assert.equal(e.familiarSpend(c.id,2,true),null);
  assert.equal(e.familiarSpend(c.id,0,false),null);let receipt;
  for(let i=0;i<200&&!receipt;i++){const prev=c.run.stage.familiarV1.attempts;const price=e.familiarPrice(c.id,2,false);for(let n=0;n<10;n++)assert.equal(e.familiarPrice(c.id,2,false),price);assert.equal(c.run.stage.familiarV1.attempts,prev);receipt=e.familiarSpend(c.id,2,false);assert.equal(!!receipt,price);}
  assert.equal(receipt.amount,2);const r=engine(structuredClone(e.state)),u=r.state.characters[0];assert.equal(r.familiarPrice(u.id,2,false),false);assert.equal(r.familiarSpend(u.id,2,false),null);

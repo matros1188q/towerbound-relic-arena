@@ -22,7 +22,7 @@ const scope='#tbRpg .tb-v2[data-screen="profile"]';
      c.progress.highestEver=200;e.familiarOffer(c.id);c.towerTrail.trophies=[7,27,67,117,177].map((floor,i)=>({id:'hunt-'+i,floor,name:'Охотник '+i,reward:'5 ядер монстра'}));
      c.towerTrail.nemesis={id:'nemesis-1',name:'Мститель · Ворон-ключник',mobId:'sentry-2',role:'saboteur',wins:2,returnFloor:201,defeated:false};
      c.towerTrail.nemesisHistory=[{id:'nemesis-0',name:'Мститель · Угольный рог',mobId:'sentry-4',role:'bleed',victoryFloor:91,defeated:true}];
-     e.chooseFamiliar(c.id,'wolf');e.chooseHuntTrophy(c.id,e.familiarOffer(c.id).huntGear.items[0].itemId);
+     e.state.account.familiarChest.owned.push('wolf','raven','bat','golem','owl');e.chooseFamiliar(c.id,'wolf');e.chooseHuntTrophy(c.id,e.familiarOffer(c.id).huntGear.items[0].itemId);
      window.TowerboundSaveManager.save(e.state);window.TowerboundReworkUI.showMap();
     });
     const closeLira=async()=>{const close=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close');for(const b of await close.all())if(await b.isVisible()){try{await b.tap({timeout:1500});break;}catch(_){}}};

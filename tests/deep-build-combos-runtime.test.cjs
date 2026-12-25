@@ -14,7 +14,7 @@ async function fixture(recipe){
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Ritual QA',recipe.classId);qa.prepareSpecialization(recipe.branch,10);
  const c=engine.state.characters[0],h=ctx.ritualHooks;
- c.progress.highestEver=20;engine.chooseFamiliar(c.id,recipe.familiar);c.relics.push(recipe.relic);
+ c.progress.highestEver=20;engine.state.account.familiarChest.owned.push(recipe.familiar);engine.chooseFamiliar(c.id,recipe.familiar);c.relics.push(recipe.relic);
  c.gear[["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"].indexOf(recipe.slot)]={id:'fixture-refined-gear',type:'equipment',classId:recipe.classId,slot:recipe.slot,refine:recipe.gearMode==="rune"?6:3,rarity:'Обычная',stats:{}};
  if(recipe.gearMode==="pair")c.gear[["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"].indexOf(recipe.pairedSlot)]={id:'fixture-second-gear',type:'equipment',classId:recipe.classId,slot:recipe.pairedSlot,rarity:'Обычная',stats:{}};
  c.run.active=true;c.run.id="fixture-ritual-"+recipe.branch;

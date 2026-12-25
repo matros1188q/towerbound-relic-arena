@@ -891,6 +891,48 @@
    {id:"owl",name:"Сова затмения",floor:12,chance:.10,effect:"weak",description:"10% в начале боя: наложить 1 слабость на основного врага."}
   ]);
   const familiarById=value=>familiarCatalog.find(f=>f.id===value);
+  // One account-wide collection. Preserve only companions that were actually selected before the paid collection was introduced.
+  const legacyFamiliarChest=!Object.prototype.hasOwnProperty.call(state.account,"familiarChest");
+  const previousFamiliarChest=state.account.familiarChest;
+  const familiarOwned=new Set((Array.isArray(previousFamiliarChest?.owned)?previousFamiliarChest.owned:[]).filter(familiarById));
+  if(legacyFamiliarChest)for(const c of state.characters){const f=familiarById(c.towerTrail?.familiar);if(f&&Number(c.progress?.highestEver)>=f.floor)familiarOwned.add(f.id);}
+  state.account.familiarChest={version:1,owned:[...familiarOwned],last:previousFamiliarChest?.last||null};
+  const familiarChestCost=100,regularChance=.99/13;
+  const familiarRewards=Object.freeze([
+   ...familiarCatalog.map(f=>({id:f.id,kind:"familiar",name:f.name,amount:1,chance:regularChance})),
+   {id:"refine",kind:"refine_stone",name:"Камень заточки ×10",amount:10,chance:regularChance},
+   {id:"enhance",kind:"enhancement_stone",name:"Камень усиления V",amount:1,chance:regularChance},
+   ...[50,20,10].map(amount=>({id:"diamond-"+amount,kind:"diamonds",name:amount+" кристаллов",amount,chance:regularChance})),
+   ...[50000,20000,10000].map(amount=>({id:"silver-"+amount,kind:"silver",name:amount.toLocaleString("ru-RU")+" серебра",amount,chance:regularChance})),
+   {id:"jackpot",kind:"diamonds",name:"500 кристаллов",amount:500,chance:.01,jackpot:true}
+  ]);
+  function ownsFamiliar(value){return !!familiarById(value)&&state.account.familiarChest.owned.includes(value);}
+  function familiarChestOffer(c){return{cost:familiarChestCost,balance:state.account.diamonds,owned:[...state.account.familiarChest.owned],rewards:clone(familiarRewards),last:clone(state.account.familiarChest.last)};}
+  function openFamiliarChest(c){
+   if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сундук доступен между боями");
+   const wallet=Number(state.account.diamonds),silver=Number(c.silver);
+   if(!Number.isSafeInteger(wallet)||wallet<familiarChestCost)throw new Error("Нужно 100 донатных кристаллов");
+   if(!Number.isSafeInteger(silver)||silver<0||silver>Number.MAX_SAFE_INTEGER-50000||wallet>Number.MAX_SAFE_INTEGER-500)throw new Error("Недопустимый баланс");
+   const roll=options.random?random():globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]/4294967296:random();
+   if(!Number.isFinite(roll)||roll<0||roll>=1)throw new Error("Не удалось определить награду");
+   const reward=familiarRewards[roll>=.99?13:Math.min(12,Math.floor(roll/regularChance))];
+   let item=null,duplicate=reward.kind==="familiar"&&ownsFamiliar(reward.id);
+   if(reward.kind==="enhancement_stone"){
+    const types=(balance.equipment.stone_types||[]).filter(type=>type.class_id===c.classId&&(!c.branch||type.branch_id===c.branch));
+    const type=types[Math.floor(Math.max(0,Math.min(.999999999,random()))*types.length)];
+    if(!type)throw new Error("Нет камня для класса героя");
+    item={id:id(),type:"enhancement_stone",stoneType:clone(type),level:5,quantity:1};
+   }else if(reward.kind==="refine_stone")item={id:id(),type:"refine_stone",quantity:10};
+   const receipt={id:id(),characterId:c.id,reward:clone(reward),duplicate,compensation:duplicate?10000:0,item:clone(item),at:now()};
+   // Commit debit, prize and receipt synchronously, before any presentation plays.
+   state.account.diamonds=wallet-familiarChestCost+(reward.kind==="diamonds"?reward.amount:0);
+   if(reward.kind==="silver"||duplicate)c.silver=silver+(duplicate?10000:reward.amount);
+   if(reward.kind==="familiar"&&!duplicate)state.account.familiarChest.owned.push(reward.id);
+   if(item)c.bag.push(item);
+   state.account.familiarChest.last=receipt;
+   return clone(receipt);
+  }
+
   function trailLedger(c){
    if(!c.towerTrail||typeof c.towerTrail!=="object"||Array.isArray(c.towerTrail))c.towerTrail={version:1,familiar:null,nemesis:null,trophies:[],nemesisHistory:[],nemesisKills:0};
    const t=c.towerTrail;
@@ -941,14 +983,14 @@
    if(item.effect==="heal")c.run.playerHp+=amount;
    return record.receipt={itemId:item.itemId,name:item.name,effect:item.effect,amount};
   }
-  function familiarOffer(c){const ledger=trailLedger(c);return {selected:ledger.familiar,options:familiarCatalog.map(f=>({...f,unlocked:Number(c.progress?.highestEver)>=f.floor})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies),huntGear:huntGearView(c)};}
-  function chooseFamiliar(c,value){if(value!==null&&(!familiarById(value)||Number(c.progress.highestEver)<familiarById(value).floor))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
+  function familiarOffer(c){const ledger=trailLedger(c);return {selected:ownsFamiliar(ledger.familiar)?ledger.familiar:null,options:familiarCatalog.map(f=>({...f,unlocked:ownsFamiliar(f.id)})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies),huntGear:huntGearView(c)};}
+  function chooseFamiliar(c,value){if(value!==null&&!ownsFamiliar(value))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
   function lockFamiliar(c,stage=c.run?.stage){
    if(!trailEligible(c,stage))return null;
    const key=trailEncounterKey(c,stage);
    if(stage.familiarV1?.key===key)return stage.familiarV1;
    // Old saved battles cannot gain a new opening proc on upgrade.
-   const f=familiarById(trailLedger(c).familiar),available=f&&Number(c.progress.highestEver)>=f.floor&&!stage.uiBattleSnapshot;
+   const f=familiarById(trailLedger(c).familiar),available=f&&ownsFamiliar(f.id)&&!stage.uiBattleSnapshot;
    return stage.familiarV1={key,id:available?f.id:null,opened:false,attempts:0,proc:null};
   }
   function familiarOpening(c){
@@ -3388,7 +3430,7 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  return{state,balance,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,

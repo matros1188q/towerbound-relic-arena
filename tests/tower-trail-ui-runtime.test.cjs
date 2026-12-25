@@ -14,7 +14,7 @@ async function create(){
  vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,price:tacticalPrice,markup:towerTrailMarkup,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,make:createCardInstance,preview:(card,target)=>previewCardOutcome(card,target),style:styleHintMarkup};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур','assassin');
- const c=engine.state.characters[0];c.progress.highestEver=4;c.progress.currentStage=5;c.run.active=true;c.run.id='test-run';engine.chooseFamiliar(c.id,'raven');
+ const c=engine.state.characters[0];c.progress.highestEver=4;c.progress.currentStage=5;c.run.active=true;c.run.id='test-run';engine.state.account.familiarChest.owned.push('raven');engine.chooseFamiliar(c.id,'raven');
  qa.startStage(5);return {qa,c,engine,h:ctx.depthHooks};
 }
 
