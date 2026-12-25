@@ -1410,6 +1410,13 @@ function beginExpeditionBattle(plan){
   if(!prepareBattleDeckForNewRun(c))return;
   try{
    let run=c.run;
+   // An unfinished encounter is authoritative. Selecting another unlocked
+   // floor must not replace the live expedition map or discard its receipts.
+   const activeFloor=Number(run.stage?.stage);
+   if(Number.isInteger(activeFloor)&&activeFloor>0&&Number(selectedStage)!==activeFloor){
+    selectedStage=activeFloor;
+    notify("Сначала заверши текущий этаж "+activeFloor+" · маршрут сохранён");
+   }
    const previousAttempts=run.expeditionMapAttempts||{};
    run.expeditionMapAttempts=previousAttempts;
    let map=run.expeditionMap;
@@ -1430,6 +1437,9 @@ function beginExpeditionBattle(plan){
     engine.beginStage(c.id,selectedStage);
     // beginStage may replace the run object when it opens a fresh run; keep writes on the live object.
     run=c.run;run.expeditionMapAttempts=run.expeditionMapAttempts||previousAttempts;map=run.expeditionMap;
+    // Keep the map seed and all room actions tied to the floor the engine
+    // actually opened, even if a future engine entry point redirects it.
+    selectedStage=Number(run.stage?.stage)||selectedStage;
    }
    const current=map&&API.getNode(map,map.currentNodeId);
    if(!battle&&run.stage&&Number(map?.stage)===Number(selectedStage)&&current?.status==="current"&&current.secretFloor&&API.validSecretFloorNode(map,current)&&engine.hasSecretFloorReceipt(c.id,Number(map.stage))){
