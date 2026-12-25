@@ -6,9 +6,9 @@ assert.deepEqual(all.map(p=>p.id),Array.from({length:50},(_,i)=>i+1));
 assert(all.every(p=>p.zoom>=108&&p.zoom<=148&&p.sourceHorizon>.6&&p.sourceHorizon<.8&&/^#[a-f0-9]{6}$/i.test(p.rim)));
 assert(World.scaleEnemy({mobId:'ash-imp'})<World.scaleEnemy({type:'boss'}));
 assert.equal(World.scaleEnemy({mobId:'rune-golem'}),100);
-for(const gender of ['male','female'])for(const branch of ['bleed','poison','execution']){
- const src=P.rearArt({classId:'assassin',gender,branch});assert.match(src,new RegExp(gender+'-assassin-'+branch+'\\.webp$'));assert(fs.existsSync(path.resolve(__dirname,'..',src)));
+for(const [cls,branches] of Object.entries({assassin:['bleed','poison','execution'],bishop:['buffs','exorcism','healing'],dragonkin:['black_dragon','fire_dragon','ice_dragon']}))for(const gender of ['male','female'])for(const branch of branches){
+ const src=P.rearArt({classId:cls,gender,branch});assert.match(src,new RegExp(gender+'-'+cls+'-'+branch+'\\.webp$'));assert(fs.existsSync(path.resolve(__dirname,'..',src)));
 }
 assert.equal(P.rearArt({classId:'assassin',gender:'female'}),'./assets/characters/rear/female-assassin.webp');
 assert.equal(P.rearArt({classId:'shaman',branch:'nature'}),'./assets/characters/rear/male-shaman.webp');
-console.log('50 existing arena profiles, scaled monsters and 6 approved specialized assassin assets PASS');
+console.log('50 existing arena profiles, scaled monsters and 18 approved specialized assassin, bishop and dragonkin assets PASS');

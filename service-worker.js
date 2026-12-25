@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1691';
+const CACHE = 'towerbound-v1692';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -711,9 +711,21 @@ const SHELL = [
   './assets/characters/rear/specializations/female-assassin-bleed.webp',
   './assets/characters/rear/specializations/female-assassin-poison.webp',
   './assets/characters/rear/specializations/female-assassin-execution.webp',
+  './assets/characters/rear/specializations/male-bishop-buffs.webp',
+  './assets/characters/rear/specializations/male-bishop-exorcism.webp',
+  './assets/characters/rear/specializations/male-bishop-healing.webp',
+  './assets/characters/rear/specializations/female-bishop-buffs.webp',
+  './assets/characters/rear/specializations/female-bishop-exorcism.webp',
+  './assets/characters/rear/specializations/female-bishop-healing.webp',
+  './assets/characters/rear/specializations/male-dragonkin-black_dragon.webp',
+  './assets/characters/rear/specializations/male-dragonkin-fire_dragon.webp',
+  './assets/characters/rear/specializations/male-dragonkin-ice_dragon.webp',
+  './assets/characters/rear/specializations/female-dragonkin-black_dragon.webp',
+  './assets/characters/rear/specializations/female-dragonkin-fire_dragon.webp',
+  './assets/characters/rear/specializations/female-dragonkin-ice_dragon.webp',
   './pve-world-art.js?v=1691',
   './pve-world-art.css?v=1691',
-  './pve-perspective.js?v=1691',
+  './pve-perspective.js?v=1692',
   './pve-cinema.js?v=1690',
   './pve-cinema.css?v=1689',
   './assets/ui/visual210/symbols/idol.webp',

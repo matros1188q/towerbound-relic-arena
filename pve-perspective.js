@@ -17,7 +17,7 @@ const APPROVED=Object.freeze({
  'female-elemental':'./assets/characters/rear/female-elemental.webp',
  'female-shaman':'./assets/characters/rear/female-shaman.webp'
 });
-const SPECIALIZED=Object.freeze(Object.fromEntries(['male','female'].flatMap(gender=>['bleed','poison','execution'].map(branch=>{const key=gender+'-assassin-'+branch;return [key,'./assets/characters/rear/specializations/'+key+'.webp'];}))));
+const SPECIALIZED=Object.freeze(Object.fromEntries(['male','female'].flatMap(gender=>Object.entries({assassin:['bleed','poison','execution'],bishop:['buffs','exorcism','healing'],dragonkin:['black_dragon','fire_dragon','ice_dragon']}).flatMap(([cls,branches])=>branches.map(branch=>{const key=gender+'-'+cls+'-'+branch;return [key,'./assets/characters/rear/specializations/'+key+'.webp'];})))));
 function rearArt(c){const key=(c?.gender==='female'?'female':'male')+'-'+String(c?.classId||'');return SPECIALIZED[key+'-'+String(c?.branch||'')]||APPROVED[key]||null;}
 function active(c,b,training=false){return !!rearArt(c)&&!!b&&!training&&!b.guildRaid&&!b.dailyBoss&&!b.towerFloor;}
 function formation(enemies){const es=[...(enemies||[])].filter(x=>x&&Number.isInteger(x.index)&&x.alive!==false&&(x.hp===undefined||x.hp>0)).sort((a,b)=>a.index-b.index);const primary=es.find(x=>x.type==='boss')||es.find(x=>Number(x.summonsUsed)>0)||es.find(x=>x.type==='elite')||es[0];if(!primary)return{main:null,slots:{},count:0};const slots={[primary.index]:'main'},flanks=es.filter(x=>x!==primary);if(flanks.length===1)slots[flanks[0].index]='right';else flanks.forEach((x,i)=>slots[x.index]=i===0?'left':i===1?'right':i===2?'left-high':i===3?'right-high':'reserve-'+i);return{main:primary.index,slots,count:es.length};}
