@@ -7681,6 +7681,7 @@ function deckCardDetailMarkup(c,pick,model){
  // A pointer-up receipt is consumed first so a delayed compatibility click
  // cannot buy again, including after markup replacement.
  window.TowerboundShopInputBridge?.bind((event,recentTouchClick,invalidTouchClick)=>{
+  if(!event.isTrusted)return;
   const receipt=shopTouchReceipt;
   if(receipt&&Date.now()-receipt.time<700&&Math.hypot(event.clientX-receipt.x,event.clientY-receipt.y)<32){
    shopTouchReceipt=null;event.preventDefault();event.stopImmediatePropagation();shopDiag?.trace("bridge duplicate suppressed");return;
