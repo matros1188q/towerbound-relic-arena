@@ -1,0 +1,233 @@
+[
+  {
+    "id": "chat-37bd244448c83745b4b0",
+    "eventId": "chat-37bd244448c83745b4b0",
+    "ref": "lira:reference",
+    "text": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь — не всегда.",
+    "tts_text": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь — не всегда.",
+    "shard": 6,
+    "groups": [
+      "campfire"
+    ],
+    "source": "campfire_silence",
+    "file": "audio/chat-37bd244448c83745b4b0.mp3",
+    "language": "ru",
+    "sha256": "84e634a70540b759abb5467235e4249baf0ee1c559512b289f6f4d665e562526",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 11.04,
+    "asr": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь не всегда.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-290f7d0ed4f01811f695",
+    "eventId": "chat-290f7d0ed4f01811f695",
+    "ref": "lira:reference",
+    "text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.",
+    "tts_text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.",
+    "shard": 6,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f1",
+    "file": "audio/chat-290f7d0ed4f01811f695.mp3",
+    "language": "ru",
+    "sha256": "5488637dfceb7b034d46f84627b58993378d20bed12ad7b868f58932ab124dd8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.04,
+    "asr": "Спасибо. Мне нужно было, чтобы кто, то это услышал не башня, не эхо, а ты.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-dc51db4219e51ed9d28a",
+    "eventId": "chat-dc51db4219e51ed9d28a",
+    "ref": "lira:reference",
+    "text": "Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+    "tts_text": "Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+    "shard": 6,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t2",
+    "file": "audio/chat-dc51db4219e51ed9d28a.mp3",
+    "language": "ru",
+    "sha256": "019db2d98c3582bd014cbb26c9ba94c129239a50a3dd29c005efc9a0774ca011",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.76,
+    "asr": "потому что ты не отвернулся, когда я заговорила о башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-11a81849f829986a3e66",
+    "eventId": "chat-11a81849f829986a3e66",
+    "ref": "lira:reference",
+    "text": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.",
+    "tts_text": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.",
+    "shard": 6,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a3b",
+    "file": "audio/chat-11a81849f829986a3e66.mp3",
+    "language": "ru",
+    "sha256": "759ed6150515b2f1fb55496634fde2a686a65aff9e84bd9a0c5700ea7d7641a2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.84,
+    "asr": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит, иди и не мешай мне.",
+    "median_f0_hz": 165.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-78d5befa94d200c9472c",
+    "eventId": "chat-78d5befa94d200c9472c",
+    "ref": "lira:reference",
+    "text": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+    "tts_text": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+    "shard": 6,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s2b",
+    "file": "audio/chat-78d5befa94d200c9472c.mp3",
+    "language": "ru",
+    "sha256": "863c72abf66563b0af51cc1aff42bbfb43aa3a6af1262e02c3011c492799284b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.04,
+    "asr": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-bc608f73b57ad2e2f3a9",
+    "eventId": "chat-bc608f73b57ad2e2f3a9",
+    "ref": "lira:reference",
+    "text": "Запомни это ощущение и повтори.",
+    "tts_text": "Запомни это ощущение и повтори.",
+    "shard": 6,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-bc608f73b57ad2e2f3a9.mp3",
+    "language": "ru",
+    "sha256": "b85023469962ab6958166b7c1926bc3b587339dcbc14e4afbe2756334f3979f9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Запомни это ощущение и повтори.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8ce83414c9a5c96b2242",
+    "eventId": "chat-8ce83414c9a5c96b2242",
+    "ref": "lira:reference",
+    "text": "Иди, осмотрись.",
+    "tts_text": "Иди, осмотрись.",
+    "shard": 6,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-8ce83414c9a5c96b2242.mp3",
+    "language": "ru",
+    "sha256": "bfae6dfb9cb2c4a8f83d9e5f8e739e9941d626cfa71ad115ba1426599a9c59a0",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.52,
+    "asr": "Иди осмотрись.",
+    "median_f0_hz": 155.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d961a5f8115e5429209b",
+    "eventId": "chat-d961a5f8115e5429209b",
+    "ref": "lira:reference",
+    "text": "Прошёл. Я видела каждый шаг — будто по моей коже. Теперь слушай.",
+    "tts_text": "Прошёл. Я видела каждый шаг — будто по моей коже. Теперь слушай.",
+    "shard": 6,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-d961a5f8115e5429209b.mp3",
+    "language": "ru",
+    "sha256": "8c0bfc417c2b263b5430e8b955bff411603d32a93e8e19b48c5678f37e18dbba",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Прошёл. Я видела каждый шаг будто по моей коже. Теперь слушай.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e100d852cfd39e307f04",
+    "eventId": "chat-e100d852cfd39e307f04",
+    "ref": "lira:reference",
+    "text": "Доверие — как шёлк: нежное и рвётся от любой ерунды. Береги его.",
+    "tts_text": "Доверие — как шёлк: нежное и рвётся от любой ерунды. Береги его.",
+    "shard": 6,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-e100d852cfd39e307f04.mp3",
+    "language": "ru",
+    "sha256": "f2f0f1bdc0c1758280d2433f5089ab3eef434eff6dde413262d5ba1d05b8ce0e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.48,
+    "asr": "Доверие как шелк. Нежное и рвется от любой ерунды. Береги его.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-96b83052c7c19fa5e4d6",
+    "eventId": "chat-96b83052c7c19fa5e4d6",
+    "ref": "lira:reference",
+    "text": "Ой, обиделся? Милый. Тогда слушай внимательно.",
+    "tts_text": "Ой, обиделся? Милый. Тогда слушай внимательно.",
+    "shard": 6,
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "file": "audio/chat-96b83052c7c19fa5e4d6.mp3",
+    "language": "ru",
+    "sha256": "4b94189c2609e9a56759782fa5453cfa62ccaf5bd9768b2f33d0be2fde1412f2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.04,
+    "asr": "Ой, обиделся. Милый, тогда слушай внимательно.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-46ab87af103f225e7d2e",
+    "eventId": "chat-46ab87af103f225e7d2e",
+    "ref": "lira:reference",
+    "text": "Приятное… у тебя красивые руки. Жаль, они так часто в крови.",
+    "tts_text": "Приятное… у тебя красивые руки. Жаль, они так часто в крови.",
+    "shard": 6,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-46ab87af103f225e7d2e.mp3",
+    "language": "ru",
+    "sha256": "bf255941357acefde1ba0f7744714a34e22b558a9342be4e785cb02e2014d8fe",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Приятное? У тебя красивые руки. Жаль, они так часто в крови.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
