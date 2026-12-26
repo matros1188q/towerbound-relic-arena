@@ -7680,6 +7680,7 @@ function deckCardDetailMarkup(c,pick,model){
  try{const observer=new MutationObserver(queueMusicSceneCheck);observer.observe(root,{childList:true});observer.observe(document.body,{childList:true});}catch(_){}
  document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
+ for(const event of ["pointerup","touchend","click","keydown"])document.addEventListener(event,()=>{if(audioContext?.state!=="running")unlockAudioAndMusic();},{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
 
  function handleBattleKeys(event){

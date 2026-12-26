@@ -30,12 +30,12 @@ assert.equal(clipFor(manifest,'bad','ru'),null);
 assert.equal(p.battleStarted(c,b(1),{scope}),false,'autoplay blocked before real gesture');
 assert.equal(instances.length,0);
 p.gesture({isTrusted:false});assert.equal(p.battleStarted(c,b(1),{scope}),false);
-gesture();assert.equal(p.battleStarted(c,b(1),{scope}),true);
+gesture();const firstBattle=b(1);assert.equal(p.battleStarted(c,firstBattle,{scope}),true);
 assert.match(instances.at(-1).src,/hero-assassin-female-intro\.mp3/);
 assert.equal(p.getMusicFactor(),.18);assert.equal(instances.at(-1).volume,.288);
 assert.equal(p.npcEntered(c,'merchant',1,scope),false,'no speech overlap');
 done();assert.equal(p.getMusicFactor(),1);assert.equal(ticks.size,0);
-advance();assert.equal(p.battleStarted(c,b(1),{scope}),false,'no repeat floor');
+advance();assert.equal(p.battleStarted(c,firstBattle,{scope}),false,'no duplicate greeting for the same battle');assert.equal(p.battleStarted(c,b(1),{scope}),true,'a second real encounter on the same floor gets its own greeting');done();
 assert.equal(p.battleStarted(c,{...b(2),training:true},{scope}),false);
 assert.equal(p.battleStarted(c,{...b(2),guildRaid:true},{scope}),false);
 c.run.stage.autoReplay=true;assert.equal(p.battleStarted(c,b(2),{scope}),false);delete c.run.stage.autoReplay;
@@ -62,4 +62,4 @@ advance();assert.equal(p.battleStarted(c,b(3),{scope}),true);preferences.volume_
 advance();assert.equal(p.battleStarted(c,b(4),{scope}),true);instances.at(-1).onerror();assert.equal(p.isPlaying(),false);
 advance();for(const cl of ['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman'])for(const gender of ['male','female']){c.classId=cl;c.gender=gender;assert.equal(p.battleStarted(c,b(100+instances.length),{scope}),true);assert.match(instances.at(-1).src,new RegExp('hero-'+cl+'-'+gender+'-intro'));done();advance();}
 assert.equal(ticks.size,0);assert(scoreCalls>=2);
-console.log('PASS approved 7×2 role selection, autoplay/trusted input, no restore/repeat or cross-role fallback, cooldown, NPC/phase/milestone receipts, mute/leave/Lira/error cleanup and music restoration');
+console.log('PASS approved 7×2 role selection, autoplay/trusted input, no restore/repeat or cross-role fallback, per-encounter deduplication, NPC/phase/milestone receipts, mute/leave/Lira/error cleanup and music restoration');
