@@ -1,0 +1,390 @@
+[
+  {
+    "id": "lira_chapter_250_hear",
+    "text": "Хорошо. Но теперь мы знаем цену его словам. Ни одна сделка не будет заключена без нашего согласия.",
+    "file": "audio/lira_chapter_250_hear.mp3",
+    "sha256": "38da639d71106f22516e85657449ac076be8ef13ca17b784d7716b90ce84292e",
+    "duration": 6.419958,
+    "qa": {
+      "status": "verified",
+      "asr": "Хорошо, но теперь мы знаем цену его словам. Ни одна сделка не будет заключена без нашего согласия.",
+      "full_mp3_asr": "Хорошо. Но теперь мы знаем цену его словам. Ни одна сделка не будет заключена без нашего согласия.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Хорошо. Но теперь мы знаем цену его словам.",
+          "asr": "Хорошо, но теперь мы знаем цену его словам.",
+          "attempt": 0,
+          "seconds": 15.730925877888998,
+          "duration": 3.2965,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Ни одна сделка не будет заключена без нашего согласия.",
+          "asr": "Ни одна сделка не будет заключена без нашего согласия.",
+          "attempt": 0,
+          "seconds": 20.697391986846924,
+          "duration": 2.9234583333333335,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_070_wait",
+    "text": "Я попробую. Раньше я боялась забыть, теперь боюсь вспомнить неправильно. Хорошо, что ты умеешь ждать.",
+    "file": "audio/lira_chapter_070_wait.mp3",
+    "sha256": "614f7274c8a5b5a00ceb553d4af57166b505b82a66deb4c021dfcbf2bfda7a28",
+    "duration": 6.813042,
+    "qa": {
+      "status": "verified",
+      "asr": "Я попробую. Раньше я боялась забыть, теперь боюсь вспомнить неправильно. Хорошо, что ты умеешь ждать.",
+      "full_mp3_asr": "Я попробую. Раньше я боялась забыть, теперь боюсь вспомнить неправильно. Хорошо, что ты умеешь ждать.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 193.5,
+      "chunks": [
+        {
+          "text": "Я попробую. Раньше я боялась забыть, теперь боюсь вспомнить неправильно.",
+          "asr": "Я попробую. Раньше я боялась забыть, теперь боюсь вспомнить неправильно.",
+          "attempt": 0,
+          "seconds": 24.575021505355835,
+          "duration": 4.984291666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Хорошо, что ты умеешь ждать.",
+          "asr": "Хорошо, что ты умеешь ждать.",
+          "attempt": 0,
+          "seconds": 13.766297499338785,
+          "duration": 1.62875,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_035_safe",
+    "text": "Я запомню. Не обещай того, чего не сможешь выполнить. Но сегодня я тебе верю.",
+    "file": "audio/lira_bond_035_safe.mp3",
+    "sha256": "6638b818d84424bbd3977bdab9ddf6b101e7ac665ed7b9b024334e75129433e2",
+    "duration": 6.429833,
+    "qa": {
+      "status": "verified",
+      "asr": "Я запомню, не обещай того, чего не сможешь выполнить, но сегодня я тебе верю.",
+      "full_mp3_asr": "Я запомню, не обещай того, чего не сможешь выполнить, но сегодня я тебе верю.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 171.4,
+      "chunks": [
+        {
+          "text": "Я запомню. Не обещай того, чего не сможешь выполнить. Но сегодня я тебе верю.",
+          "asr": "Я запомню, не обещай того, чего не сможешь выполнить, но сегодня я тебе верю.",
+          "attempt": 0,
+          "seconds": 27.96304766337077,
+          "duration": 6.429833333333334,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_dragonkin_fire_dragon",
+    "text": "Огонь. Я узнаю эту жажду свободы. Только не сожги всё, что однажды захочешь защитить.",
+    "file": "audio/lira_branch_dragonkin_fire_dragon.mp3",
+    "sha256": "5182cb4b1b62a09c1de88a99423fd3581d66c65838211c47721071f6d582c8f7",
+    "duration": 6.094375,
+    "qa": {
+      "status": "verified",
+      "asr": "Огонь. Я узнаю эту жажду свободы. Только не сожги все, что однажды захочешь защитить.",
+      "full_mp3_asr": "Огонь. Я узнаю эту жажду свободы. Только не сожги все, что однажды захочешь защитить.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Огонь. Я узнаю эту жажду свободы. Только не сожги всё, что однажды захочешь защитить.",
+          "asr": "Огонь. Я узнаю эту жажду свободы. Только не сожги все, что однажды захочешь защитить.",
+          "attempt": 0,
+          "seconds": 27.96304766337077,
+          "duration": 6.094375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_assassin_poison",
+    "text": "Яд. Незаметный, терпеливый и очень честный в одном: он всегда показывает цену беспечности.",
+    "file": "audio/lira_branch_assassin_poison.mp3",
+    "sha256": "ae2f621205d8b2b67a73e9a88bafc943959e0e175bbb7cb36824d91c1b325cbc",
+    "duration": 6.097958,
+    "qa": {
+      "status": "verified",
+      "asr": "Яд незаметный, терпеливый и очень честный в одном. Он всегда показывает цену беспечности.",
+      "full_mp3_asr": "Яд незаметный, терпеливый и очень честный в одном. Он всегда показывает цену беспечности.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Яд. Незаметный, терпеливый и очень честный в одном: он всегда показывает цену беспечности.",
+          "asr": "Яд незаметный, терпеливый и очень честный в одном. Он всегда показывает цену беспечности.",
+          "attempt": 0,
+          "seconds": 27.96304766337077,
+          "duration": 6.097,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_140_enemy",
+    "text": "Возможно. Но я хочу понять, что он защищал и почему решил, что имеет право выбирать за других.",
+    "file": "audio/lira_chapter_140_enemy.mp3",
+    "sha256": "1d04a536fc0487fd6b7ef0967054332fe28966664750c4abe9d7e83233f8b4e6",
+    "duration": 5.67425,
+    "qa": {
+      "status": "verified",
+      "asr": "Возможно, но я хочу понять, что он защищал и почему решил, что имеет право выбирать за других.",
+      "full_mp3_asr": "Возможно, но я хочу понять, что он защищал и почему решил, что имеет право выбирать за других.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 190.5,
+      "chunks": [
+        {
+          "text": "Возможно. Но я хочу понять, что он защищал и почему решил, что имеет право выбирать за других.",
+          "asr": "Возможно, но я хочу понять, что он защищал и почему решил, что имеет право выбирать за других.",
+          "attempt": 0,
+          "seconds": 41.446133852005005,
+          "duration": 5.67425,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_240_sister",
+    "text": "Я попробую. Я столько лет готовилась к тому, что она отвернётся. А теперь боюсь, что она просто обнимет меня — и я не выдержу.",
+    "file": "audio/lira_chapter_240_sister.mp3",
+    "sha256": "baddceecbf65bc8e6815188b1500ca021a8e95cb860cbb7cfb48cb63ff6acb7a",
+    "duration": 8.100792,
+    "qa": {
+      "status": "verified",
+      "asr": "Я попробую. Я столько лет готовилась к тому, что она отвернется. А теперь боюсь, что она просто обнимет меня и я не выдержу.",
+      "full_mp3_asr": "Я попробую. Я столько лет готовилась к тому, что она отвернется. А теперь боюсь, что она просто обнимет меня и я не выдержу.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 171.4,
+      "chunks": [
+        {
+          "text": "Я попробую. Я столько лет готовилась к тому, что она отвернётся.",
+          "asr": "Я попробую. Я столько лет готовилась к тому, что она отвернется.",
+          "attempt": 0,
+          "seconds": 20.20499857266744,
+          "duration": 4.56275,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "А теперь боюсь, что она просто обнимет меня — и я не выдержу.",
+          "asr": "А теперь боюсь, что она просто обнимет меня и я не выдержу.",
+          "attempt": 0,
+          "seconds": 23.467409054438274,
+          "duration": 3.338041666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_050_contract",
+    "text": "Тогда ищем не только моё имя, но и того, кто вписал условия сделки. У любого договора есть автор. И у любого автора — слабое место.",
+    "file": "audio/lira_chapter_050_contract.mp3",
+    "sha256": "8f0348fbea67d1195e2c0842b8aa22afe22574b23ef4c3022eee50d7c5c4dbb4",
+    "duration": 8.68,
+    "qa": {
+      "status": "verified",
+      "asr": "Тогда ищем не только моё имя, но и того, кто вписал условия сделки. У любого договора есть автор, и у любого автора слабое место.",
+      "full_mp3_asr": "Тогда ищем не только моё имя, но и того, кто вписал условия сделки. У любого договора есть автор. И у любого автора слабое место.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 179.1,
+      "chunks": [
+        {
+          "text": "Тогда ищем не только моё имя, но и того, кто вписал условия сделки.",
+          "asr": "Тогда ищем не только моё имя, но и того, кто вписал условия сделки.",
+          "attempt": 0,
+          "seconds": 20.47560977935791,
+          "duration": 4.0,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "У любого договора есть автор. И у любого автора — слабое место.",
+          "asr": "У любого договора есть автор, и у любого автора слабое место.",
+          "attempt": 0,
+          "seconds": 20.20499857266744,
+          "duration": 4.48,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "cursed_chest_truth",
+    "text": "Там было имя. Не твоё — моё. Башня прячет его в каждой награде, словно напоминает, кому я принадлежу. Но сегодня она ошиблась: ты забрал добычу, а не отдал ей свою волю.",
+    "file": "audio/cursed_chest_truth.mp3",
+    "sha256": "2c5558e39cbc29c0ba90f50dd4b1e1f07f6740c345e26d7ce71c4a6cfd9861be",
+    "duration": 11.585583,
+    "qa": {
+      "status": "verified",
+      "asr": "Там было имя, не твое мое. Башня прячет его в каждой награде, словно напоминает, кому я принадлежу. Но сегодня она ошиблась. Ты забрал добычу, а не отдал ей свою волю.",
+      "full_mp3_asr": "Там было имя, не твое мое. Башня прячет его в каждой награде, словно напоминает, кому я принадлежу. Но сегодня она ошиблась, ты забрал добычу, а не отдал ей свою волю.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 187.5,
+      "chunks": [
+        {
+          "text": "Там было имя. Не твоё — моё.",
+          "asr": "Там было имя, не твое мое.",
+          "attempt": 0,
+          "seconds": 12.426828384399414,
+          "duration": 2.231125,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Башня прячет его в каждой награде, словно напоминает, кому я принадлежу.",
+          "asr": "Башня прячет его в каждой награде, словно напоминает, кому я принадлежу.",
+          "attempt": 0,
+          "seconds": 21.24055767059326,
+          "duration": 4.8765,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но сегодня она ошиблась: ты забрал добычу, а не отдал ей свою волю.",
+          "asr": "Но сегодня она ошиблась. Ты забрал добычу, а не отдал ей свою волю.",
+          "attempt": 0,
+          "seconds": 20.47560977935791,
+          "duration": 4.077958333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_205_choose",
+    "text": "Тогда я попробую поверить, что за пределами этой тюрьмы нас ждёт не пустота, а жизнь. Вместе — если оба этого захотим.",
+    "file": "audio/lira_bond_205_choose.mp3",
+    "sha256": "45d540f1a1cd1e06427b943b9311e6dd78f68a193a897b2161bd48a3f655616c",
+    "duration": 7.623333,
+    "qa": {
+      "status": "verified",
+      "asr": "Тогда я попробую поверить, что за пределами этой тюрьмы нас ждет не пустота, а жизнь. Вместе, если оба этого захотим...",
+      "full_mp3_asr": "Тогда я попробую поверить, что за пределами этой тюрьмы нас ждет не пустота, а жизнь. Вместе, если оба этого захотим...",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 166.7,
+      "chunks": [
+        {
+          "text": "Тогда я попробую поверить, что за пределами этой тюрьмы нас ждёт не пустота, а жизнь.",
+          "asr": "Тогда я попробую поверить, что за пределами этой тюрьмы нас ждет не пустота, а жизнь.",
+          "attempt": 0,
+          "seconds": 22.590715646743774,
+          "duration": 5.133333333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Вместе — если оба этого захотим.",
+          "asr": "Вместе, если оба этого захотим...",
+          "attempt": 0,
+          "seconds": 12.426828384399414,
+          "duration": 2.29,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_205",
+    "text": "Я боюсь не смерти и даже не потерять память. Я боюсь, что после свободы мы станем чужими. Здесь нас связывает опасность, а за стенами Башни придётся выбирать друг друга без всякой необходимости.",
+    "file": "audio/lira_bond_205.mp3",
+    "sha256": "3f8987e047b974cd335e04fe54fca3084a455cbcb371e2c35c9b3b1c302df8ec",
+    "duration": 11.522375,
+    "qa": {
+      "status": "verified",
+      "asr": "Я боюсь не смерти и даже не потерять память. Я боюсь, что после свободы мы станем чужими. Здесь нас связывает опасность, а за стенами башни придется выбирать друг друга без всякой необходимости.",
+      "full_mp3_asr": "Я боюсь не смерти и даже не потерять память. Я боюсь, что после свободы мы станем чужими. Здесь нас связывает опасность, а за стенами башни придется выбирать друг друга без всякой необходимости.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Я боюсь не смерти и даже не потерять память. Я боюсь, что после свободы мы станем чужими.",
+          "asr": "Я боюсь не смерти и даже не потерять память. Я боюсь, что после свободы мы станем чужими.",
+          "attempt": 0,
+          "seconds": 22.590715646743774,
+          "duration": 5.234208333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Здесь нас связывает опасность, а за стенами Башни придётся выбирать друг друга без всякой необходимости.",
+          "asr": "Здесь нас связывает опасность, а за стенами башни придется выбирать друг друга без всякой необходимости.",
+          "attempt": 0,
+          "seconds": 49.290066957473755,
+          "duration": 6.088166666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_135",
+    "text": "Я нашла старую запись. В ней сказано, что тот, кто заключил договор, должен был забыть не только имя, но и способность выбирать. Я нарушила это правило, когда решила довериться тебе. Похоже, наши разговоры уже меняют сам договор.",
+    "file": "audio/lira_bond_135.mp3",
+    "sha256": "7ccd2d2d1237cae796e6f7fc12bad5d8c7fbea7209bea6e93fbd77f7d61e813f",
+    "duration": 15.121958,
+    "qa": {
+      "status": "verified",
+      "asr": "Я нашла старую запись. В ней сказано, что тот, кто заключил договор, должен был забыть не только имя, но и способность выбирать. Я нарушила это правило, когда решила довериться тебе. Похоже, наши разговоры уже меняют сам договор.",
+      "full_mp3_asr": "Я нашла старую запись. В ней сказано, что тот, кто заключил договор, должен был забыть не только имя, но и способность выбирать. Я нарушила это правило, когда решила довериться тебе. Похоже, наши разговоры уже меняют сам договор.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 190.5,
+      "chunks": [
+        {
+          "text": "Я нашла старую запись.",
+          "asr": "Я нашла старую запись.",
+          "attempt": 0,
+          "seconds": 11.45090421040853,
+          "duration": 1.4971666666666668,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "В ней сказано, что тот, кто заключил договор, должен был забыть не только имя, но и способность выбирать.",
+          "asr": "В ней сказано, что тот, кто заключил договор, должен был забыть не только имя, но и способность выбирать.",
+          "attempt": 0,
+          "seconds": 33.858449935913086,
+          "duration": 6.791875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я нарушила это правило, когда решила довериться тебе.",
+          "asr": "Я нарушила это правило, когда решила довериться тебе.",
+          "attempt": 0,
+          "seconds": 16.984143416086834,
+          "duration": 3.4238333333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Похоже, наши разговоры уже меняют сам договор.",
+          "asr": "Похоже, наши разговоры уже меняют сам договор.",
+          "attempt": 0,
+          "seconds": 15.456793228785196,
+          "duration": 2.807875,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
