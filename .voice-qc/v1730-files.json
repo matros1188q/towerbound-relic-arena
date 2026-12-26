@@ -1,0 +1,29 @@
+[
+  {
+    "path": "assets/voice/lira/lira_chapter_005_power.mp3",
+    "sha": "16248dc1e019ea4d355b7947da105b421a77cce5",
+    "sha256": "2df931d4b1a395c8204b000dfaa1d7ed7903554807ea0702542478dfa8f27c46",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_060.mp3",
+    "sha": "e6dff54af16b6bcb8e8b82a5b4fd161d91bcadd4",
+    "sha256": "b7f2fd798ea84a842273f6e9157097995e1728b5700ba539850c5fcbcfa5f692",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "02288cfcde5d5904abe9729755b2559af5f7f155",
+    "sha256": "d60c5db84c4b576ce500f0d5ccab2fd83f1cc60546802174acf9d8c237d5cdd6"
+  },
+  {
+    "path": "index.html",
+    "sha": "b4960c184d209d92b4f206adb1679e9fa548e694",
+    "sha256": "7961d20563ad3624f9f3a9d97ef665e4749b488ecacef226170b26a7efc60345"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "79f61390520935164376b19ebe7c6168f2b986f0",
+    "sha256": "4211190d88887bc575785c925e64db2bb54b3174dd33291a7b90f548998ee67e"
+  }
+]

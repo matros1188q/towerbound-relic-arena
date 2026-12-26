@@ -1,0 +1,104 @@
+[
+  {
+    "path": "assets/voice/lira/lira_chapter_140.mp3",
+    "sha": "626c13d2acd796d25d73b31339b441e5cd0d16b2",
+    "sha256": "2aac72f534d0c90f97b2d26836b9bee9ba920e81c611569c0baa1de1c1aa1fb2",
+    "size": 172541
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "4fd3a215346035491b19875d983b973082ad69a9",
+    "sha256": "e1c3063e36557ab3f6b0b39c3eb32394428eacc24342b0f18b983d9773de8f1c",
+    "size": 82840
+  },
+  {
+    "path": "index.html",
+    "sha": "42c11a6b413f7ba7463c1d622b5ef23c988671d6",
+    "sha256": "abc5e57ebd37033f190bde6fd7e69958825cb1fa0d7de77f0e6e44aac08f384f",
+    "size": 420923
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "ad9f2adc4110a1e7d7eeac68159e580dd59e8ebf",
+    "sha256": "abf11c16eee36af46ab9402e595f44e92c777af35dfcec1124c8c619a2de1a27",
+    "size": 55723
+  },
+  {
+    "path": "assets/music/arrival.mp3",
+    "sha": "fbc0aeb5a29c0dbe4056a8f326ea72eeae3dd640",
+    "sha256": "220e558631c8ba386f45742874725e54130fc48f46f539531a6718776c75c999",
+    "size": 1062549
+  },
+  {
+    "path": "assets/music/map.mp3",
+    "sha": "587979c7c27cc8b954021ecac39ce137bf640bde",
+    "sha256": "cdbe2718decee3b10dbd6fe1da2caa3dddec4a5597c0e19f0dbfd3139a191524",
+    "size": 961251
+  },
+  {
+    "path": "assets/music/hero.mp3",
+    "sha": "64c6f6fccd85e5a85993397767fbd4a83b12a061",
+    "sha256": "3b89d088387e4600be05c05004c5081a663f53837fad3a9da0ff6944a56fb278",
+    "size": 1022228
+  },
+  {
+    "path": "assets/music/shop.mp3",
+    "sha": "857a401b34cec6627c171ee6302baae0b3b925c0",
+    "sha256": "5ecb6464cab4594f99c0e55b2b11d52ce2d1a396eae16872ed4f154798f4d584",
+    "size": 907322
+  },
+  {
+    "path": "assets/music/community.mp3",
+    "sha": "f8cf5c5113618750ae4ff0795d3caf4ff7a39e23",
+    "sha256": "ae954883d1a8745dbeac22fa87296de4d6d7c41612aed5ff1d80d1dce4f2b508",
+    "size": 997024
+  },
+  {
+    "path": "assets/music/progress.mp3",
+    "sha": "177464b531b816b0e6996ce58e5930cee7e1d2a2",
+    "sha256": "46a6c8542a52048c51504db78653e59625acc2ee550fd13490493807f14ed875",
+    "size": 1121524
+  },
+  {
+    "path": "assets/music/score-manifest.json",
+    "sha": "ec7985222b4cb2a059b36b262cb3baffcfd965ac",
+    "sha256": "5357e2452ad22a9aeeac85afbb686207eaaf7d6f0c845cdda7d79fe3569fd79a",
+    "size": 3645
+  },
+  {
+    "path": "assets/music/README.md",
+    "sha": "6f446d8f89e6d215c6265ae8d0c06beaf093020c",
+    "sha256": "dd63dfe9f4b2d39fcfa73d0937175ca5f1ab80b742c941c7f5c07b4715ae5e74",
+    "size": 1531
+  },
+  {
+    "path": "aaa-score-v2.js",
+    "sha": "c98fc92331eb6b95a6542303ef3aef1dd1abdd4a",
+    "sha256": "c751868cdc8c61ae2a22297bc088a65b9ff07096130d837a27b7fc1577817a79",
+    "size": 7119
+  },
+  {
+    "path": "tests/aaa-adaptive-score.test.cjs",
+    "sha": "bb8ba71edc3ba14297dfb209d23dca0c9d5e9106",
+    "sha256": "f343cc845d86377eda439ec9333a04aa78109cd6e1e718f2e201434d3f7db3db",
+    "size": 4643
+  },
+  {
+    "path": "tools/compose-menu-orchestra.py",
+    "sha": "5333ff6f27e5107cc3a3bf8a3beb76bb608f271f",
+    "sha256": "e955e3b9fdc862ea33b0c81bc22e11e28e1d069d1fec2401e7706baf7dcd271d",
+    "size": 11294
+  },
+  {
+    "path": "tools/fetch-menu-orchestra-samples.py",
+    "sha": "7bc9afd00bff8c67dd6d2c9f897b3a3cce50726a",
+    "sha256": "6d91e5dbfb14a0e877ff7cad7629987ed7de4e919fa931ab51c1999c4f218b6d",
+    "size": 717
+  },
+  {
+    "path": "tools/menu-orchestra-samples.json",
+    "sha": "784343b5eab3a27c548f28fa23f648290e648a14",
+    "sha256": "4c58d16a3763b04021b50cda7d6a95ebd9f09d3b2d35289a7bcc47d26a5951fd",
+    "size": 50712
+  }
+]

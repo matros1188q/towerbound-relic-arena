@@ -26,6 +26,20 @@ final_frag_plan={(r['id'],r['chunkIndex']):r for r in json.loads((final_frag_dir
 final_fragments=json.loads((final_frag_dir/'verified.json').read_text()) if (final_frag_dir/'verified.json').exists() else []
 final_frag_audit_path=W.parent/'stress-audit/final-fragments-audit.json'
 final_frag_aud={(x['id'],x['sha256']):x for x in json.loads(final_frag_audit_path.read_text())} if final_frag_audit_path.exists() else {}
+rare_dir=W/'split-rare'
+rare_plan={(a['id'],a['chunkIndex'],a['pieceIndex']):a for a in json.loads((rare_dir/'plan.json').read_text())} if (rare_dir/'plan.json').exists() else {}
+rare_fragments=json.loads((rare_dir/'verified.json').read_text()) if (rare_dir/'verified.json').exists() else []
+rare_audit_path=W.parent/'stress-audit/split-rare-audit.json'
+rare_aud={(a['id'],a['sha256']):a for a in json.loads(rare_audit_path.read_text())} if rare_audit_path.exists() else {}
+def rare_options(cid,chunk,piece,word,score):
+ p=rare_plan.get((cid,chunk,piece))
+ if p is None:return []
+ assert ' '.join(p['parts'])==word
+ ans=[]
+ for sub,t in enumerate(p['parts']):
+  rs=[r for r in rare_fragments if r['canonicalId']==cid and r['chunkIndex']==chunk and r['pieceIndex']==piece and r['partIndex']==sub and r['text']==t and (r['id'],r['sha256']) in rare_aud]
+  ans.append(sorted(rs,key=score))
+ return ans
 def norm(s):
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
  s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
@@ -86,7 +100,7 @@ for p in plan:
  try:
   cid=p['id'];options=[]
   def score(r):
-   source=final_frag_aud if (r['id'],r['sha256']) in final_frag_aud else frag_aud if r.get('kind')=='lira-fragment' else aud
+   source=rare_aud if (r['id'],r['sha256']) in rare_aud else final_frag_aud if (r['id'],r['sha256']) in final_frag_aud else frag_aud if r.get('kind')=='lira-fragment' else aud
    a=source[(r['id'],r['sha256'])]
    flags=[x.get('loss_margin',-99)for x in a['words'] if x.get('loss_margin',-99)>=2]
    return (len(flags),sum(flags),abs(r['median_f0_hz']-155.8))
@@ -99,7 +113,9 @@ for p in plan:
     fp=frag_plan[cid];assert ' '.join(fp['pieces'])==t
     for j,word in enumerate(fp['pieces']):
      frows=[r for r in fragments if r['canonicalId']==cid and r['chunkIndex']==i and r['pieceIndex']==j and r['text']==word and (r['id'],r['sha256']) in frag_aud]
-     frows.sort(key=score);options.append(frows)
+     frows.sort(key=score);extra=rare_options(cid,i,j,word,score) if not frows else []
+     if extra:options.extend(extra)
+     else:options.append(frows)
    else:rows.sort(key=score);options.append(rows)
   if any(not t for t in options):print('PENDING',cid,flush=True);continue
   # Try the best acoustic take of each clause first, then one-clause alternate takes;
@@ -108,12 +124,13 @@ for p in plan:
   candidates.sort(key=lambda xs:sum(options[j].index(x)for j,x in enumerate(xs)))
   for choice in candidates[:int(os.environ.get("CHOICES_PER_LINE","3"))]:
    for gap in (3600,6000):
-    key=cid+':clause:'+hashlib.sha256(('|'.join(x['sha256']for x in choice)+str(gap)).encode()).hexdigest()[:10]
+    bitrate=os.environ.get('STITCH_BITRATE','96k')
+    key=cid+':clause:'+hashlib.sha256(('|'.join(x['sha256']for x in choice)+str(gap)+'|'+bitrate).encode()).hexdigest()[:10]
     if key in done:continue
     ps=[decode(r)for r in choice]
     y=np.concatenate([q for j,x in enumerate(ps) for q in ([np.zeros(gap,np.float32),x] if j else [x])])
     f=O/(key.replace(':','-')+'.mp3')
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','-metadata','comment=Original synthetic Lira voice; exact canonical scene assembly',str(f)],input=y.astype('<f4').tobytes(),check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','1','-i','-','-c:a','libmp3lame','-b:a',bitrate,'-metadata','comment=Original synthetic Lira voice; exact canonical scene assembly',str(f)],input=y.astype('<f4').tobytes(),check=True)
     x=np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(f),'-f','f32le','-ac','1','-ar','24000','-']),dtype='<f4').copy()
     asr,got=qa(x,p['text']);pitch=f0(x);segment_evidence=None
     if asr is None and 115<= (pitch or 0) <=198:
