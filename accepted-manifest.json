@@ -1,0 +1,170 @@
+[
+  {
+    "id": "chat-53bf682d82d52365e75e",
+    "eventId": "chat-53bf682d82d52365e75e",
+    "ref": "lira:reference",
+    "text": "Ты так увлечён Башней, что почти забыл о своей спутнице. Почти — потому что я всё ещё здесь.",
+    "tts_text": "Ты так увлечён Башней, что почти забыл о своей спутнице. Почти — потому что я всё ещё здесь.",
+    "shard": 2,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-53bf682d82d52365e75e.mp3",
+    "language": "ru",
+    "sha256": "859784a2c7ede64c58cedb5607134d16428c459447e8dc54523534cf8885dcb1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.36,
+    "asr": "Ты так увлечен башней, что почти забыл о своей спутнице. Почти потому, что я все еще здесь.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-fb21d6e924427d45e289",
+    "eventId": "chat-fb21d6e924427d45e289",
+    "ref": "lira:reference",
+    "text": "Ты стал действовать точнее. Я замечаю такие вещи, даже когда делаю вид, что мне всё равно.",
+    "tts_text": "Ты стал действовать точнее. Я замечаю такие вещи, даже когда делаю вид, что мне всё равно.",
+    "shard": 2,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-fb21d6e924427d45e289.mp3",
+    "language": "ru",
+    "sha256": "0a8d8a45c94386b9a7b43d379dce4f4e552c428be3e3c422c6a90ff3e3fa6484",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.16,
+    "asr": "Ты стал действовать точнее. Я замечаю такие вещи, даже когда делаю вид, что мне все равно.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-b1dd2b59abfcf6a05b45",
+    "eventId": "chat-b1dd2b59abfcf6a05b45",
+    "ref": "lira:reference",
+    "text": "Я всё чаще замечаю, что рассказываю тебе то, что раньше держала при себе.",
+    "tts_text": "Я всё чаще замечаю, что рассказываю тебе то, что раньше держала при себе.",
+    "shard": 2,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-b1dd2b59abfcf6a05b45.mp3",
+    "language": "ru",
+    "sha256": "4003055107fd2d0973f57b7e40a0bfa2e8f3ce1616b33b9b9bd79998bcd3edaa",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.88,
+    "asr": "Я все чаще замечаю, что рассказываю тебе то, что раньше держала при себе.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-18a674c635c34e42e3e2",
+    "eventId": "chat-18a674c635c34e42e3e2",
+    "ref": "lira:reference",
+    "text": "Скажи, герой, что для тебя значит верность? Только не отвечай красивой фразой.",
+    "tts_text": "Скажи, герой, что для тебя значит верность? Только не отвечай красивой фразой.",
+    "shard": 2,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-18a674c635c34e42e3e2.mp3",
+    "language": "ru",
+    "sha256": "6adfe6964cbee659c454b15ecfeb378f4b7254777e3f977c9d0b1dd39cdddf43",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.28,
+    "asr": "Скажи герой, что для тебя значит верность, только не отвечай красивой фразой.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-9b8f85ef6ac8d3fe74e3",
+    "eventId": "chat-9b8f85ef6ac8d3fe74e3",
+    "ref": "lira:reference",
+    "text": "Я пока присматриваюсь. Доверие нельзя выбить из меня красивыми словами. Покажи, что ты останешься рядом, когда станет трудно.",
+    "tts_text": "Я пока присматриваюсь. Доверие нельзя выбить из меня красивыми словами. Покажи, что ты останешься рядом, когда станет трудно.",
+    "shard": 2,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-9b8f85ef6ac8d3fe74e3.mp3",
+    "language": "ru",
+    "sha256": "82cfd4a5c1a11f1fcde4017263d269de0ba96f179bb86b394d7308067c5afb39",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.48,
+    "asr": "Я пока присматриваюсь. Доверие нельзя выбить из меня красивыми словами. Покажи, что ты останешься рядом, когда станет трудно.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e448d6da6dea664643df",
+    "eventId": "chat-e448d6da6dea664643df",
+    "ref": "lira:reference",
+    "text": "Теперь лучше. Я уже успела соскучиться по твоему голосу. Рассказывай, что у тебя нового?",
+    "tts_text": "Теперь лучше. Я уже успела соскучиться по твоему голосу. Рассказывай, что у тебя нового?",
+    "shard": 2,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-e448d6da6dea664643df.mp3",
+    "language": "ru",
+    "sha256": "07b6e2cc93f76c4de58c72bac504d6aab75e4c19aa3f63e3a6394bdc165d2e9a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.92,
+    "asr": "Теперь лучше. Я уже успела соскучиться по твоему голосу. Рассказывай, что у тебя нового.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-597e874543d996234885",
+    "eventId": "chat-597e874543d996234885",
+    "ref": "lira:reference",
+    "text": "Наш дневник. Не хроника побед — а то, что мы решили не забывать.\n\nПока здесь тихо. Но это только начало.\n\nЯ буду добавлять сюда важные решения, обещания и маленькие детали наших разговоров.",
+    "tts_text": "Наш дневник. Не хроника побед — а то, что мы решили не забывать.\n\nПока здесь тихо. Но это только начало.\n\nЯ буду добавлять сюда важные решения, обещания и маленькие детали наших разговоров.",
+    "shard": 2,
+    "groups": [
+      "journal-empty"
+    ],
+    "source": "journalLine",
+    "file": "audio/chat-597e874543d996234885.mp3",
+    "language": "ru",
+    "sha256": "bfc662d8c7685f1e4a77ca3935c8f0c0a7af3dd6ff89cf4b82b7dad09281cfa7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 13.44,
+    "asr": "Наш дневник. Не «Хроника побед», а то, что мы решили не забывать. Пока здесь тихо, но это только начало. Я буду добавлять сюда важные решения, обещания и маленькие детали наших разговоров.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-bb5cbc0770e0808c4b98",
+    "eventId": "chat-bb5cbc0770e0808c4b98",
+    "ref": "lira:reference",
+    "text": "Можем поговорить о тебе, обо мне, о нашем пути или о том, что ждёт за пределами Башни. Просто выбери тему в ответном сообщении — я подхвачу.",
+    "tts_text": "Можем поговорить о тебе, обо мне, о нашем пути или о том, что ждёт за пределами Башни. Просто выбери тему в ответном сообщении — я подхвачу.",
+    "shard": 2,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-bb5cbc0770e0808c4b98.mp3",
+    "language": "ru",
+    "sha256": "a668dc002644b1848e9075fca250ef522fbaded2074562a1bc1892a4347b898e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.12,
+    "asr": "Можем поговорить о тебе, обо мне, о нашем пути или о том, что ждет за пределами башни. Просто выбери тему в ответном сообщении, я подхвачу.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
