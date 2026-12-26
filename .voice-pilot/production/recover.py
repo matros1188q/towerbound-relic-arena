@@ -45,7 +45,7 @@ def qa(audio,sr,text):
  got2=asr(audio,sr,10)
  return got2 if match(text,got2) else got
 
-def chunks(text,hard_limit=115):
+def chunks(text,hard_limit=70):
  ss=re.split(r'(?<=[.!?…])\s+',text.strip());parts=[]
  for s in ss:
   if len(s)<=hard_limit:parts.append(s);continue
@@ -60,7 +60,7 @@ def chunks(text,hard_limit=115):
  group=[];cur=''
  for p in parts:
   if not p:continue
-  if cur and len(cur)+1+len(p)>95:group.append(cur);cur=p
+  if cur and len(cur)+1+len(p)>70:group.append(cur);cur=p
   else:cur=(cur+' '+p).strip()
  if cur:group.append(cur)
  assert norm(' '.join(group))==norm(text);return group
@@ -96,13 +96,12 @@ def clean(y,sr):
  return y
 
 def guide(text,attempt):
- if not attempt:return text
- x=text.replace(' — ', ', ').replace('…', '...')
- if attempt>=2:
-  words={'одолеешь':'одоле́ешь','следующую':'сле́дующую','хорошее':'хоро́шее','оружие':'ору́жие','намерения':'намере́ния','лира':'ли́ра','настоящее':'настоя́щее','шевелится':'шевели́тся','хранитель':'храни́тель','печати':'печа́ти'}
-  def mark(m):
-   w=m.group(0);v=words.get(w.lower());return (v[0].upper()+v[1:] if w[0].isupper() else v) if v else w
-  x=re.sub(r'[А-ЯЁа-яё]+',mark,x)
+ x=text.replace(' — ', ', ').replace('…', '...') if attempt else text
+ words={'одолеешь':'одоле́ешь','следующую':'сле́дующую','хорошее':'хоро́шее','оружие':'ору́жие','намерения':'намере́ния','лира':'ли́ра','настоящее':'настоя́щее','шевелится':'шеве́лится','хранитель':'храни́тель','печати':'печа́ти','разумнее':'разу́мнее','береги':'береги́','цену':'це́ну','колокола':'ко́локола','последнее':'после́днее','узнаем':'узна́ем','узнаю':'узна́ю','уже':'уже́','мирель':'мире́ль','элиан':'элиа́н','поняла':'поняла́'}
+ if 'слышишь голоса' in x.lower() or 'голоса, которые' in x.lower():words['голоса']='голоса́'
+ def mark(m):
+  w=m.group(0);v=words.get(w.lower());return (v[0].upper()+v[1:] if w[0].isupper() else v) if v else w
+ x=re.sub(r'[А-ЯЁа-яё]+',mark,x)
  assert norm(x)==norm(text);return x
 
 def generate(texts,attempt=0):

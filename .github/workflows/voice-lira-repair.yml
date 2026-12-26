@@ -1,0 +1,71 @@
+name: Lira canonical dialogue and pronunciation repair
+on:
+  push:
+    branches:
+      - voice/lira-repair-20261226
+permissions: {}
+concurrency:
+  group: towerbound-lira-repair-20261226
+  cancel-in-progress: false
+jobs:
+  production:
+    if: github.event.repository.private == false && github.repository == 'matros1188q/towerbound-relic-arena' && github.ref == 'refs/heads/voice/lira-repair-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        shard: [s0, s1, s2, s3]
+    permissions:
+      contents: write
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUNBUFFERED: '1'
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Fetch exact public source commit (no write credential)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
+          test "$GITHUB_REF" = 'refs/heads/voice/lira-repair-20261226'
+          git init "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git sparse-checkout set --no-cone "/.voice-pilot/"
+          git fetch --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned CPU dependencies and official local-only models
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          bash .voice-pilot/setup.sh
+      - name: First pass (strict QA; defer difficult retries)
+        timeout-minutes: 28
+        shell: bash
+        run: bash .voice-pilot/run_stage.sh "$SHARD" first-pass
+      - name: Durable first-pass result branch checkpoint
+        timeout-minutes: 4
+        env:
+          RESULTS_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash .voice-pilot/publish_results.sh "$SHARD" first-pass
+      - name: Retry pending exact dialogue (welcome/defeat in s0)
+        timeout-minutes: 38
+        shell: bash
+        run: bash .voice-pilot/run_stage.sh "$SHARD" retry
+      - name: Append verified results to this same run's isolated branch only
+        timeout-minutes: 4
+        env:
+          RESULTS_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash .voice-pilot/publish_results.sh "$SHARD" retry

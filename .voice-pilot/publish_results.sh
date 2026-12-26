@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-shard=${1:?};stage=${2:?};[[ $shard =~ ^s[0-7]$ ]];[[ $stage == first-pass || $stage == retry ]]
-test "$GITHUB_REF" = 'refs/heads/voice/production-batch-20261226'
+shard=${1:?};stage=${2:?};[[ $shard =~ ^s[0-3]$ ]];[[ $stage == first-pass || $stage == retry ]]
+test "$GITHUB_REF" = 'refs/heads/voice/lira-repair-20261226'
 test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
-branch="voice/production-batch-results-20261226-$shard"
+branch="voice/lira-repair-results-20261226-$shard"
 src="$RUNNER_TEMP/towerbound-voice-results-$shard-$stage"
 repo="$RUNNER_TEMP/towerbound-voice-publish-$shard"
 cd "$(dirname "$0")"; python3 package_results.py "$src" "$shard" "$stage"
