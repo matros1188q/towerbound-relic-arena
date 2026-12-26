@@ -40,7 +40,7 @@ function home(root){
  }
  if(!q(scene,'.tb-approved-map-heading')){
    const heading=make('div','tb-approved-map-heading');
-   heading.append(make('small','','ЖИВАЯ БАШНЯ'),make('strong','','На вершину'));
+   heading.append(make('small','',window.TowerboundLocale?.text('ЖИВАЯ БАШНЯ')||'ЖИВАЯ БАШНЯ'),make('strong','',window.TowerboundLocale?.text('На вершину')||'На вершину'));
    scene.append(heading);
  }
  // Native start button may hide its children behind baked text in old themes.

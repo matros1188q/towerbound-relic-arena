@@ -11,7 +11,7 @@ function model(host){
  if(!card||!data||q('.v210-tower-model',card))return;
  const el=d.createElement('span');el.className='v210-tower-model';el.dataset.towerTier=String(data.level);
  const img=d.createElement('img');img.src=asset('tower-'+data.level);img.alt='';
- const copy=d.createElement('span');copy.textContent='Рекорд: '+data.record+' / 250';const progress=d.createElement('progress');progress.max=250;progress.value=data.record;progress.setAttribute('aria-label','Высота пройденной Башни');copy.append(progress);const art=d.createElement("i");art.className="tb-art-tower-portrait";art.setAttribute("aria-hidden","true");art.append(img);el.append(art,copy);card.append(el);
+ const copy=d.createElement('span');copy.textContent=window.TowerboundLocale?.text('Рекорд: '+data.record+' / 250')||('Рекорд: '+data.record+' / 250');const progress=d.createElement('progress');progress.max=250;progress.value=data.record;progress.setAttribute('aria-label','Высота пройденной Башни');copy.append(progress);const art=d.createElement("i");art.className="tb-art-tower-portrait";art.setAttribute("aria-hidden","true");art.append(img);el.append(art,copy);card.append(el);
 }
 function portrait(img,anchor){
  if(!img||!anchor||q('.v210-portrait-trigger',anchor)||!img.getAttribute('src'))return;anchor.classList.add('v210-portrait-anchor');

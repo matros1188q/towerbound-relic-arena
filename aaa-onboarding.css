@@ -24,3 +24,25 @@ html body .tb-aaa-prologue.tb-polish-backdrop[role="dialog"],html body .tb-lira-
 html body .tb-aaa-prologue .tb-aaa-intro-controls [data-aaa-intro-next]{background:linear-gradient(180deg,#d4ad6d,#875126)!important;color:#160e0a!important;border-color:#e4c384!important}
 html body .tb-aaa-prologue .tb-aaa-intro-controls [data-aaa-intro-skip]{background:#160f17!important;color:#d6bea6!important;border-color:#554334!important}
 html body .tb-aaa-campaign-header{position:relative;isolation:isolate;border-radius:4px;padding:8px 7px!important;background:linear-gradient(90deg,#2c1b27ed,#1a111ac9),url('./assets/ui/visual210/p5/archive.webp') center 38%/cover no-repeat}
+
+/* The speech strip is a sibling of the existing dialogue card. Stacking them
+   prevents the viewport-wide strip from participating in a horizontal flex row. */
+html body .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open):not(.is-hidden){
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ width:100vw!important;height:100dvh!important;max-height:none!important;
+ padding:max(8px,env(safe-area-inset-top,0px)) 0 calc(82px + env(safe-area-inset-bottom,0px))!important;
+}
+html body .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open)>.tb-lira-card{
+ width:min(94vw,760px)!important;max-width:94vw!important;flex:0 1 auto!important;min-height:0!important;
+ height:min(64dvh,580px)!important;max-height:calc(100dvh - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+ margin:0!important;box-sizing:border-box!important;
+}
+html body .tb-lira-pop[data-mood][role="dialog"]>.tb-aaa-speech-controls{
+ position:relative!important;z-index:2;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px;
+ flex:0 0 auto!important;width:min(94vw,760px)!important;max-width:94vw!important;min-width:0!important;box-sizing:border-box!important;
+ min-height:52px!important;padding:4px 8px!important;margin:0!important;border-radius:8px!important;pointer-events:auto!important;
+}
+html body .tb-lira-pop[data-mood][role="dialog"]>.tb-aaa-speech-controls button{min-height:44px!important;flex:0 0 auto!important}
+html body .tb-lira-pop[data-mood][role="dialog"]>.tb-aaa-speech-controls small{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25!important}
+html body .tb-lira-pop.tb-aaa-campaign-open[role="dialog"]>.tb-aaa-speech-controls,
+html body .tb-lira-pop.is-hidden[role="dialog"]>.tb-aaa-speech-controls{display:none!important;pointer-events:none!important}

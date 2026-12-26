@@ -6,6 +6,25 @@
 'use strict';
 const d=w.document;
 const BOUNDS=Object.freeze({"female-assassin":[13.47,1.49,84.49,97.59],"female-bishop":[18.98,2.41,82.86,98.39],"female-destroyer":[10.82,3.33,88.78,97.94],"female-dragonkin":[3.27,2.52,91.02,98.28],"female-duelist":[9.18,4.01,85.1,96.33],"female-elemental":[6.73,2.52,87.35,97.82],"female-shaman":[24.69,3.44,90.61,95.99],"male-assassin":[5.88,5.28,78.38,96.79],"male-bishop":[15.15,3.1,77.21,97.13],"male-destroyer":[17.94,6.42,82.65,97.48],"male-dragonkin":[6.76,2.18,76.91,97.36],"male-duelist":[12.65,5.39,89.41,96.56],"male-elemental":[18.09,7.0,81.18,96.33],"male-shaman":[11.91,4.7,76.32,96.33],"female-assassin-bleed":[1.22,0.73,98.78,99.27],"female-assassin-execution":[1.03,0.73,98.97,99.27],"female-assassin-poison":[1.33,0.73,98.5,99.27],"female-bishop-buffs":[1.9,0.73,98.1,99.27],"female-bishop-exorcism":[1.9,0.73,98.1,99.27],"female-bishop-healing":[1.62,0.73,98.38,99.27],"female-destroyer-fists":[1.64,0.73,98.36,99.27],"female-destroyer-greatsword":[1.56,0.73,98.44,99.18],"female-destroyer-wand_shield":[1.15,0.73,98.85,99.27],"female-dragonkin-black_dragon":[1.4,0.73,98.6,99.27],"female-dragonkin-fire_dragon":[1.39,0.73,98.61,99.27],"female-dragonkin-ice_dragon":[1.57,0.73,98.61,99.27],"female-duelist-dual_swords":[1.13,0.73,98.87,99.27],"female-duelist-rapier":[1.53,0.73,98.47,99.27],"female-duelist-sword_shield":[1.32,0.73,98.68,99.27],"female-elemental-darkness":[1.5,0.73,98.5,99.27],"female-elemental-earth":[1.51,0.73,98.49,99.27],"female-elemental-water":[1.51,0.73,98.49,99.27],"female-shaman-dark_gods":[1.74,0.73,98.26,99.27],"female-shaman-nature":[1.67,0.73,98.33,99.27],"female-shaman-spirits":[2.05,0.73,98.17,99.27],"male-assassin-bleed":[1.02,0.79,98.98,99.21],"male-assassin-execution":[1.02,0.79,98.98,99.21],"male-assassin-poison":[1.02,0.78,98.98,99.22],"male-bishop-buffs":[1.4,0.73,98.6,99.27],"male-bishop-exorcism":[1.39,0.73,98.61,99.27],"male-bishop-healing":[1.23,0.73,98.77,99.27],"male-destroyer-fists":[1.12,0.73,98.88,99.27],"male-destroyer-greatsword":[1.02,0.81,98.98,99.19],"male-destroyer-wand_shield":[1.02,0.78,98.98,99.22],"male-dragonkin-black_dragon":[1.2,0.73,98.8,99.27],"male-dragonkin-fire_dragon":[1.19,0.73,98.81,99.27],"male-dragonkin-ice_dragon":[1.19,0.73,98.81,99.27],"male-duelist-dual_swords":[1.03,0.73,98.97,99.27],"male-duelist-rapier":[1.13,0.73,98.87,99.27],"male-duelist-sword_shield":[1.02,0.73,98.98,99.27],"male-elemental-darkness":[1.3,0.73,98.7,99.27],"male-elemental-earth":[1.28,0.73,98.72,99.27],"male-elemental-water":[1.31,0.73,98.69,99.27],"male-shaman-dark_gods":[1.31,0.73,98.69,99.27],"male-shaman-nature":[1.24,0.73,98.76,99.27],"male-shaman-spirits":[1.31,0.73,98.69,99.27]});
+// Manually traced on the original approved illustrations (% of source image).
+// Each polygon encloses the visible right arm AND its held weapon. Arm profiles
+// are deliberately absent for cloaks, hidden limbs, staffs crossing the body,
+// and other silhouettes where separation would invent missing anatomy.
+const ARMS=Object.freeze({
+ 'male-assassin':{pivot:[68,27],points:[[61,20],[78,19],[86,27],[90,59],[82,63],[76,59],[71,51],[69,43],[64,35],[61,28]]},
+ 'male-assassin-bleed':{pivot:[67,26],points:[[61,19],[79,18],[86,27],[100,60],[100,77],[86,73],[75,59],[71,54],[69,49],[67,42],[63,34],[61,27]]},
+ 'male-assassin-poison':{pivot:[67,26],points:[[60,19],[80,18],[89,30],[100,55],[100,86],[89,81],[74,59],[70,55],[68,47],[66,42],[63,35],[60,28]]},
+ 'male-assassin-execution':{pivot:[67,26],points:[[60,18],[81,17],[91,35],[100,57],[100,91],[90,83],[74,60],[71,54],[69,48],[65,40],[62,33],[60,26]]},
+ 'male-duelist':{pivot:[67,24],points:[[60,17],[79,16],[88,28],[100,64],[94,73],[82,65],[74,55],[71,48],[68,40],[63,31],[60,24]]},
+ 'male-duelist-dual_swords':{pivot:[64,22],points:[[58,14],[78,15],[87,30],[100,66],[100,91],[91,85],[74,61],[68,55],[66,48],[64,39],[61,31],[58,22]]},
+ 'female-duelist-dual_swords':{pivot:[64,23],points:[[58,14],[78,15],[86,30],[100,64],[100,87],[91,82],[73,61],[68,54],[66,48],[64,39],[60,31],[58,22]]},
+ 'male-elemental':{pivot:[64,25],points:[[58,17],[78,16],[88,31],[94,51],[90,59],[81,60],[75,55],[71,48],[68,40],[63,32],[58,25]]},
+ 'male-destroyer':{pivot:[67,23],points:[[58,14],[83,13],[89,28],[96,53],[88,64],[79,65],[74,58],[71,49],[69,39],[65,32],[58,23]]},
+ 'female-destroyer-fists':{pivot:[64,24],points:[[58,14],[80,12],[88,27],[92,47],[86,61],[78,62],[73,54],[69,48],[66,39],[62,32],[58,24]]}
+});
+// Candidate silhouettes are traced but remain on the existing three-part
+// renderer until each is inspected in a real attack.
+const RELEASED_ARM_PROFILES=new Set(['male-assassin-poison','female-duelist-dual_swords']);
 const CLASSES=Object.freeze({
  assassin:{kind:'dagger',symbol:'blood',color:'#ef7189',wind:-7,strike:11,follow:4,head:-4,hip:.53,neck:.25}, 
  destroyer:{kind:'shockwave',symbol:'axe',color:'#ffcb86',wind:-8,strike:9,follow:3,head:-3,hip:.52,neck:.22},
@@ -41,22 +60,22 @@ function profileFor(src,options={}){
  // isolated; outer pixels are owned by the torso, never independently severed.
  const hip=clamp(top+height*x.hip,40,75),neck=clamp(top+height*x.neck,12,hip-14);
  const headWidth=clamp(span*.23,18,38);
- return {cx,hip,neck,headLeft:cx-headWidth/2,headRight:cx+headWidth/2,bottom,hero,key};
+ return {cx,hip,neck,headLeft:cx-headWidth/2,headRight:cx+headWidth/2,bottom,hero,key,arm:hero&&RELEASED_ARM_PROFILES.has(key)?ARMS[key]:null};
 }
 const transform=(deg,x=0,y=0)=>deg||x||y?'translate('+x+'%, '+y+'%) rotate('+deg+'deg)':'none';
 function poseFrames(classId,mode,branch,enemy=false){
  const p=effectProfile(classId,branch)||{wind:-4,strike:6,follow:2,head:-2};
  const dir=enemy?-1:1, frame=(offset,deg,x,y)=>({offset,transform:transform(deg*dir,x*dir,y)});
- if(mode==='hit')return {torso:[frame(0,0,0,0),frame(.23,-4,-1,1),frame(.58,2,0,0),frame(1,0,0,0)],head:[frame(0,0,0,0),frame(.28,4,0,0),frame(.62,-1,0,0),frame(1,0,0,0)]};
+ if(mode==='hit')return {torso:[frame(0,0,0,0),frame(.23,-4,-1,1),frame(.58,2,0,0),frame(1,0,0,0)],head:[frame(0,0,0,0),frame(.28,4,0,0),frame(.62,-1,0,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),frame(.23,-3,0,0),frame(.67,2,0,0),frame(1,0,0,0)]};
  const t=enemy?Math.min(7,Math.abs(p.strike)):p.strike;
  return {torso:[frame(0,0,0,0),frame(.24,p.wind*.72,-.5,.4),frame(.48,t*.72,1.3,-1),frame(.7,p.follow*.7,.6,-.4),frame(1,0,0,0)],
- head:[frame(0,0,0,0),frame(.28,-p.head*.5,0,0),frame(.51,p.head*.8,.25,-.2),frame(.76,p.head*.3,.1,0),frame(1,0,0,0)]};
+ head:[frame(0,0,0,0),frame(.28,-p.head*.5,0,0),frame(.51,p.head*.8,.25,-.2),frame(.76,p.head*.3,.1,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),frame(.24,-9,0,0),frame(.48,13,0,0),frame(.72,4,0,0),frame(1,0,0,0)]};
 }
 const active=new Map(),CAP=2;let serial=0,painted=0,lastHost=null;
 const selector='#tbRpg .tb-perspective-pve .new-hero-stage-img,#tbRpg .tb-perspective-pve .new-enemy-img';
 const motion=w.matchMedia?.('(prefers-reduced-motion: reduce)');
 const blocked=()=>!d||d.hidden||motion?.matches||d.body?.matches('.tbp-low-effects,.tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true||typeof w.Element?.prototype.animate!=='function';
-function stop(img){const a=active.get(img);if(!a)return;active.delete(img);clearTimeout(a.timer);a.clips.forEach(c=>{try{c.cancel()}catch(_){}});a.node.remove();img.classList.remove('tb-aaa-segment-original');}
+function stop(img){const a=active.get(img);if(!a)return;active.delete(img);clearTimeout(a.timer);a.clips.forEach(c=>{try{c.cancel()}catch(_){}});a.node.remove();img.classList.remove('tb-aaa-segment-original');if(a.opacityValue)img.style.setProperty('opacity',a.opacityValue,a.opacityPriority);else img.style.removeProperty('opacity');}
 function clear(){for(const img of [...active.keys()])stop(img);}
 function prune(){for(const img of [...active.keys()])if(!img.isConnected)stop(img);}
 function objectRect(img,parent){
@@ -67,11 +86,28 @@ function objectRect(img,parent){
  const x=(r.left-p.left)+(r.width-width)*pct(pos[0]),y=(r.top-p.top)+(r.height-height)*pct(pos[1]||pos[0]);
  return [x,y,width,height].every(Number.isFinite)&&width>18&&height>32?{x,y,width,height}:null;
 }
-function makeLayer(parent,src,cls,mask,origin){
- const n=d.createElement('i');n.className='tb-aaa-motion-part '+cls;
- n.style.backgroundImage='url("'+String(src).replace(/["\\\r\n]/g,'')+'")';n.style.clipPath=mask;n.style.transformOrigin=origin;parent.append(n);return n;
-}
 const px=v=>Math.round(v*100)/100+'%';
+const pair=p=>px(p[0])+' '+px(p[1]);
+const polygon=points=>'polygon('+points.map(pair).join(',')+')';
+function armHole(arm){
+ // Cut away original arm pixels below the shoulder pivot. A narrow proximal
+ // overlap keeps the natural attachment hidden inside the shoulder armour.
+ const line=arm.pivot[1]+1.4,source=arm.points,out=[];
+ for(let i=0;i<source.length;i++){
+  const a=source[i],b=source[(i+1)%source.length],ain=a[1]>=line,bin=b[1]>=line;
+  if(ain)out.push(a);if(ain!==bin){const t=(line-a[1])/(b[1]-a[1]);out.push([a[0]+(b[0]-a[0])*t,line]);}
+ }
+ if(out.length<3)return null;
+ const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+out.map(pair).join(',')+','+pair(out[0])+',0% 0%)';
+ return w.CSS?.supports?.('clip-path',shape)?shape:null;
+}
+function makeLayer(parent,src,cls,mask,origin,cut){
+ const n=d.createElement(cut?'span':'i');n.className='tb-aaa-motion-part '+cls;
+ n.style.clipPath=mask;n.style.transformOrigin=origin;parent.append(n);
+ let art=n;
+ if(cut){art=d.createElement('i');art.className='tb-aaa-motion-part tb-aaa-motion-cut';art.style.clipPath=cut;n.append(art);}
+ art.style.backgroundImage='url("'+String(src).replace(/["\\\r\n]/g,'')+'")';return n;
+}
 function attach(img,profile){
  if(blocked()||!img?.isConnected||!img.complete||!img.naturalWidth)return null;
  prune();stop(img);
@@ -83,15 +119,17 @@ function attach(img,profile){
  img.classList.add('tb-aaa-segment-original');
  const box=objectRect(img,parent);if(!box){img.classList.remove('tb-aaa-segment-original');return null;}
  Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-2.8));
- const low=makeLayer(node,source,'tb-aaa-motion-legs','polygon(0 '+overlap+',100% '+overlap+',100% 100%,0 100%)','50% '+h);
+ const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-2.8)),cut=p.arm?armHole(p.arm):null;
+ const low=makeLayer(node,source,'tb-aaa-motion-legs','polygon(0 '+overlap+',100% '+overlap+',100% 100%,0 100%)','50% '+h,cut);
  const upper=d.createElement('span');upper.className='tb-aaa-motion-upper';upper.style.transformOrigin=px(p.cx)+' '+h;node.append(upper);
  // Notched torso preserves both sides of long weapons near the head. Lower
  // band overlaps slightly to prevent a transparent hip seam in contact pose.
  const mask='polygon(0 0,'+l+' 0,'+l+' '+n+','+r+' '+n+','+r+' 0,100% 0,100% '+h+',0 '+h+')';
- makeLayer(upper,source,'tb-aaa-motion-torso',mask,px(p.cx)+' '+h);
+ makeLayer(upper,source,'tb-aaa-motion-torso',mask,px(p.cx)+' '+h,cut);
  const head=makeLayer(upper,source,'tb-aaa-motion-head','polygon('+l+' 0,'+r+' 0,'+r+' '+px(p.neck+1.5)+','+l+' '+px(p.neck+1.5)+')',px(p.cx)+' '+n);
- parent.append(node);const a={node,clips:[],head,upper,low,timer:0};active.set(img,a);painted++;return a;
+ const arm=cut?makeLayer(upper,source,'tb-aaa-motion-arm',polygon(p.arm.points),pair(p.arm.pivot)):null;
+ if(arm)node.dataset.rigMode='articulated-arm';
+ parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,timer:0,opacityValue,opacityPriority};active.set(img,a);painted++;return a;
 }
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
@@ -117,7 +155,7 @@ function onAnimation(e){
  const a=attach(img,profile);if(!a)return;
  const frames=poseFrames(classId,attack?'attack':'hit',branch,!hero);
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
- try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head]]){
+ try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])]){
   const clip=part.animate(keys,{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
  a.node.dataset.rigPose=attack?'attack':'hit';a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
@@ -127,7 +165,7 @@ function sync(host){
  if(host!==lastHost){prune();lastHost=host;}
  if(!host||blocked())clear();
 }
-function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*3};}
+function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*4};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
 return Object.freeze({profileFor,poseFrames,effectProfile,sync,clear,status});
 });
