@@ -1,0 +1,24 @@
+[
+  {
+    "id": "chat-c48163c54dcfdceae129:letter-2",
+    "eventId": "chat-c48163c54dcfdceae129",
+    "ref": "lira:reference",
+    "text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+    "tts_text": "Третья буква — эр. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+    "shard": 2,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "requires_letter_acoustic": true,
+    "file": "audio/chat-c48163c54dcfdceae129-letter-2.mp3",
+    "language": "ru",
+    "sha256": "21676f40b83d06dfd3c1cbf4eeaa906eb4a49998f664e649e188908785f6dfe2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.4,
+    "asr": "Третья буква R. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово, тут не слово, а имя.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
