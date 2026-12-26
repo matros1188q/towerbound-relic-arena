@@ -1,0 +1,115 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-05ea62b4e18e5d442736:split17",
+    "text": "Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+    "expected_marked": "Т+ы п+ахнешь п+ылью, жел+езом и стр+ахом — и мн+е, к несч+астью, +это нр+авится.",
+    "sha256": "7dbb6e6410a0a588c8ab41950c87184a3a1e15309ec2a2bf5fbffb5101c6a7d8",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "п+ахнешь",
+        "alternative": "пахн+ешь",
+        "loss_margin": -3.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ылью",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "жел+езом",
+        "alternative": "ж+елезом",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стр+ахом",
+        "alternative": "страх+ом",
+        "loss_margin": -6.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "несч+астью",
+        "alternative": "несчасть+ю",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -3.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нр+авится",
+        "alternative": "нрав+ится",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a3a9439f1dd91ff093b2:split17",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни.",
+    "sha256": "34b43ff8e56a20dda98286d41852edb4d0efcc3f70c69d908f0e7bafcf1c75a6",
+    "suspect": [
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 7.22,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -1.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -4.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 7.22,
+        "evidence": "suspect"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "больш+инства",
+        "loss_margin": -1.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -2.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -1.05,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
