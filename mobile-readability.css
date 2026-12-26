@@ -43,3 +43,13 @@ html body .tb-shop-panel .tb-shop-wallet{display:flex!important;flex-direction:c
 #tbRpg .tb-account-settings input[type=checkbox]{width:23px!important;height:23px!important;flex:none}
 #tbRpg .tb-account-setting{min-height:48px}
 body:has(.tb-aaa-prologue) :is(.tb-lira-orb,.tb-chat-orb){visibility:hidden!important}
+/* 5. Progress and community: goals, diary, league, friends and tower access */
+#tbProgressionOverlay .tbp-stat-row,#tbProgressionOverlay .tbp-discovery-summary small,#socPanel .soc-rating-podium small,#socPanel .soc-rating-summary small,#socPanel .soc-season-rule,#socPanel .soc-pass-next-line{font:13px/1.35 system-ui!important;color:#eddeca!important}
+#socPanel .soc-astral-gate img{filter:brightness(1.14) contrast(1.05)}
+#socPanel .soc-window[data-soc-tab=guild] .tbg-join-hero{background-image:none!important;min-height:auto!important}
+#socPanel .soc-pass-next-line,#socPanel .soc-pass-quest:not(.is-claimed):first-child{border-inline-start:3px solid #dbad64;padding-inline-start:9px}
+#socPanel .soc-tower-hero:has([data-eg=tower-start]:disabled) :is([data-eg=tower-start],[data-eg=tower-claim]):disabled{display:none!important}
+#socPanel .soc-tower-statusline .is-resting{color:#ffdc88!important;font-size:13px!important}
+.tb-at-league summary{padding:10px 0;color:#ffdea4;font:600 14px system-ui}
+.tb-at-search input{font-size:16px!important}
+.tb-at-draft:empty{display:none!important}
