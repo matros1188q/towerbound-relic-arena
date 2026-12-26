@@ -16,6 +16,7 @@ assert all(re.fullmatch(r'[A-Za-z0-9_-]+',r['id']) for r in rows)
 REF='Тогда мы похожи больше, чем тебе кажется.'
 assert hashlib.sha256((P/'Lira-Qwen-Velvet.mp3').read_bytes()).hexdigest()=='1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b'
 assert hashlib.sha256((P/'approved_comparison.mp3').read_bytes()).hexdigest()=='703a740b3d3873229399b66cdc562a13caa5ad31fbe72b50dbeee505e0748b0f'
+CUSTOM={'lira_chapter_180': ['Сто восемьдесят этажей.', 'Корона праха показала мне будущее,', 'в котором я освобождаю сестру, но забываю её лицо.', 'Это не пророчество — это предупреждение о цене разрыва печати.', 'Если разрушить её грубой силой, имя вернётся, а память исчезнет.', 'Значит, нам нужно не сломать печать,', 'а изменить то, что она удерживает.'], 'lira_chapter_120': ['Сто двадцатый этаж.', 'Песнь духов', 'складывается в мелодию, которую я напевала в детстве.', 'В ней есть пропущенная нота —', 'место, где должна звучать моя сестра.', 'Духи говорят, что она не спит и не мертва.', 'Она удерживает дверь закрытой,', 'пока кто-то снаружи не произнесёт правильное имя.'], 'lira_bond_235': ['Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения.', 'Ты уже дал мне больше, чем обещал.', 'Если в конце ты выберешь уйти один — я приму это.', 'Но если выберешь остаться…', 'я буду рада идти рядом,', 'уже без долга', 'и цепей.'], 'lira_bond_065_truth': ['Договорились. Никаких красивых полуправд.', 'Хотя иногда мне будет очень хотеться спрятаться за шуткой.']}
 first=['route_portal_protect','welcome','lira_welcome_truth','lira_welcome_strength','lira_welcome_together','floor2','floor5','floor10','floor20','lowhp','battle','victory','defeat','event','treasure','elite','boss','deck','combo','level','rest']
 rank={k:i for i,k in enumerate(first)}
 def priority(r):
@@ -101,8 +102,8 @@ def guide(text,attempt):
  # Natural first take; a capitalization-only pronunciation hint is a reversible second take.
  # The canonical script and ASR normalization remain exact. Never insert an accent token.
  x=text.replace(' — ', ', ').replace('…', '...') if attempt else text
- if attempt==1:
-  words={'заранее':'зарАнее','колокола':'кОлокола','иногда':'иногдА','временной':'врЕменной'}
+ if attempt in (1,3):
+  words={'заранее':'зарАнее','колокола':'кОлокола','иногда':'иногдА','временной':'врЕменной','хотеться':'хотЕться','долга':'дОлга','духов':'дУхов'}
   def mark(m):
    w=m.group(0);v=words.get(w.lower());return (v[0].upper()+v[1:] if w[0].isupper() else v) if v else w
   x=re.sub(r'[А-ЯЁа-яё]+',mark,x)
@@ -242,7 +243,7 @@ if args.fast_first:
  # Defer uncertain chunks rather than repeatedly retrying one line and blocking independent verified outputs.
  selected.sort(key=lambda r:(0 if r['id'] in rank else 1,rank.get(r['id'],999) if r['id'] in rank else len(r['text'])))
 for i in range(0,len(selected),args.window):
- window=selected[i:i+args.window];status_write([r['id'] for r in window]);plans={r['id']:(subdivision(r['text']) if r['id']=='defeat' and args.retry_rejected else chunks(r['text'])) for r in window};new=[]
+ window=selected[i:i+args.window];status_write([r['id'] for r in window]);plans={r['id']:(subdivision(r['text']) if r['id']=='defeat' and args.retry_rejected else CUSTOM.get(r['id'],chunks(r['text']))) for r in window};new=[]
  for ps in plans.values():
   for text in ps:
    if not cache_load(text) and text not in new:new.append(text)
