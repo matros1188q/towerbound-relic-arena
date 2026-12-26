@@ -772,5 +772,138 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:male:selection:greatsword:retry-3",
+    "text": "Один взмах моего меча расколет камень.",
+    "expected_marked": "Од+ин взм+ах моег+о меч+а раск+олет к+амень.",
+    "sha256": "85a734ba8ef303783e6d7ad75e81907dd4a03d8fed8580caca35f0718a95ad9c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Од+ин",
+        "alternative": "+Один",
+        "loss_margin": -5.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -0.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "меч+а",
+        "alternative": "м+еча",
+        "loss_margin": -6.48,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раск+олет",
+        "alternative": "р+асколет",
+        "loss_margin": -9.82,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -1.78,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:male:selection:greatsword:retry-1",
+    "text": "Один взмах моего меча расколет камень.",
+    "expected_marked": "Од+ин взм+ах моег+о меч+а раск+олет к+амень.",
+    "sha256": "72180781c7b51e626e573c5fc45b6516ca05b0aad9b413472edc5272cb346e4b",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Од+ин",
+        "alternative": "+Один",
+        "loss_margin": -6.11,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -3.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "меч+а",
+        "alternative": "м+еча",
+        "loss_margin": -7.48,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раск+олет",
+        "alternative": "р+асколет",
+        "loss_margin": -3.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -2.51,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:male:selection:greatsword:retry-4",
+    "text": "Один взмах моего меча расколет камень.",
+    "expected_marked": "Од+ин взм+ах моег+о меч+а раск+олет к+амень.",
+    "sha256": "fb421d454bc9634f295c394a789716596ec3d16ef383221c751cdef8f3246331",
+    "suspect": [
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 7.19,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Од+ин",
+        "alternative": "+Один",
+        "loss_margin": -6.3,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -2.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "меч+а",
+        "alternative": "м+еча",
+        "loss_margin": -6.27,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 7.19,
+        "evidence": "suspect"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -0.97,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

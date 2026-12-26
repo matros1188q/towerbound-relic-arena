@@ -24,7 +24,7 @@ def collect(group):
  name,src,num=group;folder=O/name
  pull(src,'.role-voice/corpus.json',folder/'corpus.json');d=json.load(open(folder/'corpus.json'));by={r['id']:r for r in d['rows']};out=[]
  for shard in range(num):
-  ref=f'voice/hero-selection-rescue-{name}-results-20261226-{shard}';dst=folder/str(shard)
+  ref=('e138692e2bfab7ffa6da010bdb8984e9643cc89d' if name=='e' else f'voice/hero-selection-rescue-{name}-results-20261226-{shard}');dst=folder/str(shard)
   if not pull(ref,'result.json',dst/'result.json',True):continue
   info=json.load(open(dst/'result.json'));assert info['source_commit']==src and str(info['shard'])==str(shard)
   pull(ref,'accepted-manifest.json',dst/'accepted-manifest.json')

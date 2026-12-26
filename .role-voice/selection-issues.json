@@ -1,0 +1,32 @@
+[
+  [
+    "hero:assassin:female:selection:execution",
+    "weak-stress-caution",
+    [
+      [
+        "ст+авлю",
+        2.24
+      ]
+    ]
+  ],
+  [
+    "hero:destroyer:female:selection:fists",
+    "weak-stress-caution",
+    [
+      [
+        "убед+ительнее",
+        5.67
+      ]
+    ]
+  ],
+  [
+    "hero:elemental:female:selection:water",
+    "weak-stress-caution",
+    [
+      [
+        "д+аже",
+        2.23
+      ]
+    ]
+  ]
+]

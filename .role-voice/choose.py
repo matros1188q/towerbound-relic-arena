@@ -15,7 +15,8 @@ for r in base+extra:
  if z is None:continue
  flags=[(e['word'],e['loss_margin']) for e in z['words'] if e.get('loss_margin',-99)>=2]
  # Prioritize no strong flags, then no weak flags, then minimal total evidence margin, then closest reference pitch.
- score=(sum(x[1]>=6 for x in flags),len(flags),sum(x[1] for x in flags),abs(r['median_f0_hz']-r['reference_f0_hz']))
+ target_margin=next((e.get('loss_margin',0) for e in z['words'] if e['word']=='раск+олет'),0) if k=='hero:destroyer:male:selection:greatsword' else 0
+ score=(sum(x[1]>=6 for x in flags),len(flags),sum(x[1] for x in flags),target_margin,abs(r['median_f0_hz']-r['reference_f0_hz']))
  by.setdefault(k,[]).append((score,r,flags))
 out=[];issues=[]
 for k,vs in by.items():
