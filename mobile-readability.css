@@ -113,4 +113,11 @@ body .tb-perspective-footer .tb-combat-log[open] summary::before{content:"Жур
 body .tb-perspective-footer .tb-combat-log[open] #tbCombatLogList{display:block!important;position:static!important;height:auto!important;max-height:30dvh!important;overflow:auto!important}
 body #tbCombatLogList .tb-combat-log-entry{font:14px/1.4 system-ui!important;white-space:normal!important}
 
+/* 9. Rewards and collection: center single picks, localize loot and explain deck totals */
+body .tb-starter-base-grid b,body .tb-starter-deck-modal p,body .tb-reward-explanation{font:14px/1.35 system-ui!important}
+body .card-reward-actions button{min-height:44px!important}
+body .tb-card-merchant-rebuild small,#tbRpg .tb-equip-presets small{font-size:13px!important;line-height:1.35!important}
+body .tb-dk-extra-filters[open] .tb-dk-filter-grid{max-height:24dvh;overflow-y:auto}
+#tbRpg .tb-dk-search-controls{padding:6px!important;gap:4px!important}
+#tbRpg .tb-dk-search-controls :is(button,select){min-height:36px;font-size:12px!important}
 }
