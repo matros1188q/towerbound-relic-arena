@@ -1,0 +1,26 @@
+[
+  {
+    "id": "chat-hint-l-reserve-1:base17",
+    "eventId": "chat-hint-l-reserve-1",
+    "ref": "lira:reference",
+    "text": "Пятая — эль.",
+    "tts_text": "Пятая — эль.",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": true,
+    "letter_required_count": 1,
+    "shard": 1,
+    "file": "audio/chat-hint-l-reserve-1-base17.mp3",
+    "language": "ru",
+    "sha256": "e57ece5eb4ae83259f74d615f0136d4d7e68a35c0b710c14ea224a60f4b59efd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.44,
+    "asr": "Пятая Эль.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
