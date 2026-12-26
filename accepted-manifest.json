@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-fd10bafaa61ae32f7578:split17",
+    "eventId": "chat-fd10bafaa61ae32f7578",
+    "ref": "lira:reference",
+    "text": "Для меня важны не только этажи.",
+    "tts_text": "Для меня важны не только этажи.",
+    "canonicalId": "chat-ee74da22fc55c8cae233",
+    "segmentIndex": 0,
+    "groups": [
+      "journal-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-fd10bafaa61ae32f7578-split17.mp3",
+    "language": "ru",
+    "sha256": "eb8933e820796911b1d547c093d74ea83dd670c9bac06b24951d44d6b99ec95d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.48,
+    "asr": "Для меня важны не только этажи.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-7c90a356a4fde54d599e:split17",
+    "eventId": "chat-7c90a356a4fde54d599e",
+    "ref": "lira:reference",
+    "text": "Это разминка.",
+    "tts_text": "Это разминка.",
+    "canonicalId": "chat-1bb3fda46cc841d25617",
+    "segmentIndex": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-7c90a356a4fde54d599e-split17.mp3",
+    "language": "ru",
+    "sha256": "a40f66178632f7c8d37ac15d8e91ae429eae2dd5e8ecfbc9027619dd24192951",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.44,
+    "asr": "Это разминка.",
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
