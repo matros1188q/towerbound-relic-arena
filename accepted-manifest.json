@@ -1,0 +1,75 @@
+[
+  {
+    "id": "chat-daa560d6b8a2689711dd:split17",
+    "eventId": "chat-daa560d6b8a2689711dd",
+    "ref": "lira:reference",
+    "text": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "tts_text": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "canonicalId": "chat-8666a7af8c0c164662fa",
+    "segmentIndex": 2,
+    "groups": [
+      "journal-static",
+      "journal-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-daa560d6b8a2689711dd-split17.mp3",
+    "language": "ru",
+    "sha256": "de5f50f32f11d67556edfdb064d9eb5016e96c6856b0c7a539754d125b4d78cc",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.88,
+    "asr": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-4e9b21569b93dd2d305a:split17",
+    "eventId": "chat-4e9b21569b93dd2d305a",
+    "ref": "lira:reference",
+    "text": "И ты его услышишь.",
+    "tts_text": "И ты его услышишь.",
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 3,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-4e9b21569b93dd2d305a-split17.mp3",
+    "language": "ru",
+    "sha256": "6c5c82310a50cfc4eb325b07c8dc27fff06dabfcd996570447855b8783999788",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.6,
+    "asr": "И ты его услышишь.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d6e7889a7550aa40e12c:split17",
+    "eventId": "chat-d6e7889a7550aa40e12c",
+    "ref": "lira:reference",
+    "text": "Подойди, шепну последнюю часть.",
+    "tts_text": "Подойди, шепну последнюю часть.",
+    "canonicalId": "chat-6bf8149b48ec264a5a9b",
+    "segmentIndex": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-d6e7889a7550aa40e12c-split17.mp3",
+    "language": "ru",
+    "sha256": "28f613080ee4356d46c79d50f4d29c20f3289ed4c8491a9b3d9d6cb77a4c6dbe",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Подойди, шепну последнюю часть.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
