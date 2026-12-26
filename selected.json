@@ -4475,5 +4475,263 @@
         }
       ]
     }
+  },
+  {
+    "id": "event-legendary-mantle-stress-retake",
+    "eventId": "lira:event:legendary:mantle",
+    "ref": "lira:reference",
+    "text": "Легендарная мантия. В ней есть особый шарм.",
+    "tts_text": "Легендарная мантия. В ней есть особый шарм.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "mantle",
+    "shard": 0,
+    "file": "audio/event-legendary-mantle-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "e45c5981492310693973d2a025a7fb31a667cdac88923a0fe06fd218b41ddade",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.84,
+    "asr": "Легендарная мантия. В ней есть особый шарм.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:mantle",
+    "source_branch": "voice/lira-gameplay-retakes-results-20261226-0",
+    "source_commit": "00e478faac89ddbf412532507d7b2fdfdbd9cbe7",
+    "result_commit": "259075ff44439b69b96a71ef8c1ac741adffaf64",
+    "git_blob_sha": "dff6f6ab18566c8af9d8fbc24b64a84efac18641",
+    "source_path": "audio/event-legendary-mantle-stress-retake.mp3",
+    "bytes": 39262,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-mantle-stress-retake",
+      "text": "Легендарная мантия. В ней есть особый шарм.",
+      "expected_marked": "Легенд+арная м+антия. В н+ей +есть ос+обый ш+арм.",
+      "sha256": "e45c5981492310693973d2a025a7fb31a667cdac88923a0fe06fd218b41ddade",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "Легенд+арная",
+          "alternative": "Л+егендарная",
+          "loss_margin": -5.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "м+антия",
+          "alternative": "мант+ия",
+          "loss_margin": -2.63,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ос+обый",
+          "alternative": "особ+ый",
+          "loss_margin": -6.15,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-greatsword-stress-retake",
+    "eventId": "lira:event:legendary:greatsword",
+    "ref": "lira:reference",
+    "text": "Двуручный меч. Вот это мощь и красота.",
+    "tts_text": "Двуручный меч. Вот это мощь и красота.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "greatsword",
+    "shard": 0,
+    "file": "audio/event-legendary-greatsword-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "811c073524747cee5bd6d679534e4c7f55fbed28f0aaea925bd19f2149a7c97b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Двуручный меч. Вот это мощь и красота.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:greatsword",
+    "source_branch": "voice/lira-gameplay-retakes-results-20261226-0",
+    "source_commit": "00e478faac89ddbf412532507d7b2fdfdbd9cbe7",
+    "result_commit": "259075ff44439b69b96a71ef8c1ac741adffaf64",
+    "git_blob_sha": "62c273f1d4054358304e43115c42bbf7db287fa9",
+    "source_path": "audio/event-legendary-greatsword-stress-retake.mp3",
+    "bytes": 36862,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-greatsword-stress-retake",
+      "text": "Двуручный меч. Вот это мощь и красота.",
+      "expected_marked": "Двур+учный м+еч. В+от +это м+ощь и красот+а.",
+      "sha256": "811c073524747cee5bd6d679534e4c7f55fbed28f0aaea925bd19f2149a7c97b",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "Двур+учный",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.49,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "красот+а",
+          "alternative": "кр+асота",
+          "loss_margin": -7.75,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-belt-stress-retake",
+    "eventId": "lira:event:legendary:belt",
+    "ref": "lira:reference",
+    "text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+    "tts_text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "belt",
+    "shard": 1,
+    "file": "audio/event-legendary-belt-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "d73fbdd57ec8624aead1966f078bc77f2aae3b277ad9ed35275726837f26e2ba",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Легендарный пояс. Твой образ теперь еще лучше.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:belt",
+    "source_branch": "voice/lira-gameplay-retakes-results-20261226-1",
+    "source_commit": "00e478faac89ddbf412532507d7b2fdfdbd9cbe7",
+    "result_commit": "cb4335a88d7db2aab6e2bdda10daad64dc459ccc",
+    "git_blob_sha": "feff3ab5e7be18b4719ef8c36bda0d443d2267d7",
+    "source_path": "audio/event-legendary-belt-stress-retake.mp3",
+    "bytes": 50542,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-belt-stress-retake",
+      "text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+      "expected_marked": "Легенд+арный п+ояс. Тв+ой +образ теп+ерь ещё л+учше.",
+      "sha256": "d73fbdd57ec8624aead1966f078bc77f2aae3b277ad9ed35275726837f26e2ba",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Легенд+арный",
+          "alternative": "Легендарн+ый",
+          "loss_margin": 1.21,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "п+ояс",
+          "alternative": "по+яс",
+          "loss_margin": -8.47,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "+образ",
+          "alternative": "обр+аз",
+          "loss_margin": -10.16,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "теп+ерь",
+          "alternative": "т+еперь",
+          "loss_margin": -2.76,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "л+учше",
+          "alternative": "лучш+е",
+          "loss_margin": 1.24,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-09-simple",
+    "eventId": "lira:event:refine-fail:09",
+    "ref": "lira:reference",
+    "text": "Удача сегодня явно взяла выходной.",
+    "tts_text": "Удача сегодня явно взяла выходной.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-refine-fail-09-simple.mp3",
+    "language": "ru",
+    "sha256": "2c05ef844e301a6cf1182ac73d2e75bf886f2454c97ca8993c39eab46ba59c0b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Удача сегодня явно взяла выходной.",
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:09",
+    "source_branch": "voice/lira-gameplay-last-results-20261226-0",
+    "source_commit": "de1ea0dd54c114a6823a76c23bfa2b9fe52afcef",
+    "result_commit": "6e77aaa5f07d762ea27ee5407a10a1a1e336364e",
+    "git_blob_sha": "a89ff4e7ff2f71937d6ac19feddaa321a2cf9ce4",
+    "source_path": "audio/event-refine-fail-09-simple.mp3",
+    "bytes": 26542,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-09-simple",
+      "text": "Удача сегодня явно взяла выходной.",
+      "expected_marked": "Уд+ача сег+одня +явно взял+а выходн+ой.",
+      "sha256": "2c05ef844e301a6cf1182ac73d2e75bf886f2454c97ca8993c39eab46ba59c0b",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "Уд+ача",
+          "alternative": "Удач+а",
+          "loss_margin": -1.81,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сег+одня",
+          "alternative": "сегодн+я",
+          "loss_margin": -8.7,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "+явно",
+          "alternative": "явн+о",
+          "loss_margin": -9.58,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "взял+а",
+          "alternative": "вз+яла",
+          "loss_margin": -9.79,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "выходн+ой",
+          "alternative": "в+ыходной",
+          "loss_margin": -3.97,
+          "evidence": "uncertain"
+        }
+      ]
+    }
   }
 ]
