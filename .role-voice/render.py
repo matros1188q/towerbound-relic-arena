@@ -10,7 +10,7 @@ shard=int(sys.argv[1]); assert 0<=shard<4
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==16 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==8 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -52,7 +52,7 @@ for ref in selected:
    group=pending[i:i+2];texts=[a['tts_text'] for a in group]
    seed=4923109+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
-    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
+    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=650,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
     print('Generation error',str(e),flush=True);next_pending.extend(group);continue
    for a,y in zip(group,wavs):
@@ -66,7 +66,7 @@ for ref in selected:
      if norm(got)!=norm(a['text']) or not pitch or not 115<=pitch<=198 or not .72*pf<=pitch<=1.30*pf:
       print('HELD',a['id'],repr(got),'pitch',pitch,flush=True);next_pending.append(a);continue
      dur=len(dec)/16000
-     assert .5<dur<10
+     assert .5<dur<40
      target=audio/name;os.replace(tmp,target)
      row={**a,'eventId':a['eventId'],'file':'audio/'+name,'language':'ru','sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'reference_sha256':r['sha256'],'duration':round(dur,3),'asr':got,'median_f0_hz':round(pitch,1),'reference_f0_hz':round(pf,1),'qa':'exact decoded Russian speech and reference pitch gate'}
      if r.get('actorName'):row['actorName']=r['actorName']
