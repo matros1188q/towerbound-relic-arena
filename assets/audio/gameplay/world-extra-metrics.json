@@ -1,0 +1,130 @@
+[
+  {
+    "id": "portal-open",
+    "seconds": 1.16,
+    "peak": 0.618,
+    "rms": 0.2077,
+    "snr": 37.91,
+    "sha256": "35d56219faaaf072c57eadb8f4eff165e89ca57570d47cb9258d023df39da816"
+  },
+  {
+    "id": "portal-seal",
+    "seconds": 0.86,
+    "peak": 0.566,
+    "rms": 0.1858,
+    "snr": 37.79,
+    "sha256": "f2b6334c7f448dbb997d9cedc3a3e05225e27b65717f9943dcfe8741dd933e4d"
+  },
+  {
+    "id": "cache-open",
+    "seconds": 0.66,
+    "peak": 0.475,
+    "rms": 0.1073,
+    "snr": 37.82,
+    "sha256": "541eec04fff7b7deff5f1a4a1c04c8ed189d2630ad1d7a5b5682e592394989ee"
+  },
+  {
+    "id": "secret-door",
+    "seconds": 1.04,
+    "peak": 0.542,
+    "rms": 0.161,
+    "snr": 37.87,
+    "sha256": "b1cdb2ba384ae3c15a76865cdc56885037c9cbc7c7f89ce08d2798034b2bc9f4"
+  },
+  {
+    "id": "equip",
+    "seconds": 0.34,
+    "peak": 0.399,
+    "rms": 0.0899,
+    "snr": 37.82,
+    "sha256": "796e2f21041a391c5657bba1c9e0bf8dfca536d066aceea2e0a47ca3227f0713"
+  },
+  {
+    "id": "unequip",
+    "seconds": 0.31,
+    "peak": 0.365,
+    "rms": 0.0898,
+    "snr": 37.68,
+    "sha256": "79a98526900cdf6f603736510f3bcac54db584dfcb48e1713c41ffe31269bcad"
+  },
+  {
+    "id": "inventory-move",
+    "seconds": 0.21,
+    "peak": 0.335,
+    "rms": 0.0827,
+    "snr": 37.73,
+    "sha256": "f34fe71e24d7385812155295e218cf09415b0473a25bc0a10ec1724eef368b0e"
+  },
+  {
+    "id": "socket-insert",
+    "seconds": 0.46,
+    "peak": 0.455,
+    "rms": 0.0913,
+    "snr": 37.81,
+    "sha256": "94df0e62615fd630c7497742dc1ff597756d2faf030238e16259901d76024f2d"
+  },
+  {
+    "id": "forge",
+    "seconds": 0.84,
+    "peak": 0.566,
+    "rms": 0.1137,
+    "snr": 37.83,
+    "sha256": "84cd920cc63acadc4b931a9ec19d41d7c110993238d44d530ab72e35969faf3b"
+  },
+  {
+    "id": "enhance",
+    "seconds": 0.71,
+    "peak": 0.519,
+    "rms": 0.1152,
+    "snr": 37.89,
+    "sha256": "9d6fba7b5c09fc33f8905fee9c660cacbe52400592fd99d13afa191509655e86"
+  },
+  {
+    "id": "rarity-common",
+    "seconds": 0.23,
+    "peak": 0.335,
+    "rms": 0.0663,
+    "snr": 37.82,
+    "sha256": "5e6e9d4da29e126c27a3add5c4da153665a84e7e4c82ed8a22fbd64ca06d3679"
+  },
+  {
+    "id": "rarity-rare",
+    "seconds": 0.4,
+    "peak": 0.435,
+    "rms": 0.0738,
+    "snr": 37.91,
+    "sha256": "894b48ffee6ef4eb647e48ea61d25e077f5e7d08651f0768e278fc09a67253a5"
+  },
+  {
+    "id": "rarity-epic",
+    "seconds": 0.71,
+    "peak": 0.542,
+    "rms": 0.1235,
+    "snr": 37.92,
+    "sha256": "3df512f789ce1b97777b1221d4973ba4d69522754e373cd593555efa1d2e6262"
+  },
+  {
+    "id": "rarity-godlike",
+    "seconds": 1.09,
+    "peak": 0.675,
+    "rms": 0.1673,
+    "snr": 37.89,
+    "sha256": "d38911c25f404417b49c572f9bf25d11774881bc037279345e2b4b9e5e1cb41c"
+  },
+  {
+    "id": "heartbeat-low",
+    "seconds": 0.62,
+    "peak": 0.382,
+    "rms": 0.0852,
+    "snr": 37.69,
+    "sha256": "449d316025a69ee6f15b560dc75d40b381d0d2f55615bb4c7ebbe02b2a7b0e82"
+  },
+  {
+    "id": "timer-tick",
+    "seconds": 0.145,
+    "peak": 0.306,
+    "rms": 0.052,
+    "snr": 37.54,
+    "sha256": "64ab0734782312f72a1e254aa3b50e365ae21286824f2f613a4fc8479879afac"
+  }
+]
