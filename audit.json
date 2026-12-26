@@ -1,0 +1,181 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-b3ce1ca12475ec138228:split17",
+    "text": "Я просто честна.",
+    "expected_marked": "+Я пр+осто честн+а.",
+    "sha256": "f51916bff26ff8239e53e4fb1e63fcac26cf1d56fae590bf3d85a169d2c1af5f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -9.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "честн+а",
+        "alternative": "ч+естна",
+        "loss_margin": 3.79,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-7c90a356a4fde54d599e:split17",
+    "text": "Это разминка.",
+    "expected_marked": "+Это разм+инка.",
+    "sha256": "a40f66178632f7c8d37ac15d8e91ae429eae2dd5e8ecfbc9027619dd24192951",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -0.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "разм+инка",
+        "alternative": "р+азминка",
+        "loss_margin": -3.17,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-fd8cfbd9376e2b6967ce:split17",
+    "text": "Я даже не начинала.",
+    "expected_marked": "+Я д+аже не начин+ала.",
+    "sha256": "72b553e1957324889eca236e935204eb696cf27529bd850f1fdafa8b0ffb92a7",
+    "suspect": [
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 7.16,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 7.16,
+        "evidence": "suspect"
+      },
+      {
+        "word": "начин+ала",
+        "alternative": "начинал+а",
+        "loss_margin": 0.76,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-e2f72e7cf88ff5be99b6:split17",
+    "text": "И чтобы ты не торопился.",
+    "expected_marked": "И чт+обы т+ы не тороп+ился.",
+    "sha256": "5d87d6fa05b7a8826fd548bd0d90badc0749d718f3f1a836a0d40fdcb45d7742",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -2.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тороп+ился",
+        "alternative": "торопилс+я",
+        "loss_margin": -2.53,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-fd10bafaa61ae32f7578:split17",
+    "text": "Для меня важны не только этажи.",
+    "expected_marked": "Для мен+я важн+ы не т+олько этаж+и.",
+    "sha256": "eb8933e820796911b1d547c093d74ea83dd670c9bac06b24951d44d6b99ec95d",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "важн+ы",
+        "alternative": "в+ажны",
+        "loss_margin": -0.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.33,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+и",
+        "alternative": "+этажи",
+        "loss_margin": -0.05,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-1b403309be18ac518571:split17",
+    "text": "Наконец-то огонь, который не пытается нас убить.",
+    "expected_marked": "Након+ец-то ог+онь, кот+орый не пыт+ается н+ас уб+ить.",
+    "sha256": "d8c5cb5ecc79582b44da982b18571f7c98fe86cbd3b4d5fb93765ccfe3f03937",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Након+ец",
+        "alternative": "Н+аконец",
+        "loss_margin": -5.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ог+онь",
+        "alternative": "+огонь",
+        "loss_margin": -10.56,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орый",
+        "alternative": "котор+ый",
+        "loss_margin": -1.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пыт+ается",
+        "alternative": "п+ытается",
+        "loss_margin": -4.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уб+ить",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]
