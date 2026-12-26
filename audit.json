@@ -1,0 +1,96 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-ed4d0b38fbc97430484f:base17-1",
+    "text": "Кстати, оставшиеся буквы — только после двухсот пятидесяти этажей, семидесятого уровня и сотого этажа Бесконечной башни.",
+    "expected_marked": "Кст+ати, ост+авшиеся б+уквы — т+олько п+осле двухс+от пят+идесяти этаж+ей, семидес+ятого +уровня и с+отого этаж+а Бескон+ечной б+ашни.",
+    "sha256": "45549c8c6c2a51a1d44b8a00e6165171d08f4edf048fa324d92857f4d1238c91",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 11,
+    "words": [
+      {
+        "word": "Кст+ати",
+        "alternative": "Кстат+и",
+        "loss_margin": -1.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авшиеся",
+        "alternative": "оставш+иеся",
+        "loss_margin": -1.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+уквы",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -6.5,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "п+осле",
+        "alternative": "посл+е",
+        "loss_margin": -8.12,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "двухс+от",
+        "alternative": "дв+ухсот",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пят+идесяти",
+        "alternative": "пятид+есяти",
+        "loss_margin": -4.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": -1.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "семидес+ятого",
+        "alternative": "сем+идесятого",
+        "loss_margin": -5.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+уровня",
+        "alternative": "ур+овня",
+        "loss_margin": -1.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+отого",
+        "alternative": "сот+ого",
+        "loss_margin": -9.3,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+а",
+        "alternative": "эт+ажа",
+        "loss_margin": -0.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Бескон+ечной",
+        "alternative": "Бесконечн+ой",
+        "loss_margin": -3.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -2.03,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
