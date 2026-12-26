@@ -1,8 +1,110 @@
 [
- {"id":"elemental-female","role":"Владычица стихий","gate":[120,205],"style":"Mature adult woman aged around 45. A wise powerful noble sorceress with a rich grounded low mezzo or contralto voice. Calm even descending cadence, experienced dignified authority and restrained confidence. Clear native Russian. Original fictional voice, no existing performer or character imitation. No girlish or childlike register, no anime voice.","lines":["Я знаю цену каждой победы.","Сила требует мудрости и воли.","Я владею силой ветра и огня.","Мудрость сильнее любой магии."],"alternate":"Mature sophisticated woman about 48, dark calm resonance, natural adult voice. Speak in a low comfortable range like a respected experienced leader giving advice; no raised pitch or theatrical retching."},
- {"id":"duelist-female","role":"Дуэлянт","gate":[135,220],"style":"Adult woman around 33. Nimble aristocratic swordswoman, elegant cultured witty mischief and daring confidence. Warm mature mezzo, normal adult middle-low speaking register, playful timing and subtle sly smile rather than high pitch. Clear native Russian, original fictional voice. No child voice, no girlish register, no cartoon or imitation.","lines":["Я принимаю твой вызов.","Не медли. Теперь моя очередь.","Посмотрим, чего ты стоишь.","Мой клинок уже готов."],"alternate":"Mature adult woman of 35, naturally warm low-middle mezzo, refined aristocrat, clever dry wit and quiet assurance. Clearly adult speaking tone, mischievous through word rhythm not pitch. No exaggerated high inflection."},
- {"id":"tower","role":"Башня","gate":[55,85],"style":"Original fictional ancient entity, an extremely deep resonant adult bass or low androgynous voice, dark ominous and slowly weighted. Intelligible Russian, threatening restrained dignity with subtle naturally rumbling low resonance, unhurried gravity and tiny pauses. No yelling, no robotic sound, no reverb or effects obscuring the words.","lines":["Башня помнит каждый твой шаг.","Ты не скроешься от Башни.","Каждый шаг ведёт тебя глубже.","Я помню все твои шаги."],"alternate":"Very deep mature low bass, grave imposing ancient narrator. Near 60–80 Hz natural chest resonance; quiet weighty slow words and long low notes. No monstrous effects, remain clear intelligible Russian."},
- {"id":"queen-of-abyss","role":"Королева Бездны","gate":[105,205],"style":"Mature adult woman aged around 48, dark rich resonant low contralto, commanding ominous ruler. Cold controlled composure, measured downward phrasing and calm terrifying authority, not shouting. Clearly adult, low speaking register. Native Russian, original fictional voice, no childish pitch, no imitation.","lines":["Вся эта тьма принадлежит мне.","Ты вошёл в моё царство.","В моей власти даже свет.","Здесь всё подчиняется моей воле."],"alternate":"Naturally low voiced mature woman with chest resonance and deliberately calm ominous queenly authority. A deep alto voice, restrained confidence and low downward inflection. No bright childish sound or exaggerated scream."},
- {"id":"aureya-wax","role":"Аурея Восковая","gate":[115,210],"style":"Mature adult woman aged about 45, regal calm velvety lower mezzo soprano, eerie ancient priestess with refined aristocratic diction. Composed solemn and unsettling ritual cadence, quiet dignity. Intelligible Russian, original fictional voice, no childlike or high-pitched register, no effects or imitation.","lines":["Свет в моём храме угас.","В моём храме нет покоя.","Эта ночь поглотит твой свет.","В храме правит тишина."],"alternate":"Mature dark velvet mezzo of a dignified woman of 47, measured and uncanny, ceremonious poised speech without theatrics. Low stable adult speaking pitch, calm unwavering energy."},
- {"id":"smith","role":"Кузнец","gate":[65,150],"style":"Adult man aged around 58, gruff grounded bass, seasoned practical smith with natural coarse edges and low chest resonance. Blunt friendly authority, authentic artisan dialogue, direct calm manner. Native Russian, no shouting, original fictional voice with no imitation.","lines":["Держи клинок крепко и ровно.","Хороший клинок служит долго.","Я знаю цену хорошей стали.","Этот клинок выдержит любой удар."],"alternate":"Older craftsman, unusually low grounded masculine speaking voice, rough natural woody grain, patient dry humor, straightforward practical clarity, warm bass resonance."}
+  [
+    {
+      "id": "duelist-female-a",
+      "role": "Дуэлянтка",
+      "line": "Готов сыграть в мою игру?",
+      "gate": [
+        145,
+        235
+      ],
+      "style": "Adult woman around 30, poised aristocratic swordswoman, agile and teasing. Low-mid feminine register, smoky but clear, smiling with eyes; in this line challenging an equal with amused confidence. Conversational, playful lift at the question, natural quick syllables and a lingering slight smile on the last words.",
+      "lines": [
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?"
+      ],
+      "alternate": "Adult woman around 30, poised aristocratic swordswoman, agile and teasing. Low-mid feminine register, smoky but clear, smiling with eyes; in this line challenging an equal with amused confidence. Conversational, playful lift at the question, natural quick syllables and a lingering slight smile on the last words."
+    },
+    {
+      "id": "duelist-female-b",
+      "role": "Дуэлянтка",
+      "line": "Готов сыграть в мою игру?",
+      "gate": [
+        135,
+        230
+      ],
+      "style": "Adult sophisticated daring female duelist, elegant and witty, warm velvety middle register, light audacious laugh in the breath not as a separate sound, one genuine conversational challenge, almost confidential first words and bright teasing final rise. No stilted diction.",
+      "lines": [
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?",
+        "Готов сыграть в мою игру?"
+      ],
+      "alternate": "Adult sophisticated daring female duelist, elegant and witty, warm velvety middle register, light audacious laugh in the breath not as a separate sound, one genuine conversational challenge, almost confidential first words and bright teasing final rise. No stilted diction."
+    }
+  ],
+  [
+    {
+      "id": "elemental-female-a",
+      "role": "Владычица стихий",
+      "line": "Сама природа откликается на мой голос.",
+      "gate": [
+        135,
+        220
+      ],
+      "style": "Adult mature sorceress, authoritative calm, resonant warm alto, measured but not slow, speaks as an intelligent person, thoughtful authentic confidence and gentle emotional wonder; underline природа naturally, soften final голос. Clear lively connected Russian rhythm.",
+      "lines": [
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос."
+      ],
+      "alternate": "Adult mature sorceress, authoritative calm, resonant warm alto, measured but not slow, speaks as an intelligent person, thoughtful authentic confidence and gentle emotional wonder; underline природа naturally, soften final голос. Clear lively connected Russian rhythm."
+    },
+    {
+      "id": "elemental-female-b",
+      "role": "Владычица стихий",
+      "line": "Сама природа откликается на мой голос.",
+      "gate": [
+        130,
+        215
+      ],
+      "style": "Mature female archmage around 35, rich dark contralto/midvoice, wise and commanding without theatrical recital, warm human timbre and dynamic phrase arc; small deliberate pause after природа, then intimate confident finish. No girlish register, no robotic timing.",
+      "lines": [
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос.",
+        "Сама природа откликается на мой голос."
+      ],
+      "alternate": "Mature female archmage around 35, rich dark contralto/midvoice, wise and commanding without theatrical recital, warm human timbre and dynamic phrase arc; small deliberate pause after природа, then intimate confident finish. No girlish register, no robotic timing."
+    }
+  ],
+  [
+    {
+      "id": "destroyer-male-a",
+      "role": "Разрушитель",
+      "line": "Кто осмелится встать на моём пути?",
+      "gate": [
+        75,
+        155
+      ],
+      "style": "Grown rugged battle-hardened male warrior, resonant baritone, slightly husky chest tone, not monotone or gravel caricature, challenging a rival with genuine restrained anger, quiet start builds into a forceful question, natural breath and consonants.",
+      "lines": [
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?"
+      ],
+      "alternate": "Grown rugged battle-hardened male warrior, resonant baritone, slightly husky chest tone, not monotone or gravel caricature, challenging a rival with genuine restrained anger, quiet start builds into a forceful question, natural breath and consonants."
+    },
+    {
+      "id": "destroyer-male-b",
+      "role": "Разрушитель",
+      "line": "Кто осмелится встать на моём пути?",
+      "gate": [
+        70,
+        150
+      ],
+      "style": "Adult veteran massive warrior with naturally textured dark baritone, speaks face-to-face, quiet dangerous amusement at first, then confident rising challenge; uneven human cadence, strong emphasis on осмелится, slight relaxed release at end. Never growled robotically.",
+      "lines": [
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?",
+        "Кто осмелится встать на моём пути?"
+      ],
+      "alternate": "Adult veteran massive warrior with naturally textured dark baritone, speaks face-to-face, quiet dangerous amusement at first, then confident rising challenge; uneven human cadence, strong emphasis on осмелится, slight relaxed release at end. Never growled robotically."
+    }
+  ]
 ]

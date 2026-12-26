@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 from scipy.signal import resample_poly
 from pathlib import Path
 P=Path('output');A=P/'audio';Q=P/'qa';A.mkdir(parents=True,exist_ok=True);Q.mkdir(exist_ok=True)
-ROLES=json.loads(Path('casting-lines.json').read_text());START=time.monotonic();LIMIT=24*60-80
+ROLES=json.loads(Path('casting-lines.json').read_text())[int(os.environ['SHARD'])];START=time.monotonic();LIMIT=24*60-80
 p=argparse.ArgumentParser();p.add_argument('--threads',type=int,default=4);p.add_argument('--batch',type=int,choices=[2],default=2);p.add_argument('--cap',type=int,default=LIMIT);args=p.parse_args()
 # Standard public runner has no assumed native BF16 acceleration.
 cpuinfo=Path('/proc/cpuinfo').read_text() if Path('/proc/cpuinfo').exists() else ''
@@ -32,7 +32,7 @@ def resource_ok():
  ok=peak<=RSS_CAP_KIB and available>=1024*1024
  if not ok:print('RESOURCE_CAP before next batch: peak_rss_kib',peak,'rss_cap_kib',RSS_CAP_KIB,'available_kib',available,flush=True)
  return ok
-common=' Native Russian, clean close-miked studio dialogue only, no music, no effects, no singing. Natural human acting. Clearly pronounce every word. No real-person or existing copyrighted-character imitation.'
+common=' Native Russian mother-tongue cinematic dialogue, not announcer voice or TTS cadence. One spontaneous spoken thought, emotionally motivated; natural shifts in tempo and melody, connected words, tiny breath where it belongs. Correct Russian stress. Close clean studio dialogue, no music, no effects, no singing, no real-person or existing copyrighted-character imitation.'
 def norm(s):return re.findall(r'[а-я]+',s.lower().replace('ё','е').replace('\u0301',''))
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def atomic(path,data):
@@ -81,7 +81,7 @@ if __name__=='__main__':
    batch=todo[j:j+args.batch];seed=31391+attempt*787+j*17;torch.manual_seed(seed);np.random.seed(seed);t=time.monotonic()
    print('GENERATE', [r['id'] for r in batch],attempt,flush=True)
    texts=[r['lines'][attempt] for r in batch];ins=[(r['style'] if attempt%2==0 else r['alternate'])+common for r in batch]
-   with torch.inference_mode():wavs,sr=model.generate_voice_design(text=texts,instruct=ins,language=['Russian']*len(batch),non_streaming_mode=True,max_new_tokens=96,temperature=.65 if attempt==0 else .58,top_k=45,top_p=.94,subtalker_temperature=.8,repetition_penalty=1.08)
+   with torch.inference_mode():wavs,sr=model.generate_voice_design(text=texts,instruct=ins,language=['Russian']*len(batch),non_streaming_mode=True,max_new_tokens=96,temperature=.80 if attempt==0 else .72,top_k=45,top_p=.94,subtalker_temperature=.8,repetition_penalty=1.08)
    elapsed=round(time.monotonic()-t,2);print('BENCHMARK',str(dtype),'threads',args.threads,'batch',len(batch),'wall_seconds',elapsed,'audio_seconds',round(sum(len(x)/sr for x in wavs),2),'peak_rss_kib',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,'rss_cap_kib',RSS_CAP_KIB,flush=True)
    # Preserve all previously accepted clips; do not begin further heavy QA under memory pressure.
    if not resource_ok():
