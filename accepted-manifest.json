@@ -1,0 +1,212 @@
+[
+  {
+    "id": "chat-4b6b3e20b6a8ced8f0ff",
+    "eventId": "chat-4b6b3e20b6a8ced8f0ff",
+    "ref": "lira:reference",
+    "text": "Я раньше считала тебя временным развлечением. Теперь, кажется, Башне придётся смириться, что мы команда.",
+    "tts_text": "Я раньше считала тебя временным развлечением. Теперь, кажется, Башне придётся смириться, что мы команда.",
+    "shard": 0,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-4b6b3e20b6a8ced8f0ff.mp3",
+    "language": "ru",
+    "sha256": "289c05f168f69ab80cc73ebc245da805aab0b69c8cc0ae9ed3b35e1e0d892f62",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.16,
+    "asr": "Я раньше считала тебя временным развлечением. Теперь, кажется, Башне придётся смириться, что мы команда.",
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-033c4bbbef0db59b9609",
+    "eventId": "chat-033c4bbbef0db59b9609",
+    "ref": "lira:reference",
+    "text": "Я уже начинаю угадывать твои решения. Это либо доверие, либо ты стал предсказуемым. Надеюсь, первое.",
+    "tts_text": "Я уже начинаю угадывать твои решения. Это либо доверие, либо ты стал предсказуемым. Надеюсь, первое.",
+    "shard": 0,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-033c4bbbef0db59b9609.mp3",
+    "language": "ru",
+    "sha256": "f11a9de633cb348ec9ca788befccf8c020172f9adefddeee71e2d6f6de932dac",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.28,
+    "asr": "Я уже начинаю угадывать твои решения. Это либо доверие, либо ты стал предсказуемым. Надеюсь, первое.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-1f48d21be5ae4a3b3740",
+    "eventId": "chat-1f48d21be5ae4a3b3740",
+    "ref": "lira:reference",
+    "text": "Мы можем сделать паузу. Даже самые упрямые герои иногда думают, прежде чем нажать следующую кнопку.",
+    "tts_text": "Мы можем сделать паузу. Даже самые упрямые герои иногда думают, прежде чем нажать следующую кнопку.",
+    "shard": 0,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-1f48d21be5ae4a3b3740.mp3",
+    "language": "ru",
+    "sha256": "a9699aaee4a466f387f807dab09203b2853e40e3fd31eaf18f941bff57655ccd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.88,
+    "asr": "Мы можем сделать паузу, даже самые упрямые герои иногда думают, прежде чем нажать следующую кнопку.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-3bbd6593d819fa4aac32",
+    "eventId": "chat-3bbd6593d819fa4aac32",
+    "ref": "lira:reference",
+    "text": "Я хотела спросить, как ты на самом деле себя чувствуешь. Не как герой. Просто ты.",
+    "tts_text": "Я хотела спросить, как ты на самом деле себя чувствуешь. Не как герой. Просто ты.",
+    "shard": 0,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-3bbd6593d819fa4aac32.mp3",
+    "language": "ru",
+    "sha256": "b28986070841b602743a7d90e37bbe170ad5d773bcba09efd2d678813d155f59",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.32,
+    "asr": "Я хотела спросить, как ты на самом деле себя чувствуешь. Не как герой, просто ты.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-4099e26435e3c4d4c01b",
+    "eventId": "chat-4099e26435e3c4d4c01b",
+    "ref": "lira:reference",
+    "text": "Ты изменил кое-что во мне. Не спрашивай что именно — я ещё подбираю слова.",
+    "tts_text": "Ты изменил кое-что во мне. Не спрашивай что именно — я ещё подбираю слова.",
+    "shard": 0,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-4099e26435e3c4d4c01b.mp3",
+    "language": "ru",
+    "sha256": "bd14c81e7c7f4b1e5d05260bddf0ea5d690ae3eed4eba2496accaddf2557a711",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Ты изменил кое-что во мне. Не спрашивай, что именно я еще подбираю слова.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d4c7fa56d0b66ecbd27b",
+    "eventId": "chat-d4c7fa56d0b66ecbd27b",
+    "ref": "lira:reference",
+    "text": "Моя сестра — единственная часть прежней жизни, которую я не смогла забыть. Она связана с печатью в сердце Башни. Я боюсь узнать, что с ней стало… но ещё больше боюсь однажды перестать её искать.",
+    "tts_text": "Моя сестра — единственная часть прежней жизни, которую я не смогла забыть. Она связана с печатью в сердце Башни. Я боюсь узнать, что с ней стало… но ещё больше боюсь однажды перестать её искать.",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-d4c7fa56d0b66ecbd27b.mp3",
+    "language": "ru",
+    "sha256": "754de5b36e8478178a65f8223d2ffe4fa5e7202d19aafb7cabd6df28902084ab",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 12.16,
+    "asr": "Моя сестра — единственная часть прежней жизни, которую я не смогла забыть. Она связана с печатью в сердце башни. Я боюсь узнать, что с ней стало, но еще больше боюсь однажды перестать ее искать.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-f02e226156bcf9576c41",
+    "eventId": "chat-f02e226156bcf9576c41",
+    "ref": "lira:reference",
+    "text": "Вот как? Тогда постарайся не пропадать надолго. Я ещё не решила, что с этим делать, но мне приятно.",
+    "tts_text": "Вот как? Тогда постарайся не пропадать надолго. Я ещё не решила, что с этим делать, но мне приятно.",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-f02e226156bcf9576c41.mp3",
+    "language": "ru",
+    "sha256": "4ba3c3d868d0d4324052384c8beb96be5da188d0f9bca3f0198b085442b23b9b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.36,
+    "asr": "Вот как. Тогда постарайся не пропадать надолго. Я еще не решила, что с этим делать, но мне приятно.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-35f8d5c8ad2bae5b1584",
+    "eventId": "chat-35f8d5c8ad2bae5b1584",
+    "ref": "lira:reference",
+    "text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Расскажешь чуть подробнее? Я ведь не только для того, чтобы комментировать твои битвы.",
+    "tts_text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Расскажешь чуть подробнее? Я ведь не только для того, чтобы комментировать твои битвы.",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-35f8d5c8ad2bae5b1584.mp3",
+    "language": "ru",
+    "sha256": "25c02135f94e09f95916e1d4cce602a612beed5f3465633a2725a32003cd7501",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 11.52,
+    "asr": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Расскажешь чуть подробнее. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-688829ab763c2c71a5a0",
+    "eventId": "chat-688829ab763c2c71a5a0",
+    "ref": "lira:reference",
+    "text": "Для тебя — пожалуйста. Только не распространяйся, что я умею быть милой.",
+    "tts_text": "Для тебя — пожалуйста. Только не распространяйся, что я умею быть милой.",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-688829ab763c2c71a5a0.mp3",
+    "language": "ru",
+    "sha256": "40a17080b94e243d8d3ddb8e757fd44b6c7e0657ca3a7e2050207a01d0c4f08e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.8,
+    "asr": "Для тебя, пожалуйста. Только не распространяйся, что я умею быть милой.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-7cc6bf706228c94d2da6",
+    "eventId": "chat-7cc6bf706228c94d2da6",
+    "ref": "lira:reference",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни. А ты как? Не слишком устал от моего общества?",
+    "tts_text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни. А ты как? Не слишком устал от моего общества?",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-7cc6bf706228c94d2da6.mp3",
+    "language": "ru",
+    "sha256": "390739c9a28384223dc47507d93a0ff7e30db4d5d3c026aa80f166372001eb73",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.24,
+    "asr": "Жива, опасна и все еще красивее большинства обитателей этой башни. А ты как? Не слишком устал от моего общества?",
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
