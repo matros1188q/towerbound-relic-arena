@@ -3081,6 +3081,11 @@ function beginStage(){
   const id=c.id,branch=c.branch,classId=c.classId,gender=c.gender==="female"?"female":"male";
   window.TowerboundCharacterVoice?.heroSelection?.({id,classId,gender,branch},{event,session:"roster",scope:()=>{const h=live();return screen==="characters"&&!dialogOpen&&selectedId===id&&h?.id===id&&h.classId===classId&&(h.gender==="female"?"female":"male")===gender&&h.branch===branch&&window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true;}});
  }
+ function handleShopNavigation(control,diag=false){
+  if(control.dataset.shopClose!==undefined){if(diag)shopDiag.trace("shop close");root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return true;}
+  if(control.dataset.shopCurrency){if(diag)shopDiag.trace("currency branch "+(control.dataset.shopCurrency==="diamond"?"diamond":"silver"));shopOverlayCurrency=control.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());if(o)o.outerHTML=shopOverlayMarkup();if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);return true;}
+  return false;
+ }
  async function handleModernClick(event){
   const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("modern entry "+event.type+" root="+root.contains(event.target));
   if(document.querySelector(".tb-card-inspect-overlay")&&event.target?.closest?.("[data-card-play]")){event.preventDefault();event.stopPropagation();return;}
@@ -3258,8 +3263,7 @@ function beginStage(){
   if(t.dataset.target!==undefined){setBattleTarget(Number(t.dataset.target));return;}
   if(t.dataset.cardPlay!==undefined){playCard(Number(t.dataset.cardPlay),window.TowerboundHaptics?.ticket(event));return;}
   if(t.dataset.shopOpen!==undefined||t.dataset.action==="shop"){activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
-  if(t.dataset.shopClose!==undefined){if(diag)shopDiag.trace("modern close");root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return;}
-  if(t.dataset.shopCurrency){if(diag)shopDiag.trace("currency branch "+(t.dataset.shopCurrency==="diamond"?"diamond":"silver"));shopOverlayCurrency=t.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());if(o)o.outerHTML=shopOverlayMarkup();if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);return;}
+  if(handleShopNavigation(t,diag))return;
   if(t.dataset.shopTab){shopFilter=t.dataset.shopTab||"all";const o=root.querySelector(".tb-shop-overlay");if(o)o.outerHTML=shopOverlayMarkup();return;}
   if(trainingSession&&String(t.dataset.action||"").startsWith("bottom-")){finishTraining("abort");return;}
   if(String(t.dataset.action||"").startsWith("bottom-")){activityScreen=null;communityArenaReturn=false;}
@@ -7672,6 +7676,30 @@ function deckCardDetailMarkup(c,pick,model){
    shopTouchReceipt=null;event.preventDefault();event.stopImmediatePropagation();
   }
  },true);
+ // Early trusted native click recovery for the active shop. It bypasses
+ // document/root propagation, but invokes the same navigation/purchase code.
+ // A pointer-up receipt is consumed first so a delayed compatibility click
+ // cannot buy again, including after markup replacement.
+ window.TowerboundShopInputBridge?.bind((event,recentTouchClick,invalidTouchClick)=>{
+  const receipt=shopTouchReceipt;
+  if(receipt&&Date.now()-receipt.time<700&&Math.hypot(event.clientX-receipt.x,event.clientY-receipt.y)<32){
+   shopTouchReceipt=null;event.preventDefault();event.stopImmediatePropagation();shopDiag?.trace("bridge duplicate suppressed");return;
+  }
+  if(invalidTouchClick){event.preventDefault();event.stopImmediatePropagation();shopDiag?.trace("bridge cancelled gesture");return;}
+  if(!event.isTrusted||event.detail===0&&!recentTouchClick)return;
+  const control=shopTouchControl(event.target),overlay=root.querySelector(".tb-shop-overlay");
+  if(!control||!overlay?.contains(control)||!control.isConnected||control.closest(".tb-shop-overlay")!==overlay)return;
+  const hit=document.elementFromPoint(event.clientX,event.clientY);
+  if(!hit||!control.contains(hit))return;
+  const navigation=control.matches("[data-shop-close],[data-shop-currency]");
+  const transaction=control.matches("[data-shop-tab],[data-shop-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
+  const familiar=control.matches('[data-action="familiar-chest-open"]');
+  if(!navigation&&!transaction&&!familiar)return;
+  event.preventDefault();event.stopImmediatePropagation();shopDiag?.trace("bridge dispatch");
+  if(navigation){handleShopNavigation(control,!!shopDiag);return;}
+  if(familiar){openFamiliarChestFromUI();return;}
+  handleShopAction(event);
+ });
  shopDiag?.mark("1748-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
