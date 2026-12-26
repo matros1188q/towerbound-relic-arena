@@ -33,3 +33,13 @@ html body #tbRpg .tb-sheet-battle.tb-hs-battle{height:60px!important;min-height:
 #tbRpg .tb-dk-search-controls .tb-dk-search-label{position:absolute;clip-path:inset(50%)}
 #tbRpg .tb-dk-search-controls input{font-size:16px!important}
 #tbRpg .tb-trail-card small,#tbRpg .tb-trail-card p{font:13px/1.35 system-ui!important}
+/* 4. Home, shop and settings: simplify entry points and group audio controls */
+#tbRpg .tb-challenges summary{padding:14px;color:#ffdfa3;font:bold 16px Georgia,serif}
+html body #tbRpg .tb-home-quick-actions [data-action="open-daily-boss"]{grid-column:1/-1}
+html body .tb-shop-panel .tb-shop-tabs:has(>button:only-child),#tbRpg .tb-account-notifications[hidden]{display:none!important}
+html body .tb-shop-panel .tb-shop-wallet>span{display:block!important;font:11px/1.1 system-ui!important;color:#ffe1a4!important}
+html body .tb-shop-panel .tb-shop-wallet{display:flex!important;flex-direction:column!important;gap:2px!important}
+#tbRpg .tb-account-settings :is(small,p),.tb-shop-panel .tb-shop-item-copy p{font:13px/1.35 system-ui!important;color:#e3d6c6!important}
+#tbRpg .tb-account-settings input[type=checkbox]{width:23px!important;height:23px!important;flex:none}
+#tbRpg .tb-account-setting{min-height:48px}
+body:has(.tb-aaa-prologue) :is(.tb-lira-orb,.tb-chat-orb){visibility:hidden!important}
