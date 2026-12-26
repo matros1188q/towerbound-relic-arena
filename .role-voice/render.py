@@ -9,7 +9,7 @@ shard=int(sys.argv[1]); assert 0<=shard<1
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==4 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==6 and len(refs)==2
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=[k for i,k in enumerate(keys) if i//2==shard]; assert all(r['shard']==shard for r in rows if r['ref'] in selected)
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -47,7 +47,7 @@ for ref in selected:
   next_pending=[]
   for i in range(0,len(pending),3):
    group=pending[i:i+3];texts=[a['tts_text'] for a in group]
-   seed=5197349+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=5197412+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
     with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=128,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:

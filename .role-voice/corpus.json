@@ -1,61 +1,92 @@
 {
   "refs": {
-    "hero:assassin:male:intro": {
-      "file": "assassin-male-intro.mp3",
-      "text": "Тише. Враг ещё не видит нас.",
-      "sha256": "86fda73f0d16a77a6672654fd8ef9a93ccce1d5990ff1e48a824e4d56c0e32ce",
+    "hero:assassin:female:intro": {
+      "file": "assassin-female-intro.mp3",
+      "text": "Тише. Я вижу врага в темноте.",
+      "sha256": "ca4a8ab2b4b342381914309769050e909f2587cd339152b6c7823f5166d3bc5e",
       "class": "assassin",
-      "gender": "male"
+      "gender": "female"
+    },
+    "hero:bishop:female:intro": {
+      "file": "bishop-female-intro.mp3",
+      "text": "Свет рядом. Я с тобой.",
+      "sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e",
+      "class": "bishop",
+      "gender": "female"
     }
   },
   "rows": [
     {
-      "id": "hero:assassin:male:selection:poison:take-1",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
+      "id": "hero:assassin:female:selection:execution:take-1",
+      "ref": "hero:assassin:female:intro",
+      "text": "Я выбираю миг. И ставлю точку.",
       "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
-      "order": 2,
+      "gender": "female",
+      "branch": "execution",
+      "order": 3,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд… уже знает дорогу к сердцу."
+      "canonicalId": "hero:assassin:female:selection:execution",
+      "tts_text": "Я выбираю миг. И ста́влю то́чку."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-2",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
+      "id": "hero:assassin:female:selection:execution:take-2",
+      "ref": "hero:assassin:female:intro",
+      "text": "Я выбираю миг. И ставлю точку.",
       "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
-      "order": 2,
+      "gender": "female",
+      "branch": "execution",
+      "order": 3,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд, уже знает дорогу к сердцу."
+      "canonicalId": "hero:assassin:female:selection:execution",
+      "tts_text": "Я выбираю миг. И ставлю точку."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-3",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
+      "id": "hero:assassin:female:selection:execution:take-3",
+      "ref": "hero:assassin:female:intro",
+      "text": "Я выбираю миг. И ставлю точку.",
       "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
-      "order": 2,
+      "gender": "female",
+      "branch": "execution",
+      "order": 3,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд уже знает дорогу к сердцу."
+      "canonicalId": "hero:assassin:female:selection:execution",
+      "tts_text": "Я выбираю миг. И стАвлю точку."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-4",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
-      "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
-      "order": 2,
+      "id": "hero:bishop:female:selection:exorcism:take-1",
+      "ref": "hero:bishop:female:intro",
+      "text": "Тьма расступится перед моей верой.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "exorcism",
+      "order": 1,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд уже́ зна́ет доро́гу к се́рдцу."
+      "canonicalId": "hero:bishop:female:selection:exorcism",
+      "tts_text": "Тьма рассту́пится перед моей ве́рой."
+    },
+    {
+      "id": "hero:bishop:female:selection:exorcism:take-2",
+      "ref": "hero:bishop:female:intro",
+      "text": "Тьма расступится перед моей верой.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "exorcism",
+      "order": 1,
+      "shard": 0,
+      "canonicalId": "hero:bishop:female:selection:exorcism",
+      "tts_text": "Тьма рас-ступится перед моей верой."
+    },
+    {
+      "id": "hero:bishop:female:selection:exorcism:take-3",
+      "ref": "hero:bishop:female:intro",
+      "text": "Тьма расступится перед моей верой.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "exorcism",
+      "order": 1,
+      "shard": 0,
+      "canonicalId": "hero:bishop:female:selection:exorcism",
+      "tts_text": "Тьма расступится перед моей верой."
     }
   ]
 }
