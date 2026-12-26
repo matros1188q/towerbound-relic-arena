@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-502c7b6878b043c58838:last-reserve",
+    "text": "Сегодня оставим печати и чудовищ за пределами разговора.",
+    "expected_marked": "Сег+одня ост+авим печ+ати и чуд+овищ за пред+елами разгов+ора.",
+    "sha256": "54a7bf725b26c983acf1b115fca6940c72f97e4773c6e3dfd1f932566c78efae",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Сег+одня",
+        "alternative": "Сегодн+я",
+        "loss_margin": -8.45,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ост+авим",
+        "alternative": "остав+им",
+        "loss_margin": -1.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ати",
+        "alternative": "печат+и",
+        "loss_margin": -7.19,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "чуд+овищ",
+        "alternative": "ч+удовищ",
+        "loss_margin": -3.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пред+елами",
+        "alternative": "пределам+и",
+        "loss_margin": -2.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "разгов+ора",
+        "alternative": "р+азговора",
+        "loss_margin": -7.6,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
