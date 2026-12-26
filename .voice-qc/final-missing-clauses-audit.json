@@ -2240,5 +2240,125 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "new-4:take-3",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать.",
+    "sha256": "48437da8fb90ff3035999de3bed53ddcc858333cd3380d2513daa883498fa27c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.56,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -6.25,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -0.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -4.67,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "new-4:take-2",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать.",
+    "sha256": "8c0f0b784df5e01fb4425cbca419595ce478d19364f959c27b8749e8449c5f95",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 2.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.18,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -9.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -4.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -1.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.05,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

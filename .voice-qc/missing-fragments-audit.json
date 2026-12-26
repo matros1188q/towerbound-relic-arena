@@ -304,5 +304,35 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "new-1:take-1",
+    "text": "Семь печатей откликнулись на семь разных сил,",
+    "expected_marked": "С+емь печ+атей откл+икнулись на с+емь р+азных с+ил,",
+    "sha256": "d68b7ed2770e5e3173c6f029bb30c62f9953bbcf965da346dfabfffd7ffb8f34",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "печ+атей",
+        "alternative": "печат+ей",
+        "loss_margin": 0.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "откл+икнулись",
+        "alternative": "+откликнулись",
+        "loss_margin": -4.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+азных",
+        "alternative": "разн+ых",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

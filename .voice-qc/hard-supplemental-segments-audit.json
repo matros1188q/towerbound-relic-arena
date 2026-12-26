@@ -810,5 +810,270 @@
         "evidence": "supports_expected"
       }
     ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-2:take-3",
+    "text": "Но страница с твоим именем пуста.",
+    "expected_marked": "Но стран+ица с тво+им +именем пуст+а.",
+    "sha256": "5d4b7db8f51e24bfe309ae398f2ba340b956d6d236d1619f19d3cf1fc8f177ff",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "стран+ица",
+        "alternative": "стр+аница",
+        "loss_margin": -2.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+им",
+        "alternative": "тв+оим",
+        "loss_margin": -5.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+именем",
+        "alternative": "имен+ем",
+        "loss_margin": -1.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пуст+а",
+        "alternative": "п+уста",
+        "loss_margin": -0.57,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-2:take-2",
+    "text": "Но страница с твоим именем пуста.",
+    "expected_marked": "Но стран+ица с тво+им +именем пуст+а.",
+    "sha256": "edaca5aebbaaa3526b44672e964f119e5f5bbc811f39fedcb90a83b883e2a8c9",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "стран+ица",
+        "alternative": "стр+аница",
+        "loss_margin": -1.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+им",
+        "alternative": "тв+оим",
+        "loss_margin": -6.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+именем",
+        "alternative": "имен+ем",
+        "loss_margin": -1.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пуст+а",
+        "alternative": "п+уста",
+        "loss_margin": -0.56,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-1:take-1",
+    "text": "Первый Хранитель. Он не исчез —",
+    "expected_marked": "П+ервый Хран+итель. +Он не исч+ез —",
+    "sha256": "7af1825948f28dd096d4210b9dbf3e77e334972019528319dcd6b849f567990d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": -0.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -1.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исч+ез",
+        "alternative": "+исчез",
+        "loss_margin": 3.78,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-1:take-3",
+    "text": "Первый Хранитель. Он не исчез —",
+    "expected_marked": "П+ервый Хран+итель. +Он не исч+ез —",
+    "sha256": "18e0d3af0e2d196d5c9440c9f9a24091e3e40d3fe3b2d5bf5efdaf96fd8e7d43",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": -3.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -2.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исч+ез",
+        "alternative": "+исчез",
+        "loss_margin": -3.8,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-1:take-2",
+    "text": "Первый Хранитель. Он не исчез —",
+    "expected_marked": "П+ервый Хран+итель. +Он не исч+ез —",
+    "sha256": "aedb13e022fe44272a72e41cab46392648eaeefeaa237ff872382bb4e29b80d6",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": 0.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -2.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исч+ез",
+        "alternative": "+исчез",
+        "loss_margin": -2.64,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-0:take-2",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "c4e1810e018bfc08b5fcf9bf2c233e6a950f0efb1918305516a69990cff75319",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -6.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": 1.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -0.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": 1.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -2.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -2.04,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "supp-0:take-3",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "e51d295ba7828c3f09e131dc3969f4664ed7b65cd0ade522cdd0f35d92c91ed7",
+    "suspect": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 12.36,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 12.36,
+        "evidence": "suspect"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "+изгнанников",
+        "loss_margin": 5.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -0.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": 1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": 0.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -1.35,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

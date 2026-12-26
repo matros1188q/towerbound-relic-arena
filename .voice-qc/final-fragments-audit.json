@@ -738,5 +738,132 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "new-3:take-3",
+    "text": "и впервые за столетия",
+    "expected_marked": "и вперв+ые за стол+етия",
+    "sha256": "9793a52005868ddd5ff188d8e2122f05f454c470e9923a86212494a7595c3606",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "вперв+ые",
+        "alternative": "впервы+е",
+        "loss_margin": -3.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стол+етия",
+        "alternative": "столет+ия",
+        "loss_margin": -1.12,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "new-5:take-2",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "401e0059d112053d36bec828bc0c7bc32c606f53fe8041481ad28252a3ca32be",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.47,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -4.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -8.34,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.47,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древня+я",
+        "loss_margin": -2.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -2.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.49,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "new-5:take-3",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "9cda7f91c1fa0a8b90d2481ce93bb29eeb31c946eed6c044fedeaa184369b31b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -4.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -10.25,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": -2.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древн+яя",
+        "loss_margin": 0.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -1.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.87,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]
