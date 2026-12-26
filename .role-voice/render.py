@@ -5,11 +5,11 @@ import torch,numpy as np,soundfile as sf
 from scipy.signal import resample_poly
 from qwen_tts import Qwen3TTSModel
 from faster_whisper import WhisperModel
-shard=int(sys.argv[1]); assert 0<=shard<3
+shard=int(sys.argv[1]); assert 0<=shard<2
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==19 and len(refs)==3
+assert len(rows)==len(set(r['id'] for r in rows))==8 and len(refs)==2
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=[k for i,k in enumerate(keys) if i==shard]; assert all(r['shard']==shard for r in rows if r['ref'] in selected)
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -41,22 +41,22 @@ for ref in selected:
  prompt=model.create_voice_clone_prompt(ref_audio=str(p),ref_text=r['text'],x_vector_only_mode=False)
  pf=f0(decode(p,24000),24000); assert pf and 50<pf<320
  pending=[a for a in rows if a['ref']==ref]
- for attempt in range(5):
+ for attempt in range(3):
   if not pending:break
   print('RENDER',ref,'attempt',attempt,len(pending),'reference F0',round(pf,1),flush=True)
   next_pending=[]
   for i in range(0,len(pending),3):
    group=pending[i:i+3];texts=[a['tts_text'] for a in group]
-   seed=5199981+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=5198871+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
-    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=128,temperature=.74 if attempt==0 else .65,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
+    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=128,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
     print('Generation error',str(e),flush=True);next_pending.extend(group);continue
    for a,y in zip(group,wavs):
     try:
      y=np.asarray(y,dtype=np.float32).reshape(-1);assert np.isfinite(y).all() and len(y)>sr*.3 and np.max(np.abs(y))>.005
      name=a['id'].replace(':','-')+'.mp3';tmpwav=output/'test.wav';tmp=output/'test.mp3';sf.write(tmpwav,y,sr)
-     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(tmpwav),'-af',f'highpass=f=45,atempo={a["tempo"]},loudnorm=I=-18:LRA=7:TP=-2.0','-ar','24000','-ac','1','-c:a','libmp3lame','-b:a','80k','-metadata','comment=Original synthetic character voice from original synthetic Qwen design reference, audition only',str(tmp)],check=True)
+     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(tmpwav),'-af',f'highpass=f=45,loudnorm=I=-18:LRA=7:TP=-2.0','-ar','24000','-ac','1','-c:a','libmp3lame','-b:a','80k','-metadata','comment=Original synthetic character voice from user-approved synthetic Qwen reference',str(tmp)],check=True)
      dec=decode(tmp,16000);got=transcribe(dec,5)
      if norm(got)!=norm(a['text']):got=transcribe(dec,10)
      if norm(got)!=norm(a['text']):got=transcribe(dec,5,medium_asr)

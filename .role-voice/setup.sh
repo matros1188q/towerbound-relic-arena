@@ -11,11 +11,11 @@ if [[ -z "$PYTHON" ]]; then PYTHON=$(find /opt/hostedtoolcache/Python -maxdepth 
 .venv/bin/pip install --disable-pip-version-check --no-deps qwen-tts==0.1.1
 .venv/bin/pip install --disable-pip-version-check transformers==4.57.3 accelerate==1.12.0 einops==0.8.2 sox==1.5.0 numpy==2.4.0 scipy==1.17.0 soundfile==0.14.0 librosa==0.11.0 onnxruntime==1.24.4 faster-whisper==1.2.1
 # No remote model code; only official revision and safetensors weights.
-BASE_REV=fd4b254389122332181a7c3db7f27e918eec64e3
+BASE_REV=5d83992436eae1d760afd27aff78a71d676296fc
 ASR_REV=536b0662742c02347bc0e980a01041f333bce120
 fetch() { local url="$1" dst="$2"; curl -fLsS --retry 2 --max-time 600 "$url" -o "$dst.partial"; mv "$dst.partial" "$dst"; }
 for f in config.json generation_config.json merges.txt preprocessor_config.json tokenizer_config.json vocab.json speech_tokenizer/config.json speech_tokenizer/configuration.json speech_tokenizer/preprocessor_config.json model.safetensors speech_tokenizer/model.safetensors; do
- fetch "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/resolve/$BASE_REV/$f?download=true" "base/$f"
+ fetch "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/$BASE_REV/$f?download=true" "base/$f"
 done
 for f in config.json model.bin tokenizer.json vocabulary.txt; do
  fetch "https://huggingface.co/Systran/faster-whisper-small/resolve/$ASR_REV/$f?download=true" "asr-small/$f"
@@ -25,7 +25,7 @@ for f in config.json model.bin tokenizer.json vocabulary.txt; do
  fetch "https://huggingface.co/Systran/faster-whisper-medium/resolve/$MED_REV/$f?download=true" "asr-medium/$f"
 done
 printf '%s\n' \
- '38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c  base/model.safetensors' \
+ '180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6  base/model.safetensors' \
  '836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258  base/speech_tokenizer/model.safetensors' \
  '3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671  asr-small/model.bin' \
  '9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae  asr-medium/model.bin' | sha256sum -c -
