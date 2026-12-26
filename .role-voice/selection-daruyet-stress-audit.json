@@ -1,0 +1,122 @@
+[
+  {
+    "kind": "hero-bishop-local-smooth",
+    "id": "hero:bishop:male:selection:healing:smooth-C",
+    "text": "Поднимайся. Свет дарует тебе новые силы.",
+    "expected_marked": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+    "sha256": "0f6d7f77d5da92c7838d1b3a28f97c910197be59d7f450f58db5277f90b691dc",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Подним+айся",
+        "alternative": "Подн+имайся",
+        "loss_margin": -2.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ует",
+        "alternative": "дару+ет",
+        "loss_margin": 3.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -6.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+овые",
+        "alternative": "нов+ые",
+        "loss_margin": -5.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-local-smooth",
+    "id": "hero:bishop:male:selection:healing:smooth-B",
+    "text": "Поднимайся. Свет дарует тебе новые силы.",
+    "expected_marked": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+    "sha256": "5661c539ddb0de60c4aa0f3b8ce8294c5fda96722f9699fa40eeb166980b185f",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Подним+айся",
+        "alternative": "Подн+имайся",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ует",
+        "alternative": "дару+ет",
+        "loss_margin": 3.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -6.3,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+овые",
+        "alternative": "нов+ые",
+        "loss_margin": -6.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-local-smooth",
+    "id": "hero:bishop:male:selection:healing:smooth-A",
+    "text": "Поднимайся. Свет дарует тебе новые силы.",
+    "expected_marked": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+    "sha256": "e405e52e66da13aa643954b9d524e2cd1e4a3090189e2341bec968858bd38fa6",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Подним+айся",
+        "alternative": "Подн+имайся",
+        "loss_margin": -2.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ует",
+        "alternative": "дару+ет",
+        "loss_margin": 3.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -5.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+овые",
+        "alternative": "нов+ые",
+        "loss_margin": -5.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]
