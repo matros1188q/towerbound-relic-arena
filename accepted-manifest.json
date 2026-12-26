@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-1b403309be18ac518571:split17",
+    "eventId": "chat-1b403309be18ac518571",
+    "ref": "lira:reference",
+    "text": "Наконец-то огонь, который не пытается нас убить.",
+    "tts_text": "Наконец-то огонь, который не пытается нас убить.",
+    "canonicalId": "chat-aeb9e171a1166d7dbf1b",
+    "segmentIndex": 0,
+    "groups": [
+      "campfire"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-1b403309be18ac518571-split17.mp3",
+    "language": "ru",
+    "sha256": "d8c5cb5ecc79582b44da982b18571f7c98fe86cbd3b4d5fb93765ccfe3f03937",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.24,
+    "asr": "Наконец-то огонь, который не пытается нас убить.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-b3ce1ca12475ec138228:split17",
+    "eventId": "chat-b3ce1ca12475ec138228",
+    "ref": "lira:reference",
+    "text": "Я просто честна.",
+    "tts_text": "Я просто честна.",
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 1,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-b3ce1ca12475ec138228-split17.mp3",
+    "language": "ru",
+    "sha256": "f51916bff26ff8239e53e4fb1e63fcac26cf1d56fae590bf3d85a169d2c1af5f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.36,
+    "asr": "Я просто честна.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e2f72e7cf88ff5be99b6:split17",
+    "eventId": "chat-e2f72e7cf88ff5be99b6",
+    "ref": "lira:reference",
+    "text": "И чтобы ты не торопился.",
+    "tts_text": "И чтобы ты не торопился.",
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-e2f72e7cf88ff5be99b6-split17.mp3",
+    "language": "ru",
+    "sha256": "5d87d6fa05b7a8826fd548bd0d90badc0749d718f3f1a836a0d40fdcb45d7742",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.08,
+    "asr": "И чтобы ты не торопился.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
