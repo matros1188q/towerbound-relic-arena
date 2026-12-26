@@ -5,19 +5,20 @@ import torch,numpy as np,soundfile as sf
 from scipy.signal import resample_poly
 from qwen_tts import Qwen3TTSModel
 from faster_whisper import WhisperModel
-shard=int(sys.argv[1]); assert shard==0
+from exact_numbers import numeric_words
+shard=int(sys.argv[1]); assert 0<=shard<6
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==6 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==87 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
-keys=list(refs); selected=[k for i,k in enumerate(keys) if i%1==shard]
+keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
 manifest=output/'accepted-manifest.json'; accepted=[]
 def commit():
  p=manifest.with_suffix('.tmp');p.write_text(json.dumps(accepted,ensure_ascii=False,indent=2));os.replace(p,manifest)
 commit()
-def norm(t):return re.findall(r'[а-я]+',unicodedata.normalize('NFC',t.lower()).replace('ё','е').replace('\u0301',''))
+def norm(t):return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
 def decode(p,sr):return np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(p),'-f','f32le','-ac','1','-ar',str(sr),'-']),dtype='<f4').copy()
 def f0(y,s):
  y=np.asarray(y)[::2];s=s/2;n=int(s*.06);h=int(s*.03);lo=int(s/420);hi=int(s/50);ps=[]
@@ -31,7 +32,7 @@ def f0(y,s):
 torch.set_num_threads(4);torch.set_num_interop_threads(1)
 dtype=torch.bfloat16 if re.search(r'\b(?:avx512_bf16|amx_bf16)\b',Path('/proc/cpuinfo').read_text()) else torch.float32
 model=Qwen3TTSModel.from_pretrained(str(Path('base').resolve()),device_map='cpu',dtype=dtype,attn_implementation='sdpa',local_files_only=True,use_safetensors=True,weights_only=True,trust_remote_code=False,low_cpu_mem_usage=True)
-asr=WhisperModel('asr-small',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+asr=WhisperModel('asr-medium',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
 def transcribe(x,beam):
  segments,_=asr.transcribe(x,language='ru',beam_size=beam,temperature=0,condition_on_previous_text=False)
  return ' '.join(s.text.strip() for s in segments)
@@ -39,16 +40,16 @@ for ref in selected:
  r=refs[ref]; p=root.parent/'assets/voice/characters'/r['file'];assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
  prompt=model.create_voice_clone_prompt(ref_audio=str(p),ref_text=r['text'],x_vector_only_mode=False)
  pf=f0(decode(p,24000),24000); assert pf and 50<pf<320
- pending=[a for a in rows if a['ref']==ref]
+ pending=[a for a in rows if a['ref']==ref and a['shard']==shard]
  for attempt in range(5):
   if not pending:break
   print('RENDER',ref,'attempt',attempt,len(pending),'reference F0',round(pf,1),flush=True)
   next_pending=[]
   for i in range(0,len(pending),3):
    group=pending[i:i+3];texts=[a['tts_text'] for a in group]
-   seed=55119+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=391299+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
-    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=180,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
+    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
     print('Generation error',str(e),flush=True);next_pending.extend(group);continue
    for a,y in zip(group,wavs):
@@ -70,4 +71,4 @@ for ref in selected:
     except Exception as e:
      print('HELD',a['id'],str(e),flush=True);next_pending.append(a)
   pending=next_pending
-print('VERIFIED',len(accepted),'of',sum(a['ref'] in selected for a in rows),flush=True)
+print('VERIFIED',len(accepted),'of',sum(a['shard']==shard for a in rows),flush=True)
