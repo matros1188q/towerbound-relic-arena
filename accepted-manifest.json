@@ -31,5 +31,54 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_class_assassin",
+    "text": "Ассасин… Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже всё решили. Скажи, ты доверяешь клинку больше, чем людям?",
+    "file": "audio/lira_class_assassin.mp3",
+    "sha256": "673c1b73b75fee17702dc6b7b0a96931e72094cbd9b342063d3a33a0ed1f824b",
+    "duration": 13.662333,
+    "qa": {
+      "status": "verified",
+      "asr": "Ассасин Тихие Шаги Быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже всё решили. Скажи, ты доверяешь клинку больше, чем людям?",
+      "full_mp3_asr": "Ассасин. Тихие шаги. Быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже все решили. Скажи, ты доверяешь клинку больше, чем людям?",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 184.6,
+      "chunks": [
+        {
+          "text": "Ассасин… Тихие шаги, быстрые решения и привычка держать нож за спиной.",
+          "asr": "Ассасин Тихие Шаги Быстрые решения и привычка держать нож за спиной.",
+          "attempt": 3,
+          "seconds": 19.85326361656189,
+          "duration": 5.458875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я знала таких.",
+          "asr": "Я знала таких.",
+          "attempt": 0,
+          "seconds": 4.638800382614136,
+          "duration": 1.2,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Они обычно улыбаются только тогда, когда уже всё решили.",
+          "asr": "Они обычно улыбаются только тогда, когда уже всё решили.",
+          "attempt": 0,
+          "seconds": 6.061486482620239,
+          "duration": 3.4434583333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Скажи, ты доверяешь клинку больше, чем людям?",
+          "asr": "Скажи, ты доверяешь клинку больше, чем людям?",
+          "attempt": 0,
+          "seconds": 4.638800382614136,
+          "duration": 2.96,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]

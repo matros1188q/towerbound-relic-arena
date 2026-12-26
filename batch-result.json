@@ -2,8 +2,8 @@
   "source_commit": "635dcd4fa79b804f7492fc7982fce43ebafcfcc2",
   "run_id": "51960635461",
   "shard": "s3",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_branch_shaman_nature",
     "lira_chapter_080",
@@ -12,19 +12,51 @@
     "lira_class_assassin"
   ],
   "accepted": [
-    "lira_chapter_120_key"
+    "lira_chapter_120_key",
+    "lira_class_assassin"
   ],
   "missing": [
     "lira_branch_shaman_nature",
     "lira_chapter_080",
-    "lira_chapter_190",
-    "lira_class_assassin"
+    "lira_chapter_190"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_080",
+      "text": "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора. Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях. Это важнее, чем я думала: пока хотя бы одна часть остаётся у неё, договор считает меня своей. Но если собрать их все, он может потребовать плату.",
+      "rejected_chunks": [
+        "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора.",
+        "она разделила его на части и спрятала в печатях. Это важнее,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_190",
+      "text": "Сто девяностый этаж. Последний караул всё ещё охраняет ворота, хотя война давно закончилась. Я услышала от них имя автора договора: Элиан, Первый Хранитель. Он не исчез — он запер себя по ту сторону последней печати. И всё это время ждал, когда кто-нибудь принесёт ему моё имя целиком.",
+      "rejected_chunks": [
+        "Сто девяностый этаж. Последний караул всё ещё охраняет ворота,",
+        "Я услышала от них имя автора договора: Элиан, Первый Хранитель.",
+        "Он не исчез — он запер себя по ту сторону последней печати."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_branch_shaman_nature",
+      "text": "Природа умеет возвращать жизнь даже там, где Башня оставляет только пепел. Береги эту связь.",
+      "rejected_chunks": [
+        "где Башня оставляет только пепел. Береги эту связь."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 176
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 648
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
