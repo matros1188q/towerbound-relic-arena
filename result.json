@@ -1,0 +1,191 @@
+{
+  "approved": false,
+  "rows": [
+    {
+      "id": "hero:bishop:male:selection:healing",
+      "class": "bishop",
+      "gender": "male",
+      "text": "Поднимайся. Свет дарует тебе новые силы.",
+      "sha256": "51d54b9e0f05b9560a7dab1e067a32e9c5e0110ff84645fb8fc91d295c06d9a7",
+      "duration": 3.906375,
+      "asr": "Поднимайся, Свет дарует тебе новые силы.",
+      "reference_sha256": "7deecc4c16e531f82d5fb0a196e2e93cb879bc222deb51291c60c62f1f4ca0f8",
+      "reference_f0_hz": 128.3,
+      "median_f0_hz": 117.65836777852543,
+      "candidateId": "hero:bishop:male:selection:healing:stress-smooth-A",
+      "candidateSha256": "51d54b9e0f05b9560a7dab1e067a32e9c5e0110ff84645fb8fc91d295c06d9a7",
+      "caution": [],
+      "stressExpected": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+      "selectedSyntheticReference": null,
+      "canonicalRef": null,
+      "ref": "hero:bishop:male:intro",
+      "specialization": "healing",
+      "sourceResultCommit": null,
+      "bytes": 47934,
+      "aiGenerated": true,
+      "sourceBranch": "voice/hero-selection-bishop-daruyet-prosody-results-20261226",
+      "sourceWorkflowCommit": null,
+      "sourceFile": "audio/bishop-daruyet-stress-A.mp3",
+      "edit": {
+        "method": "single-U stress shaping of B",
+        "u_gain_db": 3.8,
+        "pre_vowel_gain_db": -2.5,
+        "je_pitch_ratio": 0.83,
+        "je_gain_db": -5.7,
+        "je_extra_shorten_ms": 22.666666666666668,
+        "correlation": 0.8992285638932628
+      },
+      "originalSource": "4094e8f823f83da6135b4a6b2e624806f62cbca5",
+      "originalSourceFile": "audio/hero-bishop-male-selection-healing-fast-2.mp3",
+      "originalSha256": "ea8d116b2f4827d2d757b86aa96c98c32f46f261931d00c307db64596c69ed61",
+      "previousSmoothSha256": "5661c539ddb0de60c4aa0f3b8ce8294c5fda96722f9699fa40eeb166980b185f",
+      "acousticEvidence": [
+        {
+          "index": 15,
+          "phone": "ɐ",
+          "left": 1.8730567307692307,
+          "center": 1.893089423076923,
+          "right": 1.9331548076923075,
+          "duration_ms": 60,
+          "rms_db": -14.3,
+          "median_f0_hz": 144.1
+        },
+        {
+          "index": 16,
+          "phone": "r",
+          "left": 1.9331548076923075,
+          "center": 1.9732201923076922,
+          "right": 2.003269230769231,
+          "duration_ms": 70,
+          "rms_db": -15.8,
+          "median_f0_hz": 141
+        },
+        {
+          "index": 17,
+          "phone": "u",
+          "left": 2.003269230769231,
+          "center": 2.033318269230769,
+          "right": 2.093416346153846,
+          "duration_ms": 90,
+          "rms_db": -11.6,
+          "median_f0_hz": 141.6
+        },
+        {
+          "index": 18,
+          "phone": "j",
+          "left": 2.093416346153846,
+          "center": 2.153514423076923,
+          "right": 2.1735471153846153,
+          "duration_ms": 80,
+          "rms_db": -15.9,
+          "median_f0_hz": 130.1
+        },
+        {
+          "index": 19,
+          "phone": "i",
+          "left": 2.1735471153846153,
+          "center": 2.1935798076923074,
+          "right": 2.283726923076923,
+          "duration_ms": 110,
+          "rms_db": -22.9,
+          "median_f0_hz": 122.1
+        }
+      ],
+      "option": "A"
+    },
+    {
+      "id": "hero:bishop:male:selection:healing",
+      "class": "bishop",
+      "gender": "male",
+      "text": "Поднимайся. Свет дарует тебе новые силы.",
+      "sha256": "bd25f40c0e5b741b8675313d86d7c85ababd82b7630444b609a1c255da2b3b13",
+      "duration": 3.67775,
+      "asr": "Поднимайся. Свет дарует тебе новые силы.",
+      "reference_sha256": "7deecc4c16e531f82d5fb0a196e2e93cb879bc222deb51291c60c62f1f4ca0f8",
+      "reference_f0_hz": 128.3,
+      "median_f0_hz": 117.07595659623072,
+      "candidateId": "hero:bishop:male:selection:healing:stress-smooth-B",
+      "candidateSha256": "bd25f40c0e5b741b8675313d86d7c85ababd82b7630444b609a1c255da2b3b13",
+      "caution": [],
+      "stressExpected": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+      "selectedSyntheticReference": null,
+      "canonicalRef": null,
+      "ref": "hero:bishop:male:intro",
+      "specialization": "healing",
+      "sourceResultCommit": null,
+      "bytes": 45342,
+      "aiGenerated": true,
+      "sourceBranch": "voice/hero-selection-bishop-daruyet-prosody-results-20261226",
+      "sourceWorkflowCommit": null,
+      "sourceFile": "audio/bishop-daruyet-stress-B.mp3",
+      "edit": {
+        "method": "natural same-voice donor word graft",
+        "donor_sha256": "99fa86eaee82be39fa0ef9d19682b4f26a1e611c6bf5f9e566f023d3313479c2",
+        "donor_pitch_ratio": 0.9,
+        "gain": 1.2000000476837158,
+        "crossfade_ms": 16,
+        "source_word_ms": 417.125,
+        "base_word_ms": 622.375
+      },
+      "originalSource": "4094e8f823f83da6135b4a6b2e624806f62cbca5",
+      "originalSourceFile": "audio/hero-bishop-male-selection-healing-fast-2.mp3",
+      "originalSha256": "ea8d116b2f4827d2d757b86aa96c98c32f46f261931d00c307db64596c69ed61",
+      "previousSmoothSha256": "5661c539ddb0de60c4aa0f3b8ce8294c5fda96722f9699fa40eeb166980b185f",
+      "acousticEvidence": [
+        {
+          "index": 15,
+          "phone": "ɐ",
+          "left": 1.8489234972677595,
+          "center": 1.8790689890710381,
+          "right": 1.9192629781420765,
+          "duration_ms": 70,
+          "rms_db": -14.7,
+          "median_f0_hz": 146.1
+        },
+        {
+          "index": 16,
+          "phone": "r",
+          "left": 1.9192629781420765,
+          "center": 1.9594569672131148,
+          "right": 1.979553961748634,
+          "duration_ms": 60,
+          "rms_db": -16.9,
+          "median_f0_hz": 161.6
+        },
+        {
+          "index": 17,
+          "phone": "u",
+          "left": 1.979553961748634,
+          "center": 1.999650956284153,
+          "right": 2.0398449453551915,
+          "duration_ms": 60,
+          "rms_db": -14.2,
+          "median_f0_hz": 320
+        },
+        {
+          "index": 18,
+          "phone": "j",
+          "left": 2.0398449453551915,
+          "center": 2.0800389344262293,
+          "right": 2.090087431693989,
+          "duration_ms": 50,
+          "rms_db": -19.5,
+          "median_f0_hz": 153.1
+        },
+        {
+          "index": 19,
+          "phone": "i",
+          "left": 2.090087431693989,
+          "center": 2.1001359289617487,
+          "right": 2.140329918032787,
+          "duration_ms": 50,
+          "rms_db": -23.8,
+          "median_f0_hz": 127.4
+        }
+      ],
+      "option": "B"
+    }
+  ],
+  "count": 2,
+  "totalBytes": 93276
+}
