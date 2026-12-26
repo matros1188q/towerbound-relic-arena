@@ -6,13 +6,13 @@ const initial=process.env.TB_BASELINE_UI;
 const optionalBaseline=initial&&fs.existsSync(initial)?fs.readFileSync(initial,'utf8'):null;
 const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({kind:"online"})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 (async()=>{
- const browser=await webkit.launch({headless:true});
  const matrix=[{label:'patched-native',drop:false},{label:'patched-no-compat-click',drop:true}];
  if(optionalBaseline)matrix.unshift({label:'baseline-native',drop:false,old:true});
- try{for(const entry of matrix){
+ for(const entry of matrix){
   const dimsList=entry.old?[{width:440,height:956}]:[{width:440,height:956},{width:440,height:770},{width:375,height:812}];
   for(const dims of dimsList){
-  const page=await browser.newPage({viewport:dims,hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'no-preference'});const errors=[],events=[];page.on('pageerror',e=>errors.push(e.message));
+  const browser=await webkit.launch({headless:true});
+  try{const page=await browser.newPage({viewport:dims,hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'no-preference'});const errors=[],events=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.text().startsWith('SHOP-EVENT'))events.push(m.text());});
   await page.addInitScript((drop)=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');if(drop)window.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('.tb-shop-overlay')){console.log('SHOP-EVENT LOST NATIVE CLICK');e.stopImmediatePropagation();e.preventDefault();}},true);for(const type of ['pointerdown','pointerup','touchstart','touchend','click'])document.addEventListener(type,e=>{if(e.target.closest?.('.tb-shop-overlay,#tbGlobalBottomNav,.tb-lira-pop'))console.log('SHOP-EVENT '+type+' '+String(e.target.className)+' '+String(e.target.dataset.shopTab||e.target.dataset.shopCurrency||e.target.dataset.shopBuy||e.target.dataset.action||''));},true);},entry.drop);
   await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname==='/towerbound-cloud.js')return r.fulfill({contentType:'application/javascript',body:cloud});if(entry.old&&u.pathname==='/rpg-rework-ui.js')return r.fulfill({contentType:'application/javascript',body:optionalBaseline});const f=path.resolve(root,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));try{if(fs.statSync(f).isFile())return r.fulfill({path:f});}catch{}if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'});return r.fulfill({status:404,body:''});});
@@ -45,6 +45,6 @@ const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn
     console.log('SHOP PASS',JSON.stringify({entry:entry.label,dims,events,errors,probes:probes.length}));
   }catch(e){console.error('SHOP FAIL',JSON.stringify({entry:entry.label,dims,events,errors,probes,error:String(e)}));if(!entry.old)throw e;}
   await page.close();
+  }finally{await browser.close();}
  }}
- }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

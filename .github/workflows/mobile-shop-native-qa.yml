@@ -17,5 +17,4 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.54.2
       - run: npx playwright install --with-deps webkit
-      - run: git show 0d98915d1b573aa5c3247dd2da6b8b684569493b:rpg-rework-ui.js > /tmp/shop-baseline-ui.js
-      - run: TB_BASELINE_UI=/tmp/shop-baseline-ui.js node tests/shop-browser-qa.cjs
+      - run: node tests/shop-browser-qa.cjs
