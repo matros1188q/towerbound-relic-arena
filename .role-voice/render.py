@@ -6,11 +6,11 @@ from scipy.signal import resample_poly
 from qwen_tts import Qwen3TTSModel
 from faster_whisper import WhisperModel
 from exact_numbers import numeric_words
-shard=int(sys.argv[1]); assert 0<=shard<6
+shard=int(sys.argv[1]); assert 0<=shard<8
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==87 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==76 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -18,7 +18,9 @@ manifest=output/'accepted-manifest.json'; accepted=[]
 def commit():
  p=manifest.with_suffix('.tmp');p.write_text(json.dumps(accepted,ensure_ascii=False,indent=2));os.replace(p,manifest)
 commit()
-def norm(t):return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
+def norm(t):
+ t=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',t)
+ return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
 def decode(p,sr):return np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(p),'-f','f32le','-ac','1','-ar',str(sr),'-']),dtype='<f4').copy()
 def f0(y,s):
  y=np.asarray(y)[::2];s=s/2;n=int(s*.06);h=int(s*.03);lo=int(s/420);hi=int(s/50);ps=[]
@@ -47,7 +49,7 @@ for ref in selected:
   next_pending=[]
   for i in range(0,len(pending),3):
    group=pending[i:i+3];texts=[a['tts_text'] for a in group]
-   seed=391299+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=676111+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
     with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
