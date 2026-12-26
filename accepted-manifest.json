@@ -1,0 +1,23 @@
+{
+  "elemental-female-c": {
+    "id": "elemental-female-c",
+    "role": "Владычица стихий",
+    "text": "Ночь укроет меня своим плащом.",
+    "attempt": 2,
+    "seed": 55256,
+    "elapsed": 17.85,
+    "pitch_gate": [
+      140,
+      235
+    ],
+    "style": "Adult mature feminine sorceress around 36, clear sonorous woman with grounded resonant middle register, confident wise spoken dialogue, eery quiet warmth and human feeling, not little girl, naturally flowing like a person thinking aloud, no announcer cadence.",
+    "raw_asr": "Ночь укроет меня своим плащом.",
+    "raw_pitch": 179.1,
+    "asr": "Ночь укроет меня своим плащом.",
+    "pitch": 177.8,
+    "duration": 2.8,
+    "file": "elemental-female-c.mp3",
+    "sha256": "93627581660b49dae78e8230df0d0d14d69b6147453bbe15b4513453540f14f2",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  }
+}
