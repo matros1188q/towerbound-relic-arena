@@ -1,0 +1,44 @@
+{
+  "duelist-female-a": {
+    "id": "duelist-female-a",
+    "role": "Дуэлянтка",
+    "text": "Готов сыграть в мою игру?",
+    "attempt": 3,
+    "seed": 33752,
+    "elapsed": 17.82,
+    "pitch_gate": [
+      145,
+      235
+    ],
+    "style": "Adult woman around 30, poised aristocratic swordswoman, agile and teasing. Low-mid feminine register, smoky but clear, smiling with eyes; in this line challenging an equal with amused confidence. Conversational, playful lift at the question, natural quick syllables and a lingering slight smile on the last words.",
+    "raw_asr": "Готов сыграть в мою игру?",
+    "raw_pitch": 201.7,
+    "asr": "Готов сыграть в мою игру?",
+    "pitch": 200.0,
+    "duration": 1.84,
+    "file": "duelist-female-a.mp3",
+    "sha256": "7657f56d86911ab7626cb27b75d4ec2a943ebc4b0ca52883a2d69d92504fe5d2",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "duelist-female-b": {
+    "id": "duelist-female-b",
+    "role": "Дуэлянтка",
+    "text": "Готов сыграть в мою игру?",
+    "attempt": 3,
+    "seed": 33752,
+    "elapsed": 17.82,
+    "pitch_gate": [
+      135,
+      230
+    ],
+    "style": "Adult sophisticated daring female duelist, elegant and witty, warm velvety middle register, light audacious laugh in the breath not as a separate sound, one genuine conversational challenge, almost confidential first words and bright teasing final rise. No stilted diction.",
+    "raw_asr": "Готов сыграть в мою игру?",
+    "raw_pitch": 222.2,
+    "asr": "Готов сыграть в мою игру?",
+    "pitch": 222.2,
+    "duration": 1.76275,
+    "file": "duelist-female-b.mp3",
+    "sha256": "a9fbb5b731b5b4c806c53c4cb7f18e759ec088b76b7361684028c460f9ed9238",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  }
+}
