@@ -4788,5 +4788,101 @@
     },
     "git_blob_sha": "1452022ce68bb60caa6b129bfa4fbc4afc0a000e",
     "result_path": "audio/chat-981336c34161838b0ef7.mp3"
+  },
+  "chat-d82165a0522bf6528d43": {
+    "id": "chat-d82165a0522bf6528d43",
+    "text": "Хм.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 0,
+    "sha256": "95f52a56f805b70c5232b2e00e5ddd90499dd035241a44d2d557d330dd9138dd",
+    "asr": "Хм.",
+    "duration": 0.88,
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-0",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "984cfdaa86740349cf4abc0ad28dcd48410e7302",
+    "source_path": "audio/chat-d82165a0522bf6528d43-split17.mp3",
+    "file": "chat-d82165a0522bf6528d43.mp3",
+    "bytes": 9743,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 0,
+      "audit_commit": "a5f1d10776149f9453a468ace6f4281a72284a36"
+    },
+    "git_blob_sha": "15fc2aa6d8a9ea4adc87604176d2a2a933241e5b",
+    "result_path": "audio/chat-d82165a0522bf6528d43.mp3"
+  },
+  "chat-770f3685c78ea06f9e0c": {
+    "id": "chat-770f3685c78ea06f9e0c",
+    "text": "Я тоже.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 0,
+    "sha256": "bdd60737a62df361becb83bf51607e90546a131b0c4dfe32d2ee2276bcd1f330",
+    "asr": "Я тоже.",
+    "duration": 1.12,
+    "median_f0_hz": 141.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-0",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "984cfdaa86740349cf4abc0ad28dcd48410e7302",
+    "source_path": "audio/chat-770f3685c78ea06f9e0c-split17.mp3",
+    "file": "chat-770f3685c78ea06f9e0c.mp3",
+    "bytes": 12143,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "a5f1d10776149f9453a468ace6f4281a72284a36"
+    },
+    "git_blob_sha": "b88e95258177ecf612eca73c54f1832b63ebc63a",
+    "result_path": "audio/chat-770f3685c78ea06f9e0c.mp3"
+  },
+  "chat-fd8cfbd9376e2b6967ce": {
+    "id": "chat-fd8cfbd9376e2b6967ce",
+    "text": "Я даже не начинала.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-1bb3fda46cc841d25617",
+    "segmentIndex": 1,
+    "sha256": "93e1912e14c3ac5cb8eab71eff912cc733071c90e68a12a264bb6c5dfab82910",
+    "asr": "Я даже не начинала.",
+    "duration": 1.76,
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-short-retakes-results-20261226-2",
+    "source_commit": "e90478b620640dd58cfd5f6ed1beb02427022e14",
+    "result_commit": "b765c51d17b34dc1b4fa1ae88b89366c879983e6",
+    "source_path": "audio/chat-fd8cfbd9376e2b6967ce-short1.mp3",
+    "file": "chat-fd8cfbd9376e2b6967ce.mp3",
+    "bytes": 18623,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "a5f1d10776149f9453a468ace6f4281a72284a36"
+    },
+    "git_blob_sha": "be06d90e29006bd62672148ca6fc22c5737304e9",
+    "result_path": "audio/chat-fd8cfbd9376e2b6967ce.mp3"
   }
 }
