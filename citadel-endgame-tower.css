@@ -109,3 +109,253 @@ html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window>main
 @media(max-width:410px){#socPanel .egc-world-map :is(button,a).egc-landmark{min-width:110px!important;padding:7px 7px!important;min-height:54px!important}#socPanel .egc-world-map .egc-landmark small{font-size:9px!important}#socPanel .egc-panel{padding:11px!important}#socPanel .egc-reward-cell{gap:4px;padding:5px 3px}#socPanel .egc-reward-cell img{width:29px;height:29px}#socPanel .egc-reward-cell b{font-size:13px}#socPanel .egc-trial-card{grid-template-columns:82px minmax(0,1fr);gap:7px;padding:7px}}
 @media(max-width:350px){#socPanel .egc-trials-summary,#socPanel .egc-pass-summary{grid-template-columns:1fr}#socPanel .egc-vitals>div{padding-inline:7px}#socPanel .egc-reward-cell{flex-direction:column;text-align:center}#socPanel .egc-trial-card{grid-template-columns:72px minmax(0,1fr)}#socPanel .egc-trial-copy>h4{font-size:15px!important}}
 @media(prefers-reduced-motion:reduce){#socPanel :is(.egc-endgame-page,.egc-tower-page) .egc-button:active{transform:none}}
+
+/* v1763 — direct photographic art viewports from the approved, user-supplied
+ * LEFT Endgame and RIGHT Endless Tower concepts.  No static navigation, player
+ * information, rank, bank or health values from the concept are exposed.
+ * Only immutable Russian lettering in the ornamental button artwork is used
+ * as a button skin; every hit target remains a native real game control.
+ * English and changing labels use live text over an opaque center plate.
+ */
+html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window>main:has(>.egc-exact){
+ padding:0 3px 22px!important;background:#100c0e!important;
+}
+#socPanel .egc-exact{gap:7px;--egc-world-ref:url('./assets/ui/citadel-endgame/world-reference.jpg');--egc-gate-ref:url('./assets/ui/citadel-endgame/gate-reference.jpg');--egc-ivory:#f6e5bb;}
+#socPanel .egc-exact .egc-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+#socPanel .egc-exact .egc-panel{border-color:#b1844c;border-radius:4px;box-shadow:inset 0 0 0 2px #1a1011,inset 0 0 0 3px #8e653d,0 2px 6px #000b;}
+#socPanel .egc-exact .egc-panel::before{background:linear-gradient(135deg,#fcda99 0 1px,#765233 2px 3px,transparent 4px) top left/13px 15px no-repeat,linear-gradient(225deg,#fcda99 0 1px,#765233 2px 3px,transparent 4px) top right/13px 15px no-repeat,linear-gradient(45deg,#fcda99 0 1px,#765233 2px 3px,transparent 4px) bottom left/13px 15px no-repeat,linear-gradient(-45deg,#fcda99 0 1px,#765233 2px 3px,transparent 4px) bottom right/13px 15px no-repeat}
+#socPanel .egc-exact .egc-button:not(.egc-source-start):not(.egc-source-claim):not(.egc-source-open){
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+ border:2px solid #deb779!important;box-shadow:inset 0 0 0 1px #32201a,inset 0 0 0 3px #a77a4655,0 3px 10px #000!important;
+}
+/* Art rectangle 1,159 → 625,897 in the 1254 × 1254 concept.  Not a whole-screen
+ * background: the account/navigation chrome and other mockup are outside it.
+ */
+#socPanel .egc-exact .egc-source-world{
+ aspect-ratio:624/738!important;height:auto!important;margin:0!important;overflow:hidden;border:0!important;border-radius:0!important;
+ background-image:var(--egc-world-ref)!important;background-repeat:no-repeat!important;
+ background-size:200.961538% 169.918699%!important;background-position:.15873% 30.813953%!important;
+ box-shadow:none!important;
+}
+#socPanel .egc-source-world::before{display:none!important}
+#socPanel .egc-source-world :is(button,a).egc-landmark{
+ left:var(--x)!important;top:var(--y)!important;width:var(--w)!important;height:var(--h)!important;
+ min-width:0!important;max-width:none!important;min-height:44px!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ transform:none!important;display:grid!important;place-items:center!important;overflow:hidden!important;
+}
+#socPanel .egc-source-world .egc-landmark::after{display:none!important}
+#socPanel .egc-source-world .egc-landmark-tower{--x:11.54%;--y:31.7%;--w:30.77%;--h:11.52%}
+#socPanel .egc-source-world .egc-landmark-raid{--x:64.58%;--y:43.22%;--w:29.65%;--h:12.33%}
+#socPanel .egc-source-world .egc-landmark-trials{--x:21.63%;--y:76.15%;--w:33.49%;--h:10.84%}
+#socPanel .egc-exact[data-egc-lang=ru][data-egc-ready=yes] .egc-source-world .egc-landmark b{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+#socPanel .egc-exact[data-egc-lang=en] .egc-source-world .egc-landmark b{
+ position:absolute!important;inset:19% 10% 27%!important;width:auto!important;
+ display:grid!important;place-items:center!important;background:linear-gradient(#1b1512,#0e0b0c 55%,#16110f)!important;
+ color:#f8e6ba!important;font:700 clamp(11px,3.8vw,16px)/1.02 Georgia,serif!important;white-space:normal!important;text-align:center!important;
+}
+#socPanel .egc-source-world .egc-landmark:active{background:#ffcf6533!important;outline:1px solid #ffdc9c!important;filter:none!important}
+#socPanel .egc-source-world .egc-landmark:focus-visible{outline:2px solid #fff4bc!important;outline-offset:-2px!important}
+#socPanel .egc-exact .egc-source-summary{
+ aspect-ratio:604/214;min-height:144px!important;padding:10px 14px!important;
+ display:block!important;position:relative!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-image:var(--egc-world-ref)!important;background-repeat:no-repeat!important;
+ background-size:207.6159% 585.9813%!important;background-position:1.53846% 86.0577%!important;
+}
+#socPanel .egc-source-summary::before{display:none!important}
+#socPanel .egc-summary-inner{
+ position:relative;display:grid;grid-template-columns:29% minmax(0,1fr);height:100%;min-height:122px;gap:4px;align-items:center;
+ background:radial-gradient(ellipse at 38% 30%,#27201b,#14100f 70%,#100c0c);
+}
+#socPanel .egc-summary-portrait{
+ width:100%;height:100%;min-height:110px;
+ background-image:linear-gradient(180deg,transparent 75%,#1a1311 98%),var(--egc-world-ref);
+ background-size:100% 100%,724.8555% 1019.5122%;background-position:center,1.3876% 80.2829%;background-repeat:no-repeat;
+ align-self:stretch;
+}
+#socPanel .egc-summary-content{min-width:0;padding:4px 4px 2px 1px}
+#socPanel .egc-summary-content h3{font:700 clamp(24px,6.6vw,32px)/1.03 Georgia,serif!important;color:#f8e3b2!important;margin:0 0 5px!important;text-shadow:0 2px 2px #000!important}
+#socPanel .egc-summary-content p{font:400 15px/1.1 Georgia,serif!important;margin:0 0 8px!important;color:#e5cc98!important}
+#socPanel .egc-summary-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,.96fr);gap:4px;align-items:end;border-top:1px solid #594329;padding-top:8px}
+#socPanel .egc-summary-bottom .egc-summary-badges{display:grid;gap:3px;margin:0}
+#socPanel .egc-summary-bottom .egc-summary-badges>span{padding:3px 5px;line-height:1;font-family:Georgia,serif;color:#f3ddb0;border:1px solid #9a6e3f44;background:#100b0b;border-radius:2px;white-space:normal}
+#socPanel .egc-exact .egc-button.egc-source-open{
+ position:relative!important;aspect-ratio:202/73!important;min-height:44px!important;max-height:58px!important;height:auto!important;width:100%!important;
+ padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;
+ background-image:var(--egc-world-ref)!important;background-repeat:no-repeat!important;
+ background-size:620.7921% 1717.8082%!important;background-position:38.2129% 85.0974%!important;
+}
+#socPanel .egc-exact[data-egc-lang=ru][data-egc-ready=yes] .egc-source-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#socPanel .egc-exact[data-egc-lang=en] .egc-source-open span{position:absolute;inset:23% 12%;display:grid;place-items:center;background:radial-gradient(#962b26,#641417);font:700 14px Georgia,serif!important}
+/* Right gate art rectangle 628,143 → 1253,658.  The reference numeral is
+ * covered by an opaque plate, then the actual live floor is painted over it.
+ */
+#socPanel .egc-exact .egc-source-gate{
+ position:relative;aspect-ratio:625/515;height:auto!important;margin:0!important;z-index:2;overflow:visible!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-image:var(--egc-gate-ref)!important;background-repeat:no-repeat!important;
+ background-size:200.64% 243.4951%!important;background-position:99.8410% 19.3505%!important;
+}
+#socPanel .egc-source-gate::before{display:none!important}
+#socPanel .egc-source-gate .egc-gate-floor{
+ position:absolute;display:grid;place-items:center;left:38.3%;top:10.2%;width:26.3%;height:21%;min-width:0;transform:none;
+ text-shadow:none;background:radial-gradient(ellipse at center,#241f19 0%,#281f16 59%,#31291e 70%,#211b1555 81%,transparent 91%);z-index:3;
+}
+#socPanel .egc-source-gate .egc-gate-floor strong{
+ font:700 clamp(48px,13.8vw,70px)/1 Georgia,"Times New Roman",serif!important;
+ text-align:center;letter-spacing:-.05em;color:#ffdd91!important;
+ text-shadow:0 0 3px #fff3bb,0 0 9px #f4a333,0 1px #5f320f,0 3px 5px #1e0e05!important;
+}
+#socPanel .egc-source-gate .egc-gate-caption{
+ position:absolute;left:13%;right:13%;bottom:-15.6%;z-index:5;height:auto!important;aspect-ratio:460/103;
+ padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-color:transparent!important;background-image:var(--egc-gate-ref)!important;background-repeat:no-repeat!important;
+ background-size:272.6087% 1217.4757%!important;background-position:90.0504% 56.0382%!important;
+}
+#socPanel .egc-source-gate .egc-gate-caption small{position:absolute;top:24%;left:18%;right:18%;height:21%;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(10px,3.05vw,16px)/1 Georgia,serif!important;color:#f3dfb2!important;background:linear-gradient(90deg,transparent,#340f12 7%,#340f12 93%,transparent)}
+#socPanel .egc-source-gate .egc-gate-caption h3{
+ position:absolute;top:43%;bottom:16%;left:12%;right:12%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3px!important;
+ font:700 clamp(19px,5.3vw,27px)/1.04 Georgia,serif!important;color:#f7e5b9!important;
+ background:linear-gradient(90deg,transparent,#340c10 6%,#440d13 54%,#340c10 94%,transparent);text-shadow:0 2px 2px #21070a!important;
+}
+#socPanel .egc-exact .egc-source-panel{
+ margin:7.6% 1.5% 0!important;width:97%!important;position:relative;z-index:1;display:block!important;min-height:0;
+ padding:27px 12px 12px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-image:var(--egc-gate-ref)!important;background-repeat:no-repeat!important;
+ background-size:212.5424% 302.1687%!important;background-position:97.8916% 83.7907%!important;
+}
+#socPanel .egc-source-panel::before{display:none!important}
+#socPanel .egc-tower-inner{background:radial-gradient(ellipse at 50% 28%,#1d1914,#110e0d 68%);padding:3px 9px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;width:100%}
+#socPanel .egc-source-panel .egc-vitals{
+ width:100%;display:grid;grid-template-columns:43% 57%;gap:0;min-height:57px;margin:0;padding:5px 5px;
+ border:1px solid #5b483255;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+ background:linear-gradient(125deg,#181410,#130e0d);
+}
+#socPanel .egc-source-panel .egc-vitals>div{
+ display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:none;border:0;border-radius:0;
+ padding:3px 7px;min-width:0;
+}
+#socPanel .egc-source-panel .egc-tower-record{border-right:1px solid #96734788!important}
+#socPanel .egc-source-panel .egc-vitals>div small{font:400 15px/1.1 Georgia,"Times New Roman",serif!important;color:#e9d4a9!important;letter-spacing:0!important}
+#socPanel .egc-source-panel .egc-vitals>div strong{font:700 clamp(25px,6.7vw,32px)/1.06 Georgia,serif!important;color:#f6e1ab!important;display:block}
+#socPanel .egc-source-panel .egc-vital-copy{flex:1;min-width:0}
+#socPanel .egc-source-panel .egc-emblem{display:block;width:35px;height:35px;flex:none;background-image:var(--egc-gate-ref);background-repeat:no-repeat}
+#socPanel .egc-source-panel .egc-laurel{background-size:2280% 2280%;background-position:59.5663% 63.7201%}
+#socPanel .egc-source-panel .egc-heart{background-size:2458.8235% 2612.5%;background-position:77.8886% 63.6823%;align-self:center}
+#socPanel .egc-source-panel .egc-hp-bar{height:8px!important;background:#100a0a;border:1px solid #ad8b55;margin:2px 0 0;width:100%;box-shadow:inset 0 0 1px #000}
+#socPanel .egc-source-panel .egc-hp-bar i{background:linear-gradient(#f87f55,#b92b26 48%,#8d161c 100%)}
+#socPanel .egc-icon-row{display:flex;justify-content:center;align-items:stretch;gap:12px;width:100%}
+#socPanel .egc-reward-icon{
+ position:relative;display:flex;flex-flow:column;align-items:center;justify-content:center;
+ flex:0 1 61px;min-width:0;height:65px;padding:3px;box-sizing:border-box;
+ border:1px solid #ad7a47;background:radial-gradient(ellipse at center,#352a20,#120c0e 75%);
+ clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+ box-shadow:inset 0 0 0 1px #110c0a,inset 0 0 0 2px #ad8149;
+}
+#socPanel .egc-reward-icon img{width:37px;height:34px;object-fit:contain;display:block;margin:auto}
+#socPanel .egc-reward-icon b{display:block;font:700 12px/1 Georgia,serif;color:#f9e4b7;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:center}
+#socPanel .egc-exact .egc-reward-icon small{font:400 9px/1.1 Georgia,serif!important;letter-spacing:0!important;color:#d4be91!important;max-width:100%;overflow-wrap:anywhere;text-align:center}
+#socPanel .egc-reward-icon:is([data-egc-icon=currency-silver],[data-egc-icon=currency-diamond]) img{visibility:hidden}
+#socPanel .egc-reward-icon:is([data-egc-icon=currency-silver],[data-egc-icon=currency-diamond])::before{
+ content:"";position:absolute;top:4px;left:50%;width:42px;height:35px;transform:translateX(-50%);background-image:var(--egc-gate-ref);background-repeat:no-repeat;
+}
+#socPanel .egc-reward-icon[data-egc-icon=currency-silver]::before{background-size:1607.69% 1791.43%;background-position:67.0068% 72.1284%}
+#socPanel .egc-reward-icon[data-egc-icon=currency-diamond]::before{background-size:1607.69% 1791.43%;background-position:76.786% 72.1284%}
+#socPanel .egc-source-panel :is(.egc-source-start,.egc-source-claim){
+ position:relative!important;width:100%!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background-color:transparent!important;background-image:var(--egc-gate-ref)!important;background-repeat:no-repeat!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+}
+#socPanel .egc-source-panel .egc-source-start{
+ aspect-ratio:520/91!important;min-height:51px!important;height:auto!important;max-height:68px!important;
+ background-size:241.1538% 1378.0220%!important;background-position:92.9155% 81.0834%!important;
+}
+#socPanel .egc-source-panel .egc-source-start span{
+ z-index:1;position:absolute;inset:18% 18% 23%;display:grid;place-items:center;
+ background:linear-gradient(90deg,transparent,#6e1718 10%,#78191a 50%,#6a1314 90%,transparent);
+ font:700 clamp(19px,5.6vw,28px)/1.05 Georgia,serif!important;color:#f8e3b2;text-shadow:0 2px 3px #210607;
+}
+#socPanel .egc-exact[data-egc-lang=ru][data-egc-ready=yes] .egc-source-start.is-continue span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#socPanel .egc-source-panel .egc-source-claim{
+ width:73%!important;aspect-ratio:367/51!important;min-height:44px!important;height:auto!important;
+ background-size:341.6894% 2458.8235%!important;background-position:85.9639% 86.9493%!important;
+}
+#socPanel .egc-exact[data-egc-lang=ru][data-egc-ready=yes] .egc-source-claim span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#socPanel .egc-exact[data-egc-lang=en] .egc-source-claim span{position:absolute;inset:22% 10%;display:grid;place-items:center;background:#201816;color:#f7e1b4;font:700 14px Georgia,serif}
+#socPanel .egc-loot-subhead{margin:12px 0 7px!important}
+/* Keep the nested challenge content accessible below the showcase. */
+#socPanel .egc-exact .egc-trial-card,#socPanel .egc-exact .egc-trial-active,#socPanel .egc-exact .egc-route-season{
+ border:2px solid #987343;border-radius:4px;box-shadow:inset 0 0 0 1px #271713,inset 0 0 0 3px #b58b5055;
+ background:linear-gradient(120deg,#302016,#18100f 62%,#211111);
+}
+@media(max-width:410px){
+ #socPanel .egc-exact .egc-source-summary{min-height:130px!important;padding:9px 11px!important}
+ #socPanel .egc-summary-inner{min-height:110px}
+ #socPanel .egc-summary-portrait{min-height:100px}
+ #socPanel .egc-exact .egc-source-panel{padding:23px 10px 10px!important}
+ #socPanel .egc-source-panel .egc-vitals>div{gap:6px;padding:3px 5px}
+ #socPanel .egc-source-panel .egc-emblem{width:28px;height:29px}
+ #socPanel .egc-source-panel .egc-vitals>div small{font-size:13px!important}
+ #socPanel .egc-icon-row{gap:9px}
+}
+/* Specificity above legacy button shorthand; protect actual image artwork. */
+#socPanel .egc-exact .egc-summary-inner .egc-button.egc-source-open{
+ background:var(--egc-world-ref) 38.2129% 85.0974% / 620.7921% 1717.8082% no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+#socPanel .egc-exact .egc-source-panel .egc-button.egc-source-start{
+ background:var(--egc-gate-ref) 92.9155% 81.0834% / 241.1538% 1378.0220% no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+#socPanel .egc-exact .egc-source-panel .egc-button.egc-source-claim{
+ background:var(--egc-gate-ref) 85.9639% 86.9493% / 341.6894% 2458.8235% no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+#socPanel .egc-exact .egc-source-panel{
+ padding-top:7px!important;
+}
+#socPanel .egc-exact .egc-source-panel>.egc-tower-inner{
+ padding-top:22px!important;
+}
+#socPanel .egc-exact .egc-source-panel::after{
+ content:"";position:absolute;left:12%;right:12%;top:0;height:18px;background:#15100e;pointer-events:none;z-index:-1
+}
+#socPanel .egc-source-marker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-source-world{background:#1b1218 url('./assets/ui/citadel-endgame/world.webp') center/cover no-repeat!important}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-source-world .egc-landmark{
+ background:linear-gradient(180deg,#34251d,#130b0d)!important;border:2px solid #d5a96f!important;border-radius:4px!important;box-shadow:0 2px 6px #000!important;
+}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-source-gate{background:#21150f url('./assets/ui/citadel-endgame/gate.webp') center/cover no-repeat!important}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-gate-caption{background:linear-gradient(155deg,#6a1a1b,#32090e)!important;border:2px solid #c99459!important}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-button.egc-source-start,
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-button.egc-source-open{
+ background:linear-gradient(155deg,#8b2926,#460d13)!important;border:2px solid #dcaf72!important;
+}
+#socPanel .egc-exact:not([data-egc-ready=yes]) .egc-button.egc-source-claim{background:#231916!important;border:2px solid #ba925c!important}
+/* Replace only the lettering footprint; keep the original carved medallion
+   visible. The small, clean texture sample below the reference numeral is
+   used solely as a feathered visual plate behind the actual live number. */
+#socPanel .egc-exact .egc-source-gate .egc-gate-floor{
+ left:40.8%;top:11.2%;width:21%;height:17.2%;background:none;overflow:visible;
+}
+#socPanel .egc-exact .egc-source-gate .egc-gate-floor::before{
+ content:"";position:absolute;inset:-1% -2%;pointer-events:none;z-index:-1;
+ background-image:radial-gradient(ellipse at 42% 42%,#392819a6,#30221af0 82%),var(--egc-gate-ref);
+ background-size:100% 100%,3800% 12540%;background-position:center,74.1196% 22.6688%;
+ background-repeat:no-repeat;mask-image:radial-gradient(ellipse at center,#000 0 74%,#000e 82%,#0006 93%,transparent 100%);
+}
+#socPanel .egc-exact .egc-source-gate .egc-gate-floor strong{
+ font:700 clamp(46px,13.4vw,70px)/.96 Georgia,"Times New Roman",serif!important;letter-spacing:-.035em;
+ background:linear-gradient(180deg,#fff1bc 0%,#ffe4a0 33%,#f4bd63 66%,#e59637 100%);background-clip:text;-webkit-background-clip:text;
+ color:transparent!important;-webkit-text-fill-color:transparent;
+ -webkit-text-stroke:.35px #f4cc87;
+ text-shadow:none!important;filter:drop-shadow(0 1px 0 #915424) drop-shadow(0 0 3px #be792c);
+}
+/* The existing base Citadel sheet uses an important layered main padding.
+   Matching its layer makes the two scene canvases fill the available content
+   width without changing any shared navigation/header dimensions. */
+@layer citadel {
+ html body #socPanel:is([data-tab="endgame"],[data-tab="tower"]) .soc-window>main:has(>.egc-exact){
+  padding:0 2px 22px!important;background:#100c0e!important;
+ }
+}

@@ -4923,21 +4923,10 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   // The account HUD and global dock remain native and unchanged.
   const gateChapter=engine.chapterForStage(currentFloor);
   const gateChapterName=currentFloor===1?"Первые врата":String(gateChapter?.name||"Живая башня");
+  // Painted visual glyphs from the accepted reference atlas; run tools use existing real item art.
   const gateGlyph=(kind)=>{
-   const paths={
-    power:'<path d="M4 20 17 7m-2-4 6 6M3 8l13 13M7 4l13 13"/>',
-    attack:'<path d="M7 21l10-17 2 5-10 15M3 17 13 3M5 22l6-3"/>',
-    heart:'<path d="M12 21S3 16 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12Z"/>',
-    shield:'<path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5Z M12 6v11"/>',
-    chest:'<path d="M3 9v11h18V9l-3-5H6L3 9Zm0 3h18m-11 0v5h4v-5M6 4v5m12-5v5"/>',
-    boss:'<path d="M4 3l5 4 3-4 3 4 5-4-1 13-4 3v2H9v-2l-4-3Z M7 12l3 2m4 0 3-2"/>',
-    arena:'<path d="m3 2 5 2 13 14-3 3L5 7Zm18 0-5 2L3 18l3 3L19 7ZM14 18l5 5m-6-3 5-5M10 18l-5 5m6-3-5-5"/>',
-    floors:'<path d="M3 20h18v2H3zM6 14h12v4H6zM9 8h6v4H9zM12 2l3 4H9z"/>',
-    reset:'<path d="M4 9a8 8 0 1 1 1 9M4 3v6h6"/>',
-    rules:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
-    camp:'<path d="M6 21 18 21M12 2C8 8 6 10 6 14a6 6 0 0 0 12 0c0-4-2-6-6-12Zm0 9c-2 3-2 5 0 7 2-2 2-4 0-7Z"/>'
-   };
-   return '<svg class="tb-gates-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[kind]+'</svg>';
+   const painted={rules:"./assets/ui/visual210/hero/material-scroll.webp",reset:"./assets/relics/hourglass.png",camp:"./assets/ui/visual210/world/mini-rest.webp"};
+   return painted[kind]?'<img class="tb-gates-glyph tb-gates-painted-glyph" src="'+painted[kind]+'" alt="" aria-hidden="true">':'<span class="tb-gates-glyph tb-gates-atlas-glyph" data-gate-glyph="'+esc(kind)+'" aria-hidden="true"></span>';
   };
   const gateStats=[
    ["power","МОЩЬ",heroPowerLabel],
@@ -4946,13 +4935,13 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    ["shield","ЗАЩИТА",defenseLabel]
   ];
   const sceneMarkup='<section class="tb-gates-stage" data-panel="tb-tower-hero" aria-label="Врата Живой Башни">'+
-   '<div class="tb-gates-scene"><img class="tb-gates-scene-art" src="./assets/ui/map-gates/expedition-gate.webp" alt="" decoding="async" fetchpriority="high"><div class="tb-gates-atmosphere" aria-hidden="true"></div>'+
+   '<div class="tb-gates-scene"><img class="tb-gates-scene-art" src="./assets/ui/map-gates/selected-reference.webp" alt="" decoding="async" fetchpriority="high"><div class="tb-gates-atmosphere" aria-hidden="true"></div>'+
    '<div class="tb-gates-title"><span>ЖИВАЯ БАШНЯ · ГЛАВА '+Math.floor((currentFloor-1)/50+1)+' / 5</span><strong>Карта</strong></div>'+
-   '<div class="tb-gates-floor" aria-label="Текущий этаж '+currentFloor+' из 250"><div class="tb-gates-floor-seal"><small>ЭТАЖ</small><strong>'+currentFloor+'<i> / 250</i></strong></div><b class="tb-gates-chapter">'+esc(gateChapterName)+'</b><div class="tb-gates-progress" role="progressbar" aria-valuemin="0" aria-valuemax="250" aria-valuenow="'+highestFloor+'"><i style="width:'+towerProgress+'%"></i></div><span class="tb-gates-progress-label">РЕКОРД '+highestFloor+' / 250</span></div>'+
-   '</div><div class="tb-gates-stat-row" aria-label="Характеристики выбранного героя">'+gateStats.map(([icon,label,value])=>'<div class="tb-gates-stat tb-gates-stat-'+icon+'">'+gateGlyph(icon)+'<span><small>'+label+'</small><b>'+esc(value)+'</b></span></div>').join("")+'</div>'+
+   '<div class="tb-gates-floor" aria-label="Текущий этаж '+currentFloor+' из 250"><div class="tb-gates-floor-seal '+(currentFloor>=100?'is-three-digits':'')+'"><small>ЭТАЖ</small><strong>'+currentFloor+'<i> / 250</i></strong></div><b class="tb-gates-chapter '+(gateChapterName.length>16?'is-long':'')+'" title="'+esc(gateChapterName)+'">'+esc(gateChapterName)+'</b><div class="tb-gates-progress" role="progressbar" aria-valuemin="0" aria-valuemax="250" aria-valuenow="'+Math.max(currentFloor,highestFloor)+'"><i style="width:'+towerProgress+'%"></i>'+[1,125,250].map(mark=>'<em class="'+(Math.max(currentFloor,highestFloor)>=mark?'is-lit':'')+'" aria-hidden="true"></em>').join("")+'</div><span class="tb-gates-progress-label">ПРОГРЕСС: '+Math.max(currentFloor,highestFloor)+' / 250</span></div>'+
+   '</div><div class="tb-gates-stat-row" aria-label="Характеристики выбранного героя">'+gateStats.map(([icon,label,value])=>'<div class="tb-gates-stat tb-gates-stat-'+icon+'" data-gate-digits="'+String(value).replace(/\s/g,'').length+'">'+gateGlyph(icon)+'<span><small>'+label+'</small><b>'+esc(value)+'</b></span></div>').join("")+'</div>'+
    '<button type="button" class="tb-gates-start" data-action="start" aria-label="'+(runInProgress?"Продолжить забег":"В бой")+'"><span class="tb-gates-ornament" aria-hidden="true"></span><span class="tb-gates-start-copy"><b>'+(runInProgress?"ПРОДОЛЖИТЬ":"В БОЙ!")+'</b><small>'+(runInProgress?"ТЕКУЩИЙ ЗАБЕГ · ЭТАЖ "+currentFloor:"ВОЙТИ В БАШНЮ")+'</small></span><span class="tb-gates-ornament" aria-hidden="true"></span></button></section>';
   const prestartMarkup='<section class="tb-gates-controls" aria-label="Управление забегом">'+
-   '<div class="tb-gates-control-row"><label class="tb-gates-select-mode"><span>Режим</span><select data-setting="difficulty" aria-label="Сложность забега" '+(difficultyLocked?'disabled':'')+'>'+difficultyOptions+'</select></label>'+
+   '<div class="tb-gates-control-row"><label class="tb-gates-select-mode">'+gateGlyph("mode")+'<span>Режим:</span><select data-setting="difficulty" aria-label="Сложность забега" '+(difficultyLocked?'disabled':'')+'>'+difficultyOptions+'</select></label>'+
    '<button type="button" class="tb-gates-floor-link" data-action="tower-map-focus">'+gateGlyph("floors")+'<b>Все этажи</b><span aria-hidden="true">›</span></button></div>'+
    '</section>';
   const quickActions='<section class="tb-gates-shortcuts tb-map-quick-panel" aria-label="Быстрый доступ">'+

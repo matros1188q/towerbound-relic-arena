@@ -1,22 +1,55 @@
 @layer citadel {
-/* Night redesign: shared page heading only; common account HUD, home hub and floating dock untouched. */
+/* Local page headings only. Actual painted source-reference ornament/arrow as separate clipped textures.
+   Top account bar, social hub, global dock and live title/button accessibility are unmodified. */
 #socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head{
- isolation:isolate;position:relative!important;display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;align-items:center!important;gap:8px;padding:6px 12px 9px!important;min-height:57px!important;
- background:linear-gradient(180deg,#171112,#0e0c10)!important;border-bottom:1px solid #8a643b!important;color:#f5dcad!important;
+ isolation:isolate;position:relative!important;display:grid!important;grid-template-columns:48px minmax(0,1fr) 40px!important;
+ align-items:center!important;gap:4px;padding:3px 8px 11px!important;min-height:57px!important;
+ background:radial-gradient(ellipse at 50% 15%,#29211c,#100e0e 70%)!important;
+ border:0!important;color:#f5dcad!important;box-shadow:none!important;
 }
 #socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head::after{
- content:"";position:absolute;bottom:-2px;left:calc(50% - 24px);width:48px;height:4px;background:linear-gradient(90deg,transparent,#c6a066,transparent);pointer-events:none;
+ content:"";position:absolute;bottom:0;left:12%;width:76%;height:10px;
+ background-image:url("./assets/ui/citadel-reference/friends-art-sheet.jpg");background-repeat:no-repeat;
+ background-size:287.61468% 7837.50000%;background-position:11.73594% 11.38934%;
+ pointer-events:none;z-index:1;
 }
 #socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head h2{
- font:700 clamp(18px,5.1vw,25px)/1.12 Georgia,serif!important;text-align:center!important;letter-spacing:.025em!important;color:#ffe1ad!important;text-shadow:0 2px 6px #000!important;overflow-wrap:normal!important;text-transform:uppercase;
+ font:700 clamp(20px,6.1vw,29px)/1.08 Georgia,"Times New Roman",serif!important;
+ text-align:center!important;letter-spacing:.015em!important;color:#f9e3bb!important;
+ text-shadow:0 2px 3px #000!important;overflow-wrap:normal!important;text-transform:uppercase;
+ margin:0!important;padding:0!important;white-space:nowrap;position:relative;z-index:2;
 }
 #socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button{
- width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:6px!important;padding:0!important;
- background:linear-gradient(160deg,#5b2723,#20131b 68%)!important;border:1px solid #b88952!important;color:#ffe1ad!important;box-shadow:inset 0 0 0 1px #0007!important;font:700 29px/1 Georgia,serif!important;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ border:0!important;border-radius:0!important;padding:0!important;background:none!important;
+ box-shadow:none!important;position:relative!important;z-index:3;display:grid!important;place-items:center;
+ color:#f9e3bb!important;text-shadow:0 2px 2px #170e08!important;font:700 23px/1 Georgia,serif!important;
 }
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button[data-soc=home]{
+ color:#f9e3bb!important;text-shadow:0 2px 2px #170e08!important;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button[data-soc=home]::before{
+ content:"";position:absolute;inset:9px 0;
+ background-image:var(--tb-exact-head-atlas,url("./assets/ui/citadel-reference/friends-art-sheet.jpg"));
+ background-size:var(--tb-exact-head-arrow-size,1408.98876% 2411.53846%);
+ background-position:var(--tb-exact-head-arrow-pos,1.11588% 8.31947%);
+ background-repeat:no-repeat;pointer-events:none;z-index:2;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button[data-soc=close]{
+ width:40px!important;min-width:40px!important;
+ background-image:url("./assets/ui/main-menu/small-button-frame.png")!important;
+ background-size:100% 75%!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button:active{transform:translateY(1px)}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=tower] > .cit-head h2{font-size:clamp(16px,4.7vw,23px)!important}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=pass] > .cit-head h2{font-size:clamp(17px,5.1vw,25px)!important}
 #socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > main{
- position:relative;background:radial-gradient(ellipse at 50% 5%,#281a20 0%,#110f13 59%,#0d0b10 100%)!important;scroll-padding-bottom:12px;
+ position:relative;scroll-padding-bottom:12px;
 }
-@media(max-width:390px){#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head h2{font-size:clamp(16px,4.7vw,21px)!important}}
-
+#socPanel .soc-window[data-soc-tab][data-soc-tab=duels] > .cit-head{--tb-exact-head-arrow-size:1408.98876% 2411.53846%;--tb-exact-head-arrow-pos:1.11588% 8.31947%;--tb-exact-head-atlas:url("./assets/ui/citadel-reference/friends-art-sheet.jpg");}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=guild] > .cit-head{--tb-exact-head-arrow-size:1279.59184% 2458.82353%;--tb-exact-head-arrow-pos:55.27682% 7.64755%;--tb-exact-head-atlas:url("./assets/ui/citadel-reference/guild-art-sheet.jpg");}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=pass] > .cit-head{--tb-exact-head-arrow-size:1266.66667% 2366.03774%;--tb-exact-head-arrow-pos:0.77922% 8.24313%;--tb-exact-head-atlas:url("./assets/ui/exact-pass-rating/pass-reference.jpg");}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=leaderboard] > .cit-head{--tb-exact-head-arrow-size:1363.04348% 2508.00000%;--tb-exact-head-arrow-pos:1.03270% 7.55814%;--tb-exact-head-atlas:url("./assets/ui/exact-pass-rating/rating-reference.jpg");}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=endgame] > .cit-head{--tb-exact-head-arrow-size:1441.37931% 2366.03774%;--tb-exact-head-arrow-pos:1.28535% 8.90924%;--tb-exact-head-atlas:url("./assets/ui/citadel-endgame/world-reference.jpg");}
+#socPanel .soc-window[data-soc-tab][data-soc-tab=tower] > .cit-head{--tb-exact-head-arrow-size:1334.04255% 2239.28571%;--tb-exact-head-arrow-pos:54.56897% 7.59599%;--tb-exact-head-atlas:url("./assets/ui/citadel-endgame/gate-reference.jpg");}
 }
