@@ -1,0 +1,108 @@
+[
+  {
+    "id": "lira_bond_065_truth",
+    "text": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+    "file": "audio/lira_bond_065_truth.mp3",
+    "sha256": "25df5b5d473da29ec5b0c033630db8ec3e1e0950b58bd92727c016140c20ea9e",
+    "duration": 6.947583,
+    "qa": {
+      "status": "verified",
+      "asr": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+      "full_mp3_asr": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 155.8,
+      "chunks": [
+        {
+          "text": "Договорились. Никаких красивых полуправд.",
+          "asr": "Договорились. Никаких красивых полуправд.",
+          "attempt": 0,
+          "seconds": 18.49108362197876,
+          "duration": 3.4212083333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+          "asr": "Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+          "attempt": 0,
+          "seconds": 21.79207436243693,
+          "duration": 3.326375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_235",
+    "text": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один — я приму это. Но если выберешь остаться… я буду рада идти рядом, уже без долга и цепей.",
+    "file": "audio/lira_bond_235.mp3",
+    "sha256": "8e5c236dd6587eed117af87cf6ced0d72a5393bfb831183e7a526d9f04a6d693",
+    "duration": 16.670042,
+    "qa": {
+      "status": "verified",
+      "asr": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один, я приму это. но если выберешь остаться. Я буду рада идти рядом. Уже без долга. и цепей.",
+      "full_mp3_asr": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один, я приму это. Но если выберешь остаться, я буду рада идти рядом уже без долга. И цепей.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 164.4,
+      "chunks": [
+        {
+          "text": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения.",
+          "asr": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения.",
+          "attempt": 0,
+          "seconds": 21.79207436243693,
+          "duration": 4.856166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Ты уже дал мне больше, чем обещал.",
+          "asr": "Ты уже дал мне больше, чем обещал.",
+          "attempt": 0,
+          "seconds": 18.49108362197876,
+          "duration": 1.8361666666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Если в конце ты выберешь уйти один — я приму это.",
+          "asr": "Если в конце ты выберешь уйти один, я приму это.",
+          "attempt": 0,
+          "seconds": 21.79207436243693,
+          "duration": 3.466666666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но если выберешь остаться…",
+          "asr": "но если выберешь остаться.",
+          "attempt": 0,
+          "seconds": 18.49108362197876,
+          "duration": 1.6475833333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "я буду рада идти рядом,",
+          "asr": "Я буду рада идти рядом.",
+          "attempt": 0,
+          "seconds": 10.988378365834555,
+          "duration": 1.6680416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "уже без долга",
+          "asr": "Уже без долга.",
+          "attempt": 0,
+          "seconds": 10.988378365834555,
+          "duration": 1.1252083333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "и цепей.",
+          "asr": "и цепей.",
+          "attempt": 0,
+          "seconds": 10.988378365834555,
+          "duration": 0.8702083333333334,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]

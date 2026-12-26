@@ -1,0 +1,27 @@
+{
+  "source_commit": "42e732d4dde79b188cb97ed71c96afdeeb84f067",
+  "run_id": "51968299082",
+  "shard": "s1",
+  "stage": "first-pass",
+  "final": false,
+  "requested": [
+    "lira_bond_065_truth",
+    "lira_bond_235"
+  ],
+  "accepted": [
+    "lira_bond_065_truth",
+    "lira_bond_235"
+  ],
+  "missing": [],
+  "rejected": [],
+  "runs": {
+    "first-pass": {
+      "exit": 0,
+      "seconds": 269
+    }
+  },
+  "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+  "official_asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+  "runner": "standard ubuntu-latest, CPU only",
+  "note": "Missing/uncertain lines are NOT produced or published; results require root quality review."
+}
