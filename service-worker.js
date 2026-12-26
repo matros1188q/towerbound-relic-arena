@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1727';
+const CACHE = 'towerbound-v1728';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -797,7 +797,7 @@ const SHELL = [
   './assets/characters/rear/female-elemental.webp',
   './assets/characters/rear/female-shaman.webp',
   './aaa-card-art.js?v=1704',
-  './lira-voice-manifest.js?v=1727',
+  './lira-voice-manifest.js?v=1728',
   './aaa-speech.js?v=1711',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
