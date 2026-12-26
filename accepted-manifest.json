@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hero:dragonkin:male:victory",
+    "ref": "hero:dragonkin:male:intro",
+    "text": "Мой огонь снова победил.",
+    "eventId": "hero:dragonkin:male:victory",
+    "file": "audio/hero-dragonkin-male-victory.mp3",
+    "language": "ru",
+    "sha256": "0a646d8ed8b19eb77307431b8aeaec336bfee282cdcff7b7bdd06e0bd03059a7",
+    "reference_sha256": "9e950fb722fa401ab365d7682ba9a74cd82961a7fca88a569233ca50a7a41a4a",
+    "duration": 2.72,
+    "asr": "Мой огонь снова победил.",
+    "median_f0_hz": 116.5,
+    "reference_f0_hz": 114.3,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "hero:dragonkin:male:defeat",
+    "ref": "hero:dragonkin:male:intro",
+    "text": "Моё пламя погасло.",
+    "eventId": "hero:dragonkin:male:defeat",
+    "file": "audio/hero-dragonkin-male-defeat.mp3",
+    "language": "ru",
+    "sha256": "8f9052e803175b7f882473e955996b0d75223b37925fd3a3f4eb59561d667455",
+    "reference_sha256": "9e950fb722fa401ab365d7682ba9a74cd82961a7fca88a569233ca50a7a41a4a",
+    "duration": 2.32,
+    "asr": "Мое пламя погасло.",
+    "median_f0_hz": 125.0,
+    "reference_f0_hz": 114.3,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
