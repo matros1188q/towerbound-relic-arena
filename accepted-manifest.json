@@ -1,0 +1,233 @@
+[
+  {
+    "id": "chat-7b0740c189a081e0546e",
+    "eventId": "chat-7b0740c189a081e0546e",
+    "ref": "lira:reference",
+    "text": "Тогда вот мой вопрос: какое маленькое воспоминание из обычной жизни ты хотел бы однажды пережить ещё раз? Не подвиг. Что-нибудь совсем простое.",
+    "tts_text": "Тогда вот мой вопрос: какое маленькое воспоминание из обычной жизни ты хотел бы однажды пережить ещё раз? Не подвиг. Что-нибудь совсем простое.",
+    "shard": 7,
+    "groups": [
+      "campfire"
+    ],
+    "source": "campfire_question",
+    "file": "audio/chat-7b0740c189a081e0546e.mp3",
+    "language": "ru",
+    "sha256": "2387499e988531c8c557b31ff74531ed9f5b000efcda2ada27f2e93b1d327eba",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.64,
+    "asr": "Тогда вот мой вопрос. Какое маленькое воспоминание из обычной жизни ты хотел бы однажды пережить еще раз? Не подвиг. Что-нибудь совсем простое.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-031692b7514246c6fe56",
+    "eventId": "chat-031692b7514246c6fe56",
+    "ref": "lira:reference",
+    "text": "Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд — и не мешай мне пока обдумывать услышанное. Вперёд — Башня ждёт.",
+    "tts_text": "Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд — и не мешай мне пока обдумывать услышанное. Вперёд — Башня ждёт.",
+    "shard": 7,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f2a",
+    "file": "audio/chat-031692b7514246c6fe56.mp3",
+    "language": "ru",
+    "sha256": "0ba020f307017225a3bf5d648fed293e2b8e78f0afb2011b47b51878b455127f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.04,
+    "asr": "Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд, и не мешай мне пока обдумывать услышанное. Вперёд башня ждёт.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-024ded7bd763a6f1e367",
+    "eventId": "chat-024ded7bd763a6f1e367",
+    "ref": "lira:reference",
+    "text": "Не привыкай к тёплым словам: запас у меня ограничен. Отлично — а теперь иди дальше и не мешай мне собираться с мыслями.",
+    "tts_text": "Не привыкай к тёплым словам: запас у меня ограничен. Отлично — а теперь иди дальше и не мешай мне собираться с мыслями.",
+    "shard": 7,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t3a",
+    "file": "audio/chat-024ded7bd763a6f1e367.mp3",
+    "language": "ru",
+    "sha256": "737d989fbc57b8e14c39a8f342caecc382e68667d1d301bc1c8badd221d61eb7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.84,
+    "asr": "Не привыкай к тёплым словам. Запас у меня ограничен. Отлично, а теперь иди дальше, и не мешай мне собираться с мыслями.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-da5817f3c0ca755e75dd",
+    "eventId": "chat-da5817f3c0ca755e75dd",
+    "ref": "lira:reference",
+    "text": "Первый слой скучный: монстры, награды, этажи. Всё, что ты и так видишь. Для этого не нужны мои слова — просто смотри под ноги.",
+    "tts_text": "Первый слой скучный: монстры, награды, этажи. Всё, что ты и так видишь. Для этого не нужны мои слова — просто смотри под ноги.",
+    "shard": 7,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a2b",
+    "file": "audio/chat-da5817f3c0ca755e75dd.mp3",
+    "language": "ru",
+    "sha256": "cd2e7908098b4470b40c56420122b9ab3b941b4636dfb2f09ef84fde1d983149",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.72,
+    "asr": "Первый слой скучный. Монстры, награды, этажи. Все, что ты и так видишь. Для этого не нужны мои слова, просто смотри под ноги.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-dd02084f9a569404c490",
+    "eventId": "chat-dd02084f9a569404c490",
+    "ref": "lira:reference",
+    "text": "Иди, бой сам себя не выиграет.",
+    "tts_text": "Иди, бой сам себя не выиграет.",
+    "shard": 7,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-dd02084f9a569404c490.mp3",
+    "language": "ru",
+    "sha256": "a7e7a6730fac4d13e3d5f3c670f881b223705efb207a0ac06b1ddc768dd6e3ba",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Иди, бой сам себя не выиграет.",
+    "median_f0_hz": 193.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-f364715862a5ce944da3",
+    "eventId": "chat-f364715862a5ce944da3",
+    "ref": "lira:reference",
+    "text": "Иди дальше, я рядом.",
+    "tts_text": "Иди дальше, я рядом.",
+    "shard": 7,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS-default",
+    "file": "audio/chat-f364715862a5ce944da3.mp3",
+    "language": "ru",
+    "sha256": "485772d9fc6c1909732c7195375f3b954c0c81ccbfeca31bd5b6428f70aee6da",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.6,
+    "asr": "Иди дальше, я рядом.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-f29f5275ae2fcac555fe",
+    "eventId": "chat-f29f5275ae2fcac555fe",
+    "ref": "lira:reference",
+    "text": "Вторая буква — «И». Короткая, острая, как иголка под кожей. «М» и «И»… уже слышишь, как это звучит?",
+    "tts_text": "Вторая буква — «И». Короткая, острая, как иголка под кожей. «М» и «И»… уже слышишь, как это звучит?",
+    "shard": 7,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-f29f5275ae2fcac555fe.mp3",
+    "language": "ru",
+    "sha256": "1bad4a72b8f903cfbf3251eec3a79e902592d9ad2d798b3e3757cf7b71e8cc99",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.32,
+    "asr": "Вторая буква «И» — короткая, острая, как иголка под кожей. «М» и «И» — уже слышишь, как это звучит?",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-3ada1199c39d3ae0f2ef",
+    "eventId": "chat-3ada1199c39d3ae0f2ef",
+    "ref": "lira:reference",
+    "text": "Четвёртая буква — «Е». Как «ещё». Мне всегда хочется ещё — это мой самый честный секрет.",
+    "tts_text": "Четвёртая буква — «Е». Как «ещё». Мне всегда хочется ещё — это мой самый честный секрет.",
+    "shard": 7,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-3ada1199c39d3ae0f2ef.mp3",
+    "language": "ru",
+    "sha256": "10e0e5adc653d130104f5a74719928043480be8268dc0794d23d89c8e7ed89a4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.64,
+    "asr": "Четвертая буква Е. Как еще? Мне всегда хочется еще. Это мой самый честный секрет.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d2afb6c11e363cd5c7f3",
+    "eventId": "chat-d2afb6c11e363cd5c7f3",
+    "ref": "lira:reference",
+    "text": "Вот так и надо — язвить со вкусом.",
+    "tts_text": "Вот так и надо — язвить со вкусом.",
+    "shard": 7,
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "file": "audio/chat-d2afb6c11e363cd5c7f3.mp3",
+    "language": "ru",
+    "sha256": "1da712313f8167c4cc8e059cd2d64fe2f6c3d7b67b44db20db284997e500980b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.64,
+    "asr": "Вот так и надо язвить со вкусом.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-03ca60acb6f3469ea5cf",
+    "eventId": "chat-03ca60acb6f3469ea5cf",
+    "ref": "lira:reference",
+    "text": "Потрать очки с умом.",
+    "tts_text": "Потрать очки с умом.",
+    "shard": 7,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-03ca60acb6f3469ea5cf.mp3",
+    "language": "ru",
+    "sha256": "e584438cccbdd2d2725de5e3bf467d2d5a420c13b83b68e1dd7eafcfc602f107",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.6,
+    "asr": "Потрать очки с умом.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c18586b4bd50fd48c01d",
+    "eventId": "chat-c18586b4bd50fd48c01d",
+    "ref": "lira:reference",
+    "text": "Если ночью приснится шёпот у шеи — это я. Не пугайся. Или пугайся, мне нравится.",
+    "tts_text": "Если ночью приснится шёпот у шеи — это я. Не пугайся. Или пугайся, мне нравится.",
+    "shard": 7,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-c18586b4bd50fd48c01d.mp3",
+    "language": "ru",
+    "sha256": "e87b1724dd5f7d004ed848f7b4aad5e1259167fd69742037a781a379803561f4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.32,
+    "asr": "Если ночью приснится шепот у шеи — это я — не пугайся. Или пугайся — мне нравится.",
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
