@@ -19,6 +19,7 @@ def commit():
  p=manifest.with_suffix('.tmp');p.write_text(json.dumps(accepted,ensure_ascii=False,indent=2));os.replace(p,manifest)
 commit()
 def norm(t):
+ t=re.sub(r'(?i)последняя буква\s*[-—]?\s*[«"„]?ь[»"“]?(?=\s*[.!,;])','последняя буква мягкий знак',t)
  t=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',t)
  t=re.sub(r'(?i)\bне\s+обычная\b','необычная',t)
  return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
@@ -44,15 +45,15 @@ for ref in selected:
  prompt=model.create_voice_clone_prompt(ref_audio=str(p),ref_text=r['text'],x_vector_only_mode=False)
  pf=f0(decode(p,24000),24000); assert pf and 50<pf<320
  pending=[a for a in rows if a['ref']==ref and a['shard']==shard]
- for attempt in range(5):
+ for attempt in range(4):
   if not pending:break
   print('RENDER',ref,'attempt',attempt,len(pending),'reference F0',round(pf,1),flush=True)
   next_pending=[]
   for i in range(0,len(pending),2):
    group=pending[i:i+2];texts=[a['tts_text'] for a in group]
-   seed=4923109+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=6194127+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
-    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
+    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=650,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
     print('Generation error',str(e),flush=True);next_pending.extend(group);continue
    for a,y in zip(group,wavs):
@@ -66,7 +67,7 @@ for ref in selected:
      if norm(got)!=norm(a['text']) or not pitch or not 115<=pitch<=198 or not .72*pf<=pitch<=1.30*pf:
       print('HELD',a['id'],repr(got),'pitch',pitch,flush=True);next_pending.append(a);continue
      dur=len(dec)/16000
-     assert .5<dur<10
+     assert .5<dur<40
      target=audio/name;os.replace(tmp,target)
      row={**a,'eventId':a['eventId'],'file':'audio/'+name,'language':'ru','sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'reference_sha256':r['sha256'],'duration':round(dur,3),'asr':got,'median_f0_hz':round(pitch,1),'reference_f0_hz':round(pf,1),'qa':'exact decoded Russian speech and reference pitch gate'}
      if r.get('actorName'):row['actorName']=r['actorName']
