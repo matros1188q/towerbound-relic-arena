@@ -1,0 +1,52 @@
+[
+  {
+    "id": "victory",
+    "text": "Победа. А ты умеешь удивлять. Не привыкай к комплиментам — мне ещё нужно сохранить репутацию.",
+    "file": "audio/victory.mp3",
+    "sha256": "d7f029cefbb029e93dad725230644462910bd01066b66d346c951cc9ec3c206e",
+    "duration": 6.446708,
+    "qa": {
+      "status": "verified",
+      "asr": "Победа, а ты умеешь удивлять. Не привыкай к комплиментам, мне еще нужно сохранить репутацию.",
+      "full_mp3_asr": "Победа, а ты умеешь удивлять. Не привыкай к комплиментам, мне еще нужно сохранить репутацию.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 196.7,
+      "chunks": [
+        {
+          "text": "Победа. А ты умеешь удивлять. Не привыкай к комплиментам — мне ещё нужно сохранить репутацию.",
+          "asr": "Победа, а ты умеешь удивлять. Не привыкай к комплиментам, мне еще нужно сохранить репутацию.",
+          "attempt": 0,
+          "seconds": 29.017177661259968,
+          "duration": 6.4467083333333335,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "event",
+    "text": "О, событие. Не торопись нажимать первую блестящую кнопку. В Башне даже подарки иногда кусаются.",
+    "file": "audio/event.mp3",
+    "sha256": "f068bbcc6b6ce2e8fa9302a785187e3a2a1c9cd6ede9500b62b8c47a77398519",
+    "duration": 7.52,
+    "qa": {
+      "status": "verified",
+      "asr": "О, событие. Не торопись нажимать первую блестящую кнопку. В башне даже подарки иногда кусаются.",
+      "full_mp3_asr": "О, событие. Не торопись нажимать первую блестящую кнопку. В башне даже подарки иногда кусаются.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 193.5,
+      "chunks": [
+        {
+          "text": "О, событие. Не торопись нажимать первую блестящую кнопку. В Башне даже подарки иногда кусаются.",
+          "asr": "О, событие. Не торопись нажимать первую блестящую кнопку. В башне даже подарки иногда кусаются.",
+          "attempt": 1,
+          "seconds": 54.324079751968384,
+          "duration": 7.52,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]

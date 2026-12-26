@@ -1,0 +1,40 @@
+{
+  "source_commit": "bb7c738332ce2374b14acfd8efd55ff94a965795",
+  "run_id": "51952005439",
+  "requested": [
+    "defeat",
+    "event",
+    "victory",
+    "welcome"
+  ],
+  "accepted": [
+    "event",
+    "victory"
+  ],
+  "missing": [
+    "defeat",
+    "welcome"
+  ],
+  "rejected": [
+    {
+      "id": "welcome",
+      "text": "Слышишь, как камень под ногами шевелится? Башня жива. Я — Лира, и она держит здесь моё настоящее имя. На пятом этаже тебя ждёт первый настоящий хранитель. Одолеешь его — доберёмся до первой печати. Скажи, путник: зачем ты вошёл в эти врата?",
+      "rejected_chunks": [],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "defeat",
+      "text": "Ох, милый… Я бы сказала, что это было достойно, но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+      "rejected_chunks": [
+        "Ох, милый… Я бы сказала, что это было достойно, но не хочу начинать наше знакомство со лжи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
+  "seconds": 619,
+  "process_exit": 0,
+  "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+  "official_asr_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "runner": "standard ubuntu-latest, CPU only",
+  "note": "Missing/uncertain lines are NOT produced or published; results require root quality review."
+}
