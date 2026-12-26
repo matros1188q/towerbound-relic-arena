@@ -1,0 +1,164 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_chapter_130_trick",
+    "text": "Хитро. Но осторожно: они умеют превращать каждую лазейку в новую цепь. Если будем играть с ними, то только на наших условиях.",
+    "expected_marked": "Х+итро. Но остор+ожно: он+и ум+еют превращ+ать к+аждую лаз+ейку в н+овую ц+епь. +Если б+удем игр+ать с н+ими, т+о т+олько на н+аших усл+овиях.",
+    "sha256": "8b1fe16a433805c87c84d95d5583c0a9bbf19ad38e356f3dfba7e6ba661d9e24",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 13,
+    "words": [
+      {
+        "word": "Х+итро",
+        "alternative": "Хитр+о",
+        "loss_margin": -4.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "остор+ожно",
+        "alternative": "+осторожно",
+        "loss_margin": -9.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "он+и",
+        "alternative": "+они",
+        "loss_margin": -3.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ум+еют",
+        "alternative": "+умеют",
+        "loss_margin": -0.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "превращ+ать",
+        "alternative": "превр+ащать",
+        "loss_margin": -5.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+аждую",
+        "alternative": "кажд+ую",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "лаз+ейку",
+        "alternative": "лазейк+у",
+        "loss_margin": -2.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+овую",
+        "alternative": "нову+ю",
+        "loss_margin": -1.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+Если",
+        "alternative": "Есл+и",
+        "loss_margin": -2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удем",
+        "alternative": "буд+ем",
+        "loss_margin": -2.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "игр+ать",
+        "alternative": "+играть",
+        "loss_margin": -2.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -10.98,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+аших",
+        "alternative": "наш+их",
+        "loss_margin": -2.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "усл+овиях",
+        "alternative": "+условиях",
+        "loss_margin": -4.19,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "cursed_chest_offer",
+    "text": "Ты открыл проклятый сундук. Башня редко отдаёт что-то просто так. Хочешь знать, что я услышала внутри?",
+    "expected_marked": "Т+ы откр+ыл пр+оклятый сунд+ук. Б+ашня р+едко отдаёт чт+о-то пр+осто т+ак. Х+очешь зн+ать, чт+о +я усл+ышала внутр+и?",
+    "sha256": "a79a2588a3511968afdd2f678181387affbdbccf5c31ef45b694019e370df8d4",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "откр+ыл",
+        "alternative": "+открыл",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пр+оклятый",
+        "alternative": "проклят+ый",
+        "loss_margin": -5.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сунд+ук",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -1.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+едко",
+        "alternative": "редк+о",
+        "loss_margin": -7.96,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -10.22,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Х+очешь",
+        "alternative": "Хоч+ешь",
+        "loss_margin": -10.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "усл+ышала",
+        "alternative": "услыш+ала",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "внутр+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]

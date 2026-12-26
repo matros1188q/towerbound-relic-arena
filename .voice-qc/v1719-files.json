@@ -1,0 +1,107 @@
+[
+  {
+    "path": "assets/voice/lira/cursed_chest_offer.mp3",
+    "sha": "9590ac7a5c7c1c345f9226e2ad38ee725db10eb2",
+    "sha256": "a79a2588a3511968afdd2f678181387affbdbccf5c31ef45b694019e370df8d4",
+    "source": "lira-original"
+  },
+  {
+    "path": "assets/voice/lira/idle_first.mp3",
+    "sha": "7dc2514658b2bdbc993c29e1354e5b27f6a778ff",
+    "sha256": "3df4eb310b97b333d7cd18f8f0c878f53e78d0564ade8260bcd5cc9439642a0a",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/level.mp3",
+    "sha": "8613b0697f8cd258cbfc6d81978a9efe8cd8b64e",
+    "sha256": "1af4b5974c3e37776b0b2d71449a20cd525188ebc566c5f9540502f8d521931a",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_branch_destroyer_fists.mp3",
+    "sha": "c73f4d73a897fe5e9abed230f3a385e1b978c978",
+    "sha256": "edabb8a9c5454c1552525f59ad0febd1ec312b67f2b2eaeb1ac1a2f970c13a65",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_080_loophole.mp3",
+    "sha": "2a68b3513ec14985911291ee55f9cf6b07fd1b5c",
+    "sha256": "fc000c180a292381ac5f9e02334133911ec656168ecf45174e3ff12338ffc846",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_150.mp3",
+    "sha": "055bf8bce94406e26b52752aa97aaeb90310b229",
+    "sha256": "a375aa9f53badb131070693a02988e26e4d95adc60908e07489492d0e1655dc8",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_170_pen.mp3",
+    "sha": "63da209339270cb956ee0617b30c9ef26c52a546",
+    "sha256": "0b56701e30957163c2d3eb06675f225288227d60c4334f95df2664f47690917f",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_230.mp3",
+    "sha": "4d05b0bb8f07eb140e2e63fbf811815d0fe1e90f",
+    "sha256": "6258492786e058625ed9682ec2fbd97e8e0b3d1adad27016228b864b2b7b9fa5",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_250.mp3",
+    "sha": "bbbb6977ddec75c8dd93aae246c6eb715b663d73",
+    "sha256": "f895f5a654ede89cc0ab74285f1a86ad5f3a8158489087d656b196038d052398",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_250_hear.mp3",
+    "sha": "db96cfc1941e48c3fc34921a42fd6a677f369ec0",
+    "sha256": "1110ee00019c087993a2fb77d8d847498e1c2d8bbaf6323e5736012c49a3a9bc",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_class_elemental.mp3",
+    "sha": "646367ab1610e17e0611a2110fc856cdd7e87336",
+    "sha256": "050fee7a08852589fc1db6735bb9491885d32ff30711d207ba4f24fd84b6ccec",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_class_shaman.mp3",
+    "sha": "b3c2178d3697718fc2ab27ecde3047920cf8efea",
+    "sha256": "dc56a03b00b003eca84fc310c7709433721957febdeaf91ea702daf81c0285b2",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/mystery.mp3",
+    "sha": "9166ee33a1d12f2fd543a90d2891ca89a6d96e83",
+    "sha256": "630d7d120220b14d9e2c445c112c21ac464f8749aedb91ed7be2a6f98c76e14d",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/name_promise_kept.mp3",
+    "sha": "ab6110ffe25e6dd9824e306d3c5bb8ecee05063c",
+    "sha256": "e12ad2789f24b7744e67a7b03e465bb4d7ed721d6fb9b9c0aa3cfb5893e7911a",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/rest.mp3",
+    "sha": "3cb409259fdbf43f2da73f05570d7b9b023377ed",
+    "sha256": "8508ee88176b2afed16963cb3ecd4772a23a6b79cebce25a0e4cc1e6d1e1fdc4",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "0cc1926024caa2e9b42b4d43379552b70ae756d1",
+    "sha256": "88384fd22481c58f4a5a0584e4d6e7df7e951d851b2d6c622daa3ea4edf574d3"
+  },
+  {
+    "path": "index.html",
+    "sha": "50e00d3bc924fbff911a25327f449387d202c7fd",
+    "sha256": "bb85f55065c6d75ca31eb1d6f993424f4d11695b2110b8af497b94f89408887e"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "56669a85bc851186af039766f14bf83b978150c7",
+    "sha256": "9fb02c9f3638100164d75ce12510f82b3cac86d9570bb458f02a9bf594d211c1"
+  }
+]

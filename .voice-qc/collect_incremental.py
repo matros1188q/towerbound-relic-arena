@@ -4,6 +4,8 @@ from pathlib import Path
 from exact_numbers import numeric_words
 w=Path(__file__).resolve().parent.parent;out=w/'voice-release/incremental';out.mkdir(parents=True,exist_ok=True)
 root=w/'root';repo='matros1188q/towerbound-relic-arena'
+refs=subprocess.check_output(['git','ls-remote','--heads',f'https://github.com/{repo}.git','refs/heads/voice/*results*'],text=True,timeout=45)
+heads={r.split('\t')[1].removeprefix('refs/heads/'):r.split('\t')[0] for r in refs.splitlines() if '\t' in r}
 lira={r['id']:r for r in json.loads((w/'voice-ci-batch/.voice-pilot/lira-static-v1709.json').read_text())}
 sources=[
  ('lira-original','lira','5fca116f1718ed8fe19b352e3564e011829dbe75','voice/production-batch-results-20261226-s{}',8,None),
@@ -19,8 +21,11 @@ sources=[
  ('lira-next','lira','61aa5a74924c2f5ea938f3a96e8c5372d682230c','voice/lira-next-results-20261226-s{}',4,None)
 ]
 def get(branch,p,dest,allow_missing=False):
+ if branch not in heads:
+  if allow_missing:return False
+  raise RuntimeError(f'missing result branch {branch}')
  dest.parent.mkdir(parents=True,exist_ok=True);tmp=dest.with_suffix(dest.suffix+'.tmp')
- result=subprocess.run(['curl','-fsSL','--retry','1','--max-time','35',f'https://raw.githubusercontent.com/{repo}/refs/heads/{branch}/{p}','-o',str(tmp)],capture_output=True)
+ result=subprocess.run(['curl','-fsSL','--retry','1','--max-time','35',f'https://raw.githubusercontent.com/{repo}/{heads[branch]}/{p}','-o',str(tmp)],capture_output=True)
  if result.returncode:
   if allow_missing and b'404' in result.stderr:return False
   raise RuntimeError(f'{branch}/{p}: {result.stderr.decode()[-150:]}')
@@ -55,7 +60,7 @@ def metadata(t):
   else:
    assert r['ref']==x['ref'] and r['reference_sha256']==d['refs'][r['ref']]['sha256'] and norm(r['asr'])==norm(x['text']) and .72*r['reference_f0_hz']-.2<=r['median_f0_hz']<=1.30*r['reference_f0_hz']+.2
    assert r['eventId']==x.get('eventId',x['id'])
-  res.append({**r,'kind':kind,'source':source,'branch':branch,'local':str(out/'audio'/(r['sha256']+'.mp3'))})
+  res.append({**r,'kind':kind,'source':source,'branch':branch,'result_commit':heads[branch],'local':str(out/'audio'/(r['sha256']+'.mp3'))})
  print('SOURCE',source,i,len(rows),flush=True);return res
 with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
  candidates=sum(pool.map(metadata,tasks),[])

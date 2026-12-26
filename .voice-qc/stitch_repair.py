@@ -1,5 +1,5 @@
 """Replace verified pronunciation clauses only, preserving exact canonical script and all other original speech."""
-import hashlib,itertools,json,math,re,subprocess,unicodedata,sys
+import hashlib,itertools,json,math,re,subprocess,unicodedata,sys,os
 from pathlib import Path
 import numpy as np
 from faster_whisper import WhisperModel
@@ -44,7 +44,7 @@ for n,sha in [('asr-medium','9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a2
  p=W.parent/'stress-audit'/n
  if (p/'model.bin').exists():
   assert hashlib.sha256((p/'model.bin').read_bytes()).hexdigest()==sha
-  models.append((n,WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)))
+  models.append((n,WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=4 if n=='asr-medium' else 2,local_files_only=True)))
 assert models
 def qa(x,expected):
  z=resample_poly(x,2,3)
@@ -74,7 +74,7 @@ for p in plan:
   orig=decode(original);parts,gap=split(orig,p['chunks'])
   candidates=list(itertools.product(*options))
   candidates.sort(key=lambda xs:sum(options[j].index(x)for j,x in enumerate(xs)))
-  for choice in candidates[:6]:
+  for choice in candidates[:int(os.environ.get("CHOICES_PER_LINE","1"))]:
    key=cid+':repair:'+hashlib.sha256('|'.join(x['sha256']for x in choice).encode()).hexdigest()[:10]
    if key in done:continue
    ps=parts.copy()
