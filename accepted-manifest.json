@@ -1,0 +1,28 @@
+[
+  {
+    "id": "chat-59a17e1ab4dce80e046d:base17-static",
+    "eventId": "chat-59a17e1ab4dce80e046d",
+    "ref": "lira:reference",
+    "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "tts_text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "shard": 3,
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "model": "qwen-base17",
+    "file": "audio/chat-59a17e1ab4dce80e046d-base17-static.mp3",
+    "language": "ru",
+    "sha256": "9c3c87ff474dc74a612ff9e4d838d813fbd13bcac2b32754542d69b231dc42c8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.56,
+    "asr": "Хм, мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
