@@ -1,0 +1,212 @@
+[
+  {
+    "id": "chat-5719dbeca146eec2e5ee",
+    "eventId": "chat-5719dbeca146eec2e5ee",
+    "ref": "lira:reference",
+    "text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?",
+    "tts_text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?",
+    "shard": 3,
+    "groups": [
+      "manual"
+    ],
+    "source": "manual-greeting",
+    "file": "audio/chat-5719dbeca146eec2e5ee.mp3",
+    "language": "ru",
+    "sha256": "76d5d96cb75feb74360288d61059fa7891b289fbaf16b722f0643a8c6dc12d71",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Ну, наконец-то. Садись поближе. О чем сегодня поговорим?",
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-95756c27e5a1fe3834a7",
+    "eventId": "chat-95756c27e5a1fe3834a7",
+    "ref": "lira:reference",
+    "text": "Самое важное ещё впереди. У нас будет что вспомнить.",
+    "tts_text": "Самое важное ещё впереди. У нас будет что вспомнить.",
+    "shard": 3,
+    "groups": [
+      "journal-static"
+    ],
+    "source": "journal_most_important",
+    "file": "audio/chat-95756c27e5a1fe3834a7.mp3",
+    "language": "ru",
+    "sha256": "74a729dd73f4a19da0c8bea709b30a830c0b1744c3c9b6b31ebe59f2bd662512",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Самое важное еще впереди. У нас будет что вспомнить.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-aa3511196407be6958e7",
+    "eventId": "chat-aa3511196407be6958e7",
+    "ref": "lira:reference",
+    "text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт.",
+    "tts_text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт.",
+    "shard": 3,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_g2b",
+    "file": "audio/chat-aa3511196407be6958e7.mp3",
+    "language": "ru",
+    "sha256": "6ec6a2315a862412c6dbdb0a3cc5f9170f57c7ac328f07acac2e45546bd27317",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.962,
+    "asr": "Дерзко. Мне нравится. Ладно. Хватит на сегодня. Идем дальше. Вперед башня ждет.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c28a6f9c87ae0f1989fa",
+    "eventId": "chat-c28a6f9c87ae0f1989fa",
+    "ref": "lira:reference",
+    "text": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+    "tts_text": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+    "shard": 3,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s2",
+    "file": "audio/chat-c28a6f9c87ae0f1989fa.mp3",
+    "language": "ru",
+    "sha256": "b60159870c7d8ef07dd749738571f8596b647a40b72e6b18ab26d0f79491f1e6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.64,
+    "asr": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-66691a0892a75782771c",
+    "eventId": "chat-66691a0892a75782771c",
+    "ref": "lira:reference",
+    "text": "Башня ждёт — иди выше.",
+    "tts_text": "Башня ждёт — иди выше.",
+    "shard": 3,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-66691a0892a75782771c.mp3",
+    "language": "ru",
+    "sha256": "1abd106fa7c32550c8fdca4f7763bd98aeb12e2a8d1aef805e0e6ba2b67f8b65",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.0,
+    "asr": "Башня ждёт «Иди выше».",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-9507ba265eaa082e2ee2",
+    "eventId": "chat-9507ba265eaa082e2ee2",
+    "ref": "lira:reference",
+    "text": "Выбирай осторожно.",
+    "tts_text": "Выбирай осторожно.",
+    "shard": 3,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-9507ba265eaa082e2ee2.mp3",
+    "language": "ru",
+    "sha256": "e14178a63aaf357a5c5e9599b060189b83a9c3da30ca5ce4de3911cb8d1d1345",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.92,
+    "asr": "Выбирай осторожно.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-6955d79675484d62c23b",
+    "eventId": "chat-6955d79675484d62c23b",
+    "ref": "lira:reference",
+    "text": "Первая буква моего имени — «М». Мрак, мёд, молчание — что тебе ближе? Остальное придётся заслужить.",
+    "tts_text": "Первая буква моего имени — «М». Мрак, мёд, молчание — что тебе ближе? Остальное придётся заслужить.",
+    "shard": 3,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-6955d79675484d62c23b.mp3",
+    "language": "ru",
+    "sha256": "84ff5f0c154fddc9bcf06a15763d948e3e538c1f9de801ab60bd0f11d60b1914",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.6,
+    "asr": "Первая буква моего имени М — мрак, мёд, молчание, что тебе ближе. Остальное придётся заслужить.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-6fe33a6d4380f77e9d91",
+    "eventId": "chat-6fe33a6d4380f77e9d91",
+    "ref": "lira:reference",
+    "text": "Не скучай без меня. Я оставлю на тебе запах дыма — пусть Башня гадает, где ты был.",
+    "tts_text": "Не скучай без меня. Я оставлю на тебе запах дыма — пусть Башня гадает, где ты был.",
+    "shard": 3,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-6fe33a6d4380f77e9d91.mp3",
+    "language": "ru",
+    "sha256": "379e262f82733c1dfc4a4cd72c0593ee1ca5f24973fc92673e2ceb9c5372e4b1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.76,
+    "asr": "Не скучай без меня. Я оставлю на тебе запах дыма, пусть башня гадает, где ты был.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-20edfa931101e48f348a",
+    "eventId": "chat-20edfa931101e48f348a",
+    "ref": "lira:reference",
+    "text": "Запомни: ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+    "tts_text": "Запомни: ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+    "shard": 3,
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-20edfa931101e48f348a.mp3",
+    "language": "ru",
+    "sha256": "1817517b77a6ea72f68f70795042a0a5d3612e1ebadb2c31fab87289d0a0fe5a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.36,
+    "asr": "Запомни, ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-1f8749f0d44f5a5addea",
+    "eventId": "chat-1f8749f0d44f5a5addea",
+    "ref": "lira:reference",
+    "text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню.",
+    "tts_text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню.",
+    "shard": 3,
+    "groups": [
+      "manual"
+    ],
+    "source": "no-hero",
+    "file": "audio/chat-1f8749f0d44f5a5addea.mp3",
+    "language": "ru",
+    "sha256": "952437d087530528468d66af1125662f5d3857c99b884b6cb6b7ab14be45b3ef",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.44,
+    "asr": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдешь в башню.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
