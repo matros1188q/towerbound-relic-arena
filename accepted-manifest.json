@@ -1,0 +1,25 @@
+[
+  {
+    "id": "chat-gate-reword-3:base06",
+    "eventId": "chat-gate-reword-3",
+    "ref": "lira:reference",
+    "text": "Достигни семидесятого уровня героя.",
+    "tts_text": "Достигни семидесятого уровня героя.",
+    "shard": 2,
+    "groups": [
+      "name-gate-reword"
+    ],
+    "canonicalId": "chat-gate-reword",
+    "segmentIndex": 2,
+    "model": "base06",
+    "file": "audio/chat-gate-reword-3-base06.mp3",
+    "language": "ru",
+    "sha256": "6b15bf03dd2b28be8b5041cae5f7bcfc75c56d459cd430436d3bf1f48c478964",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Достигни 70 уровня героя.",
+    "median_f0_hz": 196.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
