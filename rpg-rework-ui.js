@@ -6,7 +6,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
  const shopDiag=window.TowerboundShopDiag;
- shopDiag?.mark("1750-init");
+ shopDiag?.mark("1751-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -474,7 +474,9 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
    else artKey="weapon";
   }else if(slotKey==="weapon"){
    if(classId==="destroyer"&&(branch==="fists"||/fist|gauntlet|кастет|кулак/.test(label)))artKey="fists";
-   else if(classId==="destroyer"&&(branch==="greatsword"||/mace|maul|hammer|булав|молот/.test(label)))artKey="mace";
+   else if(classId==="destroyer"&&/mace|maul|hammer|булав|молот/.test(label))artKey="mace";
+   else if(classId==="destroyer"&&branch==="wand_shield")return EQUIPMENT_ART_ROOT+"elemental/wand_"+rarityKey+".png";
+   else if(classId==="destroyer"&&branch==="greatsword")artKey="weapon";
    else if(classId==="duelist"&&(branch==="dual_swords"||branch==="sword_shield"))artKey="sword";
    else if(classId==="elemental"&&(String(item.weaponType||"").toLowerCase()==="wand"||/wand|жезл/.test(label)))artKey="wand";
    else if(classId==="elemental"&&/grimoire|tome|фолиант|магическ.*книг/.test(label))artKey="grimoire";
@@ -1343,7 +1345,7 @@ function captureTemporaryCombat(c){
   let result=null,error=null;try{result=engine.completeDailyBoss(c.id,!!won);if(won&&Number(s.config?.xp_reward)>0)engine.awardXp(c,Number(s.config.xp_reward));}catch(e){error=e;}
   stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;dailyBossSession=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
   if(error){notify("Не удалось завершить дневного босса · "+(error.message||"ошибка"));return;}
-  playSfx(won?"victory":"defeat");
+  playSfx(won?"victory":"defeat");liraGameplay(c,won?"win":"lose",s,()=>live()===c&&!battle&&screen==="map",true);
   if(won){const r=result?.reward||{};notify("Дневной босс повержен · +"+Number(s.config?.xp_reward||0)+" опыта · +"+Number(r.silver||0)+" серебра · +"+Number(r.diamonds||0)+" алмазов");}else notify("Дневной босс не побеждён · попытка на сегодня использована");
  }
  function startDailyBoss(){
@@ -1373,7 +1375,7 @@ function captureTemporaryCombat(c){
   if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;
   battle=null;engine=s.challengeOriginalEngine;towerFloorSession=null;selectedStage=s.originalStage;screen=s.originalScreen;profileTab=s.originalProfileTab;activeNavSection=s.originalNav;activityScreen=s.originalActivity;statsOverlayOpen=s.originalStatsOverlay;postBattleSummary=s.originalPostBattle;routeChoice=s.originalRoute;
   if(!options.silent)renderTrainingReturn();
-  if(!options.skipResult){if(!options.abort)playSfx(won?"victory":"defeat");const api=window.TowerboundEndgame;if(options.abort)api?.towerFloorAbort?.(hpLeft,s.info.attempt);else api?.towerFloorResult?.(!!won,hpLeft,s.info.attempt);}
+  if(!options.skipResult){if(!options.abort){playSfx(won?"victory":"defeat");const c=live();liraGameplay(c,won?"win":"lose",s,()=>live()===c&&!battle,true);}const api=window.TowerboundEndgame;if(options.abort)api?.towerFloorAbort?.(hpLeft,s.info.attempt);else api?.towerFloorResult?.(!!won,hpLeft,s.info.attempt);}
   return true;
  }
 
@@ -1399,7 +1401,7 @@ function captureTemporaryCombat(c){
    let godlikeDrop=null;
    if(won&&Number(s.info?.floor)>=300&&engine.rollEndlessEquipmentDrop){try{godlikeDrop=engine.rollEndlessEquipmentDrop(c.id,s.info.floor,s.info.kind||"normal");}catch(dropError){console.error("[Towerbound] endless equipment drop failed",dropError);}}
    selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
-   playSfx(won?"victory":"defeat");if(godlikeDrop){playSfx("legendary");notify("Богоподобный предмет найден: "+String(godlikeDrop.name||"снаряжение"));}
+   playSfx(won?"victory":"defeat");const voiceScope=()=>live()===c&&!battle&&screen==="map";liraGameplay(c,won?"win":"lose",s,voiceScope,true);if(godlikeDrop){playSfx("legendary");liraGameplay(c,"godlike",godlikeDrop,voiceScope);notify("Богоподобный предмет найден: "+String(godlikeDrop.name||"снаряжение"));}
    endgame?.towerFloorResult?.(!!won,hpLeft,s.info?.attempt);
   }
   function canStartGuildRaid(){const c=live();return!!c&&!battle&&screen!=="battle"&&!dailyBossSession&&!guildRaid;}
@@ -2057,7 +2059,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
     save();
     let resultOverlay=overlay;
     if(rest){overlay.remove();resultOverlay=document.createElement("div");resultOverlay.className="tb-map-event-overlay";resultOverlay._eventCharacter=c;resultOverlay._eventMap=map;resultOverlay._eventRun=c.run;resultOverlay.dataset.expeditionNodeId=node.id;document.body.appendChild(resultOverlay);}
-    showExpeditionNodeResult(resultOverlay,result.title,details);
+    showExpeditionNodeResult(resultOverlay,result.title,details);if(reward)liraLoot(c,reward.loot,reward,()=>live()===c&&!battle&&screen==="map",true);
    });
   }
  }
@@ -2243,7 +2245,7 @@ function resolveExpeditionNodeAction(action,sourceButton){
     if(loot.length){
      loot.forEach(item=>{const extra=[item.rarity,item.slot,item.itemLevel?"ур. "+item.itemLevel:"",item.type==="equipment"?(item.disposition==="equipped"?"Надето автоматически":item.disposition==="salvaged"?"Разобрано":live()&&!engine.equipmentSlotAvailable(live(),item)?"В рюкзаке · слот с "+engine.equipmentSlotUnlockLevel(item)+" ур.":"В рюкзаке"):""].filter(Boolean).join(" · ");details.push((item.type==="craft_material"?"Материалы: ":"Снаряжение: ")+String(item.name||item.type||"Предмет")+(Number(item.quantity)>1?" ×"+Number(item.quantity):"")+(extra?" · "+extra:""));});
     }else details.push("Снаряжение: в этот раз ничего не найдено.");
-    showExpeditionNodeResult(overlay,label,details);rewardVisual("expedition-chest",captureRewardVisual(overlay.querySelector(".tb210-event-result-seal")),reward);return;
+    showExpeditionNodeResult(overlay,label,details);liraLoot(c,loot,reward,()=>live()===c&&!battle&&screen==="map",true);rewardVisual("expedition-chest",captureRewardVisual(overlay.querySelector(".tb210-event-result-seal")),reward);return;
    }
    if(node.type==="merchant"&&(action==="merchant-small"||action==="merchant-large")){
     const stage=Math.max(1,Number(map.stage)||Number(selectedStage)||1),basePrice=Math.max(35,Math.round(35+stage*2)),large=action==="merchant-large",price=basePrice*(large?2:1);
@@ -2544,7 +2546,8 @@ function beginStage(){
     showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:last.bossFirstClear?"Страж повержен":"Победа",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot,relicEcho:last?.relicEcho,bossFinish:bossFinish,bossFirstClear:last?.bossFirstClear,routeNotices:last?.routeNotices},()=>{
     if(live()?.id!==c.id)return;
     pumpRewardFlow(c);});
-    let towerSpoke=false;if(last.bossFirstClear===true&&completedBossStage===Number(c.progress?.highestEver)){const panel=document.querySelector(".tb-victory-overlay");try{towerSpoke=window.TowerboundCharacterVoice?.towerMilestone(c,completedBossStage,()=>live()===c&&!!panel?.isConnected)===true;}catch(_){}}if(!towerSpoke)characterVoiceVictory(c,voiceBattle);
+    const liraSpoke=characterVoiceVictory(c,voiceBattle);if(last.bossFirstClear&&completedBossStage===5)liraGameplay(c,"boss-first",voiceBattle,()=>live()===c&&!battle&&screen!=="death");
+     if(last.bossFirstClear===true&&completedBossStage===Number(c.progress?.highestEver)){const panel=document.querySelector(".tb-victory-overlay"),scope=()=>live()===c&&!!panel?.isConnected&&!battle;try{const speak=()=>window.TowerboundCharacterVoice?.towerMilestone(c,completedBossStage,scope);if(liraSpoke)window.TowerboundLiraGameplayVoice?.after(speak,scope);else speak();}catch(_){}}
     return;
    }
    battle.finishingEnemy=false;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.busy=false;battle.actor={type:"player",id:"player",name:c.name};
@@ -2565,7 +2568,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();if(voiceBattle)playSfx("defeat");try{window.TowerboundCharacterVoice?.heroResult(defeatedHero,voiceBattle,{outcome:"defeat",scope:()=>screen==="death"&&live()===defeatedHero});}catch(_){}}
+ function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();if(voiceBattle){playSfx("defeat");liraGameplay(defeatedHero,"lose",voiceBattle,()=>screen==="death"&&live()===defeatedHero,true);}}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
   if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
@@ -3226,7 +3229,7 @@ function beginStage(){
   if(t.dataset.itemLock){try{const c=live();if(!c)throw new Error("Персонаж не найден");const item=engine.setItemLock(c.id,t.dataset.itemLock);save();renderWithScrollSave();notify(item.locked?"Предмет защищён от разбора и автоэкипировки":"Защита предмета снята");}catch(error){notify(error.message);}return;}
   if(t.dataset.craftStone){try{const c=live();if(!c)throw new Error("Персонаж не найден");const types=balance.equipment.stone_types||[];const stoneType=types.find(entry=>entry.id===t.dataset.craftStone)||(t.dataset.craftStone==="1"?types.find(entry=>entry.class_id===c.classId&&entry.branch_id===c.branch&&entry.slot==="weapon"):null);if(!stoneType)throw new Error("Для текущей специализации нет подходящего камня");const fx=captureRewardVisual(t),stone=engine.craftStone(c.id,stoneType);selectedItemId=stone.id;save();renderWithScrollSave();rewardVisual("craft-stone",fx);notify("Камень создан: "+stoneType.name);}catch(error){notify(error.message||"Не удалось создать камень");}return;}
   if(t.dataset.merge){try{const c=live(),stone=c?.bag?.find(entry=>entry.id===t.dataset.merge);if(!stone||stone.type!=="enhancement_stone")throw new Error("Камень не найден");if(stone.locked)throw new Error("Камень защищён. Сначала сними защиту");const fx=captureRewardVisual(t),result=engine.mergeStones(c.id,stone.stoneType,Number(stone.level)||1);selectedItemId=result.id;save();renderWithScrollSave();rewardVisual("merge",fx);notify("Слияние завершено · камень уровня "+result.level);}catch(error){notify(error.message||"Не удалось объединить камни");}return;}
-  if(t.dataset.refineItem){try{const c=live(),item=(c.gear||[]).find(entry=>entry&&entry.id===t.dataset.refineItem)||c.bag.find(entry=>entry.id===t.dataset.refineItem);if(!item)throw new Error("Предмет не найден");if(Number(item.refine||0)>=Number(balance.equipment.refine_max))throw new Error("Максимальная заточка достигнута");const preview=engine.previewEquipmentOperation(c.id,{kind:"refine",itemId:item.id});if(!preview.ok)throw new Error(preview.error);if(preview.failure?.destroyed&&!window.confirm("Шанс уничтожения предмета "+Math.round((1-preview.chance)*100)+"%. Продолжить?"))return;const result=engine.refine(c.id,item.id);if(result.destroyed){refinementHistoryOpen=true;selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;invDetailOpen=false;}save();renderWithScrollSave();if(result.destroyed)requestAnimationFrame(()=>root.querySelector('[data-refinement-history="global"]')?.scrollIntoView?.({block:"start"}));playSfx(result.success?"refine-success":"refine-failure");notify(result.success?"Заточка успешна · +"+result.refine:"Заточка не удалась"+(result.destroyed?" · предмет уничтожен":" · уровень "+result.refine));}catch(error){notify(error.message);}return;}
+  if(t.dataset.refineItem){try{const c=live(),item=(c.gear||[]).find(entry=>entry&&entry.id===t.dataset.refineItem)||c.bag.find(entry=>entry.id===t.dataset.refineItem);if(!item)throw new Error("Предмет не найден");if(Number(item.refine||0)>=Number(balance.equipment.refine_max))throw new Error("Максимальная заточка достигнута");const preview=engine.previewEquipmentOperation(c.id,{kind:"refine",itemId:item.id});if(!preview.ok)throw new Error(preview.error);if(preview.failure?.destroyed&&!window.confirm("Шанс уничтожения предмета "+Math.round((1-preview.chance)*100)+"%. Продолжить?"))return;const result=engine.refine(c.id,item.id);if(result.destroyed){refinementHistoryOpen=true;selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;invDetailOpen=false;}save();renderWithScrollSave();if(result.destroyed)requestAnimationFrame(()=>root.querySelector('[data-refinement-history="global"]')?.scrollIntoView?.({block:"start"}));playSfx(result.success?"refine-success":"refine-failure");liraGameplay(c,result.success?(Number(result.refine)===20?"refine-max":"refine-success"):"refine-fail",result,()=>live()===c&&!battle,true);notify(result.success?"Заточка успешна · +"+result.refine:"Заточка не удалась"+(result.destroyed?" · предмет уничтожен":" · уровень "+result.refine));}catch(error){notify(error.message);}return;}
   if(t.dataset.addSocket){try{engine.addSocket(live().id,t.dataset.addSocket);save();renderWithScrollSave();notify("Новое гнездо создано · теперь можно вставить камень");}catch(error){notify(error.message);}return;}
   if(t.dataset.openInventoryChest!==undefined){try{
    const c=live(),itemId=t.dataset.openInventoryChest;
@@ -3313,7 +3316,7 @@ function beginStage(){
    case "daily-boss":startDailyBoss();break;
    case "stats-close":statsOverlayOpen=false;profileTab="stats";pendingBranchId=null;activeNavSection="map";screen="map";render();break;
    case "hero-class-change":{const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;const spec=root.querySelector(".tb-stats-specialization");if(spec)spec.scrollIntoView({behavior:"smooth",block:"start"});const c=live();if(c&&c.level<5)notify("Выбор специализации откроется на 5 уровне");break;}
-   case "confirm-branch":{const c=live(),branchId=pendingBranchId;if(!c||!branchId)break;try{engine.chooseBranch(c.id,branchId);grantSpecializationCards(c,branchId);pendingBranchId=null;save();render();const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;notify("Специализация выбрана");}catch(error){notify(error.message);}break;}
+   case "confirm-branch":{const c=live(),branchId=pendingBranchId;if(!c||!branchId)break;try{const firstBranch=!c.branch;engine.chooseBranch(c.id,branchId);grantSpecializationCards(c,branchId);pendingBranchId=null;save();render();if(firstBranch&&c.branch===branchId)liraGameplay(c,"spec-unlock",c,()=>live()===c&&!battle,true);const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;notify("Специализация выбрана");}catch(error){notify(error.message);}break;}
    case "cancel-branch":{pendingBranchId=null;render();const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;break;}
    case "tree-close":pendingBranchId=null;profileTab="stats";statsOverlayOpen=false;render();break;
    case "tree-center":centerTalentTreeOnCore();break;
@@ -5015,7 +5018,9 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   return null;
  }catch(_){return null;}}
  function characterVoiceBattleStart(c,b){try{if(!b||screen!=="battle")return;const target=b.enemies?.find(e=>e.type==="boss"&&e.alive&&e.hp>0),boss=target?characterVoiceBoss(c,b,target):null;window.TowerboundCharacterVoice?.battleStarted(c,b,{boss,scope:()=>screen==="battle"&&battle===b&&live()===c});}catch(_){}}
- function characterVoiceVictory(c,b){try{const panel=document.querySelector(".tb-victory-overlay");window.TowerboundCharacterVoice?.heroResult(c,b,{outcome:"victory",scope:()=>live()===c&&!!panel?.isConnected&&!battle});}catch(_){}}
+ function liraGameplay(c,group,token,scope,interrupt=false,item=null){try{return window.TowerboundLiraGameplayVoice?.emit(group,{hero:c,token,scope,interrupt,item})===true;}catch(_){return false;}}
+ function liraLoot(c,items,token,scope,withSound=false){const A=window.TowerboundLiraGameplayVoice;if(!A||!Array.isArray(items))return;let rare=false;for(const item of items){if(A.legendary(item)){rare=true;liraGameplay(c,"legendary",token,scope,false,item);}else if(item?.type==="equipment"&&["Богоподобная","godlike"].includes(item.rarity)){rare=true;liraGameplay(c,"godlike",token,scope);}}if(rare&&withSound)playSfx("legendary");}
+ function characterVoiceVictory(c,b){if(!c||!b)return false;const scope=()=>live()===c&&!battle&&screen!=="death";const spoke=liraGameplay(c,"win",b,scope,true);liraLoot(c,b.uiRewardReceipt?.loot,b,scope);return spoke;}
  function characterVoiceNpc(c,kind,floor,panel,current){try{window.TowerboundCharacterVoice?.npcEntered(c,kind,floor,()=>live()===c&&!!panel?.isConnected&&current()===true);}catch(_){}}
 
  function tactileFeedback(kind,ticket=null){try{return window.TowerboundHaptics?.emit(kind,{ticket,automatic:!!(autoReplaySession||live()?.run?.stage?.autoReplay),prefs:settings()})||false;}catch(_){return false;}}
@@ -5969,7 +5974,7 @@ function enemyTurnActual(enemy){
   }
   modeId=modeId??"default";
   const hc=objectId?original:cardChoiceView(original,c,target,battle,modeId),outcome=objectId?objectPlan:hc&&previewCardOutcome(original,target,null,false,modeId);
-  if(!hc||!outcome||outcome.lock||(outcome.deadFromCost&&(options.length>1||expectedChoice))){notify(outcome?.lock||"Карта недоступна");return false;}
+  if(!hc||!outcome||outcome.lock||(outcome.deadFromCost&&(options.length>1||expectedChoice))){playSfx("deny");notify(outcome?.lock||"Карта недоступна");return false;}
   if(expectedChoice&&!validPendingCardChoice(c,battle,expectedChoice,modeId))return false;
   const scheduledInterruptFingerprint=modeId==="interrupt"?hc.reaction?.fingerprint:null;
   const cardNode=objectId?null:root.querySelector('[data-card-play="'+index+'"]');
@@ -7724,7 +7729,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(familiar){openFamiliarChestFromUI();return;}
   handleShopAction(event);
  });
- shopDiag?.mark("1750-bound");
+ shopDiag?.mark("1751-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});

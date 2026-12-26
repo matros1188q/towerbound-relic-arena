@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1750';
+const CACHE = 'towerbound-v1751';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -699,7 +699,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1683',
   './arena-tournament-profile.js?v=1704',
-  './arena-tournament-ui.js?v=1749',
+  './arena-tournament-ui.js?v=1751',
   './arena-tournament.css?v=1704',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -799,21 +799,22 @@ const SHELL = [
   './assets/characters/rear/female-shaman.webp',
   './aaa-card-art.js?v=1704',
   './lira-voice-manifest.js?v=1738',
-  './lira-chat-voice-manifest.js?v=1750',
+  './lira-chat-voice-manifest.js?v=1751',
   './aaa-speech.js?v=1745',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
   './aaa-score.js?v=1704',
   './aaa-score-v2.js?v=1736',
-  './character-voice-manifest.js?v=1741',
-  './aaa-character-voice.js?v=1742',
+  './character-voice-manifest.js?v=1751',
+  './aaa-character-voice.js?v=1751',
+  './aaa-lira-gameplay-voice.js?v=1751',
   './assets/audio/gameplay/pcm-1.js?v=1749',
   './assets/audio/gameplay/pcm-2.js?v=1749',
   './assets/audio/gameplay/pcm-3.js?v=1749',
   './assets/audio/gameplay/pcm-4.js?v=1749',
   './aaa-gameplay-sfx.js?v=1749',
-  './rpg-rework-ui.js?v=1750',
+  './rpg-rework-ui.js?v=1751',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1707',
   './approved-audit.css?v=1697',
