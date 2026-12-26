@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-7ef3678446a8f356f900:orthographic",
+    "text": "И знаешь, раньше я бы спрятала это за колкостью.",
+    "expected_marked": "И зн+аешь, р+аньше +я бы спр+ятала +это за к+олкостью.",
+    "sha256": "ec2b436f9d2c1b6d4111b3a1e86cbae95b2bc6ab18dae7364f0ed242ff5d3af5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "зн+аешь",
+        "alternative": "зна+ешь",
+        "loss_margin": -2.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аньше",
+        "alternative": "раньш+е",
+        "loss_margin": -4.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спр+ятала",
+        "alternative": "спрятал+а",
+        "loss_margin": -5.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -3.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+олкостью",
+        "alternative": "колкость+ю",
+        "loss_margin": -6.33,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
