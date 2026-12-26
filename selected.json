@@ -4207,5 +4207,155 @@
     },
     "git_blob_sha": "77627b2648031313073223728993aabe5d4095cf",
     "result_path": "audio/chat-5e998af6a050e443b812.mp3"
+  },
+  "chat-1b403309be18ac518571": {
+    "id": "chat-1b403309be18ac518571",
+    "text": "Наконец-то огонь, который не пытается нас убить.",
+    "groups": [
+      "campfire",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aeb9e171a1166d7dbf1b",
+    "segmentIndex": 0,
+    "sha256": "d8c5cb5ecc79582b44da982b18571f7c98fe86cbd3b4d5fb93765ccfe3f03937",
+    "asr": "Наконец-то огонь, который не пытается нас убить.",
+    "duration": 4.24,
+    "median_f0_hz": 150,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-0",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "5080d475c49bff3149d1314ed3d16b49f71c6eae",
+    "source_path": "audio/chat-1b403309be18ac518571-split17.mp3",
+    "file": "chat-1b403309be18ac518571.mp3",
+    "bytes": 43343,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "audit_commit": "c261380e81ed77cf6f19d5979b8346be9ff96286"
+    },
+    "git_blob_sha": "274ec55332cb9161bc2a175fae1321c9ca545b6d",
+    "result_path": "audio/chat-1b403309be18ac518571.mp3"
+  },
+  "chat-b3ce1ca12475ec138228": {
+    "id": "chat-b3ce1ca12475ec138228",
+    "text": "Я просто честна.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 1,
+    "sha256": "f51916bff26ff8239e53e4fb1e63fcac26cf1d56fae590bf3d85a169d2c1af5f",
+    "asr": "Я просто честна.",
+    "duration": 1.36,
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-0",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "5080d475c49bff3149d1314ed3d16b49f71c6eae",
+    "source_path": "audio/chat-b3ce1ca12475ec138228-split17.mp3",
+    "file": "chat-b3ce1ca12475ec138228.mp3",
+    "bytes": 14543,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1,
+      "audit_commit": "c261380e81ed77cf6f19d5979b8346be9ff96286"
+    },
+    "git_blob_sha": "b7795afd470537e713f1a4ad4663cf36c7f5dbcb",
+    "result_path": "audio/chat-b3ce1ca12475ec138228.mp3"
+  },
+  "chat-e2f72e7cf88ff5be99b6": {
+    "id": "chat-e2f72e7cf88ff5be99b6",
+    "text": "И чтобы ты не торопился.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 2,
+    "sha256": "5d87d6fa05b7a8826fd548bd0d90badc0749d718f3f1a836a0d40fdcb45d7742",
+    "asr": "И чтобы ты не торопился.",
+    "duration": 2.08,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-0",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "5080d475c49bff3149d1314ed3d16b49f71c6eae",
+    "source_path": "audio/chat-e2f72e7cf88ff5be99b6-split17.mp3",
+    "file": "chat-e2f72e7cf88ff5be99b6.mp3",
+    "bytes": 21743,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "c261380e81ed77cf6f19d5979b8346be9ff96286"
+    },
+    "git_blob_sha": "8721119c233b9d0756277eabf313afe315c79bf4",
+    "result_path": "audio/chat-e2f72e7cf88ff5be99b6.mp3"
+  },
+  "chat-fd10bafaa61ae32f7578": {
+    "id": "chat-fd10bafaa61ae32f7578",
+    "text": "Для меня важны не только этажи.",
+    "groups": [
+      "journal-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-ee74da22fc55c8cae233",
+    "segmentIndex": 0,
+    "sha256": "eb8933e820796911b1d547c093d74ea83dd670c9bac06b24951d44d6b99ec95d",
+    "asr": "Для меня важны не только этажи.",
+    "duration": 2.48,
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split3-results-20261226-0",
+    "source_commit": "45a33588a926f46247c374ef7aa755dfbe4c5adc",
+    "result_commit": "5cdc1055aafcbbda681503e1f999be7906f0d52c",
+    "source_path": "audio/chat-fd10bafaa61ae32f7578-split17.mp3",
+    "file": "chat-fd10bafaa61ae32f7578.mp3",
+    "bytes": 25823,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "audit_commit": "c261380e81ed77cf6f19d5979b8346be9ff96286"
+    },
+    "git_blob_sha": "45e30658fba238c28b5cd7a0bbc1aeccbec8c898",
+    "result_path": "audio/chat-fd10bafaa61ae32f7578.mp3"
+  },
+  "chat-7c90a356a4fde54d599e": {
+    "id": "chat-7c90a356a4fde54d599e",
+    "text": "Это разминка.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-1bb3fda46cc841d25617",
+    "segmentIndex": 2,
+    "sha256": "a40f66178632f7c8d37ac15d8e91ae429eae2dd5e8ecfbc9027619dd24192951",
+    "asr": "Это разминка.",
+    "duration": 1.44,
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split3-results-20261226-0",
+    "source_commit": "45a33588a926f46247c374ef7aa755dfbe4c5adc",
+    "result_commit": "5cdc1055aafcbbda681503e1f999be7906f0d52c",
+    "source_path": "audio/chat-7c90a356a4fde54d599e-split17.mp3",
+    "file": "chat-7c90a356a4fde54d599e.mp3",
+    "bytes": 15263,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "c261380e81ed77cf6f19d5979b8346be9ff96286"
+    },
+    "git_blob_sha": "9c2f716c70087ce1babd33b7f4ec53be1a2c1e54",
+    "result_path": "audio/chat-7c90a356a4fde54d599e.mp3"
   }
 }
