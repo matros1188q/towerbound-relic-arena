@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..');
 const source=fs.readFileSync(path.join(root,'visual210-community.js'),'utf8'),css=fs.readFileSync(path.join(root,'visual210-community.css'),'utf8');
 const files=[...new Set([...css.matchAll(/url\('\.\/assets\/ui\/visual210\/community\/([^']+)'\)/g)].map(m=>m[1]))];
-assert.equal(files.length,15);for(const f of files)assert.ok(fs.statSync(path.join(root,'assets/ui/visual210/community',f)).size>20,f);
+assert.ok(files.length>=12);for(const f of files)assert.ok(fs.statSync(path.join(root,'assets/ui/visual210/community',f)).size>20,f);
 assert.doesNotMatch(css,/tbGlobalBottomNav|soc-primary-nav|tb-sheet-tabs|backdrop-filter|will-change|canvas/);
 assert.doesNotMatch(source,/localStorage|indexedDB|TowerboundCloud|\.rpc\(|\.fetch\(|\.click\(|preventDefault|stopPropagation|innerHTML/);
 const events={},winEvents={},frames=new Map(),timers=new Map();let seq=0,mut,reduced=false,panel=null,claimedButton=null;

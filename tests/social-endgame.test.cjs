@@ -18,8 +18,8 @@ assert.ok(source.includes('Запись реплеев пока не подкл�
 assert.match(source,/season\(\)/,'seasonal shop must rotate on a 30-day cadence');
 assert.match(html, /<script src="\.\/social-endgame\.js\?v=\d+"><\/script>/, 'social UI must be loaded by index.html');
 assert.ok(source.includes("p.id='socPanel'")&&source.includes('document.body.append(p)'),'community panel is rendered as a direct body child');
-assert.ok(source.includes('soc-hub-pass" data-soc="open-pass"'),'community hub includes a Battle Pass card');
-assert.ok(source.includes('data-soc="open-guild"')&&source.includes('data-soc="open-rating"')&&source.includes('data-soc="open-endgame"'),'community navigation exposes Guild, Rating and Endgame together');
+assert.ok(source.includes("['pass','Пропуск'"),'community hub includes a Battle Pass card');
+assert.ok(source.includes('data-soc="open-\'+id+\'"')&&["'guild','Гильдия'","'rating','Рейтинг'","'endgame','Эндгейм'"].every(x=>source.includes(x)),'community navigation exposes Guild, Rating and Endgame together');
 assert.ok(source.includes('grid-template-columns:repeat(6,minmax(0,1fr))'),'community navigation uses six responsive columns');
 assert.ok(source.includes("if(a==='open-guild'){tab='guild'")&&source.includes("if(a==='open-pass'){tab='pass'")&&source.includes("if(a==='open-endgame'){tab='endgame'")&&source.includes("if(a==='open-tower'){tab='tower'"),'Guild, Pass, Endgame and Tower switch in place');
 assert.ok(source.includes('renderCommunity(tab===\'endgame\'?\'home\':tab)')&&source.includes("tab==='tower'"),'shared community shell renders Endgame and Tower content');
@@ -58,8 +58,8 @@ assert.equal(pvpEngine.state.account.pvpDaily.pending,null,'resolved duel clears
 assert.equal(pvpEngine.state.account.pvpDaily.duels,1,'matchmaking consumes exactly one daily duel');
 assert.equal(pvpEngine.state.account.pvpPoints,duel.totalPoints,'duel points persist in the account wallet');
 const pvpUi=require('node:fs').readFileSync(require('node:path').join(__dirname,'../rpg-rework-ui.js'),'utf8');
-assert.ok(pvpUi.includes('case "pvp-match":')&&pvpUi.includes('window.TowerboundOnline.findGhost(c,engine)'),'PvP match action searches real online ghosts');
-assert.ok(pvpUi.includes('case "pvp-fight":')&&pvpUi.includes('engine.simulatePvpDuel(c.id'),'PvP fight action resolves the pending duel');
+assert.ok(pvpUi.includes('case "pvp-match":')&&pvpUi.includes('arenaTournamentUI()?.open()'),'PvP match action opens the arena tournament');
+assert.ok(pvpUi.includes('case "pvp-fight":')&&pvpUi.includes('engine.startArenaDuel(c.id'),'PvP fight action resolves the pending duel');
 
 console.log('social endgame static checks: OK');
 assert.match(fs.readFileSync('rpg-rework-ui.js','utf8'),/bottom-progress[\s\S]*?bottom-community[\s\S]*?bottom-shop/,'community belongs between progress and shop in the primary floating navigation');
