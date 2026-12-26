@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "lira-fragment",
+    "id": "seal-1:piece-1:take-3",
+    "text": "тот, кто разделил память Башни на семь печатей.",
+    "expected_marked": "т+от, кт+о раздел+ил п+амять Б+ашни на с+емь печ+атей.",
+    "sha256": "4adf5d97d320a9c46c97322909c4590e823e7189818242b57441256d84ec5066",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "раздел+ил",
+        "alternative": "разд+елил",
+        "loss_margin": -4.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+амять",
+        "alternative": "пам+ять",
+        "loss_margin": -6.68,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": 0.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+атей",
+        "alternative": "печат+ей",
+        "loss_margin": -10.96,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "seal-1:piece-1:take-2",
+    "text": "тот, кто разделил память Башни на семь печатей.",
+    "expected_marked": "т+от, кт+о раздел+ил п+амять Б+ашни на с+емь печ+атей.",
+    "sha256": "ef70b2b344bc741fff1208181736dad44b97977f2475332e344f5bc3ab6d4aa3",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "раздел+ил",
+        "alternative": "разд+елил",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+амять",
+        "alternative": "пам+ять",
+        "loss_margin": -9.75,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -1.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+атей",
+        "alternative": "печат+ей",
+        "loss_margin": -1.64,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

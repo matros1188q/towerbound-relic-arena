@@ -516,5 +516,299 @@
         "evidence": "supports_expected"
       }
     ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-1:take-3",
+    "text": "Ты уже дал мне больше, чем обещал.",
+    "expected_marked": "Т+ы уж+е д+ал мн+е б+ольше, ч+ем обещ+ал.",
+    "sha256": "bd1d0531d3c34eb7fdf3d3a949867719ce76421246ccec559a89748ebb2b092e",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 1.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ольше",
+        "alternative": "больш+е",
+        "loss_margin": -8.06,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "обещ+ал",
+        "alternative": "об+ещал",
+        "loss_margin": -4.81,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-4:chunk-6:take-2",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "1541312da44f8d84652383274a85a76d9eac4fe94323b232eef2cb4cc7ff9ea7",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -9.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -5.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -5.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 1.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -2.39,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-1:take-1",
+    "text": "Ты уже дал мне больше, чем обещал.",
+    "expected_marked": "Т+ы уж+е д+ал мн+е б+ольше, ч+ем обещ+ал.",
+    "sha256": "293fd422dee1f32edfca97618b673591bf0b3b5744c22dfd8291ff8625f8aace",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ольше",
+        "alternative": "больш+е",
+        "loss_margin": -8.63,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "обещ+ал",
+        "alternative": "об+ещал",
+        "loss_margin": -6.85,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-4:chunk-6:take-3",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "acb4b035028dd571b6a997a22ca5c8de65a685385b21fbc9a5a37f0e9be47817",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -9.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -6.15,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -5.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 1.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -2.14,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-2:chunk-1:take-3",
+    "text": "Последний караул всё ещё охраняет ворота,",
+    "expected_marked": "Посл+едний кара+ул всё ещё охран+яет вор+ота,",
+    "sha256": "6e7c73325b0b2ce8c893c610609d083e078fd785c7ad270d2fb3d8e213216db5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Посл+едний",
+        "alternative": "Последн+ий",
+        "loss_margin": -3.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кара+ул",
+        "alternative": "кар+аул",
+        "loss_margin": -1.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "охран+яет",
+        "alternative": "охраня+ет",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вор+ота",
+        "alternative": "ворот+а",
+        "loss_margin": -12.37,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-4:chunk-6:take-1",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "43303df69113f3f5d167d11a0a232ea74a498f37ff59023ea51027a66dedb19c",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -8.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -4.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -5.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 2.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -1.41,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-2:chunk-1:take-1",
+    "text": "Последний караул всё ещё охраняет ворота,",
+    "expected_marked": "Посл+едний кара+ул всё ещё охран+яет вор+ота,",
+    "sha256": "c54e010c6ade421231e193b0ed39a079fe415f3f1644cd4513d262ad5904022e",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Посл+едний",
+        "alternative": "Последн+ий",
+        "loss_margin": -5.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кара+ул",
+        "alternative": "кар+аул",
+        "loss_margin": -2.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "охран+яет",
+        "alternative": "охраня+ет",
+        "loss_margin": -0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вор+ота",
+        "alternative": "ворот+а",
+        "loss_margin": -10.32,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-2:chunk-1:take-2",
+    "text": "Последний караул всё ещё охраняет ворота,",
+    "expected_marked": "Посл+едний кара+ул всё ещё охран+яет вор+ота,",
+    "sha256": "0583c84004ac06f32638fd681b4b50ec721aaad7bcabb667a80f41b32977db6a",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Посл+едний",
+        "alternative": "Последн+ий",
+        "loss_margin": -5.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кара+ул",
+        "alternative": "кар+аул",
+        "loss_margin": -0.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "охран+яет",
+        "alternative": "охр+аняет",
+        "loss_margin": -7.55,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "вор+ота",
+        "alternative": "ворот+а",
+        "loss_margin": -11.86,
+        "evidence": "supports_expected"
+      }
+    ]
   }
 ]

@@ -1,0 +1,742 @@
+[
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-3",
+    "text": "Элита впереди.",
+    "expected_marked": "Эл+ита вперед+и.",
+    "sha256": "3ea539fe6be098cff4a560f6588bf0629fc6107bbf3a3ea1e872c667586fc53b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -3.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "вп+ереди",
+        "loss_margin": -2.16,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-1",
+    "text": "Элита впереди.",
+    "expected_marked": "Эл+ита вперед+и.",
+    "sha256": "0edb988491a195a7045197f38570d3c430c8d0d101b73ec8157728d1ed2c6938",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -2.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "впер+еди",
+        "loss_margin": -2.51,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-2",
+    "text": "Элита впереди.",
+    "expected_marked": "Эл+ита вперед+и.",
+    "sha256": "02007e3fdb727336cb3bfe8e4f13a5ecdc7ccc0ccf0fb34f19497d450e29fe5f",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -2.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "впер+еди",
+        "loss_margin": -3.75,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-1:take-2",
+    "text": "памятью или жизнью.",
+    "expected_marked": "п+амятью +или ж+изнью.",
+    "sha256": "46b7a96704dcf866f4bd805d288351e71b6693221ac6d9651c5bc540afbf15e0",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "п+амятью",
+        "alternative": "память+ю",
+        "loss_margin": -1.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+или",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ж+изнью",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-1:take-1",
+    "text": "памятью или жизнью.",
+    "expected_marked": "п+амятью +или ж+изнью.",
+    "sha256": "aea56b3de757059f9b428321510b5f6ee43a74bcdb97c3f70cd2cc2e81337c9e",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "п+амятью",
+        "alternative": "память+ю",
+        "loss_margin": -1.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+или",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ж+изнью",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-4:piece-0:take-3",
+    "text": "Не как должница.",
+    "expected_marked": "Не к+ак должн+ица.",
+    "sha256": "df8859de7124fb212f50cba3c2784d70e0277c68a78af3bceb2eb3e0a7dcf06c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "должн+ица",
+        "alternative": "д+олжница",
+        "loss_margin": -3.83,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-1:take-3",
+    "text": "памятью или жизнью.",
+    "expected_marked": "п+амятью +или ж+изнью.",
+    "sha256": "2e8d08d28456e216f8b2e6023cafb8de0880726151ca1927a85e70b29bf55526",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "п+амятью",
+        "alternative": "память+ю",
+        "loss_margin": -2.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+или",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ж+изнью",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-1:take-1",
+    "text": "Это не обычная прогулка, путник.",
+    "expected_marked": "+Это не об+ычная прог+улка, п+утник.",
+    "sha256": "701e13c4b322ee24fd0d3579ac187aab84fb66584eb2b24ab8d7aafe10d13e58",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "обычн+ая",
+        "loss_margin": -1.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "прогулк+а",
+        "loss_margin": -4.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-0:take-2",
+    "text": "Сестра вышла из сердца Башни,",
+    "expected_marked": "Сестр+а в+ышла из с+ердца Б+ашни,",
+    "sha256": "2b803fdde73564b591101a74ce8e6840da0e020de05a416cf14bf65d094c5e56",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -2.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ышла",
+        "alternative": "вышл+а",
+        "loss_margin": -2.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ердца",
+        "alternative": "сердц+а",
+        "loss_margin": -0.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -2.97,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-4:piece-1:take-1",
+    "text": "Не как демонесса из сделки.",
+    "expected_marked": "Не к+ак демон+есса из сд+елки.",
+    "sha256": "c58c260cd5d4343b5ceb79e4f94ddc4755083f4d197c9a1a0115d2e36a93ad1d",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "демон+есса",
+        "alternative": "дем+онесса",
+        "loss_margin": -8.22,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -2.32,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-1:take-3",
+    "text": "Это не обычная прогулка, путник.",
+    "expected_marked": "+Это не об+ычная прог+улка, п+утник.",
+    "sha256": "720195fc39bfbc40458b22e220d1d0ff86a5139d5a3c36017061bf75090dbbed",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -2.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "обычн+ая",
+        "loss_margin": -1.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "прогулк+а",
+        "loss_margin": -3.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-0:take-1",
+    "text": "Сестра вышла из сердца Башни,",
+    "expected_marked": "Сестр+а в+ышла из с+ердца Б+ашни,",
+    "sha256": "7a136e2a216840c676a88429ea83efbb7ee9da9d7b07586f4d09b84ed948db59",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -2.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ышла",
+        "alternative": "вышл+а",
+        "loss_margin": -4.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ердца",
+        "alternative": "сердц+а",
+        "loss_margin": -0.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-0:take-3",
+    "text": "Сестра вышла из сердца Башни,",
+    "expected_marked": "Сестр+а в+ышла из с+ердца Б+ашни,",
+    "sha256": "77bb91904a6b7cc8c39d6eae4fc7422913fb5d64cbd2ecfe98bed58836c9c1f4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -1.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ышла",
+        "alternative": "вышл+а",
+        "loss_margin": -6.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердца",
+        "alternative": "сердц+а",
+        "loss_margin": -5.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -1.47,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-3:piece-0:take-1",
+    "text": "Страж разлома пал.",
+    "expected_marked": "Стр+аж разл+ома п+ал.",
+    "sha256": "5e62d492db929660c1cbc2b76e5798a324928dbf25df4bb28e22c88564a8abeb",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 0,
+    "words": [
+      {
+        "word": "разл+ома",
+        "alternative": "разлом+а",
+        "loss_margin": -8.61,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-3:piece-0:take-2",
+    "text": "Страж разлома пал.",
+    "expected_marked": "Стр+аж разл+ома п+ал.",
+    "sha256": "a084b3ffc559ab932d3d6fc9d4e13de6b3df3377e2d6b60d19ece5fbe1eff2a0",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 0,
+    "words": [
+      {
+        "word": "разл+ома",
+        "alternative": "разлом+а",
+        "loss_margin": -10.56,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-4:piece-0:take-2",
+    "text": "Не как должница.",
+    "expected_marked": "Не к+ак должн+ица.",
+    "sha256": "775cc52ae6647eb57d9fe3fbbe93be5e5994837f9732e1fb67217b9f3766d67d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "должн+ица",
+        "alternative": "должниц+а",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-2:take-1",
+    "text": "её стены перестали шептать чужие приказы.",
+    "expected_marked": "её ст+ены перест+али шепт+ать чуж+ие прик+азы.",
+    "sha256": "a1e1393cf92866fe4f7f752301bb15e4214fe473effbaa9db74c12463cea5f41",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "ст+ены",
+        "alternative": "стен+ы",
+        "loss_margin": -3.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перест+али",
+        "alternative": "перестал+и",
+        "loss_margin": -1.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шепт+ать",
+        "alternative": "ш+ептать",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чуж+ие",
+        "alternative": "чужи+е",
+        "loss_margin": -1.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прик+азы",
+        "alternative": "приказ+ы",
+        "loss_margin": -0.26,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-2:take-3",
+    "text": "её стены перестали шептать чужие приказы.",
+    "expected_marked": "её ст+ены перест+али шепт+ать чуж+ие прик+азы.",
+    "sha256": "d5e6ecbb69fcc7ef77a806587fc39e68d4e7b3349e06bf1490a687350c1fbf69",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "ст+ены",
+        "alternative": "стен+ы",
+        "loss_margin": -0.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перест+али",
+        "alternative": "перестал+и",
+        "loss_margin": -0.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шепт+ать",
+        "alternative": "ш+ептать",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чуж+ие",
+        "alternative": "чужи+е",
+        "loss_margin": -1.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прик+азы",
+        "alternative": "приказ+ы",
+        "loss_margin": 0.5,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-2:take-2",
+    "text": "её стены перестали шептать чужие приказы.",
+    "expected_marked": "её ст+ены перест+али шепт+ать чуж+ие прик+азы.",
+    "sha256": "a685bac76366283039b49914a0f3b5e21ccb34c728a8c62910500d2ea7b65133",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "ст+ены",
+        "alternative": "стен+ы",
+        "loss_margin": -1.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перест+али",
+        "alternative": "перестал+и",
+        "loss_margin": 0.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шепт+ать",
+        "alternative": "ш+ептать",
+        "loss_margin": -2.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чуж+ие",
+        "alternative": "чужи+е",
+        "loss_margin": -2.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прик+азы",
+        "alternative": "приказ+ы",
+        "loss_margin": 1.15,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-5:piece-0:take-2",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "e09866c59575e1a04ce646f13671a4d6abf26c8e876d2e81c79fbfa3fdb751b8",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.08,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -1.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -9.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.08,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древня+я",
+        "loss_margin": -1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -2.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.57,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-4:piece-1:take-3",
+    "text": "Не как демонесса из сделки.",
+    "expected_marked": "Не к+ак демон+есса из сд+елки.",
+    "sha256": "d191aa2ddfb219c12313b91f4f7ce3683f6e7e9acf8546a92f47335e3812239b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "демон+есса",
+        "alternative": "дем+онесса",
+        "loss_margin": -6.31,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -1.24,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-1:take-2",
+    "text": "Это не обычная прогулка, путник.",
+    "expected_marked": "+Это не об+ычная прог+улка, п+утник.",
+    "sha256": "a28f3ecc5537022b4d6f96874538cf69092ddce0b782e34853b293d38ff24751",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "обычн+ая",
+        "loss_margin": -1.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "пр+огулка",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-5:piece-0:take-1",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "2a00a706045bad7cbfc0335ebf08ca449afd6822f9405a9b43456a7fb99b9db8",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 7.35,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -8.46,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 7.35,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древня+я",
+        "loss_margin": -6.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -2.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-4:piece-1:take-2",
+    "text": "Не как демонесса из сделки.",
+    "expected_marked": "Не к+ак демон+есса из сд+елки.",
+    "sha256": "1b2e002962229f500d15726e84c225c2990e247888f387d381aa6b973b94786e",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "демон+есса",
+        "alternative": "дем+онесса",
+        "loss_margin": -5.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -2.38,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
