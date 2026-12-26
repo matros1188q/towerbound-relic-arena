@@ -11,6 +11,8 @@ sources=[
  ('role-retry','role','231c4e91daea518c0dfca215f431a29bc93cc2e4','voice/role-retry-results-20261226-{}',3,w/'role-retry/.role-voice/corpus.json'),
  ('role-stress','role','f33613f64a2d79c673704e6b8b3231bdcd5b219f','voice/role-stress-results-20261226-{}',4,w/'role-stress/.role-voice/corpus.json'),
  ('role-fallback','role','508ac635d3dbaac74c57952656432e54ac44a561','voice/role-fallback-results-20261226-{}',4,w/'role-fallback/.role-voice/corpus.json'),
+ ('lira-short','lira','b248fd122c5749d9100d8bc8154b9aae390fa169','voice/lira-short-results-20261226-s{}',3,None),
+ ('lira-focused','lira','c8372d20929fb3c3c3b985d33fe6c66173140c27','voice/lira-focused-results-20261226-s{}',3,None),
  ('lira-next','lira','61aa5a74924c2f5ea938f3a96e8c5372d682230c','voice/lira-next-results-20261226-s{}',4,None)
 ]
 def get(branch,p,dest,allow_missing=False):
@@ -28,6 +30,7 @@ def asrmatch(a,b):
  return x==y
 tasks=[]
 for source,kind,commit,branch_fmt,n,corp in sources:
+ if kind!='lira':continue
  d=json.loads(corp.read_text()) if corp else None
  for i in range(n):tasks.append((source,kind,commit,branch_fmt.format(i),i,d))
 def metadata(t):

@@ -1,0 +1,326 @@
+[
+  {
+    "kind": "lira",
+    "id": "welcome:a1-s3-g0.35",
+    "text": "Слышишь, как камень под ногами шевелится? Башня жива. Я — Лира, и она держит здесь моё настоящее имя. На пятом этаже тебя ждёт первый настоящий хранитель. Одолеешь его — доберёмся до первой печати. Скажи, путник: зачем ты вошёл в эти врата?",
+    "expected_marked": "Сл+ышишь, к+ак к+амень под ног+ами шев+елится? Б+ашня жив+а. +Я — Л+ира, и он+а д+ержит зд+есь моё насто+ящее +имя. На п+ятом этаж+е теб+я ждёт п+ервый насто+ящий хран+итель. Одол+еешь ег+о — доберёмся до п+ервой печ+ати. Скаж+и, п+утник: зач+ем т+ы вошёл в +эти врат+а?",
+    "sha256": "ff2cb986b01135b950cd9ab88bf2f6bbea4912eba1af6ade87a81d769603f7bf",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 23,
+    "words": [
+      {
+        "word": "Сл+ышишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -7.37,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ног+ами",
+        "alternative": "ногам+и",
+        "loss_margin": -2.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шев+елится",
+        "alternative": "шевел+ится",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "жив+а",
+        "alternative": "ж+ива",
+        "loss_margin": 1.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -4.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -2.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ержит",
+        "alternative": "держ+ит",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящее",
+        "alternative": "настоящ+ее",
+        "loss_margin": -1.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ятом",
+        "alternative": "пят+ом",
+        "loss_margin": -2.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+е",
+        "alternative": "эт+аже",
+        "loss_margin": -2.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервый",
+        "alternative": "перв+ый",
+        "loss_margin": -2.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящий",
+        "alternative": "настоящ+ий",
+        "loss_margin": -4.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+итель",
+        "alternative": "хр+анитель",
+        "loss_margin": 0.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Одол+еешь",
+        "alternative": "Одоле+ешь",
+        "loss_margin": -6.05,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервой",
+        "alternative": "перв+ой",
+        "loss_margin": -6.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "печ+ати",
+        "alternative": "печат+и",
+        "loss_margin": -4.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Скаж+и",
+        "alternative": "Ск+ажи",
+        "loss_margin": 1.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "зач+ем",
+        "alternative": "з+ачем",
+        "loss_margin": -2.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+эти",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "врат+а",
+        "alternative": "вр+ата",
+        "loss_margin": -3.82,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "welcome:a2-s2-g0.25",
+    "text": "Слышишь, как камень под ногами шевелится? Башня жива. Я — Лира, и она держит здесь моё настоящее имя. На пятом этаже тебя ждёт первый настоящий хранитель. Одолеешь его — доберёмся до первой печати. Скажи, путник: зачем ты вошёл в эти врата?",
+    "expected_marked": "Сл+ышишь, к+ак к+амень под ног+ами шев+елится? Б+ашня жив+а. +Я — Л+ира, и он+а д+ержит зд+есь моё насто+ящее +имя. На п+ятом этаж+е теб+я ждёт п+ервый насто+ящий хран+итель. Одол+еешь ег+о — доберёмся до п+ервой печ+ати. Скаж+и, п+утник: зач+ем т+ы вошёл в +эти врат+а?",
+    "sha256": "8c7ad3bbc2a06a297c323501e8cec700beb450347326b59da761d33a4d21ed6e",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 23,
+    "words": [
+      {
+        "word": "Сл+ышишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -7.1,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ног+ами",
+        "alternative": "ногам+и",
+        "loss_margin": -2.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шев+елится",
+        "alternative": "шевел+ится",
+        "loss_margin": -3.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "жив+а",
+        "alternative": "ж+ива",
+        "loss_margin": 2.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -4.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -2.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ержит",
+        "alternative": "держ+ит",
+        "loss_margin": -2.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящее",
+        "alternative": "настоящ+ее",
+        "loss_margin": -1.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ятом",
+        "alternative": "пят+ом",
+        "loss_margin": -6.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+е",
+        "alternative": "+этаже",
+        "loss_margin": -0.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервый",
+        "alternative": "перв+ый",
+        "loss_margin": -3.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящий",
+        "alternative": "настоящ+ий",
+        "loss_margin": -4.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+итель",
+        "alternative": "хр+анитель",
+        "loss_margin": 1.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Одол+еешь",
+        "alternative": "Одоле+ешь",
+        "loss_margin": -5.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервой",
+        "alternative": "перв+ой",
+        "loss_margin": -6.22,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "печ+ати",
+        "alternative": "печат+и",
+        "loss_margin": -4.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Скаж+и",
+        "alternative": "Ск+ажи",
+        "loss_margin": 1.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "зач+ем",
+        "alternative": "з+ачем",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+эти",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "врат+а",
+        "alternative": "вр+ата",
+        "loss_margin": -3.8,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

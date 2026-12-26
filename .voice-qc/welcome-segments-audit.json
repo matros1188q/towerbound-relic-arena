@@ -1,0 +1,218 @@
+[
+  {
+    "kind": "role",
+    "id": "welcome:alive:take-1",
+    "text": "Башня жива.",
+    "expected_marked": "Б+ашня жив+а.",
+    "sha256": "97a62f3d4a733f37076a97c5c26acda68cdea9cdd46ea87841900ec11021f4de",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": 3.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "жив+а",
+        "alternative": "ж+ива",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "welcome:alive:take-3",
+    "text": "Башня жива.",
+    "expected_marked": "Б+ашня жив+а.",
+    "sha256": "8a0641612daf0fd1ad1d89b8bcd1236d2792a314735cb9f1d420e4c68d1729b3",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": 4.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "жив+а",
+        "alternative": "ж+ива",
+        "loss_margin": -1.12,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "welcome:alive:take-2",
+    "text": "Башня жива.",
+    "expected_marked": "Б+ашня жив+а.",
+    "sha256": "b233649935c757585785340bbabf379af1b4758601dd2eb118d92736f35f36ba",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": 4.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "жив+а",
+        "alternative": "ж+ива",
+        "loss_margin": -0.32,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "welcome:stage:take-2",
+    "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+    "expected_marked": "На п+ятом этаж+е теб+я ждёт п+ервый насто+ящий хран+итель.",
+    "sha256": "58a589ac32487bf8455375dc20bf2719eb9b5c913fd90260135e92daa41b4aca",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "п+ятом",
+        "alternative": "пят+ом",
+        "loss_margin": -6.78,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+е",
+        "alternative": "+этаже",
+        "loss_margin": -0.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервый",
+        "alternative": "перв+ый",
+        "loss_margin": -3.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящий",
+        "alternative": "настоящ+ий",
+        "loss_margin": -1.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+итель",
+        "alternative": "хр+анитель",
+        "loss_margin": 0.02,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "welcome:stage:take-1",
+    "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+    "expected_marked": "На п+ятом этаж+е теб+я ждёт п+ервый насто+ящий хран+итель.",
+    "sha256": "ef6a0f41ca8f0104eaa18e19d91a345a960e172149716cad3f1f6e2b7e6196f0",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "п+ятом",
+        "alternative": "пят+ом",
+        "loss_margin": -6.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+е",
+        "alternative": "эт+аже",
+        "loss_margin": -2.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервый",
+        "alternative": "перв+ый",
+        "loss_margin": 0.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящий",
+        "alternative": "настоящ+ий",
+        "loss_margin": -4.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+итель",
+        "alternative": "хр+анитель",
+        "loss_margin": -1.02,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "welcome:stage:take-3",
+    "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+    "expected_marked": "На п+ятом этаж+е теб+я ждёт п+ервый насто+ящий хран+итель.",
+    "sha256": "e11e35bf24a5a42ea952cd6939cb990aa487956a3c1187053ca92144e4388fff",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "п+ятом",
+        "alternative": "пят+ом",
+        "loss_margin": -6.12,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "этаж+е",
+        "alternative": "эт+аже",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервый",
+        "alternative": "перв+ый",
+        "loss_margin": -0.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящий",
+        "alternative": "настоящ+ий",
+        "loss_margin": -4.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+итель",
+        "alternative": "хр+анитель",
+        "loss_margin": -0.26,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

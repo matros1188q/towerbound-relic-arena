@@ -33,7 +33,7 @@ def norm(s):return re.findall(r'[а-я]+',s.lower().replace('ё','е').replace('
 def expected(t,id=None):
  x=accentuate(t,stress=provider)
  def mark(m):
-  w=m.group(0);bare=w.replace('+','').lower();s=MANUAL.get(bare)
+  w=m.group(0);bare=w.replace('+','').lower();s=CONTEXT.get(id,{}).get(bare,MANUAL.get(bare))
   if s is None:return w
   return s[0].upper()+s[1:] if w[0].isupper() else s
  x=WORD.sub(mark,x)
