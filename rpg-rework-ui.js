@@ -7655,7 +7655,15 @@ function deckCardDetailMarkup(c,pick,model){
    console.info("[Towerbound] cloud save applied without page reload");
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
- try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext});}catch(_){}
+ try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext,authState:()=>!!window.TowerboundCloud?.signedIn});}catch(_){}
+ function loginGreetingForField(event){
+  const field=event.target?.closest?.(".tb-login-gate .tb-character-login #login,.tb-login-gate .tb-character-login #pass");
+  if(!field||!root.contains(field)||event.isTrusted!==true)return;
+  // Do not access field values, keys, or the authentication flow.
+  try{window.TowerboundCharacterVoice?.loginGreeting(event,()=>!window.TowerboundCloud?.signedIn&&!!root.querySelector(".tb-login-gate .tb-character-login"));}catch(_){}
+ }
+ root.addEventListener("click",loginGreetingForField,{capture:true,passive:true});
+ root.addEventListener("keydown",loginGreetingForField,{capture:true,passive:true});
  // Observe only top-level mount/removal of game screens, not card or battle subtrees.
  try{const observer=new MutationObserver(queueMusicSceneCheck);observer.observe(root,{childList:true});observer.observe(document.body,{childList:true});}catch(_){}
  document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});

@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{createPlayer}=require('../aaa-character-voice.js');
+const manifest={version:'v-test',lines:{'lira:login-welcome':{eventId:'lira:login-welcome',language:'ru',text:'Добро пожаловать в Башню, путник.',file:'lira-login-welcome.mp3',actorName:'Лира'}}};
+let now=0,authenticated=false,gate=true,prefs={sound_enabled:true,volume_master:1,volume_effects:.8},played=[],stopped=0,voiceBusy=false;
+class Audio{play(){played.push(this.src);return Promise.resolve()};pause(){stopped++};load(){};removeAttribute(){}}
+const win={Audio,document:{hidden:false},setInterval:()=>1,clearInterval(){}};
+const p=createPlayer({win,manifest:()=>manifest,now:()=>now,prefs:()=>prefs,authState:()=>authenticated,speechBusy:()=>voiceBusy});
+const inScope=()=>gate&&!authenticated;
+assert.equal(p.loginGreeting({isTrusted:false},inScope),false);
+assert.equal(played.length,0);
+gate=false;assert.equal(p.loginGreeting({isTrusted:true},inScope),false);gate=true;
+prefs.sound_enabled=false;assert.equal(p.loginGreeting({isTrusted:true},inScope),false);prefs.sound_enabled=true;
+voiceBusy=true;assert.equal(p.loginGreeting({isTrusted:true},inScope),false);voiceBusy=false;
+assert.equal(p.loginGreeting({isTrusted:true},inScope),true);assert.match(played[0],/lira-login-welcome\.mp3/);
+assert.equal(p.loginGreeting({isTrusted:true},inScope),false,'no repetition when typing or switching fields');
+now+=15000;p.cancel();assert.equal(p.loginGreeting({isTrusted:true},inScope),false,'not repeated even after audio ends');
+authenticated=true;p.sync();assert.equal(p.loginGreeting({isTrusted:true},inScope),false);
+authenticated=false;gate=true;now+=15000;assert.equal(p.loginGreeting({isTrusted:true},inScope),true,'new login attempt after sign-out');
+authenticated=true;p.sync();assert.equal(p.isPlaying(),false,'successful login stops greeting');
+assert.equal(played.length,2);
+const ui=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8');
+assert.match(ui,/function loginGreetingForField\(event\)\{[\s\S]*?\.tb-login-gate \.tb-character-login #login,[\s\S]*?\.tb-login-gate \.tb-character-login #pass/);
+const hook=ui.slice(ui.indexOf('function loginGreetingForField(event)'),ui.indexOf(' document.addEventListener("pointerdown",unlockAudioAndMusic'));
+assert(!/\.value|\.key\b|localStorage|fetch\(/.test(hook),'interactions only; never read credentials or make auth requests');
+assert.match(hook,/root\.addEventListener\("click",loginGreetingForField/);
+assert.match(hook,/root\.addEventListener\("keydown",loginGreetingForField/);
+console.log('PASS trusted first login interaction, one greeting per login, mute, no credential reading, stop on auth');

@@ -12,14 +12,15 @@ function clipFor(manifest,id,language,actorName=null){
  if(clip.eventId!==id||actorName!==null&&clip.actorName!==actorName)return null;
  return './assets/voice/characters/'+clip.file+'?v='+encodeURIComponent(manifest.version+(/^[a-f0-9]{64}$/.test(clip.sha256)?'-'+clip.sha256.slice(0,12):''));
 }
-function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundCharacterVoiceManifest,prefs=()=>({}),language=()=>win.TowerboundLocale?.getLanguage?.()||'ru',speechBusy=()=>win.TowerboundSpeech?.isPlaying?.()===true,scoreSync=()=>win.TowerboundGameAudio?.sync?.(),context=()=>null,activeHero=()=>null}={}){
- let activation=false,lastInput=-Infinity,lastPlay=-Infinity,active=null;
+function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundCharacterVoiceManifest,prefs=()=>({}),language=()=>win.TowerboundLocale?.getLanguage?.()||'ru',speechBusy=()=>win.TowerboundSpeech?.isPlaying?.()===true,scoreSync=()=>win.TowerboundGameAudio?.sync?.(),context=()=>null,activeHero=()=>null,authState=()=>win.TowerboundCloud?.signedIn===true}={}){
+ let activation=false,lastInput=-Infinity,lastPlay=-Infinity,active=null,loginPlayed=false,loginEpoch=0;
  const seen=new Set(),freshBattles=new WeakSet(),dangerBattles=new WeakSet(),settledBattles=new WeakSet();
  function gesture(ev){if(ev?.isTrusted!==true||win.document?.hidden)return false;activation=true;lastInput=now();return true;}
  function syncScore(){try{scoreSync();}catch(_){}}
- function cleanup(a){if(active!==a)return;active=null;try{win.clearInterval(a.tick);a.audio.pause();a.audio.removeAttribute('src');a.audio.load();a.source?.disconnect();a.gain?.disconnect();}catch(_){}syncScore();}
+ function cleanup(a){if(active!==a)return;active=null;if(a.id==='lira:login-welcome'&&authState())lastPlay=-Infinity;try{win.clearInterval(a.tick);a.audio.pause();a.audio.removeAttribute('src');a.audio.load();a.source?.disconnect();a.gain?.disconnect();}catch(_){}syncScore();}
  function cancel(){if(active)cleanup(active);}
  function sync(){
+  if(loginPlayed&&authState()){loginPlayed=false;loginEpoch++;if(active?.id==='lira:login-welcome')lastPlay=-Infinity;}
   const a=active;if(!a)return;
   let allowed=false,v=0;try{v=volume(prefs());allowed=!win.document?.hidden&&v>0&&!speechBusy()&&a.scope()===true&&language()===a.lang&&now()-a.started<11000;}catch(_){}
   if(!allowed){cleanup(a);return;}
@@ -32,7 +33,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   try {
    // No preloaded assets or remote requests; create an audio element only for a valid current event.
    audio=new win.Audio();audio.preload='none';
-   a={audio,scope,lang,started:now(),source:null,gain:null,tick:null};
+   a={id,audio,scope,lang,started:now(),source:null,gain:null,tick:null};
    const ctx=context();
    if(ctx?.state==='running'&&typeof ctx.createMediaElementSource==='function'&&typeof ctx.createGain==='function'){
     try{a.source=ctx.createMediaElementSource(audio);a.gain=ctx.createGain();a.gain.gain.value=v;a.source.connect(a.gain);a.gain.connect(ctx.destination);audio.volume=1;}catch(_){try{a.source?.disconnect();a.gain?.disconnect();}catch(_){}a.source=null;a.gain=null;audio.volume=v;}
@@ -42,6 +43,13 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
    a.tick=win.setInterval(sync,200);syncScore();
    audio.src=path;const result=audio.play();result?.catch?.(()=>cleanup(a));return true;
   }catch(_){if(a&&active===a)cleanup(a);return false;}
+ }
+ function loginGreeting(event,scope){
+  // Explicit trusted interaction with the visible login gate only. No credential values.
+  if(typeof scope!=='function'||authState()||loginPlayed||scope()!==true||!gesture(event))return false;
+  const started=play('lira:login-welcome','login|'+loginEpoch,()=>!authState()&&scope()===true,{actorName:'Лира',needsGesture:true});
+  if(started)loginPlayed=true;
+  return started;
  }
  const identity=(c,b)=>!!c&&!!b&&b.characterId===c.id&&Number.isInteger(Number(b.stage))&&Number(b.stage)>=1&&Number(b.stage)<=250&&activeHero()===c;
  const regular=(c,b)=>identity(c,b)&&!b.training&&!b.guildRaid&&!b.dailyBoss&&!b.towerFloor&&!b.endlessChallenge&&!c.run?.dailyChallengeActive&&!c.run?.stage?.temporaryEncounterType&&!c.run?.stage?.autoReplay;
@@ -83,7 +91,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   if(activeHero()!==c||!c?.id||typeof scope!=='function'||!Number.isInteger(floor)||floor<1||floor>250||Number(c.progress?.highestEver)<floor)return false;
   return play('tower:floor-'+floor,'tower|'+c.id+'|'+floor,scope,{actorName:'Башня'});
  }
- return Object.freeze({gesture,battleStarted,phaseChanged,heroDanger,heroResult,npcEntered,npcAction,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
+ return Object.freeze({gesture,loginGreeting,battleStarted,phaseChanged,heroDanger,heroResult,npcEntered,npcAction,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
 }
 let player=null;
 function configure(options={}){
@@ -96,5 +104,5 @@ function configure(options={}){
  }
  return player;
 }
-return Object.freeze({clipFor,volume,createPlayer,configure,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,heroDanger:(...a)=>player?.heroDanger(...a)||false,heroResult:(...a)=>player?.heroResult(...a)||false,npcAction:(...a)=>player?.npcAction(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
+return Object.freeze({clipFor,volume,createPlayer,configure,loginGreeting:(...a)=>player?.loginGreeting(...a)||false,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,heroDanger:(...a)=>player?.heroDanger(...a)||false,heroResult:(...a)=>player?.heroResult(...a)||false,npcAction:(...a)=>player?.npcAction(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
 });
