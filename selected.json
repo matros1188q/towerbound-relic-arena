@@ -4948,5 +4948,37 @@
     },
     "git_blob_sha": "1ce7eb16dc5cbecab0f18ffc37ce1a05fa69e730",
     "result_path": "audio/chat-fee6fe7db83971726869.mp3"
+  },
+  "chat-82b4f2c4d483fdd45c20": {
+    "id": "chat-82b4f2c4d483fdd45c20",
+    "text": "Колкая? Я просто честна.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 0,
+    "replacementFor": "Язвительна? Я просто честна.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "54b797aaeaa9b5e13665c74de84292dce6ce0ed505a260da44a889c71e3adb54",
+    "asr": "Колкая, я просто честна.",
+    "duration": 2.72,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-final-reserve2-results-20261226-1",
+    "source_commit": "307154b4306df0388ac593c574d49c0b2c45e074",
+    "result_commit": "c82afcaea11188160b15bd0d427847d114f4afe4",
+    "source_path": "audio/chat-82b4f2c4d483fdd45c20-reserve2.mp3",
+    "file": "chat-82b4f2c4d483fdd45c20.mp3",
+    "bytes": 28223,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 1,
+      "audit_commit": "1cf0e3ceebbba776b9aa3df5fa0504251e2b2a7a"
+    },
+    "git_blob_sha": "bbfb3718930a606973c99f4ef1a242e228ce2b7f",
+    "result_path": "audio/chat-82b4f2c4d483fdd45c20.mp3"
   }
 }
