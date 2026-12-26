@@ -1,0 +1,44 @@
+[
+  {
+    "id": "chat-f2b1c17b51faa79298fe:retry-b-1",
+    "eventId": "chat-f2b1c17b51faa79298fe",
+    "ref": "lira:reference",
+    "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "tts_text": "Ты умеешь удивлять. Иногда не нужно искать реше́ние — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "shard": 0,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "voice/lira-chat-catalogue-results-20261226-2",
+    "file": "audio/chat-f2b1c17b51faa79298fe-retry-b-1.mp3",
+    "language": "ru",
+    "sha256": "e4e7a118b7656b3bc8bcda2d92da6f0d390ae2646eb1dc3840d62ff6cb3a8691",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.48,
+    "asr": "Ты умеешь удивлять. Иногда не нужно искать решение, достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-ffeada009c922867cc9c:retry-b-1",
+    "eventId": "chat-ffeada009c922867cc9c",
+    "ref": "lira:reference",
+    "text": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+    "tts_text": "Не́ за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+    "shard": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "voice/lira-chat-extra-results-20261226-2",
+    "file": "audio/chat-ffeada009c922867cc9c-retry-b-1.mp3",
+    "language": "ru",
+    "sha256": "9f44d88380b0ec6ef0fdd7831991e829811afe0441b84d55447c2154445ae004",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.28,
+    "asr": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
