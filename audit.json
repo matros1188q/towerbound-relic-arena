@@ -1,0 +1,149 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-20bd59232c047a367851:long4",
+    "text": "и всё ради того, чтобы ты дошёл сюда.",
+    "expected_marked": "и всё р+ади тог+о, чт+обы т+ы дошёл сюд+а.",
+    "sha256": "1a69420c001e060b022eb61d7301974c5d7331e93e5276d7ee61a0acf3091533",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "р+ади",
+        "alternative": "рад+и",
+        "loss_margin": 1.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тог+о",
+        "alternative": "т+ого",
+        "loss_margin": -13.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -0.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сюд+а",
+        "alternative": "с+юда",
+        "loss_margin": -2.31,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a3a9439f1dd91ff093b2:stress0",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни.",
+    "sha256": "71bcc6b36483ad694f5a8b12c7d48ee5828035e50a2e247942c1abc7ecf3ebe2",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -2.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -5.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 5.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "больш+инства",
+        "loss_margin": -4.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -2.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -1.5,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a3a9439f1dd91ff093b2:stress3",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни.",
+    "sha256": "e87c22583cc8a9996df2dfa9d6112ec70029f8f0eddf5410659ca6fc52bd46d9",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -3.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 5.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "б+ольшинства",
+        "loss_margin": -4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -0.06,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
