@@ -1,0 +1,212 @@
+[
+  {
+    "id": "chat-280ba5669ef82f43b595",
+    "eventId": "chat-280ba5669ef82f43b595",
+    "ref": "lira:reference",
+    "text": "Иди. Мне и самой нужно побыть одной. Поговорим, когда вернёшься. Вперёд — Башня ждёт.",
+    "tts_text": "Иди. Мне и самой нужно побыть одной. Поговорим, когда вернёшься. Вперёд — Башня ждёт.",
+    "shard": 4,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f4",
+    "file": "audio/chat-280ba5669ef82f43b595.mp3",
+    "language": "ru",
+    "sha256": "53e67ce7b63c43f1e7927b49fa57b2ed5c0b980864595cb678e99988e2c32823",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.96,
+    "asr": "«Иди. Мне и самой нужно побыть одной. Поговорим, когда вернешься. Вперед башня ждет».",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-ee7198d1658799d87038",
+    "eventId": "chat-ee7198d1658799d87038",
+    "ref": "lira:reference",
+    "text": "Второй слой — цена. Башня ничего не даёт бесплатно: за награду платишь временем, силой или памятью. Я уже заплатила слишком много.",
+    "tts_text": "Второй слой — цена. Башня ничего не даёт бесплатно: за награду платишь временем, силой или памятью. Я уже заплатила слишком много.",
+    "shard": 4,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a2",
+    "file": "audio/chat-ee7198d1658799d87038.mp3",
+    "language": "ru",
+    "sha256": "1817748f32c3d583bee7b403eb8d0e5dab79f33a7aa1f09d2136d31f1bb281b5",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.48,
+    "asr": "Второй слой цена. Башня ничего не дает бесплатно. За награду платишь временем, силой или памятью. Я уже заплатила слишком много.",
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-568e2f2e468726ef871e",
+    "eventId": "chat-568e2f2e468726ef871e",
+    "ref": "lira:reference",
+    "text": "Врёшь, но мило. Ладно. Мне нужно побыть одной — иди дальше.",
+    "tts_text": "Врёшь, но мило. Ладно. Мне нужно побыть одной — иди дальше.",
+    "shard": 4,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s3a",
+    "file": "audio/chat-568e2f2e468726ef871e.mp3",
+    "language": "ru",
+    "sha256": "69473de364b33938cd0f3a50b5b61b280d85f6a5a61771e251aa2ca1e482b1b0",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.8,
+    "asr": "Врёшь? Но мило. Ладно, мне нужно побыть одной иди дальше.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-fbd716a49873d22d3312",
+    "eventId": "chat-fbd716a49873d22d3312",
+    "ref": "lira:reference",
+    "text": "Проверь колоду и здоровье перед боем.",
+    "tts_text": "Проверь колоду и здоровье перед боем.",
+    "shard": 4,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-fbd716a49873d22d3312.mp3",
+    "language": "ru",
+    "sha256": "cc54447d9b3a9ba631e4781601a801ed95e32a0bde88a68f1e98265bac88123a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Проверь колоду и здоровье перед боем.",
+    "median_f0_hz": 153.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-959235b57251ed0e3a11",
+    "eventId": "chat-959235b57251ed0e3a11",
+    "ref": "lira:reference",
+    "text": "Карта сама себя не пройдёт.",
+    "tts_text": "Карта сама себя не пройдёт.",
+    "shard": 4,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-959235b57251ed0e3a11.mp3",
+    "language": "ru",
+    "sha256": "e632da94a69c4eacaaad5d4b852f0aa6e32e9e8e81519bf8a7b8c207eb402cae",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.08,
+    "asr": "Карта сама себя не пройдет.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-6ebe9cb2a42468e6dfac",
+    "eventId": "chat-6ebe9cb2a42468e6dfac",
+    "ref": "lira:reference",
+    "text": "Скучала? Я считала твои вздохи. Ты вздыхаешь, когда проигрываешь. Очень мило. Очень… слышно.",
+    "tts_text": "Скучала? Я считала твои вздохи. Ты вздыхаешь, когда проигрываешь. Очень мило. Очень… слышно.",
+    "shard": 4,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-6ebe9cb2a42468e6dfac.mp3",
+    "language": "ru",
+    "sha256": "311f1dec0496263b8020fb7e2d5d621fc83080249bed77344d9f15dd52b0fc93",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.68,
+    "asr": "Скучала? Я считала твои вздохи. Ты вздыхаешь, когда проигрываешь. Очень мило. Очень слышно.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-581cb9e9b60ac8ab57ce",
+    "eventId": "chat-581cb9e9b60ac8ab57ce",
+    "ref": "lira:reference",
+    "text": "Бываю. Редко. Только с теми, кто умеет ждать. Ты умеешь?",
+    "tts_text": "Бываю. Редко. Только с теми, кто умеет ждать. Ты умеешь?",
+    "shard": 4,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-581cb9e9b60ac8ab57ce.mp3",
+    "language": "ru",
+    "sha256": "cd7fb885812149bc24e6a0891e6d43a29ca62ad240757ab8ae9b8d954371dfb7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "Бываю. Редко. Только с теми, кто умеет ждать. Ты умеешь?",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8bb4b053588700a6c1d5",
+    "eventId": "chat-8bb4b053588700a6c1d5",
+    "ref": "lira:reference",
+    "text": "Это комплимент, если сказать с правильным придыханием. Попробуй ещё раз.",
+    "tts_text": "Это комплимент, если сказать с правильным придыханием. Попробуй ещё раз.",
+    "shard": 4,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-8bb4b053588700a6c1d5.mp3",
+    "language": "ru",
+    "sha256": "9dd5c67eec42a6a58eb21b6eef8665c8618d9b8a6650b319c3d2887d009ed4dd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Это комплимент, если сказать, с правильным придыханием. Попробуй еще раз.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-b441062f7903ad90f752",
+    "eventId": "chat-b441062f7903ad90f752",
+    "ref": "lira:reference",
+    "text": "Осторожнее, герой — я кусаюсь. Но не сильно.",
+    "tts_text": "Осторожнее, герой — я кусаюсь. Но не сильно.",
+    "shard": 4,
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "file": "audio/chat-b441062f7903ad90f752.mp3",
+    "language": "ru",
+    "sha256": "715018f31c03c84bf9fe23855b36e696d1f39673e405af83cfa1ae525f6a92cb",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Осторожнее, герой я кусаюсь, но не сильно.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8666a7af8c0c164662fa",
+    "eventId": "chat-8666a7af8c0c164662fa",
+    "ref": "lira:reference",
+    "text": "Обязательно. Не всё должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "tts_text": "Обязательно. Не всё должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "shard": 4,
+    "groups": [
+      "journal-static"
+    ],
+    "source": "journal_small_things",
+    "file": "audio/chat-8666a7af8c0c164662fa.mp3",
+    "language": "ru",
+    "sha256": "837c5f38d9d3bc958e4b5220644c82ab4080c998943951386b16a7e1d4f80f37",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.48,
+    "asr": "Обязательно. Не все должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
