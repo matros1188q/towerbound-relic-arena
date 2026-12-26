@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-20bd59232c047a367851:long4",
+    "eventId": "chat-20bd59232c047a367851",
+    "ref": "lira:reference",
+    "text": "и всё ради того, чтобы ты дошёл сюда.",
+    "tts_text": "И всё ради того, чтобы ты дошёл сюда.",
+    "canonicalId": "chat-149c7dde3864465e9de5",
+    "segmentIndex": 1,
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-20bd59232c047a367851-long4.mp3",
+    "language": "ru",
+    "sha256": "1a69420c001e060b022eb61d7301974c5d7331e93e5276d7ee61a0acf3091533",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "И все ради того, чтобы ты дошел сюда.",
+    "median_f0_hz": 147.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
