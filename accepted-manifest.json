@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-6e06b77a43f5b0fdfe91:split17",
+    "eventId": "chat-6e06b77a43f5b0fdfe91",
+    "ref": "lira:reference",
+    "text": "У костра можно позволить себе быть просто собой.",
+    "tts_text": "У костра можно позволить себе быть просто собой.",
+    "canonicalId": "chat-aeb9e171a1166d7dbf1b",
+    "segmentIndex": 2,
+    "groups": [
+      "campfire"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-6e06b77a43f5b0fdfe91-split17.mp3",
+    "language": "ru",
+    "sha256": "a80e857e99639074ec4a6bea1509eef2be65252947e39587fb28920314297823",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.52,
+    "asr": "У костра можно позволить себе быть просто собой.",
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-021bd5dfa6e542fa2e8d:split17",
+    "eventId": "chat-021bd5dfa6e542fa2e8d",
+    "ref": "lira:reference",
+    "text": "А ты как?",
+    "tts_text": "А ты как?",
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-021bd5dfa6e542fa2e8d-split17.mp3",
+    "language": "ru",
+    "sha256": "aaea1f250e6072a4b6a0f0bbb330369b3dc23841225495460884a89ce4449332",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.36,
+    "asr": "А ты как?",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
