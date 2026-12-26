@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-7ef3678446a8f356f900:orthographic",
+    "eventId": "chat-7ef3678446a8f356f900",
+    "ref": "lira:reference",
+    "text": "И знаешь, раньше я бы спрятала это за колкостью.",
+    "tts_text": "И знаешь, раньше я бы спрятала это за колкостью.",
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 1,
+    "groups": [
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-7ef3678446a8f356f900-orthographic.mp3",
+    "language": "ru",
+    "sha256": "ec2b436f9d2c1b6d4111b3a1e86cbae95b2bc6ab18dae7364f0ed242ff5d3af5",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.52,
+    "asr": "И знаешь, раньше я бы спрятала это заколкостью.",
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
