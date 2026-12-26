@@ -3,7 +3,7 @@ import os,json,subprocess,hashlib,zipfile,math
 from pathlib import Path
 import numpy as np
 W=Path(__file__).parent.resolve();os.chdir(W);O=W/'results';out=W/'delivery';out.mkdir(exist_ok=True)
-d=json.load(open('corpus.json'));expected={r['id']:r for r in d['rows']};rows=json.load(open(O/'verified.json'))
+d=json.load(open('corpus.json'));expected={r['id']:r for r in d['rows']};rows=json.load(open(O/'selected.json' if (O/'selected.json').exists() else O/'verified.json'))
 by={r['id']:r for r in rows}
 assert all(r['id'] in expected for r in rows)
 names={'assassin':'Убийца','bishop':'Епископ','dragonkin':'Драконит','destroyer':'Разрушитель','elemental':'Владыка_стихий','duelist':'Дуэлянт','shaman':'Шаман'}
