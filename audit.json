@@ -1,0 +1,60 @@
+[
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-greatsword-stress-retake",
+    "text": "Двуручный меч. Вот это мощь и красота.",
+    "expected_marked": "Двур+учный м+еч. В+от +это м+ощь и красот+а.",
+    "sha256": "811c073524747cee5bd6d679534e4c7f55fbed28f0aaea925bd19f2149a7c97b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Двур+учный",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "красот+а",
+        "alternative": "кр+асота",
+        "loss_margin": -7.75,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-mantle-stress-retake",
+    "text": "Легендарная мантия. В ней есть особый шарм.",
+    "expected_marked": "Легенд+арная м+антия. В н+ей +есть ос+обый ш+арм.",
+    "sha256": "e45c5981492310693973d2a025a7fb31a667cdac88923a0fe06fd218b41ddade",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Легенд+арная",
+        "alternative": "Л+егендарная",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+антия",
+        "alternative": "мант+ия",
+        "loss_margin": -2.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обый",
+        "alternative": "особ+ый",
+        "loss_margin": -6.15,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]

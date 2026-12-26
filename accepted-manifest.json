@@ -1,0 +1,44 @@
+[
+  {
+    "id": "event-legendary-mantle-stress-retake",
+    "eventId": "lira:event:legendary:mantle",
+    "ref": "lira:reference",
+    "text": "Легендарная мантия. В ней есть особый шарм.",
+    "tts_text": "Легендарная мантия. В ней есть особый шарм.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "mantle",
+    "shard": 0,
+    "file": "audio/event-legendary-mantle-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "e45c5981492310693973d2a025a7fb31a667cdac88923a0fe06fd218b41ddade",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.84,
+    "asr": "Легендарная мантия. В ней есть особый шарм.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-greatsword-stress-retake",
+    "eventId": "lira:event:legendary:greatsword",
+    "ref": "lira:reference",
+    "text": "Двуручный меч. Вот это мощь и красота.",
+    "tts_text": "Двуручный меч. Вот это мощь и красота.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "greatsword",
+    "shard": 0,
+    "file": "audio/event-legendary-greatsword-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "811c073524747cee5bd6d679534e4c7f55fbed28f0aaea925bd19f2149a7c97b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Двуручный меч. Вот это мощь и красота.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
