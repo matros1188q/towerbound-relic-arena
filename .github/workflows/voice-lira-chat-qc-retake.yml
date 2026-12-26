@@ -1,0 +1,43 @@
+name: Lira exact retakes acoustic quality check
+on:
+  push:
+    branches:
+      - voice/lira-chat-qc-retake-20261226
+permissions: {}
+concurrency:
+  group: lira-chat-retake-quality
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event.repository.private == false && github.repository == 'matros1188q/towerbound-relic-arena' && github.ref == 'refs/heads/voice/lira-chat-qc-retake-20261226'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch exact QC code
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned acoustic model and verify source recordings
+        shell: bash
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          bash .voice-qc/setup_qc.sh
+          python3 .voice-qc/download.py
+      - name: Independently screen decoded phonetic stress
+        run: |
+          cd .voice-qc
+          .venv/bin/python audit.py --source audit-input.json --output audit.json
+      - name: Publish auditable results to isolated result branch
+        env:
+          RESULTS_TOKEN: ${{ github.token }}
+        run: bash .voice-qc/publish.sh
