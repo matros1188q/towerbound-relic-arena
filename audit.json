@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-bab157db1a1346bc535b:split17",
+    "text": "Настоящее имя у меня есть.",
+    "expected_marked": "Насто+ящее +имя у мен+я +есть.",
+    "sha256": "eed3d836a9bfd1cc296504db048bf62cd8bec51752e715c7d39ae9891626affa",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Насто+ящее",
+        "alternative": "Настоящ+ее",
+        "loss_margin": 0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-6f7d990cd7f3e7062f50:split17",
+    "text": "Не всё должно быть трагедией и древними договорами.",
+    "expected_marked": "Не всё должн+о б+ыть траг+едией и др+евними догов+орами.",
+    "sha256": "d1d5935a8c4fd3d14b5b16a73c9e0e98f02514920cd0fb42c38ea0cc79337434",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "должн+о",
+        "alternative": "д+олжно",
+        "loss_margin": -3.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "траг+едией",
+        "alternative": "трагед+ией",
+        "loss_margin": -3.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "др+евними",
+        "alternative": "древн+ими",
+        "loss_margin": -2.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+орами",
+        "alternative": "договорам+и",
+        "loss_margin": -0.96,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
