@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-hint-r-segment-2:base17",
+    "eventId": "chat-hint-r-segment-2",
+    "ref": "lira:reference",
+    "text": "Рычу я редко, но тебе, пожалуй, понравится.",
+    "tts_text": "Рычу я редко, но тебе, пожалуй, понравится.",
+    "canonicalId": "chat-c48163c54dcfdceae129",
+    "segmentIndex": 1,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-hint-r-segment-2-base17.mp3",
+    "language": "ru",
+    "sha256": "8f6edb19d3307c4c86c6a7b96952be9f2a912df3e3881be4112a4b947d4c03c7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Рычу я редко, но тебе, пожалуй, понравится.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-hint-l-segment-3:base17",
+    "eventId": "chat-hint-l-segment-3",
+    "ref": "lira:reference",
+    "text": "Видишь? «Л» была у меня всегда.",
+    "tts_text": "Видишь? эль была у меня всегда.",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 2,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": true,
+    "letter_required_count": 1,
+    "shard": 1,
+    "file": "audio/chat-hint-l-segment-3-base17.mp3",
+    "language": "ru",
+    "sha256": "0a7f7306f6397a4d7eccbc505d751ec2e26f4ed812d891685368c19896bbb028",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.24,
+    "asr": "Видишь? Эль была у меня всегда.",
+    "median_f0_hz": 150.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-hint-soft-segment-4:base17",
+    "eventId": "chat-hint-soft-segment-4",
+    "ref": "lira:reference",
+    "text": "И никому, слышишь? Это имя — только для тебя.",
+    "tts_text": "И никому, слышишь? Это имя — только для тебя.",
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 3,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-hint-soft-segment-4-base17.mp3",
+    "language": "ru",
+    "sha256": "c54e18c8899bb3df69034a84a07196b9f4a66b557b07113a7f2fab8a248e5347",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "И никому, слышишь, это имя только для тебя.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
