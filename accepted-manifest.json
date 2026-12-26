@@ -1,0 +1,42 @@
+[
+  {
+    "id": "supp-0:take-3",
+    "eventId": "supp-0",
+    "ref": "lira:reference",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "tts_text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "canonicalId": "lira_chapter_070",
+    "chunkIndex": 1,
+    "sourceSha256": "5e8e2fe30ed5439a0375497ad131a8da8e38d9ba34389a3dc2bb65c3f2bdbae8",
+    "shard": 2,
+    "file": "audio/supp-0-take-3.mp3",
+    "language": "ru",
+    "sha256": "e51d295ba7828c3f09e131dc3969f4664ed7b65cd0ade522cdd0f35d92c91ed7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.92,
+    "asr": "На тропе изгнанников я нашла старую метку на камне.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "supp-1:take-2",
+    "eventId": "supp-1",
+    "ref": "lira:reference",
+    "text": "Первый Хранитель. Он не исчез —",
+    "tts_text": "Первый Хранитель. Он не исчЕз.",
+    "canonicalId": "lira_chapter_190",
+    "chunkIndex": 4,
+    "sourceSha256": "003dec46243c34a1b01ca51be1b6e5bf59d1e7bd0c94a3322d38a634daa2beb2",
+    "shard": 2,
+    "file": "audio/supp-1-take-2.mp3",
+    "language": "ru",
+    "sha256": "aedb13e022fe44272a72e41cab46392648eaeefeaa237ff872382bb4e29b80d6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Первый хранитель. Он не исчез.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
