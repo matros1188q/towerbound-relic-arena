@@ -1,0 +1,35 @@
+[
+  {
+    "path": "assets/voice/lira/elite.mp3",
+    "sha": "deca88ea338cf58e8d55e14d322d4cb42d0dd442",
+    "sha256": "894520c7241557e236d1c250e63251123a27b17b00190f24f343d510ee505018",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_ending_together.mp3",
+    "sha": "e7439a6357c6e194a7e732b838d526dd0a528ea9",
+    "sha256": "710fc5f55d08a9214c50bb92ceaed8ea5ebfff934362e42b91d5dc0bcd7c26fe",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/route_portal_destroyed.mp3",
+    "sha": "12fa3fd2cd55b0296e6a7d47427149dd811bab1f",
+    "sha256": "2d0841ed84c1a14f244a11788e3d3cdc5d0c389758e6fc9d903981169fba4fa5",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "8b19ec821aa403d23a7282bf0c97bade9f3a387e",
+    "sha256": "a87def7654d21c99d91925cb10f7a7d29f80057b5cfc6fe977f3b0036c3f67c7"
+  },
+  {
+    "path": "index.html",
+    "sha": "e6f597d14266cede78206f078657c9b5cbad0590",
+    "sha256": "34456a4fff637478dab423ad628c197d8d4a1b8c036985c0600cf96afb233c1a"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "12bf4eec150e631700ab7e90d99f028933b5ec5b",
+    "sha256": "3fc76944943cab55659898d9f873a47a6d9e424a0f6fcfaccab7676c9f1ea9cf"
+  }
+]

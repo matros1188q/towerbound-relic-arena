@@ -362,5 +362,889 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_portal_destroyed:clause:7adf4b4990",
+    "text": "Страж разлома пал. Ты не просто бросил вызов, а довёл дело до конца. Стоила ли схватка риска?",
+    "expected_marked": "Стр+аж разл+ома п+ал. Т+ы не пр+осто бр+осил в+ызов, а довёл д+ело до конц+а. Ст+оила ли схв+атка р+иска?",
+    "sha256": "ab4969b8954f6cb1b5dd60666f605562228941de48e1f3d8d8493f4d7e1dd297",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "разл+ома",
+        "alternative": "р+азлома",
+        "loss_margin": -8.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -11.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бр+осил",
+        "alternative": "брос+ил",
+        "loss_margin": -5.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ызов",
+        "alternative": "выз+ов",
+        "loss_margin": -1.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -5.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "конц+а",
+        "alternative": "к+онца",
+        "loss_margin": -4.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ст+оила",
+        "alternative": "Сто+ила",
+        "loss_margin": -6.19,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "схв+атка",
+        "alternative": "схватк+а",
+        "loss_margin": -6.03,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+иска",
+        "alternative": "риск+а",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_portal_destroyed:clause:d815be8b00",
+    "text": "Страж разлома пал. Ты не просто бросил вызов, а довёл дело до конца. Стоила ли схватка риска?",
+    "expected_marked": "Стр+аж разл+ома п+ал. Т+ы не пр+осто бр+осил в+ызов, а довёл д+ело до конц+а. Ст+оила ли схв+атка р+иска?",
+    "sha256": "2d0841ed84c1a14f244a11788e3d3cdc5d0c389758e6fc9d903981169fba4fa5",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "разл+ома",
+        "alternative": "р+азлома",
+        "loss_margin": -8.31,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -11.37,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бр+осил",
+        "alternative": "брос+ил",
+        "loss_margin": -5.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ызов",
+        "alternative": "выз+ов",
+        "loss_margin": -1.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -4.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "конц+а",
+        "alternative": "к+онца",
+        "loss_margin": -4.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ст+оила",
+        "alternative": "Сто+ила",
+        "loss_margin": -6.22,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "схв+атка",
+        "alternative": "схватк+а",
+        "loss_margin": -6.09,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+иска",
+        "alternative": "риск+а",
+        "loss_margin": -3.88,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_portal_destroyed:clause:ea0fddb6f8",
+    "text": "Страж разлома пал. Ты не просто бросил вызов, а довёл дело до конца. Стоила ли схватка риска?",
+    "expected_marked": "Стр+аж разл+ома п+ал. Т+ы не пр+осто бр+осил в+ызов, а довёл д+ело до конц+а. Ст+оила ли схв+атка р+иска?",
+    "sha256": "07415dfdfa0ec1cc6d7b5c04be729b244c66f039f37ae366f094f1241635f8c5",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "разл+ома",
+        "alternative": "р+азлома",
+        "loss_margin": -8.8,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -10.7,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бр+осил",
+        "alternative": "брос+ил",
+        "loss_margin": -7.02,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ызов",
+        "alternative": "выз+ов",
+        "loss_margin": -1.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -4.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "конц+а",
+        "alternative": "к+онца",
+        "loss_margin": -6.89,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Ст+оила",
+        "alternative": "Сто+ила",
+        "loss_margin": -6.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "схв+атка",
+        "alternative": "схватк+а",
+        "loss_margin": -5.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+иска",
+        "alternative": "риск+а",
+        "loss_margin": -3.73,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "elite:clause:d061fbef03",
+    "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+    "expected_marked": "Эл+ита вперед+и. +Это не об+ычная прог+улка, п+утник. Пров+ерь кол+оду, з+елья и зап+ас здор+овья. +Я не собир+аюсь выт+аскивать теб+я из к+аждой передр+яги.",
+    "sha256": "894520c7241557e236d1c250e63251123a27b17b00190f24f343d510ee505018",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 12,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -3.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "впер+еди",
+        "loss_margin": -1.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "+обычная",
+        "loss_margin": -2.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "пр+огулка",
+        "loss_margin": -3.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Пров+ерь",
+        "alternative": "Пр+оверь",
+        "loss_margin": -0.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кол+оду",
+        "alternative": "колод+у",
+        "loss_margin": -7.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "з+елья",
+        "alternative": "зель+я",
+        "loss_margin": -4.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зап+ас",
+        "alternative": "з+апас",
+        "loss_margin": -1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "здор+овья",
+        "alternative": "здоровь+я",
+        "loss_margin": -7.59,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "собир+аюсь",
+        "alternative": "собира+юсь",
+        "loss_margin": -4.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "выт+аскивать",
+        "alternative": "вытаск+ивать",
+        "loss_margin": -2.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -7.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -6.4,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "передр+яги",
+        "alternative": "передряг+и",
+        "loss_margin": -3.55,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "elite:clause:769d6983ce",
+    "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+    "expected_marked": "Эл+ита вперед+и. +Это не об+ычная прог+улка, п+утник. Пров+ерь кол+оду, з+елья и зап+ас здор+овья. +Я не собир+аюсь выт+аскивать теб+я из к+аждой передр+яги.",
+    "sha256": "12335c63d35a515ffc92f09d6b3d362ca8e221d2374193986c1a11ddcda3f437",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 12,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -3.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "впер+еди",
+        "loss_margin": -1.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "+обычная",
+        "loss_margin": -3.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "пр+огулка",
+        "loss_margin": -4.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Пров+ерь",
+        "alternative": "Пр+оверь",
+        "loss_margin": -3.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кол+оду",
+        "alternative": "колод+у",
+        "loss_margin": -6.37,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "з+елья",
+        "alternative": "зель+я",
+        "loss_margin": -4.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зап+ас",
+        "alternative": "з+апас",
+        "loss_margin": -2.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "здор+овья",
+        "alternative": "здоровь+я",
+        "loss_margin": -7.88,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "собир+аюсь",
+        "alternative": "собира+юсь",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "выт+аскивать",
+        "alternative": "вытаск+ивать",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -7.11,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -6.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "передр+яги",
+        "alternative": "передряг+и",
+        "loss_margin": -3.37,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "elite:clause:d8b757bc5c",
+    "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+    "expected_marked": "Эл+ита вперед+и. +Это не об+ычная прог+улка, п+утник. Пров+ерь кол+оду, з+елья и зап+ас здор+овья. +Я не собир+аюсь выт+аскивать теб+я из к+аждой передр+яги.",
+    "sha256": "9e4d800ad32aa8250a499eeb6403509d938bab8702fe5d33eb69069c65c332d0",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 13,
+    "words": [
+      {
+        "word": "Эл+ита",
+        "alternative": "Элит+а",
+        "loss_margin": -3.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперед+и",
+        "alternative": "впер+еди",
+        "loss_margin": -1.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "об+ычная",
+        "alternative": "+обычная",
+        "loss_margin": -2.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прог+улка",
+        "alternative": "пр+огулка",
+        "loss_margin": -3.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Пров+ерь",
+        "alternative": "Пр+оверь",
+        "loss_margin": -0.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кол+оду",
+        "alternative": "колод+у",
+        "loss_margin": -7.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "з+елья",
+        "alternative": "зель+я",
+        "loss_margin": -4.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зап+ас",
+        "alternative": "з+апас",
+        "loss_margin": -1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "здор+овья",
+        "alternative": "здоровь+я",
+        "loss_margin": -7.49,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "собир+аюсь",
+        "alternative": "собира+юсь",
+        "loss_margin": -4.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "выт+аскивать",
+        "alternative": "в+ытаскивать",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -8.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "передр+яги",
+        "alternative": "передряг+и",
+        "loss_margin": -3.42,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_ending_together:clause:4e866e0921",
+    "text": "Ты не отпустил мою руку. Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас. Сестра свободна. Я тоже. А когда Башня начала рушиться, я впервые выбрала не бегство и не месть. Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира.",
+    "expected_marked": "Т+ы не отпуст+ил мо+ю р+уку. М+ы произнесл+и моё +имя вм+есте, и догов+ор раскол+олся, не забр+ав ни одн+у из н+ас. Сестр+а своб+одна. +Я т+оже. А когд+а Б+ашня начал+а р+ушиться, +я вперв+ые в+ыбрала не б+егство и не м+есть. +Я в+ыбрала ост+аться р+ядом с тоб+ой. Не к+ак должн+ица. Не к+ак демон+есса из сд+елки. Пр+осто к+ак Л+ира.",
+    "sha256": "710fc5f55d08a9214c50bb92ceaed8ea5ebfff934362e42b91d5dc0bcd7c26fe",
+    "suspect": [],
+    "supports": 6,
+    "uncertain": 23,
+    "words": [
+      {
+        "word": "отпуст+ил",
+        "alternative": "+отпустил",
+        "loss_margin": -3.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -0.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "произнесл+и",
+        "alternative": "про+изнесли",
+        "loss_margin": -1.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есте",
+        "alternative": "вмест+е",
+        "loss_margin": -4.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -5.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раскол+олся",
+        "alternative": "раскололс+я",
+        "loss_margin": -8.87,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "забр+ав",
+        "alternative": "з+абрав",
+        "loss_margin": -4.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -2.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+одна",
+        "alternative": "свободн+а",
+        "loss_margin": -9.25,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": -9.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "начал+а",
+        "alternative": "н+ачала",
+        "loss_margin": -1.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ушиться",
+        "alternative": "рушитьс+я",
+        "loss_margin": -4.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперв+ые",
+        "alternative": "впервы+е",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбр+ала",
+        "loss_margin": -5.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+егство",
+        "alternative": "бегств+о",
+        "loss_margin": -4.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбрал+а",
+        "loss_margin": 1.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+аться",
+        "alternative": "+остаться",
+        "loss_margin": -3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.33,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -9.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "должн+ица",
+        "alternative": "д+олжница",
+        "loss_margin": -3.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "демон+есса",
+        "alternative": "дем+онесса",
+        "loss_margin": -5.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Пр+осто",
+        "alternative": "Прост+о",
+        "loss_margin": -11.06,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -2.38,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_ending_together:clause:52daa38ac8",
+    "text": "Ты не отпустил мою руку. Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас. Сестра свободна. Я тоже. А когда Башня начала рушиться, я впервые выбрала не бегство и не месть. Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира.",
+    "expected_marked": "Т+ы не отпуст+ил мо+ю р+уку. М+ы произнесл+и моё +имя вм+есте, и догов+ор раскол+олся, не забр+ав ни одн+у из н+ас. Сестр+а своб+одна. +Я т+оже. А когд+а Б+ашня начал+а р+ушиться, +я вперв+ые в+ыбрала не б+егство и не м+есть. +Я в+ыбрала ост+аться р+ядом с тоб+ой. Не к+ак должн+ица. Не к+ак демон+есса из сд+елки. Пр+осто к+ак Л+ира.",
+    "sha256": "34a2dc2fe339a10bea36b98291165816a1fff5e0639f7c6b5b368ba1965d89d3",
+    "suspect": [],
+    "supports": 6,
+    "uncertain": 23,
+    "words": [
+      {
+        "word": "отпуст+ил",
+        "alternative": "+отпустил",
+        "loss_margin": -3.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "произнесл+и",
+        "alternative": "про+изнесли",
+        "loss_margin": -1.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есте",
+        "alternative": "вмест+е",
+        "loss_margin": -4.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -5.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раскол+олся",
+        "alternative": "раскололс+я",
+        "loss_margin": -8.82,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "забр+ав",
+        "alternative": "з+абрав",
+        "loss_margin": -4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -3.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+одна",
+        "alternative": "свободн+а",
+        "loss_margin": -9.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": -9.51,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -3.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "начал+а",
+        "alternative": "н+ачала",
+        "loss_margin": -1.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ушиться",
+        "alternative": "рушитьс+я",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперв+ые",
+        "alternative": "впервы+е",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбр+ала",
+        "loss_margin": -5.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+егство",
+        "alternative": "бегств+о",
+        "loss_margin": -4.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбрал+а",
+        "loss_margin": 1.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+аться",
+        "alternative": "+остаться",
+        "loss_margin": -3.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.39,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -9.51,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "должн+ица",
+        "alternative": "д+олжница",
+        "loss_margin": -3.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "демон+есса",
+        "alternative": "дем+онесса",
+        "loss_margin": -5.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -1.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Пр+осто",
+        "alternative": "Прост+о",
+        "loss_margin": -11.34,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]
