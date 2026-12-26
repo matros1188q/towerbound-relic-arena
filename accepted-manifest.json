@@ -1,0 +1,24 @@
+[
+  {
+    "id": "hero:bishop:female:selection:exorcism:retry-4",
+    "ref": "hero:bishop:female:intro",
+    "text": "Тьма расступится перед моей верой.",
+    "class": "bishop",
+    "gender": "female",
+    "branch": "exorcism",
+    "order": 1,
+    "shard": 0,
+    "canonicalId": "hero:bishop:female:selection:exorcism",
+    "tts_text": "Тьма РАССТУПИТСЯ перед моей верой.",
+    "eventId": "hero:bishop:female:selection:exorcism:retry-4",
+    "file": "audio/hero-bishop-female-selection-exorcism-retry-4.mp3",
+    "language": "ru",
+    "sha256": "e4a228cf0956abfd65eabd1f16010148c39d569f2e6b00d513167a5ec82ab41f",
+    "reference_sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e",
+    "duration": 3.12,
+    "asr": "Тьма расступится перед моей верой.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 173.9,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
