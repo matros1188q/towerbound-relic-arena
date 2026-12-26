@@ -1,0 +1,11 @@
+
+/* 1. Navigation: restore scroll only within the mounted view and clarify active tabs */
+
+html body #tbGlobalBottomNav.tb-bottom-nav button[data-nav-tab] small{
+ font:600 clamp(10px,2.52vw,12px)/1.15 system-ui,sans-serif!important;
+ letter-spacing:0!important;text-transform:lowercase!important;color:#f5e5ce!important
+}
+html body #tbGlobalBottomNav button[aria-current=page] small{color:#ffdc84!important;text-shadow:0 1px 3px #000!important}
+html body #tbGlobalBottomNav button[aria-current=page] span{filter:drop-shadow(0 0 5px #f4a53e)!important}
+#tbRpg .tb-v2{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#tbRpg .tb-v2 :focus-visible{outline:2px solid #ffdc84;outline-offset:2px}

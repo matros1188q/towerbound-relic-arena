@@ -621,7 +621,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   // Release the previous top-layer dialog before replacing its DOM. The new
   // item content and the independent scroll position have already been read.
   const priorItemDialog=root.querySelector("dialog.tb-item-detail-overlay[open]");if(priorItemDialog?.close){try{priorItemDialog.close();}catch(_){}}
-  root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'">'+finalMarkup+'</div>';
+  root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'" data-profile-tab="'+esc(profileTab)+'">'+finalMarkup+'</div>';
   // Keep the genuine modal outside animated/scrolling profile panels. A
   // transformed tab-content ancestor becomes the containing block for fixed
   // descendants (notably after scrolling to a bag item on mobile Safari).
@@ -696,7 +696,7 @@ function enforceReadableText(){
    while(node&&node!==host){const parent=node.parentElement;if(!parent)break;path.unshift(Array.prototype.indexOf.call(parent.children,node));node=parent;}
    if(node===host)nestedScroll.push({path,top:el.scrollTop,left:el.scrollLeft});
   });
-  const sameView=oldScreen===screen&&oldTab===profileTab;
+  const sameView=host?.dataset.screen===String(screen)&&host.dataset.profileTab===String(profileTab);
   const restore=()=>{
    if(!sameView||oldScreen!==screen||oldTab!==profileTab)return;
    const next=root.querySelector(".tb-v2");if(!next)return;
@@ -741,7 +741,7 @@ function enforceReadableText(){
   }
   if(nav.parentElement!==document.body)document.body.appendChild(nav);
   nav.style.setProperty("display",expeditionOpen?"none":"","important");
-  nav.innerHTML='<button type="button" data-action="bottom-map" data-nav-tab="map" aria-label="Карта"><span aria-hidden="true"></span><small>КАРТА</small></button><button type="button" data-action="bottom-profile" data-nav-tab="profile" aria-label="Персонаж"><span aria-hidden="true"></span><small>ПЕРСОНАЖ</small></button><button type="button" data-action="bottom-progress" data-nav-tab="progress" aria-label="Прогресс"><span aria-hidden="true"></span><small>ПРОГРЕСС</small></button><button type="button" data-action="bottom-community" data-nav-tab="community" aria-label="Сообщество"><span aria-hidden="true"></span><small>СООБЩЕСТВО</small></button><button type="button" data-action="bottom-shop" data-nav-tab="shop" aria-label="Магазин"><span aria-hidden="true"></span><small>МАГАЗИН</small></button><button type="button" data-action="bottom-account" data-nav-tab="account" aria-label="Настройки" title="НАСТРОЙКИ · АККАУНТ"><span aria-hidden="true"></span><small>НАСТРОЙКИ</small></button>';
+  nav.innerHTML='<button type="button" data-action="bottom-map" data-nav-tab="map" aria-label="Карта"><span aria-hidden="true"></span><small>КАРТА</small></button><button type="button" data-action="bottom-profile" data-nav-tab="profile" aria-label="Персонаж"><span aria-hidden="true"></span><small>ПЕРСОНАЖ</small></button><button type="button" data-action="bottom-progress" data-nav-tab="progress" aria-label="Прогресс"><span aria-hidden="true"></span><small>ПРОГРЕСС</small></button><button type="button" data-action="bottom-community" data-nav-tab="community" aria-label="Сообщество"><span aria-hidden="true"></span><small>Социум</small></button><button type="button" data-action="bottom-shop" data-nav-tab="shop" aria-label="Магазин"><span aria-hidden="true"></span><small>МАГАЗИН</small></button><button type="button" data-action="bottom-account" data-nav-tab="account" aria-label="Настройки" title="НАСТРОЙКИ · АККАУНТ"><span aria-hidden="true"></span><small>Опции</small></button>';
   window.TowerboundLocaleFlow?.translate(nav);
   nav.querySelectorAll("[data-nav-tab]").forEach(button=>{const on=button.dataset.navTab===activeNavSection;button.classList.toggle("active",on);button.setAttribute("aria-current",on?"page":"false");});
  }
