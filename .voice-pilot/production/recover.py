@@ -45,7 +45,7 @@ def qa(audio,sr,text):
  got2=asr(audio,sr,10)
  return got2 if match(text,got2) else got
 
-def chunks(text,hard_limit=70):
+def chunks(text,hard_limit=55):
  ss=re.split(r'(?<=[.!?…])\s+',text.strip());parts=[]
  for s in ss:
   if len(s)<=hard_limit:parts.append(s);continue
@@ -60,7 +60,7 @@ def chunks(text,hard_limit=70):
  group=[];cur=''
  for p in parts:
   if not p:continue
-  if cur and len(cur)+1+len(p)>70:group.append(cur);cur=p
+  if cur and len(cur)+1+len(p)>55:group.append(cur);cur=p
   else:cur=(cur+' '+p).strip()
  if cur:group.append(cur)
  assert norm(' '.join(group))==norm(text);return group
@@ -77,7 +77,7 @@ def subdivision(text):
  if len(result)>1 and len(norm(result[0]))<2:result[1]=result[0]+' '+result[1];result=result[1:]
  assert norm(' '.join(result))==norm(text);return result
 
-def key(text):return hashlib.sha256(('qwen-base-1.7B/A-comparison/icl/v1\0'+text).encode()).hexdigest()
+def key(text):return hashlib.sha256(('qwen-base-1.7B/A-approved/icl/v2\0'+text).encode()).hexdigest()
 def cache_load(text):
  p=CACHE/(key(text)+'.wav');q=CACHE/(key(text)+'.json')
  if p.exists() and q.exists():
@@ -96,9 +96,14 @@ def clean(y,sr):
  return y
 
 def guide(text,attempt):
- # Combining marks caused extra speech in the first Base model. Preserve the words and
- # use natural punctuation + independently seeded takes; verify actual stress acoustically.
+ # Natural first take; a capitalization-only pronunciation hint is a reversible second take.
+ # The canonical script and ASR normalization remain exact. Never insert an accent token.
  x=text.replace(' — ', ', ').replace('…', '...') if attempt else text
+ if attempt==1:
+  words={'заранее':'зарАнее','колокола':'кОлокола','иногда':'иногдА','временной':'врЕменной'}
+  def mark(m):
+   w=m.group(0);v=words.get(w.lower());return (v[0].upper()+v[1:] if w[0].isupper() else v) if v else w
+  x=re.sub(r'[А-ЯЁа-яё]+',mark,x)
  assert norm(x)==norm(text);return x
 
 def generate(texts,attempt=0):
@@ -188,7 +193,7 @@ def status_write(current=None):atomic_json(status,{'total':len(rows),'accepted':
 START=time.time();torch.set_num_threads(args.threads);torch.set_num_interop_threads(1)
 cpuinfo=Path('/proc/cpuinfo').read_text() if Path('/proc/cpuinfo').exists() else '';native_bf16=bool(re.search(r'\b(?:avx512_bf16|amx_bf16)\b',cpuinfo));dtype=torch.bfloat16 if args.dtype=='bf16' or (args.dtype=='auto' and native_bf16) else torch.float32
 print('LOADING BASE',str(dtype),'CPU capability',torch.backends.cpu.get_cpu_capability(),flush=True);model=Qwen3TTSModel.from_pretrained(str(Path('base').resolve()),device_map='cpu',dtype=dtype,attn_implementation='sdpa',local_files_only=True,use_safetensors=True,weights_only=True,trust_remote_code=False,low_cpu_mem_usage=True)
-prompt=model.create_voice_clone_prompt(ref_audio=str((P/'approved_comparison.mp3').resolve()),ref_text=REF,x_vector_only_mode=False)
+prompt=model.create_voice_clone_prompt(ref_audio=str((P/'Lira-Qwen-Velvet.mp3').resolve()),ref_text=REF,x_vector_only_mode=False)
 print('LOADING ASR',flush=True);asr_model=WhisperModel('asr-small',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
 if args.bench:
  texts=[REF,by_id['route_portal_protect']['text'],'Башня жива.','Честный ответ. Серебро не вспомнит тебя после Башни.','Это ужасно портит статистику.','Союз без договора? Редкость. Договорились.']

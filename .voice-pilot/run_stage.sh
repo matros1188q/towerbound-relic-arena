@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-shard=${1:?}; stage=${2:?}; [[ $shard =~ ^s[0-3]$ ]]; [[ $stage == first-pass || $stage == retry ]]
+shard=${1:?}; stage=${2:?}; [[ $shard =~ ^s[0-2]$ ]]; [[ $stage == first-pass || $stage == retry ]]
 # Nine already accepted IDs are excluded by the checked exact shard plan. Welcome/defeat are
 # held for the dedicated retry stage in s0, so they cannot delay other first-pass outputs.
 mapfile -t ids < <(python3 - "$shard" "$stage" <<'PY'
 import json,sys,hashlib
 from pathlib import Path
-p=Path('shards.json');assert hashlib.sha256(p.read_bytes()).hexdigest()=='892597623f04f06e5fc0ef957c014000b9ef7f21b9006e9e4b11566059227b40'
+p=Path('shards.json');assert hashlib.sha256(p.read_bytes()).hexdigest()=='8950ad719f47b672aa7b04ea2b418a13815002b68cef7af53fc76ddfcd4a16bf'
 s=json.loads(p.read_text());ids=s['shards'][sys.argv[1]]['ids'];assert len(set(ids))==len(ids) and not set(ids)&set(s['excluded_accepted'])
 if sys.argv[2]=='first-pass':ids=[x for x in ids if x not in ('welcome','defeat')]
 print('\n'.join(ids))
@@ -15,7 +15,7 @@ PY
 )
 [[ ${#ids[@]} -gt 0 ]]
 args=(--threads 4 --batch 3 --window 10 --dtype auto --limit "${#ids[@]}" --ids "${ids[@]}")
-if [[ $stage == first-pass ]]; then args+=(--fast-first --seed-offset 39773); cap=40m; else args+=(--retry-rejected --welcome-sentence-repair --seed-offset 66207); cap=45m; fi
+if [[ $stage == first-pass ]]; then args+=(--fast-first --seed-offset 49991); cap=40m; else args+=(--retry-rejected --welcome-sentence-repair --seed-offset 82921); cap=45m; fi
 start=$(date +%s)
 set +e
 timeout --signal=INT --kill-after=20s "$cap" .venv/bin/python production/recover.py "${args[@]}"

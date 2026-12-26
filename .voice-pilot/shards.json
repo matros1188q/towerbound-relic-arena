@@ -25,6 +25,7 @@
     "floor5",
     "guild_jealous",
     "idle_close",
+    "idle_first",
     "idle_trust",
     "killstreak",
     "level",
@@ -35,6 +36,7 @@
     "lira_bond_065_stand",
     "lira_bond_095",
     "lira_bond_095_small",
+    "lira_bond_095_true",
     "lira_bond_135",
     "lira_bond_135_choice",
     "lira_bond_135_promise",
@@ -44,7 +46,6 @@
     "lira_bond_205",
     "lira_bond_205_choose",
     "lira_bond_205_now",
-    "lira_bond_235",
     "lira_bond_235_free",
     "lira_bond_235_future",
     "lira_branch_assassin_bleed",
@@ -70,6 +71,7 @@
     "lira_branch_shaman_spirits",
     "lira_chapter_005",
     "lira_chapter_005_path",
+    "lira_chapter_005_power",
     "lira_chapter_005_truth",
     "lira_chapter_010",
     "lira_chapter_010_stand",
@@ -81,6 +83,7 @@
     "lira_chapter_020",
     "lira_chapter_020_guard",
     "lira_chapter_020_voice",
+    "lira_chapter_030",
     "lira_chapter_030_investigate",
     "lira_chapter_030_search",
     "lira_chapter_030_stay",
@@ -92,8 +95,8 @@
     "lira_chapter_050_contract",
     "lira_chapter_050_name",
     "lira_chapter_060",
-    "lira_chapter_060_answer",
     "lira_chapter_060_care",
+    "lira_chapter_070",
     "lira_chapter_070_wait",
     "lira_chapter_070_witness",
     "lira_chapter_075",
@@ -107,19 +110,19 @@
     "lira_chapter_090_study",
     "lira_chapter_090_third",
     "lira_chapter_090_trust",
+    "lira_chapter_100",
+    "lira_chapter_100_care",
     "lira_chapter_100_vow",
-    "lira_chapter_110",
     "lira_chapter_110_kind",
     "lira_chapter_110_seek",
-    "lira_chapter_120",
     "lira_chapter_120_key",
     "lira_chapter_120_song",
     "lira_chapter_125",
     "lira_chapter_125_name",
     "lira_chapter_125_sister",
+    "lira_chapter_130",
     "lira_chapter_130_refuse",
     "lira_chapter_130_trick",
-    "lira_chapter_140",
     "lira_chapter_140_enemy",
     "lira_chapter_140_reason",
     "lira_chapter_150",
@@ -132,19 +135,21 @@
     "lira_chapter_170_pen",
     "lira_chapter_175",
     "lira_chapter_175_plan",
-    "lira_chapter_180",
+    "lira_chapter_175_together",
+    "lira_chapter_180_rewrite",
     "lira_chapter_180_source",
     "lira_chapter_190",
     "lira_chapter_190_hear",
     "lira_chapter_190_judge",
     "lira_chapter_200",
-    "lira_chapter_200_fourth",
     "lira_chapter_200_wait",
     "lira_chapter_210",
     "lira_chapter_210_prepare",
     "lira_chapter_210_together",
+    "lira_chapter_220",
     "lira_chapter_220_test",
     "lira_chapter_220_unite",
+    "lira_chapter_230",
     "lira_chapter_230_name",
     "lira_chapter_230_support",
     "lira_chapter_240",
@@ -154,8 +159,8 @@
     "lira_chapter_250_fourth",
     "lira_chapter_250_hear",
     "lira_class_assassin",
-    "lira_class_bishop",
     "lira_class_destroyer",
+    "lira_class_dragonkin",
     "lira_class_duelist",
     "lira_class_elemental",
     "lira_class_shaman",
@@ -181,7 +186,7 @@
     "prisoner_lost",
     "prisoner_saved",
     "reckless_tease",
-    "rest",
+    "repeat_defeat",
     "risk_repeat",
     "route_portal_care",
     "route_portal_destroyed",
@@ -206,39 +211,29 @@
     "s0": {
       "ids": [
         "lira_chapter_170",
-        "lira_chapter_030",
-        "lira_chapter_175_together",
-        "lira_chapter_100_care",
-        "lira_bond_065_truth"
+        "lira_chapter_110",
+        "lira_chapter_060_answer",
+        "lira_chapter_200_fourth"
       ],
-      "chars": 983
+      "chars": 873
     },
     "s1": {
       "ids": [
-        "lira_chapter_220",
-        "lira_chapter_070",
-        "lira_chapter_005_power",
-        "lira_bond_095_true"
+        "lira_chapter_180",
+        "lira_chapter_120",
+        "lira_bond_235",
+        "lira_bond_065_truth"
       ],
-      "chars": 898
+      "chars": 911
     },
     "s2": {
       "ids": [
-        "lira_chapter_130",
-        "lira_chapter_230",
-        "repeat_defeat",
-        "idle_first"
-      ],
-      "chars": 894
-    },
-    "s3": {
-      "ids": [
-        "lira_chapter_100",
+        "lira_chapter_140",
         "lira_ending_together",
-        "lira_class_dragonkin",
-        "lira_chapter_180_rewrite"
+        "lira_class_bishop",
+        "rest"
       ],
-      "chars": 887
+      "chars": 875
     }
   }
 }
