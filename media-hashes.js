@@ -2599,7 +2599,7 @@ self.TB_MEDIA_HASHES = {
  "assets/ui/hero-select/banner_red_left.png": "374b00c11091cabb633d8a0c5bd532e089f0b2a8",
  "assets/ui/hero-select/banner_red_right.png": "7612c1b2e8c22e4341f5852671df2acf721e61da",
  "assets/ui/hero-select/btn_arrow_tab.png": "cd1290337559df95f8aa3c7569e0f917484fa726",
- "assets/ui/hero-select/btn_gold_wide.png": "2c122a443b8be071f2f4b1c2be22d79ffa5c2f1e",
+ "assets/ui/hero-select/btn_gold_wide.png": "08e3b8cf40ab2dd574fb12fa2d0942d501c4def7",
  "assets/ui/hero-select/btn_red_castle.png": "6de66f237e7dc55155fdc1f410a1bc6226a392dd",
  "assets/ui/hero-select/btn_side_tab.png": "7b26f4474fbf35d806a31a7522e03fce1de3147a",
  "assets/ui/hero-select/choose_hero_bg.jpg": "faaba242afe61c91a0f4a17dc1dded2ed1b56266",
