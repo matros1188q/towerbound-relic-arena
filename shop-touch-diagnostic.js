@@ -2,7 +2,9 @@
 (function(){
  "use strict";
  if(new URLSearchParams(location.search).get("shopdiag")!=="1")return;
- let panel=null, lines=[], lastTap=null, lastEventTime=0, scheduled=false;
+ let panel=null, lines=[], traces=[], lastTap=null, lastEventTime=0, scheduled=false, runtime="not loaded";
+ const clean=x=>String(x||"").replace(/[^a-zA-Z0-9_ .:=-]/g,"?").slice(0,120);
+ window.TowerboundShopDiag=Object.freeze({mark(value){runtime=clean(value);schedule();},trace(value){traces.push(clean(value));if(traces.length>12)traces.shift();schedule();}});
  const selector=".tb-shop-overlay", safeData=["data-shop-currency","data-shop-tab","data-shop-buy","data-shop-close"];
  function label(el){
   if(!(el instanceof Element))return String(el?.nodeName||"none").slice(0,20);
@@ -32,19 +34,19 @@
   scheduled=false;
   const overlay=document.querySelector(selector);
   if(!overlay){panel?.remove();return;}
-  if(!panel){panel=document.createElement("pre");panel.setAttribute("aria-hidden","true");panel.style.cssText="position:fixed;left:2px;right:2px;bottom:2px;max-height:42vh;margin:0;padding:6px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2;font:11px/1.2 monospace;color:#d9ffd9;background:#071108ee;border:1px solid #8bc68b;z-index:2147483647;pointer-events:none!important;touch-action:none;";document.body.appendChild(panel);}
+  if(!panel){panel=document.createElement("pre");panel.setAttribute("aria-hidden","true");panel.style.cssText="position:fixed;left:2px;right:2px;bottom:2px;max-height:58vh;margin:0;padding:6px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2;font:11px/1.2 monospace;color:#d9ffd9;background:#071108ee;border:1px solid #8bc68b;z-index:2147483647;pointer-events:none!important;touch-action:none;";document.body.appendChild(panel);}
   if(!panel.isConnected)document.body.appendChild(panel);
   const ovStyle=getComputedStyle(overlay),root=document.getElementById("tbRpg"),active=overlay.querySelector(".tb-shop-cat.is-active");
   const vv=window.visualViewport;
   const summary=[
-   "SHOP DIAG | ui v"+scriptVersion()+" | SW "+(navigator.serviceWorker?.controller?"yes":"no")+" | pointer "+("PointerEvent" in window?"yes":"no"),
+   "SHOP DIAG | URL v"+scriptVersion()+" | runtime "+runtime+" | SW "+(navigator.serviceWorker?.controller?"yes":"no")+" | pointer "+("PointerEvent" in window?"yes":"no"),
    "viewport "+innerWidth+"x"+innerHeight+(vv?" visual "+Math.round(vv.width)+"x"+Math.round(vv.height)+" scale="+vv.scale:""),
    "overlay z="+ovStyle.zIndex+" pe="+ovStyle.pointerEvents+" | root pe="+(root?getComputedStyle(root).pointerEvents:"-")+" | active "+label(active),
    "VIP "+probe(overlay,'[data-shop-currency="diamond"]')+" | X "+probe(overlay,"[data-shop-close]"),
    "TAB "+probe(overlay,'[data-shop-tab="xp"]')+" | BUY "+probe(overlay,"[data-shop-buy]:not(:disabled)"),
    lastTap?"hit: "+lastTap:"Tap VIP or an enabled category. No purchase needed."
   ];
-  panel.textContent=summary.concat(lines.slice(-5)).join("\n");
+  panel.textContent=summary.concat(lines.slice(-5),traces.slice(-9)).join("\n");
  }
  function schedule(){
   if(scheduled)return;scheduled=true;requestAnimationFrame(paint);
@@ -52,11 +54,11 @@
  function record(e){
   const overlay=document.querySelector(selector);if(!overlay||!e.isTrusted)return;
   const t=e.changedTouches?.[0]||e,x=t.clientX,y=t.clientY;
-  if(Date.now()-lastEventTime>1200)lines=[];lastEventTime=Date.now();
+  if(Date.now()-lastEventTime>1200||e.type==="pointerdown"){lines=[];traces=[];}lastEventTime=Date.now();
   const desc=e.type+(e.pointerType?"/"+e.pointerType:"")+" "+label(e.target);
   lines.push(desc);
   if(e.type==="pointerdown"||e.type==="touchstart"||e.type==="click")lastTap=hits(x,y);
-  queueMicrotask(()=>{const i=lines.lastIndexOf(desc);if(i!==-1)lines[i]=desc+" "+(e.defaultPrevented?"prevented":"ok");schedule();});
+  setTimeout(()=>{const i=lines.lastIndexOf(desc);if(i!==-1)lines[i]=desc+" "+(e.defaultPrevented?"prevented":"ok")+(e.cancelBubble?" stopped":"");schedule();},0);
  }
  for(const type of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel","click"])window.addEventListener(type,record,{capture:true,passive:true});
  function init(){
