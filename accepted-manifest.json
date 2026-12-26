@@ -1,0 +1,35 @@
+[
+  {
+    "id": "route_treasure_left",
+    "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+    "file": "audio/route_treasure_left.mp3",
+    "sha256": "f6884158dcd6fdfb99f7beeb7fb0693ada15c155cc0395100416314688922144",
+    "duration": 4.742375,
+    "qa": {
+      "status": "verified",
+      "asr": "ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "full_mp3_asr": "ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Ты прошёл мимо клада.",
+          "asr": "ты прошел мимо клада.",
+          "attempt": 0,
+          "seconds": 8.736486037572226,
+          "duration": 1.408,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Иногда это разумнее, чем останавливаться у каждой двери.",
+          "asr": "Иногда это разумнее, чем останавливаться у каждой двери.",
+          "attempt": 0,
+          "seconds": 17.344732522964478,
+          "duration": 3.134375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
