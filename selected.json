@@ -4564,5 +4564,65 @@
     },
     "git_blob_sha": "25196e19da4d6b41bdd42aeda45c9e7e00d95fe1",
     "result_path": "audio/chat-05ea62b4e18e5d442736.mp3"
+  },
+  "chat-493e54168d5e0cbb5c46": {
+    "id": "chat-493e54168d5e0cbb5c46",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-8bf8818c0f1ed0fc54ed",
+    "segmentIndex": 1,
+    "sha256": "003ae6b4be134bd83ea15e0dd49ded5b7567c98b9eadb1d456619dc1a90023f5",
+    "asr": "Шепот у самого уха — мое любимое оружие.",
+    "duration": 3.44,
+    "median_f0_hz": 150,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-stress-retake-results-20261226-0",
+    "source_commit": "9e32b8e5889c54e8bc3e89cdd99dc52100aaa442",
+    "result_commit": "f29c69369afe26fbc1be3f98df8cfa44ba9069e3",
+    "source_path": "audio/chat-493e54168d5e0cbb5c46-stress0.mp3",
+    "file": "chat-493e54168d5e0cbb5c46.mp3",
+    "bytes": 35423,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "audit_commit": "94f6b02cebf1749aaf4a839165cc3c6e16cb0ea9"
+    },
+    "git_blob_sha": "8c53984e23fc08f43d2263bf00d9b27b549fb329",
+    "result_path": "audio/chat-493e54168d5e0cbb5c46.mp3"
+  },
+  "chat-4184df90295ab26ca653": {
+    "id": "chat-4184df90295ab26ca653",
+    "text": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+    "groups": [
+      "journal-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-ee74da22fc55c8cae233",
+    "segmentIndex": 1,
+    "sha256": "a899409be87d688a96a89e183c1b7b70071f690450e001c1b678b73ba8136db1",
+    "asr": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял башне решать за нас.",
+    "duration": 7.76,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split3-results-20261226-1",
+    "source_commit": "45a33588a926f46247c374ef7aa755dfbe4c5adc",
+    "result_commit": "6b5f8c902e10cce41ff079dcc5dabc0f6ab8c7fa",
+    "source_path": "audio/chat-4184df90295ab26ca653-split17.mp3",
+    "file": "chat-4184df90295ab26ca653.mp3",
+    "bytes": 78623,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 8,
+      "audit_commit": "94f6b02cebf1749aaf4a839165cc3c6e16cb0ea9"
+    },
+    "git_blob_sha": "186a708202051fc86734dea88d636680debdca27",
+    "result_path": "audio/chat-4184df90295ab26ca653.mp3"
   }
 }
