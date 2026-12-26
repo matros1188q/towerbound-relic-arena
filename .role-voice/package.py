@@ -30,7 +30,7 @@ for k in names:
    complete.append(r)
   signal=np.concatenate(pieces).astype('<f4')
   path=out/name
-  subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','1','-ar','24000','-i','-','-c:a','libmp3lame','-b:a','96k','-metadata','title',name[:-4],str(path)],input=signal.tobytes(),check=True)
+  subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','1','-ar','24000','-i','-','-c:a','libmp3lame','-b:a','96k','-metadata','title='+name[:-4],str(path)],input=signal.tobytes(),check=True)
   meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','json',str(path)]));assert abs(float(meta['format']['duration'])-len(signal)/24000)<.2
   decoded=decode(str(path));assert abs(len(decoded)-len(signal))<=1152
   # The preview has no extra speech or music; each section is derived from exactly the matched original.
