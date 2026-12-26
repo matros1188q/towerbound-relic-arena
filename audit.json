@@ -1,0 +1,123 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-dc8382f4620d1f9e3fbc:letter-2",
+    "text": "Пятая буква — эль. «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? эль была у меня всегда.",
+    "expected_marked": "П+ятая б+уква — +эль. \"Л+ира\" — всё, чт+о ост+алось от моег+о +имени, когд+а Б+ашня в+ырезала л+ишнее. В+идишь? +эль был+а у мен+я всегд+а.",
+    "sha256": "c09cbe7e8c5fc21e7f5e1e44abd8b8d7a50de83fa67ed55e505e00012c74baa2",
+    "suspect": [
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": -0.15,
+        "evidence": "letter-unresolved"
+      },
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 0.21,
+        "evidence": "letter-unresolved"
+      }
+    ],
+    "letter_checks": [
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": -0.15,
+        "evidence": "letter-unresolved"
+      },
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 0.21,
+        "evidence": "letter-unresolved"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 13,
+    "words": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пят+ая",
+        "loss_margin": -8.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -0.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -4.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+алось",
+        "alternative": "остал+ось",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -1.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имени",
+        "alternative": "им+ени",
+        "loss_margin": -5.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -5.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ырезала",
+        "alternative": "вырезал+а",
+        "loss_margin": -2.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+ишнее",
+        "alternative": "лишн+ее",
+        "loss_margin": 3.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "В+идишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всегд+а",
+        "alternative": "вс+егда",
+        "loss_margin": -1.86,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
