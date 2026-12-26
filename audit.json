@@ -1,0 +1,208 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-493e54168d5e0cbb5c46:stress3",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "expected_marked": "Шёпот у с+амого +уха — моё люб+имое ор+ужие.",
+    "sha256": "a78ad134fe2b04cd206b27476758df5273e9875906c5ca54417922fac7144cff",
+    "suspect": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 7.44,
+        "evidence": "suspect"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 6.53,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 7.44,
+        "evidence": "suspect"
+      },
+      {
+        "word": "+уха",
+        "alternative": "ух+а",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 6.53,
+        "evidence": "suspect"
+      },
+      {
+        "word": "ор+ужие",
+        "alternative": "оружи+е",
+        "loss_margin": 2.09,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-493e54168d5e0cbb5c46:stress0",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "expected_marked": "Шёпот у с+амого +уха — моё люб+имое ор+ужие.",
+    "sha256": "003ae6b4be134bd83ea15e0dd49ded5b7567c98b9eadb1d456619dc1a90023f5",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 2.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+уха",
+        "alternative": "ух+а",
+        "loss_margin": -2.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 5.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ор+ужие",
+        "alternative": "оружи+е",
+        "loss_margin": 0.47,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-493e54168d5e0cbb5c46:stress1",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "expected_marked": "Шёпот у с+амого +уха — моё люб+имое ор+ужие.",
+    "sha256": "eb9d5d6c2bb78905c33c26501dfeca2362d2857ca023e02766d16d032bab181e",
+    "suspect": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 8.36,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 8.36,
+        "evidence": "suspect"
+      },
+      {
+        "word": "+уха",
+        "alternative": "ух+а",
+        "loss_margin": -2.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 4.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ор+ужие",
+        "alternative": "оружи+е",
+        "loss_margin": 0.52,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-4184df90295ab26ca653:split17",
+    "text": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+    "expected_marked": "+Я п+омню, к+ак т+ы выбир+ал пр+авду вм+есто уд+обной лж+и, к+ак возвращ+ался п+осле пораж+ений и к+ак не позвол+ял Б+ашне реш+ать за н+ас.",
+    "sha256": "a899409be87d688a96a89e183c1b7b70071f690450e001c1b678b73ba8136db1",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "п+омню",
+        "alternative": "помн+ю",
+        "loss_margin": -7.17,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "выбир+ал",
+        "alternative": "в+ыбирал",
+        "loss_margin": -2.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пр+авду",
+        "alternative": "правд+у",
+        "loss_margin": -1.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есто",
+        "alternative": "вмест+о",
+        "loss_margin": -2.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уд+обной",
+        "alternative": "+удобной",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ался",
+        "alternative": "в+озвращался",
+        "loss_margin": -5.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+осле",
+        "alternative": "посл+е",
+        "loss_margin": -6.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пораж+ений",
+        "alternative": "поражен+ий",
+        "loss_margin": -6.27,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "позвол+ял",
+        "alternative": "п+озволял",
+        "loss_margin": -4.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашне",
+        "alternative": "Башн+е",
+        "loss_margin": -2.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "реш+ать",
+        "alternative": "р+ешать",
+        "loss_margin": -4.89,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
