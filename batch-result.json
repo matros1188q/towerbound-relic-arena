@@ -2,8 +2,8 @@
   "source_commit": "b248fd122c5749d9100d8bc8154b9aae390fa169",
   "run_id": "51963499873",
   "shard": "s0",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_branch_shaman_nature",
     "lira_chapter_170_pen",
@@ -18,11 +18,42 @@
     "lira_chapter_250_hear",
     "lira_ending_rewrite"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_170_pen",
+      "text": "Да. Возможно, это и есть свидетель, которого мы искали. Если он оставил возможность изменить договор, значит, Башня не всесильна.",
+      "rejected_chunks": [
+        "значит, Башня не всесильна."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_250_hear",
+      "text": "Хорошо. Но теперь мы знаем цену его словам. Ни одна сделка не будет заключена без нашего согласия.",
+      "rejected_chunks": [
+        "согласия."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_ending_rewrite",
+      "text": "Ты не выбрал ни одну из страниц, которые оставил Элиан. Вместе мы переписали договор: печати больше не держат людей в плену, а имя Мирель вернулось к ней без платы памятью или жизнью. Сестра вышла из сердца Башни, и впервые за столетия её стены перестали шептать чужие приказы. Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть. Мирель посмотрела на тебя и улыбнулась: «Теперь я могу выбрать, куда идти. И сегодня я выбираю идти рядом».",
+      "rejected_chunks": [
+        "которые оставил Элиан.",
+        "а имя Мирель вернулось к ней без платы памятью",
+        "и впервые за столетия её стены перестали шептать"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 217
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 329
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
