@@ -36,6 +36,7 @@
   }
   function showGuide(){
     if(localStorage.getItem(GUIDE)==='1')return;
+    if(window.TowerboundAaaStory?.showGuide({hero:active(read()),onComplete:()=>localStorage.setItem(GUIDE,'1')}))return;
     modal('guide','Добро пожаловать в Башню','<p>Твоя цель — пройти <b>250 этапов</b>, победить стражей и собрать легендарную экипировку.</p><ul><li><b>Экипировка:</b> сравнивай характеристики предметов и надевай лучшие вещи.</li><li><b>Специализация:</b> на 10 уровне выбери одну из трёх веток своего класса.</li><li><b>Таланты и камни:</b> усиливай атаку, защиту и особые свойства экипировки.</li><li><b>Пошаговый бой:</b> выбирай действие, следи за намерениями врагов и завершай ход.</li></ul><p>Прогресс сохраняется автоматически. Удачи в Башне!</p>','НАЧАТЬ ПУТЬ',()=>localStorage.setItem(GUIDE,'1'));
   }
   function showLevelUp(from,to,hero){

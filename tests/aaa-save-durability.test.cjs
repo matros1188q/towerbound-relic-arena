@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../utils.js'),'utf8');
+let stored=new Map(),writes=0,mode='ok';const localStorage={get length(){return stored.size},key(i){return [...stored.keys()][i]},getItem(k){return stored.get(k)??null},setItem(k,v){writes++;if(mode==='quota'){let x=Error('quota');x.name='QuotaExceededError';throw x;}if(mode!=='discard')stored.set(k,v);}};
+const c={window:{},localStorage,console};vm.createContext(c);vm.runInContext(src,c);
+const S=c.window.TowerboundSaveManager,a={characters:[{id:'one',level:12}],account:{silver:99}};
+assert(S.save(a));assert.equal(writes,1);assert(S.save(a));assert.equal(writes,1,'unchanged snapshot should not rewrite storage');
+const previous=stored.get(S.key);mode='quota';assert.throws(()=>S.save({...a,account:{silver:100}}));assert.equal(stored.get(S.key),previous);
+mode='discard';assert.throws(()=>S.save({...a,account:{silver:101}}),/провер/,'silent write failure must not report success');assert.equal(stored.get(S.key),previous);
+mode='ok';const b={...a,account:{silver:101}};assert(S.save(b));assert.equal(S.load().account.silver,101);
+stored.delete(S.key);assert(S.save(b),'unchanged memory does not bypass missing durable snapshot');assert.equal(S.load().account.silver,101);
+console.log('PASS saved-state readback verification, duplicate suppression, quota and silent failure preserve earlier snapshot');

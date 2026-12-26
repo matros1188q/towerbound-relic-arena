@@ -88,9 +88,36 @@
   if(m.choice&&m.hand.includes(m.choice))return {type:m.choice,phase:m.phase};
   // Keep the first authored opening; thereafter avoid consecutive plain
   // guard turns when the hand offers another action. No peek at current hero cards.
-  const choice=m.hand[0]==="boss_guard"&&enemy.enemyCardLastPlayed?.type==="boss_guard"?m.hand.find(a=>a!=="boss_guard")||m.hand[0]:m.hand[0];
+  // Prefer a usable summon and avoid wasting a turn on a reflection/guard
+  // chain. Keep the selected action fixed for this turn (including reloads).
+  const last=enemy.enemyCardLastPlayed?.type;
+  const usable=m.hand.filter(a=>!(a==="boss_summon"&&options.addsSummoned));
+  const contenders=usable.length?usable:m.hand;
+  const choice=contenders.find(a=>!(["boss_guard","boss_mirror"].includes(a)&&a===last))||contenders[0];
   if(!choice)return null;
   m.choice=choice;return {type:choice,phase:m.phase};
+ }
+ const BOSS_ADVICE=Object.freeze({
+  boss_heavy:"Сильный удар. Подготовь броню или оглушение.",
+  boss_double:"Два удара. Сохрани достаточно брони на оба.",
+  boss_guard:"Щит вместо атаки. Используй ход для добора или усиления.",
+  boss_mirror:"Один следующий удар отразит 25% урона. Сними зеркало слабой атакой.",
+  boss_hex:"Ослабление атак. Подготовь защитную комбинацию.",
+  boss_bleed:"Кровотечение. Сократи длительность боя или используй лечение.",
+  boss_quake:"Кровотечение +2. Переведи бой в следующую фазу до накопления.",
+  boss_poison:"Яд +1. Береги здоровье на длительной дистанции.",
+  boss_drain:"Лечение за нанесённый урон. Поглоти удар бронёй.",
+  boss_summon:"Призыв свиты и удар. Устраняй опасных помощников первым.",
+  boss_adaptive_shell:"Укрепление щита без атаки. Подготовь следующий натиск.",
+  boss_adaptive_veil:"Отражение одного следующего удара. Сними зеркало слабой атакой.",
+  boss_adaptive_rally:"Щит союзнику. Смена цели может сорвать помощь.",
+  boss_adaptive_mend:"Лечение союзника. Устрани объявленную цель до хода босса.",
+  boss_adaptive_purge:"Очищение эффектов. Обновляй их после очищения.",
+  boss_adaptive_jam:"Помеха в руке. Рана исчезнет после хода, Слизь — при розыгрыше."
+ });
+ function bossPhaseGuide(archetype,phase,intent){
+  const n=Math.max(1,Math.min(4,Math.floor(Number(phase)||1))),row=BOSS_DECKS[archetype]?.[n-1]||[],action=intent?.type||"boss_"+(row[0]||"heavy");
+  return {phase:n,action,advice:BOSS_ADVICE[action]||BOSS_ADVICE.boss_heavy,planned:Array.from(new Set(row.map(a=>"boss_"+a)))};
  }
  const rolePools={normal:[1,1,2,3],poison:[7,7,1,2],bleed:[8,8,1,3],tank:[4,4,1,2,5,12],healer:[6,6,1,3,12],saboteur:[10,10,1,9]};
  const chapterFor=stage=>Math.max(1,Math.min(5,Math.ceil(Math.max(1,Number(stage)||1)/50)));
@@ -200,5 +227,5 @@
   return enemy.enemyCardLastPlayed={id:card.id,turn,type:intent.type,cost:card.cost,...(mirror?{card:{...mirror}}:{})};
  }
  function damageMultiplier(enemy,action){if(enemy.type==="boss")return 1;return action==="boss_heavy"?1.15:action==="boss_double"?.65:1;}
- return Object.freeze({BOSS_DECKS,catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier,isMirror,mirrorPool});
+ return Object.freeze({BOSS_DECKS,bossPhaseGuide,catalog,get:key=>catalog[key]||null,artPath:key=>catalog[key]?.artPath||"./assets/cards/strike.png",chapterFor,pool,plan,accept,damageMultiplier,isMirror,mirrorPool});
 });

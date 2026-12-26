@@ -5,3 +5,14 @@ The edge deployment imports the canonical browser/server resolver `arena-tournam
 Deploy those files together with `index.ts` and JWT verification enabled. The migration grants access to the private run and match tables only to `service_role`; no player reads a row directly. The edge coordinator authenticates the bearer token against Supabase Auth and uses a revision CAS for every turn, plus the atomic service-only pairing RPC. Never copy the service key to the PWA.
 
 Run `node tests/arena-tournament.test.cjs`, `node tests/arena-tournament-server.test.mjs`, and `node scripts/build-arena-catalog.cjs --check` after changing rules or cards. If card definitions change, regenerate the catalogue and redeploy the edge bundle and browser together. Existing Tower saves are only read by the coordinator, not modified. A separate local practice uses the same resolver without server points.
+
+## Ranked league (next deployment)
+First apply migration `20261226111500_arena_ranked_seasons.sql`; then redeploy the edge bundle with the matching profile module and deploy the browser assets. Existing in-progress tournaments (NULL season) are preserved and cannot be paired with new ranked runs. Fresh runs use the Monday-to-Monday UTC season and 1000 initial Elo. Both sides match by mutual ±15% rating in the same season; after 5.5 seconds, an explicitly labelled AI practice opponent is allowed but gives zero PvP points, rating or local ranked-win counters. Its standardized stats match those of human ranked competitors. All legal catalog cards are equally available in ranked, 100 HP, fixed +15% native direct damage; branch/talents, level, gear, upgrades, familiar and account purchases confer no combat benefit. Local practice and Tower keep their original profile and owned cards.
+
+Only a true human match is rated by the SQL service-only settlement RPC; the stored finished battle is authoritative, not a client-provided winner. A unique match receipt and row locks make both players' retries idempotent. Rated Elo does not become spendable PvP points or change player saves. Same-account opponents and cross-season pairing are rejected. This does not claim to detect collusion or verify every real-device/network failure.
+
+Verify locally:
+- `node tests/ranked-standard.test.cjs`
+- `node tests/arena-tournament.test.cjs`
+- `node tests/arena-tournament-server.test.mjs`
+- in a disposable Postgres-compatible database, execute `tests/arena-ranked-postgres.sql`, the original migration and the new migration, then `tests/arena-ranked-postgres-assertions.sql`. A PGlite runner `tests/arena-ranked-pglite.test.mjs` accepts the module path through `TB_PGLITE_MODULE` for offline regression.

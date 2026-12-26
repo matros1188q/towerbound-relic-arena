@@ -27,12 +27,26 @@
   "room-resonance":{label:"Резонанс миров",description:"Разные комнаты на одинаковой местности в обоих мирах открыли проход."},
   "interconnected-door":{label:"Связанный замок",description:"Две выполненные сделки раскрыли доступ к связанной комнате."},
   "pressure-secret":{label:"Тайник глубокого отражения",description:"Длительное исследование отражения проявило редкий тайник на опасном пути."},
-  memory:{label:"Вызов Башни",description:"Башня помнит безопасный стиль прохождения и предлагает более опасный участок."}
+  memory:{label:"Вызов Башни",description:"Башня помнит безопасный стиль прохождения и предлагает более опасный участок."},
+  "memory-merchant":{label:"Память странника",description:"На прошлом этаже ты заключил сделку. Башня открыла место для подготовки."},
+  "memory-protector":{label:"Память печати",description:"Ты запечатал портал на прошлом этаже. Башня сохранила тихий тайник."},
+  "memory-challenger":{label:"Память вызова",description:"Ты разрушил портал на прошлом этаже. Башня открыла путь к новому противнику."},
+  "memory-forge":{label:"Память кузницы",description:"Ты улучшил карту на прошлом этаже. Башня открыла торговый зал."},
+  "memory-treasure":{label:"Память сокровища",description:"Ты забрал клад на прошлом этаже. Башня предупреждает о стражах на новом пути."},
+  "memory-lira":{label:"Память сделки",description:"На прошлом этаже Лира предложила сделку. Башня открывает новую встречу с опасностью."},
+  "memory-guide":{label:"Память проводника",description:"Ты прислушался к проводнику. Башня оставила тихую комнату для передышки."},
+  "memory-delivery":{label:"Память обещания",description:"Ты сдержал обещание и доставил артефакт. Башня открыла комнату подготовки."}
  };
  const finite=(n,max=9999)=>Math.max(0,Math.min(max,Number.isFinite(Number(n))?Math.floor(Number(n)):0));
  const get=(map,id)=>id==="start"?map?.start:id==="boss"?map?.boss:(map?.nodes||[]).find(n=>n.id===id)||null;
  const seedKey=(map,id)=>JSON.stringify([String(map.seed),String(id)]);
- function createProfile(){return{version:VERSION,routes:{swift:0,standard:0,danger:0,secret:0},swiftStreak:0,rooms:0,receipts:[]};}
+ const MEMORY_CHOICES=Object.freeze({merchant_bought:["memory-merchant","rest"],portal_sealed:["memory-protector","cache"],portal_destroyed:["memory-challenger","elite"],rest_forged:["memory-forge","merchant"],treasure_claimed:["memory-treasure","battle"],
+  "adv:lira-deal":["memory-lira","battle"],"adv:guide-help":["memory-guide","rest"],"adv:lira-guide":["memory-guide","rest"],"adv:artifact-deliver":["memory-delivery","rest"],"adv:smith-guard":["memory-forge","merchant"],"adv:smith-edge":["memory-forge","merchant"]});
+ function readMemory(p){
+  const m=p?.memory;
+  return m&&Object.hasOwn(MEMORY_CHOICES,m.outcome)&&Number.isInteger(m.floor)&&m.floor>=1&&m.floor<=250&&typeof m.key==="string"&&m.key.length<=500?m:null;
+ }
+ function createProfile(){return{version:VERSION,routes:{swift:0,standard:0,danger:0,secret:0},swiftStreak:0,rooms:0,receipts:[],memory:null};}
  function normalizeProfile(p){
   if(!p||typeof p!=="object"||Array.isArray(p))return null;
   if(p.version!==VERSION||!p.routes||!Array.isArray(p.receipts)){
@@ -41,6 +55,7 @@
   for(const route of ROUTES)p.routes[route]=finite(p.routes[route]);
   p.swiftStreak=finite(p.swiftStreak,99);p.rooms=finite(p.rooms);
   if(p.receipts.length>MAX_PROFILE_RECEIPTS)p.receipts=p.receipts.slice(-MAX_PROFILE_RECEIPTS);
+  p.memory=readMemory(p);
   return p;
  }
  function emptyState(){return{version:VERSION,history:[],receipts:[],notices:[],runes:{real:null,reflection:null},reflectionVisits:0,pressure:0,branches:[],opened:[]};}
@@ -78,12 +93,20 @@
   }
   return"completed";
  }
- function recordProfile(profile,map,node){
+ function recordProfile(profile,map,node,outcome){
   const p=normalizeProfile(profile);if(!p)return false;
   const key=seedKey(map,node.id);if(p.receipts.includes(key))return false;
   if(ROUTES.includes(node.routeId))p.routes[node.routeId]=Math.min(9999,p.routes[node.routeId]+1);
   p.swiftStreak=node.routeId==="swift"?Math.min(99,p.swiftStreak+1):0;
-  p.rooms=Math.min(9999,p.rooms+1);p.receipts.push(key);p.receipts=p.receipts.slice(-MAX_PROFILE_RECEIPTS);return true;
+  p.rooms=Math.min(9999,p.rooms+1);p.receipts.push(key);p.receipts=p.receipts.slice(-MAX_PROFILE_RECEIPTS);
+  // Only an actual settled decision records this promise. A previous/replayed
+  // floor cannot rewrite it, nor can merely browsing a branch.
+  const floor=Number(map.stage),old=readMemory(p);
+  let originalSeed=null;try{originalSeed=JSON.parse(old?.key||"[]")[0];}catch(_){}
+  const settled=map?.living?.adventures?.cleared?.includes?.(node.id)&&map.living.adventures.decisions?.find?.(d=>d.nodeId===node.id&&Object.hasOwn(MEMORY_CHOICES,d.action));
+  const decision=settled?.action||outcome;
+  if(Number.isInteger(floor)&&floor>=1&&floor<=250&&Object.hasOwn(MEMORY_CHOICES,decision)&&(!old||floor>old.floor||(floor===old.floor&&originalSeed===String(map.seed))))p.memory={outcome:decision,floor,key};
+  return true;
  }
  function eligibleRune(entry){
   return entry.route!=="swift"&&((["battle","elite"].includes(entry.type)&&["battle_won","blockade_survived","blockade_completed"].includes(entry.outcome))||
@@ -140,6 +163,11 @@
   if(s.pressure===3&&last?.id===current.id&&last.world==="reflection"){
    candidates.push({reason:"pressure-secret",type:"cache",eventKind:null,requiredWorld:"reflection"});
   }
+  const remembered=readMemory(profile);
+  if(current.id==="start"&&remembered&&Number(map.stage)===remembered.floor+1&&(!remembered.offeredSeed||remembered.offeredSeed===String(map.seed))){
+   const [reason,kind]=MEMORY_CHOICES[remembered.outcome],type=kind==="elite"&&Number(map.stage)<5?"battle":kind;
+   candidates.push({reason,type,eventKind:null,requiredWorld:null});
+  }
   if(current.id==="start"&&profilePattern(profile)==="safe"){
    candidates.push({reason:"memory",type:Number(map.stage)>=5?"elite":"battle",eventKind:null,requiredWorld:null});
   }
@@ -180,6 +208,10 @@
   if(existing)return{changed,branch:existing};
   const rule=inferRule(map,current,s,profile);
   const branch=materializeBranch(map,current,s,rule);
+  // One remembered decision gets one materialized next-floor offer. It is
+  // attached to the generated map seed, not to a repeat attempt, even if a
+  // player subsequently takes a different route or replays the floor.
+  if(branch?.livingEvolutionReason?.startsWith("memory-")&&readMemory(profile))profile.memory.offeredSeed=String(map.seed);
   return{changed:changed||!!branch,branch};
  }
  function result(s,changed,branch=null){return{changed:!!changed,branch,notices:s?s.notices.slice():[]};}
@@ -200,7 +232,7 @@
   const outcome=normalizeOutcome(node,options?.outcome);
   const entry={id:node.id,key,world,route:String(node.routeId||""),type:node.type,eventKind:node.eventKind||null,terrain:String(node.terrain||""),outcome};
   s.receipts.push(key);s.receipts=s.receipts.slice(-MAX_HISTORY);s.history.push(entry);s.history=s.history.slice(-MAX_HISTORY);
-  recordProfile(profile,map,node);
+  recordProfile(profile,map,node,outcome);
   if(world==="reflection"){const before=s.pressure;s.reflectionVisits=Math.min(MAX_HISTORY,finite(s.reflectionVisits,MAX_HISTORY)+1);s.pressure=pressureTier(s.reflectionVisits);if(s.pressure>before)addNotice(s,"Давление отражения: "+s.pressure+"/3. Следующие отражённые испытания могут стать опаснее.");}
   if(!s.runes[world]&&eligibleRune(entry)){s.runes[world]=node.id;addNotice(s,world==="real"?"Руна яви найдена.":"Руна отражения найдена.");}
   const b=updateFrontier(map,profile,s);
@@ -239,7 +271,7 @@
    source=get(map,map?.currentNodeId),active=(source?.next||[]).map(id=>get(map,id)).find(n=>n?.livingEvolution&&n.status==="locked"),
    routes=profile?.version===VERSION?profile.routes:{},runes={real:!!s?.runes?.real,reflection:!!s?.runes?.reflection};
   return{enabled:!!s,world:map?.living?.world||"real",pressure:finite(s?.pressure,3),reflectionVisits:finite(s?.reflectionVisits,MAX_HISTORY),
-   runes,runeCount:Number(runes.real)+Number(runes.reflection),profile:{swift:finite(routes?.swift),standard:finite(routes?.standard),danger:finite(routes?.danger),secret:finite(routes?.secret),style:profilePattern(profile)},
+   runes,runeCount:Number(runes.real)+Number(runes.reflection),profile:{swift:finite(routes?.swift),standard:finite(routes?.standard),danger:finite(routes?.danger),secret:finite(routes?.secret),style:profilePattern(profile),memory:readMemory(profile)?{floor:readMemory(profile).floor,outcome:readMemory(profile).outcome,label:REASONS[MEMORY_CHOICES[readMemory(profile).outcome][0]].label,description:REASONS[MEMORY_CHOICES[readMemory(profile).outcome][0]].description}:null},
    branch:active?{id:active.id,label:active.livingEvolutionLabel,description:active.livingEvolutionDescription,reason:active.livingEvolutionReason,requiredWorld:active.livingRequiredWorld,available:isAvailable(map,active)}:null,
    notices:s?s.notices.slice():[],choices:details,predictions:details.map(n=>({id:n.id,text:n.prediction}))};
  }

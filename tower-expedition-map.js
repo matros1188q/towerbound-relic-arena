@@ -100,6 +100,7 @@
     const actualSeed = String(seed == null ? "towerbound-floor-" + stage : seed);
     const random = randomFrom(actualSeed);
     const biome = getBiomeForStage(stage, options.chapters);
+    const chapterRules=root.TowerboundLivingChapters,chapterRhythm=chapterRules?.rhythm?.(stage,actualSeed);
     const longest = Math.max(7, Math.min(8, Math.floor(Number(options.eventCount) || (7 + Math.floor(random() * 2)))));
     const bossEvery = Math.max(1, Math.floor(Number(options.bossEvery) || 10));
     const middle = Math.max(5, Math.min(6, Math.round(longest * 0.72)));
@@ -118,6 +119,7 @@
     routes.forEach(route => {
       let previous = null;
       let previousType = null;
+      const routeHistory=[];
       let previousX = centers[route.id];
       const phase = random() * Math.PI * 2;
       for (let layer = 0; layer < route.length; layer++) {
@@ -126,6 +128,8 @@
         if (route.id === "swift") {
           const safe = ["passage", "passage", "rest", "merchant"];
           type = safe[Math.floor(random() * safe.length)];
+        } else if(chapterRhythm&&chapterRules?.pickNode){
+          type=chapterRules.pickNode(chapterRhythm,route.id,layer,route.length,routeHistory,random,routeFirst.map(id=>nodes.find(n=>n.id===id)?.type))||"battle";
         } else if (route.id === "danger") {
           const risky = ["battle", "elite", "elite", "cache", "event", "treasure"];
           type = risky[Math.floor(random() * risky.length)];
@@ -135,7 +139,8 @@
           type = pickWeighted(random, stage, layer, previousType);
         }
         const def = NODE_TYPES[type];
-        const eventKind = type === "event" ? EVENT_KINDS[Math.floor(random() * EVENT_KINDS.length)] : null;
+        const preferredEvent=type==="event"?chapterRules?.eventKind?.(chapterRhythm,actualSeed,id,layer):null;
+        const eventKind = type === "event" ? EVENT_KINDS.find(e=>e.id===preferredEvent)||EVENT_KINDS[Math.floor(random() * EVENT_KINDS.length)] : null;
         const wave = Math.sin((layer + 1) * 0.82 + phase) * 0.012;
         let x = centers[route.id] + wave + (random() - 0.5) * 0.04;
         if (layer && Math.abs(x - previousX) < 0.01) x += x < centers[route.id] ? -0.018 : 0.018;
@@ -156,6 +161,7 @@
         else previous.next.push(node.id);
         previous = node;
         previousType = type;
+        routeHistory.push(type);
         previousX = x;
       }
       previous.next.push("boss");
@@ -199,6 +205,7 @@
     return {
       version: VERSION, stage, seed: actualSeed, attempt: Math.max(0, Number(options.attempt) || 0),
       biome: { id: biome.id, chapterId: biome.chapterId, label: biome.label, subtitle: biome.subtitle, background: biome.background, lore: biome.lore, mobs: biome.mobs },
+      ...(chapterRhythm?{chapterRhythm}:{}),
       fogOfWar: true, discovered: ["start"].concat(routeFirst),
       eventCount: longest, routeLengths: Object.fromEntries(routes.map(route => [route.id, route.length])),
       currentNodeId: "start", selectedRouteId: null, completed: false,

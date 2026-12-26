@@ -2,6 +2,43 @@
  "use strict";
  const copy=x=>JSON.parse(JSON.stringify(x));
  const piles=["deck","hand","discard","exhaustPile"];
+ // Encounter-only cards are identified by provenance, never by card ID/type.
+ // A deliberately acquired curse remains a permanent deck member.
+ const TEMP_LIMITS=Object.freeze({jam:2,generated:6});
+ function temporaryKind(card){
+  if(!card||typeof card!=="object")return null;
+  if(card.sabotageSource||card.battleOrigin==="jam")return "jam";
+  if(card.battleGenerated||card.autoTemporary||card.battleTemporary===true||card.temporary===true||card.battleOrigin==="generated")return "generated";
+  return null;
+ }
+ function durableCards(c){
+  const seen=new Set(),out=[];
+  for(const key of piles)for(const card of Array.isArray(c?.[key])?c[key]:[]){
+   if(!card||typeof card!=="object"||temporaryKind(card))continue;
+   const id=card.instanceId||card;if(seen.has(id))continue;seen.add(id);out.push(card);
+  }
+  return out;
+ }
+ function temporaryCount(c,kind){return ["deck","hand","discard"].reduce((sum,key)=>sum+(Array.isArray(c?.[key])?c[key]:[]).filter(card=>temporaryKind(card)===kind).length,0);}
+ function addTemporary(c,card,kind,source){
+  if(!c||!card||!Object.hasOwn(TEMP_LIMITS,kind)||temporaryCount(c,kind)>=TEMP_LIMITS[kind])return false;
+  c.hand=Array.isArray(c.hand)?c.hand:[];c.discard=Array.isArray(c.discard)?c.discard:[];
+  card.battleOrigin=kind;
+  if(kind==="jam")card.sabotageSource=String(source||"enemy");
+  else card.battleGenerated=true;
+  // Respect the original ten-card hand limit; a pending status in the discard
+  // has not yet been drawn and therefore does not expire until it reaches hand.
+  (c.hand.length<10?c.hand:c.discard).push(card);return true;
+ }
+ function purgeTemporary(c){
+  if(!c)return 0;let removed=0;
+  for(const key of piles)if(Array.isArray(c[key])){const prev=c[key].length;c[key]=c[key].filter(card=>!temporaryKind(card));removed+=prev-c[key].length;}
+  return removed;
+ }
+ function expireAtTurnEnd(card){return temporaryKind(card)==="jam"&&card.id!=="status_slime";}
+ function singleUse(card){return temporaryKind(card)!=null;}
+ function cleanupExhaust(c){if(Array.isArray(c?.exhaustPile))c.exhaustPile=c.exhaustPile.filter(card=>!temporaryKind(card));}
+ function phaseReached(previous,current){return Math.max(1,Math.min(4,Math.max(Math.floor(Number(previous)||1),Math.floor(Number(current)||1))));}
  const playable=card=>!!card&&!["status","curse"].includes(card.type)&&!card.effects?.unplayable&&card.sourceType!=="equipment"&&!card.battleTemporary&&!card.temporary&&!card.battleGenerated&&!card.sabotageSource&&!card.autoTemporary;
  function mutations(card,standard){
   if(!playable(card)||card.isUpgraded||card.mutation||card.costX||card.isXCost)return[];
@@ -52,5 +89,5 @@
  };
  function secret(c,state){const s=SECRETS[c?.classId];if(!s||!(c.relics||[]).includes(s.relic)||!(c.gear||[]).some(g=>g&&g.type==="equipment"&&(g.slot==="weapon"||g.slot===0)))return null;const ids=[...piles.flatMap(p=>c[p]||[]),state?.reservedReaction?.card,state?.chargedSpell?.card].filter(playable).map(card=>card.id);return s.cards.every(id=>ids.includes(id))?s:null;}
  function secretPlan(c,card,b){const s=secret(c,b);return !b||b.guildRaid||b.dailyBoss||b.towerFloor||b.secretBuildUsed||!s||!playable(card)||card?.id!==s.cards[0]?null:s;}
- return{mutations,applyMutation,reserve,swap,SECRETS,secret,secretPlan,playable};
+ return{mutations,applyMutation,reserve,swap,SECRETS,secret,secretPlan,playable,TEMP_LIMITS,temporaryKind,durableCards,temporaryCount,addTemporary,purgeTemporary,expireAtTurnEnd,singleUse,cleanupExhaust,phaseReached};
 });

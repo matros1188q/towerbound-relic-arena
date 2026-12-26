@@ -73,10 +73,58 @@
   dark_gods:sign("Договор с бездной","Раз в ход: платный навык ветки при здоровье до 50% возвращает 1 энергию и накладывает 1 уязвимость на цель.",ctx=>hasTarget(ctx)&&ctx.kind==="skill"&&paid(ctx)&&ownHp(ctx)<=.5?{energy:1,add:{vulnerable:1}}:null,true),
   nature:sign("Связующие корни","Раз в ход: защитная карта ветки при наличии отравленных врагов даёт 4 брони и накладывает 1 слабость и 1 яд на каждого отравленного.",ctx=>ctx.kind==="defense"&&num(ctx.cardBlock)>0&&ctx.anyPoisoned?{blockBonus:4,spreads:[{key:"weak",amount:1,onlyPoisoned:true},{key:"poison",amount:1,onlyPoisoned:true}]}:null,true)
  });
+ // The opening levels have a class-specific, once-per-turn play pattern.
+ // Replaces the equivalent universal bonus where one already exists; the
+ // specialization's signature/mastery takes over as soon as a path is chosen.
+ const DOCTRINES=Object.freeze({
+  assassin:{...sign("Кровавый ритм","До специализации · раз за ход: третья атака подряд даёт +20% урона и 1 кровотечение вместо Натиска.",ctx=>attack(ctx)&&ctx.history.slice(-2).length===2&&ctx.history.slice(-2).every(k=>k==="attack")?{damageBonus:.2,add:{bleed:1}}:null,true),replaces:"rush"},
+  destroyer:{...sign("Слом стойки","До специализации · раз за ход: тяжёлая атака за 2+ энергии сразу после защиты расходует 2 брони: +15% урона и слабость вместо Контрудара.",ctx=>attack(ctx)&&last(ctx)==="defense"&&num(ctx.cardCost)>=2&&num(ctx.playerBlock)>=2?{blockCost:2,damageBonus:.15,add:{weak:1}}:null,true),replaces:"counter"},
+  bishop:{...sign("Милосердный ответ","До специализации · раз за ход: атака после защиты при здоровье до 85% даёт +15% урона и восстанавливает 1% максимума вместо Контрудара.",ctx=>attack(ctx)&&last(ctx)==="defense"&&ownHp(ctx)<=.85?{damageBonus:.15,healPercent:.01}:null,true),replaces:"counter"},
+  dragonkin:sign("Перемена стихии","До специализации · раз за ход: платная атака новой стихией даёт цели 1 слабость.",ctx=>attack(ctx)&&paid(ctx)&&["fire","ice","dark","lightning","water","earth"].includes(ctx.cardElement)&&ctx.cardElement!==ctx.activeElement?{add:{weak:1}}:null,true),
+  elemental:sign("Магический контур","До специализации · раз за ход: платная магическая атака сразу после навыка добирает 1 карту.",ctx=>attack(ctx)&&paid(ctx)&&ctx.cardMagic&&last(ctx)==="skill"?{draw:1}:null,true),
+  duelist:sign("Возврат в защиту","До специализации · раз за ход: платная защита сразу после атаки даёт ещё 30% своей брони (не больше 3 базовых).",ctx=>ctx.kind==="defense"&&paid(ctx)&&last(ctx)==="attack"&&num(ctx.cardBlock)>0?{blockBonus:Math.min(3,Math.ceil(num(ctx.cardBlock)*.3))}:null,true),
+  shaman:sign("Шёпот тотема","До специализации · раз за ход: платный навык по уже отравленной цели добавляет 1 яд.",ctx=>ctx.kind==="skill"&&paid(ctx)&&hasTarget(ctx)&&num(ctx.target.poison)>0?{add:{poison:1}}:null,true)
+ });
+ const BRANCH_TACTICS=Object.freeze({
+  bleed:["assassin","Накопи 3 раны → карта кровотечения сохраняет их → скейлер или сильный удар.","Ранний взрыв сжигает кровотечение; береги накопления под крупную цель."],
+  poison:["assassin","Накопи 3 яда → ядовитой картой усили одиночную цель или зарази остальных.","Быстро умирающие враги не дают яду отработать; бери прямой урон."],
+  execution:["assassin","Подготовь метку навыком на здоровой цели → доведи её до 35% → добей.","Без промежуточного урона и уязвимости казнь долго не включается."],
+  exorcism:["bishop","Наложи уязвимость → платным навыком ослабь врагов → бей ослабленных.","Смена цели или очистка слабости мешают раскрутить связку."],
+  healing:["bishop","Сначала защита → лечение при 65% и ниже → сверхлечение преврати в броню.","Лишний ход лечения без угрозы отдаёт инициативу; держи добивающую карту."],
+  buffs:["bishop","Защита → платное благословение → атака, собери три типа действий.","Рука из одних усилений не реализует ни Хорал, ни накопленный урон."],
+  fire_dragon:["dragonkin","Поджигай точечными атаками → накопи 4 горения → либо взорви тяжёлым ударом, либо распространи пожар.","Поспешный взрыв лишает будущего периодического урона."],
+  ice_dragon:["dragonkin","Ослабь ключевого врага → сыграй защиту ветки → распространи слабость на свиту.","Без ослабления обычный блок не запускает Ледяной панцирь."],
+  black_dragon:["dragonkin","Наложи уязвимость → при потере здоровья сыграй яд → атакуй отмеченную цель.","Против уже почти добитого врага лечение от уязвимости может не успеть."],
+  fists:["destroyer","Собери две дешёвые атаки → многоударная карта ветки завершает серию.","Если рука тяжёлая или энергия ушла на защиту, серия рвётся."],
+  greatsword:["destroyer","Выбери: тяжёлый клинок первой картой либо подготовительный навык перед ним.","Дешёвый первый удар теряет бонус Тяжёлого замаха; экономь энергию."],
+  wand_shield:["destroyer","Накопи 8 брони → дорогая атака ветки тратит 4 на усиленный разряд.","Разряд уменьшает реальную защиту; читай намерение перед атакой."],
+  darkness:["elemental","Собери два разных эффекта → платный навык ветки заражает цель → атакуй.","Повтор одного статуса не заменяет разнообразие; очищение замедляет билд."],
+  water:["elemental","Атака + навык → защитная третья карта возвращает темп и добор.","Моноколода из атак не включает Возвратный поток; оставляй место поддержке."],
+  earth:["elemental","Две защиты подряд → атака ветки запускает Движение плит и Обвал.","Рука без атаки после двух защит не превращает накопленный блок в давление."],
+  dual_swords:["duelist","Наложи 2 раны → начни атаку → дешёвым ударом ветки продолжи танец.","Дорогие карты и лишние паузы разрывают цепочку; страхуйся защитой."],
+  sword_shield:["duelist","Атака → защита ветки возвращает стойку → следующий ответный выпад.","Серия одних атак или блоков не использует сильную сторону ветки."],
+  rapier:["duelist","Пометь врага уязвимостью → навык → первый удар ветки с усилением.","Слабый удар в начало хода расходует преимущество первого выпада."],
+  spirits:["shaman","Собери на одной цели яд и раны → поддержка ветки разносит раны → добери атаку.","Одиночный статус не вызывает Жатву и Покров предков."],
+  dark_gods:["shaman","При здоровье до 50% сыграй платный навык ветки → разыграй усиленную атаку.","Удерживать здоровье низким рискованно; держи блок и следи за смертельным ударом."],
+  nature:["shaman","Отрави врага → защитой ветки усили живые корни и распространяй слабость.","Если живые враги ещё не отравлены, защита не активирует корни."]
+ });
+ function strategyGuide(classId,branch){
+  const row=BRANCH_TACTICS[branch];
+  return row&&row[0]===classId?{sequence:row[1],risk:row[2],signature:SIGNATURES[branch].name,mastery:MASTERIES[branch].name}:null;
+ }
+ // Only canonical equipped boss items supplied by the engine can enable
+ // these conditional mastery riders. They never mutate the item or deck.
+ const GEAR_MASTERY=Object.freeze({
+  weapon:{name:"Орудие мастерства",text:"При срабатывании мастерства активной ветки добавляет 1 к первому наложенному на цель статусу; если статуса нет, даёт 2 базовых брони.",run:hit=>{const key=Object.keys(hit.add||{})[0];return key?{add:{[key]:1}}:{blockBonus:2};}},
+  chest:{name:"Доспех мастерства",text:"При срабатывании мастерства активной ветки даёт 2 базовых брони.",run:()=>({blockBonus:2})},
+  amulet:{name:"Талисман мастерства",text:"При срабатывании мастерства активной ветки добирает 1 карту.",run:()=>({draw:1})}
+ });
+
  // Manual and automatic play agree on branch card identity and actual price.
  function cardContext(card,effects,cost){
   const e=effects||{};
-  return {cardBranch:card?.branchId||card?.branch_id||card?.specializationId||null,cardCost:num(cost),
+  return {cardClass:card?.classId||card?.class_id||"common",cardBranch:card?.branchId||card?.branch_id||card?.specializationId||null,cardCost:num(cost),
+   cardElement:String(e.element||e.damageType||card?.damageType||""),cardMagic:!!e.magic||card?.type==="spell"||["fire","ice","dark","lightning","water","earth","arcane"].includes(String(e.damageType||card?.damageType||"")),
    cardHits:Math.max(1,num(e.hits)),cardPower:!!(card?.isPower||card?.type==="power"),
    cardBlock:num(e.block),cardHeal:num(e.heal),cardPoison:num(e.poison),cardBleed:num(e.bleed),cardBurn:num(e.burn)};
  }
@@ -87,13 +135,22 @@
   const result={list:[],damageBonus:0,blockBonus:0,add:{},consume:[],spreads:[],healPercent:0,energy:0,draw:0,onKillEnergy:0,overhealToBlock:false,blockCost:0,once:[]};
   const signature=SIGNATURES[ctx.branch],mastery=MASTERIES[ctx.branch],masteryId="mastery:"+ctx.branch;
   const masteryHit=mastery&&ctx.cardBranch===ctx.branch&&!ctx.used[masteryId]?mastery.run(ctx):null;
-  const rules=[...COMMON];
+  const doctrineId="doctrine:"+ctx.classId,doctrine=DOCTRINES[ctx.classId],ownCard=!ctx.cardClass||ctx.cardClass==="common"||ctx.cardClass===ctx.classId;
+  const doctrineHit=doctrine&&!ctx.branch&&ownCard&&!ctx.used[doctrineId]?doctrine.run(ctx):null;
+  const rules=COMMON.filter(rule=>!doctrineHit||rule.id!==doctrine.replaces);
+  if(doctrineHit)rules.push({...doctrine,id:doctrineId,signature:true,run:()=>doctrineHit});
   if(signature&&!masteryHit?.replaceSignature)rules.push({...signature,id:ctx.branch,signature:true});
-  if(masteryHit)rules.push({...mastery,id:masteryId,signature:true,mastery:true,run:()=>masteryHit});
+  if(masteryHit){
+   rules.push({...mastery,id:masteryId,signature:true,mastery:true,run:()=>masteryHit});
+   if(ctx.cardClass===ctx.classId&&strategyGuide(ctx.classId,ctx.branch))for(const slot of ["weapon","chest","amulet"]){
+    const trait=GEAR_MASTERY[slot],id="gear-mastery:"+slot;
+    if(Array.isArray(ctx.uniqueItemTactics)&&ctx.uniqueItemTactics.includes(slot)&&!ctx.used[id])rules.push({id,...trait,once:true,equipment:true,run:()=>trait.run(masteryHit)});
+   }
+  }
   for(const rule of rules){
    if(rule.once&&ctx.used[rule.id])continue;
    const hit=rule.run(ctx);if(!hit)continue;
-   result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature,mastery:!!rule.mastery});
+   result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature,mastery:!!rule.mastery,equipment:!!rule.equipment});
    result.damageBonus+=num(hit.damageBonus);result.blockBonus+=num(hit.blockBonus);result.blockCost+=num(hit.blockCost);
    for(const [key,value] of Object.entries(hit.add||{}))result.add[key]=num(result.add[key])+value;
    result.consume.push(...(hit.consume||[]));
@@ -113,7 +170,7 @@
   return main.name+more+(result.damageBonus>0?" · +"+pct(result.damageBonus)+"%":"");
  }
  function describe(result){if(!result?.list?.length)return "";return result.list.map(item=>item.text||item.name).join(" · ");}
- const api=Object.freeze({COMMON,SIGNATURES,MASTERIES,cardContext,spendBlock,evaluate,label,describe});
+ const api=Object.freeze({COMMON,SIGNATURES,MASTERIES,DOCTRINES,GEAR_MASTERY,strategyGuide,cardContext,spendBlock,evaluate,label,describe});
  root.TowerboundCombos=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

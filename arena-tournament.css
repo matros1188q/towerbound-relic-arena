@@ -74,3 +74,21 @@ html body #tbRpg .tb-at-screen.is-combat{box-sizing:border-box;display:flex;flex
 #tbRpg .tb-at-screen.is-combat .tb-at-hand-card .tb-at-card-art{height:clamp(60px,10dvh,92px);flex-shrink:0}
 .tb-at-screen.is-combat>.tb-at-button[data-at-action=lock]{flex:0 0 auto;margin:0}
 @media(max-height:790px){.tb-at-screen.is-combat{gap:4px}.tb-at-screen.is-combat .tb-at-turn strong{width:50px;height:50px}.tb-at-screen.is-combat .tb-at-turn{grid-template-columns:1fr 50px 1fr}.tb-at-screen.is-combat .tb-at-hp{gap:1px}.tb-at-screen.is-combat>.tb-at-reveal img{height:26px;width:20px}.tb-at-screen.is-combat>.tb-at-hand{height:clamp(155px,24dvh,190px)}}
+/* Ranked league: a compact, real server-rating panel, no new art files. */
+#tbRpg .tb-at-screen .tb-at-league{padding:10px 12px;border:1px solid #bf985c;border-radius:8px;background:radial-gradient(ellipse at 30% 0%,#98643838,transparent 70%),linear-gradient(145deg,#32231e,#14151e);box-shadow:inset 0 0 0 1px #684a2c,0 3px 8px #0008;margin:6px 0 10px}
+#tbRpg .tb-at-screen .tb-at-league-title{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left}
+#tbRpg .tb-at-screen .tb-at-league-title img{width:50px;height:55px;object-fit:contain;filter:drop-shadow(0 3px 8px #0009)}
+#tbRpg .tb-at-screen .tb-at-league-title h2{color:#ffe0a2;font:700 clamp(16px,4.4vw,20px)/1.15 Georgia;margin:2px 0}
+#tbRpg .tb-at-screen .tb-at-league-title small,#tbRpg .tb-at-screen .tb-at-league>small{font:700 10px/1.3 system-ui;color:#d9b677;display:block}
+#tbRpg .tb-at-screen .tb-at-league-title>b{font:700 24px/1 Georgia;color:#ffe4a9;text-align:center;padding:6px;border:1px solid #a87a3b;border-radius:5px;background:#1a151b}
+#tbRpg .tb-at-screen .tb-at-league-rules{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}
+#tbRpg .tb-at-screen .tb-at-league-rules>span{border:1px solid #8e7453;border-radius:4px;padding:4px 6px;font:700 10px/1.15 system-ui;color:#c2dcb2;background:#1d2920}
+#tbRpg .tb-at-screen .tb-at-league p{font:12px/1.45 system-ui;color:#dfcdb1;margin:8px 0 6px;text-align:left}
+#tbRpg .tb-at-screen .tb-at-league summary{font:700 12px system-ui;color:#ffe1a3;padding:10px 0;cursor:pointer}
+#tbRpg .tb-at-screen .tb-at-league ol{padding:0;margin:0;list-style:none}
+#tbRpg .tb-at-screen .tb-at-league li{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid #76583a;min-height:32px;font:12px system-ui;color:#ebd3af}
+#tbRpg .tb-at-screen .tb-at-league li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tbRpg .tb-at-screen .tb-at-page{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;text-align:center;margin:8px 0;color:#e5c992;font:700 12px system-ui}
+#tbRpg .tb-at-screen .tb-at-page button{font-size:20px!important}
+#tbRpg .tb-at-screen.is-ranked .tb-at-builder-intro{min-height:44px!important;padding:9px 10px!important;align-content:center!important;background:linear-gradient(180deg,#0d0f1588,#170e17e8),url('./assets/ui/arena-tournament/deck-altar.webp') center 62%/cover}
+#tbRpg .tb-at-screen.is-ranked .tb-at-league-title>b>small{font:700 9px/1.2 system-ui!important;letter-spacing:.1em;margin-top:3px}

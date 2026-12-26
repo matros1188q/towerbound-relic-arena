@@ -7,6 +7,17 @@
  const clone=value=>JSON.parse(JSON.stringify(value));
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const dayKey=timestamp=>new Date(timestamp).toISOString().slice(0,10);
+ const durableCombatCard=card=>!!card&&typeof card==="object"&&!card.autoTemporary&&!card.sabotageSource&&!card.battleGenerated&&card.battleTemporary!==true&&card.temporary!==true&&!["generated","jam"].includes(card.battleOrigin);
+ // The entire real encounter, including summoned adds, must be cleared.
+ // Swift routes still skip ordinary loot, but first-time boss milestones
+ // always grant a small guaranteed existing material reward.
+ function bossFirstClearReward(stage,firstClear,done,excluded){
+  if(!stage||!firstClear||!done||excluded||stage.autoReplay||stage.temporaryEncounterType||stage.encounterResolution||stage.expedition&&!stage.expeditionFinal||!Array.isArray(stage.mobs)||!Array.isArray(stage.killedIndices))return 0;
+  if(!stage.mobs.some(m=>m?.type==="boss")||!stage.mobs.every((_,i)=>stage.killedIndices.includes(i)))return 0;
+  const floor=Math.max(1,Math.min(250,Math.floor(Number(stage.stage)||1)));
+  return floor>=10?10+2*Math.floor((floor-1)/50):0;
+ }
+
  // Gate wardens belong to expedition finals only. The ten-floor archive,
  // checkpoint and rematch IDs remain tied to the original campaign roster.
  const sentries=[
@@ -689,10 +700,22 @@
     if(!effect||!Number.isFinite(amount)||amount<=0||amount>max)return null;
     const percent=Math.round(amount*100)+"%",labels={specializationDamage:"Урон карт специализации",damageReduction:"Снижение входящего урона",specializationPower:"Сила резонанса"};
     const descriptions={specializationDamage:"Карты активной специализации: +"+percent+" к урону. Общий предел бонуса 25%.",damageReduction:"+"+percent+" к снижению входящего урона. Общий предел 75%.",specializationPower:"+"+percent+" к силе резонанса активной специализации: урон, блок, лечение и усиление следующей атаки (округление, предел 15%). В автобою — усиление урона, блока, лечения и следующей атаки карт активной ветки (предел 30%)."};
-    return{id:spec.id,name:spec.name,effect,amount,label:labels[effect],description:descriptions[effect]};
+    const comboApi=globalThis.TowerboundCombos||(typeof module!=="undefined"&&module.exports?require("./combat-combos.js"):null),tactic=comboApi?.GEAR_MASTERY?.[slot];
+    return{id:spec.id,name:spec.name,effect,amount,label:labels[effect],description:descriptions[effect]+(tactic?" "+tactic.name+": "+tactic.text+" Не чаще одного раза за ход. Только PvE.":""),...(tactic?{tactic:{slot,name:tactic.name,text:tactic.text}}:{})};
+   }
+   function getMasteryEquipmentTactics(characterOrId){
+    const c=typeof characterOrId==="string"?getChar(characterOrId):characterOrId;
+    if(!c||!Array.isArray(c.gear))return [];
+    const slots=new Set();
+    for(const item of c.gear){
+     if(!item||!item.uniqueId||(item.classId||item.class_id)!==c.classId)continue;
+     const property=getUniqueEquipmentProperty(item);
+     if(property?.tactic)slots.add(property.tactic.slot);
+    }
+    return ["weapon","chest","amulet"].filter(slot=>slots.has(slot));
    }
    function equipmentTotals(character){
-    const result={attack:0,defense:0,health:0,crit:0,critDamage:0,damageBonus:0,healthPercent:0,spellPower:0,fireDamage:0,iceDamage:0,darkDamage:0,fireResist:0,iceResist:0,darkResist:0,physicalResist:0,attackSpeed:0,setPieces:{},itemLevelBonus:0,uniqueSpecializationDamage:0,uniqueSpecializationPower:0,uniqueDamageReduction:0};
+    const result={attack:0,defense:0,health:0,crit:0,critDamage:0,damageBonus:0,healthPercent:0,spellPower:0,fireDamage:0,iceDamage:0,darkDamage:0,fireResist:0,iceResist:0,darkResist:0,physicalResist:0,attackSpeed:0,setPieces:{},itemLevelBonus:0,uniqueSpecializationDamage:0,uniqueSpecializationPower:0,uniqueDamageReduction:0,uniqueItemTactics:[]};
     for(const item of character.gear||[]){
      if(!item||item.legacyEquipment)continue;
      result.itemLevelBonus+=Math.min(balance.item_level.max,item.itemLevel||item.item_level||0)*balance.item_level.stat_bonus_per_level;
@@ -700,7 +723,7 @@
      for(const key of ["attack","defense","health","crit","critDamage","damageBonus","healthPercent","spellPower","fireDamage","iceDamage","darkDamage","fireResist","iceResist","darkResist","physicalResist"]){const base=Number(item.stats?.[key])||0;result[key]+=((key==="attack"||key==="defense"||key==="health")?base*refineMultiplier:base);}
      for(const socket of ((Array.isArray(item.installedGems)&&item.installedGems.length)?item.installedGems:(item.sockets||[]))){const stone=socket.stoneType||socket.stone_type||{},level=socket.level||1;result.attack+=(stone.attack_per_level||0)*level;result.defense+=(stone.defense_per_level||0)*level;result.health+=(stone.health_per_level||0)*level;result.crit+=(stone.crit_per_level||0)*level;result.spellPower+=(stone.spell_power_per_level||0)*level;result.fireDamage+=(stone.fire_damage_per_level||0)*level;result.iceDamage+=(stone.ice_damage_per_level||0)*level;result.darkDamage+=(stone.dark_damage_per_level||0)*level;}
      if(item.enchant){const weapon=item.slot==="weapon"||item.slot===0,labels=weapon?["+15% магической атаки","+15% физической атаки","+15% скорости атаки","+15% шанса крита"]:["+5% магического урона","+5% физического урона","+5% магической защиты","+5% физической защиты"],bonus=(balance.equipment.enchant_bonuses?.[weapon?"weapon":"armor"]||[])[labels.indexOf(item.enchant)]||{};result.attack+=Math.round((item.stats?.attack||0)*((bonus.magic_attack||0)+(bonus.physical_attack||0)));result.attackSpeed+=bonus.attack_speed||0;result.crit+=bonus.critical_chance||0;result.critDamage+=bonus.critical_damage||0;result.fireDamage+=bonus.magic_damage||0;result.iceDamage+=bonus.physical_damage||0;result.defense+=Math.round((item.stats?.defense||0)*((bonus.magic_defense||0)+(bonus.physical_defense||0)));}
-     if((item.classId||item.class_id)===character.classId){const property=getUniqueEquipmentProperty(item);if(property){const key=({specializationDamage:"uniqueSpecializationDamage",specializationPower:"uniqueSpecializationPower",damageReduction:"uniqueDamageReduction"})[property.effect];result[key]+=property.amount;}}
+     if((item.classId||item.class_id)===character.classId){const property=getUniqueEquipmentProperty(item);if(property){const key=({specializationDamage:"uniqueSpecializationDamage",specializationPower:"uniqueSpecializationPower",damageReduction:"uniqueDamageReduction"})[property.effect];result[key]+=property.amount;if(property.tactic&&!result.uniqueItemTactics.includes(property.tactic.slot))result.uniqueItemTactics.push(property.tactic.slot);}}
      if(item.setId)result.setPieces[item.setId]=(result.setPieces[item.setId]||0)+1;
     }return result;
    }
@@ -778,13 +801,31 @@
    character.stats=character.stats||{};
    return paragon;
   }
+  // Version 2 changes only the opening career. Existing in-flight runs retain
+  // their old numbers until a safe new-run boundary. No XP or gear is migrated.
+  const usesSmoothProgression=character=>Number(character?.progressionCurveVersion)===2;
+  const branchGrowthFraction=character=>usesSmoothProgression(character)?clamp((Number(character.level)-4)/6,0,1):1;
+  function branchMultiplier(character,key){
+   const cfg=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")],full=Number(cfg?.[key]||1);
+   return 1+(full-1)*branchGrowthFraction(character);
+  }
+  function openingHealthBase(character,curve,legacyBase){
+   const level=Number(character.level);
+   if(!usesSmoothProgression(character)||!(level>1&&level<10)||!Array.isArray(curve))return legacyBase;
+   const divisor=balance.character_curves.base_divisor||1.5,first=interpolation(curve,1,"level","hp")/divisor,end=interpolation(curve,10,"level","hp")/divisor;
+   if(!(first>0&&end>=first&&Number.isFinite(first)&&Number.isFinite(end)))return legacyBase;
+   // Geometric interpolation gives an equal percentage increase per level,
+   // keeping both authored ends (1 and 10) and the late curve exactly intact.
+   return first*Math.pow(end/first,(level-1)/9);
+  }
   function maxHp(character){
    const stats=balance.classes.base_stats,gear=equipmentTotals(character),talent=talentBonusTotals(character);
    const curve=balance.character_curves.level_to_stage_anchors;
-   const base=curve?.length?interpolation(curve,character.level,"level","hp")/(balance.character_curves.base_divisor||1.5):
+   const legacyBase=curve?.length?interpolation(curve,character.level,"level","hp")/(balance.character_curves.base_divisor||1.5):
     stats.base_health+Math.max(0,character.level-1)*stats.health_per_level;
+   const base=openingHealthBase(character,curve,legacyBase);
    const progression=character.progression||{},runeHealth=(progression.runewords||[]).reduce((value,word)=>value*(1+(word.health||0)),1),paragon=paragonBonusTotals(character);
-   const sets=setBonusTotals(character),branchKey=character.classId+"."+(character.branch||""),branchHp=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.max_hp_multiplier||1);return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+gear.healthPercent)*(1+sets.health)*(1+paragon.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
+   const sets=setBonusTotals(character),branchHp=branchMultiplier(character,"max_hp_multiplier");return Math.max(1,Math.round((base*(1+gear.itemLevelBonus)+gear.health)*(1+talent.health)*(1+gear.healthPercent)*(1+sets.health)*(1+paragon.health)*(1+(progression.bonusHp||0))*runeHealth*branchHp*(1+Math.max(0,Number(character.guildBuffs?.hp)||0)*.03)*(balance.combat.turn_based?.player_hp_multiplier??1)));
   }
   function getCombatStats(characterOrId){
    const character=typeof characterOrId==="string"?getChar(characterOrId):characterOrId;
@@ -794,14 +835,22 @@
     stats.base_attack+(character.level-1)*stats.attack_per_level;
    const dps=Math.max(1,(baseDps*(1+gear.itemLevelBonus)+gear.attack)*(1+talent.attack)*(1+paragon.attack));
    const attack=Math.max(1,Math.round(dps*balance.combat.attack_interval*(1+sets.attack)*(1+Math.max(0,Number(character.guildBuffs?.attack)||0)*.02)));
-   const branchStats=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")]||{},defense=Math.round((stats.base_defense+(character.level-1)*stats.defense_per_level+gear.defense)*(1+talent.defense)*(1+sets.defense)*(1+paragon.defense)*Number(branchStats.defense_multiplier||1)*(1+Math.max(0,Number(character.guildBuffs?.defense)||0)*.02));
+   const branchStats=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")]||{},defense=Math.round((stats.base_defense+(character.level-1)*stats.defense_per_level+gear.defense)*(1+talent.defense)*(1+sets.defense)*(1+paragon.defense)*branchMultiplier(character,"defense_multiplier")*(1+Math.max(0,Number(character.guildBuffs?.defense)||0)*.02));
    const critChance=clamp((balance.combat.player_damage.crit_chance||0)+gear.crit+talent.crit+sets.crit+Math.max(0,Number(character.guildBuffs?.crit_chance)||0)*.01+paragon.critical,0,0.05+(balance.combat.player_damage.gear_crit_chance_bonus_cap||0.25)+paragon.critical);
    const critMultiplier=(balance.combat.player_damage.crit_multiplier||1.5)+Math.min(balance.combat.player_damage.crit_damage_bonus_cap||0.5,gear.critDamage)+Math.max(0,Number(character.guildBuffs?.crit_damage)||0)*.05;
    const earlyBonus=balance.combat.early_branch_bonuses||{},earlyTargets=earlyBonus.targets?.[character.classId]||[],bonusBranch=character.branch||character.simBranch,isEarlyBonusTarget=character.level<=Number(earlyBonus.max_level||0)&&(earlyTargets.includes(bonusBranch)||(!character.branch&&(earlyBonus.pre_branch_classes||[]).includes(character.classId)));
-   const branchOverride=earlyBonus.branch_overrides?.[character.classId]?.[bonusBranch]||{},branchDamageBonus=isEarlyBonusTarget?Number(branchOverride.skill_damage_multiplier??earlyBonus.skill_damage_multiplier??1):1,basicAttackDamageMultiplier=isEarlyBonusTarget?Number(branchOverride.basic_attack_multiplier??earlyBonus.basic_attack_multiplier??1):1,branchKey=character.classId+"."+(character.branch||""),branchDamageMultiplier=Number(balance.classes.branch_stat_bonuses?.[branchKey]?.damage_multiplier||1);
-   return{attack,dps,defense,armor:defense,maxHp:maxHp(character),healingMultiplier:Number(branchStats.healing_multiplier||1),critChance,critMultiplier,
+   const branchOverride=earlyBonus.branch_overrides?.[character.classId]?.[bonusBranch]||{},branchDamageMultiplier=branchMultiplier(character,"damage_multiplier");
+   const earlyScale=key=>{
+    const target=isEarlyBonusTarget?Number(branchOverride[key]??earlyBonus[key]??1):1;
+    if(!usesSmoothProgression(character))return target;
+    const novice=(earlyBonus.pre_branch_classes||[]).includes(character.classId)?Number(earlyBonus[key]??1):1;
+    const eased=character.branch?novice+(target-novice)*branchGrowthFraction(character):target;
+    const taper=clamp((Number(earlyBonus.max_level||0)+1-Number(character.level))/Math.max(1,Number(earlyBonus.max_level||0)+1-10),0,1);
+    return 1+(eased-1)*taper;
+   },branchDamageBonus=earlyScale("skill_damage_multiplier"),basicAttackDamageMultiplier=earlyScale("basic_attack_multiplier");
+   return{attack,dps,defense,armor:defense,maxHp:maxHp(character),healingMultiplier:branchMultiplier(character,"healing_multiplier"),critChance,critMultiplier,
     speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,speed:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,attackSpeedMultiplier:1+talent.attackSpeed+gear.attackSpeed+sets.attackSpeed,damageMultiplier:(1+gear.damageBonus+sets.damage+sets.skillPower+talent.skillPower)*branchDamageBonus*branchDamageMultiplier,specializationDamage:Math.min(.25,Math.max(0,Number(sets.specializationDamage)||0)+gear.uniqueSpecializationDamage),specializationPower:Math.min(.30,Math.max(0,Number(sets.specializationPower)||0)+gear.uniqueSpecializationPower),basicAttackDamageMultiplier:basicAttackDamageMultiplier*branchDamageMultiplier,
-    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},spellPower:gear.spellPower,weaponDamage:gear.attack,magicDamage:gear.spellPower,fireDamage:gear.fireDamage,
+    damageReduction:Math.min(0.75,sets.damageReduction+gear.uniqueDamageReduction+paragon.resistance),paragonBonuses:clone(paragon),uniqueItemEffects:{specializationDamage:gear.uniqueSpecializationDamage,specializationPower:gear.uniqueSpecializationPower,damageReduction:gear.uniqueDamageReduction},uniqueItemTactics:["weapon","chest","amulet"].filter(slot=>gear.uniqueItemTactics.includes(slot)),spellPower:gear.spellPower,weaponDamage:gear.attack,magicDamage:gear.spellPower,fireDamage:gear.fireDamage,
     iceDamage:gear.iceDamage,darkDamage:gear.darkDamage,resists:{fire:gear.fireResist,ice:gear.iceResist,dark:gear.darkResist,physical:gear.physicalResist},
     setPieces:clone(gear.setPieces),glow:getRefinementGlow(character),itemLevelBonus:gear.itemLevelBonus};
   }
@@ -856,7 +905,7 @@
    if(state.characters.some(item=>item.name.toLowerCase()===nickname.toLowerCase()))throw new Error("Персонаж с таким именем уже существует");
    const starter=!state.account.starterPackClaimed,mode=balance.difficulty.modes[balance.difficulty.default],legacyEligible=state.characters.some(x=>x.level>=100);
    const character={
-    id:id(),name:nickname,classId,gender:gender==="female"?"female":"male",level:1,xp:0,talentPoints:0,branch:null,talents:{},skillUpgrades:{},unlockedSkills:(classData.base_skills||[]).filter(skill=>skill.type==="active"&&skill.unlock_level<=1).map(skill=>skill.id),activeSkillId:(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1)?.id||null,skillLoadout:(()=>{const first=(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1);return first?[first.id]:[];})(),deck:[],hand:[],discard:[],energy:3,currentEnergy:3,cardDeckVersion:0,combo:0,rage:0,charges:0,faith:0,element:"fire",magicCharge:0,totem:0,resource:0,resourceMax:resourceConfig.max_resource_by_class?.[classId]||classTable[classId].resource_max||100,legacyBonus:legacyEligible?0.5:0,legacyBonusUntil:legacyEligible?50:0,legacyGranted:legacyEligible,
+    id:id(),name:nickname,classId,gender:gender==="female"?"female":"male",progressionCurveVersion:2,level:1,xp:0,talentPoints:0,branch:null,talents:{},skillUpgrades:{},unlockedSkills:(classData.base_skills||[]).filter(skill=>skill.type==="active"&&skill.unlock_level<=1).map(skill=>skill.id),activeSkillId:(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1)?.id||null,skillLoadout:(()=>{const first=(classData.base_skills||[]).find(skill=>skill.type==="active"&&skill.unlock_level<=1);return first?[first.id]:[];})(),deck:[],hand:[],discard:[],energy:3,currentEnergy:3,cardDeckVersion:0,combo:0,rage:0,charges:0,faith:0,element:"fire",magicCharge:0,totem:0,resource:0,resourceMax:resourceConfig.max_resource_by_class?.[classId]||classTable[classId].resource_max||100,legacyBonus:legacyEligible?0.5:0,legacyBonusUntil:legacyEligible?50:0,legacyGranted:legacyEligible,
     silver:balance.account.starter_pack.silver??balance.economy.starting_silver,
     bag:[{id:id(),type:"healing_potion",quantity:balance.economy.starting_potions??balance.account.starter_pack.healing_potions??3}],
     gear:Array(9).fill(null),equipmentSystemVersion:3,equipmentGuaranteedAtStage:{},relics:[],heroic:false,buffs:{},potionCapacityBonus:0,daily:null,difficulty:balance.difficulty.default,
@@ -1106,7 +1155,7 @@
     ...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])
    ],seen=new Set();
    const deck=cardPool.filter(card=>{
-    if(!card)return false;
+    if(!durableCombatCard(card))return false;
     const key=card.instanceId||String(card.id||"card")+"-"+seen.size;
     if(seen.has(key))return false;
     seen.add(key);return true;
@@ -1138,6 +1187,7 @@
   }
   function beginRun(character){
    if(character.run.active)return;
+   character.progressionCurveVersion=2;
    if(!character.run.runModifierId){const offered=runModifierOptions(character.id);if(offered.length)character.run.runModifierId=offered[0].id;}
    const season=ensureSeason(),difficulty=difficultyOf(character);
    character.run={...character.run,active:true,id:id(),experience:0,foundItemIds:[],stage:null,rescueUsed:false,weeklyCompletionCounted:false,campStopsUsed:[],
@@ -1323,7 +1373,7 @@
     const floor=stage.stage,mult=xpMultiplier(c,floor,{auto:true}),original=stage.autoReplay.originalMobs,clear=balance.xp_curve.stage_clear_xp;
     xp=awardXp(c,(original.reduce((sum,mob)=>sum+enemyXp(mob,floor),0)+clear.base+floor*clear.per_stage)*mult).amount;
     c.stats.kills=(c.stats.kills||0)+original.length;c.progress.currentStage=floor+1;c.run.stage=null;
-    for(const pile of ["deck","hand","discard","exhaustPile"])c[pile]=(c[pile]||[]).filter(card=>!card?.autoTemporary&&!card?.sabotageSource);
+    for(const pile of ["deck","hand","discard","exhaustPile"])c[pile]=(c[pile]||[]).filter(durableCombatCard);
    }
    return {xp,silver:0,loot:[],autoEquipped:0,autoReplay:true,stageComplete:done,encounterComplete:done,killedIndex:targetIndex,nextTargetIndex:done?null:next,progress:clone(c.progress),playerHp:c.run.playerHp,firstClear:false,relicChoices:[]};
   }
@@ -1597,7 +1647,7 @@
    const heal=Math.max(0,Number(base)||0);if(!heal||!character)return 0;
    const maximum=maxHp(character),bishop=character.classId==="bishop";
    const branch=balance.classes.branch_stat_bonuses?.[character.classId+"."+(character.branch||"")];
-   const branchScale=Number(branch?.healing_multiplier)||1;
+   const branchScale=branchMultiplier(character,"healing_multiplier");
    if(options.legacy)return bishop?heal*Math.min(9,Math.max(1.6,maximum/220))*branchScale:heal;
    // Flat printed card points must remain useful throughout the 250 floors.
    // Bishop keeps its stronger scaling; every other healing class now scales too.
@@ -2088,6 +2138,16 @@
    stageData.killedIndices.push(targetIndex);
    recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
+   const victoryCores=bossFirstClearReward(stageData,firstClear,done,character.run.dailyChallengeActive||character.run.id==="training");
+   let bossFirstClear=null;
+   if(victoryCores>0){
+    const from=materials.length;
+    addMaterial({id:id(),type:"craft_material",quantity:victoryCores,foundRunId:character.run.id,bossLoot:true});
+    const quantity=materials.slice(from).reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0);
+    if(quantity>0)bossFirstClear={stage,quantity};
+   }
+   if(encounterComplete)for(const pile of ["deck","hand","discard","exhaustPile"])character[pile]=(character[pile]||[]).filter(durableCombatCard);
+
    // One cumulative, class-specific guild mission counter. The server captures
    // a fresh cloud baseline at explicit enrollment; legacy stats are not backfilled.
    if(character.run.active&&character.run.id!=="training"&&!stageData.temporaryEncounterType&&!stageData.autoReplay&&!character.run.dailyChallengeActive){
@@ -2106,6 +2166,12 @@
     stageData.potionSlotUsed=(stageData.potionUsedTargets||[]).includes(stageData.targetIndex);
    }
    if(done){
+    const firstGateReward=typeof globalThis!=="undefined"?globalThis.TowerboundAaaStory?.firstGateReward(character,stageData,firstClear,gateFor):null;
+    if(firstGateReward){
+     addMaterial({id:id(),type:"refine_stone",quantity:firstGateReward.refineStone,foundRunId:character.run.id,bossLoot:true});
+     addMaterial({id:id(),type:"healing_potion",quantity:firstGateReward.potions,foundRunId:character.run.id,bossLoot:true});
+     character.campaignFirstGateReward={version:1,stage:5,claimedAt:now()};
+    }
     recordClassMastery(character,stageData,flags.bossArchiveEvidence);
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
@@ -2163,10 +2229,10 @@
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
    if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
-    const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!card)return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
+    const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!durableCombatCard(card))return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
-   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
+   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,...(bossFirstClear?{bossFirstClear}:{}),relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
   }
   function useHealingPotion(characterId,stackId){
    const character=getChar(characterId),stage=character.run.stage;
@@ -2357,7 +2423,7 @@
    const damage=(target,raw,type,ignoreArmor)=>{if(!target?.alive||target.hp<=0)return 0;let value=Math.max(0,Math.round(raw*damageTypeMultiplier(target,type||"physical")*(target.vulnerable>0?1.5:1)));if(!ignoreArmor&&target.role==="tank"&&target.guardCharges>0){value=Math.round(value*(1-(balance.mobs.roles.tank.shield_fraction||.1)));target.guardCharges--;}if(target.type==="boss")value=capBossDamage(target,value,0);if(Number(target.shield)>0){const absorbed=Math.min(value,Number(target.shield));target.shield-=absorbed;value-=absorbed;}const dealt=Math.min(target.hp,value);target.hp=Math.max(0,target.hp-value);if(target.hp<=0)target.alive=false;if(dealt>0){if(target.role==="healer")target.provoked=true;character.run.playerHp=hp;applyVampirism(character.id,dealt);hp=character.run.playerHp;}return dealt;};
    const alive=()=>enemies.filter(enemy=>enemy.alive&&enemy.hp>0);
    const chooseTarget=()=>alive().sort((a,b)=>a.type==="boss"?-1:b.type==="boss"?1:combatDepth?combatDepth.autoTargetScore(a)-combatDepth.autoTargetScore(b):a.hp/a.maxHp-b.hp/b.maxHp)[0]||null;
-   const comboFor=(card,target,cost)=>{const e=card.effects||{},kind=(card.type==="attack"||Number(e.damage)>0||Number(e.damageAll)>0||Number(e.damagePerEnergy)>0||Number(e.damagePerPoison)>0||Number(e.damagePerBleed)>0||Number(e.damageMissingHp)>0)?"attack":Number(e.block)>0?"defense":"skill";const branch=typeof character.branch==="object"?character.branch?.id||character.branch?.branchId:character.branch;return {kind,combo:comboApi?.evaluate({branch,kind,history,used:usedCombos,target,others:alive().filter(x=>x!==target).length,anyPoisoned:alive().some(x=>Number(x.poison)>0),hp,maxHp:maxHp(character),playerBlock:block,cardBlock:Number(e.block)||0,cardHeal:Number(e.heal)||0,cardPoison:Number(e.poison)||0,...comboApi.cardContext?.(card,e,cost)})};};
+   const comboFor=(card,target,cost)=>{const e=card.effects||{},kind=(card.type==="attack"||Number(e.damage)>0||Number(e.damageAll)>0||Number(e.damagePerEnergy)>0||Number(e.damagePerPoison)>0||Number(e.damagePerBleed)>0||Number(e.damageMissingHp)>0)?"attack":Number(e.block)>0?"defense":"skill";const branch=typeof character.branch==="object"?character.branch?.id||character.branch?.branchId:character.branch;return {kind,combo:comboApi?.evaluate({classId:character.classId,activeElement:character.element||"fire",uniqueItemTactics:stats.uniqueItemTactics,branch,kind,history,used:usedCombos,target,others:alive().filter(x=>x!==target).length,anyPoisoned:alive().some(x=>Number(x.poison)>0),hp,maxHp:maxHp(character),playerBlock:block,cardBlock:Number(e.block)||0,cardHeal:Number(e.heal)||0,cardPoison:Number(e.poison)||0,...comboApi.cardContext?.(card,e,cost)})};};
    const playScore=(card,target,freeCardAvailable)=>{const e=card?.effects||{},cost=freeCardAvailable?0:(card.isXCost||card.costX)?energy:Math.max(0,Number(card.cost)||0),expectedIncoming=alive().reduce((sum,enemy)=>sum+Math.max(1,Math.round(enemy.damage*mitigationMultiplier(stats.defense,stage))),0),attackCards=hand.filter(item=>item.type==="attack"||Number(item.effects?.damage)>0||Number(item.effects?.damageAll)>0).length,magicCards=hand.filter(item=>["fire","ice","dark","lightning","water","earth","arcane"].includes(String(item.effects?.damageType||item.damageType||"").toLowerCase())).length;let score=((Number(e.damage)||0)+(Number(e.damageAll)||0)*Math.max(1,alive().length))+(Number(e.damagePerEnergy)||0)*((card.isXCost||card.costX)?energy:0)+(Number(e.damagePerPoison)||0)*(target?.poison||0)+(Number(e.damagePerBleed)||0)*(target?.bleed||0)+(Number(e.damageMissingHp)||0)*Math.max(0,maxHp(character)-hp);score*=Math.max(.1,stats.damageMultiplier||1)*(1+Math.max(0,Number(stats.attack)||0)/100);score+=Math.max(0,Number(e.poison)||0)*3+Math.max(0,Number(e.bleed)||0)*2.5+Math.max(0,Number(e.burn)||0)*2.5+Math.max(0,Number(e.vulnerable)||0)*Math.max(2,target?.hp*.035||2)+Math.max(0,Number(e.weak)||0)*expectedIncoming*.12;const blockNeed=Math.max(0,expectedIncoming-block),usefulBlock=Math.min(cardBlockAmount(character,e.block,stats),blockNeed);score+=usefulBlock*(hp<maxHp(character)*.35?1.2:hp<maxHp(character)*.7?.8:.25);score+=Math.min(cardHealAmount(character,e.heal),Math.max(0,maxHp(character)-hp))*(hp<maxHp(character)*.85?1.7:0);score+=Math.max(0,Number(e.draw)||0)*(hand.length<3?3:1.5)+Math.max(0,Number(e.energy)||0)*5;score+=Math.max(0,Number(e.nextAttackDamage)||0)*(attackCards?2.5:0);score+=Math.max(0,Number(e.fury)||0)*(character.classId==="destroyer"?9:0);score+=Math.max(0,Number(e.spellPower)||0)*(magicCards?2.5:0);score+=Math.max(0,Number(e.totem)||0)*(character.classId==="shaman"?4:0);score+=Math.max(0,Number(e.stun)||0)*expectedIncoming*.35;return{score,cost};};
    const tryAutoPotion=()=>{
     if(hp>maxHp(character)*.38||!difficultyOf(character).potion_belt)return false;
@@ -2492,7 +2558,7 @@
    }
    character.run.playerHp=hp;
    // Preserve deck composition and upgrades after the simulated fight; the next stage reshuffles every pile.
-   character.deck=[...draw,...hand,...discard,...exhaust].filter(card=>!card.autoTemporary);
+   character.deck=[...draw,...hand,...discard,...exhaust].filter(durableCombatCard);
    character.hand=[];character.discard=[];character.exhaustPile=[];
    return{won:alive().length===0&&hp>0,turns,cardsPlayed,cardDamage,statusDamage,blockGenerated,synergyProcs,potionsUsed,hpPct:hp/Math.max(1,maxHp(character))*100};
   }
@@ -2904,7 +2970,7 @@
    const cards=[],seen=new Set();
    for(const pile of [character.deck,character.hand,character.discard,character.exhaustPile]){
     if(!Array.isArray(pile))continue;
-    for(const card of pile){if(cards.length>=30)break;if(!card||typeof card!=="object"||card.autoTemporary||card.sabotageSource)continue;const key=card.instanceId||card;if(seen.has(key))continue;seen.add(key);cards.push(card);}
+    for(const card of pile){if(cards.length>=30)break;if(!durableCombatCard(card))continue;const key=card.instanceId||card;if(seen.has(key))continue;seen.add(key);cards.push(card);}
    }
    if(!cards.length)cards.push(...Array.from({length:10},()=>({rarity:"common"})));
    const rarity={common:1,uncommon:2,rare:4,epic:7,legendary:10,godlike:12,обычная:1,редкая:4,эпическая:7,легендарная:10,богоподобная:12};let score=cards.length*1.5,poison=false,bleed=false;
@@ -3506,7 +3572,7 @@
   return{state,balance,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,cardEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,cardBlockAmount,bishopFaithDamagePerPoint,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
-   rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
+   rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
@@ -3514,7 +3580,7 @@
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
- return{createEngine};
+ return{createEngine,bossFirstClearReward,durableCombatCard};
 });
 if(typeof window!=="undefined"){
  window.TowerboundReworkReady=(async()=>{

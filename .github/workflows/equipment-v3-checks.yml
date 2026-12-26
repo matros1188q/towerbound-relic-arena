@@ -8,6 +8,15 @@ on:
       - 'styles.css'
       - 'index.html'
       - 'service-worker.js'
+      - 'aaa-*.js'
+      - 'aaa-*.css'
+      - 'living-tower-*.js'
+      - 'tower-expedition-map.js'
+      - 'pve-*.js'
+      - 'pve-*.css'
+      - 'arena-tournament*.js'
+      - 'tests/aaa-*.test.cjs'
+      - 'utils.js'
       - 'configs/balance/equipment.json'
       - 'configs/balance/item_level.json'
       - 'tests/equipment-relic-card-synergy.test.cjs'
@@ -31,3 +40,7 @@ jobs:
           node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
       - name: Run equipment progression, migration and set-bonus tests
         run: node tests/equipment-relic-card-synergy.test.cjs
+      - name: Run focused commercial runtime regressions
+        run: |
+          set -e
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done

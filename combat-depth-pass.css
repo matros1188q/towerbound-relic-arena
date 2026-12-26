@@ -128,3 +128,61 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-
  border-color:#89b7bc!important;background:#102328!important;color:#def3ef!important;
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-chapter-environment small{color:#c4dfdf!important;}
+
+/* AAA phase ladder — data from the actual enemy, no additional animation layer. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-enemy-item.tb-boss-enemy .tb-aaa-phase{
+ display:grid!important;grid-template-columns:1fr!important;gap:2px!important;margin:1px 0!important;padding:3px 4px!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;
+ border:1px solid var(--tb-aaa-phase-accent,#e2bf80)!important;background:linear-gradient(180deg,#291c19f0,#0e0a0ff0)!important;
+ border-radius:4px!important;box-shadow:none!important;text-align:center!important;color:#f8e1bd!important;order:2!important;
+}
+.tb-aaa-phase[data-phase="1"]{--tb-aaa-phase-accent:#d7b26d}
+.tb-aaa-phase[data-phase="2"]{--tb-aaa-phase-accent:#cb8b56}
+.tb-aaa-phase[data-phase="3"]{--tb-aaa-phase-accent:#df7556}
+.tb-aaa-phase[data-phase="4"]{--tb-aaa-phase-accent:#f16a7d}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-aaa-phase>b{
+ font:700 clamp(8px,2.4vw,11px)/1.13 Georgia,serif!important;white-space:normal!important;text-align:center!important;color:#ffe9c3!important;
+}
+.tb-aaa-phase-steps{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;margin:0!important}
+.tb-aaa-phase-steps>i{font:700 8px/1.35 Georgia,serif;text-align:center;color:#88766a;border:1px solid #5b4332;border-radius:2px;background:#1a1414;min-height:11px;font-style:normal}
+.tb-aaa-phase-steps>i.is-past{background:#65482c;color:#c7ae81;border-color:#967545}
+.tb-aaa-phase-steps>i.is-current{background:var(--tb-aaa-phase-accent);color:#160e0b;border-color:#fff0c1}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-aaa-phase>small.tb-aaa-deadline{font:700 clamp(8px,2.3vw,10px)/1.1 Georgia,serif!important;color:var(--tb-aaa-phase-accent)!important;}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase>.tb-aaa-phase-full{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-aaa-phase[data-boss-urgent="true"]{border-color:#ff6b80!important;color:#ffc6ce!important}
+#tbRpg .tb-v2[data-screen="battle"] .tb-aaa-temp-label{display:block!important;background:#24191d!important;border-top:1px solid #dcb77175!important;border-radius:2px;color:#ffdf9c!important;font:700 9px/1.15 system-ui!important;text-align:center;white-space:normal!important}
+.tb-aaa-boss-reward{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;text-align:left;gap:8px;padding:8px;border:1px solid #b68b4b;border-radius:7px;background:linear-gradient(145deg,#4b2d17e6,#181219);color:#ffdc91;margin:5px 0}
+.tb-aaa-boss-reward>img{width:38px;height:38px;object-fit:contain;display:block}
+.tb-aaa-boss-reward span{display:grid;gap:3px;min-width:0}
+.tb-aaa-boss-reward b{font:700 12px/1.2 Georgia,serif}
+.tb-aaa-boss-reward small{font:400 11px/1.2 system-ui;color:#e3c9a0}
+/* Compact perspective phase ladder must not shrink the real boss illustration:
+   two short rows, without duplicating long title/warning. Details remain in
+   the existing intent dialog and the phase aria-label. */
+.tb-aaa-phase-short{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase{
+ padding:2px!important;gap:2px!important;border-radius:3px!important;min-height:0!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase>b,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase>small{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase-short{display:block!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;color:var(--tb-aaa-phase-accent)!important;font:700 8px/1 Georgia,serif!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase-steps>i{font-size:0!important;line-height:0!important;height:3px!important;min-height:3px!important;border:0!important}
+/* The perspective boss plate shares its existing break meter row instead
+   of stealing more height from the boss. Both values are authoritative. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-phase{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined{
+ display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;align-items:center!important;
+ width:100%!important;max-width:180px!important;min-height:17px!important;height:17px!important;max-height:17px!important;
+ padding:1px 3px!important;font:700 8px/1 Georgia,serif!important;border-color:var(--tb-aaa-phase-accent,#bd985c)!important;
+}
+.tb-aaa-combined[data-phase="2"]{--tb-aaa-phase-accent:#e9a365}
+.tb-aaa-combined[data-phase="3"]{--tb-aaa-phase-accent:#ff9272}
+.tb-aaa-combined[data-phase="4"]{--tb-aaa-phase-accent:#ff7890}
+.tb-aaa-combined>.tb-aaa-phase-inline{color:var(--tb-aaa-phase-accent,#f8d7a2)!important;display:grid!important;grid-template-rows:auto 2px;gap:1px;white-space:nowrap!important;text-align:center;font-size:8px!important;line-height:1!important;letter-spacing:0!important;}
+.tb-aaa-combined>.tb-aaa-phase-inline em{display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;width:100%;height:2px;margin:0!important;}
+html body #tbRpg .tb-aaa-combined .tb-aaa-phase-inline em i{position:static!important;height:2px!important;width:100%!important;background:#52463d!important;opacity:1!important}
+html body #tbRpg .tb-aaa-combined .tb-aaa-phase-inline em i.is-current{background:var(--tb-aaa-phase-accent,#f8d7a2)!important}
+html body #tbRpg .tb-aaa-combined .tb-aaa-phase-inline em i.is-past{background:#9e8059!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-enemy-item.tb-boss-enemy .tb-aaa-phase{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined{grid-template-columns:55% minmax(0,1fr)!important;gap:2px!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined>span:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font:700 8px/1 Georgia,serif!important;letter-spacing:-.02em!important;}

@@ -168,3 +168,27 @@ html body .tb-living-tower .tb-lt-card>small{font:400 11px/1.25 system-ui,sans-s
 .tb-living-tower .tb-faction-reputation{display:grid;gap:5px;color:#e1c98d;font-size:12px}
 .tb-living-tower .tb-faction-reputation progress{width:100%;height:9px;accent-color:#cba362}
 .tb-living-tower .tb-faction-card[data-faction="hunters"] .tb-faction-art>img{object-position:center 13%}
+
+/* Each chapter owns a restrained colour/material identity; actual approved
+   chapter art remains the background. Reflection continues to own violet. */
+.tb-living-tower .tb-lt-screen:not(.is-reflection)[data-lt-chapter="1"]{--lt-accent:#d8ba7c;--lt-glow:#f2d594}
+.tb-living-tower .tb-lt-screen:not(.is-reflection)[data-lt-chapter="2"]{--lt-accent:#dc966b;--lt-glow:#ffd0a0;--lt-panel:#281a17;background:radial-gradient(ellipse at 50% 30%,#3b211c,#0c0d13 78%)}
+.tb-living-tower .tb-lt-screen:not(.is-reflection)[data-lt-chapter="3"]{--lt-accent:#75c5ca;--lt-glow:#c8f2ed;--lt-panel:#142a2a;background:radial-gradient(ellipse at 50% 30%,#152f34,#0c0e18 78%)}
+.tb-living-tower .tb-lt-screen:not(.is-reflection)[data-lt-chapter="4"]{--lt-accent:#e9ae69;--lt-glow:#ffda8b;--lt-panel:#302417;background:radial-gradient(ellipse at 50% 30%,#3a271b,#0c0d14 78%)}
+.tb-living-tower .tb-lt-screen:not(.is-reflection)[data-lt-chapter="5"]{--lt-accent:#c095df;--lt-glow:#e9b9ff;--lt-panel:#28182d;background:radial-gradient(ellipse at 50% 30%,#281b35,#090b15 78%)}
+.tb-living-tower :is(.tb-lt-chapter-contract,.tb-lt-memory,.tb-lt-rhythm){flex:none;display:grid;grid-template-columns:1fr;gap:3px;border:1px solid var(--lt-accent);border-radius:8px;padding:8px 10px;background:linear-gradient(125deg,var(--lt-panel),#101116);box-shadow:none}
+.tb-living-tower :is(.tb-lt-chapter-contract,.tb-lt-memory,.tb-lt-rhythm)>:is(span,small){font:800 9px/1.1 system-ui,sans-serif;letter-spacing:1.05px;color:var(--lt-glow)}
+.tb-living-tower :is(.tb-lt-chapter-contract,.tb-lt-memory,.tb-lt-rhythm)>b{font:700 14px/1.15 Georgia,serif;color:#f6e8d0}
+.tb-living-tower :is(.tb-lt-memory,.tb-lt-rhythm)>p,.tb-living-tower .tb-lt-chapter-contract>small{font:400 11px/1.25 system-ui,sans-serif;color:#d4c8b7;letter-spacing:0;margin:0}
+.tb-living-tower .tb-lt-chapter-contract{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.tb-living-tower .tb-lt-chapter-contract>b{text-align:right}
+.tb-living-tower .tb-lt-chapter-contract>small{grid-column:1/-1}
+.tb-living-tower .tb-lt-rhythm{border-color:#665848;background:linear-gradient(120deg,#1d1816,#14151a)}
+.tb-living-tower .tb-lt-memory{border-color:#b997d2;background:linear-gradient(120deg,#37283f,#16131d)}
+.tb-living-tower .tb-lt-memory>small{color:#e1c4f2}
+.tb-living-tower .tb-lt-choices[data-choice-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tb-living-tower .tb-lt-choices[data-choice-count="4"] .tb-lt-card{min-height:145px}
+.tb-living-tower .tb-lt-choices[data-choice-count="4"] .tb-lt-card-image{height:65px;flex-basis:65px}
+@media(max-height:810px){.tb-living-tower :is(.tb-lt-chapter-contract,.tb-lt-memory,.tb-lt-rhythm){padding:6px 8px;gap:2px}.tb-living-tower .tb-lt-choices[data-choice-count="4"] .tb-lt-card{min-height:132px}}
+.tb-living-tower .tb-lt-scene-copy>.tb-lt-rhythm{display:block;flex:none;border:0;border-radius:0;padding:0;background:none;color:var(--lt-glow);font:800 9px/1.1 system-ui,sans-serif;letter-spacing:.7px;box-shadow:none}
+.tb-living-tower .tb-lt-scene-copy:has(>.tb-lt-rhythm)>small{display:none}
