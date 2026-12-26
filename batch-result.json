@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s2",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_branch_duelist_dual_swords",
     "lira_chapter_125",
@@ -12,19 +12,40 @@
     "lira_welcome_strength"
   ],
   "accepted": [
+    "lira_chapter_125",
+    "lira_chapter_250",
     "lira_welcome_strength"
   ],
   "missing": [
     "lira_branch_duelist_dual_swords",
-    "lira_chapter_125",
-    "lira_chapter_140",
-    "lira_chapter_250"
+    "lira_chapter_140"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_140",
+      "text": "Сто сороковой этаж. Руны стены показали, что договор подписан не рукой правителя и не волей богов. Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей. Он не создал тьму. Он пытался удержать её, используя людей как живые замки. Моя сестра стала последним таким замком.",
+      "rejected_chunks": [
+        "кто разделил память Башни на семь печатей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_branch_duelist_dual_swords",
+      "text": "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте.",
+      "rejected_chunks": [
+        "Не удивительно, что тебе трудно стоять на месте."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 272
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 261
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
