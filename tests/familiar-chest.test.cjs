@@ -26,4 +26,22 @@ for(let i=0;i<14;i++){
 {
  const {e,c}=make(.01);const old=e.saveSnapshot();delete old.account.familiarChest;old.characters[0].towerTrail={familiar:'raven'};old.characters[0].progress.highestEver=10;const migrated=createEngine(structuredClone(balance),{state:old});assert(migrated.familiarOffer(c.id).options.find(f=>f.id==='raven').unlocked);assert.equal(migrated.familiarOffer(c.id).options.filter(f=>f.unlocked).length,1);
 }
+// The UI cloud restore replaces engine.state in-place after construction.
+{
+ const {e,c}=make(.01),saved=e.saveSnapshot();delete saved.account.familiarChest;saved.characters[0].towerTrail={familiar:'raven'};saved.characters[0].progress.highestEver=10;
+ for(const key of Object.keys(e.state))delete e.state[key];Object.assign(e.state,saved);
+ const before=e.saveSnapshot(),view=e.familiarChestOffer(c.id);
+ assert.deepEqual(view.owned,['raven']);assert.equal(view.last,null);assert.equal(view.rewards.length,14);
+ const after=e.saveSnapshot();delete after.account.familiarChest;assert.deepEqual(after,before,'legacy view migration only adds collection; wallet, hero and inventory are unchanged');
+ assert(e.familiarOffer(c.id).options.find(f=>f.id==='raven').unlocked);
+ const same=e.state.account.familiarChest; e.familiarChestOffer(c.id);assert.equal(e.state.account.familiarChest,same,'valid collection is not replaced on later reads');
+}
+{
+ const {e,c}=make(.01),receipt=e.openFamiliarChest(c.id),saved=e.saveSnapshot();
+ for(const key of Object.keys(e.state))delete e.state[key];Object.assign(e.state,saved);
+ assert.deepEqual(e.familiarChestOffer(c.id).last,receipt);
+ assert.deepEqual(e.familiarChestOffer(c.id).owned,['wolf']);
+ assert.deepEqual(e.saveSnapshot(),saved,'paid collection and receipt preserved verbatim on restore');
+}
+console.log('PASS in-place legacy account restoration, selected companion and existing receipt retention; no wallet/inventory changes on view');
 console.log('14 chest outcomes, equal odds, duplicate compensation, paid ownership and reload PASS');
