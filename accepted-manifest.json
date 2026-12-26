@@ -1,0 +1,40 @@
+[
+  {
+    "id": "userfix-0:take-2",
+    "eventId": "userfix-0",
+    "ref": "lira:reference",
+    "text": "Ты прошёл мимо клада.",
+    "tts_text": "Ты прошёл мимо клАда.",
+    "canonicalId": "route_treasure_left",
+    "chunkIndex": 0,
+    "shard": 1,
+    "file": "audio/userfix-0-take-2.mp3",
+    "language": "ru",
+    "sha256": "3d1e1c7ca009f5019a55f0238b68386be752bfb4be22d316616b9cb247184130",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.76,
+    "asr": "Ты прошёл мимо клада.",
+    "median_f0_hz": 150.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "userfix-2:take-3",
+    "eventId": "userfix-2",
+    "ref": "lira:reference",
+    "text": "Епископ. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "tts_text": "Епископ. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "canonicalId": "lira_class_bishop",
+    "chunkIndex": 0,
+    "shard": 1,
+    "file": "audio/userfix-2-take-3.mp3",
+    "language": "ru",
+    "sha256": "40da27a68fd8099971aa58d362c3f9fadef629d10131c9b6530b98c9bdd48ea3",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "Епископ, ты носишь свет в место, которое давно научилось его пожирать.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
