@@ -1,0 +1,36 @@
+[
+  {
+    "id": "chat-topic-me:take-2",
+    "eventId": "chat_topic_me",
+    "ref": "lira:reference",
+    "text": "Тогда расскажи мне что-нибудь настоящее. Что для тебя важно? Что радует, чего ты боишься, о чём мечтаешь? Я запомню то, чем ты захочешь поделиться.",
+    "tts_text": "Тогда расскажи мне что-нибудь настоящее. Что для тебя важно? Что радует, чего ты боишься, о чём мечтаешь? Я запомню то, чем ты захочешь поделиться.",
+    "shard": 2,
+    "file": "audio/chat-topic-me-take-2.mp3",
+    "language": "ru",
+    "sha256": "b458dc5b514ffdc470856a845bd6c456bd6acd11dae94214783e60cc9d78b210",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.72,
+    "asr": "Тогда расскажи мне что-нибудь настоящее, что для тебя важно, что радует, чего ты боишься, о чем мечтаешь. Я запомню то, чем ты захочешь поделиться.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-topic-me-g1-g2a:take-1",
+    "eventId": "chat_topic_me_g1_g2a",
+    "ref": "lira:reference",
+    "text": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди. Вперёд — Башня ждёт.",
+    "tts_text": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди. Вперёд — Башня ждёт.",
+    "shard": 2,
+    "file": "audio/chat-topic-me-g1-g2a-take-1.mp3",
+    "language": "ru",
+    "sha256": "e3bec22b47118ffb99a95f6f308629d56adc349ce4037ecc97eab09c0ab8f283",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.962,
+    "asr": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди, вперёд башня ждёт.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
