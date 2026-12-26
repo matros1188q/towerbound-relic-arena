@@ -2,6 +2,16 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.TowerboundCharacterVoice=api;})(typeof window!=='undefined'?window:globalThis,function(w){
 'use strict';
 const CLASSES=new Set(['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman']);
+const SELECTION_BRANCHES=Object.freeze({
+ assassin:['base','bleed','execution','poison'],bishop:['base','buffs','exorcism','healing'],dragonkin:['base','black_dragon','fire_dragon','ice_dragon'],
+ destroyer:['base','fists','greatsword','wand_shield'],elemental:['base','darkness','earth','water'],duelist:['base','dual_swords','rapier','sword_shield'],shaman:['base','dark_gods','nature','spirits']
+});
+function selectionEventId(c){
+ if(!CLASSES.has(c?.classId)||!['female','male'].includes(c.gender))return null;
+ const branch=c.branch==null||c.branch===''?'base':c.branch;
+ return SELECTION_BRANCHES[c.classId].includes(branch)?'hero:'+c.classId+':'+c.gender+':selection:'+branch:null;
+}
+
 const safeId=value=>typeof value==='string'&&/^[a-z0-9_-]+$/i.test(value);
 const clamp=value=>Math.max(0,Math.min(1,Number(value)||0));
 function volume(p){return p?.sound_enabled===false?0:clamp(p?.volume_master??1)*clamp(p?.volume_effects??.8)*.72;}
@@ -13,36 +23,50 @@ function clipFor(manifest,id,language,actorName=null){
  return './assets/voice/characters/'+clip.file+'?v='+encodeURIComponent(manifest.version+(/^[a-f0-9]{64}$/.test(clip.sha256)?'-'+clip.sha256.slice(0,12):''));
 }
 function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundCharacterVoiceManifest,prefs=()=>({}),language=()=>win.TowerboundLocale?.getLanguage?.()||'ru',speechBusy=()=>win.TowerboundSpeech?.isPlaying?.()===true,scoreSync=()=>win.TowerboundGameAudio?.sync?.(),context=()=>null,activeHero=()=>null,authState=()=>win.TowerboundCloud?.signedIn===true}={}){
- let activation=false,lastInput=-Infinity,lastPlay=-Infinity,active=null,loginPlayed=false,loginEpoch=0;
+ let activation=false,lastInput=-Infinity,lastPlay=-Infinity,active=null,loginPlayed=false,loginEpoch=0,selectionKey=null,selectionScope=null,lastSelectionPlay=-Infinity;
  const seen=new Set(),freshBattles=new WeakSet(),dangerBattles=new WeakSet(),settledBattles=new WeakSet();
  function gesture(ev){if(ev?.isTrusted!==true||win.document?.hidden)return false;activation=true;lastInput=now();return true;}
  function syncScore(){try{scoreSync();}catch(_){}}
  function cleanup(a){if(active!==a)return;active=null;if(a.id==='lira:login-welcome'&&authState())lastPlay=-Infinity;try{win.clearInterval(a.tick);a.audio.pause();a.audio.removeAttribute('src');a.audio.load();a.source?.disconnect();a.gain?.disconnect();}catch(_){}syncScore();}
  function cancel(){if(active)cleanup(active);}
  function sync(){
+  if(selectionScope){try{if(!authState()||selectionScope()!==true){selectionKey=null;selectionScope=null;}}catch(_){selectionKey=null;selectionScope=null;}}
   if(loginPlayed&&authState()){loginPlayed=false;loginEpoch++;if(active?.id==='lira:login-welcome')lastPlay=-Infinity;}
   const a=active;if(!a)return;
-  let allowed=false,v=0;try{v=volume(prefs());allowed=!win.document?.hidden&&v>0&&!speechBusy()&&a.scope()===true&&language()===a.lang&&now()-a.started<11000;}catch(_){}
+  let allowed=false,v=0;try{v=volume(prefs());allowed=!win.document?.hidden&&v>0&&!speechBusy()&&a.scope()===true&&(!a.selection||authState())&&language()===a.lang&&now()-a.started<11000;}catch(_){}
   if(!allowed){cleanup(a);return;}
   try{if(a.gain)a.gain.gain.value=v;else a.audio.volume=v;}catch(_){cleanup(a);}
  }
- function play(id,key,scope,{actorName=null,needsGesture=false}={}){
+ function play(id,key,scope,{actorName=null,needsGesture=false,selection=false}={}){
   sync();let lang,path,v;
-  try {lang=language();path=clipFor(manifest(),id,lang,actorName);v=volume(prefs());if(!path||!activation||needsGesture&&now()-lastInput>2500||v<=0||win.document?.hidden||speechBusy()||active||now()-lastPlay<14000||seen.has(key)||scope()!==true||typeof win.Audio!=='function')return false;}catch(_){return false;}
+  try {lang=language();path=clipFor(manifest(),id,lang,actorName);v=volume(prefs());if(!path||!activation||needsGesture&&now()-lastInput>2500||v<=0||win.document?.hidden||speechBusy()||active||(!selection&&(now()-lastPlay<14000||seen.has(key)))||scope()!==true||typeof win.Audio!=='function')return false;}catch(_){return false;}
   let audio,a;
   try {
    // No preloaded assets or remote requests; create an audio element only for a valid current event.
    audio=new win.Audio();audio.preload='none';
-   a={id,audio,scope,lang,started:now(),source:null,gain:null,tick:null};
+   a={id,audio,scope,lang,started:now(),source:null,gain:null,tick:null,selection};
    const ctx=context();
    if(ctx?.state==='running'&&typeof ctx.createMediaElementSource==='function'&&typeof ctx.createGain==='function'){
     try{a.source=ctx.createMediaElementSource(audio);a.gain=ctx.createGain();a.gain.gain.value=v;a.source.connect(a.gain);a.gain.connect(ctx.destination);audio.volume=1;}catch(_){try{a.source?.disconnect();a.gain?.disconnect();}catch(_){}a.source=null;a.gain=null;audio.volume=v;}
    }else audio.volume=v;
-   active=a;seen.add(key);while(seen.size>1024)seen.delete(seen.values().next().value);lastPlay=now();
+   active=a;if(selection)lastSelectionPlay=now();else{seen.add(key);while(seen.size>1024)seen.delete(seen.values().next().value);lastPlay=now();}
    audio.onended=audio.onerror=()=>cleanup(a);
    a.tick=win.setInterval(sync,200);syncScore();
    audio.src=path;const result=audio.play();result?.catch?.(()=>cleanup(a));return true;
   }catch(_){if(a&&active===a)cleanup(a);return false;}
+ }
+ function heroSelection(c,{event,scope,session='roster'}={}){
+  // Selection clips are trusted, explicit UI actions only; never on render/restore.
+  const id=selectionEventId(c);
+  if(!id||!['roster','creation'].includes(session)||typeof scope!=='function'||!authState()||scope()!==true||!gesture(event))return false;
+  sync();
+  const key=session+'|'+(session==='roster'?String(c.id||''):'')+'|'+id;
+  if(session==='roster'&&!safeId(c.id))return false;
+  if(selectionKey===key||now()-lastSelectionPlay<300||speechBusy()||active&&!active.selection)return false;
+  if(active?.selection)cleanup(active);
+  const started=play(id,'selection|'+key,scope,{needsGesture:true,selection:true});
+  if(started){selectionKey=key;selectionScope=scope;}
+  return started;
  }
  function loginGreeting(event,scope){
   // Explicit trusted interaction with the visible login gate only. No credential values.
@@ -91,7 +115,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   if(activeHero()!==c||!c?.id||typeof scope!=='function'||!Number.isInteger(floor)||floor<1||floor>250||Number(c.progress?.highestEver)<floor)return false;
   return play('tower:floor-'+floor,'tower|'+c.id+'|'+floor,scope,{actorName:'Башня'});
  }
- return Object.freeze({gesture,loginGreeting,battleStarted,phaseChanged,heroDanger,heroResult,npcEntered,npcAction,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
+ return Object.freeze({gesture,heroSelection,loginGreeting,battleStarted,phaseChanged,heroDanger,heroResult,npcEntered,npcAction,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
 }
 let player=null;
 function configure(options={}){
@@ -104,5 +128,5 @@ function configure(options={}){
  }
  return player;
 }
-return Object.freeze({clipFor,volume,createPlayer,configure,loginGreeting:(...a)=>player?.loginGreeting(...a)||false,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,heroDanger:(...a)=>player?.heroDanger(...a)||false,heroResult:(...a)=>player?.heroResult(...a)||false,npcAction:(...a)=>player?.npcAction(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
+return Object.freeze({selectionEventId,clipFor,volume,createPlayer,configure,heroSelection:(...a)=>player?.heroSelection(...a)||false,loginGreeting:(...a)=>player?.loginGreeting(...a)||false,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,heroDanger:(...a)=>player?.heroDanger(...a)||false,heroResult:(...a)=>player?.heroResult(...a)||false,npcAction:(...a)=>player?.npcAction(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
 });

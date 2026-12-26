@@ -3069,6 +3069,16 @@ function beginStage(){
  }
  function useBattlePotion(itemId){if(trainingSession?.challenge){notify("В испытании зелья недоступны");return false;}if(battle?.pendingCardChoice)return false;try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,itemId);applyTreePotionHealing(c,beforeHp);if(c.run.playerHp>beforeHp){visualStatusPulse("heal",c.run.playerHp-beforeHp);playSfx("heal");}battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");return true;}catch(error){notify(error.message||"Не удалось использовать зелье");return false;}}
  function toggleShamanFreeMode(){if(battle?.pendingCardChoice)return false;const c=live();if(!c||!battle||c.classId!=="shaman"||Number(c.totem)<3||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating){notify("Бесплатная карта доступна шаману при трёх тотемах в свой ход");return false;}battle.shamanFreeMode=!battle.shamanFreeMode;save();render();notify(battle.shamanFreeMode?"Следующая карта бесплатна · 3 тотема":"Бесплатный режим отменён");return true;}
+ function speakCreationSelection(event){
+  if(!dialogOpen||screen!=="characters"||!window.TowerboundCloud?.signedIn||!window.TowerboundCloud?.savesReady)return;
+  const classId=selectedClass,gender=creationGender;
+  window.TowerboundCharacterVoice?.heroSelection?.({classId,gender,branch:null},{event,session:"creation",scope:()=>screen==="characters"&&dialogOpen&&selectedClass===classId&&creationGender===gender&&window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true});
+ }
+ function speakRosterSelection(event,c){
+  if(!c||dialogOpen||screen!=="characters"||!window.TowerboundCloud?.signedIn||!window.TowerboundCloud?.savesReady)return;
+  const id=c.id,branch=c.branch,classId=c.classId,gender=c.gender==="female"?"female":"male";
+  window.TowerboundCharacterVoice?.heroSelection?.({id,classId,gender,branch},{event,session:"roster",scope:()=>{const h=live();return screen==="characters"&&!dialogOpen&&selectedId===id&&h?.id===id&&h.classId===classId&&(h.gender==="female"?"female":"male")===gender&&h.branch===branch&&window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true;}});
+ }
  async function handleModernClick(event){
   if(document.querySelector(".tb-card-inspect-overlay")&&event.target?.closest?.("[data-card-play]")){event.preventDefault();event.stopPropagation();return;}
   const inspect=event.target?.closest?.("[data-card-inspect]");if(inspect?.dataset?.cardInspect!==undefined&&root.contains(inspect)){event.preventDefault();event.stopPropagation();showCardInspect(Number(inspect.dataset.cardInspect));return;}
@@ -3145,7 +3155,7 @@ function beginStage(){
    notify("Герой «"+target.name+"» удалён");
    save();render();return;
   }
-  if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();return;}
+  if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();speakRosterSelection(event,live());return;}
   if(t.dataset.achievementClaim!==undefined){const c=live();try{const reward=engine.claimAchievement(c.id,t.dataset.achievementClaim);save();render();notify(reward.medal?"Медаль получена":"Достижение получено · "+Number(reward.silver||0)+" серебра"+((reward.cosmetic||[]).length?" · косметическая награда":""));}catch(error){notify(error.message||"Достижение ещё не выполнено");}return;}
   if(t.dataset.artisanClaim!==undefined){const c=live();try{if(!c||trainingSession||battle)throw new Error("Печать можно забрать между боями");const receipt=engine.claimArtisanContract(c.id,t.dataset.artisanClaim,t.dataset.artisanWeek);save();render();for(const panel of root.querySelectorAll(".tb-home-more,.tb-weekly-panel"))panel.open=true;notify("✦ "+receipt.seal+" · добавлена в журнал");}catch(error){notify(error.message);}return;}
   if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
@@ -3167,7 +3177,7 @@ function beginStage(){
    if(!balance.classes.classes[t.dataset.class])return;
    creationName=root.querySelector("#name")?.value??creationName;selectedClass=t.dataset.class;
    if(!FEMALE_HERO_ART_CLASSES.has(selectedClass))creationGender="male";
-   render();return;
+   render();speakCreationSelection(event);return;
   }
   if(t.dataset.cardAppearanceUnlock!==undefined||t.dataset.cardAppearanceEquip!==undefined){
    if(!live()||trainingSession||screen!=="profile"||profileTab!=="account")return;
@@ -3175,7 +3185,7 @@ function beginStage(){
    catch(error){notify(error.message);}return;
   }
   if(t.dataset.creationGender){if(!dialogOpen||!["male","female"].includes(t.dataset.creationGender)||t.dataset.creationGender==="female"&&!FEMALE_HERO_ART_CLASSES.has(selectedClass))return;
-   creationName=root.querySelector("#name")?.value??creationName;creationGender=t.dataset.creationGender;render();return;}
+   creationName=root.querySelector("#name")?.value??creationName;creationGender=t.dataset.creationGender;render();speakCreationSelection(event);return;}
   if(t.dataset.stage){const stage=Number(t.dataset.stage);if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;}
   if(t.dataset.tab){openProfileTab(t.dataset.tab);return;}
   if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();const box=root.querySelector(".tb-sheet-more");if(box)box.open=true;return;}
@@ -3317,7 +3327,7 @@ function beginStage(){
    case "push-notifications":requestPushNotifications();break;
    case "pause":if(battle){if(!battle.paused)flushPendingCardAction();if(!battle)break;battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
    case "potion":try{engine.useHealingPotion(live().id);save();render();notify("Зелье использовано");}catch(error){notify(error.message);}break;
-   case "new":if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(engine.state.characters.length>=balance.account.max_characters){notify("Достигнут лимит персонажей");return;}dialogOpen=true;creationGender="male";creationName="";selectedClass="assassin";render();break;
+   case "new":if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(engine.state.characters.length>=balance.account.max_characters){notify("Достигнут лимит персонажей");return;}dialogOpen=true;creationGender="male";creationName="";selectedClass="assassin";render();speakCreationSelection(event);break;
    case "close":dialogOpen=false;render();break;
    case "confirm-create":creationName=root.querySelector("#name")?.value??creationName;createModernCharacter();break;
    case "play":if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(!selectedId&&engine.state.characters[0])selectedId=engine.state.characters[0].id;if(!selectedId){notify("Сначала создай персонажа");return;}engine.state.activeCharacterId=selectedId;selectedStage=live().progress.currentStage;screen=autoReplayDead(live())?"death":"map";render();save();if(screen==="map")pumpRewardFlow();break;

@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict');
+const V=require('../aaa-character-voice.js');
+const clips={};
+for(const id of ['hero:assassin:male:selection:base','hero:assassin:female:selection:base','hero:assassin:male:selection:poison','hero:dragonkin:male:selection:fire_dragon','hero:shaman:male:selection:spirits','hero:assassin:male:intro'])clips[id]={eventId:id,language:'ru',text:'Approved test line',file:id.replaceAll(':','-')+'.mp3',sha256:'a'.repeat(64)};
+let now=1000,scope=true,authorized=true,enabled=true,lira=false,played=[],paused=[];
+class Audio{play(){played.push(this.src);return Promise.resolve()}pause(){paused.push(this.src)}removeAttribute(){}load(){}}
+const win={Audio,document:{hidden:false},setInterval:()=>1,clearInterval(){}};
+const p=V.createPlayer({win,now:()=>now,authState:()=>authorized,manifest:()=>({version:'test-v1',lines:clips}),prefs:()=>({sound_enabled:enabled}),language:()=> 'ru',speechBusy:()=>lira,scoreSync(){}});
+const trusted={isTrusted:true};const click=(c,s='roster',ev=trusted)=>p.heroSelection(c,{event:ev,scope:()=>scope,session:s});
+const a={id:'a',classId:'assassin',gender:'male',branch:null};
+assert.equal(V.selectionEventId(a),'hero:assassin:male:selection:base');
+assert.equal(V.selectionEventId({...a,branch:'poison'}),'hero:assassin:male:selection:poison');
+assert.equal(V.selectionEventId({...a,branch:'earth'}),null);
+assert.equal(click(a,'roster',{isTrusted:false}),false);assert.equal(played.length,0);
+assert.equal(click(a),true);assert.equal(played.length,1);assert.equal(click(a),false,'same target does not replay');
+now+=400;assert.equal(click({...a,branch:'poison'}),true);assert.equal(played.length,2);assert.equal(paused.length,1,'replace only prior preview');
+now+=400;assert.equal(click({...a,gender:'female',branch:null},'creation'),true);assert.equal(played.length,3);
+now+=400;lira=true;p.sync();assert.equal(click({...a,branch:'poison'}),false);lira=false;
+scope=false;p.sync();assert.equal(p.isPlaying(),false);scope=true;now+=500;
+assert.equal(click({...a,branch:'poison'}),true,'after leaving and reentering preview may play again');
+authorized=false;assert.equal(click(a),false);p.sync();assert.equal(p.isPlaying(),false);
+authorized=true;enabled=false;assert.equal(click(a),false);
+assert(played.every(x=>x.includes('selection')));console.log('PASS trusted roster/creation previews, branch ID validation, distinct selection changes, cancellation, mute and Lira priority');

@@ -1,0 +1,1584 @@
+[
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_000.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_000.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_000.wav",
+    "sha256": "e61aeb988bf05181b5666ec1ff24b3f4ca375517c7ea47b87a009bc116fca56d"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_004.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_004.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_004.wav",
+    "sha256": "511af05989eb9636cb79d2c10caf58fe6d3c07f907f4380951b5640c5f11e06d"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_008.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_008.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_008.wav",
+    "sha256": "3b4cdd096b01b23a81b2ad8ad880c409c8a78d69cd0306fe9bf66795cd62acca"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_012.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_012.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_012.wav",
+    "sha256": "16be23a8378185f1b392600d3fa800a206945543866548640f7573534f76faf2"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_016.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_016.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_016.wav",
+    "sha256": "f1a3a542cf70a13aa865ce130d50d72cd735449e605d1c5a45dc06b5a60b27fd"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_020.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_020.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_020.wav",
+    "sha256": "08242e8d1c865c8cdc794cc7921d3d9663bedb5a12bfefe0de13aaa86fd23133"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_024.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_024.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_024.wav",
+    "sha256": "916c3ec2d61fb421e74fb4866ef75d3ef17e9d88e9dc858da24159846489d33f"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_028.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_028.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_028.wav",
+    "sha256": "a9fbd1af0703b294d3267f8f88fca4b4366e3b772f7d780acf2de1cbf2056355"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_032.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_032.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_032.wav",
+    "sha256": "2a903396ee7130c42a75aa10497c6ee018445e0934dde135e7f168f07d3b8a07"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_036.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_036.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_036.wav",
+    "sha256": "6dfbe8f959d75a52eadfa5802ac05e52684e8acacb5cb4ed39e858f7359e0385"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_040.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_040.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_040.wav",
+    "sha256": "43cd5b95a890fd482c56fa1c49c87e63026e8968633272eed88a89abceb30d47"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_044.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_044.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_044.wav",
+    "sha256": "ab25ca49f0e9fbc0d14be7321a1d08fdd61a37f56d47c3140720d91c89cc34b1"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_000.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_000.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_000.wav",
+    "sha256": "32f3cda282b64a65c6b2b071c91d98019514e8ffe80154a915431fa03443ee93"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_004.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_004.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_004.wav",
+    "sha256": "ea7f8c8e997794656422b9c19f3a96f8ba03a0282ee664b97437c13b5ed2865c"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_008.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_008.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_008.wav",
+    "sha256": "52be11ac2a57389f2d12cbd82df9b175da7b60e423d8a1154e1d7fc3340ecd6e"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_012.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_012.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_012.wav",
+    "sha256": "9accd92b779985736589d7bf25b93f1d6d508830d2f2aad3e76a481549cc1ca2"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_016.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_016.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_016.wav",
+    "sha256": "87b90b8161b5ddac5f1e81cce7895c726aff220e735586059c7ed684a5ae82dc"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_020.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_020.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_020.wav",
+    "sha256": "dc314226819e7af0768cd7fc08933f5e5b550083145e05af630fd7556f4d3913"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_024.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_024.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_024.wav",
+    "sha256": "a00ae1a2b2a78c154b067a9709afc1ce2d3be9f08d9f4ad3c9c869a7db80eb75"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_028.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_028.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_028.wav",
+    "sha256": "84fe87bd24dc93d354213f730517a29f485c40715d5959af97976b364110b70a"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_032.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_032.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_032.wav",
+    "sha256": "8a4b127b8420c276d8935495d13b4e493c3eaa8f8aaef75bbc4f74d6437160f2"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_036.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_036.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_036.wav",
+    "sha256": "87ef3cb2e7f234b56ca70ff323e2714bccd80d771fc6ac02dfef3405c217085c"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_040.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_040.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_040.wav",
+    "sha256": "25028a985a79b059659b785ecb29388bb8c173cf3a1b2e185fb8c64491d0f476"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_044.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_044.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_044.wav",
+    "sha256": "8dbeca4e4254bd3635fdb7be54bbe57cddd751a3d0a0bda64e85baf02a4de999"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_A2_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_A2_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "sha256": "c97a003184fdcb153d6b6c0bae8d82a90592a1b04b06bd7caaeda8b9776d5284"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_B1_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_B1_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_B1_v1_1.wav",
+    "sha256": "4f95c087c4b8d87ee591e9d39c3c9caf085c6f1b9125eac3ca9e4e637da628ee"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_B3_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_B3_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_B3_v1_1.wav",
+    "sha256": "bd25d66c1c4e73f5827bf3b931244e51ec8388594d8004529a762be81258097f"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_C1_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_C1_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_C1_v1_1.wav",
+    "sha256": "abdcea431f384e135c469b0f3e4ac2a437f282f521dc5bcbe22abc221536e8de"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_C3_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_C3_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_C3_v1_1.wav",
+    "sha256": "a614ee7ca821b44660236e47b89620cf914ec6ad27a99bc0d9764f47dbe512e1"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_D2_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_D2_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "sha256": "e8640dec9febc6e39fcf06b19d2c95a85d5ff8c38f13c9879e69f551eaf38ab8"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_D4_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_D4_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_D4_v1_1.wav",
+    "sha256": "b4aa3a7fec1f0e783fa560f493868c17045feb271738e3d6834d1b00594b1c38"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_E1_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_E1_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_E1_v1_1.wav",
+    "sha256": "de31a61b02d4e1d5a79b8bc432b0f35fe2e434290ad34402cc0f2dd7dc278cde"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_E3_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_E3_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_E3_v1_1.wav",
+    "sha256": "d2f961e30bf64021cf4acbd88e0e7a1fd1840943ae78c62a711bcce3d109216e"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_F2_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_F2_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+    "sha256": "162054eab4ba118924f8f8986cf1b17ccfd65211d1945743ffbae30b4953f901"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_F4_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_F4_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_F4_v1_1.wav",
+    "sha256": "a9888547b4b684c7649a882e693d61964848f18401a18e4646a8449b40c08bad"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_G1_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_G1_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+    "sha256": "9e5d24e8e28d6c7f650f9bb2b33d43c13e341a8bd33124c64e23881378b181ba"
+  },
+  {
+    "instrument": "cello",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_G3_v1_1.wav",
+    "path": "../menu-score/samples/cello/susvib_G3_v1_1.wav",
+    "source": "Strings/Cello Section/susvib/susvib_G3_v1_1.wav",
+    "sha256": "8d658346b8d2054fd534b3222b5d7a23196d22a83a68c3a04ffb76b21853a3db"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_A3_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+    "sha256": "7cea6482a8f67536e3108f01b688d54d198e5820ffcd0ac5a49652d38f6ec065"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_B2_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+    "sha256": "ad96d747c5125adec8f069c49091ee3ba937efd4a5b909d3c4938f17e3c8513d"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B4_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_B4_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_B4_v1_1.wav",
+    "sha256": "abb1fe57a4a3175e1e243ceba0c0c0052ec5af5c3061e4f446266b9c832d6d02"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C2_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_C2_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_C2_v1_1.wav",
+    "sha256": "8b4e0e0985d245ac9ddc39cdd06cec5bd74fa80056c074736d6eb38fdccfe636"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_C4_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+    "sha256": "144ec7666be1b3b4da50937db4b1fc3675ca34bc2e871264707d83b8a0d526e6"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D2_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_D2_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav",
+    "sha256": "49b09bcaec177f67382644913da5ca5582fe1d1d74a9f097edb6e0b5db43d35f"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_D3_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+    "sha256": "61ab4cfc0ea90c683433a7c50b3bb4fa86a81c9d4854589562707d54ed028349"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D5_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_D5_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_D5_v1_1.wav",
+    "sha256": "801bcea9c53c2521900cbbbe70ff2fe4f66a1c182f26744f608144905ec5f880"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E2_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_E2_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_E2_v1_1.wav",
+    "sha256": "5c4c636583ce43b694583e8cbf7a14d1f3efcb0e871fe7dedff8a6b354c432bf"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_E4_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_E4_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v1_1.wav",
+    "sha256": "b70d7b94014a9fc40f0e8cc12542fa85e0304386fe411ef4305b55b7f194afcb"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_F3_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+    "sha256": "7a37f00ecb58fcaa5c32427a5ffb30950787b40c247409a8e18cfe0880955fd8"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_G2_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav",
+    "sha256": "557c2e033951015c30765bf18266bce0dd0412e3ca646dd1a225c32422c60662"
+  },
+  {
+    "instrument": "viola",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_G4_v1_1.wav",
+    "path": "../menu-score/samples/viola/ViolaEns_susvib_G4_v1_1.wav",
+    "source": "Strings/Viola Section/susvib/ViolaEns_susvib_G4_v1_1.wav",
+    "sha256": "624a70ef842744cb7847a07fba3115ace5689746a107da91f237bf2534d42b03"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_A2_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_A2_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_A2_v1.wav",
+    "sha256": "5b3ff9f991642a6dc2fdad56a7d94f581077d2c4082cc1ed89156737716ff22c"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_A3_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav",
+    "sha256": "72817a53dfd2eb61eca94658c14e1cab6017629ca2f27bab8e394c6675bfaad7"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_B2_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_B2_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_B2_v1.wav",
+    "sha256": "1a873970a86da78ed8c9aa068303958496c34eee6fa94fcab39d499dbdfb7826"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_B4_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_B4_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav",
+    "sha256": "ec4cea41ac77f251bf5f4158fe9cbeeae13755e3785106e505808de18fdddc0d"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_C4_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav",
+    "sha256": "c07edd5b2119fa1da2207aba996961b50dd616f69bbcf2300ab271bc6c16239f"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_D3_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav",
+    "sha256": "583e660bc5daa4e094aef5fc014fbb92751040be8741ed7a16847306a1fe0a99"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D5_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_D5_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_D5_v1.wav",
+    "sha256": "f8d870457826c94270b9c3ead8e8ec02cb7e6c4a3481cded055641b7fab7df62"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_E4_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav",
+    "sha256": "787fb4bcfb47d5c88ee1573c8db15f32d345386301be4a8eea6a825847413ae2"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_F%233_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_F#3_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav",
+    "sha256": "8dc13d197373f0d1fe1b0744de57796800bde372906d3667398c55d473a383ea"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_G2_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_G2_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_G2_v1.wav",
+    "sha256": "feb96c5064fbef43087c495d61a9cab9f70ff1be5b22905147c1f86d5f89547c"
+  },
+  {
+    "instrument": "violin",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_G4_v1.wav",
+    "path": "../menu-score/samples/violin/VlnEns_susVib_G4_v1.wav",
+    "source": "Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav",
+    "sha256": "ed2a89cf254432d2af073699fa43ebfa16cfbc5552c7fc964a184fc434eaaa39"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_A%230_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_A#0_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_A#0_v1_rr1.wav",
+    "sha256": "b3800588b7aeff8f0c81998bdc4bfe47b3fc3e621f166de3df68f614a9f53afd"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_A1_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_A1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_A1_v1_rr1.wav",
+    "sha256": "06057880075d08c3f5a9df78bb7ec07f4cd41bd26e09a69f7a2e92cc66f308d9"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_B2_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_B2_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_B2_v1_rr1.wav",
+    "sha256": "75e9119ac1c1e0d60fdd28ae88c3628a40a21d4ef91731cbd890b0cd29b08ce0"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_C%232_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_C#2_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C#2_v1_rr1.wav",
+    "sha256": "2bbc1f013bf4725dc45dde12d1a83c71bf6681920824932059799c1d4c7e1a4b"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_C1_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_C1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C1_v1_rr1.wav",
+    "sha256": "c930941735e707b109878f4734110412ebe26b983c2b3e300510175aedf5e61c"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_D1_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_D1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_D1_v1_rr1.wav",
+    "sha256": "d07634bec7bb0d736375bfb0c514f3d7586d9a625c4f56f4936556e247b33812"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_E0_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_E0_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_E0_v1_rr1.wav",
+    "sha256": "b510c6c2eb4fb0acba5eaaaa703ebe19025cad3749f645c41f883e4217b338fa"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_E1_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_E1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_E1_v1_rr1.wav",
+    "sha256": "90428ce30d89c2eab94187a2d2c589758bc7027b8f0c8d3e2cce165972f60e21"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_E2_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_E2_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_E2_v1_rr1.wav",
+    "sha256": "1b9d36042135c2eda513881612fb550a1b2669caddf70a7a514caeb4725fbbf2"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_F%230_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_F#0_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_F#0_v1_rr1.wav",
+    "sha256": "416f46ccdf1c27cc15767c1f1053a2246a690e8e1b150fc8f08da4548e7f2ca4"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_F%231_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_F#1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_F#1_v1_rr1.wav",
+    "sha256": "a678ba2e2399b7da502628962575e904127d5f5a2a68a6ab6c4237c7281dee4b"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_G%231_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_G#1_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_G#1_v1_rr1.wav",
+    "sha256": "c7adf9c807d5425e3ce88246a5ad716fdfa573b6b1185540052a5b5cf8118ac8"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_G%232_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_G#2_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_G#2_v1_rr1.wav",
+    "sha256": "cfa576d12284ab9fad6e6f300cd2bd682a80b331673105c1b5d208f04230460d"
+  },
+  {
+    "instrument": "bass",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_G0_v1_rr1.wav",
+    "path": "../menu-score/samples/bass/BKCtbss_SusNV_G0_v1_rr1.wav",
+    "source": "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_G0_v1_rr1.wav",
+    "sha256": "d363b0e026cae6e86dcb60e353672fbec2f1bab9e8ee4c95903d9fa83fd47606"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A%231_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_A#1_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav",
+    "sha256": "134f9c522ea928e5bfebb49c649b5eeb809075f1b9f42ac6b984f16ff7457fec"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A0_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_A0_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_A0_v1_1.wav",
+    "sha256": "cf71214116045722b401d12867c1c4ea0c52314834e5fc0538eeae8b7da6acad"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_A2_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav",
+    "sha256": "897ffa7cfdf4e0413e4c80e7fa935f28e0a0971691e112f1516c6102da61809f"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C1_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_C1_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_C1_v1_1.wav",
+    "sha256": "886fd6f490b64f7f2a597f45fe6af01e8c90da9e01d0bf8bdcaceb540a071283"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C3_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_C3_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav",
+    "sha256": "d96bc1821e46352e620fc0e3eaa9bbc415824e0f84f19aac6373c54c6aaa34da"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D%231_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_D#1_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_D#1_v1_1.wav",
+    "sha256": "b5568812f0ed56900071c55cae86518d030b2eb23f9ee094b0706e47984b16d8"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D2_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_D2_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav",
+    "sha256": "c8a320cff7c6d19f7089c374e3041b1cbbc73718ba9de37149a82a1117866015"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D4_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_D4_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_D4_v1_1.wav",
+    "sha256": "2866520e737f3826ee9f53693f148109a9cc2d2e54235db0b92f78b2c100b8f7"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_F2_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_F2_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav",
+    "sha256": "d3dcfb6c90cb76954887eb56a85041d5e758bad21234ec0ed11e476d6f05352b"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_F4_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_F4_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_F4_v1_1.wav",
+    "sha256": "580b2e57aa42f5fd6e4ecb65dcb79f01dfe510e98ddc2bea0a77fca1cba8d424"
+  },
+  {
+    "instrument": "horn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_G1_v1_1.wav",
+    "path": "../menu-score/samples/horn/MOHorn_sus_G1_v1_1.wav",
+    "source": "Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav",
+    "sha256": "f26c86c4ed934343c37291c33324c4797db1de62f5030dee1670d2d6e64dcb65"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A3_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_A3_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_A3_v1_1.wav",
+    "sha256": "6fc8d707afddfaaf3003551b95a83b52f514adbe488bfea1c8c5250080a07278"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_A4_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav",
+    "sha256": "c8fd15bb561dbdac6d35ffd9c5e49413131d96f8948d5bdf03d4a03fa344c5c0"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_A5_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_A5_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_A5_v1_1.wav",
+    "sha256": "d35c9b6cc3fa887cb93042b901ddaa6a05c72eb9040bd125d82a0940366f9022"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C3_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_C3_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_C3_v1_1.wav",
+    "sha256": "4f221909317e257e4d0bc49f10479643c80cb213a0486455c1bdc1d6ed13a450"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_C4_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav",
+    "sha256": "105a6dbced98de7ae04a317bdd3ba1a5c6b90dc94034439b68cce6635e2781df"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_C5_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav",
+    "sha256": "46a335b804c9b2f081efa8e6c695f155d05b3700c69bf73950cc9cb40ed53d41"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_C6_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_C6_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_C6_v1_1.wav",
+    "sha256": "0d1c902873564fac780ded78ce54788745bc81b0b3113b311169cfee9fdf9357"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E3_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_E3_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_E3_v1_1.wav",
+    "sha256": "87c667c2af888ed86dff87f2452248de3e3d958fc93848a4426b7c16f85f09da"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_E4_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav",
+    "sha256": "b609d37fb577e2a0f64f20800fba4bed067151375349bf713c0d4e803f862580"
+  },
+  {
+    "instrument": "flute",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav",
+    "path": "../menu-score/samples/flute/LDFlute_susNV_E5_v1_1.wav",
+    "source": "Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav",
+    "sha256": "660df172b551dfd7859dade283cb1e8dd6eac8095ccaabb5b19416caaacdef87"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A2_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_A2_mf.wav",
+    "source": "Strings/Harp/KSHarp_A2_mf.wav",
+    "sha256": "1df9f4d138ca3931fcb458bcdf01304cadf2e5f4eef67bbc17b0e42c0e60fce6"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A4_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_A4_mf.wav",
+    "source": "Strings/Harp/KSHarp_A4_mf.wav",
+    "sha256": "3665f3975cad4a33f46784aa4f896f4b4319ba2b7831e892d975bc38c9f09f23"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_A6_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_A6_mf.wav",
+    "source": "Strings/Harp/KSHarp_A6_mf.wav",
+    "sha256": "4605355d22fae6f58190bf0d033d2ebdd745d63e2e43204d6f41ad27e4f09af0"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B1_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_B1_mf.wav",
+    "source": "Strings/Harp/KSHarp_B1_mf.wav",
+    "sha256": "284034807efbb429cb63f6fb744834b18e6281a4914e6460de0a5818b5d0d0e6"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B3_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_B3_mf.wav",
+    "source": "Strings/Harp/KSHarp_B3_mf.wav",
+    "sha256": "f6f71be8c640822ef48a448b245585659acdfcc7ed5774e10f37be2fc02fcab4"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B5_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_B5_mf.wav",
+    "source": "Strings/Harp/KSHarp_B5_mf.wav",
+    "sha256": "f2757b674c6b7301bed52e17a1ae3e3d34d628b3f7edc5773ebb25798d2541f7"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_B6_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_B6_mf.wav",
+    "source": "Strings/Harp/KSHarp_B6_mf.wav",
+    "sha256": "720e56b99f84d4ef1b9bc8cd3c217170320f523edb68488af3da76d2217e16f7"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_C3_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_C3_mf.wav",
+    "source": "Strings/Harp/KSHarp_C3_mf.wav",
+    "sha256": "e5d232771704e140959819de8cf2a3e0ba49d021ca77354c42664ce4fce6d9f3"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_C5_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_C5_mf.wav",
+    "source": "Strings/Harp/KSHarp_C5_mf.wav",
+    "sha256": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D2_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_D2_mf.wav",
+    "source": "Strings/Harp/KSHarp_D2_mf.wav",
+    "sha256": "b9cbdc08e43fc0b28ac70246df991cb390f5cbd7f31519b3cc7f70d283b70566"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D4_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_D4_mf.wav",
+    "source": "Strings/Harp/KSHarp_D4_mf.wav",
+    "sha256": "ebfde8aab4411019e37e3426f4dd88d6a52a38c2d0261d7f10ec63d8ff584dc7"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_D6_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_D6_mf.wav",
+    "source": "Strings/Harp/KSHarp_D6_mf.wav",
+    "sha256": "b040b61fb279efa1a9b9c60dcbd8626a37f57ffb30f3b50747a2123ee4db5bd2"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_E3_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_E3_mf.wav",
+    "source": "Strings/Harp/KSHarp_E3_mf.wav",
+    "sha256": "aafa9d41ec0f77da8f2891055af8b3f9557e0ba1f1df93d53ae6e1fda07afae5"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_E5_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_E5_mf.wav",
+    "source": "Strings/Harp/KSHarp_E5_mf.wav",
+    "sha256": "95dd9ddb0bd15bee7687906e00f25aafcaa43020cc9501f0e8b6cabf0e9a53ec"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F2_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_F2_mf.wav",
+    "source": "Strings/Harp/KSHarp_F2_mf.wav",
+    "sha256": "d5c0fb42c176af334fd6f6d1b97858556619c51e177efb5b0c6c23bc19ce6dad"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F4_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_F4_mf.wav",
+    "source": "Strings/Harp/KSHarp_F4_mf.wav",
+    "sha256": "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_F6_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_F6_mf.wav",
+    "source": "Strings/Harp/KSHarp_F6_mf.wav",
+    "sha256": "7cf4c012542df737be39900af262fdd980681956e734f43af106718184f34213"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_G3_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_G3_mf.wav",
+    "source": "Strings/Harp/KSHarp_G3_mf.wav",
+    "sha256": "62600eb1b37bc2829ca65351f7ca7e506c9ae472abd5bea0765a8b8fa7df2772"
+  },
+  {
+    "instrument": "harp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_G5_mf.wav",
+    "path": "../menu-score/samples/harp/KSHarp_G5_mf.wav",
+    "source": "Strings/Harp/KSHarp_G5_mf.wav",
+    "sha256": "f2004dfc617997fbabc6f849add2af06f4f859361c44a8fca0f993dc7f999540"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_006.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_006.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_006.wav",
+    "sha256": "485d6822e74b73f6bb38ff221fd7c4b55316c5653cf10d1edfcf471a32adf3dd"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_010.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_010.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_010.wav",
+    "sha256": "6bdbe8457f7b921ddfd2456aa5dd5932e60a687ca6fb255b3b80ffc6eecbd199"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_014.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_014.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_014.wav",
+    "sha256": "f3d00b63bb178680fdd4d9ed7ea43d1df1cf29e00b567ccb022c2bd411a20607"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_018.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_018.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_018.wav",
+    "sha256": "01387cb5318c5abf11410ae8e2f4ef6aa83ec03254b4bccfe865aba262a2e412"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_022.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_022.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_022.wav",
+    "sha256": "660e57ad8fd868ed9c56fe36e4862a6aff1cb65b7838a568d4c4f2f0865ad1ab"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_026.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_026.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_026.wav",
+    "sha256": "254be5d34270e5eb78bbda3f7425c3e82b9596845db2c065b13179f23c23196b"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_030.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_030.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_030.wav",
+    "sha256": "d3d47e12108098d25a490fbac30cbbf29dfac801bbebd62b969cc1fe7a8342e5"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn1_rr1_034.wav",
+    "path": "../menu-score/samples/piano/Player_dyn1_rr1_034.wav",
+    "source": "Keys/Upright Piano/Player_dyn1_rr1_034.wav",
+    "sha256": "c9bdc616f2f289c16ebf40a33dd26c8cd55db92d6cfa6cda0792805ebfbf25dc"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_006.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_006.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_006.wav",
+    "sha256": "80ade36a6030d83d868b6abbd1e9ab6f85ec2494cfe25d2affffd88f453e81e0"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_010.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_010.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_010.wav",
+    "sha256": "324c53abf03b2b32ff74f52886806ab5d4a7a37f6eb9c746558799037d7e12da"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_014.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_014.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_014.wav",
+    "sha256": "0bdf66b89c2cd8042118b2cf9898aab334820fff7538b8553655a3d11d2ba107"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_018.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_018.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_018.wav",
+    "sha256": "fb39ae501f7dde4aa3626d2e382b3709962cbe5d48b6c001ba7c911d1ffb6aeb"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_022.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_022.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_022.wav",
+    "sha256": "9a4e03fa389b7e59ea6b3a6719eef52be8d607844283c7163662030f57b60942"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_026.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_026.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_026.wav",
+    "sha256": "4e668e75c3922c79ef06bd46806224dbf8dbfa0be1569847a1cd17e573a967ec"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_030.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_030.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_030.wav",
+    "sha256": "4b558995c108f7f1dcede12c7e0444caa2658205fea34a314abf485dc6b7e710"
+  },
+  {
+    "instrument": "piano",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Piano/Player_dyn2_rr1_034.wav",
+    "path": "../menu-score/samples/piano/Player_dyn2_rr1_034.wav",
+    "source": "Keys/Upright Piano/Player_dyn2_rr1_034.wav",
+    "sha256": "c5305eb820902b66b0a55768733956ff21d98692810d6e2cec24d68879ef5fcd"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_A2_v2_RR1.wav",
+    "path": "samples/csp/spic_A2_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_A2_v2_RR1.wav",
+    "sha256": "a0f0d6a225e5a31debd902b518b96987b322e064bd38c29f891196c06ed4b7be"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_A2_v2_RR2.wav",
+    "path": "samples/csp/spic_A2_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_A2_v2_RR2.wav",
+    "sha256": "ddec2ced000c1e948a32c9d4d1dc8625ff52c60fd37df89948aace604c736df2"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_B1_v2_RR1.wav",
+    "path": "samples/csp/spic_B1_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_B1_v2_RR1.wav",
+    "sha256": "3883a65c6d301bf6f61b21d5ec6e27f9740ba219b5b022a9e5f3a67c62aeaa2a"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_B1_v2_RR2.wav",
+    "path": "samples/csp/spic_B1_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_B1_v2_RR2.wav",
+    "sha256": "d59af5e67b221405d69294434f72b2e3523cbf88f378bc888136839a5f4eff7a"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_B3_v2_RR1.wav",
+    "path": "samples/csp/spic_B3_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_B3_v2_RR1.wav",
+    "sha256": "94323b0e1489234b9d01733571404302de5b04b583f817d4ff9497fd1e6b92eb"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_B3_v2_RR2.wav",
+    "path": "samples/csp/spic_B3_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_B3_v2_RR2.wav",
+    "sha256": "3df455a0d305a203508d6ad3a98761b7e160ff825dd96709f2c43534585679b8"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_C3_v2_RR1.wav",
+    "path": "samples/csp/spic_C3_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_C3_v2_RR1.wav",
+    "sha256": "278a14177cd3ffffc5418e403d9583af22778a8ce8fc548f88ea707e044a62d4"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_C3_v2_RR2.wav",
+    "path": "samples/csp/spic_C3_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_C3_v2_RR2.wav",
+    "sha256": "8ac75e28eaeaf48e92c536bf16b01eaa6b21172a0072cf96650a0e80cb443438"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_D2_v2_RR1.wav",
+    "path": "samples/csp/spic_D2_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_D2_v2_RR1.wav",
+    "sha256": "c647723304b5f4b2d3af02739017e38bc4e85244c15355ebd6f8443c1445b5ab"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_D2_v2_RR2.wav",
+    "path": "samples/csp/spic_D2_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_D2_v2_RR2.wav",
+    "sha256": "798af63a9273d686805c94427fe977c13362ba3263357ba5f1ec7db38efc628e"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_D4_v2_RR1.wav",
+    "path": "samples/csp/spic_D4_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_D4_v2_RR1.wav",
+    "sha256": "bbfcd62bd98a45a5f5f323e2c35d22c05aeb715b25c3e3cda87b6811c3753e73"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_D4_v2_RR2.wav",
+    "path": "samples/csp/spic_D4_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_D4_v2_RR2.wav",
+    "sha256": "faf9b8c4e4746adc95984488a99ac314d3ea22d0fe7e26f8bf5811c351cde42f"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_E1_v2_RR1.wav",
+    "path": "samples/csp/spic_E1_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_E1_v2_RR1.wav",
+    "sha256": "c7fec3551d21e326c2478ce9073cf8239485de835042c01e34c85fd692bf1ff4"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_E1_v2_RR2.wav",
+    "path": "samples/csp/spic_E1_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_E1_v2_RR2.wav",
+    "sha256": "3ef89c9e64a719046cc77dd06af6cda941d0dace8556e24d6bf3ae12fc00a735"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_E3_v2_RR1.wav",
+    "path": "samples/csp/spic_E3_v2_RR1.wav",
+    "source": "Strings/Cello Section/spic/spic_E3_v2_RR1.wav",
+    "sha256": "1daf39c60a6c83dfa941418a2ab51328f79ae738fe7c3e302e8395774eac8681"
+  },
+  {
+    "instrument": "csp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_E3_v2_RR2.wav",
+    "path": "samples/csp/spic_E3_v2_RR2.wav",
+    "source": "Strings/Cello Section/spic/spic_E3_v2_RR2.wav",
+    "sha256": "38ba726d9c4d30870b84e06caad28fc39f84458dee439ccb016df4bbdc743809"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_A2_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_A2_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr1.wav",
+    "sha256": "e90695e2a2a3d6ba9a043c8cfa9317fb6a9e6273f50e1fabdd40f55c4b137eba"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_A2_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_A2_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr2.wav",
+    "sha256": "72f7fac30e46c9ce76a5386f621b6783b9c998e724f708108e7db693193750e7"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_B4_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_B4_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr1.wav",
+    "sha256": "d1495f4eaff7b3e4bd8d86b886dc81ccb52b113fb93630e8f68792ed452dc822"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_B4_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_B4_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr2.wav",
+    "sha256": "94f256b01d2c37eb429336d32385d8b05072e4e896f387731178d2a33a7a9b78"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_C4_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_C4_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr1.wav",
+    "sha256": "a14e9795677e0c418f1e18f7b640bc27b8cb3aef4cfef766e18caf38549ffe56"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_C4_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_C4_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr2.wav",
+    "sha256": "a6dbe1a0118aceb93665afb4d8bf1fab249d0842c75801745bf9d3526bddcf73"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_D3_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_D3_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr1.wav",
+    "sha256": "36105c7bc208181a10b41a468aab1e8ca4f31a9eae43834dd90d8d533a48e650"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_D3_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_D3_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr2.wav",
+    "sha256": "d456becd26000dce6e7b9551f4d2b0ce6160f823d49a21d1580a26ad260d5a71"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_D5_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_D5_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr1.wav",
+    "sha256": "959a93165a9271657b4bc97c75eded62deab37b03128f71f0f1f4c8903e50b84"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_D5_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_D5_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr2.wav",
+    "sha256": "703d7eda8a0e6502a95eee3a1f3bbdcdea28a74211762a0a409525482b44009d"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_E4_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_E4_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr1.wav",
+    "sha256": "db063e7e21abb2d3271d0e96068601fbb48a91f2f0bfde8dea773ce1a6bacfb0"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_E4_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_E4_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr2.wav",
+    "sha256": "4acf30d89e77aedaa2c69d0ae8a475abe98539134c8b72985f860658daa8630d"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_F%233_v2_rr1.wav",
+    "path": "samples/vsp/VlnEns_Spic_F#3_v2_rr1.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr1.wav",
+    "sha256": "b24b5f833660b73c9ea8beade5faa73989a7016916cf5f1bece93bdb4938b221"
+  },
+  {
+    "instrument": "vsp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/Spic/VlnEns_Spic_F%233_v2_rr2.wav",
+    "path": "samples/vsp/VlnEns_Spic_F#3_v2_rr2.wav",
+    "source": "Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr2.wav",
+    "sha256": "c310364866ff7e0c15a442bf23ba2d4b2bc874682d35a44817d1b00d19e215a7"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_A3_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_A3_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_A3_v2_rr1.wav",
+    "sha256": "f6baadc442ac3ae31076ff746ed2415f347e7260600ef05069ce7894cb147884"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_A3_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_A3_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_A3_v2_rr2.wav",
+    "sha256": "e55ce26b701a574ef0800814abf1fa031cebaddaeed46961828a560b8dcdba13"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_B2_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_B2_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_B2_v2_rr1.wav",
+    "sha256": "1d9b8a9047d11b06750c24bb783c8925ac300135235a94ce64c6c78934eb712f"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_B2_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_B2_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_B2_v2_rr2.wav",
+    "sha256": "e69d80890f3b724b0981a80bd55a3f3b2811c7164b78479905481a07dfe61d07"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_C2_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_C2_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_C2_v2_rr1.wav",
+    "sha256": "ca9f0a63b8ddeabd604ab9a572ea8fd87b35b27d5a940d9b6a7dfcde2092dd79"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_C2_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_C2_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_C2_v2_rr2.wav",
+    "sha256": "247d254386effbd36e7ddbf00f677c4ae211a81b5f19f2d93a66a5fc2117cf89"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_C4_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_C4_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_C4_v2_rr1.wav",
+    "sha256": "3b4c0644c38ec7d13e03e3de88bce2dad899eb3c94a6251ec2acc8e6531687a5"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_C4_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_C4_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_C4_v2_rr2.wav",
+    "sha256": "8a928fa6f67590c0a9c849997d2449ef3cbd40668f2d75ef3e2d315ace4dd645"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_D3_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_D3_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_D3_v2_rr1.wav",
+    "sha256": "7eab07c87ffc99ffed8ce111ff297e6bde95350136cf93db706d4f658c96570c"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_D3_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_D3_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_D3_v2_rr2.wav",
+    "sha256": "c500f1199fb2182adab4a7d67a0a687b02f0748736f0df973fbf4b7b93d801da"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_E2_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_E2_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_E2_v2_rr1.wav",
+    "sha256": "bb1336173a9640ffc6cc18ca4a18b7eeeb8d9128978e3ab337a863ac35a04d3b"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_E2_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_E2_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_E2_v2_rr2.wav",
+    "sha256": "3613f4aa65b65e32d8dea63cdcc1c508a67086f7509e017a14f2be19086240ed"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_G4_v2_rr1.wav",
+    "path": "samples/asp/Violas_spic_G4_v2_rr1.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_G4_v2_rr1.wav",
+    "sha256": "67a6c39d014e1f630159a59e515d4c3552826114e64b1fc12e36f79cc87a5118"
+  },
+  {
+    "instrument": "asp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/spic/Violas_spic_G4_v2_rr2.wav",
+    "path": "samples/asp/Violas_spic_G4_v2_rr2.wav",
+    "source": "Strings/Viola Section/spic/Violas_spic_G4_v2_rr2.wav",
+    "sha256": "2c5c48463c5c8f9398daa5c33a0a6cb46db44ac38b4c7f8409a42b6fb6079d0b"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_A%231_v3_rr1.wav",
+    "path": "samples/hst/MOHorn_stac_A#1_v3_rr1.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_A#1_v3_rr1.wav",
+    "sha256": "828c665405c5e8a2cca132ab64d351d29d9a6b3a8a0a44a67953fcd8e79d904b"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_A%231_v3_rr2.wav",
+    "path": "samples/hst/MOHorn_stac_A#1_v3_rr2.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_A#1_v3_rr2.wav",
+    "sha256": "8d6e6d0755d6cf474b1a2e002f3ffe42469686c27436ec1d9d5221d213670461"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_A2_v3_rr1.wav",
+    "path": "samples/hst/MOHorn_stac_A2_v3_rr1.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_A2_v3_rr1.wav",
+    "sha256": "71941b2d1ee773e2330aba86d0dc02985cac76cd3ea59d2f6a083935dc8d8410"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_A2_v3_rr2.wav",
+    "path": "samples/hst/MOHorn_stac_A2_v3_rr2.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_A2_v3_rr2.wav",
+    "sha256": "b5ad95cae32d0c9a3f30ecc9baafa7de8fe7dd7cb731db0be9873fce45e5b1fe"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_C3_v3_rr1.wav",
+    "path": "samples/hst/MOHorn_stac_C3_v3_rr1.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_C3_v3_rr1.wav",
+    "sha256": "7ea5a48590310d32b29aa3046f7ca2708b8f233067352001e6043095d6dac1b6"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_C3_v3_rr2.wav",
+    "path": "samples/hst/MOHorn_stac_C3_v3_rr2.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_C3_v3_rr2.wav",
+    "sha256": "404a4a516d397bc64f2dd1986dc3efa69ab361763ff814c562ce29e6d64ba3d8"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_D2_v3_rr1.wav",
+    "path": "samples/hst/MOHorn_stac_D2_v3_rr1.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_D2_v3_rr1.wav",
+    "sha256": "1960b9d7f8c3cd4e0532fc540d60c3b323e8c91e9e5d3a0b0bf2fbf0803f0951"
+  },
+  {
+    "instrument": "hst",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/stac/MOHorn_stac_D2_v3_rr2.wav",
+    "path": "samples/hst/MOHorn_stac_D2_v3_rr2.wav",
+    "source": "Brass/F Horn/stac/MOHorn_stac_D2_v3_rr2.wav",
+    "sha256": "27bb5ce82f25a12ca7cc0ef3cd6e38ff3dc8288fc5e6725c7c5160e73e192ecd"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_A%231_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_A#1_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v2_1.wav",
+    "sha256": "09d6fff28ec8d8a3ac83505c61cf4e2e95fce5b232f3ae4f7adfefddb7af56e1"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%231_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_C#1_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v2_1.wav",
+    "sha256": "b957256f8057fef478fb8d713dd284ad9a1aa57f720ef9f18a4e0d1d59bbe65e"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C%233_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_C#3_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v2_1.wav",
+    "sha256": "2fbbd439a89cde570a6848c41b220d333a95995d0b935fd3973a197beb0f0674"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_D2_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+    "sha256": "f71a6d3914ac0daa656553cbd2b50af560897fd31920fb578ac85313d2787b36"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F1_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_F1_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav",
+    "sha256": "44939c24af3cc64bb5324830838d23ee2489ca90e4b679592e2535f86ec6418d"
+  },
+  {
+    "instrument": "tbn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F2_v2_1.wav",
+    "path": "samples/tbn/tenortbn_sus_F2_v2_1.wav",
+    "source": "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav",
+    "sha256": "9d4d0eeef23a823416724e150deebb141f85d5ff1a90226e947bc4ba13c00597"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A%233_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+    "sha256": "c931621fae92e22cc73ee43924c0d30ee629764bb37c30cc427b59411198461d"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_A2_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav",
+    "sha256": "6c331fb59ab6668e4f77ce59c19445fc52d1082f376df853c9282ed518205a5f"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_A4_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav",
+    "sha256": "0cd9d6d4dedadc6bfb9625045e632f84f6cd7b2a005f72b7efd198e5b0571172"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_C3_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v3_rr1.wav",
+    "sha256": "4a55ab4d867cfa3499fbcf1c5d8d530f757621a9979aee5b46d3fd69a2931c99"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D%233_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_D#3_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v3_rr1.wav",
+    "sha256": "8cf8ffb7948c8d787fa9dd2469ff7fc60ad26f079721ed038c9d6a9d6b402318"
+  },
+  {
+    "instrument": "trp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+    "path": "samples/trp/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+    "source": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+    "sha256": "71d77fc5c3c43b9453f17293c6039bf8554dec6581ca15c14c45893f8bc57566"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v3_rr1_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v3_rr1_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v3_rr1_Sum.wav",
+    "sha256": "a2d8829e8b2b59e8afb12fa396b01758827059339c2a84ad066d17b36c82d1ff"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v3_rr2_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v3_rr2_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v3_rr2_Sum.wav",
+    "sha256": "036c6c5fcfbcca845d92dbcdcef075ee6e0ae01636374a2f7dd1a696a7ba33f8"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v5_rr1_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v5_rr1_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v5_rr1_Sum.wav",
+    "sha256": "642aaf3375eaff1307973f7de3ccbf74d18e71fb3cf9412e021b08fc3bf1981c"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v5_rr2_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v5_rr2_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v5_rr2_Sum.wav",
+    "sha256": "a83943f8125ae39469ef5dab1d0be2fe3145c6842c0621b27be5d86aa44b325d"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v7_rr1_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v7_rr1_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v7_rr1_Sum.wav",
+    "sha256": "7024054e68261d2cca0ee58fdf9d6f23b54370792d04aa2c1ccf41acc090bd2b"
+  },
+  {
+    "instrument": "bd",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/BDrumNewhit_v7_rr2_Sum.wav",
+    "path": "samples/bd/BDrumNewhit_v7_rr2_Sum.wav",
+    "source": "Percussion/BDrumNewhit_v7_rr2_Sum.wav",
+    "sha256": "fa4374b9ffdc3b9a3c85331ce96c447cf13e46d956cce9cfd9ba02801f71276f"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v3_rr1_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v3_rr1_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v3_rr1_Sum.wav",
+    "sha256": "3df96009d655dd4fe43c635bd3c20314a1e0cbdf9f571ee8a66207f9ef917d08"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v3_rr2_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v3_rr2_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v3_rr2_Sum.wav",
+    "sha256": "3ed6158d6873089e0f4967f303c3fab514ddde3991117a45d259d419f6bc62b8"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v5_rr1_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v5_rr1_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v5_rr1_Sum.wav",
+    "sha256": "8deb654b739f6dfb01f192b7043a9aad92b7973995246252571240fe712d0876"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v5_rr2_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v5_rr2_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v5_rr2_Sum.wav",
+    "sha256": "1f7ca9367273f7958cfccd5e454c0f30bb471301bc9ee05ef753c6f0423a3798"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v7_rr1_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v7_rr1_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v7_rr1_Sum.wav",
+    "sha256": "436c4b37fdaf92da481d59befd7e54ed4d1c6fdac0cbeadd657e6f5aec0315ab"
+  },
+  {
+    "instrument": "sn",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Snare2-HitSN_v7_rr2_Sum.wav",
+    "path": "samples/sn/Snare2-HitSN_v7_rr2_Sum.wav",
+    "source": "Percussion/Snare2-HitSN_v7_rr2_Sum.wav",
+    "sha256": "e2a598d82b22e961a6c59fe4dd63e6dd717df394398e5e9fbe7b473b83d1e10e"
+  },
+  {
+    "instrument": "tom",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Tumba-HitN_v2_rr1_Sum.wav",
+    "path": "samples/tom/Tumba-HitN_v2_rr1_Sum.wav",
+    "source": "Percussion/Tumba-HitN_v2_rr1_Sum.wav",
+    "sha256": "c61f662c8af0dc95fcfca81d8a319b71bafd6e4c59a168dceec799fbb7963a47"
+  },
+  {
+    "instrument": "tom",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Tumba-HitN_v2_rr2_Sum.wav",
+    "path": "samples/tom/Tumba-HitN_v2_rr2_Sum.wav",
+    "source": "Percussion/Tumba-HitN_v2_rr2_Sum.wav",
+    "sha256": "9092f501109e11c07a62503d1e69c53efb6fb9060376d491c57cf3c037199519"
+  },
+  {
+    "instrument": "tom",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Tumba-HitN_v3_rr1_Sum.wav",
+    "path": "samples/tom/Tumba-HitN_v3_rr1_Sum.wav",
+    "source": "Percussion/Tumba-HitN_v3_rr1_Sum.wav",
+    "sha256": "ac94b311b5e0f5cfbb27bda691cde3ef5bb8afb1b7c7bf5b7c736e6a1714f411"
+  },
+  {
+    "instrument": "tom",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Tumba-HitN_v3_rr2_Sum.wav",
+    "path": "samples/tom/Tumba-HitN_v3_rr2_Sum.wav",
+    "source": "Percussion/Tumba-HitN_v3_rr2_Sum.wav",
+    "sha256": "30d5a78e91a6b18eb4ebd317db3006673abc82e6f9f86d813dee0f7d48a61af2"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav",
+    "path": "samples/timp/Timpani1_Hit_v3_rr1_Sum.wav",
+    "source": "Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav",
+    "sha256": "8b39a785901d08dee14dd89914bdf2201e16ee418965e4d903fdb8e280a14d24"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani1_Hit_v3_rr2_Sum.wav",
+    "path": "samples/timp/Timpani1_Hit_v3_rr2_Sum.wav",
+    "source": "Percussion/Timpani/Timpani1_Hit_v3_rr2_Sum.wav",
+    "sha256": "ac6ae66048e162024d188f1ea01f6b8b6bd9184d35e164258bab6a383eb7ff93"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav",
+    "path": "samples/timp/Timpani2_Hit_v3_rr1_Sum.wav",
+    "source": "Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav",
+    "sha256": "69e5d604effd3f29c86117d22ad2335f73e43f5d47868dc57d8fa593975ee241"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani2_Hit_v3_rr2_Sum.wav",
+    "path": "samples/timp/Timpani2_Hit_v3_rr2_Sum.wav",
+    "source": "Percussion/Timpani/Timpani2_Hit_v3_rr2_Sum.wav",
+    "sha256": "828019517a0475cb9b42d1e40e2cb0a62159f3a9de1d67a5c238f3687e41761e"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav",
+    "path": "samples/timp/Timpani3_Hit_v3_rr1_Sum.wav",
+    "source": "Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav",
+    "sha256": "46cd2ba3798f9e3a6be515b13dbc37d2ef65c82afb0d0e9e34121e4524bfcd3a"
+  },
+  {
+    "instrument": "timp",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani3_Hit_v3_rr2_Sum.wav",
+    "path": "samples/timp/Timpani3_Hit_v3_rr2_Sum.wav",
+    "source": "Percussion/Timpani/Timpani3_Hit_v3_rr2_Sum.wav",
+    "sha256": "8eb961265ed1e07249dd2fc164f20b82f3e544c3e19ab3c9efef43a51e1c9575"
+  },
+  {
+    "instrument": "cy",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/cymbal-crash1_ff_rr1.wav",
+    "path": "samples/cy/cymbal-crash1_ff_rr1.wav",
+    "source": "Percussion/cymbal-crash1_ff_rr1.wav",
+    "sha256": "3b848fe459fcb398a78d77fe6c3f78e6b693bedeaeecbd029eeff6799452b98f"
+  },
+  {
+    "instrument": "cy",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/cymbal-crash1_ff_rr2.wav",
+    "path": "samples/cy/cymbal-crash1_ff_rr2.wav",
+    "source": "Percussion/cymbal-crash1_ff_rr2.wav",
+    "sha256": "6f27c36fe2a829b667fd3372e1488437671534c0c719af9ae90128e5f99629d3"
+  },
+  {
+    "instrument": "cy",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/cymbal-crash1_mf_rr1.wav",
+    "path": "samples/cy/cymbal-crash1_mf_rr1.wav",
+    "source": "Percussion/cymbal-crash1_mf_rr1.wav",
+    "sha256": "3b4a6ed42627eedca39f6480e9825dedeaab538197fc734f85be13ba655aa6aa"
+  },
+  {
+    "instrument": "cy",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/cymbal-crash1_mf_rr2.wav",
+    "path": "samples/cy/cymbal-crash1_mf_rr2.wav",
+    "source": "Percussion/cymbal-crash1_mf_rr2.wav",
+    "sha256": "88534fac7b69522738fa6ae39f305c424a26418c274a18ca5a08a1302e4c60a2"
+  },
+  {
+    "instrument": "anvil",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Anvil_Hit1_v2_Sum.wav",
+    "path": "samples/anvil/Anvil_Hit1_v2_Sum.wav",
+    "source": "Percussion/Anvil_Hit1_v2_Sum.wav",
+    "sha256": "dfef593c86cb8ce18ee38b249dffc07f7c5ebb176ec827530bb3f80ce5aaec7d"
+  },
+  {
+    "instrument": "anvil",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Anvil_Hit1_v3_Sum.wav",
+    "path": "samples/anvil/Anvil_Hit1_v3_Sum.wav",
+    "source": "Percussion/Anvil_Hit1_v3_Sum.wav",
+    "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+  },
+  {
+    "instrument": "swell",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/susCymb1-cresc-Short_v1.wav",
+    "path": "samples/swell/susCymb1-cresc-Short_v1.wav",
+    "source": "Percussion/susCymb1-cresc-Short_v1.wav",
+    "sha256": "69be3ba323fffc6d012602274f61dfd40519ca9b908a1bfe0926bbd0dd526983"
+  },
+  {
+    "instrument": "gong",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/gongHit_f.wav",
+    "path": "samples/gong/gongHit_f.wav",
+    "source": "Percussion/gongHit_f.wav",
+    "sha256": "348226a7aceea02fa2d508f329283ea0329d76d21afa6f5a56af95bfaa037048"
+  },
+  {
+    "instrument": "gong",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/gongHit_mf.wav",
+    "path": "samples/gong/gongHit_mf.wav",
+    "source": "Percussion/gongHit_mf.wav",
+    "sha256": "7e520ad14acda55db7906984f7efc2430961419435d951f55c8cdd9cd7a71108"
+  }
+]
