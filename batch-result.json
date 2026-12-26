@@ -2,22 +2,34 @@
   "source_commit": "42e732d4dde79b188cb97ed71c96afdeeb84f067",
   "run_id": "51968299082",
   "shard": "s0",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_chapter_120",
     "lira_chapter_180"
   ],
-  "accepted": [],
-  "missing": [
-    "lira_chapter_120",
+  "accepted": [
     "lira_chapter_180"
   ],
-  "rejected": [],
+  "missing": [
+    "lira_chapter_120"
+  ],
+  "rejected": [
+    {
+      "id": "lira_chapter_120",
+      "text": "Сто двадцатый этаж. Песнь духов складывается в мелодию, которую я напевала в детстве. В ней есть пропущенная нота — место, где должна звучать моя сестра. Духи говорят, что она не спит и не мертва. Она удерживает дверь закрытой, пока кто-то снаружи не произнесёт правильное имя.",
+      "rejected_chunks": [],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 352
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 529
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
