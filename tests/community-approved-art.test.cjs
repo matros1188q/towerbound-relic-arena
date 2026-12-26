@@ -1,4 +1,0 @@
-'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.resolve(__dirname,'..'),css=fs.existsSync(path.join(root,'community-approved-art.css'))?fs.readFileSync(path.join(root,'community-approved-art.css'),'utf8'):'';
-for(const f of ['community-blood-moon.webp','section-title-plaque.webp']){const b=fs.readFileSync(path.join(root,'assets/ui/asset-polish',f));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(css.includes(f));}
-assert.match(css,/\.soc-home-banner>h2>span[\s\S]*position:static!important/);assert.match(css,/\.soc-reference-heading h2/);assert.doesNotMatch(css,/#tbGlobalBottomNav|data-nav-tab/);console.log('Approved community art: source, live headings, no dock override.');

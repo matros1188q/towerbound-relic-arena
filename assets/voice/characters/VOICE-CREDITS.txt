@@ -1,5 +1,0 @@
-TowerBound — character voice stingers
-Original fictional AI-generated voice designs from Qwen3-TTS 12Hz 1.7B VoiceDesign, Apache License 2.0.
-Official model: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
-Code: https://github.com/QwenLM/Qwen3-TTS
-These are short original Russian battle and interaction lines, not performances or imitations of real actors. The selected recordings were decoded and checked with local Russian automatic speech recognition for the intended words. Word stress and acting nuance may require further polish. The AI voice disclosure and model license apply to these files; no model weights are distributed.
