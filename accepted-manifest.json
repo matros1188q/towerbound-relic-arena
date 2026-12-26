@@ -1,0 +1,23 @@
+{
+  "elemental-female-a": {
+    "id": "elemental-female-a",
+    "role": "Владычица стихий",
+    "text": "Сама природа откликается на мой голос.",
+    "attempt": 2,
+    "seed": 32965,
+    "elapsed": 21.9,
+    "pitch_gate": [
+      135,
+      220
+    ],
+    "style": "Adult mature sorceress, authoritative calm, resonant warm alto, measured but not slow, speaks as an intelligent person, thoughtful authentic confidence and gentle emotional wonder; underline природа naturally, soften final голос. Clear lively connected Russian rhythm.",
+    "raw_asr": "Сама природа откликается на мой голос.",
+    "raw_pitch": 203.4,
+    "asr": "Сама природа откликается на мой голос.",
+    "pitch": 205.1,
+    "duration": 2.9179375,
+    "file": "elemental-female-a.mp3",
+    "sha256": "7a7cf492fa589db1e763e32cffafcbfc99c57e82581a17396353c4abc9d56798",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  }
+}
