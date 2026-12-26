@@ -1,0 +1,175 @@
+{
+  "refs": {
+    "hero:duelist:male:intro": {
+      "eventId": "hero:duelist:male:intro",
+      "file": "duelist-male-intro.mp3",
+      "text": "Держи удар. Теперь моя очередь.",
+      "language": "ru",
+      "sha256": "1847b19d6218e21641ff4fe60d4541fcf97a3f44166d8ecd265a25daacc0d433"
+    },
+    "hero:dragonkin:female:intro": {
+      "eventId": "hero:dragonkin:female:intro",
+      "file": "dragonkin-female-intro.mp3",
+      "text": "Мой огонь сильнее твоего страха.",
+      "language": "ru",
+      "sha256": "487de9a5c08664bc5aca355b1d4872cfca8a4b72e518ded31b98013af46fe4db"
+    },
+    "hero:dragonkin:male:danger": {
+      "file": "hero-dragonkin-male-danger.mp3",
+      "text": "Мой огонь ещё не погас.",
+      "sha256": "ef366be14c490607ad5cb711bf30f7baec088b64e4d031b863ceabae851f94b5",
+      "eventId": "hero:dragonkin:male:danger",
+      "language": "ru"
+    },
+    "tower:floor-10": {
+      "eventId": "tower:floor-10",
+      "file": "tower-intro.mp3",
+      "text": "Ты не скроешься от Башни.",
+      "language": "ru",
+      "sha256": "0696ddfe0a53c253764d20e72343182d140c0b9879dcb2a03924889d239add72",
+      "actorName": "Башня"
+    },
+    "hero:destroyer:male:intro": {
+      "eventId": "hero:destroyer:male:intro",
+      "file": "destroyer-male-intro.mp3",
+      "text": "Поднимай щиты. Я пробью любую защиту одним ударом.",
+      "language": "ru",
+      "sha256": "7a7b29c8802e385cbd413b2bc0cfb5dd54ef7dbef8b6b48e70170ea98571cc9b"
+    },
+    "hero:shaman:female:intro": {
+      "eventId": "hero:shaman:female:intro",
+      "file": "shaman-female-intro.mp3",
+      "text": "Духи рядом. Не бойся их.",
+      "language": "ru",
+      "sha256": "a708d643e5de0e6678a861d43b92d42ea40b260319f5c2e92d46a952a877ee2a"
+    },
+    "hero:destroyer:male:victory": {
+      "file": "hero-destroyer-male-victory.mp3",
+      "text": "Ничто не устояло.",
+      "sha256": "a3a23947a92d79be6c94c7dc5b775c9cf73dd1280b4606a959152a41abc87ca4",
+      "eventId": "hero:destroyer:male:victory",
+      "language": "ru"
+    },
+    "hero:elemental:male:intro": {
+      "eventId": "hero:elemental:male:intro",
+      "file": "elemental-male-intro.mp3",
+      "text": "Ветер и пламя повинуются мне. Не бойся.",
+      "language": "ru",
+      "sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e"
+    }
+  },
+  "rows": [
+    {
+      "id": "hero:duelist:male:victory:clear-1",
+      "eventId": "hero:duelist:male:victory",
+      "ref": "hero:duelist:male:intro",
+      "text": "Прекрасный поединок!",
+      "tts_text": "Прекрасный поединок!"
+    },
+    {
+      "id": "hero:duelist:male:victory:clear-2",
+      "eventId": "hero:duelist:male:victory",
+      "ref": "hero:duelist:male:intro",
+      "text": "Прекрасный поединок!",
+      "tts_text": "Прекрасный поединок!"
+    },
+    {
+      "id": "hero:dragonkin:female:defeat:clear-1",
+      "eventId": "hero:dragonkin:female:defeat",
+      "ref": "hero:dragonkin:female:intro",
+      "text": "Мой огонь угас.",
+      "tts_text": "Мой огонь угас."
+    },
+    {
+      "id": "hero:dragonkin:female:defeat:clear-2",
+      "eventId": "hero:dragonkin:female:defeat",
+      "ref": "hero:dragonkin:female:intro",
+      "text": "Мой огонь угас.",
+      "tts_text": "Мой огонь угас."
+    },
+    {
+      "id": "hero:dragonkin:male:intro:clear-1",
+      "eventId": "hero:dragonkin:male:intro",
+      "ref": "hero:dragonkin:male:danger",
+      "text": "Мой огонь расплавит камень.",
+      "tts_text": "Мой огонь расплавит камень."
+    },
+    {
+      "id": "hero:dragonkin:male:intro:clear-2",
+      "eventId": "hero:dragonkin:male:intro",
+      "ref": "hero:dragonkin:male:danger",
+      "text": "Мой огонь расплавит камень.",
+      "tts_text": "Мой огонь расплавит камень."
+    },
+    {
+      "id": "tower:floor-150:clear-1",
+      "eventId": "tower:floor-150",
+      "ref": "tower:floor-10",
+      "text": "Башня помнит твои шаги.",
+      "tts_text": "Башня помнит твои шаги."
+    },
+    {
+      "id": "tower:floor-150:clear-2",
+      "eventId": "tower:floor-150",
+      "ref": "tower:floor-10",
+      "text": "Башня помнит твои шаги.",
+      "tts_text": "Башня помнит твои шаги."
+    },
+    {
+      "id": "hero:destroyer:male:defeat:clear-1",
+      "eventId": "hero:destroyer:male:defeat",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Моя сталь сломалась.",
+      "tts_text": "Моя сталь сломалась."
+    },
+    {
+      "id": "hero:destroyer:male:defeat:clear-2",
+      "eventId": "hero:destroyer:male:defeat",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Моя сталь сломалась.",
+      "tts_text": "Моя сталь сломалась."
+    },
+    {
+      "id": "hero:shaman:female:defeat:clear-1",
+      "eventId": "hero:shaman:female:defeat",
+      "ref": "hero:shaman:female:intro",
+      "text": "Я слышу зов предков.",
+      "tts_text": "Я слышу зов предков."
+    },
+    {
+      "id": "hero:shaman:female:defeat:clear-2",
+      "eventId": "hero:shaman:female:defeat",
+      "ref": "hero:shaman:female:intro",
+      "text": "Я слышу зов предков.",
+      "tts_text": "Я слышу зов предков."
+    },
+    {
+      "id": "hero:destroyer:male:intro:clear-1",
+      "eventId": "hero:destroyer:male:intro",
+      "ref": "hero:destroyer:male:victory",
+      "text": "Моя сталь сокрушит щиты.",
+      "tts_text": "Моя сталь сокрушит щиты."
+    },
+    {
+      "id": "hero:destroyer:male:intro:clear-2",
+      "eventId": "hero:destroyer:male:intro",
+      "ref": "hero:destroyer:male:victory",
+      "text": "Моя сталь сокрушит щиты.",
+      "tts_text": "Моя сталь сокрушит щиты."
+    },
+    {
+      "id": "hero:elemental:male:defeat:clear-1",
+      "eventId": "hero:elemental:male:defeat",
+      "ref": "hero:elemental:male:intro",
+      "text": "Моя сила иссякла.",
+      "tts_text": "Моя сила иссякла."
+    },
+    {
+      "id": "hero:elemental:male:defeat:clear-2",
+      "eventId": "hero:elemental:male:defeat",
+      "ref": "hero:elemental:male:intro",
+      "text": "Моя сила иссякла.",
+      "tts_text": "Моя сила иссякла."
+    }
+  ]
+}
