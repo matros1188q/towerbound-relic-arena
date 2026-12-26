@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-d0525e4be420f3cbf91f:reserve2",
+    "eventId": "chat-d0525e4be420f3cbf91f",
+    "ref": "lira:reference",
+    "text": "Я дразнила и мучила тебя, водила за нос. Всё ради того, чтобы ты дошёл сюда.",
+    "tts_text": "Я дразнила и мучила тебя, водила за нос. Всё ради того, чтобы ты дошёл сюда.",
+    "canonicalId": "chat-149c7dde3864465e9de5",
+    "segmentIndex": 0,
+    "groups": [
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "replacementFor": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+    "file": "audio/chat-d0525e4be420f3cbf91f-reserve2.mp3",
+    "language": "ru",
+    "sha256": "e0307c0004db8ca6fc855ddf87c23ae2d274b89d01d69dd4033ebb37aa5308d9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.64,
+    "asr": "Я дразнила и мучила тебя, Водила за нос. Все ради того, чтобы ты дошел сюда.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
