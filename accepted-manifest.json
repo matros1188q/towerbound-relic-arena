@@ -1,0 +1,324 @@
+[
+  {
+    "id": "lira_branch_shaman_dark_gods",
+    "text": "Тёмные боги… Я знаю цену таким союзам. Если они заговорят со мной через тебя, не отвечай за меня.",
+    "file": "audio/lira_branch_shaman_dark_gods.mp3",
+    "sha256": "4a991b597658982b5ae3ba7bfd08983f189789012dbf6d82526a39119b3b2b3e",
+    "duration": 6.99825,
+    "qa": {
+      "status": "verified",
+      "asr": "Темные боги. Я знаю цену таким союзам. Если они заговорят со мной через тебя, не отвечай за меня.",
+      "full_mp3_asr": "Темные боги, я знаю цену таким союзам, если они заговорят со мной через тебя, не отвечай за меня.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Тёмные боги… Я знаю цену таким союзам.",
+          "asr": "Темные боги. Я знаю цену таким союзам.",
+          "attempt": 0,
+          "seconds": 8.142467816670736,
+          "duration": 3.1020416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Если они заговорят со мной через тебя, не отвечай за меня.",
+          "asr": "Если они заговорят со мной через тебя, не отвечай за меня.",
+          "attempt": 0,
+          "seconds": 12.355270862579346,
+          "duration": 3.6962083333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_075_truth",
+    "text": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдём её. Если нет — я хотя бы узнаю правду.",
+    "file": "audio/lira_chapter_075_truth.mp3",
+    "sha256": "8e6b01682a1a0962e74f24b5a3833f2057605b3a859f9accb6127fda8e39f1d0",
+    "duration": 8.639333,
+    "qa": {
+      "status": "verified",
+      "asr": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдем ее. Если нет, я хотя бы узнаю правду.",
+      "full_mp3_asr": "Да, никаких догадок вместо фактов. Если сестра жива, мы найдем ее. Если нет, я хотя бы узнаю правду.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдём её.",
+          "asr": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдем ее.",
+          "attempt": 0,
+          "seconds": 12.355270862579346,
+          "duration": 5.762083333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Если нет — я хотя бы узнаю правду.",
+          "asr": "Если нет, я хотя бы узнаю правду.",
+          "attempt": 0,
+          "seconds": 5.3265024820963545,
+          "duration": 2.67725,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "route_treasure_left",
+    "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+    "file": "audio/route_treasure_left.mp3",
+    "sha256": "7317ef6b0f5fae21b5efeff593a78eb5525994877bb3977292215e375b47a667",
+    "duration": 4.732375,
+    "qa": {
+      "status": "verified",
+      "asr": "ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "full_mp3_asr": "ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 170.2,
+      "chunks": [
+        {
+          "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+          "asr": "ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+          "attempt": 0,
+          "seconds": 12.434895833333334,
+          "duration": 4.732375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_assassin_execution",
+    "text": "Казнь. Ты умеешь ждать идеального мгновения. Только не позволяй этому ожиданию решить за тебя, кто достоин жить.",
+    "file": "audio/lira_branch_assassin_execution.mp3",
+    "sha256": "6ea70636dbbe9c3a373d8c77b5a421cd8c50bd794d9a2b33fb238e1a5d43dd7e",
+    "duration": 7.708208,
+    "qa": {
+      "status": "verified",
+      "asr": "Казнь. Ты умеешь ждать идеального мгновения. Только не позволяй этому ожиданию решить за тебя, кто достоин жить.",
+      "full_mp3_asr": "Казнь. Ты умеешь ждать идеального мгновения. Только не позволяй этому ожиданию решить за тебя, кто достоин жить.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 184.6,
+      "chunks": [
+        {
+          "text": "Казнь. Ты умеешь ждать идеального мгновения.",
+          "asr": "Казнь. Ты умеешь ждать идеального мгновения.",
+          "attempt": 0,
+          "seconds": 8.142467816670736,
+          "duration": 3.53575,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Только не позволяй этому ожиданию решить за тебя, кто достоин жить.",
+          "asr": "Только не позволяй этому ожиданию решить за тебя, кто достоин жить.",
+          "attempt": 0,
+          "seconds": 12.434895833333334,
+          "duration": 3.9724583333333334,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "cursed_chest_silence",
+    "text": "Ха. Умеешь вовремя остановиться. Запомни это чувство: в Башне оно спасает чаще, чем меч.",
+    "file": "audio/cursed_chest_silence.mp3",
+    "sha256": "f84ba55eaadad01ef8b9ccbf3c06518d0d9a57f7fd39a75a6a177249a19cf2ef",
+    "duration": 7.642042,
+    "qa": {
+      "status": "verified",
+      "asr": "Ха, умеешь вовремя остановиться. Запомни это чувство, в башне оно спасает чаще, чем меч.",
+      "full_mp3_asr": "Ха, умеешь вовремя остановиться. Запомни это чувство, в башне оно спасает чаще, чем меч.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 184.6,
+      "chunks": [
+        {
+          "text": "Ха. Умеешь вовремя остановиться. Запомни это чувство: в Башне оно спасает чаще, чем меч.",
+          "asr": "Ха, умеешь вовремя остановиться. Запомни это чувство, в башне оно спасает чаще, чем меч.",
+          "attempt": 0,
+          "seconds": 16.740795532862347,
+          "duration": 7.642041666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_elemental_darkness",
+    "text": "Тьма не всегда означает зло. Иногда она просто показывает, что именно ты прятал от самого себя.",
+    "file": "audio/lira_branch_elemental_darkness.mp3",
+    "sha256": "40ec9a28587c0156f89ca1904a26a1b55d8b18887e2c21d097afd4895c686ac2",
+    "duration": 5.402542,
+    "qa": {
+      "status": "verified",
+      "asr": "тьма не всегда означает зло, иногда она просто показывает что именно ты прятал от самого себя.",
+      "full_mp3_asr": "тьма не всегда означает зло, иногда она просто показывает что именно ты прятал от самого себя.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 171.4,
+      "chunks": [
+        {
+          "text": "Тьма не всегда означает зло. Иногда она просто показывает, что именно ты прятал от самого себя.",
+          "asr": "тьма не всегда означает зло, иногда она просто показывает что именно ты прятал от самого себя.",
+          "attempt": 0,
+          "seconds": 30.825262784957886,
+          "duration": 5.402541666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_020_voice",
+    "text": "Ты даже не представляешь, как опасно звучит это предложение. Но… я тоже хочу услышать его снова. Только не отвечай голосу, пока мы не поймём, кому он принадлежит.",
+    "file": "audio/lira_chapter_020_voice.mp3",
+    "sha256": "d5e5c3565a37627893de29fcc8cbc1c0a42a7eb16a8cefd0c362fc252048d882",
+    "duration": 10.5055,
+    "qa": {
+      "status": "verified",
+      "asr": "Ты даже не представляешь, как опасно звучит это предложение. Но... Я тоже хочу услышать его снова. Только не отвечай голосу, пока мы не поймем, кому он принадлежит.",
+      "full_mp3_asr": "Ты даже не представляешь, как опасно звучит это предложение. Но я тоже хочу услышать его снова. Только не отвечай голосу, пока мы не поймём, кому он принадлежит.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 184.6,
+      "chunks": [
+        {
+          "text": "Ты даже не представляешь, как опасно звучит это предложение. Но…",
+          "asr": "Ты даже не представляешь, как опасно звучит это предложение. Но...",
+          "attempt": 0,
+          "seconds": 10.115803321202597,
+          "duration": 4.3933333333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "я тоже хочу услышать его снова.",
+          "asr": "Я тоже хочу услышать его снова.",
+          "attempt": 0,
+          "seconds": 5.248988389968872,
+          "duration": 2.0321666666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Только не отвечай голосу, пока мы не поймём, кому он принадлежит.",
+          "asr": "Только не отвечай голосу, пока мы не поймем, кому он принадлежит.",
+          "attempt": 0,
+          "seconds": 10.115803321202597,
+          "duration": 3.68,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_030_investigate",
+    "text": "Согласна. Если Башня скрывает следы, значит, мы идём в правильном направлении. Только теперь я хочу знать, что именно она боится потерять.",
+    "file": "audio/lira_chapter_030_investigate.mp3",
+    "sha256": "92206764b4234839a796488f8ec9cc9a381e10672ad3d1b0685a7b6e5dfa0d88",
+    "duration": 9.618708,
+    "qa": {
+      "status": "verified",
+      "asr": "согласна. Если башня скрывает следы, значит мы идем в правильном направлении. Только теперь я хочу знать, что именно она боится потерять.",
+      "full_mp3_asr": "согласна. Если башня скрывает следы, значит мы идем в правильном направлении. Только теперь я хочу знать, что именно она боится потерять.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 187.5,
+      "chunks": [
+        {
+          "text": "Согласна. Если Башня скрывает следы, значит, мы идём в правильном направлении.",
+          "asr": "согласна. Если башня скрывает следы, значит мы идем в правильном направлении.",
+          "attempt": 0,
+          "seconds": 12.518807570139566,
+          "duration": 5.685708333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Только теперь я хочу знать, что именно она боится потерять.",
+          "asr": "Только теперь я хочу знать, что именно она боится потерять.",
+          "attempt": 0,
+          "seconds": 9.747314214706421,
+          "duration": 3.733,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "bond_reveal",
+    "text": "Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.",
+    "file": "audio/bond_reveal.mp3",
+    "sha256": "b22081c0764d070dbe5cc29f60f82073cc6e5205079698cd6a9bc7f0f77841f6",
+    "duration": 8.701542,
+    "qa": {
+      "status": "verified",
+      "asr": "Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.",
+      "full_mp3_asr": "Я поняла одну вещь. Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами. Не позволяй ей решать, кем тебе быть.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 184.6,
+      "chunks": [
+        {
+          "text": "Я поняла одну вещь.",
+          "asr": "Я поняла одну вещь.",
+          "attempt": 0,
+          "seconds": 5.248988389968872,
+          "duration": 1.3973333333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами.",
+          "asr": "Башня следит за каждым нашим шагом, но не может прочитать то, что мы выбираем сами.",
+          "attempt": 0,
+          "seconds": 12.518807570139566,
+          "duration": 4.806333333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Не позволяй ей решать, кем тебе быть.",
+          "asr": "Не позволяй ей решать, кем тебе быть.",
+          "attempt": 0,
+          "seconds": 5.248988389968872,
+          "duration": 2.097875,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "idle_trust",
+    "text": "Знаешь, мне начинает нравиться эта тишина рядом с тобой. Раньше я заполняла её угрозами. Теперь, кажется, могу просто побыть здесь.",
+    "file": "audio/idle_trust.mp3",
+    "sha256": "c18aa1c07e69e7642df0820fb360350f9f3221336e488a617c158611a83583ee",
+    "duration": 8.414667,
+    "qa": {
+      "status": "verified",
+      "asr": "Знаешь, мне начинает нравится эта тишина рядом с тобой. Раньше я заполняла ее угрозами. Теперь, кажется, могу просто побыть здесь.",
+      "full_mp3_asr": "Знаешь, мне начинает нравится эта тишина рядом с тобой. Раньше я заполняла ее угрозами. Теперь кажется, могу просто побыть здесь.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Знаешь, мне начинает нравиться эта тишина рядом с тобой. Раньше я заполняла её угрозами.",
+          "asr": "Знаешь, мне начинает нравится эта тишина рядом с тобой. Раньше я заполняла ее угрозами.",
+          "attempt": 0,
+          "seconds": 13.155248959859213,
+          "duration": 5.694416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Теперь, кажется, могу просто побыть здесь.",
+          "asr": "Теперь, кажется, могу просто побыть здесь.",
+          "attempt": 0,
+          "seconds": 6.449823220570882,
+          "duration": 2.52025,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
