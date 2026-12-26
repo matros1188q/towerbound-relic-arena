@@ -1,0 +1,233 @@
+[
+  {
+    "id": "chat-97ab05512949505a2014",
+    "eventId": "chat-97ab05512949505a2014",
+    "ref": "lira:reference",
+    "text": "Ну что, герой, передышка? Можешь признаться, что мои советы иногда полезны.",
+    "tts_text": "Ну что, герой, передышка? Можешь признаться, что мои советы иногда полезны.",
+    "shard": 3,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-97ab05512949505a2014.mp3",
+    "language": "ru",
+    "sha256": "018dc8c0a93567f312e37921b55e923116958d3bd9f76b1ebbf3074e21ef1ca6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "Ну что, герой, передышка? Можешь признаться, что мои советы иногда полезны.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c7f953201c2d4364d69a",
+    "eventId": "chat-c7f953201c2d4364d69a",
+    "ref": "lira:reference",
+    "text": "Не путай моё молчание с отсутствием интереса. Я просто решаю, стоит ли тебя хвалить.",
+    "tts_text": "Не путай моё молчание с отсутствием интереса. Я просто решаю, стоит ли тебя хвалить.",
+    "shard": 3,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-c7f953201c2d4364d69a.mp3",
+    "language": "ru",
+    "sha256": "bed315ff89ff7ca2a731ccb29a57674f2ba8d9a51ed2fbe94d4f05143214a8dd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.8,
+    "asr": "Не путай мое молчание с отсутствием интереса. Я просто решаю, стоит ли тебя хвалить.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-4e485fac1a62e2b15282",
+    "eventId": "chat-4e485fac1a62e2b15282",
+    "ref": "lira:reference",
+    "text": "Иногда я думаю о том, что мы будем делать после Башни. У меня столько забытых вещей, которые хочется попробовать заново.",
+    "tts_text": "Иногда я думаю о том, что мы будем делать после Башни. У меня столько забытых вещей, которые хочется попробовать заново.",
+    "shard": 3,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-4e485fac1a62e2b15282.mp3",
+    "language": "ru",
+    "sha256": "b33bbb2204e4cb1ac637495f085bf9a3cf224bae712f8cc4a18c76e416ca2394",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.6,
+    "asr": "Иногда я думаю о том, что мы будем делать после башни. У меня столько забытых вещей, которые хочется попробовать заново.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-4cc8e001963f45a9ad42",
+    "eventId": "chat-4cc8e001963f45a9ad42",
+    "ref": "lira:reference",
+    "text": "У меня есть вопрос, но обещай не смеяться: каким ты представляешь себе дом?",
+    "tts_text": "У меня есть вопрос, но обещай не смеяться: каким ты представляешь себе дом?",
+    "shard": 3,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-4cc8e001963f45a9ad42.mp3",
+    "language": "ru",
+    "sha256": "19d15f71879dbf966781fb811b10c439590617aac5392ff255549e135f197890",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "У меня есть вопрос, но обещай не смеяться. Каким ты представляешь себе дом?",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-95daa234bd3defd94364",
+    "eventId": "chat-95daa234bd3defd94364",
+    "ref": "lira:reference",
+    "text": "Пока у меня нет важных личных заметок о тебе. Можешь рассказать, что любишь, чего боишься или к чему стремишься.",
+    "tts_text": "Пока у меня нет важных личных заметок о тебе. Можешь рассказать, что любишь, чего боишься или к чему стремишься.",
+    "shard": 3,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-95daa234bd3defd94364.mp3",
+    "language": "ru",
+    "sha256": "d8037609723a610d8d7cb92aa6d650d98c9167948de52d2994d2c9890e419cc4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.92,
+    "asr": "Пока у меня нет важных личных заметок о тебе, можешь рассказать, что любишь, чего боишься или к чему стремишься.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e9f90511229e6c199f90",
+    "eventId": "chat-e9f90511229e6c199f90",
+    "ref": "lira:reference",
+    "text": "Я бы начала с колоды: проверь, что в ней есть надёжная защита, добор и несколько сильных связок. Не трать энергию на слабые ходы, если противник готовит тяжёлую атаку. И не забывай смотреть на его намерения. Я могу подсказать точнее, если расскажешь, что именно тебя остановило.",
+    "tts_text": "Я бы начала с колоды: проверь, что в ней есть надёжная защита, добор и несколько сильных связок. Не трать энергию на слабые ходы, если противник готовит тяжёлую атаку. И не забывай смотреть на его намерения. Я могу подсказать точнее, если расскажешь, что именно тебя остановило.",
+    "shard": 3,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-e9f90511229e6c199f90.mp3",
+    "language": "ru",
+    "sha256": "5a0658939801e8ff24b7b6ec88e5daf3a7af8e2baae1d3d7e872216849883a7b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 18.56,
+    "asr": "Я бы начала с колоды. Проверь, что в ней есть надежная защита, добор и несколько сильных связок. Не трать энергию на слабые ходы, если противник готовит тяжелую атаку. И не забывай смотреть на его намерения. Я могу подсказать точнее, если расскажешь, что именно тебя остановило.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-7d7e575b2e9f3dfa8e4b",
+    "eventId": "chat-7d7e575b2e9f3dfa8e4b",
+    "ref": "lira:reference",
+    "text": "Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да… возвращайся.",
+    "tts_text": "Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да… возвращайся.",
+    "shard": 3,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-7d7e575b2e9f3dfa8e4b.mp3",
+    "language": "ru",
+    "sha256": "f57e0cf9295dfefb97ebd451462feb9ff3a4e456453fab59344808d50957e77c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.56,
+    "asr": "Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да, возвращайся.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8fa0d151a6c03fe2ef1f",
+    "eventId": "chat-8fa0d151a6c03fe2ef1f",
+    "ref": "lira:reference",
+    "text": "Не говори такое слишком часто… Хотя нет, говори. Кажется, я начинаю привыкать к тому, что меня ждут.",
+    "tts_text": "Не говори такое слишком часто… Хотя нет, говори. Кажется, я начинаю привыкать к тому, что меня ждут.",
+    "shard": 3,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-8fa0d151a6c03fe2ef1f.mp3",
+    "language": "ru",
+    "sha256": "be44111b604e729f67b974de2a700b1f782e1efd2e08a04689d00fb3db3a44da",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.2,
+    "asr": "Не говори такое слишком часто, хотя нет, говори. Кажется, я начинаю привыкать к тому, что меня ждут.",
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-3d8494aee8175db60426",
+    "eventId": "chat-3d8494aee8175db60426",
+    "ref": "lira:reference",
+    "text": "Мне хорошо рядом с тобой. И я замечаю не только слова — я помню твои решения.",
+    "tts_text": "Мне хорошо рядом с тобой. И я замечаю не только слова — я помню твои решения.",
+    "shard": 3,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-3d8494aee8175db60426.mp3",
+    "language": "ru",
+    "sha256": "c9c9ea85818cf36386f011277fc32f40a1255a7a97af4921b687665f8eaf6862",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.04,
+    "asr": "Мне хорошо рядом с тобой, и я замечаю не только слова, я помню твои решения.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-112e983a319a870a34ca",
+    "eventId": "chat-112e983a319a870a34ca",
+    "ref": "lira:reference",
+    "text": "Я нашла ещё один след красной нити. Он ведёт к печати, которую мы увидим глубже в Башне. Ты не забыл о своём обещании — и я тоже. Теперь я верю, что мы действительно можем найти её.",
+    "tts_text": "Я нашла ещё один след красной нити. Он ведёт к печати, которую мы увидим глубже в Башне. Ты не забыл о своём обещании — и я тоже. Теперь я верю, что мы действительно можем найти её.",
+    "shard": 3,
+    "groups": [
+      "sister-promise"
+    ],
+    "source": "process",
+    "file": "audio/chat-112e983a319a870a34ca.mp3",
+    "language": "ru",
+    "sha256": "42a0b4692a19fa55a42548caf909930689b81e3119b6b63d061fe603dcce0e2d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 11.76,
+    "asr": "Я нашла ещё один след красной нити. Он ведёт к печати, которую мы увидим глубже в башне. Ты не забыл о своём обещании, и я тоже. Теперь я верю, что мы действительно можем найти её.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-092ce9cd8d92a09ad2cd",
+    "eventId": "chat-092ce9cd8d92a09ad2cd",
+    "ref": "lira:reference",
+    "text": "Мне любопытно, каким ты был до Башни. Не воином — человеком.",
+    "tts_text": "Мне любопытно, каким ты был до Башни. Не воином — человеком.",
+    "shard": 3,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-092ce9cd8d92a09ad2cd.mp3",
+    "language": "ru",
+    "sha256": "6e1c673eb0d128c6260c2865b8ab9c316d72743e4ca4be9d8ea17ce4abe39cbe",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.32,
+    "asr": "Мне любопытно, каким ты был до башни, не воином человеком.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
