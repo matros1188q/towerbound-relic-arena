@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1704';
+const CACHE = 'towerbound-v1705';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -362,7 +362,7 @@ const SHELL = [
   './animations-v1.js?v=1689',
   './lira-name.js?v=3',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=1704',
+  './lira-companion.js?v=1705',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -406,7 +406,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './aaa-onboarding.js?v=1704',
+  './aaa-onboarding.js?v=1705',
   './rpg-rework-v2.js?v=1704',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
@@ -793,7 +793,7 @@ const SHELL = [
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
   './aaa-score.js?v=1704',
-  './rpg-rework-ui.js?v=1704',
+  './rpg-rework-ui.js?v=1705',
   './approved-interface.css?v=1703',
   './approved-interface.js?v=1696',
   './approved-audit.css?v=1697',

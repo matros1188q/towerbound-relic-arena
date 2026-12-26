@@ -383,7 +383,7 @@ else if(!line&&kills-data.lastKills>=5)line=choose('kills');
 else if(!line&&document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')){const eventText=(document.querySelector('.tb-map-event-overlay,.tb-map-event-modal,.tb-expedition-node-overlay')?.innerText||'').toLowerCase();line=eventText.includes('сундук')||eventText.includes('клад')?choose('treasure'):eventText.includes('элит')?choose('elite'):choose('event');}
 else if(!line&&stage>data.lastStage){line=choose('milestone',stage)||choose('floor');}
 else if(!line&&!battle&&data.wasBattle)line=choose('victory');
-if(line){if(canShow()){markShown(line);if(line.id==='welcome'&&Number(c.highestEver||0)===0&&Number(c.kills||0)===0)show(line);}else if(!data.pendingStory.includes(line.id)){data.pendingStory.unshift(line.id);data.pendingStoryAt=Math.max(data.pendingStoryAt,Number(data.lastAt)||0);save();}}
+if(line){if(canShow()){markShown(line);}else if(!data.pendingStory.includes(line.id)){data.pendingStory.unshift(line.id);data.pendingStoryAt=Math.max(data.pendingStoryAt,Number(data.lastAt)||0);save();}}
 data.lastStage=stage;data.lastScreen=screen;data.wasBattle=battle;data.lowHp=low;data.lastGuildRaid=guildRaid;data.lastKills=kills;data.lastBossKills=bossKills;data.lastLevel=level;data.lastCardsPlayed=cardsPlayed;save();
 }
 function queue(){if(scanQueued)return;scanQueued=true;setTimeout(process,220)}
