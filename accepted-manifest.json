@@ -1,0 +1,25 @@
+[
+  {
+    "id": "chat-gate-reword-2:base06",
+    "eventId": "chat-gate-reword-2",
+    "ref": "lira:reference",
+    "text": "Пройди двести пятьдесят этажей Башни.",
+    "tts_text": "Пройди двести пятьдесят этажей Башни.",
+    "shard": 1,
+    "groups": [
+      "name-gate-reword"
+    ],
+    "canonicalId": "chat-gate-reword",
+    "segmentIndex": 1,
+    "model": "base06",
+    "file": "audio/chat-gate-reword-2-base06.mp3",
+    "language": "ru",
+    "sha256": "499251c333eaab227975aeb431499cd5b43857184610b37647f812998b96280a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Пройди 250 этажей башни.",
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
