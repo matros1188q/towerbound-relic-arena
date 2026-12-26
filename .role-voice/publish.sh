@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-shard=${1:?};[[ $shard =~ ^[0-3]$ ]]
-test "$GITHUB_REF" = 'refs/heads/voice/lira-hard-stress-20261226'
+shard=${1:?};[[ $shard =~ ^[0-1]$ ]]
+test "$GITHUB_REF" = 'refs/heads/voice/lira-login-welcome-20261226'
 test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
 cd "$(dirname "$0")"
 python3 - "$shard" <<'PY'
@@ -9,7 +9,9 @@ import os,json,hashlib,re,sys,unicodedata
 from pathlib import Path
 from exact_numbers import numeric_words
 p=Path('output');d=json.loads(Path('corpus.json').read_text());rows={a['id']:a for a in d['rows']};m=json.loads((p/'accepted-manifest.json').read_text());keys=list(d['refs']);selected=set(keys)
-def norm(t):return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
+def norm(t):
+ t=re.sub(r'(?i)(?<![а-яё])м(?:[-\s]*м){1,5}(?![а-яё])','м',t)
+ return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
 assert len(set(a['id'] for a in m))==len(m)
 for a in m:
  r=rows[a['id']];assert r['shard']==int(sys.argv[1]) and a['text']==r['text'] and a['ref']==r['ref'] and a['ref'] in selected and a['reference_sha256']==d['refs'][a['ref']]['sha256'] and norm(a['asr'])==norm(a['text']) and .72*a['reference_f0_hz']-.2<=a['median_f0_hz']<=1.3*a['reference_f0_hz']+.2
@@ -17,7 +19,7 @@ for a in m:
 assert {str(f.relative_to(p)) for f in (p/'audio').glob('*.mp3')}=={a['file'] for a in m}
 (p/'result.json').write_text(json.dumps({'shard':sys.argv[1],'source_commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'accepted':len(m),'expected':sum(a['shard']==int(sys.argv[1]) for a in rows.values())},indent=2))
 PY
-branch="voice/lira-hard-stress-results-20261226-$shard"
+branch="voice/lira-login-welcome-results-20261226-$shard"
 src="$PWD/output"; dest="$RUNNER_TEMP/towerbound-role-result-$shard"
 mkdir -p "$dest"; cd "$dest"; git init -b "$branch"; git config user.name 'TowerBound Voice CI';git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git";test -z "$(git ls-remote --heads origin "refs/heads/$branch")"
