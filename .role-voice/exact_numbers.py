@@ -14,4 +14,7 @@ def numeric_words(s):
    if ten not in units or u not in (ordinal if suffix else units):return m.group(0)
    word=units[ten]+" "+(ordinal if suffix else units)[u]
   return (hs+" "+word).strip()
+ # Written Russian floor labels may omit the ordinal ending: "190 этаж".
+ # Only a bare number before singular nominative этаж is expanded as an ordinal.
+ s=re.sub(r"(?<![а-я0-9])(\d{1,3})(?=\s+этаж\b)",lambda m:m.group(1)+"-й",s.lower())
  return re.sub(r"(?<![а-я0-9])(\d{1,3})(-(?:й|ый|ой))?(?![а-я0-9])",expand,s.lower())
