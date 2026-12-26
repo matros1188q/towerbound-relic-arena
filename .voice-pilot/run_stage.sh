@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+shard=${1:?}; stage=${2:?}; [[ $shard =~ ^s[0-7]$ ]]; [[ $stage == first-pass || $stage == retry ]]
+# Nine already accepted IDs are excluded by the checked exact shard plan. Welcome/defeat are
+# held for the dedicated retry stage in s0, so they cannot delay other first-pass outputs.
+mapfile -t ids < <(python3 - "$shard" "$stage" <<'PY'
+import json,sys,hashlib
+from pathlib import Path
+p=Path('shards.json');assert hashlib.sha256(p.read_bytes()).hexdigest()=='70ec084e31baa1e15b512ed7db71b612b56453c5018c0e54f2060f92ce46206b'
+s=json.loads(p.read_text());ids=s['shards'][sys.argv[1]]['ids'];assert len(set(ids))==len(ids) and not set(ids)&set(s['excluded_accepted'])
+if sys.argv[2]=='first-pass':ids=[x for x in ids if x not in ('welcome','defeat')]
+print('\n'.join(ids))
+PY
+)
+[[ ${#ids[@]} -gt 0 ]]
+args=(--threads 4 --batch 3 --window 10 --dtype auto --limit "${#ids[@]}" --ids "${ids[@]}")
+if [[ $stage == first-pass ]]; then args+=(--fast-first); cap=37m; else args+=(--retry-rejected --welcome-sentence-repair --seed-offset 17029); cap=52m; fi
+start=$(date +%s)
+set +e
+timeout --signal=INT --kill-after=20s "$cap" .venv/bin/python production/recover.py "${args[@]}"
+rc=$?
+set -e
+printf '%s\n' "$rc" > "production/${stage}-exit.txt"
+printf '%s\n' "$(( $(date +%s) - start ))" > "production/${stage}-seconds.txt"
+# Partial progress is intentional and reviewed. Result validator rejects uncertain/missing rows.
+echo "$stage finished exit=$rc, elapsed recorded; preserving only verified outputs"
