@@ -14,7 +14,7 @@ function clipFor(manifest,id,language,actorName=null){
 }
 function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundCharacterVoiceManifest,prefs=()=>({}),language=()=>win.TowerboundLocale?.getLanguage?.()||'ru',speechBusy=()=>win.TowerboundSpeech?.isPlaying?.()===true,scoreSync=()=>win.TowerboundGameAudio?.sync?.(),context=()=>null,activeHero=()=>null}={}){
  let activation=false,lastInput=-Infinity,lastPlay=-Infinity,active=null;
- const seen=new Set(),freshBattles=new WeakSet();
+ const seen=new Set(),freshBattles=new WeakSet(),dangerBattles=new WeakSet(),settledBattles=new WeakSet();
  function gesture(ev){if(ev?.isTrusted!==true||win.document?.hidden)return false;activation=true;lastInput=now();return true;}
  function syncScore(){try{scoreSync();}catch(_){}}
  function cleanup(a){if(active!==a)return;active=null;try{win.clearInterval(a.tick);a.audio.pause();a.audio.removeAttribute('src');a.audio.load();a.source?.disconnect();a.gain?.disconnect();}catch(_){}syncScore();}
@@ -58,6 +58,23 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   if(!regular(c,b)||!freshBattles.has(b)||typeof scope!=='function'||!safeId(boss?.id)||typeof boss.name!=='string'||!Number.isInteger(phase)||phase<2||phase>4||!(phase>previous))return false;
   return play('boss:'+boss.id+':phase-'+phase,'boss-phase|'+c.id+'|'+b.stage+'|'+boss.id+'|'+phase,scope,{actorName:boss.name});
  }
+ function heroEventId(c,event){return CLASSES.has(c?.classId)&&['female','male'].includes(c?.gender)?'hero:'+c.classId+':'+c.gender+':'+event:null;}
+ function heroDanger(c,b,{before,after,max,scope}={}){
+  if(!regular(c,b)||!freshBattles.has(b)||dangerBattles.has(b)||settledBattles.has(b)||typeof scope!=='function'||![before,after,max].every(Number.isFinite)||max<=0||before<=max*.25||after<=0||after>max*.25||after>=before)return false;
+  const id=heroEventId(c,'danger');if(!id)return false;dangerBattles.add(b);
+  return play(id,'danger|'+c.id+'|'+b.stage,scope);
+ }
+ function heroResult(c,b,{outcome,scope}={}){
+  if(!identity(c,b)||!freshBattles.has(b)||settledBattles.has(b)||typeof scope!=='function'||!['victory','defeat'].includes(outcome))return false;
+  if(outcome==='victory'&&(!(Number(c.run?.playerHp)>0)||!Array.isArray(b.enemies)||b.enemies.some(e=>e?.alive&&Number(e.hp)>0)))return false;
+  if(outcome==='defeat'&&Number(c.run?.playerHp)!==0)return false;
+  const id=heroEventId(c,outcome);if(!id)return false;settledBattles.add(b);
+  return play(id,'hero-result|'+c.id+'|'+b.stage+'|'+outcome,scope);
+ }
+ function npcAction(c,kind,event,floor,scope){
+  if(activeHero()!==c||!c?.id||!((kind==='merchant'&&event==='purchase')||(kind==='smith'&&event==='craft'))||typeof scope!=='function'||!Number.isInteger(Number(floor))||Number(floor)<1||Number(floor)>250)return false;
+  return play('npc:'+kind+':'+event,'npc-result|'+c.id+'|'+floor+'|'+kind+'|'+event,scope,{needsGesture:true});
+ }
  function npcEntered(c,kind,floor,scope){
   if(activeHero()!==c||!c?.id||!['merchant','smith'].includes(kind)||typeof scope!=='function'||!Number.isInteger(Number(floor))||Number(floor)<1||Number(floor)>250)return false;
   return play('npc:'+kind+':intro','npc|'+c.id+'|'+floor+'|'+kind,scope,{needsGesture:true});
@@ -66,7 +83,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   if(activeHero()!==c||!c?.id||typeof scope!=='function'||!Number.isInteger(floor)||floor<1||floor>250||Number(c.progress?.highestEver)<floor)return false;
   return play('tower:floor-'+floor,'tower|'+c.id+'|'+floor,scope,{actorName:'Башня'});
  }
- return Object.freeze({gesture,battleStarted,phaseChanged,npcEntered,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
+ return Object.freeze({gesture,battleStarted,phaseChanged,heroDanger,heroResult,npcEntered,npcAction,towerMilestone,sync,cancel,isPlaying:()=>!!active,getMusicFactor:()=>active?0.18:1});
 }
 let player=null;
 function configure(options={}){
@@ -79,5 +96,5 @@ function configure(options={}){
  }
  return player;
 }
-return Object.freeze({clipFor,volume,createPlayer,configure,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
+return Object.freeze({clipFor,volume,createPlayer,configure,battleStarted:(...a)=>player?.battleStarted(...a)||false,phaseChanged:(...a)=>player?.phaseChanged(...a)||false,heroDanger:(...a)=>player?.heroDanger(...a)||false,heroResult:(...a)=>player?.heroResult(...a)||false,npcAction:(...a)=>player?.npcAction(...a)||false,npcEntered:(...a)=>player?.npcEntered(...a)||false,towerMilestone:(...a)=>player?.towerMilestone(...a)||false,cancel:()=>player?.cancel(),sync:()=>player?.sync(),isPlaying:()=>player?.isPlaying()===true,getMusicFactor:()=>player?.getMusicFactor()??1});
 });

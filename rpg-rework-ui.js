@@ -1558,6 +1558,7 @@ function damagePlayerHp(c,amount){
   if(battle?.objectiveStats)battle.objectiveStats=window.TowerboundCombatDepth.recordDamage(battle.objectiveStats,before,after);
   if(before>after&&battle?.actor?.type==="enemy"&&window.TowerboundHaptics)tactileFeedback("hit");
   if(typeof recordCardHistoryHeroDamage==="function")recordCardHistoryHeroDamage(before-after);
+  try{const b=battle,max=engine.maxHp(c);if(b&&before>max*.25&&after>0&&after<=max*.25)queueMicrotask(()=>{try{if(screen==="battle"&&battle===b&&live()===c)window.TowerboundCharacterVoice?.heroDanger(c,b,{before,after:Number(c.run.playerHp),max,scope:()=>screen==="battle"&&battle===b&&live()===c&&Number(c.run.playerHp)>0});}catch(_){}});}catch(_){}
   return before-after;
  }
 function announceCardUnlocks(c){
@@ -1997,9 +1998,9 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   mountExpeditionOverlay(c,map,overlay);
  }
  function pendingRestNode(){const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode?.(map,map.currentNodeId);return node&&node.type==="rest"&&node.status==="current"?node:null;}
- function finishRestNode(message,includeHealth){
-  const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;
-  completeLivingCurrentNode(c,map,includeHealth===true?"rest_healed":"rest_forged");engine.syncCheckpointSnapshot?.(c.id,{includeHealth:includeHealth===true});save();document.querySelector(".tb-camp-overlay")?.remove();renderExpeditionMap();notify(message);
+ function finishRestNode(message,includeHealth,voiceCraft=false){
+  const c=live(),API=window.TowerboundExpeditionMap,map=c?.run?.expeditionMap;if(!c||!API||!map)return;const voiceNode=voiceCraft?pendingRestNode():null;
+  completeLivingCurrentNode(c,map,includeHealth===true?"rest_healed":"rest_forged");engine.syncCheckpointSnapshot?.(c.id,{includeHealth:includeHealth===true});save();document.querySelector(".tb-camp-overlay")?.remove();renderExpeditionMap();notify(message);if(voiceNode?.status==="cleared"){const panel=document.querySelector(".tb-expedition-overlay");try{window.TowerboundCharacterVoice?.npcAction(c,"smith","craft",Number(map.stage),()=>live()===c&&!!panel?.isConnected&&c.run?.expeditionMap===map);}catch(_){}}
  }
  function attachLivingAdventureChoices(c,map,node,overlay,rest=false){
   const A=window.TowerboundLivingAdventures,C=window.TowerboundLivingCombatRules;
@@ -2098,7 +2099,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
    overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge tb-run-visual-modal" role="dialog" aria-modal="true"><div class="tb-camp-eyebrow">ПРИВАЛ · МУТАЦИЯ</div><h2>Выбор закалки</h2><div class="tb-run-mutation-hero">'+runVisualCard(entry?.card,null,entry?.card?.description)+'</div><p>Одна необратимая закалка на этот забег, выбери эффект.</p><div class="tb-camp-options tb-mutation-options">'+opts.map(opt=>'<button type="button" class="tb-camp-option tb-run-mutation-choice" data-run-mutation="'+esc(opt.id)+'"><b>'+esc(opt.label)+'</b><small>'+esc(opt.description)+'</small></button>').join("")+'</div><button type="button" data-node-rest-forge>‹ Назад</button></section>';
    overlay.addEventListener("click",event=>{const b=event.target.closest("[data-run-mutation]");if(!b||!overlay.isConnected||live()!==c||pendingRestNode()!==restNode||!collectDeckCards(c).some(row=>row.card===entry?.card))return;
     if(!D.applyMutation(entry.card,b.dataset.runMutation,D.mutations(entry.card,campCardUpgrade(entry.card)),pendingRestNode().id))return;
-    finishRestNode("Мутация · "+entry.card.mutation.label+" · "+entry.card.name);
+    finishRestNode("Мутация · "+entry.card.mutation.label+" · "+entry.card.name,undefined,true);
    });
   }else if(viewId==="reserve"&&D){
    const active=c.run.deckCardIds||[],slots=D.reserve(c.run.deckReserve,active,id=>reserveCardValid(c,id));
@@ -2247,7 +2248,7 @@ function resolveExpeditionNodeAction(action,sourceButton){
     if(wallet<price){notify("Не хватает серебра: нужно "+price+", у тебя "+wallet+".");return;}
     const after=Math.min(maximum,before+Math.max(1,Math.round(maximum*(large ? 0.5 : 0.25))));
     c.silver=wallet-price;c.run.playerHp=after;if(!completeExpeditionSettlement(c,map,node,null,"merchant_bought"))return;save();
-    showExpeditionNodeResult(overlay,large?"Большой эликсир куплен":"Малый эликсир куплен",["Потрачено серебра: −"+price,"Восстановлено здоровья: +"+(after-before)+" ОЗ","Осталось серебра: "+c.silver]);return;
+    showExpeditionNodeResult(overlay,large?"Большой эликсир куплен":"Малый эликсир куплен",["Потрачено серебра: −"+price,"Восстановлено здоровья: +"+(after-before)+" ОЗ","Осталось серебра: "+c.silver]);try{window.TowerboundCharacterVoice?.npcAction(c,"merchant","purchase",stage,()=>live()===c&&!!overlay.isConnected&&overlay.dataset.expeditionNodeState==="result");}catch(_){}return;
    }
   }catch(error){notify(error.message||"Не удалось завершить взаимодействие");}
 }
@@ -2442,6 +2443,7 @@ function beginStage(){
   if(trainingSession){finishTrainingEnemy();return;}
   if(!battle||battle.finishingEnemy)return;
   const c=live();if(!c)return;
+  const voiceBattle=battle;
   const defeated=unrecordedDefeatedEnemies(c),hasLiving=(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
   // Duplicate/stale death callbacks must not advance, reward, disrupt a queued attack,
   // or select a healthy fallback target. Only a new zero-HP enemy can be paid.
@@ -2489,7 +2491,7 @@ function beginStage(){
     resolveBonusBattle(c,Number(battle.stage)||0,Number(battle.round)||1);
     resolveBattleObjective(c,Number(battle.stage)||0);
     const API=window.TowerboundExpeditionMap,map=c.run.expeditionMap;
-    if(API&&map){const receipt=battle.uiRewardReceipt||last||{};const portal=API.getNode(map,map.currentNodeId)?.eventKind==="destroy_portal";const settled=completePortalVictoryNode(c,map,battle);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;screen="map";save();render();notify("Событие пройдено · путь открыт");showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot},()=>{if(live()?.id!==c.id)return;pendingRewardReturn.set(c.id,showExpeditionMap);pumpRewardFlow(c);});if(portal&&settled)rewardVisual("portal",captureRewardVisual(document.querySelector(".tb-victory-modal .tb-victory-hero-art")));return;}
+    if(API&&map){const receipt=battle.uiRewardReceipt||last||{};const portal=API.getNode(map,map.currentNodeId)?.eventKind==="destroy_portal";const settled=completePortalVictoryNode(c,map,battle);if(c.run.stage)c.run.stage.uiBattleSnapshot=null;battle=null;screen="map";save();render();notify("Событие пройдено · путь открыт");showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot},()=>{if(live()?.id!==c.id)return;pendingRewardReturn.set(c.id,showExpeditionMap);pumpRewardFlow(c);});characterVoiceVictory(c,voiceBattle);if(portal&&settled)rewardVisual("portal",captureRewardVisual(document.querySelector(".tb-victory-modal .tb-victory-hero-art")));return;}
    }
    // Defensive completion path: animation hooks or an interrupted UI update must
    // never leave the player in an empty arena after the final enemy is gone.
@@ -2505,7 +2507,7 @@ function beginStage(){
      if(API&&map)completePortalVictoryNode(c,map,battle);
      if(c.run.stage)c.run.stage.uiBattleSnapshot=null;
      battle=null;screen="map";save();render();notify("Последний противник повержен · бой завершён");
-     showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot},()=>{if(live()?.id!==c.id)return;if(API&&map)pendingRewardReturn.set(c.id,showExpeditionMap);pumpRewardFlow(c);});return;
+     showVictoryScreen({eyebrow:"ВРАГ ПОВЕРЖЕН",title:"Победа в схватке",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot},()=>{if(live()?.id!==c.id)return;if(API&&map)pendingRewardReturn.set(c.id,showExpeditionMap);pumpRewardFlow(c);});characterVoiceVictory(c,voiceBattle);return;
     }
     if(!allEngineEnemiesDefeated){
      const next=(battle.enemies||[]).find(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0);
@@ -2538,7 +2540,7 @@ function beginStage(){
     showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:last.bossFirstClear?"Страж повержен":"Победа",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot,relicEcho:last?.relicEcho,bossFinish:bossFinish,bossFirstClear:last?.bossFirstClear,routeNotices:last?.routeNotices},()=>{
     if(live()?.id!==c.id)return;
     pumpRewardFlow(c);});
-    if(last.bossFirstClear===true&&completedBossStage===Number(c.progress?.highestEver)){const panel=document.querySelector(".tb-victory-overlay");try{window.TowerboundCharacterVoice?.towerMilestone(c,completedBossStage,()=>live()===c&&!!panel?.isConnected);}catch(_){}}
+    let towerSpoke=false;if(last.bossFirstClear===true&&completedBossStage===Number(c.progress?.highestEver)){const panel=document.querySelector(".tb-victory-overlay");try{towerSpoke=window.TowerboundCharacterVoice?.towerMilestone(c,completedBossStage,()=>live()===c&&!!panel?.isConnected)===true;}catch(_){}}if(!towerSpoke)characterVoiceVictory(c,voiceBattle);
     return;
    }
    battle.finishingEnemy=false;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.busy=false;battle.actor={type:"player",id:"player",name:c.name};
@@ -2559,7 +2561,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(cause){if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();}
+ function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();try{window.TowerboundCharacterVoice?.heroResult(defeatedHero,voiceBattle,{outcome:"defeat",scope:()=>screen==="death"&&live()===defeatedHero});}catch(_){}}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
   if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
@@ -4982,6 +4984,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   return null;
  }catch(_){return null;}}
  function characterVoiceBattleStart(c,b){try{if(!b||screen!=="battle")return;const target=b.enemies?.find(e=>e.type==="boss"&&e.alive&&e.hp>0),boss=target?characterVoiceBoss(c,b,target):null;window.TowerboundCharacterVoice?.battleStarted(c,b,{boss,scope:()=>screen==="battle"&&battle===b&&live()===c});}catch(_){}}
+ function characterVoiceVictory(c,b){try{const panel=document.querySelector(".tb-victory-overlay");window.TowerboundCharacterVoice?.heroResult(c,b,{outcome:"victory",scope:()=>live()===c&&!!panel?.isConnected&&!battle});}catch(_){}}
  function characterVoiceNpc(c,kind,floor,panel,current){try{window.TowerboundCharacterVoice?.npcEntered(c,kind,floor,()=>live()===c&&!!panel?.isConnected&&current()===true);}catch(_){}}
 
  function tactileFeedback(kind,ticket=null){try{return window.TowerboundHaptics?.emit(kind,{ticket,automatic:!!(autoReplaySession||live()?.run?.stage?.autoReplay),prefs:settings()})||false;}catch(_){return false;}}
@@ -7448,7 +7451,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(t.dataset.nodeRestRemove!==undefined){if(pendingRestNode())showRestNodeOverlay("remove");return;}
   if(t.dataset.nodeRemove!==undefined){const c=live(),node=pendingRestNode(),dialog=t.closest(".tb-rest-node-overlay"),entry=c&&collectDeckCards(c).find(row=>row.key===t.dataset.nodeRemove);if(!c||!node||!dialog?.isConnected||dialog!==document.querySelector(".tb-rest-node-overlay")||!removeRunCard(c,entry)){notify("Эту карту нельзя удалить");return;}finishRestNode("Колода очищена · "+String(entry.card.name||"Карта"));return;}
   if(t.dataset.nodeRestBack!==undefined){showRestNodeOverlay("home");return;}
-  if(t.dataset.nodeUpgrade!==undefined){const c=live(),entry=c&&collectDeckCards(c).find(item=>item.key===t.dataset.nodeUpgrade);try{if(!c||!entry||entry.card.isUpgraded||!pendingRestNode())throw new Error("Эта карта уже улучшена или недоступна");const D=window.TowerboundRunDeck;if(D?.mutations(entry.card,campCardUpgrade(entry.card)).length){showRestNodeOverlay({mode:"mutate",key:entry.key});return;}const fx=captureRewardVisual(t),nodeId=String(pendingRestNode().id),upgrade=campCardUpgrade(entry.card);entry.card.isUpgraded=true;entry.card.effects=upgrade.effects;entry.card.upgradedEffects=upgrade.effects;entry.card.description=upgrade.description;entry.card.upgradedDescription=upgrade.description;if(upgrade.generateCards){entry.card.generateCards=upgrade.generateCards;entry.card.upgradedGenerateCards=upgrade.generateCards;}finishRestNode("Карта улучшена · "+String(entry.card.name||"Карта"));window.TowerboundCardGallery210?.upgraded(nodeId);rewardVisual("forge-card",fx);}catch(error){notify(error.message||"Не удалось улучшить карту");}return;}
+  if(t.dataset.nodeUpgrade!==undefined){const c=live(),entry=c&&collectDeckCards(c).find(item=>item.key===t.dataset.nodeUpgrade);try{if(!c||!entry||entry.card.isUpgraded||!pendingRestNode())throw new Error("Эта карта уже улучшена или недоступна");const D=window.TowerboundRunDeck;if(D?.mutations(entry.card,campCardUpgrade(entry.card)).length){showRestNodeOverlay({mode:"mutate",key:entry.key});return;}const fx=captureRewardVisual(t),nodeId=String(pendingRestNode().id),upgrade=campCardUpgrade(entry.card);entry.card.isUpgraded=true;entry.card.effects=upgrade.effects;entry.card.upgradedEffects=upgrade.effects;entry.card.description=upgrade.description;entry.card.upgradedDescription=upgrade.description;if(upgrade.generateCards){entry.card.generateCards=upgrade.generateCards;entry.card.upgradedGenerateCards=upgrade.generateCards;}finishRestNode("Карта улучшена · "+String(entry.card.name||"Карта"),undefined,true);window.TowerboundCardGallery210?.upgraded(nodeId);rewardVisual("forge-card",fx);}catch(error){notify(error.message||"Не удалось улучшить карту");}return;}
   if(t.dataset.deckViewerClose!==undefined){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.cardInspectClose!==undefined){document.querySelector(".tb-card-inspect-overlay")?.remove();return;}
   if(t.dataset.mapEventChoice!==undefined){resolveMapEventChoice(t.dataset.mapEventChoice,t);advancePastCompletedEvent();if(!document.querySelector('.tb-map-event-overlay')&&!battle)showExpeditionMap();return;}
