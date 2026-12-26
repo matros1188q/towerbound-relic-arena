@@ -5076,5 +5076,37 @@
     },
     "git_blob_sha": "9e93fd8aaf0b9d167825368da163e934dda5b99a",
     "result_path": "audio/chat-7ef3678446a8f356f900.mp3"
+  },
+  "chat-e9bae1d8936f60fb7905": {
+    "id": "chat-e9bae1d8936f60fb7905",
+    "text": "Даже печати и чудовища пусть сегодня подождут.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aeb9e171a1166d7dbf1b",
+    "segmentIndex": 1,
+    "replacementFor": "Давай сегодня не будем говорить о печатях и чудовищах.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "7cc32a300c0c06fc119f3fefbc373596e5ee467dfbd225d1de85c262678848ae",
+    "asr": "Даже печати и чудовища пусть сегодня подождут.",
+    "duration": 3.2,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-last-two-reserve-results-20261226-3",
+    "source_commit": "16e39c00e19f5e28b629954ca87f51cd9da2e77d",
+    "result_commit": "f24633fc2d162ac7dd4fbfa09d56ab5278d7f987",
+    "source_path": "audio/chat-e9bae1d8936f60fb7905-last-reserve.mp3",
+    "file": "chat-e9bae1d8936f60fb7905.mp3",
+    "bytes": 33023,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "audit_commit": "f3101a25ae0ee287c426258ab93e328a42e8a54d"
+    },
+    "git_blob_sha": "ae7139b701a9ce17dc53593d503543a6e280eda2",
+    "result_path": "audio/chat-e9bae1d8936f60fb7905.mp3"
   }
 }
