@@ -1,0 +1,134 @@
+{
+  "chat-5719dbeca146eec2e5ee": {
+    "id": "chat-5719dbeca146eec2e5ee",
+    "text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?",
+    "groups": [
+      "manual"
+    ],
+    "source": "manual-greeting",
+    "sha256": "66c857f9037e9f62be96337d64da3b43384466c5b9c48119106728a08e3de2ba",
+    "asr": "Ну, наконец-то. Садись поближе. О чем сегодня поговорим.",
+    "duration": 4.48,
+    "median_f0_hz": 170.3,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-5719dbeca146eec2e5ee.mp3",
+    "bytes": 45742,
+    "git_blob_sha": "548cea444642367821f7b23774564b9db24a6b08",
+    "source_path": "audio/chat-5719dbeca146eec2e5ee.mp3",
+    "source_branch": "voice/lira-chat-local-priority-results-20261226",
+    "local_generation": {
+      "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+      "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+      "asr_model": "Systran/faster-whisper-medium",
+      "asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+      "exact_ref_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+      "seed_base": 5923477,
+      "tts_text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?"
+    },
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3
+    }
+  },
+  "chat-aa3511196407be6958e7": {
+    "id": "chat-aa3511196407be6958e7",
+    "text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт.",
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_g2b",
+    "sha256": "f38eea0a05ddf678ee7df3c6c17039e5a3e43aee112e94f6129148556b337135",
+    "asr": "Дерзко. Мне нравится. Ладно, хватит на сегодня, идем дальше. Вперед башня ждет.",
+    "duration": 6.88,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-aa3511196407be6958e7.mp3",
+    "bytes": 69742,
+    "git_blob_sha": "55d4de18bf28156c1b24b949b40549fc96efdef4",
+    "source_path": "audio/chat-aa3511196407be6958e7.mp3",
+    "source_branch": "voice/lira-chat-local-priority-results-20261226",
+    "local_generation": {
+      "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+      "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+      "asr_model": "Systran/faster-whisper-medium",
+      "asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+      "exact_ref_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+      "seed_base": 5923477,
+      "tts_text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт."
+    },
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 4
+    }
+  },
+  "chat-1f8749f0d44f5a5addea": {
+    "id": "chat-1f8749f0d44f5a5addea",
+    "text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню.",
+    "groups": [
+      "manual"
+    ],
+    "source": "no-hero",
+    "sha256": "bb5475c54e0171e91c8ebf82b240156d1a6dbd1baeb41b9e59557e191cebbae5",
+    "asr": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдешь в башню.",
+    "duration": 5.36,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-1f8749f0d44f5a5addea.mp3",
+    "bytes": 54622,
+    "git_blob_sha": "a1a9b39ff12bbbed01327748513b01b0f43191d7",
+    "source_path": "audio/chat-1f8749f0d44f5a5addea.mp3",
+    "source_branch": "voice/lira-chat-local-priority-results-20261226",
+    "local_generation": {
+      "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+      "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+      "asr_model": "Systran/faster-whisper-medium",
+      "asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+      "exact_ref_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+      "seed_base": 5923477,
+      "tts_text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню."
+    },
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 7
+    }
+  },
+  "chat-290f7d0ed4f01811f695": {
+    "id": "chat-290f7d0ed4f01811f695",
+    "text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.",
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f1",
+    "sha256": "f0f43aba5f166a1f000387496e8f5ef8d7807f5576629b5655f1c4154e25a84d",
+    "asr": "Спасибо. Мне нужно было, чтобы кто-то это услышал не башня, не эхо, а ты.",
+    "duration": 5.92,
+    "median_f0_hz": 193.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-290f7d0ed4f01811f695.mp3",
+    "bytes": 60142,
+    "git_blob_sha": "9374f048637902e1652bb429466c580b491d9687",
+    "source_path": "audio/chat-290f7d0ed4f01811f695.mp3",
+    "source_branch": "voice/lira-chat-local-priority-results-20261226",
+    "local_generation": {
+      "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+      "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+      "asr_model": "Systran/faster-whisper-medium",
+      "asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+      "exact_ref_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+      "seed_base": 5923477,
+      "tts_text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты."
+    },
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 8
+    }
+  }
+}
