@@ -6,7 +6,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
  const shopDiag=window.TowerboundShopDiag;
- shopDiag?.mark("1748-init");
+ shopDiag?.mark("1749-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -1343,6 +1343,7 @@ function captureTemporaryCombat(c){
   let result=null,error=null;try{result=engine.completeDailyBoss(c.id,!!won);if(won&&Number(s.config?.xp_reward)>0)engine.awardXp(c,Number(s.config.xp_reward));}catch(e){error=e;}
   stopBattleStatusLoop();clearPendingTurnTimer();clearTimeout(pendingTimer);pendingTimer=null;battle=null;dailyBossSession=null;restoreTemporaryCombat(c,s);selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
   if(error){notify("Не удалось завершить дневного босса · "+(error.message||"ошибка"));return;}
+  playSfx(won?"victory":"defeat");
   if(won){const r=result?.reward||{};notify("Дневной босс повержен · +"+Number(s.config?.xp_reward||0)+" опыта · +"+Number(r.silver||0)+" серебра · +"+Number(r.diamonds||0)+" алмазов");}else notify("Дневной босс не побеждён · попытка на сегодня использована");
  }
  function startDailyBoss(){
@@ -1372,7 +1373,7 @@ function captureTemporaryCombat(c){
   if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;
   battle=null;engine=s.challengeOriginalEngine;towerFloorSession=null;selectedStage=s.originalStage;screen=s.originalScreen;profileTab=s.originalProfileTab;activeNavSection=s.originalNav;activityScreen=s.originalActivity;statsOverlayOpen=s.originalStatsOverlay;postBattleSummary=s.originalPostBattle;routeChoice=s.originalRoute;
   if(!options.silent)renderTrainingReturn();
-  if(!options.skipResult){const api=window.TowerboundEndgame;if(options.abort)api?.towerFloorAbort?.(hpLeft,s.info.attempt);else api?.towerFloorResult?.(!!won,hpLeft,s.info.attempt);}
+  if(!options.skipResult){if(!options.abort)playSfx(won?"victory":"defeat");const api=window.TowerboundEndgame;if(options.abort)api?.towerFloorAbort?.(hpLeft,s.info.attempt);else api?.towerFloorResult?.(!!won,hpLeft,s.info.attempt);}
   return true;
  }
 
@@ -1398,7 +1399,7 @@ function captureTemporaryCombat(c){
    let godlikeDrop=null;
    if(won&&Number(s.info?.floor)>=300&&engine.rollEndlessEquipmentDrop){try{godlikeDrop=engine.rollEndlessEquipmentDrop(c.id,s.info.floor,s.info.kind||"normal");}catch(dropError){console.error("[Towerbound] endless equipment drop failed",dropError);}}
    selectedStage=s.originalStage||c.progress.currentStage||1;screen="map";save();render();
-   if(godlikeDrop)notify("Богоподобный предмет найден: "+String(godlikeDrop.name||"снаряжение"));
+   playSfx(won?"victory":"defeat");if(godlikeDrop){playSfx("legendary");notify("Богоподобный предмет найден: "+String(godlikeDrop.name||"снаряжение"));}
    endgame?.towerFloorResult?.(!!won,hpLeft,s.info?.attempt);
   }
   function canStartGuildRaid(){const c=live();return!!c&&!battle&&screen!=="battle"&&!dailyBossSession&&!guildRaid;}
@@ -1556,6 +1557,7 @@ function objectiveStatsNow(c){const stats=battle?.objectiveStats||{};return{roun
 function damagePlayerHp(c,amount){
   const before=Math.max(0,Number(c?.run?.playerHp)||0),after=Math.max(0,before-Math.max(0,Number(amount)||0));
   c.run.playerHp=after;
+  if(before>after&&battle)playSfx("hurt");
   if(before>after&&battle?.chargedSpell)interruptChargedSpell(c);
   if(battle?.objectiveStats)battle.objectiveStats=window.TowerboundCombatDepth.recordDamage(battle.objectiveStats,before,after);
   if(before>after&&battle?.actor?.type==="enemy"&&window.TowerboundHaptics)tactileFeedback("hit");
@@ -2478,7 +2480,7 @@ function beginStage(){
     appendEncounterReceipt(battle,last,(Number(c.silver)||0)-silverBefore);
     if(!battle.eliteTrophyCandidate&&!trainingSession&&window.TowerboundEliteTactics&&bossReactionEnabled(c,battle))battle.eliteTrophyCandidate=window.TowerboundEliteTactics.candidate(c,enemy,archiveStage,last,{owned:unlockedCardIds()});
     if(last?.pursuitReward){const trophy=last.pursuitReward.legendaryTrophy;notify(trophy?"ЛЕГЕНДАРНЫЙ ТРОФЕЙ · "+trophy.name+" · +"+last.pursuitReward.quantity+" ядер монстра":"ТРОФЕЙ · "+last.pursuitReward.name+" · +"+last.pursuitReward.quantity+" ядер монстра");}
-    if(window.TowerboundHaptics&&last?.loot?.some(item=>["Легендарная","Богоподобная"].includes(item?.rarity)))tactileFeedback("loot");
+    if(last?.loot?.some(item=>["Легендарная","Богоподобная","legendary","godlike"].includes(item?.rarity))){playSfx("legendary");if(window.TowerboundHaptics)tactileFeedback("loot");}
     enemy.hp=0;enemy.alive=false;enemy.dead=true;
     applyDefeatedEnemyReactions(c,enemy,last.stageComplete);
     if(last.relicChoices?.length)relicIds=last.relicChoices.map(item=>typeof item==="string"?item:item.id);
@@ -2563,7 +2565,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();try{window.TowerboundCharacterVoice?.heroResult(defeatedHero,voiceBattle,{outcome:"defeat",scope:()=>screen==="death"&&live()===defeatedHero});}catch(_){}}
+ function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();if(voiceBattle)playSfx("defeat");try{window.TowerboundCharacterVoice?.heroResult(defeatedHero,voiceBattle,{outcome:"defeat",scope:()=>screen==="death"&&live()===defeatedHero});}catch(_){}}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
   if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
@@ -3214,7 +3216,7 @@ function beginStage(){
   if(t.dataset.itemLock){try{const c=live();if(!c)throw new Error("Персонаж не найден");const item=engine.setItemLock(c.id,t.dataset.itemLock);save();renderWithScrollSave();notify(item.locked?"Предмет защищён от разбора и автоэкипировки":"Защита предмета снята");}catch(error){notify(error.message);}return;}
   if(t.dataset.craftStone){try{const c=live();if(!c)throw new Error("Персонаж не найден");const types=balance.equipment.stone_types||[];const stoneType=types.find(entry=>entry.id===t.dataset.craftStone)||(t.dataset.craftStone==="1"?types.find(entry=>entry.class_id===c.classId&&entry.branch_id===c.branch&&entry.slot==="weapon"):null);if(!stoneType)throw new Error("Для текущей специализации нет подходящего камня");const fx=captureRewardVisual(t),stone=engine.craftStone(c.id,stoneType);selectedItemId=stone.id;save();renderWithScrollSave();rewardVisual("craft-stone",fx);notify("Камень создан: "+stoneType.name);}catch(error){notify(error.message||"Не удалось создать камень");}return;}
   if(t.dataset.merge){try{const c=live(),stone=c?.bag?.find(entry=>entry.id===t.dataset.merge);if(!stone||stone.type!=="enhancement_stone")throw new Error("Камень не найден");if(stone.locked)throw new Error("Камень защищён. Сначала сними защиту");const fx=captureRewardVisual(t),result=engine.mergeStones(c.id,stone.stoneType,Number(stone.level)||1);selectedItemId=result.id;save();renderWithScrollSave();rewardVisual("merge",fx);notify("Слияние завершено · камень уровня "+result.level);}catch(error){notify(error.message||"Не удалось объединить камни");}return;}
-  if(t.dataset.refineItem){try{const c=live(),item=(c.gear||[]).find(entry=>entry&&entry.id===t.dataset.refineItem)||c.bag.find(entry=>entry.id===t.dataset.refineItem);if(!item)throw new Error("Предмет не найден");if(Number(item.refine||0)>=Number(balance.equipment.refine_max))throw new Error("Максимальная заточка достигнута");const preview=engine.previewEquipmentOperation(c.id,{kind:"refine",itemId:item.id});if(!preview.ok)throw new Error(preview.error);if(preview.failure?.destroyed&&!window.confirm("Шанс уничтожения предмета "+Math.round((1-preview.chance)*100)+"%. Продолжить?"))return;const result=engine.refine(c.id,item.id);if(result.destroyed){refinementHistoryOpen=true;selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;invDetailOpen=false;}save();renderWithScrollSave();if(result.destroyed)requestAnimationFrame(()=>root.querySelector('[data-refinement-history="global"]')?.scrollIntoView?.({block:"start"}));notify(result.success?"Заточка успешна · +"+result.refine:"Заточка не удалась"+(result.destroyed?" · предмет уничтожен":" · уровень "+result.refine));}catch(error){notify(error.message);}return;}
+  if(t.dataset.refineItem){try{const c=live(),item=(c.gear||[]).find(entry=>entry&&entry.id===t.dataset.refineItem)||c.bag.find(entry=>entry.id===t.dataset.refineItem);if(!item)throw new Error("Предмет не найден");if(Number(item.refine||0)>=Number(balance.equipment.refine_max))throw new Error("Максимальная заточка достигнута");const preview=engine.previewEquipmentOperation(c.id,{kind:"refine",itemId:item.id});if(!preview.ok)throw new Error(preview.error);if(preview.failure?.destroyed&&!window.confirm("Шанс уничтожения предмета "+Math.round((1-preview.chance)*100)+"%. Продолжить?"))return;const result=engine.refine(c.id,item.id);if(result.destroyed){refinementHistoryOpen=true;selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;invDetailOpen=false;}save();renderWithScrollSave();if(result.destroyed)requestAnimationFrame(()=>root.querySelector('[data-refinement-history="global"]')?.scrollIntoView?.({block:"start"}));playSfx(result.success?"refine-success":"refine-failure");notify(result.success?"Заточка успешна · +"+result.refine:"Заточка не удалась"+(result.destroyed?" · предмет уничтожен":" · уровень "+result.refine));}catch(error){notify(error.message);}return;}
   if(t.dataset.addSocket){try{engine.addSocket(live().id,t.dataset.addSocket);save();renderWithScrollSave();notify("Новое гнездо создано · теперь можно вставить камень");}catch(error){notify(error.message);}return;}
   if(t.dataset.openInventoryChest!==undefined){try{
    const c=live(),itemId=t.dataset.openInventoryChest;
@@ -3524,7 +3526,8 @@ let deleteHeroMode=false,deleteHeroPickId=null;
  function captureRewardVisual(node){try{return window.TowerboundVisual210Rewards?.capture(node)||null;}catch(_){return null;}}
  function rewardVisual(kind,receipt,data){try{const fx=window.TowerboundVisual210Rewards;if(kind==="chest")fx?.chest(receipt,data);else if(kind==="purchase")fx?.purchased(receipt);else if(kind==="expedition-chest")fx?.expeditionChest?.(receipt,data);else if(kind==="insert"||kind==="merge")fx?.forge(receipt,kind);else fx?.settled?.(receipt,kind);}catch(_){}}
  function showVictoryScreen(data,onContinue){
-  if(!document.querySelector(".tb-victory-overlay")&&!trainingSession&&!dailyBossSession&&!guildRaid&&!towerFloorSession){try{window.TowerboundAaaBeta?.collector.record("victory",{floor:Number(data?.stage||selectedStage),classId:live()?.classId});}catch(_){}}
+  const newReceipt=!document.querySelector(".tb-victory-overlay");
+  if(newReceipt&&!trainingSession&&!dailyBossSession&&!guildRaid&&!towerFloorSession){try{window.TowerboundAaaBeta?.collector.record("victory",{floor:Number(data?.stage||selectedStage),classId:live()?.classId});}catch(_){}}
   document.querySelector(".tb-victory-overlay")?.remove();
   const esc2=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const loot=(Array.isArray(data?.loot)?data.loot:[]).filter(Boolean);
@@ -3545,7 +3548,7 @@ let deleteHeroMode=false,deleteHeroPickId=null;
   overlay.innerHTML='<section class="tb-victory-modal" role="dialog" aria-modal="true" aria-label="Победа"><div class="tb-victory-eyebrow">'+esc2(data?.eyebrow||"ПОБЕДА")+'</div><h2>'+esc2(data?.title||"Победа")+'</h2>'+(live()?'<img class="tb-victory-hero-art" src="'+esc2(characterArt(live()))+'" alt="">':'')+(Number(data?.bossFirstClear?.quantity)>0?'<div class="tb-aaa-boss-reward"><img src="./assets/item-art/10-materials/02-monster-drops/C17_12_monster_core.png" alt=""><span><b>ПЕРВАЯ ПОБЕДА НАД СТРАЖЕМ</b><small>'+esc2(data.bossFirstClear.quantity)+' дополнительных ядер монстра · уже получены</small></span></div>':"")+(data?.relicEcho?'<p class="tb-relic-echo-victory">✧ Получено эхо реликвии · разбор в разделе «Реликвии»</p>':'')+(Array.isArray(data?.routeNotices)?data.routeNotices.map(line=>'<p class="tb-lt-adventure-notice">'+esc2(line)+'</p>').join(''):'')+'<div class="tb-victory-stats"><div data-v210-xp="'+String(Number(data?.xp)>0)+'"><small>ОПЫТ</small><b>+'+(Number(data?.xp)||0)+'</b></div><div><small>СЕРЕБРО</small><b>+'+(Number(data?.silver)||0)+'</b></div></div>'+levelHtml+'<small class="tb-victory-loot-title">ДОБЫЧА</small><ul class="tb-victory-loot">'+lootHtml+'</ul><button type="button" class="tb-victory-continue" data-victory-continue>ПРОДОЛЖИТЬ</button></section>';
   overlay._onContinue=onContinue;
   window.TowerboundLocaleFlow?.translate(overlay);
-  document.body.appendChild(overlay);try{if(!window.TowerboundPveCinema?.victory(overlay)){window.TowerboundAnim?.victory?.();window.TowerboundVisual210CombatCinema?.showBossFinish?.(overlay,data?.bossFinish);}}catch(_){}
+  document.body.appendChild(overlay);if(newReceipt)playSfx("victory");try{if(!window.TowerboundPveCinema?.victory(overlay)){window.TowerboundAnim?.victory?.();window.TowerboundVisual210CombatCinema?.showBossFinish?.(overlay,data?.bossFinish);}}catch(_){}
 }
  function showCardRewardScreen(cards){const c=live(),before=c?.pendingCardRewardOffer,offer=ensurePendingCardRewardOffer(c,null,false);if(!offer)return;if(before!==offer)save();const risk=currentRiskReward(c,offer);const existing=document.querySelector(".card-reward-overlay");if(existing?.dataset.rewardOffer===offer.id&&existing.dataset.rewardCharacter===String(c.id))return;existing?.remove();const options=c.pendingCardReward.slice(0,3);if(!options.length)return;const overlay=document.createElement("div");overlay.className="card-reward-overlay";overlay.setAttribute("style","z-index:2147483647!important;");overlay.dataset.rewardCharacter=String(c.id);overlay.dataset.rewardOffer=offer.id;overlay.setAttribute("role","presentation");overlay.innerHTML='<section class="card-reward-modal" role="dialog" aria-modal="true" aria-label="Выбор карты"><h3>Награда за победу · выбери карту</h3><p class="tb-reward-explanation">Одна карта бесплатно добавится в колоду. Можно пропустить и сохранить её размер.</p><div class="card-reward-grid" id="rewardGrid">'+options.map((card,index)=>{const cost=card.costX?"X":Number(card.cost)||0,type=displayCardType(card),rarity=card.rarity||"common";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(card.isUpgraded?' is-upgraded':'')+'" data-card-reward-pick="'+index+'"><span class="card-cost">'+cost+'</span><span class="card-img-wrapper"><img src="'+esc(cardArtPath(card))+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-type">'+esc(({attack:"АТАКА",defense:"ЗАЩИТА",skill:"НАВЫК",power:"СИЛА",curse:"ПРОКЛЯТИЕ"})[type]||"НАВЫК")+' · '+esc(cardRarityLabel(card))+'</span>'+(window.TowerboundDeckSynergy?'<span class="tb-card-tags">'+window.TowerboundDeckSynergy.tagsForCard(card).map(id=>{const t=window.TowerboundDeckSynergy.TAGS.find(x=>x.id===id);return t?t.icon+' '+t.label:'';}).filter(Boolean).join(' · ')+'</span>':'')+(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.roleBadge(card):'')+'<span class="card-desc">'+esc(cardDescriptionWithTraits(card))+'</span></button>';}).join("")+'</div><div class="card-reward-actions"><button type="button" class="card-reward-skip" data-card-reward-skip>ПРОПУСТИТЬ</button>'+(risk?'<details class="tb-risk-preview" open><summary>Что даёт сделка и какова цена?</summary><p><b>'+esc(risk.gift.name)+'</b> · Энергия: '+esc(risk.gift.costX?"X":Number(risk.gift.cost)||0)+'<br>'+esc(risk.gift.description||"")+'</p><p><b>Цена:</b> '+esc(risk.curse.name)+' · '+esc(risk.curse.description||"Нельзя разыграть")+'. Обе карты добавятся в колоду; карты обычной награды не выдаются.</p></details><button type="button" class="card-reward-risk" data-card-reward-risk>ТЁМНАЯ СДЕЛКА · '+esc(risk.gift.name)+' ('+esc(({common:"обычная",rare:"редкая",epic:"эпическая",legendary:"легендарная"})[risk.gift.rarity]||risk.gift.rarity)+') + '+esc(risk.curse.name)+' · нельзя разыграть</button>':'')+'</div></section>';document.body.appendChild(overlay);}
  function showRelicAcquiredScreen(relic,source="RELIC"){
@@ -3980,7 +3983,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   for(const card of c.discard)(spent.has(card?.instanceId)?held:eligible).push(card);
   if(!eligible.length)return false;c.deck=shuffleCards(eligible);c.discard=held;return !!c.deck.length;
  }
- function drawCards(amount){const c=live();if(!c)return 0;ensureCardDeck(c);let drawn=0;const count=Math.max(0,Math.floor(Number(amount)||0));for(let n=0;n<count;n++){if(!refillDrawPile(c))break;const card=c.deck.shift();if(c.hand.length>=10){c.discard.push(card);continue;}c.hand.push(card);drawn++;}return drawn;}
+ function drawCards(amount){const c=live();if(!c)return 0;ensureCardDeck(c);let drawn=0;const count=Math.max(0,Math.floor(Number(amount)||0));for(let n=0;n<count;n++){if(!refillDrawPile(c))break;const card=c.deck.shift();if(c.hand.length>=10){c.discard.push(card);continue;}c.hand.push(card);drawn++;}if(drawn&&battle&&screen==="battle")playSfx("draw");return drawn;}
  function logExpeditionEvent(message,color){
   const c=live();if(!c?.run)return;
   c.run.expeditionLog=Array.isArray(c.run.expeditionLog)?c.run.expeditionLog:[];
@@ -5020,6 +5023,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    let bank=playSfx.bank;if(!bank||bank.ctx!==ctx){const gain=ctx.createGain();gain.connect(ctx.destination);bank=playSfx.bank={ctx,gain,voices:new Set(),last:new Map()};}
    const now=ctx.currentTime,last=bank.last.get(key);if(last!==undefined&&now-last<.065)return;bank.last.set(key,now);
    bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(volume,now);
+   if(window.TowerboundGameplaySfx?.play(ctx,bank.gain,key,{hero:live(),voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,hidden:document.hidden}))return;
    // Existing level/loot chimes share the same managed bank and actual mute controls.
    const notes=key==="level"?[523.25,659.25,783.99,1046.5]:key==="loot"?[659.25,830.61,987.77]:null;
    const scored=window.TowerboundAaaScore?.effectFor(key),tones=scored?.length?scored:notes?notes.map((frequency,i)=>({spec:["sine",frequency,frequency,.18,.11],delay:i*.105})):[{spec:p,delay:0}];
@@ -5054,7 +5058,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(!audioContext)return;
   const prefs=settings(),enabled=prefs.music_enabled!==false,volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7))),now=audioContext.currentTime;
   const bank=playSfx.bank;
-  if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();}
+  if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();window.TowerboundGameplaySfx?.sync(audioContext,{muted:!effects||document.hidden,voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1});}
   const soundtrack=window.TowerboundAaaScore;
   if(!soundtrack||!window.TowerboundAdaptiveScore)return;
   if(!musicNodes&&(!enabled||volume<=0||document.hidden))return;
@@ -5168,7 +5172,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const profile=bossProfile(target),notice="ФАЗА "+phase+" · "+bossPhaseTitle(target,phase);battle.phaseFlashUntil=Date.now()+1000;battle.phaseNotice=notice;
    const changes=["Барьер +"+armorRestore];if(!addsBefore&&battle.bossAddsSummoned)changes.push("2 прислужника");if(previous<3&&phase>=3)changes.push("ярость готовится");if(previous<4&&phase>=4)changes.push("срок до ярости");
    try{if(!window.__TB_BALANCE_TEST_MODE&&!window.TowerboundPveCinema?.isActive())window.TowerboundAnim?.bossPhase(notice,{accent:profile.accent,detail:changes.join(" · ")});}catch(_){}
-   notify(notice+" · "+changes.join(" · "));
+   playSfx("boss-phase");notify(notice+" · "+changes.join(" · "));
    try{const c=live(),b=battle,boss=characterVoiceBoss(c,b,target);if(boss)window.TowerboundCharacterVoice?.phaseChanged(c,b,boss,{previous,phase,scope:()=>screen==="battle"&&battle===b&&live()===c&&target.alive&&target.hp>0});}catch(_){}
   }
   target.phase=phase;target.maxPhases=Math.max(2,(balance.bosses.phases||[]).length||4);
@@ -5320,7 +5324,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   damagePlayerHp(c,incoming);if(incoming===0&&blockedByCards>0&&battle.objectiveStats)battle.objectiveStats.fullBlocks=(Number(battle.objectiveStats.fullBlocks)||0)+1;const bishopProc=balance.procs.bishop;if(c.classId==="bishop"&&c.run.playerHp<=engine.maxHp(c)*Number(bishopProc.threshold||.3)&&(Number(battle.bishopProcCooldownTurns)||0)<=0){const healed=Math.max(1,Math.round(engine.maxHp(c)*Number(bishopProc.value||.2)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+healed);battle.bishopProcCooldownTurns=3;notify(bishopProc.name+" · восстановлено "+healed+" здоровья");}if(incoming>0)logCombatEvent("Вы получили "+incoming+" урона","#ff7777");if(incoming>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
   if(blockedByCards>0){visualStatusPulse("block",blockedByCards);notify("Щит карт поглотил "+blockedByCards+" урона"+(incoming>0?" · получено "+incoming:" · атака полностью отражена"));}
   else notify("Враг наносит "+incoming+" урона");
-  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");showFloatingText("player","-"+incoming,"#ff596b");playSfx("hurt");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
+  if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");showFloatingText("player","-"+incoming,"#ff596b");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
   else if(blockedByCards>0){try{enqueueCombatPose("player","block");}catch(_){}playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");if(window.TowerboundPveCinema?.isActive())window.TowerboundPveCinema.reaction(e,"block",blockedByCards);else window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
   if(c.run.playerHp<=0){if(c.run.stage&&c.run.stage.mobs?.some(m=>m.index===attacker.index)&&attacker.index>=0)c.run.stage.trailKillerIndex=attacker.index;endFromDamage("enemy-attack");}
@@ -5991,7 +5995,8 @@ function enemyTurnActual(enemy){
     }catch(error){console.warn("Skipped accepted cast animation",error)}
     try{if(!window.TowerboundPveCinema?.isActive()&&!objectId&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)window.TowerboundVisual210CombatCinema?.commit();}catch(_){}
     if(expectedChoice&&battle?.pendingCardChoice?.token===expectedChoice.token)delete battle.pendingCardChoice;
-    if(window.TowerboundHaptics&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)tactileFeedback("card",hapticTicket);
+    if(!objectId&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)playSfx("card");
+     if(window.TowerboundHaptics&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)tactileFeedback("card",hapticTicket);
     try{if(!objectId&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore){const pile=c.exhaustPile?.includes(original)?"exhaust":c.discard?.includes(original)?"discard":null;window.TowerboundVisual210Cards?.accepted(cardVisualReceipt,pile,cardVisualElement(hc,cardEffects(hc)));}}catch(_){}
    }catch(error){
     if(savepoint&&battleBefore){
@@ -7666,7 +7671,7 @@ function deckCardDetailMarkup(c,pick,model){
    const details=control.parentElement;if(details?.tagName==="DETAILS")details.open=!details.open;
    return;
   }
-  if(diag)shopDiag.trace("up dispatch");
+  playSfx("click");if(diag)shopDiag.trace("up dispatch");
   const pending=handleModernClick(event);if(diag)pending.catch(error=>shopDiag.trace("modern error "+(error?.name||"Error")));
   handleShopAction(event);
  },{capture:true,passive:false});
@@ -7696,12 +7701,12 @@ function deckCardDetailMarkup(c,pick,model){
   const transaction=control.matches("[data-shop-tab],[data-shop-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
   const familiar=control.matches('[data-action="familiar-chest-open"]');
   if(!navigation&&!transaction&&!familiar)return;
-  event.preventDefault();event.stopImmediatePropagation();shopDiag?.trace("bridge dispatch");
+  event.preventDefault();event.stopImmediatePropagation();playSfx("click");shopDiag?.trace("bridge dispatch");
   if(navigation){handleShopNavigation(control,!!shopDiag);return;}
   if(familiar){openFamiliarChestFromUI();return;}
   handleShopAction(event);
  });
- shopDiag?.mark("1748-bound");
+ shopDiag?.mark("1749-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
@@ -7763,6 +7768,7 @@ function deckCardDetailMarkup(c,pick,model){
  document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
  for(const event of ["pointerup","touchend","click","keydown"])document.addEventListener(event,()=>{if(audioContext?.state!=="running")unlockAudioAndMusic();},{capture:true,passive:true});
+ document.addEventListener("click",event=>{const target=event.target?.closest?.("button,summary,[role=button]");if(!event.isTrusted||!target?.isConnected||target.disabled||target.getAttribute("aria-disabled")==="true"||target.closest("[data-card-play],.tb-shop-overlay,[data-at-card]"))return;playSfx("click");},{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
 
  function handleBattleKeys(event){

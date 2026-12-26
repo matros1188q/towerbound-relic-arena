@@ -12,5 +12,5 @@ for(const o of x.storyFollow({id:'branch'}))visit(o.reply);
 let covered=0,missing=[],maxParts=0;
 for(const text of variants){const plan=S.recordedPlan('branch',text,'ru',null,manifest);if(!plan.length){missing.push(text);continue}const parts=plan.map(p=>{const key=p.split('/').at(-1).split('?')[0];return Object.values(manifest.lines).find(e=>e.file===key)?.text});if(parts.join(' ')!==text)throw new Error('inexact: '+text);covered++;maxParts=Math.max(maxParts,plan.length);}
 console.log(JSON.stringify({total:variants.size,covered,missing:missing.length,maxParts,examples:missing.slice(0,5)},null,2));
-if(variants.size!==1454||covered<1243)throw new Error('ordinary Lira dialogue coverage regressed');
+if(variants.size!==1454||covered<1345)throw new Error('ordinary Lira dialogue coverage regressed');
 if(process.env.REQUIRE_FULL==='1'&&missing.length)process.exit(1);
