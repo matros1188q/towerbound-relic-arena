@@ -1,0 +1,34 @@
+[
+  {
+    "id": "hero:duelist:female:intro:take-1",
+    "eventId": "hero:duelist:female:intro",
+    "ref": "hero:duelist:female:victory",
+    "text": "Посмотрим, чего ты стоишь.",
+    "tts_text": "Посмотрим, чего ты сто́ишь.",
+    "file": "audio/hero-duelist-female-intro-take-1.mp3",
+    "language": "ru",
+    "sha256": "79f082c6f8738d130535b31894f2759fb11317887d6b0f6f717eca91b068aa26",
+    "reference_sha256": "d1b3f74ff07df9ab8ec38145cd8ab9b7272395c521f2096dd04fb764a10e408d",
+    "duration": 2.56,
+    "asr": "Посмотрим, чего ты стоишь.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 179.1,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "hero:duelist:female:intro:take-2",
+    "eventId": "hero:duelist:female:intro",
+    "ref": "hero:duelist:female:victory",
+    "text": "Посмотрим, чего ты стоишь.",
+    "tts_text": "Посмотрим, чего ты сто́ишь.",
+    "file": "audio/hero-duelist-female-intro-take-2.mp3",
+    "language": "ru",
+    "sha256": "584fa40e6d83f734529ccb907eade21b8c3630428b50d9ab1b6ffd1cc7b02128",
+    "reference_sha256": "d1b3f74ff07df9ab8ec38145cd8ab9b7272395c521f2096dd04fb764a10e408d",
+    "duration": 2.24,
+    "asr": "Посмотрим, чего ты стоишь.",
+    "median_f0_hz": 228.6,
+    "reference_f0_hz": 179.1,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
