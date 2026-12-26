@@ -1,0 +1,43 @@
+[
+  {
+    "id": "idle_first",
+    "text": "Ты так увлечён картой, что забыл обо мне? Не переживай, я не обиделась. Просто проверяла, заметишь ли ты.",
+    "file": "audio/idle_first.mp3",
+    "sha256": "3df4eb310b97b333d7cd18f8f0c878f53e78d0564ade8260bcd5cc9439642a0a",
+    "duration": 7.29475,
+    "qa": {
+      "status": "verified",
+      "asr": "Ты так увлечен картой, что забыл обо мне. Не переживай, я не обиделась. Просто проверяла, заметишь ли ты.",
+      "full_mp3_asr": "Ты так увлечен картой, что забыл обо мне. Не переживай, я не обиделась. Просто проверяла, заметишь ли ты.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 179.1,
+      "chunks": [
+        {
+          "text": "Ты так увлечён картой, что забыл обо мне?",
+          "asr": "Ты так увлечен картой, что забыл обо мне.",
+          "attempt": 0,
+          "seconds": 4.443170070648193,
+          "duration": 2.6834583333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Не переживай, я не обиделась.",
+          "asr": "Не переживай, я не обиделась.",
+          "attempt": 0,
+          "seconds": 4.111285765965779,
+          "duration": 2.0537916666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Просто проверяла, заметишь ли ты.",
+          "asr": "Просто проверяла, заметишь ли ты.",
+          "attempt": 0,
+          "seconds": 4.318622986475627,
+          "duration": 2.1575,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
