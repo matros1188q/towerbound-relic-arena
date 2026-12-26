@@ -1,0 +1,69 @@
+@layer citadel {
+#socPanel{--gold:#e5bf7e;background:#090810!important;padding:env(safe-area-inset-top) 0 0!important;display:flex!important;justify-content:center!important;align-items:flex-start!important}
+#socPanel .soc-window[data-soc-tab]{display:flex!important;flex-direction:column!important;gap:0!important;position:relative!important;inset:auto!important;margin:0!important;padding:0!important;width:min(100%,560px)!important;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 108px)!important;max-height:none!important;background:radial-gradient(ellipse at top,#352431,#0c0a10 65%)!important;overflow:hidden!important;border:none!important}
+#socPanel .soc-window>main{display:block!important;position:relative!important;inset:auto!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:auto!important;padding:0 12px 16px!important;background:none!important;scrollbar-width:none}
+#socPanel .soc-window>footer,#socPanel .soc-window::before,#socPanel .soc-window::after,#socPanel main::before,#socPanel main::after{display:none!important}
+#socPanel .cit-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;padding:5px 12px;flex:none}
+#socPanel .cit-head h2{color:#ffe2ae;font:700 25px Georgia,serif;margin:0}
+#socPanel .cit-head button,#socPanel .cit-strip button{background:#1b141b!important;border:1px solid #795437!important;color:#efd9b7!important;border-radius:8px!important;height:42px!important;padding:0!important;font:23px Georgia!important}
+#socPanel .cit-grid{height:100%;min-height:468px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.28fr repeat(3,1fr);gap:10px}
+#socPanel .cit-tile{isolation:isolate;position:relative!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start;overflow:hidden!important;min-height:0!important;background:#130f14!important;padding:10px 13px!important;border:1px solid #936738!important;border-radius:12px!important;box-shadow:0 3px 8px #0008!important;color:#fff0d4!important;text-shadow:0 2px 4px #000!important;text-transform:none!important}
+#socPanel .cit-tile::before,#socPanel .cit-tile::after{display:none!important}
+#socPanel .cit-tile b{font:700 clamp(17px,4.7vw,22px) Georgia!important;letter-spacing:0!important}
+#socPanel .cit-tile:active{filter:brightness(1.35)}
+#socPanel .cit-tile[data-place=arena]{grid-column:1/-1;border-color:#ffc877!important;padding:16px!important}
+#socPanel .cit-tile[data-place=arena] b{font-size:30px!important}
+#socPanel .cit-tile small{font:13px system-ui;color:#f9dcb5}
+#socPanel .cit-tile span{position:absolute;right:14px;bottom:15px;background:#691e13;border:1px solid #dda35e;border-radius:6px;padding:9px 16px;font:bold 16px Georgia}
+[data-place=duels]{--cx:0%;--cy:0%}
+[data-place=guild]{--cx:100%;--cy:0%}
+[data-place=pass]{--cx:0%;--cy:33.333%}
+[data-place=leaderboard]{--cx:100%;--cy:33.333%}
+[data-place=endgame]{--cx:0%;--cy:66.667%}
+[data-place=tower]{--cx:100%;--cy:66.667%}
+[data-place=arena],.tb-at-header{--cx:0%;--cy:100%}
+#socPanel .cit-tile i,#socPanel .cit-scene,.tb-at-header{background-image:url("./assets/ui/citadel.webp")!important;background-size:202% 404%!important;background-position:var(--cx) var(--cy)!important}
+#socPanel .cit-tile i{position:absolute;inset:0;z-index:-1;mask-image:linear-gradient(black 42%,#0009 73%,transparent)}
+#socPanel .cit-scene{height:clamp(112px,18dvh,200px);border:1px solid #916542;border-radius:12px}
+#socPanel .cit-strip{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:10px 0}
+#socPanel .cit-strip button{flex:none;padding:0 14px!important;font:14px Georgia!important}
+#socPanel .cit-strip button[aria-current]{background:#703022!important;border-color:#efba71!important}
+#socPanel main :is(.soc-feature-card,.tbf-card,.tbg-card,.soc-pass-milestone,.soc-pass-quest,.soc-rating-summary,.soc-tower-cover,.soc-pass-hero-art,.soc-endgame-hero,.soc-rating-heading,.tbg-shell){background:linear-gradient(125deg,#241a20,#120f16)!important;border-radius:12px!important;border-color:#705035!important}
+#socPanel main :is(.soc-feature-card,.tbf-card,.tbg-card,.soc-tower-cover,.soc-pass-hero-art,.soc-rating-heading,.tbg-shell,.tbf-shell,.soc-endgame-hero)::before,#socPanel main :is(.soc-feature-card,.tbf-card,.tbg-card,.soc-tower-cover,.soc-pass-hero-art,.soc-rating-heading,.tbg-shell,.tbf-shell,.soc-endgame-hero)::after,#socPanel .soc-pass-badge{display:none!important}
+#socPanel main :is(.tbf-card,.tbg-card,.soc-feature-card){padding:14px!important;margin-bottom:10px!important;min-height:0!important}
+#socPanel main :is(.soc-pass-hero-art,.soc-tower-cover,.tbg-join-hero,.soc-endgame-hero){min-height:0!important;height:auto!important;padding:12px!important}
+#socPanel main .soc-pass-hero-art{display:block!important}
+#socPanel main :is(.tbf-tabs,.soc-rating-tabs,.soc-pass-tabs){display:flex!important;flex-wrap:wrap;gap:6px!important}
+#socPanel main :is(.tbf-tabs,.soc-rating-tabs,.soc-pass-tabs) button{flex:1 1 40%;min-height:44px!important;border-radius:7px!important}
+#socPanel main :is(h3,h4){color:#f5d399!important;letter-spacing:0!important}
+#socPanel main p{font:14px/1.4 system-ui!important;color:#eaded0!important}
+.tb-at-header{min-height:112px!important;text-shadow:0 2px 4px black,0 0 12px black!important;background-blend-mode:multiply!important;background-color:#ae9485!important}
+
+#socPanel[data-tab]{inset:0!important;margin:0!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important}
+#socPanel .cit-head h2{font-size:24px!important}
+#socPanel .cit-tile{container-type:size}
+#socPanel .cit-tile i{width:max(100cqw,180cqh);height:max(100cqh,50cqw);inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#socPanel .cit-tile:after{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 44%,#080407dd);z-index:-1}
+#socPanel main .soc-tower-hero{display:flex!important;flex-direction:column!important;gap:12px!important}
+#socPanel main .soc-tower-hero>*{width:100%!important;position:static!important;margin:0!important}
+#socPanel main .soc-tower-cover{display:none!important}
+#socPanel main .soc-tower-statusline{order:-2!important}
+#socPanel main .soc-tower-record-panel{order:-1!important}
+#socPanel main .soc-pass-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#socPanel main .soc-pass-hero-art{display:flex!important;gap:8px;align-items:center}
+#socPanel main .soc-pass-hero-level{position:static!important;flex:none}
+#socPanel main .soc-endgame-link,#socPanel main .tbg-hero,#socPanel main .tbg-head,#socPanel main .tbf-shell,#socPanel main .soc-guild-hero{background:#1c151c!important}
+#socPanel main .soc-endgame-icon{display:none!important}
+#socPanel main .soc-endgame-link{display:flex!important;align-items:center!important;padding:14px!important;border-left:3px solid #c9a466!important}
+#socPanel main .soc-rating-podium{gap:6px!important}
+#socPanel main .soc-rating-summary{display:flex!important;flex-wrap:wrap;justify-content:space-between}
+#socPanel main :is(.tbf-card,.tbg-card,.soc-feature-card){border-width:1px!important;border-style:solid!important}
+#socPanel main .tbg-join-hero{display:flex!important;flex-direction:column!important;gap:8px!important}
+#socPanel main .tbf-cta-row{display:flex!important;gap:8px}
+#socPanel main .tbf-cta-row button{flex:1}
+#socPanel main .tbf-heading{background:none!important}
+#socPanel main .cit-strip button{min-width:0!important;grid-column:span 3;padding:0 2px!important;font-size:clamp(12px,3.55vw,15px)!important;line-height:1.2!important}
+ #socPanel main .cit-strip button:nth-child(n+5){grid-column:span 4}
+#socPanel .soc-pass-kicker{display:none!important}
+@media(max-height:820px){#socPanel .cit-head{padding-block:2px}#socPanel .cit-grid{gap:7px;min-height:425px}#socPanel .cit-tile[data-place=arena]{padding:10px!important}}
+}
