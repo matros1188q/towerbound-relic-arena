@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-08",
+    "eventId": "lira:event:win:08",
+    "ref": "lira:reference",
+    "text": "С такой силой у тебя опасное обаяние.",
+    "tts_text": "С такой силой у тебя опасное обаяние.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-win-08.mp3",
+    "language": "ru",
+    "sha256": "2ebf0ee8e6aacec4939651b9dd99d4fd3679472668a059f14398da931498db55",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "С такой силой у тебя опасное обаяние.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-16",
+    "eventId": "lira:event:win:16",
+    "ref": "lira:reference",
+    "text": "Ещё один враг пожалел о нашей встрече.",
+    "tts_text": "Ещё один враг пожалел о нашей встрече.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-win-16.mp3",
+    "language": "ru",
+    "sha256": "030a801a1f241b4bea2f4f0a4eeb3dc5328accbdb50d6a2e9cf7736107ccc85c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Еще один враг пожалел о нашей встрече.",
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-lose-04",
+    "eventId": "lira:event:lose:04",
+    "ref": "lira:reference",
+    "text": "Не беда. Я всё равно верю в тебя.",
+    "tts_text": "Не беда. Я всё равно верю в тебя.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-lose-04.mp3",
+    "language": "ru",
+    "sha256": "98562859266fbbd90ae7c149d4b0bbd42c1b3d1b2081f0e6d310a909bd41e3c9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.8,
+    "asr": "Не беда, я все равно верю в тебя.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-07",
+    "eventId": "lira:event:refine-success:07",
+    "ref": "lira:reference",
+    "text": "Кажется, металл тоже поддался твоему обаянию.",
+    "tts_text": "Кажется, металл тоже поддался твоему обаянию.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-refine-success-07.mp3",
+    "language": "ru",
+    "sha256": "8858c0fba2a1deca5a0c5134f268aa191a815c2754480799c5d5f4cf39e2a442",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Кажется, металл тоже поддался твоему обаянию.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-05",
+    "eventId": "lira:event:refine-fail:05",
+    "ref": "lira:reference",
+    "text": "Заточка явно решила испытать моё терпение.",
+    "tts_text": "Заточка явно решила испытать моё терпение.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-refine-fail-05.mp3",
+    "language": "ru",
+    "sha256": "51739a2ce6c93f84193ce02dd91a6ab0d349be9c2a735e097643c2a6c8ad584a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Заточка явно решила испытать мое терпение.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-sword",
+    "eventId": "lira:event:legendary:sword",
+    "ref": "lira:reference",
+    "text": "Легендарный меч. Настоящий шедевр из стали.",
+    "tts_text": "Легендарный меч. Настоящий шедевр из стали.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "sword",
+    "shard": 7,
+    "file": "audio/event-legendary-sword.mp3",
+    "language": "ru",
+    "sha256": "65ff5fedef6d53b793721f8ad1ba3e43f0493ad801929b5065f09773c7d47196",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.44,
+    "asr": "Легендарный меч, настоящий шедевр из стали.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-shield",
+    "eventId": "lira:event:legendary:shield",
+    "ref": "lira:reference",
+    "text": "Легендарный щит. За таким я бы укрылась.",
+    "tts_text": "Легендарный щит. За таким я бы укрылась.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "shield",
+    "shard": 7,
+    "file": "audio/event-legendary-shield.mp3",
+    "language": "ru",
+    "sha256": "2abeb52be57c9d256afce415eb27f91bc9e905d592d905f0eb80c577c246446c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Легендарный щит. За таким я бы укрылась.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-ring",
+    "eventId": "lira:event:legendary:ring",
+    "ref": "lira:reference",
+    "text": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "tts_text": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "ring",
+    "shard": 7,
+    "file": "audio/event-legendary-ring.mp3",
+    "language": "ru",
+    "sha256": "829bff56f2a20a4f01d1c45b8864f59767f03c209b0e1f6f2dfeb0c772365435",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
