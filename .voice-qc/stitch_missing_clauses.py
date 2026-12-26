@@ -13,6 +13,12 @@ frag_plan={r['id']:r for r in json.loads((frag_dir/'plan.json').read_text())} if
 fragments=json.loads((frag_dir/'verified.json').read_text()) if (frag_dir/'verified.json').exists() else []
 frag_audit_path=W.parent/'stress-audit/missing-fragments-audit.json'
 frag_aud={(x['id'],x['sha256']):x for x in json.loads(frag_audit_path.read_text())} if frag_audit_path.exists() else {}
+seal_dir=W/'seal-fragments'
+seal_verified=seal_dir/'verified.json'
+seal_audit_path=W.parent/'stress-audit/seal-fragments-audit.json'
+if seal_verified.exists() and seal_audit_path.exists():
+ fragments.extend(json.loads(seal_verified.read_text()))
+ frag_aud.update({(x['id'],x['sha256']):x for x in json.loads(seal_audit_path.read_text())})
 
 final_frag_dir=W/'final-fragments'
 final_frag_plan={(r['id'],r['chunkIndex']):r for r in json.loads((final_frag_dir/'plan.json').read_text()) if r['group']=='missing'} if (final_frag_dir/'plan.json').exists() else {}
