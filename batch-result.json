@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s3",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "bond_reveal",
     "cursed_chest_silence",
@@ -35,36 +35,73 @@
     "bond_reveal",
     "cursed_chest_silence",
     "idle_trust",
+    "lira_bond_065",
     "lira_branch_assassin_execution",
     "lira_branch_elemental_darkness",
     "lira_branch_shaman_dark_gods",
     "lira_chapter_020_voice",
     "lira_chapter_030_investigate",
     "lira_chapter_075_truth",
-    "route_treasure_left"
-  ],
-  "missing": [
-    "lira_bond_065",
-    "lira_branch_duelist_dual_swords",
     "lira_chapter_100_vow",
     "lira_chapter_130_refuse",
     "lira_chapter_130_trick",
     "lira_chapter_160_now",
-    "lira_chapter_180",
-    "lira_chapter_190",
     "lira_chapter_210",
     "lira_chapter_220_test",
-    "lira_chapter_250",
     "lira_ending_free",
     "memory_kind",
     "memory_promise_kept",
-    "name_promise_reminder"
+    "name_promise_reminder",
+    "route_treasure_left"
   ],
-  "rejected": [],
+  "missing": [
+    "lira_branch_duelist_dual_swords",
+    "lira_chapter_180",
+    "lira_chapter_190",
+    "lira_chapter_250"
+  ],
+  "rejected": [
+    {
+      "id": "lira_chapter_180",
+      "text": "Сто восемьдесят этажей. Корона праха показала мне будущее, в котором я освобождаю сестру, но забываю её лицо. Это не пророчество — это предупреждение о цене разрыва печати. Если разрушить её грубой силой, имя вернётся, а память исчезнет. Значит, нам нужно не сломать печать, а изменить то, что она удерживает.",
+      "rejected_chunks": [
+        "Сто восемьдесят этажей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_190",
+      "text": "Сто девяностый этаж. Последний караул всё ещё охраняет ворота, хотя война давно закончилась. Я услышала от них имя автора договора: Элиан, Первый Хранитель. Он не исчез — он запер себя по ту сторону последней печати. И всё это время ждал, когда кто-нибудь принесёт ему моё имя целиком.",
+      "rejected_chunks": [
+        "Сто девяностый этаж. Последний караул всё ещё охраняет ворота, хотя война давно закончилась."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_250",
+      "text": "Двести пятьдесят этажей. Мы у сердца Башни. Теперь я вспомнила своё имя: Мирель. И вспомнила, что сестра называла меня так не потому, что это было написано в договоре, а потому, что любила меня. Элиан ждёт за последней дверью. Он предложит нам три исхода, но я больше не приму ни один только потому, что он оставил нам такой выбор. Скажи, ты готов решить это вместе со мной?",
+      "rejected_chunks": [
+        "Элиан ждёт за последней дверью."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_branch_duelist_dual_swords",
+      "text": "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте.",
+      "rejected_chunks": [
+        "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 854
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 741
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
