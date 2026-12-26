@@ -1,0 +1,88 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-970dd156fe5459ceaffb:reserve2",
+    "text": "И сдержу. Я мстительная, но не лгу.",
+    "expected_marked": "И сдерж+у. +Я мст+ительная, но не лг+у.",
+    "sha256": "8a8308a9978c0e3d08ce35e523582c6f9450618b500e3c3f52824d445996bc71",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сдерж+у",
+        "alternative": "сд+ержу",
+        "loss_margin": -3.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мст+ительная",
+        "alternative": "мстительн+ая",
+        "loss_margin": -0.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-f9bcd3f8fc3cc2dbd7b5:reserve2",
+    "text": "Жива, опасна и всё ещё затмеваю красотой большинство обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё затмев+аю красот+ой большинств+о обит+ателей +этой Б+ашни.",
+    "sha256": "d79932cd8c2f58acc177dc0a2e6f552b661be103873abcc9f18cc135a273040b",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 1,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -3.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "затмев+аю",
+        "alternative": "затмева+ю",
+        "loss_margin": -1.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "красот+ой",
+        "alternative": "кр+асотой",
+        "loss_margin": -11.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "большинств+о",
+        "alternative": "больш+инство",
+        "loss_margin": -0.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -2.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -0.94,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
