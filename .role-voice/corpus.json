@@ -10,192 +10,148 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-aeb9e171a1166d7dbf1b:base17-option",
+      "eventId": "chat-aeb9e171a1166d7dbf1b",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Наконец-то огонь, который не пытается нас убить. Давай сегодня не будем говорить о печатях и чудовищах. У костра можно позволить себе быть просто собой.",
+      "tts_text": "Наконец-то огонь, который не пытается нас убить. Давай сегодня не будем говорить о печатях и чудовищах. У костра можно позволить себе быть просто собой.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "campfire"
+      ],
+      "source": "campfire_talk_1",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-8666a7af8c0c164662fa:base17-option",
+      "eventId": "chat-8666a7af8c0c164662fa",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Обязательно. Не всё должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+      "tts_text": "Обязательно. Не всё должно быть траге́дией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
       "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "journal-static",
+        "journal-static"
+      ],
+      "source": "journal_small_things",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
+      "id": "chat-ee74da22fc55c8cae233:base17-option",
+      "eventId": "chat-ee74da22fc55c8cae233",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+      "tts_text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "journal-static"
+      ],
+      "source": "journal_most_important",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-396df4c7e9cc853d52ea:base17-option",
+      "eventId": "chat-396df4c7e9cc853d52ea",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+      "tts_text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
       "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a1",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
+      "id": "chat-aace929361c5d0c047ba:base17-option",
+      "eventId": "chat-aace929361c5d0c047ba",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Язвительна? Я просто честна. Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+      "tts_text": "Язвительна? Я просто честна. Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
       "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
+      "id": "chat-3586cb94e5224315b6ae:base17-option",
+      "eventId": "chat-3586cb94e5224315b6ae",
       "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
+      "text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
+      "tts_text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
       "shard": 1,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
+      "id": "chat-1bb3fda46cc841d25617:base17-option",
+      "eventId": "chat-1bb3fda46cc841d25617",
       "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
+      "text": "Дразнить? Я даже не начинала. Это разминка.",
+      "tts_text": "Дразнить? Я даже не начинала. Это разминка.",
       "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
+    },
+    {
+      "id": "chat-8bf8818c0f1ed0fc54ed:base17-option",
+      "eventId": "chat-8bf8818c0f1ed0fc54ed",
+      "ref": "lira:reference",
+      "text": "Он тебя и погубит. Шёпот у самого уха — моё любимое оружие.",
+      "tts_text": "Он тебя и погубит. Шёпот у са́мого уха — моё любимое оружие.",
+      "shard": 3,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
+    },
+    {
+      "id": "chat-fb339461733994b13f19:base17-option",
+      "eventId": "chat-fb339461733994b13f19",
+      "ref": "lira:reference",
+      "text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "tts_text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
+    },
+    {
+      "id": "chat-6bf8149b48ec264a5a9b:base17-option",
+      "eventId": "chat-6bf8149b48ec264a5a9b",
+      "ref": "lira:reference",
+      "text": "Обещала. И сдержу — я мстительная, но не лгунья. Подойди, шепну последнюю часть.",
+      "tts_text": "Обещала. И сдержу — я мстительная, но не лгунья. Подойди, шепну последнюю часть.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
+    },
+    {
+      "id": "chat-149c7dde3864465e9de5:base17-option",
+      "eventId": "chat-149c7dde3864465e9de5",
+      "ref": "lira:reference",
+      "text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "tts_text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "model": "qwen-base17"
     }
   ]
 }
