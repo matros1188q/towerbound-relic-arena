@@ -47,7 +47,7 @@ for ref in selected:
   next_pending=[]
   for i in range(0,len(pending),3):
    group=pending[i:i+3];texts=[a['tts_text'] for a in group]
-   seed=5197349+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=5197831+attempt*773+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
     with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=128,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
