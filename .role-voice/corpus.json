@@ -10,192 +10,60 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-gate-reword-1:base17",
+      "eventId": "chat-gate-reword-1",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Остальные буквы открою, когда выполнишь три условия.",
+      "tts_text": "Остальные буквы открою, когда выполнишь три условия.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "name-gate-reword"
+      ],
+      "canonicalId": "chat-gate-reword",
+      "segmentIndex": 0,
+      "model": "base17"
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-gate-reword-2:base17",
+      "eventId": "chat-gate-reword-2",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Пройди двести пятьдесят этажей Башни.",
+      "tts_text": "Пройди двести пятьдесят этажей Башни.",
       "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "name-gate-reword"
+      ],
+      "canonicalId": "chat-gate-reword",
+      "segmentIndex": 1,
+      "model": "base17"
     },
     {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
+      "id": "chat-gate-reword-3:base17",
+      "eventId": "chat-gate-reword-3",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Достигни семидесятого уровня героя.",
+      "tts_text": "Достигни семидесятого уровня героя.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "name-gate-reword"
+      ],
+      "canonicalId": "chat-gate-reword",
+      "segmentIndex": 2,
+      "model": "base17"
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-gate-reword-4:base17",
+      "eventId": "chat-gate-reword-4",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Поднимись до сотого этажа Бесконечной башни.",
+      "tts_text": "Поднимись до сотого этажа Бесконечной башни.",
       "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
-    },
-    {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-gate-reword"
+      ],
+      "canonicalId": "chat-gate-reword",
+      "segmentIndex": 3,
+      "model": "base17"
     }
   ]
 }
