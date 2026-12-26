@@ -1,0 +1,4 @@
+# TowerBound focused Lira recovery
+Original user-approved Qwen VoiceDesign A synthetic voice, no human voice imitation. Official Qwen3-TTS 1.7B Base Apache-2.0 revision fd4b254389122332181a7c3db7f27e918eec64e3. Natural punctuation and short clauses; second attempt optional capitalization-only pronunciation guide, with unchanged canonical text. Exact decoded ASR + pitch gate, further acoustic stress screening required. Standard CPU, no paid inference, no weights shipped.
+
+Recovery uses the same original synthetic approved reference (Qwen3-TTS 0.6B Base, Apache-2.0, pinned 5d83992436eae1d760afd27aff78a71d676296fc), independent higher-capacity Faster Whisper medium (MIT, pinned 08e178d48790749d25932bbc082711ddcfdfbc4f). Only explicit numeric transcription forms are expanded into the exact spoken Russian cardinal or masculine ordinal; unrecognized digits are preserved and cannot silently vanish. No changes to canonical scripts.
