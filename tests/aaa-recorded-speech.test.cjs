@@ -13,5 +13,6 @@ let p0=new Node(doc);S.mountLira(p0,'Привет, герой.','flirt','welcome
 let p2=new Node(doc);S.mountLira(p2,'Другой текст.','flirt','welcome','ru');assert.equal(speech.length,0);assert.match(p2.children[0].children[1].textContent,/ещё нет/);
 let p3=new Node(doc);S.mountLira(p3,'Hello, traveler.','flirt','welcome','en');assert.equal(speech.length,0);
 let p4=new Node(doc);S.mountLira(p4,'Привет, герой.','flirt','welcome','ru');let [b4,s4]=p4.children[0].children;instances.at(-1).onerror();assert.equal(speech.length,0);assert.match(s4.textContent,/Запись недоступна/);
+let muted={sound_enabled:false};S.configure({prefs:()=>muted});let p6=new Node(doc);let before=instances.length;S.mountLira(p6,'Привет, герой.','flirt','welcome','ru');assert.equal(instances.length,before);muted={sound_enabled:true,volume_master:.5,volume_effects:.5};let p7=new Node(doc);S.mountLira(p7,'Привет, герой.','flirt','welcome','ru');assert.equal(instances.at(-1).volume,.205);muted.sound_enabled=false;S.sync();assert(instances.at(-1).paused);
 let p5=new Node(doc);S.mountBoss(p5,'Босс',1);p5.children[0].children[0].click({stopPropagation(){}});assert.equal(speech.length,1);S.cancel();
 console.log('PASS Lira autoplay, persistent mute, no device fallback, exact manifest, close and chronicle cancellation, boss unchanged.');

@@ -5041,6 +5041,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function queueMusicSceneCheck(){if(!musicSceneFrame)musicSceneFrame=requestAnimationFrame(checkMusicScene);}
  function syncMusic(){
+  try{window.TowerboundSpeech?.sync?.();}catch(_){}
   try{window.TowerboundCharacterVoice?.sync();}catch(_){}
   if(!audioContext)return;
   const prefs=settings(),enabled=prefs.music_enabled!==false,volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7))),now=audioContext.currentTime;
@@ -7666,6 +7667,7 @@ function deckCardDetailMarkup(c,pick,model){
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
  try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext,authState:()=>!!window.TowerboundCloud?.signedIn});}catch(_){}
+ try{window.TowerboundSpeech?.configure?.({prefs:settings});}catch(_){}
  function loginGreetingForField(event){
   const field=event.target?.closest?.(".tb-login-gate .tb-character-login #login,.tb-login-gate .tb-character-login #pass");
   if(!field||!root.contains(field)||event.isTrusted!==true)return;

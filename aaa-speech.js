@@ -12,7 +12,9 @@ function recordedEntry(id,text,language,manifest=w.TowerboundVoiceManifest){
  const tag=/^[a-f0-9]{64}$/.test(String(entry.sha256||''))?manifest.version+'-'+entry.sha256.slice(0,12):manifest.version;
  return './assets/voice/lira/'+entry.file+'?v='+encodeURIComponent(tag);
 }
-let active=null,observer=null,liraSession=null,liraEnabled=true;
+let active=null,observer=null,liraSession=null,liraEnabled=true,preferences=()=>({});
+function liraVolume(){try{const p=preferences()||{};return p.sound_enabled===false?0:Math.max(0,Math.min(1,(p.volume_master??1)*(p.volume_effects??.8)))*.82;}catch(_){return .0;}}
+function sync(){if(active?.lira){const v=liraVolume();if(v<=0){cancel();return;}try{active.audio.volume=v;}catch(_){}}}
 const LIRA_PREF='tb_lira_voice_enabled';
 try{liraEnabled=w.localStorage?.getItem(LIRA_PREF)!=='0';}catch(_){}
 function clearLiraRetry(a=liraSession){if(a?.retry){a.panel.ownerDocument.removeEventListener?.('click',a.retry);a.panel.ownerDocument.removeEventListener?.('touchend',a.retry);a.retry=null;}}
@@ -60,9 +62,9 @@ function mountLira(panel,text,mood,id,language='ru'){
  const a={lira:true,language,path:recordedEntry(id,text,language),panel,button,status,retry:null,audio:null};liraSession=a;liraLabel(a);status.textContent=liraIdle(a);
  controls.append(button,status);panel.append(controls);
  function start(){
-  clearLiraRetry(a);if(!liraEnabled||!validLira(a)||!a.path||typeof w.Audio!=='function')return;
+  clearLiraRetry(a);if(!liraEnabled||!validLira(a)||!a.path||typeof w.Audio!=='function')return;if(liraVolume()<=0){status.textContent=language==='en'?'Game sound is off':'Звук игры отключён';return;}
   cancel();try{w.TowerboundCharacterVoice?.cancel?.();}catch(_){}
-  const audio=new w.Audio(a.path);a.audio=audio;audio.preload='none';audio.volume=.82;active=a;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
+  const audio=new w.Audio(a.path);a.audio=audio;audio.preload='none';audio.volume=liraVolume();active=a;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
   audio.onended=()=>{if(a.audio===audio)finish(a);};
   const failed=(err)=>{if(active!==a||a.audio!==audio)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
   audio.onerror=failed;try{const p=audio.play();if(p&&typeof p.catch==='function')p.catch(failed);}catch(err){failed(err);}
@@ -71,5 +73,5 @@ function mountLira(panel,text,mood,id,language='ru'){
  if(liraEnabled)start();return true;
 }
 if(w.document){w.document.addEventListener('visibilitychange',()=>{if(w.document.hidden)cancel();});w.addEventListener?.('pagehide',cancel);}
-return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,mountLira,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
+return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,mountLira,configure:({prefs}={})=>{if(typeof prefs==='function')preferences=prefs;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
 });
