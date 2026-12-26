@@ -6,6 +6,9 @@ os.chdir(W)
 REPO='matros1188q/towerbound-relic-arena'
 SOURCE='1795dbe7b9784a49385234981b831d625e678153'
 BRANCH='voice/hero-selection-preview-results-20261226-'
+V2_SOURCE='9c874743a71a003dc58ca79707ea0546eb3623bd'
+V2_BRANCH='voice/hero-selection-preview-v2-results-20261226-'
+V2_SHARDS={2,3,5,6}
 O=W/'results';O.mkdir(exist_ok=True)
 def pull(ref,p,dst,optional=False):
  dst.parent.mkdir(parents=True,exist_ok=True)
@@ -20,9 +23,9 @@ if not (W/'script.md').exists():pull(SOURCE,'.role-voice/selection-script.md',W/
 d=json.load(open(W/'corpus.json'));expected={r['id']:r for r in d['rows']};assert len(expected)==56
 def norm(t):return re.findall(r'[а-я]+',unicodedata.normalize('NFC',t.lower()).replace('ё','е').replace('\u0301',''))
 def collect(shard):
- ref=BRANCH+str(shard);dst=O/str(shard)
+ ref=(V2_BRANCH if shard in V2_SHARDS else BRANCH)+str(shard);dst=O/str(shard)
  if not pull(ref,'result.json',dst/'result.json',True):return []
- info=json.load(open(dst/'result.json'));assert info['source_commit']==SOURCE and str(info['shard'])==str(shard) and info['expected']==8
+ info=json.load(open(dst/'result.json'));assert info['source_commit']==(V2_SOURCE if shard in V2_SHARDS else SOURCE) and str(info['shard'])==str(shard) and info['expected']==8
  pull(ref,'accepted-manifest.json',dst/'accepted-manifest.json')
  rows=json.load(open(dst/'accepted-manifest.json'));assert len(rows)==len(set(r['id'] for r in rows))==info['accepted']
  out=[]
@@ -30,7 +33,7 @@ def collect(shard):
   p=expected[r['id']];assert p['shard']==shard
   assert all(r.get(k)==v for k,v in p.items()) and r['reference_sha256']==d['refs'][p['ref']]['sha256'] and norm(r['asr'])==norm(p['text'])
   assert .72*r['reference_f0_hz']-.2<=r['median_f0_hz']<=1.30*r['reference_f0_hz']+.2
-  assert re.fullmatch(r'audio/[a-z0-9-]+\.mp3',r['file'])
+  assert re.fullmatch(r'audio/[a-z0-9_-]+\.mp3',r['file'])
   outpath=dst/r['file'];assert pull(ref,r['file'],outpath)
   assert hashlib.sha256(outpath.read_bytes()).hexdigest()==r['sha256']
   # Independently inspect actual MP3 stream/duration and successful decode with ffmpeg.

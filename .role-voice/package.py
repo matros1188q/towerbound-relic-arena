@@ -12,7 +12,8 @@ index=['# TowerBound: голоса выбора героя','Четыре реп
 complete=[];groups=[]
 def decode(p):
  return np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','1','-ar','24000','-']),dtype='<f4').copy()
-def mark(sec):return f'{int(sec)//60:02d}:{int(sec)%60:02d}.{int(round((sec%1)*10))%10}'
+def mark(sec):
+ n=round(sec*10);return f'{n//600:02d}:{(n//10)%60:02d}.{n%10}'
 for k in names:
  for gender in ['male','female']:
   planned=sorted((r for r in expected.values() if r['class']==k and r['gender']==gender),key=lambda r:r['order'])
