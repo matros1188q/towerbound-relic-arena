@@ -1,61 +1,61 @@
 {
   "refs": {
-    "hero:bishop:female:intro": {
-      "file": "bishop-female-intro.mp3",
-      "text": "Свет рядом. Я с тобой.",
-      "sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e",
-      "class": "bishop",
-      "gender": "female"
+    "hero:destroyer:male:intro": {
+      "file": "destroyer-male-intro.mp3",
+      "text": "Моя сталь сокрушит щиты.",
+      "sha256": "a3c57f57208d469e1cf25a0f306f1a563ea577ff38a86cfa294ae067ebc28015",
+      "class": "destroyer",
+      "gender": "male"
     }
   },
   "rows": [
     {
-      "id": "hero:bishop:female:selection:exorcism:retry-1",
-      "ref": "hero:bishop:female:intro",
-      "text": "Тьма расступится перед моей верой.",
-      "class": "bishop",
-      "gender": "female",
-      "branch": "exorcism",
-      "order": 1,
+      "id": "hero:destroyer:male:selection:greatsword:retry-1",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
       "shard": 0,
-      "canonicalId": "hero:bishop:female:selection:exorcism",
-      "tts_text": "Тьма рассступится перед моей верой."
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча… расколит камень."
     },
     {
-      "id": "hero:bishop:female:selection:exorcism:retry-2",
-      "ref": "hero:bishop:female:intro",
-      "text": "Тьма расступится перед моей верой.",
-      "class": "bishop",
-      "gender": "female",
-      "branch": "exorcism",
-      "order": 1,
+      "id": "hero:destroyer:male:selection:greatsword:retry-2",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
       "shard": 0,
-      "canonicalId": "hero:bishop:female:selection:exorcism",
-      "tts_text": "Тьма расступится… перед моей верой."
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча раскОлит камень."
     },
     {
-      "id": "hero:bishop:female:selection:exorcism:retry-3",
-      "ref": "hero:bishop:female:intro",
-      "text": "Тьма расступится перед моей верой.",
-      "class": "bishop",
-      "gender": "female",
-      "branch": "exorcism",
-      "order": 1,
+      "id": "hero:destroyer:male:selection:greatsword:retry-3",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
       "shard": 0,
-      "canonicalId": "hero:bishop:female:selection:exorcism",
-      "tts_text": "Тьма расступится! Перед моей верой."
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча расколит камень."
     },
     {
-      "id": "hero:bishop:female:selection:exorcism:retry-4",
-      "ref": "hero:bishop:female:intro",
-      "text": "Тьма расступится перед моей верой.",
-      "class": "bishop",
-      "gender": "female",
-      "branch": "exorcism",
-      "order": 1,
+      "id": "hero:destroyer:male:selection:greatsword:retry-4",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
       "shard": 0,
-      "canonicalId": "hero:bishop:female:selection:exorcism",
-      "tts_text": "Тьма РАССТУПИТСЯ перед моей верой."
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча… расколет камень."
     }
   ]
 }
