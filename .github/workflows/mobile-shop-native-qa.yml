@@ -1,0 +1,21 @@
+name: Native WebKit shop touch QA
+on:
+  push:
+    branches: [qa/shop-native-20261226]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit
+      - run: git show 0d98915d1b573aa5c3247dd2da6b8b684569493b:rpg-rework-ui.js > /tmp/shop-baseline-ui.js
+      - run: TB_BASELINE_UI=/tmp/shop-baseline-ui.js node tests/shop-browser-qa.cjs
