@@ -3540,5 +3540,34 @@
     },
     "git_blob_sha": "8a3df198276f3c60d36eaf259ff2940ccaa89001",
     "result_path": "audio/chat-770a4e444c026f3eae9c.mp3"
+  },
+  "chat-ed4d0b38fbc97430484f": {
+    "id": "chat-ed4d0b38fbc97430484f",
+    "text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+    "groups": [
+      "name-gate"
+    ],
+    "source": "nameTopic",
+    "sha256": "45549c8c6c2a51a1d44b8a00e6165171d08f4edf048fa324d92857f4d1238c91",
+    "asr": "Кстати, оставшиеся буквы только после 250 этажей 70 уровня и 100 этажа бесконечной башни.",
+    "duration": 7.6,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-core-base17-results-20261226-0",
+    "source_commit": "f088c9b8d38d7970813bb16246f2c35aedf1a753",
+    "result_commit": "a1acac94194bfc5ec92141032209393648d26a2c",
+    "source_path": "audio/chat-ed4d0b38fbc97430484f-base17-1.mp3",
+    "file": "chat-ed4d0b38fbc97430484f.mp3",
+    "bytes": 76942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 11,
+      "audit_commit": "e8328026a7657efacb21aad62d54c0cec81c0e4b",
+      "spoken_equivalent": "Кстати, оставшиеся буквы — только после двухсот пятидесяти этажей, семидесятого уровня и сотого этажа Бесконечной башни."
+    },
+    "git_blob_sha": "629099d340ae95531df81969dcabcc2bcf6b5685",
+    "result_path": "audio/chat-ed4d0b38fbc97430484f.mp3"
   }
 }
