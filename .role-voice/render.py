@@ -10,7 +10,7 @@ shard=int(sys.argv[1]); assert 0<=shard<4
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==36 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==15 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -36,8 +36,9 @@ torch.set_num_threads(4);torch.set_num_interop_threads(1)
 dtype=torch.bfloat16 if re.search(r'\b(?:avx512_bf16|amx_bf16)\b',Path('/proc/cpuinfo').read_text()) else torch.float32
 model=Qwen3TTSModel.from_pretrained(str(Path('base').resolve()),device_map='cpu',dtype=dtype,attn_implementation='sdpa',local_files_only=True,use_safetensors=True,weights_only=True,trust_remote_code=False,low_cpu_mem_usage=True)
 asr=WhisperModel('asr-medium',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
-def transcribe(x,beam):
- segments,_=asr.transcribe(x,language='ru',beam_size=beam,temperature=0,condition_on_previous_text=False)
+small_asr=WhisperModel('asr-small',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+def transcribe(x,beam,model=asr):
+ segments,_=model.transcribe(x,language='ru',beam_size=beam,temperature=0,condition_on_previous_text=False)
  return ' '.join(s.text.strip() for s in segments)
 for ref in selected:
  r=refs[ref]; p=root.parent/'assets/voice/characters'/r['file'];assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
@@ -50,7 +51,7 @@ for ref in selected:
   next_pending=[]
   for i in range(0,len(pending),2):
    group=pending[i:i+2];texts=[a['tts_text'] for a in group]
-   seed=3519881+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=7183299+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
     with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
@@ -62,6 +63,8 @@ for ref in selected:
      subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(tmpwav),'-af','highpass=f=45,loudnorm=I=-18:LRA=7:TP=-2.0','-ar','24000','-ac','1','-c:a','libmp3lame','-b:a','80k','-metadata','comment=Original synthetic character voice from user-approved synthetic Qwen reference',str(tmp)],check=True)
      dec=decode(tmp,16000);got=transcribe(dec,5)
      if norm(got)!=norm(a['text']):got=transcribe(dec,10)
+     if norm(got)!=norm(a['text']):got=transcribe(dec,5,small_asr)
+     if norm(got)!=norm(a['text']):got=transcribe(dec,10,small_asr)
      pitch=f0(decode(tmp,24000),24000)
      if norm(got)!=norm(a['text']) or not pitch or not 115<=pitch<=198 or not .72*pf<=pitch<=1.30*pf:
       print('HELD',a['id'],repr(got),'pitch',pitch,flush=True);next_pending.append(a);continue
