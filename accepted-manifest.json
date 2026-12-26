@@ -1,1 +1,286 @@
-[]
+[
+  {
+    "id": "floor20",
+    "text": "Двадцать этажей… М-м. Упрямство тебе идёт. Хотя я бы предпочла увидеть, как ты используешь голову, а не только красивую броню.",
+    "file": "audio/floor20.mp3",
+    "sha256": "be22583ab46864456f9fcc728e01628931707e2e2683e6d92849d4a6f86c1130",
+    "duration": 11.305958,
+    "qa": {
+      "status": "verified",
+      "asr": "Двадцать этажей, м, м. Упрямство тебе идет. Хотя я бы предпочла увидеть, как ты используешь голову. а не только красивую броню.",
+      "full_mp3_asr": "20 этажей, м, м. Упрямство тебе идет, хотя я бы предпочла увидеть, как ты используешь голову, а не только красивую броню.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 164.4,
+      "chunks": [
+        {
+          "text": "Двадцать этажей… М-м. Упрямство тебе идёт.",
+          "asr": "Двадцать этажей, м, м. Упрямство тебе идет.",
+          "attempt": 0,
+          "seconds": 10.670663754145304,
+          "duration": 5.556583333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Хотя я бы предпочла увидеть, как ты используешь голову,",
+          "asr": "Хотя я бы предпочла увидеть, как ты используешь голову.",
+          "attempt": 0,
+          "seconds": 7.879403591156006,
+          "duration": 3.6246666666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "а не только красивую броню.",
+          "asr": "а не только красивую броню.",
+          "attempt": 0,
+          "seconds": 5.1627999146779375,
+          "duration": 1.723375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_005_path",
+    "text": "Значит, пока доверяешь дороге больше, чем собственному плану. Знакомое чувство. Только не позволяй Башне выбирать направление за тебя.",
+    "file": "audio/lira_chapter_005_path.mp3",
+    "sha256": "60ba86227c8cf6939b5929bdbaa9b40be3b35ffb25553c2d28a01e5480df3948",
+    "duration": 9.017083,
+    "qa": {
+      "status": "verified",
+      "asr": "Значит, пока доверяешь дороге больше... чем собственному плану знакомое чувство. Только не позволяй башне выбирать направление за тебя.",
+      "full_mp3_asr": "Значит, пока доверяешь дороге больше, чем собственному плану. Знакомое чувство. Только не позволяй башне выбирать направление за тебя.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 157.9,
+      "chunks": [
+        {
+          "text": "Значит, пока доверяешь дороге больше,",
+          "asr": "Значит, пока доверяешь дороге больше...",
+          "attempt": 0,
+          "seconds": 10.670663754145304,
+          "duration": 2.1178333333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "чем собственному плану. Знакомое чувство.",
+          "asr": "чем собственному плану знакомое чувство.",
+          "attempt": 0,
+          "seconds": 11.867850383122763,
+          "duration": 3.4635416666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Только не позволяй Башне выбирать направление за тебя.",
+          "asr": "Только не позволяй башне выбирать направление за тебя.",
+          "attempt": 0,
+          "seconds": 7.879403591156006,
+          "duration": 3.0357083333333335,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_070",
+    "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+    "file": "audio/lira_chapter_070.mp3",
+    "sha256": "5e8e2fe30ed5439a0375497ad131a8da8e38d9ba34389a3dc2bb65c3f2bdbae8",
+    "duration": 20.500875,
+    "qa": {
+      "status": "verified",
+      "asr": "70 этажей. На тропе изгнанников я нашла старую метку на камне. Её оставил человек? который шёл рядом со мной до сделки. Я почти вспомнила лицо. но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной. Кто пытался меня остановить?",
+      "full_mp3_asr": "70 этажей. На тропе изгнанников я нашла старую метку на камне. Ее оставил человек, который шел рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 171.4,
+      "chunks": [
+        {
+          "text": "Семьдесят этажей.",
+          "asr": "70 этажей.",
+          "attempt": 0,
+          "seconds": 3.94055445988973,
+          "duration": 1.5979166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "На Тропе изгнанников я нашла старую метку на камне.",
+          "asr": "На тропе изгнанников я нашла старую метку на камне.",
+          "attempt": 0,
+          "seconds": 7.402292013168335,
+          "duration": 3.6274583333333332,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Её оставил человек,",
+          "asr": "Её оставил человек?",
+          "attempt": 0,
+          "seconds": 3.94055445988973,
+          "duration": 1.5435416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "который шёл рядом со мной до сделки.",
+          "asr": "который шёл рядом со мной до сделки.",
+          "attempt": 0,
+          "seconds": 5.687012354532878,
+          "duration": 2.2390833333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я почти вспомнила лицо,",
+          "asr": "Я почти вспомнила лицо.",
+          "attempt": 0,
+          "seconds": 5.612967650095622,
+          "duration": 1.8330416666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "но вместо него увидела только руку с красной нитью.",
+          "asr": "но вместо него увидела только руку с красной нитью.",
+          "attempt": 0,
+          "seconds": 7.921528657277425,
+          "duration": 3.552,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Возможно, моя сестра была не единственной,",
+          "asr": "Возможно, моя сестра была не единственной.",
+          "attempt": 0,
+          "seconds": 11.867850383122763,
+          "duration": 2.870791666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "кто пытался меня остановить.",
+          "asr": "Кто пытался меня остановить?",
+          "attempt": 0,
+          "seconds": 5.687012354532878,
+          "duration": 1.8370416666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_130",
+    "text": "Сто тридцатый этаж. Тёмные боги предложили мне вернуть имя прямо сейчас. Они назвали точную цену: одно воспоминание о сестре за каждую букву. Я отказалась. Раньше я отдала имя, чтобы спасти её. Не стану теперь отдавать саму память, чтобы вернуть его. Но они знают, что мы поднимаемся, и будут торговаться снова.",
+    "file": "audio/lira_chapter_130.mp3",
+    "sha256": "d236da27e0427e9a73b12b61420ab5669fc9d95b9b2edad36d3adbd022a2ef89",
+    "duration": 25.727042,
+    "qa": {
+      "status": "verified",
+      "asr": "130-й этаж. Темные боги предложили мне. Вернуть имя прямо сейчас. Они назвали точную цену. Одно воспоминание о сестре за каждую букву. Я отказалась. Раньше я отдала имя. чтобы спасти её. Не стану теперь отдавать саму память. чтобы вернуть его. Но они знают. что мы поднимаемся. и будут торговаться снова.",
+      "full_mp3_asr": "130-й этаж. Темные боги предложили мне вернуть имя прямо сейчас. Они назвали точную цену. Одно воспоминание о сестре за каждую букву. Я отказалась. Раньше я отдала имя, чтобы спасти ее. Не стану теперь отдавать саму память, чтобы вернуть его. Но они знают, что мы поднимаемся и будут торговаться снова.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 162.2,
+      "chunks": [
+        {
+          "text": "Сто тридцатый этаж.",
+          "asr": "130-й этаж.",
+          "attempt": 3,
+          "seconds": 7.074015458424886,
+          "duration": 1.438,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Тёмные боги предложили мне",
+          "asr": "Темные боги предложили мне.",
+          "attempt": 1,
+          "seconds": 5.149515509605408,
+          "duration": 1.718375,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "вернуть имя прямо сейчас.",
+          "asr": "Вернуть имя прямо сейчас.",
+          "attempt": 1,
+          "seconds": 5.149515509605408,
+          "duration": 1.8360833333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Они назвали точную цену:",
+          "asr": "Они назвали точную цену.",
+          "attempt": 3,
+          "seconds": 7.074015458424886,
+          "duration": 1.902,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "одно воспоминание о сестре за каждую букву.",
+          "asr": "Одно воспоминание о сестре за каждую букву.",
+          "attempt": 3,
+          "seconds": 8.97793960571289,
+          "duration": 3.078375,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я отказалась.",
+          "asr": "Я отказалась.",
+          "attempt": 1,
+          "seconds": 6.5155229568481445,
+          "duration": 1.089625,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Раньше я отдала имя,",
+          "asr": "Раньше я отдала имя.",
+          "attempt": 1,
+          "seconds": 4.89601457118988,
+          "duration": 1.6230416666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "чтобы спасти её.",
+          "asr": "чтобы спасти её.",
+          "attempt": 1,
+          "seconds": 4.89601457118988,
+          "duration": 1.3864166666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Не стану теперь отдавать саму память,",
+          "asr": "Не стану теперь отдавать саму память.",
+          "attempt": 3,
+          "seconds": 8.97793960571289,
+          "duration": 2.020875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "чтобы вернуть его.",
+          "asr": "чтобы вернуть его.",
+          "attempt": 1,
+          "seconds": 3.449277321497599,
+          "duration": 1.274125,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но они знают,",
+          "asr": "Но они знают.",
+          "attempt": 1,
+          "seconds": 3.449277321497599,
+          "duration": 1.0555,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "что мы поднимаемся,",
+          "asr": "что мы поднимаемся.",
+          "attempt": 1,
+          "seconds": 3.449277321497599,
+          "duration": 1.3861666666666668,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "и будут торговаться снова.",
+          "asr": "и будут торговаться снова.",
+          "attempt": 3,
+          "seconds": 8.788572311401367,
+          "duration": 1.7184583333333334,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]

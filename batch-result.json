@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s4",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "floor20",
     "lira_chapter_005_path",
@@ -11,19 +11,33 @@
     "lira_chapter_130",
     "lira_chapter_240"
   ],
-  "accepted": [],
-  "missing": [
+  "accepted": [
     "floor20",
     "lira_chapter_005_path",
     "lira_chapter_070",
-    "lira_chapter_130",
+    "lira_chapter_130"
+  ],
+  "missing": [
     "lira_chapter_240"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_240",
+      "text": "Двести сороковой этаж. Перед рассветом я увидела сестру сквозь прозрачную стену. Она жива. Красная нить всё ещё на её запястье, только теперь она вплетена в печать. Она подняла руку и коснулась стекла с другой стороны. Я не услышала слов, но поняла: она ждёт, когда я перестану считать себя виноватой и войду не как должница, а как сестра.",
+      "rejected_chunks": [
+        "когда я перестану считать себя виноватой и войду не как"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 402
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 569
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
