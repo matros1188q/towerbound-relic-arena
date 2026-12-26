@@ -1,0 +1,31 @@
+{
+  "source_commit": "61aa5a74924c2f5ea938f3a96e8c5372d682230c",
+  "run_id": "51962442450",
+  "shard": "s3",
+  "stage": "first-pass",
+  "final": false,
+  "requested": [
+    "lira_chapter_100",
+    "lira_chapter_180_rewrite",
+    "lira_class_dragonkin",
+    "lira_ending_together"
+  ],
+  "accepted": [],
+  "missing": [
+    "lira_chapter_100",
+    "lira_chapter_180_rewrite",
+    "lira_class_dragonkin",
+    "lira_ending_together"
+  ],
+  "rejected": [],
+  "runs": {
+    "first-pass": {
+      "exit": 0,
+      "seconds": 253
+    }
+  },
+  "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "official_asr_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "runner": "standard ubuntu-latest, CPU only",
+  "note": "Missing/uncertain lines are NOT produced or published; results require root quality review."
+}
