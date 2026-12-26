@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-07",
+    "eventId": "lira:event:win:07",
+    "ref": "lira:reference",
+    "text": "Похоже, враги сильно переоценили себя.",
+    "tts_text": "Похоже, враги сильно переоценили себя.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-win-07.mp3",
+    "language": "ru",
+    "sha256": "69a6827974de309c8f436ae2f9d5eb45673929aba71c3b677bc7326dd054237f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Похоже, враги сильно переоценили себя.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-lose-03",
+    "eventId": "lira:event:lose:03",
+    "ref": "lira:reference",
+    "text": "Вставай. Теперь мы знаем, что делать иначе.",
+    "tts_text": "Вставай. Теперь мы знаем, что делать иначе.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-lose-03.mp3",
+    "language": "ru",
+    "sha256": "c4ab4d0f4ce01e9c991fe40b40247f38f6cc65254bec1183b6e909a3e13d07c2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.0,
+    "asr": "Вставай. Теперь мы знаем, что делать иначе.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-04",
+    "eventId": "lira:event:refine-fail:04",
+    "ref": "lira:reference",
+    "text": "Металл не оценил твой тонкий подход.",
+    "tts_text": "Металл не оценил твой тонкий подход.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-refine-fail-04.mp3",
+    "language": "ru",
+    "sha256": "5c15d0b7ab68e629a19f5ea5efc7c78378ffd25e48ee93f11dc0869879acf663",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.48,
+    "asr": "Металл не оценил твой тонкий подход.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-staff",
+    "eventId": "lira:event:legendary:staff",
+    "ref": "lira:reference",
+    "text": "Этот посох словно хранит древнюю силу башни.",
+    "tts_text": "Этот посох словно хранит древнюю силу башни.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "staff",
+    "shard": 6,
+    "file": "audio/event-legendary-staff.mp3",
+    "language": "ru",
+    "sha256": "3634b31fce6387334489198570e5ef77590b3429e2d2d9f7f1f4854d93bc9dcc",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Этот посох словно хранит древнюю силу башни.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-grimoire",
+    "eventId": "lira:event:legendary:grimoire",
+    "ref": "lira:reference",
+    "text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "tts_text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "grimoire",
+    "shard": 6,
+    "file": "audio/event-legendary-grimoire.mp3",
+    "language": "ru",
+    "sha256": "db76006fed5a5f56916af5fbd07dcfabb7ee29fee0166068f755dddd1fcbd866",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-amulet",
+    "eventId": "lira:event:legendary:amulet",
+    "ref": "lira:reference",
+    "text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "tts_text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "amulet",
+    "shard": 6,
+    "file": "audio/event-legendary-amulet.mp3",
+    "language": "ru",
+    "sha256": "09c4f30688247f9edea20de01e1a413b7a341df9cdce37ca0896d9947365ce20",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-15",
+    "eventId": "lira:event:win:15",
+    "ref": "lira:reference",
+    "text": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "tts_text": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-win-15.mp3",
+    "language": "ru",
+    "sha256": "374d194920ca3d2548283ce5225607a63fe16d72c341b2a449f900e9c34f9c12",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.56,
+    "asr": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-06",
+    "eventId": "lira:event:refine-success:06",
+    "ref": "lira:reference",
+    "text": "Мои поздравления. Всё получилось просто отлично.",
+    "tts_text": "Мои поздравления. Всё получилось просто отлично.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-refine-success-06.mp3",
+    "language": "ru",
+    "sha256": "45c522eea38e5f21f676ef7c1aa0d6f7aeab2126875226f4aa303994ff7d1c50",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Мои поздравления. Всё получилось просто отлично.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
