@@ -1,0 +1,134 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-770a4e444c026f3eae9c:retry-c-1",
+    "text": "Тихая — значит думаю. Опасно, когда я думаю о тебе в таком ключе.",
+    "expected_marked": "Т+ихая — зн+ачит д+умаю. Оп+асно, когд+а +я д+умаю о теб+е в так+ом ключ+е.",
+    "sha256": "ab5d558a71f004057d9a998ef286fd9748a4fcbecada2f1e29cafbd0f575c173",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "Т+ихая",
+        "alternative": "Тих+ая",
+        "loss_margin": 0.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ачит",
+        "alternative": "знач+ит",
+        "loss_margin": 1.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+умаю",
+        "alternative": "дума+ю",
+        "loss_margin": -2.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Оп+асно",
+        "alternative": "Опасн+о",
+        "loss_margin": -6.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -2.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+умаю",
+        "alternative": "дума+ю",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -5.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+ом",
+        "alternative": "т+аком",
+        "loss_margin": -5.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ключ+е",
+        "alternative": "кл+юче",
+        "loss_margin": 2.7,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-770a4e444c026f3eae9c:retry-c-2",
+    "text": "Тихая — значит думаю. Опасно, когда я думаю о тебе в таком ключе.",
+    "expected_marked": "Т+ихая — зн+ачит д+умаю. Оп+асно, когд+а +я д+умаю о теб+е в так+ом ключ+е.",
+    "sha256": "708558f23d8791a199d1073cc903ff6c0c60e0e73827b7ef1cc2746906c37dae",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Т+ихая",
+        "alternative": "Тих+ая",
+        "loss_margin": -4.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ачит",
+        "alternative": "знач+ит",
+        "loss_margin": -0.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+умаю",
+        "alternative": "дума+ю",
+        "loss_margin": -1.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Оп+асно",
+        "alternative": "Опасн+о",
+        "loss_margin": -7.88,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -6.12,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+умаю",
+        "alternative": "дума+ю",
+        "loss_margin": -2.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -7.67,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "так+ом",
+        "alternative": "т+аком",
+        "loss_margin": -4.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ключ+е",
+        "alternative": "кл+юче",
+        "loss_margin": 1.02,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
