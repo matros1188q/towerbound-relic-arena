@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-04",
+    "eventId": "lira:event:win:04",
+    "ref": "lira:reference",
+    "text": "Прекрасная работа. И ни одной скучной минуты.",
+    "tts_text": "Прекрасная работа. И ни одной скучной минуты.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-04.mp3",
+    "language": "ru",
+    "sha256": "de9e8edaa30ea27ee63283468457cc0c4b720116ee76bdec244a94c3a8a3ed7c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Прекрасная работа. И ни одной скучной минуты.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-12",
+    "eventId": "lira:event:win:12",
+    "ref": "lira:reference",
+    "text": "Я бы похлопала, но ты ещё весь в пыли.",
+    "tts_text": "Я бы похлопала, но ты ещё весь в пыли.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-12.mp3",
+    "language": "ru",
+    "sha256": "02793752126972bcb87a62f7a99c038251d978dcaae836d855fe235812b5a0a4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Я бы похлопала, но ты еще весь в пыли.",
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-20",
+    "eventId": "lira:event:win:20",
+    "ref": "lira:reference",
+    "text": "Отличный бой. Следующий этаж уже ждёт.",
+    "tts_text": "Отличный бой. Следующий этаж уже ждёт.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-20.mp3",
+    "language": "ru",
+    "sha256": "6036d3af93db5658c17e8fb9df50095320b3c8b67398fa7fba1f9728902856da",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Отличный бой. Следующий этаж уже ждёт.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-03",
+    "eventId": "lira:event:refine-success:03",
+    "ref": "lira:reference",
+    "text": "Прекрасно. С каждой гранью всё лучше.",
+    "tts_text": "Прекрасно. С каждой гранью всё лучше.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-refine-success-03.mp3",
+    "language": "ru",
+    "sha256": "505492ec9aa50cecef90238b20308dd4c9b3961ee7fa2155b516031cd77ad70d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Прекрасно. С каждой гранью всё лучше.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-01",
+    "eventId": "lira:event:refine-fail:01",
+    "ref": "lira:reference",
+    "text": "Ну вот, металл сегодня немного капризничает.",
+    "tts_text": "Ну вот, металл сегодня немного капризничает.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-refine-fail-01.mp3",
+    "language": "ru",
+    "sha256": "d76b7a7e0b221dce320f59162eb1f96197c7cd663f0599e64d866e8d72b27fa8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Ну вот, металл сегодня немного капризничает.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-09",
+    "eventId": "lira:event:refine-fail:09",
+    "ref": "lira:reference",
+    "text": "Хм. Кажется, удача ушла пить чай.",
+    "tts_text": "Хм. Кажется, удача ушла пить чай.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-refine-fail-09.mp3",
+    "language": "ru",
+    "sha256": "48dc79d61c0f0c57c2ecd4b0bd3dff273a4d3e6830865814bdfb95af8d3899b0",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Хм, кажется, удача ушла пить чай.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-mace",
+    "eventId": "lira:event:legendary:mace",
+    "ref": "lira:reference",
+    "text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "tts_text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "mace",
+    "shard": 3,
+    "file": "audio/event-legendary-mace.mp3",
+    "language": "ru",
+    "sha256": "b88e3a2576415e87457f88e603dfa450f8b147f7ac2fcf3c8b8441475c03270c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-helmet",
+    "eventId": "lira:event:legendary:helmet",
+    "ref": "lira:reference",
+    "text": "Какой шлем. Даже башня оценит твой стиль.",
+    "tts_text": "Какой шлем. Даже башня оценит твой стиль.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "helmet",
+    "shard": 3,
+    "file": "audio/event-legendary-helmet.mp3",
+    "language": "ru",
+    "sha256": "b204f6b548fd161a1fcf633e5f46ab0298da59a97548ae4aaf371cb49994003a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.64,
+    "asr": "Какой шлем? Даже башня оценит твой стиль.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
