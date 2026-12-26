@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1705';
+const CACHE = 'towerbound-v1706';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -283,14 +283,14 @@ const SHELL = [
   './assets/characters/female/bishop.webp',
   './assets/characters/female/assassin.webp',
   './assets/ui/reference-pass/progression/thorn-frame.svg',
-  './towerbound-motion.js?v=2',
+  './towerbound-motion.js?v=1706',
   './towerbound-visual-polish.css?v=2',
   './towerbound-visual-polish.js?v=1701',
   './towerbound-visual-evolution.css?v=5',
   './towerbound-combat-atmosphere.css?v=1649',
   './towerbound-visual-evolution.js?v=1701',
   './towerbound-design-system.css?v=1',
-  './towerbound-motion.css?v=13',
+  './towerbound-motion.css?v=1706',
   './combat-tactics.js?v=1668',
   './combat-combos.js?v=1704',
   './cards-expansion.js?v=2',

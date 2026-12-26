@@ -142,3 +142,6 @@ body>.tb-level-up-overlay .tb-level-up-modal button:active{transform:translateY(
  body>.tb-level-up-overlay .tb-level-up-modal,
  body>.tb-level-up-overlay .tb-level-up-crest{animation:none!important;transition:none!important;transform:none!important;filter:none!important;opacity:1!important}
 }
+
+/* Battle is a viewport-fixed input surface, not a page transition. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"].tb-motion-screen-enter{animation:none!important;transform:none!important;opacity:1!important;}

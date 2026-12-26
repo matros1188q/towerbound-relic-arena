@@ -14,8 +14,8 @@ assert.match(runtime,/viewObserver\.observe\(observed/,'the observer attaches to
 assert.match(runtime,/remove\('tb-motion-screen-enter'\)[\s\S]*?offsetWidth[\s\S]*?add\('tb-motion-screen-enter'\)/,'repeated screen changes reliably restart the transition');
 assert.match(css,/#tbRpg \.tb-v2\.tb-motion-screen-enter/,'screen-enter animation has a real CSS target');
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?tb-motion-screen-enter/,'screen transitions respect reduced-motion');
-assert.match(html,/towerbound-motion\.js\?v=2/,'the HTML cache-bust references the fixed runtime');
-assert.match(sw,/towerbound-motion\.js\?v=2/,'the service worker precaches the fixed runtime');
+assert.match(html,/towerbound-motion\.js\?v=1706/,'the HTML cache-bust references the fixed runtime');
+assert.match(sw,/towerbound-motion\.js\?v=1706/,'the service worker precaches the fixed runtime');
 
 
 assert.match(actors,/@keyframes tbHeroIdle\{/,'the visible hero has a defined idle animation keyframe');

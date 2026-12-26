@@ -15,9 +15,15 @@ function check(){
  const next=view.dataset.screen||'';
  if(last&&next!==last){
   view.classList.remove('tb-motion-screen-enter');
-  void view.offsetWidth;
-  view.classList.add('tb-motion-screen-enter');
-  view.addEventListener('animationend',()=>view.classList.remove('tb-motion-screen-enter'),{once:true});
+  // A full-screen battle has its own cinematic effects. Never translate its
+  // entire hit-test surface: WebKit can leave the initial offset stuck.
+  if(next!=='battle'){
+   void view.offsetWidth;
+   view.classList.add('tb-motion-screen-enter');
+   const settle=()=>view.classList.remove('tb-motion-screen-enter');
+   view.addEventListener('animationend',event=>{if(event.target===view)settle();},{once:true});
+   setTimeout(settle,350);
+  }
  }
  last=next;
 }
