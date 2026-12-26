@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s0",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "boss",
     "combo",
@@ -45,38 +45,100 @@
     "deck",
     "level",
     "lira_bond_065_stand",
+    "lira_bond_135_promise",
     "lira_branch_bishop_exorcism",
+    "lira_chapter_015_wait",
+    "lira_chapter_030_search",
+    "lira_chapter_030_stay",
     "lira_chapter_050_name",
     "lira_chapter_080_safe",
     "lira_chapter_120_key",
     "lira_chapter_120_song",
+    "lira_chapter_200_fourth",
     "lira_class_shaman",
+    "lowhp",
+    "rest",
     "route_portal_care",
-    "steady_praise"
+    "steady_praise",
+    "treasure",
+    "welcome"
   ],
   "missing": [
     "deal_truth",
     "defeat",
     "elite",
     "floor20",
-    "lira_bond_135_promise",
     "lira_chapter_005_path",
-    "lira_chapter_015_wait",
-    "lira_chapter_030_search",
-    "lira_chapter_030_stay",
     "lira_chapter_170_pen",
-    "lira_chapter_200_fourth",
-    "lira_welcome_strength",
-    "lowhp",
-    "rest",
-    "treasure",
-    "welcome"
+    "lira_welcome_strength"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_welcome_strength",
+      "text": "Сила — хорошее оружие, если не превращать её в клетку. В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь.",
+      "rejected_chunks": [
+        "В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "floor20",
+      "text": "Двадцать этажей… М-м. Упрямство тебе идёт. Хотя я бы предпочла увидеть, как ты используешь голову, а не только красивую броню.",
+      "rejected_chunks": [
+        "Двадцать этажей… М-м. Упрямство тебе идёт."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "defeat",
+      "text": "Ох, милый… Я бы сказала, что это было достойно, но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+      "rejected_chunks": [
+        "но не хочу начинать наше знакомство со лжи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "elite",
+      "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+      "rejected_chunks": [
+        "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_005_path",
+      "text": "Значит, пока доверяешь дороге больше, чем собственному плану. Знакомое чувство. Только не позволяй Башне выбирать направление за тебя.",
+      "rejected_chunks": [
+        "Значит, пока доверяешь дороге больше, чем собственному плану. Знакомое чувство.",
+        "Только не позволяй Башне выбирать направление за тебя."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_170_pen",
+      "text": "Да. Возможно, это и есть свидетель, которого мы искали. Если он оставил возможность изменить договор, значит, Башня не всесильна.",
+      "rejected_chunks": [
+        "Если он оставил возможность изменить договор, значит, Башня не всесильна."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "deal_truth",
+      "text": "Я отдала Башне своё настоящее имя. Не прозвище, не титул — имя, которым меня звали до сделки. Теперь оно принадлежит ей. Поэтому я не могу просто уйти.",
+      "rejected_chunks": [
+        "Я отдала Башне своё настоящее имя. Не прозвище, не титул — имя, которым меня звали до сделки."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 1460
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 2573
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",

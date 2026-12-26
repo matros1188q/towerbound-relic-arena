@@ -469,5 +469,358 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "welcome",
+    "text": "Слышишь, как камень под ногами шевелится? Башня жива. Я — Лира, и она держит здесь моё настоящее имя. На пятом этаже тебя ждёт первый настоящий хранитель. Одолеешь его — доберёмся до первой печати. Скажи, путник: зачем ты вошёл в эти врата?",
+    "file": "audio/welcome.mp3",
+    "sha256": "3b9e30db472910bde607c804a560a9faf26fdd3c9af031350e3c2718a4fe33e0",
+    "duration": 19.1025,
+    "qa": {
+      "status": "verified",
+      "asr": "Слышишь, как камень под ногами шевелится. Башня жива. Я Лира и она держит здесь моё настоящее имя. на пятом этаже тебя. ждёт первый настоящий хранитель. одолеешь его. Доберемся до первой печати. Скажи, Путник. Зачем ты вошел в эти врата?",
+      "full_mp3_asr": "Слышишь, как камень под ногами шевелится. Башня жива, я Лира, и она держит здесь моё настоящее имя. На пятом этаже тебя ждёт первый настоящий хранитель, одолеешь его, доберёмся до первой печати. Скажи, Путник, зачем ты вошёл в эти врата?",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Слышишь, как камень под ногами шевелится?",
+          "asr": "Слышишь, как камень под ногами шевелится.",
+          "attempt": 0,
+          "seconds": 18.312498490015667,
+          "duration": 2.4484166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Башня жива.",
+          "asr": "Башня жива.",
+          "attempt": 3,
+          "seconds": 17.61757214864095,
+          "duration": 0.9989166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я — Лира,",
+          "asr": "Я Лира",
+          "attempt": 1,
+          "seconds": 8.715347051620483,
+          "duration": 0.8355416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "и она держит здесь моё настоящее имя.",
+          "asr": "и она держит здесь моё настоящее имя.",
+          "attempt": 1,
+          "seconds": 13.881041606267294,
+          "duration": 2.65625,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "На пятом этаже тебя",
+          "asr": "на пятом этаже тебя.",
+          "attempt": 1,
+          "seconds": 14.451945781707764,
+          "duration": 1.4108333333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "ждёт первый настоящий хранитель.",
+          "asr": "ждёт первый настоящий хранитель.",
+          "attempt": 1,
+          "seconds": 13.881041606267294,
+          "duration": 1.92,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Одолеешь его —",
+          "asr": "одолеешь его.",
+          "attempt": 1,
+          "seconds": 9.484807650248209,
+          "duration": 1.20375,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "доберёмся до первой печати.",
+          "asr": "Доберемся до первой печати.",
+          "attempt": 1,
+          "seconds": 9.484807650248209,
+          "duration": 1.6444583333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Скажи, путник:",
+          "asr": "Скажи, Путник.",
+          "attempt": 1,
+          "seconds": 9.484807650248209,
+          "duration": 1.1444166666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "зачем ты вошёл в эти врата?",
+          "asr": "Зачем ты вошел в эти врата?",
+          "attempt": 1,
+          "seconds": 16.160756587982178,
+          "duration": 1.6899166666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_015_wait",
+    "text": "Ты оставляешь решение мне. Это непривычно… и приятно. Я сама выберу, когда буду готова рассказать.",
+    "file": "audio/lira_chapter_015_wait.mp3",
+    "sha256": "19734eda5808e12b93e6a79375c93792a91e966c9dfb5f2121240be84b9b4974",
+    "duration": 6.973167,
+    "qa": {
+      "status": "verified",
+      "asr": "ты оставляешь решение мне. Это непривычно и приятно. Я сама выберу, когда буду готова рассказать.",
+      "full_mp3_asr": "ты оставляешь решение мне. Это непривычно и приятно. Я сама выберу, когда буду готова рассказать.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Ты оставляешь решение мне. Это непривычно… и приятно.",
+          "asr": "ты оставляешь решение мне. Это непривычно и приятно.",
+          "attempt": 0,
+          "seconds": 18.633233149846394,
+          "duration": 4.056708333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я сама выберу, когда буду готова рассказать.",
+          "asr": "Я сама выберу, когда буду готова рассказать.",
+          "attempt": 0,
+          "seconds": 18.27841877937317,
+          "duration": 2.716458333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lowhp",
+    "text": "Остановись. Ты истекаешь кровью, герой. Я, конечно, люблю драму, но не настолько, чтобы смотреть, как ты глупо погибаешь. Проверь лечение и защиту.",
+    "file": "audio/lowhp.mp3",
+    "sha256": "97cf8a7b4344c7ef2e9554ab5f7f27143187a8871aae3b58f8866e95b68a2b8c",
+    "duration": 10.491167,
+    "qa": {
+      "status": "verified",
+      "asr": "Остановись, ты истекаешь кровью герой. Я, конечно, люблю драму, но не настолько, чтобы смотреть, как ты глупо погибаешь. Проверь лечение и защиту.",
+      "full_mp3_asr": "Остановись, ты истекаешь кровью герой. Я, конечно, люблю драму, но не настолько, чтобы смотреть, как ты глупо погибаешь. Проверь лечение и защиту.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Остановись. Ты истекаешь кровью, герой.",
+          "asr": "Остановись, ты истекаешь кровью герой.",
+          "attempt": 0,
+          "seconds": 22.243610461552937,
+          "duration": 3.0747916666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я, конечно, люблю драму, но не настолько, чтобы смотреть, как ты глупо погибаешь.",
+          "asr": "Я, конечно, люблю драму, но не настолько, чтобы смотреть, как ты глупо погибаешь.",
+          "attempt": 0,
+          "seconds": 24.17227904001872,
+          "duration": 5.181958333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Проверь лечение и защиту.",
+          "asr": "Проверь лечение и защиту.",
+          "attempt": 1,
+          "seconds": 14.504720449447632,
+          "duration": 1.8344166666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "treasure",
+    "text": "Сокровища! Вот видишь, иногда любопытство приносит пользу. Постарайся не потратить всё найденное на очередную безделушку.",
+    "file": "audio/treasure.mp3",
+    "sha256": "ebe39d8ad1657360db5e648983668105f76ddfd2f9fc1fa07e944aecc028dd9a",
+    "duration": 7.492292,
+    "qa": {
+      "status": "verified",
+      "asr": "сокровища. Вот видишь, иногда любопытство приносит пользу. Постарайся не потратить всё найденное на очередную безделушку.",
+      "full_mp3_asr": "сокровища. Вот видишь, иногда любопытство приносит пользу. Постарайся не потратить все, найденное на очередную безделушку.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Сокровища! Вот видишь, иногда любопытство приносит пользу.",
+          "asr": "сокровища. Вот видишь, иногда любопытство приносит пользу.",
+          "attempt": 2,
+          "seconds": 32.19728374481201,
+          "duration": 3.990625,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Постарайся не потратить всё найденное на очередную безделушку.",
+          "asr": "Постарайся не потратить всё найденное на очередную безделушку.",
+          "attempt": 0,
+          "seconds": 18.367607593536377,
+          "duration": 3.3016666666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "rest",
+    "text": "Передышка. Даже героям иногда полезно остановиться. Восстанови силы — впереди Башня приготовила кое-что неприятное.",
+    "file": "audio/rest.mp3",
+    "sha256": "57f4f348a2bad1a29f010a1a1e7a2a0a0bf7d3af12cc9b39e4784fd338688b5b",
+    "duration": 8.64425,
+    "qa": {
+      "status": "verified",
+      "asr": "Передышка. Даже героям иногда полезно остановиться. восстанови силы. Впереди башня приготовила кое-что неприятное.",
+      "full_mp3_asr": "Передышка. Даже героям иногда полезно остановиться. Восстанови силы. Впереди башня приготовила кое-что неприятное.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Передышка. Даже героям иногда полезно остановиться.",
+          "asr": "Передышка. Даже героям иногда полезно остановиться.",
+          "attempt": 0,
+          "seconds": 18.849648237228394,
+          "duration": 4.1302916666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Восстанови силы — впереди Башня приготовила кое-что неприятное.",
+          "asr": "восстанови силы. Впереди башня приготовила кое-что неприятное.",
+          "attempt": 3,
+          "seconds": 38.99860239028931,
+          "duration": 4.313958333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_030_search",
+    "text": "Вот этого мне и хотелось — не пустого обещания, а готовности искать. Я запомню. И постараюсь не подвести тебя.",
+    "file": "audio/lira_chapter_030_search.mp3",
+    "sha256": "edf54e9f1ab98503af273b46282243dea7902c6e3dda9061fa051913b9e3b3ea",
+    "duration": 7.985875,
+    "qa": {
+      "status": "verified",
+      "asr": "вот этого мне и хотелось не пустого обещания, а готовности искать. Я запомню. и постараюсь не подвести тебя.",
+      "full_mp3_asr": "вот этого мне и хотелось не пустого обещания, а готовности искать. Я запомню и постараюсь не подвести тебя.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Вот этого мне и хотелось — не пустого обещания, а готовности искать. Я запомню.",
+          "asr": "вот этого мне и хотелось не пустого обещания, а готовности искать. Я запомню.",
+          "attempt": 3,
+          "seconds": 32.46318185329437,
+          "duration": 5.957583333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "И постараюсь не подвести тебя.",
+          "asr": "и постараюсь не подвести тебя.",
+          "attempt": 3,
+          "seconds": 32.46318185329437,
+          "duration": 1.8282916666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_bond_135_promise",
+    "text": "Тогда запомни это обещание. Не ради меня одной — ради той, кем я ещё могу стать.",
+    "file": "audio/lira_bond_135_promise.mp3",
+    "sha256": "d0171112bb2d23189880aa499b0504d6a63f83be9c2a48a92377cd5ba0b4e543",
+    "duration": 6.277958,
+    "qa": {
+      "status": "verified",
+      "asr": "Тогда запомни это обещание. Не ради меня одной ради той, кем я еще могу стать.",
+      "full_mp3_asr": "Тогда запомни это обещание. Не ради меня одной ради той, кем я еще могу стать.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 187.5,
+      "chunks": [
+        {
+          "text": "Тогда запомни это обещание. Не ради меня одной — ради той, кем я ещё могу стать.",
+          "asr": "Тогда запомни это обещание. Не ради меня одной ради той, кем я еще могу стать.",
+          "attempt": 0,
+          "seconds": 27.590505917867024,
+          "duration": 6.277958333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_030_stay",
+    "text": "Ты не обязан заполнять тишину словами. Просто… не исчезай, пока я пытаюсь вспомнить её лицо.",
+    "file": "audio/lira_chapter_030_stay.mp3",
+    "sha256": "a37513b8893d07ab2f3482f467ec3ae4f92bcbfdee3c3f31674c0982d62d5ccc",
+    "duration": 6.608083,
+    "qa": {
+      "status": "verified",
+      "asr": "Ты не обязан заполнять тишину словами, просто не исчезай, пока я пытаюсь вспомнить её лицо.",
+      "full_mp3_asr": "Ты не обязан заполнять тишину словами, просто не исчезай, пока я пытаюсь вспомнить её лицо.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Ты не обязан заполнять тишину словами. Просто… не исчезай, пока я пытаюсь вспомнить её лицо.",
+          "asr": "Ты не обязан заполнять тишину словами, просто не исчезай, пока я пытаюсь вспомнить её лицо.",
+          "attempt": 0,
+          "seconds": 34.372066020965576,
+          "duration": 6.608083333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_200_fourth",
+    "text": "Четвёртый исход… Мне нравится. Пусть Башня впервые увидит историю, которую не смогла заранее записать.",
+    "file": "audio/lira_chapter_200_fourth.mp3",
+    "sha256": "f11593d5c7fc3aafb45f9b0daa5b1477e565290ab25f95ef26de4123d45820bb",
+    "duration": 7.561958,
+    "qa": {
+      "status": "verified",
+      "asr": "Четвертый исход. Мне нравится. Пусть башня впервые увидит историю, которую не смогла заранее записать.",
+      "full_mp3_asr": "Четвертый исход. Мне нравится. Пусть башня впервые увидит историю, которую не смогла заранее записать.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 190.5,
+      "chunks": [
+        {
+          "text": "Четвёртый исход… Мне нравится.",
+          "asr": "Четвертый исход. Мне нравится.",
+          "attempt": 1,
+          "seconds": 21.08376693725586,
+          "duration": 2.656875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Пусть Башня впервые увидит историю, которую не смогла заранее записать.",
+          "asr": "Пусть башня впервые увидит историю, которую не смогла заранее записать.",
+          "attempt": 0,
+          "seconds": 20.118342717488606,
+          "duration": 4.404,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]
