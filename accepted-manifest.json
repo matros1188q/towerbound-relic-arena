@@ -1,0 +1,23 @@
+{
+  "destroyer-male-b": {
+    "id": "destroyer-male-b",
+    "role": "Разрушитель",
+    "text": "Кто осмелится встать на моём пути?",
+    "attempt": 0,
+    "seed": 31391,
+    "elapsed": 16.24,
+    "pitch_gate": [
+      70,
+      150
+    ],
+    "style": "Adult veteran massive warrior with naturally textured dark baritone, speaks face-to-face, quiet dangerous amusement at first, then confident rising challenge; uneven human cadence, strong emphasis on осмелится, slight relaxed release at end. Never growled robotically.",
+    "raw_asr": "Кто осмелится встать на моём пути?",
+    "raw_pitch": 103.4,
+    "asr": "Кто осмелится встать на моём пути?",
+    "pitch": 102.6,
+    "duration": 2.64,
+    "file": "destroyer-male-b.mp3",
+    "sha256": "fbcd6b3f5a4ece01fe83493b9f657ef000aac407a8fc65aa2640bf90a32585bf",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  }
+}
