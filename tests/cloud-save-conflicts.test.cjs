@@ -7,7 +7,7 @@ const testSource=source.replace('\ninit();\nwindow.TowerboundCloudReady=',`
 window.__testCloud={
  bind(c,user,rev=0,ready=true){client=c;session={user:{id:user,email:user+'@test.invalid'}};revision=rev;savesReady=ready;dirty=false;conflict=false;syncedBase=null;pendingConflict=null;retryAfter=0;},
  chooseSource,saveLoop,writeRemote,refreshFromServer,reloadAuthoritative,resolveSaveConflict,rememberSynced,restoreLocal,localSnapshot,
- setDirty(){dirty=true;},state:()=>({revision,dirty,conflict,savesReady,pendingConflict,syncedBase}),
+ setDirty(){dirty=true;},expireBackoff(){retryAfter=0;},syncNow,retryLoad:()=>window.TowerboundCloud.retryLoad(),state:()=>({revision,dirty,conflict,savesReady,pendingConflict,syncedBase,reconcilePending,retryAfter}),
 };
 window.TowerboundCloudReady=`);
 assert.notEqual(source,testSource,'test instrument applied');
@@ -47,9 +47,9 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  storage.setItem('tb-cloud-revision',String(knownRev));
  if(baseline)storage.setItem('tb-cloud-synced-base-v1',JSON.stringify({userId:owner,revision:knownRev,snapshot:baseline}));
  for(const [key,value] of legacyArchives)storage.setItem(key,value);storage.limit=storageLimit;
- const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false};
+ const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false,readFail:false,reads:0};
  const client={
-  from(){return{select(){return this},eq(){return this},maybeSingle(){return Promise.resolve({data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
+  from(){return{select(){return this},eq(){return this},maybeSingle(){server.reads++;return Promise.resolve(server.readFail?{data:null,error:{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}}:{data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
   rpc(_name,body){server.requests.push(copy(body));const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
  };
  const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
@@ -196,5 +196,20 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  assert.notEqual(e.storage.getItem('tb-cloud-synced-base-v1'),null);
  await assert.rejects(e.api.resolveSaveConflict('local'),/QuotaExceeded/);
  assert.equal(e.server.requests.length,0);assert.equal(e.current.characters[0].gear[0].refine,10);
+ // A stale CAS followed by a saturated read pool must never cause another stale write.
+ e=env({local:upgraded,remote:other,rev:5,knownRev:4});e.api.bind(e.client,'alice',4,true);
+ await e.api.rememberSynced(base,4);e.api.setDirty();e.server.readFail=true;
+ assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.server.reads,1);assert.equal(e.api.state().reconcilePending,true);
+ assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.reads,1,'backoff avoids another read');
+ await assert.rejects(e.api.syncNow(),/подтверждения версии/);await assert.rejects(e.api.retryLoad(),/подтверждения версии/);
+ assert.equal(e.server.requests.length,1);assert.equal(e.server.reads,1,'manual buttons respect backoff');
+ e.api.expireBackoff();assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.server.reads,2,'only read retries');
+ e.api.expireBackoff();e.server.readFail=false;assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.api.state().conflict,true);
+ assert.equal(e.current.characters[0].gear[0].refine,7);assert.equal(e.api.state().reconcilePending,false);
+ // A clean acknowledged local snapshot can safely receive the newer remote once reads recover.
+ e=env({local:base,remote:other,rev:5,knownRev:4});e.api.bind(e.client,'alice',4,true);await e.api.rememberSynced(base,4);
+ e.api.setDirty();e.server.readFail=true;assert.equal(await e.api.saveLoop(),false);e.api.expireBackoff();e.server.readFail=false;
+ assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,1);assert.equal(e.current.characters[0].silver,75);assert.equal(e.api.state().revision,5);assert.equal(e.api.state().reconcilePending,false);
+ console.log('PASS stale RPC circuit: failed remote read blocks further writes, manual retry respects cooldown, explicit conflict and clean remote restore preserved');
  console.log('Cloud conflict behavior: semantic equality, exact baseline, item/gear/wallet protection, stale revisions, both source choices, full-account IndexedDB quota and account isolation passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

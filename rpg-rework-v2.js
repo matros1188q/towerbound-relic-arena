@@ -470,7 +470,7 @@
   function weeklyState(c){const key=weekKey();if(!state.account.weekly||state.account.weekly.week!==key)state.account.weekly={week:key,progress:{},claimed:[]};return state.account.weekly;}
   function recordWeeklyProgress(c,metric,n){const w=weeklyState(c);w.progress[metric]=(w.progress[metric]||0)+Math.max(0,Number(n)||0);return w.progress[metric];}function recordWeeklyRun(c){if(c.run.weeklyCompletionCounted)return false;recordWeeklyProgress(c,"runs_completed",1);c.run.weeklyCompletionCounted=true;return true;}
   function weeklySnapshot(cid){const c=getChar(cid),w=weeklyState(c);return(balance.weekly_quests?.quests||[]).map(q=>({...clone(q),week:w.week,progress:w.progress[q.metric]||0,complete:(w.progress[q.metric]||0)>=q.target,claimed:w.claimed.includes(q.id)}));}
-  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);return clone(q.reward);}
+  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);const eventSeals=grantChronicleSeal("weekly",qid);return {...clone(q.reward),eventSeals};}
   function runModifierOptions(cid){const c=getChar(cid);if(c.run.active||c.run.stage)return[];if(!Array.isArray(c.run.offeredModifierIds)||c.run.offeredModifierIds.length!==3){const pool=(balance.run_modifiers?.modifiers||[]).slice(),picked=[];while(pool.length&&picked.length<3)picked.push(pool.splice(Math.floor(random()*pool.length),1)[0].id);c.run.offeredModifierIds=picked;}return c.run.offeredModifierIds.map(id=>(balance.run_modifiers.modifiers||[]).find(x=>x.id===id)).filter(Boolean).map(clone);}
   function setRunModifier(cid,mid){const c=getChar(cid);if(c.run.active||c.run.stage)throw new Error("Перед началом забега выбери модификатор");const m=(balance.run_modifiers?.modifiers||[]).find(x=>x.id===mid);if(!m)throw new Error("Неизвестный модификатор");if(!runModifierOptions(cid).some(x=>x.id===mid))throw new Error("Выбери один из трёх предложенных модификаторов");c.run.runModifierId=mid;return clone(m);}
   function reviveFromDeath(cid){const c=getChar(cid);if(c.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");if(!c.run.stage)throw new Error("Нет активного боя для воскрешения");if(c.run.playerHp>0)throw new Error("Воскрешение доступно только после гибели");if(c.run.rescueUsed)throw new Error("В этом забеге воскрешение уже использовано");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Нужно "+price+" алмазов");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
@@ -632,7 +632,7 @@
    if(daily.claimed.includes(questId))throw new Error("Награда за ежедневное задание уже получена");
    if((daily.progress[quest.metric]||0)<quest.target)throw new Error("Ежедневное задание ещё не выполнено");
    daily.claimed.push(questId);character.silver+=quest.reward_silver||0;
-   return{questId,rewardSilver:quest.reward_silver||0,silver:character.silver};
+   const eventSeals=grantChronicleSeal("daily",questId);return{questId,rewardSilver:quest.reward_silver||0,silver:character.silver,eventSeals};
   }
   function startDailyBoss(characterId,currency){
    const character=getChar(characterId),daily=ensureDaily(character),cost=balance.heroic.daily_boss_cost||{};
@@ -1760,7 +1760,7 @@
     // Inventory, deck, unlocks, relic powers and cloud serialization stay authoritative.
     const DISCOVERY_RARITIES=["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"];
     const DISCOVERY_EQUIPMENT_SOURCES=new Set(["loot","expedition_treasure","expedition_cache","endless","pvp_shop","craft","mythic","restored_owned"]);
-    const DISCOVERY_CARD_SOURCES=new Set(["reward","risk_reward","altar","trial","specialization_starter","starter_deck","merchant_access","boss_access","restored_owned"]);
+    const DISCOVERY_CARD_SOURCES=new Set(["reward","risk_reward","altar","trial","specialization_starter","starter_deck","merchant_access","boss_access","event_shop_access","altar_access","restored_owned"]);
     const DISCOVERY_RELIC_SOURCES=new Set(["boss_reward","merchant","trial","event","tower","pvp_shop","restored_owned"]);
     let discoveryCatalog=null,generatedDiscoveryCards=new Set();
     function discoveryMetadata(source,floor,storedTime){
@@ -1773,7 +1773,7 @@
     }
     function cleanCardDiscovery(record,kind){
      const result=cleanDiscoveryMetadata(record,DISCOVERY_CARD_SOURCES);if(!result)return null;
-     const access=result.source==="merchant_access"||result.source==="boss_access";return (kind==="accessed")===access?result:null;
+     const access=["merchant_access","boss_access","event_shop_access","altar_access"].includes(result.source);return (kind==="accessed")===access?result:null;
     }
     function discoveryBookState(){
      const old=state.account.discoveryBook;
@@ -1792,7 +1792,7 @@
     function recordCardDiscovery(characterId,id,options={}){
      const c=getChar(characterId),kind=options.kind,source=options.source;
      if(!knownDiscoveryCard(id)||!["obtained","accessed"].includes(kind)||!DISCOVERY_CARD_SOURCES.has(source))return false;
-     const accesses=source==="merchant_access"||source==="boss_access";
+     const accesses=["merchant_access","boss_access","event_shop_access","altar_access"].includes(source);
      if((kind==="accessed")!==accesses)return false;
      if(kind==="obtained"&&!discoveryPiles(c).some(card=>durableDiscoveryCard(card,source==="restored_owned")&&card.id===id&&(!options.instanceId||card.instanceId===options.instanceId)))return false;
      if(kind==="accessed"&&!(Array.isArray(state.account.unlockedCards)&&state.account.unlockedCards.includes(id))&&!(Array.isArray(c.unlockedCards)&&c.unlockedCards.includes(id)))return false;
@@ -3577,7 +3577,118 @@
     .sort((a,b)=>b.combatPower-a.combatPower||a.completionMs-b.completionMs);
   }
   function saveSnapshot(){return clone(state);}
-  return{state,balance,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+    // Event and altar shops deliberately share a single account ledger. Purchases
+  // never spend, grant, or convert premium diamonds. Only claim receipts mint seals.
+  // All caps are UTC civil-day/ISO-week and account-wide; old saves lack this ledger.
+  const CHRONICLE_TITLES=Object.freeze([{id:"scribe",name:"Летописец Башни"},{id:"keeper",name:"Хранитель Хроник"},{id:"pilgrim",name:"Странник Печатей"}]);
+  const chronicleNumber=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000000;
+  const chronicleDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+  function chronicleContext(){
+   const time=now(),day=Number.isFinite(time)?dayKey(time):"",week=Number.isFinite(time)?weekKey():"",old=state.account?.chronicleShop;
+   const initial={version:1,seq:0,day,week,seals:0,dust:0,sealsEarned:0,sealsSpent:0,dustEarned:0,dustSpent:0,dailyEarn:[],weeklyEarn:[],dailyUse:{},weeklyUse:{},titles:[],activeTitle:null,lastReceipt:null};
+   if(!state.account||!Number.isFinite(time))return{valid:false,reason:"Дата магазина недоступна",ledger:initial};
+   if(old===undefined)return{valid:true,ledger:initial};
+   const usage=(value,limits)=>value&&typeof value==="object"&&!Array.isArray(value)&&Object.entries(value).every(([k,n])=>Object.hasOwn(limits,k)&&Number.isSafeInteger(n)&&n>=0&&n<=limits[k]);
+   const list=(value,valid)=>Array.isArray(value)&&new Set(value).size===value.length&&value.every(valid);
+   const dailyLimits={cores:3,silver:2,merge:3,scrap:5,dustCard:1,dustRelic:1},weekLimits={skin:1,frame:1,familiar:1,title:1,materials:1,guard:1,card:1,relic:1};
+   if(!old||old.version!==1||![old.seq,old.seals,old.dust,old.sealsEarned,old.sealsSpent,old.dustEarned,old.dustSpent].every(chronicleNumber)||old.seals+old.sealsSpent!==old.sealsEarned||old.dust+old.dustSpent!==old.dustEarned||!chronicleDate(old.day)||!chronicleDate(old.week)||!list(old.dailyEarn,x=>(balance.heroic?.daily_quests||[]).some(q=>q.id===x))||!list(old.weeklyEarn,x=>(balance.weekly_quests?.quests||[]).some(q=>q.id===x))||!usage(old.dailyUse,dailyLimits)||!usage(old.weeklyUse,weekLimits)||!list(old.titles,x=>CHRONICLE_TITLES.some(t=>t.id===x))||old.activeTitle!==null&&!old.titles.includes(old.activeTitle))return{valid:false,reason:"Журнал обменов повреждён; операции приостановлены",ledger:initial};
+   if(day<old.day||week<old.week)return{valid:false,reason:"Дата устройства отстаёт от последней операции",ledger:clone(old)};
+   const ledger=clone(old);if(day!==ledger.day){ledger.day=day;ledger.dailyEarn=[];ledger.dailyUse={};}if(week!==ledger.week){ledger.week=week;ledger.weeklyEarn=[];ledger.weeklyUse={};}
+   return{valid:true,ledger};
+  }
+  function grantChronicleSeal(period,questId){
+   // Called only after the existing genuine quest claim succeeds, never on a view or preview.
+   if(options.recordArtisanContracts===false)return 0;
+   const ctx=chronicleContext(),l=ctx.ledger,weekly=period==="weekly",list=weekly?l.weeklyEarn:l.dailyEarn,amount=weekly?8:2;
+   if(!ctx.valid||list.includes(questId)||!chronicleNumber(l.sealsEarned+amount)||!chronicleNumber(l.seq+1))return 0;
+   list.push(questId);l.seals+=amount;l.sealsEarned+=amount;l.seq++;
+   l.lastReceipt={id:"chronicle-quest:"+l.seq,kind:period,name:"Печати за задание",amount,date:l.day};state.account.chronicleShop=l;return amount;
+  }
+  const chronicleActiveTitle=()=>{const l=chronicleContext().ledger;return CHRONICLE_TITLES.find(t=>t.id===l.activeTitle)?.name||"";};
+  function chronicleToken(l,mode,key){return [l.day,l.week,l.seq,mode,key].join("|");}
+  const chronicleAmount=(bag,predicate)=>bag.filter(x=>x?.locked!==true&&predicate(x)).reduce((n,x)=>n+itemQuantity(x),0);
+  const chronicleStoneKey=x=>typeof x?.stoneType?.id==="string"?x.stoneType.id:"";
+  function chronicleCards(c){
+   // All rare-card unlock floors are <=12; require that milestone to avoid bypassing story gates.
+   if(Math.max(Number(c.progress?.highestEver)||0,Number(c.progress?.currentStage)||0)<12)return[];
+   const owned=new Set([...(Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[]),...(state.characters||[]).flatMap(h=>Array.isArray(h.unlockedCards)?h.unlockedCards:[])]);
+   return Object.values(discoveryCatalog||{}).filter(x=>x&&x.rarity==="rare"&&!x.eliteTrophy&&!x.signature&&!x.starter&&knownDiscoveryCard(x.id)&&!owned.has(x.id)&&[x.classId,x.class_id].every(v=>!v||v==="common"||v===c.classId)&&(!x.branchId||x.branchId===c.branch)).sort((a,b)=>a.id.localeCompare(b.id));
+  }
+  function chronicleRelics(c){return Object.values(RELICS_DATABASE).filter(r=>relicEligible(r,c)&&!(c.relics||[]).includes(r.id)).sort((a,b)=>a.id.localeCompare(b.id));}
+  function chronicleRotate(items,l,limit=1){if(!items.length)return[];const start=Math.floor(Date.parse(l.week+"T00:00:00Z")/604800000)%items.length;return [...items.slice(start),...items.slice(0,start)].slice(0,limit);}
+  function chronicleShopView(characterId,mode){
+   const c=getChar(characterId),ctx=chronicleContext(),l=ctx.ledger,bag=Array.isArray(c.bag)?c.bag:[];
+   const blocked=ctx.reason||((state.activeCharacterId!==c.id||c.run?.stage||c.run?.id==="training"||c.run?.dailyChallengeActive)?"Доступно у выбранного героя между этажами":null);
+   const rows=[],ownedCosmetic=Array.isArray(state.account.cosmetics)?state.account.cosmetics:[],cardPool=chronicleCards(c),relicPool=chronicleRelics(c);
+   function add(key,group,kind,name,description,cost,unit,limit,extra={},reason=null){
+    const event=mode==="event",used=(event?l.weeklyUse:l.dailyUse)[group]||0,remaining=Math.max(0,limit-used);
+    const canAfford=unit==="seals"?l.seals>=cost:unit==="dust"?l.dust>=cost:unit==="silver"?Number(c.silver)>=cost:unit==="cores"?chronicleAmount(bag,x=>x.type==="craft_material")>=cost:unit==="stones"?chronicleAmount(bag,x=>x.type==="enhancement_stone"&&chronicleStoneKey(x)===extra.stoneId&&Number(x.level||1)===extra.level)>=cost:true;
+    const why=blocked||(remaining===0?"Лимит исчерпан":reason||(!canAfford?"Недостаточно ресурсов":null));
+    rows.push({key,group,kind,name,description,cost,unit,remaining,limit,available:!why,reason:why,token:chronicleToken(l,mode,key),...extra});
+   }
+   if(mode==="event"){
+    const items=Array.isArray(balance.cosmetics?.items)?balance.cosmetics.items:[];
+    for(const [kind,cost] of [["weapon_skin",40],["frame",35]]){
+     const group=kind==="weapon_skin"?"skin":"frame",item=chronicleRotate(items.filter(x=>x.type===kind),l)[0];
+     if(item)add(group+":"+item.id,group,"cosmetic",item.name,"Коллекционный облик · только внешний вид",cost,"seals",1,{itemId:item.id},ownedCosmetic.includes(item.id)?"Уже в коллекции":null);
+    }
+    const familiar=chronicleRotate(familiarCatalog,l)[0];if(familiar)add("familiar:"+familiar.id,"familiar","familiar",familiar.name,familiar.description,64,"seals",1,{itemId:familiar.id},ownsFamiliar(familiar.id)?"Уже в коллекции":null);
+    const title=chronicleRotate(CHRONICLE_TITLES,l)[0];if(title)add("title:"+title.id,"title","title",title.name,"Почётный титул аккаунта · без боевых бонусов",22,"seals",1,{itemId:title.id},l.titles.includes(title.id)?"Титул уже получен":null);
+    add("materials","materials","material_bundle","Сундук хрониста","Гарантированно: 20 ядер монстра, 3 камня заточки, 1 долото",12,"seals",1);
+    add("guard","guard","guard","Печать кузнеца","Защищает предмет при одной неудачной заточке",24,"seals",1);
+    for(const card of chronicleRotate(cardPool,l,3))add("card:"+card.id,"card","card",card.name,"Редкая карта в коллекцию аккаунта · один выбор за неделю",18,"seals",1,{itemId:card.id});
+    for(const relic of chronicleRotate(relicPool,l,3))add("relic:"+relic.id,"relic","relic",relic.name,relic.description,26,"seals",1,{itemId:relic.id});
+   }else if(mode==="exchange"){
+    add("cores","cores","cores","Камни заточки ×2","20 ядер монстра → 2 камня заточки",20,"cores",3);
+    add("silver","silver","silver","Ядра монстра ×10","1000 серебра → 10 ядер монстра",1000,"silver",2);
+    const count=Math.max(1,Number(balance.equipment.stone_merge_count)||5),max=Math.max(1,Number(balance.equipment.stone_max_level)||5),keys=new Set();
+    for(const stone of bag){const stoneId=chronicleStoneKey(stone),level=Number(stone?.level||1),type=(balance.equipment.stone_types||[]).find(x=>x.id===stoneId),key="merge:"+stoneId+":"+level;if(stone?.type!=="enhancement_stone"||stone.locked===true||!type||!Number.isSafeInteger(level)||level<1||level>=max||keys.has(key))continue;keys.add(key);add(key,"merge","merge",type.name||"Камень усиления","Камни ур. "+level+" ×"+count+" → 1 камень ур. "+(level+1),count,"stones",3,{stoneId,level,itemId:stone.id});}
+    for(const item of bag){const rarity={"Обычная":1,"Редкая":3,"Эпическая":8,common:1,rare:3,epic:8}[item?.rarity],p=itemProtection(c,item),permit=salvagePermission(c,item);if(!rarity||!permit.allowed||p.autoPinned||p.boss||p.unique||!item.id)continue;add("scrap:"+item.id,"scrap","scrap",item.name||"Снаряжение","Разбор 1 предмета → "+rarity+" праха переплавки",1,"item",5,{itemId:item.id,dustGain:rarity});}
+    for(const card of chronicleRotate(cardPool,l,6))add("dust-card:"+card.id,"dustCard","card",card.name,"Разблокирует выбранную редкую карту аккаунта",15,"dust",1,{itemId:card.id});
+    for(const relic of chronicleRotate(relicPool,l,6))add("dust-relic:"+relic.id,"dustRelic","relic",relic.name,relic.description,30,"dust",1,{itemId:relic.id});
+   }
+   return{valid:ctx.valid,reason:blocked,seals:l.seals,dust:l.dust,day:l.day,week:l.week,nextDay:Date.parse(l.day+"T00:00:00Z")+86400000,nextWeek:Date.parse(l.week+"T00:00:00Z")+604800000,rows,titles:CHRONICLE_TITLES.filter(t=>l.titles.includes(t.id)).map(t=>({...t,active:l.activeTitle===t.id,token:chronicleToken(l,"title",t.id)})),lastReceipt:l.lastReceipt,dailyEarned:[...l.dailyEarn],weeklyEarned:[...l.weeklyEarn]};
+  }
+  function chronicleEquipTitle(characterId,titleId,token){const c=getChar(characterId),ctx=chronicleContext(),l=ctx.ledger;if(!ctx.valid||state.activeCharacterId!==c.id||c.run?.stage||token!==chronicleToken(l,"title",titleId)||!l.titles.includes(titleId)||!chronicleNumber(l.seq+1))throw new Error("Титул недоступен");l.activeTitle=titleId;l.seq++;state.account.chronicleShop=l;return{title:chronicleActiveTitle()};}
+  function chronicleShopCommit(characterId,mode,key,token,confirmed=false){
+   if(!["event","exchange"].includes(mode))throw new Error("Неизвестный магазин");
+   const c=getChar(characterId),view=chronicleShopView(characterId,mode),offer=view.rows.find(x=>x.key===key),ctx=chronicleContext(),l=ctx.ledger;
+   if(!offer||!ctx.valid||token!==offer.token||token!==chronicleToken(l,mode,key))throw new Error("Предложение изменилось. Открой магазин заново");
+   if(!offer.available)throw new Error(offer.reason||"Операция недоступна");
+   if(offer.kind==="scrap"&&!confirmed)throw new Error("Подтверди разбор предмета");
+   if(!chronicleNumber(l.seq+1))throw new Error("Лимит журнала");
+   assertUniqueItemLayout(c);const bag=c.bag.map(x=>x==null?x:clone(x)),occupied=new Set([...(state.stash||[]),...(state.characters||[]).flatMap(h=>[...(h.bag||[]),...(h.gear||[])])].map(x=>x?.id).filter(Boolean));
+   const receiptId="chronicle:"+String(c.id)+":"+(l.seq+1);let serial=0;
+   const nextId=()=>{let value=receiptId+":"+(++serial);while(occupied.has(value))value=receiptId+":"+(++serial);occupied.add(value);return value;};
+   function consume(predicate,count){for(let i=0;i<bag.length&&count>0;){const item=bag[i];if(item?.locked===true||!predicate(item)||!itemQuantity(item)){i++;continue;}const used=Math.min(itemQuantity(item),count);count-=used;if(used===itemQuantity(item))bag.splice(i,1);else{item.quantity=itemQuantity(item)-used;i++;}}if(count)throw new Error("Ресурсы изменились");}
+   function give(type,quantity,extra={}){const limit=type==="craft_material"?CRAFT_MATERIAL_STACK_LIMIT:1000;let left=quantity;if(type==="craft_material")for(const item of bag){if(item?.type!==type||item.locked===true||!itemQuantity(item)||itemQuantity(item)>=limit)continue;const n=Math.min(left,limit-itemQuantity(item));item.quantity=itemQuantity(item)+n;left-=n;if(!left)return;}while(left){const n=Math.min(limit,left);bag.push({id:nextId(),type,quantity:n,...extra});left-=n;}}
+   let silver=c.silver,cosmetics=null,familiar=null,card=null,relic=null,scrap=false;
+   if(offer.unit==="seals"){l.seals-=offer.cost;l.sealsSpent+=offer.cost;}else if(offer.unit==="dust"){l.dust-=offer.cost;l.dustSpent+=offer.cost;}else if(offer.unit==="silver"){if(!Number.isSafeInteger(silver)||silver<offer.cost)throw new Error("Недостаточно серебра");silver-=offer.cost;}else if(offer.unit==="cores")consume(x=>x.type==="craft_material",offer.cost);
+   switch(offer.kind){
+    case "cosmetic":cosmetics=[...(Array.isArray(state.account.cosmetics)?state.account.cosmetics:[]),offer.itemId];break;
+    case "familiar":familiar=offer.itemId;break;
+    case "title":l.titles.push(offer.itemId);l.activeTitle=offer.itemId;break;
+    case "material_bundle":give("craft_material",20);give("refine_stone",3);give("chisel",1);break;
+    case "guard":give("refine_guard",1);break;
+    case "cores":give("refine_stone",2);break;
+    case "silver":give("craft_material",10);break;
+    case "merge":{const type=(balance.equipment.stone_types||[]).find(x=>x.id===offer.stoneId);if(!type)throw new Error("Камень недоступен");consume(x=>x.type==="enhancement_stone"&&chronicleStoneKey(x)===offer.stoneId&&Number(x.level||1)===offer.level,offer.cost);give("enhancement_stone",1,{stoneType:clone(type),level:offer.level+1});break;}
+    case "scrap":{const original=c.bag.find(x=>x?.id===offer.itemId);if(!original||!salvagePermission(c,original).allowed||itemProtection(c,original).autoPinned)throw new Error("Предмет защищён");consume(x=>x.id===offer.itemId,1);if(!chronicleNumber(l.dustEarned+offer.dustGain))throw new Error("Хранилище праха заполнено");l.dust+=offer.dustGain;l.dustEarned+=offer.dustGain;scrap=true;break;}
+    case "card":card=offer.itemId;break;
+    case "relic":relic=offer.itemId;break;
+    default:throw new Error("Неизвестный товар");
+   }
+   const counts=mode==="event"?l.weeklyUse:l.dailyUse;counts[offer.group]=(counts[offer.group]||0)+1;l.seq++;
+   const receipt={id:receiptId,mode,key,name:offer.name,date:l.day,cost:offer.cost,unit:offer.unit};l.lastReceipt=receipt;
+   // Everything is prepared and validated above; no RNG, refunds or duplicate debit.
+   c.bag=bag;c.silver=silver;if(cosmetics)state.account.cosmetics=cosmetics;if(familiar)ensureFamiliarChest().owned.push(familiar);
+   if(card){state.account.unlockedCards=[...new Set([...(Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[]),card])];recordCardDiscovery(c.id,card,{kind:"accessed",source:mode==="event"?"event_shop_access":"altar_access"});}
+   if(relic){c.relics=[...(c.relics||[]),relic];recordRelicDiscovery(c.id,relic,{source:"event"});}
+   if(scrap){c.stats.items_salvaged=(c.stats.items_salvaged||0)+1;recordWeeklyProgress(c,"items_salvaged",1);}
+   state.account.chronicleShop=l;syncCheckpointSnapshot(c,{includeHealth:true});return{receipt:clone(receipt),seals:l.seals,dust:l.dust};
+  }
+
+  return{state,balance,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,cardEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,cardBlockAmount,bishopFaithDamagePerPoint,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,

@@ -19,6 +19,17 @@ const familiarArt=Object.freeze({
 });
 function scaleEnemy(enemy){const words=[enemy?.mobId,enemy?.id,enemy?.name,enemy?.role].join(' ').toLowerCase();if(enemy?.type==='boss'||/golem|colossus|minotaur|titan|голем|колосс|минотавр/.test(words))return 100;if(/bat|imp|goblin|raven|spider|волк|летучая|бес|гоблин|ворон|паук/.test(words))return 84;return enemy?.type==='elite'||enemy?.role==='tank'?100:96;}
 const foregroundArt=Object.freeze(Object.fromEntries(['stone','forest','ember','frost','water','void'].map(biome=>[biome,'./assets/ui/pve-foreground/'+biome+'.webp'])));
+// Keep the familiar above the current deck/history rail (which grows during battle).
+// Work only on its own absolute position, without reserving any new space.
+function placeCompanion(field,figure){
+ if(!field||!figure||!figure.isConnected)return;
+ const rail=field.querySelector('.tb-card-history-rail'),box=field.getBoundingClientRect();
+ if(!rail||!box.height)return;
+ const hud=rail.getBoundingClientRect();if(!hud.height)return;
+ const gap=8,height=figure.getBoundingClientRect().height||54;
+ const bottom=Math.max(0,box.bottom-hud.top+gap);
+ figure.style.setProperty('--tb-companion-bottom',Math.max(0,Math.min(bottom,box.height-height-4))+'px');
+}
 function sync(host,location,familiar){
  if(!host?.classList.contains('tb-perspective-pve'))return false;
  const p=profile(location?.src),field=host.querySelector('.new-battle-middle');if(!field)return false;
@@ -26,7 +37,7 @@ function sync(host,location,familiar){
  let foreground=field.querySelector('.tb-world-foreground');if(!foreground){foreground=field.ownerDocument.createElement('img');foreground.className='tb-world-foreground';foreground.alt='';foreground.setAttribute('aria-hidden','true');foreground.decoding='async';field.prepend(foreground);}
  foreground.src=foregroundArt[p.biome]||foregroundArt.stone;foreground.dataset.side=p.id%2===0?'left':'right';
  let companion=field.querySelector('.tb-world-companion');if(companion)companion.remove();
- const f=familiarArt[familiar];if(f){const d=host.ownerDocument,figure=d.createElement('figure');figure.className='tb-world-companion'+(f.portrait?' is-portrait':'');figure.title=f.name;figure.setAttribute('aria-label',f.name);const img=d.createElement('img');img.src=f.src;img.alt=f.name;const label=d.createElement('figcaption');label.textContent='ФАМИЛЬЯР';figure.append(img,label);field.append(figure);}
+ const f=familiarArt[familiar];if(f){const d=host.ownerDocument,figure=d.createElement('figure');figure.className='tb-world-companion'+(f.portrait?' is-portrait':'');figure.title=f.name;figure.setAttribute('aria-label',f.name);const img=d.createElement('img');img.src=f.src;img.alt=f.name;const label=d.createElement('figcaption');label.textContent='ФАМИЛЬЯР';figure.append(img,label);field.append(figure);placeCompanion(field,figure);const view=d.defaultView;if(view?.requestAnimationFrame)view.requestAnimationFrame(()=>placeCompanion(field,figure));}
  return true;
 }
 return Object.freeze({profile,scaleEnemy,familiarArt,foregroundArt,sync});

@@ -1,0 +1,775 @@
+{
+  "sample_rate": 24000,
+  "channels": 2,
+  "codec": "stereo interleaved µ-law 8-bit, original deterministic numpy/scipy Foley",
+  "families": {
+    "humanoid": {
+      "pitch": 142,
+      "form": [
+        620,
+        1400,
+        2610
+      ],
+      "voice": 0.68,
+      "material": "cloth",
+      "design": "short gravelly breath, fabric and dull body impact"
+    },
+    "armored": {
+      "pitch": 105,
+      "form": [
+        480,
+        1140,
+        2380
+      ],
+      "voice": 0.38,
+      "material": "metal",
+      "design": "helmet-muffled grunt, armor ringing and collapsing metal plates"
+    },
+    "undead": {
+      "pitch": 91,
+      "form": [
+        520,
+        2100,
+        3710
+      ],
+      "voice": 0.22,
+      "material": "bone",
+      "design": "dry hollow rasp and bone clacks, scattering bones"
+    },
+    "spectral": {
+      "pitch": 230,
+      "form": [
+        980,
+        2070,
+        3600
+      ],
+      "voice": 0.3,
+      "material": "wind",
+      "design": "thin breath resonance, reverse air and spectral dissipation"
+    },
+    "beast": {
+      "pitch": 74,
+      "form": [
+        390,
+        970,
+        2050
+      ],
+      "voice": 1.0,
+      "material": "earth",
+      "design": "rough animal growl, paw skids and heavy fall"
+    },
+    "chitin": {
+      "pitch": 242,
+      "form": [
+        1350,
+        2900,
+        4700
+      ],
+      "voice": 0.48,
+      "material": "shell",
+      "design": "insect stridulation, chitin clicks and shell fracture"
+    },
+    "stone": {
+      "pitch": 50,
+      "form": [
+        260,
+        680,
+        1410
+      ],
+      "voice": 0.05,
+      "material": "rock",
+      "design": "stone scrape, resonant impact and granular stone collapse"
+    },
+    "root": {
+      "pitch": 58,
+      "form": [
+        360,
+        780,
+        1800
+      ],
+      "voice": 0.18,
+      "material": "wood",
+      "design": "strained timber creak, root snapping and wood debris"
+    },
+    "mystic": {
+      "pitch": 155,
+      "form": [
+        750,
+        1670,
+        2750
+      ],
+      "voice": 0.66,
+      "material": "arcane",
+      "design": "sharp breath, cloth and dissipating inharmonic magic dust"
+    },
+    "serpent": {
+      "pitch": 92,
+      "form": [
+        690,
+        2100,
+        4000
+      ],
+      "voice": 0.28,
+      "material": "hiss",
+      "design": "serpentine hiss, scales and rattle with fading breath"
+    },
+    "avian": {
+      "pitch": 320,
+      "form": [
+        950,
+        2300,
+        4200
+      ],
+      "voice": 0.82,
+      "material": "feather",
+      "design": "avian croak, wing flap and feather rustle"
+    },
+    "aquatic": {
+      "pitch": 76,
+      "form": [
+        320,
+        840,
+        1640
+      ],
+      "voice": 0.72,
+      "material": "water",
+      "design": "submerged guttural bubbles, liquid slap and sinking exhale"
+    },
+    "infernal": {
+      "pitch": 64,
+      "form": [
+        430,
+        1120,
+        2680
+      ],
+      "voice": 0.92,
+      "material": "fire",
+      "design": "rough growl under sparks, ember hiss and crumbling ash"
+    },
+    "massive": {
+      "pitch": 48,
+      "form": [
+        280,
+        650,
+        1450
+      ],
+      "voice": 0.8,
+      "material": "earth",
+      "design": "large creature chest resonance, heavy ground impact"
+    }
+  },
+  "mob_families": {
+    "shadow-goblin": "humanoid",
+    "grave-archer": "undead",
+    "ash-imp": "infernal",
+    "ash-wolf": "beast",
+    "cursed-alchemist": "mystic",
+    "plague-witch": "mystic",
+    "swamp-reaper": "aquatic",
+    "spider-matron": "chitin",
+    "blind-monk": "humanoid",
+    "rune-golem": "stone",
+    "stone-minotaur": "stone",
+    "root-colossus": "root",
+    "abyss-knight": "armored",
+    "soul-harvester": "spectral",
+    "void-hunter": "spectral",
+    "cursed-knight": "armored",
+    "phantom-duelist": "spectral",
+    "crimson-executioner": "armored",
+    "forest-horror": "root",
+    "bone-warden": "undead",
+    "sentry-0": "mystic",
+    "sentry-1": "undead",
+    "sentry-2": "avian",
+    "sentry-3": "root",
+    "sentry-4": "infernal",
+    "sentry-5": "mystic",
+    "sentry-6": "chitin",
+    "sentry-7": "armored",
+    "sentry-8": "aquatic",
+    "sentry-9": "aquatic",
+    "sentry-10": "aquatic",
+    "sentry-11": "stone",
+    "sentry-12": "armored",
+    "sentry-13": "spectral",
+    "sentry-14": "serpent",
+    "sentry-15": "armored",
+    "sentry-16": "spectral",
+    "sentry-17": "undead",
+    "sentry-18": "undead",
+    "sentry-19": "humanoid"
+  },
+  "boss_profiles": {
+    "abyss-queen": {
+      "name": "Королева Бездны",
+      "family": "spectral",
+      "design": "piercing spectral hiss rings out then folds into an abyssal breath"
+    },
+    "ash-patriarch": {
+      "name": "Пепельный патриарх",
+      "family": "infernal",
+      "design": "ember rush and hoarse furnace breath over falling ash"
+    },
+    "bone-colossus": {
+      "name": "Костяной колосс",
+      "family": "undead",
+      "design": "clattering skeletal ribs, giant jaw knock and bone mass settling"
+    },
+    "ice-abbot": {
+      "name": "Ледяной аббат",
+      "family": "mystic",
+      "design": "frost fractures and cold exhalation"
+    },
+    "mirror-executioner": {
+      "name": "Зеркальный палач",
+      "family": "armored",
+      "design": "shattering reflections around an armor-masked growl"
+    },
+    "root-titan": {
+      "name": "Корневой титан",
+      "family": "root",
+      "design": "massive timber straining, root ripping and heavy earth tremor"
+    },
+    "soul-devourer": {
+      "name": "Пожиратель душ",
+      "family": "spectral",
+      "design": "vacuum pull, deep hollow wail and falling dust"
+    },
+    "void-hunter-boss": {
+      "name": "Охотник Бездны",
+      "family": "beast",
+      "design": "quick stalking inhale, predatory bark and dissonant air tearing"
+    },
+    "crimson-regent": {
+      "name": "Багровый регент",
+      "family": "humanoid",
+      "design": "regal restrained growl, crown scrape and blood-magic pressure"
+    },
+    "heart-of-tower": {
+      "name": "Сердце Башни",
+      "family": "massive",
+      "design": "slow organic heartbeat rupture, masonry groan and deep chest pressure"
+    },
+    "warden-20": {
+      "name": "Аурея Восковая",
+      "family": "mystic",
+      "design": "candle flame gust, wax-like sizzle and resonant ritual exhale"
+    },
+    "warden-21": {
+      "name": "Бурый звонарь",
+      "family": "massive",
+      "design": "two distinct funeral-bell strikes and low gravelly breath"
+    },
+    "warden-22": {
+      "name": "Судья без лица",
+      "family": "armored",
+      "design": "chain lever, weighing-scale strike and helmet-muffled growl"
+    },
+    "warden-23": {
+      "name": "Король терний",
+      "family": "root",
+      "design": "thorn whip and splitting wood with a gnarled breath"
+    },
+    "warden-24": {
+      "name": "Вулканар",
+      "family": "infernal",
+      "design": "caldera rumble erupting into a rough fire roar"
+    },
+    "warden-25": {
+      "name": "Феникс Алара",
+      "family": "avian",
+      "design": "fiery wing burst and high avian cry decaying into cinders"
+    },
+    "warden-26": {
+      "name": "Бык Каторги",
+      "family": "beast",
+      "design": "dragged shackles, bovine-like snort and huge hoof landing"
+    },
+    "warden-27": {
+      "name": "Аспид пепла",
+      "family": "serpent",
+      "design": "crackling serpent hiss and sharp scale rattle"
+    },
+    "warden-28": {
+      "name": "Адмирал Нерей",
+      "family": "armored",
+      "design": "water pours from a dragging ship chain before submerged growl"
+    },
+    "warden-29": {
+      "name": "Отец глубин",
+      "family": "aquatic",
+      "design": "deep pressure bubble burst and rushing abyssal gurgle"
+    },
+    "warden-30": {
+      "name": "Чёрная Жемчужина",
+      "family": "mystic",
+      "design": "wet pearls scattering and brittle underwater magical breath"
+    },
+    "warden-31": {
+      "name": "Водолаз Тартар",
+      "family": "armored",
+      "design": "heavy pressurized helmet release and corroded metal clunk"
+    },
+    "warden-32": {
+      "name": "Ковач небес",
+      "family": "stone",
+      "design": "staggered smith hammer strikes and furnace-stone resonance"
+    },
+    "warden-33": {
+      "name": "Серафим часов",
+      "family": "spectral",
+      "design": "irregular mechanical ticks, escapement jerk and spectral inhale"
+    },
+    "warden-34": {
+      "name": "Иней Вечный",
+      "family": "stone",
+      "design": "crystalline slab cracking, cold wind and glacial rumble"
+    },
+    "warden-35": {
+      "name": "Змей Грозовых Врат",
+      "family": "serpent",
+      "design": "coiling hiss, sudden thunder crack and ground hiss"
+    },
+    "warden-36": {
+      "name": "Мать затмения",
+      "family": "spectral",
+      "design": "air darkens, broad descending breath and deep pressure pulse"
+    },
+    "warden-37": {
+      "name": "Древо плача",
+      "family": "root",
+      "design": "groaning deep roots and hollow wind through split timber"
+    },
+    "warden-38": {
+      "name": "Князь Кровавой Клятвы",
+      "family": "humanoid",
+      "design": "chain oath with armored sword strike, restrained threatening growl"
+    },
+    "warden-39": {
+      "name": "Оракул орбит",
+      "family": "mystic",
+      "design": "inharmonic orbiting resonances, crystal air and spectral breath"
+    },
+    "generic": {
+      "name": "Неопознанный босс",
+      "family": "massive",
+      "design": "unclassified massive entrance, not a fictional specific roster identity"
+    }
+  },
+  "assets": {
+    "enemy-hurt-humanoid": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.09287383984560799,
+      "snr_db": 38.033903120207285,
+      "packed_sha256": "462068b82b3a52092a5695394c7e1fd5afc85ab18dbc6b2e1af0cedd42871339"
+    },
+    "enemy-death-humanoid": {
+      "frames": 13920,
+      "peak": 0.5917980540957637,
+      "rms": 0.08328152837226768,
+      "snr_db": 37.71524078875928,
+      "packed_sha256": "92e54658f1ed7f62ed877d9b71fe6abf239767f157e61b9873d97aa8803a852f"
+    },
+    "enemy-hurt-armored": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.10826946398929836,
+      "snr_db": 37.891503488280314,
+      "packed_sha256": "3bebf6d82cc6e001c61c6cf028615866c7415fa3d60931c5d2d89bbf30bafc57"
+    },
+    "enemy-death-armored": {
+      "frames": 13920,
+      "peak": 0.5917980540957637,
+      "rms": 0.12150826687862078,
+      "snr_db": 37.825840459587155,
+      "packed_sha256": "7b014130fd7831814f7a77d29b1cf1b41b210c61b878079cc32885be53626540"
+    },
+    "enemy-hurt-undead": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.08262537843753284,
+      "snr_db": 37.85638207522678,
+      "packed_sha256": "583daa1d4744c73454ec92ad116dc45620e8ce5608929d92c000a4ac94b09a0b"
+    },
+    "enemy-death-undead": {
+      "frames": 13920,
+      "peak": 0.5917980540957637,
+      "rms": 0.08101385718390997,
+      "snr_db": 37.67482723145897,
+      "packed_sha256": "9b631f78ccfe23def20908429503bfa75dd9be31d5d5a2e5e6eb382114354cd5"
+    },
+    "enemy-hurt-spectral": {
+      "frames": 7800,
+      "peak": 0.4966766264665899,
+      "rms": 0.08816923486473867,
+      "snr_db": 37.73260499053074,
+      "packed_sha256": "b94f66ba533ecc4d7f007bb1a29979acc3b5bc6c1c7412d38bebb278c660d3f0"
+    },
+    "enemy-death-spectral": {
+      "frames": 15000,
+      "peak": 0.5917980540957637,
+      "rms": 0.10954501037381006,
+      "snr_db": 37.79598611383263,
+      "packed_sha256": "81dbe86129a0216851d8ca17821a8adf26a5147f9178db7f742b6e8676636caa"
+    },
+    "enemy-hurt-beast": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.1259855530947924,
+      "snr_db": 37.903394744404835,
+      "packed_sha256": "5196d1c78409657e6954a0fadcc18a5939ee4f010c0bfc6985d122feddd38c9e"
+    },
+    "enemy-death-beast": {
+      "frames": 13920,
+      "peak": 0.5917980540957632,
+      "rms": 0.12301230069179818,
+      "snr_db": 37.89618182526936,
+      "packed_sha256": "ff029764be26d6ae454470f76297d7c7c11bba59ef0977c919f940c0bc488ba2"
+    },
+    "enemy-hurt-chitin": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.07886896821381857,
+      "snr_db": 38.03418259852005,
+      "packed_sha256": "97d373626b28f1b51e774fc1b23a2f4187fd3a7398da27a108283cec77e46021"
+    },
+    "enemy-death-chitin": {
+      "frames": 13920,
+      "peak": 0.5917980540957637,
+      "rms": 0.09211535864892058,
+      "snr_db": 37.85407814961416,
+      "packed_sha256": "c94c6191e584d485dba6e1a25b7a77248d6fbfe49e8409c9fa4e82930bd6613f"
+    },
+    "enemy-hurt-stone": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.12536303648528785,
+      "snr_db": 37.922831156112984,
+      "packed_sha256": "a501aac86dc3d547fcf922ecdf0cc76b7ce654e204846e3d4ba9b7e66ff02949"
+    },
+    "enemy-death-stone": {
+      "frames": 16320,
+      "peak": 0.5917980540957637,
+      "rms": 0.1460040412206909,
+      "snr_db": 37.77323133065461,
+      "packed_sha256": "41897da930616a590238ad5debb18b48610ab9013d95191b0de63805f5b547c8"
+    },
+    "enemy-hurt-root": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.1037239868966568,
+      "snr_db": 37.78682265490278,
+      "packed_sha256": "7591b7094d8c3d1ef7ef2b27e54c795e15fb02f01a21370b5a8c61edbbfcc19d"
+    },
+    "enemy-death-root": {
+      "frames": 16320,
+      "peak": 0.5917980540957632,
+      "rms": 0.12000887315963976,
+      "snr_db": 37.90131851661143,
+      "packed_sha256": "1ae93e1a2cb3c722c684f2f5444cddb4f9cf3e2ef0b76020f63c97ff505506e2"
+    },
+    "enemy-hurt-mystic": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.10621311245551682,
+      "snr_db": 37.73487081074989,
+      "packed_sha256": "23f5bfd4437660c4c31a5e03b8acad629df7693aab4f7f503d01ee5ad2e0c79c"
+    },
+    "enemy-death-mystic": {
+      "frames": 13920,
+      "peak": 0.5917980540957632,
+      "rms": 0.1355652800631887,
+      "snr_db": 37.823607105810105,
+      "packed_sha256": "99f464a0598ad616c445d80fe4ae356b25cbbb4171bf307e60562203fcfd6040"
+    },
+    "enemy-hurt-serpent": {
+      "frames": 7800,
+      "peak": 0.4966766264665899,
+      "rms": 0.09965868894320375,
+      "snr_db": 37.75686179135937,
+      "packed_sha256": "2ea8bc0f5467866112c65c23ef76d31f57921efde122a96599c6950703de6bd9"
+    },
+    "enemy-death-serpent": {
+      "frames": 15000,
+      "peak": 0.5917980540957632,
+      "rms": 0.1202643987456375,
+      "snr_db": 37.778711154004085,
+      "packed_sha256": "7eeb7628e25ae09145404eb7d0a53d4bf6ccf2d6f24aecdf884ff070235068c4"
+    },
+    "enemy-hurt-avian": {
+      "frames": 7800,
+      "peak": 0.4966766264665899,
+      "rms": 0.09358478196652073,
+      "snr_db": 37.67831850048262,
+      "packed_sha256": "753586045c86fdb3a8cbb91a9e2a360a4b890d1b3327a076d90b3809cc5514fd"
+    },
+    "enemy-death-avian": {
+      "frames": 15000,
+      "peak": 0.5917980540957632,
+      "rms": 0.08311261767582341,
+      "snr_db": 37.7449219607297,
+      "packed_sha256": "6a3ad9eff4f1554bd1a8306db306fd30e8942eec3792ddfb1c34870fb5316cdc"
+    },
+    "enemy-hurt-aquatic": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.10177077909907926,
+      "snr_db": 37.67933631496996,
+      "packed_sha256": "00a70401fa170f30d3644a7fd508aa95e7a1c6c25ec7ff16dca558dd0d79acfa"
+    },
+    "enemy-death-aquatic": {
+      "frames": 16320,
+      "peak": 0.5917980540957637,
+      "rms": 0.11308542876293011,
+      "snr_db": 37.735873624543615,
+      "packed_sha256": "079c2fb7f2594119e60e0d9a37d25ce5c4bbca5be9a38926685f54467aaa7a3e"
+    },
+    "enemy-hurt-infernal": {
+      "frames": 7800,
+      "peak": 0.4966766264665899,
+      "rms": 0.09223257117831939,
+      "snr_db": 37.818645286022026,
+      "packed_sha256": "dbdc5e1168f35c0ded3ed7dbf01d6c21fafcc7518529bf5eee9789c77b899390"
+    },
+    "enemy-death-infernal": {
+      "frames": 15000,
+      "peak": 0.5917980540957637,
+      "rms": 0.11075795744129485,
+      "snr_db": 37.695272472852295,
+      "packed_sha256": "b74ddd4d3c4f7bae69b9dc9c272f483422c77b4f5176b811570e25d1e3da2fe0"
+    },
+    "enemy-hurt-massive": {
+      "frames": 6720,
+      "peak": 0.4966766264665899,
+      "rms": 0.12111765870786066,
+      "snr_db": 37.81282133053909,
+      "packed_sha256": "87fe4eb6f778705fb537b04bebfac76667c439511e8e8842552f6e993ce7f30f"
+    },
+    "enemy-death-massive": {
+      "frames": 16320,
+      "peak": 0.5917980540957637,
+      "rms": 0.11824511955074489,
+      "snr_db": 37.81211696753871,
+      "packed_sha256": "27749e1df8007c6b79c294a509ad896eadc1cde1cb19099bc1ffba0181c6f522"
+    },
+    "boss-intro-abyss-queen": {
+      "frames": 27360,
+      "peak": 0.6459360562875213,
+      "rms": 0.07976589841046561,
+      "snr_db": 37.840035427286885,
+      "packed_sha256": "2b4a88bdbd4b53b34d9d0d521f3e878ab667f4c33914e92a38bd7272040c6d54"
+    },
+    "boss-intro-ash-patriarch": {
+      "frames": 28080,
+      "peak": 0.6459360562875213,
+      "rms": 0.12398335535686267,
+      "snr_db": 37.753412227745216,
+      "packed_sha256": "1303c91c2ec8f180c07cd98103cedba755b7ff4d506ee59590366c6a876b128a"
+    },
+    "boss-intro-bone-colossus": {
+      "frames": 25200,
+      "peak": 0.6459360562875213,
+      "rms": 0.10454814121769532,
+      "snr_db": 37.8397877673293,
+      "packed_sha256": "de7165b25afb427fde0d5abb5089f6373aa2320152e6461b3eeb2db4048bb595"
+    },
+    "boss-intro-ice-abbot": {
+      "frames": 26400,
+      "peak": 0.6459360562875213,
+      "rms": 0.11615307039898845,
+      "snr_db": 37.77869679555736,
+      "packed_sha256": "d4132781760e451a1975f190db82b04080b57c83b3097f40d0783b5dd10de863"
+    },
+    "boss-intro-mirror-executioner": {
+      "frames": 27120,
+      "peak": 0.6459360562875213,
+      "rms": 0.10844390559390461,
+      "snr_db": 37.807699521933905,
+      "packed_sha256": "500524207116c93205a8e987f2e0659d31bebebae9e98c647f778e15e7d31afa"
+    },
+    "boss-intro-root-titan": {
+      "frames": 27600,
+      "peak": 0.6459360562875213,
+      "rms": 0.10708359938738074,
+      "snr_db": 37.84921235084833,
+      "packed_sha256": "c5080599a73e052a655e23789d19cf992aa75a951409cd93f33c0ad94952e7d3"
+    },
+    "boss-intro-soul-devourer": {
+      "frames": 29040,
+      "peak": 0.6459360562875213,
+      "rms": 0.09985216043535641,
+      "snr_db": 37.83985259070067,
+      "packed_sha256": "54a3c55fbdf4baa9055e20848e184b558566b24f009b643a49b4ac27846f8940"
+    },
+    "boss-intro-void-hunter-boss": {
+      "frames": 24960,
+      "peak": 0.6459360562875213,
+      "rms": 0.12031514906963618,
+      "snr_db": 37.854777258606724,
+      "packed_sha256": "a6f14debd69f80b274123378e0686247d11c31487ef9c0b46cea406d3dd896f0"
+    },
+    "boss-intro-crimson-regent": {
+      "frames": 25920,
+      "peak": 0.6459360562875213,
+      "rms": 0.08762758760617204,
+      "snr_db": 37.722644762576955,
+      "packed_sha256": "3d1519528ec9a1fa337009d55eb205e0df965b2cf471d1277755bb7afcff83bc"
+    },
+    "boss-intro-heart-of-tower": {
+      "frames": 28560,
+      "peak": 0.6459360562875213,
+      "rms": 0.11096033527787962,
+      "snr_db": 37.80137685494144,
+      "packed_sha256": "85d13ae04d8c089ac9363561c6e66c38e41112bca5cf8c9edafbbf5662d61b3f"
+    },
+    "boss-intro-warden-20": {
+      "frames": 26880,
+      "peak": 0.6459360562875213,
+      "rms": 0.1104397915212259,
+      "snr_db": 37.79888617827635,
+      "packed_sha256": "a8a3a62b7ca9cc66caac44b4556c644ae3e3fe8274653c17ce0d025b3675e5e3"
+    },
+    "boss-intro-warden-21": {
+      "frames": 29520,
+      "peak": 0.6459360562875213,
+      "rms": 0.12002385918659067,
+      "snr_db": 37.76810746398523,
+      "packed_sha256": "a40454707aeebe65dcd5663a27288f0bdb19d7663c37fa2d5b70f99ab1a6490a"
+    },
+    "boss-intro-warden-22": {
+      "frames": 25680,
+      "peak": 0.6459360562875213,
+      "rms": 0.10314940173134983,
+      "snr_db": 37.78218965800622,
+      "packed_sha256": "ed9a21c7175fb32b1fddcc1fc8cdc463996a044406466c3431b4ffa277dffc39"
+    },
+    "boss-intro-warden-23": {
+      "frames": 28080,
+      "peak": 0.6459360562875213,
+      "rms": 0.08708665446898092,
+      "snr_db": 37.79040364611492,
+      "packed_sha256": "c8acc9026ee93b4a4ca85536cabee8ed55931c2da7dc51dca5cdf5ed4f75b010"
+    },
+    "boss-intro-warden-24": {
+      "frames": 29280,
+      "peak": 0.6459360562875213,
+      "rms": 0.12303521705960067,
+      "snr_db": 37.832481438342526,
+      "packed_sha256": "5e4414d6b2557565f8775de2507e1cd91e097cba7ff0a9ebbf8bb0708c6f2c72"
+    },
+    "boss-intro-warden-25": {
+      "frames": 28320,
+      "peak": 0.6459360562875213,
+      "rms": 0.10617896804427722,
+      "snr_db": 37.804643855442656,
+      "packed_sha256": "83e0aad90bc6a1d24a0ba516f9d4b18da24df22efc3b2c6e0d18b31877cbec6c"
+    },
+    "boss-intro-warden-26": {
+      "frames": 29760,
+      "peak": 0.6459360562875213,
+      "rms": 0.12798571862313055,
+      "snr_db": 37.89851963444944,
+      "packed_sha256": "91d11b842355cd2a928048094a418e23e30ca914c61b49b61ba2bff1d88fec9c"
+    },
+    "boss-intro-warden-27": {
+      "frames": 26160,
+      "peak": 0.6459360562875213,
+      "rms": 0.09715850264224819,
+      "snr_db": 37.89208176618682,
+      "packed_sha256": "2443d5625ae1807a42af906e1914e56f4b88f11245008c9ee992d67e64954699"
+    },
+    "boss-intro-warden-28": {
+      "frames": 27360,
+      "peak": 0.6459360562875213,
+      "rms": 0.10800399434830524,
+      "snr_db": 37.80209212190249,
+      "packed_sha256": "8ce6adc8c4b3204e0d33b6d6f1e7f0f939abe6e7bc0be77a8493a215419516a4"
+    },
+    "boss-intro-warden-29": {
+      "frames": 29760,
+      "peak": 0.6459360562875213,
+      "rms": 0.11952915221567277,
+      "snr_db": 37.83986154403336,
+      "packed_sha256": "2e1a46206b809402c8b55c0651ab7ec86fbc4e29c2268f4e898f764ea61832ee"
+    },
+    "boss-intro-warden-30": {
+      "frames": 25920,
+      "peak": 0.6459360562875213,
+      "rms": 0.08704785465233408,
+      "snr_db": 37.7620029461595,
+      "packed_sha256": "56968733667c1d43fb469fdb0bd2d6ffc239e2c4571fb3936e9083dec9e56e60"
+    },
+    "boss-intro-warden-31": {
+      "frames": 28320,
+      "peak": 0.6459360562875213,
+      "rms": 0.08508213679597244,
+      "snr_db": 37.75381261051178,
+      "packed_sha256": "01e076afcd7eb6b1c34a7eb6b5c8283ffd52f75649e05b59aaf938a5d4783049"
+    },
+    "boss-intro-warden-32": {
+      "frames": 27600,
+      "peak": 0.6459360562875213,
+      "rms": 0.11248872578201129,
+      "snr_db": 37.82070181041736,
+      "packed_sha256": "68a05afac990fed93ea6b628aa6cd3d873e80ba40be553792a05b7be8a493b1c"
+    },
+    "boss-intro-warden-33": {
+      "frames": 27360,
+      "peak": 0.6459360562875213,
+      "rms": 0.10655119457570163,
+      "snr_db": 37.84813068630279,
+      "packed_sha256": "49e500d1e1e07a64dc0959a3a2fb32e3b26efa9e900d5139dbc04042da22acbe"
+    },
+    "boss-intro-warden-34": {
+      "frames": 28800,
+      "peak": 0.6459360562875213,
+      "rms": 0.09485106113871854,
+      "snr_db": 37.8927567635983,
+      "packed_sha256": "f113a0412f1549cc1a6db0f067cb89f73ab566e3c00acdbe05a17e746404df64"
+    },
+    "boss-intro-warden-35": {
+      "frames": 28560,
+      "peak": 0.6459360562875213,
+      "rms": 0.08808861177218819,
+      "snr_db": 37.85146613380824,
+      "packed_sha256": "88476f644f3e53bb0d06a4f1b0b8f38eae1f78606a65dfd6a6a33a89f4067a63"
+    },
+    "boss-intro-warden-36": {
+      "frames": 29280,
+      "peak": 0.6459360562875213,
+      "rms": 0.11527121541606279,
+      "snr_db": 37.84317847990868,
+      "packed_sha256": "7abe1b8bd7a5b6887695ac4569100f1e079f16c71398781c8120efc21d17e005"
+    },
+    "boss-intro-warden-37": {
+      "frames": 30000,
+      "peak": 0.6459360562875213,
+      "rms": 0.09712901734321881,
+      "snr_db": 37.74377754613245,
+      "packed_sha256": "7c774a19c4a0565bdb663cc3c937d7fcb596690e1d26db7fd2c8db93c71da17f"
+    },
+    "boss-intro-warden-38": {
+      "frames": 26640,
+      "peak": 0.6459360562875213,
+      "rms": 0.10148785309536523,
+      "snr_db": 37.83834753878566,
+      "packed_sha256": "16c8d97183585a5cf6dab377c29905936ec513d21bc9eaaf11f51c05af46c6ac"
+    },
+    "boss-intro-warden-39": {
+      "frames": 29280,
+      "peak": 0.6459360562875213,
+      "rms": 0.07556434110742978,
+      "snr_db": 37.70758012968556,
+      "packed_sha256": "15c608ccfbc25cadc318bd537be4a371c1da02d9ff80d42aeffc5af0d81d1031"
+    },
+    "boss-intro-generic": {
+      "frames": 23280,
+      "peak": 0.6459360562875213,
+      "rms": 0.13317823445782437,
+      "snr_db": 37.84388428757124,
+      "packed_sha256": "14658c1a7015ad4027e351a999df3fc19007c00c0002a9fe707d67253ceb4289"
+    }
+  }
+}

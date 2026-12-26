@@ -16,6 +16,8 @@ const cues={click:[.115,101,.40],card:[.33,102,.51],victory:[1.52,103,.73],defea
 const catalogue={};
 for(const [id,[seconds,seed,peak]] of Object.entries(cues))catalogue[id]=Object.freeze({seconds,seed,peak,design:"original layered Foley"});
 for(const [classId,c] of Object.entries(classes))for(const gender of ["male","female"]){let female=gender==="female";catalogue["hurt-"+classId+"-"+gender]=Object.freeze({seconds:c.length+(female?-.025:.015)+.105,seed:c.seed+(female?300:200),peak:.60,classId,gender,design:"original nonverbal vocal-like breath + class material impact"});}
+// All extra banks contain immutable pre-rendered original PCM. Reject duplicate or malformed keys instead of replacing existing cues.
+for(const [id,m] of Object.entries(w.TowerboundExtraSfx||{})){if(Object.hasOwn(catalogue,id)||!/^[a-z0-9-]+$/.test(id)||!Number.isFinite(m?.seconds)||m.seconds<=0||m.seconds>4||!Number.isFinite(m?.peak)||m.peak<=0||m.peak>1||typeof w.TowerboundGameplayPcm?.[id]!=="string")continue;catalogue[id]=Object.freeze({...m,external:true});}
 const manifest=Object.freeze(catalogue);
 function random(seed){let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return ((x>>>0)/4294967296)*2-1;};}
 function env(t,a,d){return t<0?0:Math.min(t/a,1)*Math.exp(-t/d);}
@@ -24,7 +26,7 @@ function resonator(freq,width){let r=Math.exp(-Math.PI*width/SR),b=2*r*Math.cos(
 function metallic(t,notes,attack=.002,dec=.08){if(t<0)return 0;let y=0;for(let i=0;i<notes.length;i++)y+=Math.sin(P*notes[i]*t+(i+1)*.177)*env(t,attack,dec/(1+i*.36))/(1+i*.55);return y;}
 function bell(t,hz,dec=.18){return metallic(t,[hz,hz*2.013,hz*2.84,hz*4.11],.007,dec);}
 function render(id){
- const m=manifest[id];if(!m)return null;
+ const m=manifest[id];if(!m)return null;if(m.external)return decoded(id);
  const n=Math.round(m.seconds*SR),l=new Float32Array(n),r=new Float32Array(n),rng=random(m.seed);
  let low=0,mid=0,slow=0,previous=0,phase=0,rawPeak=0,body=null,forms=null,breathFreq=0,startVoice=0;
  if(m.classId){body=classes[m.classId];let female=m.gender==="female";startVoice=.032+(body.seed%7)*.003;breathFreq=body.pitch*(female?1.66:1);forms=body.form.map((f,i)=>resonator(f*(female?1.20:1),[180,250,460][i]));}
@@ -102,32 +104,33 @@ function resolve(kind,hero){if(kind==="hurt"){const key="hurt-"+hero?.classId+"-
 const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const muLookup=Float32Array.from({length:256},(_,q)=>{const y=q/127.5-1;return Math.sign(y)*Math.expm1(Math.abs(y)*Math.log(256))/255;});
 function decoded(id){
- const encoded=w.TowerboundGameplayPcm?.[id];if(typeof encoded!=="string")return render(id);
+ const m=manifest[id];if(!m)return null;const encoded=w.TowerboundGameplayPcm?.[id];if(typeof encoded!=="string")return m.external?null:render(id);
  const n=Math.round(manifest[id].seconds*SR),l=new Float32Array(n),r=new Float32Array(n);
  const lookup=new Int16Array(128);lookup.fill(-1);for(let i=0;i<64;i++)lookup[alphabet.charCodeAt(i)]=i;
  let offset=0,bits=0,acc=0;
  for(let i=0;i<encoded.length&&offset<n*2;i++){const value=lookup[encoded.charCodeAt(i)];if(value<0)break;acc=(acc<<6)|value;bits+=6;if(bits>=8){bits-=8;const sample=muLookup[(acc>>>bits)&255];if(offset%2===0)l[offset>>1]=sample;else r[offset>>1]=sample;offset++;}}
- if(offset!==2*n)return render(id);
+ if(offset!==2*n)return m.external?null:render(id);
  return [l,r];
 }
-const contexts=new WeakMap(),limits={click:.052,card:.045,hurt:.20,victory:1.1,defeat:1.1,"refine-success":.13,"refine-failure":.13};
+const contexts=new WeakMap(),limits={click:.052,card:.045,hurt:.20,victory:1.1,defeat:1.1,"refine-success":.13,"refine-failure":.13,"attack":.095,"enemy-hurt":.16,"enemy-death":.16,"boss-intro":.6,heartbeat:.9,timer:.65,rarity:.24};
+function audioGroup(kind){if(kind.startsWith("attack-"))return "attack";if(kind.startsWith("enemy-hurt-"))return "enemy-hurt";if(kind.startsWith("enemy-death-"))return "enemy-death";if(kind.startsWith("boss-intro-"))return "boss-intro";if(kind==="heartbeat-low")return "heartbeat";if(kind==="timer-tick")return "timer";if(kind.startsWith("rarity-"))return "rarity";return kind;}
 function slot(ctx){let s=contexts.get(ctx);if(!s){s={buffers:new Map(),active:new Set(),last:new Map()};contexts.set(ctx,s);}return s;}
 function play(context,destination,kind,{hero,voiceBusy=false,hidden=false}={}){
  const id=resolve(kind,hero);if(!id)return false;
  // Recognized cue consumes the request, even if muted/suspended; do not
  // substitute the old oscillator while Safari awaits an explicit interaction.
  if(!context||context.state!=="running"||hidden||!destination)return true;
- const state=slot(context),now=context.currentTime,group=kind==="hurt"?"hurt":kind;
+ const state=slot(context),now=context.currentTime,group=audioGroup(kind);
  if(now-(state.last.get(group)??-Infinity)<(limits[group]??.072))return true;
  state.last.set(group,now);
  try{
   let buffer=state.buffers.get(id);
-  if(!buffer){let pcm=decoded(id);buffer=context.createBuffer(2,pcm[0].length,SR);buffer.copyToChannel(pcm[0],0);buffer.copyToChannel(pcm[1],1);state.buffers.set(id,buffer);}
+  if(!buffer){let pcm=decoded(id);if(!pcm)return true;buffer=context.createBuffer(2,pcm[0].length,SR);buffer.copyToChannel(pcm[0],0);buffer.copyToChannel(pcm[1],1);}else state.buffers.delete(id);state.buffers.set(id,buffer);while(state.buffers.size>48)state.buffers.delete(state.buffers.keys().next().value);
   while(state.active.size>=5)state.active.values().next().value.dispose();
   const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;
   // Voice remains the foreground. UI and hurt sounds still informative, but
   // impact/reward ambience is mixed quietly underneath the approved dialogue.
-  const scale=({click:.29,card:.36,hurt:.47,victory:.43,defeat:.43,"refine-success":.42,"refine-failure":.39,legendary:.40})[group]??.39;
+  const scale=({click:.29,card:.36,hurt:.47,victory:.43,defeat:.43,"refine-success":.42,"refine-failure":.39,legendary:.40,attack:.34,"enemy-hurt":.28,"enemy-death":.36,"boss-intro":.38,heartbeat:.19,timer:.24,rarity:.33,crit:.40,miss:.31,parry:.37,poison:.28,bleed:.28,burn:.28,freeze:.28,weak:.25,vulnerable:.25,stun:.3})[group]??.33;
   const floor=voiceBusy?.34:1,base=scale;gain.gain.setValueAtTime(base*floor,now);
   source.connect(gain);gain.connect(destination);
   let ended=false,entry={gain,base,id,dispose(){if(ended)return;ended=true;state.active.delete(entry);try{source.onended=null;source.stop();}catch(_){}try{source.disconnect();gain.disconnect();}catch(_){}}};
