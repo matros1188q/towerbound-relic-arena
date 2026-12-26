@@ -1,0 +1,28 @@
+name: Legacy shop native WebKit QA
+on:
+  push:
+    branches: ['qa/shop-legacy-webkit-20261226']
+jobs:
+  shop-webkit:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [native, drop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit
+      - shell: bash
+        run: |
+          export TB_VIEWPORT=440x748
+          case "${{ matrix.mode }}" in
+            native) export TB_NATIVE_ONLY=1;;
+            drop) export TB_DROP_ONLY=1;;
+          esac
+          node tests/aaa-shop-touch.test.cjs
+          node tests/familiar-chest.test.cjs
+          node tests/shop-legacy-browser-qa.cjs
