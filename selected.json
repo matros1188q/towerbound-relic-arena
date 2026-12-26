@@ -4114,5 +4114,98 @@
     },
     "git_blob_sha": "365a7e6146c9f94b26d92aa30af1ddebda40f1cb",
     "result_path": "audio/chat-59a17e1ab4dce80e046d.mp3"
+  },
+  "chat-6f7d990cd7f3e7062f50": {
+    "id": "chat-6f7d990cd7f3e7062f50",
+    "text": "Не всё должно быть трагедией и древними договорами.",
+    "groups": [
+      "journal-static",
+      "journal-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-8666a7af8c0c164662fa",
+    "segmentIndex": 1,
+    "sha256": "d1d5935a8c4fd3d14b5b16a73c9e0e98f02514920cd0fb42c38ea0cc79337434",
+    "asr": "Не все должно быть трагедией и древними договорами.",
+    "duration": 3.6,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-1",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "0be8846ba0285490fb29792bfb6794e2b8f65e44",
+    "source_path": "audio/chat-6f7d990cd7f3e7062f50-split17.mp3",
+    "file": "chat-6f7d990cd7f3e7062f50.mp3",
+    "bytes": 36863,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "audit_commit": "d0112e9759f317e82fe8101839e779da8bb8c587"
+    },
+    "git_blob_sha": "85d79c043ce434f602cb860637f3592a73049ce8",
+    "result_path": "audio/chat-6f7d990cd7f3e7062f50.mp3"
+  },
+  "chat-bab157db1a1346bc535b": {
+    "id": "chat-bab157db1a1346bc535b",
+    "text": "Настоящее имя у меня есть.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 2,
+    "sha256": "eed3d836a9bfd1cc296504db048bf62cd8bec51752e715c7d39ae9891626affa",
+    "asr": "Настоящее имя у меня есть.",
+    "duration": 2.32,
+    "median_f0_hz": 150.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-1",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "0be8846ba0285490fb29792bfb6794e2b8f65e44",
+    "source_path": "audio/chat-bab157db1a1346bc535b-split17.mp3",
+    "file": "chat-bab157db1a1346bc535b.mp3",
+    "bytes": 24143,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3,
+      "audit_commit": "d0112e9759f317e82fe8101839e779da8bb8c587"
+    },
+    "git_blob_sha": "d647369da1aba273f9c3505934ba2ef963f29bd5",
+    "result_path": "audio/chat-bab157db1a1346bc535b.mp3"
+  },
+  "chat-5e998af6a050e443b812": {
+    "id": "chat-5e998af6a050e443b812",
+    "text": "Пятая буква — первая в слове «Лира».",
+    "groups": [
+      "name-hint-segment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
+    "replacementFor": "Пятая буква — «Л».",
+    "replacementReason": "Same exact letter clue without unreliable isolated letter pronunciation; parent approved precise minimal rephrase on verified audio",
+    "sha256": "fad86caf8aa12e825e6e3ae35221532987019fb1683811ab3bacf2db77310b25",
+    "asr": "Пятая буква, первая в слове «лира».",
+    "duration": 3.28,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-l-explicit-clue-results-20261226-0",
+    "source_commit": "c0787ea7260568b8d7a6d282466ada72cda7d99d",
+    "result_commit": "506c705dd7882c0332d8bde4f27acae3c1697640",
+    "source_path": "audio/chat-hint-l-explicit-0-base17.mp3",
+    "file": "chat-5e998af6a050e443b812.mp3",
+    "bytes": 33743,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "audit_commit": "cc36300f016b56f3e8a3d8322b347399b49aaf56"
+    },
+    "git_blob_sha": "77627b2648031313073223728993aabe5d4095cf",
+    "result_path": "audio/chat-5e998af6a050e443b812.mp3"
   }
 }
