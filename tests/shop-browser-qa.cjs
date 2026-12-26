@@ -31,10 +31,10 @@ const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn
     assert.equal(await page.locator('.tb-shop-overlay .tb-shop-cat:disabled').count(),2,'unimplemented events/exchange remain disabled');
     for(const tab of ['xp','drop','forge','trip','all']){await tap('.tb-shop-overlay [data-shop-tab='+tab+']');assert.equal(await page.locator('.tb-shop-overlay [data-shop-tab='+tab+']').getAttribute('aria-selected'),'true',tab+' filter selected')}
     await tap('.tb-shop-overlay [data-shop-currency=diamond]');assert(await page.locator('.tb-shop-overlay [data-shop-currency=diamond]').evaluate(el=>el.classList.contains('is-active')));
-    if(await page.locator('.tb-approved-familiar-disclosure summary').isVisible()){
-      await tap('.tb-approved-familiar-disclosure summary');
+    if(await page.locator('.tb-approved-familiar-disclosure > summary').isVisible()){
+      await tap('.tb-approved-familiar-disclosure > summary');
       assert(await page.locator('.tb-approved-familiar-disclosure').evaluate(el=>el.open));
-      await tap('.tb-approved-familiar-disclosure summary');
+      await tap('.tb-approved-familiar-disclosure > summary');
       assert(!await page.locator('.tb-approved-familiar-disclosure').evaluate(el=>el.open));
     }
     await tap('.tb-shop-overlay [data-shop-currency=silver]');
