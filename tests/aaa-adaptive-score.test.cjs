@@ -13,8 +13,9 @@ assert.equal(S.chooseScene({screen:'battle',types:['normal'],variant:0}),'mob-a'
 assert.equal(S.chooseScene({screen:'battle',types:['normal'],variant:1}),'mob-b');
 assert.equal(S.chooseScene({screen:'battle',types:['normal','elite']}),'elite');
 assert.equal(S.chooseScene({screen:'battle',types:['normal','elite','boss']}),'boss');
+const combatExpected={"mob-a":"efc215abe51773024920056af191dd327b30e5cb9fc7e1ddbb408bd3689a75a5","mob-b":"e41123de5b90d9a933f42154a405f5acd0ae16535beb8975178f1b52295d3756","elite":"a5dd853ebbb9af649b745ac5a3c0083d1f7054e28645c4641cda0a0f59f7e715","boss":"de94e402d5368a4297dcbb97fe651b0572f7e7c1f4d31f68fe8f5f8c9140f111"};for(const [id,sha] of Object.entries(combatExpected))assert.equal(S.TRACKS[id].sha256,sha,'combat music unchanged');
 const tracks=Object.values(S.TRACKS);assert.equal(tracks.length,10); assert.equal(new Set(tracks.map(x=>x.sha256)).size,10);
-for(const t of tracks){const b=fs.readFileSync(path.join(__dirname,'..','assets','music',t.file));assert(b.length>10000);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),t.sha256);assert(t.duration>20 && t.duration<50);}
+for(const t of tracks){const b=fs.readFileSync(path.join(__dirname,'..','assets','music',t.file));assert(b.length>10000);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),t.sha256);assert(t.duration>20 && t.duration<90); if(!['mob-a','mob-b','elite','boss'].includes(t.file.replace('.mp3',''))){assert(t.duration>60&&t.gain===.78);}else{assert(t.duration<50&&t.gain===undefined);}}
 assert(S.TRACKS['mob-a'].bpm>S.TRACKS.map.bpm);assert(S.TRACKS.elite.bpm>S.TRACKS['mob-a'].bpm);assert(S.TRACKS.boss.bpm>S.TRACKS.elite.bpm);
 function param(){return {value:0,cancelScheduledValues(){},setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v},setTargetAtTime(v){this.value=v}};}
 let started=[],stopped=[],requests=[];
