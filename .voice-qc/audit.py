@@ -57,7 +57,7 @@ def losses(lp,seqs):
   out+=loss.tolist()
  return out
 def analyze(r):
- s=expected(r['text'],r.get('canonicalId',r.get('eventId',r['id'])));a=phones(s);variants=[a];data=[]
+ s=expected(r['text'],r.get('canonicalId',r.get('eventId',r['id'])));a=phones(s);variants=[a];data=[];letter_tests=[]
  for m in WORD.finditer(s):
   w=m.group(0);bare=w.replace('+','');positions=[i for i,c in enumerate(bare) if c.lower() in VOWELS]
   if len(positions)<2 or 'ё' in bare.lower() or w.count('+')!=1:continue
@@ -71,14 +71,34 @@ def analyze(r):
    if ids not in variants:variants.append(ids)
    alts.append((alt,variants.index(ids)))
   data.append((w,alts))
+ if r.get('requires_letter_acoustic'):
+  for m in WORD.finditer(s):
+   w=m.group(0);bare=w.replace('+','').lower()
+   if bare not in ('эр','эль'):continue
+   alt='+ар' if bare=='эр' else '+эл'
+   if w[0].isupper():alt=alt.upper()
+   ids=phones(s[:m.start()]+alt+s[m.end():])
+   if not ids or ids==a or len(ids)!=len(a):
+    letter_tests.append((w,alt,None))
+   else:
+    if ids not in variants:variants.append(ids)
+    letter_tests.append((w,alt,variants.index(ids)))
  lp=logits(r['local']);scores=losses(lp,variants)
+ letter_ev=[]
+ for word,alt,j in letter_tests:
+  if j is None:letter_ev.append({'word':word,'alternative':alt,'loss_margin':None,'evidence':'letter-unresolved'})
+  else:
+   margin=scores[0]-scores[j]
+   letter_ev.append({'word':word,'alternative':alt,'loss_margin':round(margin,2),'evidence':'letter-expected-supported' if margin<=-3 else 'letter-unresolved' if margin<3 else 'letter-suspect'})
+ wanted=int(r.get('letter_required_count', 2 if r.get('target_id')=='chat-dc8382f4620d1f9e3fbc' else 1 if r.get('target_id')=='chat-c48163c54dcfdceae129' else 0))
+ if r.get('requires_letter_acoustic') and len(letter_ev)!=wanted:letter_ev.append({'word':'required letters','evidence':'letter-unresolved','count':len(letter_ev),'expected':wanted})
  ev=[]
  for w,v in data:
   if not v:ev.append({'word':w,'evidence':'indistinguishable'});continue
   alt,i=min(v,key=lambda item:scores[item[1]])
   margin=scores[0]-scores[i]
   ev.append({'word':w,'alternative':alt,'loss_margin':round(margin,2),'evidence':'suspect' if margin>=6 else 'supports_expected' if margin<=-6 else 'uncertain'})
- return {'kind':r['kind'],'id':r['id'],'text':r['text'],'expected_marked':s,'sha256':r['sha256'],'suspect':[e for e in ev if e['evidence']=='suspect'],'supports':sum(e['evidence']=='supports_expected' for e in ev),'uncertain':sum(e['evidence'] in ('uncertain','indistinguishable') for e in ev),'words':ev}
+ return {'kind':r['kind'],'id':r['id'],'text':r['text'],'expected_marked':s,'sha256':r['sha256'],'suspect':[e for e in ev if e['evidence']=='suspect']+[e for e in letter_ev if e['evidence']!='letter-expected-supported'],'letter_checks':letter_ev,'supports':sum(e['evidence']=='supports_expected' for e in ev),'uncertain':sum(e['evidence'] in ('uncertain','indistinguishable') for e in ev),'words':ev}
 rows=json.loads(Path(args.source).read_text());rows.sort(key=lambda r:(r.get('duration',0),r['id']))
 out=Path(args.output);existing=json.loads(out.read_text()) if out.exists() else [];done={(x['kind'],x['id'],x['sha256']) for x in existing}
 pending=[r for r in rows if (r['kind'],r['id'],r['sha256']) not in done]
