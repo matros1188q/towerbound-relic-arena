@@ -3431,5 +3431,32 @@
     },
     "git_blob_sha": "67bc37bf563b78c30b90ed87a030c141e9207606",
     "result_path": "audio/chat-4e485fac1a62e2b15282.mp3"
+  },
+  "chat-0440475764a869ccbfbd": {
+    "id": "chat-0440475764a869ccbfbd",
+    "text": "Тогда без пророчеств и договоров. Расскажи, как прошёл твой день. Я послушаю — и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_casual",
+    "sha256": "4bcabb48c3129101952cb473582984f4fbda62e531d8db989ee278e25674909c",
+    "asr": "Тогда без пророчеств и договоров. Расскажи, как прошел твой день. Я послушаю и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+    "duration": 11.04,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-retry-a-results-20261226-1",
+    "source_commit": "ec89f274b97987a7061c5cd43272a022eed49b4c",
+    "result_commit": "30a2056f2b9b0632f91e21009965dbfc0c04000b",
+    "source_path": "audio/chat-0440475764a869ccbfbd-retry-2.mp3",
+    "file": "chat-0440475764a869ccbfbd.mp3",
+    "bytes": 111262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 7
+    },
+    "git_blob_sha": "4856977ceeb7aa3647570c3d721ac48dde6c56e7",
+    "result_path": "audio/chat-0440475764a869ccbfbd.mp3"
   }
 }
