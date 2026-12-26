@@ -9,3 +9,14 @@ html body #tbGlobalBottomNav button[aria-current=page] small{color:#ffdc84!impor
 html body #tbGlobalBottomNav button[aria-current=page] span{filter:drop-shadow(0 0 5px #f4a53e)!important}
 #tbRpg .tb-v2{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 #tbRpg .tb-v2 :focus-visible{outline:2px solid #ffdc84;outline-offset:2px}
+
+/* 2. Entry: single wordmark, inline login guidance and readable class paths */
+#tbRpg #loginHelp{display:block;color:#ecd6ac;font:13px/1.35 system-ui}
+#tbRpg .tb-character-select-shell:has(.tb-empty){min-height:0!important;height:auto!important;flex:1 1 auto!important;padding-bottom:16px!important}
+#tbRpg .tb-character-login input:not([type=checkbox]),#tbRpg #name{font-size:16px!important}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid{display:grid!important;grid-template-columns:1fr!important;gap:1px!important;height:auto!important}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid article{height:auto!important;min-height:16px!important;padding:0!important;background:none!important}
+#tbRpg .tb-forge-path-grid article img{display:none!important}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid article b{display:block!important;position:static!important;font:600 12px/1.25 system-ui!important;color:#ffe2ab!important}
+#tbRpg .tb-forge-settings #name{background:#160f0c!important;border:1px solid #977042!important;padding-inline:12px!important}
+#tbRpg .tb-forge-class-portrait img{object-fit:cover!important;object-position:50% 20%!important}
