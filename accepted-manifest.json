@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-05ea62b4e18e5d442736:split17",
+    "eventId": "chat-05ea62b4e18e5d442736",
+    "ref": "lira:reference",
+    "text": "Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+    "tts_text": "Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-05ea62b4e18e5d442736-split17.mp3",
+    "language": "ru",
+    "sha256": "7dbb6e6410a0a588c8ab41950c87184a3a1e15309ec2a2bf5fbffb5101c6a7d8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Ты пахнешь пылью, железом и страхом, и мне, к несчастью, это нравится.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-a3a9439f1dd91ff093b2:split17",
+    "eventId": "chat-a3a9439f1dd91ff093b2",
+    "ref": "lira:reference",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "tts_text": "Жива, опасна и всё ещё краси́вее большинства обитателей этой Башни.",
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 0,
+    "groups": [
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-a3a9439f1dd91ff093b2-split17.mp3",
+    "language": "ru",
+    "sha256": "34b43ff8e56a20dda98286d41852edb4d0efcc3f70c69d908f0e7bafcf1c75a6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Жива, опасна и всё ещё красивее большинства обитателей этой башни.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
