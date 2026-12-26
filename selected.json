@@ -4534,5 +4534,35 @@
     },
     "git_blob_sha": "670af88e9ffb3cfbb283e4a16e216b62bdfb31be",
     "result_path": "audio/chat-a97019ea257dede85cee.mp3"
+  },
+  "chat-05ea62b4e18e5d442736": {
+    "id": "chat-05ea62b4e18e5d442736",
+    "text": "Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 2,
+    "sha256": "7dbb6e6410a0a588c8ab41950c87184a3a1e15309ec2a2bf5fbffb5101c6a7d8",
+    "asr": "Ты пахнешь пылью, железом и страхом, и мне, к несчастью, это нравится.",
+    "duration": 4.96,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-1",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "1e0d2f98f03376726ff5a664d9911908efe4fd6d",
+    "source_path": "audio/chat-05ea62b4e18e5d442736-split17.mp3",
+    "file": "chat-05ea62b4e18e5d442736.mp3",
+    "bytes": 50543,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 6,
+      "audit_commit": "5549af1c52ea60ccc8985dcd2c288a99db1c9af0"
+    },
+    "git_blob_sha": "25196e19da4d6b41bdd42aeda45c9e7e00d95fe1",
+    "result_path": "audio/chat-05ea62b4e18e5d442736.mp3"
   }
 }
