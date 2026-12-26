@@ -1,0 +1,55 @@
+[
+  {
+    "id": "chat-d82165a0522bf6528d43:split17",
+    "eventId": "chat-d82165a0522bf6528d43",
+    "ref": "lira:reference",
+    "text": "Хм.",
+    "tts_text": "Хм.",
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 0,
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-d82165a0522bf6528d43-split17.mp3",
+    "language": "ru",
+    "sha256": "95f52a56f805b70c5232b2e00e5ddd90499dd035241a44d2d557d330dd9138dd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 0.88,
+    "asr": "Хм.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-770f3685c78ea06f9e0c:split17",
+    "eventId": "chat-770f3685c78ea06f9e0c",
+    "ref": "lira:reference",
+    "text": "Я тоже.",
+    "tts_text": "Я тоже.",
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 0,
+    "groups": [
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-770f3685c78ea06f9e0c-split17.mp3",
+    "language": "ru",
+    "sha256": "bdd60737a62df361becb83bf51607e90546a131b0c4dfe32d2ee2276bcd1f330",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.12,
+    "asr": "Я тоже.",
+    "median_f0_hz": 141.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
