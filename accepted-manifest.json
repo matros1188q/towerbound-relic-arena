@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-22944646c3abf53d57ff:split17",
+    "eventId": "chat-22944646c3abf53d57ff",
+    "ref": "lira:reference",
+    "text": "Целиком.",
+    "tts_text": "Целиком.",
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 1,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-22944646c3abf53d57ff-split17.mp3",
+    "language": "ru",
+    "sha256": "051ded47dc4fb57fba4cea47a03c34f2dad83e76142ce7204816d88e43e951f0",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 0.96,
+    "asr": "целиком.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-960d46022b27e0df9b1b:split17",
+    "eventId": "chat-960d46022b27e0df9b1b",
+    "ref": "lira:reference",
+    "text": "Не слишком устал от моего общества?",
+    "tts_text": "Не слишком устал от моего общества?",
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 2,
+    "groups": [
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-960d46022b27e0df9b1b-split17.mp3",
+    "language": "ru",
+    "sha256": "ce3e0b50c1c8eb00c7314093809bc1d0d56fe3e8b2aec5f401b6e57437acf518",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Не слишком устал от моего общества.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
