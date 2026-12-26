@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-d82165a0522bf6528d43:split17",
+    "text": "Хм.",
+    "expected_marked": "Хм.",
+    "sha256": "95f52a56f805b70c5232b2e00e5ddd90499dd035241a44d2d557d330dd9138dd",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 0,
+    "words": []
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-770f3685c78ea06f9e0c:split17",
+    "text": "Я тоже.",
+    "expected_marked": "+Я т+оже.",
+    "sha256": "bdd60737a62df361becb83bf51607e90546a131b0c4dfe32d2ee2276bcd1f330",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": 4.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-fd8cfbd9376e2b6967ce:short1",
+    "text": "Я даже не начинала.",
+    "expected_marked": "+Я д+аже не начин+ала.",
+    "sha256": "93e1912e14c3ac5cb8eab71eff912cc733071c90e68a12a264bb6c5dfab82910",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 5.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "начин+ала",
+        "alternative": "начинал+а",
+        "loss_margin": 1.24,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
