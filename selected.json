@@ -4357,5 +4357,182 @@
     },
     "git_blob_sha": "9c2f716c70087ce1babd33b7f4ec53be1a2c1e54",
     "result_path": "audio/chat-7c90a356a4fde54d599e.mp3"
+  },
+  "chat-6e06b77a43f5b0fdfe91": {
+    "id": "chat-6e06b77a43f5b0fdfe91",
+    "text": "У костра можно позволить себе быть просто собой.",
+    "groups": [
+      "campfire",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-aeb9e171a1166d7dbf1b",
+    "segmentIndex": 2,
+    "sha256": "a80e857e99639074ec4a6bea1509eef2be65252947e39587fb28920314297823",
+    "asr": "У костра можно позволить себе быть просто собой.",
+    "duration": 3.52,
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-2",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "8395f00e26e8a69851d41fdaa804144f3f84c6e8",
+    "source_path": "audio/chat-6e06b77a43f5b0fdfe91-split17.mp3",
+    "file": "chat-6e06b77a43f5b0fdfe91.mp3",
+    "bytes": 36143,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 5,
+      "uncertain": 1,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "b31cc0c447d2a30fe6721bc4de8cfc0848ba6a8c",
+    "result_path": "audio/chat-6e06b77a43f5b0fdfe91.mp3"
+  },
+  "chat-021bd5dfa6e542fa2e8d": {
+    "id": "chat-021bd5dfa6e542fa2e8d",
+    "text": "А ты как?",
+    "groups": [
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 1,
+    "sha256": "aaea1f250e6072a4b6a0f0bbb330369b3dc23841225495460884a89ce4449332",
+    "asr": "А ты как?",
+    "duration": 1.36,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-2",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "8395f00e26e8a69851d41fdaa804144f3f84c6e8",
+    "source_path": "audio/chat-021bd5dfa6e542fa2e8d-split17.mp3",
+    "file": "chat-021bd5dfa6e542fa2e8d.mp3",
+    "bytes": 14543,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 0,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "a250f5a55fd10a47f8d7a5a3acc240c6afc398c6",
+    "result_path": "audio/chat-021bd5dfa6e542fa2e8d.mp3"
+  },
+  "chat-22944646c3abf53d57ff": {
+    "id": "chat-22944646c3abf53d57ff",
+    "text": "Целиком.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 1,
+    "sha256": "051ded47dc4fb57fba4cea47a03c34f2dad83e76142ce7204816d88e43e951f0",
+    "asr": "целиком.",
+    "duration": 0.96,
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-3",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "cbff6e463315001677cf75a23989405730670090",
+    "source_path": "audio/chat-22944646c3abf53d57ff-split17.mp3",
+    "file": "chat-22944646c3abf53d57ff.mp3",
+    "bytes": 10463,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "ab6a37d4ca9b06515ffe9d3d48396a279696e9a6",
+    "result_path": "audio/chat-22944646c3abf53d57ff.mp3"
+  },
+  "chat-960d46022b27e0df9b1b": {
+    "id": "chat-960d46022b27e0df9b1b",
+    "text": "Не слишком устал от моего общества?",
+    "groups": [
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 2,
+    "sha256": "ce3e0b50c1c8eb00c7314093809bc1d0d56fe3e8b2aec5f401b6e57437acf518",
+    "asr": "Не слишком устал от моего общества.",
+    "duration": 2.72,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split2-results-20261226-3",
+    "source_commit": "00a3958fb0f248e39fde92ff90cf9763ac01f0b1",
+    "result_commit": "cbff6e463315001677cf75a23989405730670090",
+    "source_path": "audio/chat-960d46022b27e0df9b1b-split17.mp3",
+    "file": "chat-960d46022b27e0df9b1b.mp3",
+    "bytes": 28223,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "1bebac07dadceee0b16357925b8dcaa5a9a1ec02",
+    "result_path": "audio/chat-960d46022b27e0df9b1b.mp3"
+  },
+  "chat-a282261aba6b359aa887": {
+    "id": "chat-a282261aba6b359aa887",
+    "text": "Дразнить?",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-1bb3fda46cc841d25617",
+    "segmentIndex": 0,
+    "sha256": "69b7650b0a7bd6aaf26ab4a4e55f4f4b637253e45c4cbf06c4ace73029dea896",
+    "asr": "Дразнить?",
+    "duration": 1.52,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split3-results-20261226-2",
+    "source_commit": "45a33588a926f46247c374ef7aa755dfbe4c5adc",
+    "result_commit": "61b9f079428f55996607148ae7285cdb347dc120",
+    "source_path": "audio/chat-a282261aba6b359aa887-split17.mp3",
+    "file": "chat-a282261aba6b359aa887.mp3",
+    "bytes": 16223,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "67ece8cd4f0d9cdc3da0c76579cbf9466d921fdc",
+    "result_path": "audio/chat-a282261aba6b359aa887.mp3"
+  },
+  "chat-a97019ea257dede85cee": {
+    "id": "chat-a97019ea257dede85cee",
+    "text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
+    "groups": [
+      "initiative"
+    ],
+    "sha256": "2fc8c36f06861c6e588eeee7723644d33784c02d9d42c36db55da6904f88a112",
+    "asr": "Если захочешь поговорить «я здесь», не каждый день Демонесса предлагает такое добровольно.",
+    "duration": 6.48,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-base17-results-20261226-0",
+    "source_commit": "70c4c0b21cfa93056c1d0301e7632d32babe9ae8",
+    "result_commit": "968f2f7a9d4e15a82da3142e88ddc9a84f28b301",
+    "source_path": "audio/chat-a97019ea257dede85cee-base17-static.mp3",
+    "file": "chat-a97019ea257dede85cee.mp3",
+    "bytes": 65663,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 4,
+      "audit_commit": "a3b10d8a3de3909162a71edc8d511465d3a809cd"
+    },
+    "git_blob_sha": "670af88e9ffb3cfbb283e4a16e216b62bdfb31be",
+    "result_path": "audio/chat-a97019ea257dede85cee.mp3"
   }
 }
