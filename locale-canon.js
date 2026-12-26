@@ -385,3 +385,44 @@ win.TowerboundLocale?.registerPatterns([
  [/^Осталось серебра: (\d+)$/, 'Silver remaining: $1']
 ]);
 })(window);
+
+/* Contextual player responses; Russian receipts remain unchanged. */
+window.TowerboundLocale?.register({}, {
+ "Мне важно узнать правду, даже если она опасна.": "The truth matters to me, even if it is dangerous.",
+ "Буду выбирать путь сам.": "I’ll choose my own path.",
+ "Я не отступлю.": "I won’t give up.",
+ "Я боюсь, что не справлюсь с Башней.": "I’m afraid I won’t make it through the Tower.",
+ "Спасибо, что выслушала.": "Thank you for listening.",
+ "Тогда немного отдохнём вместе.": "Then let’s rest together for a while.",
+ "Начнём с твоего прошлого.": "Let’s start with your past.",
+ "Надеюсь, ты ещё вернёшься домой.": "I hope you’ll find your way home again.",
+ "Спасибо, что рассказала.": "Thank you for telling me.",
+ "Чего ты хочешь теперь?": "What do you want now?",
+ "Что бы ты хотела снова пережить?": "What would you like to experience again?",
+ "Пока будем искать выход вместе.": "For now, we’ll look for a way out together.",
+ "Почему ты решила идти со мной после первой встречи?": "Why did you decide to stay with me after we first met?",
+ "Я и дальше буду тебя слушать.": "I’ll keep listening to you.",
+ "Давай продолжим путь.": "Let’s keep going.",
+ "Как тебе мои решения в Башне?": "What do you think of my choices in the Tower?",
+ "Стараюсь учиться на ошибках.": "I’m trying to learn from my mistakes.",
+ "Главное, не рисковать зря.": "The main thing is not to take pointless risks.",
+ "Не позволю Башне выбирать за меня.": "I won’t let the Tower choose for me.",
+ "Буду проверять каждое предложение.": "I’ll examine every offer carefully.",
+ "Не отдам ей свою волю.": "I won’t surrender my will to it.",
+ "Не каждый риск стоит награды.": "Not every risk is worth the reward.",
+ "Буду внимательнее к опасностям.": "I’ll be more careful about danger.",
+ "Нужно выбирать момент для боя.": "I need to choose the right moment to fight.",
+ "Тяжёлый день. Хочется немного отдохнуть.": "It’s been a hard day. I’d like to rest a little.",
+ "Давай просто побудем в тишине.": "Let’s just sit quietly together.",
+ "Потом вернёмся к подъёму.": "Then we’ll get back to the climb.",
+ "День хороший. Рад, что ты рядом.": "It’s been a good day. I’m glad you’re here.",
+ "Мне тоже нравится наше общество.": "I enjoy our company too.",
+ "До скорой встречи.": "See you soon.",
+ "Обычный вечер дома, с близкими.": "An ordinary evening at home with people I love.",
+ "Не хочу забывать такие моменты.": "I don’t want to forget moments like that.",
+ "Давай просто посидим у огня.": "Let’s just sit by the fire.",
+ "Запах сада и дождя.": "The scent of a garden and rain.",
+ "Я надеюсь, ты снова увидишь свой сад.": "I hope you’ll see your garden again.",
+ "Спасибо, что поделилась воспоминанием.": "Thank you for sharing that memory.",
+ "Мне нужно идти.": "I need to go."
+});
