@@ -1,0 +1,175 @@
+/* TowerBound: approved Pass (dual seasonal tracks) and public Rating (champions' hall).
+   Only these two page bodies are styled. Shared account HUD, floating bottom dock,
+   community hub, and all transaction handlers remain owned by their existing code. */
+@layer citadel {
+html body #socPanel#socPanel .soc-window:is([data-soc-tab="pass"],[data-soc-tab="leaderboard"]) .tb-cit-pass,
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rating{
+ --cr-gold:#e8c38b;--cr-ivory:#f6e5c4;--cr-muted:#c6ad90;--cr-line:#9b7448;--cr-ink:#110c0e;
+ color:var(--cr-ivory);min-width:0!important;width:100%!important;font:14px/1.35 system-ui,sans-serif!important;
+}
+html body #socPanel#socPanel .soc-window:is([data-soc-tab="pass"],[data-soc-tab="leaderboard"]) :is(.tb-cit-pass-hero,.tb-cit-pass-track,.tb-cit-rating){
+ position:relative!important;display:block!important;box-sizing:border-box!important;min-height:0!important;min-width:0!important;
+ border:0!important;border-image:none!important;border-radius:0!important;padding:0!important;margin:0 0 10px!important;overflow:visible!important;
+ background:transparent!important;box-shadow:none!important;grid-template:none!important;gap:0!important;
+}
+html body #socPanel#socPanel .tb-cit-pass *,html body #socPanel#socPanel .tb-cit-rating *{box-sizing:border-box;min-width:0}
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-season-art{
+ position:relative!important;isolation:isolate;min-height:106px!important;height:clamp(106px,13dvh,136px)!important;display:flex!important;flex-direction:column;justify-content:space-between;
+ padding:10px 12px!important;color:var(--cr-ivory);overflow:hidden!important;border:1px solid #aa8150!important;border-radius:7px 7px 0 0!important;
+ background:linear-gradient(180deg,#0d0906a8,transparent 35%,#110905e0),url('./assets/ui/citadel-redesign/pass-hall.webp') center 53%/cover no-repeat!important;
+ box-shadow:inset 0 0 0 2px #100a09,inset 0 0 22px #000b;
+}
+html body #socPanel#socPanel .tb-pass-season-ribbon{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;border:1px solid #b48252;border-radius:4px;background:linear-gradient(#671e1b,#33100e);text-shadow:0 1px 3px #000;box-shadow:inset 0 0 0 1px #35130e;}
+html body #socPanel#socPanel .tb-pass-season-ribbon span{font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.08em!important;color:#efd29a}
+html body #socPanel#socPanel .tb-pass-season-ribbon strong{font:700 13px Georgia,serif;color:#fff0d4;white-space:nowrap;}
+html body #socPanel#socPanel .tb-pass-season-caption{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;text-shadow:0 2px 6px #000}
+html body #socPanel#socPanel .tb-pass-season-caption small{font:700 13px Georgia,serif!important;color:#e3c18b!important;}
+html body #socPanel#socPanel .tb-pass-season-caption h3{margin:0!important;font:700 clamp(25px,6.6vw,32px)/1.08 Georgia,serif!important;color:#fff1cf!important}
+html body #socPanel#socPanel .tb-pass-season-caption h3 span{color:#d8b27f;font-size:16px;}
+html body #socPanel#socPanel .tb-pass-summary{display:grid;gap:6px;padding:8px 10px 8px!important;border:1px solid #80613d;border-top:0;border-radius:0 0 7px 7px;background:linear-gradient(140deg,#2c1a17,#130c0c 55%);box-shadow:inset 0 0 0 2px #150d0c;}
+html body #socPanel#socPanel .tb-pass-xp-line{display:flex;align-items:center;justify-content:space-between;gap:9px;font:700 13px/1.2 system-ui,sans-serif;color:var(--cr-gold);}
+html body #socPanel#socPanel .tb-pass-xp-line span{font-variant-numeric:tabular-nums;}
+html body #socPanel#socPanel .tb-pass-gauge,html body #socPanel#socPanel .tb-pass-quest-seal{position:relative;height:9px;background:#070607;overflow:hidden;border:1px solid #986539;border-radius:3px;box-shadow:inset 0 0 2px #000;}
+html body #socPanel#socPanel .tb-pass-gauge>i,html body #socPanel#socPanel .tb-pass-quest-seal>i{display:block;height:100%;background:linear-gradient(90deg,#86291d,#eab46f 74%,#f8e5b3);box-shadow:0 0 9px #f4a54d88;}
+html body #socPanel#socPanel .tb-pass-note{font:600 11px/1.25 system-ui,sans-serif;color:#c6ae9b;align-items:start;gap:8px;}
+html body #socPanel#socPanel .tb-pass-note>span:last-child{text-align:right;color:#e5c28c;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-premium-cta,
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-claim:not(:disabled),
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-quest-action:not(:disabled),
+html body #socPanel#socPanel .tb-cit-rating .soc-primary-action{
+ display:flex!important;align-items:center;justify-content:center;gap:5px!important;width:100%!important;min-height:44px!important;height:auto!important;padding:8px 8px!important;margin:0!important;
+ border:1px solid #d5a25e!important;border-radius:5px!important;color:#ffefcd!important;background:linear-gradient(180deg,#a53226,#6e1d18 49%,#3f0e10)!important;
+ font:700 15px/1.2 Georgia,serif!important;text-shadow:0 2px 3px #2c0302;box-shadow:inset 0 0 0 2px #4e1615,inset 0 0 13px #d058282b,0 2px 6px #0006!important;
+ text-transform:none!important;white-space:normal!important;
+}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-premium-cta img{width:20px!important;height:20px!important;object-fit:contain!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-premium-cta:disabled{background:linear-gradient(#302d20,#1a1b13)!important;border-color:#857c46!important;box-shadow:none!important;color:#d9d4a0!important;opacity:1!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-cit-pass-tabs,html body #socPanel#socPanel .tb-cit-rating .tb-cit-rank-tabs{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:0!important;margin:7px 0 11px!important;min-width:0!important;background:none!important;border:0!important;border-image:none!important;flex:none!important;
+}
+html body #socPanel#socPanel .tb-cit-rating .tb-cit-rank-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:0!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-cit-pass-tabs>button,html body #socPanel#socPanel .tb-cit-rating .tb-cit-rank-tabs>button{
+ min-width:0!important;max-width:none!important;width:100%!important;min-height:44px!important;height:auto!important;padding:7px 3px!important;margin:0!important;white-space:normal!important;overflow-wrap:normal!important;
+ border:1px solid #8a6943!important;border-radius:4px!important;border-image:none!important;background:linear-gradient(#30231b,#160e0e)!important;box-shadow:inset 0 0 0 2px #1a110e!important;color:#f0d7b1!important;
+ font:700 clamp(11px,3vw,13px)/1.1 Georgia,serif!important;text-shadow:none!important;
+}
+html body #socPanel#socPanel .tb-cit-pass .tb-cit-pass-tabs>button.is-active,html body #socPanel#socPanel .tb-cit-rating .tb-cit-rank-tabs>button.is-active{
+ color:#fff0cf!important;border-color:#e4b46c!important;background:linear-gradient(#94302a,#481517)!important;box-shadow:inset 0 0 0 2px #481b12!important;
+}
+html body #socPanel#socPanel .tb-pass-track-head{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:end;gap:4px;margin:0 0 5px;text-align:center;}
+html body #socPanel#socPanel .tb-pass-track-head>b{position:relative;padding:10px 2px;color:#f3dec0;font:700 clamp(18px,5vw,23px)/1.1 Georgia,serif;border:1px solid #b68b53;border-radius:6px 6px 2px 2px;background:linear-gradient(#322921,#120e0d);box-shadow:inset 0 0 0 2px #130e0c;}
+html body #socPanel#socPanel .tb-pass-track-head>b:last-child{background:linear-gradient(#78211d,#360e11);color:#fff1d2;border-color:#e4b46c;}
+html body #socPanel#socPanel .tb-pass-track-head>span{font:700 9px/1.2 system-ui,sans-serif;color:#c9a578;padding-bottom:5px;}
+html body #socPanel#socPanel .tb-cit-pass-rail{isolation:isolate;position:relative;display:grid;gap:6px;}
+html body #socPanel#socPanel .tb-cit-pass-rail:before{content:'';position:absolute;z-index:-1;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:linear-gradient(90deg,#7f4e24,#f0c883,#8d5d30);box-shadow:0 0 7px #c19a59a8;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-cit-pass-tier{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)!important;gap:4px!important;align-items:stretch!important;min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
+html body #socPanel#socPanel .tb-pass-level-axis{display:grid;place-items:center;isolation:isolate;position:relative;}
+html body #socPanel#socPanel .tb-pass-level-axis:before{content:'';position:absolute;width:30px;height:30px;transform:rotate(45deg);border:1px solid #d2a062;box-shadow:inset 0 0 0 2px #442d1b,0 0 4px #000;background:linear-gradient(135deg,#3b2111,#100b09);border-radius:4px;z-index:-1;}
+html body #socPanel#socPanel .tb-pass-level-axis>b{font:700 19px/1 Georgia,serif;color:#e9ceb0;text-shadow:0 2px 3px #000;}
+html body #socPanel#socPanel .tb-cit-pass-tier.is-unlocked .tb-pass-level-axis:before{border-color:#ffe1a3;background:radial-gradient(#9b5521,#351c09 72%);box-shadow:inset 0 0 0 2px #783e19,0 0 8px #f2a04b88;}
+html body #socPanel#socPanel .tb-cit-pass-tier.is-unlocked .tb-pass-level-axis>b{color:#fff0c8;}
+html body #socPanel#socPanel .tb-pass-trophy-plate{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:112px;padding:5px 5px 4px;border:1px solid #917048;border-radius:6px;background:radial-gradient(ellipse at 50% 30%,#44312980,transparent 74%),linear-gradient(140deg,#272321,#100d0b);box-shadow:inset 0 0 0 2px #160e0d,inset 0 0 9px #0008;overflow:hidden;}
+html body #socPanel#socPanel .tb-pass-trophy-plate.is-premium{border-color:#c1914d;background:radial-gradient(ellipse at 50% 30%,#6e292655,transparent 70%),linear-gradient(145deg,#421d1c,#180b0b);}
+html body #socPanel#socPanel .tb-pass-trophy-plate.is-available{border-color:#ffdb88;box-shadow:inset 0 0 0 2px #764722,inset 0 0 12px #a4603030,0 0 8px #e49b3f6b;}
+html body #socPanel#socPanel .tb-pass-trophy-plate.is-claimed{border-color:#948e5b;box-shadow:inset 0 0 0 2px #2e2618;}
+html body #socPanel#socPanel .tb-pass-trophy-art{display:flex;justify-content:center;align-items:center;gap:3px;min-height:64px;flex:1;}
+html body #socPanel#socPanel .tb-pass-prize-unit{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;text-align:center;}
+html body #socPanel#socPanel .tb-pass-prize-unit>img{display:block!important;width:min(90%,68px)!important;height:52px!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:3px!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px #0008);}
+html body #socPanel#socPanel .tb-pass-prize-unit>span{font:700 clamp(11px,3.05vw,13px)/1.15 system-ui,sans-serif;color:#f2dec0;min-height:1.15em;text-align:center;overflow-wrap:anywhere;}
+html body #socPanel#socPanel .tb-pass-trophy-art:has(>.tb-pass-prize-unit:nth-child(2)) .tb-pass-prize-unit>img{width:min(90%,48px)!important;height:39px!important;}
+html body #socPanel#socPanel .tb-pass-trophy-plate.is-locked .tb-pass-prize-unit>img{filter:saturate(.6) brightness(.84) drop-shadow(0 3px 4px #0008);}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-claim{width:100%!important;min-height:44px!important;height:auto!important;padding:5px 4px!important;margin:0!important;border:1px solid #755c41!important;border-radius:4px!important;background:linear-gradient(#2c221b,#17120f)!important;color:#b8a795!important;font:600 12px/1.12 system-ui,sans-serif!important;white-space:normal!important;box-shadow:none!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-claim:not(:disabled){font-size:15px!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-claim:disabled{opacity:1!important;}
+html body #socPanel#socPanel .tb-cit-pass .is-claimed .tb-pass-claim{background:#24291b!important;color:#d0dfab!important;border-color:#6e8156!important;}
+html body #socPanel#socPanel .tb-pass-check{color:#95d982;}
+html body #socPanel#socPanel .tb-pass-chest{min-height:44px!important;margin:12px 0 5px!important;padding:9px!important;border:1px solid #bd955e!important;background:linear-gradient(#30251c,#181110)!important;color:#ffe1b0!important;font:700 15px Georgia,serif!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-cit-pass-rule,html body #socPanel#socPanel .tb-cit-rating .tb-rank-footnote{font:12px/1.5 system-ui,sans-serif!important;color:#c6ad96!important;padding:9px 5px;margin:8px 0 0!important;}
+html body #socPanel#socPanel .tb-cit-pass-quests{display:grid!important;gap:8px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;}
+html body #socPanel#socPanel .tb-pass-quests-title{padding:10px 12px;border:1px solid #89653e;border-radius:5px;background:linear-gradient(100deg,#401d19,#100c0c);}
+html body #socPanel#socPanel .tb-pass-quests-title>span{font:800 10px system-ui,sans-serif;color:#d4a771;text-transform:uppercase;}
+html body #socPanel#socPanel .tb-pass-quests-title h3{margin:4px 0!important;font:700 22px Georgia,serif!important;color:#f9dfb1!important;}
+html body #socPanel#socPanel .tb-pass-quests-title p{margin:0!important;font:12px system-ui,sans-serif!important;color:#d1b9a2!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-card{display:grid!important;grid-template-columns:minmax(0,1fr) 106px!important;align-items:center!important;gap:8px!important;min-height:0!important;height:auto!important;padding:10px!important;margin:0!important;border:1px solid #8f6c43!important;border-image:none!important;border-radius:5px!important;background:linear-gradient(125deg,#2b211c,#140e0f)!important;box-shadow:inset 0 0 0 2px #1a110f!important;}
+html body #socPanel#socPanel .tb-pass-quest-copy{display:grid;gap:5px;min-width:0;}
+html body #socPanel#socPanel .tb-pass-quest-copy>b{color:#f7d8a7;font:700 16px/1.2 Georgia,serif;}
+html body #socPanel#socPanel .tb-pass-quest-copy>small,html body #socPanel#socPanel .tb-pass-quest-copy>span{font:12px/1.3 system-ui,sans-serif!important;color:#d1bca7!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-quest-action{width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:6px!important;border:1px solid #745b42!important;border-radius:4px!important;background:#241710!important;color:#d5c0a3!important;white-space:normal!important;font:700 12px/1.15 system-ui,sans-serif!important;}
+html body #socPanel#socPanel .tb-cit-pass .tb-pass-quest-action:disabled{opacity:1!important;}
+/* Leaderboard: 3 real participants posed above a new stone champion podium. */
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-heading{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:8px 10px;margin:0 0 7px;background:linear-gradient(95deg,#3a2320,#150e0f);border:1px solid #85643d;border-radius:5px;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-heading small{display:block;color:#ceaa77!important;font:700 9px/1.2 system-ui,sans-serif!important;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-heading h3{margin:3px 0 0!important;color:#f5d9a8!important;font:700 clamp(18px,5vw,24px)/1.1 Georgia,serif!important;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-heading>span{white-space:nowrap;color:#e8c38b;font:700 11px Georgia,serif;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-refresh{margin:0!important;min-width:84px!important;min-height:44px!important;width:auto!important;padding:6px 10px!important;height:auto!important;color:#ffe5ba!important;border:1px solid #b28a54!important;border-radius:5px!important;background:linear-gradient(#46301e,#241611)!important;box-shadow:none!important;font:700 12px system-ui,sans-serif!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-podium{
+ isolation:isolate;position:relative!important;display:grid!important;grid-template-columns:31% 38% 31%!important;grid-template-rows:1fr!important;gap:0!important;align-items:stretch!important;width:100%!important;height:clamp(204px,29dvh,280px)!important;min-height:204px!important;
+ padding:5px 4px 8px!important;margin:0 0 10px!important;border:1px solid #ac8550!important;border-radius:6px!important;overflow:hidden!important;box-shadow:inset 0 0 0 2px #130d0a!important;
+ background:linear-gradient(180deg,#130a0605,#100b0900 68%,#080608e8),url('./assets/ui/citadel-redesign/rating-hall.webp') center/cover no-repeat!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-figure{display:flex!important;position:relative!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:0!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;padding:0 2px!important;margin:0!important;overflow:visible!important;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-figure.place-2{grid-column:1!important;order:0!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-figure.place-1{grid-column:2!important;order:0!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-figure.place-3{grid-column:3!important;order:0!important;}
+html body #socPanel#socPanel .tb-rank-figure:before,html body #socPanel#socPanel .tb-rank-figure:after{display:none!important;}
+html body #socPanel#socPanel .tb-rank-character{position:absolute;left:0;right:0;bottom:62px;top:15px;display:grid;place-items:end center;overflow:visible;pointer-events:none;}
+html body #socPanel#socPanel .tb-rank-figure.place-1 .tb-rank-character{top:0;bottom:66px;}
+html body #socPanel#socPanel .tb-rank-character>img.tb-rank-body{display:block!important;width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;transform:none!important;filter:drop-shadow(0 3px 5px #000c);}
+html body #socPanel#socPanel .tb-rank-character .tb-rank-class-unknown{color:#e1c49b;padding:8px;font:12px/1.2 Georgia,serif;text-align:center;background:#170f0ed4;border:1px solid #7d613d;border-radius:5px;align-self:center;}
+html body #socPanel#socPanel .tb-rank-plinth{position:relative;z-index:2;display:grid;grid-template-columns:1fr;justify-items:center;gap:1px;width:100%;min-height:72px;margin:0;padding:4px 3px 6px;border:1px solid #aa8b61;background:linear-gradient(180deg,#48382b,#1f1712 47%,#110c0a);border-radius:4px;box-shadow:inset 0 0 0 2px #170f0d,0 2px 5px #0009;text-align:center;}
+html body #socPanel#socPanel .tb-rank-figure.place-1 .tb-rank-plinth{min-height:78px;border-color:#efc37a;background:linear-gradient(180deg,#745027,#35200e 44%,#160c08);box-shadow:inset 0 0 0 2px #312012,0 0 10px #d1953d73;}
+html body #socPanel#socPanel .tb-rank-place{font:700 27px/.9 Georgia,serif;color:#dbdce3;text-shadow:0 2px 4px #000;}
+html body #socPanel#socPanel .tb-rank-figure.place-1 .tb-rank-place{color:#ffe0a2;font-size:34px;}
+html body #socPanel#socPanel .tb-rank-figure.place-3 .tb-rank-place{color:#ca925e;}
+html body #socPanel#socPanel .tb-rank-plinth>strong{font:700 clamp(12px,3.5vw,16px)/1.1 Georgia,serif;color:#f6dfbd;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;}
+html body #socPanel#socPanel .tb-rank-plinth>span,html body #socPanel#socPanel .tb-rank-plinth>small{font:700 11px/1.1 system-ui,sans-serif!important;color:#eac48b!important;}
+html body #socPanel#socPanel .tb-rank-figure.is-me .tb-rank-plinth{border-color:#e2af62;}
+html body #socPanel#socPanel .tb-cit-rating .tb-cit-rank-table{display:block;min-width:0;width:100%;border:1px solid #987343;border-radius:6px;background:linear-gradient(150deg,#241a17,#100d0d);box-shadow:inset 0 0 0 2px #140d0c;overflow:hidden;}
+html body #socPanel#socPanel .tb-rank-table-head{display:grid;grid-template-columns:31px minmax(0,1fr) auto;gap:5px;align-items:center;min-height:35px;padding:6px 10px;color:#f4d6a5;font:700 14px Georgia,serif;background:linear-gradient(#39261c,#231710);border-bottom:1px solid #a87b45;}
+html body #socPanel#socPanel .tb-rank-table-head>span:last-child{text-align:right;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-list{display:block!important;border:0!important;box-shadow:none!important;background:none!important;margin:0!important;padding:0!important;width:100%!important;min-width:0!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row{display:grid!important;grid-template-columns:30px 42px minmax(0,1fr) auto!important;gap:6px!important;align-items:center!important;width:100%!important;min-width:0!important;min-height:55px!important;height:auto!important;margin:0!important;padding:5px 7px!important;border:0!important;border-bottom:1px solid #795b363e!important;border-radius:0!important;background:linear-gradient(90deg,#211710,#110c0d)!important;box-shadow:none!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row:last-child{border-bottom:0!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row.is-me{background:linear-gradient(90deg,#713023,#280e0e)!important;}
+html body #socPanel#socPanel .tb-rank-number{display:grid;place-items:center;margin:0!important;min-height:28px;width:28px;font:700 18px/1 Georgia,serif!important;color:#d8c1a0;}
+html body #socPanel#socPanel .tb-rank-number:is(.rank-1,.rank-2,.rank-3){border:1px solid #94754e;border-radius:50%;box-shadow:inset 0 0 0 2px #20160f;font-size:17px!important;color:#f4d499;background:linear-gradient(#513821,#1e130d);}
+html body #socPanel#socPanel .tb-rank-number.rank-2{color:#d4d7dd;border-color:#9098a0;background:linear-gradient(#50555e,#1c1c20);}
+html body #socPanel#socPanel .tb-rank-number.rank-3{color:#dda579;border-color:#a5724a;background:linear-gradient(#633a22,#251710);}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-portrait,html body #socPanel#socPanel .tb-cit-rating .tb-rank-row>.tb-rank-class-unknown{
+ width:42px!important;min-width:0!important;height:42px!important;max-height:42px!important;display:block!important;object-fit:cover!important;object-position:50% 28%!important;border:1px solid #ab8454!important;border-radius:4px!important;box-shadow:none!important;margin:0!important;padding:0!important;background:#241b18!important;transform:none!important;
+}
+html body #socPanel#socPanel .tb-rank-row>.tb-rank-class-unknown{display:grid!important;place-items:center;text-align:center;font:9px/1 system-ui,sans-serif;color:#d7c09c;overflow:hidden;}
+html body #socPanel#socPanel .tb-rank-player{min-width:0;display:grid;gap:2px;}
+html body #socPanel#socPanel .tb-rank-player>strong{font:700 15px/1.15 Georgia,serif;color:#f3ddbd;max-width:100%;overflow-wrap:anywhere;}
+html body #socPanel#socPanel .tb-rank-player>small{font:10px/1.2 system-ui,sans-serif!important;color:#bfa58e!important;max-width:100%;overflow-wrap:anywhere;}
+html body #socPanel#socPanel .tb-rank-value{font:700 clamp(13px,3.7vw,17px)/1.2 Georgia,serif;color:#f3d9a9;text-align:right;white-space:nowrap!important;font-variant-numeric:tabular-nums;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-mine{display:grid!important;grid-template-columns:44px 42px minmax(0,1fr) auto!important;gap:7px!important;align-items:center!important;min-height:62px!important;width:100%!important;height:auto!important;margin:10px 0 0!important;padding:8px!important;border:1px solid #e1ae6d!important;border-image:none!important;border-radius:6px!important;background:linear-gradient(100deg,#7c2d22,#391413 67%,#260d0f)!important;box-shadow:inset 0 0 0 2px #451715!important;}
+html body #socPanel#socPanel .tb-rank-mine-position{font:700 21px/1 Georgia,serif;color:#ffe0a7;}
+html body #socPanel#socPanel .tb-rank-mine-value{color:#ffdc9e;font:700 clamp(13px,3.7vw,17px)/1 Georgia,serif;text-align:right;overflow-wrap:anywhere;}
+html body #socPanel#socPanel .tb-cit-rank-mine>span{display:grid;gap:3px;min-width:0;color:#ffe2b7;}
+html body #socPanel#socPanel .tb-cit-rank-mine>span>small{font:700 8px system-ui,sans-serif!important;color:#e5b783!important;}
+html body #socPanel#socPanel .tb-cit-rank-mine>span>strong{font:700 15px/1.1 Georgia,serif;overflow-wrap:anywhere;}
+html body #socPanel#socPanel .tb-cit-rank-empty{min-height:204px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:35px 14px 15px;margin:0 0 10px;border:1px solid #977144;border-radius:6px;isolation:isolate;background:linear-gradient(180deg,#0d08049c,#0f0b0bd9 58%,#160f0f),url('./assets/ui/citadel-redesign/rating-hall.webp') center/cover;box-shadow:inset 0 0 0 2px #160e0d;}
+html body #socPanel#socPanel .tb-cit-rank-empty h3{margin:0 0 7px!important;font:700 22px/1.1 Georgia,serif!important;color:#ffe3b5!important;}
+html body #socPanel#socPanel .tb-cit-rank-empty p{margin:0!important;max-width:310px;font:13px/1.4 system-ui,sans-serif!important;color:#d3bcab!important;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-state-error{border-color:#aa6253;}
+html body #socPanel#socPanel .tb-cit-rating .soc-secondary-action{width:100%!important;min-height:44px!important;height:auto!important;padding:8px 10px!important;margin:8px 0 0!important;border:1px solid #ac8050!important;border-radius:5px!important;background:linear-gradient(#38261b,#1b1110)!important;color:#edd1a5!important;font:700 13px/1.2 system-ui,sans-serif!important;box-shadow:none!important;}
+html body #socPanel#socPanel .tb-rank-season-tools{display:grid!important;gap:8px!important;padding:11px!important;margin:10px 0!important;background:linear-gradient(135deg,#281c18,#140e0d)!important;border:1px solid #85653e!important;border-radius:5px!important;}
+html body #socPanel#socPanel .tb-rank-season-tools :is(p,.soc-season-rule){margin:0!important;color:#d7c5b2!important;font:12px/1.4 system-ui,sans-serif!important;}
+html body #socPanel#socPanel .tb-rank-season-tools h3{margin:3px 0 0!important;font:700 19px Georgia,serif!important;color:#f2cc98!important;}
+html body #socPanel#socPanel .tb-rank-season-tools button:disabled{opacity:.55!important;}
+html body #socPanel#socPanel .tb-rank-season-tools .soc-season-awards{padding-left:20px;color:#e7cdb0;font:13px/1.4 system-ui,sans-serif;}
+@media (max-width:380px){html body #socPanel#socPanel .tb-pass-track-head,html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-cit-pass-tier{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)!important;gap:3px!important;}
+html body #socPanel#socPanel .tb-pass-level-axis:before{width:25px;height:25px;}
+html body #socPanel#socPanel .tb-pass-trophy-plate{padding:4px 3px;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row{grid-template-columns:26px 37px minmax(0,1fr) auto!important;gap:4px!important;padding:5px!important;}
+html body #socPanel#socPanel .tb-cit-rating .tb-rank-portrait{width:37px!important;height:37px!important;max-height:37px!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-mine{grid-template-columns:35px 37px minmax(0,1fr) auto!important;gap:4px!important;padding:6px!important;}}
+/* Retire old reference-pass decoration on these fully reconstructed bodies. */
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-cit-pass-tier::before,
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-cit-pass-tier::after{display:none!important;content:none!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-character>img.tb-rank-body{outline:none!important;outline-offset:0!important;transform:scale(1.1)!important;transform-origin:center bottom!important;}
+html body #socPanel#socPanel .tb-pass-track-head{position:sticky;top:0;z-index:5;background:#0e0a0b;padding:3px 0 4px;box-shadow:0 4px 8px #0008;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-mine{position:sticky!important;bottom:0!important;z-index:4;box-shadow:inset 0 0 0 2px #451715,0 -5px 15px #000b!important;}
+
+}

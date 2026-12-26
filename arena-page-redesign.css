@@ -1,0 +1,174 @@
+/* Citadel arena: approved rival-gate concept. Scoped only to tournament pages.
+   Native shared HUD and dock are rendered by the existing game on safe preparation pages.
+   Queue, opponent, simultaneous combat and rewards retain the existing exclusive flow. */
+html body #tbRpg#tbRpg .tb-v2:has(>.tb-at-page){
+  inset:0 0 var(--tb-roadmap6-dock-reserve,140px)!important;
+  height:calc(100dvh - var(--tb-roadmap6-dock-reserve,140px))!important;
+  min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;scroll-padding-bottom:12px!important;
+  padding-bottom:12px!important;overscroll-behavior-y:contain;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign{
+  --at-bronze:#9c7248;--at-gold:#e5c586;--at-blood:#7b211f;
+  box-sizing:border-box;min-width:0!important;width:100%!important;
+  background:radial-gradient(ellipse at 50% 20%,#2e211d 0%,#141115 60%,#0b0c11 100%)!important;
+  border:1px solid #6f5233;border-radius:6px;box-shadow:inset 0 0 0 1px #17100c;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-page{
+ min-height:0!important;height:auto!important;max-height:none!important;padding:7px 8px 12px!important;margin:6px auto 0!important;overflow:visible!important;
+}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-header{
+ background:linear-gradient(180deg,#30221e,#151214);border-bottom:1px solid #b68b53!important;
+ border-image:linear-gradient(90deg,transparent,#a37946 20%,#eac88d 50%,#a37946 80%,transparent) 1!important;
+ margin:0 0 8px!important;padding:7px 45px 9px!important;min-height:44px!important;gap:2px!important;
+}
+html body #tbRpg#tbRpg .tb-at-redesign:not(.is-combat) .tb-at-header h1{
+ color:#f8e3b4!important;font:700 clamp(21px,5.6vw,27px)/1.07 Georgia,serif!important;letter-spacing:.045em!important;
+}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-header small{
+ color:#be9e72!important;font:700 9px/1.26 system-ui,sans-serif!important;letter-spacing:.1em;
+}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-header>button{
+ position:absolute!important;left:2px!important;top:3px!important;width:40px!important;height:40px!important;min-height:40px!important;
+ padding:0!important;line-height:1!important;display:grid!important;place-items:center!important;
+ background:linear-gradient(#55332a,#24191a)!important;border:1px solid #ad8451!important;border-radius:5px!important;
+}
+.tb-at-home-hero{position:relative;isolation:isolate;width:100%;height:clamp(245px,35dvh,350px);min-height:245px;overflow:hidden;border:1px solid #ba9159;border-radius:7px;background:#1f181a;box-shadow:inset 0 0 0 1px #21160d,0 4px 15px #0008;}
+.tb-at-home-hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,#130d0a11 0%,transparent 32%,#0b090d22 54%,#150e12a6 77%,#100c11fa 100%);box-shadow:inset 0 0 0 1px #ce9c534a}
+html body #tbRpg#tbRpg .tb-at-home-hero>.tb-at-rivals{display:block!important;position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center 36%!important;z-index:0;filter:none!important}
+.tb-at-home-rank{position:absolute;z-index:2;bottom:52px;left:50%;transform:translateX(-50%);min-width:110px;width:40%;max-width:176px;height:104px;display:grid;align-content:center;justify-items:center;gap:1px;background:linear-gradient(155deg,#722c2a,#301519 75%);clip-path:polygon(5% 0,95% 0,100% 11%,96% 79%,50% 100%,4% 79%,0 11%);border:0;box-shadow:none;padding:6px 12px 15px;text-align:center;text-shadow:0 2px 3px #000}
+.tb-at-home-rank:before{content:"";position:absolute;inset:0;clip-path:polygon(5% 0,95% 0,100% 11%,96% 79%,50% 100%,4% 79%,0 11%);background:linear-gradient(145deg,#6b4525,#f4d294 23%,#8d5c31 45%,#dfb678 65%,#543118);z-index:-2}
+.tb-at-home-rank:after{content:"";position:absolute;inset:3px;clip-path:polygon(5% 0,95% 0,100% 11%,96% 79%,50% 100%,4% 79%,0 11%);background:radial-gradient(ellipse at 50% 12%,#9c3931,#4e2023 55%,#21171c 98%);z-index:-1}
+html body #tbRpg#tbRpg .tb-at-home-rank>small{font:600 12px/1.1 Georgia,serif!important;color:#f6d5aa!important;white-space:nowrap!important;}
+html body #tbRpg#tbRpg .tb-at-home-rank>strong{font:700 clamp(25px,7vw,34px)/1.05 Georgia,serif!important;color:#fff0c8!important;letter-spacing:.03em}
+html body #tbRpg#tbRpg .tb-at-home-rank>em{font:700 8px/1.2 system-ui,sans-serif!important;font-style:normal!important;color:#deb77d!important;white-space:nowrap!important}
+.tb-at-home-track{position:absolute;bottom:5px;left:9px;right:9px;z-index:2;padding:5px 12px 4px;border:1px solid #a87b47;border-radius:6px;background:#100d12e8;text-align:center;}
+.tb-at-diamonds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:center;justify-items:center;gap:5px;margin:2px 0 4px}
+.tb-at-diamonds>span{display:grid;width:17px;height:17px;place-items:center;transform:rotate(45deg);border:1px solid #a47a46;background:linear-gradient(135deg,#221b18,#100c0e);box-shadow:inset 0 0 0 1px #080708;}
+.tb-at-diamonds i{width:7px;height:7px;background:transparent}
+.tb-at-diamonds>.current{border-color:#f0c77c;box-shadow:0 0 5px #d79958aa;}
+.tb-at-diamonds>.current i{background:#d9a968}
+.tb-at-diamonds>.won{border-color:#f1d2a0;background:linear-gradient(135deg,#a1cba5,#28633f)}
+.tb-at-diamonds>.won i{background:#eaffcf}
+.tb-at-diamonds>.lost{border-color:#c9806c;background:linear-gradient(135deg,#a34736,#541d1b)}
+.tb-at-diamonds>.lost i{background:#ef9c80}
+.tb-at-diamonds>.draw{border-color:#c2b17b;background:linear-gradient(135deg,#c7a466,#59442d)}
+.tb-at-diamonds>.draw i{background:#e4c990}
+html body #tbRpg#tbRpg .tb-at-home-track p{font:700 10px/1.1 system-ui,sans-serif!important;color:#d9bb8d!important;margin:2px 0 0!important}
+.tb-at-home-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 8px}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-home-modes>.tb-at-button{
+ font:700 16px/1.05 Georgia,serif!important;text-transform:none!important;min-height:44px!important;padding:5px!important;
+ color:#f1dcbe!important;background:linear-gradient(#382a25,#1a171b)!important;border:1px solid #98764e!important;
+ box-shadow:inset 0 0 0 1px #0f0c0c!important;
+}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-home-modes>.tb-at-button[aria-pressed=true]{
+ color:#ffebc4!important;border-color:#e4b46e!important;background:linear-gradient(#842f29,#40161b)!important;box-shadow:inset 0 0 0 1px #431512,0 2px 8px #0007!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign .tb-at-home-deck{
+ position:relative;display:grid!important;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:7px;width:100%;min-height:77px;
+ color:#f4dfb6!important;border:1px solid #b48b53!important;border-radius:5px!important;text-align:left!important;padding:5px 9px!important;
+ background:linear-gradient(130deg,#39241f,#151117 45%,#21191a)!important;box-shadow:inset 0 0 0 1px #0b0806;overflow:hidden;
+}
+.tb-at-home-deck>div:first-child{display:grid;align-content:center;gap:2px;min-width:0;}
+html body #tbRpg#tbRpg .tb-at-home-deck small{font:700 10px/1.1 system-ui,sans-serif!important;color:#d1b489!important}
+html body #tbRpg#tbRpg .tb-at-home-deck strong{font:700 21px/1.1 Georgia,serif!important;color:#ffe1a0!important}
+html body #tbRpg#tbRpg .tb-at-home-deck span{font:700 9px/1.1 system-ui,sans-serif!important;color:#d6bb90!important}
+.tb-at-home-cards{display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;height:65px;gap:1px;}
+html body #tbRpg#tbRpg .tb-at-home-cards>img{display:block!important;width:min(17%,46px)!important;height:63px!important;min-width:0!important;max-width:46px!important;object-fit:cover!important;object-position:center 32%;border-radius:4px;border:1px solid #bf9559;box-shadow:0 2px 4px #000;}
+html body #tbRpg#tbRpg .tb-at-home-cards>img.tb-at-closed-card{width:44px!important;height:61px!important;max-width:44px!important;object-fit:contain!important;background:#24191d;border-color:#aa7a43}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-button[data-arena-primary="1"]{
+ margin:9px 0 3px!important;min-height:49px!important;
+ font:700 clamp(16px,4.2vw,20px)/1.15 Georgia,serif!important;color:#fff0c6!important;
+ border:1px solid #e0b26c!important;border-radius:6px!important;padding:8px 9px!important;
+ background:linear-gradient(180deg,#922f29,#721d21 45%,#3a1417)!important;box-shadow:inset 0 0 0 2px #3a1517,inset 0 0 0 3px #b57d49,0 4px 10px #0008!important;text-shadow:0 2px 2px #3b130c!important;
+}
+html body #tbRpg#tbRpg .tb-at-home-status,html body #tbRpg#tbRpg .tb-at-home-hint{margin:4px 2px 0!important;color:#cdbb9e!important;font:11px/1.25 system-ui,sans-serif!important;text-align:center!important}
+html body #tbRpg#tbRpg .tb-at-home-rules{margin-top:7px;padding:3px 6px;border:1px solid #725332;border-radius:4px;background:#151116;color:#deb783;font:11px/1.3 system-ui,sans-serif!important}
+html body #tbRpg#tbRpg .tb-at-home-rules summary{cursor:pointer;padding:7px 5px;color:#eaca96;font:700 11px/1.2 system-ui,sans-serif!important}
+html body #tbRpg#tbRpg .tb-at-home-rules p{font:12px/1.4 system-ui,sans-serif!important;color:#e1cbb0!important;margin:4px 5px 7px!important}
+/* Deck selection, real card art and original controls. */
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-builder-intro{
+ min-height:103px!important;margin:8px 0!important;border:1px solid #ad8151!important;background:linear-gradient(180deg,#1410166a,#170f13f0),url('./assets/ui/arena-tournament/deck-altar.webp') center/cover!important;color:#f5e1c0!important;font:12px/1.45 system-ui,sans-serif!important;text-align:left!important;
+}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-builder-controls{position:sticky!important;top:0!important;background:linear-gradient(155deg,#4b2923,#181316)!important;border-color:#bd925e!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-tabs>.tb-at-button[aria-pressed=true]{background:linear-gradient(#812d26,#391619)!important;color:#ffebc1!important;border-color:#dfb06f!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-search{border-color:#bf9763!important;background:#151116!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-card-art{height:clamp(95px,30vw,150px)!important;border-color:#c3995e!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-card-art img{object-fit:cover!important;object-position:center 33%!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-deck-card{padding:5px!important;background:linear-gradient(155deg,#422923,#1d1318 64%,#101116)!important;box-shadow:inset 0 0 0 1px #0c0a08,0 3px 7px #0007!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-deck-card p{color:#e6d5bc!important;font:11px/1.32 system-ui,sans-serif!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-draft{background:#1b1417!important;border-color:#b08a55!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-draft:empty{display:none!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-deck-card [data-at-action="add"]{background:linear-gradient(#583227,#27181c)!important;border-color:#b78a51!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-league{margin:6px 0!important;background:linear-gradient(145deg,#483022,#1c1517)!important;border-color:#be9255!important}
+html body #tbRpg#tbRpg .tb-at-redesign.tb-at-builder .tb-at-league-title h2{color:#f4d99b!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-queue-crest{background:linear-gradient(180deg,#100b1020,#0d0916cf),url('./assets/ui/arena-tournament/citadel-rivals.webp') center/cover!important;border-color:#bc9154!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-opponent{background:linear-gradient(145deg,#2c1e19,#161116)!important;border:1px solid #af8251!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-opponent aside{background:linear-gradient(180deg,#402721,#1a1317)!important;border-color:#a57d4a!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-result-medal{background:radial-gradient(ellipse at 50% 35%,#9a6b2955,#25171caa 70%),url('./assets/ui/arena-tournament/citadel-rivals.webp') center/cover!important;border-color:#b18a58!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-result-medal.lost{background:radial-gradient(ellipse at 50% 35%,#6b282c66,#1e1319dd 70%),url('./assets/ui/arena-tournament/citadel-rivals.webp') center/cover!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-results article{border-color:#ab8554!important;background:linear-gradient(#36241f,#1a1317)!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-result-history{border-color:#a77a4b!important;background:linear-gradient(145deg,#3b2721,#171116)!important}
+html body #tbRpg#tbRpg .tb-at-redesign .tb-at-error{color:#ffd7b5!important;background:#4b2224!important;border:1px solid #a95f47!important;margin:0 0 7px!important;font:12px/1.32 system-ui,sans-serif!important;padding:7px!important}
+@media(max-height:870px){
+ .tb-at-home-hero{height:clamp(215px,32dvh,285px);min-height:215px}
+ .tb-at-home-rank{height:95px;bottom:48px}
+ .tb-at-home-track{padding:4px 9px 3px}
+ .tb-at-diamonds>span{width:15px;height:15px}
+}
+@media(max-width:370px){.tb-at-diamonds{gap:3px}.tb-at-diamonds>span{width:13px;height:13px}.tb-at-home-deck{grid-template-columns:88px minmax(0,1fr)}}
+@media(max-width:760px){html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-page{max-width:none!important}}
+/* Keep battle geometry unchanged. */
+html body #tbRpg#tbRpg .tb-at-redesign.is-combat{border:0!important;border-radius:0!important;}
+html body #tbRpg#tbRpg .tb-at-redesign.is-combat .tb-at-header{margin:0!important;min-height:47px!important;padding:7px 42px!important;}
+html body #tbRpg#tbRpg .tb-at-redesign.is-combat .tb-at-header>button{top:0!important;}
+
+/* Existing PvP long-press card detail (not the Tower inspection modal). */
+html body dialog.tb-approved-card-inspector[data-at-peek]{
+  background:radial-gradient(ellipse at 50% 12%,#38231f,#191218 72%)!important;
+  border:1px solid #d2a35f!important;border-radius:7px!important;
+  box-shadow:inset 0 0 0 2px #160f12,inset 0 0 0 3px #8d6038,0 12px 40px #000b!important;
+  color:#efd9b7!important;
+}
+html body dialog.tb-approved-card-inspector[data-at-peek] .tb-approved-card-inspector-head{
+  border-bottom:1px solid #967044;padding:3px 0 9px;
+}
+html body dialog.tb-approved-card-inspector[data-at-peek] .tb-approved-card-inspector-head h2{color:#ffe7b0!important}
+html body dialog.tb-approved-card-inspector[data-at-peek] .tb-approved-card-inspector-info{background:#21171b!important;border-color:#a87d45!important}
+html body dialog.tb-approved-card-inspector[data-at-peek] .tb-approved-card-inspector-done{background:linear-gradient(180deg,#8b302b,#41151a)!important;border:1px solid #d7a260!important;border-radius:5px!important;box-shadow:inset 0 0 0 1px #321012!important;}
+
+/* Do not inherit the obsolete citadel atlas crop in the tournament header.
+   This page has its own new illustrative centerpiece. */
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign>.tb-at-header{
+  height:auto!important;min-height:50px!important;max-height:58px!important;
+  grid-template-rows:auto auto!important;align-content:center!important;justify-content:center!important;
+  padding:6px 48px 8px!important;background:linear-gradient(180deg,#34231f,#171218)!important;
+  background-image:linear-gradient(180deg,#34231f,#171218)!important;background-size:100% 100%!important;
+  background-position:center!important;background-blend-mode:normal!important;text-shadow:0 2px 3px #000!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign>.tb-at-header>button{
+  width:44px!important;height:44px!important;min-height:44px!important;top:2px!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.is-combat>.tb-at-header{
+ min-height:47px!important;max-height:54px!important;padding:5px 48px!important;margin:0!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.is-combat>.tb-at-header>button{top:0!important}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign .tb-at-home-hero{height:clamp(250px,40dvh,385px)!important;min-height:250px!important}
+@media(max-height:870px){html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign .tb-at-home-hero{height:clamp(225px,37dvh,318px)!important;min-height:225px!important}}
+/* Keep these two floating assistants hidden in the Arena exactly as they were
+   before the remodel. The six-slot native dock remains visible and untouched. */
+html body:has(#tbRpg .tb-at-page) :is(.tb-lira-orb,.tb-chat-orb){clip-path:inset(100%)!important;pointer-events:none!important;visibility:hidden!important;}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign:not(.is-combat) :is([data-at-action=start],[data-at-action=ready],[data-at-action=next],[data-at-action=new]){
+  min-height:49px!important;background:linear-gradient(180deg,#8c3029,#642024 48%,#381519)!important;
+  color:#ffe8b7!important;border:1px solid #dcb06b!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 2px #351719,inset 0 0 0 3px #a87643,0 3px 7px #0006!important;
+  font:700 clamp(12px,3.8vw,16px)/1.16 Georgia,serif!important;text-shadow:0 2px 3px #2c0f0b!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-preview .tb-at-opponent{min-height:clamp(350px,53dvh,510px)!important;}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-preview .tb-at-opponent-portrait{
+ min-height:clamp(335px,51dvh,490px)!important;
+ background:linear-gradient(180deg,#2c160e55,#191215a0),url('./assets/ui/arena-tournament/hall-shattered-crown.webp') center/cover!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-preview .tb-at-opponent-portrait>img{
+ max-height:clamp(335px,51dvh,490px)!important;
+}

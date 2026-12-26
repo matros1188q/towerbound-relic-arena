@@ -1,0 +1,181 @@
+/* TowerBound: Expédition des portes / map home only.
+ * Preserve the independent top account bar and global bottom navigation.
+ * No global element selectors outside map-specific dialogs. All art is fresh.
+ */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-screen.tb-map-gates-page{
+ gap:7px!important;background:radial-gradient(ellipse at 60% 13%,#40201d 0%,#1b121d 32%,#0a0a11 78%)!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page>.tb-gates-stage{
+ --gate-gold:#e5b778;--gate-cream:#fff0d0;--gate-edge:#8f633f;--gate-black:#110a0b;
+ width:100%!important;min-width:0!important;flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;box-shadow:none!important;
+}
+.tb-map-gates-page .tb-gates-scene{
+ position:relative;overflow:hidden;isolation:isolate;width:100%;height:clamp(280px,42dvh,432px);min-height:0;
+ background:#251819;border:1px solid #9a6e45;border-radius:8px;
+ box-shadow:inset 0 0 0 2px #0e0909,inset 0 0 0 3px #8f633f5c,0 6px 12px #0009;
+}
+.tb-map-gates-page .tb-gates-scene-art{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;object-position:center 73%!important;pointer-events:none;z-index:0;
+}
+.tb-map-gates-page .tb-gates-atmosphere{
+ position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#10090aec 0%,#1c10217a 16%,transparent 42%,transparent 76%,#100a0b92 100%);
+}
+.tb-map-gates-page .tb-gates-title{
+ position:absolute;z-index:2;inset:11px 9px auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;color:#ffe9be;text-shadow:0 2px 6px #000;
+}
+.tb-map-gates-page .tb-gates-title>span{font:700 clamp(9px,2.4vw,11px)/1.15 system-ui,sans-serif;letter-spacing:.16em;color:#d9aa87}
+.tb-map-gates-page .tb-gates-title>strong{font:700 clamp(23px,6.1vw,30px)/1.06 Georgia,serif;letter-spacing:.07em;color:#fff0d0}
+.tb-map-gates-page .tb-gates-floor{
+ position:absolute;z-index:3;top:clamp(54px,7.2dvh,75px);left:50%;transform:translateX(-50%);width:min(230px,65%);
+ display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff0d0;pointer-events:none;
+}
+.tb-map-gates-page .tb-gates-floor-seal{
+ position:relative;display:grid;place-content:center;justify-items:center;gap:2px;width:clamp(104px,30vw,135px);height:clamp(90px,27vw,122px);
+ border:1.5px solid #e4be87;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 34%,#3b2920e8,#110b0ef5 70%);box-shadow:inset 0 0 0 4px #2c1913,inset 0 0 0 5px #b386513e,0 2px 15px #000b;
+}
+.tb-map-gates-page .tb-gates-floor-seal::before,.tb-map-gates-page .tb-gates-floor-seal::after{
+ content:"";position:absolute;top:50%;width:18px;height:7px;border:1px solid #cca16c;background:linear-gradient(90deg,#422917,#f3d09a);transform:translateY(-50%) rotate(45deg);box-shadow:0 2px 5px #0008;
+}
+.tb-map-gates-page .tb-gates-floor-seal::before{left:-8px}.tb-map-gates-page .tb-gates-floor-seal::after{right:-8px}
+.tb-map-gates-page .tb-gates-floor-seal>small{font:700 10px/1.1 Georgia,serif;letter-spacing:.15em;color:#e3be80}
+.tb-map-gates-page .tb-gates-floor-seal>strong{font:700 clamp(30px,8.4vw,43px)/.98 Georgia,serif;color:#fff0cf;text-shadow:0 2px 4px #000;white-space:nowrap;letter-spacing:-.03em}
+.tb-map-gates-page .tb-gates-floor-seal strong i{font:400 15px/1 Georgia,serif;color:#cfa87a}
+.tb-map-gates-page .tb-gates-chapter{
+ display:block;width:100%;max-width:100%;padding:7px 10px;
+ background:linear-gradient(180deg,#7c2928,#3c1117 65%,#210c11);border:1px solid #ca9860;border-radius:3px;
+ box-shadow:inset 0 0 0 2px #2e1717,0 2px 6px #0009;color:#fff0cd;font:700 clamp(14px,4.2vw,19px)/1.14 Georgia,serif;letter-spacing:.025em;overflow-wrap:normal;
+}
+.tb-map-gates-page .tb-gates-progress{
+ width:78%;height:5px;margin-top:3px;border:1px solid #af794d;background:#150c0b;box-shadow:0 1px 5px #000;border-radius:3px;overflow:hidden;
+}
+.tb-map-gates-page .tb-gates-progress>i{display:block;height:100%;max-width:100%;background:linear-gradient(90deg,#94312b,#ffc773);border-radius:3px}
+.tb-map-gates-page .tb-gates-progress-label{font:700 10px/1.1 system-ui,sans-serif;letter-spacing:.11em;color:#ebcfa5;text-shadow:0 2px 5px #000,0 1px 2px #000}
+.tb-map-gates-page .tb-gates-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;min-width:0;gap:1px;
+ border:1px solid #b08351;border-radius:5px;padding:2px;background:linear-gradient(180deg,#594128,#1f120d 5%,#1f1316 94%,#80603d);box-shadow:inset 0 0 0 1px #e0b26b18,0 2px 6px #0008}
+.tb-map-gates-page .tb-gates-stat{min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 2px;border-right:1px solid #93684170;background:linear-gradient(155deg,#35231b,#130d12 86%);min-height:47px}
+.tb-map-gates-page .tb-gates-stat:last-child{border:0}
+.tb-map-gates-page .tb-gates-stat>span{min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.tb-map-gates-page .tb-gates-stat small{font:700 clamp(9px,2.3vw,11px)/1 system-ui,sans-serif;letter-spacing:.01em;color:#d0ad82;white-space:nowrap}
+.tb-map-gates-page .tb-gates-stat b{font:700 clamp(13px,3.8vw,18px)/1.05 Georgia,serif;color:#fff0d4;white-space:nowrap}
+.tb-map-gates-page .tb-gates-glyph{display:block;width:22px;height:22px;flex:0 0 22px;color:#e6bc81;filter:drop-shadow(0 1px 1px #000)}
+.tb-map-gates-page .tb-gates-stat-heart .tb-gates-glyph{color:#f88978}.tb-map-gates-page .tb-gates-stat-attack .tb-gates-glyph{color:#e77b51}.tb-map-gates-page .tb-gates-stat-shield .tb-gates-glyph{color:#dbbd81}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-start{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;
+ height:61px!important;min-height:61px!important;margin:0!important;padding:6px 12px!important;border:2px solid #dbb778!important;border-radius:7px!important;
+ background:radial-gradient(ellipse at 50% 35%,#9a2c2a 0%,#651726 52%,#321014 100%)!important;
+ box-shadow:inset 0 0 0 2px #382018,inset 0 0 0 3px #dca76577,inset 0 0 14px #db5b2f6d,0 3px 8px #000a!important;
+ color:#fff1cf!important;text-align:center!important;cursor:pointer!important;
+}
+.tb-map-gates-page .tb-gates-start::before,.tb-map-gates-page .tb-gates-start::after{
+ content:"";display:block;position:absolute;top:50%;width:13px;height:13px;background:linear-gradient(145deg,#fff1b1,#b67a38 60%,#634322);
+ border:1px solid #f3d3a0;transform:translateY(-50%) rotate(45deg);box-shadow:0 2px 4px #0009;pointer-events:none
+}
+.tb-map-gates-page .tb-gates-start::before{left:10px}.tb-map-gates-page .tb-gates-start::after{right:10px}
+.tb-map-gates-page .tb-gates-start-copy{display:grid;gap:3px;min-width:0;z-index:1}
+.tb-map-gates-page .tb-gates-start-copy>b{font:700 clamp(24px,6.2vw,31px)/1.05 Georgia,serif;color:#fff2d5;text-shadow:0 2px 3px #4e0b10;letter-spacing:.05em}
+.tb-map-gates-page .tb-gates-start-copy>small{font:700 9px/1 system-ui,sans-serif;color:#f1bf9c;letter-spacing:.16em;white-space:nowrap}
+.tb-map-gates-page .tb-gates-ornament{display:none!important}
+.tb-map-gates-page .tb-gates-start:active{transform:translateY(1px)!important}
+.tb-map-gates-page :is(.tb-gates-controls,.tb-gates-shortcuts,.tb-gates-run-tools){width:100%!important;min-width:0!important;flex:0 0 auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+.tb-map-gates-page .tb-gates-control-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.tb-map-gates-page .tb-gates-select-mode{
+ min-width:0;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:4px 5px 4px 10px;
+ border:1px solid #926943;border-radius:5px;background:linear-gradient(145deg,#30211a,#110c11);box-shadow:inset 0 0 0 2px #0004,0 2px 4px #0006;min-height:45px;
+}
+.tb-map-gates-page .tb-gates-select-mode>span{font:700 13px/1.15 Georgia,serif;color:#d9b181}
+.tb-map-gates-page .tb-gates-select-mode>select{min-width:0;width:100%;max-width:62%;min-height:39px;background:#1f1518;color:#ffe0b0;border:1px solid #775334;border-radius:4px;font:700 13px/1.15 system-ui,sans-serif;padding:0 3px;appearance:auto}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page :is(.tb-gates-control-row,.tb-gates-shortcuts,.tb-gates-run-actions)>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;position:relative!important;
+ width:100%!important;min-width:0!important;min-height:45px!important;height:auto!important;padding:5px 4px!important;margin:0!important;border:1px solid #956c44!important;border-radius:5px!important;background:linear-gradient(155deg,#37241c,#190f14 82%)!important;box-shadow:inset 0 0 0 2px #120c0d,0 2px 4px #0007!important;color:#ffe8bd!important;text-align:center!important;cursor:pointer!important;
+}
+.tb-map-gates-page :is(.tb-gates-control-row,.tb-gates-shortcuts,.tb-gates-run-actions)>button b{font:700 clamp(11px,3.05vw,14px)/1.12 Georgia,serif;color:#fff0d0;white-space:normal!important;text-align:center}
+.tb-map-gates-page .tb-gates-floor-link>span{margin-left:auto;font:700 19px/1 Georgia,serif;color:#e4b578;padding-right:2px}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-shortcuts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+.tb-map-gates-page .tb-gates-shortcuts>button>i{font-style:normal;color:#e9bb80;font-weight:bold}
+.tb-map-gates-page .tb-gates-run-tools{display:grid;gap:6px}
+.tb-map-gates-page .tb-gates-run-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tb-map-gates-page .tb-gates-run-actions>button{min-height:46px!important}
+.tb-map-gates-page .tb-gates-run-actions>button>span{display:grid;gap:3px;min-width:0}
+.tb-map-gates-page .tb-gates-run-actions>button small{font:400 9px/1.1 system-ui,sans-serif;color:#d4ad86;white-space:normal}
+.tb-map-gates-page .tb-gates-run-actions>button:disabled,.tb-map-gates-page select:disabled{opacity:.64;cursor:default}
+.tb-map-gates-page .tb-gates-run-risks{border:1px solid #785732;border-radius:6px;background:#21171d;padding:0 10px;color:#e7ceb0}
+.tb-map-gates-page .tb-gates-run-risks>summary{min-height:40px;padding:10px 0;font:700 13px/1.2 Georgia,serif;cursor:pointer;color:#ecd1a3}
+.tb-map-gates-page .tb-gates-run-risks>p{font:12px/1.45 system-ui,sans-serif;margin:3px 0 9px}
+.tb-map-gates-page button:focus-visible,.tb-map-gates-page select:focus-visible{outline:2px solid #ffdb91!important;outline-offset:2px}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page :is(.tb-challenges,.tb-home-more,.tb-system-card,.tb-run-modifier-panel,.tb-chapter-card){border-color:#9c7046!important;background-color:#211418!important;color:#f6dfbd!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page :is(.tb-challenges,.tb-home-more,.tb-system-card)>summary{background:linear-gradient(180deg,#3b211c,#1c1116)!important;color:#ffdfa9!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-home-more-content{background:#1b1218!important}
+/* The chapter details use the same new gate mural, not an earlier screen art. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-chapter-card{background-image:linear-gradient(90deg,#170d13e8,#1b111b66),url("./assets/ui/map-gates/expedition-gate.webp")!important;background-position:center 61%!important;background-size:cover!important}
+/* Actual map-related native destinations. No style applied to PvP or PvE battle. */
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss){
+ --map-activity-art:url("./assets/ui/map-gates/reward-vault.webp");background:radial-gradient(ellipse at 50% 20%,#3d201a,#140e15 73%)!important;color:#f4dfbb;
+}
+html body #tbRpg#tbRpg .tb-activity-boss{--map-activity-art:url("./assets/ui/map-gates/daily-guardian.webp")}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-activity-header{
+ color:#ffeac4!important;border:1px solid #976d46!important;background:linear-gradient(175deg,#37221d,#170e13)!important;
+}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-activity-header :is(h1,h2){font:700 clamp(23px,6.4vw,30px)/1.12 Georgia,serif!important;letter-spacing:.04em}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-fullscreen-feature{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;min-height:0!important;padding:9px!important;border:1px solid #a87b4b!important;border-radius:8px!important;background:linear-gradient(180deg,#2c1a17,#130c12)!important;box-shadow:inset 0 0 0 3px #090608,0 5px 10px #0008!important;text-align:center!important;
+}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-emblem{
+ position:relative!important;display:block!important;width:100%!important;height:clamp(170px,28dvh,264px)!important;min-height:170px!important;max-height:264px!important;margin:0!important;border:1px solid #a87b4b!important;border-radius:6px!important;background:linear-gradient(0deg,#0d080a6b,transparent 35%),var(--map-activity-art) center/cover no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important;overflow:hidden!important;
+}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-emblem>*{display:none!important}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-emblem::before,html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-emblem::after{content:none!important;display:none!important}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) :is(.tb-feature-primary,.tb-feature-secondary){min-height:48px!important;background:linear-gradient(#852b2a,#4c141d)!important;color:#fff0cd!important;border:2px solid #d2a56b!important;border-radius:5px!important;box-shadow:inset 0 0 0 2px #2c1517!important;font:700 17px/1.18 Georgia,serif!important}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-primary:disabled{opacity:.55!important}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-info{background:#25171b!important;border:1px solid #87603a!important;color:#f4dfbb!important}
+html body #tbRpg#tbRpg :is(.tb-activity-rewards,.tb-activity-boss) .tb-feature-metrics>span{border-color:#9c7046!important;background:#130b10!important;color:#d7b592!important}
+html body .tb-season-modifiers-overlay .tb-season-modifiers-dialog,html body .tb-skip-floors-overlay .tb-skip-floors-modal,html body:has(#tbRpg .tb-v2[data-screen="map"]) .tb-camp-overlay .tb-camp-modal{
+ background:linear-gradient(155deg,#34201b,#161018 65%,#100910)!important;color:#f9e1bc!important;border:1px solid #cfa370!important;border-radius:8px!important;box-shadow:inset 0 0 0 3px #100a0d,0 16px 46px #000a!important;max-height:88dvh!important;overflow-y:auto!important;
+}
+html body .tb-season-modifiers-dialog :is(h2,h3),html body .tb-skip-floors-modal h2,html body:has(#tbRpg .tb-v2[data-screen="map"]) .tb-camp-modal h2{color:#ffe7bb!important;font-family:Georgia,serif!important}
+html body .tb-season-modifiers-dialog :is(p,small),html body .tb-skip-floors-modal :is(p,small),html body:has(#tbRpg .tb-v2[data-screen="map"]) .tb-camp-modal :is(p,small){color:#e2c4a4!important}
+html body .tb-season-modifiers-dialog .tb-season-modifier-card,html body .tb-skip-floors-modal :is(.tb-skip-floors-reason,.tb-skip-floors-target,.tb-skip-floors-stats>div){
+ background:#22151a!important;border:1px solid #865f3a!important;border-radius:6px!important;color:#f4dbae!important
+}
+html body .tb-season-modifiers-dialog .tb-season-modifier-card.is-active{background:linear-gradient(#623024,#30141a)!important;border-color:#e2b570!important}
+html body :is(.tb-season-modifiers-dialog,.tb-skip-floors-modal) button:not([data-modifier-select]),html body:has(#tbRpg .tb-v2[data-screen="map"]) .tb-camp-modal :is(.tb-camp-actions,.tb-camp-option-actions)>button{
+ min-height:44px!important;border:1px solid #c4945c!important;background:linear-gradient(#6c2a26,#37151b)!important;border-radius:5px!important;color:#ffe4b9!important;
+}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-map-overlay{background:radial-gradient(ellipse at center,#3a1c1d,#130b10 65%)!important;color:#f7d8ac}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-map-head{background:linear-gradient(#492719,#1f1318)!important;border-color:#a47445!important;color:#ffe6bb!important}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-map-tools{background:#22151a!important;border-color:#a47445!important;color:#ddc39f!important}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-floor-node{border-color:#a47445!important;background:linear-gradient(#3c271e,#181017)!important;color:#f4dfb9!important;box-shadow:inset 0 0 0 1px #2b1d16!important}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-floor-node.is-current{background:linear-gradient(#8b302a,#541820)!important;border-color:#f6c37e!important;box-shadow:0 0 9px #f4aa6e66!important}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-floor-node.is-cleared:not(.is-current){background:linear-gradient(#28402b,#112319)!important;border-color:#89a77c!important}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-tower-floor-node.is-boss:not(.is-current){background:linear-gradient(#51262c,#1b0f17)!important;border-color:#aa6459!important}
+@media(min-width:700px){.tb-map-gates-page .tb-gates-scene{height:clamp(320px,47dvh,540px)}.tb-map-gates-page .tb-gates-scene-art{object-position:center 70%!important}.tb-map-gates-page .tb-gates-floor{top:72px}.tb-map-gates-page .tb-gates-stat-row{min-height:55px}}
+@media(max-height:820px) and (max-width:600px){.tb-map-gates-page .tb-gates-scene{height:clamp(245px,39dvh,320px)}.tb-map-gates-page .tb-gates-title>strong{font-size:23px}.tb-map-gates-page .tb-gates-floor{top:53px}.tb-map-gates-page .tb-gates-floor-seal{width:109px;height:89px}.tb-map-gates-page .tb-gates-floor-seal>strong{font-size:34px}}
+@media(max-width:390px){.tb-map-gates-page .tb-gates-glyph{width:19px;height:19px;flex-basis:19px}.tb-map-gates-page .tb-gates-stat{gap:3px}.tb-map-gates-page .tb-gates-shortcuts>button>i{display:none}}
+
+/* Native page-specific finish; original global renderer assets must never cover new art. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page :is(.tb-gates-title>strong,.tb-gates-floor-seal>strong,.tb-gates-chapter,.tb-gates-stat b,.tb-gates-start-copy>b,.tb-gates-control-row button b,.tb-gates-shortcuts button b){font-family:Georgia,"Times New Roman",serif!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-atmosphere{background:linear-gradient(180deg,#10090aab 0%,#1c102166 16%,transparent 42%,transparent 76%,#100a0b92 100%)!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-floor-seal{background:url("./assets/ui/map-gates/gate-seal.svg") center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-floor-seal::before,html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-floor-seal::after{display:none!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-start{background:transparent url("./assets/ui/map-gates/gate-button.svg") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-start::before,html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-start::after{display:none!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity .tb-gates-activity-feature{background:linear-gradient(180deg,#2c1a17,#130c12)!important;background-image:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-height:0!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity .tb-gates-activity-feature::before,html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity .tb-gates-activity-feature::after{content:none!important;display:none!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity .tb-gates-activity-art{width:100%!important;height:clamp(170px,28dvh,264px)!important;overflow:hidden!important;position:relative!important;border:1px solid #b98f54!important;border-radius:5px!important;box-shadow:0 3px 8px #0009!important;background:#170b10!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity .tb-gates-activity-art>img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center center!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity :is(.tb-feature-primary,.tb-feature-secondary){background:transparent url("./assets/ui/map-gates/gate-button.svg") center/100% 100% no-repeat!important;min-height:52px!important;border:0!important;box-shadow:none!important;color:#fff0cd!important;font-family:Georgia,serif!important}
+html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity :is(.tb-feature-primary,.tb-feature-secondary)::before,html body #tbRpg#tbRpg .tb-v2 .tb-activity-screen.tb-gates-activity :is(.tb-feature-primary,.tb-feature-secondary)::after{content:none!important;display:none!important}
+
+/* Compact native difficulty selector: do not inherit the visual-system's larger
+   select padding or forced widths; retain a complete 44px touch target. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-select-mode{
+ gap:4px!important;min-height:50px!important;padding:2px 3px 2px 7px!important
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-select-mode>span{flex:0 0 auto!important;font-size:12px!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-select-mode>select{
+ flex:1 1 0!important;max-width:none!important;width:auto!important;min-width:0!important;min-height:44px!important;height:44px!important;
+ margin:0!important;padding:0 4px!important;font:700 12px/1.2 system-ui,sans-serif!important;letter-spacing:0!important;text-indent:0!important;text-align:left!important;
+ appearance:auto!important;background-image:none!important;text-overflow:clip!important
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1761';
+const CACHE = 'towerbound-v1762';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -700,7 +700,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1683',
   './arena-tournament-profile.js?v=1704',
-  './arena-tournament-ui.js?v=8c0c0c17e',
+  './arena-tournament-ui.js?v=1762',
   './arena-tournament.css?v=1704',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -833,7 +833,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1759',
+  './rpg-rework-ui.js?v=1762',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=b7d2b210f',
   './approved-audit.css?v=1697',
@@ -851,17 +851,23 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=8c0c0c17e',
-  './social-endgame.js?v=1760',
+  './social-endgame.js?v=1762',
   './citadel.css?v=1760',
+  './citadel-night-shell.css?v=1762',
+  './citadel-guild-friends.css?v=1762',
+  './citadel-pass-rating.css?v=1762',
+  './citadel-endgame-tower.css?v=1762',
+  './arena-page-redesign.css?v=1762',
+  './map-gates-redesign.css?v=1762',
   './assets/ui/citadel.webp',
-  './towerbound-friends.js?v=8c0c0c17e',
-  './endgame-systems.js?v=8c0c0c17e',
+  './towerbound-friends.js?v=1762',
+  './endgame-systems.js?v=1762',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=1754',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=8',
-  './towerbound-guild.js?v=1707',
+  './towerbound-guild.js?v=1762',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=8',
   './configs/talents_tree.json',

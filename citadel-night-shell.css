@@ -1,0 +1,22 @@
+@layer citadel {
+/* Night redesign: shared page heading only; common account HUD, home hub and floating dock untouched. */
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head{
+ isolation:isolate;position:relative!important;display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;align-items:center!important;gap:8px;padding:6px 12px 9px!important;min-height:57px!important;
+ background:linear-gradient(180deg,#171112,#0e0c10)!important;border-bottom:1px solid #8a643b!important;color:#f5dcad!important;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head::after{
+ content:"";position:absolute;bottom:-2px;left:calc(50% - 24px);width:48px;height:4px;background:linear-gradient(90deg,transparent,#c6a066,transparent);pointer-events:none;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head h2{
+ font:700 clamp(18px,5.1vw,25px)/1.12 Georgia,serif!important;text-align:center!important;letter-spacing:.025em!important;color:#ffe1ad!important;text-shadow:0 2px 6px #000!important;overflow-wrap:normal!important;text-transform:uppercase;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head > button{
+ width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:6px!important;padding:0!important;
+ background:linear-gradient(160deg,#5b2723,#20131b 68%)!important;border:1px solid #b88952!important;color:#ffe1ad!important;box-shadow:inset 0 0 0 1px #0007!important;font:700 29px/1 Georgia,serif!important;
+}
+#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > main{
+ position:relative;background:radial-gradient(ellipse at 50% 5%,#281a20 0%,#110f13 59%,#0d0b10 100%)!important;scroll-padding-bottom:12px;
+}
+@media(max-width:390px){#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=duels],[data-soc-tab=guild],[data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) > .cit-head h2{font-size:clamp(16px,4.7vw,21px)!important}}
+
+}

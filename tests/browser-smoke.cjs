@@ -691,7 +691,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await activateTouchAwareControl(page,'.tb-card-history-close',name);
   await page.locator('.tb-card-history-dialog').waitFor({state:'detached',timeout:5000});
   await page.locator('[data-action="end-turn"]').click();
-  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&button.disabled&&button.textContent.replace(/\s+/g,'').includes('ХОДПРОТИВНИКА');},{timeout:10000});
+  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&button.disabled&&button.textContent.replace(/\s+/g,'').toLocaleUpperCase('ru-RU').includes('ХОДПРОТИВНИКА');},{timeout:10000});
   // Pause during the enemy queue, keep it paused, then resume the exact pending enemy.
   const pause=page.locator('[data-action="pause"]');
   await page.evaluate(()=>document.querySelector('[data-action="pause"]')?.click());
@@ -701,7 +701,7 @@ await page.locator('[data-action="bottom-progress"]').click();
   await page.waitForTimeout(650);
   assert.ok((await pause.getAttribute('aria-label'))==='Продолжить бой',name+' remains paused without consuming the enemy queue');
   await pause.click();
-  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.replace(/\s+/g,'').includes('ЗАВЕРШИТЬХОД');},{timeout:15000});
+  await page.waitForFunction(()=>{const button=document.querySelector('[data-action="end-turn"]');return button&&!button.disabled&&button.textContent.replace(/\s+/g,'').toLocaleUpperCase('ru-RU').includes('ЗАВЕРШИТЬХОД');},{timeout:15000});
   await historyRail.locator('.tb-card-history-mini.is-enemy').first().waitFor({state:'visible',timeout:5000});
   const savedBattleBeforeMap=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.find(x=>x.id===window.TowerboundRework.state.activeCharacterId),s=c?.run?.stage?.uiBattleSnapshot;return{stage:c?.run?.stage?.stage,enemyHp:s?.enemies?.[0]?.hp,hand:c?.hand?.length};});
   await page.locator('[data-action="bottom-map"]').click();
