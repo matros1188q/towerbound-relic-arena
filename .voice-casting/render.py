@@ -78,7 +78,7 @@ if __name__=='__main__':
   if not todo:break
   for j in range(0,len(todo),args.batch):
    if time.monotonic()-START>args.cap-45 or not resource_ok():break
-   batch=todo[j:j+args.batch];seed=31391+attempt*787+j*17;torch.manual_seed(seed);np.random.seed(seed);t=time.monotonic()
+   batch=todo[j:j+args.batch];seed=53682+attempt*787+j*17;torch.manual_seed(seed);np.random.seed(seed);t=time.monotonic()
    print('GENERATE', [r['id'] for r in batch],attempt,flush=True)
    texts=[r['lines'][attempt] for r in batch];ins=[(r['style'] if attempt%2==0 else r['alternate'])+common for r in batch]
    with torch.inference_mode():wavs,sr=model.generate_voice_design(text=texts,instruct=ins,language=['Russian']*len(batch),non_streaming_mode=True,max_new_tokens=96,temperature=.80 if attempt==0 else .72,top_k=45,top_p=.94,subtalker_temperature=.8,repetition_penalty=1.08)

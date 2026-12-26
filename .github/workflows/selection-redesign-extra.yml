@@ -2,21 +2,21 @@ name: TowerBound three re-cast roles (isolated)
 on:
   push:
     branches:
-      - voice/hero-selection-redesign-20261226
+      - voice/hero-selection-redesign-extra-20261226
 permissions: {}
 concurrency:
-  group: towerbound-hero-selection-redesign-20261226
+  group: towerbound-hero-selection-redesign-extra-20261226
   cancel-in-progress: false
 jobs:
   pilot:
-    if: github.event.repository.private == false && github.repository == 'matros1188q/towerbound-relic-arena' && github.ref == 'refs/heads/voice/hero-selection-redesign-20261226'
+    if: github.event.repository.private == false && github.repository == 'matros1188q/towerbound-relic-arena' && github.ref == 'refs/heads/voice/hero-selection-redesign-extra-20261226'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
-      max-parallel: 3
+      max-parallel: 2
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1]
     permissions:
       contents: write
     env:
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
-          test "$GITHUB_REF" = 'refs/heads/voice/hero-selection-redesign-20261226'
+          test "$GITHUB_REF" = 'refs/heads/voice/hero-selection-redesign-extra-20261226'
           git init "$GITHUB_WORKSPACE"
           cd "$GITHUB_WORKSPACE"
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
@@ -70,8 +70,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          branch="voice/hero-selection-redesign-results-20261226-$SHARD"
-          test "$GITHUB_REF" = 'refs/heads/voice/hero-selection-redesign-20261226'
+          branch="voice/hero-selection-redesign-extra-results-20261226-$SHARD"
+          test "$GITHUB_REF" = 'refs/heads/voice/hero-selection-redesign-extra-20261226'
           test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
           cd "$GITHUB_WORKSPACE/.voice-casting/output"
           printf '{"source_commit":"%s","shard":"%s","run_id":"%s"}\n' "$GITHUB_SHA" "$SHARD" "$GITHUB_RUN_ID" > result.json

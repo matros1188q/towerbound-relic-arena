@@ -1,110 +1,40 @@
 [
   [
     {
-      "id": "duelist-female-a",
-      "role": "Дуэлянтка",
-      "line": "Готов сыграть в мою игру?",
+      "id": "elemental-female-c",
+      "role": "Владычица стихий",
+      "line": "Ночь укроет меня своим плащом.",
       "gate": [
-        145,
+        140,
         235
       ],
-      "style": "Adult woman around 30, poised aristocratic swordswoman, agile and teasing. Low-mid feminine register, smoky but clear, smiling with eyes; in this line challenging an equal with amused confidence. Conversational, playful lift at the question, natural quick syllables and a lingering slight smile on the last words.",
+      "style": "Adult mature feminine sorceress around 36, clear sonorous woman with grounded resonant middle register, confident wise spoken dialogue, eery quiet warmth and human feeling, not little girl, naturally flowing like a person thinking aloud, no announcer cadence.",
       "lines": [
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?"
+        "Ночь укроет меня своим плащом.",
+        "Ночь укроет меня своим плащом.",
+        "Ночь укроет меня своим плащом.",
+        "Ночь укроет меня своим плащом."
       ],
-      "alternate": "Adult woman around 30, poised aristocratic swordswoman, agile and teasing. Low-mid feminine register, smoky but clear, smiling with eyes; in this line challenging an equal with amused confidence. Conversational, playful lift at the question, natural quick syllables and a lingering slight smile on the last words."
-    },
-    {
-      "id": "duelist-female-b",
-      "role": "Дуэлянтка",
-      "line": "Готов сыграть в мою игру?",
-      "gate": [
-        135,
-        230
-      ],
-      "style": "Adult sophisticated daring female duelist, elegant and witty, warm velvety middle register, light audacious laugh in the breath not as a separate sound, one genuine conversational challenge, almost confidential first words and bright teasing final rise. No stilted diction.",
-      "lines": [
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?",
-        "Готов сыграть в мою игру?"
-      ],
-      "alternate": "Adult sophisticated daring female duelist, elegant and witty, warm velvety middle register, light audacious laugh in the breath not as a separate sound, one genuine conversational challenge, almost confidential first words and bright teasing final rise. No stilted diction."
+      "alternate": "Adult mature feminine sorceress 36, low warm middle voice, full and resonant, one natural dark-fantasy thought, relaxed breath and controlled delivery, not childish or robot."
     }
   ],
   [
     {
-      "id": "elemental-female-a",
-      "role": "Владычица стихий",
-      "line": "Сама природа откликается на мой голос.",
-      "gate": [
-        135,
-        220
-      ],
-      "style": "Adult mature sorceress, authoritative calm, resonant warm alto, measured but not slow, speaks as an intelligent person, thoughtful authentic confidence and gentle emotional wonder; underline природа naturally, soften final голос. Clear lively connected Russian rhythm.",
-      "lines": [
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос."
-      ],
-      "alternate": "Adult mature sorceress, authoritative calm, resonant warm alto, measured but not slow, speaks as an intelligent person, thoughtful authentic confidence and gentle emotional wonder; underline природа naturally, soften final голос. Clear lively connected Russian rhythm."
-    },
-    {
-      "id": "elemental-female-b",
-      "role": "Владычица стихий",
-      "line": "Сама природа откликается на мой голос.",
-      "gate": [
-        130,
-        215
-      ],
-      "style": "Mature female archmage around 35, rich dark contralto/midvoice, wise and commanding without theatrical recital, warm human timbre and dynamic phrase arc; small deliberate pause after природа, then intimate confident finish. No girlish register, no robotic timing.",
-      "lines": [
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос.",
-        "Сама природа откликается на мой голос."
-      ],
-      "alternate": "Mature female archmage around 35, rich dark contralto/midvoice, wise and commanding without theatrical recital, warm human timbre and dynamic phrase arc; small deliberate pause after природа, then intimate confident finish. No girlish register, no robotic timing."
-    }
-  ],
-  [
-    {
-      "id": "destroyer-male-a",
+      "id": "destroyer-male-c",
       "role": "Разрушитель",
-      "line": "Кто осмелится встать на моём пути?",
+      "line": "Сталь не нужна. Моих кулаков достаточно.",
       "gate": [
         75,
         155
       ],
-      "style": "Grown rugged battle-hardened male warrior, resonant baritone, slightly husky chest tone, not monotone or gravel caricature, challenging a rival with genuine restrained anger, quiet start builds into a forceful question, natural breath and consonants.",
+      "style": "Adult rugged warrior 38, powerful natural gravel-textured baritone, charismatic self-assurance and confident smile. First sentence short blunt emphasis, tiny pause, then amused certainty. Fluid unforced delivery with vocal movement, no flat monotone.",
       "lines": [
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?"
+        "Сталь не нужна. Моих кулаков достаточно.",
+        "Сталь не нужна. Моих кулаков достаточно.",
+        "Сталь не нужна. Моих кулаков достаточно.",
+        "Сталь не нужна. Моих кулаков достаточно."
       ],
-      "alternate": "Grown rugged battle-hardened male warrior, resonant baritone, slightly husky chest tone, not monotone or gravel caricature, challenging a rival with genuine restrained anger, quiet start builds into a forceful question, natural breath and consonants."
-    },
-    {
-      "id": "destroyer-male-b",
-      "role": "Разрушитель",
-      "line": "Кто осмелится встать на моём пути?",
-      "gate": [
-        70,
-        150
-      ],
-      "style": "Adult veteran massive warrior with naturally textured dark baritone, speaks face-to-face, quiet dangerous amusement at first, then confident rising challenge; uneven human cadence, strong emphasis on осмелится, slight relaxed release at end. Never growled robotically.",
-      "lines": [
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?",
-        "Кто осмелится встать на моём пути?"
-      ],
-      "alternate": "Adult veteran massive warrior with naturally textured dark baritone, speaks face-to-face, quiet dangerous amusement at first, then confident rising challenge; uneven human cadence, strong emphasis on осмелится, slight relaxed release at end. Never growled robotically."
+      "alternate": "Adult seasoned deep-toned warrior, natural textured masculine voice, relaxed and audacious. A practiced fighter who knows his strength; speaks clearly, with a tiny exhale between sentences, not yelling or reciting."
     }
   ]
 ]
