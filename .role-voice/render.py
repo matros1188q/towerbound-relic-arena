@@ -10,7 +10,7 @@ shard=int(sys.argv[1]); assert 0<=shard<4
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==16 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==4 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
@@ -19,6 +19,8 @@ def commit():
  p=manifest.with_suffix('.tmp');p.write_text(json.dumps(accepted,ensure_ascii=False,indent=2));os.replace(p,manifest)
 commit()
 def norm(t):
+ t=re.sub(r'(?i)70(?:-го)?\s+уровня','семидесятого уровня',t)
+ t=re.sub(r'(?i)100(?:-го)?\s+этажа','сотого этажа',t)
  t=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',t)
  t=re.sub(r'(?i)\bне\s+обычная\b','необычная',t)
  return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
@@ -44,15 +46,15 @@ for ref in selected:
  prompt=model.create_voice_clone_prompt(ref_audio=str(p),ref_text=r['text'],x_vector_only_mode=False)
  pf=f0(decode(p,24000),24000); assert pf and 50<pf<320
  pending=[a for a in rows if a['ref']==ref and a['shard']==shard]
- for attempt in range(5):
+ for attempt in range(4):
   if not pending:break
   print('RENDER',ref,'attempt',attempt,len(pending),'reference F0',round(pf,1),flush=True)
   next_pending=[]
   for i in range(0,len(pending),2):
    group=pending[i:i+2];texts=[a['tts_text'] for a in group]
-   seed=4923109+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
+   seed=12461823+shard*12321+attempt*657+zlib.crc32(ref.encode())%100003+i;torch.manual_seed(seed);np.random.seed(seed)
    try:
-    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=250,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
+    with torch.inference_mode():wavs,sr=model.generate_voice_clone(text=texts,language='Russian',voice_clone_prompt=prompt,non_streaming_mode=True,max_new_tokens=200,temperature=.68 if attempt==0 else .60,top_p=.94,top_k=45,subtalker_temperature=.8,repetition_penalty=1.08)
    except Exception as e:
     print('Generation error',str(e),flush=True);next_pending.extend(group);continue
    for a,y in zip(group,wavs):
