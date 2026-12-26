@@ -1,0 +1,24 @@
+[
+  {
+    "id": "chat-396df4c7e9cc853d52ea:base17-option",
+    "eventId": "chat-396df4c7e9cc853d52ea",
+    "ref": "lira:reference",
+    "text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+    "tts_text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+    "shard": 3,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a1",
+    "model": "qwen-base17",
+    "file": "audio/chat-396df4c7e9cc853d52ea-base17-option.mp3",
+    "language": "ru",
+    "sha256": "7d30d93e7596df63e7782d5c5120250b4846fd52f144f6602115b2d653f4d39c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.64,
+    "asr": "Подробнее? Хорошо. В башне у каждой тайны два слоя. То, что видно, и то, ради чего это сделано. С какого начнем?",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
