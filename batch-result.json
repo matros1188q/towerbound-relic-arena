@@ -2,8 +2,8 @@
   "source_commit": "b248fd122c5749d9100d8bc8154b9aae390fa169",
   "run_id": "51963499873",
   "shard": "s2",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "deal_truth",
     "defeat",
@@ -17,11 +17,48 @@
     "lira_chapter_190",
     "lira_welcome_strength"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_welcome_strength",
+      "text": "Сила — хорошее оружие, если не превращать её в клетку. В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь.",
+      "rejected_chunks": [
+        "В бою смотри на намерения врага, береги энергию."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "defeat",
+      "text": "Ох, милый… Я бы сказала, что это было достойно, но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+      "rejected_chunks": [
+        "но не хочу начинать наше знакомство со лжи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_190",
+      "text": "Сто девяностый этаж. Последний караул всё ещё охраняет ворота, хотя война давно закончилась. Я услышала от них имя автора договора: Элиан, Первый Хранитель. Он не исчез — он запер себя по ту сторону последней печати. И всё это время ждал, когда кто-нибудь принесёт ему моё имя целиком.",
+      "rejected_chunks": [
+        "Сто девяностый этаж."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "deal_truth",
+      "text": "Я отдала Башне своё настоящее имя. Не прозвище, не титул — имя, которым меня звали до сделки. Теперь оно принадлежит ей. Поэтому я не могу просто уйти.",
+      "rejected_chunks": [
+        "Я отдала Башне своё настоящее имя. Не прозвище,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 136
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 306
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
