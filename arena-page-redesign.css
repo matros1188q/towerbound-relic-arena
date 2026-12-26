@@ -416,3 +416,13 @@ html body #tbRpg#tbRpg .tb-at-home.is-ranked .tb-at-home-rank>em{
 html body #tbRpg#tbRpg .tb-at-home.is-ranked .tb-at-home-rank>strong{font-size:clamp(29px,7.8vw,35px)!important;}
 html body #tbRpg#tbRpg .tb-at-builder .tb-at-count-plaque>strong{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;}
 }
+@layer citadel {
+/* Keep only the original engraved gold lines, not rectangular pieces of
+   neighbouring background pixels from the selected reference's atlas. */
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign>.tb-at-exact-header:before{
+ clip-path:polygon(0 40%,72% 40%,100% 4%,94% 50%,100% 96%,72% 60%,0 60%)!important;
+}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign>.tb-at-exact-header:after{
+ clip-path:polygon(0 4%,28% 40%,100% 40%,100% 60%,28% 60%,0 96%,6% 50%)!important;
+}
+}

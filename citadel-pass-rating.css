@@ -339,3 +339,11 @@ html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-car
 html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-action{position:relative!important;isolation:isolate;border:0!important;border-radius:0!important;font-family:Georgia,serif!important;}
 html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-action::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url('./assets/ui/exact-pass-rating/pass-reference.jpg')!important;background-size:783.75000% 3135%!important;background-position:35.92322% 54.28336%!important;background-repeat:no-repeat!important;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,11% 22%,11% 78%,89% 78%,89% 22%,11% 22%);}
 }
+@layer citadel {
+/* Exact painted brass hourglass from the selected season ribbon. */
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-season-ribbon span::before{
+ content:""!important;display:inline-block!important;width:14px;height:18px;margin-right:3px;
+ vertical-align:-4px;background-image:url("./assets/ui/exact-pass-rating/pass-reference.jpg")!important;
+ background-size:4644.44444% 3582.85714%!important;background-position:14.344% 12.059%;background-repeat:no-repeat!important;
+}
+}
