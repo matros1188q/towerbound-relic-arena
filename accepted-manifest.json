@@ -1,0 +1,84 @@
+[
+  {
+    "id": "lira_chapter_100_care",
+    "text": "Осторожность. Хорошо. Я не хочу снова потерять кого-то из-за красивой лжи. Будем искать доказательства вместе.",
+    "file": "audio/lira_chapter_100_care.mp3",
+    "sha256": "5b7c741a02370f9d5331518369372686cea58b3b3a5a37f2ad1f4302b12ccf3b",
+    "duration": 8.0555,
+    "qa": {
+      "status": "verified",
+      "asr": "Осторожность хорошо. Я не хочу снова потерять кого, то из-за красивой лжи. Будем искать доказательства вместе.",
+      "full_mp3_asr": "осторожность хорошо я не хочу снова потерять кого то из-за красивой лжи будем искать доказательства вместе",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 164.4,
+      "chunks": [
+        {
+          "text": "Осторожность. Хорошо.",
+          "asr": "Осторожность хорошо.",
+          "attempt": 0,
+          "seconds": 4.195456186930339,
+          "duration": 1.7524166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я не хочу снова потерять кого-то из-за красивой лжи.",
+          "asr": "Я не хочу снова потерять кого, то из-за красивой лжи.",
+          "attempt": 0,
+          "seconds": 6.9389701684316,
+          "duration": 3.753375,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Будем искать доказательства вместе.",
+          "asr": "Будем искать доказательства вместе.",
+          "attempt": 0,
+          "seconds": 4.195456186930339,
+          "duration": 2.1497083333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_175_together",
+    "text": "Ты всё ещё веришь, что можно спасти всех. Я хочу поверить вместе с тобой. Но обещай: если Башня потребует жертву, мы будем искать другой путь.",
+    "file": "audio/lira_chapter_175_together.mp3",
+    "sha256": "7be8c8ff7a9588f2adda21bccb7e310cabfbfd1e817be1bd05078702667f98c2",
+    "duration": 10.387417,
+    "qa": {
+      "status": "verified",
+      "asr": "Ты всё ещё веришь, что можно спасти всех. Я хочу поверить вместе с тобой. Но обещай, если башня потребует жертву, мы будем искать другой путь.",
+      "full_mp3_asr": "Ты всё ещё веришь, что можно спасти всех. Я хочу поверить вместе с тобой. Но обещай, если башня потребует жертву, мы будем искать другой путь.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Ты всё ещё веришь, что можно спасти всех.",
+          "asr": "Ты всё ещё веришь, что можно спасти всех.",
+          "attempt": 0,
+          "seconds": 5.4361569086710615,
+          "duration": 2.4635,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я хочу поверить вместе с тобой.",
+          "asr": "Я хочу поверить вместе с тобой.",
+          "attempt": 0,
+          "seconds": 4.195456186930339,
+          "duration": 2.2255416666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но обещай: если Башня потребует жертву, мы будем искать другой путь.",
+          "asr": "Но обещай, если башня потребует жертву, мы будем искать другой путь.",
+          "attempt": 0,
+          "seconds": 9.515050093332926,
+          "duration": 5.298375,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
