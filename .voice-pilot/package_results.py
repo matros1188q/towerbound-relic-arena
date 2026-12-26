@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 import hashlib,json,os,re,shutil,subprocess,sys,unicodedata
 from pathlib import Path
-P=Path('production');dst=Path(sys.argv[1]);shard=sys.argv[2];stage=sys.argv[3];assert re.fullmatch(r's[0-3]',shard) and stage in ('first-pass','retry')
+P=Path('production');dst=Path(sys.argv[1]);shard=sys.argv[2];stage=sys.argv[3];assert re.fullmatch(r's[0-2]',shard) and stage in ('first-pass','retry')
 dst.mkdir(exist_ok=True,parents=True);(dst/'audio').mkdir(exist_ok=True)
 assert hashlib.sha256(Path('lira-static-v1709.json').read_bytes()).hexdigest()=='f0a446aa1e1f5d371bf918c1660b2b42b1ca60663c3db37e84afb90c78633c45'
-assert hashlib.sha256(Path('shards.json').read_bytes()).hexdigest()=='444eb3b880c3c2d0b8842f32721867db7e516ebc5f046f5784f81805b98e6ba0'
+assert hashlib.sha256(Path('shards.json').read_bytes()).hexdigest()=='853061a7b1382a34ed1fc5067e6a782aea29a29c3bd90d3a02360bfbe4737f17'
 rows={r['id']:r for r in json.loads(Path('lira-static-v1709.json').read_text())};plan=json.loads(Path('shards.json').read_text());wanted=set(plan['shards'][shard]['ids']);assert not wanted&set(plan['excluded_accepted'])
 def norm(s):
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall(r'[а-я]+',unicodedata.normalize('NFC',s.lower()).replace('ё','е').replace('\u0301',''))]

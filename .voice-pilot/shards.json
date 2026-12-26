@@ -14,20 +14,17 @@
     "cursed_chest_truth",
     "deal_offer",
     "deal_silence",
-    "deal_truth",
     "deck",
-    "defeat",
-    "elite",
     "event",
     "floor10",
     "floor2",
-    "floor20",
     "floor5",
     "guild_jealous",
     "idle_close",
     "idle_first",
     "idle_trust",
     "killstreak",
+    "level",
     "lira_bond_035",
     "lira_bond_035_safe",
     "lira_bond_035_warm",
@@ -37,6 +34,7 @@
     "lira_bond_095",
     "lira_bond_095_small",
     "lira_bond_095_true",
+    "lira_bond_135",
     "lira_bond_135_choice",
     "lira_bond_135_promise",
     "lira_bond_165",
@@ -45,6 +43,7 @@
     "lira_bond_205",
     "lira_bond_205_choose",
     "lira_bond_205_now",
+    "lira_bond_235",
     "lira_bond_235_free",
     "lira_bond_235_future",
     "lira_branch_assassin_bleed",
@@ -59,6 +58,7 @@
     "lira_branch_dragonkin_black_dragon",
     "lira_branch_dragonkin_fire_dragon",
     "lira_branch_dragonkin_ice_dragon",
+    "lira_branch_duelist_dual_swords",
     "lira_branch_duelist_rapier",
     "lira_branch_duelist_sword_shield",
     "lira_branch_elemental_darkness",
@@ -67,7 +67,6 @@
     "lira_branch_shaman_dark_gods",
     "lira_branch_shaman_spirits",
     "lira_chapter_005",
-    "lira_chapter_005_path",
     "lira_chapter_005_power",
     "lira_chapter_005_truth",
     "lira_chapter_010",
@@ -92,6 +91,7 @@
     "lira_chapter_050_contract",
     "lira_chapter_050_name",
     "lira_chapter_060",
+    "lira_chapter_060_answer",
     "lira_chapter_060_care",
     "lira_chapter_070",
     "lira_chapter_070_wait",
@@ -99,6 +99,7 @@
     "lira_chapter_075",
     "lira_chapter_075_break",
     "lira_chapter_075_kind",
+    "lira_chapter_075_truth",
     "lira_chapter_080_loophole",
     "lira_chapter_080_safe",
     "lira_chapter_090",
@@ -111,7 +112,10 @@
     "lira_chapter_110",
     "lira_chapter_110_kind",
     "lira_chapter_110_seek",
+    "lira_chapter_120",
+    "lira_chapter_120_key",
     "lira_chapter_120_song",
+    "lira_chapter_125",
     "lira_chapter_125_name",
     "lira_chapter_125_sister",
     "lira_chapter_130",
@@ -128,10 +132,10 @@
     "lira_chapter_160_share",
     "lira_chapter_170",
     "lira_chapter_170_path",
-    "lira_chapter_170_pen",
     "lira_chapter_175",
     "lira_chapter_175_plan",
     "lira_chapter_175_together",
+    "lira_chapter_180",
     "lira_chapter_180_rewrite",
     "lira_chapter_180_source",
     "lira_chapter_190_hear",
@@ -151,17 +155,19 @@
     "lira_chapter_240",
     "lira_chapter_240_sister",
     "lira_chapter_240_step",
+    "lira_chapter_250",
     "lira_chapter_250_fourth",
+    "lira_class_assassin",
     "lira_class_bishop",
     "lira_class_destroyer",
     "lira_class_dragonkin",
     "lira_class_duelist",
     "lira_class_elemental",
+    "lira_class_shaman",
     "lira_ending_free",
     "lira_ending_guardian",
     "lira_ending_together",
     "lira_finale",
-    "lira_welcome_strength",
     "lira_welcome_together",
     "lira_welcome_truth",
     "lowhp",
@@ -190,6 +196,7 @@
     "route_portal_sealed",
     "route_portal_truth",
     "route_treasure_claimed",
+    "route_treasure_left",
     "route_treasure_path",
     "route_treasure_shared",
     "route_treasure_time",
@@ -204,41 +211,29 @@
     "s0": {
       "ids": [
         "lira_ending_rewrite",
-        "lira_bond_135",
-        "lira_chapter_060_answer",
-        "lira_chapter_250_hear"
+        "lira_chapter_170_pen",
+        "lira_chapter_250_hear",
+        "lira_branch_shaman_nature"
       ],
-      "chars": 917
+      "chars": 782
     },
     "s1": {
       "ids": [
-        "lira_chapter_250",
-        "lira_chapter_125",
-        "lira_class_shaman",
-        "level",
-        "lira_branch_duelist_dual_swords"
+        "lira_chapter_080",
+        "elite",
+        "lira_chapter_005_path",
+        "floor20"
       ],
-      "chars": 986
+      "chars": 702
     },
     "s2": {
       "ids": [
-        "lira_chapter_180",
-        "lira_chapter_120",
-        "lira_bond_235",
-        "lira_chapter_075_truth",
-        "route_treasure_left"
-      ],
-      "chars": 990
-    },
-    "s3": {
-      "ids": [
-        "lira_chapter_080",
         "lira_chapter_190",
-        "lira_class_assassin",
-        "lira_chapter_120_key",
-        "lira_branch_shaman_nature"
+        "deal_truth",
+        "lira_welcome_strength",
+        "defeat"
       ],
-      "chars": 988
+      "chars": 703
     }
   }
 }
