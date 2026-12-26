@@ -77,7 +77,7 @@ def subdivision(text):
  if len(result)>1 and len(norm(result[0]))<2:result[1]=result[0]+' '+result[1];result=result[1:]
  assert norm(' '.join(result))==norm(text);return result
 
-def key(text):return hashlib.sha256(('qwen-base-0.6B/A-comparison/icl/v3\0'+text).encode()).hexdigest()
+def key(text):return hashlib.sha256(('qwen-base-1.7B/A-comparison/icl/v1\0'+text).encode()).hexdigest()
 def cache_load(text):
  p=CACHE/(key(text)+'.wav');q=CACHE/(key(text)+'.json')
  if p.exists() and q.exists():
@@ -96,12 +96,9 @@ def clean(y,sr):
  return y
 
 def guide(text,attempt):
+ # Combining marks caused extra speech in the first Base model. Preserve the words and
+ # use natural punctuation + independently seeded takes; verify actual stress acoustically.
  x=text.replace(' — ', ', ').replace('…', '...') if attempt else text
- words={'одолеешь':'одоле́ешь','следующую':'сле́дующую','хорошее':'хоро́шее','оружие':'ору́жие','намерения':'намере́ния','лира':'ли́ра','настоящее':'настоя́щее','шевелится':'шеве́лится','хранитель':'храни́тель','печати':'печа́ти','разумнее':'разу́мнее','береги':'береги́','цену':'це́ну','колокола':'ко́локола','последнее':'после́днее','узнаем':'узна́ем','узнаю':'узна́ю','уже':'уже́','мирель':'мире́ль','элиан':'элиа́н','поняла':'поняла́'}
- if 'слышишь голоса' in x.lower() or 'голоса, которые' in x.lower():words['голоса']='голоса́'
- def mark(m):
-  w=m.group(0);v=words.get(w.lower());return (v[0].upper()+v[1:] if w[0].isupper() else v) if v else w
- x=re.sub(r'[А-ЯЁа-яё]+',mark,x)
  assert norm(x)==norm(text);return x
 
 def generate(texts,attempt=0):
