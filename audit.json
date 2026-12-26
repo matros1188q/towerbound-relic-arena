@@ -1,0 +1,80 @@
+[
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-09-simple",
+    "text": "Удача сегодня явно взяла выходной.",
+    "expected_marked": "Уд+ача сег+одня +явно взял+а выходн+ой.",
+    "sha256": "2c05ef844e301a6cf1182ac73d2e75bf886f2454c97ca8993c39eab46ba59c0b",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Уд+ача",
+        "alternative": "Удач+а",
+        "loss_margin": -1.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -8.7,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+явно",
+        "alternative": "явн+о",
+        "loss_margin": -9.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "взял+а",
+        "alternative": "вз+яла",
+        "loss_margin": -9.79,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "выходн+ой",
+        "alternative": "в+ыходной",
+        "loss_margin": -3.97,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-09-alt",
+    "text": "Удача сегодня отдыхает. Вот же лентяйка.",
+    "expected_marked": "Уд+ача сег+одня отдых+ает. В+от же лент+яйка.",
+    "sha256": "ebe9df4c216841221988c57a806724eaa804a6fa96857f9b02c698c551508bc8",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Уд+ача",
+        "alternative": "Удач+а",
+        "loss_margin": -1.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -0.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "отдых+ает",
+        "alternative": "отдыха+ет",
+        "loss_margin": 2.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "лент+яйка",
+        "alternative": "лентяйк+а",
+        "loss_margin": -7.25,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
