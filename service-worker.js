@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1701';
+const CACHE = 'towerbound-v1702';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -789,7 +789,7 @@ const SHELL = [
   './approved-audit.js?v=1699',
   './talent-schools.css?v=1698',
   './pve-gestures.css?v=1699',
-  './community-astral.css?v=1700',
+  './community-astral.css?v=1702',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1666',
@@ -800,15 +800,15 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=1666',
-  './social-endgame.js?v=1700',
-  './towerbound-friends.js?v=13',
+  './social-endgame.js?v=1702',
+  './towerbound-friends.js?v=14',
   './endgame-systems.js?v=1674',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=54',
   './towerbound-online.js?v=5',
-  './towerbound-guild.css?v=7',
-  './towerbound-guild.js?v=1649',
+  './towerbound-guild.css?v=8',
+  './towerbound-guild.js?v=1702',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=8',
   './configs/talents_tree.json',
