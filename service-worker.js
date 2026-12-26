@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1752';
+const CACHE = 'towerbound-v1753';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -814,7 +814,7 @@ const SHELL = [
   './assets/audio/gameplay/pcm-3.js?v=1749',
   './assets/audio/gameplay/pcm-4.js?v=1749',
   './aaa-gameplay-sfx.js?v=1749',
-  './rpg-rework-ui.js?v=1751',
+  './rpg-rework-ui.js?v=1753',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1707',
   './approved-audit.css?v=1697',
@@ -837,7 +837,7 @@ const SHELL = [
   './endgame-systems.js?v=1707',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=54',
+  './towerbound-cloud.js?v=1753',
   './towerbound-online.js?v=5',
   './towerbound-guild.css?v=8',
   './towerbound-guild.js?v=1707',

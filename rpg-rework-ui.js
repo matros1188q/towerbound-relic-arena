@@ -6,7 +6,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
  const shopDiag=window.TowerboundShopDiag;
- shopDiag?.mark("1751-init");
+ shopDiag?.mark("1753-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -4715,7 +4715,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   if(selected&&!selectedId)selectedId=selected.id;
   const awaitingCloud=authenticated&&(!cloudReady||hasCloudOnlyCharacter);
   const foreignSave=cloudStatus.detail==="SAVE_OWNER_MISMATCH",loadFailed=cloudStatus.kind==="error";
-  const cloudMessage=foreignSave?"На устройстве есть сохранение, принадлежащее другому аккаунту. Оно осталось нетронутым. Войди в прежний аккаунт или открой новый в отдельном профиле браузера.":loadFailed?"Не удалось подтвердить облачное сохранение. Прогресс на устройстве не изменён. Повтори загрузку или войди заново.":"Проверяем облачное сохранение. Дождись подтверждения, чтобы не потерять прогресс.";
+  let cloudMessage=foreignSave?"На устройстве есть сохранение, принадлежащее другому аккаунту. Оно осталось нетронутым. Войди в прежний аккаунт или открой новый в отдельном профиле браузера.":loadFailed?"Не удалось подтвердить облачное сохранение. Прогресс на устройстве не изменён. Повтори загрузку или войди заново.":"Проверяем облачное сохранение. Дождись подтверждения, чтобы не потерять прогресс.";
+  if(loadFailed&&!foreignSave&&/^[A-Z_]{1,32}$/.test(String(cloudStatus.loadCode||"")))cloudMessage+=" Код: "+cloudStatus.loadCode+".";
   const emptyContent=awaitingCloud
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Синхронизация сохранения</h2><p role="status">'+esc(cloudMessage)+'</p><button type="button" data-action="cloud-retry" class="tb-primary">ПОВТОРИТЬ ЗАГРУЗКУ</button><button type="button" data-action="account-logout" class="tb-secondary">ВОЙТИ В ДРУГОЙ АККАУНТ</button>'+(cloudReady&&localBackup?.available&&localBackup?.userMatch?'<button type="button" data-action="cloud-recover-local" class="tb-secondary">ПРОВЕРИТЬ РЕЗЕРВНУЮ КОПИЮ</button>':'')+'</div>'
    : authenticated
@@ -7729,7 +7730,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(familiar){openFamiliarChestFromUI();return;}
   handleShopAction(event);
  });
- shopDiag?.mark("1751-bound");
+ shopDiag?.mark("1753-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});

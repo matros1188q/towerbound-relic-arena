@@ -18,6 +18,23 @@ const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;});
 const CLOUD_TIMEOUT_MS=15000;
 function withTimeout(promise,label,ms=CLOUD_TIMEOUT_MS){let timerId;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timerId=setTimeout(()=>reject(new Error(label+' · превышено время ожидания')),ms);})]).finally(()=>clearTimeout(timerId));}
 const status={text:'Локальное сохранение',kind:'local'};
+// Categorical diagnostic only: never expose save contents, auth data, raw URLs or server messages.
+function cloudLoadFailureCode(error,phase){
+ const name=String(error?.name||''),message=String(error?.message||''),code=String(error?.code||'');
+ if(code==='SAVE_OWNER_MISMATCH')return 'OWNER_MISMATCH';
+ if(name==='QuotaExceededError'||/QuotaExceeded|storage quota|quota exceeded/i.test(message))return 'LOCAL_QUOTA';
+ if(/Облако занято другой вкладкой|Web Lock/.test(message))return 'TAB_LOCK';
+ if(/превышено время ожидания|timed? ?out|timeout/i.test(message))return phase==='read'?'READ_TIMEOUT':'RESTORE_TIMEOUT';
+ if(/неверный формат|неизвестный или повреждённый раздел|Повреждён раздел/.test(message))return 'SAVE_FORMAT';
+ if(/Резервное хранилище недоступно|IndexedDB unavailable|IndexedDB blocked/.test(message))return 'BACKUP_UNAVAILABLE';
+ if(/Локальные данные изменились|Сохранение изменилось при резервировании/.test(message))return 'LOCAL_CHANGED';
+ if(/Сессия аккаунта изменилась/.test(message))return 'SESSION_CHANGED';
+ if(/облачная версия пуста/.test(message))return 'EMPTY_REMOTE';
+ if(code==='42501'||code==='PGRST301'||code==='401'||code==='403')return 'REMOTE_AUTH';
+ if(phase==='read'&&(/fetch|network|connection/i.test(message)||name==='TypeError'))return 'REMOTE_NETWORK';
+ return phase==='read'?'REMOTE_READ_FAILED':'RESTORE_FAILED';
+}
+
 const style=document.createElement('style');style.id='tb-cloud-styles';style.textContent=`
 #tbCloudButton{position:fixed;z-index:1000002;right:12px;top:calc(env(safe-area-inset-top) + 10px);max-width:46vw;padding:8px 11px;border:1px solid #b99760;border-radius:8px;background:#211a20ed;color:#f2d9a3;font:700 10px/1.2 system-ui;letter-spacing:.04em;box-shadow:0 4px 18px #0008;backdrop-filter:blur(12px)}
 #tbCloudButton[data-state="online"]{border-color:#73c9a1;color:#a9f0ca}
@@ -74,7 +91,7 @@ const say=(m,kind='info')=>{const node=$('#tbCloudMessage');node.textContent=m||
 const AUTH_EMAIL_DOMAIN='towerbound.com';
 const authEmail=login=>String(login||'').trim().toLowerCase()+'@'+AUTH_EMAIL_DOMAIN;
 function localizedAuthError(error,fallback='Ошибка авторизации'){const message=String(error?.message||error||'');if(/Invalid login credentials/i.test(message))return 'Неверный логин или пароль';if(/Email address.*is invalid|invalid email/i.test(message))return 'Ошибка регистрации. Попробуйте другой логин';if(/User already registered|already registered/i.test(message))return 'Этот логин уже занят';if(/Password should be at least 6 characters|password.{0,30}at least 6 characters/i.test(message))return 'Пароль должен быть не менее 6 символов';return message||fallback;}
-const setStatus=(textValue,kind)=>{status.text=textValue;status.kind=kind;if(kind!=='error')status.detail=null;button.textContent=textValue;button.dataset.state=kind;document.querySelectorAll('.tb-account-button').forEach(node=>{const login=session?.user?.email?String(session.user.email).split('@')[0]:'',label=login||((kind==='online')?'В СЕТИ':'АККАУНТ');node.textContent=label.toUpperCase();});};
+const setStatus=(textValue,kind)=>{status.text=textValue;status.kind=kind;if(kind!=='error'){status.detail=null;status.loadCode=null;}button.textContent=textValue;button.dataset.state=kind;document.querySelectorAll('.tb-account-button').forEach(node=>{const login=session?.user?.email?String(session.user.email).split('@')[0]:'',label=login||((kind==='online')?'В СЕТИ':'АККАУНТ');node.textContent=label.toUpperCase();});};
 const open=()=>{overlay.classList.add('open');overlay.style.display='grid';overlay.style.visibility='visible';},close=()=>{if(!overlay.classList.contains('login-required')&&!conflict){overlay.classList.remove('open');overlay.style.display='none';overlay.style.visibility='hidden';}};
 const rememberKey='tb-remember-me',remembered=()=>{try{return localStorage.getItem(rememberKey)==='true';}catch(e){return false;}};
 const setRemember=value=>{try{localStorage.setItem(rememberKey,value?'true':'false');}catch(e){}};
@@ -611,17 +628,18 @@ async function onSession(next,force=false){
   hideLoginGate();$('#tbCloudTitle').textContent='Облачный аккаунт Towerbound';$('#tbCloudIntro').textContent='Игровой аккаунт подключён. Прогресс синхронизируется с облаком.';
   $('#tbCloudAuth').hidden=true;$('#tbCloudChoices').hidden=true;$('#tbCloudSignedIn').hidden=true;$('#tbCloudAccount').textContent=session.user.email||session.user.id;
   setStatus('ОБЛАКО · ПОДКЛЮЧЕНИЕ…','pending');say('Проверяем облачное сохранение…');
+  let loadPhase='read';
   try{
    const remote=await loadGame();
    if(!isCurrent())return;
    remoteHasCharacters=snapshotHasCharacters(remote?.save_data);
-   await chooseSource(remote);
+   loadPhase='restore';await chooseSource(remote);
    if(!isCurrent())return;
    if(!conflict){savesReady=true;$('#tbCloudIntro').textContent='Облако подключено. Прогресс готов к синхронизации.';say('Облако подключено. Сохранение готово к синхронизации.');if(dirty)queueSave();}
   }catch(e){
    if(!isCurrent())return;
    savesReady=false;lastCloudError=e?.code==='SAVE_OWNER_MISMATCH'?'Локальное сохранение принадлежит другому аккаунту. Оно не изменено.':'Не удалось загрузить облачное сохранение';
-   window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');setStatus('ОБЛАКО · ОШИБКА','error');status.detail=e?.code==='SAVE_OWNER_MISMATCH'?'SAVE_OWNER_MISMATCH':'CLOUD_LOAD_FAILED';
+   window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');setStatus('ОБЛАКО · ОШИБКА','error');status.detail=e?.code==='SAVE_OWNER_MISMATCH'?'SAVE_OWNER_MISMATCH':'CLOUD_LOAD_FAILED';status.loadCode=cloudLoadFailureCode(e,loadPhase);
    $('#tbCloudIntro').textContent='Не удалось подключить облачное сохранение.';
    say('Не удалось загрузить сохранение: '+lastCloudError+'. Локальные данные не изменены.','error');
   }finally{
