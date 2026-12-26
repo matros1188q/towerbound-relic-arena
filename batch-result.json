@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s5",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_chapter_090",
     "lira_chapter_160",
@@ -11,18 +11,31 @@
     "lira_chapter_230"
   ],
   "accepted": [
-    "lira_chapter_170_pen"
-  ],
-  "missing": [
-    "lira_chapter_090",
     "lira_chapter_160",
+    "lira_chapter_170_pen",
     "lira_chapter_230"
   ],
-  "rejected": [],
+  "missing": [
+    "lira_chapter_090"
+  ],
+  "rejected": [
+    {
+      "id": "lira_chapter_090",
+      "text": "Теперь я знаю, почему Башня не может просто стереть меня. Моя сестра удерживает одну из внутренних печатей, а часть моего имени вплетена в неё. Пока печать цела, древняя тьма не выйдет наружу. Если мы освободим её неправильно, погибнут те, кто даже не знает о нашем существовании. Я хочу спасти сестру — но не ценой невинных.",
+      "rejected_chunks": [
+        "Моя сестра удерживает одну из внутренних печатей,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 258
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 394
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
