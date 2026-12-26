@@ -1,0 +1,2 @@
+# TowerBound Lira exact recovery from the approved synthetic voice
+Qwen3-TTS 0.6B Base, Apache-2.0, official revision 5d83992436eae1d760afd27aff78a71d676296fc; direct approved A synthetic sample, not a human voice. Natural punctuation and short clauses, independent seeds; exact decoded ASR and pitch gate. Canonical words unchanged. Separate acoustic pronunciation screening required. No weights shipped.
