@@ -39,5 +39,135 @@
       ],
       "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_chapter_080_loophole",
+    "text": "Именно. Ни одной подписи больше, пока мы не прочтём весь договор. Я не позволю Башне снова воспользоваться тем, чего я не понимаю.",
+    "file": "audio/lira_chapter_080_loophole.mp3",
+    "sha256": "fc000c180a292381ac5f9e02334133911ec656168ecf45174e3ff12338ffc846",
+    "duration": 9.1015,
+    "qa": {
+      "status": "verified",
+      "asr": "Именно. Ни одной подписи больше. пока мы не прочтем весь договор. Я не позволю башне снова воспользоваться тем. Чего я не понимаю.",
+      "full_mp3_asr": "Именно. Ни одной подписи больше, пока мы не прочтем весь договор. Я не позволю башне снова воспользоваться тем, чего я не понимаю.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 179.1,
+      "chunks": [
+        {
+          "text": "Именно. Ни одной подписи больше,",
+          "asr": "Именно. Ни одной подписи больше.",
+          "attempt": 0,
+          "seconds": 4.318622986475627,
+          "duration": 2.61775,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "пока мы не прочтём весь договор.",
+          "asr": "пока мы не прочтем весь договор.",
+          "attempt": 0,
+          "seconds": 4.318622986475627,
+          "duration": 1.78,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я не позволю Башне снова воспользоваться тем,",
+          "asr": "Я не позволю башне снова воспользоваться тем.",
+          "attempt": 0,
+          "seconds": 5.537537097930908,
+          "duration": 2.7411666666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "чего я не понимаю.",
+          "asr": "Чего я не понимаю.",
+          "attempt": 0,
+          "seconds": 3.095411459604899,
+          "duration": 1.3625833333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_190",
+    "text": "Сто девяностый этаж. Последний караул всё ещё охраняет ворота, хотя война давно закончилась. Я услышала от них имя автора договора: Элиан, Первый Хранитель. Он не исчез — он запер себя по ту сторону последней печати. И всё это время ждал, когда кто-нибудь принесёт ему моё имя целиком.",
+    "file": "audio/lira_chapter_190.mp3",
+    "sha256": "003dec46243c34a1b01ca51be1b6e5bf59d1e7bd0c94a3322d38a634daa2beb2",
+    "duration": 23.340083,
+    "qa": {
+      "status": "verified",
+      "asr": "190-й этаж. Последний караул все еще охраняет ворота. Хотя война давно закончилась. Я услышала от них имя автора договора — Элиан. Первый хранитель. Он не исчез. Он запер себя по ту сторону последней печати. И всё это время ждал? когда кто-нибудь принесёт ему моё имя целиком.",
+      "full_mp3_asr": "190-й этаж. Последний караул все еще охраняет ворота, хотя война давно закончилась. Я услышала от них имя автора договора — Элиан, первый хранитель. Он не исчез. Он запер себя по ту сторону последней печати. И все это время ждал, когда кто-нибудь принесет ему мое имя целиком.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 166.7,
+      "chunks": [
+        {
+          "text": "Сто девяностый этаж.",
+          "asr": "190-й этаж.",
+          "attempt": 0,
+          "seconds": 3.095411459604899,
+          "duration": 1.4274583333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Последний караул всё ещё охраняет ворота,",
+          "asr": "Последний караул все еще охраняет ворота.",
+          "attempt": 0,
+          "seconds": 4.443170070648193,
+          "duration": 2.669583333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "хотя война давно закончилась.",
+          "asr": "Хотя война давно закончилась.",
+          "attempt": 0,
+          "seconds": 3.785532315572103,
+          "duration": 1.934375,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я услышала от них имя автора договора: Элиан,",
+          "asr": "Я услышала от них имя автора договора — Элиан.",
+          "attempt": 0,
+          "seconds": 5.5246773560841875,
+          "duration": 3.2875833333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Первый Хранитель. Он не исчез —",
+          "asr": "Первый хранитель. Он не исчез.",
+          "attempt": 0,
+          "seconds": 5.035658439000447,
+          "duration": 2.7392916666666665,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "он запер себя по ту сторону последней печати.",
+          "asr": "Он запер себя по ту сторону последней печати.",
+          "attempt": 0,
+          "seconds": 5.5246773560841875,
+          "duration": 2.623666666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "И всё это время ждал,",
+          "asr": "И всё это время ждал?",
+          "attempt": 0,
+          "seconds": 3.6859959761301675,
+          "duration": 1.53825,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "когда кто-нибудь принесёт ему моё имя целиком.",
+          "asr": "когда кто-нибудь принесёт ему моё имя целиком.",
+          "attempt": 0,
+          "seconds": 6.209107001622518,
+          "duration": 3.619875,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]

@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s3",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "idle_first",
     "lira_chapter_080",
@@ -12,19 +12,40 @@
     "lira_chapter_220"
   ],
   "accepted": [
-    "idle_first"
+    "idle_first",
+    "lira_chapter_080_loophole",
+    "lira_chapter_190"
   ],
   "missing": [
     "lira_chapter_080",
-    "lira_chapter_080_loophole",
-    "lira_chapter_190",
     "lira_chapter_220"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_080",
+      "text": "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора. Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях. Это важнее, чем я думала: пока хотя бы одна часть остаётся у неё, договор считает меня своей. Но если собрать их все, он может потребовать плату.",
+      "rejected_chunks": [
+        "она разделила его на части и спрятала в печатях."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_220",
+      "text": "Двести двадцатый этаж. Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью. Я поняла, что их создавали не для того, чтобы удержать тьму навечно. Они должны были однажды передать её под контроль живых, если те научатся действовать вместе. Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+      "rejected_chunks": [
+        "Семь печатей откликнулись на семь разных сил,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 292
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 239
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
