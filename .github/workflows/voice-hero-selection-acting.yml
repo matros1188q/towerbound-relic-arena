@@ -1,4 +1,4 @@
-name: TowerBound revised selection auditions: natural acting and pauses
+name: 'TowerBound revised selection auditions - natural acting and pauses'
 on:
   push:
     branches:
