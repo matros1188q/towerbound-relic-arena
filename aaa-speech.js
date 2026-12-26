@@ -12,9 +12,33 @@ function recordedEntry(id,text,language,manifest=w.TowerboundVoiceManifest){
  const tag=/^[a-f0-9]{64}$/.test(String(entry.sha256||''))?manifest.version+'-'+entry.sha256.slice(0,12):manifest.version;
  return './assets/voice/lira/'+entry.file+'?v='+encodeURIComponent(tag);
 }
-let active=null,observer=null,liraSession=null,liraEnabled=true,preferences=()=>({});
+// Ordinary authored conversations reuse immutable lines with generated IDs.
+ // Resolve only exact text; never guess a recording for a personalized sentence.
+function recordedPlan(id,text,language,canon=w.TowerboundVoiceManifest,chat=w.TowerboundLiraChatVoiceManifest){
+ const original=recordedEntry(id,text,language,canon);if(original)return [original];
+ if(language!=='ru'||typeof text!=='string'||!chat?.lines||typeof chat.version!=='string'||!/^[a-z0-9_-]+$/i.test(chat.version))return [];
+ if(typeof id==='string'&&canon?.lines&&Object.hasOwn(canon.lines,id))return [];
+ const sentence=text.trim();if(!sentence||sentence.length>1200)return [];
+ const items=[];
+ for(const [key,e] of Object.entries(chat.lines)){
+  if(!/^[a-z0-9_-]+$/i.test(key)||e?.file!==key+'.mp3'||typeof e.text!=='string'||!e.text.trim())continue;
+  const tag=/^[a-f0-9]{64}$/.test(String(e.sha256||''))?chat.version+'-'+e.sha256.slice(0,12):chat.version;
+  items.push({text:e.text.trim(),path:'./assets/voice/lira/'+e.file+'?v='+encodeURIComponent(tag)});
+ }
+ const whole=items.find(e=>e.text===sentence);if(whole)return [whole.path];
+ // Only allow a complete exact concatenation (including the original punctuation).
+ // Choose the fewest pieces, not fuzzy matches or an incomplete prefix.
+ const memo=new Map();function resolve(offset){
+  if(offset===sentence.length)return [];if(memo.has(offset))return memo.get(offset);
+  let best=null;for(const e of items){if(!sentence.startsWith(e.text,offset))continue;const end=offset+e.text.length;if(end!==sentence.length&&sentence[end]!==' ')continue;
+   const tail=resolve(end===sentence.length?end:end+1);if(tail&&tail.length<10&&(!best||tail.length+1<best.length))best=[e.path,...tail];}
+  memo.set(offset,best);return best;
+ }
+ return resolve(0)||[];
+}
+let active=null,observer=null,liraSession=null,liraEnabled=true,preferences=()=>({}),audioContext=()=>null;
 function liraVolume(){try{const p=preferences()||{};return p.sound_enabled===false?0:Math.max(0,Math.min(1,(p.volume_master??1)*(p.volume_effects??.8)))*.82;}catch(_){return .0;}}
-function sync(){if(active?.lira){const v=liraVolume();if(v<=0){cancel();return;}try{active.audio.volume=v;}catch(_){}}}
+function sync(){if(active?.lira){const v=liraVolume();if(v<=0){cancel();return;}try{if(active.gain)active.gain.gain.value=v;else if(active.audio)active.audio.volume=v;}catch(_){}}}
 const LIRA_PREF='tb_lira_voice_enabled';
 try{liraEnabled=w.localStorage?.getItem(LIRA_PREF)!=='0';}catch(_){}
 function clearLiraRetry(a=liraSession){if(a?.retry){a.panel.ownerDocument.removeEventListener?.('click',a.retry);a.panel.ownerDocument.removeEventListener?.('touchend',a.retry);a.retry=null;}}
@@ -24,8 +48,13 @@ function liraIdle(a){return a.language==='en'?(liraEnabled?(a.path?'Lira · reco
 
 function syncScore(){try{w.TowerboundGameAudio?.sync?.();}catch(_){}}
 function resetControls(a){if(a?.button?.isConnected){if(a.lira){liraLabel(a);a.status.textContent=liraIdle(a);}else{a.button.textContent=a.labels.play;a.status.textContent=a.idle;}}}
-function finish(a){if(active!==a)return;active=null;observer?.disconnect();observer=null;resetControls(a);syncScore();}
-function cancel(){clearLiraRetry();if(active){const a=active;active=null;try{if(a.audio){a.audio.pause();a.audio.removeAttribute('src');a.audio.load();}else if(a.utterance)w.speechSynthesis?.cancel();}catch(_){}resetControls(a);syncScore();}observer?.disconnect();observer=null;}
+function disposeLira(a,stop){
+ try{a.abort?.abort();}catch(_){}
+ for(const source of a.sources||[]){try{source.onended=null;if(stop)source.stop();}catch(_){}try{source.disconnect();}catch(_){}}
+ a.sources=[];try{a.gain?.disconnect();}catch(_){}a.gain=null;
+}
+function finish(a){if(active!==a)return;active=null;disposeLira(a,false);observer?.disconnect();observer=null;resetControls(a);syncScore();}
+function cancel(){clearLiraRetry();if(active){const a=active;active=null;disposeLira(a,true);try{if(a.audio){a.audio.pause();a.audio.removeAttribute('src');a.audio.load();}else if(a.utterance)w.speechSynthesis?.cancel();}catch(_){}resetControls(a);syncScore();}observer?.disconnect();observer=null;}
 function watch(a){if(!w.MutationObserver)return;observer=new w.MutationObserver(()=>{if(active!==a)return;const p=a.panel;if(!p.isConnected||p.hidden||p.getAttribute('aria-hidden')==='true'||p.classList?.contains('tb-aaa-campaign-open')||p.classList?.contains('is-hidden')||!a.button.isConnected)cancel();});observer.observe(a.panel.ownerDocument.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-hidden','class','hidden']});}
 function mount(panel,text,style,language='ru',id=null){
  const labels=speechLabels(language);const voiceLanguage=language==='en'&&!/[А-Яа-яЁё]/.test(clean(text))?'en':'ru';
@@ -59,19 +88,38 @@ function mountLira(panel,text,mood,id,language='ru'){
  cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();
  const doc=panel.ownerDocument,controls=doc.createElement('div'),button=doc.createElement('button'),status=doc.createElement('small');
  controls.dataset.aaaSpeechControls='';controls.className='tb-aaa-speech-controls';button.type='button';status.setAttribute('role','status');
- const a={lira:true,language,path:recordedEntry(id,text,language),panel,button,status,retry:null,audio:null};liraSession=a;liraLabel(a);status.textContent=liraIdle(a);
+ const paths=recordedPlan(id,text,language);const a={lira:true,language,path:paths[0],paths,panel,button,status,retry:null,audio:null,sources:[],gain:null,abort:null};liraSession=a;liraLabel(a);status.textContent=liraIdle(a);
  controls.append(button,status);panel.append(controls);
  function start(){
   clearLiraRetry(a);if(!liraEnabled||!validLira(a)||!a.path||typeof w.Audio!=='function')return;if(liraVolume()<=0){status.textContent=language==='en'?'Game sound is off':'Звук игры отключён';return;}
   cancel();try{w.TowerboundCharacterVoice?.cancel?.();}catch(_){}
-  const audio=new w.Audio(a.path);a.audio=audio;audio.preload='none';audio.volume=liraVolume();active=a;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
-  audio.onended=()=>{if(a.audio===audio)finish(a);};
-  const failed=(err)=>{if(active!==a||a.audio!==audio)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
-  audio.onerror=failed;try{const p=audio.play();if(p&&typeof p.catch==='function')p.catch(failed);}catch(err){failed(err);}
+  const run={};a.run=run;active=a;a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
+  const current=()=>active===a&&a.run===run&&validLira(a)&&liraEnabled&&liraVolume()>0;
+  const failed=(err)=>{if(active!==a||a.run!==run)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
+  function media(){
+   if(!current())return;disposeLira(a,true);
+   const audio=new w.Audio(a.paths[0]);a.audio=audio;audio.preload='auto';audio.volume=liraVolume();let index=0;
+   function next(){if(!current())return;if(++index>=a.paths.length){finish(a);return;}audio.src=a.paths[index];play();}
+   function play(){try{const p=audio.play();if(p?.catch)p.catch(failed);}catch(err){failed(err);}}
+   audio.onended=next;audio.onerror=failed;play();
+  }
+  let ctx;try{ctx=audioContext();}catch(_){}
+  if(ctx&&typeof ctx.decodeAudioData==='function'&&typeof ctx.createBufferSource==='function'&&typeof w.fetch==='function'){
+   try{
+    if(typeof w.AbortController==='function')a.abort=new w.AbortController();
+    const resume=ctx.state==='running'?Promise.resolve():Promise.resolve(ctx.resume());
+    Promise.all([resume,...a.paths.map(path=>w.fetch(path,{credentials:'same-origin',...(a.abort?{signal:a.abort.signal}:{})}).then(r=>{if(!r.ok)throw new Error('Voice HTTP');return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)))])
+     .then(([, ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media();return;}
+      a.gain=ctx.createGain();a.gain.gain.value=liraVolume();a.gain.connect(ctx.destination);let start=ctx.currentTime+.025;
+      for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);if(i===buffers.length-1)source.onended=()=>{if(current())finish(a);};source.start(start);start+=buffers[i].duration+.07;}
+     }).catch(()=>{if(current())media();});return;
+   }catch(_){}
+  }
+  media();
  }
  button.addEventListener('click',ev=>{ev.stopPropagation();liraEnabled=!liraEnabled;try{w.localStorage?.setItem(LIRA_PREF,liraEnabled?'1':'0');}catch(_){}liraLabel(a);status.textContent=liraIdle(a);if(!liraEnabled)cancel();else start();});
  if(liraEnabled)start();return true;
 }
 if(w.document){w.document.addEventListener('visibilitychange',()=>{if(w.document.hidden)cancel();});w.addEventListener?.('pagehide',cancel);}
-return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,mountLira,configure:({prefs}={})=>{if(typeof prefs==='function')preferences=prefs;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
+return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,recordedPlan,mountLira,configure:({prefs,context}={})=>{if(typeof prefs==='function')preferences=prefs;if(typeof context==='function')audioContext=context;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
 });

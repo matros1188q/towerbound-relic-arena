@@ -7667,7 +7667,7 @@ function deckCardDetailMarkup(c,pick,model){
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
  try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext,authState:()=>!!window.TowerboundCloud?.signedIn});}catch(_){}
- try{window.TowerboundSpeech?.configure?.({prefs:settings});}catch(_){}
+ try{window.TowerboundSpeech?.configure?.({prefs:settings,context:()=>audioContext});}catch(_){}
  function loginGreetingForField(event){
   const field=event.target?.closest?.(".tb-login-gate .tb-character-login #login,.tb-login-gate .tb-character-login #pass");
   if(!field||!root.contains(field)||event.isTrusted!==true)return;
