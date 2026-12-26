@@ -1,0 +1,47 @@
+[
+  {
+    "path": "assets/voice/lira/lira_bond_035.mp3",
+    "sha": "e8fba680b9c2398052c2da7d65ad7a317b473610",
+    "sha256": "7df614a21794e31ab74e68d11955e425d725cc97aba29d5dec24204816605021",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_075.mp3",
+    "sha": "4abdc0084793ff4430dd69bda51ae8a9e4d8520c",
+    "sha256": "d309dbbf49faaefa8783bf1a5822cd117a195f963a80213106299e7a67d082ae",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_100.mp3",
+    "sha": "2b6471e6fe6f5beec6eb07c866059244e304e65a",
+    "sha256": "324111ab02417cac66d4a15bac859672b88137e1fb4eeef0732bfd83abb96192",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/memory_guard.mp3",
+    "sha": "1d82e8fbc10747d067974377d9c3bae8f120100e",
+    "sha256": "17b28ffbc8a7cff0e502cfd1a6ff4ce55fe4a6e4663e17272352297880b89858",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/route_treasure_time.mp3",
+    "sha": "ac7023bf90626300e9d7d52fb2ca0c65238bd1cc",
+    "sha256": "4cb20bdee3204970018641f7843e64887b32d86806a74ecee1454b9352cd4383",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "fb13ca39b77af81cdc5958d55bda89c41c980c8c",
+    "sha256": "bc06329130a26e71b1b4560a2f781024e2b3bcc864e6a1d7c188154eea9e0de7"
+  },
+  {
+    "path": "index.html",
+    "sha": "453dc890f21d9d3a7263987cd2636ca2eadfa9d4",
+    "sha256": "876026fe2a304425aa5af0a3438e5131b72c570b577a5f48a739f552b97d955e"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "df5d7df3a2f514f781f430dc51ae80a06d6596b6",
+    "sha256": "c1b63b0aa36112e0657492df05593922260b1eededc4020495cc3ef4faf2fe2b"
+  }
+]

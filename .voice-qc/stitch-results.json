@@ -739,5 +739,407 @@
       "075c0c11d000ce31b9c232036d8b130f473c7da8c79f8beaa4e2c7ef81d594d0",
       "68d09f0573e6e550f10af1ac1e6affc24e3c4ecda12adb6e511139cac14597f5"
     ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_treasure_time:repair:3f3d6f149e",
+    "eventId": "route_treasure_time",
+    "canonicalId": "route_treasure_time",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "file": "stitch-results/4cb20bdee3204970018641f7843e64887b32d86806a74ecee1454b9352cd4383.mp3",
+    "sha256": "4cb20bdee3204970018641f7843e64887b32d86806a74ecee1454b9352cd4383",
+    "duration": 8.0,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Разумно. Здесь время стоит дороже многих монет.",
+      "median_f0_hz": 160.0,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "9e9ac52d8a158d3430f708d67a8fd6e251d670d526ac6218fca089606c63d8d9",
+      "2a8945f66b7bf0373a0d2781339ad9e54f3623f366f6c168d740552586b8de7e"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_treasure_time:repair:3613e6135a",
+    "eventId": "route_treasure_time",
+    "canonicalId": "route_treasure_time",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "file": "stitch-results/5d7f3b68280d40ba231396d47ec464d6d7b8294e425b635701636748bcc4d794.mp3",
+    "sha256": "5d7f3b68280d40ba231396d47ec464d6d7b8294e425b635701636748bcc4d794",
+    "duration": 4.48,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Разумно. Здесь время стоит дороже многих монет.",
+      "median_f0_hz": 166.7,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "9e9ac52d8a158d3430f708d67a8fd6e251d670d526ac6218fca089606c63d8d9",
+      "78c4a94ba7a70df11a74f7e344c51abb763da17c3f5dbd284a335f1e35a99c05"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_treasure_time:repair:643b272c3e",
+    "eventId": "route_treasure_time",
+    "canonicalId": "route_treasure_time",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "file": "stitch-results/36b182463192858e6eab81933aa44337c9976b6067a9f8f09ee0dd80171b1f6d.mp3",
+    "sha256": "36b182463192858e6eab81933aa44337c9976b6067a9f8f09ee0dd80171b1f6d",
+    "duration": 4.4,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Разумно. Здесь время стоит дороже многих монет.",
+      "median_f0_hz": 169.0,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "9e9ac52d8a158d3430f708d67a8fd6e251d670d526ac6218fca089606c63d8d9",
+      "ac18348fc1b13a83993122e6b8152d4d46b02bcab1b6b73868a175c6b2660522"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "route_treasure_left:repair:914138f462",
+    "eventId": "route_treasure_left",
+    "canonicalId": "route_treasure_left",
+    "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+    "file": "stitch-results/610ec4647752022e1a0d62b96ef34619417f3183ccaa2f99d9eca86bc19608ea.mp3",
+    "sha256": "610ec4647752022e1a0d62b96ef34619417f3183ccaa2f99d9eca86bc19608ea",
+    "duration": 5.04,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "median_f0_hz": 153.8,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "7317ef6b0f5fae21b5efeff593a78eb5525994877bb3977292215e375b47a667",
+      "0f5e9d73a3ab6bcac60a1a3d742ef1008a005164a1abd5c44a83f10dc5e8eb09"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "memory_guard:repair:497477bdae",
+    "eventId": "memory_guard",
+    "canonicalId": "memory_guard",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "file": "stitch-results/17b28ffbc8a7cff0e502cfd1a6ff4ce55fe4a6e4663e17272352297880b89858.mp3",
+    "sha256": "17b28ffbc8a7cff0e502cfd1a6ff4ce55fe4a6e4663e17272352297880b89858",
+    "duration": 6.64,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Может, ты и прав. Некоторые двери лучше не открывать, особенно если за ними ждет сама башня.",
+      "median_f0_hz": 187.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "878743abaf30af08563f1b10e77831140e1b6cc1921208569d364a0450b0b0fa",
+      "4173f938d8bef3653ba1b9a36f1fad026e29313484048de2f55a31eb1f85c6f7"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "memory_guard:repair:19430e9175",
+    "eventId": "memory_guard",
+    "canonicalId": "memory_guard",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "file": "stitch-results/0a16a4fb126216cdc73766dfc5a9069c9c9403d4051e72aa7d4ed24a312077d7.mp3",
+    "sha256": "0a16a4fb126216cdc73766dfc5a9069c9c9403d4051e72aa7d4ed24a312077d7",
+    "duration": 6.56,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Может, ты и прав, некоторые двери лучше не открывать, особенно если за ними ждёт сама башня.",
+      "median_f0_hz": 184.6,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "878743abaf30af08563f1b10e77831140e1b6cc1921208569d364a0450b0b0fa",
+      "d3ccf20b5358bd9204f769009c90761545943957565958d6a1f092e5328444cf"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "memory_guard:repair:db295b4d55",
+    "eventId": "memory_guard",
+    "canonicalId": "memory_guard",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "file": "stitch-results/8bdcb50c61f0771ebf6c9a53214ed85db836eef7e3fadd81c9c9ccb2f9275b83.mp3",
+    "sha256": "8bdcb50c61f0771ebf6c9a53214ed85db836eef7e3fadd81c9c9ccb2f9275b83",
+    "duration": 7.04,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Может, ты и прав. Некоторые двери лучше не открывать, особенно если за ними ждет сама башня.",
+      "median_f0_hz": 196.7,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "878743abaf30af08563f1b10e77831140e1b6cc1921208569d364a0450b0b0fa",
+      "0338f281a5ae3aa7c57cabed95c937ef8b0f9e0da7a7e15105b34896337bf16b"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_branch_elemental_water:repair:3d0f0bc160",
+    "eventId": "lira_branch_elemental_water",
+    "canonicalId": "lira_branch_elemental_water",
+    "text": "Вода переживает камень не силой, а терпением. Надеюсь, ты запомнишь это, когда Башня начнёт испытывать тебя.",
+    "file": "stitch-results/a84f0c04da5ba07cc1adfa836e373cd64a08798898c2f439c2c6963169474780.mp3",
+    "sha256": "a84f0c04da5ba07cc1adfa836e373cd64a08798898c2f439c2c6963169474780",
+    "duration": 7.118083333333334,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Вода переживает камень не силой, а терпением. Надеюсь, ты запомнишь это, когда башня начнет испытывать тебя.",
+      "median_f0_hz": 179.1,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "b4e261cf99d2a230d730dcf2f68f2b77164bd8cd03f51db70b246dfee4562238",
+      "afced1aac82cf335e729deec2d61d119f3129bbc190b14c0e93ccc6cde79c6b5"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_060_answer:repair:653ed7ef1e",
+    "eventId": "lira_chapter_060_answer",
+    "canonicalId": "lira_chapter_060_answer",
+    "text": "Тогда я буду говорить с ней, пока голос не вернётся. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+    "file": "stitch-results/13f5ab30d34d0a3c6c5a324c211139844fc89dde0525f2b5705fbde3200bed54.mp3",
+    "sha256": "13f5ab30d34d0a3c6c5a324c211139844fc89dde0525f2b5705fbde3200bed54",
+    "duration": 8.763666666666667,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Тогда я буду говорить с ней, пока голос не вернется. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+      "median_f0_hz": 157.9,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "073cad3252c0e1e838f9556814847a9b26c8180baed41518e0cd0701c51f246c",
+      "c457bfb891af25c92f6bce2b44d60ff6174de5732fe259952157c2d85f1f5a12"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:repair:826e245e3f",
+    "eventId": "lira_chapter_050_choice",
+    "canonicalId": "lira_chapter_050_choice",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "file": "stitch-results/c6789fc22bdf0a9b6ef762aa2c493a3421daca4d056aa3ce0a95cee1db96fa48.mp3",
+    "sha256": "c6789fc22bdf0a9b6ef762aa2c493a3421daca4d056aa3ce0a95cee1db96fa48",
+    "duration": 7.894541666666667,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно. Я начинаю представлять его.",
+      "median_f0_hz": 166.7,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "0063939d6eb75857adf8855b3ac3b29dd9a77fd1c0fd8ead68ae2fdac8da9d14",
+      "50e5e1e1710da43adf6c6fa89e2ff68dea65754a48cfa3015fdcdf36472cc76c"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_005_power:repair:4cf5e4129e",
+    "eventId": "lira_chapter_005_power",
+    "canonicalId": "lira_chapter_005_power",
+    "text": "Честный ответ. Сила сама по себе не делает тебя хозяином своей судьбы, но хотя бы не притворяйся, будто пришёл сюда за цветами. Посмотрим, чего ты стоишь.",
+    "file": "stitch-results/457f863eb2a454ddcf3e36f9eb3fe0bd14bd254d6bd7683d89628fb584185202.mp3",
+    "sha256": "457f863eb2a454ddcf3e36f9eb3fe0bd14bd254d6bd7683d89628fb584185202",
+    "duration": 10.753958333333333,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Честный ответ. Сила сама по себе не делает тебя хозяином своей судьбы, но хотя бы не притворяйся, будто пришел сюда за цветами. Посмотрим, чего ты стоишь.",
+      "median_f0_hz": 179.1,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "4473ea1e44570d8ce02a1c0c17d8894e1c6633dd268e9feb9b8287f26ba63eda",
+      "4c71b9709b58fc39ed82fcaab730c77cf97c7d0fd1d3deedf57fbe27230f6413"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "portal_offer:repair:f04745f809",
+    "eventId": "portal_offer",
+    "canonicalId": "portal_offer",
+    "text": "Ты решил судьбу разлома. Запечатать его — значит оставить тайну нетронутой. Разрушить — бросить вызов тому, кто стоит за ним. Почему ты выбрал именно это?",
+    "file": "stitch-results/c1acdd6eb5f23746e80f81ae229baef2039675b890657c01e6482074fad84020.mp3",
+    "sha256": "c1acdd6eb5f23746e80f81ae229baef2039675b890657c01e6482074fad84020",
+    "duration": 10.774875,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты решил судьбу разлома. Запечатать его, значит оставить тайну нетронутой. Разрушить, бросить вызов тому, кто стоит за ним. Почему ты выбрал именно это?",
+      "median_f0_hz": 171.4,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "b3ccf02d776a68d082579f2cb5cb39af462920485c6f84c3c0613373213979aa",
+      "df79307e46b2e6362ba4c1beac6dade6fda65c847bad868457c0d23f2f990ed1"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_bond_035:repair:d584ccedfb",
+    "eventId": "lira_bond_035",
+    "canonicalId": "lira_bond_035",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться — я ещё не решила, нравится мне это или пугает.",
+    "file": "stitch-results/7df614a21794e31ab74e68d11955e425d725cc97aba29d5dec24204816605021.mp3",
+    "sha256": "7df614a21794e31ab74e68d11955e425d725cc97aba29d5dec24204816605021",
+    "duration": 12.903708333333332,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Сегодня я поймала себя на странной мысли. Я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться, я еще не решила. Нравится мне это или пугает?",
+      "median_f0_hz": 190.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "4dd7297835859f0d50808bfcd2ba8eb422a3574afd17b69e4b3c47d5451e6276",
+      "5580985a26e6a9abb162a2aa2f55437291dc8fbb247402d45c0cd3201e15620c"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_bond_035:repair:c48b7ac499",
+    "eventId": "lira_bond_035",
+    "canonicalId": "lira_bond_035",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться — я ещё не решила, нравится мне это или пугает.",
+    "file": "stitch-results/3d72d2daeef20f23a0aee9040bbb5ea3d82d49146bf75d59ae9e03b56f8e9775.mp3",
+    "sha256": "3d72d2daeef20f23a0aee9040bbb5ea3d82d49146bf75d59ae9e03b56f8e9775",
+    "duration": 12.023708333333333,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Сегодня я поймала себя на странной мысли. Я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться, я еще не решила. Нравится мне это или пугает.",
+      "median_f0_hz": 184.6,
+      "asr_model": "asr-small"
+    },
+    "parts": [
+      "4dd7297835859f0d50808bfcd2ba8eb422a3574afd17b69e4b3c47d5451e6276",
+      "75afe1afc270d61387fc5daaef2a1c6142349b3676723e85bcee65eef9df12fe"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_bond_035:repair:fb51a72f0b",
+    "eventId": "lira_bond_035",
+    "canonicalId": "lira_bond_035",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться — я ещё не решила, нравится мне это или пугает.",
+    "file": "stitch-results/007fc30a72dae07b89fb7fe62b3b4d54980af621a6689d2f3d7a5ab966928126.mp3",
+    "sha256": "007fc30a72dae07b89fb7fe62b3b4d54980af621a6689d2f3d7a5ab966928126",
+    "duration": 12.503708333333334,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Сегодня я поймала себя на странной мысли. Я уже не считаю этажи до свободы. Я считаю их до следующего разговора с тобой. Не смей улыбаться, я еще не решила. Нравится мне это или пугает.",
+      "median_f0_hz": 184.6,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "4dd7297835859f0d50808bfcd2ba8eb422a3574afd17b69e4b3c47d5451e6276",
+      "8c2b85f0589f557711fdad3f339ff026a8cbb765063099c4b3c4bfdb0f7f7800"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_030:repair:60bb6f456e",
+    "eventId": "lira_chapter_030",
+    "canonicalId": "lira_chapter_030",
+    "text": "Я вспомнила красную нить. На запястье моей сестры была такая же. Мы завязывали её друг другу, чтобы не потеряться в толпе. Я не знаю, жива ли она, но теперь хотя бы знаю: у меня была семья. Не говори ничего утешительного, если не веришь в это.",
+    "file": "stitch-results/09626faa89b75a386b1468450d131d4a8d26fd1fd05928c783d4340456e6cc0e.mp3",
+    "sha256": "09626faa89b75a386b1468450d131d4a8d26fd1fd05928c783d4340456e6cc0e",
+    "duration": 19.605,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Я вспомнила красную нить. На запястье моей сестры была такая же. Мы завязывали ее друг другу, чтобы не потеряться в толпе. Я не знаю, жива ли она, но теперь хотя бы знаю, у меня была семья. Не говори ничего утешительного, если не веришь в это.",
+      "median_f0_hz": 179.1,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "80b4cd1a44ecb9c284e1cd79519f448f56c98c2bff8a3db8767ce2c3f494f3f3",
+      "0e84295caa29b780fbab0be6c006790758120148ca78bcd92c88e726906c3990",
+      "96035c964a0d253452388ae09f90a7c364743de091384a5921394d8347f2af94"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_060:repair:0370048786",
+    "eventId": "lira_chapter_060",
+    "canonicalId": "lira_chapter_060",
+    "text": "Шестьдесят этажей. Мы прошли Собор молчания, и колокол прозвучал, хотя никто не произнёс ни слова. Я поняла, что он звонил не по нам. Он отвечал на зов изнутри печати. Там кто-то живой. Если это моя сестра, она всё это время слышала, как я прохожу мимо.",
+    "file": "stitch-results/3c63160e9b0f163c7edc77b9dddc745aabb35b096185b84a6936f8e7036404a6.mp3",
+    "sha256": "3c63160e9b0f163c7edc77b9dddc745aabb35b096185b84a6936f8e7036404a6",
+    "duration": 19.3665,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "60 этажей. Мы прошли собор молчания, и колокол прозвучал, хотя никто не произнес ни слова. Я поняла, что он звонил не по нам. Он отвечал на зов изнутри печати. Там кто, то живой. Если это моя сестра, она все это время слышала, как я прохожу мимо.",
+      "median_f0_hz": 176.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "a7c171069382fa69f14772c1be7cc991a0c1bfefaa1df51381887b51cf8c7674",
+      "11e830c9bd8c34df1b55fced44c2676fe82a3e2bb4d53818b74481e3969ded58",
+      "a3128ffa3a5395e30bf5976937b7b50040f71283b7f51561aa8a0d4a11ce953c"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_010:repair:5bfa08f0d7",
+    "eventId": "lira_chapter_010",
+    "canonicalId": "lira_chapter_010",
+    "text": "Десятый этаж. Я ждала, когда ты заметишь: здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает всё лишнее. Башня не просто строение — она наблюдает и учится. Сегодня она впервые повторила твой шаг ещё до того, как ты его сделал. Не пугайся. Пока.",
+    "file": "stitch-results/3192fd0df08db80af1d77dbd9b700d08a39e1a0715ba68c68ae60c0d6d4e17ad.mp3",
+    "sha256": "3192fd0df08db80af1d77dbd9b700d08a39e1a0715ba68c68ae60c0d6d4e17ad",
+    "duration": 20.489458333333335,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Десятый этаж. Я ждала, когда ты заметишь. Здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает все лишнее. Башня — не просто строение. Она наблюдает и учится. Сегодня она впервые повторила твой шаг еще до того, как ты его сделал. Не пугайся. Пока.",
+      "median_f0_hz": 176.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "0c22bbcf35779125641b6773bd9f73c5ccd6c2dce30ba860a1606c2ddbfab5d3",
+      "b6f76af937e27259128a75f00ce91a38fa39d6ba36e72a8266109ee61be8bf2d"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_075:repair:5b9b8a9141",
+    "eventId": "lira_chapter_075",
+    "canonicalId": "lira_chapter_075",
+    "text": "Сегодня я вспомнила день сделки. Я была не одна: сестра пыталась остановить меня, а я всё равно произнесла клятву. Я хотела спасти её от болезни, которая пришла вместе с первой трещиной в небе. Башня предложила силу и исцеление, но забрала моё имя. Я думала, что спасла её. Теперь не уверена, что цена была уплачена правильно.",
+    "file": "stitch-results/d309dbbf49faaefa8783bf1a5822cd117a195f963a80213106299e7a67d082ae.mp3",
+    "sha256": "d309dbbf49faaefa8783bf1a5822cd117a195f963a80213106299e7a67d082ae",
+    "duration": 22.918125,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Сегодня я вспомнила день сделки. Я была не одна. Сестра пыталась остановить меня, а я все равно произнесла клятву. Я хотела спасти ее от болезни, которая пришла вместе с первой трещиной в небе. Башня предложила силу и исцеление, но забрала мое имя. Я думала, что спасла ее. Теперь не уверена, что цена была уплачена правильно.",
+      "median_f0_hz": 169.0,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "230eecd7694388ecc7415f8d1c4a8c42d2e9b5564d9029aaa1b4bcf4a36078f4",
+      "071b240c94dbc54beac355d40cb1682af3f2e4ce4ad886e9f11d70b4376f51de",
+      "7abde3c43e9f8708cf3cb13ae308f9ea7ecb21b8a8e4b1948631a833717ae26e"
+    ]
   }
 ]
