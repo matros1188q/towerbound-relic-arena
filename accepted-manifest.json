@@ -1,0 +1,51 @@
+[
+  {
+    "id": "lira_class_elemental",
+    "text": "Повелитель стихий… Ты меняешь саму ткань боя. Но стихии не подчиняются тем, кто хочет только власти. Они слушают тех, кто умеет сохранять равновесие. Интересно, чему научит тебя Башня.",
+    "file": "audio/lira_class_elemental.mp3",
+    "sha256": "050fee7a08852589fc1db6735bb9491885d32ff30711d207ba4f24fd84b6ccec",
+    "duration": 14.384958,
+    "qa": {
+      "status": "verified",
+      "asr": "Повелитель стихий Ты меняешь саму ткань боя но стихии не подчиняются тем, кто хочет только власти. Они слушают тех, кто умеет сохранять равновесие. Интересно, чему научит тебя башня.",
+      "full_mp3_asr": "Повелитель стихий. Ты меняешь саму ткань боя, но стихии не подчиняются тем, кто хочет только власти. Они слушают тех, кто умеет сохранять равновесие. Интересно, чему научит тебя башня.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 158.9,
+      "chunks": [
+        {
+          "text": "Повелитель стихий… Ты меняешь саму ткань боя.",
+          "asr": "Повелитель стихий Ты меняешь саму ткань боя",
+          "attempt": 0,
+          "seconds": 19.632591088612873,
+          "duration": 4.0248333333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но стихии не подчиняются тем, кто хочет только власти.",
+          "asr": "но стихии не подчиняются тем, кто хочет только власти.",
+          "attempt": 0,
+          "seconds": 20.267562945683796,
+          "duration": 4.016625,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Они слушают тех, кто умеет сохранять равновесие.",
+          "asr": "Они слушают тех, кто умеет сохранять равновесие.",
+          "attempt": 0,
+          "seconds": 18.867496331532795,
+          "duration": 3.52,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Интересно, чему научит тебя Башня.",
+          "asr": "Интересно, чему научит тебя башня.",
+          "attempt": 0,
+          "seconds": 12.84231170018514,
+          "duration": 2.2235,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
