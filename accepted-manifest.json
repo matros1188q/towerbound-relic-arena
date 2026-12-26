@@ -1,0 +1,65 @@
+[
+  {
+    "id": "event-win-06-neutral",
+    "eventId": "lira:event:win:06",
+    "text": "Ух, как красиво ты ведёшь бой.",
+    "tts_text": "Ух, как красиво ты ведёшь бой.",
+    "ref": "lira:reference",
+    "groups": [
+      "win"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-win-06-neutral.mp3",
+    "language": "ru",
+    "sha256": "4e50da64314278e796f16e7d573bf2e8b7305e8108c561c48dc6bad3fee79dc1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.64,
+    "asr": "Ух, как красиво ты ведёшь бой.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-godlike",
+    "eventId": "lira:event:godlike",
+    "text": "Даже боги позавидовали бы такой находке.",
+    "tts_text": "Даже боги позавидовали бы такой находке.",
+    "ref": "lira:reference",
+    "groups": [
+      "godlike"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-godlike.mp3",
+    "language": "ru",
+    "sha256": "7c6ce1a06872e707e22c95cb22d7357a340caf30d554745071aafa184f167c60",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Даже боги позавидовали бы такой находке.",
+    "median_f0_hz": 193.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-boss-first",
+    "eventId": "lira:event:boss-first",
+    "text": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "tts_text": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "ref": "lira:reference",
+    "groups": [
+      "boss-first"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-boss-first.mp3",
+    "language": "ru",
+    "sha256": "883f6f86530ba20bb3ae052172f6837e366ed15b236198aababf0c62b482bc70",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
