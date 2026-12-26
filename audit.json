@@ -1,0 +1,126 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-a3a9439f1dd91ff093b2:stress2",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни.",
+    "sha256": "87e490bdd345627a12abc44f2613fcd008938ed553a32bdd685730cc7f15ecf7",
+    "suspect": [
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 7.64,
+        "evidence": "suspect"
+      }
+    ],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": 0.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -4.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 7.64,
+        "evidence": "suspect"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "больш+инства",
+        "loss_margin": -4.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -3.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -1.17,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a3a9439f1dd91ff093b2:stress1",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни.",
+    "sha256": "164b412e49d993800e3c3f8ec8d25b700a93ba1193938891eaa884eb9d517d40",
+    "suspect": [
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 8.38,
+        "evidence": "suspect"
+      }
+    ],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -2.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -5.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красив+ее",
+        "loss_margin": 8.38,
+        "evidence": "suspect"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "больш+инства",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -2.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -0.48,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
