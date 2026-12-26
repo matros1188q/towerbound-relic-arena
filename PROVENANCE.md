@@ -1,0 +1,2 @@
+# TowerBound focused Lira recovery
+Original user-approved Qwen VoiceDesign A synthetic voice, no human voice imitation. Official Qwen3-TTS 1.7B Base Apache-2.0 revision fd4b254389122332181a7c3db7f27e918eec64e3. Natural punctuation and short clauses; second attempt optional capitalization-only pronunciation guide, with unchanged canonical text. Exact decoded ASR + pitch gate, further acoustic stress screening required. Standard CPU, no paid inference, no weights shipped.
