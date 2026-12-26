@@ -14,6 +14,7 @@ sources=[
  ('role-fallback','role','508ac635d3dbaac74c57952656432e54ac44a561','voice/role-fallback-results-20261226-{}',4,w/'role-fallback/.role-voice/corpus.json'),
  ('lira-short','lira','b248fd122c5749d9100d8bc8154b9aae390fa169','voice/lira-short-results-20261226-s{}',3,None),
  ('lira-focused','lira','c8372d20929fb3c3c3b985d33fe6c66173140c27','voice/lira-focused-results-20261226-s{}',3,None),
+ ('lira-four','lira','42e732d4dde79b188cb97ed71c96afdeeb84f067','voice/lira-four-results-20261226-s{}',2,None),
  ('lira-medium','lira','827931e065045601cab899c21ef02edee8abce55','voice/lira-medium-results-20261226-s{}',6,None),
  ('lira-next','lira','61aa5a74924c2f5ea938f3a96e8c5372d682230c','voice/lira-next-results-20261226-s{}',4,None)
 ]
@@ -50,7 +51,7 @@ def metadata(t):
  for r in rows:
   x=idx[r['id']];assert x['text']==r['text'] and re.fullmatch(r'audio/[A-Za-z0-9_-]+\.mp3',r['file'])
   if kind=='lira':
-   q=r['qa'];assert q['status']=='verified' and q['full_mp3_status']=='verified_full_mp3' and asrmatch(r['text'],q['full_mp3_asr'],source=='lira-medium') and 115<=q['median_f0_hz']<=198
+   q=r['qa'];assert q['status']=='verified' and q['full_mp3_status']=='verified_full_mp3' and asrmatch(r['text'],q['full_mp3_asr'],source in ('lira-medium','lira-four')) and 115<=q['median_f0_hz']<=198
   else:
    assert r['ref']==x['ref'] and r['reference_sha256']==d['refs'][r['ref']]['sha256'] and norm(r['asr'])==norm(x['text']) and .72*r['reference_f0_hz']-.2<=r['median_f0_hz']<=1.30*r['reference_f0_hz']+.2
    assert r['eventId']==x.get('eventId',x['id'])
