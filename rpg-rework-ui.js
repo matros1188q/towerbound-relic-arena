@@ -664,7 +664,7 @@ function enforceReadableText(){
   });
   for(const [el,floor,line] of corrections){el.style.setProperty("font-size",floor+"px","important");if(line)el.style.setProperty("line-height","1.45","important");}
 }
- function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=screen+":"+Number(battle?.stage||live()?.progress?.currentStage||1)+":"+(battle?.enemies?.some(e=>e.type==="boss"&&e.alive)?"boss":"normal");if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=screen+":"+Number(battle?.stage||live()?.progress?.currentStage||1)+":"+(battle?.enemies?.some(e=>e.type==="boss"&&e.alive)?"boss":"normal");if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -1628,7 +1628,7 @@ function livingTrialReceipt(c,map,node,verifiedBattle,ctx,won,stageComplete,firs
  const C=window.TowerboundLivingCombatRules;if(!C||!map?.living?.combat||!node||!ctx||!verifiedBattle)return null;
  return C.settleBattle(map,node,{...ctx,won,stageComplete,firstClear,round:Number(verifiedBattle.round),objectiveStats:verifiedBattle.objectiveStats,prisonerRescue:verifiedBattle.prisonerRescue===true,objectiveId:verifiedBattle.objective?.id,rescueOutcome:verifiedBattle.livingRescueResult||null});
 }
-function beginExpeditionBattle(plan){
+function beginExpeditionBattle(plan,voiceFresh=false){
   const c=live();if(!c||!plan||expeditionBattleStarting)return;
   expeditionBattleStarting=true;
   // Remove modal layers in the click task, then give the browser a paint opportunity
@@ -1655,7 +1655,7 @@ function beginExpeditionBattle(plan){
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
     const livingPrep=prepareLivingTrials(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);noteSelectedDeckDiscoveries(current,plan.stage);save();render();
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);noteSelectedDeckDiscoveries(current,plan.stage);save();render();if(voiceFresh)characterVoiceBattleStart(current,battle);
    }catch(error){
     battle=null;screen="map";
     try{render();}catch(renderError){console.error("[Towerbound] expedition fallback render failed",renderError);}
@@ -2126,8 +2126,9 @@ function beginExpeditionBattle(plan){
   }
   if(!view||view==="home")attachLivingAdventureChoices(c,c.run.expeditionMap,pendingRestNode(),overlay,true);
   document.body.appendChild(overlay);
+  if(viewId==="forge")characterVoiceNpc(c,"smith",Number(c.run?.expeditionMap?.stage),overlay,()=>pendingRestNode()===restNode);
  }
- function showExpeditionNodeOverlay(node){
+ function showExpeditionNodeOverlay(node,voiceFresh=false){
   const c=live(),map=c?.run?.expeditionMap;if(!c||!map||!node)return;
   document.querySelector(".tb-map-event-overlay")?.remove();
   const overlay=document.createElement("div");overlay.className="tb-map-event-overlay";
@@ -2159,6 +2160,7 @@ function beginExpeditionBattle(plan){
   attachLivingAdventureChoices(c,map,node,overlay,false);
   window.TowerboundLocaleFlow?.translate(overlay);
   document.body.appendChild(overlay);
+  if(voiceFresh&&node.type==="merchant"&&node.status==="current")characterVoiceNpc(c,"merchant",stage,overlay,()=>overlay.dataset.expeditionNodeState==="offer"&&c.run?.expeditionMap===map&&map.currentNodeId===node.id);
 }
 function showExpeditionNodeResult(overlay,title,details){
   if(!overlay)return;
@@ -2225,7 +2227,7 @@ function resolveExpeditionNodeAction(action,sourceButton){
    }
    if(node.type==="event"&&action==="destroy-portal"&&node.eventKind==="destroy_portal"){
     c.run.pendingChampion={stage:Number(map.stage)||Number(selectedStage),portalRift:true};
-    const plan=engine.setExpeditionEncounter(c.id,"elite",false,false);if(!plan)return;recordLiraRouteReceipt(c,map,node,"portal_destroy_started");save();overlay.remove();beginExpeditionBattle(plan);return;
+    const plan=engine.setExpeditionEncounter(c.id,"elite",false,false);if(!plan)return;recordLiraRouteReceipt(c,map,node,"portal_destroy_started");save();overlay.remove();beginExpeditionBattle(plan,true);return;
    }
    if((node.type==="treasure"||node.type==="cache")&&action==="claim"){
     const reward=engine.grantExpeditionReward(c.id,node.type==="cache"&&(node.livingVictory||node.livingAdventure)?"hidden-cache":node.type);
@@ -2263,9 +2265,9 @@ function selectExpeditionNode(id){
     // map just to remove it in the same event before creating the arena.
     if(!map.living)renderExpeditionMap();
     document.querySelector(".tb-expedition-overlay")?.remove();
-    beginExpeditionBattle(plan);return;
+    beginExpeditionBattle(plan,true);return;
    }
-   if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node);return;}
+   if(["treasure","cache","merchant","event"].includes(node.type)){showExpeditionNodeOverlay(node,true);return;}
    let message="";
    if(node.type==="passage"){
     message="Тихий проход · без боя, опыта и добычи";
@@ -2356,7 +2358,7 @@ function beginStage(){
   if(c.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);return;}
   if(!battle&&c?.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
   if(!prepareBattleDeckForNewRun(c))return;
-  try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";applyRelicOpening(c);noteSelectedDeckDiscoveries(c,plan.stage);save();render();}
+  try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";applyRelicOpening(c);noteSelectedDeckDiscoveries(c,plan.stage);save();render();characterVoiceBattleStart(c,battle);}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
  }
  // Card choice after a battle: every second floor, plus any floor with an elite or a boss.
@@ -2536,6 +2538,7 @@ function beginStage(){
     showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:last.bossFirstClear?"Страж повержен":"Победа",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot,relicEcho:last?.relicEcho,bossFinish:bossFinish,bossFirstClear:last?.bossFirstClear,routeNotices:last?.routeNotices},()=>{
     if(live()?.id!==c.id)return;
     pumpRewardFlow(c);});
+    if(last.bossFirstClear===true&&completedBossStage===Number(c.progress?.highestEver)){const panel=document.querySelector(".tb-victory-overlay");try{window.TowerboundCharacterVoice?.towerMilestone(c,completedBossStage,()=>live()===c&&!!panel?.isConnected);}catch(_){}}
     return;
    }
    battle.finishingEnemy=false;battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.busy=false;battle.actor={type:"player",id:"player",name:c.name};
@@ -3749,6 +3752,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    overlay.innerHTML='<section class="tb-camp-modal" role="dialog" aria-modal="true" aria-label="Привал"><div class="tb-camp-eyebrow">БЕЗОПАСНОЕ МЕСТО · ЭТАП '+stage+'</div><h2>Привал</h2><p>Перед следующим этапом можно восстановить силы или подготовить одну карту к будущим сражениям.</p><div class="tb-camp-options"><button type="button" class="tb-camp-option" data-camp-rest><span>🔥</span><b>Отдохнуть</b><small>Восстановить 30% максимального здоровья</small></button><button type="button" class="tb-camp-option" data-camp-forge><span>⚒</span><b>Кузница</b><small>Улучшить одну карту в колоде</small></button><button type="button" class="tb-camp-option" data-camp-remove-open><span>🗑</span><b>Удалить карту</b><small>Удалить навсегда · 50 серебра</small></button></div><div class="tb-camp-actions"><button type="button" data-camp-close>ПОЗЖЕ</button></div></section>';
   }
   root.appendChild(overlay);
+  if(view==="forge")characterVoiceNpc(c,"smith",Number(stage),overlay,()=>engine.canUseCampStop(c.id,stage)===true);
  }
  function showDeckViewer(){
   const c=live();if(!c)return;
@@ -4962,6 +4966,24 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function counterAbility(c){return balance.skills.counter_abilities[c.classId];}
  function ultimateAbility(c){return balance.skills.ultimates[c.classId];}
  function settings(){return engine?.state.account?.settings||{};}
+ // Confirm the actual indexed encounter and exact named boss identity. No generic or temporary substitutions.
+ function characterVoiceBoss(c,b,target){try{
+  const stage=c?.run?.stage,index=Number(target?.index),floor=Number(b?.stage);
+  if(!c||!b||!target||target.type!=="boss"||!target.alive||target.hp<=0||b.guildRaid||b.dailyBoss||b.towerFloor||b.training||b.endlessChallenge||stage?.temporaryEncounterType||stage?.autoReplay||Number(stage?.stage)!==floor||!stage?.boss||stage.expedition&&!stage.expeditionFinal||!Number.isInteger(index)||b.enemies?.[index]!==target||target.id!=="enemy-"+index)return null;
+  const mob=stage.mobs?.[index];if(!mob||mob.type!=="boss"||mob.role!=="boss"||mob.mobId!==target.mobId||mob.name!==target.name)return null;
+  const gate=engine.gateFor?.(target,floor),p=bossProfile(target,floor);
+  if(gate?.id&&gate.id===p.id&&p.name===gate.name)return{id:gate.id,name:p.name};
+  // Canonical tenth-floor Queen. The engine's generic template mobId is a chapter
+  // sprite ID, not the named boss ID. Confirm the live indexed boss receipt,
+  // actual legitimate tenth-floor encounter, exact configured profile ID/name,
+  // and absence of any name override. All other non-gate bosses stay silent.
+  const every=Number(balance.map?.boss_every),roster=balance.bosses?.archetypes,queen=Array.isArray(roster)?roster[0]:null;
+  if(floor===10&&every===10&&index===0&&queen?.id==="abyss-queen"&&queen.name==="Королева Бездны"&&p.id===queen.id&&p.name===queen.name&&(!target.name||target.name===queen.name))return{id:queen.id,name:p.name};
+  return null;
+ }catch(_){return null;}}
+ function characterVoiceBattleStart(c,b){try{if(!b||screen!=="battle")return;const target=b.enemies?.find(e=>e.type==="boss"&&e.alive&&e.hp>0),boss=target?characterVoiceBoss(c,b,target):null;window.TowerboundCharacterVoice?.battleStarted(c,b,{boss,scope:()=>screen==="battle"&&battle===b&&live()===c});}catch(_){}}
+ function characterVoiceNpc(c,kind,floor,panel,current){try{window.TowerboundCharacterVoice?.npcEntered(c,kind,floor,()=>live()===c&&!!panel?.isConnected&&current()===true);}catch(_){}}
+
  function tactileFeedback(kind,ticket=null){try{return window.TowerboundHaptics?.emit(kind,{ticket,automatic:!!(autoReplaySession||live()?.run?.stage?.autoReplay),prefs:settings()})||false;}catch(_){return false;}}
  function hapticSettingMarkup(prefs){const supported=window.TowerboundHaptics?.supported()===true;return '<label class="tb-account-setting"><span><b>Вибрация</b><small>'+(supported?'Короткий отклик в бою и при наградах. Независимо от звука; зависит от устройства.':'Не поддерживается этим браузером (в том числе Safari на iPhone). Визуальные эффекты остаются.')+'</small></span><input type="checkbox" data-setting="haptics_enabled" '+(prefs.haptics_enabled===true&&supported?' checked':'')+(supported?'':' disabled')+'></label>';}
  function playSfx(kind){
@@ -4992,6 +5014,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   }catch(error){}
  }
  function syncMusic(){
+  try{window.TowerboundCharacterVoice?.sync();}catch(_){}
   if(!audioContext)return;
   const prefs=settings(),enabled=prefs.music_enabled!==false,volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7))),now=audioContext.currentTime;
   const bank=playSfx.bank;
@@ -5001,7 +5024,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(!musicNodes&&(!enabled||volume<=0||document.hidden))return;
   if(!musicNodes)musicNodes=soundtrack.createPlayer(audioContext);
   const c=live(),floor=Number(battle?.stage||c?.progress?.currentStage||1),mode=screen==="battle"?(battle?.enemies?.some(e=>e.type==="boss"&&e.alive)?"boss":"battle"):"explore";
-  musicNodes.sync({floor,mode,prefs,hidden:document.hidden});
+  const voiceFactor=window.TowerboundSpeech?.isPlaying?.()?0.18:(window.TowerboundCharacterVoice?.getMusicFactor?.()??1);
+  musicNodes.sync({floor,mode,prefs:{...prefs,volume_music:(prefs.volume_music??.7)*voiceFactor},hidden:document.hidden});
  }
  function unlockAudioAndMusic(){
   try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||document.hidden)return;const prefs=settings();if((prefs.volume_master??1)<=0||((prefs.sound_enabled===false||(prefs.volume_effects??.8)<=0)&&(prefs.music_enabled===false||(prefs.volume_music??.7)<=0)))return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended"){const r=audioContext.resume();r?.catch?.(()=>{});}syncMusic();}catch(error){}
@@ -5109,6 +5133,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const changes=["Барьер +"+armorRestore];if(!addsBefore&&battle.bossAddsSummoned)changes.push("2 прислужника");if(previous<3&&phase>=3)changes.push("ярость готовится");if(previous<4&&phase>=4)changes.push("срок до ярости");
    try{if(!window.__TB_BALANCE_TEST_MODE&&!window.TowerboundPveCinema?.isActive())window.TowerboundAnim?.bossPhase(notice,{accent:profile.accent,detail:changes.join(" · ")});}catch(_){}
    notify(notice+" · "+changes.join(" · "));
+   try{const c=live(),b=battle,boss=characterVoiceBoss(c,b,target);if(boss)window.TowerboundCharacterVoice?.phaseChanged(c,b,boss,{previous,phase,scope:()=>screen==="battle"&&battle===b&&live()===c&&target.alive&&target.hp>0});}catch(_){}
   }
   target.phase=phase;target.maxPhases=Math.max(2,(balance.bosses.phases||[]).length||4);
   if(target.index===battle.targetIndex){battle.bossPhase=phase;battle.enemy=target;battle.enemyHp=target.hp;battle.enemyMax=target.maxHp;battle.shield=target.shield||0;}
@@ -7613,6 +7638,7 @@ function deckCardDetailMarkup(c,pick,model){
    console.info("[Towerbound] cloud save applied without page reload");
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
+ try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext});}catch(_){}
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
 
