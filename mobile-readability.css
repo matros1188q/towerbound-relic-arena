@@ -145,4 +145,6 @@ body:has(.tb-lira-pop,.tb-victory-overlay,.tb-expedition-node-overlay,.tb-relic-
 body .tb-lira-pop .tb-lira-panel footer small{max-width:100%!important;width:auto!important;font-size:11px!important;letter-spacing:0.03em!important}
 body .tb-lira-pop .tb-lira-panel footer{display:flex!important;justify-content:center!important}
 #tbRpg .tb-lt-screen .tb-lt-card b{line-height:1.25!important}
+/* 12. PWA: refresh cached interface assets for offline launch */
+
 }

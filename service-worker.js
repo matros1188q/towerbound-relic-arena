@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1757';
+const CACHE = 'towerbound-v1758';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -303,7 +303,7 @@ const SHELL = [
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1666',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1704',
+  './living-tower-view.js?v=894a9b93a',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
   './gothic-art.css?v=1662',
@@ -357,6 +357,7 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
+  './mobile-readability.css?v=1758',
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
@@ -407,7 +408,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './aaa-onboarding.js?v=1707',
+  './aaa-onboarding.js?v=b7d2b210f',
   './locale-core.js?v=1707',
   './locale-flow.js?v=1707',
   './locale-canon.js?v=1748',
@@ -699,7 +700,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1683',
   './arena-tournament-profile.js?v=1704',
-  './arena-tournament-ui.js?v=1754',
+  './arena-tournament-ui.js?v=8c0c0c17e',
   './arena-tournament.css?v=1704',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -771,7 +772,7 @@ const SHELL = [
   './chronicle-shop-art.css?v=1757',
   './pve-perspective.js?v=1699',
   './aaa-perspective-motion.js?v=1709',
-  './pve-cinema.js?v=1704',
+  './pve-cinema.js?v=48a9c31db',
   './aaa-perspective-motion.css?v=1707',
   './pve-cinema.css?v=1704',
   './assets/ui/visual210/symbols/idol.webp',
@@ -834,7 +835,7 @@ const SHELL = [
   './aaa-gameplay-sfx.js?v=1754',
   './rpg-rework-ui.js?v=1757',
   './approved-interface.css?v=1724',
-  './approved-interface.js?v=1707',
+  './approved-interface.js?v=b7d2b210f',
   './approved-audit.css?v=1697',
   './approved-audit.js?v=1699',
   './talent-schools.css?v=1698',
@@ -849,10 +850,10 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1754',
+  './progression-24.js?v=8c0c0c17e',
   './social-endgame.js?v=1707',
-  './towerbound-friends.js?v=1707',
-  './endgame-systems.js?v=1707',
+  './towerbound-friends.js?v=8c0c0c17e',
+  './endgame-systems.js?v=8c0c0c17e',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=1754',
