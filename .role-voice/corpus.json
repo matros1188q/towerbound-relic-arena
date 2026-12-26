@@ -10,192 +10,1204 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-c1bf920cb26b518e128f",
+      "eventId": "chat-c1bf920cb26b518e128f",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии — или расскажи, какой момент нашего пути запомнился тебе.",
+      "tts_text": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии — или расскажи, какой момент нашего пути запомнился тебе.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "manual"
+      ],
+      "source": "chat_topic_path"
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-ee23e8ff586ea6e861fe",
+      "eventId": "chat-ee23e8ff586ea6e861fe",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Башня проверяет не только силу. Она смотрит, что ты готов отдать ради победы. Я хочу понять, можно ли пройти её, не став похожими на неё.",
+      "tts_text": "Башня проверяет не только силу. Она смотрит, что ты готов отдать ради победы. Я хочу понять, можно ли пройти её, не став похожими на неё.",
       "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "manual"
+      ],
+      "source": "chat_topic_tower"
     },
     {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
+      "id": "chat-0440475764a869ccbfbd",
+      "eventId": "chat-0440475764a869ccbfbd",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Тогда без пророчеств и договоров. Расскажи, как прошёл твой день. Я послушаю — и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+      "tts_text": "Тогда без пророчеств и договоров. Расскажи, как прошёл твой день. Я послушаю — и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "manual"
+      ],
+      "source": "chat_topic_casual"
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-5719dbeca146eec2e5ee",
+      "eventId": "chat-5719dbeca146eec2e5ee",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?",
+      "tts_text": "Ну наконец-то. Садись поближе. О чём сегодня поговорим?",
       "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "manual"
+      ],
+      "source": "manual-greeting"
     },
     {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
+      "id": "chat-aeb9e171a1166d7dbf1b",
+      "eventId": "chat-aeb9e171a1166d7dbf1b",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "text": "Наконец-то огонь, который не пытается нас убить. Давай сегодня не будем говорить о печатях и чудовищах. У костра можно позволить себе быть просто собой.",
+      "tts_text": "Наконец-то огонь, который не пытается нас убить. Давай сегодня не будем говорить о печатях и чудовищах. У костра можно позволить себе быть просто собой.",
+      "shard": 4,
+      "groups": [
+        "campfire"
+      ],
+      "source": "campfire_talk_1"
     },
     {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
+      "id": "chat-88c2b1d3c31ae3587b3e",
+      "eventId": "chat-88c2b1d3c31ae3587b3e",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "text": "Там пахло яблоками и мокрой землёй. Сестра всегда оставляла окно открытым, даже в дождь. Я думала, что забыла этот запах навсегда. Странно… сейчас, рассказывая тебе, я будто снова там.",
+      "tts_text": "Там пахло яблоками и мокрой землёй. Сестра всегда оставляла окно открытым, даже в дождь. Я думала, что забыла этот запах навсегда. Странно… сейчас, рассказывая тебе, я будто снова там.",
+      "shard": 5,
+      "groups": [
+        "campfire"
+      ],
+      "source": "campfire_home"
     },
     {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
+      "id": "chat-37bd244448c83745b4b0",
+      "eventId": "chat-37bd244448c83745b4b0",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "text": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь — не всегда.",
+      "tts_text": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь — не всегда.",
+      "shard": 6,
+      "groups": [
+        "campfire"
+      ],
+      "source": "campfire_silence"
     },
     {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
+      "id": "chat-7b0740c189a081e0546e",
+      "eventId": "chat-7b0740c189a081e0546e",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Тогда вот мой вопрос: какое маленькое воспоминание из обычной жизни ты хотел бы однажды пережить ещё раз? Не подвиг. Что-нибудь совсем простое.",
+      "tts_text": "Тогда вот мой вопрос: какое маленькое воспоминание из обычной жизни ты хотел бы однажды пережить ещё раз? Не подвиг. Что-нибудь совсем простое.",
+      "shard": 7,
+      "groups": [
+        "campfire"
+      ],
+      "source": "campfire_question"
+    },
+    {
+      "id": "chat-9ece2f647c2efb4161f8",
+      "eventId": "chat-9ece2f647c2efb4161f8",
+      "ref": "lira:reference",
+      "text": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому, что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+      "tts_text": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому, что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
       "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "reconcile"
+      ],
+      "source": "lira_reconcile_2"
     },
     {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
+      "id": "chat-a9f7dc34b39756b74032",
+      "eventId": "chat-a9f7dc34b39756b74032",
       "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
+      "text": "Спасибо, что не стал спорить ради гордости. Я тоже постараюсь говорить прямо, а не прятать тревогу за язвительностью.",
+      "tts_text": "Спасибо, что не стал спорить ради гордости. Я тоже постараюсь говорить прямо, а не прятать тревогу за язвительностью.",
       "shard": 1,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "reconcile"
+      ],
+      "source": "lira_reconcile_accept"
     },
     {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
+      "id": "chat-45108a23ae2b9d4eb052",
+      "eventId": "chat-45108a23ae2b9d4eb052",
       "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
+      "text": "Имеешь право. Я не собираюсь командовать тобой. Просто не требуй от меня делать вид, будто мне всё равно. Договорились — честно говорить, даже если не согласны.",
+      "tts_text": "Имеешь право. Я не собираюсь командовать тобой. Просто не требуй от меня делать вид, будто мне всё равно. Договорились — честно говорить, даже если не согласны.",
       "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "reconcile"
+      ],
+      "source": "lira_reconcile_boundaries"
+    },
+    {
+      "id": "chat-95756c27e5a1fe3834a7",
+      "eventId": "chat-95756c27e5a1fe3834a7",
+      "ref": "lira:reference",
+      "text": "Самое важное ещё впереди. У нас будет что вспомнить.",
+      "tts_text": "Самое важное ещё впереди. У нас будет что вспомнить.",
+      "shard": 3,
+      "groups": [
+        "journal-static"
+      ],
+      "source": "journal_most_important"
+    },
+    {
+      "id": "chat-8666a7af8c0c164662fa",
+      "eventId": "chat-8666a7af8c0c164662fa",
+      "ref": "lira:reference",
+      "text": "Обязательно. Не всё должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+      "tts_text": "Обязательно. Не всё должно быть трагедией и древними договорами. Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+      "shard": 4,
+      "groups": [
+        "journal-static"
+      ],
+      "source": "journal_small_things"
+    },
+    {
+      "id": "chat-ee74da22fc55c8cae233",
+      "eventId": "chat-ee74da22fc55c8cae233",
+      "ref": "lira:reference",
+      "text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+      "tts_text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+      "shard": 5,
+      "groups": [
+        "journal-static"
+      ],
+      "source": "journal_most_important"
+    },
+    {
+      "id": "chat-290f7d0ed4f01811f695",
+      "eventId": "chat-290f7d0ed4f01811f695",
+      "ref": "lira:reference",
+      "text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.",
+      "tts_text": "Спасибо. Мне нужно было, чтобы кто-то это услышал — не Башня, не эхо, а ты.",
+      "shard": 6,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f1"
+    },
+    {
+      "id": "chat-031692b7514246c6fe56",
+      "eventId": "chat-031692b7514246c6fe56",
+      "ref": "lira:reference",
+      "text": "Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд — и не мешай мне пока обдумывать услышанное. Вперёд — Башня ждёт.",
+      "tts_text": "Знаю. Именно поэтому я больше не боюсь идти дальше. А теперь вперёд — и не мешай мне пока обдумывать услышанное. Вперёд — Башня ждёт.",
+      "shard": 7,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f2a"
+    },
+    {
+      "id": "chat-3240e6ccad7d38df2ca1",
+      "eventId": "chat-3240e6ccad7d38df2ca1",
+      "ref": "lira:reference",
+      "text": "Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.",
+      "tts_text": "Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.",
+      "shard": 0,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f2b"
+    },
+    {
+      "id": "chat-718a52b6c21bd259b7c2",
+      "eventId": "chat-718a52b6c21bd259b7c2",
+      "ref": "lira:reference",
+      "text": "Это не план, а здравый смысл. Но пусть будет план. Всё, разговор окончен. Вперёд — Башня ждёт.",
+      "tts_text": "Это не план, а здравый смысл. Но пусть будет план. Всё, разговор окончен. Вперёд — Башня ждёт.",
+      "shard": 1,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f3a"
+    },
+    {
+      "id": "chat-302498c53da57a63fc18",
+      "eventId": "chat-302498c53da57a63fc18",
+      "ref": "lira:reference",
+      "text": "За это тебя и терплю. Иди, я подожду здесь. Вперёд — Башня ждёт.",
+      "tts_text": "За это тебя и терплю. Иди, я подожду здесь. Вперёд — Башня ждёт.",
+      "shard": 2,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f3b"
+    },
+    {
+      "id": "chat-aa3511196407be6958e7",
+      "eventId": "chat-aa3511196407be6958e7",
+      "ref": "lira:reference",
+      "text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт.",
+      "tts_text": "Дерзко. Мне нравится. Ладно, хватит на сегодня — идём дальше. Вперёд — Башня ждёт.",
+      "shard": 3,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_g2b"
+    },
+    {
+      "id": "chat-280ba5669ef82f43b595",
+      "eventId": "chat-280ba5669ef82f43b595",
+      "ref": "lira:reference",
+      "text": "Иди. Мне и самой нужно побыть одной. Поговорим, когда вернёшься. Вперёд — Башня ждёт.",
+      "tts_text": "Иди. Мне и самой нужно побыть одной. Поговорим, когда вернёшься. Вперёд — Башня ждёт.",
+      "shard": 4,
+      "groups": [
+        "story-follow-full"
+      ],
+      "source": "branch_f4"
+    },
+    {
+      "id": "chat-a7255aeb1899ed02e28a",
+      "eventId": "chat-a7255aeb1899ed02e28a",
+      "ref": "lira:reference",
+      "text": "Хм… Не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?",
+      "tts_text": "Хм… Не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?",
+      "shard": 5,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t1"
+    },
+    {
+      "id": "chat-dc51db4219e51ed9d28a",
+      "eventId": "chat-dc51db4219e51ed9d28a",
+      "ref": "lira:reference",
+      "text": "Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+      "tts_text": "Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+      "shard": 6,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t2"
+    },
+    {
+      "id": "chat-024ded7bd763a6f1e367",
+      "eventId": "chat-024ded7bd763a6f1e367",
+      "ref": "lira:reference",
+      "text": "Не привыкай к тёплым словам: запас у меня ограничен. Отлично — а теперь иди дальше и не мешай мне собираться с мыслями.",
+      "tts_text": "Не привыкай к тёплым словам: запас у меня ограничен. Отлично — а теперь иди дальше и не мешай мне собираться с мыслями.",
+      "shard": 7,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t3a"
+    },
+    {
+      "id": "chat-f290d0785956c2b85d8f",
+      "eventId": "chat-f290d0785956c2b85d8f",
+      "ref": "lira:reference",
+      "text": "Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.",
+      "tts_text": "Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.",
+      "shard": 0,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t3b"
+    },
+    {
+      "id": "chat-5bfed40de9c4c973714c",
+      "eventId": "chat-5bfed40de9c4c973714c",
+      "ref": "lira:reference",
+      "text": "Вот и умница. Объяснения всё портят. Тогда на этом всё — мне нужно побыть одной со своими мыслями.",
+      "tts_text": "Вот и умница. Объяснения всё портят. Тогда на этом всё — мне нужно побыть одной со своими мыслями.",
+      "shard": 1,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t2b"
+    },
+    {
+      "id": "chat-5f00d7a5246411c94d37",
+      "eventId": "chat-5f00d7a5246411c94d37",
+      "ref": "lira:reference",
+      "text": "Иди. Не мешай мне и себе — Башня не любит ожидания. Я буду здесь, когда понадоблюсь.",
+      "tts_text": "Иди. Не мешай мне и себе — Башня не любит ожидания. Я буду здесь, когда понадоблюсь.",
+      "shard": 2,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_t_leave"
+    },
+    {
+      "id": "chat-396df4c7e9cc853d52ea",
+      "eventId": "chat-396df4c7e9cc853d52ea",
+      "ref": "lira:reference",
+      "text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+      "tts_text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+      "shard": 3,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a1"
+    },
+    {
+      "id": "chat-ee7198d1658799d87038",
+      "eventId": "chat-ee7198d1658799d87038",
+      "ref": "lira:reference",
+      "text": "Второй слой — цена. Башня ничего не даёт бесплатно: за награду платишь временем, силой или памятью. Я уже заплатила слишком много.",
+      "tts_text": "Второй слой — цена. Башня ничего не даёт бесплатно: за награду платишь временем, силой или памятью. Я уже заплатила слишком много.",
+      "shard": 4,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a2"
+    },
+    {
+      "id": "chat-5de6154d431202b3fe20",
+      "eventId": "chat-5de6154d431202b3fe20",
+      "ref": "lira:reference",
+      "text": "Попробуй. Научишься — расскажешь. А пока иди: этаж сам себя не пройдёт.",
+      "tts_text": "Попробуй. Научишься — расскажешь. А пока иди: этаж сам себя не пройдёт.",
+      "shard": 5,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a3a"
+    },
+    {
+      "id": "chat-11a81849f829986a3e66",
+      "eventId": "chat-11a81849f829986a3e66",
+      "ref": "lira:reference",
+      "text": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.",
+      "tts_text": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.",
+      "shard": 6,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a3b"
+    },
+    {
+      "id": "chat-da5817f3c0ca755e75dd",
+      "eventId": "chat-da5817f3c0ca755e75dd",
+      "ref": "lira:reference",
+      "text": "Первый слой скучный: монстры, награды, этажи. Всё, что ты и так видишь. Для этого не нужны мои слова — просто смотри под ноги.",
+      "tts_text": "Первый слой скучный: монстры, награды, этажи. Всё, что ты и так видишь. Для этого не нужны мои слова — просто смотри под ноги.",
+      "shard": 7,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a2b"
+    },
+    {
+      "id": "chat-c896a706d3ed793179f2",
+      "eventId": "chat-c896a706d3ed793179f2",
+      "ref": "lira:reference",
+      "text": "Рада, что мы поняли друг друга. Разговор окончен, герой — иди.",
+      "tts_text": "Рада, что мы поняли друг друга. Разговор окончен, герой — иди.",
+      "shard": 0,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a3c"
+    },
+    {
+      "id": "chat-de2392666469380b4e25",
+      "eventId": "chat-de2392666469380b4e25",
+      "ref": "lira:reference",
+      "text": "Позже так позже. Я не убегаю — к сожалению, не могу. Иди.",
+      "tts_text": "Позже так позже. Я не убегаю — к сожалению, не могу. Иди.",
+      "shard": 1,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_a3d"
+    },
+    {
+      "id": "chat-f2b1c17b51faa79298fe",
+      "eventId": "chat-f2b1c17b51faa79298fe",
+      "ref": "lira:reference",
+      "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+      "tts_text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+      "shard": 2,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_s1"
+    },
+    {
+      "id": "chat-c28a6f9c87ae0f1989fa",
+      "eventId": "chat-c28a6f9c87ae0f1989fa",
+      "ref": "lira:reference",
+      "text": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+      "tts_text": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+      "shard": 3,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_s2"
+    },
+    {
+      "id": "chat-568e2f2e468726ef871e",
+      "eventId": "chat-568e2f2e468726ef871e",
+      "ref": "lira:reference",
+      "text": "Врёшь, но мило. Ладно. Мне нужно побыть одной — иди дальше.",
+      "tts_text": "Врёшь, но мило. Ладно. Мне нужно побыть одной — иди дальше.",
+      "shard": 4,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_s3a"
+    },
+    {
+      "id": "chat-71897f3c6b17790e2cec",
+      "eventId": "chat-71897f3c6b17790e2cec",
+      "ref": "lira:reference",
+      "text": "Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.",
+      "tts_text": "Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.",
+      "shard": 5,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_s3b"
+    },
+    {
+      "id": "chat-78d5befa94d200c9472c",
+      "eventId": "chat-78d5befa94d200c9472c",
+      "ref": "lira:reference",
+      "text": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+      "tts_text": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+      "shard": 6,
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "branch_s2b"
+    },
+    {
+      "id": "chat-dd02084f9a569404c490",
+      "eventId": "chat-dd02084f9a569404c490",
+      "ref": "lira:reference",
+      "text": "Иди, бой сам себя не выиграет.",
+      "tts_text": "Иди, бой сам себя не выиграет.",
+      "shard": 7,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-eba0032ac959723b7f3a",
+      "eventId": "chat-eba0032ac959723b7f3a",
+      "ref": "lira:reference",
+      "text": "Иди дальше, пока удача на твоей стороне.",
+      "tts_text": "Иди дальше, пока удача на твоей стороне.",
+      "shard": 0,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-4bbcecc1136c9e70fc28",
+      "eventId": "chat-4bbcecc1136c9e70fc28",
+      "ref": "lira:reference",
+      "text": "Отдохни, подготовься и возвращайся сильнее.",
+      "tts_text": "Отдохни, подготовься и возвращайся сильнее.",
+      "shard": 1,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-e5bb5a93d32dc4c4e6ee",
+      "eventId": "chat-e5bb5a93d32dc4c4e6ee",
+      "ref": "lira:reference",
+      "text": "И выпей наконец зелье, пока я не передумала быть доброй.",
+      "tts_text": "И выпей наконец зелье, пока я не передумала быть доброй.",
+      "shard": 2,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-66691a0892a75782771c",
+      "eventId": "chat-66691a0892a75782771c",
+      "ref": "lira:reference",
+      "text": "Башня ждёт — иди выше.",
+      "tts_text": "Башня ждёт — иди выше.",
+      "shard": 3,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-fbd716a49873d22d3312",
+      "eventId": "chat-fbd716a49873d22d3312",
+      "ref": "lira:reference",
+      "text": "Проверь колоду и здоровье перед боем.",
+      "tts_text": "Проверь колоду и здоровье перед боем.",
+      "shard": 4,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-bc187b4d07d0f35bff49",
+      "eventId": "chat-bc187b4d07d0f35bff49",
+      "ref": "lira:reference",
+      "text": "Загляни в колоду, пока есть время.",
+      "tts_text": "Загляни в колоду, пока есть время.",
+      "shard": 5,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-bc608f73b57ad2e2f3a9",
+      "eventId": "chat-bc608f73b57ad2e2f3a9",
+      "ref": "lira:reference",
+      "text": "Запомни это ощущение и повтори.",
+      "tts_text": "Запомни это ощущение и повтори.",
+      "shard": 6,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-03ca60acb6f3469ea5cf",
+      "eventId": "chat-03ca60acb6f3469ea5cf",
+      "ref": "lira:reference",
+      "text": "Потрать очки с умом.",
+      "tts_text": "Потрать очки с умом.",
+      "shard": 7,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-38ae9a7c3aa657fc0d40",
+      "eventId": "chat-38ae9a7c3aa657fc0d40",
+      "ref": "lira:reference",
+      "text": "Только без самоуверенности.",
+      "tts_text": "Только без самоуверенности.",
+      "shard": 0,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-880bf44733e3e0c6b4c5",
+      "eventId": "chat-880bf44733e3e0c6b4c5",
+      "ref": "lira:reference",
+      "text": "Отдохни как следует.",
+      "tts_text": "Отдохни как следует.",
+      "shard": 1,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-2a68cb68583b3e141970",
+      "eventId": "chat-2a68cb68583b3e141970",
+      "ref": "lira:reference",
+      "text": "Только не трать всё сразу.",
+      "tts_text": "Только не трать всё сразу.",
+      "shard": 2,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-9507ba265eaa082e2ee2",
+      "eventId": "chat-9507ba265eaa082e2ee2",
+      "ref": "lira:reference",
+      "text": "Выбирай осторожно.",
+      "tts_text": "Выбирай осторожно.",
+      "shard": 3,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-959235b57251ed0e3a11",
+      "eventId": "chat-959235b57251ed0e3a11",
+      "ref": "lira:reference",
+      "text": "Карта сама себя не пройдёт.",
+      "tts_text": "Карта сама себя не пройдёт.",
+      "shard": 4,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-5e8a81e7e919bea075f2",
+      "eventId": "chat-5e8a81e7e919bea075f2",
+      "ref": "lira:reference",
+      "text": "Вперёд — Башня ждёт.",
+      "tts_text": "Вперёд — Башня ждёт.",
+      "shard": 5,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-8ce83414c9a5c96b2242",
+      "eventId": "chat-8ce83414c9a5c96b2242",
+      "ref": "lira:reference",
+      "text": "Иди, осмотрись.",
+      "tts_text": "Иди, осмотрись.",
+      "shard": 6,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS"
+    },
+    {
+      "id": "chat-f364715862a5ce944da3",
+      "eventId": "chat-f364715862a5ce944da3",
+      "ref": "lira:reference",
+      "text": "Иди дальше, я рядом.",
+      "tts_text": "Иди дальше, я рядом.",
+      "shard": 7,
+      "groups": [
+        "tail"
+      ],
+      "source": "TAILS-default"
+    },
+    {
+      "id": "chat-aace929361c5d0c047ba",
+      "eventId": "chat-aace929361c5d0c047ba",
+      "ref": "lira:reference",
+      "text": "Язвительна? Я просто честна. Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+      "tts_text": "Язвительна? Я просто честна. Ты пахнешь пылью, железом и страхом — и мне, к несчастью, это нравится.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-028a65198a31d4c39ce5",
+      "eventId": "chat-028a65198a31d4c39ce5",
+      "ref": "lira:reference",
+      "text": "Занят он. Я видела, как ты разглядывал мой силуэт, когда думал, что я не вижу. Не оправдывайся.",
+      "tts_text": "Занят он. Я видела, как ты разглядывал мой силуэт, когда думал, что я не вижу. Не оправдывайся.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-3586cb94e5224315b6ae",
+      "eventId": "chat-3586cb94e5224315b6ae",
+      "ref": "lira:reference",
+      "text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
+      "tts_text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-6955d79675484d62c23b",
+      "eventId": "chat-6955d79675484d62c23b",
+      "ref": "lira:reference",
+      "text": "Первая буква моего имени — «М». Мрак, мёд, молчание — что тебе ближе? Остальное придётся заслужить.",
+      "tts_text": "Первая буква моего имени — «М». Мрак, мёд, молчание — что тебе ближе? Остальное придётся заслужить.",
+      "shard": 3,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-6ebe9cb2a42468e6dfac",
+      "eventId": "chat-6ebe9cb2a42468e6dfac",
+      "ref": "lira:reference",
+      "text": "Скучала? Я считала твои вздохи. Ты вздыхаешь, когда проигрываешь. Очень мило. Очень… слышно.",
+      "tts_text": "Скучала? Я считала твои вздохи. Ты вздыхаешь, когда проигрываешь. Очень мило. Очень… слышно.",
+      "shard": 4,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-0b369bbf0267a9d47dfc",
+      "eventId": "chat-0b369bbf0267a9d47dfc",
+      "ref": "lira:reference",
+      "text": "А ты опять делаешь вид, что не замечаешь. Ничья, герой.",
+      "tts_text": "А ты опять делаешь вид, что не замечаешь. Ничья, герой.",
+      "shard": 5,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-770a4e444c026f3eae9c",
+      "eventId": "chat-770a4e444c026f3eae9c",
+      "ref": "lira:reference",
+      "text": "Тихая — значит думаю. Опасно, когда я думаю о тебе в таком ключе.",
+      "tts_text": "Тихая — значит думаю. Опасно, когда я думаю о тебе в таком ключе.",
+      "shard": 6,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-f29f5275ae2fcac555fe",
+      "eventId": "chat-f29f5275ae2fcac555fe",
+      "ref": "lira:reference",
+      "text": "Вторая буква — «И». Короткая, острая, как иголка под кожей. «М» и «И»… уже слышишь, как это звучит?",
+      "tts_text": "Вторая буква — «И». Короткая, острая, как иголка под кожей. «М» и «И»… уже слышишь, как это звучит?",
+      "shard": 7,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-326fe31935f87d9810f2",
+      "eventId": "chat-326fe31935f87d9810f2",
+      "ref": "lira:reference",
+      "text": "Знаю. Не надо льстить, надо заслуживать. Хотя… продолжай, я не против.",
+      "tts_text": "Знаю. Не надо льстить, надо заслуживать. Хотя… продолжай, я не против.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-085446f42d1e1a94d8d6",
+      "eventId": "chat-085446f42d1e1a94d8d6",
+      "ref": "lira:reference",
+      "text": "Дым, чёрная ваниль и немного грозы. Не духи, милый — это я. Подойдёшь ближе — почувствуешь.",
+      "tts_text": "Дым, чёрная ваниль и немного грозы. Не духи, милый — это я. Подойдёшь ближе — почувствуешь.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-1bb3fda46cc841d25617",
+      "eventId": "chat-1bb3fda46cc841d25617",
+      "ref": "lira:reference",
+      "text": "Дразнить? Я даже не начинала. Это разминка.",
+      "tts_text": "Дразнить? Я даже не начинала. Это разминка.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-c48163c54dcfdceae129",
+      "eventId": "chat-c48163c54dcfdceae129",
+      "ref": "lira:reference",
+      "text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+      "tts_text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+      "shard": 3,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-581cb9e9b60ac8ab57ce",
+      "eventId": "chat-581cb9e9b60ac8ab57ce",
+      "ref": "lira:reference",
+      "text": "Бываю. Редко. Только с теми, кто умеет ждать. Ты умеешь?",
+      "tts_text": "Бываю. Редко. Только с теми, кто умеет ждать. Ты умеешь?",
+      "shard": 4,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-c8a5c9378f0cd3db3925",
+      "eventId": "chat-c8a5c9378f0cd3db3925",
+      "ref": "lira:reference",
+      "text": "Заигрывать? Я просто смотрю, как смотрят на десерт, который нельзя.",
+      "tts_text": "Заигрывать? Я просто смотрю, как смотрят на десерт, который нельзя.",
+      "shard": 5,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-46ab87af103f225e7d2e",
+      "eventId": "chat-46ab87af103f225e7d2e",
+      "ref": "lira:reference",
+      "text": "Приятное… у тебя красивые руки. Жаль, они так часто в крови.",
+      "tts_text": "Приятное… у тебя красивые руки. Жаль, они так часто в крови.",
+      "shard": 6,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-3ada1199c39d3ae0f2ef",
+      "eventId": "chat-3ada1199c39d3ae0f2ef",
+      "ref": "lira:reference",
+      "text": "Четвёртая буква — «Е». Как «ещё». Мне всегда хочется ещё — это мой самый честный секрет.",
+      "tts_text": "Четвёртая буква — «Е». Как «ещё». Мне всегда хочется ещё — это мой самый честный секрет.",
+      "shard": 7,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-8836d0d7598f23fae90b",
+      "eventId": "chat-8836d0d7598f23fae90b",
+      "ref": "lira:reference",
+      "text": "Умный мальчик. Да, целую тайну — и она тёплая, как кожа после грозы.",
+      "tts_text": "Умный мальчик. Да, целую тайну — и она тёплая, как кожа после грозы.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-8bf8818c0f1ed0fc54ed",
+      "eventId": "chat-8bf8818c0f1ed0fc54ed",
+      "ref": "lira:reference",
+      "text": "Он тебя и погубит. Шёпот у самого уха — моё любимое оружие.",
+      "tts_text": "Он тебя и погубит. Шёпот у самого уха — моё любимое оружие.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-fb339461733994b13f19",
+      "eventId": "chat-fb339461733994b13f19",
+      "ref": "lira:reference",
+      "text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "tts_text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-dc8382f4620d1f9e3fbc",
+      "eventId": "chat-dc8382f4620d1f9e3fbc",
+      "ref": "lira:reference",
+      "text": "Пятая буква — «Л». «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? «Л» была у меня всегда.",
+      "tts_text": "Пятая буква — «Л». «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? «Л» была у меня всегда.",
+      "shard": 3,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-6bf8149b48ec264a5a9b",
+      "eventId": "chat-6bf8149b48ec264a5a9b",
+      "ref": "lira:reference",
+      "text": "Обещала. И сдержу — я мстительная, но не лгунья. Подойди, шепну последнюю часть.",
+      "tts_text": "Обещала. И сдержу — я мстительная, но не лгунья. Подойди, шепну последнюю часть.",
+      "shard": 4,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-149c7dde3864465e9de5",
+      "eventId": "chat-149c7dde3864465e9de5",
+      "ref": "lira:reference",
+      "text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "tts_text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "shard": 5,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-d961a5f8115e5429209b",
+      "eventId": "chat-d961a5f8115e5429209b",
+      "ref": "lira:reference",
+      "text": "Прошёл. Я видела каждый шаг — будто по моей коже. Теперь слушай.",
+      "tts_text": "Прошёл. Я видела каждый шаг — будто по моей коже. Теперь слушай.",
+      "shard": 6,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-ee4f56da3f8887270fc7",
+      "eventId": "chat-ee4f56da3f8887270fc7",
+      "ref": "lira:reference",
+      "text": "Последняя буква — «Ь». Мягкий знак: сам не звучит, но смягчает всё вокруг. МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
+      "tts_text": "Последняя буква — «Ь». Мягкий знак: сам не звучит, но смягчает всё вокруг. МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
+      "shard": 7,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-6a63bdf6ac0d88c0d2d4",
+      "eventId": "chat-6a63bdf6ac0d88c0d2d4",
+      "ref": "lira:reference",
+      "text": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+      "tts_text": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-f1ace8ee0e9ffc9f8c58",
+      "eventId": "chat-f1ace8ee0e9ffc9f8c58",
+      "ref": "lira:reference",
+      "text": "Лежу в темноте и слушаю, как ты ворочаешься. Не думай, что я не знаю.",
+      "tts_text": "Лежу в темноте и слушаю, как ты ворочаешься. Не думай, что я не знаю.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-c3049f95fa780f79b732",
+      "eventId": "chat-c3049f95fa780f79b732",
+      "ref": "lira:reference",
+      "text": "Беги. Но возвращайся — я не люблю, когда мои игрушки теряются.",
+      "tts_text": "Беги. Но возвращайся — я не люблю, когда мои игрушки теряются.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-6fe33a6d4380f77e9d91",
+      "eventId": "chat-6fe33a6d4380f77e9d91",
+      "ref": "lira:reference",
+      "text": "Не скучай без меня. Я оставлю на тебе запах дыма — пусть Башня гадает, где ты был.",
+      "tts_text": "Не скучай без меня. Я оставлю на тебе запах дыма — пусть Башня гадает, где ты был.",
+      "shard": 3,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-8bb4b053588700a6c1d5",
+      "eventId": "chat-8bb4b053588700a6c1d5",
+      "ref": "lira:reference",
+      "text": "Это комплимент, если сказать с правильным придыханием. Попробуй ещё раз.",
+      "tts_text": "Это комплимент, если сказать с правильным придыханием. Попробуй ещё раз.",
+      "shard": 4,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-204d176a6d5cc7f6f005",
+      "eventId": "chat-204d176a6d5cc7f6f005",
+      "ref": "lira:reference",
+      "text": "Потому что с тобой интересно. Остальные падают с первого же взгляда.",
+      "tts_text": "Потому что с тобой интересно. Остальные падают с первого же взгляда.",
+      "shard": 5,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-e100d852cfd39e307f04",
+      "eventId": "chat-e100d852cfd39e307f04",
+      "ref": "lira:reference",
+      "text": "Доверие — как шёлк: нежное и рвётся от любой ерунды. Береги его.",
+      "tts_text": "Доверие — как шёлк: нежное и рвётся от любой ерунды. Береги его.",
+      "shard": 6,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-c18586b4bd50fd48c01d",
+      "eventId": "chat-c18586b4bd50fd48c01d",
+      "ref": "lira:reference",
+      "text": "Если ночью приснится шёпот у шеи — это я. Не пугайся. Или пугайся, мне нравится.",
+      "tts_text": "Если ночью приснится шёпот у шеи — это я. Не пугайся. Или пугайся, мне нравится.",
+      "shard": 7,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-d5b2ea6a9ef83edb5926",
+      "eventId": "chat-d5b2ea6a9ef83edb5926",
+      "ref": "lira:reference",
+      "text": "Ты забавный. Иногда — слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи, у меня нет лёгких.",
+      "tts_text": "Ты забавный. Иногда — слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи, у меня нет лёгких.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-066dd01e5acee2a23d3d",
+      "eventId": "chat-066dd01e5acee2a23d3d",
+      "ref": "lira:reference",
+      "text": "Конечно. Это единственное развлечение в Башне, которое не кончается.",
+      "tts_text": "Конечно. Это единственное развлечение в Башне, которое не кончается.",
+      "shard": 1,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-2fd51db6d99dc31e6e94",
+      "eventId": "chat-2fd51db6d99dc31e6e94",
+      "ref": "lira:reference",
+      "text": "Идти. Выживать. И думать обо мне — но только в перерывах между боями.",
+      "tts_text": "Идти. Выживать. И думать обо мне — но только в перерывах между боями.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-20edfa931101e48f348a",
+      "eventId": "chat-20edfa931101e48f348a",
+      "ref": "lira:reference",
+      "text": "Запомни: ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+      "tts_text": "Запомни: ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+      "shard": 3,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS"
+    },
+    {
+      "id": "chat-b441062f7903ad90f752",
+      "eventId": "chat-b441062f7903ad90f752",
+      "ref": "lira:reference",
+      "text": "Осторожнее, герой — я кусаюсь. Но не сильно.",
+      "tts_text": "Осторожнее, герой — я кусаюсь. Но не сильно.",
+      "shard": 4,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-3db30e1cbb85a76451cd",
+      "eventId": "chat-3db30e1cbb85a76451cd",
+      "ref": "lira:reference",
+      "text": "Холодный душ? Ладно, запомню, что ты упрямый.",
+      "tts_text": "Холодный душ? Ладно, запомню, что ты упрямый.",
+      "shard": 5,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-96b83052c7c19fa5e4d6",
+      "eventId": "chat-96b83052c7c19fa5e4d6",
+      "ref": "lira:reference",
+      "text": "Ой, обиделся? Милый. Тогда слушай внимательно.",
+      "tts_text": "Ой, обиделся? Милый. Тогда слушай внимательно.",
+      "shard": 6,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-d2afb6c11e363cd5c7f3",
+      "eventId": "chat-d2afb6c11e363cd5c7f3",
+      "ref": "lira:reference",
+      "text": "Вот так и надо — язвить со вкусом.",
+      "tts_text": "Вот так и надо — язвить со вкусом.",
+      "shard": 7,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-40bd22f40e4a16eb5683",
+      "eventId": "chat-40bd22f40e4a16eb5683",
+      "ref": "lira:reference",
+      "text": "Голос у меня низкий, да? Тебе идёт его слушать.",
+      "tts_text": "Голос у меня низкий, да? Тебе идёт его слушать.",
+      "shard": 0,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-ae4d5316e039d56c5e18",
+      "eventId": "chat-ae4d5316e039d56c5e18",
+      "ref": "lira:reference",
+      "text": "Трусишь. Ладно, но запомни одно.",
+      "tts_text": "Трусишь. Ладно, но запомни одно.",
+      "shard": 1,
+      "groups": [
+        "name-follow"
+      ],
+      "source": "FOL"
+    },
+    {
+      "id": "chat-ed4d0b38fbc97430484f",
+      "eventId": "chat-ed4d0b38fbc97430484f",
+      "ref": "lira:reference",
+      "text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+      "tts_text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+      "shard": 2,
+      "groups": [
+        "name-gate"
+      ],
+      "source": "nameTopic"
+    },
+    {
+      "id": "chat-1f8749f0d44f5a5addea",
+      "eventId": "chat-1f8749f0d44f5a5addea",
+      "ref": "lira:reference",
+      "text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню.",
+      "tts_text": "Сначала создай героя и выбери его. Я буду рядом, когда ты войдёшь в Башню.",
+      "shard": 3,
+      "groups": [
+        "manual"
+      ],
+      "source": "no-hero"
     }
   ]
 }
