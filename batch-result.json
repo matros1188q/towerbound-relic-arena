@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s2",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "cursed_chest_truth",
     "idle_first",
@@ -35,36 +35,82 @@
     "cursed_chest_truth",
     "lira_bond_035_safe",
     "lira_bond_135",
+    "lira_bond_165_future",
     "lira_bond_205",
     "lira_bond_205_choose",
     "lira_branch_assassin_poison",
     "lira_branch_dragonkin_fire_dragon",
     "lira_chapter_050_contract",
     "lira_chapter_070_wait",
-    "lira_chapter_140_enemy",
-    "lira_chapter_240_sister",
-    "lira_chapter_250_hear"
-  ],
-  "missing": [
-    "idle_first",
-    "lira_bond_095_true",
-    "lira_bond_165_future",
     "lira_chapter_075_break",
-    "lira_chapter_100_care",
     "lira_chapter_110",
-    "lira_chapter_170",
+    "lira_chapter_140_enemy",
     "lira_chapter_175",
-    "lira_chapter_230",
+    "lira_chapter_240_sister",
+    "lira_chapter_250_hear",
     "lira_class_destroyer",
     "prisoner_lost",
     "prisoner_saved",
     "risk_repeat"
   ],
-  "rejected": [],
+  "missing": [
+    "idle_first",
+    "lira_bond_095_true",
+    "lira_chapter_100_care",
+    "lira_chapter_170",
+    "lira_chapter_230"
+  ],
+  "rejected": [
+    {
+      "id": "lira_chapter_100_care",
+      "text": "Осторожность. Хорошо. Я не хочу снова потерять кого-то из-за красивой лжи. Будем искать доказательства вместе.",
+      "rejected_chunks": [
+        "Осторожность. Хорошо. Я не хочу снова потерять кого-то из-за красивой лжи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_170",
+      "text": "Сто семидесятый этаж. Нить времени показала мне две версии одной ночи. В первой я подписываю договор и сестра исчезает. Во второй я отказываюсь, и трещина в небе поглощает наш город. Башня оставила только эти два воспоминания, чтобы я считала сделку единственным выходом. Но между ними есть мгновение, которое она вырезала: кто-то протянул мне перо и сказал, что договор можно переписать.",
+      "rejected_chunks": [
+        "Сто семидесятый этаж. Нить времени показала мне две версии одной ночи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_230",
+      "text": "Двести тридцатый этаж. Пламя истока показало мне последнюю строку договора. Там не сказано, что я должна умереть. Там сказано: «Имя вернётся тому, кто назовёт себя без страха». Хранитель подменил смысл, заставив меня поверить, что цена — жизнь. Но страх всё ещё держит последнюю букву.",
+      "rejected_chunks": [
+        "Двести тридцатый этаж. Пламя истока показало мне последнюю строку договора.",
+        "Там сказано: «Имя вернётся тому, кто назовёт себя без страха»."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "idle_first",
+      "text": "Ты так увлечён картой, что забыл обо мне? Не переживай, я не обиделась. Просто проверяла, заметишь ли ты.",
+      "rejected_chunks": [
+        "Ты так увлечён картой, что забыл обо мне? Не переживай, я не обиделась."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_095_true",
+      "text": "Настоящая я не всегда удобная. Иногда упрямая, иногда испуганная. Но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+      "rejected_chunks": [
+        "Настоящая я не всегда удобная. Иногда упрямая, иногда испуганная."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 1604
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1893
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
