@@ -1,0 +1,177 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-396df4c7e9cc853d52ea:base17-option",
+    "text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+    "expected_marked": "Подр+обнее? Хорош+о. В Б+ашне у к+аждой т+айны дв+а сл+оя: т+о, чт+о в+идно, и т+о, р+ади чег+о +это сд+елано. С как+ого начнём?",
+    "sha256": "7d30d93e7596df63e7782d5c5120250b4846fd52f144f6602115b2d653f4d39c",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 6,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Подр+обнее",
+        "alternative": "Подробне+е",
+        "loss_margin": 5.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хорош+о",
+        "alternative": "Х+орошо",
+        "loss_margin": -6.95,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашне",
+        "alternative": "Башн+е",
+        "loss_margin": -5.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -6.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+айны",
+        "alternative": "тайн+ы",
+        "loss_margin": -1.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сл+оя",
+        "alternative": "сло+я",
+        "loss_margin": -6.57,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+идно",
+        "alternative": "видн+о",
+        "loss_margin": -5.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ади",
+        "alternative": "рад+и",
+        "loss_margin": 1.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чег+о",
+        "alternative": "ч+его",
+        "loss_margin": -8.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елано",
+        "alternative": "сдел+ано",
+        "loss_margin": -8.19,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "как+ого",
+        "alternative": "к+акого",
+        "loss_margin": -6.91,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-c48163c54dcfdceae129:letter-1",
+    "text": "Третья буква — эр. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+    "expected_marked": "Тр+етья б+уква — +эр. Рыч+у +я р+едко, но теб+е, пож+алуй, понр+авится. Не спеш+и достр+аивать сл+ово — т+ут не сл+ово, а +имя.",
+    "sha256": "5b066e47f1719fdfc3a5a815d8762623e9d1fb97733e23b4ab0072eda02ce09a",
+    "suspect": [],
+    "letter_checks": [
+      {
+        "word": "+эр",
+        "alternative": "+ар",
+        "loss_margin": -4.27,
+        "evidence": "letter-expected-supported"
+      }
+    ],
+    "supports": 3,
+    "uncertain": 9,
+    "words": [
+      {
+        "word": "Тр+етья",
+        "alternative": "Треть+я",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -1.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Рыч+у",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "р+едко",
+        "alternative": "редк+о",
+        "loss_margin": -9.48,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -4.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пож+алуй",
+        "alternative": "пожал+уй",
+        "loss_margin": -1.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "понр+авится",
+        "alternative": "понрав+ится",
+        "loss_margin": -2.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спеш+и",
+        "alternative": "сп+еши",
+        "loss_margin": -4.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "достр+аивать",
+        "alternative": "достра+ивать",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сл+ово",
+        "alternative": "слов+о",
+        "loss_margin": -10.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+ово",
+        "alternative": "слов+о",
+        "loss_margin": -12.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -2.54,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
