@@ -1,0 +1,189 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-04fb654badbef319cf54:split17",
+    "text": "Обещала.",
+    "expected_marked": "Обещ+ала.",
+    "sha256": "9e58da06e8d853ba6a6b6636a500610c7fe4c243bec9872b62860b3eb420ce39",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Обещ+ала",
+        "alternative": "Обещал+а",
+        "loss_margin": 0.29,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-7873b98bd101a2d71440:split17",
+    "text": "Обязательно.",
+    "expected_marked": "Обяз+ательно.",
+    "sha256": "950c768faae9cf7066eaad9a03cd16fc5425f593d408e32e3878d440df719326",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Обяз+ательно",
+        "alternative": "Обязат+ельно",
+        "loss_margin": 1.87,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-78dc17b620b7651e5d80:split17",
+    "text": "По одной букве.",
+    "expected_marked": "По одн+ой б+укве.",
+    "sha256": "27f5f391ee15714e0991172406a71ffa3e064dd309517fd8f6c825b74921d09e",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "одн+ой",
+        "alternative": "+одной",
+        "loss_margin": -4.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+укве",
+        "alternative": "букв+е",
+        "loss_margin": -1.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-5ac2a36c9deba147071e:split17",
+    "text": "О себе?",
+    "expected_marked": "О себ+е?",
+    "sha256": "4f6307d427d0ceb6dfda4d8dbf5450261b09cea2d316d579953566ad0a69da8d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "себ+е",
+        "alternative": "с+ебе",
+        "loss_margin": -5.07,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-cd3f30f4aa73abbe48af:split17",
+    "text": "Он тебя и погубит.",
+    "expected_marked": "+Он теб+я и пог+убит.",
+    "sha256": "9e380e7d210ff3d5ddb0c07943616518c07dccd9e01f0cd148ef4d20833fec24",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пог+убит",
+        "alternative": "погуб+ит",
+        "loss_margin": -3.77,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-1ec214bdb11d686dd79f:split17",
+    "text": "Сладкий, «Лира» — кличка для тех, кто не заслужил большего.",
+    "expected_marked": "Сл+адкий, \"Л+ира\" — кл+ичка для т+ех, кт+о не заслуж+ил б+ольшего.",
+    "sha256": "e044ada26d1b910f871476b0c6e9e18ef737a237706654598e76337ba37f4b46",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Сл+адкий",
+        "alternative": "Сладк+ий",
+        "loss_margin": -1.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -1.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кл+ичка",
+        "alternative": "кличк+а",
+        "loss_margin": -0.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "заслуж+ил",
+        "alternative": "засл+ужил",
+        "loss_margin": -0.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ольшего",
+        "alternative": "больш+его",
+        "loss_margin": -6.56,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-493e54168d5e0cbb5c46:split17",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "expected_marked": "Шёпот у с+амого +уха — моё люб+имое ор+ужие.",
+    "sha256": "a96f01683b70520b86df0d2d8f3e2e963450c731d5a015ec84d8cf8c9b83df3f",
+    "suspect": [
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 7.17,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "с+амого",
+        "alternative": "самог+о",
+        "loss_margin": 5.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+уха",
+        "alternative": "ух+а",
+        "loss_margin": -2.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": 7.17,
+        "evidence": "suspect"
+      },
+      {
+        "word": "ор+ужие",
+        "alternative": "оружи+е",
+        "loss_margin": 0.7,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
