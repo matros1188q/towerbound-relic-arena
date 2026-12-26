@@ -498,3 +498,9 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-ch
     original angular banner contour. The text remains entirely in the core. */
  clip-path:polygon(0 51%,10% 39%,14% 12%,45% 12%,50% 0,55% 12%,86% 12%,90% 39%,100% 51%,90% 63%,86% 90%,55% 90%,50% 100%,45% 90%,14% 90%,10% 63%)!important
 }
+/* Reference headings are intentionally carried by the scene art and the
+   accessible section/controls. Remove the old invisible 1px layout boxes;
+   they must not contribute wrapped text columns behind other tabs. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page :is(.tb-gates-title,.tb-gates-floor-seal>small,.tb-gates-start-copy>small){
+ display:none!important;
+}
