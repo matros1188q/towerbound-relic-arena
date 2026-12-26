@@ -1,0 +1,193 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-22944646c3abf53d57ff:split17",
+    "text": "Целиком.",
+    "expected_marked": "Целик+ом.",
+    "sha256": "051ded47dc4fb57fba4cea47a03c34f2dad83e76142ce7204816d88e43e951f0",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Целик+ом",
+        "alternative": "Ц+еликом",
+        "loss_margin": 2.21,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-021bd5dfa6e542fa2e8d:split17",
+    "text": "А ты как?",
+    "expected_marked": "А т+ы к+ак?",
+    "sha256": "aaea1f250e6072a4b6a0f0bbb330369b3dc23841225495460884a89ce4449332",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 0,
+    "words": []
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a282261aba6b359aa887:split17",
+    "text": "Дразнить?",
+    "expected_marked": "Дразн+ить?",
+    "sha256": "69b7650b0a7bd6aaf26ab4a4e55f4f4b637253e45c4cbf06c4ace73029dea896",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Дразн+ить",
+        "alternative": "Др+азнить",
+        "loss_margin": -1.02,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-960d46022b27e0df9b1b:split17",
+    "text": "Не слишком устал от моего общества?",
+    "expected_marked": "Не сл+ишком уст+ал от моег+о +общества?",
+    "sha256": "ce3e0b50c1c8eb00c7314093809bc1d0d56fe3e8b2aec5f401b6e57437acf518",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "сл+ишком",
+        "alternative": "слишк+ом",
+        "loss_margin": -0.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уст+ал",
+        "alternative": "+устал",
+        "loss_margin": -3.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -2.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+общества",
+        "alternative": "общ+ества",
+        "loss_margin": -6.89,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-6e06b77a43f5b0fdfe91:split17",
+    "text": "У костра можно позволить себе быть просто собой.",
+    "expected_marked": "У костр+а м+ожно позв+олить себ+е б+ыть пр+осто соб+ой.",
+    "sha256": "a80e857e99639074ec4a6bea1509eef2be65252947e39587fb28920314297823",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "костр+а",
+        "alternative": "к+остра",
+        "loss_margin": -7.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -8.88,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "позв+олить",
+        "alternative": "позвол+ить",
+        "loss_margin": -7.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "себ+е",
+        "alternative": "с+ебе",
+        "loss_margin": -2.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -12.31,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "соб+ой",
+        "alternative": "с+обой",
+        "loss_margin": -10.74,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-a97019ea257dede85cee:base17-static",
+    "text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
+    "expected_marked": "+Если зах+очешь поговор+ить — +я зд+есь. Не к+аждый д+ень демон+есса предлаг+ает так+ое добров+ольно.",
+    "sha256": "2fc8c36f06861c6e588eeee7723644d33784c02d9d42c36db55da6904f88a112",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "+Если",
+        "alternative": "Есл+и",
+        "loss_margin": -3.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зах+очешь",
+        "alternative": "з+ахочешь",
+        "loss_margin": -7.5,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "поговор+ить",
+        "alternative": "п+оговорить",
+        "loss_margin": -0.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+аждый",
+        "alternative": "кажд+ый",
+        "loss_margin": -1.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "демон+есса",
+        "alternative": "д+емонесса",
+        "loss_margin": -6.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "предлаг+ает",
+        "alternative": "предлага+ет",
+        "loss_margin": -4.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+ое",
+        "alternative": "тако+е",
+        "loss_margin": -6.91,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "добров+ольно",
+        "alternative": "д+обровольно",
+        "loss_margin": -10.29,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
