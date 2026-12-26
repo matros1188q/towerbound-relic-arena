@@ -1,0 +1,196 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-4e9b21569b93dd2d305a:split17",
+    "text": "И ты его услышишь.",
+    "expected_marked": "И т+ы ег+о усл+ышишь.",
+    "sha256": "6c5c82310a50cfc4eb325b07c8dc27fff06dabfcd996570447855b8783999788",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -4.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "усл+ышишь",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-d6e7889a7550aa40e12c:split17",
+    "text": "Подойди, шепну последнюю часть.",
+    "expected_marked": "Подойд+и, шепн+у посл+еднюю ч+асть.",
+    "sha256": "28f613080ee4356d46c79d50f4d29c20f3289ed4c8491a9b3d9d6cb77a4c6dbe",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Подойд+и",
+        "alternative": "П+одойди",
+        "loss_margin": -3.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шепн+у",
+        "alternative": "ш+епну",
+        "loss_margin": -2.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "посл+еднюю",
+        "alternative": "последн+юю",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-daa560d6b8a2689711dd:split17",
+    "text": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "expected_marked": "Когд+а-нибудь +я запиш+у, к+ак т+ы в очередн+ой р+аз сд+елал в+ид, чт+о м+ой сов+ет б+ыл тво+ей с+обственной ид+еей.",
+    "sha256": "de5f50f32f11d67556edfdb064d9eb5016e96c6856b0c7a539754d125b4d78cc",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Когд+а",
+        "alternative": "К+огда",
+        "loss_margin": -9.02,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "запиш+у",
+        "alternative": "зап+ишу",
+        "loss_margin": -2.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "очередн+ой",
+        "alternative": "очер+едной",
+        "loss_margin": -2.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елал",
+        "alternative": "сдел+ал",
+        "loss_margin": -7.71,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сов+ет",
+        "alternative": "с+овет",
+        "loss_margin": -8.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тво+ей",
+        "alternative": "тв+оей",
+        "loss_margin": -5.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+обственной",
+        "alternative": "собств+енной",
+        "loss_margin": -7.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ид+еей",
+        "alternative": "+идеей",
+        "loss_margin": -2.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-59a17e1ab4dce80e046d:base17-static",
+    "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "expected_marked": "Хм. Мн+е нр+авится, чт+о т+ы д+елишься со мн+ой м+ыслями. Т+ы влож+ил в +это нем+ало сл+ов. +Я в+едь не т+олько для тог+о, чт+обы коммент+ировать тво+и б+итвы.",
+    "sha256": "9c3c87ff474dc74a612ff9e4d838d813fbd13bcac2b32754542d69b231dc42c8",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 9,
+    "words": [
+      {
+        "word": "нр+авится",
+        "alternative": "нрав+ится",
+        "loss_margin": -3.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+елишься",
+        "alternative": "дел+ишься",
+        "loss_margin": -2.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ыслями",
+        "alternative": "мысл+ями",
+        "loss_margin": -4.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "влож+ил",
+        "alternative": "вл+ожил",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нем+ало",
+        "alternative": "немал+о",
+        "loss_margin": -6.55,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -10.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тог+о",
+        "alternative": "т+ого",
+        "loss_margin": -10.6,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -5.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "коммент+ировать",
+        "alternative": "комментир+овать",
+        "loss_margin": -2.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -3.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+итвы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]
