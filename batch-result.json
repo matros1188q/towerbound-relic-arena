@@ -2,8 +2,8 @@
   "source_commit": "635dcd4fa79b804f7492fc7982fce43ebafcfcc2",
   "run_id": "51960635461",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "level",
     "lira_branch_duelist_dual_swords",
@@ -19,11 +19,59 @@
     "lira_chapter_250",
     "lira_class_shaman"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "level",
+      "text": "Новый уровень. Сила растёт, а вместе с ней, надеюсь, и твой интеллект. Хотя последнее пока не подтверждено.",
+      "rejected_chunks": [
+        "Хотя последнее пока не подтверждено."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_class_shaman",
+      "text": "Шаман. Ты слышишь голоса, которые другие предпочитают не замечать. Тогда, возможно, однажды услышишь и мой настоящий голос — не тот, которым я разговариваю с Башней.",
+      "rejected_chunks": [
+        "Шаман. Ты слышишь голоса, которые другие предпочитают не замечать."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_125",
+      "text": "Я нашла знак красной нити на старой печати. Он принадлежит не Башне — он старше её. И ещё кое-что: моя сестра знала настоящее имя, которое у меня отняли. Теперь я понимаю, почему Башня так старательно стирала мои воспоминания. Что важнее для тебя сейчас?",
+      "rejected_chunks": [
+        "Я нашла знак красной нити на старой печати.",
+        "Он принадлежит не Башне — он старше её."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_250",
+      "text": "Двести пятьдесят этажей. Мы у сердца Башни. Теперь я вспомнила своё имя: Мирель. И вспомнила, что сестра называла меня так не потому, что это было написано в договоре, а потому, что любила меня. Элиан ждёт за последней дверью. Он предложит нам три исхода, но я больше не приму ни один только потому, что он оставил нам такой выбор. Скажи, ты готов решить это вместе со мной?",
+      "rejected_chunks": [
+        "Двести пятьдесят этажей. Мы у сердца Башни.",
+        "Теперь я вспомнила своё имя: Мирель. И вспомнила,",
+        "Элиан ждёт за последней дверью. Он предложит нам три исхода,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_branch_duelist_dual_swords",
+      "text": "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте.",
+      "rejected_chunks": [
+        "Не удивительно, что тебе трудно стоять на месте."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 438
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1280
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
