@@ -1,0 +1,43 @@
+[
+  {
+    "id": "lira_chapter_170_pen",
+    "text": "Да. Возможно, это и есть свидетель, которого мы искали. Если он оставил возможность изменить договор, значит, Башня не всесильна.",
+    "file": "audio/lira_chapter_170_pen.mp3",
+    "sha256": "0b56701e30957163c2d3eb06675f225288227d60c4334f95df2664f47690917f",
+    "duration": 9.195125,
+    "qa": {
+      "status": "verified",
+      "asr": "Да, возможно, это и есть свидетель, которого мы искали. Если он оставил возможность изменить договор, значит… Башня не всесильна.",
+      "full_mp3_asr": "Да. Возможно, это и есть свидетель, которого мы искали. Если он оставил возможность изменить договор, значит, башня не всесильна.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Да. Возможно, это и есть свидетель, которого мы искали.",
+          "asr": "Да, возможно, это и есть свидетель, которого мы искали.",
+          "attempt": 0,
+          "seconds": 6.850348790486653,
+          "duration": 4.412,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Если он оставил возможность изменить договор, значит,",
+          "asr": "Если он оставил возможность изменить договор, значит…",
+          "attempt": 0,
+          "seconds": 6.850348790486653,
+          "duration": 3.113916666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Башня не всесильна.",
+          "asr": "Башня не всесильна.",
+          "attempt": 0,
+          "seconds": 2.5883781909942627,
+          "duration": 1.2692083333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
