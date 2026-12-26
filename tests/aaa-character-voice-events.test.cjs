@@ -32,7 +32,7 @@ const victory=ui.slice(ui.indexOf('function finishCurrentEnemy()'),ui.indexOf('f
 assert.match(victory,/const voiceBattle=battle;/);assert.match(victory,/save\(\);render\(\);notify\("Этаж пройден · награды сохранены"\);[\s\S]*?showVictoryScreen\([\s\S]*?if\(!towerSpoke\)characterVoiceVictory\(c,voiceBattle\)/);
 assert.match(victory,/battle=null;screen="map";save\(\);render\(\);notify\("Последний противник повержен · бой завершён"\);[\s\S]*?characterVoiceVictory\(c,voiceBattle\)/);
 const defeat=ui.slice(ui.indexOf('function endFromDamage(cause)'),ui.indexOf('function tacticalPrice('));
-assert.match(defeat,/const voiceBattle=battle/);assert.match(defeat,/battle=null;screen="death";save\(\);render\(\);try\{window\.TowerboundCharacterVoice\?\.heroResult/);
+assert.match(defeat,/const voiceBattle=battle/);assert.match(defeat,/battle=null;screen="death";save\(\);render\(\);if\(voiceBattle\)playSfx\("defeat"\);try\{window\.TowerboundCharacterVoice\?\.heroResult/);
 const merchant=ui.slice(ui.indexOf('if(node.type==="merchant"&&(action==="merchant-small"'),ui.indexOf('function selectExpeditionNode(id)'));
 assert.match(merchant,/completeExpeditionSettlement\(c,map,node,null,"merchant_bought"\)\)return;save\(\);[\s\S]*?showExpeditionNodeResult\([\s\S]*?npcAction\(c,"merchant","purchase"/);
 assert.match(ui,/voiceNode\?\.status==="cleared"[\s\S]*?npcAction\(c,"smith","craft"/);
