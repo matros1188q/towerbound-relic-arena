@@ -1,0 +1,63 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-1b560eeb3005dd21d948:reserve",
+    "text": "Я дразнила тебя, мучила, водила за нос. Всё ради того, чтобы ты дошёл сюда.",
+    "expected_marked": "+Я дразн+ила теб+я, м+учила, вод+ила за н+ос. Всё р+ади тог+о, чт+обы т+ы дошёл сюд+а.",
+    "sha256": "1dacd595c3f9fde0f55d8eef6f217edcb6c82c5c4b822c3723b795833ea6cb83",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 1,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "дразн+ила",
+        "alternative": "др+азнила",
+        "loss_margin": 0.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -4.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+учила",
+        "alternative": "мучил+а",
+        "loss_margin": -4.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вод+ила",
+        "alternative": "водил+а",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ади",
+        "alternative": "рад+и",
+        "loss_margin": -2.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тог+о",
+        "alternative": "т+ого",
+        "loss_margin": -9.86,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": 2.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сюд+а",
+        "alternative": "с+юда",
+        "loss_margin": -0.77,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
