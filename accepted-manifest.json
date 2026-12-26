@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-05",
+    "eventId": "lira:event:win:05",
+    "ref": "lira:reference",
+    "text": "Ещё одна победа в нашу копилку.",
+    "tts_text": "Ещё одна победа в нашу копилку.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-win-05.mp3",
+    "language": "ru",
+    "sha256": "160a8bb249b887005d31ced13fcd2b50f8c042ae1f7c667de496772532d54ee1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.48,
+    "asr": "Еще одна победа в нашу копилку.",
+    "median_f0_hz": 175.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-lose-01",
+    "eventId": "lira:event:lose:01",
+    "ref": "lira:reference",
+    "text": "Тише. Это ещё не конец нашей истории.",
+    "tts_text": "Тише. Это ещё не конец нашей истории.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-lose-01.mp3",
+    "language": "ru",
+    "sha256": "2719e0ff6c563bc5017187e6d41ab40326d2d35a452a7cc04a8d3b2d4dbbde55",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.32,
+    "asr": "Тише, это еще не конец нашей истории.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-04",
+    "eventId": "lira:event:refine-success:04",
+    "ref": "lira:reference",
+    "text": "Видишь, у тебя золотые руки.",
+    "tts_text": "Видишь, у тебя золотые руки.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-success-04.mp3",
+    "language": "ru",
+    "sha256": "184468e1bc7e628c038021525513e6eb00d5f9507362f558cd35278f429c3c16",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Видишь, у тебя золотые руки.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-02",
+    "eventId": "lira:event:refine-fail:02",
+    "ref": "lira:reference",
+    "text": "Кузница сегодня отвергла все наши чары.",
+    "tts_text": "Кузница сегодня отвергла все наши чары.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-fail-02.mp3",
+    "language": "ru",
+    "sha256": "948a2c29860cd04d9d9e509ea04d49368ee562706e6c9a23f71d277dd4db3bdf",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Кузница сегодня отвергла все наши чары.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-10",
+    "eventId": "lira:event:refine-fail:10",
+    "ref": "lira:reference",
+    "text": "В следующий раз попробуем очаровать и кузницу.",
+    "tts_text": "В следующий раз попробуем очаровать и кузницу.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-fail-10.mp3",
+    "language": "ru",
+    "sha256": "0ebcfa7bf3a94e340054f5a4e566d114f22858df0e5627094968b35001859b9d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "В следующий раз попробуем очаровать и кузницу.",
+    "median_f0_hz": 180.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-hammer",
+    "eventId": "lira:event:legendary:hammer",
+    "ref": "lira:reference",
+    "text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "tts_text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "hammer",
+    "shard": 4,
+    "file": "audio/event-legendary-hammer.mp3",
+    "language": "ru",
+    "sha256": "f32f2265c99ffc656a72d1b4731ae73dff4f257463b138322b736072df88d575",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.8,
+    "asr": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-boots",
+    "eventId": "lira:event:legendary:boots",
+    "ref": "lira:reference",
+    "text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "tts_text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "boots",
+    "shard": 4,
+    "file": "audio/event-legendary-boots.mp3",
+    "language": "ru",
+    "sha256": "bd404d6d128e37ed96e3c3bbc3908af469f34088276e96a586f9bb9bff4a9bde",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-13",
+    "eventId": "lira:event:win:13",
+    "ref": "lira:reference",
+    "text": "Скажи, ты всегда так красиво побеждаешь?",
+    "tts_text": "Скажи, ты всегда так красиво побеждаешь?",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-win-13.mp3",
+    "language": "ru",
+    "sha256": "715c2bd9bc0289ad3be625f9bf81bae1bdd43ec37278f0d8327faf465a356cb2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Скажи, ты всегда так красиво побеждаешь.",
+    "median_f0_hz": 192.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
