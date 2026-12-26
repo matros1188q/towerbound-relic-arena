@@ -1,0 +1,167 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-8a4a042b08b5ac39420e:split17",
+    "text": "Но сегодня не хочу.",
+    "expected_marked": "Но сег+одня не хоч+у.",
+    "sha256": "d6950b447eee1f5a7da696d4583b0b04f0f962cd308fde4154252efd1c01f8dd",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "сег+одня",
+        "alternative": "с+егодня",
+        "loss_margin": -6.75,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "хоч+у",
+        "alternative": "х+очу",
+        "loss_margin": -4.55,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-e66a61a01cad6cff7e77:split17",
+    "text": "Расскажешь чуть подробнее?",
+    "expected_marked": "Расск+ажешь ч+уть подр+обнее?",
+    "sha256": "ec751c45104f11222e86c1710e7eba2fea6bcc8b8baceaa5554d95a5a810010b",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Расск+ажешь",
+        "alternative": "Р+асскажешь",
+        "loss_margin": -0.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подр+обнее",
+        "alternative": "подробне+е",
+        "loss_margin": -2.5,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-834f9daa4293c410235b:split17",
+    "text": "Мне нравится, что ты делишься со мной мыслями.",
+    "expected_marked": "Мн+е нр+авится, чт+о т+ы д+елишься со мн+ой м+ыслями.",
+    "sha256": "9d1a293f3667fc2cd02990fc1bd80befd377fb4dd5f7dfc18f15ac4a14595528",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "нр+авится",
+        "alternative": "нрав+ится",
+        "loss_margin": -4.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+елишься",
+        "alternative": "дел+ишься",
+        "loss_margin": -3.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ыслями",
+        "alternative": "мысл+ями",
+        "loss_margin": -3.63,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-981336c34161838b0ef7:split17",
+    "text": "Мне правда легче, когда ты возвращаешься.",
+    "expected_marked": "Мн+е пр+авда л+егче, когд+а т+ы возвращ+аешься.",
+    "sha256": "5640f83591f22f9bf423ebe6c645b884b4ca642aa1262a6d490c2a18b81595d3",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "пр+авда",
+        "alternative": "правд+а",
+        "loss_margin": -7.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "л+егче",
+        "alternative": "легч+е",
+        "loss_margin": -4.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -4.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+аешься",
+        "alternative": "возвраща+ешься",
+        "loss_margin": -7.06,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-c45743d86e3027c360d6:split17",
+    "text": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "expected_marked": "+Я в+едь не т+олько для тог+о, чт+обы коммент+ировать тво+и б+итвы.",
+    "sha256": "3f92adcc3fa6d348cd7be990beff19dc6f02220fb14fc0a7ae0e2aa745093be7",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -8.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тог+о",
+        "alternative": "т+ого",
+        "loss_margin": -9.33,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -2.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "коммент+ировать",
+        "alternative": "комментир+овать",
+        "loss_margin": -0.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -3.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+итвы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]
