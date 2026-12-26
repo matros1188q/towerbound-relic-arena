@@ -10,7 +10,7 @@ const root=path.join(__dirname,'..'),sources=[...Array.from({length:4},(_,i)=>'a
   try{for(const viewport of [{width:440,height:956},{width:375,height:812}]){
    const page=await browser.newPage({viewport,isMobile:true,hasTouch:true});
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-   await page.setContent('<button id="sfx-probe" style="width:160px;height:60px">Sound check</button>');
+   await page.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><button id="sfx-probe" style="width:160px;height:60px">Sound check</button>');
    for(const content of sources)await page.addScriptTag({content});
    // Verify every packed waveform uses real AudioBuffers, and a real offline
    // AudioContext renders the samples actually copied by production code.
