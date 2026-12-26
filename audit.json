@@ -1,0 +1,128 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-82b4f2c4d483fdd45c20:reserve2",
+    "text": "Колкая? Я просто честна.",
+    "expected_marked": "К+олкая? +Я пр+осто честн+а.",
+    "sha256": "54b797aaeaa9b5e13665c74de84292dce6ce0ed505a260da44a889c71e3adb54",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "К+олкая",
+        "alternative": "Колка+я",
+        "loss_margin": -7.92,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -7.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "честн+а",
+        "alternative": "ч+естна",
+        "loss_margin": 2.28,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-633846d6df1f5cb7d108:reserve2",
+    "text": "Знаешь, раньше я бы прикрылась колкостью.",
+    "expected_marked": "Зн+аешь, р+аньше +я бы прикр+ылась к+олкостью.",
+    "sha256": "6d765fab1acd3ae7fa2f603140c318ce2e6247c60b3420279ba528f401a39a60",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Зн+аешь",
+        "alternative": "Зна+ешь",
+        "loss_margin": -4.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аньше",
+        "alternative": "раньш+е",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прикр+ылась",
+        "alternative": "прикрыл+ась",
+        "loss_margin": -5.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+олкостью",
+        "alternative": "колкость+ю",
+        "loss_margin": -6.47,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-0ecb2a7a103fea70468a:reserve",
+    "text": "Жива, опасна и всё ещё превосхожу красотой большинство обитателей этой Башни.",
+    "expected_marked": "Жив+а, оп+асна и всё ещё превосхож+у красот+ой большинств+о обит+ателей +этой Б+ашни.",
+    "sha256": "bbd66748fb18854d2eb555203a9cec6a13045ff07436c8ae28fb6b2263642041",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -5.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "превосхож+у",
+        "alternative": "превосх+ожу",
+        "loss_margin": -4.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "красот+ой",
+        "alternative": "кр+асотой",
+        "loss_margin": -8.31,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "большинств+о",
+        "alternative": "больш+инство",
+        "loss_margin": -5.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -2.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
