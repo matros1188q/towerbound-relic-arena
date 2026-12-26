@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "boss_five",
     "idle_close",
@@ -32,39 +32,86 @@
     "route_treasure_shared"
   ],
   "accepted": [
+    "boss_five",
     "idle_close",
     "lira_bond_035_warm",
+    "lira_branch_assassin_bleed",
     "lira_branch_dragonkin_ice_dragon",
     "lira_branch_shaman_nature",
+    "lira_chapter_015_help",
     "lira_chapter_040_bond",
     "lira_chapter_060_answer",
     "lira_chapter_060_care",
+    "lira_chapter_090_third",
     "lira_chapter_140_reason",
     "lira_chapter_150_together",
+    "lira_class_assassin",
     "lira_class_duelist",
     "reckless_tease",
     "route_portal_left",
+    "route_portal_sealed",
     "route_treasure_claimed",
     "route_treasure_shared"
   ],
   "missing": [
-    "boss_five",
     "lira_bond_235",
-    "lira_branch_assassin_bleed",
-    "lira_chapter_015_help",
     "lira_chapter_080",
-    "lira_chapter_090_third",
     "lira_chapter_120",
     "lira_chapter_125",
-    "lira_class_assassin",
-    "lira_ending_rewrite",
-    "route_portal_sealed"
+    "lira_ending_rewrite"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_080",
+      "text": "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора. Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях. Это важнее, чем я думала: пока хотя бы одна часть остаётся у неё, договор считает меня своей. Но если собрать их все, он может потребовать плату.",
+      "rejected_chunks": [
+        "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора.",
+        "Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_120",
+      "text": "Сто двадцатый этаж. Песнь духов складывается в мелодию, которую я напевала в детстве. В ней есть пропущенная нота — место, где должна звучать моя сестра. Духи говорят, что она не спит и не мертва. Она удерживает дверь закрытой, пока кто-то снаружи не произнесёт правильное имя.",
+      "rejected_chunks": [],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_125",
+      "text": "Я нашла знак красной нити на старой печати. Он принадлежит не Башне — он старше её. И ещё кое-что: моя сестра знала настоящее имя, которое у меня отняли. Теперь я понимаю, почему Башня так старательно стирала мои воспоминания. Что важнее для тебя сейчас?",
+      "rejected_chunks": [
+        "Я нашла знак красной нити на старой печати. Он принадлежит не Башне — он старше её."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_ending_rewrite",
+      "text": "Ты не выбрал ни одну из страниц, которые оставил Элиан. Вместе мы переписали договор: печати больше не держат людей в плену, а имя Мирель вернулось к ней без платы памятью или жизнью. Сестра вышла из сердца Башни, и впервые за столетия её стены перестали шептать чужие приказы. Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть. Мирель посмотрела на тебя и улыбнулась: «Теперь я могу выбрать, куда идти. И сегодня я выбираю идти рядом».",
+      "rejected_chunks": [
+        "Ты не выбрал ни одну из страниц, которые оставил Элиан. Вместе мы переписали договор:",
+        "печати больше не держат людей в плену,",
+        "а имя Мирель вернулось к ней без платы памятью или жизнью.",
+        "Сестра вышла из сердца Башни, и впервые за столетия её стены перестали шептать чужие приказы."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_235",
+      "text": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один — я приму это. Но если выберешь остаться… я буду рада идти рядом, уже без долга и цепей.",
+      "rejected_chunks": [
+        "Но если выберешь остаться… я буду рада идти рядом, уже без долга и цепей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 682
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1073
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",

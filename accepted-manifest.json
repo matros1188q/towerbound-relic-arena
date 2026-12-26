@@ -452,5 +452,211 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_chapter_015_help",
+    "text": "Тогда договорились. Если память вернётся, я не стану прятать её от тебя. Даже если правда окажется некрасивой.",
+    "file": "audio/lira_chapter_015_help.mp3",
+    "sha256": "db04639fd4c3bb7556dcaa21d7f0760860c630e08bc8273e4cc4adf7ea464d5b",
+    "duration": 8.617958,
+    "qa": {
+      "status": "verified",
+      "asr": "Тогда договорились. Если память вернется, я не стану прятать ее от тебя. Даже если правда окажется некрасивой.",
+      "full_mp3_asr": "тогда договорились. Если память вернется, я не стану прятать ее от тебя, даже если правда окажется некрасивой.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Тогда договорились. Если память вернётся, я не стану прятать её от тебя.",
+          "asr": "Тогда договорились. Если память вернется, я не стану прятать ее от тебя.",
+          "attempt": 0,
+          "seconds": 10.239542961120605,
+          "duration": 5.656958333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Даже если правда окажется некрасивой.",
+          "asr": "Даже если правда окажется некрасивой.",
+          "attempt": 0,
+          "seconds": 6.050409555435181,
+          "duration": 2.76075,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "route_portal_sealed",
+    "text": "Ты запечатал разлом. Он больше не угрожает пути. Почему ты предпочёл закрыть его?",
+    "file": "audio/route_portal_sealed.mp3",
+    "sha256": "4b2bf0740265db02d425d20b480ba43fa47a77f1f9fe945c1f3fcaa600725e57",
+    "duration": 6.461417,
+    "qa": {
+      "status": "verified",
+      "asr": "Ты запечатал разлом. Он больше не угрожает пути. Почему ты предпочел закрыть его?",
+      "full_mp3_asr": "Ты запечатал разлом. Он больше не угрожает пути. Почему ты предпочел закрыть его?",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Ты запечатал разлом. Он больше не угрожает пути. Почему ты предпочёл закрыть его?",
+          "asr": "Ты запечатал разлом. Он больше не угрожает пути. Почему ты предпочел закрыть его?",
+          "attempt": 0,
+          "seconds": 11.929632663726807,
+          "duration": 6.461416666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_class_assassin",
+    "text": "Ассасин… Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже всё решили. Скажи, ты доверяешь клинку больше, чем людям?",
+    "file": "audio/lira_class_assassin.mp3",
+    "sha256": "12125fd240844d1bf2c91eaf0f06b2f074b3c45dc158efd63178fcb4752a88af",
+    "duration": 13.674625,
+    "qa": {
+      "status": "verified",
+      "asr": "Ассасин. Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже всё решили. Скажи, ты доверяешь клинку больше, чем людям.",
+      "full_mp3_asr": "Ассасин. Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких. Они обычно улыбаются только тогда, когда уже всё решили. Скажи, ты доверяешь клинку больше, чем людям?",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 171.4,
+      "chunks": [
+        {
+          "text": "Ассасин… Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких.",
+          "asr": "Ассасин. Тихие шаги, быстрые решения и привычка держать нож за спиной. Я знала таких.",
+          "attempt": 1,
+          "seconds": 27.513747215270996,
+          "duration": 7.04,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Они обычно улыбаются только тогда, когда уже всё решили.",
+          "asr": "Они обычно улыбаются только тогда, когда уже всё решили.",
+          "attempt": 0,
+          "seconds": 7.98259695370992,
+          "duration": 3.6620833333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Скажи, ты доверяешь клинку больше, чем людям?",
+          "asr": "Скажи, ты доверяешь клинку больше, чем людям.",
+          "attempt": 0,
+          "seconds": 7.0447516441345215,
+          "duration": 2.5725416666666665,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_090_third",
+    "text": "Третий путь… Я боялась, что его не существует. Но если мы будем искать вместе, я готова попробовать. Только не обещай невозможного — обещай не сдаваться.",
+    "file": "audio/lira_chapter_090_third.mp3",
+    "sha256": "30b2be446facaaab4a40d5f88e7255fc12b38528f21c548ea0060103a5c0e629",
+    "duration": 9.837,
+    "qa": {
+      "status": "verified",
+      "asr": "Третий путь – я боялась, что его не существует. Но если мы будем искать вместе, я готова попробовать. Только не обещай невозможного, обещай не сдаваться.",
+      "full_mp3_asr": "Третий путь, я боялась, что его не существует, но если мы будем искать вместе, я готова попробовать, только не обещай невозможного обещай не сдаваться.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 181.8,
+      "chunks": [
+        {
+          "text": "Третий путь… Я боялась, что его не существует.",
+          "asr": "Третий путь – я боялась, что его не существует.",
+          "attempt": 0,
+          "seconds": 6.408077875773112,
+          "duration": 3.0890833333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но если мы будем искать вместе, я готова попробовать.",
+          "asr": "Но если мы будем искать вместе, я готова попробовать.",
+          "attempt": 0,
+          "seconds": 6.866897265116374,
+          "duration": 3.12,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Только не обещай невозможного — обещай не сдаваться.",
+          "asr": "Только не обещай невозможного, обещай не сдаваться.",
+          "attempt": 1,
+          "seconds": 15.824756622314453,
+          "duration": 3.2279166666666668,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "boss_five",
+    "text": "Пять стражей пали. Теперь Башня знает твоё имя. И это не метафора. Будь осторожен: она умеет находить тех, кто ей мешает.",
+    "file": "audio/boss_five.mp3",
+    "sha256": "647b55caa2dea281b7775223e6c2fce1a8e2bb81c1ce887101e484961d820354",
+    "duration": 8.367,
+    "qa": {
+      "status": "verified",
+      "asr": "Пять стражей пали, теперь башня знает твоё имя. И это не метафора. Будь осторожен, она умеет находить тех, кто ей мешает.",
+      "full_mp3_asr": "Пять стражей пали, теперь башня знает твое имя. И это не метафора. Будь осторожен, она умеет находить тех, кто ей мешает.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Пять стражей пали. Теперь Башня знает твоё имя. И это не метафора.",
+          "asr": "Пять стражей пали, теперь башня знает твоё имя. И это не метафора.",
+          "attempt": 2,
+          "seconds": 15.708443403244019,
+          "duration": 4.257,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Будь осторожен: она умеет находить тех, кто ей мешает.",
+          "asr": "Будь осторожен, она умеет находить тех, кто ей мешает.",
+          "attempt": 0,
+          "seconds": 6.866897265116374,
+          "duration": 3.76,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_assassin_bleed",
+    "text": "Кровотечение — медленная расплата. Мне нравится эта мысль: не всякая победа должна случаться одним ударом.",
+    "file": "audio/lira_branch_assassin_bleed.mp3",
+    "sha256": "dd3ca90f6e88696fce210dcec02526353b12f6b394192ed1f4f05fb08e08ac58",
+    "duration": 6.340292,
+    "qa": {
+      "status": "verified",
+      "asr": "кровотечение медленная расплата. Мне нравится эта мысль — не всякая победа должна случаться одним ударом.",
+      "full_mp3_asr": "кровотечение медленная расплата. Мне нравится эта мысль, не всякая победа должна случаться одним ударом.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 177.8,
+      "chunks": [
+        {
+          "text": "Кровотечение — медленная расплата.",
+          "asr": "кровотечение медленная расплата.",
+          "attempt": 0,
+          "seconds": 6.9239277839660645,
+          "duration": 1.84,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Мне нравится эта мысль: не всякая победа должна случаться одним ударом.",
+          "asr": "Мне нравится эта мысль — не всякая победа должна случаться одним ударом.",
+          "attempt": 0,
+          "seconds": 10.239542961120605,
+          "duration": 4.300291666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]
