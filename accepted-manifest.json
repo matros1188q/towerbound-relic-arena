@@ -1,0 +1,35 @@
+[
+  {
+    "id": "lira_chapter_120_key",
+    "text": "Да. Теперь мы знаем, что имя нельзя произносить наугад. Сначала соберём все части и узнаем, что именно откроет этот звук.",
+    "file": "audio/lira_chapter_120_key.mp3",
+    "sha256": "eb699f14006e8db4b2b99e2e2e6b9d8d5f2c4b7a56b9059d66af89bab1a54897",
+    "duration": 8.690833,
+    "qa": {
+      "status": "verified",
+      "asr": "Да. Теперь мы знаем, что имя нельзя произносить наугад. Сначала соберем все части и узнаем, что именно откроет этот звук.",
+      "full_mp3_asr": "Да. Теперь мы знаем, что имя нельзя произносить наугад. Сначала соберем все части и узнаем, что именно откроет этот звук.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 186.1,
+      "chunks": [
+        {
+          "text": "Да. Теперь мы знаем, что имя нельзя произносить наугад.",
+          "asr": "Да. Теперь мы знаем, что имя нельзя произносить наугад.",
+          "attempt": 0,
+          "seconds": 6.061486482620239,
+          "duration": 3.9768333333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Сначала соберём все части и узнаем, что именно откроет этот звук.",
+          "asr": "Сначала соберем все части и узнаем, что именно откроет этот звук.",
+          "attempt": 0,
+          "seconds": 6.955111662546794,
+          "duration": 4.514,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
