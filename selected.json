@@ -2403,5 +2403,1033 @@
     "source_commit": "51d4c28178dde1daa454c27a7b679b5e12a21aa1",
     "result_commit": "51d4c28178dde1daa454c27a7b679b5e12a21aa1",
     "result_path": "audio/chat-290f7d0ed4f01811f695.mp3"
+  },
+  "chat-37bd244448c83745b4b0": {
+    "id": "chat-37bd244448c83745b4b0",
+    "text": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь — не всегда.",
+    "groups": [
+      "campfire"
+    ],
+    "source": "campfire_silence",
+    "sha256": "84e634a70540b759abb5467235e4249baf0ee1c559512b289f6f4d665e562526",
+    "asr": "Хорошо. Я посижу рядом и не стану заполнять тишину шутками. Знаешь, раньше мне казалось, что молчание означает одиночество. Теперь не всегда.",
+    "duration": 11.04,
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-37bd244448c83745b4b0.mp3",
+    "file": "chat-37bd244448c83745b4b0.mp3",
+    "bytes": 111262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 9
+    },
+    "git_blob_sha": "a5f3b8ab928d4e07beb8647f8ce45ad37b5b9035",
+    "result_path": "audio/chat-37bd244448c83745b4b0.mp3"
+  },
+  "chat-dc51db4219e51ed9d28a": {
+    "id": "chat-dc51db4219e51ed9d28a",
+    "text": "Потому что ты не отвернулся, когда я заговорила о Башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t2",
+    "sha256": "019db2d98c3582bd014cbb26c9ba94c129239a50a3dd29c005efc9a0774ca011",
+    "asr": "потому что ты не отвернулся, когда я заговорила о башне. Остальные делали вид, что я просто голос в голове. Ты слушаешь — это редкость.",
+    "duration": 9.76,
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-dc51db4219e51ed9d28a.mp3",
+    "file": "chat-dc51db4219e51ed9d28a.mp3",
+    "bytes": 98542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 9
+    },
+    "git_blob_sha": "192211a3146c7ae37d832fab64e769b85689d2a7",
+    "result_path": "audio/chat-dc51db4219e51ed9d28a.mp3"
+  },
+  "chat-11a81849f829986a3e66": {
+    "id": "chat-11a81849f829986a3e66",
+    "text": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит — иди и не мешай мне.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a3b",
+    "sha256": "759ed6150515b2f1fb55496634fde2a686a65aff9e84bd9a0c5700ea7d7641a2",
+    "asr": "Не жалей. Просто будь рядом. На сегодня мрачных тем хватит, иди и не мешай мне.",
+    "duration": 5.84,
+    "median_f0_hz": 165.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-11a81849f829986a3e66.mp3",
+    "file": "chat-11a81849f829986a3e66.mp3",
+    "bytes": 59422,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 5
+    },
+    "git_blob_sha": "fc23a19cb4370efa64de8a82cae930041776944d",
+    "result_path": "audio/chat-11a81849f829986a3e66.mp3"
+  },
+  "chat-78d5befa94d200c9472c": {
+    "id": "chat-78d5befa94d200c9472c",
+    "text": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s2b",
+    "sha256": "863c72abf66563b0af51cc1aff42bbfb43aa3a6af1262e02c3011c492799284b",
+    "asr": "Вот это правильный ответ. Я отдохну, ты иди. Не мешай мне, и я не буду мешать тебе.",
+    "duration": 7.04,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-78d5befa94d200c9472c.mp3",
+    "file": "chat-78d5befa94d200c9472c.mp3",
+    "bytes": 71422,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 8
+    },
+    "git_blob_sha": "5769c6178d080474b5b7c503bd0eb5bc98b06c6f",
+    "result_path": "audio/chat-78d5befa94d200c9472c.mp3"
+  },
+  "chat-bc608f73b57ad2e2f3a9": {
+    "id": "chat-bc608f73b57ad2e2f3a9",
+    "text": "Запомни это ощущение и повтори.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "b85023469962ab6958166b7c1926bc3b587339dcbc14e4afbe2756334f3979f9",
+    "asr": "Запомни это ощущение и повтори.",
+    "duration": 2.96,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-bc608f73b57ad2e2f3a9.mp3",
+    "file": "chat-bc608f73b57ad2e2f3a9.mp3",
+    "bytes": 30622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3
+    },
+    "git_blob_sha": "bad9bffd57edb4a979b5d095a20bff64495aff74",
+    "result_path": "audio/chat-bc608f73b57ad2e2f3a9.mp3"
+  },
+  "chat-8ce83414c9a5c96b2242": {
+    "id": "chat-8ce83414c9a5c96b2242",
+    "text": "Иди, осмотрись.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "bfae6dfb9cb2c4a8f83d9e5f8e739e9941d626cfa71ad115ba1426599a9c59a0",
+    "asr": "Иди осмотрись.",
+    "duration": 1.52,
+    "median_f0_hz": 155.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-8ce83414c9a5c96b2242.mp3",
+    "file": "chat-8ce83414c9a5c96b2242.mp3",
+    "bytes": 16222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1
+    },
+    "git_blob_sha": "88cd0c7008fddb1bf7ea1b0e9b5983ca5edb6172",
+    "result_path": "audio/chat-8ce83414c9a5c96b2242.mp3"
+  },
+  "chat-d961a5f8115e5429209b": {
+    "id": "chat-d961a5f8115e5429209b",
+    "text": "Прошёл. Я видела каждый шаг — будто по моей коже. Теперь слушай.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "8c0bfc417c2b263b5430e8b955bff411603d32a93e8e19b48c5678f37e18dbba",
+    "asr": "Прошёл. Я видела каждый шаг будто по моей коже. Теперь слушай.",
+    "duration": 4.96,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-d961a5f8115e5429209b.mp3",
+    "file": "chat-d961a5f8115e5429209b.mp3",
+    "bytes": 50542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 4
+    },
+    "git_blob_sha": "2a7ba0405903fda182dda8a4e398803f1e6de93f",
+    "result_path": "audio/chat-d961a5f8115e5429209b.mp3"
+  },
+  "chat-e100d852cfd39e307f04": {
+    "id": "chat-e100d852cfd39e307f04",
+    "text": "Доверие — как шёлк: нежное и рвётся от любой ерунды. Береги его.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "f2f0f1bdc0c1758280d2433f5089ab3eef434eff6dde413262d5ba1d05b8ce0e",
+    "asr": "Доверие как шелк. Нежное и рвется от любой ерунды. Береги его.",
+    "duration": 4.48,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-e100d852cfd39e307f04.mp3",
+    "file": "chat-e100d852cfd39e307f04.mp3",
+    "bytes": 45742,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5
+    },
+    "git_blob_sha": "66fb73d85cc568ea06a94d087832010f3a1305cb",
+    "result_path": "audio/chat-e100d852cfd39e307f04.mp3"
+  },
+  "chat-96b83052c7c19fa5e4d6": {
+    "id": "chat-96b83052c7c19fa5e4d6",
+    "text": "Ой, обиделся? Милый. Тогда слушай внимательно.",
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "sha256": "4b94189c2609e9a56759782fa5453cfa62ccaf5bd9768b2f33d0be2fde1412f2",
+    "asr": "Ой, обиделся. Милый, тогда слушай внимательно.",
+    "duration": 5.04,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-96b83052c7c19fa5e4d6.mp3",
+    "file": "chat-96b83052c7c19fa5e4d6.mp3",
+    "bytes": 51262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4
+    },
+    "git_blob_sha": "d13047b1716d94d2d4dc313c8bd471b6a8a86746",
+    "result_path": "audio/chat-96b83052c7c19fa5e4d6.mp3"
+  },
+  "chat-46ab87af103f225e7d2e": {
+    "id": "chat-46ab87af103f225e7d2e",
+    "text": "Приятное… у тебя красивые руки. Жаль, они так часто в крови.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "bf255941357acefde1ba0f7744714a34e22b558a9342be4e785cb02e2014d8fe",
+    "asr": "Приятное? У тебя красивые руки. Жаль, они так часто в крови.",
+    "duration": 5.2,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-6",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "c00157b9319d6af9f9308347281be432b79077ae",
+    "source_path": "audio/chat-46ab87af103f225e7d2e.mp3",
+    "file": "chat-46ab87af103f225e7d2e.mp3",
+    "bytes": 52942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 6
+    },
+    "git_blob_sha": "92ed14e9203849cccf7edd571dcb385e90719067",
+    "result_path": "audio/chat-46ab87af103f225e7d2e.mp3"
+  },
+  "chat-95756c27e5a1fe3834a7": {
+    "id": "chat-95756c27e5a1fe3834a7",
+    "text": "Самое важное ещё впереди. У нас будет что вспомнить.",
+    "groups": [
+      "journal-static"
+    ],
+    "source": "journal_most_important",
+    "sha256": "74a729dd73f4a19da0c8bea709b30a830c0b1744c3c9b6b31ebe59f2bd662512",
+    "asr": "Самое важное еще впереди. У нас будет что вспомнить.",
+    "duration": 3.68,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-95756c27e5a1fe3834a7.mp3",
+    "file": "chat-95756c27e5a1fe3834a7.mp3",
+    "bytes": 37822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4
+    },
+    "git_blob_sha": "58e14daf9fe0dc862069edfbc9f986714f629a01",
+    "result_path": "audio/chat-95756c27e5a1fe3834a7.mp3"
+  },
+  "chat-c28a6f9c87ae0f1989fa": {
+    "id": "chat-c28a6f9c87ae0f1989fa",
+    "text": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s2",
+    "sha256": "b60159870c7d8ef07dd749738571f8596b647a40b72e6b18ab26d0f79491f1e6",
+    "asr": "Я? Нет. Просто демонессы не любят признаваться, что иногда тишина бывает слишком громкой. Забудь, что я это сказала.",
+    "duration": 8.64,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-c28a6f9c87ae0f1989fa.mp3",
+    "file": "chat-c28a6f9c87ae0f1989fa.mp3",
+    "bytes": 87262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 10
+    },
+    "git_blob_sha": "723e1cc671e52330edaa834d6bf7372adb89df3d",
+    "result_path": "audio/chat-c28a6f9c87ae0f1989fa.mp3"
+  },
+  "chat-66691a0892a75782771c": {
+    "id": "chat-66691a0892a75782771c",
+    "text": "Башня ждёт — иди выше.",
+    "groups": [
+      "tail",
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "1abd106fa7c32550c8fdca4f7763bd98aeb12e2a8d1aef805e0e6ba2b67f8b65",
+    "asr": "Башня ждёт «Иди выше».",
+    "duration": 2,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-66691a0892a75782771c.mp3",
+    "file": "chat-66691a0892a75782771c.mp3",
+    "bytes": 21022,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3
+    },
+    "git_blob_sha": "2aedc98e2ed3f2e01f5404ce95d4c7e4499e1174",
+    "result_path": "audio/chat-66691a0892a75782771c.mp3"
+  },
+  "chat-9507ba265eaa082e2ee2": {
+    "id": "chat-9507ba265eaa082e2ee2",
+    "text": "Выбирай осторожно.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "e14178a63aaf357a5c5e9599b060189b83a9c3da30ca5ce4de3911cb8d1d1345",
+    "asr": "Выбирай осторожно.",
+    "duration": 1.92,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-9507ba265eaa082e2ee2.mp3",
+    "file": "chat-9507ba265eaa082e2ee2.mp3",
+    "bytes": 20062,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1
+    },
+    "git_blob_sha": "fac14253bc7baf34a39b9c4ad2e562361c2cb976",
+    "result_path": "audio/chat-9507ba265eaa082e2ee2.mp3"
+  },
+  "chat-6955d79675484d62c23b": {
+    "id": "chat-6955d79675484d62c23b",
+    "text": "Первая буква моего имени — «М». Мрак, мёд, молчание — что тебе ближе? Остальное придётся заслужить.",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "84ff5f0c154fddc9bcf06a15763d948e3e538c1f9de801ab60bd0f11d60b1914",
+    "asr": "Первая буква моего имени М — мрак, мёд, молчание, что тебе ближе. Остальное придётся заслужить.",
+    "duration": 7.6,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-6955d79675484d62c23b.mp3",
+    "file": "chat-6955d79675484d62c23b.mp3",
+    "bytes": 76942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 9
+    },
+    "git_blob_sha": "02f9ea62e2b725611c748d730d1218ff5105ece7",
+    "result_path": "audio/chat-6955d79675484d62c23b.mp3"
+  },
+  "chat-6fe33a6d4380f77e9d91": {
+    "id": "chat-6fe33a6d4380f77e9d91",
+    "text": "Не скучай без меня. Я оставлю на тебе запах дыма — пусть Башня гадает, где ты был.",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "379e262f82733c1dfc4a4cd72c0593ee1ca5f24973fc92673e2ceb9c5372e4b1",
+    "asr": "Не скучай без меня. Я оставлю на тебе запах дыма, пусть башня гадает, где ты был.",
+    "duration": 5.76,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-6fe33a6d4380f77e9d91.mp3",
+    "file": "chat-6fe33a6d4380f77e9d91.mp3",
+    "bytes": 58462,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 7
+    },
+    "git_blob_sha": "35b588031be92089212779f9b3599712d3970bed",
+    "result_path": "audio/chat-6fe33a6d4380f77e9d91.mp3"
+  },
+  "chat-20edfa931101e48f348a": {
+    "id": "chat-20edfa931101e48f348a",
+    "text": "Запомни: ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "1817517b77a6ea72f68f70795042a0a5d3612e1ebadb2c31fab87289d0a0fe5a",
+    "asr": "Запомни, ты мой любимый путник. Остальные хуже. Только не зазнавайся.",
+    "duration": 5.36,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-3",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "9ed69f75870292aa62371b8fa68a838db36968bc",
+    "source_path": "audio/chat-20edfa931101e48f348a.mp3",
+    "file": "chat-20edfa931101e48f348a.mp3",
+    "bytes": 54622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 6
+    },
+    "git_blob_sha": "25610a4942727828549a6199109e18448378cb62",
+    "result_path": "audio/chat-20edfa931101e48f348a.mp3"
+  },
+  "chat-97ab05512949505a2014": {
+    "id": "chat-97ab05512949505a2014",
+    "text": "Ну что, герой, передышка? Можешь признаться, что мои советы иногда полезны.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "018dc8c0a93567f312e37921b55e923116958d3bd9f76b1ebbf3074e21ef1ca6",
+    "asr": "Ну что, герой, передышка? Можешь признаться, что мои советы иногда полезны.",
+    "duration": 5.12,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-97ab05512949505a2014.mp3",
+    "file": "chat-97ab05512949505a2014.mp3",
+    "bytes": 52222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 6
+    },
+    "git_blob_sha": "cc15773330722f2e3df165ac6c604836ae6eed6f",
+    "result_path": "audio/chat-97ab05512949505a2014.mp3"
+  },
+  "chat-c7f953201c2d4364d69a": {
+    "id": "chat-c7f953201c2d4364d69a",
+    "text": "Не путай моё молчание с отсутствием интереса. Я просто решаю, стоит ли тебя хвалить.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "bed315ff89ff7ca2a731ccb29a57674f2ba8d9a51ed2fbe94d4f05143214a8dd",
+    "asr": "Не путай мое молчание с отсутствием интереса. Я просто решаю, стоит ли тебя хвалить.",
+    "duration": 6.8,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-c7f953201c2d4364d69a.mp3",
+    "file": "chat-c7f953201c2d4364d69a.mp3",
+    "bytes": 69022,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 7
+    },
+    "git_blob_sha": "227391fdcd4516577e823b58ae74f3d1dbac7574",
+    "result_path": "audio/chat-c7f953201c2d4364d69a.mp3"
+  },
+  "chat-4cc8e001963f45a9ad42": {
+    "id": "chat-4cc8e001963f45a9ad42",
+    "text": "У меня есть вопрос, но обещай не смеяться: каким ты представляешь себе дом?",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "19d15f71879dbf966781fb811b10c439590617aac5392ff255549e135f197890",
+    "asr": "У меня есть вопрос, но обещай не смеяться. Каким ты представляешь себе дом?",
+    "duration": 5.12,
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-4cc8e001963f45a9ad42.mp3",
+    "file": "chat-4cc8e001963f45a9ad42.mp3",
+    "bytes": 52222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 3
+    },
+    "git_blob_sha": "fb747ed6316bd17d60a9861af3d157c0411f7b92",
+    "result_path": "audio/chat-4cc8e001963f45a9ad42.mp3"
+  },
+  "chat-95daa234bd3defd94364": {
+    "id": "chat-95daa234bd3defd94364",
+    "text": "Пока у меня нет важных личных заметок о тебе. Можешь рассказать, что любишь, чего боишься или к чему стремишься.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "d8037609723a610d8d7cb92aa6d650d98c9167948de52d2994d2c9890e419cc4",
+    "asr": "Пока у меня нет важных личных заметок о тебе, можешь рассказать, что любишь, чего боишься или к чему стремишься.",
+    "duration": 7.92,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-95daa234bd3defd94364.mp3",
+    "file": "chat-95daa234bd3defd94364.mp3",
+    "bytes": 80062,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 11
+    },
+    "git_blob_sha": "8e7f587b4b51cde774263496f6497e545cebac7a",
+    "result_path": "audio/chat-95daa234bd3defd94364.mp3"
+  },
+  "chat-e9f90511229e6c199f90": {
+    "id": "chat-e9f90511229e6c199f90",
+    "text": "Я бы начала с колоды: проверь, что в ней есть надёжная защита, добор и несколько сильных связок. Не трать энергию на слабые ходы, если противник готовит тяжёлую атаку. И не забывай смотреть на его намерения. Я могу подсказать точнее, если расскажешь, что именно тебя остановило.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "5a0658939801e8ff24b7b6ec88e5daf3a7af8e2baae1d3d7e872216849883a7b",
+    "asr": "Я бы начала с колоды. Проверь, что в ней есть надежная защита, добор и несколько сильных связок. Не трать энергию на слабые ходы, если противник готовит тяжелую атаку. И не забывай смотреть на его намерения. Я могу подсказать точнее, если расскажешь, что именно тебя остановило.",
+    "duration": 18.56,
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-e9f90511229e6c199f90.mp3",
+    "file": "chat-e9f90511229e6c199f90.mp3",
+    "bytes": 186622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 24
+    },
+    "git_blob_sha": "a140fc62a5215899a0c8edcd5eebd9dc0f4f536d",
+    "result_path": "audio/chat-e9f90511229e6c199f90.mp3"
+  },
+  "chat-7d7e575b2e9f3dfa8e4b": {
+    "id": "chat-7d7e575b2e9f3dfa8e4b",
+    "text": "Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да… возвращайся.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "f57e0cf9295dfefb97ebd451462feb9ff3a4e456453fab59344808d50957e77c",
+    "asr": "Иди отдохни. Башня никуда не денется, к сожалению. А я буду здесь. И да, возвращайся.",
+    "duration": 6.56,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-7d7e575b2e9f3dfa8e4b.mp3",
+    "file": "chat-7d7e575b2e9f3dfa8e4b.mp3",
+    "bytes": 66622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 7
+    },
+    "git_blob_sha": "7a6196252e6338f23a17712608b763ba05cdb824",
+    "result_path": "audio/chat-7d7e575b2e9f3dfa8e4b.mp3"
+  },
+  "chat-8fa0d151a6c03fe2ef1f": {
+    "id": "chat-8fa0d151a6c03fe2ef1f",
+    "text": "Не говори такое слишком часто… Хотя нет, говори. Кажется, я начинаю привыкать к тому, что меня ждут.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "be44111b604e729f67b974de2a700b1f782e1efd2e08a04689d00fb3db3a44da",
+    "asr": "Не говори такое слишком часто, хотя нет, говори. Кажется, я начинаю привыкать к тому, что меня ждут.",
+    "duration": 7.2,
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-8fa0d151a6c03fe2ef1f.mp3",
+    "file": "chat-8fa0d151a6c03fe2ef1f.mp3",
+    "bytes": 72862,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 10
+    },
+    "git_blob_sha": "13c15b302e3e6d0158b22768e66b402161d1c7cd",
+    "result_path": "audio/chat-8fa0d151a6c03fe2ef1f.mp3"
+  },
+  "chat-3d8494aee8175db60426": {
+    "id": "chat-3d8494aee8175db60426",
+    "text": "Мне хорошо рядом с тобой. И я замечаю не только слова — я помню твои решения.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "c9c9ea85818cf36386f011277fc32f40a1255a7a97af4921b687665f8eaf6862",
+    "asr": "Мне хорошо рядом с тобой, и я замечаю не только слова, я помню твои решения.",
+    "duration": 5.04,
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-3d8494aee8175db60426.mp3",
+    "file": "chat-3d8494aee8175db60426.mp3",
+    "bytes": 51262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 5
+    },
+    "git_blob_sha": "0cf836cb03f6f1a70e8e16e78186d57f80876f8b",
+    "result_path": "audio/chat-3d8494aee8175db60426.mp3"
+  },
+  "chat-112e983a319a870a34ca": {
+    "id": "chat-112e983a319a870a34ca",
+    "text": "Я нашла ещё один след красной нити. Он ведёт к печати, которую мы увидим глубже в Башне. Ты не забыл о своём обещании — и я тоже. Теперь я верю, что мы действительно можем найти её.",
+    "groups": [
+      "sister-promise"
+    ],
+    "source": "process",
+    "sha256": "42a0b4692a19fa55a42548caf909930689b81e3119b6b63d061fe603dcce0e2d",
+    "asr": "Я нашла ещё один след красной нити. Он ведёт к печати, которую мы увидим глубже в башне. Ты не забыл о своём обещании, и я тоже. Теперь я верю, что мы действительно можем найти её.",
+    "duration": 11.76,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-112e983a319a870a34ca.mp3",
+    "file": "chat-112e983a319a870a34ca.mp3",
+    "bytes": 118462,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 14
+    },
+    "git_blob_sha": "d58945f93d764a6bee9c4bc1a1b83adcca481b85",
+    "result_path": "audio/chat-112e983a319a870a34ca.mp3"
+  },
+  "chat-092ce9cd8d92a09ad2cd": {
+    "id": "chat-092ce9cd8d92a09ad2cd",
+    "text": "Мне любопытно, каким ты был до Башни. Не воином — человеком.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "6e1c673eb0d128c6260c2865b8ab9c316d72743e4ca4be9d8ea17ce4abe39cbe",
+    "asr": "Мне любопытно, каким ты был до башни, не воином человеком.",
+    "duration": 4.32,
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-092ce9cd8d92a09ad2cd.mp3",
+    "file": "chat-092ce9cd8d92a09ad2cd.mp3",
+    "bytes": 44062,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4
+    },
+    "git_blob_sha": "ebe0b0aa757f6d12f3dedef5ef85c95c3385e8ce",
+    "result_path": "audio/chat-092ce9cd8d92a09ad2cd.mp3"
+  },
+  "chat-4b6b3e20b6a8ced8f0ff": {
+    "id": "chat-4b6b3e20b6a8ced8f0ff",
+    "text": "Я раньше считала тебя временным развлечением. Теперь, кажется, Башне придётся смириться, что мы команда.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "289c05f168f69ab80cc73ebc245da805aab0b69c8cc0ae9ed3b35e1e0d892f62",
+    "asr": "Я раньше считала тебя временным развлечением. Теперь, кажется, Башне придётся смириться, что мы команда.",
+    "duration": 6.16,
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-4b6b3e20b6a8ced8f0ff.mp3",
+    "file": "chat-4b6b3e20b6a8ced8f0ff.mp3",
+    "bytes": 62542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 7
+    },
+    "git_blob_sha": "2303db1a70e5ad42d1fa3188fb4000caeaa76d79",
+    "result_path": "audio/chat-4b6b3e20b6a8ced8f0ff.mp3"
+  },
+  "chat-033c4bbbef0db59b9609": {
+    "id": "chat-033c4bbbef0db59b9609",
+    "text": "Я уже начинаю угадывать твои решения. Это либо доверие, либо ты стал предсказуемым. Надеюсь, первое.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "f11a9de633cb348ec9ca788befccf8c020172f9adefddeee71e2d6f6de932dac",
+    "asr": "Я уже начинаю угадывать твои решения. Это либо доверие, либо ты стал предсказуемым. Надеюсь, первое.",
+    "duration": 7.28,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-033c4bbbef0db59b9609.mp3",
+    "file": "chat-033c4bbbef0db59b9609.mp3",
+    "bytes": 73822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 12
+    },
+    "git_blob_sha": "c62b1f164a7cad21a1becadeab73318545704160",
+    "result_path": "audio/chat-033c4bbbef0db59b9609.mp3"
+  },
+  "chat-1f48d21be5ae4a3b3740": {
+    "id": "chat-1f48d21be5ae4a3b3740",
+    "text": "Мы можем сделать паузу. Даже самые упрямые герои иногда думают, прежде чем нажать следующую кнопку.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "a9699aaee4a466f387f807dab09203b2853e40e3fd31eaf18f941bff57655ccd",
+    "asr": "Мы можем сделать паузу, даже самые упрямые герои иногда думают, прежде чем нажать следующую кнопку.",
+    "duration": 6.88,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-1f48d21be5ae4a3b3740.mp3",
+    "file": "chat-1f48d21be5ae4a3b3740.mp3",
+    "bytes": 69742,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 11
+    },
+    "git_blob_sha": "444c521bf68dd0c3af87c037e4cb25176155fffb",
+    "result_path": "audio/chat-1f48d21be5ae4a3b3740.mp3"
+  },
+  "chat-3bbd6593d819fa4aac32": {
+    "id": "chat-3bbd6593d819fa4aac32",
+    "text": "Я хотела спросить, как ты на самом деле себя чувствуешь. Не как герой. Просто ты.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "b28986070841b602743a7d90e37bbe170ad5d773bcba09efd2d678813d155f59",
+    "asr": "Я хотела спросить, как ты на самом деле себя чувствуешь. Не как герой, просто ты.",
+    "duration": 6.32,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-3bbd6593d819fa4aac32.mp3",
+    "file": "chat-3bbd6593d819fa4aac32.mp3",
+    "bytes": 64222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 6
+    },
+    "git_blob_sha": "a555519195a32ab41fea3392785c94a0eac65e28",
+    "result_path": "audio/chat-3bbd6593d819fa4aac32.mp3"
+  },
+  "chat-4099e26435e3c4d4c01b": {
+    "id": "chat-4099e26435e3c4d4c01b",
+    "text": "Ты изменил кое-что во мне. Не спрашивай что именно — я ещё подбираю слова.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "bd14c81e7c7f4b1e5d05260bddf0ea5d690ae3eed4eba2496accaddf2557a711",
+    "asr": "Ты изменил кое-что во мне. Не спрашивай, что именно я еще подбираю слова.",
+    "duration": 5.2,
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-4099e26435e3c4d4c01b.mp3",
+    "file": "chat-4099e26435e3c4d4c01b.mp3",
+    "bytes": 52942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5
+    },
+    "git_blob_sha": "40385c13902a58e5d67a9b563a491bcf6e6dd96f",
+    "result_path": "audio/chat-4099e26435e3c4d4c01b.mp3"
+  },
+  "chat-d4c7fa56d0b66ecbd27b": {
+    "id": "chat-d4c7fa56d0b66ecbd27b",
+    "text": "Моя сестра — единственная часть прежней жизни, которую я не смогла забыть. Она связана с печатью в сердце Башни. Я боюсь узнать, что с ней стало… но ещё больше боюсь однажды перестать её искать.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "754de5b36e8478178a65f8223d2ffe4fa5e7202d19aafb7cabd6df28902084ab",
+    "asr": "Моя сестра — единственная часть прежней жизни, которую я не смогла забыть. Она связана с печатью в сердце башни. Я боюсь узнать, что с ней стало, но еще больше боюсь однажды перестать ее искать.",
+    "duration": 12.16,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-d4c7fa56d0b66ecbd27b.mp3",
+    "file": "chat-d4c7fa56d0b66ecbd27b.mp3",
+    "bytes": 122542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 15
+    },
+    "git_blob_sha": "97371f18b1e27758c059d3371fe0c29e62fe54aa",
+    "result_path": "audio/chat-d4c7fa56d0b66ecbd27b.mp3"
+  },
+  "chat-f02e226156bcf9576c41": {
+    "id": "chat-f02e226156bcf9576c41",
+    "text": "Вот как? Тогда постарайся не пропадать надолго. Я ещё не решила, что с этим делать, но мне приятно.",
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "4ba3c3d868d0d4324052384c8beb96be5da188d0f9bca3f0198b085442b23b9b",
+    "asr": "Вот как. Тогда постарайся не пропадать надолго. Я еще не решила, что с этим делать, но мне приятно.",
+    "duration": 7.36,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-f02e226156bcf9576c41.mp3",
+    "file": "chat-f02e226156bcf9576c41.mp3",
+    "bytes": 74542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 6
+    },
+    "git_blob_sha": "9a9288797a2cc3eecbfe957acad0c0b0bfbaec83",
+    "result_path": "audio/chat-f02e226156bcf9576c41.mp3"
+  },
+  "chat-35f8d5c8ad2bae5b1584": {
+    "id": "chat-35f8d5c8ad2bae5b1584",
+    "text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Расскажешь чуть подробнее? Я ведь не только для того, чтобы комментировать твои битвы.",
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "25c02135f94e09f95916e1d4cce602a612beed5f3465633a2725a32003cd7501",
+    "asr": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Расскажешь чуть подробнее. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "duration": 11.52,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-35f8d5c8ad2bae5b1584.mp3",
+    "file": "chat-35f8d5c8ad2bae5b1584.mp3",
+    "bytes": 116062,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 13
+    },
+    "git_blob_sha": "725ae8f0707df6c4e2d055a262f588e4744c2b10",
+    "result_path": "audio/chat-35f8d5c8ad2bae5b1584.mp3"
+  },
+  "chat-688829ab763c2c71a5a0": {
+    "id": "chat-688829ab763c2c71a5a0",
+    "text": "Для тебя — пожалуйста. Только не распространяйся, что я умею быть милой.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "40a17080b94e243d8d3ddb8e757fd44b6c7e0657ca3a7e2050207a01d0c4f08e",
+    "asr": "Для тебя, пожалуйста. Только не распространяйся, что я умею быть милой.",
+    "duration": 4.8,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-0",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "5f45d15fd46e84b66153ed39028292926e290db5",
+    "source_path": "audio/chat-688829ab763c2c71a5a0.mp3",
+    "file": "chat-688829ab763c2c71a5a0.mp3",
+    "bytes": 48862,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5
+    },
+    "git_blob_sha": "4d4fed43487aac5aa8cdf6214e776314b9a3eac4",
+    "result_path": "audio/chat-688829ab763c2c71a5a0.mp3"
+  },
+  "chat-4e485fac1a62e2b15282": {
+    "id": "chat-4e485fac1a62e2b15282",
+    "text": "Иногда я думаю о том, что мы будем делать после Башни. У меня столько забытых вещей, которые хочется попробовать заново.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "b33bbb2204e4cb1ac637495f085bf9a3cf224bae712f8cc4a18c76e416ca2394",
+    "asr": "Иногда я думаю о том, что мы будем делать после башни. У меня столько забытых вещей, которые хочется попробовать заново.",
+    "duration": 7.6,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-3",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "2378799059ec763f6abadefbb11c66df08138399",
+    "source_path": "audio/chat-4e485fac1a62e2b15282.mp3",
+    "file": "chat-4e485fac1a62e2b15282.mp3",
+    "bytes": 76942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 8
+    },
+    "git_blob_sha": "67bc37bf563b78c30b90ed87a030c141e9207606",
+    "result_path": "audio/chat-4e485fac1a62e2b15282.mp3"
   }
 }
