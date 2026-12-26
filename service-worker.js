@@ -120,6 +120,7 @@ function serveMedia(event, identity) {
 }
 /* Tower map, unified mobile navigation, card battle arena and post-battle loot layout */
 const SHELL = [
+  './shop-touch-diagnostic.js?v=1',
   // visual210 phase 1 start
   './visual210-foundation.css?v=1653',
   './visual210-foundation.js?v=1',
