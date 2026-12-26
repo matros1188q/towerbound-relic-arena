@@ -1,0 +1,254 @@
+[
+  {
+    "id": "chat-c1bf920cb26b518e128f",
+    "eventId": "chat-c1bf920cb26b518e128f",
+    "ref": "lira:reference",
+    "text": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии — или расскажи, какой момент нашего пути запомнился тебе.",
+    "tts_text": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии — или расскажи, какой момент нашего пути запомнился тебе.",
+    "shard": 0,
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_path",
+    "file": "audio/chat-c1bf920cb26b518e128f.mp3",
+    "language": "ru",
+    "sha256": "4cd8a0303f7904d69f5654aaea3ed8ed26c2c66ec52f6d66715886f8f79cc914",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.92,
+    "asr": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии или расскажи, какой момент нашего пути запомнился тебе.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-9ece2f647c2efb4161f8",
+    "eventId": "chat-9ece2f647c2efb4161f8",
+    "ref": "lira:reference",
+    "text": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому, что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+    "tts_text": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому, что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+    "shard": 0,
+    "groups": [
+      "reconcile"
+    ],
+    "source": "lira_reconcile_2",
+    "file": "audio/chat-9ece2f647c2efb4161f8.mp3",
+    "language": "ru",
+    "sha256": "d0d0fb45b8dc725b53fb0ccf0e53eead39bba9991eb8322dc87a96ecf64d8e20",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 14.56,
+    "asr": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-3240e6ccad7d38df2ca1",
+    "eventId": "chat-3240e6ccad7d38df2ca1",
+    "ref": "lira:reference",
+    "text": "Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.",
+    "tts_text": "Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.",
+    "shard": 0,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f2b",
+    "file": "audio/chat-3240e6ccad7d38df2ca1.mp3",
+    "language": "ru",
+    "sha256": "5a866d367577bf84f28f112f8c402254e87cdbaf7292996eb30299af4f536932",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.08,
+    "asr": "Искать следы, печати, имена, обрывки памяти — все, что поможет. Но не сегодня. Сегодня мы просто идем вперед и стараемся не умереть.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-f290d0785956c2b85d8f",
+    "eventId": "chat-f290d0785956c2b85d8f",
+    "ref": "lira:reference",
+    "text": "Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.",
+    "tts_text": "Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.",
+    "shard": 0,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t3b",
+    "file": "audio/chat-f290d0785956c2b85d8f.mp3",
+    "language": "ru",
+    "sha256": "98be26d15bdd95cc1bd4cc94a3421081f5dc76466bd3059cef14387191156ce0",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.96,
+    "asr": "Вместе. Звучит как приговор и как обещание сразу. Ладно. Идем. Только не оглядывайся слишком часто.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c896a706d3ed793179f2",
+    "eventId": "chat-c896a706d3ed793179f2",
+    "ref": "lira:reference",
+    "text": "Рада, что мы поняли друг друга. Разговор окончен, герой — иди.",
+    "tts_text": "Рада, что мы поняли друг друга. Разговор окончен, герой — иди.",
+    "shard": 0,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a3c",
+    "file": "audio/chat-c896a706d3ed793179f2.mp3",
+    "language": "ru",
+    "sha256": "48d60bb3d0dcac9eb3744fb64255f9b34a7cccc5f1ea83747b4f4ca4b315dc5e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.6,
+    "asr": "Рада, что мы поняли друг друга. Разговор окончен. Герой, иди.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-eba0032ac959723b7f3a",
+    "eventId": "chat-eba0032ac959723b7f3a",
+    "ref": "lira:reference",
+    "text": "Иди дальше, пока удача на твоей стороне.",
+    "tts_text": "Иди дальше, пока удача на твоей стороне.",
+    "shard": 0,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-eba0032ac959723b7f3a.mp3",
+    "language": "ru",
+    "sha256": "e5e6763eab496be9ba5fb92a3f2ef5abcb79ef1e88c7504d832178b1222af3d8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.8,
+    "asr": "Иди дальше, пока удача на твоей стороне.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-38ae9a7c3aa657fc0d40",
+    "eventId": "chat-38ae9a7c3aa657fc0d40",
+    "ref": "lira:reference",
+    "text": "Только без самоуверенности.",
+    "tts_text": "Только без самоуверенности.",
+    "shard": 0,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-38ae9a7c3aa657fc0d40.mp3",
+    "language": "ru",
+    "sha256": "7b341b2bb9d6ca433fc4487409a628ed1c1ce4846afcaace2604ac43af400d91",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.16,
+    "asr": "Только без самоуверенности.",
+    "median_f0_hz": 154.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-326fe31935f87d9810f2",
+    "eventId": "chat-326fe31935f87d9810f2",
+    "ref": "lira:reference",
+    "text": "Знаю. Не надо льстить, надо заслуживать. Хотя… продолжай, я не против.",
+    "tts_text": "Знаю. Не надо льстить, надо заслуживать. Хотя… продолжай, я не против.",
+    "shard": 0,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-326fe31935f87d9810f2.mp3",
+    "language": "ru",
+    "sha256": "e9bb2056cbf4ffabd788cfbe631560adbb00918d0e201619b2ec1cbdbbdb362d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.8,
+    "asr": "Знаю. Не надо льстить, надо заслуживать. Хотя продолжай, я не против.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8836d0d7598f23fae90b",
+    "eventId": "chat-8836d0d7598f23fae90b",
+    "ref": "lira:reference",
+    "text": "Умный мальчик. Да, целую тайну — и она тёплая, как кожа после грозы.",
+    "tts_text": "Умный мальчик. Да, целую тайну — и она тёплая, как кожа после грозы.",
+    "shard": 0,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-8836d0d7598f23fae90b.mp3",
+    "language": "ru",
+    "sha256": "e680a8fd5da7518ee93ab2dee986f2819d80d26bdcf3515fcbffdfd0cf6159c4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.72,
+    "asr": "Умный мальчик. Да, целую тайну и она тёплая, как кожа после грозы.",
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-6a63bdf6ac0d88c0d2d4",
+    "eventId": "chat-6a63bdf6ac0d88c0d2d4",
+    "ref": "lira:reference",
+    "text": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+    "tts_text": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+    "shard": 0,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-6a63bdf6ac0d88c0d2d4.mp3",
+    "language": "ru",
+    "sha256": "49c10ae2d0e7bbbbd718f05feba41a82a88d86305a53047cb319489d0d688fc4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d5b2ea6a9ef83edb5926",
+    "eventId": "chat-d5b2ea6a9ef83edb5926",
+    "ref": "lira:reference",
+    "text": "Ты забавный. Иногда — слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи, у меня нет лёгких.",
+    "tts_text": "Ты забавный. Иногда — слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи, у меня нет лёгких.",
+    "shard": 0,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-d5b2ea6a9ef83edb5926.mp3",
+    "language": "ru",
+    "sha256": "f932a0b6fbf4f5b6cbd965a809508c6150477fa48e55de1d307887fff53a9d7f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.24,
+    "asr": "Ты забавный. Иногда слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи у меня нет лёгких.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-40bd22f40e4a16eb5683",
+    "eventId": "chat-40bd22f40e4a16eb5683",
+    "ref": "lira:reference",
+    "text": "Голос у меня низкий, да? Тебе идёт его слушать.",
+    "tts_text": "Голос у меня низкий, да? Тебе идёт его слушать.",
+    "shard": 0,
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "file": "audio/chat-40bd22f40e4a16eb5683.mp3",
+    "language": "ru",
+    "sha256": "6b9e9adc1e9491db8c40990b61565cbb4b8361296d8e8e9ccd31924084207aff",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.92,
+    "asr": "Голос у меня низкий, да? Тебе идет его слушать.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
