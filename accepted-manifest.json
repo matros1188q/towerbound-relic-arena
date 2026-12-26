@@ -1,0 +1,212 @@
+[
+  {
+    "id": "chat-88c2b1d3c31ae3587b3e",
+    "eventId": "chat-88c2b1d3c31ae3587b3e",
+    "ref": "lira:reference",
+    "text": "Там пахло яблоками и мокрой землёй. Сестра всегда оставляла окно открытым, даже в дождь. Я думала, что забыла этот запах навсегда. Странно… сейчас, рассказывая тебе, я будто снова там.",
+    "tts_text": "Там пахло яблоками и мокрой землёй. Сестра всегда оставляла окно открытым, даже в дождь. Я думала, что забыла этот запах навсегда. Странно… сейчас, рассказывая тебе, я будто снова там.",
+    "shard": 5,
+    "groups": [
+      "campfire"
+    ],
+    "source": "campfire_home",
+    "file": "audio/chat-88c2b1d3c31ae3587b3e.mp3",
+    "language": "ru",
+    "sha256": "1d7b4659c887c47f9988138281dfc54dd2e61844b23715639be47f4ddfd5ce66",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 14.64,
+    "asr": "Там пахло яблоками и мокрой землей. Сестра всегда оставляла окно открытым, даже в дождь. Я думала, что забыла этот запах навсегда. Странно, сейчас, рассказывая тебе, я будто снова там.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-71897f3c6b17790e2cec",
+    "eventId": "chat-71897f3c6b17790e2cec",
+    "ref": "lira:reference",
+    "text": "Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.",
+    "tts_text": "Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.",
+    "shard": 5,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s3b",
+    "file": "audio/chat-71897f3c6b17790e2cec.mp3",
+    "language": "ru",
+    "sha256": "e0c88409f5de05f40044c08bcc40dd4f521fc187a32bf13776f66e9aaeaf0b26",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.56,
+    "asr": "Хорошо. Пусть это будет наш маленький секрет. А теперь иди, я сделаю вид, что ничего не говорила.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-bc187b4d07d0f35bff49",
+    "eventId": "chat-bc187b4d07d0f35bff49",
+    "ref": "lira:reference",
+    "text": "Загляни в колоду, пока есть время.",
+    "tts_text": "Загляни в колоду, пока есть время.",
+    "shard": 5,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-bc187b4d07d0f35bff49.mp3",
+    "language": "ru",
+    "sha256": "ac23531fe19c3e77bb4073fa1356c3c011be38d2751408c23a81cfaf66b9f715",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Загляни в колоду, пока есть время.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-5e8a81e7e919bea075f2",
+    "eventId": "chat-5e8a81e7e919bea075f2",
+    "ref": "lira:reference",
+    "text": "Вперёд — Башня ждёт.",
+    "tts_text": "Вперёд — Башня ждёт.",
+    "shard": 5,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-5e8a81e7e919bea075f2.mp3",
+    "language": "ru",
+    "sha256": "5c4202e15bee31c94a36d76338e4a94c85beb9c3956e0370f328d0fa36b3a48e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.6,
+    "asr": "Вперёд башня ждёт.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-0b369bbf0267a9d47dfc",
+    "eventId": "chat-0b369bbf0267a9d47dfc",
+    "ref": "lira:reference",
+    "text": "А ты опять делаешь вид, что не замечаешь. Ничья, герой.",
+    "tts_text": "А ты опять делаешь вид, что не замечаешь. Ничья, герой.",
+    "shard": 5,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-0b369bbf0267a9d47dfc.mp3",
+    "language": "ru",
+    "sha256": "4cc8b0c6cab721c7953c3f3f7c4133e873666b82ee338860788951ed904cd14e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "А ты опять делаешь вид, что не замечаешь. Ничья герой.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-204d176a6d5cc7f6f005",
+    "eventId": "chat-204d176a6d5cc7f6f005",
+    "ref": "lira:reference",
+    "text": "Потому что с тобой интересно. Остальные падают с первого же взгляда.",
+    "tts_text": "Потому что с тобой интересно. Остальные падают с первого же взгляда.",
+    "shard": 5,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-204d176a6d5cc7f6f005.mp3",
+    "language": "ru",
+    "sha256": "865cf1b3e1ec847ae087092f4e0eb6766cbffd6c7ae824005a9dc28d03fca396",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.32,
+    "asr": "потому что с тобой интересно. Остальные падают с первого же взгляда.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-a7255aeb1899ed02e28a",
+    "eventId": "chat-a7255aeb1899ed02e28a",
+    "ref": "lira:reference",
+    "text": "Хм… Не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?",
+    "tts_text": "Хм… Не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?",
+    "shard": 5,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t1",
+    "file": "audio/chat-a7255aeb1899ed02e28a.mp3",
+    "language": "ru",
+    "sha256": "e6241f7ba898adb4fedffefdcf5a7b1b23ccf370dc9423c5819e01e16e4cc2d3",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.16,
+    "asr": "Хм, не ожидала, что ты так ответишь. Мне легче говорить, когда меня не отмахиваются. Знаешь, почему я вообще с тобой разговариваю?",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c8a5c9378f0cd3db3925",
+    "eventId": "chat-c8a5c9378f0cd3db3925",
+    "ref": "lira:reference",
+    "text": "Заигрывать? Я просто смотрю, как смотрят на десерт, который нельзя.",
+    "tts_text": "Заигрывать? Я просто смотрю, как смотрят на десерт, который нельзя.",
+    "shard": 5,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-c8a5c9378f0cd3db3925.mp3",
+    "language": "ru",
+    "sha256": "eb72a1fcdae72a9612c7935263c2bda8957029c313af40c5b428ea2e06ed385a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Заигрывать? Я просто смотрю, как смотрят на десерт, который нельзя.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-3db30e1cbb85a76451cd",
+    "eventId": "chat-3db30e1cbb85a76451cd",
+    "ref": "lira:reference",
+    "text": "Холодный душ? Ладно, запомню, что ты упрямый.",
+    "tts_text": "Холодный душ? Ладно, запомню, что ты упрямый.",
+    "shard": 5,
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "file": "audio/chat-3db30e1cbb85a76451cd.mp3",
+    "language": "ru",
+    "sha256": "4a89503fc7bdc46fb53f12eb868d696dfdc731f350e2068b3736f5c7f247aef3",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.64,
+    "asr": "Холодный душ? Ладно, запомню, что ты упрямый.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-5de6154d431202b3fe20",
+    "eventId": "chat-5de6154d431202b3fe20",
+    "ref": "lira:reference",
+    "text": "Попробуй. Научишься — расскажешь. А пока иди: этаж сам себя не пройдёт.",
+    "tts_text": "Попробуй. Научишься — расскажешь. А пока иди: этаж сам себя не пройдёт.",
+    "shard": 5,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a3a",
+    "file": "audio/chat-5de6154d431202b3fe20.mp3",
+    "language": "ru",
+    "sha256": "7e83994e23aacb79b4c167477e20640629ed9992530b77fafb7d8157dcddba8c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.72,
+    "asr": "Попробуй. Научишься, расскажешь. А пока иди, этаж сам себя не пройдет.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
