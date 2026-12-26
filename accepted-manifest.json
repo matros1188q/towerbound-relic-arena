@@ -1,0 +1,170 @@
+[
+  {
+    "id": "chat-0440475764a869ccbfbd",
+    "eventId": "chat-0440475764a869ccbfbd",
+    "ref": "lira:reference",
+    "text": "Тогда без пророчеств и договоров. Расскажи, как прошёл твой день. Я послушаю — и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+    "tts_text": "Тогда без пророчеств и договоров. Расскажи, как прошёл твой день. Я послушаю — и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+    "shard": 2,
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_casual",
+    "file": "audio/chat-0440475764a869ccbfbd.mp3",
+    "language": "ru",
+    "sha256": "df2f3144cdd3b978dfa59c57360d7b74b933226350f9ed30b05155253e8c2c5c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.92,
+    "asr": "Тогда без пророчеств и договоров. Расскажи, как прошел твой день. Я послушаю и постараюсь не перебивать язвительными замечаниями. Постараюсь.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-45108a23ae2b9d4eb052",
+    "eventId": "chat-45108a23ae2b9d4eb052",
+    "ref": "lira:reference",
+    "text": "Имеешь право. Я не собираюсь командовать тобой. Просто не требуй от меня делать вид, будто мне всё равно. Договорились — честно говорить, даже если не согласны.",
+    "tts_text": "Имеешь право. Я не собираюсь командовать тобой. Просто не требуй от меня делать вид, будто мне всё равно. Договорились — честно говорить, даже если не согласны.",
+    "shard": 2,
+    "groups": [
+      "reconcile"
+    ],
+    "source": "lira_reconcile_boundaries",
+    "file": "audio/chat-45108a23ae2b9d4eb052.mp3",
+    "language": "ru",
+    "sha256": "b96443126c00a364d6465a5948736076ff9eebb8cf10cf0edf9741b187b19ef7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 9.76,
+    "asr": "Имеешь право. Я не собираюсь командовать тобой. Просто не требуй от меня делать вид, будто мне все равно. Договорились, честно говорить, даже если не согласны.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-302498c53da57a63fc18",
+    "eventId": "chat-302498c53da57a63fc18",
+    "ref": "lira:reference",
+    "text": "За это тебя и терплю. Иди, я подожду здесь. Вперёд — Башня ждёт.",
+    "tts_text": "За это тебя и терплю. Иди, я подожду здесь. Вперёд — Башня ждёт.",
+    "shard": 2,
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f3b",
+    "file": "audio/chat-302498c53da57a63fc18.mp3",
+    "language": "ru",
+    "sha256": "e611fb9a1ee53e7b943aae1fe03215123b9fbd86675d0f1d92c158f24fcd2777",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.32,
+    "asr": "За это тебя и терплю. Иди, я подожду здесь. Вперед башня ждет.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-5f00d7a5246411c94d37",
+    "eventId": "chat-5f00d7a5246411c94d37",
+    "ref": "lira:reference",
+    "text": "Иди. Не мешай мне и себе — Башня не любит ожидания. Я буду здесь, когда понадоблюсь.",
+    "tts_text": "Иди. Не мешай мне и себе — Башня не любит ожидания. Я буду здесь, когда понадоблюсь.",
+    "shard": 2,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t_leave",
+    "file": "audio/chat-5f00d7a5246411c94d37.mp3",
+    "language": "ru",
+    "sha256": "240b0fa29e86b2684436fc29cdfe7240b737fd86ab28c9afcffc7e227014ef6f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.08,
+    "asr": "Иди. Не мешай мне, и себе башня не любит ожидания. Я буду здесь, когда понадоблюсь.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-2a68cb68583b3e141970",
+    "eventId": "chat-2a68cb68583b3e141970",
+    "ref": "lira:reference",
+    "text": "Только не трать всё сразу.",
+    "tts_text": "Только не трать всё сразу.",
+    "shard": 2,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-2a68cb68583b3e141970.mp3",
+    "language": "ru",
+    "sha256": "11b8855e3662320a597e4be88cdd75d5d741657e1467286020cc634bda6c30c7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.16,
+    "asr": "Только не трать все сразу.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-c3049f95fa780f79b732",
+    "eventId": "chat-c3049f95fa780f79b732",
+    "ref": "lira:reference",
+    "text": "Беги. Но возвращайся — я не люблю, когда мои игрушки теряются.",
+    "tts_text": "Беги. Но возвращайся — я не люблю, когда мои игрушки теряются.",
+    "shard": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-c3049f95fa780f79b732.mp3",
+    "language": "ru",
+    "sha256": "0c6528018ee8f03fb6d9b4d95e0b6e0e25dedd1171c6352347e25f4b03b752e8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.04,
+    "asr": "Беги. Но возвращайся, я не люблю, когда мои игрушки теряются.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-2fd51db6d99dc31e6e94",
+    "eventId": "chat-2fd51db6d99dc31e6e94",
+    "ref": "lira:reference",
+    "text": "Идти. Выживать. И думать обо мне — но только в перерывах между боями.",
+    "tts_text": "Идти. Выживать. И думать обо мне — но только в перерывах между боями.",
+    "shard": 2,
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "file": "audio/chat-2fd51db6d99dc31e6e94.mp3",
+    "language": "ru",
+    "sha256": "c4480e15bc3b6af40653d127f39252192ed272057b82ffb18d0228636bdc5579",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.04,
+    "asr": "Идти, выживать и думать обо мне, но только в перерывах между боями.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e5bb5a93d32dc4c4e6ee",
+    "eventId": "chat-e5bb5a93d32dc4c4e6ee",
+    "ref": "lira:reference",
+    "text": "И выпей наконец зелье, пока я не передумала быть доброй.",
+    "tts_text": "И выпей наконец зелье, пока я не передумала быть доброй.",
+    "shard": 2,
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "file": "audio/chat-e5bb5a93d32dc4c4e6ee.mp3",
+    "language": "ru",
+    "sha256": "02ad9cd4e45f26ded5234ff37435ec0877c359b592104894b7453cb2bc7ff339",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.72,
+    "asr": "И выпей, наконец, зелье, пока я не передумала быть доброй.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
