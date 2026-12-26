@@ -941,11 +941,18 @@
   ]);
   const familiarById=value=>familiarCatalog.find(f=>f.id===value);
   // One account-wide collection. Preserve only companions that were actually selected before the paid collection was introduced.
-  const legacyFamiliarChest=!Object.prototype.hasOwnProperty.call(state.account,"familiarChest");
-  const previousFamiliarChest=state.account.familiarChest;
-  const familiarOwned=new Set((Array.isArray(previousFamiliarChest?.owned)?previousFamiliarChest.owned:[]).filter(familiarById));
-  if(legacyFamiliarChest)for(const c of state.characters){const f=familiarById(c.towerTrail?.familiar);if(f&&Number(c.progress?.highestEver)>=f.floor)familiarOwned.add(f.id);}
-  state.account.familiarChest={version:1,owned:[...familiarOwned],last:previousFamiliarChest?.last||null};
+  // A cloud/local restore replaces the live state in place without rebuilding
+  // this engine. Normalize the account collection at its read/write boundary
+  // as well as startup, preserving the original pre-paid-collection migration.
+  function ensureFamiliarChest(){
+   const account=state.account,previous=account.familiarChest;
+   const legacy=!Object.prototype.hasOwnProperty.call(account,"familiarChest");
+   if(previous?.version===1&&Array.isArray(previous.owned)&&previous.owned.every(familiarById)&&new Set(previous.owned).size===previous.owned.length&&Object.prototype.hasOwnProperty.call(previous,"last")&&previous.last!==undefined)return previous;
+   const owned=new Set((Array.isArray(previous?.owned)?previous.owned:[]).filter(familiarById));
+   if(legacy)for(const c of state.characters){const f=familiarById(c.towerTrail?.familiar);if(f&&Number(c.progress?.highestEver)>=f.floor)owned.add(f.id);}
+   return account.familiarChest={version:1,owned:[...owned],last:previous?.last||null};
+  }
+  ensureFamiliarChest();
   const familiarChestCost=100,regularChance=.99/13;
   const familiarRewards=Object.freeze([
    ...familiarCatalog.map(f=>({id:f.id,kind:"familiar",name:f.name,amount:1,chance:regularChance})),
@@ -955,8 +962,8 @@
    ...[50000,20000,10000].map(amount=>({id:"silver-"+amount,kind:"silver",name:amount.toLocaleString("ru-RU")+" серебра",amount,chance:regularChance})),
    {id:"jackpot",kind:"diamonds",name:"500 кристаллов",amount:500,chance:.01,jackpot:true}
   ]);
-  function ownsFamiliar(value){return !!familiarById(value)&&state.account.familiarChest.owned.includes(value);}
-  function familiarChestOffer(c){return{cost:familiarChestCost,balance:state.account.diamonds,owned:[...state.account.familiarChest.owned],rewards:clone(familiarRewards),last:clone(state.account.familiarChest.last)};}
+  function ownsFamiliar(value){return !!familiarById(value)&&ensureFamiliarChest().owned.includes(value);}
+  function familiarChestOffer(c){const collection=ensureFamiliarChest();return{cost:familiarChestCost,balance:state.account.diamonds,owned:[...collection.owned],rewards:clone(familiarRewards),last:clone(collection.last)};}
   function openFamiliarChest(c){
    if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сундук доступен между боями");
    const wallet=Number(state.account.diamonds),silver=Number(c.silver);
@@ -973,12 +980,13 @@
     item={id:id(),type:"enhancement_stone",stoneType:clone(type),level:5,quantity:1};
    }else if(reward.kind==="refine_stone")item={id:id(),type:"refine_stone",quantity:10};
    const receipt={id:id(),characterId:c.id,reward:clone(reward),duplicate,compensation:duplicate?10000:0,item:clone(item),at:now()};
+   const collection=ensureFamiliarChest();
    // Commit debit, prize and receipt synchronously, before any presentation plays.
    state.account.diamonds=wallet-familiarChestCost+(reward.kind==="diamonds"?reward.amount:0);
    if(reward.kind==="silver"||duplicate)c.silver=silver+(duplicate?10000:reward.amount);
-   if(reward.kind==="familiar"&&!duplicate)state.account.familiarChest.owned.push(reward.id);
+   if(reward.kind==="familiar"&&!duplicate)collection.owned.push(reward.id);
    if(item)c.bag.push(item);
-   state.account.familiarChest.last=receipt;
+   collection.last=receipt;
    return clone(receipt);
   }
 
