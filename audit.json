@@ -1,0 +1,112 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-soft-segment-1:base17",
+    "text": "Последняя буква — мягкий знак.",
+    "expected_marked": "Посл+едняя б+уква — м+ягкий зн+ак.",
+    "sha256": "ac344283668336d129d6e5617152c22c9e2a7a29a58fa00b66c87c0dd7e01eb1",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Посл+едняя",
+        "alternative": "Последня+я",
+        "loss_margin": -6.96,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -3.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ягкий",
+        "alternative": "мягк+ий",
+        "loss_margin": -1.02,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-soft-segment-4:base17",
+    "text": "И никому, слышишь? Это имя — только для тебя.",
+    "expected_marked": "И ником+у, сл+ышишь? +Это +имя — т+олько для теб+я.",
+    "sha256": "c54e18c8899bb3df69034a84a07196b9f4a66b557b07113a7f2fab8a248e5347",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "ником+у",
+        "alternative": "н+икому",
+        "loss_margin": -2.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сл+ышишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -4.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-segment-3:base17",
+    "text": "Видишь? эль была у меня всегда.",
+    "expected_marked": "В+идишь? +эль был+а у мен+я всегд+а.",
+    "sha256": "0a7f7306f6397a4d7eccbc505d751ec2e26f4ed812d891685368c19896bbb028",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "В+идишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": -2.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -2.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всегд+а",
+        "alternative": "вс+егда",
+        "loss_margin": -3.76,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
