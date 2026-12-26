@@ -5,6 +5,8 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  let root=document.getElementById("tbRpg");
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
+ const shopDiag=window.TowerboundShopDiag;
+ shopDiag?.mark("1748-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -3080,11 +3082,13 @@ function beginStage(){
   window.TowerboundCharacterVoice?.heroSelection?.({id,classId,gender,branch},{event,session:"roster",scope:()=>{const h=live();return screen==="characters"&&!dialogOpen&&selectedId===id&&h?.id===id&&h.classId===classId&&(h.gender==="female"?"female":"male")===gender&&h.branch===branch&&window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true;}});
  }
  async function handleModernClick(event){
+  const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("modern entry "+event.type+" root="+root.contains(event.target));
   if(document.querySelector(".tb-card-inspect-overlay")&&event.target?.closest?.("[data-card-play]")){event.preventDefault();event.stopPropagation();return;}
   const inspect=event.target?.closest?.("[data-card-inspect]");if(inspect?.dataset?.cardInspect!==undefined&&root.contains(inspect)){event.preventDefault();event.stopPropagation();showCardInspect(Number(inspect.dataset.cardInspect));return;}
   const statusButton=event.target?.closest?.("[data-combat-status]");
   if(statusButton&&root.contains(statusButton)){stopAutoReplay();event.preventDefault();event.stopPropagation();showStatusTooltip(statusButton.dataset.statusSide,statusButton.dataset.combatStatus,statusButton.dataset.statusIndex);return;}
   const t=event.target?.closest?.("[data-action],[data-card-appearance-unlock],[data-card-appearance-equip],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-cancel],[data-deck-save],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reserve-add],[data-deck-reserve-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-deck-search-clear],[data-deck-search-reset],[data-delete-pick],[data-relic-buy],[data-relic-echo-lock],[data-relic-echo-recycle],[data-dust-exchange],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-artisan-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-arena-object],[data-target],[data-equip],[data-unequip-slot],[data-card-purchase],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-open-inventory-chest],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
+  if(diag)shopDiag.trace("modern candidate="+(t?"yes":"none")+" root="+!!(t&&root.contains(t)));
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.action==="familiar-chest-open"){openFamiliarChestFromUI();return;}
   if(t.dataset.action==="trail-trophy"){const c=live();if(!c||battle)return;try{engine.chooseHuntTrophy(c.id,t.dataset.trophyId||null);save();renderTrailSelection("trail-trophy",t.dataset.trophyId||"");notify("Охотничий трофей изменён");}catch(error){notify(error.message);}return;}
@@ -3254,8 +3258,8 @@ function beginStage(){
   if(t.dataset.target!==undefined){setBattleTarget(Number(t.dataset.target));return;}
   if(t.dataset.cardPlay!==undefined){playCard(Number(t.dataset.cardPlay),window.TowerboundHaptics?.ticket(event));return;}
   if(t.dataset.shopOpen!==undefined||t.dataset.action==="shop"){activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");return;}
-  if(t.dataset.shopClose!==undefined){root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return;}
-  if(t.dataset.shopCurrency){shopOverlayCurrency=t.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(o)o.outerHTML=shopOverlayMarkup();return;}
+  if(t.dataset.shopClose!==undefined){if(diag)shopDiag.trace("modern close");root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return;}
+  if(t.dataset.shopCurrency){if(diag)shopDiag.trace("currency branch "+(t.dataset.shopCurrency==="diamond"?"diamond":"silver"));shopOverlayCurrency=t.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());if(o)o.outerHTML=shopOverlayMarkup();if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);return;}
   if(t.dataset.shopTab){shopFilter=t.dataset.shopTab||"all";const o=root.querySelector(".tb-shop-overlay");if(o)o.outerHTML=shopOverlayMarkup();return;}
   if(trainingSession&&String(t.dataset.action||"").startsWith("bottom-")){finishTraining("abort");return;}
   if(String(t.dataset.action||"").startsWith("bottom-")){activityScreen=null;communityArenaReturn=false;}
@@ -7566,7 +7570,7 @@ function deckCardDetailMarkup(c,pick,model){
    if(target.hasAttribute("data-card-choice-cancel"))cancelCardChoice(token);
    else acceptCardChoice(token,target.dataset.cardChoice,window.TowerboundHaptics?.ticket(event));
   },true);
-  root.addEventListener("click",handleModernClick);
+  root.addEventListener("click",event=>{const p=handleModernClick(event);if(shopDiag&&event.target?.closest?.(".tb-shop-overlay"))p.catch(error=>shopDiag.trace("modern error "+(error?.name||"Error")));});
   root.addEventListener("click",event=>{
    const assign=event.target?.closest?.("[data-paragon-assign]");
    if(assign&&root.contains(assign)){
@@ -7594,7 +7598,9 @@ function deckCardDetailMarkup(c,pick,model){
   queueMicrotask(()=>{if(engine?.state&&root.isConnected)save();});
  });
  function handleShopAction(event){
+  const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("shop handler "+event.type);
   const target=event.target?.closest?.("[data-shop-tab],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
+  if(diag)shopDiag.trace("shop candidate="+!!target+" root="+!!(target&&root.contains(target))+" disabled="+!!target?.disabled);
   if(!target||target.disabled||!root.contains(target))return;
   if(target.dataset.shopTab){shopFilter=target.dataset.shopTab||"all";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
   if(target.dataset.cosmeticBuy){
@@ -7634,18 +7640,21 @@ function deckCardDetailMarkup(c,pick,model){
  }
  document.addEventListener("pointerdown",event=>{
   shopTouchReceipt=null;shopTouch=null;
+  const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("down trusted="+event.isTrusted+" type="+event.pointerType+" primary="+event.isPrimary);
   if(!event.isTrusted||event.pointerType!=="touch"||event.isPrimary===false)return;
-  const control=shopTouchControl(event.target);if(!control)return;
+  const control=shopTouchControl(event.target);if(diag)shopDiag.trace("down control="+!!control+" root="+root.contains(event.target));if(!control)return;
   shopTouch={id:event.pointerId,control,x:event.clientX,y:event.clientY};
  },{capture:true,passive:true});
  document.addEventListener("pointermove",event=>{
-  if(shopTouch?.id===event.pointerId&&Math.hypot(event.clientX-shopTouch.x,event.clientY-shopTouch.y)>12)shopTouch=null;
+  if(shopTouch?.id===event.pointerId&&Math.hypot(event.clientX-shopTouch.x,event.clientY-shopTouch.y)>12){shopDiag?.trace("move cancelled");shopTouch=null;}
  },{capture:true,passive:true});
- document.addEventListener("pointercancel",event=>{if(shopTouch?.id===event.pointerId)shopTouch=null;},true);
+ document.addEventListener("pointercancel",event=>{if(shopTouch?.id===event.pointerId){shopDiag?.trace("pointer cancelled");shopTouch=null;}},true);
  document.addEventListener("pointerup",event=>{
   const tap=shopTouch;shopTouch=null;
+  const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag||shopDiag&&tap)shopDiag.trace("up trusted="+event.isTrusted+" tap="+!!tap+" id="+!!(tap&&tap.id===event.pointerId)+" within="+!!(tap&&Math.hypot(event.clientX-tap.x,event.clientY-tap.y)<=12));
   if(!event.isTrusted||event.pointerType!=="touch"||!tap||tap.id!==event.pointerId||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12)return;
   const control=shopTouchControl(event.target),hit=document.elementFromPoint(event.clientX,event.clientY);
+  if(diag)shopDiag.trace("up control="+!!control+" same="+(control===tap.control)+" hit="+!!(control&&hit&&control.contains(hit)));
   if(control!==tap.control||!hit||!control.contains(hit))return;
   shopTouchReceipt={x:event.clientX,y:event.clientY,time:Date.now()};
   if(event.cancelable)event.preventDefault();
@@ -7653,7 +7662,8 @@ function deckCardDetailMarkup(c,pick,model){
    const details=control.parentElement;if(details?.tagName==="DETAILS")details.open=!details.open;
    return;
   }
-  handleModernClick(event);
+  if(diag)shopDiag.trace("up dispatch");
+  const pending=handleModernClick(event);if(diag)pending.catch(error=>shopDiag.trace("modern error "+(error?.name||"Error")));
   handleShopAction(event);
  },{capture:true,passive:false});
  document.addEventListener("click",event=>{
@@ -7662,6 +7672,7 @@ function deckCardDetailMarkup(c,pick,model){
    shopTouchReceipt=null;event.preventDefault();event.stopImmediatePropagation();
   }
  },true);
+ shopDiag?.mark("1748-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
