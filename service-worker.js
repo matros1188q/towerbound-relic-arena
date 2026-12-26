@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1758';
+const CACHE = 'towerbound-v1759';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -357,7 +357,7 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './mobile-readability.css?v=1758',
+  './mobile-readability.css?v=1759',
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
@@ -833,7 +833,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1757',
+  './rpg-rework-ui.js?v=1759',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=b7d2b210f',
   './approved-audit.css?v=1697',

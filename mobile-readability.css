@@ -148,3 +148,8 @@ body .tb-lira-pop .tb-lira-panel footer{display:flex!important;justify-content:c
 /* 12. PWA: refresh cached interface assets for offline launch */
 
 }
+
+@layer citadel {
+#tbRpg .tb-hs-class-emblem{display:block!important;position:static!important;width:42px!important;height:42px!important;flex:0 0 42px!important;align-self:center!important;transform:none!important;clip-path:none!important;mask:none!important;margin:0!important}
+#tbRpg :is(.tb-hs-class-emblem,.tb-hs-branch-badge,.tb-forge-class-icon,.tb-shop-item-art,.tb-paper-slot-art img,.tb-equip-journal-art img,.tb-home-stat-row img){object-fit:contain!important;object-position:center!important;max-width:100%!important;box-sizing:border-box!important}
+}
