@@ -3992,5 +3992,127 @@
     },
     "git_blob_sha": "717bf67de8252afaaf63f066b22e8e6bea068fb3",
     "result_path": "audio/chat-cd3f30f4aa73abbe48af.mp3"
+  },
+  "chat-daa560d6b8a2689711dd": {
+    "id": "chat-daa560d6b8a2689711dd",
+    "text": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "groups": [
+      "journal-static",
+      "journal-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-8666a7af8c0c164662fa",
+    "segmentIndex": 2,
+    "sha256": "de5f50f32f11d67556edfdb064d9eb5016e96c6856b0c7a539754d125b4d78cc",
+    "asr": "Когда-нибудь я запишу, как ты в очередной раз сделал вид, что мой совет был твоей собственной идеей.",
+    "duration": 6.88,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-2",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "75b2e47b529cb0f3e99bc58206c620255605c66a",
+    "source_path": "audio/chat-daa560d6b8a2689711dd-split17.mp3",
+    "file": "chat-daa560d6b8a2689711dd.mp3",
+    "bytes": 69743,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 4,
+      "audit_commit": "b765b109b55d3d8690a945604450dcc6a70aa761"
+    },
+    "git_blob_sha": "08752065110008fb9b8fcc75fc86de826932cf48",
+    "result_path": "audio/chat-daa560d6b8a2689711dd.mp3"
+  },
+  "chat-4e9b21569b93dd2d305a": {
+    "id": "chat-4e9b21569b93dd2d305a",
+    "text": "И ты его услышишь.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 3,
+    "sha256": "6c5c82310a50cfc4eb325b07c8dc27fff06dabfcd996570447855b8783999788",
+    "asr": "И ты его услышишь.",
+    "duration": 1.6,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-2",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "75b2e47b529cb0f3e99bc58206c620255605c66a",
+    "source_path": "audio/chat-4e9b21569b93dd2d305a-split17.mp3",
+    "file": "chat-4e9b21569b93dd2d305a.mp3",
+    "bytes": 16943,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "b765b109b55d3d8690a945604450dcc6a70aa761"
+    },
+    "git_blob_sha": "fcb10a7e40c1b851e701b518577d5a376af1a08b",
+    "result_path": "audio/chat-4e9b21569b93dd2d305a.mp3"
+  },
+  "chat-d6e7889a7550aa40e12c": {
+    "id": "chat-d6e7889a7550aa40e12c",
+    "text": "Подойди, шепну последнюю часть.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-6bf8149b48ec264a5a9b",
+    "segmentIndex": 2,
+    "sha256": "28f613080ee4356d46c79d50f4d29c20f3289ed4c8491a9b3d9d6cb77a4c6dbe",
+    "asr": "Подойди, шепну последнюю часть.",
+    "duration": 2.88,
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-2",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "75b2e47b529cb0f3e99bc58206c620255605c66a",
+    "source_path": "audio/chat-d6e7889a7550aa40e12c-split17.mp3",
+    "file": "chat-d6e7889a7550aa40e12c.mp3",
+    "bytes": 29663,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3,
+      "audit_commit": "b765b109b55d3d8690a945604450dcc6a70aa761"
+    },
+    "git_blob_sha": "8ecfe4347c5dbb80ad7de3e6ea53949b1d675675",
+    "result_path": "audio/chat-d6e7889a7550aa40e12c.mp3"
+  },
+  "chat-59a17e1ab4dce80e046d": {
+    "id": "chat-59a17e1ab4dce80e046d",
+    "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "sha256": "9c3c87ff474dc74a612ff9e4d838d813fbd13bcac2b32754542d69b231dc42c8",
+    "asr": "Хм, мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "duration": 10.56,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-base17-results-20261226-3",
+    "source_commit": "70c4c0b21cfa93056c1d0301e7632d32babe9ae8",
+    "result_commit": "d9de896b1416c42deec74d663f3ff912eea1d2ac",
+    "source_path": "audio/chat-59a17e1ab4dce80e046d-base17-static.mp3",
+    "file": "chat-59a17e1ab4dce80e046d.mp3",
+    "bytes": 106463,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 9,
+      "audit_commit": "b765b109b55d3d8690a945604450dcc6a70aa761"
+    },
+    "git_blob_sha": "365a7e6146c9f94b26d92aa30af1ddebda40f1cb",
+    "result_path": "audio/chat-59a17e1ab4dce80e046d.mp3"
   }
 }
