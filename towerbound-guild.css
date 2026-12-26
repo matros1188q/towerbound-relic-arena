@@ -132,3 +132,10 @@
  #socPanel .tbg-shell .tbg-member{grid-template-columns:8px minmax(0,1fr);gap:7px}
  #socPanel .tbg-shell .tbg-member>span:last-child{grid-column:2;justify-self:start}
 }
+
+/* Social audit: the disband / leave button must read as a danger action, not a disabled one. */
+html body #socPanel[data-tab="guild"] .soc-window .tbg-shell .tbg-danger{
+  background:linear-gradient(180deg,#8a2e3a,#52202a)!important;border:1px solid #d76e70!important;color:#ffe4e6!important;
+  font:800 14px/1.25 Georgia,serif!important;letter-spacing:.04em;text-transform:none;min-height:46px!important;opacity:1!important;
+  box-shadow:inset 0 1px 0 #ffffff22,0 2px 8px #0008;filter:none!important;
+}

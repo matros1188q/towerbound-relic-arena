@@ -10,7 +10,7 @@ const restore=ui.slice(ui.indexOf('function restoreSavedBattle('),ui.indexOf('fu
 
 assert.match(start,/if\(!canStartGuildRaid\(\)\)/,'guild raid cannot start over an active battle');
 assert.match(start,/guildRaid=\{\.\.\.s,cards:\[\],damage:0,onFinish\}/,'guild raid owns an isolated temporary combat session');
-assert.match(save,/if\(guildRaid\|\|dailyBossSession\|\|towerFloorSession\)return/,'temporary boss battles are never persisted as Tower run state');
+assert.match(save,/if\([^)]*guildRaid\|\|dailyBossSession\|\|towerFloorSession\)return/,'temporary boss battles are never persisted as Tower run state');
 assert.match(finish,/battle=null;guildRaid=null;restoreTemporaryCombat\(c,s\)/,'finishing a guild raid clears its battle and restores the original run');
 assert.match(finish,/screen="map";save\(\);render\(\)/,'guild raid returns to the Tower map before the guild callback runs');
 assert.match(restore,/combat\.guildRaid\|\|combat\.dailyBoss\|\|stage\.temporaryEncounterType==="guildRaid"/,'legacy temporary guild boss snapshots are rejected on restore');

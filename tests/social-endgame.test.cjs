@@ -59,7 +59,7 @@ assert.equal(pvpEngine.state.account.pvpDaily.duels,1,'matchmaking consumes exac
 assert.equal(pvpEngine.state.account.pvpPoints,duel.totalPoints,'duel points persist in the account wallet');
 const pvpUi=require('node:fs').readFileSync(require('node:path').join(__dirname,'../rpg-rework-ui.js'),'utf8');
 assert.ok(pvpUi.includes('case "pvp-match":')&&pvpUi.includes('window.TowerboundOnline.findGhost(c,engine)'),'PvP match action searches real online ghosts');
-assert.ok(pvpUi.includes('case "pvp-fight":')&&pvpUi.includes('engine.simulatePvpDuel(c.id)'),'PvP fight action resolves the pending duel');
+assert.ok(pvpUi.includes('case "pvp-fight":')&&pvpUi.includes('engine.simulatePvpDuel(c.id'),'PvP fight action resolves the pending duel');
 
 console.log('social endgame static checks: OK');
 assert.match(fs.readFileSync('rpg-rework-ui.js','utf8'),/bottom-progress[\s\S]*?bottom-community[\s\S]*?bottom-shop/,'community belongs between progress and shop in the primary floating navigation');

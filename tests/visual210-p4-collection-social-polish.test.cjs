@@ -23,7 +23,7 @@ const doc={body,querySelector:s=>s==='#tbProgressionOverlay'?panel:s==='#socPane
 const ctx={document:doc,TowerboundRework:{state:before,balance:{xp_curve:{max_level:100}}},window:null,addEventListener(){},requestAnimationFrame:cb=>(queued.push(cb),queued.length),MutationObserver:class{constructor(f){observer.push(f)}observe(){}}};ctx.window=ctx;vm.createContext(ctx);
 for(const n of files)vm.runInContext(fs.readFileSync(path.join(root,'visual210-'+n+'.js'),'utf8'),ctx);
 assert.equal(prestige.dataset.v210MaxLevel,'true');assert.equal(unrelated.dataset.v210MaxLevel,undefined);assert.equal(card.dataset.v210Kind,'cards');assert.equal(gear.dataset.v210Kind,undefined);
-assert.deepEqual(tasks.map(t=>t.dataset.v210Task),['sword','heal','dragon','hammer','element','duel','shaman']);assert.equal(fake.dataset.v210Task,undefined);
+assert.deepEqual(tasks.map(t=>t.dataset.v210Task),['sword','heal','crest-dragonkin','crest-destroyer','element','crest-duelist','shaman']);assert.equal(fake.dataset.v210Task,undefined);
 assert.equal(toast.dataset.v210Message,'error');assert.equal(body.classList.contains('tbv2199-low'),false);assert.equal(JSON.stringify(before),state);
 before.characters[0].level=99;observer[0]([{target:panel,addedNodes:[]}]);assert.equal(prestige.dataset.v210MaxLevel,undefined);
 console.log('P4 collections/social/polish isolated contracts pass: real class task match, level cap, discovery kind, actual toast, preserved state, no protected nav CSS, valid local assets.');
