@@ -1,0 +1,42 @@
+[
+  {
+    "id": "road-1",
+    "eventId": "road-1",
+    "ref": "lira:reference",
+    "text": "Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "tts_text": "Башня осталась стоять. Не тюрьмой, а дорОгой, которую теперь можно покинуть.",
+    "canonicalId": "lira_ending_rewrite",
+    "chunkIndex": 4,
+    "retryGroup": "final-missing-clauses",
+    "shard": 1,
+    "file": "audio/road-1.mp3",
+    "language": "ru",
+    "sha256": "349520b03e98859b78ea59361a75afc2eb8520f6f5247b30c5b19a6eb3e5c4c9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.92,
+    "asr": "Башня осталась стоять. Не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "road-3",
+    "eventId": "road-3",
+    "ref": "lira:reference",
+    "text": "Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "tts_text": "Башня осталась стоять — не тюрьмой, а дарогай, которую теперь можно покинуть.",
+    "canonicalId": "lira_ending_rewrite",
+    "chunkIndex": 4,
+    "retryGroup": "final-missing-clauses",
+    "shard": 1,
+    "file": "audio/road-3.mp3",
+    "language": "ru",
+    "sha256": "e2958c076b6fc1268ff047a8918fb0500be3a656a7406c2bb6c70a576f712c90",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.8,
+    "asr": "Башня осталась стоять не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
