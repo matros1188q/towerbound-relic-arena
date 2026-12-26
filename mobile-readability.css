@@ -120,4 +120,24 @@ body .tb-card-merchant-rebuild small,#tbRpg .tb-equip-presets small{font-size:13
 body .tb-dk-extra-filters[open] .tb-dk-filter-grid{max-height:24dvh;overflow-y:auto}
 #tbRpg .tb-dk-search-controls{padding:6px!important;gap:4px!important}
 #tbRpg .tb-dk-search-controls :is(button,select){min-height:36px;font-size:12px!important}
+/* 10. Responsive polish: align inventory rows, compact deck filters and improve contrast */
+#tbRpg .tb-profile-content:has(>.tb-sheet-subnav){padding-top:7px!important}
+#tbRpg .tb-equip-journal-cell.is-hidden{opacity:1!important;filter:none!important}
+#tbRpg .tb-equip-journal-cell.is-hidden .tb-equip-journal-copy :is(b,small,em){color:#e9d8bd!important;opacity:1!important;font-size:12px!important}
+#tbRpg .tb-equip-journal-cell.is-hidden .tb-equip-journal-art{opacity:.52}
+#tbRpg .tb-paper-slot.is-empty{opacity:1!important;border-color:#967344!important}
+#tbRpg .tb-paper-slot.is-empty .tb-paper-slot-art{filter:brightness(1.6)!important}
+#tbRpg .tb-paper-slot.is-empty small{font-size:12px!important;color:#f8dfb2!important}
+#tbRpg .tb-locale-picker header b{display:block;margin-bottom:4px}
+#tbRpg .tb-dk-search-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 108px!important;align-items:center}
+#tbRpg .tb-dk-search-controls .tb-dk-search-row{grid-column:1;min-width:0!important}
+#tbRpg .tb-dk-search-controls .tb-dk-extra-filters{grid-column:2;min-width:0}
+#tbRpg .tb-dk-extra-filters summary{font:600 13px/1.3 system-ui!important;min-height:40px!important}
+#tbRpg .tb-dk-search-controls .tb-dk-extra-filters[open],#tbRpg .tb-dk-search-controls:has(details[open]) .tb-dk-search-row,#tbRpg .tb-dk-search-controls .tb-dk-results-row{grid-column:1/-1}
+#tbRpg .tb-dk-extra-filters:not([open])>:not(summary){display:none!important}
+#tbRpg .tb-dk-extra-filters[open] .tb-dk-type-row{margin-block:6px}
+#tbRpg .tb-account-settings input[type=range]{min-height:28px}
+#tbRpg .tb-at-search{font-size:16px!important}
+@media(max-width:390px){#tbRpg .tb-sheet-tabs button[data-tab] span{font-size:10px!important;letter-spacing:-.25px!important}html body #tbGlobalBottomNav.tb-bottom-nav button[data-nav-tab] small{letter-spacing:-.35px!important}}
+
 }
