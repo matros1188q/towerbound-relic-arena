@@ -1,0 +1,17 @@
+[
+  {
+    "id": "hero:elemental:female:victory",
+    "ref": "hero:elemental:female:intro",
+    "text": "Ветер вновь обрёл покой.",
+    "eventId": "hero:elemental:female:victory",
+    "file": "audio/hero-elemental-female-victory.mp3",
+    "language": "ru",
+    "sha256": "b2c5a86b27f8208baea0dc615546d1f00da308c4d42251f1774dbf7c117b4874",
+    "reference_sha256": "e046bead4f6e15047c528702c394364ed1f09d437c8c66b2939c891ae03c2000",
+    "duration": 2.56,
+    "asr": "Ветер вновь обрёл покой.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 181.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
