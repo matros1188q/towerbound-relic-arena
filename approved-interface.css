@@ -752,3 +752,25 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-conten
 }
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-equipment-screen>.tb-equipment-heading{height:122px!important;min-height:122px!important;max-height:122px!important;flex:0 0 122px!important}
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-equipment-heading p{display:block!important;max-height:none!important;height:auto!important;line-clamp:unset!important;-webkit-line-clamp:unset!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;font:10.5px/1.2 system-ui,sans-serif!important}
+
+/* Hero select: the column must grow with its content (the screen scrolls); nothing may squash the hero card,
+   and the language switcher is a compact row after the roster instead of a big card in the middle. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;grid-template-rows:none!important;flex-wrap:nowrap!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>*{flex-shrink:0!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>.tb-character-select-heading{order:0!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>.tb-selected-hero{order:1!important;flex:0 0 auto!important;height:auto!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>.tb-hero-roster-section{order:2!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>.tb-delete-hero-panel{order:3!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell>.tb-locale-picker{
+ order:4!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:6px 10px!important;
+ width:100%!important;max-width:none!important;margin:2px 0 0!important;padding:8px 10px!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-locale-picker>header>small,
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-locale-picker>p{display:none!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-locale-picker>div{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-locale-picker button{min-height:38px!important;padding:0 8px!important;font-size:13px!important;line-height:1.1!important}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel .tb-selected-hero-class{
+ clip-path:none!important;min-width:0!important;max-width:100%!important;width:auto!important;padding:2px 6px!important;border:0!important;background:none!important;
+ font:700 clamp(11px,3vw,13px)/1.25 Georgia,serif!important;letter-spacing:.08em!important;color:#e0c48b!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-selected-hero-panel .tb-selected-hero-class>span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
