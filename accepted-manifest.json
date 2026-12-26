@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-hint-l-segment-1:base17",
+    "eventId": "chat-hint-l-segment-1",
+    "ref": "lira:reference",
+    "text": "Пятая буква — «Л».",
+    "tts_text": "Пятая буква — эль.",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": true,
+    "letter_required_count": 1,
+    "shard": 3,
+    "file": "audio/chat-hint-l-segment-1-base17.mp3",
+    "language": "ru",
+    "sha256": "bdf1a5c4c70c946cb1530b7c544c49a007b6fdae5a1c84a2378da673bf83b9b9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.68,
+    "asr": "Пятая буква L.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-hint-soft-segment-2:base17",
+    "eventId": "chat-hint-soft-segment-2",
+    "ref": "lira:reference",
+    "text": "Мягкий знак: сам не звучит, но смягчает всё вокруг.",
+    "tts_text": "Мягкий знак: сам не звучит, но смягчает всё вокруг.",
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 1,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-hint-soft-segment-2-base17.mp3",
+    "language": "ru",
+    "sha256": "e4c353677fa7e6cd8f75c8628d07f9bb96b62a155567e67a0992f2574da3a895",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.88,
+    "asr": "Мягкий знак, сам не звучит, но смягчает все вокруг.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
