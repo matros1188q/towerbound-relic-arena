@@ -1,0 +1,87 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-7cc6bf706228c94d2da6:base17-static",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни. А ты как? Не слишком устал от моего общества?",
+    "expected_marked": "Жив+а, оп+асна и всё ещё крас+ивее большинств+а обит+ателей +этой Б+ашни. А т+ы к+ак? Не сл+ишком уст+ал от моег+о +общества?",
+    "sha256": "d9f31c9bce81c901a21b1e2804810dc2922076bef1f399616e465e94a70452d0",
+    "suspect": [
+      {
+        "word": "крас+ивее",
+        "alternative": "красиве+е",
+        "loss_margin": 8.93,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "Жив+а",
+        "alternative": "Ж+ива",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асна",
+        "alternative": "опасн+а",
+        "loss_margin": -3.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "крас+ивее",
+        "alternative": "красиве+е",
+        "loss_margin": 8.93,
+        "evidence": "suspect"
+      },
+      {
+        "word": "большинств+а",
+        "alternative": "больш+инства",
+        "loss_margin": -6.18,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "обит+ателей",
+        "alternative": "об+итателей",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашни",
+        "alternative": "Башн+и",
+        "loss_margin": -0.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сл+ишком",
+        "alternative": "слишк+ом",
+        "loss_margin": -4.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уст+ал",
+        "alternative": "+устал",
+        "loss_margin": -2.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -3.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+общества",
+        "alternative": "обществ+а",
+        "loss_margin": -8.08,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
