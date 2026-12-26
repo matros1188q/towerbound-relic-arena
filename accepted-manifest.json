@@ -1,0 +1,36 @@
+[
+  {
+    "id": "login-welcome:take-2",
+    "eventId": "lira:login-welcome",
+    "ref": "lira:reference",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "tts_text": "Добро пожаловать в Башню, путник. М-м-м... Я надеюсь, мы с тобой подружимся.",
+    "shard": 1,
+    "file": "audio/login-welcome-take-2.mp3",
+    "language": "ru",
+    "sha256": "7d1d55251a6f826fc1cff6cd7b141aa9486b674cfbe449a1de37092f2427e002",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.76,
+    "asr": "Добро пожаловать в башню «Путник МММ». Я надеюсь, мы с тобой подружимся.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "login-welcome:take-4",
+    "eventId": "lira:login-welcome",
+    "ref": "lira:reference",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "tts_text": "Добро пожаловать в Башню, путник. М-м-м.  Я надеюсь, мы с тобой подружимся.",
+    "shard": 1,
+    "file": "audio/login-welcome-take-4.mp3",
+    "language": "ru",
+    "sha256": "2121169fd780069f08fe5ec5e5aae29e4687fa0b6016e50cd77a8f254be2d9cf",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.64,
+    "asr": "Добро пожаловать в башню, путник. М-м-м, я надеюсь, мы с тобой подружимся.",
+    "median_f0_hz": 170.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
