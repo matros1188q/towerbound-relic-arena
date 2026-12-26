@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1724';
+const CACHE = 'towerbound-v1725';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -803,9 +803,10 @@ const SHELL = [
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
   './aaa-score.js?v=1704',
+  './aaa-score-v2.js?v=1725',
   './character-voice-manifest.js?v=1716',
   './aaa-character-voice.js?v=1713',
-  './rpg-rework-ui.js?v=1713',
+  './rpg-rework-ui.js?v=1725',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1707',
   './approved-audit.css?v=1697',

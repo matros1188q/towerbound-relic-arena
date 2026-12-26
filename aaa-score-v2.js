@@ -1,0 +1,69 @@
+/* Original TowerBound composed and synthesized score, no external samples.
+   Ten lazy-loaded local tracks, bounded stereo buffer cache and guarded crossfade. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else{root.TowerboundAdaptiveScore=api;root.TowerboundAaaScore=Object.freeze({...root.TowerboundAaaScore,createPlayer:api.createPlayer});}})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const TRACKS=Object.freeze({"arrival":{"title":"У ворот Башни","file":"arrival.mp3","duration":41.7391,"bpm":92,"sha256":"6754e20ea543c7bf1394c2696805b4e9fab07261497bb37d892081f7a3fd933a"},"map":{"title":"Дорога к печатям","file":"map.mp3","duration":35.5556,"bpm":108,"sha256":"7ad1dfba10fb17317472ea09dc505b834c51f6a90a515594ea003081da3f21fb"},"hero":{"title":"Клятва героя","file":"hero.mp3","duration":37.6471,"bpm":102,"sha256":"5860f69fa14e6f3fba13d09de009bf68e723c40ea9e18e9d6c7f59aef37a514a"},"shop":{"title":"Лавка странника","file":"shop.mp3","duration":33.1034,"bpm":116,"sha256":"7d8ae00b021da30e84c3d1689a390b2b6d36cf5a46b03018562dce2e8fb2d812"},"community":{"title":"Зал союзов","file":"community.mp3","duration":36.9231,"bpm":104,"sha256":"eb6edb138ecabf58230673cf9959630dc58e5606d0c3a84c09496d678bc2f532"},"progress":{"title":"Летопись печатей","file":"progress.mp3","duration":42.1978,"bpm":91,"sha256":"e323542cef016b85db1eb17713d78105e0a0c17381fee45caba7d3e4fdb31b38"},"mob-a":{"title":"Сталь и искры","file":"mob-a.mp3","duration":28.2353,"bpm":136,"sha256":"efc215abe51773024920056af191dd327b30e5cb9fc7e1ddbb408bd3689a75a5"},"mob-b":{"title":"Пламя на клинках","file":"mob-b.mp3","duration":26.6667,"bpm":144,"sha256":"e41123de5b90d9a933f42154a405f5acd0ae16535beb8975178f1b52295d3756"},"elite":{"title":"Испытание стража","file":"elite.mp3","duration":25.9459,"bpm":148,"sha256":"a5dd853ebbb9af649b745ac5a3c0083d1f7054e28645c4641cda0a0f59f7e715"},"boss":{"title":"Трон Разлома","file":"boss.mp3","duration":24.9351,"bpm":154,"sha256":"de94e402d5368a4297dcbb97fe651b0572f7e7c1f4d31f68fe8f5f8c9140f111"}});
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(Number(n))?Number(n):lo));
+function chooseScene({screen='map',nav='map',overlay='',types=[],variant=0,authenticated=false,activity=''}={}){
+ if(['shop','community','progress'].includes(overlay))return overlay;
+ if(screen==='battle'){
+  if(types.includes('boss'))return 'boss';
+  if(types.includes('elite'))return 'elite';
+  return Number(variant)%2===1?'mob-b':'mob-a';
+ }
+ if(screen==='characters')return authenticated?'hero':'arrival';
+ if(screen==='profile')return nav==='account'?'progress':'hero';
+ if(activity==='pvp')return 'elite';
+ if(activity==='rewards')return 'progress';
+ if(activity==='boss')return 'community';
+ return 'map';
+}
+function volume(p){return p?.music_enabled===false?0:clamp(p?.volume_master??1,0,1)*clamp(p?.volume_music??.7,0,1);}
+function createPlayer(ctx,{fetcher=(...a)=>fetch(...a),clock=()=>Date.now()}={}){
+ const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+ let active=null,desired=null,pending=null,generation=0,target=0,closed=false,failed=null;
+ const cache=new Map(),outgoing=new Set();
+ function disconnect(a){if(!a||a.disposed)return;a.disposed=true;outgoing.delete(a);try{a.source.disconnect();a.gain.disconnect();}catch(_){}}
+ function stop(a){if(!a||a.disposed)return;try{a.source.stop();}catch(_){}disconnect(a);}
+ function halt(){generation++;if(pending){pending.controller?.abort();pending=null;}stop(active);active=null;for(const a of [...outgoing])stop(a);outgoing.clear();}
+ function cachePut(key,buffer){if(cache.has(key))cache.delete(key);cache.set(key,buffer);while(cache.size>2)cache.delete(cache.keys().next().value);}
+ function cacheGet(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v);}return v;}
+ function start(key,buffer,token){
+  if(closed||token!==generation||desired!==key||target<=0||ctx.state!=='running')return;
+  const now=ctx.currentTime,track=TRACKS[key],source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=Math.min(buffer.duration,track.duration);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.65);source.connect(gain);gain.connect(master);
+  const a={key,source,gain,disposed:false};source.onended=()=>{if(active===a)active=null;disconnect(a);};
+  try{source.start(now);}catch(_){disconnect(a);return;}
+  if(active){for(const x of [...outgoing])stop(x);const prev=active;outgoing.add(prev);try{prev.gain.gain.cancelScheduledValues(now);prev.gain.gain.setValueAtTime(prev.gain.gain.value,now);prev.gain.gain.linearRampToValueAtTime(0,now+.65);prev.source.stop(now+.67);}catch(_){stop(prev);}}
+  active=a;
+ }
+ function load(key){
+  const token=++generation;pending?.controller?.abort();pending=null;
+  const cached=cacheGet(key);if(cached){start(key,cached,token);return;}
+  if(failed?.key===key&&clock()-failed.at<8000)return;
+  const controller=typeof AbortController==='function'?new AbortController():null;pending={key,token,controller};
+  const track=TRACKS[key],url='./assets/music/'+track.file+'?v='+track.sha256.slice(0,12);
+  Promise.resolve().then(()=>fetcher(url,controller?{signal:controller.signal,cache:'force-cache'}:{cache:'force-cache'})).then(r=>{if(!r?.ok)throw new Error('Score unavailable');return r.arrayBuffer();}).then(a=>ctx.decodeAudioData(a)).then(buffer=>{
+   if(closed||token!==generation)return;if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<2)throw new Error('Invalid score buffer');
+   pending=null;failed=null;cachePut(key,buffer);start(key,buffer,token);
+  }).catch(()=>{if(token!==generation||closed)return;pending=null;failed={key,at:clock()};if(active&&active.key!==key){stop(active);active=null;}});
+ }
+ function sync({mode='map',prefs={},hidden=false}={}){
+  if(closed)return false;
+  const key=Object.hasOwn(TRACKS,mode)?mode:mode==='battle'?'mob-a':mode==='boss'?'boss':'map';
+  desired=key;target=hidden?0:volume(prefs)*.72;
+  const now=ctx.currentTime;master.gain.cancelScheduledValues(now);
+  if(target<=0||ctx.state!=='running'){
+   master.gain.setValueAtTime(0,now);halt();return false;
+  }
+  master.gain.setTargetAtTime(target,now,.12);
+  if(active?.key===key){if(pending&&pending.key!==key){generation++;pending.controller?.abort();pending=null;}return true;}
+  if(pending?.key===key)return true;
+  load(key);return true;
+ }
+ function close(){if(closed)return;closed=true;target=0;halt();cache.clear();try{master.disconnect();}catch(_){}}
+ return Object.freeze({sync,close,status:()=>({score:active?TRACKS[active.key].title:'',mode:active?.key||desired||'',voices:(active?1:0)+outgoing.size,playing:target>0&&!!active,loading:!!pending})});
+}
+return Object.freeze({TRACKS,chooseScene,volume,createPlayer});
+});

@@ -664,7 +664,7 @@ function enforceReadableText(){
   });
   for(const [el,floor,line] of corrections){el.style.setProperty("font-size",floor+"px","important");if(line)el.style.setProperty("line-height","1.45","important");}
 }
- function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=screen+":"+Number(battle?.stage||live()?.progress?.currentStage||1)+":"+(battle?.enemies?.some(e=>e.type==="boss"&&e.alive)?"boss":"normal");if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=scoreSceneMode();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -5016,6 +5016,20 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    }
   }catch(error){}
  }
+ const musicBattleVariants=new WeakMap();let musicNormalCount=0,musicSceneFrame=0;
+ function scoreSceneMode(){
+  const adapt=window.TowerboundAdaptiveScore;
+  if(!adapt)return screen==="battle"?(battle?.enemies?.some(e=>e.type==="boss")?"boss":"battle"):"explore";
+  const overlay=document.querySelector(".tb-shop-overlay")?"shop":document.querySelector("#socPanel .soc-window")?"community":document.querySelector("#tbProgressionOverlay:not([hidden])")?"progress":"";
+  const types=(battle?.enemies||[]).map(e=>e?.type).filter(Boolean);
+  if(screen==="battle"&&battle&&!types.includes("boss")&&!types.includes("elite")&&!musicBattleVariants.has(battle))musicBattleVariants.set(battle,musicNormalCount++%2);
+  return adapt.chooseScene({screen,nav:activeNavSection,overlay,types,variant:battle?musicBattleVariants.get(battle)||0:0,authenticated:!!window.TowerboundCloud?.signedIn,activity:activityScreen});
+ }
+ function checkMusicScene(){
+  musicSceneFrame=0;const key=scoreSceneMode();
+  if(render.audioScreen!==key){render.audioScreen=key;try{syncMusic();}catch(_){}}
+ }
+ function queueMusicSceneCheck(){if(!musicSceneFrame)musicSceneFrame=requestAnimationFrame(checkMusicScene);}
  function syncMusic(){
   try{window.TowerboundCharacterVoice?.sync();}catch(_){}
   if(!audioContext)return;
@@ -5023,15 +5037,15 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const bank=playSfx.bank;
   if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();}
   const soundtrack=window.TowerboundAaaScore;
-  if(!soundtrack)return;
+  if(!soundtrack||!window.TowerboundAdaptiveScore)return;
   if(!musicNodes&&(!enabled||volume<=0||document.hidden))return;
   if(!musicNodes)musicNodes=soundtrack.createPlayer(audioContext);
-  const c=live(),floor=Number(battle?.stage||c?.progress?.currentStage||1),mode=screen==="battle"?(battle?.enemies?.some(e=>e.type==="boss"&&e.alive)?"boss":"battle"):"explore";
+  const c=live(),floor=Number(battle?.stage||c?.progress?.currentStage||1),mode=scoreSceneMode();
   const voiceFactor=window.TowerboundSpeech?.isPlaying?.()?0.18:(window.TowerboundCharacterVoice?.getMusicFactor?.()??1);
   musicNodes.sync({floor,mode,prefs:{...prefs,volume_music:(prefs.volume_music??.7)*voiceFactor},hidden:document.hidden});
  }
  function unlockAudioAndMusic(){
-  try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||document.hidden)return;const prefs=settings();if((prefs.volume_master??1)<=0||((prefs.sound_enabled===false||(prefs.volume_effects??.8)<=0)&&(prefs.music_enabled===false||(prefs.volume_music??.7)<=0)))return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended"){const r=audioContext.resume();r?.catch?.(()=>{});}syncMusic();}catch(error){}
+  try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor||document.hidden)return;const prefs=settings();if((prefs.volume_master??1)<=0||((prefs.sound_enabled===false||(prefs.volume_effects??.8)<=0)&&(prefs.music_enabled===false||(prefs.volume_music??.7)<=0)))return;if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==="suspended"){const r=audioContext.resume();r?.then?.(()=>{try{syncMusic();}catch(_){}})?.catch?.(()=>{});}syncMusic();}catch(error){}
  }
  // The active RPG owns audio, including polish-layer reward and level chimes.
  window.TowerboundGameAudio=Object.freeze({play:kind=>{if(engine?.state)playSfx(kind);},sync:()=>{if(engine?.state)syncMusic();},score:()=>musicNodes?.status?.()||null});
@@ -7642,6 +7656,9 @@ function deckCardDetailMarkup(c,pick,model){
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] RESTORE_FAILED");}
  });
  try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext});}catch(_){}
+ // Observe only top-level mount/removal of game screens, not card or battle subtrees.
+ try{const observer=new MutationObserver(queueMusicSceneCheck);observer.observe(root,{childList:true});observer.observe(document.body,{childList:true});}catch(_){}
+ document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});
  document.addEventListener("pointerdown",unlockAudioAndMusic,{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{try{syncMusic();if(document.hidden){const r=audioContext?.suspend?.();r?.catch?.(()=>{});}}catch(_){}});
 
