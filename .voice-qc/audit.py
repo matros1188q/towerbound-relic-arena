@@ -55,7 +55,7 @@ def losses(lp,seqs):
   out+=loss.tolist()
  return out
 def analyze(r):
- s=expected(r['text'],r['id']);a=phones(s);variants=[a];data=[]
+ s=expected(r['text'],r.get('canonicalId',r.get('eventId',r['id'])));a=phones(s);variants=[a];data=[]
  for m in WORD.finditer(s):
   w=m.group(0);bare=w.replace('+','');positions=[i for i,c in enumerate(bare) if c.lower() in VOWELS]
   if len(positions)<2 or 'ё' in bare.lower() or w.count('+')!=1:continue

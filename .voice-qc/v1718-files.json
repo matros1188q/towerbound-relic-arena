@@ -1,0 +1,22 @@
+[
+  {
+    "path": "assets/voice/lira/welcome.mp3",
+    "sha": "c26477f9dada19f4e6b5288796d500c356ae768d",
+    "sha256": "ff2cb986b01135b950cd9ab88bf2f6bbea4912eba1af6ade87a81d769603f7bf"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "268698556391ef0e11f0ce5b3acf394df20981f6",
+    "sha256": "e8bbf719f2d60bf6dcf96772231fff7c998ed36b62d83906c37164ff3120ef17"
+  },
+  {
+    "path": "index.html",
+    "sha": "048b9fe225aef193354fb45bc3c58562492082e9",
+    "sha256": "4f48ad411b466647328eab507ab557e07e386331e34280fda1e93a791ae1ca10"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "3cdfe6590324651b8a061312d8a90915aaf8c688",
+    "sha256": "2d5975968fd0bb66292a57d4a2df170977952b4a3bad7b7dc56213e572589014"
+  }
+]
