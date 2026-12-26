@@ -1,0 +1,28 @@
+[
+  {
+    "id": "chat-ed4d0b38fbc97430484f:base17-1",
+    "eventId": "chat-ed4d0b38fbc97430484f",
+    "ref": "lira:reference",
+    "text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+    "tts_text": "Кстати, оставшиеся буквы — только после двухсот пятидесяти этажей, семидесятого уровня и сотого этажа Бесконечной башни.",
+    "shard": 0,
+    "groups": [
+      "name-gate"
+    ],
+    "source": "nameTopic",
+    "file": "audio/chat-ed4d0b38fbc97430484f-base17-1.mp3",
+    "language": "ru",
+    "sha256": "45549c8c6c2a51a1d44b8a00e6165171d08f4edf048fa324d92857f4d1238c91",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.6,
+    "asr": "Кстати, оставшиеся буквы только после 250 этажей 70 уровня и 100 этажа бесконечной башни.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "source_branch": "voice/lira-chat-core-base17-results-20261226-0",
+    "source_commit": "f088c9b8d38d7970813bb16246f2c35aedf1a753",
+    "result_commit": "a1acac94194bfc5ec92141032209393648d26a2c",
+    "target_id": "chat-ed4d0b38fbc97430484f",
+    "kind": "lira-chat"
+  }
+]
