@@ -6,7 +6,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
  const shopDiag=window.TowerboundShopDiag;
- shopDiag?.mark("1749-init");
+ shopDiag?.mark("1750-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -3083,9 +3083,19 @@ function beginStage(){
   const id=c.id,branch=c.branch,classId=c.classId,gender=c.gender==="female"?"female":"male";
   window.TowerboundCharacterVoice?.heroSelection?.({id,classId,gender,branch},{event,session:"roster",scope:()=>{const h=live();return screen==="characters"&&!dialogOpen&&selectedId===id&&h?.id===id&&h.classId===classId&&(h.gender==="female"?"female":"male")===gender&&h.branch===branch&&window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true;}});
  }
+ function shopRenderErrorCode(error){const m=String(error?.message||"");return (error?.name==="TypeError"?"TypeError":"Error")+(m.includes("familiarChest")||m.includes("owned")?" familiar-collection":m.includes("cosmetics")||m.includes("filter")?" cosmetics":m.includes("SHOP_EMPTY_MARKUP")?" empty-markup":" render");}
  function handleShopNavigation(control,diag=false){
   if(control.dataset.shopClose!==undefined){if(diag)shopDiag.trace("shop close");root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return true;}
-  if(control.dataset.shopCurrency){if(diag)shopDiag.trace("currency branch "+(control.dataset.shopCurrency==="diamond"?"diamond":"silver"));shopOverlayCurrency=control.dataset.shopCurrency==="diamond"?"diamond":"silver";shopFilter="all";const o=root.querySelector(".tb-shop-overlay");if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());if(o)o.outerHTML=shopOverlayMarkup();if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);return true;}
+  if(control.dataset.shopCurrency){
+   const next=control.dataset.shopCurrency==="diamond"?"diamond":"silver";
+   if(diag)shopDiag.trace("currency branch "+next);
+   const o=root.querySelector(".tb-shop-overlay"),previous=shopOverlayCurrency,filter=shopFilter;
+   if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());
+   if(!o)return true;
+   try{shopOverlayCurrency=next;shopFilter="all";const markup=shopOverlayMarkup();if(!markup)throw new Error("SHOP_EMPTY_MARKUP");o.outerHTML=markup;if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);}
+   catch(error){shopOverlayCurrency=previous;shopFilter=filter;if(diag)shopDiag.trace("currency rollback "+shopRenderErrorCode(error));notify("Не удалось открыть раздел магазина. Попробуй ещё раз.");}
+   return true;
+  }
   return false;
  }
  async function handleModernClick(event){
@@ -6944,6 +6954,7 @@ function accountSettingsMarkup(){
   if(!window.confirm('Открыть сундук за 100 донатных кристаллов? Выпадет одна случайная награда.'))return;
   if(!acceptPurchaseTap(c.id,'diamond','familiar-chest'))return;
   try{
+   engine.familiarChestOffer(c.id); // Incoming legacy restore may not yet have the collection field.
    const previous={diamonds:engine.state.account.diamonds,collection:JSON.parse(JSON.stringify(engine.state.account.familiarChest)),silver:c.silver,bag:[...c.bag]};
    const receipt=engine.openFamiliarChest(c.id),pool=engine.familiarChestOffer(c.id).rewards;
    save();if(diagnosticLocalSaveFailed&&!window.__TB_BALANCE_TEST_MODE&&window.TowerboundSaveManager.load()?.account?.familiarChest?.last?.id!==receipt.id){engine.state.account.diamonds=previous.diamonds;engine.state.account.familiarChest=previous.collection;c.silver=previous.silver;c.bag=previous.bag;engine.syncCheckpointSnapshot?.(c.id);throw new Error('Сундук не открыт: сохранение недоступно. Кристаллы не списаны.');}
@@ -7465,7 +7476,14 @@ function deckCardDetailMarkup(c,pick,model){
   const left=Math.max(0,Math.floor((mid-now)/1000)),pad=n=>String(n).padStart(2,"0"),timer=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
   const cats=[["regular","Обычный магазин",'data-shop-currency="silver"',store==="silver"?"is-active":""],["events","Магазин событий",'disabled aria-disabled="true" title="Скоро"',""],["vip","VIP магазин",'data-shop-currency="diamond"',store==="diamond"?"is-active":""],["exchange","Обмен ресурсов",'disabled aria-disabled="true" title="Скоро"',""]];
   const catsMarkup='<aside class="tb-shop-cats" aria-label="Категории магазина">'+cats.map(([k,l,attr,cls])=>'<button type="button" class="tb-shop-cat '+cls+'" '+attr+' aria-label="'+esc(l)+'"><img src="./assets/ui/screens-rebuild/shop-cat-'+k+'.png" alt=""></button>').join("")+'</aside>';
-  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="Магазин Башни"><div class="tb-shop-panel"><header class="tb-shop-hero"><img class="tb-shop-title-img" src="./assets/ui/screens-rebuild/shop-ribbon.png" alt="Магазин"><button type="button" class="tb-shop-close" data-shop-close aria-label="Закрыть магазин">×</button><div class="tb-shop-wallet"><span>ТВОЙ БАЛАНС</span><b><img src="'+curIcon+'" alt="">'+money.toLocaleString("ru-RU")+'</b></div></header>'+tabsMarkup+'<div class="tb-shop-update"><span>Обновление ассортимента через <b>'+timer+'</b></span></div><div class="tb-shop-body">'+catsMarkup+'<div class="tb-shop-content">'+(groups||'<p class="tb-shop-empty">В этой лавке пока нет доступных товаров.</p>')+(store==="diamond"?familiarChestMarkup(c)+cosmeticStoreMarkup():"")+'</div></div><footer class="tb-shop-footer">Зелья и усиления попадают в рюкзак — активируй их перед боем или заточкой. Материалы кузницы открывают реальные улучшения экипировки.</footer></div></div>';
+  let premiumMarkup="";
+  if(store==="diamond"){
+   shopDiag?.trace("VIP familiar collection");
+   try{premiumMarkup=familiarChestMarkup(c);}catch(error){shopDiag?.trace("VIP familiar error "+shopRenderErrorCode(error));throw error;}
+   shopDiag?.trace("VIP cosmetics");
+   try{premiumMarkup+=cosmeticStoreMarkup();}catch(error){shopDiag?.trace("VIP cosmetic error "+shopRenderErrorCode(error));throw error;}
+  }
+  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="Магазин Башни"><div class="tb-shop-panel"><header class="tb-shop-hero"><img class="tb-shop-title-img" src="./assets/ui/screens-rebuild/shop-ribbon.png" alt="Магазин"><button type="button" class="tb-shop-close" data-shop-close aria-label="Закрыть магазин">×</button><div class="tb-shop-wallet"><span>ТВОЙ БАЛАНС</span><b><img src="'+curIcon+'" alt="">'+money.toLocaleString("ru-RU")+'</b></div></header>'+tabsMarkup+'<div class="tb-shop-update"><span>Обновление ассортимента через <b>'+timer+'</b></span></div><div class="tb-shop-body">'+catsMarkup+'<div class="tb-shop-content">'+(groups||'<p class="tb-shop-empty">В этой лавке пока нет доступных товаров.</p>')+premiumMarkup+'</div></div><footer class="tb-shop-footer">Зелья и усиления попадают в рюкзак — активируй их перед боем или заточкой. Материалы кузницы открывают реальные улучшения экипировки.</footer></div></div>';
  }
 
 
@@ -7706,7 +7724,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(familiar){openFamiliarChestFromUI();return;}
   handleShopAction(event);
  });
- shopDiag?.mark("1749-bound");
+ shopDiag?.mark("1750-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
