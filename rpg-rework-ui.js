@@ -2165,6 +2165,7 @@ function showExpeditionNodeResult(overlay,title,details){
   overlay.dataset.expeditionNodeState="result";
   overlay.dataset.livingResult="true";
   overlay.innerHTML='<section class="tb-map-event-modal" role="dialog" aria-modal="true"><div class="tb-eyebrow">РЕЗУЛЬТАТ ВЗАИМОДЕЙСТВИЯ</div>'+(window.TowerboundEventScenes210?.seal()||"")+'<h2>'+esc(title)+'</h2>'+details.map(line=>'<p>'+esc(line)+'</p>').join("")+'<button type="button" class="tb-event-choice" data-expedition-node-action="continue">Продолжить путь</button></section>';
+  window.TowerboundLocaleFlow?.translate(overlay);
 }
 // Actual settlement receipts, bounded on the hero rather than transient DOM.
 function recordLiraRouteReceipt(c,map,node,outcome){

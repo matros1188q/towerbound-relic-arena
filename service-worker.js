@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1708';
+const CACHE = 'towerbound-v1709';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -409,6 +409,7 @@ const SHELL = [
   './aaa-onboarding.js?v=1707',
   './locale-core.js?v=1707',
   './locale-flow.js?v=1707',
+  './locale-canon.js?v=1709',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1707',
   './locale-social.js?v=1707',
@@ -767,7 +768,7 @@ const SHELL = [
   './pve-world-art.js?v=1693',
   './pve-world-art.css?v=1693',
   './pve-perspective.js?v=1699',
-  './aaa-perspective-motion.js?v=1707',
+  './aaa-perspective-motion.js?v=1709',
   './pve-cinema.js?v=1704',
   './aaa-perspective-motion.css?v=1707',
   './pve-cinema.css?v=1704',
@@ -801,7 +802,7 @@ const SHELL = [
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
   './aaa-score.js?v=1704',
-  './rpg-rework-ui.js?v=1708',
+  './rpg-rework-ui.js?v=1709',
   './approved-interface.css?v=1703',
   './approved-interface.js?v=1707',
   './approved-audit.css?v=1697',

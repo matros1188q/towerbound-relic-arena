@@ -11,20 +11,19 @@ const BOUNDS=Object.freeze({"female-assassin":[13.47,1.49,84.49,97.59],"female-b
 // are deliberately absent for cloaks, hidden limbs, staffs crossing the body,
 // and other silhouettes where separation would invent missing anatomy.
 const ARMS=Object.freeze({
- 'male-assassin':{pivot:[68,27],points:[[61,20],[78,19],[86,27],[90,59],[82,63],[76,59],[71,51],[69,43],[64,35],[61,28]]},
- 'male-assassin-bleed':{pivot:[67,26],points:[[61,19],[79,18],[86,27],[100,60],[100,77],[86,73],[75,59],[71,54],[69,49],[67,42],[63,34],[61,27]]},
+ 'male-assassin':{pivot:[65,25],points:[[57,20],[67,18],[74,24],[74,36],[78,40],[80,55],[79,60],[72,60],[72,54],[70,48],[67,44],[64,39],[62.5,35],[61.5,31],[59,27]]},
+ 'male-assassin-bleed':{pivot:[65,25],points:[[54,21],[59,15],[67,14],[73,22],[72,34],[76,37],[80,55],[100,64],[100,71],[87,72],[78,60],[74,60],[70,57],[68.5,52.4],[70,50],[72,49],[69,45],[65,40],[63,35],[61,30],[58,26]]},
  'male-assassin-poison':{pivot:[67,26],points:[[60,19],[80,18],[89,30],[100,55],[100,86],[89,81],[74,59],[70,55],[68,47],[66,42],[63,35],[60,28]]},
  'male-assassin-execution':{pivot:[67,26],points:[[60,18],[81,17],[91,35],[100,57],[100,91],[90,83],[74,60],[71,54],[69,48],[65,40],[62,33],[60,26]]},
  'male-duelist':{pivot:[67,24],points:[[60,17],[79,16],[88,28],[100,64],[94,73],[82,65],[74,55],[71,48],[68,40],[63,31],[60,24]]},
  'male-duelist-dual_swords':{pivot:[64,22],points:[[58,14],[78,15],[87,30],[100,66],[100,91],[91,85],[74,61],[68,55],[66,48],[64,39],[61,31],[58,22]]},
  'female-duelist-dual_swords':{pivot:[64,23],points:[[58,14],[78,15],[86,30],[100,64],[100,87],[91,82],[73,61],[68,54],[66,48],[64,39],[60,31],[58,22]]},
  'male-elemental':{pivot:[64,25],points:[[58,17],[78,16],[88,31],[94,51],[90,59],[81,60],[75,55],[71,48],[68,40],[63,32],[58,25]]},
- 'male-destroyer':{pivot:[67,23],points:[[58,14],[83,13],[89,28],[96,53],[88,64],[79,65],[74,58],[71,49],[69,39],[65,32],[58,23]]},
- 'female-destroyer-fists':{pivot:[64,24],points:[[58,14],[80,12],[88,27],[92,47],[86,61],[78,62],[73,54],[69,48],[66,39],[62,32],[58,24]]}
+ 'male-destroyer':{pivot:[66,23],points:[[58,14],[83,13],[89,28],[96,53],[88,64],[74,65],[73.5,55],[70,51],[68.5,46],[69,39],[65,32],[58,23]]},
+ 'female-destroyer-fists':{pivot:[65,20],points:[[55,12],[80,10],[88,26],[88,30],[100,34],[100,57],[81,58],[80,52],[76,45],[70,39],[65,34],[63,28],[58,23],[55,20]]}
 });
-// Candidate silhouettes are traced but remain on the existing three-part
-// renderer until each is inspected in a real attack.
-const RELEASED_ARM_PROFILES=new Set(['male-assassin-poison','female-duelist-dual_swords']);
+// Only silhouettes inspected in native contact/follow-through are released.
+const RELEASED_ARM_PROFILES=new Set(['male-assassin','male-assassin-bleed','male-assassin-poison','male-assassin-execution','male-duelist','male-duelist-dual_swords','female-duelist-dual_swords','male-elemental','male-destroyer','female-destroyer-fists']);
 const CLASSES=Object.freeze({
  assassin:{kind:'dagger',symbol:'blood',color:'#ef7189',wind:-7,strike:11,follow:4,head:-4,hip:.53,neck:.25}, 
  destroyer:{kind:'shockwave',symbol:'axe',color:'#ffcb86',wind:-8,strike:9,follow:3,head:-3,hip:.52,neck:.22},
