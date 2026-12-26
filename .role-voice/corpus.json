@@ -10,192 +10,78 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-a97019ea257dede85cee:base17-static",
+      "eventId": "chat-a97019ea257dede85cee",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
+      "tts_text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "initiative"
+      ],
+      "source": "initiativeTick",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-7cc6bf706228c94d2da6:base17-static",
+      "eventId": "chat-7cc6bf706228c94d2da6",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни. А ты как? Не слишком устал от моего общества?",
+      "tts_text": "Жива, опасна и всё ещё краси́вее большинства обитателей этой Башни. А ты как? Не слишком устал от моего общества?",
       "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "chat-static"
+      ],
+      "source": "liraReply",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
+      "id": "chat-f797e1e4e1fc6f707d33:base17-static",
+      "eventId": "chat-f797e1e4e1fc6f707d33",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Расскажешь чуть подробнее? Я ведь не только для того, чтобы комментировать твои битвы.",
+      "tts_text": "Хм. Мне нравится, что ты делишься со мной мыслями. Расскажешь чуть подробнее? Я ведь не только для того, чтобы комментировать твои битвы.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static"
+      ],
+      "source": "liraReply",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-59a17e1ab4dce80e046d:base17-static",
+      "eventId": "chat-59a17e1ab4dce80e046d",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+      "tts_text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
       "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static"
+      ],
+      "source": "liraReply",
+      "model": "qwen-base17"
     },
     {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
+      "id": "chat-4ab926c65f01f26ceb78:base17-static",
+      "eventId": "chat-4ab926c65f01f26ceb78",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Я тоже. И знаешь, раньше я бы спрятала это за колкостью. Но сегодня не хочу. Мне правда легче, когда ты возвращаешься.",
+      "tts_text": "Я тоже. И знаешь, раньше я бы спрятала это за колкостью. Но сегодня не хочу. Мне правда легче, когда ты возвращаешься.",
       "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "chat-static",
+        "chat-static"
+      ],
+      "source": "liraReply",
+      "model": "qwen-base17"
     }
   ]
 }
