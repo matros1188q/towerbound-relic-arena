@@ -3569,5 +3569,70 @@
     },
     "git_blob_sha": "629099d340ae95531df81969dcabcc2bcf6b5685",
     "result_path": "audio/chat-ed4d0b38fbc97430484f.mp3"
+  },
+  "chat-396df4c7e9cc853d52ea": {
+    "id": "chat-396df4c7e9cc853d52ea",
+    "text": "Подробнее? Хорошо. В Башне у каждой тайны два слоя: то, что видно, и то, ради чего это сделано. С какого начнём?",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a1",
+    "sha256": "7d30d93e7596df63e7782d5c5120250b4846fd52f144f6602115b2d653f4d39c",
+    "asr": "Подробнее? Хорошо. В башне у каждой тайны два слоя. То, что видно, и то, ради чего это сделано. С какого начнем?",
+    "duration": 8.64,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-base17-results-20261226-3",
+    "source_commit": "fbb85aaf8bf95093fd5fa086d896d08bec720ff8",
+    "result_commit": "44bf06193d41e10e74b1a93631192f4d18c4b8d9",
+    "source_path": "audio/chat-396df4c7e9cc853d52ea-base17-option.mp3",
+    "file": "chat-396df4c7e9cc853d52ea.mp3",
+    "bytes": 87263,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 6,
+      "audit_commit": "90644e011438cc437d5950118da5909d1728048c",
+      "letter_checks": []
+    },
+    "git_blob_sha": "5b3b1c7d548d03446e87663e7894bbba8983c766",
+    "result_path": "audio/chat-396df4c7e9cc853d52ea.mp3"
+  },
+  "chat-c48163c54dcfdceae129": {
+    "id": "chat-c48163c54dcfdceae129",
+    "text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "5b066e47f1719fdfc3a5a815d8762623e9d1fb97733e23b4ab0072eda02ce09a",
+    "asr": "Третья буква R. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово тут не слово, а имя.",
+    "duration": 9.36,
+    "median_f0_hz": 175.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-phonetic-results-20261226-0",
+    "source_commit": "916973d1f56c602b961610c5ae17565bf8893e17",
+    "result_commit": "e4a8c38f0d50a49ac80997cee043b0c2eba29809",
+    "source_path": "audio/chat-c48163c54dcfdceae129-letter-1.mp3",
+    "file": "chat-c48163c54dcfdceae129.mp3",
+    "bytes": 94463,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 9,
+      "audit_commit": "90644e011438cc437d5950118da5909d1728048c",
+      "letter_checks": [
+        {
+          "word": "+эр",
+          "alternative": "+ар",
+          "loss_margin": -4.27,
+          "evidence": "letter-expected-supported"
+        }
+      ]
+    },
+    "git_blob_sha": "d2054248b8a939b14d0568b1518a4f76a88f7bd5",
+    "result_path": "audio/chat-c48163c54dcfdceae129.mp3"
   }
 }
