@@ -238,5 +238,23 @@
         "evidence": "supports_expected"
       }
     ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "live-pechatyah-phoneme-0",
+    "text": "в печатях.",
+    "expected_marked": "в печ+атях.",
+    "sha256": "6cb89b78c7bd13a062758ff672fdf2a439908ac08cb5581c8954559fb315cb18",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "печ+атях",
+        "alternative": "печат+ях",
+        "loss_margin": -3.58,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

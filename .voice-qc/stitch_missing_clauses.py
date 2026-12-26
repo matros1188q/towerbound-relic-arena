@@ -95,6 +95,7 @@ fullaudit_path=W.parent/'stress-audit/missing-stitch-audit.json'
 fullaudit={(x['id'],x['sha256']):x for x in json.loads(fullaudit_path.read_text())} if fullaudit_path.exists() else {}
 qualified={r['canonicalId'] for r in accepted if (r['id'],r['sha256']) in fullaudit and not any(e.get('loss_margin',-99)>=2 for e in fullaudit[(r['id'],r['sha256'])]['words'])}
 for p in plan:
+ if os.environ.get('ONLY_CANONICAL') and p['id'] not in os.environ['ONLY_CANONICAL'].split(','):continue
  if p['id'] in qualified:continue
  if p['id'] in live and os.environ.get('SKIP_LIVE','1')=='1':continue
  try:

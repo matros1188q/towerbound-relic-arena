@@ -1,0 +1,30 @@
+[
+  {
+    "id": "live-pechatyah-phoneme-0",
+    "kind": "lira-rare-fragment",
+    "canonicalId": "lira_chapter_080",
+    "chunkIndex": 2,
+    "pieceIndex": 1,
+    "partIndex": 1,
+    "text": "в печатях.",
+    "asr": "в печатях.",
+    "median_f0_hz": 151.9,
+    "duration": 0.595,
+    "sha256": "6cb89b78c7bd13a062758ff672fdf2a439908ac08cb5581c8954559fb315cb18",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/live-word-splice/live-pechatyah-phoneme-0.mp3",
+    "file": "live-pechatyah-phoneme-0.mp3",
+    "source_context_text": "Ты не отступил. Я нашла след своего имени в старых печатях Башни. Это пока лишь часть правды, но теперь я знаю: мы можем вернуть то, что у меня отняли.",
+    "source_context_sha256": "e12ad2789f24b7744e67a7b03e465bb4d7ed721d6fb9b9c0aa3cfb5893e7911a",
+    "source_word_timestamps": [
+      [
+        3.32,
+        3.38
+      ],
+      [
+        3.76,
+        4.29
+      ]
+    ],
+    "crop_asr_model": "asr-small"
+  }
+]
