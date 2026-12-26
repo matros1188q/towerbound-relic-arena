@@ -2,8 +2,8 @@
   "source_commit": "61aa5a74924c2f5ea938f3a96e8c5372d682230c",
   "run_id": "51962442450",
   "shard": "s2",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "idle_first",
     "lira_chapter_130",
@@ -17,11 +17,50 @@
     "lira_chapter_230",
     "repeat_defeat"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_130",
+      "text": "Сто тридцатый этаж. Тёмные боги предложили мне вернуть имя прямо сейчас. Они назвали точную цену: одно воспоминание о сестре за каждую букву. Я отказалась. Раньше я отдала имя, чтобы спасти её. Не стану теперь отдавать саму память, чтобы вернуть его. Но они знают, что мы поднимаемся, и будут торговаться снова.",
+      "rejected_chunks": [
+        "Сто тридцатый этаж."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_230",
+      "text": "Двести тридцатый этаж. Пламя истока показало мне последнюю строку договора. Там не сказано, что я должна умереть. Там сказано: «Имя вернётся тому, кто назовёт себя без страха». Хранитель подменил смысл, заставив меня поверить, что цена — жизнь. Но страх всё ещё держит последнюю букву.",
+      "rejected_chunks": [
+        "Двести тридцатый этаж.",
+        "Пламя истока показало мне последнюю строку договора."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "idle_first",
+      "text": "Ты так увлечён картой, что забыл обо мне? Не переживай, я не обиделась. Просто проверяла, заметишь ли ты.",
+      "rejected_chunks": [
+        "Ты так увлечён картой, что забыл обо мне?"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "repeat_defeat",
+      "text": "Это уже не случайность, герой. Я вижу, как ты возвращаешься после поражения — и это мне нравится. Но давай в следующий раз изменим тактику, а не просто проверим, насколько крепкая у тебя броня.",
+      "rejected_chunks": [
+        "Но давай в следующий раз изменим тактику, а не просто проверим,",
+        "насколько крепкая у тебя броня."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 247
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 548
     }
   },
   "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
