@@ -1,0 +1,604 @@
+[
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:base:stress-1",
+    "text": "Свет ведёт меня. Пойдём со мной.",
+    "expected_marked": "Св+ет ведёт мен+я. Пойдём со мн+ой.",
+    "sha256": "8b276ad75a9ee0be5c8757bc1ccd326083b7c0e8759ed100b45099917d6bb1f8",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 0,
+    "words": [
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -7.93,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:buffs:stress-3",
+    "text": "Вместе мы станем сильнее любой тьмы.",
+    "expected_marked": "Вм+есте м+ы ст+анем сильн+ее люб+ой тьм+ы.",
+    "sha256": "ee44dec7c60c9e18db1fa1d1899341928a19df8d348106e7293eb519de79b1ab",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Вм+есте",
+        "alternative": "Вмест+е",
+        "loss_margin": -1.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+анем",
+        "alternative": "стан+ем",
+        "loss_margin": -4.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сильн+ее",
+        "alternative": "сильне+е",
+        "loss_margin": -2.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+ой",
+        "alternative": "л+юбой",
+        "loss_margin": -4.62,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:exorcism:stress-2",
+    "text": "Тьма расступится перед моей верой.",
+    "expected_marked": "Тьм+а расст+упится п+еред мо+ей в+ерой.",
+    "sha256": "35cc1601338e67643fa8586b5317d51d7eab70dba755ded41dbe8893abdfef1f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "расст+упится",
+        "alternative": "расступ+ится",
+        "loss_margin": -3.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+еред",
+        "alternative": "пер+ед",
+        "loss_margin": -0.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ей",
+        "alternative": "м+оей",
+        "loss_margin": -10.17,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ерой",
+        "alternative": "вер+ой",
+        "loss_margin": -2.91,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:base:stress-2",
+    "text": "Свет ведёт меня. Пойдём со мной.",
+    "expected_marked": "Св+ет ведёт мен+я. Пойдём со мн+ой.",
+    "sha256": "7c4c436e41b0717a6e45c7481160d3f4aa6253f5e9129528efc331f86958fc33",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 0,
+    "words": [
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -6.4,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:base:stress-3",
+    "text": "Свет ведёт меня. Пойдём со мной.",
+    "expected_marked": "Св+ет ведёт мен+я. Пойдём со мн+ой.",
+    "sha256": "5e8ec2487f1964fa7c34e03b9967dff06b6aa0d648b6e532fd3bf9eb380b4f80",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.83,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:healing:stress-2",
+    "text": "Не бойся. Я исцелю твои раны.",
+    "expected_marked": "Не б+ойся. +Я исцел+ю тво+и р+аны.",
+    "sha256": "7d134627997cdc9bfe94ca6e382f3d748f6d9135d94fd89d34a34f4ecb7e0de8",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "б+ойся",
+        "alternative": "бойс+я",
+        "loss_margin": -8.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "исцел+ю",
+        "alternative": "исц+елю",
+        "loss_margin": 0.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аны",
+        "alternative": "ран+ы",
+        "loss_margin": -1.86,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-stress",
+    "id": "hero:bishop:female:selection:buffs:stress-2",
+    "text": "Вместе мы станем сильнее любой тьмы.",
+    "expected_marked": "Вм+есте м+ы ст+анем сильн+ее люб+ой тьм+ы.",
+    "sha256": "e4e3330a60d3902f5f85e19a525eebd371a05c8bf1f5b4b11f834e44f21adb62",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Вм+есте",
+        "alternative": "Вмест+е",
+        "loss_margin": -2.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+анем",
+        "alternative": "стан+ем",
+        "loss_margin": 1.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сильн+ее",
+        "alternative": "сильне+е",
+        "loss_margin": 0.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+ой",
+        "alternative": "л+юбой",
+        "loss_margin": -4.27,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-fast",
+    "id": "hero:bishop:male:selection:base:fast-1",
+    "text": "Да будет свет на нашем пути.",
+    "expected_marked": "Д+а б+удет св+ет на н+ашем пут+и.",
+    "sha256": "a781e95954d39a037729d43cb91bdeae81b91d89f3ec98ff8ffd3f34e895a534",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "б+удет",
+        "alternative": "буд+ет",
+        "loss_margin": -1.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ашем",
+        "alternative": "наш+ем",
+        "loss_margin": 2.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пут+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-fast",
+    "id": "hero:bishop:male:selection:base:fast-2",
+    "text": "Да будет свет на нашем пути.",
+    "expected_marked": "Д+а б+удет св+ет на н+ашем пут+и.",
+    "sha256": "57f09476929140f100a8701f69a3314277ea54f754da619411f4fb42e7c0dbb2",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "б+удет",
+        "alternative": "буд+ет",
+        "loss_margin": -2.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ашем",
+        "alternative": "наш+ем",
+        "loss_margin": -8.18,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пут+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-fast",
+    "id": "hero:bishop:male:selection:healing:fast-2",
+    "text": "Поднимайся. Свет дарует тебе новые силы.",
+    "expected_marked": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+    "sha256": "ea8d116b2f4827d2d757b86aa96c98c32f46f261931d00c307db64596c69ed61",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Подним+айся",
+        "alternative": "Подн+имайся",
+        "loss_margin": -2.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ует",
+        "alternative": "дару+ет",
+        "loss_margin": 3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -6.1,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+овые",
+        "alternative": "нов+ые",
+        "loss_margin": -5.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-fast",
+    "id": "hero:bishop:male:selection:healing:fast-1",
+    "text": "Поднимайся. Свет дарует тебе новые силы.",
+    "expected_marked": "Подним+айся. Св+ет дар+ует теб+е н+овые с+илы.",
+    "sha256": "7f91eebb22cab47b32a2119086636dd1330ded905afc698084168b0405f12dda",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Подним+айся",
+        "alternative": "Подн+имайся",
+        "loss_margin": -0.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ует",
+        "alternative": "дару+ет",
+        "loss_margin": 4.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -4.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+овые",
+        "alternative": "нов+ые",
+        "loss_margin": -7.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:exorcism:plain-2",
+    "text": "Скверне нет места под моим светом.",
+    "expected_marked": "Скв+ерне н+ет м+еста под мо+им св+етом.",
+    "sha256": "2a9eee0c401f0a2b168b2c232f34cea5e00a9e9bd2323437c0044c796a8936cd",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Скв+ерне",
+        "alternative": "Скверн+е",
+        "loss_margin": 0.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+еста",
+        "alternative": "мест+а",
+        "loss_margin": -4.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+им",
+        "alternative": "м+оим",
+        "loss_margin": -2.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "св+етом",
+        "alternative": "свет+ом",
+        "loss_margin": -4.39,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:exorcism:plain-3",
+    "text": "Скверне нет места под моим светом.",
+    "expected_marked": "Скв+ерне н+ет м+еста под мо+им св+етом.",
+    "sha256": "0b1ae3f16af4d94874aa2a16ed6aa01d55003be9645bd21fb5f3d44671da7eae",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Скв+ерне",
+        "alternative": "Скверн+е",
+        "loss_margin": 0.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+еста",
+        "alternative": "мест+а",
+        "loss_margin": -6.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+им",
+        "alternative": "м+оим",
+        "loss_margin": -1.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "св+етом",
+        "alternative": "свет+ом",
+        "loss_margin": -6.79,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:exorcism:plain-1",
+    "text": "Скверне нет места под моим светом.",
+    "expected_marked": "Скв+ерне н+ет м+еста под мо+им св+етом.",
+    "sha256": "03481068aca76ab9a9c88a60018a08bdb4f07667cd3bb7c5b2cccc0950b75b87",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Скв+ерне",
+        "alternative": "Скверн+е",
+        "loss_margin": -3.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+еста",
+        "alternative": "мест+а",
+        "loss_margin": -4.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+им",
+        "alternative": "м+оим",
+        "loss_margin": -1.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "св+етом",
+        "alternative": "свет+ом",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:buffs:plain-4",
+    "text": "Моя молитва сделает слабых сильными.",
+    "expected_marked": "Мо+я мол+итва сд+елает сл+абых с+ильными.",
+    "sha256": "0fe629b2b3ef88eaa771ed6293f93b234e844e06480176752d7ca6bb606a8dd5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": -4.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мол+итва",
+        "alternative": "м+олитва",
+        "loss_margin": -3.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елает",
+        "alternative": "сдела+ет",
+        "loss_margin": -7.18,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+абых",
+        "alternative": "слаб+ых",
+        "loss_margin": -1.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ильными",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:buffs:plain-1",
+    "text": "Моя молитва сделает слабых сильными.",
+    "expected_marked": "Мо+я мол+итва сд+елает сл+абых с+ильными.",
+    "sha256": "00b770b53894a5730fadbdb2107e0d90e1f9d4da33f14b20d9be980f707aa487",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": -2.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мол+итва",
+        "alternative": "м+олитва",
+        "loss_margin": -2.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елает",
+        "alternative": "сдел+ает",
+        "loss_margin": -6.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+абых",
+        "alternative": "слаб+ых",
+        "loss_margin": -0.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ильными",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:buffs:plain-3",
+    "text": "Моя молитва сделает слабых сильными.",
+    "expected_marked": "Мо+я мол+итва сд+елает сл+абых с+ильными.",
+    "sha256": "386ad7ddc29b0d121357c9b964719f70ad2f36fa0ccfa0ae5a14bffcbde08c31",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": 0.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мол+итва",
+        "alternative": "м+олитва",
+        "loss_margin": -2.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елает",
+        "alternative": "сдел+ает",
+        "loss_margin": -6.05,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+абых",
+        "alternative": "слаб+ых",
+        "loss_margin": -3.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ильными",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-bishop-plain",
+    "id": "hero:bishop:male:selection:buffs:plain-2",
+    "text": "Моя молитва сделает слабых сильными.",
+    "expected_marked": "Мо+я мол+итва сд+елает сл+абых с+ильными.",
+    "sha256": "ed457f4a6302ea7f587d683995a91f6675ba82b3c436b4bd36505c2bca0cc5fa",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": -1.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мол+итва",
+        "alternative": "молитв+а",
+        "loss_margin": -3.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елает",
+        "alternative": "сдел+ает",
+        "loss_margin": -7.49,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+абых",
+        "alternative": "слаб+ых",
+        "loss_margin": -1.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ильными",
+        "evidence": "indistinguishable"
+      }
+    ]
+  }
+]

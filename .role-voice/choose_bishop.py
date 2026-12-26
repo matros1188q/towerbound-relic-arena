@@ -4,7 +4,7 @@ W=Path(__file__).parent.resolve();os.chdir(W);O=W/'results'/'bishop-stress';r=js
 new=json.load(open(O/'verified.json'));a={(x['id'],x['sha256']):x for x in json.load(open(O/'stress-audit.json'))};m={(x['id'],x['sha256']):x for x in json.load(open(O/'alignment.json'))};group={}
 keys={'скв+ерне','дар+ует','исцел+ю','расст+упится','мол+итва','сильн+ее','люб+ой','подним+айся','мо+им','мо+ей','пут+и','м+еста','теб+е','н+овые','с+илы','р+аны','тво+и'}
 for x in new:
- k=x['canonicalId'];canon=expected[k];assert x['text']==canon['text'] and x['ref']==canon['ref']
+ k=x['canonicalId'];canon=expected[k];assert x['text']==canon['text'] and x['ref'].split(':shard-')[0].split(':plain-')[0]==canon['ref']
  z=a.get((x['id'],x['sha256']));alignment=m.get((x['id'],x['sha256']));
  if z is None or alignment is None:continue
  flags=[(e['word'],e['loss_margin']) for e in z['words'] if e.get('loss_margin',-99)>=2]
