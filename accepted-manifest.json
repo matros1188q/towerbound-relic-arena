@@ -1,0 +1,40 @@
+[
+  {
+    "id": "userfix-1:take-3",
+    "eventId": "userfix-1",
+    "ref": "lira:reference",
+    "text": "Даже если ответом будет один удар колокола.",
+    "tts_text": "Даже если ответом будет один удар кОлакола.",
+    "canonicalId": "lira_chapter_060_answer",
+    "chunkIndex": 1,
+    "shard": 0,
+    "file": "audio/userfix-1-take-3.mp3",
+    "language": "ru",
+    "sha256": "79abc884f725afd390766ae060e8c5268c5c44a6b74aa92457614104bfba6a1f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "даже если ответом будет один удар колокола.",
+    "median_f0_hz": 180.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "userfix-2:take-2",
+    "eventId": "userfix-2",
+    "ref": "lira:reference",
+    "text": "Епископ. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "tts_text": "Епископ. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "canonicalId": "lira_class_bishop",
+    "chunkIndex": 0,
+    "shard": 0,
+    "file": "audio/userfix-2-take-2.mp3",
+    "language": "ru",
+    "sha256": "7319d058507f63456301030338e02ce2d06d6d3d96ee73c38ba7f78bda41f3fc",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.76,
+    "asr": "Епископ, ты носишь свет в место, которое давно научилось его пожирать.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
