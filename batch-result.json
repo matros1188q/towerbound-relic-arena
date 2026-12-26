@@ -2,26 +2,40 @@
   "source_commit": "61aa5a74924c2f5ea938f3a96e8c5372d682230c",
   "run_id": "51962442450",
   "shard": "s3",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_chapter_100",
     "lira_chapter_180_rewrite",
     "lira_class_dragonkin",
     "lira_ending_together"
   ],
-  "accepted": [],
-  "missing": [
+  "accepted": [
     "lira_chapter_100",
     "lira_chapter_180_rewrite",
-    "lira_class_dragonkin",
+    "lira_class_dragonkin"
+  ],
+  "missing": [
     "lira_ending_together"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_ending_together",
+      "text": "Ты не отпустил мою руку. Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас. Сестра свободна. Я тоже. А когда Башня начала рушиться, я впервые выбрала не бегство и не месть. Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира.",
+      "rejected_chunks": [
+        "Я выбрала остаться рядом с тобой. Не как должница."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 253
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 372
     }
   },
   "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
