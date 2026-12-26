@@ -1,0 +1,43 @@
+[
+  {
+    "id": "lira_branch_shaman_nature",
+    "text": "Природа умеет возвращать жизнь даже там, где Башня оставляет только пепел. Береги эту связь.",
+    "file": "audio/lira_branch_shaman_nature.mp3",
+    "sha256": "f227012b9dde8dd1aac4a40956e280f5c20572c7c7ebc69386999219918e46d9",
+    "duration": 6.448833,
+    "qa": {
+      "status": "verified",
+      "asr": "природа умеет возвращать жизнь даже там. где башня оставляет только пепел. Береги эту связь.",
+      "full_mp3_asr": "природа умеет возвращать жизнь даже там, где башня оставляет только пепел, береги эту связь.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 166.7,
+      "chunks": [
+        {
+          "text": "Природа умеет возвращать жизнь даже там,",
+          "asr": "природа умеет возвращать жизнь даже там.",
+          "attempt": 0,
+          "seconds": 6.555101633071899,
+          "duration": 2.65875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "где Башня оставляет только пепел.",
+          "asr": "где башня оставляет только пепел.",
+          "attempt": 0,
+          "seconds": 6.062944650650024,
+          "duration": 1.9605416666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Береги эту связь.",
+          "asr": "Береги эту связь.",
+          "attempt": 0,
+          "seconds": 4.29486886660258,
+          "duration": 1.4295416666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
