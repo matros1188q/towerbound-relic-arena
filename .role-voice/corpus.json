@@ -1,61 +1,257 @@
 {
   "refs": {
-    "hero:assassin:male:intro": {
-      "file": "assassin-male-intro.mp3",
-      "text": "Тише. Враг ещё не видит нас.",
-      "sha256": "86fda73f0d16a77a6672654fd8ef9a93ccce1d5990ff1e48a824e4d56c0e32ce",
-      "class": "assassin",
+    "hero:bishop:female:intro": {
+      "file": "bishop-female-intro.mp3",
+      "text": "Свет рядом. Я с тобой.",
+      "sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e",
+      "class": "bishop",
+      "gender": "female"
+    },
+    "hero:destroyer:male:intro": {
+      "file": "destroyer-male-intro.mp3",
+      "text": "Моя сталь сокрушит щиты.",
+      "sha256": "a3c57f57208d469e1cf25a0f306f1a563ea577ff38a86cfa294ae067ebc28015",
+      "class": "destroyer",
+      "gender": "male"
+    },
+    "hero:destroyer:female:intro": {
+      "file": "destroyer-female-intro.mp3",
+      "text": "Встань за мной. Я выдержу удар.",
+      "sha256": "fde4be32dca36c63cba0fb1de2b97bfa5bf0145a7e1290ee59a8fcbdf812e24e",
+      "class": "destroyer",
+      "gender": "female"
+    },
+    "hero:elemental:female:intro": {
+      "file": "elemental-female-intro.mp3",
+      "text": "Я знаю цену каждой победы.",
+      "sha256": "e046bead4f6e15047c528702c394364ed1f09d437c8c66b2939c891ae03c2000",
+      "class": "elemental",
+      "gender": "female"
+    },
+    "hero:duelist:male:intro": {
+      "file": "duelist-male-intro.mp3",
+      "text": "Держи удар. Теперь моя очередь.",
+      "sha256": "1847b19d6218e21641ff4fe60d4541fcf97a3f44166d8ecd265a25daacc0d433",
+      "class": "duelist",
       "gender": "male"
     }
   },
   "rows": [
     {
-      "id": "hero:assassin:male:selection:poison:take-1",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
-      "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
+      "id": "hero:bishop:female:selection:healing:take-1",
+      "ref": "hero:bishop:female:intro",
+      "text": "Не бойся. Я исцелю твои раны.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "healing",
       "order": 2,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд… уже знает дорогу к сердцу."
+      "canonicalId": "hero:bishop:female:selection:healing",
+      "tts_text": "Не бойся. Я исцелю́ твои раны."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-2",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
-      "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
+      "id": "hero:bishop:female:selection:healing:take-2",
+      "ref": "hero:bishop:female:intro",
+      "text": "Не бойся. Я исцелю твои раны.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "healing",
       "order": 2,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд, уже знает дорогу к сердцу."
+      "canonicalId": "hero:bishop:female:selection:healing",
+      "tts_text": "Не бойся. Я исцелЮ твои раны."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-3",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
-      "class": "assassin",
-      "gender": "male",
-      "branch": "poison",
+      "id": "hero:bishop:female:selection:healing:take-3",
+      "ref": "hero:bishop:female:intro",
+      "text": "Не бойся. Я исцелю твои раны.",
+      "class": "bishop",
+      "gender": "female",
+      "branch": "healing",
       "order": 2,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд уже знает дорогу к сердцу."
+      "canonicalId": "hero:bishop:female:selection:healing",
+      "tts_text": "Не бойся. Я исцелю твои раны."
     },
     {
-      "id": "hero:assassin:male:selection:poison:take-4",
-      "ref": "hero:assassin:male:intro",
-      "text": "Яд уже знает дорогу к сердцу.",
-      "class": "assassin",
+      "id": "hero:destroyer:male:selection:greatsword:take-1",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
       "gender": "male",
-      "branch": "poison",
+      "branch": "greatsword",
       "order": 2,
       "shard": 0,
-      "canonicalId": "hero:assassin:male:selection:poison",
-      "tts_text": "Яд уже́ зна́ет доро́гу к се́рдцу."
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча раско́лет камень."
+    },
+    {
+      "id": "hero:destroyer:male:selection:greatsword:take-2",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
+      "shard": 0,
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча раскОлет камень."
+    },
+    {
+      "id": "hero:destroyer:male:selection:greatsword:take-3",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Один взмах моего меча расколет камень.",
+      "class": "destroyer",
+      "gender": "male",
+      "branch": "greatsword",
+      "order": 2,
+      "shard": 0,
+      "canonicalId": "hero:destroyer:male:selection:greatsword",
+      "tts_text": "Один взмах моего меча расколет камень."
+    },
+    {
+      "id": "hero:destroyer:female:selection:fists:take-1",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Мои кулаки убедительнее любых слов.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "fists",
+      "order": 1,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:fists",
+      "tts_text": "Мои кулаки убеди́тельнее любых слов."
+    },
+    {
+      "id": "hero:destroyer:female:selection:fists:take-2",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Мои кулаки убедительнее любых слов.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "fists",
+      "order": 1,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:fists",
+      "tts_text": "Мои кулаки убедИтельнее любых слов."
+    },
+    {
+      "id": "hero:destroyer:female:selection:fists:take-3",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Мои кулаки убедительнее любых слов.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "fists",
+      "order": 1,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:fists",
+      "tts_text": "Мои кулаки убедительнее любых слов."
+    },
+    {
+      "id": "hero:destroyer:female:selection:wand_shield:take-1",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Я держу щит. Пусть магия говорит.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "wand_shield",
+      "order": 3,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:wand_shield",
+      "tts_text": "Я держу щит. Пусть ма́гия говорит."
+    },
+    {
+      "id": "hero:destroyer:female:selection:wand_shield:take-2",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Я держу щит. Пусть магия говорит.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "wand_shield",
+      "order": 3,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:wand_shield",
+      "tts_text": "Я держу щит. Пусть мАгия говорит."
+    },
+    {
+      "id": "hero:destroyer:female:selection:wand_shield:take-3",
+      "ref": "hero:destroyer:female:intro",
+      "text": "Я держу щит. Пусть магия говорит.",
+      "class": "destroyer",
+      "gender": "female",
+      "branch": "wand_shield",
+      "order": 3,
+      "shard": 1,
+      "canonicalId": "hero:destroyer:female:selection:wand_shield",
+      "tts_text": "Я держу щит. Пусть магия говорит."
+    },
+    {
+      "id": "hero:elemental:female:selection:water:take-1",
+      "ref": "hero:elemental:female:intro",
+      "text": "Вода знает путь даже сквозь камень.",
+      "class": "elemental",
+      "gender": "female",
+      "branch": "water",
+      "order": 2,
+      "shard": 1,
+      "canonicalId": "hero:elemental:female:selection:water",
+      "tts_text": "Вода знает путь да́же сквозь камень."
+    },
+    {
+      "id": "hero:elemental:female:selection:water:take-2",
+      "ref": "hero:elemental:female:intro",
+      "text": "Вода знает путь даже сквозь камень.",
+      "class": "elemental",
+      "gender": "female",
+      "branch": "water",
+      "order": 2,
+      "shard": 1,
+      "canonicalId": "hero:elemental:female:selection:water",
+      "tts_text": "Вода знает путь дАже сквозь камень."
+    },
+    {
+      "id": "hero:elemental:female:selection:water:take-3",
+      "ref": "hero:elemental:female:intro",
+      "text": "Вода знает путь даже сквозь камень.",
+      "class": "elemental",
+      "gender": "female",
+      "branch": "water",
+      "order": 2,
+      "shard": 1,
+      "canonicalId": "hero:elemental:female:selection:water",
+      "tts_text": "Вода знает путь даже сквозь камень."
+    },
+    {
+      "id": "hero:duelist:male:selection:base:take-1",
+      "ref": "hero:duelist:male:intro",
+      "text": "Достойный бой начинается с поклона.",
+      "class": "duelist",
+      "gender": "male",
+      "branch": "base",
+      "order": 0,
+      "shard": 2,
+      "canonicalId": "hero:duelist:male:selection:base",
+      "tts_text": "Достойный бой начина́ется с поклона."
+    },
+    {
+      "id": "hero:duelist:male:selection:base:take-2",
+      "ref": "hero:duelist:male:intro",
+      "text": "Достойный бой начинается с поклона.",
+      "class": "duelist",
+      "gender": "male",
+      "branch": "base",
+      "order": 0,
+      "shard": 2,
+      "canonicalId": "hero:duelist:male:selection:base",
+      "tts_text": "Достойный бой начинАется с поклона."
+    },
+    {
+      "id": "hero:duelist:male:selection:base:take-3",
+      "ref": "hero:duelist:male:intro",
+      "text": "Достойный бой начинается с поклона.",
+      "class": "duelist",
+      "gender": "male",
+      "branch": "base",
+      "order": 0,
+      "shard": 2,
+      "canonicalId": "hero:duelist:male:selection:base",
+      "tts_text": "Достойный бой начинается с поклона."
     }
   ]
 }
