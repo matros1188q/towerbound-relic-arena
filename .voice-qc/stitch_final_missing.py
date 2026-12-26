@@ -14,6 +14,8 @@ final_fragments=json.loads((final_frag_dir/'verified.json').read_text()) if (fin
 final_frag_audit_path=W.parent/'stress-audit/final-fragments-audit.json'
 final_frag_aud={(x['id'],x['sha256']):x for x in json.loads(final_frag_audit_path.read_text())} if final_frag_audit_path.exists() else {}
 def norm(s):
+ # ASR sometimes concatenates the same spoken negative particle without a space.
+ s=re.sub(r'(?i)\bнебегство\b','не бегство',s)
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
  s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
@@ -65,6 +67,7 @@ out=O/'verified.json';accepted=json.loads(out.read_text()) if out.exists() else 
 live_path=W.parent/'root/lira-voice-manifest.js'
 live=json.loads(live_path.read_text().split('Object.freeze(',1)[1].rsplit(');',1)[0])['lines'] if live_path.exists() else {}
 for p in plan:
+ if os.environ.get('ONLY_CANONICAL') and p['id'] not in os.environ['ONLY_CANONICAL'].split(','):continue
  if p['id'] in live and os.environ.get('SKIP_LIVE','1')=='1':continue
  try:
   cid=p['id'];options=[]

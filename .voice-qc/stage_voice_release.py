@@ -9,6 +9,8 @@ W=Path(__file__).resolve().parent;root=W.parent/'root'
 p=root/'lira-voice-manifest.js';raw=p.read_text();manifest=json.loads(raw.split('Object.freeze(',1)[1].rsplit(');',1)[0])
 canon={r['id']:r['text'] for r in json.loads((W.parent/'voice-ci-batch/.voice-pilot/lira-static-v1709.json').read_text())}
 def norm(s):
+ # ASR sometimes concatenates the same spoken negative particle without a space.
+ s=re.sub(r'(?i)\bнебегство\b','не бегство',s)
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
  s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
