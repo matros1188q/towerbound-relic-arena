@@ -1,0 +1,55 @@
+{
+  "refs": {
+    "lira:reference": {
+      "eventId": "lira:reference",
+      "file": "lira-approved-reference-source.mp3",
+      "text": "Тогда мы похожи больше, чем тебе кажется.",
+      "language": "ru",
+      "sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b"
+    }
+  },
+  "rows": [
+    {
+      "id": "welcome:alive:take-1",
+      "eventId": "welcome:alive",
+      "ref": "lira:reference",
+      "text": "Башня жива.",
+      "tts_text": "Башня жива."
+    },
+    {
+      "id": "welcome:alive:take-2",
+      "eventId": "welcome:alive",
+      "ref": "lira:reference",
+      "text": "Башня жива.",
+      "tts_text": "Башня жива."
+    },
+    {
+      "id": "welcome:alive:take-3",
+      "eventId": "welcome:alive",
+      "ref": "lira:reference",
+      "text": "Башня жива.",
+      "tts_text": "Башня жива."
+    },
+    {
+      "id": "welcome:stage:take-1",
+      "eventId": "welcome:stage",
+      "ref": "lira:reference",
+      "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+      "tts_text": "На пятом этаже тебя ждёт первый настоящий хранитель."
+    },
+    {
+      "id": "welcome:stage:take-2",
+      "eventId": "welcome:stage",
+      "ref": "lira:reference",
+      "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+      "tts_text": "На пятом этаже тебя ждёт первый настоящий хранитель."
+    },
+    {
+      "id": "welcome:stage:take-3",
+      "eventId": "welcome:stage",
+      "ref": "lira:reference",
+      "text": "На пятом этаже тебя ждёт первый настоящий хранитель.",
+      "tts_text": "На пятом этаже тебя ждёт первый настоящий хранитель."
+    }
+  ]
+}
