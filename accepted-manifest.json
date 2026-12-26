@@ -39,5 +39,38 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_bond_095_true",
+    "text": "Настоящая я не всегда удобная. Иногда упрямая, иногда испуганная. Но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+    "file": "audio/lira_bond_095_true.mp3",
+    "sha256": "9841813d95983a225c44d3f6f7f185a35891ca7fe2199ab92a567ba1b4ef29da",
+    "duration": 8.382417,
+    "qa": {
+      "status": "verified",
+      "asr": "Настоящая я не всегда удобная, иногда упрямая, иногда испуганная. Но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+      "full_mp3_asr": "Настоящая я не всегда удобная, иногда упрямая, иногда испуганная, но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Настоящая я не всегда удобная. Иногда упрямая, иногда испуганная.",
+          "asr": "Настоящая я не всегда удобная, иногда упрямая, иногда испуганная.",
+          "attempt": 0,
+          "seconds": 33.60290948549906,
+          "duration": 4.64,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+          "asr": "Но рядом с тобой мне больше не нужно притворяться бесстрашной.",
+          "attempt": 3,
+          "seconds": 34.62261390686035,
+          "duration": 3.3924166666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]

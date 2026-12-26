@@ -2,8 +2,8 @@
   "source_commit": "61aa5a74924c2f5ea938f3a96e8c5372d682230c",
   "run_id": "51962442450",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_bond_095_true",
     "lira_chapter_005_power",
@@ -11,18 +11,39 @@
     "lira_chapter_220"
   ],
   "accepted": [
+    "lira_bond_095_true",
     "lira_chapter_005_power"
   ],
   "missing": [
-    "lira_bond_095_true",
     "lira_chapter_070",
     "lira_chapter_220"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_070",
+      "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+      "rejected_chunks": [
+        "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_220",
+      "text": "Двести двадцатый этаж. Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью. Я поняла, что их создавали не для того, чтобы удержать тьму навечно. Они должны были однажды передать её под контроль живых, если те научатся действовать вместе. Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+      "rejected_chunks": [
+        "Двести двадцатый этаж. Семь печатей откликнулись на семь разных сил,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 512
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 662
     }
   },
   "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
