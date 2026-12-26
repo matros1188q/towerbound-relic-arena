@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-fee6fe7db83971726869:reserve",
+    "text": "Всё твоё внимание.",
+    "expected_marked": "Всё твоё вним+ание.",
+    "sha256": "467035957386221afaa4fc3410314d997a56474cb9b1e6c6fb13126cc642da63",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "вним+ание",
+        "alternative": "вниман+ие",
+        "loss_margin": 2.3,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
