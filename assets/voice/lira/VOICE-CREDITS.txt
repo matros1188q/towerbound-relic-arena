@@ -1,0 +1,8 @@
+TowerBound — Lira original AI-generated voice recordings
+Voice design: Qwen3-TTS 12Hz 1.7B VoiceDesign (Qwen team), Apache License 2.0.
+Consistent synthesis: Qwen3-TTS 12Hz 0.6B Base, Apache License 2.0.
+Official model cards: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base
+Code: https://github.com/QwenLM/Qwen3-TTS
+An original fictional synthetic character voice, not a human performer or imitation of a real person. Generated locally; words are the original TowerBound script. Each listed recording was checked for matching canonical text and successful decoding. Automated speech recognition cannot establish every stress or acting nuance.
+The model license is reproduced in LICENSE-Qwen3-TTS.txt; no model weights are distributed with these recordings.
