@@ -1,0 +1,42 @@
+[
+  {
+    "id": "seal-1:piece-1:take-3",
+    "eventId": "seal-1:piece-1",
+    "ref": "lira:reference",
+    "text": "тот, кто разделил память Башни на семь печатей.",
+    "tts_text": "тот, кто разделил память Башни на семь печа́тей.",
+    "canonicalId": "lira_chapter_140",
+    "chunkIndex": 2,
+    "pieceIndex": 1,
+    "shard": 1,
+    "file": "audio/seal-1-piece-1-take-3.mp3",
+    "language": "ru",
+    "sha256": "4adf5d97d320a9c46c97322909c4590e823e7189818242b57441256d84ec5066",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Тот, кто разделил память башни на семь печатей.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "seal-1:piece-1:take-2",
+    "eventId": "seal-1:piece-1",
+    "ref": "lira:reference",
+    "text": "тот, кто разделил память Башни на семь печатей.",
+    "tts_text": "тот, кто разделил память Башни на семь печАтей.",
+    "canonicalId": "lira_chapter_140",
+    "chunkIndex": 2,
+    "pieceIndex": 1,
+    "shard": 1,
+    "file": "audio/seal-1-piece-1-take-2.mp3",
+    "language": "ru",
+    "sha256": "ef70b2b344bc741fff1208181736dad44b97977f2475332e344f5bc3ab6d4aa3",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "тот, кто разделил память башни на 7 печатей.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
