@@ -55,7 +55,7 @@ body:has(.tb-aaa-prologue) :is(.tb-lira-orb,.tb-chat-orb){visibility:hidden!impo
 .tb-at-search input{font-size:16px!important}
 .tb-at-draft:empty{display:none!important}
 /* 6. Living tower: distinguish routes, acknowledge champion and clear map controls */
-body:has(.v210-intro,.tb-map-event-overlay,.tb-victory-overlay,.tb-starter-deck-overlay,.card-reward-overlay,.tb-lira-pop,.tb-create-modal) :is(.tb-chat-orb,.tb-lira-orb){visibility:hidden!important}
+body:has(.v210-intro,.tb-map-event-overlay,.tb-victory-overlay,.tb-starter-deck-overlay,.card-reward-overlay,.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden),.tb-create-modal) :is(.tb-chat-orb,.tb-lira-orb){visibility:hidden!important}
 body .tb-lt-head .tb-lt-brand{margin-right:106px;min-width:0}
 body .tb-lt-head .tb-lt-avatar{display:none!important}
 body .tb-lt-head{display:flex!important;align-items:center;padding-top:env(safe-area-inset-top)}
@@ -105,7 +105,7 @@ body:has(.tb-expedition-node-overlay,.tb-expedition-overlay:not(:has(.tb-lt-scre
 body:has(.tb-lt-screen) :is(.tb-chat-orb,.tb-lira-orb){--tb-map-utility-size:44px!important;--tb-home-orb-offset:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
 body:has(.tb-lt-screen) .tb-chat-orb{margin-left:calc(50vw + min(50vw,235px) - 168px)!important}
 body:has(.tb-lt-screen) .tb-lira-orb{margin-right:calc(max(0px,50vw - 235px) + 48px)!important}
-body:has(.v210-intro,.tb-map-event-overlay,.tb-lira-pop,.tb-starter-deck-overlay,.tb-expedition-overlay:not(:has(.tb-lt-screen))) :is(.tb-chat-orb,.tb-lira-orb){clip-path:inset(100%)!important}
+body:has(.v210-intro,.tb-map-event-overlay,.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden),.tb-starter-deck-overlay,.tb-expedition-overlay:not(:has(.tb-lt-screen))) :is(.tb-chat-orb,.tb-lira-orb){clip-path:inset(100%)!important}
 body .tb-perspective-footer .tb-combat-log[open]{position:fixed!important;inset:auto 10px max(10px,env(safe-area-inset-bottom))!important;z-index:500!important;display:block!important;background:#19141dfc!important;color:#ffe9bd!important;max-height:45dvh!important;height:auto!important;width:auto!important;max-width:none!important;border:1px solid #ba965e!important;border-radius:12px!important;padding:8px!important;overflow:auto!important}
 body .tb-perspective-footer .tb-combat-log[open] summary{height:44px!important;display:block!important;font-size:0!important}
 body .tb-perspective-footer .tb-combat-log[open] summary>*{display:none!important}
@@ -141,7 +141,7 @@ body .tb-dk-extra-filters[open] .tb-dk-filter-grid{max-height:24dvh;overflow-y:a
 @media(max-width:390px){#tbRpg .tb-sheet-tabs button[data-tab] span{font-size:10px!important;letter-spacing:-.25px!important}html body #tbGlobalBottomNav.tb-bottom-nav button[data-nav-tab] small{letter-spacing:-.35px!important}}
 
 /* 11. Lira: center portrait and prevent floating controls covering dialogs */
-body:has(.tb-lira-pop,.tb-victory-overlay,.tb-expedition-node-overlay,.tb-relic-reward-overlay,.tb-level-up-overlay) :is(.tb-chat-orb,.tb-lira-orb){clip-path:inset(100%)!important}
+body:has(.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden),.tb-victory-overlay,.tb-expedition-node-overlay,.tb-relic-reward-overlay,.tb-level-up-overlay) :is(.tb-chat-orb,.tb-lira-orb){clip-path:inset(100%)!important}
 body .tb-lira-pop .tb-lira-panel footer small{max-width:100%!important;width:auto!important;font-size:11px!important;letter-spacing:0.03em!important}
 body .tb-lira-pop .tb-lira-panel footer{display:flex!important;justify-content:center!important}
 #tbRpg .tb-lt-screen .tb-lt-card b{line-height:1.25!important}
