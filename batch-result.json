@@ -2,8 +2,8 @@
   "source_commit": "b248fd122c5749d9100d8bc8154b9aae390fa169",
   "run_id": "51963499873",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "elite",
     "floor20",
@@ -17,11 +17,49 @@
     "lira_chapter_005_path",
     "lira_chapter_080"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "floor20",
+      "text": "Двадцать этажей… М-м. Упрямство тебе идёт. Хотя я бы предпочла увидеть, как ты используешь голову, а не только красивую броню.",
+      "rejected_chunks": [
+        "Двадцать этажей… М-м. Упрямство тебе идёт."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "elite",
+      "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+      "rejected_chunks": [
+        "Элита впереди. Это не обычная прогулка, путник."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_005_path",
+      "text": "Значит, пока доверяешь дороге больше, чем собственному плану. Знакомое чувство. Только не позволяй Башне выбирать направление за тебя.",
+      "rejected_chunks": [
+        "Значит, пока доверяешь дороге больше,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_080",
+      "text": "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора. Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях. Это важнее, чем я думала: пока хотя бы одна часть остаётся у неё, договор считает меня своей. Но если собрать их все, он может потребовать плату.",
+      "rejected_chunks": [
+        "Сердце кузни открыло мне фрагмент договора.",
+        "она разделила его на части и спрятала в печатях."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 401
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 884
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
