@@ -1,7 +1,35 @@
 /* Local-only display for debugging real Safari taps. Opt-in via ?shopdiag=1. */
 (function(){
  "use strict";
- if(new URLSearchParams(location.search).get("shopdiag")!=="1")return;
+ // Register this early, before document-level handlers. Never creates a click.
+ // UI installs its bound handler after initialization; no action before that.
+ let activateShopClick=null,recentTouch=null;
+ const shopButton=e=>e.target?.closest?.(".tb-shop-overlay button");
+ window.TowerboundShopInputBridge=Object.freeze({
+  bind(handler){if(!activateShopClick&&typeof handler==="function")activateShopClick=handler;}
+ });
+ window.addEventListener("pointerdown",event=>{
+  if(!event.isTrusted)return;
+  if(event.pointerType!=="touch"){recentTouch=null;return;}
+  if(event.isPrimary===false){if(recentTouch)recentTouch.cancelled=true;return;}
+  const control=shopButton(event);
+  recentTouch=control?{id:event.pointerId,control,x:event.clientX,y:event.clientY,cancelled:false,ended:0}:null;
+ },{capture:true,passive:true});
+ window.addEventListener("pointermove",event=>{
+  const g=recentTouch;if(g&&event.isTrusted&&g.id===event.pointerId&&Math.hypot(event.clientX-g.x,event.clientY-g.y)>12)g.cancelled=true;
+ },{capture:true,passive:true});
+ for(const type of ["pointerup","pointercancel"])window.addEventListener(type,event=>{
+  const g=recentTouch;if(!g||!event.isTrusted||g.id!==event.pointerId)return;
+  g.cancelled=g.cancelled||type==="pointercancel"||Math.hypot(event.clientX-g.x,event.clientY-g.y)>12;
+  g.endX=event.clientX;g.endY=event.clientY;g.ended=Date.now();
+ },{capture:true,passive:true});
+ const bindEarlyClick=()=>window.addEventListener("click",event=>{
+  if(!event.isTrusted||!activateShopClick)return;
+  const g=recentTouch,near=!!(g&&g.ended&&Date.now()-g.ended<700&&Math.hypot(event.clientX-g.endX,event.clientY-g.endY)<32);
+  const button=shopButton(event),invalid=near&&!!button&&(g.cancelled||g.control!==button);
+  activateShopClick(event,near,invalid);
+ },{capture:true,passive:false});
+ if(new URLSearchParams(location.search).get("shopdiag")!=="1"){bindEarlyClick();return;}
  let panel=null, lines=[], traces=[], lastTap=null, lastEventTime=0, scheduled=false, runtime="not loaded";
  const clean=x=>String(x||"").replace(/[^a-zA-Z0-9_ .:=-]/g,"?").slice(0,120);
  window.TowerboundShopDiag=Object.freeze({mark(value){runtime=clean(value);schedule();},trace(value){traces.push(clean(value));if(traces.length>12)traces.shift();schedule();}});
@@ -61,6 +89,7 @@
   setTimeout(()=>{const i=lines.lastIndexOf(desc);if(i!==-1)lines[i]=desc+" "+(e.defaultPrevented?"prevented":"ok")+(e.cancelBubble?" stopped":"");schedule();},0);
  }
  for(const type of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel","click"])window.addEventListener(type,record,{capture:true,passive:true});
+ bindEarlyClick();
  function init(){
   const observer=new MutationObserver(records=>{if(records.some(r=>r.target!==panel&&!panel?.contains(r.target)))schedule();});
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","aria-selected","disabled"]});
