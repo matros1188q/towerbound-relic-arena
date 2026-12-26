@@ -4624,5 +4624,169 @@
     },
     "git_blob_sha": "186a708202051fc86734dea88d636680debdca27",
     "result_path": "audio/chat-4184df90295ab26ca653.mp3"
+  },
+  "chat-834f9daa4293c410235b": {
+    "id": "chat-834f9daa4293c410235b",
+    "text": "Мне нравится, что ты делишься со мной мыслями.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 1,
+    "sha256": "9d1a293f3667fc2cd02990fc1bd80befd377fb4dd5f7dfc18f15ac4a14595528",
+    "asr": "Мне нравится, что ты делишься со мной мыслями.",
+    "duration": 3.04,
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-1",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "9e64e077e69426500b5fdbd315ebf23e3ab51cdf",
+    "source_path": "audio/chat-834f9daa4293c410235b-split17.mp3",
+    "file": "chat-834f9daa4293c410235b.mp3",
+    "bytes": 31343,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3,
+      "audit_commit": "d1fa6df357fcb38e0460f0971bbaa3acd3946837"
+    },
+    "git_blob_sha": "bb3896ee2ab40ecdd0ceda4ddd052d553b505967",
+    "result_path": "audio/chat-834f9daa4293c410235b.mp3"
+  },
+  "chat-e66a61a01cad6cff7e77": {
+    "id": "chat-e66a61a01cad6cff7e77",
+    "text": "Расскажешь чуть подробнее?",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 2,
+    "sha256": "ec751c45104f11222e86c1710e7eba2fea6bcc8b8baceaa5554d95a5a810010b",
+    "asr": "Расскажешь чуть подробнее?",
+    "duration": 2.16,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-2",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "71953658eb9f451eb539493e4ba9932cbdeeee0e",
+    "source_path": "audio/chat-e66a61a01cad6cff7e77-split17.mp3",
+    "file": "chat-e66a61a01cad6cff7e77.mp3",
+    "bytes": 22463,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "d1fa6df357fcb38e0460f0971bbaa3acd3946837"
+    },
+    "git_blob_sha": "f42d046e4920c30897276c6357c7f4e0de9a005e",
+    "result_path": "audio/chat-e66a61a01cad6cff7e77.mp3"
+  },
+  "chat-8a4a042b08b5ac39420e": {
+    "id": "chat-8a4a042b08b5ac39420e",
+    "text": "Но сегодня не хочу.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 2,
+    "sha256": "d6950b447eee1f5a7da696d4583b0b04f0f962cd308fde4154252efd1c01f8dd",
+    "asr": "Но сегодня не хочу.",
+    "duration": 1.84,
+    "median_f0_hz": 186.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-2",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "71953658eb9f451eb539493e4ba9932cbdeeee0e",
+    "source_path": "audio/chat-8a4a042b08b5ac39420e-split17.mp3",
+    "file": "chat-8a4a042b08b5ac39420e.mp3",
+    "bytes": 19343,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1,
+      "audit_commit": "d1fa6df357fcb38e0460f0971bbaa3acd3946837"
+    },
+    "git_blob_sha": "bc0a0277bbf35f1ea4ca89a18952467de43d736a",
+    "result_path": "audio/chat-8a4a042b08b5ac39420e.mp3"
+  },
+  "chat-c45743d86e3027c360d6": {
+    "id": "chat-c45743d86e3027c360d6",
+    "text": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 3,
+    "sha256": "3f92adcc3fa6d348cd7be990beff19dc6f02220fb14fc0a7ae0e2aa745093be7",
+    "asr": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "duration": 3.68,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-3",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "eaa42cb4bef8fd37ba9eb9082595483507619f53",
+    "source_path": "audio/chat-c45743d86e3027c360d6-split17.mp3",
+    "file": "chat-c45743d86e3027c360d6.mp3",
+    "bytes": 37823,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 4,
+      "audit_commit": "d1fa6df357fcb38e0460f0971bbaa3acd3946837"
+    },
+    "git_blob_sha": "827ac631736b823c74015f5303375ca8d845819c",
+    "result_path": "audio/chat-c45743d86e3027c360d6.mp3"
+  },
+  "chat-981336c34161838b0ef7": {
+    "id": "chat-981336c34161838b0ef7",
+    "text": "Мне правда легче, когда ты возвращаешься.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 3,
+    "sha256": "5640f83591f22f9bf423ebe6c645b884b4ca642aa1262a6d490c2a18b81595d3",
+    "asr": "Мне правда легче, когда ты возвращаешься.",
+    "duration": 3.04,
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-static-split-results-20261226-3",
+    "source_commit": "bf9bae01df5319dacc5e218e2974a57aef5cbf57",
+    "result_commit": "eaa42cb4bef8fd37ba9eb9082595483507619f53",
+    "source_path": "audio/chat-981336c34161838b0ef7-split17.mp3",
+    "file": "chat-981336c34161838b0ef7.mp3",
+    "bytes": 31343,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 2,
+      "audit_commit": "d1fa6df357fcb38e0460f0971bbaa3acd3946837"
+    },
+    "git_blob_sha": "1452022ce68bb60caa6b129bfa4fbc4afc0a000e",
+    "result_path": "audio/chat-981336c34161838b0ef7.mp3"
   }
 }
