@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-03",
+    "eventId": "lira:event:win:03",
+    "ref": "lira:reference",
+    "text": "Красиво. Я почти поверила, что ты бог.",
+    "tts_text": "Красиво. Я почти поверила, что ты бог.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-win-03.mp3",
+    "language": "ru",
+    "sha256": "118d5700e09c05e3784ea908f1cc046d7a81a1beed416e84b53fef834989dfe7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Красиво. Я почти поверила, что ты бог.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-11",
+    "eventId": "lira:event:win:11",
+    "ref": "lira:reference",
+    "text": "Башня явно выбрала не того противника.",
+    "tts_text": "Башня явно выбрала не того противника.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-win-11.mp3",
+    "language": "ru",
+    "sha256": "5e0aa0a1ab433e60bc3402b6ccb9d2cf5106c061228e278faeaf07723b5ec676",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Башня явно выбрала не того противника.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-19",
+    "eventId": "lira:event:win:19",
+    "ref": "lira:reference",
+    "text": "Справедливая победа. Забирай свою награду.",
+    "tts_text": "Справедливая победа. Забирай свою награду.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-win-19.mp3",
+    "language": "ru",
+    "sha256": "1f1aa50bdfd72dcf2f65b72cbee3fd45cf29c06246ec2d05640f859b7fef0ca6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Справедливая победа. Забирай свою награду.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-02",
+    "eventId": "lira:event:refine-success:02",
+    "ref": "lira:reference",
+    "text": "Кузница сегодня явно на твоей стороне.",
+    "tts_text": "Кузница сегодня явно на твоей стороне.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-success-02.mp3",
+    "language": "ru",
+    "sha256": "ed7d6518cbc6441ff9fd6cb066851eb089dcbb16b2507334facf1bcfcc811eff",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Кузница сегодня явно на твоей стороне.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-10",
+    "eventId": "lira:event:refine-success:10",
+    "ref": "lira:reference",
+    "text": "Так и надо. Снаряжение стало ещё сильнее.",
+    "tts_text": "Так и надо. Снаряжение стало ещё сильнее.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-success-10.mp3",
+    "language": "ru",
+    "sha256": "83e7a206e548912a7687ff8a1ca7ebf1eee03f4db382edd2564953d950c53c32",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Так и надо. Снаряжение стало еще сильнее.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-08",
+    "eventId": "lira:event:refine-fail:08",
+    "ref": "lira:reference",
+    "text": "Не переживай. Даже кузница умеет шутить.",
+    "tts_text": "Не переживай. Даже кузница умеет шутить.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-fail-08.mp3",
+    "language": "ru",
+    "sha256": "942eaea6f2a02eb97240f9c477f580fe88eef584ff3f9d8dc564709b2715ec68",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.52,
+    "asr": "Не переживай, даже кузница умеет шутить.",
+    "median_f0_hz": 196.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-fists",
+    "eventId": "lira:event:legendary:fists",
+    "ref": "lira:reference",
+    "text": "Такие кастеты внушают уважение даже мне.",
+    "tts_text": "Такие кастеты внушают уважение даже мне.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "fists",
+    "shard": 2,
+    "file": "audio/event-legendary-fists.mp3",
+    "language": "ru",
+    "sha256": "56da6d322d0d29a7004dfc831f9add901e8063a51509fa16c488a516f6188581",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "Такие кастеты внушают уважение даже мне.",
+    "median_f0_hz": 158.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-mantle",
+    "eventId": "lira:event:legendary:mantle",
+    "ref": "lira:reference",
+    "text": "Эта мантия достойна даже самой великой магии.",
+    "tts_text": "Эта мантия достойна даже самой великой магии.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "mantle",
+    "shard": 2,
+    "file": "audio/event-legendary-mantle.mp3",
+    "language": "ru",
+    "sha256": "375be4264cbf165374524c46878d8c2134528884074dbc7daeb65aa2432c6796",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Эта мантия достойна даже самой великой магии.",
+    "median_f0_hz": 181.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
