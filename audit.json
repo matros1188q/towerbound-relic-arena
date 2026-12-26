@@ -1,0 +1,186 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-segment-1:base17",
+    "text": "Пятая буква — эль.",
+    "expected_marked": "П+ятая б+уква — +эль.",
+    "sha256": "bdf1a5c4c70c946cb1530b7c544c49a007b6fdae5a1c84a2378da673bf83b9b9",
+    "suspect": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пята+я",
+        "loss_margin": 8.59,
+        "evidence": "suspect"
+      },
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 1.93,
+        "evidence": "letter-unresolved"
+      }
+    ],
+    "letter_checks": [
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 1.93,
+        "evidence": "letter-unresolved"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пята+я",
+        "loss_margin": 8.59,
+        "evidence": "suspect"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -2.04,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-soft-segment-3:base17",
+    "text": "МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса.",
+    "expected_marked": "мир+ель — в+от к+ак мен+я зов+ут. Произнес+и вполг+олоса.",
+    "sha256": "631121ddcbb716c9d4ab1065c380128f136c8d2cfa8a9528cbfb6254c3615aac",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "мир+ель",
+        "alternative": "м+ирель",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зов+ут",
+        "alternative": "з+овут",
+        "loss_margin": -4.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Произнес+и",
+        "alternative": "Пр+оизнеси",
+        "loss_margin": -0.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вполг+олоса",
+        "alternative": "вп+олголоса",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-soft-segment-2:base17",
+    "text": "Мягкий знак: сам не звучит, но смягчает всё вокруг.",
+    "expected_marked": "М+ягкий зн+ак: с+ам не звуч+ит, но смягч+ает всё вокр+уг.",
+    "sha256": "e4c353677fa7e6cd8f75c8628d07f9bb96b62a155567e67a0992f2574da3a895",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "М+ягкий",
+        "alternative": "Мягк+ий",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "звуч+ит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "смягч+ает",
+        "alternative": "смягча+ет",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вокр+уг",
+        "alternative": "в+округ",
+        "loss_margin": -5.76,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-segment-2:base17",
+    "text": "«Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее.",
+    "expected_marked": "\"Л+ира\" — всё, чт+о ост+алось от моег+о +имени, когд+а Б+ашня в+ырезала л+ишнее.",
+    "sha256": "5ba0519acf1142d3d41b28f0b8802b9e543be9c01958b0f924ed33e56429dc04",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 0,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+алось",
+        "alternative": "+осталось",
+        "loss_margin": -4.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -3.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имени",
+        "alternative": "им+ени",
+        "loss_margin": -4.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -2.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ырезала",
+        "alternative": "выр+езала",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+ишнее",
+        "alternative": "лишне+е",
+        "loss_margin": 3.81,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
