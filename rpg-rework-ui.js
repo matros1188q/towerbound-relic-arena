@@ -4715,7 +4715,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   if(selected&&!selectedId)selectedId=selected.id;
   const awaitingCloud=authenticated&&(!cloudReady||hasCloudOnlyCharacter);
   const foreignSave=cloudStatus.detail==="SAVE_OWNER_MISMATCH",loadFailed=cloudStatus.kind==="error";
-  const cloudMessage=foreignSave?"На устройстве есть сохранение, принадлежащее другому аккаунту. Оно осталось нетронутым. Войди в прежний аккаунт или открой новый в отдельном профиле браузера.":loadFailed?"Не удалось подтвердить облачное сохранение. Прогресс на устройстве не изменён. Повтори загрузку или войди заново.":"Проверяем облачное сохранение. Дождись подтверждения, чтобы не потерять прогресс.";
+  let cloudMessage=foreignSave?"На устройстве есть сохранение, принадлежащее другому аккаунту. Оно осталось нетронутым. Войди в прежний аккаунт или открой новый в отдельном профиле браузера.":loadFailed?"Не удалось подтвердить облачное сохранение. Прогресс на устройстве не изменён. Повтори загрузку или войди заново.":"Проверяем облачное сохранение. Дождись подтверждения, чтобы не потерять прогресс.";
+  if(loadFailed&&!foreignSave&&/^[A-Z_]{1,32}$/.test(String(cloudStatus.loadCode||"")))cloudMessage+=" Код: "+cloudStatus.loadCode+".";
   const emptyContent=awaitingCloud
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Синхронизация сохранения</h2><p role="status">'+esc(cloudMessage)+'</p><button type="button" data-action="cloud-retry" class="tb-primary">ПОВТОРИТЬ ЗАГРУЗКУ</button><button type="button" data-action="account-logout" class="tb-secondary">ВОЙТИ В ДРУГОЙ АККАУНТ</button>'+(cloudReady&&localBackup?.available&&localBackup?.userMatch?'<button type="button" data-action="cloud-recover-local" class="tb-secondary">ПРОВЕРИТЬ РЕЗЕРВНУЮ КОПИЮ</button>':'')+'</div>'
    : authenticated
