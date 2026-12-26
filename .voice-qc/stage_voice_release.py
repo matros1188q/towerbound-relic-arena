@@ -46,8 +46,8 @@ old=re.fullmatch(r'lira-qwen-a-v(\d+)',manifest['version']);assert old
 manifest['version']='lira-qwen-a-v'+str(int(old.group(1))+1)
 p.write_text('/* Original AI-generated speech. Exact text, stable event ID. */\nwindow.TowerboundVoiceManifest=Object.freeze('+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+');\n')
 for name in ['index.html','service-worker.js']:
- p=root/name;s=p.read_text();assert f'lira-voice-manifest.js?v={args.current}' in s
- s=s.replace(f'lira-voice-manifest.js?v={args.current}',f'lira-voice-manifest.js?v={args.next}')
+ p=root/name;s=p.read_text();matches=re.findall(r'lira-voice-manifest\.js\?v=\d+',s);assert len(matches)==1
+ s=s.replace(matches[0],f'lira-voice-manifest.js?v={args.next}')
  if name=='service-worker.js':assert f'towerbound-v{args.current}' in s;s=s.replace(f'towerbound-v{args.current}',f'towerbound-v{args.next}')
  p.write_text(s)
 for n in ['lira-voice-manifest.js','index.html','service-worker.js']:

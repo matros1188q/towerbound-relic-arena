@@ -1,0 +1,210 @@
+[
+  {
+    "kind": "lira-login",
+    "id": "login-welcome:take-2",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "expected_marked": "Добр+о пож+аловать в Б+ашню, п+утник. М-м-м… +Я над+еюсь, м+ы с тоб+ой подр+ужимся.",
+    "sha256": "7d1d55251a6f826fc1cff6cd7b141aa9486b674cfbe449a1de37092f2427e002",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Добр+о",
+        "alternative": "Д+обро",
+        "loss_margin": -9.41,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пож+аловать",
+        "alternative": "пожал+овать",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашню",
+        "alternative": "Башн+ю",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+еюсь",
+        "alternative": "наде+юсь",
+        "loss_margin": -3.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -5.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подр+ужимся",
+        "alternative": "подруж+имся",
+        "loss_margin": 0.3,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-login",
+    "id": "login-welcome:take-4",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "expected_marked": "Добр+о пож+аловать в Б+ашню, п+утник. М-м-м… +Я над+еюсь, м+ы с тоб+ой подр+ужимся.",
+    "sha256": "2121169fd780069f08fe5ec5e5aae29e4687fa0b6016e50cd77a8f254be2d9cf",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Добр+о",
+        "alternative": "Д+обро",
+        "loss_margin": -8.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пож+аловать",
+        "alternative": "п+ожаловать",
+        "loss_margin": -5.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашню",
+        "alternative": "Башн+ю",
+        "loss_margin": -1.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+еюсь",
+        "alternative": "наде+юсь",
+        "loss_margin": -1.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -5.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подр+ужимся",
+        "alternative": "подруж+имся",
+        "loss_margin": 0.93,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-login",
+    "id": "login-welcome:take-1",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "expected_marked": "Добр+о пож+аловать в Б+ашню, п+утник. М-м-м… +Я над+еюсь, м+ы с тоб+ой подр+ужимся.",
+    "sha256": "21de1b2c6cbcd905d24355f5b25990ab4910643dc1d6e2680246f946a795077c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Добр+о",
+        "alternative": "Д+обро",
+        "loss_margin": -11.02,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пож+аловать",
+        "alternative": "пожал+овать",
+        "loss_margin": -7.17,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашню",
+        "alternative": "Башн+ю",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+еюсь",
+        "alternative": "наде+юсь",
+        "loss_margin": -3.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -5.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подр+ужимся",
+        "alternative": "подруж+имся",
+        "loss_margin": 0.35,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-login",
+    "id": "login-welcome:take-5",
+    "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+    "expected_marked": "Добр+о пож+аловать в Б+ашню, п+утник. М-м-м… +Я над+еюсь, м+ы с тоб+ой подр+ужимся.",
+    "sha256": "d217409daf5167943396f64e31313ad53a01af2964a6b90d8686a9b57e01d63c",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Добр+о",
+        "alternative": "Д+обро",
+        "loss_margin": -8.65,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пож+аловать",
+        "alternative": "пожалов+ать",
+        "loss_margin": -6.49,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашню",
+        "alternative": "Башн+ю",
+        "loss_margin": -2.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+утник",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+еюсь",
+        "alternative": "наде+юсь",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -7.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "подр+ужимся",
+        "alternative": "подруж+имся",
+        "loss_margin": 0.53,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

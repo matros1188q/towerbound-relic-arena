@@ -1,0 +1,18 @@
+{
+  "id": "login-welcome:take-5",
+  "eventId": "lira:login-welcome",
+  "ref": "lira:reference",
+  "text": "Добро пожаловать в Башню, путник. М-м-м… Я надеюсь, мы с тобой подружимся.",
+  "tts_text": "Добро пожаловать в Башню, путник. М-м-м... Я надеюсь, мы с тобой подружимся.",
+  "shard": 0,
+  "file": "audio/login-welcome-take-5.mp3",
+  "language": "ru",
+  "sha256": "d217409daf5167943396f64e31313ad53a01af2964a6b90d8686a9b57e01d63c",
+  "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+  "duration": 8.24,
+  "asr": "Добро пожаловать в башню, путник. М-м-м, я надеюсь, мы с тобой подружимся.",
+  "median_f0_hz": 150.0,
+  "reference_f0_hz": 155.8,
+  "qa": "exact decoded Russian speech and reference pitch gate",
+  "kind": "lira-login"
+}

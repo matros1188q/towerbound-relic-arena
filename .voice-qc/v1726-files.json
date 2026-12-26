@@ -1,0 +1,73 @@
+[
+  {
+    "path": "assets/voice/lira/lira_branch_elemental_water.mp3",
+    "sha": "095dda446a4495e85fe3802049f74ffe2d988d78",
+    "sha256": "c57945044bf7ca75700be3bfad8cfdc311f0350ad196db554ccc72f2c3a59ad7",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_030.mp3",
+    "sha": "45eccc9e25d670e00b9e1698464e8e1ebf9fdc62",
+    "sha256": "ac2f41f3575bbe8f0f45be18ddd17eb00b0afaf46fa6b0f1b7f38cb3e0b5ffa2",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_170.mp3",
+    "sha": "7c171e088d8c5ade69cc708446bba2f2b59c68fc",
+    "sha256": "c744736031bb2693f04ea5d65b7bcd93bf89203e5b293b82e5c901989862cefe",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/portal_offer.mp3",
+    "sha": "b3cf6c368c53f1496ef4b96aedcc834d6d4ad157",
+    "sha256": "33e55a6df183ab18617216f87787f2c94d7e05dd78de1dc6a9b24c35d6d30bd5",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "aa03851440dbc0e2f0213d915659e181821a41b7",
+    "sha256": "53ea757fc30c3fa19be70b19021796e806d821a98f872d039c05219077c15a62"
+  },
+  {
+    "path": "index.html",
+    "sha": "c42cf66b68f3fc539f61aa391268688d51143621",
+    "sha256": "75ae9c70c3bfc8de8846525a02b2f18b2a58b9a26897f7ac8b2c4e576aaf0657",
+    "source": "code"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "1e560c908e86001df0bdb4dcbdef8a56c27527d4",
+    "sha256": "3903a752ce30a0b2439466be028bcdbc7b3396bd0a8bf0efe8f28dc8593379e5",
+    "source": "code"
+  },
+  {
+    "path": "assets/voice/characters/lira-login-welcome.mp3",
+    "sha": "a21a1bff12a6ee424124d3622eee7881958ac93d",
+    "sha256": "d217409daf5167943396f64e31313ad53a01af2964a6b90d8686a9b57e01d63c",
+    "source": "login"
+  },
+  {
+    "path": "character-voice-manifest.js",
+    "sha": "aec522fc220da4205b50137b30a9de8267631a61",
+    "sha256": "a9099f67fd6302cc4c3c8bc0abacfade60432b647c49272ac4d8d59734ed7acc",
+    "source": "code"
+  },
+  {
+    "path": "aaa-character-voice.js",
+    "sha": "4b70f8e7920cb09c02ff294b59812ba7e2bc8fae",
+    "sha256": "c43574ed04914ab7722b23e57c0c34d73c5001f9eb5dbc5507e7a84e55640b83",
+    "source": "code"
+  },
+  {
+    "path": "rpg-rework-ui.js",
+    "sha": "12004106ac3f92884c462a9b08784c2f2d4c9ee1",
+    "sha256": "e097d25f00cc22284542626dd94dfb48a08ee865261b5c833e0276596d03aae6",
+    "source": "code"
+  },
+  {
+    "path": "tests/aaa-login-voice.test.cjs",
+    "sha": "275ccf2b2190137fcc6de52e5ae5e212c20be98d",
+    "sha256": "7f3479e51131cfdd0cbfce6762e9f47e0d66c4ea60c26541618a39546ce58202",
+    "source": "code"
+  }
+]

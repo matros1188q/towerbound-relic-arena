@@ -1,0 +1,172 @@
+[
+  {
+    "kind": "lira",
+    "id": "route_treasure_left:repair:8c0a2e7c9f",
+    "eventId": "route_treasure_left",
+    "canonicalId": "route_treasure_left",
+    "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+    "file": "hard-stitch/77fc1f6ba5503d9f4eeff1223fd17c8002f9a62a351ffc6463f8c64485035568.mp3",
+    "sha256": "77fc1f6ba5503d9f4eeff1223fd17c8002f9a62a351ffc6463f8c64485035568",
+    "duration": 5.6,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "median_f0_hz": 162.2,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "7317ef6b0f5fae21b5efeff593a78eb5525994877bb3977292215e375b47a667",
+      "b573fac17b854ba43286c8303d268ea7af06edcc24c7d16e81eb647ac6337f60"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_branch_elemental_water:repair:8aca9fef78",
+    "eventId": "lira_branch_elemental_water",
+    "canonicalId": "lira_branch_elemental_water",
+    "text": "Вода переживает камень не силой, а терпением. Надеюсь, ты запомнишь это, когда Башня начнёт испытывать тебя.",
+    "file": "hard-stitch/c57945044bf7ca75700be3bfad8cfdc311f0350ad196db554ccc72f2c3a59ad7.mp3",
+    "sha256": "c57945044bf7ca75700be3bfad8cfdc311f0350ad196db554ccc72f2c3a59ad7",
+    "duration": 7.678083333333333,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Вода переживает камень не силой, а терпением. Надеюсь, ты запомнишь это, когда башня начнет испытывать тебя.",
+      "median_f0_hz": 166.7,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "b4e261cf99d2a230d730dcf2f68f2b77164bd8cd03f51db70b246dfee4562238",
+      "8bd2e50bd3a3979a15c79b57cd0621120993df3ad060b5369b1fb7c3445da512"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_060_answer:repair:54fca2ca10",
+    "eventId": "lira_chapter_060_answer",
+    "canonicalId": "lira_chapter_060_answer",
+    "text": "Тогда я буду говорить с ней, пока голос не вернётся. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+    "file": "hard-stitch/a23ec05796e618a8f2194d06abc65235ad17460b587d4477c44da122a541d4a3.mp3",
+    "sha256": "a23ec05796e618a8f2194d06abc65235ad17460b587d4477c44da122a541d4a3",
+    "duration": 7.963666666666667,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Тогда я буду говорить с ней, пока голос не вернется. Даже если ответом будет один удар колокола, теперь у нас есть направление.",
+      "median_f0_hz": 155.8,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "073cad3252c0e1e838f9556814847a9b26c8180baed41518e0cd0701c51f246c",
+      "1ff864a3ddfa678467d59152795bdf13ccf74ee329f60f8c7182c93979e1f64f"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:repair:8284e74084",
+    "eventId": "lira_chapter_050_choice",
+    "canonicalId": "lira_chapter_050_choice",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "file": "hard-stitch/e6eb90c35aeb4b33f4865b6399118c50a88608cad3bddff4d6c03de0989a2352.mp3",
+    "sha256": "e6eb90c35aeb4b33f4865b6399118c50a88608cad3bddff4d6c03de0989a2352",
+    "duration": 7.9745,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно. Я начинаю представлять его.",
+      "median_f0_hz": 164.4,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "0063939d6eb75857adf8855b3ac3b29dd9a77fd1c0fd8ead68ae2fdac8da9d14",
+      "e72e8b060219d4275df63813d98af3db10fcb5bb1284152101c3b41d7c58ec68"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "portal_offer:repair:1c21b10b3d",
+    "eventId": "portal_offer",
+    "canonicalId": "portal_offer",
+    "text": "Ты решил судьбу разлома. Запечатать его — значит оставить тайну нетронутой. Разрушить — бросить вызов тому, кто стоит за ним. Почему ты выбрал именно это?",
+    "file": "hard-stitch/33e55a6df183ab18617216f87787f2c94d7e05dd78de1dc6a9b24c35d6d30bd5.mp3",
+    "sha256": "33e55a6df183ab18617216f87787f2c94d7e05dd78de1dc6a9b24c35d6d30bd5",
+    "duration": 11.494875,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты решил судьбу разлома. Запечатать его, значит оставить тайну нетронутой. Разрушить, бросить вызов тому, кто стоит за ним. Почему ты выбрал именно это?",
+      "median_f0_hz": 171.4,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "b3ccf02d776a68d082579f2cb5cb39af462920485c6f84c3c0613373213979aa",
+      "657e394b03b1c9d8de0dd0914e2093167a62195a1ebe151cfd05e6fe623e95e7"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_030:repair:f7946145e7",
+    "eventId": "lira_chapter_030",
+    "canonicalId": "lira_chapter_030",
+    "text": "Я вспомнила красную нить. На запястье моей сестры была такая же. Мы завязывали её друг другу, чтобы не потеряться в толпе. Я не знаю, жива ли она, но теперь хотя бы знаю: у меня была семья. Не говори ничего утешительного, если не веришь в это.",
+    "file": "hard-stitch/ac2f41f3575bbe8f0f45be18ddd17eb00b0afaf46fa6b0f1b7f38cb3e0b5ffa2.mp3",
+    "sha256": "ac2f41f3575bbe8f0f45be18ddd17eb00b0afaf46fa6b0f1b7f38cb3e0b5ffa2",
+    "duration": 18.405041666666666,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Я вспомнила красную нить. На запястье моей сестры была такая же. Мы завязывали ее друг другу, чтобы не потеряться в толпе. Я не знаю, жива ли она, но теперь хотя бы знаю, у меня была семья. Не говори ничего утешительного, если не веришь в это.",
+      "median_f0_hz": 176.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "80b4cd1a44ecb9c284e1cd79519f448f56c98c2bff8a3db8767ce2c3f494f3f3",
+      "895f7c5df6c7cb640855d736a8586680d72ee5de484398778b4e689e6769600d",
+      "5c3377ce56a453feac9abc5570204d678540e1c776e60174d31da20f47133805"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_060:repair:a33a3b03e6",
+    "eventId": "lira_chapter_060",
+    "canonicalId": "lira_chapter_060",
+    "text": "Шестьдесят этажей. Мы прошли Собор молчания, и колокол прозвучал, хотя никто не произнёс ни слова. Я поняла, что он звонил не по нам. Он отвечал на зов изнутри печати. Там кто-то живой. Если это моя сестра, она всё это время слышала, как я прохожу мимо.",
+    "file": "hard-stitch/8f7354de7caada018ff33482fe6f287ec7395b067478e3855951c5dcee4da863.mp3",
+    "sha256": "8f7354de7caada018ff33482fe6f287ec7395b067478e3855951c5dcee4da863",
+    "duration": 18.6465,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "шестьдесят этажей. Мы прошли собор молчания, и колокол прозвучал, хотя никто не произнес ни слова. Я поняла, что он звонил не по нам. Он отвечал на зов изнутри печати. «Там кто? То живой. Если это моя сестра, она все это время слышала, как я прохожу мимо».",
+      "median_f0_hz": 176.5,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "a7c171069382fa69f14772c1be7cc991a0c1bfefaa1df51381887b51cf8c7674",
+      "2780b53d6a6a57e2f544138e707ac252b3461954c0211d5cda165f23ea7eac85",
+      "73fa23d6f709c84630af692514ca69ef80c1718badd2a77c7abe50ba42dac03e"
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_010:repair:77b5ef673f",
+    "eventId": "lira_chapter_010",
+    "canonicalId": "lira_chapter_010",
+    "text": "Десятый этаж. Я ждала, когда ты заметишь: здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает всё лишнее. Башня не просто строение — она наблюдает и учится. Сегодня она впервые повторила твой шаг ещё до того, как ты его сделал. Не пугайся. Пока.",
+    "file": "hard-stitch/436ed102393fab5471297d2cdc160e0e0a960246f51eb0ec84f5b2e2e11d7909.mp3",
+    "sha256": "436ed102393fab5471297d2cdc160e0e0a960246f51eb0ec84f5b2e2e11d7909",
+    "duration": 20.009458333333335,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Десятый этаж. Я ждала, когда ты заметишь — здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает все лишнее. Башня — не просто строение. Она наблюдает и учится. Сегодня она впервые повторила твой шаг еще до того, как ты его сделал. Не пугайся. Пока.",
+      "median_f0_hz": 173.9,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "0c22bbcf35779125641b6773bd9f73c5ccd6c2dce30ba860a1606c2ddbfab5d3",
+      "1c20195596ffaa5b537fa5d1712bf888a0b8544af279cda501450388db74670e"
+    ]
+  }
+]

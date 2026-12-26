@@ -1,0 +1,10 @@
+ACTUAL LOGIN {
+  score: 'У ворот Башни',
+  mode: 'arrival',
+  voices: 1,
+  playing: true,
+  loading: false
+} [ [ 'arrival.mp3?v=6754e20ea543', 200 ] ]
+LIVE DECODER [{"score":"Дорога к печатям","mode":"map","voices":1,"playing":true,"loading":false},{"score":"Клятва героя","mode":"hero","voices":2,"playing":true,"loading":false},{"score":"Лавка странника","mode":"shop","voices":2,"playing":true,"loading":false},{"score":"Зал союзов","mode":"community","voices":2,"playing":true,"loading":false},{"score":"Летопись печатей","mode":"progress","voices":2,"playing":true,"loading":false},{"score":"Сталь и искры","mode":"mob-a","voices":2,"playing":true,"loading":false},{"score":"Пламя на клинках","mode":"mob-b","voices":2,"playing":true,"loading":false},{"score":"Испытание стража","mode":"elite","voices":2,"playing":true,"loading":false},{"score":"Трон Разлома","mode":"boss","voices":2,"playing":true,"loading":false},{"muted":true}]
+REQUESTS [["arrival.mp3?v=6754e20ea543",200],["map.mp3?v=7ad1dfba10fb",200],["hero.mp3?v=5860f69fa14e",200],["shop.mp3?v=7d8ae00b021d",200],["community.mp3?v=eb6edb138eca",200],["progress.mp3?v=e323542cef01",200],["mob-a.mp3?v=efc215abe517",200],["mob-b.mp3?v=e41123de5b90",200],["elite.mp3?v=a5dd853ebbb9",200],["boss.mp3?v=de94e402d536",200]]
+PAGE ERRORS []
