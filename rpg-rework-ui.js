@@ -3090,12 +3090,12 @@ function beginStage(){
  function handleShopNavigation(control,diag=false){
   if(control.dataset.shopClose!==undefined){if(diag)shopDiag.trace("shop close");root.querySelector(".tb-shop-overlay")?.remove();document.documentElement.classList.remove("tb-shop-open");document.body.classList.remove("tb-shop-open");return true;}
   if(control.dataset.shopCurrency){
-   const next=control.dataset.shopCurrency==="diamond"?"diamond":"silver";
+   const next=["diamond","event","exchange"].includes(control.dataset.shopCurrency)?control.dataset.shopCurrency:"silver";
    if(diag)shopDiag.trace("currency branch "+next);
    const o=root.querySelector(".tb-shop-overlay"),previous=shopOverlayCurrency,filter=shopFilter;
    if(diag)shopDiag.trace("overlay="+!!o+" live="+!!live());
    if(!o)return true;
-   try{shopOverlayCurrency=next;shopFilter="all";const markup=shopOverlayMarkup();if(!markup)throw new Error("SHOP_EMPTY_MARKUP");o.outerHTML=markup;if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);}
+   try{shopOverlayCurrency=next;shopFilter="all";if(next!==previous)chronicleScrapPage=0;const markup=shopOverlayMarkup();if(!markup)throw new Error("SHOP_EMPTY_MARKUP");o.outerHTML=markup;if(diag)shopDiag.trace("currency render done active="+shopOverlayCurrency);}
    catch(error){shopOverlayCurrency=previous;shopFilter=filter;if(diag)shopDiag.trace("currency rollback "+shopRenderErrorCode(error));notify("Не удалось открыть раздел магазина. Попробуй ещё раз.");}
    return true;
   }
@@ -3182,7 +3182,7 @@ function beginStage(){
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();speakRosterSelection(event,live());return;}
   if(t.dataset.achievementClaim!==undefined){const c=live();try{const reward=engine.claimAchievement(c.id,t.dataset.achievementClaim);save();render();notify(reward.medal?"Медаль получена":"Достижение получено · "+Number(reward.silver||0)+" серебра"+((reward.cosmetic||[]).length?" · косметическая награда":""));}catch(error){notify(error.message||"Достижение ещё не выполнено");}return;}
   if(t.dataset.artisanClaim!==undefined){const c=live();try{if(!c||trainingSession||battle)throw new Error("Печать можно забрать между боями");const receipt=engine.claimArtisanContract(c.id,t.dataset.artisanClaim,t.dataset.artisanWeek);save();render();for(const panel of root.querySelectorAll(".tb-home-more,.tb-weekly-panel"))panel.open=true;notify("✦ "+receipt.seal+" · добавлена в журнал");}catch(error){notify(error.message);}return;}
-  if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
+  if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":"")+(reward.eventSeals?" · +"+reward.eventSeals+" печатей":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
   if(t.hasAttribute("data-camp-rest")){const c=live(),stage=Number(campStopStage);try{if(!c)throw new Error("Персонаж не найден");const result=engine.useCampRest(c.id,stage);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Привал · восстановлено "+Number(result.restored||0)+" ОЗ");}catch(error){notify(error.message||"Не удалось отдохнуть");}return;}
   if(t.hasAttribute("data-camp-forge")){renderCampStopOverlay(campStopStage,"forge");return;}
   if(t.hasAttribute("data-camp-remove-open")){renderCampStopOverlay(campStopStage,"remove");return;}
@@ -3379,7 +3379,7 @@ function beginStage(){
    case "account-logout":window.TowerboundCloud?.signOut?.().catch(e=>notify(e.message));break;
   }
  }
- let shopOverlayCurrency="silver";
+ let shopOverlayCurrency="silver",chronicleScrapPage=0;
  let shopFilter="all";
  let inventoryChestLastTap=null,inventoryChestReceipt=null;
  let selectedId=null,selectedClass="assassin",selectedStage=1,skipFloorsPending=false,pendingSkipStage=0,dialogOpen=false,creationName="",creationGender="male",battle=null,postBattleSummary=null,bagFilter="all",bagRarityFilter="all",bagPurposeFilter="all",bagSort="power",collectionTab="equipment",selectedItemId=null,stonePickerItemId=null,stonePreviewId=null,collectionSelection=null,pendingBranchId=null,toastTimer=null,toastMessage="",preferredSpeed2=localStorage.getItem("tb-rpg-speed-v2")==="2",pendingTimer=null,pendingCardTimer=null,pendingCardAction=null,enemyTurnTicket=null,enemyQueueWatchdog=null,statusTimer=null,audioContext=null,musicNodes=null,routeChoice="standard",onlineLeaderboardRows=[],onlineLeaderboardError="",onlineBusy=false,cardRemovalOpen=false,starterDeckSelection=[],starterDoctrineSelection="",campStopStage=null,guildRaid=null,dailyBossSession=null,cardLongPressTriggered=false;
@@ -4702,7 +4702,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const atCap=heroLevel>=maxHeroLevel,xpNeed=atCap?0:Math.max(1,Number(engine.requiredXp(heroLevel))||1),xpInto=atCap?0:Math.max(0,heroTotal-xpBefore),xpPercent=atCap?100:Math.max(0,Math.min(100,xpInto/xpNeed*100));
   return '<header class="tb-home-topbar tb-ch-topbar" style="position:relative!important;left:auto!important;right:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important" aria-label="Профиль и ресурсы персонажа">'+
    '<div class="tb-home-profile"><span class="tb-home-avatar"><img src="'+esc(characterPortrait(c))+'" alt="'+esc(clsName(c))+'" loading="eager" decoding="async"><i>'+heroLevel+'</i></span>'+
-   '<div class="tb-home-profile-copy"><b>'+esc(c.name)+'</b><small class="tb-home-sub">'+esc(clsName(c))+' • УРОВЕНЬ '+heroLevel+'</small><div class="tb-home-xp-track" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(xpPercent)+'"><i style="width:'+xpPercent.toFixed(2)+'%"></i></div><em class="tb-home-xp-num">'+(atCap?'МАКС.':Number(xpInto).toLocaleString("ru-RU")+' / '+Number(xpNeed).toLocaleString("ru-RU"))+'</em></div></div>'+
+   '<div class="tb-home-profile-copy"><b>'+esc(c.name)+'</b><small class="tb-home-sub">'+esc(clsName(c))+' • УРОВЕНЬ '+heroLevel+'</small>'+(engine.chronicleActiveTitle?.()?'<small class="tb-home-sub" title="Титул хроник">'+esc(engine.chronicleActiveTitle())+'</small>':'')+'<div class="tb-home-xp-track" role="progressbar" aria-label="Опыт персонажа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(xpPercent)+'"><i style="width:'+xpPercent.toFixed(2)+'%"></i></div><em class="tb-home-xp-num">'+(atCap?'МАКС.':Number(xpInto).toLocaleString("ru-RU")+' / '+Number(xpNeed).toLocaleString("ru-RU"))+'</em></div></div>'+
    '<div class="tb-home-wallet" aria-label="Игровая валюта"><div class="tb-home-currency"><i class="tb-home-coin">◉</i><b>'+Number(c.silver||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div><div class="tb-home-currency tb-ch-gem-pill"><i class="tb-home-gem">◆</i><b>'+Number(engine.state.account.diamonds||0).toLocaleString("ru-RU")+'</b><span class="tb-home-currency-plus" aria-hidden="true">+</span></div>'+
    '<button type="button" class="tb-home-settings" '+(gearAttrs||'data-action="bottom-account" aria-label="Настройки и аккаунт"')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 2h4.4l.6 2.2 1.7 1 2.1-.7 2.2 3.8-1.6 1.7v2l1.6 1.7-2.2 3.8-2.1-.7-1.7 1-.6 2.2H9.8l-.6-2.2-1.7-1-2.1.7-2.2-3.8 1.6-1.7v-2L3.2 8.3l2.2-3.8 2.1.7 1.7-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></header>';
  }
@@ -7449,8 +7449,38 @@ function deckCardDetailMarkup(c,pick,model){
   if(id==="megaphone")return "1 СООБЩЕНИЕ";
   return "РАЗОВЫЙ ЭФФЕКТ";
  }
+ function shopCategoryMarkup(store){
+  const cats=[["regular","Обычный магазин","silver"],["events","Магазин событий","event"],["vip","VIP магазин","diamond"],["exchange","Обмен ресурсов","exchange"]];
+  return '<aside class="tb-shop-cats" aria-label="Категории магазина">'+cats.map(([k,l,value])=>'<button type="button" class="tb-shop-cat '+(store===value?"is-active":"")+'" data-shop-currency="'+value+'" aria-label="'+esc(l)+'"><img src="./assets/ui/screens-rebuild/shop-cat-'+k+'.png" alt=""></button>').join("")+'</aside>';
+ }
+ function chronicleShopArt(c,offer){
+  const img=path=>'<img class="tb-shop-item-art" src="'+esc(path)+'" alt="" decoding="async" loading="lazy">';
+  if(offer.kind==="cosmetic")return shopProductIconHtml({id:offer.itemId});
+  if(offer.kind==="familiar")return img(familiarPrizeArt({kind:"familiar",id:offer.itemId}));
+  if(offer.kind==="card")return img(cardArtPath(CARD_DATABASE[offer.itemId]));
+  if(offer.kind==="relic")return relicIconHtml(engine.RELICS_DATABASE[offer.itemId],null,"tb-shop-item-art");
+  if(offer.kind==="scrap"){const item=c.bag.find(x=>x?.id===offer.itemId);return item?inventoryIconHtml(item,true):img("./assets/relics/rune.png");}
+  if(offer.kind==="guard")return shopProductIconHtml({id:"refine_guard"});
+  if(offer.kind==="material_bundle")return img(familiarChestArt);
+  if(offer.kind==="cores")return img(familiarPrizeArt({kind:"refine_stone"}));
+  if(offer.kind==="merge")return img(familiarPrizeArt({kind:"enhancement_stone"}));
+  if(offer.kind==="silver")return img("./assets/item-art/10-materials/02-monster-drops/C17_12_monster_core.png");
+  return img("./assets/relics/crown.png");
+ }
+ function chronicleShopMarkup(c,store){
+  const v=engine.chronicleShopView(c.id,store),event=store==="event",title=event?"ЛАВКА ХРОНИК":"АЛТАРЬ ПЕРЕПЛАВКИ",units={seals:"печатей",dust:"праха",silver:"серебра",cores:"ядер",stones:"камней",item:"предмет"};
+  const groupName={skin:"Сезонная коллекция",frame:"Сезонная коллекция",familiar:"Спутники и титулы",title:"Спутники и титулы",materials:"Материалы и защита",guard:"Материалы и защита",card:"Редкие карты · один выбор",relic:"Реликвии · один выбор",cores:"Ресурсы и мастерская",silver:"Ресурсы и мастерская",merge:"Усиление камней",scrap:"Разбор ненужной экипировки",dustCard:"Выбрать карту за прах",dustRelic:"Выбрать реликвию за прах"};
+  const groups={};for(const row of v.rows)(groups[groupName[row.group]]||(groups[groupName[row.group]]=[])).push(row);
+  const rows=Object.entries(groups).map(([group,items])=>{const pages=items[0]?.group==="scrap"?Math.ceil(items.length/8):1,at=pages>1?Math.min(pages-1,Math.max(0,chronicleScrapPage)):0,shown=pages>1?items.slice(at*8,at*8+8):items,pageNav=pages>1?'<div class="tb-shop-item-buy" style="display:flex;justify-content:center;gap:8px;padding:8px"><button type="button" data-shop-chronicle-page="'+(at-1)+'" '+(at===0?'disabled':'')+'>‹</button><strong>'+(at+1)+' / '+pages+'</strong><button type="button" data-shop-chronicle-page="'+(at+1)+'" '+(at===pages-1?'disabled':'')+'>›</button></div>':"";return '<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>'+esc(group)+'</h3></div><small>'+items.length+' ПОЗ.</small></div><div class="tb-shop-grid">'+shown.map(row=>'<article class="tb-shop-item" data-chronicle-row="'+esc(row.key)+'"><div class="tb-shop-item-art-frame">'+chronicleShopArt(c,row)+'</div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(row.name)+'</b></div><p>'+esc(row.description)+'</p><p>'+esc(row.reason||"")+'</p></div><span class="tb-shop-item-tag">ОСТАЛОСЬ '+row.remaining+' / '+row.limit+'</span><div class="tb-shop-item-buy"><strong>'+row.cost.toLocaleString("ru-RU")+' '+esc(units[row.unit]||row.unit)+'</strong><button type="button" data-shop-chronicle="'+esc(row.key)+'" data-chronicle-token="'+esc(row.token)+'" '+(row.available?"":"disabled aria-disabled=\"true\"")+'>'+(row.kind==="scrap"?"РАЗОБРАТЬ":event?"ПОЛУЧИТЬ":"ОБМЕНЯТЬ")+'</button></div></article>').join("")+'</div>'+pageNav+'</section>';}).join("");
+  const quests=event?'<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>Заработать печати</h3><p>За каждое задание печати выдаются один раз на аккаунт в свой период.</p></div></div><div class="tb-shop-grid">'+[["daily",engine.dailySnapshot(c.id).quests,2,"День"],["weekly",engine.weeklySnapshot(c.id),8,"Неделя"]].map(([period,list,amount,label])=>list.map(q=>'<article class="tb-shop-item"><div class="tb-shop-item-art-frame"><img class="tb-shop-item-art" src="./assets/ui/screens-rebuild/shop-tab-events.png" alt=""></div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(q.name)+'</b></div><p>'+label+' · '+Math.min(Number(q.progress)||0,Number(q.target)||0)+' / '+q.target+'</p></div><span class="tb-shop-item-tag">'+((period==="daily"?v.dailyEarned:v.weeklyEarned).includes(q.id)?'ПЕЧАТИ УЖЕ ПОЛУЧЕНЫ':'+'+amount+' ПЕЧАТЕЙ')+'</span><div class="tb-shop-item-buy"><strong>'+ (q.claimed?'Награда получена':'Испытание')+'</strong><button type="button" data-shop-chronicle-quest="'+esc(q.id)+'" data-quest-period="'+period+'" data-quest-date="'+esc(period==="daily"?v.day:v.week)+'" '+(!v.valid||v.reason||q.claimed||!q.complete?'disabled aria-disabled="true"':'')+'>'+(q.claimed?'ПОЛУЧЕНО':'ЗАБРАТЬ')+'</button></div></article>').join("")).join("")+'</div></section>':"";
+  const titles=event&&v.titles.length?'<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>Мои титулы</h3></div></div><div class="tb-shop-grid">'+v.titles.map(t=>'<article class="tb-shop-item"><div class="tb-shop-item-art-frame"><img class="tb-shop-item-art" src="./assets/relics/crown.png" alt=""></div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(t.name)+'</b></div><p>Почётный титул профиля</p></div><div class="tb-shop-item-buy"><button type="button" data-shop-chronicle-title="'+esc(t.id)+'" data-chronicle-token="'+esc(t.token)+'" '+(t.active||v.reason?'disabled':'')+'>'+(t.active?'АКТИВЕН':'ВЫБРАТЬ')+'</button></div></article>').join("")+'</div></section>':"";
+  const balanceValue=event?v.seals:v.dust,balanceLabel=event?"ПЕЧАТИ СОБЫТИЙ":"ПРАХ ПЕРЕПЛАВКИ",balanceArt=event?"./assets/ui/screens-rebuild/shop-tab-events.png":"./assets/relics/rune.png",reset=new Date(event?v.nextWeek:v.nextDay).toLocaleString("ru-RU",{timeZone:"UTC"});
+  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="tb-shop-panel"><header class="tb-shop-hero"><img class="tb-shop-title-img" src="./assets/ui/screens-rebuild/shop-ribbon.png" alt="Магазин"><button type="button" class="tb-shop-close" data-shop-close aria-label="Закрыть магазин">×</button><div class="tb-shop-wallet"><span>'+balanceLabel+'</span><b><img src="'+balanceArt+'" alt="">'+balanceValue.toLocaleString("ru-RU")+'</b></div></header><nav class="tb-shop-tabs" aria-label="Тип лавки"><button type="button" class="is-active" aria-current="page" data-shop-currency="'+store+'"><img src="./assets/ui/screens-rebuild/shop-tab-'+(event?'events':'materials')+'.png" alt=""><span>'+esc(title)+'</span></button></nav><div class="tb-shop-update"><span>Следующее обновление · <b>'+esc(reset)+' UTC</b></span></div><div class="tb-shop-body">'+shopCategoryMarkup(store)+'<div class="tb-shop-content"><section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>'+title+'</h3><p>'+(event?'Печати за ежедневные и еженедельные испытания. Только игра, без кристаллов.':'Курсы фиксированы, обратного обмена нет. Прах переплавки не расходует прах эх реликвий.')+'</p>'+(v.reason?'<p>'+esc(v.reason)+'</p>':'')+'</div></div></section>'+rows+titles+quests+'</div></div><footer class="tb-shop-footer">'+(event?'Один выбор карты и реликвии за неделю. Ассортимент обновляется каждый понедельник в 00:00 UTC.':'Лимиты на весь аккаунт обновляются в 00:00 UTC. Защищённые, надетые и уникальные предметы не разбираются.')+'</footer></div></div>';
+ }
+
  function shopOverlayMarkup(){
   const c=live();if(!c)return "";
+  if(shopOverlayCurrency==="event"||shopOverlayCurrency==="exchange")return chronicleShopMarkup(c,shopOverlayCurrency);
   const store=shopOverlayCurrency,cfg=balance.economy?.[store+"_store"]||{},money=store==="silver"?(Number(c.silver)||0):(Number(engine.state.account?.diamonds)||0);
   const entries=Object.entries(cfg).filter(([,value])=>typeof value==="number").concat((cfg.extra||[]).map(item=>[item.id,item]));
   const grouped={};
@@ -7479,8 +7509,7 @@ function deckCardDetailMarkup(c,pick,model){
   }).join("");
   const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);
   const left=Math.max(0,Math.floor((mid-now)/1000)),pad=n=>String(n).padStart(2,"0"),timer=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
-  const cats=[["regular","Обычный магазин",'data-shop-currency="silver"',store==="silver"?"is-active":""],["events","Магазин событий",'disabled aria-disabled="true" title="Скоро"',""],["vip","VIP магазин",'data-shop-currency="diamond"',store==="diamond"?"is-active":""],["exchange","Обмен ресурсов",'disabled aria-disabled="true" title="Скоро"',""]];
-  const catsMarkup='<aside class="tb-shop-cats" aria-label="Категории магазина">'+cats.map(([k,l,attr,cls])=>'<button type="button" class="tb-shop-cat '+cls+'" '+attr+' aria-label="'+esc(l)+'"><img src="./assets/ui/screens-rebuild/shop-cat-'+k+'.png" alt=""></button>').join("")+'</aside>';
+  const catsMarkup=shopCategoryMarkup(store);
   let premiumMarkup="";
   if(store==="diamond"){
    shopDiag?.trace("VIP familiar collection");
@@ -7631,9 +7660,21 @@ function deckCardDetailMarkup(c,pick,model){
  });
  function handleShopAction(event){
   const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("shop handler "+event.type);
-  const target=event.target?.closest?.("[data-shop-tab],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
+  const target=event.target?.closest?.("[data-shop-tab],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip], [data-shop-chronicle],[data-shop-chronicle-title],[data-shop-chronicle-quest],[data-shop-chronicle-page]");
   if(diag)shopDiag.trace("shop candidate="+!!target+" root="+!!(target&&root.contains(target))+" disabled="+!!target?.disabled);
   if(!target||target.disabled||!root.contains(target))return;
+  if(target.dataset.shopChroniclePage!==undefined){if(event.isTrusted!==true||shopOverlayCurrency!=="exchange")return;chronicleScrapPage=Math.max(0,Number(target.dataset.shopChroniclePage)||0);const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
+  if(target.dataset.shopChronicle!==undefined||target.dataset.shopChronicleTitle!==undefined||target.dataset.shopChronicleQuest!==undefined){
+   const c=live(),mode=shopOverlayCurrency;if(event.isTrusted!==true||!c||!["event","exchange"].includes(mode)||!target.closest(".tb-shop-overlay"))return;
+   const key=target.dataset.shopChronicle||target.dataset.shopChronicleTitle||target.dataset.shopChronicleQuest;if(!acceptPurchaseTap(c.id,"chronicle-"+mode,key))return;
+   try{
+    const view=engine.chronicleShopView(c.id,mode);let receipt,sound=null;
+    if(target.dataset.shopChronicleQuest!==undefined){const period=target.dataset.questPeriod;if(mode!=="event"||!["daily","weekly"].includes(period)||view.reason||target.dataset.questDate!==(period==="daily"?view.day:view.week))throw new Error("Дата задания обновилась");const reward=period==="daily"?engine.claimDailyQuest(c.id,key):engine.claimWeeklyQuest(c.id,key);receipt={name:"Награда получена"+(reward.eventSeals?" · +"+reward.eventSeals+" печатей":"")};sound="cache-open";}
+    else if(target.dataset.shopChronicleTitle!==undefined){if(mode!=="event")throw new Error("Титул недоступен");const result=engine.chronicleEquipTitle(c.id,key,target.dataset.chronicleToken);receipt={name:"Титул: "+result.title};}
+    else{const offer=view.rows.find(x=>x.key===key);if(!offer?.available)throw new Error(offer?.reason||"Предложение недоступно");const confirmed=offer.kind!=="scrap"||window.confirm("Разобрать «"+offer.name+"» и получить "+offer.dustGain+" праха переплавки? Предмет будет уничтожен.");if(!confirmed)return;const result=engine.chronicleShopCommit(c.id,mode,key,target.dataset.chronicleToken,confirmed);receipt=result.receipt;sound=offer.kind==="material_bundle"?"cache-open":offer.kind==="merge"?"enhance":offer.kind==="scrap"?"forge":"inventory-move";}
+    save();const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();if(sound)window.TowerboundGameAudio?.play?.(sound);notify(receipt.name);
+   }catch(error){notify(error.message||"Операция недоступна");const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();}return;
+  }
   if(target.dataset.shopTab){shopFilter=target.dataset.shopTab||"all";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
   if(target.dataset.cosmeticBuy){
    if(!live()||!acceptPurchaseTap("account","cosmetic",target.dataset.cosmeticBuy))return;
@@ -7721,7 +7762,7 @@ function deckCardDetailMarkup(c,pick,model){
   const hit=document.elementFromPoint(event.clientX,event.clientY);
   if(!hit||!control.contains(hit))return;
   const navigation=control.matches("[data-shop-close],[data-shop-currency]");
-  const transaction=control.matches("[data-shop-tab],[data-shop-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
+  const transaction=control.matches("[data-shop-tab],[data-shop-buy],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-chronicle],[data-shop-chronicle-title],[data-shop-chronicle-quest],[data-shop-chronicle-page]");
   const familiar=control.matches('[data-action="familiar-chest-open"]');
   if(!navigation&&!transaction&&!familiar)return;
   event.preventDefault();event.stopImmediatePropagation();playSfx("click");shopDiag?.trace("bridge dispatch");
