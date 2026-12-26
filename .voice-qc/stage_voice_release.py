@@ -34,6 +34,13 @@ for r in rows:
  if r['text']!=canon[k] or q['text']!=canon[k]:continue
  z=r['qa']
  assert z['status']=='verified' and z['full_mp3_status']=='verified_full_mp3' and match(canon[k],z['full_mp3_asr']) and 115<=z['median_f0_hz']<=198
+ if z.get('asr_model')=='independent-decoded-mp3-contiguous-clause-asr':
+  evidence=z.get('decoded_segment_evidence')
+  assert evidence and evidence[0]['start_sample']==0 and abs(evidence[-1]['end_sample']-round(r['duration']*24000))<=1152
+  assert len(evidence)==len(r['parts']) and all(e['model'] in ('asr-medium','asr-small') and match(e['expected'],e['asr']) and e['waveform_correlation']>=.92 and e['end_sample']>e['start_sample'] for e in evidence)
+  assert all(b['start_sample']-a['end_sample'] in (3600,6000) for a,b in zip(evidence,evidence[1:]))
+  assert match(canon[k],' '.join(e['expected'] for e in evidence)) and match(canon[k],' '.join(e['asr'] for e in evidence))
+
  if k in manifest['lines'] and manifest['lines'][k]['sha256']==r['sha256']:continue
  group.setdefault(k,[]).append(r)
 files=[]

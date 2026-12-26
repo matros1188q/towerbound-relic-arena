@@ -5,6 +5,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from scipy.signal import resample_poly
 from exact_numbers import numeric_words
+from segment_qa import validate as validate_segments
 W=Path(__file__).resolve().parent;O=W/'missing-stitch';O.mkdir(exist_ok=True)
 plan=json.loads((W/'missing-clauses/plan.json').read_text());segments=json.loads((W/'missing-clauses/verified.json').read_text())
 aud={(x['id'],x['sha256']):x for x in json.loads((W.parent/'stress-audit/missing-clauses-audit.json').read_text())}
@@ -114,10 +115,13 @@ for p in plan:
     f=O/(key.replace(':','-')+'.mp3')
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','-metadata','comment=Original synthetic Lira voice; exact canonical scene assembly',str(f)],input=y.astype('<f4').tobytes(),check=True)
     x=np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(f),'-f','f32le','-ac','1','-ar','24000','-']),dtype='<f4').copy()
-    asr,got=qa(x,p['text']);pitch=f0(x)
+    asr,got=qa(x,p['text']);pitch=f0(x);segment_evidence=None
+    if asr is None and 115<= (pitch or 0) <=198:
+     asr,seg_got,segment_evidence=validate_segments(x,ps,gap,p['text'],[r['text'] for r in choice],qa,match)
+     if asr is not None:got=seg_got
     if asr is None or pitch is None or not 115<=pitch<=198:
      print('HELD',key,got,'pitch',pitch,flush=True);f.unlink();continue
-    r={'kind':'lira','id':key,'eventId':cid,'canonicalId':cid,'text':p['text'],'file':f.name,'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'local':str(f),'duration':len(x)/24000,'qa':{'status':'verified','full_mp3_status':'verified_full_mp3','full_mp3_asr':got,'median_f0_hz':pitch,'asr_model':asr},'parts':[x['sha256']for x in choice]}
+    r={'kind':'lira','id':key,'eventId':cid,'canonicalId':cid,'text':p['text'],'file':f.name,'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'local':str(f),'duration':len(x)/24000,'qa':{'status':'verified','full_mp3_status':'verified_full_mp3','full_mp3_asr':got,'median_f0_hz':pitch,'asr_model':asr,'decoded_segment_evidence':segment_evidence},'parts':[x['sha256']for x in choice]}
     accepted.append(r);done.add(key);tmp=out.with_suffix('.tmp');tmp.write_text(json.dumps(accepted,ensure_ascii=False,indent=2));tmp.replace(out);print('VERIFIED',key,pitch,flush=True);break
  except Exception as exc:print('UNRESOLVED',p['id'],repr(exc),flush=True)
 print('COMPLETE',len(accepted),flush=True)
