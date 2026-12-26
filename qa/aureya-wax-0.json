@@ -1,0 +1,17 @@
+{
+  "id": "aureya-wax",
+  "role": "Аурея Восковая",
+  "text": "Свет в моём храме угас.",
+  "attempt": 0,
+  "seed": 31459,
+  "elapsed": 35.32,
+  "pitch_gate": [
+    115,
+    210
+  ],
+  "style": "Mature adult woman aged about 45, regal calm velvety lower mezzo soprano, eerie ancient priestess with refined aristocratic diction. Composed solemn and unsettling ritual cadence, quiet dignity. Intelligible Russian, original fictional voice, no childlike or high-pitched register, no effects or imitation.",
+  "raw_asr": "Свет в моём храме у газ.",
+  "raw_pitch": 176.5,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}

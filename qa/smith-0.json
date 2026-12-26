@@ -1,0 +1,17 @@
+{
+  "id": "smith",
+  "role": "Кузнец",
+  "text": "Держи клинок крепко и ровно.",
+  "attempt": 0,
+  "seed": 31459,
+  "elapsed": 35.32,
+  "pitch_gate": [
+    65,
+    150
+  ],
+  "style": "Adult man aged around 58, gruff grounded bass, seasoned practical smith with natural coarse edges and low chest resonance. Blunt friendly authority, authentic artisan dialogue, direct calm manner. Native Russian, no shouting, original fictional voice with no imitation.",
+  "raw_asr": "Держи клинок крепко и ровно.",
+  "raw_pitch": 184.6,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}

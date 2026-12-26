@@ -1,0 +1,17 @@
+{
+  "id": "duelist-female",
+  "role": "Дуэлянт",
+  "text": "Не медли. Теперь моя очередь.",
+  "attempt": 1,
+  "seed": 32178,
+  "elapsed": 54.68,
+  "pitch_gate": [
+    135,
+    220
+  ],
+  "style": "Mature adult woman of 35, naturally warm low-middle mezzo, refined aristocrat, clever dry wit and quiet assurance. Clearly adult speaking tone, mischievous through word rhythm not pitch. No exaggerated high inflection.",
+  "raw_asr": "Немедли. Теперь моя очередь.",
+  "raw_pitch": 179.1,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}

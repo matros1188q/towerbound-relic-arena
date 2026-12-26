@@ -1,0 +1,17 @@
+{
+  "id": "aureya-wax",
+  "role": "Аурея Восковая",
+  "text": "В моём храме нет покоя.",
+  "attempt": 1,
+  "seed": 32212,
+  "elapsed": 28.78,
+  "pitch_gate": [
+    115,
+    210
+  ],
+  "style": "Mature dark velvet mezzo of a dignified woman of 47, measured and uncanny, ceremonious poised speech without theatrics. Low stable adult speaking pitch, calm unwavering energy.",
+  "raw_asr": "В моём храме нет покоя.",
+  "raw_pitch": 235.3,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}

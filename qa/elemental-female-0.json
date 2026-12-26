@@ -1,0 +1,22 @@
+{
+  "id": "elemental-female",
+  "role": "Владычица стихий",
+  "text": "Я знаю цену каждой победы.",
+  "attempt": 0,
+  "seed": 31391,
+  "elapsed": 38.36,
+  "pitch_gate": [
+    120,
+    205
+  ],
+  "style": "Mature adult woman aged around 45. A wise powerful noble sorceress with a rich grounded low mezzo or contralto voice. Calm even descending cadence, experienced dignified authority and restrained confidence. Clear native Russian. Original fictional voice, no existing performer or character imitation. No girlish or childlike register, no anime voice.",
+  "raw_asr": "Я знаю цену каждой победы.",
+  "raw_pitch": 179.1,
+  "asr": "Я знаю цену каждой победы.",
+  "pitch": 177.8,
+  "duration": 2.72,
+  "file": "elemental-female.mp3",
+  "sha256": "e046bead4f6e15047c528702c394364ed1f09d437c8c66b2939c891ae03c2000",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

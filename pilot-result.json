@@ -1,0 +1,22 @@
+{
+  "requested": [
+    "elemental-female",
+    "duelist-female",
+    "tower",
+    "queen-of-abyss",
+    "aureya-wax",
+    "smith"
+  ],
+  "accepted": [
+    "elemental-female",
+    "queen-of-abyss",
+    "tower",
+    "smith",
+    "duelist-female",
+    "aureya-wax"
+  ],
+  "unresolved": [],
+  "render_exit": "0",
+  "render_seconds": "303",
+  "note": "ASR and measured pitch gates only. Review actual timbre before production integration."
+}

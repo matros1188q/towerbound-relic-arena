@@ -1,0 +1,17 @@
+{
+  "id": "tower",
+  "role": "Башня",
+  "text": "Башня помнит каждый твой шаг.",
+  "attempt": 0,
+  "seed": 31425,
+  "elapsed": 47.19,
+  "pitch_gate": [
+    55,
+    85
+  ],
+  "style": "Original fictional ancient entity, an extremely deep resonant adult bass or low androgynous voice, dark ominous and slowly weighted. Intelligible Russian, threatening restrained dignity with subtle naturally rumbling low resonance, unhurried gravity and tiny pauses. No yelling, no robotic sound, no reverb or effects obscuring the words.",
+  "raw_asr": "Башня помнит каждый твой шаг.",
+  "raw_pitch": 88.9,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}

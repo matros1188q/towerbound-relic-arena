@@ -1,0 +1,22 @@
+{
+  "id": "aureya-wax",
+  "role": "Аурея Восковая",
+  "text": "Эта ночь поглотит твой свет.",
+  "attempt": 2,
+  "seed": 32965,
+  "elapsed": 41.99,
+  "pitch_gate": [
+    115,
+    210
+  ],
+  "style": "Mature adult woman aged about 45, regal calm velvety lower mezzo soprano, eerie ancient priestess with refined aristocratic diction. Composed solemn and unsettling ritual cadence, quiet dignity. Intelligible Russian, original fictional voice, no childlike or high-pitched register, no effects or imitation.",
+  "raw_asr": "Эта ночь поглотит твой свет.",
+  "raw_pitch": 176.5,
+  "asr": "Эта ночь поглотит твой свет.",
+  "pitch": 173.9,
+  "duration": 2.16,
+  "file": "aureya-wax.mp3",
+  "sha256": "0521868768f8c13237731c7f1599210215ac6ff85ba2f3d769fdfa8cb8d31672",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

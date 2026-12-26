@@ -1,0 +1,22 @@
+{
+  "id": "duelist-female",
+  "role": "Дуэлянт",
+  "text": "Посмотрим, чего ты стоишь.",
+  "attempt": 2,
+  "seed": 32965,
+  "elapsed": 41.99,
+  "pitch_gate": [
+    135,
+    220
+  ],
+  "style": "Adult woman around 33. Nimble aristocratic swordswoman, elegant cultured witty mischief and daring confidence. Warm mature mezzo, normal adult middle-low speaking register, playful timing and subtle sly smile rather than high pitch. Clear native Russian, original fictional voice. No child voice, no girlish register, no cartoon or imitation.",
+  "raw_asr": "Посмотрим, чего ты стоишь.",
+  "raw_pitch": 190.5,
+  "asr": "Посмотрим, чего ты стоишь.",
+  "pitch": 190.5,
+  "duration": 3.0643125,
+  "file": "duelist-female.mp3",
+  "sha256": "b7981b9c6ca3ec2fcadbdbee8e0664fbc4565f2c8c5a55045a3c10f4600c9e05",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

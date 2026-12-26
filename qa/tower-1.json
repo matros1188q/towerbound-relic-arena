@@ -1,0 +1,22 @@
+{
+  "id": "tower",
+  "role": "Башня",
+  "text": "Ты не скроешься от Башни.",
+  "attempt": 1,
+  "seed": 32178,
+  "elapsed": 54.68,
+  "pitch_gate": [
+    55,
+    85
+  ],
+  "style": "Very deep mature low bass, grave imposing ancient narrator. Near 60–80 Hz natural chest resonance; quiet weighty slow words and long low notes. No monstrous effects, remain clear intelligible Russian.",
+  "raw_asr": "Ты не скроешься от башни.",
+  "raw_pitch": 76.4,
+  "asr": "Ты не скроешься от башни.",
+  "pitch": 76.2,
+  "duration": 2.29075,
+  "file": "tower.mp3",
+  "sha256": "0696ddfe0a53c253764d20e72343182d140c0b9879dcb2a03924889d239add72",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

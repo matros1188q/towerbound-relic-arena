@@ -1,0 +1,22 @@
+{
+  "id": "queen-of-abyss",
+  "role": "Королева Бездны",
+  "text": "Вся эта тьма принадлежит мне.",
+  "attempt": 0,
+  "seed": 31425,
+  "elapsed": 47.19,
+  "pitch_gate": [
+    105,
+    205
+  ],
+  "style": "Mature adult woman aged around 48, dark rich resonant low contralto, commanding ominous ruler. Cold controlled composure, measured downward phrasing and calm terrifying authority, not shouting. Clearly adult, low speaking register. Native Russian, original fictional voice, no childish pitch, no imitation.",
+  "raw_asr": "Вся эта тьма принадлежит мне.",
+  "raw_pitch": 160.0,
+  "asr": "Вся эта тьма принадлежит мне.",
+  "pitch": 160.0,
+  "duration": 2.59625,
+  "file": "queen-of-abyss.mp3",
+  "sha256": "23add675abe9671b239f660b32b71429c1dad1a398257df6caec8b70f3b99873",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

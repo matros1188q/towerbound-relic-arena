@@ -1,0 +1,128 @@
+{
+  "elemental-female": {
+    "id": "elemental-female",
+    "role": "Владычица стихий",
+    "text": "Я знаю цену каждой победы.",
+    "attempt": 0,
+    "seed": 31391,
+    "elapsed": 38.36,
+    "pitch_gate": [
+      120,
+      205
+    ],
+    "style": "Mature adult woman aged around 45. A wise powerful noble sorceress with a rich grounded low mezzo or contralto voice. Calm even descending cadence, experienced dignified authority and restrained confidence. Clear native Russian. Original fictional voice, no existing performer or character imitation. No girlish or childlike register, no anime voice.",
+    "raw_asr": "Я знаю цену каждой победы.",
+    "raw_pitch": 179.1,
+    "asr": "Я знаю цену каждой победы.",
+    "pitch": 177.8,
+    "duration": 2.72,
+    "file": "elemental-female.mp3",
+    "sha256": "e046bead4f6e15047c528702c394364ed1f09d437c8c66b2939c891ae03c2000",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "queen-of-abyss": {
+    "id": "queen-of-abyss",
+    "role": "Королева Бездны",
+    "text": "Вся эта тьма принадлежит мне.",
+    "attempt": 0,
+    "seed": 31425,
+    "elapsed": 47.19,
+    "pitch_gate": [
+      105,
+      205
+    ],
+    "style": "Mature adult woman aged around 48, dark rich resonant low contralto, commanding ominous ruler. Cold controlled composure, measured downward phrasing and calm terrifying authority, not shouting. Clearly adult, low speaking register. Native Russian, original fictional voice, no childish pitch, no imitation.",
+    "raw_asr": "Вся эта тьма принадлежит мне.",
+    "raw_pitch": 160.0,
+    "asr": "Вся эта тьма принадлежит мне.",
+    "pitch": 160.0,
+    "duration": 2.59625,
+    "file": "queen-of-abyss.mp3",
+    "sha256": "23add675abe9671b239f660b32b71429c1dad1a398257df6caec8b70f3b99873",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "tower": {
+    "id": "tower",
+    "role": "Башня",
+    "text": "Ты не скроешься от Башни.",
+    "attempt": 1,
+    "seed": 32178,
+    "elapsed": 54.68,
+    "pitch_gate": [
+      55,
+      85
+    ],
+    "style": "Very deep mature low bass, grave imposing ancient narrator. Near 60–80 Hz natural chest resonance; quiet weighty slow words and long low notes. No monstrous effects, remain clear intelligible Russian.",
+    "raw_asr": "Ты не скроешься от башни.",
+    "raw_pitch": 76.4,
+    "asr": "Ты не скроешься от башни.",
+    "pitch": 76.2,
+    "duration": 2.29075,
+    "file": "tower.mp3",
+    "sha256": "0696ddfe0a53c253764d20e72343182d140c0b9879dcb2a03924889d239add72",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "smith": {
+    "id": "smith",
+    "role": "Кузнец",
+    "text": "Хороший клинок служит долго.",
+    "attempt": 1,
+    "seed": 32212,
+    "elapsed": 28.78,
+    "pitch_gate": [
+      65,
+      150
+    ],
+    "style": "Older craftsman, unusually low grounded masculine speaking voice, rough natural woody grain, patient dry humor, straightforward practical clarity, warm bass resonance.",
+    "raw_asr": "Хороший клинок служит долго.",
+    "raw_pitch": 91.7,
+    "asr": "Хороший клинок служит долго.",
+    "pitch": 88.9,
+    "duration": 1.92,
+    "file": "smith.mp3",
+    "sha256": "2e6f08eaa464f6f978ce92c9ea33e3794349ddfaa94dec139e89d5d4e76ae800",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "duelist-female": {
+    "id": "duelist-female",
+    "role": "Дуэлянт",
+    "text": "Посмотрим, чего ты стоишь.",
+    "attempt": 2,
+    "seed": 32965,
+    "elapsed": 41.99,
+    "pitch_gate": [
+      135,
+      220
+    ],
+    "style": "Adult woman around 33. Nimble aristocratic swordswoman, elegant cultured witty mischief and daring confidence. Warm mature mezzo, normal adult middle-low speaking register, playful timing and subtle sly smile rather than high pitch. Clear native Russian, original fictional voice. No child voice, no girlish register, no cartoon or imitation.",
+    "raw_asr": "Посмотрим, чего ты стоишь.",
+    "raw_pitch": 190.5,
+    "asr": "Посмотрим, чего ты стоишь.",
+    "pitch": 190.5,
+    "duration": 3.0643125,
+    "file": "duelist-female.mp3",
+    "sha256": "b7981b9c6ca3ec2fcadbdbee8e0664fbc4565f2c8c5a55045a3c10f4600c9e05",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  },
+  "aureya-wax": {
+    "id": "aureya-wax",
+    "role": "Аурея Восковая",
+    "text": "Эта ночь поглотит твой свет.",
+    "attempt": 2,
+    "seed": 32965,
+    "elapsed": 41.99,
+    "pitch_gate": [
+      115,
+      210
+    ],
+    "style": "Mature adult woman aged about 45, regal calm velvety lower mezzo soprano, eerie ancient priestess with refined aristocratic diction. Composed solemn and unsettling ritual cadence, quiet dignity. Intelligible Russian, original fictional voice, no childlike or high-pitched register, no effects or imitation.",
+    "raw_asr": "Эта ночь поглотит твой свет.",
+    "raw_pitch": 176.5,
+    "asr": "Эта ночь поглотит твой свет.",
+    "pitch": 173.9,
+    "duration": 2.16,
+    "file": "aureya-wax.mp3",
+    "sha256": "0521868768f8c13237731c7f1599210215ac6ff85ba2f3d769fdfa8cb8d31672",
+    "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required"
+  }
+}

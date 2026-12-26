@@ -1,0 +1,22 @@
+{
+  "id": "smith",
+  "role": "Кузнец",
+  "text": "Хороший клинок служит долго.",
+  "attempt": 1,
+  "seed": 32212,
+  "elapsed": 28.78,
+  "pitch_gate": [
+    65,
+    150
+  ],
+  "style": "Older craftsman, unusually low grounded masculine speaking voice, rough natural woody grain, patient dry humor, straightforward practical clarity, warm bass resonance.",
+  "raw_asr": "Хороший клинок служит долго.",
+  "raw_pitch": 91.7,
+  "asr": "Хороший клинок служит долго.",
+  "pitch": 88.9,
+  "duration": 1.92,
+  "file": "smith.mp3",
+  "sha256": "2e6f08eaa464f6f978ce92c9ea33e3794349ddfaa94dec139e89d5d4e76ae800",
+  "qa": "exact decoded Russian ASR and measured pitch gate; human timbre approval still required",
+  "result": "pass"
+}

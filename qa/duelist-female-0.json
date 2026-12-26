@@ -1,0 +1,17 @@
+{
+  "id": "duelist-female",
+  "role": "Дуэлянт",
+  "text": "Я принимаю твой вызов.",
+  "attempt": 0,
+  "seed": 31391,
+  "elapsed": 38.36,
+  "pitch_gate": [
+    135,
+    220
+  ],
+  "style": "Adult woman around 33. Nimble aristocratic swordswoman, elegant cultured witty mischief and daring confidence. Warm mature mezzo, normal adult middle-low speaking register, playful timing and subtle sly smile rather than high pitch. Clear native Russian, original fictional voice. No child voice, no girlish register, no cartoon or imitation.",
+  "raw_asr": "Я принимаю твой вызов.",
+  "raw_pitch": 279.1,
+  "error": "raw ASR or mature pitch gate",
+  "result": "fail"
+}
