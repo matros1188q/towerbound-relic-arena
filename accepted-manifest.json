@@ -1,0 +1,52 @@
+[
+  {
+    "id": "chat-82b4f2c4d483fdd45c20:reserve2",
+    "eventId": "chat-82b4f2c4d483fdd45c20",
+    "ref": "lira:reference",
+    "text": "Колкая? Я просто честна.",
+    "tts_text": "Колкая? Я просто честна.",
+    "canonicalId": "chat-aace929361c5d0c047ba",
+    "segmentIndex": 0,
+    "groups": [
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "replacementFor": "Язвительна? Я просто честна.",
+    "file": "audio/chat-82b4f2c4d483fdd45c20-reserve2.mp3",
+    "language": "ru",
+    "sha256": "54b797aaeaa9b5e13665c74de84292dce6ce0ed505a260da44a889c71e3adb54",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Колкая, я просто честна.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-633846d6df1f5cb7d108:reserve2",
+    "eventId": "chat-633846d6df1f5cb7d108",
+    "ref": "lira:reference",
+    "text": "Знаешь, раньше я бы прикрылась колкостью.",
+    "tts_text": "Знаешь, раньше я бы прикрылась колкостью.",
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 1,
+    "groups": [
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "replacementFor": "И знаешь, раньше я бы спрятала это за колкостью.",
+    "file": "audio/chat-633846d6df1f5cb7d108-reserve2.mp3",
+    "language": "ru",
+    "sha256": "6d765fab1acd3ae7fa2f603140c318ce2e6247c60b3420279ba528f401a39a60",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "Знаешь, раньше я бы прикрылась колкостью.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
