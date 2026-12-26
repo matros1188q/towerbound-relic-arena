@@ -3512,5 +3512,33 @@
     },
     "git_blob_sha": "db87a8d553c6490b51d448f2576af60257ac9f3d",
     "result_path": "audio/chat-ffeada009c922867cc9c.mp3"
+  },
+  "chat-770a4e444c026f3eae9c": {
+    "id": "chat-770a4e444c026f3eae9c",
+    "text": "Тихая — значит думаю. Опасно, когда я думаю о тебе в таком ключе.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "708558f23d8791a199d1073cc903ff6c0c60e0e73827b7ef1cc2746906c37dae",
+    "asr": "Тихая? Значит, думаю. Опасно, когда я думаю о тебе в таком ключе.",
+    "duration": 7.28,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-retry-c-results-20261226-2",
+    "source_commit": "168cc97e91031641f89dfce0d5f8ac5ead79a3d2",
+    "result_commit": "fc9df238ff7ba9d56f3be7861f170b37dd3c03ef",
+    "source_path": "audio/chat-770a4e444c026f3eae9c-retry-c-2.mp3",
+    "file": "chat-770a4e444c026f3eae9c.mp3",
+    "bytes": 73822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 6,
+      "audit_commit": "7f0acb7da917bc5074423d8e11cf7e216934daa2"
+    },
+    "git_blob_sha": "8a3df198276f3c60d36eaf259ff2940ccaa89001",
+    "result_path": "audio/chat-770a4e444c026f3eae9c.mp3"
   }
 }
