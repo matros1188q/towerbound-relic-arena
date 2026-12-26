@@ -1,0 +1,55 @@
+[
+  {
+    "id": "chat-e66a61a01cad6cff7e77:split17",
+    "eventId": "chat-e66a61a01cad6cff7e77",
+    "ref": "lira:reference",
+    "text": "Расскажешь чуть подробнее?",
+    "tts_text": "Расскажешь чуть подробнее?",
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 2,
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-e66a61a01cad6cff7e77-split17.mp3",
+    "language": "ru",
+    "sha256": "ec751c45104f11222e86c1710e7eba2fea6bcc8b8baceaa5554d95a5a810010b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.16,
+    "asr": "Расскажешь чуть подробнее?",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-8a4a042b08b5ac39420e:split17",
+    "eventId": "chat-8a4a042b08b5ac39420e",
+    "ref": "lira:reference",
+    "text": "Но сегодня не хочу.",
+    "tts_text": "Но сегодня не хочу.",
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 2,
+    "groups": [
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-8a4a042b08b5ac39420e-split17.mp3",
+    "language": "ru",
+    "sha256": "d6950b447eee1f5a7da696d4583b0b04f0f962cd308fde4154252efd1c01f8dd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.84,
+    "asr": "Но сегодня не хочу.",
+    "median_f0_hz": 186.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
