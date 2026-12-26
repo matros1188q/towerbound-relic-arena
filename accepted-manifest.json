@@ -1,0 +1,23 @@
+[
+  {
+    "id": "event-legendary-belt-stress-retake",
+    "eventId": "lira:event:legendary:belt",
+    "ref": "lira:reference",
+    "text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+    "tts_text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "belt",
+    "shard": 1,
+    "file": "audio/event-legendary-belt-stress-retake.mp3",
+    "language": "ru",
+    "sha256": "d73fbdd57ec8624aead1966f078bc77f2aae3b277ad9ed35275726837f26e2ba",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.96,
+    "asr": "Легендарный пояс. Твой образ теперь еще лучше.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]

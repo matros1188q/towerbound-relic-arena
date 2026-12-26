@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-belt-stress-retake",
+    "text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+    "expected_marked": "Легенд+арный п+ояс. Тв+ой +образ теп+ерь ещё л+учше.",
+    "sha256": "d73fbdd57ec8624aead1966f078bc77f2aae3b277ad9ed35275726837f26e2ba",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": 1.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ояс",
+        "alternative": "по+яс",
+        "loss_margin": -8.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+образ",
+        "alternative": "обр+аз",
+        "loss_margin": -10.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -2.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+учше",
+        "alternative": "лучш+е",
+        "loss_margin": 1.24,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
