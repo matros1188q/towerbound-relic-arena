@@ -1,0 +1,191 @@
+[
+  {
+    "id": "event-win-09",
+    "eventId": "lira:event:win:09",
+    "ref": "lira:reference",
+    "text": "Браво. Вот ради таких боёв я здесь.",
+    "tts_text": "Браво. Вот ради таких боёв я здесь.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-09.mp3",
+    "language": "ru",
+    "sha256": "e62457dcc2661620732e3abbd977a7e188bc70f5b3611069d2e1c0f93a8cac29",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Браво! Вот ради таких боёв я здесь.",
+    "median_f0_hz": 146.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-17",
+    "eventId": "lira:event:win:17",
+    "ref": "lira:reference",
+    "text": "На сегодня у нас уже есть повод улыбнуться.",
+    "tts_text": "На сегодня у нас уже есть повод улыбнуться.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-17.mp3",
+    "language": "ru",
+    "sha256": "e692319f88e415f7812f9908c6a240f8c2c3b9b254b7756d20c224e113b4095c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.44,
+    "asr": "На сегодня у нас уже есть повод улыбнуться.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-lose-05",
+    "eventId": "lira:event:lose:05",
+    "ref": "lira:reference",
+    "text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "tts_text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-lose-05.mp3",
+    "language": "ru",
+    "sha256": "09ac2ad1ebea0e11bd7d26917e4ec61af1ec6f3bffe75eaef05773d0ff32ed87",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.16,
+    "asr": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-08",
+    "eventId": "lira:event:refine-success:08",
+    "ref": "lira:reference",
+    "text": "Любуюсь. Теперь можно идти дальше.",
+    "tts_text": "Любуюсь. Теперь можно идти дальше.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-refine-success-08.mp3",
+    "language": "ru",
+    "sha256": "a5a6a36a8f525b1c3fb755b79748d0106695722413945f1ef46e349585f433f4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Любуюсь. Теперь можно идти дальше.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-06",
+    "eventId": "lira:event:refine-fail:06",
+    "ref": "lira:reference",
+    "text": "Вот уж кто не любит риск, так это сталь.",
+    "tts_text": "Вот уж кто не любит риск, так это сталь.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-refine-fail-06.mp3",
+    "language": "ru",
+    "sha256": "66938d075d62d35b754005e673bce71691929d877e5d41c1ce1d0552f3d3ccf5",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Вот уж кто не любит риск, так это сталь.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-focus",
+    "eventId": "lira:event:legendary:focus",
+    "ref": "lira:reference",
+    "text": "Этот магический талисман просто дышит древней силой.",
+    "tts_text": "Этот магический талисман просто дышит древней силой.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "focus",
+    "shard": 0,
+    "file": "audio/event-legendary-focus.mp3",
+    "language": "ru",
+    "sha256": "4081f8180fd7524392cb3dfc386739b0583ca57c22b1c44bac8139051ad28fc8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Этот магический талисман просто дышит древней силой.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-belt",
+    "eventId": "lira:event:legendary:belt",
+    "ref": "lira:reference",
+    "text": "Легендарный пояс. Вот теперь образ почти безупречен.",
+    "tts_text": "Легендарный пояс. Вот теперь образ почти безупречен.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "belt",
+    "shard": 0,
+    "file": "audio/event-legendary-belt.mp3",
+    "language": "ru",
+    "sha256": "e5e469f416c3d796609d7d370e005af253762e527c22a33d705d19f44e63cffa",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.72,
+    "asr": "Легендарный пояс. Вот теперь образ почти безупречен.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-01",
+    "eventId": "lira:event:win:01",
+    "ref": "lira:reference",
+    "text": "Вот это бой. Башня ещё долго будет дрожать.",
+    "tts_text": "Вот это бой. Башня ещё долго будет дрожать.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-01.mp3",
+    "language": "ru",
+    "sha256": "d54b143b02160c6b9b28275bbad0f4fa8601ef117a7d057083607d4d938e6acb",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Вот это бой. Башня еще долго будет дрожать.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-greatsword",
+    "eventId": "lira:event:legendary:greatsword",
+    "ref": "lira:reference",
+    "text": "Ого, такой двуручный меч сложно не заметить.",
+    "tts_text": "Ого, такой двуручный меч сложно не заметить.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "greatsword",
+    "shard": 0,
+    "file": "audio/event-legendary-greatsword.mp3",
+    "language": "ru",
+    "sha256": "2cf079922349f56b2f428fdb523e678bd0bf5d50aff45d9602e836e11e73e40a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Ого, такой двуручный меч сложно не заметить.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
