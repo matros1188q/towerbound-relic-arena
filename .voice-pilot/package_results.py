@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 import hashlib,json,os,re,shutil,subprocess,sys,unicodedata
 from pathlib import Path
-P=Path('production');dst=Path(sys.argv[1]);shard=sys.argv[2];stage=sys.argv[3];assert re.fullmatch(r's[0-2]',shard) and stage in ('first-pass','retry')
+from exact_numbers import numeric_words
+P=Path('production');dst=Path(sys.argv[1]);shard=sys.argv[2];stage=sys.argv[3];assert re.fullmatch(r's[0-5]',shard) and stage in ('first-pass','retry')
 dst.mkdir(exist_ok=True,parents=True);(dst/'audio').mkdir(exist_ok=True)
 assert hashlib.sha256(Path('lira-static-v1709.json').read_bytes()).hexdigest()=='f0a446aa1e1f5d371bf918c1660b2b42b1ca60663c3db37e84afb90c78633c45'
-assert hashlib.sha256(Path('shards.json').read_bytes()).hexdigest()=='8950ad719f47b672aa7b04ea2b418a13815002b68cef7af53fc76ddfcd4a16bf'
+assert hashlib.sha256(Path('shards.json').read_bytes()).hexdigest()=='b43766ca6181a6f5040e59f9d7ac5d80abb83936b4cc14c5d03a44be99238287'
 rows={r['id']:r for r in json.loads(Path('lira-static-v1709.json').read_text())};plan=json.loads(Path('shards.json').read_text());wanted=set(plan['shards'][shard]['ids']);assert not wanted&set(plan['excluded_accepted'])
 def norm(s):
- return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall(r'[а-я]+',unicodedata.normalize('NFC',s.lower()).replace('ё','е').replace('\u0301',''))]
+ return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
 def match(a,b):
  aa,bb=norm(a),norm(b)
  for i in range(len(bb)-1):
@@ -29,6 +30,6 @@ accepted_ids={r['id']for r in accepted};run_info={}
 for s in ('first-pass','retry'):
  e=P/f'{s}-exit.txt';t=P/f'{s}-seconds.txt'
  if e.exists() and t.exists():run_info[s]={'exit':int(e.read_text()),'seconds':int(t.read_text())}
-info={'source_commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'shard':shard,'stage':stage,'final':stage=='retry','requested':sorted(wanted),'accepted':sorted(accepted_ids),'missing':sorted(wanted-accepted_ids),'rejected':rejected,'runs':run_info,'official_base_revision':'fd4b254389122332181a7c3db7f27e918eec64e3','official_asr_revision':'536b0662742c02347bc0e980a01041f333bce120','runner':'standard ubuntu-latest, CPU only','note':'Missing/uncertain lines are NOT produced or published; results require root quality review.'}
+info={'source_commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'shard':shard,'stage':stage,'final':stage=='retry','requested':sorted(wanted),'accepted':sorted(accepted_ids),'missing':sorted(wanted-accepted_ids),'rejected':rejected,'runs':run_info,'official_base_revision':'5d83992436eae1d760afd27aff78a71d676296fc','official_asr_revision':'08e178d48790749d25932bbc082711ddcfdfbc4f','runner':'standard ubuntu-latest, CPU only','note':'Missing/uncertain lines are NOT produced or published; results require root quality review.'}
 (dst/'batch-result.json').write_text(json.dumps(info,ensure_ascii=False,indent=2));shutil.copyfile(P/'PROVENANCE.md',dst/'PROVENANCE.md')
 print('Verified shard',shard,stage,'accepted',len(accepted),'of',len(wanted),'missing',len(info['missing']),'runs',run_info)

@@ -3,6 +3,8 @@ import os,sys,time,json,re,resource,zlib,hashlib,subprocess,unicodedata,math,arg
 from pathlib import Path
 parser=argparse.ArgumentParser();parser.add_argument('--threads',type=int,default=6);parser.add_argument('--batch',type=int,default=4);parser.add_argument('--limit',type=int,default=216);parser.add_argument('--bench',action='store_true');parser.add_argument('--retry-rejected',action='store_true');parser.add_argument('--fast-first',action='store_true');parser.add_argument('--ids',nargs='+');parser.add_argument('--welcome-sentence-repair',action='store_true');parser.add_argument('--dtype',choices=['auto','bf16','fp32'],default='auto');parser.add_argument('--seed-offset',type=int,default=0);parser.add_argument('--window',type=int,default=10);args=parser.parse_args()
 os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',TOKENIZERS_PARALLELISM='false',OMP_NUM_THREADS=str(args.threads),MKL_NUM_THREADS=str(args.threads))
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+from exact_numbers import numeric_words
 import torch,numpy as np,soundfile as sf
 from qwen_tts import Qwen3TTSModel
 from faster_whisper import WhisperModel
@@ -28,7 +30,7 @@ def atomic_json(p,data):
 M=load_json(manifest,[]);R=load_json(rejects,[]);done={x['id'] for x in M};failed={x['id'] for x in R}
 for row in M:assert by_id[row['id']]['text']==row['text'] and hashlib.sha256((P/row['file']).read_bytes()).hexdigest()==row['sha256']
 def norm(s):
- s=unicodedata.normalize('NFC',s.lower()).replace('ё','е').replace('\u0301','');return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall(r'[а-я]+',s)]
+ s=unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301','');return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall(r'[а-я]+|[0-9]+',s)]
 def match(text,got):
  a,b=norm(text),norm(got)
  # Narrow Russian orthography alias only: unstressed initial о in canonical
@@ -77,7 +79,7 @@ def subdivision(text):
  if len(result)>1 and len(norm(result[0]))<2:result[1]=result[0]+' '+result[1];result=result[1:]
  assert norm(' '.join(result))==norm(text);return result
 
-def key(text):return hashlib.sha256(('qwen-base-1.7B/A-approved/icl/v2\0'+text).encode()).hexdigest()
+def key(text):return hashlib.sha256(('qwen-base-0.6B/A-approved/icl/medium-v1\0'+text).encode()).hexdigest()
 def cache_load(text):
  p=CACHE/(key(text)+'.wav');q=CACHE/(key(text)+'.json')
  if p.exists() and q.exists():
@@ -169,7 +171,7 @@ def export(row,items):
   pitch=f0(y,sr)
   if pitch is None or pitch<115 or pitch>198:print('PITCH REVIEW',row['id'],pitch,flush=True);tmp.unlink();return False
   os.replace(tmp,final);duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(final)]).decode().strip())
-  r={'id':row['id'],'text':text,'file':str(final.relative_to(P)),'sha256':hashlib.sha256(final.read_bytes()).hexdigest(),'duration':duration,'qa':{'status':'verified','asr':got,'full_mp3_asr':full,'full_mp3_status':'verified_full_mp3','median_f0_hz':pitch,'chunks':[x[2] for x in items],'method':'Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее'}}
+  r={'id':row['id'],'text':text,'file':str(final.relative_to(P)),'sha256':hashlib.sha256(final.read_bytes()).hexdigest(),'duration':duration,'qa':{'status':'verified','asr':got,'full_mp3_asr':full,'full_mp3_status':'verified_full_mp3','median_f0_hz':pitch,'chunks':[x[2] for x in items],'method':'Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее'}}
   M.append(r);atomic_json(manifest,M);done.add(row['id']);print('ACCEPTED',row['id'],round(duration,2),'pitch',pitch,'count',len(M),flush=True);return True
  return False
 
@@ -194,7 +196,7 @@ START=time.time();torch.set_num_threads(args.threads);torch.set_num_interop_thre
 cpuinfo=Path('/proc/cpuinfo').read_text() if Path('/proc/cpuinfo').exists() else '';native_bf16=bool(re.search(r'\b(?:avx512_bf16|amx_bf16)\b',cpuinfo));dtype=torch.bfloat16 if args.dtype=='bf16' or (args.dtype=='auto' and native_bf16) else torch.float32
 print('LOADING BASE',str(dtype),'CPU capability',torch.backends.cpu.get_cpu_capability(),flush=True);model=Qwen3TTSModel.from_pretrained(str(Path('base').resolve()),device_map='cpu',dtype=dtype,attn_implementation='sdpa',local_files_only=True,use_safetensors=True,weights_only=True,trust_remote_code=False,low_cpu_mem_usage=True)
 prompt=model.create_voice_clone_prompt(ref_audio=str((P/'Lira-Qwen-Velvet.mp3').resolve()),ref_text=REF,x_vector_only_mode=False)
-print('LOADING ASR',flush=True);asr_model=WhisperModel('asr-small',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+print('LOADING ASR',flush=True);asr_model=WhisperModel('asr-medium',device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
 if args.bench:
  texts=[REF,by_id['route_portal_protect']['text'],'Башня жива.','Честный ответ. Серебро не вспомнит тебя после Башни.','Это ужасно портит статистику.','Союз без договора? Редкость. Договорились.']
  # Benchmark same text set with length bucketing at 4/6 threads and batch3/4/6 in one load.
