@@ -1990,5 +1990,917 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-0:take-2",
+    "text": "Сто сороковой этаж.",
+    "expected_marked": "Ст+о сороков+ой эт+аж.",
+    "sha256": "2e802be87eb6364195ef3e5cfc40d922d5875e05755e2d8e1ab4afc6b186902f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "сороков+ой",
+        "alternative": "сор+оковой",
+        "loss_margin": -9.69,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -1.44,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-0:take-1",
+    "text": "Восьмидесятый этаж.",
+    "expected_marked": "Восьмидес+ятый эт+аж.",
+    "sha256": "db168b7c074a77e17e84e5c7b671d5f84afa73f80f70988557c8ee7b23b343a5",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Восьмидес+ятый",
+        "alternative": "Восьм+идесятый",
+        "loss_margin": 0.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": 0.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-0:take-1",
+    "text": "Сто сороковой этаж.",
+    "expected_marked": "Ст+о сороков+ой эт+аж.",
+    "sha256": "f26703bdf9cf257f1f4d3dc7b30e7cd435f6de7d5630fe055f89263d82bc0c5b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "сороков+ой",
+        "alternative": "сор+оковой",
+        "loss_margin": -6.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -0.08,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-0:take-2",
+    "text": "Двести двадцатый этаж.",
+    "expected_marked": "Дв+ести двадц+атый эт+аж.",
+    "sha256": "0bbde542c2fb25573f6cc95609f0f47b93bad090949c945740f290fa9b897ede",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Дв+ести",
+        "alternative": "Двест+и",
+        "loss_margin": 4.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "двадц+атый",
+        "alternative": "двадцат+ый",
+        "loss_margin": -0.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -0.22,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-0:take-2",
+    "text": "Восьмидесятый этаж.",
+    "expected_marked": "Восьмидес+ятый эт+аж.",
+    "sha256": "46137e5ff8cacd447cf16b99f0c53ca77a79e4043d4b4c3927f27d37a8613ede",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Восьмидес+ятый",
+        "alternative": "Восьм+идесятый",
+        "loss_margin": 0.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": 0.64,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-3:take-2",
+    "text": "В ней есть пропущенная нота —",
+    "expected_marked": "В н+ей +есть проп+ущенная н+ота —",
+    "sha256": "468dd95043833aadcbc2c0a79f84c8d0fd4f9d2684b33709ff1c607aa29c3da3",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "проп+ущенная",
+        "alternative": "пропущенн+ая",
+        "loss_margin": -2.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ота",
+        "alternative": "нот+а",
+        "loss_margin": -10.77,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-3:take-1",
+    "text": "В ней есть пропущенная нота —",
+    "expected_marked": "В н+ей +есть проп+ущенная н+ота —",
+    "sha256": "429bd0a22d685a48f546bba34017ea6518e09d0c0b02d9a08d95fe4462bcaf26",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "проп+ущенная",
+        "alternative": "пропущенн+ая",
+        "loss_margin": -2.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ота",
+        "alternative": "нот+а",
+        "loss_margin": -7.77,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-0:take-1",
+    "text": "Двести двадцатый этаж.",
+    "expected_marked": "Дв+ести двадц+атый эт+аж.",
+    "sha256": "11cdf8ea2e5dab6812a808ca273bec18f5429b23de9f3e0ca29bee6d646418e3",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Дв+ести",
+        "alternative": "Двест+и",
+        "loss_margin": -1.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "двадц+атый",
+        "alternative": "двадцат+ый",
+        "loss_margin": 0.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": 0.34,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-5:take-2",
+    "text": "Духи говорят, что она не спит и не мертва.",
+    "expected_marked": "Д+ухи говор+ят, чт+о он+а не сп+ит и не мертв+а.",
+    "sha256": "04a524ed4be099191e945d612f42a93dc469e35d249c5f162767bf5deb9a609a",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Д+ухи",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "говор+ят",
+        "alternative": "г+оворят",
+        "loss_margin": -6.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -2.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мертв+а",
+        "alternative": "м+ертва",
+        "loss_margin": -2.85,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-1:take-1",
+    "text": "Сердце кузни открыло мне фрагмент договора.",
+    "expected_marked": "С+ердце к+узни откр+ыло мн+е фрагм+ент догов+ора.",
+    "sha256": "df3b1c0201a1b81024d969ea18ed7ffc8116b44f76cce2e791dc0dbcf842f5b6",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "С+ердце",
+        "alternative": "Сердц+е",
+        "loss_margin": -7.97,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+узни",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "откр+ыло",
+        "alternative": "+открыло",
+        "loss_margin": -3.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "фрагм+ент",
+        "alternative": "фр+агмент",
+        "loss_margin": -5.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ора",
+        "alternative": "договор+а",
+        "loss_margin": -9.59,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-5:take-1",
+    "text": "Духи говорят, что она не спит и не мертва.",
+    "expected_marked": "Д+ухи говор+ят, чт+о он+а не сп+ит и не мертв+а.",
+    "sha256": "c1d7240d4f644c0d15852ee853e135dc7eca5fa141c8bfb6d5f84a10f485c514",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Д+ухи",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "говор+ят",
+        "alternative": "г+оворят",
+        "loss_margin": -5.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -5.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мертв+а",
+        "alternative": "м+ертва",
+        "loss_margin": -4.72,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-1:take-2",
+    "text": "Сердце кузни открыло мне фрагмент договора.",
+    "expected_marked": "С+ердце к+узни откр+ыло мн+е фрагм+ент догов+ора.",
+    "sha256": "755cea3f2c9f49241af871757f647d172f833be51365b0d6813acca3d060804c",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "С+ердце",
+        "alternative": "Сердц+е",
+        "loss_margin": -6.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+узни",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "откр+ыло",
+        "alternative": "открыл+о",
+        "loss_margin": -3.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "фрагм+ент",
+        "alternative": "фр+агмент",
+        "loss_margin": -6.83,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "догов+ора",
+        "alternative": "договор+а",
+        "loss_margin": -10.01,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-2:take-2",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "189ca9a380d6de1549e6b7ef7276e15e1f356b864c199d1f575f37b4855a4df0",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 7.94,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -3.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -7.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 7.94,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древня+я",
+        "loss_margin": -0.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 1.22,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-2:take-1",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "86463465baaca72e6aa22240a4550631578f83c3cc3820a265872333e9ad791f",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.29,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -2.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -5.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 8.29,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древня+я",
+        "loss_margin": -3.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -2.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.74,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-5:take-1",
+    "text": "Я не услышала слов, но поняла: она ждёт,",
+    "expected_marked": "+Я не усл+ышала сл+ов, но понял+а: он+а ждёт,",
+    "sha256": "ba6575056cf860cef44d8ded3bddd96a44bbd2b4b484b9075e1238d74b3a2f02",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "усл+ышала",
+        "alternative": "услышал+а",
+        "loss_margin": -3.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "понял+а",
+        "alternative": "п+оняла",
+        "loss_margin": 0.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -5.83,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-1:take-1",
+    "text": "Перед рассветом я увидела сестру сквозь прозрачную стену.",
+    "expected_marked": "П+еред рассв+етом +я ув+идела сестр+у скв+озь прозр+ачную ст+ену.",
+    "sha256": "332062943c8c9295567daefa85b5558b189e73c52fc7d58c90a29d571ae4a357",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "П+еред",
+        "alternative": "Пер+ед",
+        "loss_margin": -0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "рассв+етом",
+        "alternative": "р+ассветом",
+        "loss_margin": -4.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -4.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+у",
+        "alternative": "с+естру",
+        "loss_margin": -2.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прозр+ачную",
+        "alternative": "прозрачн+ую",
+        "loss_margin": -1.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+ену",
+        "alternative": "стен+у",
+        "loss_margin": -3.31,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-1:take-2",
+    "text": "Перед рассветом я увидела сестру сквозь прозрачную стену.",
+    "expected_marked": "П+еред рассв+етом +я ув+идела сестр+у скв+озь прозр+ачную ст+ену.",
+    "sha256": "000e0d00f820563d030192e36ee8c26d87b9fc03562e7bf82009902b3fa18e0c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "П+еред",
+        "alternative": "Пер+ед",
+        "loss_margin": -0.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "рассв+етом",
+        "alternative": "р+ассветом",
+        "loss_margin": -3.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+у",
+        "alternative": "с+естру",
+        "loss_margin": -1.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прозр+ачную",
+        "alternative": "прозрачн+ую",
+        "loss_margin": -1.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+ену",
+        "alternative": "стен+у",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-4:take-1",
+    "text": "Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+    "expected_marked": "Б+ашня скр+ыла +эту ч+асть инстр+укции, потом+у чт+о бо+ялась потер+ять вл+асть.",
+    "sha256": "ed2e5a26a09138d9430db158168ed349ba8986677ab4d664bec9977507ecfe93",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "скр+ыла",
+        "alternative": "скрыл+а",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+эту",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "инстр+укции",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "потом+у",
+        "alternative": "п+отому",
+        "loss_margin": -3.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "бо+ялась",
+        "alternative": "б+оялась",
+        "loss_margin": -7.04,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "потер+ять",
+        "alternative": "п+отерять",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-4:take-2",
+    "text": "Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+    "expected_marked": "Б+ашня скр+ыла +эту ч+асть инстр+укции, потом+у чт+о бо+ялась потер+ять вл+асть.",
+    "sha256": "059d6811fc92f512a1800581c87dd4223ceecb598029449ee0fd916d935cb6f1",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -5.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "скр+ыла",
+        "alternative": "скрыл+а",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+эту",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "инстр+укции",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "потом+у",
+        "alternative": "п+отому",
+        "loss_margin": -3.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "бо+ялась",
+        "alternative": "б+оялась",
+        "loss_margin": -7.53,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "потер+ять",
+        "alternative": "п+отерять",
+        "loss_margin": -7.7,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-1:take-1",
+    "text": "Руны стены показали, что договор подписан не рукой правителя и не волей богов.",
+    "expected_marked": "Р+уны стен+ы показ+али, чт+о догов+ор подп+исан не рук+ой прав+ителя и не в+олей бог+ов.",
+    "sha256": "d38532995c78ad2da6e6ddc48e83fb347add0c37cd8b61c362304073f95316f9",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Р+уны",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "стен+ы",
+        "alternative": "ст+ены",
+        "loss_margin": 0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "показ+али",
+        "alternative": "показал+и",
+        "loss_margin": -1.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -6.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "подп+исан",
+        "alternative": "п+одписан",
+        "loss_margin": -2.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "рук+ой",
+        "alternative": "р+укой",
+        "loss_margin": -0.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прав+ителя",
+        "alternative": "правител+я",
+        "loss_margin": -1.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+олей",
+        "alternative": "вол+ей",
+        "loss_margin": -11.44,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бог+ов",
+        "alternative": "б+огов",
+        "loss_margin": -6.59,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-5:take-2",
+    "text": "Я не услышала слов, но поняла: она ждёт,",
+    "expected_marked": "+Я не усл+ышала сл+ов, но понял+а: он+а ждёт,",
+    "sha256": "a99efd4ca3408b2134aae3aefdd121f6192973c0971abfca94613f9bec791092",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "усл+ышала",
+        "alternative": "услыш+ала",
+        "loss_margin": -3.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "понял+а",
+        "alternative": "п+оняла",
+        "loss_margin": -2.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -5.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-1:take-2",
+    "text": "Руны стены показали, что договор подписан не рукой правителя и не волей богов.",
+    "expected_marked": "Р+уны стен+ы показ+али, чт+о догов+ор подп+исан не рук+ой прав+ителя и не в+олей бог+ов.",
+    "sha256": "824166e742a72a0a8b6c61ef14fcb0bae9876bf8658768124af703b2e597b903",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Р+уны",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "стен+ы",
+        "alternative": "ст+ены",
+        "loss_margin": 1.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "показ+али",
+        "alternative": "показал+и",
+        "loss_margin": -1.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -5.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подп+исан",
+        "alternative": "п+одписан",
+        "loss_margin": -2.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "рук+ой",
+        "alternative": "р+укой",
+        "loss_margin": -4.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "прав+ителя",
+        "alternative": "пр+авителя",
+        "loss_margin": -0.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+олей",
+        "alternative": "вол+ей",
+        "loss_margin": -11.45,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бог+ов",
+        "alternative": "б+огов",
+        "loss_margin": -8.72,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-1:take-1",
+    "text": "Моя сестра удерживает одну из внутренних печатей, а часть моего имени вплетена в неё.",
+    "expected_marked": "Мо+я сестр+а уд+ерживает одн+у из вн+утренних печ+атей, а ч+асть моег+о +имени вплетен+а в неё.",
+    "sha256": "75fb3d865bd4de73b2e1d4b7018a65141416a904dfd366a254b1370cb27458aa",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": -4.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -7.34,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "уд+ерживает",
+        "alternative": "+удерживает",
+        "loss_margin": -0.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -3.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вн+утренних",
+        "alternative": "внутр+енних",
+        "loss_margin": -3.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+атей",
+        "alternative": "п+ечатей",
+        "loss_margin": -9.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имени",
+        "alternative": "им+ени",
+        "loss_margin": -3.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вплетен+а",
+        "alternative": "впл+етена",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

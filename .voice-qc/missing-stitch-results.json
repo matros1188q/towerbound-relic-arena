@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_branch_duelist_dual_swords:clause:1261e0d846",
+    "eventId": "lira_branch_duelist_dual_swords",
+    "canonicalId": "lira_branch_duelist_dual_swords",
+    "text": "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте.",
+    "file": "missing-stitch/531836ea4b7042a2bcd9dc9bea0ebb84dcb5c12bdafd6728111cc282f27b2f4a.mp3",
+    "sha256": "531836ea4b7042a2bcd9dc9bea0ebb84dcb5c12bdafd6728111cc282f27b2f4a",
+    "duration": 5.91,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Два клинка, два решения за один миг. Неудивительно, что тебе трудно стоять на месте.",
+      "median_f0_hz": 160.0,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "6fc06b5041c39acb6f9dfa6309668187edbbb223a6a2c8e553b202acca431210",
+      "527cdc56bdfb6a6c7d364a13b4d3efe2851cd90bafa1cdc2335e62059c1cec03"
+    ]
+  }
+]

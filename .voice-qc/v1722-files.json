@@ -1,0 +1,47 @@
+[
+  {
+    "path": "assets/voice/lira/deal_truth.mp3",
+    "sha": "b38d53eeb8e7d0cd6c592c57690baf2182ea9987",
+    "sha256": "d281c9acc99705321bbfeeb9237b2159cc250ce951b3e0113e51cdc3d1541f36",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/defeat.mp3",
+    "sha": "5e63b0f3378831866ee2b7ffd04005e1784c93da",
+    "sha256": "1f47f55f196d82097985e7d001b18afa419e4016473009a8a74acdc657ebc954",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_branch_duelist_dual_swords.mp3",
+    "sha": "209ecb4573f6c2e2f5537977404b930f6e036da6",
+    "sha256": "531836ea4b7042a2bcd9dc9bea0ebb84dcb5c12bdafd6728111cc282f27b2f4a",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_180.mp3",
+    "sha": "f6cac4b34f92b981a1ff28e2988b2d4d06dda460",
+    "sha256": "10151ac87a6c7f97906a409eab86178938724cfc65fc7446c2c73ddabdc5511b",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_210_prepare.mp3",
+    "sha": "f507ae00e751a537efddd4216027382666002d74",
+    "sha256": "e17431216a4f82143f46efae590e7f00ac8a03cff7ec3e519857be4516452a4e",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "786d15dfcf8f921c03a75682c2017cf5949b05d1",
+    "sha256": "c3bc7cbab14673b36f4266836a6d3e15f34370042860392a58bdb72138d5528c"
+  },
+  {
+    "path": "index.html",
+    "sha": "dc66fc23f1135e7d7a796c6bd147f34243e25f90",
+    "sha256": "b97f57bab4ddfb4b2700a465622a55933a003ed9b250b0f195795bd0ac9d3564"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "647fe8bb20e8f9f2f56368dec0d2f333cdce2322",
+    "sha256": "611f50dc280657ffa89049f106760cf03e645a8ad232273d3161c36b3f1b5e58"
+  }
+]

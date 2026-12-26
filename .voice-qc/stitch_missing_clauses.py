@@ -8,6 +8,12 @@ from exact_numbers import numeric_words
 W=Path(__file__).resolve().parent;O=W/'missing-stitch';O.mkdir(exist_ok=True)
 plan=json.loads((W/'missing-clauses/plan.json').read_text());segments=json.loads((W/'missing-clauses/verified.json').read_text())
 aud={(x['id'],x['sha256']):x for x in json.loads((W.parent/'stress-audit/missing-clauses-audit.json').read_text())}
+frag_dir=W/'missing-fragments'
+frag_plan={r['id']:r for r in json.loads((frag_dir/'plan.json').read_text())} if (frag_dir/'plan.json').exists() else {}
+fragments=json.loads((frag_dir/'verified.json').read_text()) if (frag_dir/'verified.json').exists() else []
+frag_audit_path=W.parent/'stress-audit/missing-fragments-audit.json'
+frag_aud={(x['id'],x['sha256']):x for x in json.loads(frag_audit_path.read_text())} if frag_audit_path.exists() else {}
+
 def norm(s):
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
@@ -58,17 +64,27 @@ def qa(x,expected):
 out=O/'verified.json';accepted=json.loads(out.read_text()) if out.exists() else [];done={r['id']for r in accepted}
 live_path=W.parent/'root/lira-voice-manifest.js'
 live=json.loads(live_path.read_text().split('Object.freeze(',1)[1].rsplit(');',1)[0])['lines'] if live_path.exists() else {}
+fullaudit_path=W.parent/'stress-audit/missing-stitch-audit.json'
+fullaudit={(x['id'],x['sha256']):x for x in json.loads(fullaudit_path.read_text())} if fullaudit_path.exists() else {}
+qualified={r['canonicalId'] for r in accepted if (r['id'],r['sha256']) in fullaudit and not any(e.get('loss_margin',-99)>=2 for e in fullaudit[(r['id'],r['sha256'])]['words'])}
 for p in plan:
+ if p['id'] in qualified:continue
  if p['id'] in live and os.environ.get('SKIP_LIVE','1')=='1':continue
  try:
   cid=p['id'];options=[]
+  def score(r):
+   source=frag_aud if r.get('kind')=='lira-fragment' else aud
+   a=source[(r['id'],r['sha256'])]
+   flags=[x.get('loss_margin',-99)for x in a['words'] if x.get('loss_margin',-99)>=2]
+   return (len(flags),sum(flags),abs(r['median_f0_hz']-155.8))
   for i,t in enumerate(p['chunks']):
    rows=[r for r in segments if r['canonicalId']==cid and r['chunkIndex']==i and r['text']==t and (r['id'],r['sha256']) in aud]
-   def score(r):
-    a=aud[(r['id'],r['sha256'])]
-    flags=[x.get('loss_margin',-99)for x in a['words'] if x.get('loss_margin',-99)>=2]
-    return (len(flags),sum(flags),abs(r['median_f0_hz']-155.8))
-   rows.sort(key=score);options.append(rows)
+   if not rows and cid in frag_plan and frag_plan[cid]['chunkIndex']==i:
+    fp=frag_plan[cid];assert ' '.join(fp['pieces'])==t
+    for j,word in enumerate(fp['pieces']):
+     frows=[r for r in fragments if r['canonicalId']==cid and r['chunkIndex']==i and r['pieceIndex']==j and r['text']==word and (r['id'],r['sha256']) in frag_aud]
+     frows.sort(key=score);options.append(frows)
+   else:rows.sort(key=score);options.append(rows)
   if any(not t for t in options):print('PENDING',cid,flush=True);continue
   # Try the best acoustic take of each clause first, then one-clause alternate takes;
   # natural gaps 150, 250 ms may affect independent full-scene ASR.

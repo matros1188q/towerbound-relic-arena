@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_branch_duelist_dual_swords:clause:1261e0d846",
+    "text": "Два клинка — два решения за один миг. Не удивительно, что тебе трудно стоять на месте.",
+    "expected_marked": "Дв+а клинк+а — дв+а реш+ения за од+ин м+иг. Не удив+ительно, чт+о теб+е тр+удно сто+ять на м+есте.",
+    "sha256": "531836ea4b7042a2bcd9dc9bea0ebb84dcb5c12bdafd6728111cc282f27b2f4a",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "клинк+а",
+        "alternative": "кл+инка",
+        "loss_margin": -3.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "реш+ения",
+        "alternative": "решен+ия",
+        "loss_margin": -4.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "од+ин",
+        "alternative": "+один",
+        "loss_margin": -4.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "удив+ительно",
+        "alternative": "удивит+ельно",
+        "loss_margin": -3.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+е",
+        "alternative": "т+ебе",
+        "loss_margin": -4.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тр+удно",
+        "alternative": "трудн+о",
+        "loss_margin": -3.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сто+ять",
+        "alternative": "ст+оять",
+        "loss_margin": -7.73,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есте",
+        "alternative": "мест+е",
+        "loss_margin": -4.9,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
