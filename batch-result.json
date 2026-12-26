@@ -1,0 +1,31 @@
+{
+  "source_commit": "b248fd122c5749d9100d8bc8154b9aae390fa169",
+  "run_id": "51963499873",
+  "shard": "s1",
+  "stage": "first-pass",
+  "final": false,
+  "requested": [
+    "elite",
+    "floor20",
+    "lira_chapter_005_path",
+    "lira_chapter_080"
+  ],
+  "accepted": [],
+  "missing": [
+    "elite",
+    "floor20",
+    "lira_chapter_005_path",
+    "lira_chapter_080"
+  ],
+  "rejected": [],
+  "runs": {
+    "first-pass": {
+      "exit": 0,
+      "seconds": 401
+    }
+  },
+  "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+  "official_asr_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "runner": "standard ubuntu-latest, CPU only",
+  "note": "Missing/uncertain lines are NOT produced or published; results require root quality review."
+}
