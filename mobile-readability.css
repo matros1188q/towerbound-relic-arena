@@ -56,9 +56,6 @@ body:has(.tb-aaa-prologue) :is(.tb-lira-orb,.tb-chat-orb){visibility:hidden!impo
 .tb-at-draft:empty{display:none!important}
 /* 6. Living tower: distinguish routes, acknowledge champion and clear map controls */
 body:has(.v210-intro,.tb-map-event-overlay,.tb-victory-overlay,.tb-starter-deck-overlay,.card-reward-overlay,.tb-lira-pop,.tb-create-modal) :is(.tb-chat-orb,.tb-lira-orb){visibility:hidden!important}
-html body:has(.tb-lt-screen) :is(.tb-chat-orb,.tb-lira-orb){position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;width:44px!important;height:44px!important;transform:none!important}
-html body:has(.tb-lt-screen) .tb-lira-orb{right:calc(max(0px,50vw - 235px) + 60px)!important}
-html body:has(.tb-lt-screen) .tb-chat-orb{right:calc(max(0px,50vw - 235px) + 112px)!important}
 body .tb-lt-head .tb-lt-brand{margin-right:106px;min-width:0}
 body .tb-lt-head .tb-lt-avatar{display:none!important}
 body .tb-lt-head{display:flex!important;align-items:center;padding-top:env(safe-area-inset-top)}
@@ -84,4 +81,36 @@ body .tb-map-event-modal p{font:14px/1.4 system-ui!important}
 #tbRpg .tb-tn-root-wrap .tb-tn-card-copy small{font-size:12px!important}
 #tbRpg .tb-account-settings :is(p,small){letter-spacing:normal!important}
 #tbRpg .tb-sheet-battle.tb-hs-battle::before,#tbRpg .tb-sheet-battle.tb-hs-battle::after{display:none!important}
+/* 8. Combat and map: clear touch targets, readable turn log, intent and action feedback */
+body .tb-perspective-footer #endturn{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:4px!important;white-space:nowrap!important}
+body .tb-perspective-footer #endturn span{font:700 clamp(12px,3.4vw,16px)/1.15 system-ui!important;letter-spacing:0!important;text-transform:none!important}
+body .tb-perspective-footer .tb-combat-log:not([open]) summary{display:grid!important;place-items:center!important;width:100%!important;height:44px!important;padding:0!important}
+body .tb-perspective-footer .tb-combat-log:not([open]) summary>*{display:none!important}
+body .tb-perspective-footer .tb-combat-log:not([open]) summary::before{content:"Журнал"!important;font:600 12px/1 system-ui!important;letter-spacing:0!important;text-transform:none!important;color:#ffe0a4!important}
+body .tb-perspective-footer .tb-combat-log:not([open]) summary::after{display:none!important}
+body .tb-pve-side-piles .tb-console-pile-text{width:100%!important;min-width:0!important}
+body .tb-pve-side-piles small{font:600 11px/1.1 system-ui!important;letter-spacing:0!important;text-transform:lowercase!important}
+body .tb-announced-card small,body .tb-announced-card b{font-size:11.5px!important;letter-spacing:0!important}
+body .tb-cine-target-info::after{content:"";position:absolute;inset:-10px}
+body .tb-cine-target-dialog p{font:14px/1.45 system-ui!important}
+body .tb-perspective-pve #cardHand .card-name{font-size:12px!important;letter-spacing:0!important}
+body .card-reward-modal #rewardGrid:has(>button:only-child){display:flex!important;justify-content:center!important;align-items:center!important}
+body .card-reward-modal #rewardGrid>button:only-child{width:min(230px,65vw)!important;max-width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;flex:none!important;aspect-ratio:auto!important;padding-bottom:8px!important}
+body .card-reward-modal #rewardGrid>button:only-child :is(.card-name,.card-desc){font-size:15px!important;line-height:1.3!important;max-height:none!important;white-space:normal!important}
+body .card-reward-modal #rewardGrid>button:only-child .card-img-wrapper{height:clamp(92px,18dvh,170px)!important}
+body .card-reward-modal{max-height:90dvh!important;overflow-y:auto!important}
+body .tb-reward-take{display:block;color:#ffdd96;background:#52260e;border:1px solid #bf8b4c;font:600 14px/38px system-ui;margin:6px;border-radius:6px}
+body .tb-victory-modal li small{font-size:12px!important;line-height:1.28!important}
+body:has(.tb-expedition-node-overlay,.tb-expedition-overlay:not(:has(.tb-lt-screen))) .tb-chat-orb{visibility:hidden!important}
+body:has(.tb-lt-screen) :is(.tb-chat-orb,.tb-lira-orb){--tb-map-utility-size:44px!important;--tb-home-orb-offset:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+body:has(.tb-lt-screen) .tb-chat-orb{margin-left:calc(50vw + min(50vw,235px) - 168px)!important}
+body:has(.tb-lt-screen) .tb-lira-orb{margin-right:calc(max(0px,50vw - 235px) + 48px)!important}
+body:has(.v210-intro,.tb-map-event-overlay,.tb-lira-pop,.tb-starter-deck-overlay,.tb-expedition-overlay:not(:has(.tb-lt-screen))) :is(.tb-chat-orb,.tb-lira-orb){clip-path:inset(100%)!important}
+body .tb-perspective-footer .tb-combat-log[open]{position:fixed!important;inset:auto 10px max(10px,env(safe-area-inset-bottom))!important;z-index:500!important;display:block!important;background:#19141dfc!important;color:#ffe9bd!important;max-height:45dvh!important;height:auto!important;width:auto!important;max-width:none!important;border:1px solid #ba965e!important;border-radius:12px!important;padding:8px!important;overflow:auto!important}
+body .tb-perspective-footer .tb-combat-log[open] summary{height:44px!important;display:block!important;font-size:0!important}
+body .tb-perspective-footer .tb-combat-log[open] summary>*{display:none!important}
+body .tb-perspective-footer .tb-combat-log[open] summary::before{content:"Журнал боя  ·  Закрыть ×"!important;display:block!important;font:600 15px/40px system-ui!important;color:#ffdc88!important}
+body .tb-perspective-footer .tb-combat-log[open] #tbCombatLogList{display:block!important;position:static!important;height:auto!important;max-height:30dvh!important;overflow:auto!important}
+body #tbCombatLogList .tb-combat-log-entry{font:14px/1.4 system-ui!important;white-space:normal!important}
+
 }
