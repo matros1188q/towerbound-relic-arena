@@ -1,0 +1,21 @@
+[
+  {
+    "id": "userfix-0:take-3",
+    "eventId": "userfix-0",
+    "ref": "lira:reference",
+    "text": "Ты прошёл мимо клада.",
+    "tts_text": "Ты прошёл мимо клада.",
+    "canonicalId": "route_treasure_left",
+    "chunkIndex": 0,
+    "shard": 2,
+    "file": "audio/userfix-0-take-3.mp3",
+    "language": "ru",
+    "sha256": "7b7caac35dc90c71dd7b09bc1c85dec0c16f08709962bcc42616c3917c0902f2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.84,
+    "asr": "Ты прошел мимо клада.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
