@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s6",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "cursed_chest_offer",
     "lira_bond_035",
@@ -34,39 +34,69 @@
   ],
   "accepted": [
     "cursed_chest_offer",
+    "lira_bond_035",
     "lira_bond_095_small",
     "lira_bond_165",
     "lira_bond_205_now",
     "lira_bond_235_future",
+    "lira_branch_bishop_healing",
     "lira_branch_elemental_earth",
+    "lira_branch_elemental_water",
+    "lira_chapter_020",
     "lira_chapter_040_proof",
     "lira_chapter_050_choice",
     "lira_chapter_060",
     "lira_chapter_110_seek",
+    "lira_chapter_170_path",
     "lira_chapter_200_wait",
+    "lira_finale",
+    "memory_offer",
     "memory_promise_reminder",
+    "mystery",
     "portal_offer",
     "route_portal_pragmatic",
     "route_treasure_time"
   ],
   "missing": [
-    "lira_bond_035",
-    "lira_branch_bishop_healing",
-    "lira_branch_elemental_water",
-    "lira_chapter_020",
     "lira_chapter_160",
-    "lira_chapter_170_path",
     "lira_chapter_200",
-    "lira_chapter_240",
-    "lira_finale",
-    "memory_offer",
-    "mystery"
+    "lira_chapter_240"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_160",
+      "text": "Сто шестидесятый этаж. Титан уронил колокольчик, когда пал. Тот самый медный колокольчик из моего сада. Теперь я помню лицо сестры — и она была рядом со мной в тот день, когда я подписала договор. Она не стала печатью позже. Она сама вошла в неё, чтобы спасти меня от последствий сделки. Я не знаю, как жить с этим знанием.",
+      "rejected_chunks": [
+        "Сто шестидесятый этаж. Титан уронил колокольчик, когда пал."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_200",
+      "text": "Двести этажей. Мы дошли до Врат бездны. За ними библиотека событий, которые ещё не произошли. Я нашла страницу о себе: на ней три конца — жертва, свобода и новая стража. Но страница с твоим именем пуста. Башня не знает, что ты выберешь. Впервые за долгое время она не может просчитать нас.",
+      "rejected_chunks": [
+        "Двести этажей. Мы дошли до Врат бездны. За ними библиотека событий, которые ещё не произошли.",
+        "Но страница с твоим именем пуста. Башня не знает, что ты выберешь."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_240",
+      "text": "Двести сороковой этаж. Перед рассветом я увидела сестру сквозь прозрачную стену. Она жива. Красная нить всё ещё на её запястье, только теперь она вплетена в печать. Она подняла руку и коснулась стекла с другой стороны. Я не услышала слов, но поняла: она ждёт, когда я перестану считать себя виноватой и войду не как должница, а как сестра.",
+      "rejected_chunks": [
+        "Двести сороковой этаж. Перед рассветом я увидела сестру сквозь прозрачную стену. Она жива."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 1034
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1165
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
