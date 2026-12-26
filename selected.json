@@ -4980,5 +4980,69 @@
     },
     "git_blob_sha": "bbfb3718930a606973c99f4ef1a242e228ce2b7f",
     "result_path": "audio/chat-82b4f2c4d483fdd45c20.mp3"
+  },
+  "chat-f9bcd3f8fc3cc2dbd7b5": {
+    "id": "chat-f9bcd3f8fc3cc2dbd7b5",
+    "text": "Жива, опасна и всё ещё затмеваю красотой большинство обитателей этой Башни.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 0,
+    "replacementFor": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "d79932cd8c2f58acc177dc0a2e6f552b661be103873abcc9f18cc135a273040b",
+    "asr": "Жива, опасна и все еще затмеваю красотой большинство обитателей этой башни.",
+    "duration": 6.08,
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-final-reserve2-results-20261226-0",
+    "source_commit": "307154b4306df0388ac593c574d49c0b2c45e074",
+    "result_commit": "2ab5713c9a863db29af5848956f5b7e7fad51358",
+    "source_path": "audio/chat-f9bcd3f8fc3cc2dbd7b5-reserve2.mp3",
+    "file": "chat-f9bcd3f8fc3cc2dbd7b5.mp3",
+    "bytes": 61823,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 7,
+      "audit_commit": "2141b4d69a48694cf4d142b644a4331a1d7cf8d9"
+    },
+    "git_blob_sha": "f78e83eedce2369fc781844882d902498ff5a9fa",
+    "result_path": "audio/chat-f9bcd3f8fc3cc2dbd7b5.mp3"
+  },
+  "chat-970dd156fe5459ceaffb": {
+    "id": "chat-970dd156fe5459ceaffb",
+    "text": "И сдержу. Я мстительная, но не лгу.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-6bf8149b48ec264a5a9b",
+    "segmentIndex": 1,
+    "replacementFor": "И сдержу — я мстительная, но не лгунья.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "8a8308a9978c0e3d08ce35e523582c6f9450618b500e3c3f52824d445996bc71",
+    "asr": "И сдержу. Я мстительная, но не лгу.",
+    "duration": 2.8,
+    "median_f0_hz": 150,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-final-reserve2-results-20261226-0",
+    "source_commit": "307154b4306df0388ac593c574d49c0b2c45e074",
+    "result_commit": "2ab5713c9a863db29af5848956f5b7e7fad51358",
+    "source_path": "audio/chat-970dd156fe5459ceaffb-reserve2.mp3",
+    "file": "chat-970dd156fe5459ceaffb.mp3",
+    "bytes": 28943,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "2141b4d69a48694cf4d142b644a4331a1d7cf8d9"
+    },
+    "git_blob_sha": "3df9d30b8a125eada1bb7bfd5705f80e6996c03d",
+    "result_path": "audio/chat-970dd156fe5459ceaffb.mp3"
   }
 }
