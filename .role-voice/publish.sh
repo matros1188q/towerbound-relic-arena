@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-shard=${1:?};[[ $shard =~ ^[0-4]$ ]]
-test "$GITHUB_REF" = 'refs/heads/voice/role-production-20261226'
+shard=${1:?};[[ $shard =~ ^[0-2]$ ]]
+test "$GITHUB_REF" = 'refs/heads/voice/role-retry-20261226'
 test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
 cd "$(dirname "$0")"
 python3 - "$shard" <<'PY'
 import os,json,hashlib,re,sys,unicodedata
 from pathlib import Path
-p=Path('output');d=json.loads(Path('corpus.json').read_text());rows={a['id']:a for a in d['rows']};m=json.loads((p/'accepted-manifest.json').read_text());keys=list(d['refs']);selected=set(keys[int(sys.argv[1])::5])
+p=Path('output');d=json.loads(Path('corpus.json').read_text());rows={a['id']:a for a in d['rows']};m=json.loads((p/'accepted-manifest.json').read_text());keys=list(d['refs']);selected=set(keys[int(sys.argv[1])::3])
 def norm(t):return re.findall(r'[а-я]+',unicodedata.normalize('NFC',t.lower()).replace('ё','е').replace('\u0301',''))
 assert len(set(a['id'] for a in m))==len(m)
 for a in m:
@@ -16,7 +16,7 @@ for a in m:
 assert {str(f.relative_to(p)) for f in (p/'audio').glob('*.mp3')}=={a['file'] for a in m}
 (p/'result.json').write_text(json.dumps({'shard':sys.argv[1],'source_commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'accepted':len(m),'expected':sum(a['ref'] in selected for a in rows.values())},indent=2))
 PY
-branch="voice/role-production-results-20261226-$shard"
+branch="voice/role-retry-results-20261226-$shard"
 src="$PWD/output"; dest="$RUNNER_TEMP/towerbound-role-result-$shard"
 mkdir -p "$dest"; cd "$dest"; git init -b "$branch"; git config user.name 'TowerBound Voice CI';git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git";test -z "$(git ls-remote --heads origin "refs/heads/$branch")"

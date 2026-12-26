@@ -1,90 +1,11 @@
 {
   "refs": {
-    "boss:abyss-queen:intro": {
-      "eventId": "boss:abyss-queen:intro",
-      "file": "queen-of-abyss-intro.mp3",
-      "text": "Вся эта тьма принадлежит мне.",
-      "language": "ru",
-      "sha256": "23add675abe9671b239f660b32b71429c1dad1a398257df6caec8b70f3b99873",
-      "actorName": "Королева Бездны"
-    },
-    "boss:warden-20:intro": {
-      "eventId": "boss:warden-20:intro",
-      "file": "aureya-wax-intro.mp3",
-      "text": "Эта ночь поглотит твой свет.",
-      "language": "ru",
-      "sha256": "0521868768f8c13237731c7f1599210215ac6ff85ba2f3d769fdfa8cb8d31672",
-      "actorName": "Аурея Восковая"
-    },
-    "hero:assassin:female:intro": {
-      "eventId": "hero:assassin:female:intro",
-      "file": "assassin-female-intro.mp3",
-      "text": "Тише. Я вижу врага в темноте.",
-      "language": "ru",
-      "sha256": "ca4a8ab2b4b342381914309769050e909f2587cd339152b6c7823f5166d3bc5e"
-    },
-    "hero:assassin:male:intro": {
-      "eventId": "hero:assassin:male:intro",
-      "file": "assassin-male-intro.mp3",
-      "text": "Тише. Враг ещё не видит нас.",
-      "language": "ru",
-      "sha256": "86fda73f0d16a77a6672654fd8ef9a93ccce1d5990ff1e48a824e4d56c0e32ce"
-    },
-    "hero:bishop:female:intro": {
-      "eventId": "hero:bishop:female:intro",
-      "file": "bishop-female-intro.mp3",
-      "text": "Свет рядом. Я с тобой.",
-      "language": "ru",
-      "sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e"
-    },
-    "hero:bishop:male:intro": {
-      "eventId": "hero:bishop:male:intro",
-      "file": "bishop-male-intro.mp3",
-      "text": "Свет не оставит нас. Поднимись и держись рядом.",
-      "language": "ru",
-      "sha256": "7deecc4c16e531f82d5fb0a196e2e93cb879bc222deb51291c60c62f1f4ca0f8"
-    },
-    "hero:destroyer:female:intro": {
-      "eventId": "hero:destroyer:female:intro",
-      "file": "destroyer-female-intro.mp3",
-      "text": "Встань за мной. Я выдержу удар.",
-      "language": "ru",
-      "sha256": "fde4be32dca36c63cba0fb1de2b97bfa5bf0145a7e1290ee59a8fcbdf812e24e"
-    },
-    "hero:destroyer:male:intro": {
-      "eventId": "hero:destroyer:male:intro",
-      "file": "destroyer-male-intro.mp3",
-      "text": "Поднимай щиты. Я пробью любую защиту одним ударом.",
-      "language": "ru",
-      "sha256": "7a7b29c8802e385cbd413b2bc0cfb5dd54ef7dbef8b6b48e70170ea98571cc9b"
-    },
-    "hero:dragonkin:female:intro": {
-      "eventId": "hero:dragonkin:female:intro",
-      "file": "dragonkin-female-intro.mp3",
-      "text": "Мой огонь сильнее твоего страха.",
-      "language": "ru",
-      "sha256": "487de9a5c08664bc5aca355b1d4872cfca8a4b72e518ded31b98013af46fe4db"
-    },
     "hero:dragonkin:male:intro": {
       "eventId": "hero:dragonkin:male:intro",
       "file": "dragonkin-male-intro.mp3",
       "text": "Мой огонь расплавит даже камень.",
       "language": "ru",
       "sha256": "9e950fb722fa401ab365d7682ba9a74cd82961a7fca88a569233ca50a7a41a4a"
-    },
-    "hero:duelist:female:intro": {
-      "eventId": "hero:duelist:female:intro",
-      "file": "duelist-female-intro.mp3",
-      "text": "Посмотрим, чего ты стоишь.",
-      "language": "ru",
-      "sha256": "b7981b9c6ca3ec2fcadbdbee8e0664fbc4565f2c8c5a55045a3c10f4600c9e05"
-    },
-    "hero:duelist:male:intro": {
-      "eventId": "hero:duelist:male:intro",
-      "file": "duelist-male-intro.mp3",
-      "text": "Держи удар. Теперь моя очередь.",
-      "language": "ru",
-      "sha256": "1847b19d6218e21641ff4fe60d4541fcf97a3f44166d8ecd265a25daacc0d433"
     },
     "hero:elemental:female:intro": {
       "eventId": "hero:elemental:female:intro",
@@ -99,319 +20,33 @@
       "text": "Ветер и пламя повинуются мне. Не бойся.",
       "language": "ru",
       "sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e"
-    },
-    "hero:shaman:female:intro": {
-      "eventId": "hero:shaman:female:intro",
-      "file": "shaman-female-intro.mp3",
-      "text": "Духи рядом. Не бойся их.",
-      "language": "ru",
-      "sha256": "a708d643e5de0e6678a861d43b92d42ea40b260319f5c2e92d46a952a877ee2a"
-    },
-    "hero:shaman:male:intro": {
-      "eventId": "hero:shaman:male:intro",
-      "file": "shaman-male-intro.mp3",
-      "text": "Духи слышат наши шаги. Земля запомнит этот день.",
-      "language": "ru",
-      "sha256": "d0eecb3987192f6b0196bfdb8a485d3d2bfe652218d4531ebf602fbba360a905"
-    },
-    "npc:merchant:intro": {
-      "eventId": "npc:merchant:intro",
-      "file": "merchant-intro.mp3",
-      "text": "У меня есть товар для тебя.",
-      "language": "ru",
-      "sha256": "3f406c8fe3aa4260102ee9bd417fd61ecf8d694ba91a316742fa6dfee64ed4b8"
-    },
-    "npc:smith:intro": {
-      "eventId": "npc:smith:intro",
-      "file": "smith-intro.mp3",
-      "text": "Хороший клинок служит долго.",
-      "language": "ru",
-      "sha256": "2e6f08eaa464f6f978ce92c9ea33e3794349ddfaa94dec139e89d5d4e76ae800"
-    },
-    "tower:floor-10": {
-      "eventId": "tower:floor-10",
-      "file": "tower-intro.mp3",
-      "text": "Ты не скроешься от Башни.",
-      "language": "ru",
-      "sha256": "0696ddfe0a53c253764d20e72343182d140c0b9879dcb2a03924889d239add72",
-      "actorName": "Башня"
     }
   },
   "rows": [
     {
-      "id": "hero:assassin:male:victory",
-      "ref": "hero:assassin:male:intro",
-      "text": "Тень снова на моей стороне."
-    },
-    {
-      "id": "hero:assassin:male:danger",
-      "ref": "hero:assassin:male:intro",
-      "text": "Не время терять осторожность."
-    },
-    {
-      "id": "hero:assassin:male:defeat",
-      "ref": "hero:assassin:male:intro",
-      "text": "Темнота забрала меня."
-    },
-    {
-      "id": "hero:assassin:female:victory",
-      "ref": "hero:assassin:female:intro",
-      "text": "Ещё одна тень исчезла."
-    },
-    {
-      "id": "hero:assassin:female:danger",
-      "ref": "hero:assassin:female:intro",
-      "text": "Нужно остаться незаметной."
-    },
-    {
-      "id": "hero:assassin:female:defeat",
-      "ref": "hero:assassin:female:intro",
-      "text": "Меня всё же нашли."
-    },
-    {
-      "id": "hero:bishop:male:victory",
-      "ref": "hero:bishop:male:intro",
-      "text": "Свет указал нам путь."
-    },
-    {
-      "id": "hero:bishop:male:danger",
-      "ref": "hero:bishop:male:intro",
-      "text": "Вера поможет выстоять."
-    },
-    {
-      "id": "hero:bishop:male:defeat",
-      "ref": "hero:bishop:male:intro",
-      "text": "Мой свет угас."
-    },
-    {
-      "id": "hero:bishop:female:victory",
-      "ref": "hero:bishop:female:intro",
-      "text": "Свет не подвёл нас."
-    },
-    {
-      "id": "hero:bishop:female:danger",
-      "ref": "hero:bishop:female:intro",
-      "text": "Не теряй надежды."
-    },
-    {
-      "id": "hero:bishop:female:defeat",
-      "ref": "hero:bishop:female:intro",
-      "text": "Свет покидает меня."
-    },
-    {
       "id": "hero:dragonkin:male:victory",
       "ref": "hero:dragonkin:male:intro",
-      "text": "Пламя оказалось сильнее."
-    },
-    {
-      "id": "hero:dragonkin:male:danger",
-      "ref": "hero:dragonkin:male:intro",
-      "text": "Мой огонь ещё не погас."
+      "text": "Мой огонь снова победил."
     },
     {
       "id": "hero:dragonkin:male:defeat",
       "ref": "hero:dragonkin:male:intro",
-      "text": "Последняя искра угасла."
-    },
-    {
-      "id": "hero:dragonkin:female:victory",
-      "ref": "hero:dragonkin:female:intro",
-      "text": "Моё пламя победило."
-    },
-    {
-      "id": "hero:dragonkin:female:danger",
-      "ref": "hero:dragonkin:female:intro",
-      "text": "Искры ещё живы."
-    },
-    {
-      "id": "hero:dragonkin:female:defeat",
-      "ref": "hero:dragonkin:female:intro",
-      "text": "Огонь покинул меня."
-    },
-    {
-      "id": "hero:destroyer:male:victory",
-      "ref": "hero:destroyer:male:intro",
-      "text": "Ничто не устояло."
-    },
-    {
-      "id": "hero:destroyer:male:danger",
-      "ref": "hero:destroyer:male:intro",
-      "text": "Я выдержу ещё один удар."
-    },
-    {
-      "id": "hero:destroyer:male:defeat",
-      "ref": "hero:destroyer:male:intro",
-      "text": "Даже сталь ломается."
-    },
-    {
-      "id": "hero:destroyer:female:victory",
-      "ref": "hero:destroyer:female:intro",
-      "text": "Моя сталь победила."
-    },
-    {
-      "id": "hero:destroyer:female:danger",
-      "ref": "hero:destroyer:female:intro",
-      "text": "Я ещё держу оружие."
-    },
-    {
-      "id": "hero:destroyer:female:defeat",
-      "ref": "hero:destroyer:female:intro",
-      "text": "Сталь не спасла меня."
+      "text": "Моё пламя погасло."
     },
     {
       "id": "hero:elemental:male:victory",
       "ref": "hero:elemental:male:intro",
-      "text": "Стихии сделали своё дело."
-    },
-    {
-      "id": "hero:elemental:male:danger",
-      "ref": "hero:elemental:male:intro",
-      "text": "Мне нужна вся сила стихий."
+      "text": "Магия вернула равновесие."
     },
     {
       "id": "hero:elemental:male:defeat",
       "ref": "hero:elemental:male:intro",
-      "text": "Стихии больше не слышат меня."
+      "text": "Моя магия иссякла."
     },
     {
       "id": "hero:elemental:female:victory",
       "ref": "hero:elemental:female:intro",
-      "text": "Стихии вновь обрели покой."
-    },
-    {
-      "id": "hero:elemental:female:danger",
-      "ref": "hero:elemental:female:intro",
-      "text": "Моя сила ещё со мной."
-    },
-    {
-      "id": "hero:elemental:female:defeat",
-      "ref": "hero:elemental:female:intro",
-      "text": "Ветер уносит мой голос."
-    },
-    {
-      "id": "hero:duelist:male:victory",
-      "ref": "hero:duelist:male:intro",
-      "text": "Отличная была партия."
-    },
-    {
-      "id": "hero:duelist:male:danger",
-      "ref": "hero:duelist:male:intro",
-      "text": "Неприятный поворот. Сосредоточься."
-    },
-    {
-      "id": "hero:duelist:male:defeat",
-      "ref": "hero:duelist:male:intro",
-      "text": "Этот выпад был последним."
-    },
-    {
-      "id": "hero:duelist:female:victory",
-      "ref": "hero:duelist:female:intro",
-      "text": "Какая изящная победа."
-    },
-    {
-      "id": "hero:duelist:female:danger",
-      "ref": "hero:duelist:female:intro",
-      "text": "А вот это уже интересно."
-    },
-    {
-      "id": "hero:duelist:female:defeat",
-      "ref": "hero:duelist:female:intro",
-      "text": "Сегодня удача отвернулась."
-    },
-    {
-      "id": "hero:shaman:male:victory",
-      "ref": "hero:shaman:male:intro",
-      "text": "Духи благословили этот путь."
-    },
-    {
-      "id": "hero:shaman:male:danger",
-      "ref": "hero:shaman:male:intro",
-      "text": "Предки, дайте мне силы."
-    },
-    {
-      "id": "hero:shaman:male:defeat",
-      "ref": "hero:shaman:male:intro",
-      "text": "Духи зовут меня домой."
-    },
-    {
-      "id": "hero:shaman:female:victory",
-      "ref": "hero:shaman:female:intro",
-      "text": "Земля вновь обрела покой."
-    },
-    {
-      "id": "hero:shaman:female:danger",
-      "ref": "hero:shaman:female:intro",
-      "text": "Духи, не оставляйте меня."
-    },
-    {
-      "id": "hero:shaman:female:defeat",
-      "ref": "hero:shaman:female:intro",
-      "text": "Мой путь теперь среди духов."
-    },
-    {
-      "id": "boss:abyss-queen:phase-2",
-      "ref": "boss:abyss-queen:intro",
-      "text": "Моя тьма только крепнет."
-    },
-    {
-      "id": "boss:abyss-queen:phase-3",
-      "ref": "boss:abyss-queen:intro",
-      "text": "Ты разбудил истинную бездну."
-    },
-    {
-      "id": "boss:abyss-queen:phase-4",
-      "ref": "boss:abyss-queen:intro",
-      "text": "Последнее испытание ждёт тебя."
-    },
-    {
-      "id": "boss:warden-20:phase-2",
-      "ref": "boss:warden-20:intro",
-      "text": "Пламя свечей ещё горит."
-    },
-    {
-      "id": "boss:warden-20:phase-3",
-      "ref": "boss:warden-20:intro",
-      "text": "Ночь становится глубже."
-    },
-    {
-      "id": "boss:warden-20:phase-4",
-      "ref": "boss:warden-20:intro",
-      "text": "Твой свет почти погас."
-    },
-    {
-      "id": "tower:floor-50",
-      "ref": "tower:floor-10",
-      "text": "Ты только начинаешь понимать мою силу."
-    },
-    {
-      "id": "tower:floor-100",
-      "ref": "tower:floor-10",
-      "text": "Ты слышишь, как меняется камень?"
-    },
-    {
-      "id": "tower:floor-150",
-      "ref": "tower:floor-10",
-      "text": "Каждый твой шаг оставляет след."
-    },
-    {
-      "id": "tower:floor-200",
-      "ref": "tower:floor-10",
-      "text": "Впереди осталось лишь самое трудное."
-    },
-    {
-      "id": "tower:floor-250",
-      "ref": "tower:floor-10",
-      "text": "Ты дошёл до самого сердца Башни."
-    },
-    {
-      "id": "npc:merchant:purchase",
-      "ref": "npc:merchant:intro",
-      "text": "Пусть моя находка послужит тебе."
-    },
-    {
-      "id": "npc:smith:craft",
-      "ref": "npc:smith:intro",
-      "text": "Готово. Береги эту работу."
+      "text": "Ветер вновь обрёл покой."
     }
   ]
 }
