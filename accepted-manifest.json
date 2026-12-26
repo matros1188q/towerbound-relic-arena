@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-06",
+    "eventId": "lira:event:win:06",
+    "ref": "lira:reference",
+    "text": "Ух, как ты хорош в бою.",
+    "tts_text": "Ух, как ты хорош в бою.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-win-06.mp3",
+    "language": "ru",
+    "sha256": "458162ddf95b67642304e27a3d02a7b1fa7d77c94b6727f4fe45cdd5f4815f96",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Ух, как ты хорош в бою.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-14",
+    "eventId": "lira:event:win:14",
+    "ref": "lira:reference",
+    "text": "Сила и хитрость. Моё любимое сочетание.",
+    "tts_text": "Сила и хитрость. Моё любимое сочетание.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-win-14.mp3",
+    "language": "ru",
+    "sha256": "3af25cc61ce3004bbbeb913b616bd5176386e4a73dd44a175488f3dc067f523f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "Сила и хитрость. Мое любимое сочетание.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-lose-02",
+    "eventId": "lira:event:lose:02",
+    "ref": "lira:reference",
+    "text": "Даже башня не знает всех твоих секретов.",
+    "tts_text": "Даже башня не знает всех твоих секретов.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-lose-02.mp3",
+    "language": "ru",
+    "sha256": "e48ab86169684da0573b2798bfe2787dfc0f734778318f8459dd74504157a723",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Даже башня не знает всех твоих секретов.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-03",
+    "eventId": "lira:event:refine-fail:03",
+    "ref": "lira:reference",
+    "text": "Ой. Кажется, молотку пора отдохнуть.",
+    "tts_text": "Ой. Кажется, молотку пора отдохнуть.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-refine-fail-03.mp3",
+    "language": "ru",
+    "sha256": "1e773a8f5eafbc45a89f70c5138b05fa899f78b46272c9c2e50b53d5c3f2b443",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Ой, кажется, молотку пора отдохнуть.",
+    "median_f0_hz": 192.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-dagger",
+    "eventId": "lira:event:legendary:dagger",
+    "ref": "lira:reference",
+    "text": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "tts_text": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "dagger",
+    "shard": 5,
+    "file": "audio/event-legendary-dagger.mp3",
+    "language": "ru",
+    "sha256": "147da87f940c89a3d7f7d6953d2650a17af1fe69f0fce02df29d14aef3121b7d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.28,
+    "asr": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-gloves",
+    "eventId": "lira:event:legendary:gloves",
+    "ref": "lira:reference",
+    "text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "tts_text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "gloves",
+    "shard": 5,
+    "file": "audio/event-legendary-gloves.mp3",
+    "language": "ru",
+    "sha256": "05834997e33f6faed970bc2913eea7a3a04c49dee22151500fdab9fd150f08f4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-05",
+    "eventId": "lira:event:refine-success:05",
+    "ref": "lira:reference",
+    "text": "О, теперь это совсем другое дело.",
+    "tts_text": "О, теперь это совсем другое дело.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-refine-success-05.mp3",
+    "language": "ru",
+    "sha256": "8f1abc68be83489d4b3606a478e495b46df13557b6ebc0a0c2b2c417f5ebc54e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "О, теперь это совсем другое дело.",
+    "median_f0_hz": 156.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-wand",
+    "eventId": "lira:event:legendary:wand",
+    "ref": "lira:reference",
+    "text": "Легендарный жезл. Сколько силы в такой малютке.",
+    "tts_text": "Легендарный жезл. Сколько силы в такой малютке.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "wand",
+    "shard": 5,
+    "file": "audio/event-legendary-wand.mp3",
+    "language": "ru",
+    "sha256": "1a2ecb6fa16db903e32d3bef6cca1f8c50ab1658b594a14eda40e703e1e7831f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.84,
+    "asr": "Легендарный Жезл. Сколько силы в такой малютке.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
