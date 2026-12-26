@@ -1,0 +1,170 @@
+[
+  {
+    "id": "event-win-02",
+    "eventId": "lira:event:win:02",
+    "ref": "lira:reference",
+    "text": "Даже мне стало немного жарко.",
+    "tts_text": "Даже мне стало немного жарко.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-02.mp3",
+    "language": "ru",
+    "sha256": "de74767f1a0df386e9c8af3de2025222fcee4cd4d8db408112f9184164f123ce",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.24,
+    "asr": "Даже мне стало немного жарко.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-10",
+    "eventId": "lira:event:win:10",
+    "ref": "lira:reference",
+    "text": "Да, мне определённо есть кем гордиться.",
+    "tts_text": "Да, мне определённо есть кем гордиться.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-10.mp3",
+    "language": "ru",
+    "sha256": "bae2ec3605635b8f99ef184e62e196e12533f5b7f24a8e6dd43989a6cc0590bb",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Да, мне определённо есть кем гордиться.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-win-18",
+    "eventId": "lira:event:win:18",
+    "ref": "lira:reference",
+    "text": "Признайся, это всё ради моего внимания?",
+    "tts_text": "Признайся, это всё ради моего внимания?",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-18.mp3",
+    "language": "ru",
+    "sha256": "c849437d533deab54f52c66cfdf3619ed59483e827e36120156e8c16bb540733",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Признайся, это все ради моего внимания.",
+    "median_f0_hz": 196.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-01",
+    "eventId": "lira:event:refine-success:01",
+    "ref": "lira:reference",
+    "text": "Вот это блеск. Приятно видеть такую силу.",
+    "tts_text": "Вот это блеск. Приятно видеть такую силу.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-success-01.mp3",
+    "language": "ru",
+    "sha256": "53f05ccaec7a55d29e5bb97c21866562335e0b1a0423521f7f6aa04cf9f8a36b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.24,
+    "asr": "Вот это блеск. Приятно видеть такую силу.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-success-09",
+    "eventId": "lira:event:refine-success:09",
+    "ref": "lira:reference",
+    "text": "Идеально! Вот это я называю мастерством.",
+    "tts_text": "Идеально! Вот это я называю мастерством.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-success-09.mp3",
+    "language": "ru",
+    "sha256": "f8af8086be88abe40931a71ee814f443b443fb519adf03ddf5f24ee3447cb89d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Идеально. Вот это я называю мастерством.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-fail-07",
+    "eventId": "lira:event:refine-fail:07",
+    "ref": "lira:reference",
+    "text": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "tts_text": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-fail-07.mp3",
+    "language": "ru",
+    "sha256": "950635083d8b94f774db6c0c82a83d3b54c4211a1dffe6b33b2d19c9e7704f62",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-armor",
+    "eventId": "lira:event:legendary:armor",
+    "ref": "lira:reference",
+    "text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "tts_text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "armor",
+    "shard": 1,
+    "file": "audio/event-legendary-armor.mp3",
+    "language": "ru",
+    "sha256": "8212d4fd07d01ab8c48111906d08d797b2666109a3cf3352ed951c079bcacce4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-rapier",
+    "eventId": "lira:event:legendary:rapier",
+    "ref": "lira:reference",
+    "text": "Легендарная рапира. Изящней этого только твоя улыбка.",
+    "tts_text": "Легендарная рапира. Изящней этого только твоя улыбка.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "rapier",
+    "shard": 1,
+    "file": "audio/event-legendary-rapier.mp3",
+    "language": "ru",
+    "sha256": "ffd0e2afbbd02c05cba5111e292f9110bf380739496c7a7b6d023fdef6df3f3b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.16,
+    "asr": "Легендарная рапира. Изящней этого только твоя улыбка.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
