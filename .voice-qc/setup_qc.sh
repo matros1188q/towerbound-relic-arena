@@ -2,8 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p model
-python -m venv .venv
-.venv/bin/pip install -q --disable-pip-version-check torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu &
+ln -s ../.role-voice/.venv .venv
+.venv/bin/python -c 'import torch; assert torch.__version__=="2.8.0+cpu"'
+true &
 P=$!
 (
 BASE=https://huggingface.co/facebook/wav2vec2-lv-60-espeak-cv-ft/resolve/ae45363bf3413b374fecd9dc8bc1df0e24c3b7f4
