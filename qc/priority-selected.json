@@ -1,0 +1,94 @@
+{
+  "chat-69daf68f3b2fcea16a77": {
+    "id": "chat-69daf68f3b2fcea16a77",
+    "text": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди. Вперёд — Башня ждёт.",
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_g2a",
+    "sha256": "368f792b73144b30494bf20507838c3425e582826533623818a22de11b7a2889",
+    "asr": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди, вперёд башня ждёт.",
+    "duration": 8.08,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-69daf68f3b2fcea16a77.mp3",
+    "source_branch": "voice/lira-chat-first-results-20261226-0",
+    "source_commit": "10602f3124c0467ac23854a460dc69cc1996c4a7",
+    "source_path": "audio/chat-topic-me-g1-g2a-take-2.mp3",
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 7
+    }
+  },
+  "chat-882323e0af9423d23eb2": {
+    "id": "chat-882323e0af9423d23eb2",
+    "text": "Тогда расскажи мне что-нибудь настоящее. Что для тебя важно? Что радует, чего ты боишься, о чём мечтаешь? Я запомню то, чем ты захочешь поделиться.",
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_me",
+    "sha256": "77c6d9cd4a2f0ad9ac8a55be85d0343c7ff5e49e89941d19a50c7bcf0d64b579",
+    "asr": "Тогда расскажи мне что-нибудь настоящее, что для тебя важно, что радует, чего ты боишься, о чем мечтаешь. Я запомню то, чем ты захочешь поделиться.",
+    "duration": 10.4,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-882323e0af9423d23eb2.mp3",
+    "source_branch": "voice/lira-chat-first-results-20261226-0",
+    "source_commit": "10602f3124c0467ac23854a460dc69cc1996c4a7",
+    "source_path": "audio/chat-topic-me-take-1.mp3",
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 8
+    }
+  },
+  "chat-1500acbb10cb2242b1a3": {
+    "id": "chat-1500acbb10cb2242b1a3",
+    "text": "Немного — можно. Но не жди откровений каждый раз. Чем больше я говорю, тем сильнее Башня прислушивается.",
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_g1",
+    "sha256": "26eed911c2fbc912b984acba82aa7459091dae779daef32022517e80b5939ec9",
+    "asr": "Немного можно, но не жди откровений каждый раз. Чем больше я говорю, тем сильнее башня прислушивается.",
+    "duration": 7.04,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-1500acbb10cb2242b1a3.mp3",
+    "source_branch": "voice/lira-chat-first-results-20261226-1",
+    "source_commit": "64693a9f88d147028bad1de5254d8ed10663572b",
+    "source_path": "audio/chat-topic-me-g1-take-1.mp3",
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 7
+    }
+  },
+  "chat-556205d342c533ec8d56": {
+    "id": "chat-556205d342c533ec8d56",
+    "text": "Я могу рассказать о доме, который помню лишь обрывками, о сестре и о том, как заключила сделку. Но не всё сразу. С чего начнём — с моего прошлого или с того, чего я хочу теперь?",
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_lira",
+    "sha256": "a5c9e96d49a4bcfb108dabdc40e0b24a2feb10dc2e958a068c56fe554132639f",
+    "asr": "Я могу рассказать о доме, который помню лишь обрывками, о сестре и о том, как заключила сделку, но не все сразу. С чего начнем? С моего прошлого или с того, чего я хочу теперь?",
+    "duration": 12.08,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "file": "chat-556205d342c533ec8d56.mp3",
+    "source_branch": "voice/lira-chat-first-results-20261226-1",
+    "source_commit": "64693a9f88d147028bad1de5254d8ed10663572b",
+    "source_path": "audio/chat-topic-lira-take-2.mp3",
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 12
+    }
+  }
+}
