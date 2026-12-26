@@ -4884,5 +4884,69 @@
     },
     "git_blob_sha": "be06d90e29006bd62672148ca6fc22c5737304e9",
     "result_path": "audio/chat-fd8cfbd9376e2b6967ce.mp3"
+  },
+  "chat-1b560eeb3005dd21d948": {
+    "id": "chat-1b560eeb3005dd21d948",
+    "text": "Я дразнила тебя, мучила, водила за нос. Всё ради того, чтобы ты дошёл сюда.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-149c7dde3864465e9de5",
+    "segmentIndex": 0,
+    "replacementFor": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "1dacd595c3f9fde0f55d8eef6f217edcb6c82c5c4b822c3723b795833ea6cb83",
+    "asr": "Я дразнила тебя, мучила, водила за нос. Все ради того, чтобы ты дошел сюда.",
+    "duration": 5.6,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-final-reserve-results-20261226-0",
+    "source_commit": "742a8b05b504f1822aad56960a3a03db8abef1ed",
+    "result_commit": "2a6b85eac3fb6562bc38acb21ad05852eb843cbf",
+    "source_path": "audio/chat-1b560eeb3005dd21d948-reserve.mp3",
+    "file": "chat-1b560eeb3005dd21d948.mp3",
+    "bytes": 57023,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 7,
+      "audit_commit": "76e5451a88ee7d8f3f03fdfe705005737b13a4b2"
+    },
+    "git_blob_sha": "17b7a32c6a330ee705e5194cd4b10cc5eeaa7ab4",
+    "result_path": "audio/chat-1b560eeb3005dd21d948.mp3"
+  },
+  "chat-fee6fe7db83971726869": {
+    "id": "chat-fee6fe7db83971726869",
+    "text": "Всё твоё внимание.",
+    "groups": [
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 0,
+    "replacementFor": "Внимания. Целиком.",
+    "replacementReason": "Natural same-meaning fallback after all original exact attempts failed; parent approved precise synonymous wording with unchanged branch labels and mechanics",
+    "sha256": "467035957386221afaa4fc3410314d997a56474cb9b1e6c6fb13126cc642da63",
+    "asr": "Все твое внимание.",
+    "duration": 1.44,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-final-reserve-results-20261226-2",
+    "source_commit": "742a8b05b504f1822aad56960a3a03db8abef1ed",
+    "result_commit": "7d10d1580119e2de77d540ec9cfa6f6c9df5565d",
+    "source_path": "audio/chat-fee6fe7db83971726869-reserve.mp3",
+    "file": "chat-fee6fe7db83971726869.mp3",
+    "bytes": 15263,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "f1869b77b51c0d82133b728e6dbc696d6cb677ee"
+    },
+    "git_blob_sha": "1ce7eb16dc5cbecab0f18ffc37ce1a05fa69e730",
+    "result_path": "audio/chat-fee6fe7db83971726869.mp3"
   }
 }
