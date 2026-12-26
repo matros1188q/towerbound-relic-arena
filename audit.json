@@ -1,0 +1,2902 @@
+[
+  {
+    "kind": "lira-event",
+    "id": "event-win-02",
+    "text": "Даже мне стало немного жарко.",
+    "expected_marked": "Д+аже мн+е ст+ало немн+ого ж+арко.",
+    "sha256": "de74767f1a0df386e9c8af3de2025222fcee4cd4d8db408112f9184164f123ce",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": 4.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+ало",
+        "alternative": "стал+о",
+        "loss_margin": 3.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "немн+ого",
+        "alternative": "немног+о",
+        "loss_margin": -3.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ж+арко",
+        "alternative": "жарк+о",
+        "loss_margin": 1.5,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-04",
+    "text": "Металл не оценил твой тонкий подход.",
+    "expected_marked": "Мет+алл не оцен+ил тв+ой т+онкий подх+од.",
+    "sha256": "5c15d0b7ab68e629a19f5ea5efc7c78378ffd25e48ee93f11dc0869879acf663",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мет+алл",
+        "alternative": "М+еталл",
+        "loss_margin": -4.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оцен+ил",
+        "alternative": "оц+енил",
+        "loss_margin": 1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+онкий",
+        "alternative": "тонк+ий",
+        "loss_margin": -2.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подх+од",
+        "alternative": "п+одход",
+        "loss_margin": -12.04,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-05",
+    "text": "Ещё одна победа в нашу копилку.",
+    "expected_marked": "Ещё одн+а поб+еда в н+ашу коп+илку.",
+    "sha256": "160a8bb249b887005d31ced13fcd2b50f8c042ae1f7c667de496772532d54ee1",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "одн+а",
+        "alternative": "+одна",
+        "loss_margin": 3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "поб+еда",
+        "alternative": "побед+а",
+        "loss_margin": -9.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+ашу",
+        "alternative": "наш+у",
+        "loss_margin": 3.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "коп+илку",
+        "alternative": "копилк+у",
+        "loss_margin": -1.31,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-06",
+    "text": "Ух, как ты хорош в бою.",
+    "expected_marked": "+Ух, к+ак т+ы хор+ош в бо+ю.",
+    "sha256": "458162ddf95b67642304e27a3d02a7b1fa7d77c94b6727f4fe45cdd5f4815f96",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 0,
+    "words": [
+      {
+        "word": "хор+ош",
+        "alternative": "х+орош",
+        "loss_margin": -16.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бо+ю",
+        "alternative": "б+ою",
+        "loss_margin": -7.75,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-07",
+    "text": "Похоже, враги сильно переоценили себя.",
+    "expected_marked": "Пох+оже, враг+и с+ильно переоцен+или себ+я.",
+    "sha256": "69a6827974de309c8f436ae2f9d5eb45673929aba71c3b677bc7326dd054237f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Пох+оже",
+        "alternative": "П+охоже",
+        "loss_margin": -9.49,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "враг+и",
+        "alternative": "вр+аги",
+        "loss_margin": -3.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ильно",
+        "alternative": "сильн+о",
+        "loss_margin": -4.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "переоцен+или",
+        "alternative": "переоц+енили",
+        "loss_margin": -0.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "себ+я",
+        "alternative": "с+ебя",
+        "loss_margin": -4.79,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-06-neutral",
+    "text": "Ух, как красиво ты ведёшь бой.",
+    "expected_marked": "+Ух, к+ак крас+иво т+ы ведёшь б+ой.",
+    "sha256": "4e50da64314278e796f16e7d573bf2e8b7305e8108c561c48dc6bad3fee79dc1",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "крас+иво",
+        "alternative": "красив+о",
+        "loss_margin": -1.32,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-godlike",
+    "text": "Даже боги позавидовали бы такой находке.",
+    "expected_marked": "Д+аже б+оги позав+идовали бы так+ой нах+одке.",
+    "sha256": "7c6ce1a06872e707e22c95cb22d7357a340caf30d554745071aafa184f167c60",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": 2.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+оги",
+        "alternative": "бог+и",
+        "loss_margin": -6.25,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "позав+идовали",
+        "alternative": "позавидовал+и",
+        "loss_margin": -2.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+ой",
+        "alternative": "т+акой",
+        "loss_margin": -5.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нах+одке",
+        "alternative": "н+аходке",
+        "loss_margin": -9.36,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-lose-02",
+    "text": "Даже башня не знает всех твоих секретов.",
+    "expected_marked": "Д+аже б+ашня не зн+ает вс+ех тво+их секр+етов.",
+    "sha256": "e48ab86169684da0573b2798bfe2787dfc0f734778318f8459dd74504157a723",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": -1.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашня",
+        "alternative": "башн+я",
+        "loss_margin": -3.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": -5.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+их",
+        "alternative": "тв+оих",
+        "loss_margin": -3.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "секр+етов",
+        "alternative": "с+екретов",
+        "loss_margin": -0.31,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-02",
+    "text": "Кузница сегодня отвергла все наши чары.",
+    "expected_marked": "К+узница сег+одня отв+ергла вс+е н+аши ч+ары.",
+    "sha256": "948a2c29860cd04d9d9e509ea04d49368ee562706e6c9a23f71d277dd4db3bdf",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "К+узница",
+        "alternative": "Кузниц+а",
+        "loss_margin": -4.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -3.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "отв+ергла",
+        "alternative": "+отвергла",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+аши",
+        "alternative": "наш+и",
+        "loss_margin": 1.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ч+ары",
+        "alternative": "чар+ы",
+        "loss_margin": -4.88,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-13",
+    "text": "Скажи, ты всегда так красиво побеждаешь?",
+    "expected_marked": "Скаж+и, т+ы всегд+а т+ак крас+иво побежд+аешь?",
+    "sha256": "715c2bd9bc0289ad3be625f9bf81bae1bdd43ec37278f0d8327faf465a356cb2",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Скаж+и",
+        "alternative": "Ск+ажи",
+        "loss_margin": -3.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всегд+а",
+        "alternative": "вс+егда",
+        "loss_margin": -6.87,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "крас+иво",
+        "alternative": "красив+о",
+        "loss_margin": -1.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "побежд+аешь",
+        "alternative": "п+обеждаешь",
+        "loss_margin": -2.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-lose-04",
+    "text": "Не беда. Я всё равно верю в тебя.",
+    "expected_marked": "Не бед+а. +Я всё равн+о в+ерю в теб+я.",
+    "sha256": "98562859266fbbd90ae7c149d4b0bbd42c1b3d1b2081f0e6d310a909bd41e3c9",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "бед+а",
+        "alternative": "б+еда",
+        "loss_margin": -3.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "равн+о",
+        "alternative": "р+авно",
+        "loss_margin": -5.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ерю",
+        "alternative": "вер+ю",
+        "loss_margin": -2.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -4.92,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-staff",
+    "text": "Этот посох словно хранит древнюю силу башни.",
+    "expected_marked": "+Этот п+осох сл+овно хран+ит др+евнюю с+илу б+ашни.",
+    "sha256": "3634b31fce6387334489198570e5ef77590b3429e2d2d9f7f1f4854d93bc9dcc",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "+Этот",
+        "alternative": "Эт+от",
+        "loss_margin": -3.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+осох",
+        "alternative": "пос+ох",
+        "loss_margin": -8.22,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+овно",
+        "alternative": "словн+о",
+        "loss_margin": -8.7,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "хран+ит",
+        "alternative": "хр+анит",
+        "loss_margin": -1.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "др+евнюю",
+        "alternative": "древн+юю",
+        "loss_margin": -0.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илу",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -1.48,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-02",
+    "text": "Кузница сегодня явно на твоей стороне.",
+    "expected_marked": "К+узница сег+одня +явно на тво+ей сторон+е.",
+    "sha256": "ed7d6518cbc6441ff9fd6cb066851eb089dcbb16b2507334facf1bcfcc811eff",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "К+узница",
+        "alternative": "Кузниц+а",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "с+егодня",
+        "loss_margin": -9.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+явно",
+        "alternative": "явн+о",
+        "loss_margin": -11.67,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тво+ей",
+        "alternative": "тв+оей",
+        "loss_margin": -7.26,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сторон+е",
+        "alternative": "стор+оне",
+        "loss_margin": -1.74,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-12",
+    "text": "Я бы похлопала, но ты ещё весь в пыли.",
+    "expected_marked": "+Я бы похл+опала, но т+ы ещё в+есь в пыл+и.",
+    "sha256": "02793752126972bcb87a62f7a99c038251d978dcaae836d855fe235812b5a0a4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "похл+опала",
+        "alternative": "п+охлопала",
+        "loss_margin": -9.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пыл+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-05",
+    "text": "Заточка явно решила испытать моё терпение.",
+    "expected_marked": "Зат+очка +явно реш+ила испыт+ать моё терп+ение.",
+    "sha256": "51739a2ce6c93f84193ce02dd91a6ab0d349be9c2a735e097643c2a6c8ad584a",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Зат+очка",
+        "alternative": "З+аточка",
+        "loss_margin": 5.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+явно",
+        "alternative": "явн+о",
+        "loss_margin": -11.51,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "реш+ила",
+        "alternative": "р+ешила",
+        "loss_margin": -2.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "испыт+ать",
+        "alternative": "+испытать",
+        "loss_margin": -2.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "терп+ение",
+        "alternative": "терпен+ие",
+        "loss_margin": -1.27,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-03",
+    "text": "Прекрасно. С каждой гранью всё лучше.",
+    "expected_marked": "Прекр+асно. С к+аждой гр+анью всё л+учше.",
+    "sha256": "505492ec9aa50cecef90238b20308dd4c9b3961ee7fa2155b516031cd77ad70d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Прекр+асно",
+        "alternative": "Прекрасн+о",
+        "loss_margin": -4.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -2.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "гр+анью",
+        "alternative": "грань+ю",
+        "loss_margin": -1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+учше",
+        "alternative": "лучш+е",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-mantle",
+    "text": "Эта мантия достойна даже самой великой магии.",
+    "expected_marked": "+Эта м+антия дост+ойна д+аже с+амой вел+икой м+агии.",
+    "sha256": "375be4264cbf165374524c46878d8c2134528884074dbc7daeb65aa2432c6796",
+    "suspect": [
+      {
+        "word": "с+амой",
+        "alternative": "сам+ой",
+        "loss_margin": 7.32,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "+Эта",
+        "alternative": "Эт+а",
+        "loss_margin": -4.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+антия",
+        "alternative": "мант+ия",
+        "loss_margin": 0.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дост+ойна",
+        "alternative": "д+остойна",
+        "loss_margin": -10.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 0.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+амой",
+        "alternative": "сам+ой",
+        "loss_margin": 7.32,
+        "evidence": "suspect"
+      },
+      {
+        "word": "вел+икой",
+        "alternative": "велик+ой",
+        "loss_margin": -4.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+агии",
+        "alternative": "маг+ии",
+        "loss_margin": 0.42,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-06",
+    "text": "Вот уж кто не любит риск, так это сталь.",
+    "expected_marked": "В+от +уж кт+о не л+юбит р+иск, т+ак +это ст+аль.",
+    "sha256": "66938d075d62d35b754005e673bce71691929d877e5d41c1ce1d0552f3d3ccf5",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.92,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-09",
+    "text": "Хм. Кажется, удача ушла пить чай.",
+    "expected_marked": "Хм. К+ажется, уд+ача ушл+а п+ить ч+ай.",
+    "sha256": "48dc79d61c0f0c57c2ecd4b0bd3dff273a4d3e6830865814bdfb95af8d3899b0",
+    "suspect": [
+      {
+        "word": "К+ажется",
+        "alternative": "Каж+ется",
+        "loss_margin": 6.59,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "К+ажется",
+        "alternative": "Каж+ется",
+        "loss_margin": 6.59,
+        "evidence": "suspect"
+      },
+      {
+        "word": "уд+ача",
+        "alternative": "удач+а",
+        "loss_margin": 1.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ушл+а",
+        "alternative": "+ушла",
+        "loss_margin": 3.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-11",
+    "text": "Башня явно выбрала не того противника.",
+    "expected_marked": "Б+ашня +явно в+ыбрала не тог+о прот+ивника.",
+    "sha256": "5e0aa0a1ab433e60bc3402b6ccb9d2cf5106c061228e278faeaf07723b5ec676",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+явно",
+        "alternative": "явн+о",
+        "loss_margin": -7.51,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбр+ала",
+        "loss_margin": -4.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тог+о",
+        "alternative": "т+ого",
+        "loss_margin": -7.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "прот+ивника",
+        "alternative": "противн+ика",
+        "loss_margin": 0.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-04",
+    "text": "Видишь, у тебя золотые руки.",
+    "expected_marked": "В+идишь, у теб+я золот+ые р+уки.",
+    "sha256": "184468e1bc7e628c038021525513e6eb00d5f9507362f558cd35278f429c3c16",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "В+идишь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "золот+ые",
+        "alternative": "золоты+е",
+        "loss_margin": 1.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+уки",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-07",
+    "text": "Кажется, металл тоже поддался твоему обаянию.",
+    "expected_marked": "К+ажется, мет+алл т+оже подд+ался твоем+у оба+янию.",
+    "sha256": "8858c0fba2a1deca5a0c5134f268aa191a815c2754480799c5d5f4cf39e2a442",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "К+ажется",
+        "alternative": "Каж+ется",
+        "loss_margin": -4.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мет+алл",
+        "alternative": "м+еталл",
+        "loss_margin": -6.55,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": -8.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "подд+ался",
+        "alternative": "поддалс+я",
+        "loss_margin": -6.18,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "твоем+у",
+        "alternative": "тв+оему",
+        "loss_margin": -1.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оба+янию",
+        "alternative": "обаян+ию",
+        "loss_margin": -4.79,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-08",
+    "text": "Любуюсь. Теперь можно идти дальше.",
+    "expected_marked": "Люб+уюсь. Теп+ерь м+ожно идт+и д+альше.",
+    "sha256": "a5a6a36a8f525b1c3fb755b79748d0106695722413945f1ef46e349585f433f4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Люб+уюсь",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": -5.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -9.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "идт+и",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "д+альше",
+        "alternative": "дальш+е",
+        "loss_margin": 1.46,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-10",
+    "text": "Так и надо. Снаряжение стало ещё сильнее.",
+    "expected_marked": "Т+ак и н+адо. Снаряж+ение ст+ало ещё сильн+ее.",
+    "sha256": "83e7a206e548912a7687ff8a1ca7ebf1eee03f4db382edd2564953d950c53c32",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "н+адо",
+        "alternative": "над+о",
+        "loss_margin": -8.62,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Снаряж+ение",
+        "alternative": "Снаряжен+ие",
+        "loss_margin": -2.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+ало",
+        "alternative": "стал+о",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сильн+ее",
+        "alternative": "сильне+е",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-20",
+    "text": "Отличный бой. Следующий этаж уже ждёт.",
+    "expected_marked": "Отл+ичный б+ой. Сл+едующий эт+аж уж+е ждёт.",
+    "sha256": "6036d3af93db5658c17e8fb9df50095320b3c8b67398fa7fba1f9728902856da",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Отл+ичный",
+        "alternative": "+Отличный",
+        "loss_margin": -6.06,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Сл+едующий",
+        "alternative": "След+ующий",
+        "loss_margin": -4.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -1.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -0.39,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-03",
+    "text": "Ой. Кажется, молотку пора отдохнуть.",
+    "expected_marked": "+Ой. К+ажется, молотк+у пор+а отдохн+уть.",
+    "sha256": "1e773a8f5eafbc45a89f70c5138b05fa899f78b46272c9c2e50b53d5c3f2b443",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "К+ажется",
+        "alternative": "Каж+ется",
+        "loss_margin": -3.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "молотк+у",
+        "alternative": "м+олотку",
+        "loss_margin": -2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пор+а",
+        "alternative": "п+ора",
+        "loss_margin": -6.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "отдохн+уть",
+        "alternative": "+отдохнуть",
+        "loss_margin": -3.08,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-spec-unlock",
+    "text": "Твоя истинная сила наконец пробуждается.",
+    "expected_marked": "Тво+я +истинная с+ила након+ец пробужд+ается.",
+    "sha256": "2c1350f9cd8e912cb61d000eb0917dea29907e60e47ac41882104c99b0710989",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Тво+я",
+        "alternative": "Тв+оя",
+        "loss_margin": -2.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+истинная",
+        "alternative": "истинн+ая",
+        "loss_margin": -2.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+ила",
+        "alternative": "сил+а",
+        "loss_margin": -3.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "након+ец",
+        "alternative": "н+аконец",
+        "loss_margin": -3.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пробужд+ается",
+        "alternative": "проб+уждается",
+        "loss_margin": -4.62,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-08",
+    "text": "С такой силой у тебя опасное обаяние.",
+    "expected_marked": "С так+ой с+илой у теб+я оп+асное оба+яние.",
+    "sha256": "2ebf0ee8e6aacec4939651b9dd99d4fd3679472668a059f14398da931498db55",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "так+ой",
+        "alternative": "т+акой",
+        "loss_margin": -5.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илой",
+        "alternative": "сил+ой",
+        "loss_margin": -4.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -4.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асное",
+        "alternative": "опасно+е",
+        "loss_margin": -0.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оба+яние",
+        "alternative": "обаян+ие",
+        "loss_margin": -4.95,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-09",
+    "text": "Браво. Вот ради таких боёв я здесь.",
+    "expected_marked": "Бр+аво. В+от р+ади так+их боёв +я зд+есь.",
+    "sha256": "e62457dcc2661620732e3abbd977a7e188bc70f5b3611069d2e1c0f93a8cac29",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Бр+аво",
+        "alternative": "Брав+о",
+        "loss_margin": -6.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+ади",
+        "alternative": "рад+и",
+        "loss_margin": 0.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+их",
+        "alternative": "т+аких",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-16",
+    "text": "Ещё один враг пожалел о нашей встрече.",
+    "expected_marked": "Ещё од+ин вр+аг пожал+ел о н+ашей встр+ече.",
+    "sha256": "030a801a1f241b4bea2f4f0a4eeb3dc5328accbdb50d6a2e9cf7736107ccc85c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "од+ин",
+        "alternative": "+один",
+        "loss_margin": -3.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожал+ел",
+        "alternative": "п+ожалел",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ашей",
+        "alternative": "наш+ей",
+        "loss_margin": 2.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "встр+ече",
+        "alternative": "встреч+е",
+        "loss_margin": -1.87,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-18",
+    "text": "Признайся, это всё ради моего внимания?",
+    "expected_marked": "Призн+айся, +это всё р+ади моег+о вним+ания?",
+    "sha256": "c849437d533deab54f52c66cfdf3619ed59483e827e36120156e8c16bb540733",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Призн+айся",
+        "alternative": "Пр+изнайся",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ади",
+        "alternative": "рад+и",
+        "loss_margin": 2.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -0.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вним+ания",
+        "alternative": "вниман+ия",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-fists",
+    "text": "Такие кастеты внушают уважение даже мне.",
+    "expected_marked": "Так+ие каст+еты внуш+ают уваж+ение д+аже мн+е.",
+    "sha256": "56da6d322d0d29a7004dfc831f9add901e8063a51509fa16c488a516f6188581",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Так+ие",
+        "alternative": "Таки+е",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "каст+еты",
+        "alternative": "кастет+ы",
+        "loss_margin": -1.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "внуш+ают",
+        "alternative": "вн+ушают",
+        "loss_margin": -1.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "уваж+ение",
+        "alternative": "+уважение",
+        "loss_margin": -4.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": -2.43,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-07",
+    "text": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "expected_marked": "Пож+алуй, не б+удем пок+азывать кузнец+у +этот мом+ент.",
+    "sha256": "950635083d8b94f774db6c0c82a83d3b54c4211a1dffe6b33b2d19c9e7704f62",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Пож+алуй",
+        "alternative": "Пожал+уй",
+        "loss_margin": -3.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удем",
+        "alternative": "буд+ем",
+        "loss_margin": -2.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+азывать",
+        "alternative": "показ+ывать",
+        "loss_margin": -2.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кузнец+у",
+        "alternative": "кузн+ецу",
+        "loss_margin": -1.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этот",
+        "alternative": "эт+от",
+        "loss_margin": -3.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мом+ент",
+        "alternative": "м+омент",
+        "loss_margin": -5.63,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-05",
+    "text": "О, теперь это совсем другое дело.",
+    "expected_marked": "О, теп+ерь +это совс+ем друг+ое д+ело.",
+    "sha256": "8f1abc68be83489d4b3606a478e495b46df13557b6ebc0a0c2b2c417f5ebc54e",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -7.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -6.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "совс+ем",
+        "alternative": "с+овсем",
+        "loss_margin": -5.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+ое",
+        "alternative": "др+угое",
+        "loss_margin": -3.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -7.83,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-focus",
+    "text": "Этот магический талисман просто дышит древней силой.",
+    "expected_marked": "+Этот маг+ический талисм+ан пр+осто д+ышит др+евней с+илой.",
+    "sha256": "4081f8180fd7524392cb3dfc386739b0583ca57c22b1c44bac8139051ad28fc8",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "+Этот",
+        "alternative": "Эт+от",
+        "loss_margin": -3.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "маг+ический",
+        "alternative": "магическ+ий",
+        "loss_margin": -0.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "талисм+ан",
+        "alternative": "тал+исман",
+        "loss_margin": -2.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -9.5,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+ышит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "др+евней",
+        "alternative": "древн+ей",
+        "loss_margin": -4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илой",
+        "alternative": "сил+ой",
+        "loss_margin": -4.72,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-shield",
+    "text": "Легендарный щит. За таким я бы укрылась.",
+    "expected_marked": "Легенд+арный щ+ит. За так+им +я бы укр+ылась.",
+    "sha256": "2abeb52be57c9d256afce415eb27f91bc9e905d592d905f0eb80c577c246446c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": 3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+им",
+        "alternative": "т+аким",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "укр+ылась",
+        "alternative": "укрыл+ась",
+        "loss_margin": -3.77,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-10",
+    "text": "В следующий раз попробуем очаровать и кузницу.",
+    "expected_marked": "В сл+едующий р+аз попр+обуем очаров+ать и к+узницу.",
+    "sha256": "0ebcfa7bf3a94e340054f5a4e566d114f22858df0e5627094968b35001859b9d",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сл+едующий",
+        "alternative": "след+ующий",
+        "loss_margin": -1.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "попр+обуем",
+        "alternative": "попроб+уем",
+        "loss_margin": -7.97,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "очаров+ать",
+        "alternative": "+очаровать",
+        "loss_margin": -7.39,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+узницу",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-04",
+    "text": "Прекрасная работа. И ни одной скучной минуты.",
+    "expected_marked": "Прекр+асная раб+ота. И ни одн+ой ск+учной мин+уты.",
+    "sha256": "de9e8edaa30ea27ee63283468457cc0c4b720116ee76bdec244a94c3a8a3ed7c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Прекр+асная",
+        "alternative": "Прекрасн+ая",
+        "loss_margin": -4.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раб+ота",
+        "alternative": "р+абота",
+        "loss_margin": -9.27,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "одн+ой",
+        "alternative": "+одной",
+        "loss_margin": -8.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ск+учной",
+        "alternative": "скучн+ой",
+        "loss_margin": -3.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мин+уты",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-10",
+    "text": "Да, мне определённо есть кем гордиться.",
+    "expected_marked": "Д+а, мн+е определённо +есть к+ем горд+иться.",
+    "sha256": "bae2ec3605635b8f99ef184e62e196e12533f5b7f24a8e6dd43989a6cc0590bb",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "горд+иться",
+        "alternative": "г+ордиться",
+        "loss_margin": -4.38,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-19",
+    "text": "Справедливая победа. Забирай свою награду.",
+    "expected_marked": "Справедл+ивая поб+еда. Забир+ай сво+ю нагр+аду.",
+    "sha256": "1f1aa50bdfd72dcf2f65b72cbee3fd45cf29c06246ec2d05640f859b7fef0ca6",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Справедл+ивая",
+        "alternative": "Справедлив+ая",
+        "loss_margin": -2.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "поб+еда",
+        "alternative": "побед+а",
+        "loss_margin": -6.12,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Забир+ай",
+        "alternative": "Заб+ирай",
+        "loss_margin": -4.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сво+ю",
+        "alternative": "св+ою",
+        "loss_margin": -6.33,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "нагр+аду",
+        "alternative": "наград+у",
+        "loss_margin": 1.44,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-sword",
+    "text": "Легендарный меч. Настоящий шедевр из стали.",
+    "expected_marked": "Легенд+арный м+еч. Насто+ящий шед+евр из ст+али.",
+    "sha256": "65ff5fedef6d53b793721f8ad1ba3e43f0493ad801929b5065f09773c7d47196",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": 0.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Насто+ящий",
+        "alternative": "Настоящ+ий",
+        "loss_margin": -4.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шед+евр",
+        "alternative": "ш+едевр",
+        "loss_margin": -7.63,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ст+али",
+        "alternative": "стал+и",
+        "loss_margin": 0.6,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-17",
+    "text": "На сегодня у нас уже есть повод улыбнуться.",
+    "expected_marked": "На сег+одня у н+ас уж+е +есть п+овод улыбн+уться.",
+    "sha256": "e692319f88e415f7812f9908c6a240f8c2c3b9b254b7756d20c224e113b4095c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -8.74,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 2.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+овод",
+        "alternative": "пов+од",
+        "loss_margin": -9.96,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "улыбн+уться",
+        "alternative": "улыбнутьс+я",
+        "loss_margin": -4.41,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-08",
+    "text": "Не переживай. Даже кузница умеет шутить.",
+    "expected_marked": "Не пережив+ай. Д+аже к+узница ум+еет шут+ить.",
+    "sha256": "942eaea6f2a02eb97240f9c477f580fe88eef584ff3f9d8dc564709b2715ec68",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "пережив+ай",
+        "alternative": "переж+ивай",
+        "loss_margin": -2.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": -5.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+узница",
+        "alternative": "кузниц+а",
+        "loss_margin": -5.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -1.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шут+ить",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-fail-01",
+    "text": "Ну вот, металл сегодня немного капризничает.",
+    "expected_marked": "Н+у в+от, мет+алл сег+одня немн+ого капр+изничает.",
+    "sha256": "d76b7a7e0b221dce320f59162eb1f96197c7cd663f0599e64d866e8d72b27fa8",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "мет+алл",
+        "alternative": "м+еталл",
+        "loss_margin": -5.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -7.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "немн+ого",
+        "alternative": "н+емного",
+        "loss_margin": -8.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "капр+изничает",
+        "alternative": "капризн+ичает",
+        "loss_margin": -1.37,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-06",
+    "text": "Мои поздравления. Всё получилось просто отлично.",
+    "expected_marked": "Мо+и поздравл+ения. Всё получ+илось пр+осто отл+ично.",
+    "sha256": "45c522eea38e5f21f676ef7c1aa0d6f7aeab2126875226f4aa303994ff7d1c50",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Мо+и",
+        "alternative": "М+ои",
+        "loss_margin": -3.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "поздравл+ения",
+        "alternative": "поздравлен+ия",
+        "loss_margin": -2.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "получ+илось",
+        "alternative": "п+олучилось",
+        "loss_margin": -1.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -11.39,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "отл+ично",
+        "alternative": "+отлично",
+        "loss_margin": -4.0,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-03",
+    "text": "Красиво. Я почти поверила, что ты бог.",
+    "expected_marked": "Крас+иво. +Я почт+и пов+ерила, чт+о т+ы б+ог.",
+    "sha256": "118d5700e09c05e3784ea908f1cc046d7a81a1beed416e84b53fef834989dfe7",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Крас+иво",
+        "alternative": "Кр+асиво",
+        "loss_margin": -2.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -4.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пов+ерила",
+        "alternative": "повер+ила",
+        "loss_margin": -1.27,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-gloves",
+    "text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "expected_marked": "Легенд+арные перч+атки. П+усть никогд+а не подвед+ут теб+я.",
+    "sha256": "05834997e33f6faed970bc2913eea7a3a04c49dee22151500fdab9fd150f08f4",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Легенд+арные",
+        "alternative": "Легендарн+ые",
+        "loss_margin": 0.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перч+атки",
+        "alternative": "перчатк+и",
+        "loss_margin": -3.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "никогд+а",
+        "alternative": "н+икогда",
+        "loss_margin": -2.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подвед+ут",
+        "alternative": "п+одведут",
+        "loss_margin": -0.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -3.59,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-09",
+    "text": "Идеально! Вот это я называю мастерством.",
+    "expected_marked": "Иде+ально! В+от +это +я назыв+аю мастерств+ом.",
+    "sha256": "f8af8086be88abe40931a71ee814f443b443fb519adf03ddf5f24ee3447cb89d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Иде+ально",
+        "alternative": "+Идеально",
+        "loss_margin": -3.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -5.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "назыв+аю",
+        "alternative": "называ+ю",
+        "loss_margin": -1.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мастерств+ом",
+        "alternative": "маст+ерством",
+        "loss_margin": -4.82,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-amulet",
+    "text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "expected_marked": "Как+ое ожер+елье. Д+аже +я залюбов+алась ег+о бл+еском.",
+    "sha256": "09c4f30688247f9edea20de01e1a413b7a341df9cdce37ca0896d9947365ce20",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Как+ое",
+        "alternative": "Како+е",
+        "loss_margin": -6.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ожер+елье",
+        "alternative": "ож+ерелье",
+        "loss_margin": -2.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": 1.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "залюбов+алась",
+        "alternative": "зал+юбовалась",
+        "loss_margin": -5.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "бл+еском",
+        "alternative": "блеск+ом",
+        "loss_margin": -7.57,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-ring",
+    "text": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "expected_marked": "Легенд+арное кольц+о. Т+олько не спеш+и дар+ить ег+о мн+е.",
+    "sha256": "829bff56f2a20a4f01d1c45b8864f59767f03c209b0e1f6f2dfeb0c772365435",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арное",
+        "alternative": "Л+егендарное",
+        "loss_margin": -4.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кольц+о",
+        "alternative": "к+ольцо",
+        "loss_margin": -8.25,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Т+олько",
+        "alternative": "Тольк+о",
+        "loss_margin": -9.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "спеш+и",
+        "alternative": "сп+еши",
+        "loss_margin": -2.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дар+ить",
+        "alternative": "д+арить",
+        "loss_margin": -0.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -7.94,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-wand",
+    "text": "Легендарный жезл. Сколько силы в такой малютке.",
+    "expected_marked": "Легенд+арный ж+езл. Ск+олько с+илы в так+ой мал+ютке.",
+    "sha256": "1a2ecb6fa16db903e32d3bef6cca1f8c50ab1658b594a14eda40e703e1e7831f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": -0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ск+олько",
+        "alternative": "Скольк+о",
+        "loss_margin": -9.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+илы",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "так+ой",
+        "alternative": "т+акой",
+        "loss_margin": -5.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мал+ютке",
+        "alternative": "малютк+е",
+        "loss_margin": -1.51,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-03-neutral",
+    "text": "Красиво. Я почти поверила в твоё бессмертие.",
+    "expected_marked": "Крас+иво. +Я почт+и пов+ерила в твоё бессм+ертие.",
+    "sha256": "6451f94e3c2d39dc08a0f21a4da1aa37c1107ff834b26a0ca4ecefef72746e2b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Крас+иво",
+        "alternative": "Кр+асиво",
+        "loss_margin": -1.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -3.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пов+ерила",
+        "alternative": "повер+ила",
+        "loss_margin": 1.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "бессм+ертие",
+        "alternative": "бессмерт+ие",
+        "loss_margin": -1.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-lose-03",
+    "text": "Вставай. Теперь мы знаем, что делать иначе.",
+    "expected_marked": "Встав+ай. Теп+ерь м+ы зн+аем, чт+о д+елать ин+аче.",
+    "sha256": "c4ab4d0f4ce01e9c991fe40b40247f38f6cc65254bec1183b6e909a3e13d07c2",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Встав+ай",
+        "alternative": "Вст+авай",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": -0.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+аем",
+        "alternative": "зна+ем",
+        "loss_margin": -6.33,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+елать",
+        "alternative": "дел+ать",
+        "loss_margin": -6.79,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ин+аче",
+        "alternative": "+иначе",
+        "loss_margin": -3.85,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-max",
+    "text": "Двадцать уровней! Вот это настоящее мастерство.",
+    "expected_marked": "Дв+адцать +уровней! В+от +это насто+ящее мастерств+о.",
+    "sha256": "cbe96ba06461294fb55158f2810dc52b81e3108daa51c2add355359547d9a31d",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Дв+адцать",
+        "alternative": "Двадц+ать",
+        "loss_margin": -6.26,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+уровней",
+        "alternative": "ур+овней",
+        "loss_margin": -1.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящее",
+        "alternative": "настояще+е",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мастерств+о",
+        "alternative": "маст+ерство",
+        "loss_margin": -1.9,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-boots",
+    "text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "expected_marked": "Легенд+арные бот+инки. Теп+ерь шаг+ать по б+ашне при+ятнее.",
+    "sha256": "bd404d6d128e37ed96e3c3bbc3908af469f34088276e96a586f9bb9bff4a9bde",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Легенд+арные",
+        "alternative": "Легендарн+ые",
+        "loss_margin": -1.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "бот+инки",
+        "alternative": "ботинк+и",
+        "loss_margin": 0.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": 0.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шаг+ать",
+        "alternative": "ш+агать",
+        "loss_margin": -5.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашне",
+        "alternative": "башн+е",
+        "loss_margin": -5.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "при+ятнее",
+        "alternative": "приятне+е",
+        "loss_margin": -0.7,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-greatsword",
+    "text": "Ого, такой двуручный меч сложно не заметить.",
+    "expected_marked": "Ог+о, так+ой двур+учный м+еч сл+ожно не зам+етить.",
+    "sha256": "2cf079922349f56b2f428fdb523e678bd0bf5d50aff45d9602e836e11e73e40a",
+    "suspect": [
+      {
+        "word": "Ог+о",
+        "alternative": "+Ого",
+        "loss_margin": 11.18,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Ог+о",
+        "alternative": "+Ого",
+        "loss_margin": 11.18,
+        "evidence": "suspect"
+      },
+      {
+        "word": "так+ой",
+        "alternative": "т+акой",
+        "loss_margin": -4.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "двур+учный",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "сл+ожно",
+        "alternative": "сложн+о",
+        "loss_margin": -9.6,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "зам+етить",
+        "alternative": "замет+ить",
+        "loss_margin": -1.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-grimoire",
+    "text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "expected_marked": "+Этот фоли+ант наверняк+а хран+ит удив+ительные др+евние т+айны.",
+    "sha256": "db76006fed5a5f56916af5fbd07dcfabb7ee29fee0166068f755dddd1fcbd866",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "+Этот",
+        "alternative": "Эт+от",
+        "loss_margin": -5.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "фоли+ант",
+        "alternative": "фол+иант",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "наверняк+а",
+        "alternative": "нав+ерняка",
+        "loss_margin": -5.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хран+ит",
+        "alternative": "хр+анит",
+        "loss_margin": -0.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "удив+ительные",
+        "alternative": "удивит+ельные",
+        "loss_margin": -2.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "др+евние",
+        "alternative": "древн+ие",
+        "loss_margin": -0.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+айны",
+        "alternative": "тайн+ы",
+        "loss_margin": -2.1,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-rapier",
+    "text": "Легендарная рапира. Изящней этого только твоя улыбка.",
+    "expected_marked": "Легенд+арная рап+ира. Из+ящней +этого т+олько тво+я ул+ыбка.",
+    "sha256": "ffd0e2afbbd02c05cba5111e292f9110bf380739496c7a7b6d023fdef6df3f3b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Легенд+арная",
+        "alternative": "Легендарн+ая",
+        "loss_margin": -0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "рап+ира",
+        "alternative": "р+апира",
+        "loss_margin": -2.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Из+ящней",
+        "alternative": "+Изящней",
+        "loss_margin": -3.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этого",
+        "alternative": "этог+о",
+        "loss_margin": -1.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -4.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+я",
+        "alternative": "тв+оя",
+        "loss_margin": -5.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ул+ыбка",
+        "alternative": "улыбк+а",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-lose-05",
+    "text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "expected_marked": "Ув+ы, сег+одня б+ашне повезл+о. В сл+едующий р+аз посм+отрим.",
+    "sha256": "09ac2ad1ebea0e11bd7d26917e4ec61af1ec6f3bffe75eaef05773d0ff32ed87",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Ув+ы",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "сег+одня",
+        "alternative": "с+егодня",
+        "loss_margin": -6.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+ашне",
+        "alternative": "башн+е",
+        "loss_margin": -2.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "повезл+о",
+        "alternative": "пов+езло",
+        "loss_margin": -6.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+едующий",
+        "alternative": "след+ующий",
+        "loss_margin": -2.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "посм+отрим",
+        "alternative": "посмотр+им",
+        "loss_margin": -6.48,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-refine-success-01",
+    "text": "Вот это блеск. Приятно видеть такую силу.",
+    "expected_marked": "В+от +это бл+еск. При+ятно в+идеть так+ую с+илу.",
+    "sha256": "53f05ccaec7a55d29e5bb97c21866562335e0b1a0423521f7f6aa04cf9f8a36b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -5.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "При+ятно",
+        "alternative": "Пр+иятно",
+        "loss_margin": -5.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+идеть",
+        "alternative": "вид+еть",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "так+ую",
+        "alternative": "таку+ю",
+        "loss_margin": 0.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "с+илу",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-lose-01",
+    "text": "Тише. Это ещё не конец нашей истории.",
+    "expected_marked": "Т+ише. +Это ещё не кон+ец н+ашей ист+ории.",
+    "sha256": "2719e0ff6c563bc5017187e6d41ab40326d2d35a452a7cc04a8d3b2d4dbbde55",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Т+ише",
+        "alternative": "Тиш+е",
+        "loss_margin": 1.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -3.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кон+ец",
+        "alternative": "к+онец",
+        "loss_margin": -6.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "н+ашей",
+        "alternative": "наш+ей",
+        "loss_margin": 1.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ист+ории",
+        "alternative": "+истории",
+        "loss_margin": -4.87,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-boss-first",
+    "text": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "expected_marked": "П+ервый больш+ой три+умф. Б+ашня теп+ерь зап+омнит теб+я.",
+    "sha256": "883f6f86530ba20bb3ae052172f6837e366ed15b236198aababf0c62b482bc70",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": 1.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "больш+ой",
+        "alternative": "б+ольшой",
+        "loss_margin": -8.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "три+умф",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -2.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -5.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зап+омнит",
+        "alternative": "запомн+ит",
+        "loss_margin": -7.07,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -5.05,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-armor",
+    "text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "expected_marked": "Легенд+арная брон+я. Теп+ерь м+ожно смел+ее смотр+еть вперёд.",
+    "sha256": "8212d4fd07d01ab8c48111906d08d797b2666109a3cf3352ed951c079bcacce4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Легенд+арная",
+        "alternative": "Легендарн+ая",
+        "loss_margin": -5.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "брон+я",
+        "alternative": "бр+оня",
+        "loss_margin": -1.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": -3.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -10.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "смел+ее",
+        "alternative": "смеле+е",
+        "loss_margin": -5.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "смотр+еть",
+        "alternative": "см+отреть",
+        "loss_margin": -4.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-01",
+    "text": "Вот это бой. Башня ещё долго будет дрожать.",
+    "expected_marked": "В+от +это б+ой. Б+ашня ещё д+олго б+удет дрож+ать.",
+    "sha256": "d54b143b02160c6b9b28275bbad0f4fa8601ef117a7d057083607d4d938e6acb",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+олго",
+        "alternative": "долг+о",
+        "loss_margin": -10.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+удет",
+        "alternative": "буд+ет",
+        "loss_margin": -2.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дрож+ать",
+        "alternative": "др+ожать",
+        "loss_margin": -5.07,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-15",
+    "text": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "expected_marked": "В+от +это в+ыдержка. Т+ы мен+я при+ятно удивл+яешь.",
+    "sha256": "374d194920ca3d2548283ce5225607a63fe16d72c341b2a449f900e9c34f9c12",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыдержка",
+        "alternative": "выд+ержка",
+        "loss_margin": 1.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "при+ятно",
+        "alternative": "приятн+о",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "удивл+яешь",
+        "alternative": "+удивляешь",
+        "loss_margin": -4.89,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-helmet",
+    "text": "Какой шлем. Даже башня оценит твой стиль.",
+    "expected_marked": "Как+ой шл+ем. Д+аже б+ашня оц+енит тв+ой ст+иль.",
+    "sha256": "b204f6b548fd161a1fcf633e5f46ab0298da59a97548ae4aaf371cb49994003a",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Как+ой",
+        "alternative": "К+акой",
+        "loss_margin": -7.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Д+аже",
+        "alternative": "Даж+е",
+        "loss_margin": -1.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашня",
+        "alternative": "башн+я",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оц+енит",
+        "alternative": "оцен+ит",
+        "loss_margin": -0.98,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-belt",
+    "text": "Легендарный пояс. Вот теперь образ почти безупречен.",
+    "expected_marked": "Легенд+арный п+ояс. В+от теп+ерь +образ почт+и безупр+ечен.",
+    "sha256": "e5e469f416c3d796609d7d370e005af253762e527c22a33d705d19f44e63cffa",
+    "suspect": [
+      {
+        "word": "безупр+ечен",
+        "alternative": "безупреч+ен",
+        "loss_margin": 8.91,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": 0.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ояс",
+        "alternative": "по+яс",
+        "loss_margin": -9.59,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -0.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+образ",
+        "alternative": "обр+аз",
+        "loss_margin": -12.09,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -4.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "безупр+ечен",
+        "alternative": "безупреч+ен",
+        "loss_margin": 8.91,
+        "evidence": "suspect"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-rapier-shpaga",
+    "text": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "expected_marked": "Легенд+арная шп+ага. В+от +это насто+ящая красот+а и т+очность.",
+    "sha256": "469f2dd058cd3af228009dcdc9e3253b95acdc095e3574841855e4f50c4de30f",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Легенд+арная",
+        "alternative": "Легендарн+ая",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "шп+ага",
+        "alternative": "шпаг+а",
+        "loss_margin": -2.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -4.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящая",
+        "alternative": "настояща+я",
+        "loss_margin": -7.08,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "красот+а",
+        "alternative": "кр+асота",
+        "loss_margin": -7.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+очность",
+        "alternative": "точн+ость",
+        "loss_margin": -11.94,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-hammer",
+    "text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "expected_marked": "В+от +это м+олот. Пож+алуй, ст+ены теп+ерь задрож+ат.",
+    "sha256": "f32f2265c99ffc656a72d1b4731ae73dff4f257463b138322b736072df88d575",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "+это",
+        "alternative": "эт+о",
+        "loss_margin": -3.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+олот",
+        "alternative": "мол+от",
+        "loss_margin": -11.45,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Пож+алуй",
+        "alternative": "Пожал+уй",
+        "loss_margin": -2.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+ены",
+        "alternative": "стен+ы",
+        "loss_margin": -4.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "задрож+ат",
+        "alternative": "з+адрожат",
+        "loss_margin": -5.9,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-win-14",
+    "text": "Сила и хитрость. Моё любимое сочетание.",
+    "expected_marked": "С+ила и х+итрость. Моё люб+имое сочет+ание.",
+    "sha256": "3af25cc61ce3004bbbeb913b616bd5176386e4a73dd44a175488f3dc067f523f",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "С+ила",
+        "alternative": "Сил+а",
+        "loss_margin": -3.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "х+итрость",
+        "alternative": "хитр+ость",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+имое",
+        "alternative": "любимо+е",
+        "loss_margin": -0.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сочет+ание",
+        "alternative": "сочетан+ие",
+        "loss_margin": -1.08,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-mace",
+    "text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "expected_marked": "Легенд+арная булав+а. Впечатл+яющий аргум+ент в люб+ом сп+оре.",
+    "sha256": "b88e3a2576415e87457f88e603dfa450f8b147f7ac2fcf3c8b8441475c03270c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Легенд+арная",
+        "alternative": "Лег+ендарная",
+        "loss_margin": -4.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "булав+а",
+        "alternative": "бул+ава",
+        "loss_margin": 2.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Впечатл+яющий",
+        "alternative": "Впечатля+ющий",
+        "loss_margin": -6.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "аргум+ент",
+        "alternative": "арг+умент",
+        "loss_margin": -3.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "люб+ом",
+        "alternative": "л+юбом",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сп+оре",
+        "alternative": "спор+е",
+        "loss_margin": -7.78,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-event",
+    "id": "event-legendary-dagger",
+    "text": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "expected_marked": "Легенд+арный кинж+ал. Как+ая из+ящная и оп+асная нах+одка.",
+    "sha256": "147da87f940c89a3d7f7d6953d2650a17af1fe69f0fce02df29d14aef3121b7d",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Легенд+арный",
+        "alternative": "Легендарн+ый",
+        "loss_margin": 0.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кинж+ал",
+        "alternative": "к+инжал",
+        "loss_margin": -3.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Как+ая",
+        "alternative": "Кака+я",
+        "loss_margin": -2.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "из+ящная",
+        "alternative": "+изящная",
+        "loss_margin": -4.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "оп+асная",
+        "alternative": "опасн+ая",
+        "loss_margin": 1.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нах+одка",
+        "alternative": "н+аходка",
+        "loss_margin": -10.35,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
