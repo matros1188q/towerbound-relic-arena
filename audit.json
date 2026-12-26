@@ -1,0 +1,94 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-explicit-0:base17",
+    "text": "Пятая буква — первая в слове «Лира».",
+    "expected_marked": "П+ятая б+уква — п+ервая в сл+ове \"Л+ира\".",
+    "sha256": "fad86caf8aa12e825e6e3ae35221532987019fb1683811ab3bacf2db77310b25",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пят+ая",
+        "loss_margin": -7.94,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -2.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервая",
+        "alternative": "перва+я",
+        "loss_margin": -5.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сл+ове",
+        "alternative": "слов+е",
+        "loss_margin": -8.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -1.77,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-explicit-2:base17",
+    "text": "Пятая буква — та, что стоит первой в слове «Лира».",
+    "expected_marked": "П+ятая б+уква — т+а, чт+о сто+ит п+ервой в сл+ове \"Л+ира\".",
+    "sha256": "0c1898accd1f2432acdadbcfd55ed7c4ddbc1e7a309f746cd44c9573161800cd",
+    "suspect": [],
+    "letter_checks": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пята+я",
+        "loss_margin": -0.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+уква",
+        "alternative": "букв+а",
+        "loss_margin": -1.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сто+ит",
+        "alternative": "ст+оит",
+        "loss_margin": 4.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+ервой",
+        "alternative": "перв+ой",
+        "loss_margin": -6.72,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сл+ове",
+        "alternative": "слов+е",
+        "loss_margin": -6.41,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": 0.46,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
