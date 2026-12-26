@@ -1,0 +1,41 @@
+[
+  {
+    "path": "assets/voice/lira/lira_chapter_120.mp3",
+    "sha": "be066d8c4ef6352e72c41f03a84016029f9a1b68",
+    "sha256": "d5eeeb784c7dc5e042e4cd7d70febd0a1201c851fb68644538b75e68c9f3d981",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_160.mp3",
+    "sha": "b89e1d47b49ecd71bfa27c8b45307815df88134a",
+    "sha256": "c803631b911c9b4530007d337cbc2ea1b6ac410786b76af9b9ab227cab1db55a",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_240.mp3",
+    "sha": "ae28f3c3a7f863836c19d579a6ccd24058c393b6",
+    "sha256": "bc170242a50207b114ee86b3ce9fab79893727bd3ea403dfcee7da4df09d2292",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/reckless_tease.mp3",
+    "sha": "f67ecd6c2e94fb87fb0eb6539e353b70909ddeb8",
+    "sha256": "ea6fd2b4af3c9cc43d5b565a0eae01bc8df4cc365ab53edec12156267d55f8e2",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "126d53af9b9fb9c90da7d6d7b182f5a837c6c6cb",
+    "sha256": "8aa141d020f9e5dc3a20446880edc0a6171f05b58115b3fab15816f7d4a160fe"
+  },
+  {
+    "path": "index.html",
+    "sha": "6a5ed155b7b745b9b6b03d44d02e99451e828f86",
+    "sha256": "0cc9c890a77e70d2f3e6c9bee39c17f4332cd4fd1fec3971d7f8381c330f194e"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "d941699aa57733a87e69b71fc21010d854870aea",
+    "sha256": "56346696750876c6e91f55ebbf7619fa87722ad954ec41975d3105f5051c4a05"
+  }
+]
