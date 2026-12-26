@@ -7593,7 +7593,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(!button||!root.contains(button)||button.disabled||(button.hasAttribute("data-diagnostic-action")||button.hasAttribute("data-reforge-action")))return;
   queueMicrotask(()=>{if(engine?.state&&root.isConnected)save();});
  });
- root.addEventListener("click",event=>{
+ function handleShopAction(event){
   const target=event.target?.closest?.("[data-shop-tab],[data-shop-buy],[data-pvp-buy],[data-cosmetic-buy],[data-cosmetic-equip]");
   if(!target||target.disabled||!root.contains(target))return;
   if(target.dataset.shopTab){shopFilter=target.dataset.shopTab||"all";const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();return;}
@@ -7619,7 +7619,49 @@ function deckCardDetailMarkup(c,pick,model){
    try{const fx=captureRewardVisual(target);engine.purchase(c.id,target.dataset.shopStore,target.dataset.shopBuy);save();const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();rewardVisual("purchase",fx);notify("Покупка совершена: "+(SHOP_PRODUCT_META[target.dataset.shopBuy]?.name||target.dataset.shopBuy));}
    catch(error){notify(error.message);const overlay=root.querySelector(".tb-shop-overlay");if(overlay)overlay.outerHTML=shopOverlayMarkup();}
   }
- });
+ }
+ root.addEventListener("click",handleShopAction);
+
+ // iOS shop activation does not depend on a compatibility click after touch.
+ // Route the actual trusted release into the same existing handlers. A matching
+ // down/up, hit test and movement limit exclude scrolling, swipes and stale
+ // controls. Suppress only the duplicate compatibility click; mouse/keyboard
+ // clicks and all purchase receipts continue through the existing code path.
+ let shopTouch=null,shopTouchReceipt=null;
+ function shopTouchControl(target){
+  const control=target?.closest?.(".tb-shop-overlay button,.tb-shop-overlay summary");
+  return control&&root.contains(control)&&!control.disabled&&control.getAttribute("aria-disabled")!=="true"?control:null;
+ }
+ document.addEventListener("pointerdown",event=>{
+  shopTouchReceipt=null;shopTouch=null;
+  if(!event.isTrusted||event.pointerType!=="touch"||event.isPrimary===false)return;
+  const control=shopTouchControl(event.target);if(!control)return;
+  shopTouch={id:event.pointerId,control,x:event.clientX,y:event.clientY};
+ },{capture:true,passive:true});
+ document.addEventListener("pointermove",event=>{
+  if(shopTouch?.id===event.pointerId&&Math.hypot(event.clientX-shopTouch.x,event.clientY-shopTouch.y)>12)shopTouch=null;
+ },{capture:true,passive:true});
+ document.addEventListener("pointercancel",event=>{if(shopTouch?.id===event.pointerId)shopTouch=null;},true);
+ document.addEventListener("pointerup",event=>{
+  const tap=shopTouch;shopTouch=null;
+  if(!event.isTrusted||event.pointerType!=="touch"||!tap||tap.id!==event.pointerId||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12)return;
+  const control=shopTouchControl(event.target),hit=document.elementFromPoint(event.clientX,event.clientY);
+  if(control!==tap.control||!hit||!control.contains(hit))return;
+  shopTouchReceipt={x:event.clientX,y:event.clientY,time:Date.now()};
+  if(event.cancelable)event.preventDefault();
+  if(control.tagName==="SUMMARY"){
+   const details=control.parentElement;if(details?.tagName==="DETAILS")details.open=!details.open;
+   return;
+  }
+  handleModernClick(event);
+  handleShopAction(event);
+ },{capture:true,passive:false});
+ document.addEventListener("click",event=>{
+  const receipt=shopTouchReceipt;
+  if(receipt&&event.isTrusted&&Date.now()-receipt.time<700&&Math.hypot(event.clientX-receipt.x,event.clientY-receipt.y)<32){
+   shopTouchReceipt=null;event.preventDefault();event.stopImmediatePropagation();
+  }
+ },true);
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});

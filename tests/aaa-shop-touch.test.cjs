@@ -1,0 +1,32 @@
+'use strict';
+// Test the actual scoped production listener body with a reduced DOM adapter.
+// The companion native mobile fixture exercises real touchscreen hit targets.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(path.join(__dirname,'..','rpg-rework-ui.js'),'utf8');
+const start=src.indexOf(' let shopTouch=null,shopTouchReceipt=null;'),end=src.indexOf(' window.addEventListener("towerbound-auth-change"',start);
+assert(start>=0&&end>start,'shop touch receipt implementation present');
+assert(src.includes('root.addEventListener("click",handleShopAction);'),'ordinary clicks share existing shop handler');
+let hit,now=1000,modern=0,purchases=0;
+const listeners={};
+const doc={addEventListener:(type,fn)=>{(listeners[type]||=[]).push(fn)},elementFromPoint:()=>hit};
+const button={tagName:'BUTTON',disabled:false,connected:true,getAttribute:()=>null,closest(){return this},contains(t){return t===this}};
+const other={...button};
+const ctx={document:doc,root:{contains:e=>e.connected},Math,Date:{now:()=>now},handleModernClick:()=>modern++,handleShopAction:()=>purchases++};
+vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
+const fire=(type,opts={})=>{const e={target:button,isTrusted:true,pointerType:'touch',pointerId:1,isPrimary:true,clientX:50,clientY:100,cancelable:true,preventDefault(){this.defaultPrevented=true},stopImmediatePropagation(){this.stopped=true},...opts};hit=opts.hit??e.target;for(const f of listeners[type]||[])f(e);return e;};
+const reset=()=>{modern=0;purchases=0;now+=1000;button.disabled=false;button.connected=true;};
+const startTap=()=>fire('pointerdown');
+const assertNo=()=>assert.deepEqual([modern,purchases],[0,0]);
+reset();startTap();fire('pointerup');assert.deepEqual([modern,purchases],[1,1],'trusted release routes both existing handlers');
+const duplicate=fire('click');assert(duplicate.defaultPrevented&&duplicate.stopped,'touch compatibility click suppressed');assert.deepEqual([modern,purchases],[1,1]);
+reset();startTap();fire('pointermove',{clientX:64});fire('pointerup');assertNo();
+reset();startTap();fire('pointercancel');fire('pointerup');assertNo();
+reset();fire('pointerdown',{isTrusted:false});fire('pointerup');assertNo();
+reset();startTap();fire('pointerup',{isTrusted:false});assertNo();
+reset();startTap();fire('pointerup',{hit:other});assertNo();
+reset();startTap();button.connected=false;fire('pointerup');assertNo();
+reset();button.disabled=true;startTap();fire('pointerup');assertNo();
+reset();fire('pointerdown',{pointerType:'mouse'});fire('pointerup',{pointerType:'mouse'});assertNo();assert(!fire('click').stopped,'mouse click still reaches ordinary listener');
+reset();startTap();fire('pointerup');fire('pointerdown',{pointerType:'mouse'});assert(!fire('click').stopped,'a later physical input clears old receipt');
+reset();startTap();fire('pointerup');now+=701;assert(!fire('click').stopped,'late clicks not intercepted');
+console.log('PASS trusted shop release routes existing actions exactly once; compatibility click, scroll, cancel, synthetic/stale/disabled/mouse input guarded');
