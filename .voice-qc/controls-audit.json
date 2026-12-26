@@ -1,0 +1,470 @@
+[
+  {
+    "kind": "control",
+    "id": "0-correct",
+    "text": "Я повесил замок на дверь.",
+    "expected_marked": "+Я пов+есил з+амок на дв+ерь.",
+    "sha256": "4319e4b8b469e35f229cb279be5d44aff335ee5f7aa69171a795cca067cb2250",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "пов+есил",
+        "alternative": "повес+ил",
+        "loss_margin": -3.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "з+амок",
+        "alternative": "зам+ок",
+        "loss_margin": 3.89,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "0-wrong",
+    "text": "Я повесил замок на дверь.",
+    "expected_marked": "+Я пов+есил з+амок на дв+ерь.",
+    "sha256": "f61e67c41767f0d3bb27b458e58e5366c91b77c77395cde6bd2c1058caf2b67c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "пов+есил",
+        "alternative": "повес+ил",
+        "loss_margin": -3.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "з+амок",
+        "alternative": "зам+ок",
+        "loss_margin": -3.23,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "1-correct",
+    "text": "Высокий замок виден издалека.",
+    "expected_marked": "Выс+окий з+амок в+иден издалек+а.",
+    "sha256": "1191d1d94dd3fdeffdc14fd8cc17465b69ac4481b2fea9a5a587c476d9e27d0a",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Выс+окий",
+        "alternative": "В+ысокий",
+        "loss_margin": -4.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "з+амок",
+        "alternative": "зам+ок",
+        "loss_margin": -4.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+иден",
+        "alternative": "вид+ен",
+        "loss_margin": -2.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "издалек+а",
+        "alternative": "+издалека",
+        "loss_margin": 1.84,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "1-wrong",
+    "text": "Высокий замок виден издалека.",
+    "expected_marked": "Выс+окий з+амок в+иден издалек+а.",
+    "sha256": "77ef8954f9f5dae3574e56662eb67a940f4331aa725dcaad3d08b3311f638c8c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Выс+окий",
+        "alternative": "В+ысокий",
+        "loss_margin": -4.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "з+амок",
+        "alternative": "зам+ок",
+        "loss_margin": 2.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+иден",
+        "alternative": "вид+ен",
+        "loss_margin": -2.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "издалек+а",
+        "alternative": "+издалека",
+        "loss_margin": 2.44,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "2-correct",
+    "text": "Мука лежит на столе.",
+    "expected_marked": "Мук+а леж+ит на стол+е.",
+    "sha256": "253b97654ff1f7106cbbf6c9076095f62a7c874a6e7a3400888d00df3d4d095d",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мук+а",
+        "alternative": "М+ука",
+        "loss_margin": -2.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "леж+ит",
+        "alternative": "л+ежит",
+        "loss_margin": -1.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стол+е",
+        "alternative": "ст+оле",
+        "loss_margin": -5.59,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "2-wrong",
+    "text": "Мука лежит на столе.",
+    "expected_marked": "Мук+а леж+ит на стол+е.",
+    "sha256": "d9a013ea614a7c76447a6a8f522fc2e00d24ffb6dd18ee0b28e967ea7bdf2380",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мук+а",
+        "alternative": "М+ука",
+        "loss_margin": 3.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "леж+ит",
+        "alternative": "л+ежит",
+        "loss_margin": -2.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стол+е",
+        "alternative": "ст+оле",
+        "loss_margin": -5.36,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "3-correct",
+    "text": "Это настоящая мука.",
+    "expected_marked": "+Это насто+ящая м+ука.",
+    "sha256": "1c39a3d8e155daefa350e04cca6d86267260df73b0c58e353cb0ac54c3cff257",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящая",
+        "alternative": "настояща+я",
+        "loss_margin": -6.72,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ука",
+        "alternative": "мук+а",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "3-wrong",
+    "text": "Это настоящая мука.",
+    "expected_marked": "+Это насто+ящая м+ука.",
+    "sha256": "0ececb87eac1849c7a1fd9109e69e62134875f4148c92c26c135623d26cfe392",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -1.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящая",
+        "alternative": "наст+оящая",
+        "loss_margin": -6.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ука",
+        "alternative": "мук+а",
+        "loss_margin": -1.51,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "4-correct",
+    "text": "Время стоит дороже денег.",
+    "expected_marked": "Вр+емя ст+оит дор+оже д+енег.",
+    "sha256": "9800a00f57aa3fb2422a094fb77201edea0a33992e5458c634a0102313294e6d",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Вр+емя",
+        "alternative": "Врем+я",
+        "loss_margin": -6.03,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ст+оит",
+        "alternative": "сто+ит",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оже",
+        "alternative": "дорож+е",
+        "loss_margin": -4.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+енег",
+        "alternative": "ден+ег",
+        "loss_margin": -6.77,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "4-wrong",
+    "text": "Время стоит дороже денег.",
+    "expected_marked": "Вр+емя ст+оит дор+оже д+енег.",
+    "sha256": "65be77c1d643e5545d09fe4a81235c1a22b032632d20993b401598c57f0d2748",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Вр+емя",
+        "alternative": "Врем+я",
+        "loss_margin": -5.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+оит",
+        "alternative": "сто+ит",
+        "loss_margin": 4.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оже",
+        "alternative": "дорож+е",
+        "loss_margin": -4.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+енег",
+        "alternative": "ден+ег",
+        "loss_margin": -7.25,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "5-correct",
+    "text": "Страж стоит у двери.",
+    "expected_marked": "Стр+аж сто+ит у двер+и.",
+    "sha256": "df8150a2a97cb8e49fffd28729412c5ace1666cbd9d8d7b51a5252e91e3f8434",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "сто+ит",
+        "alternative": "ст+оит",
+        "loss_margin": -6.01,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "двер+и",
+        "alternative": "дв+ери",
+        "loss_margin": -1.24,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "5-wrong",
+    "text": "Страж стоит у двери.",
+    "expected_marked": "Стр+аж сто+ит у двер+и.",
+    "sha256": "af4c255d4adcf37e68f39e7f05cad8c0832eb3b6399630de1fef44ff464e0a3e",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сто+ит",
+        "alternative": "ст+оит",
+        "loss_margin": 4.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "двер+и",
+        "alternative": "дв+ери",
+        "loss_margin": 0.9,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "6-correct",
+    "text": "Камень лежит на дороге.",
+    "expected_marked": "К+амень леж+ит на дор+оге.",
+    "sha256": "f2327abb16c3a41bbfba8efb459653576696c2adc77071576ce62f5c2cdba5fb",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "К+амень",
+        "alternative": "Кам+ень",
+        "loss_margin": -1.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "леж+ит",
+        "alternative": "л+ежит",
+        "loss_margin": 0.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оге",
+        "alternative": "дорог+е",
+        "loss_margin": -6.93,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "6-wrong",
+    "text": "Камень лежит на дороге.",
+    "expected_marked": "К+амень леж+ит на дор+оге.",
+    "sha256": "db5db06e058c7ad2aa1632caec7ad05f9019636d5114fda7eb831361441d442f",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "К+амень",
+        "alternative": "Кам+ень",
+        "loss_margin": -2.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "леж+ит",
+        "alternative": "л+ежит",
+        "loss_margin": 0.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оге",
+        "alternative": "дорог+е",
+        "loss_margin": 5.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "7-correct",
+    "text": "Он покинул город.",
+    "expected_marked": "+Он пок+инул г+ород.",
+    "sha256": "3434b8778e58a6ed1d663c5ddd410f0b157abd55edc8ed7a7fc5e3ff221d18bc",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пок+инул",
+        "alternative": "покин+ул",
+        "loss_margin": -1.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "г+ород",
+        "alternative": "гор+од",
+        "loss_margin": -7.22,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "control",
+    "id": "7-wrong",
+    "text": "Он покинул город.",
+    "expected_marked": "+Он пок+инул г+ород.",
+    "sha256": "d8c0414cdfdba0911a79b6d3385d10f23be9a8925fce6cdffb65c5568a623c8b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пок+инул",
+        "alternative": "покин+ул",
+        "loss_margin": -0.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "г+ород",
+        "alternative": "гор+од",
+        "loss_margin": -6.83,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]

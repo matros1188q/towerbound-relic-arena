@@ -1,0 +1,140 @@
+[
+  {
+    "kind": "role",
+    "id": "hero:elemental:male:defeat",
+    "text": "Моя магия иссякла.",
+    "expected_marked": "Мо+я м+агия исс+якла.",
+    "sha256": "bb0e960b448e0dd35e6aa4d27e4fe203b942f91c509f8baf61a4127d869a0150",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мо+я",
+        "alternative": "М+оя",
+        "loss_margin": -5.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+агия",
+        "alternative": "маг+ия",
+        "loss_margin": 3.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исс+якла",
+        "alternative": "+иссякла",
+        "loss_margin": -1.28,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "hero:dragonkin:male:defeat",
+    "text": "Моё пламя погасло.",
+    "expected_marked": "Моё пл+амя пог+асло.",
+    "sha256": "8f9052e803175b7f882473e955996b0d75223b37925fd3a3f4eb59561d667455",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "пл+амя",
+        "alternative": "плам+я",
+        "loss_margin": -0.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пог+асло",
+        "alternative": "п+огасло",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "hero:elemental:male:victory",
+    "text": "Магия вернула равновесие.",
+    "expected_marked": "М+агия верн+ула равнов+есие.",
+    "sha256": "ac6d32429fb242bf708bcbd81b256500c976472c8eae0f04b8c769b58bb8207a",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "М+агия",
+        "alternative": "Маг+ия",
+        "loss_margin": -0.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "верн+ула",
+        "alternative": "в+ернула",
+        "loss_margin": -3.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "равнов+есие",
+        "alternative": "равновес+ие",
+        "loss_margin": -2.35,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "hero:elemental:female:victory",
+    "text": "Ветер вновь обрёл покой.",
+    "expected_marked": "В+етер вн+овь обрёл пок+ой.",
+    "sha256": "b2c5a86b27f8208baea0dc615546d1f00da308c4d42251f1774dbf7c117b4874",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "В+етер",
+        "alternative": "Вет+ер",
+        "loss_margin": -1.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+ой",
+        "alternative": "п+окой",
+        "loss_margin": -11.6,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "role",
+    "id": "hero:dragonkin:male:victory",
+    "text": "Мой огонь снова победил.",
+    "expected_marked": "М+ой ог+онь сн+ова побед+ил.",
+    "sha256": "0a646d8ed8b19eb77307431b8aeaec336bfee282cdcff7b7bdd06e0bd03059a7",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "ог+онь",
+        "alternative": "+огонь",
+        "loss_margin": -12.29,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сн+ова",
+        "alternative": "снов+а",
+        "loss_margin": -8.05,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "побед+ил",
+        "alternative": "п+обедил",
+        "loss_margin": -2.94,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
