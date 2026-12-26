@@ -4,7 +4,8 @@ from pathlib import Path
 W=Path(__file__).parent.resolve();os.chdir(W);REPO='matros1188q/towerbound-relic-arena'
 sources=[
  ('a','26177e5fca2ee449c386a749bce29d9d87018d7e',1),
- ('b','03371bfdd890b326f31422f7829c87d93bd215d2',1)
+ ('b','03371bfdd890b326f31422f7829c87d93bd215d2',1),
+ ('c','d3968aade743d3e123fcaf6f51ab841ab03ad492',3)
 ]
 O=W/'results'/'retakes';O.mkdir(parents=True,exist_ok=True)
 original=json.load(open(W/'corpus.json'));expected={r['id']:r for r in original['rows']}

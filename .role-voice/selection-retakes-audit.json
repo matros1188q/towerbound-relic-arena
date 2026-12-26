@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-1",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "f31803fdb2d78b848c5e09296f4dccc46a178027493425411b386c82b4cb3a65",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": -1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -8.19,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-2",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "43f1b02136dfb84a52aea454bef6f6d57b00150854f6bd1ac3240ef0b33761b3",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": 1.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -9.98,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-3",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "a1036fa442565d97fdf6389f350e2f23a2b87a1b6a6e18058776875102e56353",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -2.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": 1.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -10.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.38,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
