@@ -1,0 +1,4479 @@
+[
+  {
+    "id": "event-win-09",
+    "eventId": "lira:event:win:09",
+    "ref": "lira:reference",
+    "text": "Браво. Вот ради таких боёв я здесь.",
+    "tts_text": "Браво. Вот ради таких боёв я здесь.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-09.mp3",
+    "language": "ru",
+    "sha256": "e62457dcc2661620732e3abbd977a7e188bc70f5b3611069d2e1c0f93a8cac29",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Браво! Вот ради таких боёв я здесь.",
+    "median_f0_hz": 146.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:09",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "6dd26849bc29cf61b628da701e257499a01e392a",
+    "source_path": "audio/event-win-09.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-09",
+      "text": "Браво. Вот ради таких боёв я здесь.",
+      "expected_marked": "Бр+аво. В+от р+ади так+их боёв +я зд+есь.",
+      "sha256": "e62457dcc2661620732e3abbd977a7e188bc70f5b3611069d2e1c0f93a8cac29",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "Бр+аво",
+          "alternative": "Брав+о",
+          "loss_margin": -6.61,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "р+ади",
+          "alternative": "рад+и",
+          "loss_margin": 0.38,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "так+их",
+          "alternative": "т+аких",
+          "loss_margin": -4.4,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-17",
+    "eventId": "lira:event:win:17",
+    "ref": "lira:reference",
+    "text": "На сегодня у нас уже есть повод улыбнуться.",
+    "tts_text": "На сегодня у нас уже есть повод улыбнуться.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-17.mp3",
+    "language": "ru",
+    "sha256": "e692319f88e415f7812f9908c6a240f8c2c3b9b254b7756d20c224e113b4095c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.44,
+    "asr": "На сегодня у нас уже есть повод улыбнуться.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:17",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "15b5ec03d63394ead1245cb8a2778dcb46d1fa98",
+    "source_path": "audio/event-win-17.mp3",
+    "bytes": 35422,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-17",
+      "text": "На сегодня у нас уже есть повод улыбнуться.",
+      "expected_marked": "На сег+одня у н+ас уж+е +есть п+овод улыбн+уться.",
+      "sha256": "e692319f88e415f7812f9908c6a240f8c2c3b9b254b7756d20c224e113b4095c",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "сег+одня",
+          "alternative": "сегодн+я",
+          "loss_margin": -8.74,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "уж+е",
+          "alternative": "+уже",
+          "loss_margin": 2.47,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "п+овод",
+          "alternative": "пов+од",
+          "loss_margin": -9.96,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "улыбн+уться",
+          "alternative": "улыбнутьс+я",
+          "loss_margin": -4.41,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-lose-05",
+    "eventId": "lira:event:lose:05",
+    "ref": "lira:reference",
+    "text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "tts_text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-lose-05.mp3",
+    "language": "ru",
+    "sha256": "09ac2ad1ebea0e11bd7d26917e4ec61af1ec6f3bffe75eaef05773d0ff32ed87",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.16,
+    "asr": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:lose:05",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "1e806f261f21e56fd6db8314cdcd33faf62b79d8",
+    "source_path": "audio/event-lose-05.mp3",
+    "bytes": 42622,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-lose-05",
+      "text": "Увы, сегодня башне повезло. В следующий раз посмотрим.",
+      "expected_marked": "Ув+ы, сег+одня б+ашне повезл+о. В сл+едующий р+аз посм+отрим.",
+      "sha256": "09ac2ad1ebea0e11bd7d26917e4ec61af1ec6f3bffe75eaef05773d0ff32ed87",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Ув+ы",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "сег+одня",
+          "alternative": "с+егодня",
+          "loss_margin": -6.28,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "б+ашне",
+          "alternative": "башн+е",
+          "loss_margin": -2.14,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "повезл+о",
+          "alternative": "пов+езло",
+          "loss_margin": -6.52,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "сл+едующий",
+          "alternative": "след+ующий",
+          "loss_margin": -2.35,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "посм+отрим",
+          "alternative": "посмотр+им",
+          "loss_margin": -6.48,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-08",
+    "eventId": "lira:event:refine-success:08",
+    "ref": "lira:reference",
+    "text": "Любуюсь. Теперь можно идти дальше.",
+    "tts_text": "Любуюсь. Теперь можно идти дальше.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-refine-success-08.mp3",
+    "language": "ru",
+    "sha256": "a5a6a36a8f525b1c3fb755b79748d0106695722413945f1ef46e349585f433f4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Любуюсь. Теперь можно идти дальше.",
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:08",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "cf323bba29e566717b846f937270a7ae52f789b2",
+    "source_path": "audio/event-refine-success-08.mp3",
+    "bytes": 32062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-08",
+      "text": "Любуюсь. Теперь можно идти дальше.",
+      "expected_marked": "Люб+уюсь. Теп+ерь м+ожно идт+и д+альше.",
+      "sha256": "a5a6a36a8f525b1c3fb755b79748d0106695722413945f1ef46e349585f433f4",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Люб+уюсь",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "Теп+ерь",
+          "alternative": "Т+еперь",
+          "loss_margin": -5.58,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "м+ожно",
+          "alternative": "можн+о",
+          "loss_margin": -9.66,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "идт+и",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "д+альше",
+          "alternative": "дальш+е",
+          "loss_margin": 1.46,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-06",
+    "eventId": "lira:event:refine-fail:06",
+    "ref": "lira:reference",
+    "text": "Вот уж кто не любит риск, так это сталь.",
+    "tts_text": "Вот уж кто не любит риск, так это сталь.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-refine-fail-06.mp3",
+    "language": "ru",
+    "sha256": "66938d075d62d35b754005e673bce71691929d877e5d41c1ce1d0552f3d3ccf5",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Вот уж кто не любит риск, так это сталь.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:06",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "ead5c7229b42fc01330ce1526facd99d0067e860",
+    "source_path": "audio/event-refine-fail-06.mp3",
+    "bytes": 31342,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-06",
+      "text": "Вот уж кто не любит риск, так это сталь.",
+      "expected_marked": "В+от +уж кт+о не л+юбит р+иск, т+ак +это ст+аль.",
+      "sha256": "66938d075d62d35b754005e673bce71691929d877e5d41c1ce1d0552f3d3ccf5",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "л+юбит",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.92,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-focus",
+    "eventId": "lira:event:legendary:focus",
+    "ref": "lira:reference",
+    "text": "Этот магический талисман просто дышит древней силой.",
+    "tts_text": "Этот магический талисман просто дышит древней силой.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "focus",
+    "shard": 0,
+    "file": "audio/event-legendary-focus.mp3",
+    "language": "ru",
+    "sha256": "4081f8180fd7524392cb3dfc386739b0583ca57c22b1c44bac8139051ad28fc8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Этот магический талисман просто дышит древней силой.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:focus",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "4ee9ff7ef1f1744ae38139b4145d42750fcc43c8",
+    "source_path": "audio/event-legendary-focus.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-focus",
+      "text": "Этот магический талисман просто дышит древней силой.",
+      "expected_marked": "+Этот маг+ический талисм+ан пр+осто д+ышит др+евней с+илой.",
+      "sha256": "4081f8180fd7524392cb3dfc386739b0583ca57c22b1c44bac8139051ad28fc8",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 6,
+      "words": [
+        {
+          "word": "+Этот",
+          "alternative": "Эт+от",
+          "loss_margin": -3.11,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "маг+ический",
+          "alternative": "магическ+ий",
+          "loss_margin": -0.75,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "талисм+ан",
+          "alternative": "тал+исман",
+          "loss_margin": -2.56,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пр+осто",
+          "alternative": "прост+о",
+          "loss_margin": -9.5,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "д+ышит",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "др+евней",
+          "alternative": "древн+ей",
+          "loss_margin": -4.39,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+илой",
+          "alternative": "сил+ой",
+          "loss_margin": -4.72,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-01",
+    "eventId": "lira:event:win:01",
+    "ref": "lira:reference",
+    "text": "Вот это бой. Башня ещё долго будет дрожать.",
+    "tts_text": "Вот это бой. Башня ещё долго будет дрожать.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 0,
+    "file": "audio/event-win-01.mp3",
+    "language": "ru",
+    "sha256": "d54b143b02160c6b9b28275bbad0f4fa8601ef117a7d057083607d4d938e6acb",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Вот это бой. Башня еще долго будет дрожать.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:01",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-0",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "1522ab7b77eb041bd9e9673633bd272c24823d07",
+    "git_blob_sha": "13e7812b55f1c7770420b38650c482bf549b3fe9",
+    "source_path": "audio/event-win-01.mp3",
+    "bytes": 45022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-01",
+      "text": "Вот это бой. Башня ещё долго будет дрожать.",
+      "expected_marked": "В+от +это б+ой. Б+ашня ещё д+олго б+удет дрож+ать.",
+      "sha256": "d54b143b02160c6b9b28275bbad0f4fa8601ef117a7d057083607d4d938e6acb",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.76,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Б+ашня",
+          "alternative": "Башн+я",
+          "loss_margin": -4.95,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "д+олго",
+          "alternative": "долг+о",
+          "loss_margin": -10.28,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "б+удет",
+          "alternative": "буд+ет",
+          "loss_margin": -2.53,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "дрож+ать",
+          "alternative": "др+ожать",
+          "loss_margin": -5.07,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-11",
+    "eventId": "lira:event:win:11",
+    "ref": "lira:reference",
+    "text": "Башня явно выбрала не того противника.",
+    "tts_text": "Башня явно выбрала не того противника.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-win-11.mp3",
+    "language": "ru",
+    "sha256": "5e0aa0a1ab433e60bc3402b6ccb9d2cf5106c061228e278faeaf07723b5ec676",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Башня явно выбрала не того противника.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:11",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "cd381122e3242e284147a377e30dfb8ffba522f6",
+    "source_path": "audio/event-win-11.mp3",
+    "bytes": 31342,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-11",
+      "text": "Башня явно выбрала не того противника.",
+      "expected_marked": "Б+ашня +явно в+ыбрала не тог+о прот+ивника.",
+      "sha256": "5e0aa0a1ab433e60bc3402b6ccb9d2cf5106c061228e278faeaf07723b5ec676",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Б+ашня",
+          "alternative": "Башн+я",
+          "loss_margin": -4.27,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+явно",
+          "alternative": "явн+о",
+          "loss_margin": -7.51,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "в+ыбрала",
+          "alternative": "выбр+ала",
+          "loss_margin": -4.07,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "тог+о",
+          "alternative": "т+ого",
+          "loss_margin": -7.66,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "прот+ивника",
+          "alternative": "противн+ика",
+          "loss_margin": 0.11,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-19",
+    "eventId": "lira:event:win:19",
+    "ref": "lira:reference",
+    "text": "Справедливая победа. Забирай свою награду.",
+    "tts_text": "Справедливая победа. Забирай свою награду.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-win-19.mp3",
+    "language": "ru",
+    "sha256": "1f1aa50bdfd72dcf2f65b72cbee3fd45cf29c06246ec2d05640f859b7fef0ca6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Справедливая победа. Забирай свою награду.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:19",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "238712246281a2a48e2d2f44ebbcc37038555c9d",
+    "source_path": "audio/event-win-19.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-19",
+      "text": "Справедливая победа. Забирай свою награду.",
+      "expected_marked": "Справедл+ивая поб+еда. Забир+ай сво+ю нагр+аду.",
+      "sha256": "1f1aa50bdfd72dcf2f65b72cbee3fd45cf29c06246ec2d05640f859b7fef0ca6",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Справедл+ивая",
+          "alternative": "Справедлив+ая",
+          "loss_margin": -2.5,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "поб+еда",
+          "alternative": "побед+а",
+          "loss_margin": -6.12,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Забир+ай",
+          "alternative": "Заб+ирай",
+          "loss_margin": -4.67,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сво+ю",
+          "alternative": "св+ою",
+          "loss_margin": -6.33,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "нагр+аду",
+          "alternative": "наград+у",
+          "loss_margin": 1.44,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-02",
+    "eventId": "lira:event:refine-success:02",
+    "ref": "lira:reference",
+    "text": "Кузница сегодня явно на твоей стороне.",
+    "tts_text": "Кузница сегодня явно на твоей стороне.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-success-02.mp3",
+    "language": "ru",
+    "sha256": "ed7d6518cbc6441ff9fd6cb066851eb089dcbb16b2507334facf1bcfcc811eff",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Кузница сегодня явно на твоей стороне.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:02",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "c90e31ee830bda197f7e0b23beb17dc86edef891",
+    "source_path": "audio/event-refine-success-02.mp3",
+    "bytes": 29662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-02",
+      "text": "Кузница сегодня явно на твоей стороне.",
+      "expected_marked": "К+узница сег+одня +явно на тво+ей сторон+е.",
+      "sha256": "ed7d6518cbc6441ff9fd6cb066851eb089dcbb16b2507334facf1bcfcc811eff",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "К+узница",
+          "alternative": "Кузниц+а",
+          "loss_margin": -4.7,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сег+одня",
+          "alternative": "с+егодня",
+          "loss_margin": -9.16,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "+явно",
+          "alternative": "явн+о",
+          "loss_margin": -11.67,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "тво+ей",
+          "alternative": "тв+оей",
+          "loss_margin": -7.26,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "сторон+е",
+          "alternative": "стор+оне",
+          "loss_margin": -1.74,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-10",
+    "eventId": "lira:event:refine-success:10",
+    "ref": "lira:reference",
+    "text": "Так и надо. Снаряжение стало ещё сильнее.",
+    "tts_text": "Так и надо. Снаряжение стало ещё сильнее.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-success-10.mp3",
+    "language": "ru",
+    "sha256": "83e7a206e548912a7687ff8a1ca7ebf1eee03f4db382edd2564953d950c53c32",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Так и надо. Снаряжение стало еще сильнее.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:10",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "e65e6b1bf9a7e3b82b2385a118852e306208b27b",
+    "source_path": "audio/event-refine-success-10.mp3",
+    "bytes": 32062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-10",
+      "text": "Так и надо. Снаряжение стало ещё сильнее.",
+      "expected_marked": "Т+ак и н+адо. Снаряж+ение ст+ало ещё сильн+ее.",
+      "sha256": "83e7a206e548912a7687ff8a1ca7ebf1eee03f4db382edd2564953d950c53c32",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "н+адо",
+          "alternative": "над+о",
+          "loss_margin": -8.62,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Снаряж+ение",
+          "alternative": "Снаряжен+ие",
+          "loss_margin": -2.65,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ст+ало",
+          "alternative": "стал+о",
+          "loss_margin": -3.12,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сильн+ее",
+          "alternative": "сильне+е",
+          "loss_margin": -2.15,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-08",
+    "eventId": "lira:event:refine-fail:08",
+    "ref": "lira:reference",
+    "text": "Не переживай. Даже кузница умеет шутить.",
+    "tts_text": "Не переживай. Даже кузница умеет шутить.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 2,
+    "file": "audio/event-refine-fail-08.mp3",
+    "language": "ru",
+    "sha256": "942eaea6f2a02eb97240f9c477f580fe88eef584ff3f9d8dc564709b2715ec68",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.52,
+    "asr": "Не переживай, даже кузница умеет шутить.",
+    "median_f0_hz": 196.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:08",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "c23b1350d1fb7edd382121eafa8646633de01b90",
+    "source_path": "audio/event-refine-fail-08.mp3",
+    "bytes": 36142,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-08",
+      "text": "Не переживай. Даже кузница умеет шутить.",
+      "expected_marked": "Не пережив+ай. Д+аже к+узница ум+еет шут+ить.",
+      "sha256": "942eaea6f2a02eb97240f9c477f580fe88eef584ff3f9d8dc564709b2715ec68",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "пережив+ай",
+          "alternative": "переж+ивай",
+          "loss_margin": -2.09,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": -5.3,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "к+узница",
+          "alternative": "кузниц+а",
+          "loss_margin": -5.24,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ум+еет",
+          "alternative": "+умеет",
+          "loss_margin": -1.69,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "шут+ить",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-fists",
+    "eventId": "lira:event:legendary:fists",
+    "ref": "lira:reference",
+    "text": "Такие кастеты внушают уважение даже мне.",
+    "tts_text": "Такие кастеты внушают уважение даже мне.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "fists",
+    "shard": 2,
+    "file": "audio/event-legendary-fists.mp3",
+    "language": "ru",
+    "sha256": "56da6d322d0d29a7004dfc831f9add901e8063a51509fa16c488a516f6188581",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "Такие кастеты внушают уважение даже мне.",
+    "median_f0_hz": 158.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:fists",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-2",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "f59b387b7e72a02a66b3b1eeae863c2360181d8d",
+    "git_blob_sha": "91cf6354647418d67ab8811465acfd7813386e80",
+    "source_path": "audio/event-legendary-fists.mp3",
+    "bytes": 33742,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-fists",
+      "text": "Такие кастеты внушают уважение даже мне.",
+      "expected_marked": "Так+ие каст+еты внуш+ают уваж+ение д+аже мн+е.",
+      "sha256": "56da6d322d0d29a7004dfc831f9add901e8063a51509fa16c488a516f6188581",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Так+ие",
+          "alternative": "Таки+е",
+          "loss_margin": -2.07,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "каст+еты",
+          "alternative": "кастет+ы",
+          "loss_margin": -1.35,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "внуш+ают",
+          "alternative": "вн+ушают",
+          "loss_margin": -1.81,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "уваж+ение",
+          "alternative": "+уважение",
+          "loss_margin": -4.43,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "д+аже",
+          "alternative": "даж+е",
+          "loss_margin": -2.43,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-04",
+    "eventId": "lira:event:win:04",
+    "ref": "lira:reference",
+    "text": "Прекрасная работа. И ни одной скучной минуты.",
+    "tts_text": "Прекрасная работа. И ни одной скучной минуты.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-04.mp3",
+    "language": "ru",
+    "sha256": "de9e8edaa30ea27ee63283468457cc0c4b720116ee76bdec244a94c3a8a3ed7c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Прекрасная работа. И ни одной скучной минуты.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:04",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "8571fb4d45a9db76e355c673fc65dc22c01f14ec",
+    "source_path": "audio/event-win-04.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-04",
+      "text": "Прекрасная работа. И ни одной скучной минуты.",
+      "expected_marked": "Прекр+асная раб+ота. И ни одн+ой ск+учной мин+уты.",
+      "sha256": "de9e8edaa30ea27ee63283468457cc0c4b720116ee76bdec244a94c3a8a3ed7c",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Прекр+асная",
+          "alternative": "Прекрасн+ая",
+          "loss_margin": -4.69,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "раб+ота",
+          "alternative": "р+абота",
+          "loss_margin": -9.27,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "одн+ой",
+          "alternative": "+одной",
+          "loss_margin": -8.85,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "ск+учной",
+          "alternative": "скучн+ой",
+          "loss_margin": -3.39,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мин+уты",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-12",
+    "eventId": "lira:event:win:12",
+    "ref": "lira:reference",
+    "text": "Я бы похлопала, но ты ещё весь в пыли.",
+    "tts_text": "Я бы похлопала, но ты ещё весь в пыли.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-12.mp3",
+    "language": "ru",
+    "sha256": "02793752126972bcb87a62f7a99c038251d978dcaae836d855fe235812b5a0a4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Я бы похлопала, но ты еще весь в пыли.",
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:12",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "190fab32fe98087d4f73286d8e5567e9d32e91b1",
+    "source_path": "audio/event-win-12.mp3",
+    "bytes": 29662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-12",
+      "text": "Я бы похлопала, но ты ещё весь в пыли.",
+      "expected_marked": "+Я бы похл+опала, но т+ы ещё в+есь в пыл+и.",
+      "sha256": "02793752126972bcb87a62f7a99c038251d978dcaae836d855fe235812b5a0a4",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1,
+      "words": [
+        {
+          "word": "похл+опала",
+          "alternative": "п+охлопала",
+          "loss_margin": -9.43,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "пыл+и",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-20",
+    "eventId": "lira:event:win:20",
+    "ref": "lira:reference",
+    "text": "Отличный бой. Следующий этаж уже ждёт.",
+    "tts_text": "Отличный бой. Следующий этаж уже ждёт.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-win-20.mp3",
+    "language": "ru",
+    "sha256": "6036d3af93db5658c17e8fb9df50095320b3c8b67398fa7fba1f9728902856da",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Отличный бой. Следующий этаж уже ждёт.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:20",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "20bb13ce08195bfb1b7d2238c5be9db83d57c75a",
+    "source_path": "audio/event-win-20.mp3",
+    "bytes": 32062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-20",
+      "text": "Отличный бой. Следующий этаж уже ждёт.",
+      "expected_marked": "Отл+ичный б+ой. Сл+едующий эт+аж уж+е ждёт.",
+      "sha256": "6036d3af93db5658c17e8fb9df50095320b3c8b67398fa7fba1f9728902856da",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Отл+ичный",
+          "alternative": "+Отличный",
+          "loss_margin": -6.06,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Сл+едующий",
+          "alternative": "След+ующий",
+          "loss_margin": -4.64,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "эт+аж",
+          "alternative": "+этаж",
+          "loss_margin": -1.27,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "уж+е",
+          "alternative": "+уже",
+          "loss_margin": -0.39,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-03",
+    "eventId": "lira:event:refine-success:03",
+    "ref": "lira:reference",
+    "text": "Прекрасно. С каждой гранью всё лучше.",
+    "tts_text": "Прекрасно. С каждой гранью всё лучше.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-refine-success-03.mp3",
+    "language": "ru",
+    "sha256": "505492ec9aa50cecef90238b20308dd4c9b3961ee7fa2155b516031cd77ad70d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Прекрасно. С каждой гранью всё лучше.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:03",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "76f47f4f344c6427d0c7e4ffb20dc9f8559a8f85",
+    "source_path": "audio/event-refine-success-03.mp3",
+    "bytes": 30622,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-03",
+      "text": "Прекрасно. С каждой гранью всё лучше.",
+      "expected_marked": "Прекр+асно. С к+аждой гр+анью всё л+учше.",
+      "sha256": "505492ec9aa50cecef90238b20308dd4c9b3961ee7fa2155b516031cd77ad70d",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Прекр+асно",
+          "alternative": "Прекрасн+о",
+          "loss_margin": -4.66,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "к+аждой",
+          "alternative": "кажд+ой",
+          "loss_margin": -2.86,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "гр+анью",
+          "alternative": "грань+ю",
+          "loss_margin": -1.59,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "л+учше",
+          "alternative": "лучш+е",
+          "loss_margin": -2.34,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-01",
+    "eventId": "lira:event:refine-fail:01",
+    "ref": "lira:reference",
+    "text": "Ну вот, металл сегодня немного капризничает.",
+    "tts_text": "Ну вот, металл сегодня немного капризничает.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 3,
+    "file": "audio/event-refine-fail-01.mp3",
+    "language": "ru",
+    "sha256": "d76b7a7e0b221dce320f59162eb1f96197c7cd663f0599e64d866e8d72b27fa8",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Ну вот, металл сегодня немного капризничает.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:01",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "69a8f1f5f6dd834e46916837802eaca77e0bcb5e",
+    "source_path": "audio/event-refine-fail-01.mp3",
+    "bytes": 36862,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-01",
+      "text": "Ну вот, металл сегодня немного капризничает.",
+      "expected_marked": "Н+у в+от, мет+алл сег+одня немн+ого капр+изничает.",
+      "sha256": "d76b7a7e0b221dce320f59162eb1f96197c7cd663f0599e64d866e8d72b27fa8",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "мет+алл",
+          "alternative": "м+еталл",
+          "loss_margin": -5,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сег+одня",
+          "alternative": "сегодн+я",
+          "loss_margin": -7.21,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "немн+ого",
+          "alternative": "н+емного",
+          "loss_margin": -8.23,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "капр+изничает",
+          "alternative": "капризн+ичает",
+          "loss_margin": -1.37,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-mace",
+    "eventId": "lira:event:legendary:mace",
+    "ref": "lira:reference",
+    "text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "tts_text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "mace",
+    "shard": 3,
+    "file": "audio/event-legendary-mace.mp3",
+    "language": "ru",
+    "sha256": "b88e3a2576415e87457f88e603dfa450f8b147f7ac2fcf3c8b8441475c03270c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.2,
+    "asr": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:mace",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "700f0abf26ec3f4e4a60eb0d68398af7b516ba04",
+    "source_path": "audio/event-legendary-mace.mp3",
+    "bytes": 52942,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-mace",
+      "text": "Легендарная булава. Впечатляющий аргумент в любом споре.",
+      "expected_marked": "Легенд+арная булав+а. Впечатл+яющий аргум+ент в люб+ом сп+оре.",
+      "sha256": "b88e3a2576415e87457f88e603dfa450f8b147f7ac2fcf3c8b8441475c03270c",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Легенд+арная",
+          "alternative": "Лег+ендарная",
+          "loss_margin": -4.43,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "булав+а",
+          "alternative": "бул+ава",
+          "loss_margin": 2.82,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Впечатл+яющий",
+          "alternative": "Впечатля+ющий",
+          "loss_margin": -6.52,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "аргум+ент",
+          "alternative": "арг+умент",
+          "loss_margin": -3.44,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "люб+ом",
+          "alternative": "л+юбом",
+          "loss_margin": -3.19,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сп+оре",
+          "alternative": "спор+е",
+          "loss_margin": -7.78,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-helmet",
+    "eventId": "lira:event:legendary:helmet",
+    "ref": "lira:reference",
+    "text": "Какой шлем. Даже башня оценит твой стиль.",
+    "tts_text": "Какой шлем. Даже башня оценит твой стиль.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "helmet",
+    "shard": 3,
+    "file": "audio/event-legendary-helmet.mp3",
+    "language": "ru",
+    "sha256": "b204f6b548fd161a1fcf633e5f46ab0298da59a97548ae4aaf371cb49994003a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.64,
+    "asr": "Какой шлем? Даже башня оценит твой стиль.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:helmet",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-3",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "7f501ab72351f20a036421b6ded56eb3265e7a50",
+    "git_blob_sha": "3e6af26bef4747ebe33bda312560755e578290cb",
+    "source_path": "audio/event-legendary-helmet.mp3",
+    "bytes": 47422,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-helmet",
+      "text": "Какой шлем. Даже башня оценит твой стиль.",
+      "expected_marked": "Как+ой шл+ем. Д+аже б+ашня оц+енит тв+ой ст+иль.",
+      "sha256": "b204f6b548fd161a1fcf633e5f46ab0298da59a97548ae4aaf371cb49994003a",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Как+ой",
+          "alternative": "К+акой",
+          "loss_margin": -7.28,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": -1.74,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "б+ашня",
+          "alternative": "башн+я",
+          "loss_margin": -2.07,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оц+енит",
+          "alternative": "оцен+ит",
+          "loss_margin": -0.98,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-05",
+    "eventId": "lira:event:win:05",
+    "ref": "lira:reference",
+    "text": "Ещё одна победа в нашу копилку.",
+    "tts_text": "Ещё одна победа в нашу копилку.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-win-05.mp3",
+    "language": "ru",
+    "sha256": "160a8bb249b887005d31ced13fcd2b50f8c042ae1f7c667de496772532d54ee1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.48,
+    "asr": "Еще одна победа в нашу копилку.",
+    "median_f0_hz": 175.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:05",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "24f903b5f23289925f8c208815616022e9e85a0e",
+    "source_path": "audio/event-win-05.mp3",
+    "bytes": 25822,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-05",
+      "text": "Ещё одна победа в нашу копилку.",
+      "expected_marked": "Ещё одн+а поб+еда в н+ашу коп+илку.",
+      "sha256": "160a8bb249b887005d31ced13fcd2b50f8c042ae1f7c667de496772532d54ee1",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "одн+а",
+          "alternative": "+одна",
+          "loss_margin": 3.12,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "поб+еда",
+          "alternative": "побед+а",
+          "loss_margin": -9.66,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "н+ашу",
+          "alternative": "наш+у",
+          "loss_margin": 3.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "коп+илку",
+          "alternative": "копилк+у",
+          "loss_margin": -1.31,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-lose-01",
+    "eventId": "lira:event:lose:01",
+    "ref": "lira:reference",
+    "text": "Тише. Это ещё не конец нашей истории.",
+    "tts_text": "Тише. Это ещё не конец нашей истории.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-lose-01.mp3",
+    "language": "ru",
+    "sha256": "2719e0ff6c563bc5017187e6d41ab40326d2d35a452a7cc04a8d3b2d4dbbde55",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.32,
+    "asr": "Тише, это еще не конец нашей истории.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:lose:01",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "3645491872602ebadc1fd55a0d2420910c7dbb71",
+    "source_path": "audio/event-lose-01.mp3",
+    "bytes": 44062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-lose-01",
+      "text": "Тише. Это ещё не конец нашей истории.",
+      "expected_marked": "Т+ише. +Это ещё не кон+ец н+ашей ист+ории.",
+      "sha256": "2719e0ff6c563bc5017187e6d41ab40326d2d35a452a7cc04a8d3b2d4dbbde55",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Т+ише",
+          "alternative": "Тиш+е",
+          "loss_margin": 1.52,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+Это",
+          "alternative": "Эт+о",
+          "loss_margin": -3.85,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "кон+ец",
+          "alternative": "к+онец",
+          "loss_margin": -6.36,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "н+ашей",
+          "alternative": "наш+ей",
+          "loss_margin": 1.01,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ист+ории",
+          "alternative": "+истории",
+          "loss_margin": -4.87,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-04",
+    "eventId": "lira:event:refine-success:04",
+    "ref": "lira:reference",
+    "text": "Видишь, у тебя золотые руки.",
+    "tts_text": "Видишь, у тебя золотые руки.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-success-04.mp3",
+    "language": "ru",
+    "sha256": "184468e1bc7e628c038021525513e6eb00d5f9507362f558cd35278f429c3c16",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Видишь, у тебя золотые руки.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:04",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "de876341c6470efb420209b0b4356217940700c5",
+    "source_path": "audio/event-refine-success-04.mp3",
+    "bytes": 32062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-04",
+      "text": "Видишь, у тебя золотые руки.",
+      "expected_marked": "В+идишь, у теб+я золот+ые р+уки.",
+      "sha256": "184468e1bc7e628c038021525513e6eb00d5f9507362f558cd35278f429c3c16",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "В+идишь",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "теб+я",
+          "alternative": "т+ебя",
+          "loss_margin": -5.61,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "золот+ые",
+          "alternative": "золоты+е",
+          "loss_margin": 1.66,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "р+уки",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-02",
+    "eventId": "lira:event:refine-fail:02",
+    "ref": "lira:reference",
+    "text": "Кузница сегодня отвергла все наши чары.",
+    "tts_text": "Кузница сегодня отвергла все наши чары.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-fail-02.mp3",
+    "language": "ru",
+    "sha256": "948a2c29860cd04d9d9e509ea04d49368ee562706e6c9a23f71d277dd4db3bdf",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Кузница сегодня отвергла все наши чары.",
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:02",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "60baf481ca0f6c877e37ae37f8475dd40486aafe",
+    "source_path": "audio/event-refine-fail-02.mp3",
+    "bytes": 28222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-02",
+      "text": "Кузница сегодня отвергла все наши чары.",
+      "expected_marked": "К+узница сег+одня отв+ергла вс+е н+аши ч+ары.",
+      "sha256": "948a2c29860cd04d9d9e509ea04d49368ee562706e6c9a23f71d277dd4db3bdf",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "К+узница",
+          "alternative": "Кузниц+а",
+          "loss_margin": -4.99,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сег+одня",
+          "alternative": "сегодн+я",
+          "loss_margin": -3.3,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "отв+ергла",
+          "alternative": "+отвергла",
+          "loss_margin": -3.34,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "н+аши",
+          "alternative": "наш+и",
+          "loss_margin": 1.62,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ч+ары",
+          "alternative": "чар+ы",
+          "loss_margin": -4.88,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-10",
+    "eventId": "lira:event:refine-fail:10",
+    "ref": "lira:reference",
+    "text": "В следующий раз попробуем очаровать и кузницу.",
+    "tts_text": "В следующий раз попробуем очаровать и кузницу.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-refine-fail-10.mp3",
+    "language": "ru",
+    "sha256": "0ebcfa7bf3a94e340054f5a4e566d114f22858df0e5627094968b35001859b9d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "В следующий раз попробуем очаровать и кузницу.",
+    "median_f0_hz": 180.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:10",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "c806396834546de8489c21cbbe4eeff6766ee83f",
+    "source_path": "audio/event-refine-fail-10.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-10",
+      "text": "В следующий раз попробуем очаровать и кузницу.",
+      "expected_marked": "В сл+едующий р+аз попр+обуем очаров+ать и к+узницу.",
+      "sha256": "0ebcfa7bf3a94e340054f5a4e566d114f22858df0e5627094968b35001859b9d",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "сл+едующий",
+          "alternative": "след+ующий",
+          "loss_margin": -1.74,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "попр+обуем",
+          "alternative": "попроб+уем",
+          "loss_margin": -7.97,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "очаров+ать",
+          "alternative": "+очаровать",
+          "loss_margin": -7.39,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "к+узницу",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-hammer",
+    "eventId": "lira:event:legendary:hammer",
+    "ref": "lira:reference",
+    "text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "tts_text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "hammer",
+    "shard": 4,
+    "file": "audio/event-legendary-hammer.mp3",
+    "language": "ru",
+    "sha256": "f32f2265c99ffc656a72d1b4731ae73dff4f257463b138322b736072df88d575",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.8,
+    "asr": "Вот это молот. Пожалуй, стены теперь задрожат.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:hammer",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "36c2b8a3370794501e48d9293766902a33d733ee",
+    "source_path": "audio/event-legendary-hammer.mp3",
+    "bytes": 48862,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-hammer",
+      "text": "Вот это молот. Пожалуй, стены теперь задрожат.",
+      "expected_marked": "В+от +это м+олот. Пож+алуй, ст+ены теп+ерь задрож+ат.",
+      "sha256": "f32f2265c99ffc656a72d1b4731ae73dff4f257463b138322b736072df88d575",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -3.32,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "м+олот",
+          "alternative": "мол+от",
+          "loss_margin": -11.45,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Пож+алуй",
+          "alternative": "Пожал+уй",
+          "loss_margin": -2.95,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ст+ены",
+          "alternative": "стен+ы",
+          "loss_margin": -4.19,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "теп+ерь",
+          "alternative": "т+еперь",
+          "loss_margin": -2.73,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "задрож+ат",
+          "alternative": "з+адрожат",
+          "loss_margin": -5.9,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-boots",
+    "eventId": "lira:event:legendary:boots",
+    "ref": "lira:reference",
+    "text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "tts_text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "boots",
+    "shard": 4,
+    "file": "audio/event-legendary-boots.mp3",
+    "language": "ru",
+    "sha256": "bd404d6d128e37ed96e3c3bbc3908af469f34088276e96a586f9bb9bff4a9bde",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+    "median_f0_hz": 163.3,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:boots",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "026e92dca2b41bcbf27e64e02117cef5ff19db0b",
+    "source_path": "audio/event-legendary-boots.mp3",
+    "bytes": 41662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-boots",
+      "text": "Легендарные ботинки. Теперь шагать по башне приятнее.",
+      "expected_marked": "Легенд+арные бот+инки. Теп+ерь шаг+ать по б+ашне при+ятнее.",
+      "sha256": "bd404d6d128e37ed96e3c3bbc3908af469f34088276e96a586f9bb9bff4a9bde",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 6,
+      "words": [
+        {
+          "word": "Легенд+арные",
+          "alternative": "Легендарн+ые",
+          "loss_margin": -1.66,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "бот+инки",
+          "alternative": "ботинк+и",
+          "loss_margin": 0.13,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Теп+ерь",
+          "alternative": "Т+еперь",
+          "loss_margin": 0.66,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "шаг+ать",
+          "alternative": "ш+агать",
+          "loss_margin": -5.55,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "б+ашне",
+          "alternative": "башн+е",
+          "loss_margin": -5.13,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "при+ятнее",
+          "alternative": "приятне+е",
+          "loss_margin": -0.7,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-13",
+    "eventId": "lira:event:win:13",
+    "ref": "lira:reference",
+    "text": "Скажи, ты всегда так красиво побеждаешь?",
+    "tts_text": "Скажи, ты всегда так красиво побеждаешь?",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 4,
+    "file": "audio/event-win-13.mp3",
+    "language": "ru",
+    "sha256": "715c2bd9bc0289ad3be625f9bf81bae1bdd43ec37278f0d8327faf465a356cb2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Скажи, ты всегда так красиво побеждаешь.",
+    "median_f0_hz": 192,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:13",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-4",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "37d42c153df2568c203a09b27b1726b78e698024",
+    "git_blob_sha": "18e85fee00244dbeee1ddda2811e5f812fd6b25c",
+    "source_path": "audio/event-win-13.mp3",
+    "bytes": 28222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-13",
+      "text": "Скажи, ты всегда так красиво побеждаешь?",
+      "expected_marked": "Скаж+и, т+ы всегд+а т+ак крас+иво побежд+аешь?",
+      "sha256": "715c2bd9bc0289ad3be625f9bf81bae1bdd43ec37278f0d8327faf465a356cb2",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Скаж+и",
+          "alternative": "Ск+ажи",
+          "loss_margin": -3.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "всегд+а",
+          "alternative": "вс+егда",
+          "loss_margin": -6.87,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "крас+иво",
+          "alternative": "красив+о",
+          "loss_margin": -1.13,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "побежд+аешь",
+          "alternative": "п+обеждаешь",
+          "loss_margin": -2.11,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-08",
+    "eventId": "lira:event:win:08",
+    "ref": "lira:reference",
+    "text": "С такой силой у тебя опасное обаяние.",
+    "tts_text": "С такой силой у тебя опасное обаяние.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-win-08.mp3",
+    "language": "ru",
+    "sha256": "2ebf0ee8e6aacec4939651b9dd99d4fd3679472668a059f14398da931498db55",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "С такой силой у тебя опасное обаяние.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:08",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "19be2b56547a1b77ea9c7b5c2c814861fff04f09",
+    "source_path": "audio/event-win-08.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-08",
+      "text": "С такой силой у тебя опасное обаяние.",
+      "expected_marked": "С так+ой с+илой у теб+я оп+асное оба+яние.",
+      "sha256": "2ebf0ee8e6aacec4939651b9dd99d4fd3679472668a059f14398da931498db55",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "так+ой",
+          "alternative": "т+акой",
+          "loss_margin": -5.67,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+илой",
+          "alternative": "сил+ой",
+          "loss_margin": -4.66,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "теб+я",
+          "alternative": "т+ебя",
+          "loss_margin": -4.83,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оп+асное",
+          "alternative": "опасно+е",
+          "loss_margin": -0.18,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оба+яние",
+          "alternative": "обаян+ие",
+          "loss_margin": -4.95,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-16",
+    "eventId": "lira:event:win:16",
+    "ref": "lira:reference",
+    "text": "Ещё один враг пожалел о нашей встрече.",
+    "tts_text": "Ещё один враг пожалел о нашей встрече.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-win-16.mp3",
+    "language": "ru",
+    "sha256": "030a801a1f241b4bea2f4f0a4eeb3dc5328accbdb50d6a2e9cf7736107ccc85c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Еще один враг пожалел о нашей встрече.",
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:16",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "8ef0197e354bcdcb0e4d44c0ce07738026dce493",
+    "source_path": "audio/event-win-16.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-16",
+      "text": "Ещё один враг пожалел о нашей встрече.",
+      "expected_marked": "Ещё од+ин вр+аг пожал+ел о н+ашей встр+ече.",
+      "sha256": "030a801a1f241b4bea2f4f0a4eeb3dc5328accbdb50d6a2e9cf7736107ccc85c",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "од+ин",
+          "alternative": "+один",
+          "loss_margin": -3.99,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пожал+ел",
+          "alternative": "п+ожалел",
+          "loss_margin": -3.1,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "н+ашей",
+          "alternative": "наш+ей",
+          "loss_margin": 2.01,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "встр+ече",
+          "alternative": "встреч+е",
+          "loss_margin": -1.87,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-lose-04",
+    "eventId": "lira:event:lose:04",
+    "ref": "lira:reference",
+    "text": "Не беда. Я всё равно верю в тебя.",
+    "tts_text": "Не беда. Я всё равно верю в тебя.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-lose-04.mp3",
+    "language": "ru",
+    "sha256": "98562859266fbbd90ae7c149d4b0bbd42c1b3d1b2081f0e6d310a909bd41e3c9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.8,
+    "asr": "Не беда, я все равно верю в тебя.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:lose:04",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "ba6401beb65bc282fd42e04690f74bb8ef58ea9b",
+    "source_path": "audio/event-lose-04.mp3",
+    "bytes": 28942,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-lose-04",
+      "text": "Не беда. Я всё равно верю в тебя.",
+      "expected_marked": "Не бед+а. +Я всё равн+о в+ерю в теб+я.",
+      "sha256": "98562859266fbbd90ae7c149d4b0bbd42c1b3d1b2081f0e6d310a909bd41e3c9",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "бед+а",
+          "alternative": "б+еда",
+          "loss_margin": -3.71,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "равн+о",
+          "alternative": "р+авно",
+          "loss_margin": -5.1,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "в+ерю",
+          "alternative": "вер+ю",
+          "loss_margin": -2.86,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "теб+я",
+          "alternative": "т+ебя",
+          "loss_margin": -4.92,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-07",
+    "eventId": "lira:event:refine-success:07",
+    "ref": "lira:reference",
+    "text": "Кажется, металл тоже поддался твоему обаянию.",
+    "tts_text": "Кажется, металл тоже поддался твоему обаянию.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-refine-success-07.mp3",
+    "language": "ru",
+    "sha256": "8858c0fba2a1deca5a0c5134f268aa191a815c2754480799c5d5f4cf39e2a442",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Кажется, металл тоже поддался твоему обаянию.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:07",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "6eee55ca988a0d99d93d55c8589be2685c0db568",
+    "source_path": "audio/event-refine-success-07.mp3",
+    "bytes": 32062,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-07",
+      "text": "Кажется, металл тоже поддался твоему обаянию.",
+      "expected_marked": "К+ажется, мет+алл т+оже подд+ался твоем+у оба+янию.",
+      "sha256": "8858c0fba2a1deca5a0c5134f268aa191a815c2754480799c5d5f4cf39e2a442",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "К+ажется",
+          "alternative": "Каж+ется",
+          "loss_margin": -4.5,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мет+алл",
+          "alternative": "м+еталл",
+          "loss_margin": -6.55,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "т+оже",
+          "alternative": "тож+е",
+          "loss_margin": -8.81,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "подд+ался",
+          "alternative": "поддалс+я",
+          "loss_margin": -6.18,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "твоем+у",
+          "alternative": "тв+оему",
+          "loss_margin": -1.85,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оба+янию",
+          "alternative": "обаян+ию",
+          "loss_margin": -4.79,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-05",
+    "eventId": "lira:event:refine-fail:05",
+    "ref": "lira:reference",
+    "text": "Заточка явно решила испытать моё терпение.",
+    "tts_text": "Заточка явно решила испытать моё терпение.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 7,
+    "file": "audio/event-refine-fail-05.mp3",
+    "language": "ru",
+    "sha256": "51739a2ce6c93f84193ce02dd91a6ab0d349be9c2a735e097643c2a6c8ad584a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.96,
+    "asr": "Заточка явно решила испытать мое терпение.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:05",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "6c747f7ae59213d789fb6ac8bdca1b0c1741afb4",
+    "source_path": "audio/event-refine-fail-05.mp3",
+    "bytes": 30622,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-05",
+      "text": "Заточка явно решила испытать моё терпение.",
+      "expected_marked": "Зат+очка +явно реш+ила испыт+ать моё терп+ение.",
+      "sha256": "51739a2ce6c93f84193ce02dd91a6ab0d349be9c2a735e097643c2a6c8ad584a",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Зат+очка",
+          "alternative": "З+аточка",
+          "loss_margin": 5.52,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+явно",
+          "alternative": "явн+о",
+          "loss_margin": -11.51,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "реш+ила",
+          "alternative": "р+ешила",
+          "loss_margin": -2.47,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "испыт+ать",
+          "alternative": "+испытать",
+          "loss_margin": -2.23,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "терп+ение",
+          "alternative": "терпен+ие",
+          "loss_margin": -1.27,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-sword",
+    "eventId": "lira:event:legendary:sword",
+    "ref": "lira:reference",
+    "text": "Легендарный меч. Настоящий шедевр из стали.",
+    "tts_text": "Легендарный меч. Настоящий шедевр из стали.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "sword",
+    "shard": 7,
+    "file": "audio/event-legendary-sword.mp3",
+    "language": "ru",
+    "sha256": "65ff5fedef6d53b793721f8ad1ba3e43f0493ad801929b5065f09773c7d47196",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.44,
+    "asr": "Легендарный меч, настоящий шедевр из стали.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:sword",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "423c5f37bb3e2ab500849ee4f173e0d926b86dac",
+    "source_path": "audio/event-legendary-sword.mp3",
+    "bytes": 35422,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-sword",
+      "text": "Легендарный меч. Настоящий шедевр из стали.",
+      "expected_marked": "Легенд+арный м+еч. Насто+ящий шед+евр из ст+али.",
+      "sha256": "65ff5fedef6d53b793721f8ad1ba3e43f0493ad801929b5065f09773c7d47196",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Легенд+арный",
+          "alternative": "Легендарн+ый",
+          "loss_margin": 0.67,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Насто+ящий",
+          "alternative": "Настоящ+ий",
+          "loss_margin": -4.59,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "шед+евр",
+          "alternative": "ш+едевр",
+          "loss_margin": -7.63,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "ст+али",
+          "alternative": "стал+и",
+          "loss_margin": 0.6,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-shield",
+    "eventId": "lira:event:legendary:shield",
+    "ref": "lira:reference",
+    "text": "Легендарный щит. За таким я бы укрылась.",
+    "tts_text": "Легендарный щит. За таким я бы укрылась.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "shield",
+    "shard": 7,
+    "file": "audio/event-legendary-shield.mp3",
+    "language": "ru",
+    "sha256": "2abeb52be57c9d256afce415eb27f91bc9e905d592d905f0eb80c577c246446c",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Легендарный щит. За таким я бы укрылась.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:shield",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "25afd20c4aba64552184989e1d4bd01410cb4eca",
+    "source_path": "audio/event-legendary-shield.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-shield",
+      "text": "Легендарный щит. За таким я бы укрылась.",
+      "expected_marked": "Легенд+арный щ+ит. За так+им +я бы укр+ылась.",
+      "sha256": "2abeb52be57c9d256afce415eb27f91bc9e905d592d905f0eb80c577c246446c",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Легенд+арный",
+          "alternative": "Легендарн+ый",
+          "loss_margin": 3.6,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "так+им",
+          "alternative": "т+аким",
+          "loss_margin": -4.16,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "укр+ылась",
+          "alternative": "укрыл+ась",
+          "loss_margin": -3.77,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-ring",
+    "eventId": "lira:event:legendary:ring",
+    "ref": "lira:reference",
+    "text": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "tts_text": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "ring",
+    "shard": 7,
+    "file": "audio/event-legendary-ring.mp3",
+    "language": "ru",
+    "sha256": "829bff56f2a20a4f01d1c45b8864f59767f03c209b0e1f6f2dfeb0c772365435",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "Легендарное кольцо. Только не спеши дарить его мне.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:ring",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-7",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "706495661cc566643363008c1258f4eedf0821a9",
+    "git_blob_sha": "e78b30344e2db780b38318849370eb1a163bd3e8",
+    "source_path": "audio/event-legendary-ring.mp3",
+    "bytes": 38542,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-ring",
+      "text": "Легендарное кольцо. Только не спеши дарить его мне.",
+      "expected_marked": "Легенд+арное кольц+о. Т+олько не спеш+и дар+ить ег+о мн+е.",
+      "sha256": "829bff56f2a20a4f01d1c45b8864f59767f03c209b0e1f6f2dfeb0c772365435",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Легенд+арное",
+          "alternative": "Л+егендарное",
+          "loss_margin": -4.42,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "кольц+о",
+          "alternative": "к+ольцо",
+          "loss_margin": -8.25,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "Т+олько",
+          "alternative": "Тольк+о",
+          "loss_margin": -9.21,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "спеш+и",
+          "alternative": "сп+еши",
+          "loss_margin": -2.45,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "дар+ить",
+          "alternative": "д+арить",
+          "loss_margin": -0.44,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ег+о",
+          "alternative": "+его",
+          "loss_margin": -7.94,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-07",
+    "eventId": "lira:event:win:07",
+    "ref": "lira:reference",
+    "text": "Похоже, враги сильно переоценили себя.",
+    "tts_text": "Похоже, враги сильно переоценили себя.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-win-07.mp3",
+    "language": "ru",
+    "sha256": "69a6827974de309c8f436ae2f9d5eb45673929aba71c3b677bc7326dd054237f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Похоже, враги сильно переоценили себя.",
+    "median_f0_hz": 150,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:07",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "cc428a3ab380de38e510d175bc92410293d3d72d",
+    "source_path": "audio/event-win-07.mp3",
+    "bytes": 26542,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-07",
+      "text": "Похоже, враги сильно переоценили себя.",
+      "expected_marked": "Пох+оже, враг+и с+ильно переоцен+или себ+я.",
+      "sha256": "69a6827974de309c8f436ae2f9d5eb45673929aba71c3b677bc7326dd054237f",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Пох+оже",
+          "alternative": "П+охоже",
+          "loss_margin": -9.49,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "враг+и",
+          "alternative": "вр+аги",
+          "loss_margin": -3.74,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+ильно",
+          "alternative": "сильн+о",
+          "loss_margin": -4.57,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "переоцен+или",
+          "alternative": "переоц+енили",
+          "loss_margin": -0.63,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "себ+я",
+          "alternative": "с+ебя",
+          "loss_margin": -4.79,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-lose-03",
+    "eventId": "lira:event:lose:03",
+    "ref": "lira:reference",
+    "text": "Вставай. Теперь мы знаем, что делать иначе.",
+    "tts_text": "Вставай. Теперь мы знаем, что делать иначе.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-lose-03.mp3",
+    "language": "ru",
+    "sha256": "c4ab4d0f4ce01e9c991fe40b40247f38f6cc65254bec1183b6e909a3e13d07c2",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4,
+    "asr": "Вставай. Теперь мы знаем, что делать иначе.",
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:lose:03",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "811578bb7b8209a12b7988c480357c4d9a802043",
+    "source_path": "audio/event-lose-03.mp3",
+    "bytes": 40942,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-lose-03",
+      "text": "Вставай. Теперь мы знаем, что делать иначе.",
+      "expected_marked": "Встав+ай. Теп+ерь м+ы зн+аем, чт+о д+елать ин+аче.",
+      "sha256": "c4ab4d0f4ce01e9c991fe40b40247f38f6cc65254bec1183b6e909a3e13d07c2",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Встав+ай",
+          "alternative": "Вст+авай",
+          "loss_margin": -3.12,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Теп+ерь",
+          "alternative": "Т+еперь",
+          "loss_margin": -0.29,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "зн+аем",
+          "alternative": "зна+ем",
+          "loss_margin": -6.33,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "д+елать",
+          "alternative": "дел+ать",
+          "loss_margin": -6.79,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "ин+аче",
+          "alternative": "+иначе",
+          "loss_margin": -3.85,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-04",
+    "eventId": "lira:event:refine-fail:04",
+    "ref": "lira:reference",
+    "text": "Металл не оценил твой тонкий подход.",
+    "tts_text": "Металл не оценил твой тонкий подход.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-refine-fail-04.mp3",
+    "language": "ru",
+    "sha256": "5c15d0b7ab68e629a19f5ea5efc7c78378ffd25e48ee93f11dc0869879acf663",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.48,
+    "asr": "Металл не оценил твой тонкий подход.",
+    "median_f0_hz": 150,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:04",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "0315be057192ae3c2b266f0ac697f2317217baae",
+    "source_path": "audio/event-refine-fail-04.mp3",
+    "bytes": 25822,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-04",
+      "text": "Металл не оценил твой тонкий подход.",
+      "expected_marked": "Мет+алл не оцен+ил тв+ой т+онкий подх+од.",
+      "sha256": "5c15d0b7ab68e629a19f5ea5efc7c78378ffd25e48ee93f11dc0869879acf663",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Мет+алл",
+          "alternative": "М+еталл",
+          "loss_margin": -4.17,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оцен+ил",
+          "alternative": "оц+енил",
+          "loss_margin": 1.59,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "т+онкий",
+          "alternative": "тонк+ий",
+          "loss_margin": -2.59,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "подх+од",
+          "alternative": "п+одход",
+          "loss_margin": -12.04,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-staff",
+    "eventId": "lira:event:legendary:staff",
+    "ref": "lira:reference",
+    "text": "Этот посох словно хранит древнюю силу башни.",
+    "tts_text": "Этот посох словно хранит древнюю силу башни.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "staff",
+    "shard": 6,
+    "file": "audio/event-legendary-staff.mp3",
+    "language": "ru",
+    "sha256": "3634b31fce6387334489198570e5ef77590b3429e2d2d9f7f1f4854d93bc9dcc",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Этот посох словно хранит древнюю силу башни.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:staff",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "a8a2e858ed0cd5469c0bb9a110e42de81c3f1b13",
+    "source_path": "audio/event-legendary-staff.mp3",
+    "bytes": 29662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-staff",
+      "text": "Этот посох словно хранит древнюю силу башни.",
+      "expected_marked": "+Этот п+осох сл+овно хран+ит др+евнюю с+илу б+ашни.",
+      "sha256": "3634b31fce6387334489198570e5ef77590b3429e2d2d9f7f1f4854d93bc9dcc",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "+Этот",
+          "alternative": "Эт+от",
+          "loss_margin": -3.48,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "п+осох",
+          "alternative": "пос+ох",
+          "loss_margin": -8.22,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "сл+овно",
+          "alternative": "словн+о",
+          "loss_margin": -8.7,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "хран+ит",
+          "alternative": "хр+анит",
+          "loss_margin": -1.82,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "др+евнюю",
+          "alternative": "древн+юю",
+          "loss_margin": -0.62,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+илу",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "б+ашни",
+          "alternative": "башн+и",
+          "loss_margin": -1.48,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-grimoire",
+    "eventId": "lira:event:legendary:grimoire",
+    "ref": "lira:reference",
+    "text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "tts_text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "grimoire",
+    "shard": 6,
+    "file": "audio/event-legendary-grimoire.mp3",
+    "language": "ru",
+    "sha256": "db76006fed5a5f56916af5fbd07dcfabb7ee29fee0166068f755dddd1fcbd866",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.08,
+    "asr": "Этот фолиант наверняка хранит удивительные древние тайны.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:grimoire",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "c56843646986d0326d69af0e4fd72322cbbe60c8",
+    "source_path": "audio/event-legendary-grimoire.mp3",
+    "bytes": 41662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-grimoire",
+      "text": "Этот фолиант наверняка хранит удивительные древние тайны.",
+      "expected_marked": "+Этот фоли+ант наверняк+а хран+ит удив+ительные др+евние т+айны.",
+      "sha256": "db76006fed5a5f56916af5fbd07dcfabb7ee29fee0166068f755dddd1fcbd866",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 7,
+      "words": [
+        {
+          "word": "+Этот",
+          "alternative": "Эт+от",
+          "loss_margin": -5,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "фоли+ант",
+          "alternative": "фол+иант",
+          "loss_margin": -5.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "наверняк+а",
+          "alternative": "нав+ерняка",
+          "loss_margin": -5.32,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "хран+ит",
+          "alternative": "хр+анит",
+          "loss_margin": -0.45,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "удив+ительные",
+          "alternative": "удивит+ельные",
+          "loss_margin": -2.78,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "др+евние",
+          "alternative": "древн+ие",
+          "loss_margin": -0.48,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "т+айны",
+          "alternative": "тайн+ы",
+          "loss_margin": -2.1,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-amulet",
+    "eventId": "lira:event:legendary:amulet",
+    "ref": "lira:reference",
+    "text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "tts_text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "amulet",
+    "shard": 6,
+    "file": "audio/event-legendary-amulet.mp3",
+    "language": "ru",
+    "sha256": "09c4f30688247f9edea20de01e1a413b7a341df9cdce37ca0896d9947365ce20",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.76,
+    "asr": "Какое ожерелье. Даже я залюбовалась его блеском.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:amulet",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "b9aa97bbcac69c7d3b93c7f18ec7c9e1e782a5a8",
+    "source_path": "audio/event-legendary-amulet.mp3",
+    "bytes": 38542,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-amulet",
+      "text": "Какое ожерелье. Даже я залюбовалась его блеском.",
+      "expected_marked": "Как+ое ожер+елье. Д+аже +я залюбов+алась ег+о бл+еском.",
+      "sha256": "09c4f30688247f9edea20de01e1a413b7a341df9cdce37ca0896d9947365ce20",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Как+ое",
+          "alternative": "Како+е",
+          "loss_margin": -6.76,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "ожер+елье",
+          "alternative": "ож+ерелье",
+          "loss_margin": -2.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": 1.6,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "залюбов+алась",
+          "alternative": "зал+юбовалась",
+          "loss_margin": -5.08,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ег+о",
+          "alternative": "+его",
+          "loss_margin": -2.82,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "бл+еском",
+          "alternative": "блеск+ом",
+          "loss_margin": -7.57,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-15",
+    "eventId": "lira:event:win:15",
+    "ref": "lira:reference",
+    "text": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "tts_text": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-win-15.mp3",
+    "language": "ru",
+    "sha256": "374d194920ca3d2548283ce5225607a63fe16d72c341b2a449f900e9c34f9c12",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.56,
+    "asr": "Вот это выдержка. Ты меня приятно удивляешь.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:15",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "808e6c2b722405e902dbd55076264d5cfceb9191",
+    "source_path": "audio/event-win-15.mp3",
+    "bytes": 46462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-15",
+      "text": "Вот это выдержка. Ты меня приятно удивляешь.",
+      "expected_marked": "В+от +это в+ыдержка. Т+ы мен+я при+ятно удивл+яешь.",
+      "sha256": "374d194920ca3d2548283ce5225607a63fe16d72c341b2a449f900e9c34f9c12",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.49,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "в+ыдержка",
+          "alternative": "выд+ержка",
+          "loss_margin": 1.71,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мен+я",
+          "alternative": "м+еня",
+          "loss_margin": -3.03,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "при+ятно",
+          "alternative": "приятн+о",
+          "loss_margin": -4.4,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "удивл+яешь",
+          "alternative": "+удивляешь",
+          "loss_margin": -4.89,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-06",
+    "eventId": "lira:event:refine-success:06",
+    "ref": "lira:reference",
+    "text": "Мои поздравления. Всё получилось просто отлично.",
+    "tts_text": "Мои поздравления. Всё получилось просто отлично.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 6,
+    "file": "audio/event-refine-success-06.mp3",
+    "language": "ru",
+    "sha256": "45c522eea38e5f21f676ef7c1aa0d6f7aeab2126875226f4aa303994ff7d1c50",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.6,
+    "asr": "Мои поздравления. Всё получилось просто отлично.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:06",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-6",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "31c7656848462aa530359e7d5f6a51020bfc3248",
+    "git_blob_sha": "9c85d2ec868191a2065df73e28920ae72d26812d",
+    "source_path": "audio/event-refine-success-06.mp3",
+    "bytes": 36862,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-06",
+      "text": "Мои поздравления. Всё получилось просто отлично.",
+      "expected_marked": "Мо+и поздравл+ения. Всё получ+илось пр+осто отл+ично.",
+      "sha256": "45c522eea38e5f21f676ef7c1aa0d6f7aeab2126875226f4aa303994ff7d1c50",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Мо+и",
+          "alternative": "М+ои",
+          "loss_margin": -3.55,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "поздравл+ения",
+          "alternative": "поздравлен+ия",
+          "loss_margin": -2.6,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "получ+илось",
+          "alternative": "п+олучилось",
+          "loss_margin": -1.43,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пр+осто",
+          "alternative": "прост+о",
+          "loss_margin": -11.39,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "отл+ично",
+          "alternative": "+отлично",
+          "loss_margin": -4,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-02",
+    "eventId": "lira:event:win:02",
+    "ref": "lira:reference",
+    "text": "Даже мне стало немного жарко.",
+    "tts_text": "Даже мне стало немного жарко.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-02.mp3",
+    "language": "ru",
+    "sha256": "de74767f1a0df386e9c8af3de2025222fcee4cd4d8db408112f9184164f123ce",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.24,
+    "asr": "Даже мне стало немного жарко.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:02",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "9d5fde49ab4a25daa3ebf9597ce84a9876b0812e",
+    "source_path": "audio/event-win-02.mp3",
+    "bytes": 23422,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-02",
+      "text": "Даже мне стало немного жарко.",
+      "expected_marked": "Д+аже мн+е ст+ало немн+ого ж+арко.",
+      "sha256": "de74767f1a0df386e9c8af3de2025222fcee4cd4d8db408112f9184164f123ce",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": 4.18,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ст+ало",
+          "alternative": "стал+о",
+          "loss_margin": 3.3,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "немн+ого",
+          "alternative": "немног+о",
+          "loss_margin": -3.36,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "ж+арко",
+          "alternative": "жарк+о",
+          "loss_margin": 1.5,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-10",
+    "eventId": "lira:event:win:10",
+    "ref": "lira:reference",
+    "text": "Да, мне определённо есть кем гордиться.",
+    "tts_text": "Да, мне определённо есть кем гордиться.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-10.mp3",
+    "language": "ru",
+    "sha256": "bae2ec3605635b8f99ef184e62e196e12533f5b7f24a8e6dd43989a6cc0590bb",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.36,
+    "asr": "Да, мне определённо есть кем гордиться.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:10",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "a4fdacbe6401538e792a0c86cd0df9890b00c346",
+    "source_path": "audio/event-win-10.mp3",
+    "bytes": 34462,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-10",
+      "text": "Да, мне определённо есть кем гордиться.",
+      "expected_marked": "Д+а, мн+е определённо +есть к+ем горд+иться.",
+      "sha256": "bae2ec3605635b8f99ef184e62e196e12533f5b7f24a8e6dd43989a6cc0590bb",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "words": [
+        {
+          "word": "горд+иться",
+          "alternative": "г+ордиться",
+          "loss_margin": -4.38,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-18",
+    "eventId": "lira:event:win:18",
+    "ref": "lira:reference",
+    "text": "Признайся, это всё ради моего внимания?",
+    "tts_text": "Признайся, это всё ради моего внимания?",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-win-18.mp3",
+    "language": "ru",
+    "sha256": "c849437d533deab54f52c66cfdf3619ed59483e827e36120156e8c16bb540733",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Признайся, это все ради моего внимания.",
+    "median_f0_hz": 196.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:18",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "c61034355b2418ab68a637af1802882fb24d9b2d",
+    "source_path": "audio/event-win-18.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-18",
+      "text": "Признайся, это всё ради моего внимания?",
+      "expected_marked": "Призн+айся, +это всё р+ади моег+о вним+ания?",
+      "sha256": "c849437d533deab54f52c66cfdf3619ed59483e827e36120156e8c16bb540733",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Призн+айся",
+          "alternative": "Пр+изнайся",
+          "loss_margin": -2.25,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.5,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "р+ади",
+          "alternative": "рад+и",
+          "loss_margin": 2.37,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "моег+о",
+          "alternative": "м+оего",
+          "loss_margin": -0.32,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "вним+ания",
+          "alternative": "вниман+ия",
+          "loss_margin": -2.25,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-01",
+    "eventId": "lira:event:refine-success:01",
+    "ref": "lira:reference",
+    "text": "Вот это блеск. Приятно видеть такую силу.",
+    "tts_text": "Вот это блеск. Приятно видеть такую силу.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-success-01.mp3",
+    "language": "ru",
+    "sha256": "53f05ccaec7a55d29e5bb97c21866562335e0b1a0423521f7f6aa04cf9f8a36b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.24,
+    "asr": "Вот это блеск. Приятно видеть такую силу.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:01",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "941b34731d6c5fd1a88b57e50378b1d3ddfd7dd8",
+    "source_path": "audio/event-refine-success-01.mp3",
+    "bytes": 43342,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-01",
+      "text": "Вот это блеск. Приятно видеть такую силу.",
+      "expected_marked": "В+от +это бл+еск. При+ятно в+идеть так+ую с+илу.",
+      "sha256": "53f05ccaec7a55d29e5bb97c21866562335e0b1a0423521f7f6aa04cf9f8a36b",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -5.75,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "При+ятно",
+          "alternative": "Пр+иятно",
+          "loss_margin": -5.35,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "в+идеть",
+          "alternative": "вид+еть",
+          "loss_margin": -4.13,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "так+ую",
+          "alternative": "таку+ю",
+          "loss_margin": 0.02,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+илу",
+          "evidence": "indistinguishable"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-09",
+    "eventId": "lira:event:refine-success:09",
+    "ref": "lira:reference",
+    "text": "Идеально! Вот это я называю мастерством.",
+    "tts_text": "Идеально! Вот это я называю мастерством.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-success-09.mp3",
+    "language": "ru",
+    "sha256": "f8af8086be88abe40931a71ee814f443b443fb519adf03ddf5f24ee3447cb89d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Идеально. Вот это я называю мастерством.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:09",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "9767b7faa8fd68349ecce756ed6474bc0647cb4e",
+    "source_path": "audio/event-refine-success-09.mp3",
+    "bytes": 37822,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-09",
+      "text": "Идеально! Вот это я называю мастерством.",
+      "expected_marked": "Иде+ально! В+от +это +я назыв+аю мастерств+ом.",
+      "sha256": "f8af8086be88abe40931a71ee814f443b443fb519adf03ddf5f24ee3447cb89d",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Иде+ально",
+          "alternative": "+Идеально",
+          "loss_margin": -3.79,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -5.41,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "назыв+аю",
+          "alternative": "называ+ю",
+          "loss_margin": -1.18,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мастерств+ом",
+          "alternative": "маст+ерством",
+          "loss_margin": -4.82,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-07",
+    "eventId": "lira:event:refine-fail:07",
+    "ref": "lira:reference",
+    "text": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "tts_text": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 1,
+    "file": "audio/event-refine-fail-07.mp3",
+    "language": "ru",
+    "sha256": "950635083d8b94f774db6c0c82a83d3b54c4211a1dffe6b33b2d19c9e7704f62",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "Пожалуй, не будем показывать кузнецу этот момент.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:07",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "d10a2b1d025d2b1abb6398eb2774ff30ff6d43bc",
+    "source_path": "audio/event-refine-fail-07.mp3",
+    "bytes": 33742,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-07",
+      "text": "Пожалуй, не будем показывать кузнецу этот момент.",
+      "expected_marked": "Пож+алуй, не б+удем пок+азывать кузнец+у +этот мом+ент.",
+      "sha256": "950635083d8b94f774db6c0c82a83d3b54c4211a1dffe6b33b2d19c9e7704f62",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 6,
+      "words": [
+        {
+          "word": "Пож+алуй",
+          "alternative": "Пожал+уй",
+          "loss_margin": -3.28,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "б+удем",
+          "alternative": "буд+ем",
+          "loss_margin": -2.7,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пок+азывать",
+          "alternative": "показ+ывать",
+          "loss_margin": -2.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "кузнец+у",
+          "alternative": "кузн+ецу",
+          "loss_margin": -1.45,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+этот",
+          "alternative": "эт+от",
+          "loss_margin": -3.88,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мом+ент",
+          "alternative": "м+омент",
+          "loss_margin": -5.63,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-armor",
+    "eventId": "lira:event:legendary:armor",
+    "ref": "lira:reference",
+    "text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "tts_text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "armor",
+    "shard": 1,
+    "file": "audio/event-legendary-armor.mp3",
+    "language": "ru",
+    "sha256": "8212d4fd07d01ab8c48111906d08d797b2666109a3cf3352ed951c079bcacce4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:armor",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-1",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "a4ae9bff176e80df7619541b1803ca37e50b6210",
+    "git_blob_sha": "71b9df66c81d97bb868382869a9b32de305ec67f",
+    "source_path": "audio/event-legendary-armor.mp3",
+    "bytes": 45022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-armor",
+      "text": "Легендарная броня. Теперь можно смелее смотреть вперёд.",
+      "expected_marked": "Легенд+арная брон+я. Теп+ерь м+ожно смел+ее смотр+еть вперёд.",
+      "sha256": "8212d4fd07d01ab8c48111906d08d797b2666109a3cf3352ed951c079bcacce4",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Легенд+арная",
+          "alternative": "Легендарн+ая",
+          "loss_margin": -5.34,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "брон+я",
+          "alternative": "бр+оня",
+          "loss_margin": -1.06,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Теп+ерь",
+          "alternative": "Т+еперь",
+          "loss_margin": -3.41,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "м+ожно",
+          "alternative": "можн+о",
+          "loss_margin": -10.43,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "смел+ее",
+          "alternative": "смеле+е",
+          "loss_margin": -5.74,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "смотр+еть",
+          "alternative": "см+отреть",
+          "loss_margin": -4.45,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-14",
+    "eventId": "lira:event:win:14",
+    "ref": "lira:reference",
+    "text": "Сила и хитрость. Моё любимое сочетание.",
+    "tts_text": "Сила и хитрость. Моё любимое сочетание.",
+    "groups": [
+      "win"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-win-14.mp3",
+    "language": "ru",
+    "sha256": "3af25cc61ce3004bbbeb913b616bd5176386e4a73dd44a175488f3dc067f523f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.12,
+    "asr": "Сила и хитрость. Мое любимое сочетание.",
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:14",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "392cca48df7700f8982868ba3e28c088cd983e60",
+    "source_path": "audio/event-win-14.mp3",
+    "bytes": 52222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-14",
+      "text": "Сила и хитрость. Моё любимое сочетание.",
+      "expected_marked": "С+ила и х+итрость. Моё люб+имое сочет+ание.",
+      "sha256": "3af25cc61ce3004bbbeb913b616bd5176386e4a73dd44a175488f3dc067f523f",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "С+ила",
+          "alternative": "Сил+а",
+          "loss_margin": -3.75,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "х+итрость",
+          "alternative": "хитр+ость",
+          "loss_margin": -5.11,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "люб+имое",
+          "alternative": "любимо+е",
+          "loss_margin": -0.88,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "сочет+ание",
+          "alternative": "сочетан+ие",
+          "loss_margin": -1.08,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-lose-02",
+    "eventId": "lira:event:lose:02",
+    "ref": "lira:reference",
+    "text": "Даже башня не знает всех твоих секретов.",
+    "tts_text": "Даже башня не знает всех твоих секретов.",
+    "groups": [
+      "lose"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-lose-02.mp3",
+    "language": "ru",
+    "sha256": "e48ab86169684da0573b2798bfe2787dfc0f734778318f8459dd74504157a723",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Даже башня не знает всех твоих секретов.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:lose:02",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "59484cec98db0ab7c8fca608eb079132225dea98",
+    "source_path": "audio/event-lose-02.mp3",
+    "bytes": 28222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-lose-02",
+      "text": "Даже башня не знает всех твоих секретов.",
+      "expected_marked": "Д+аже б+ашня не зн+ает вс+ех тво+их секр+етов.",
+      "sha256": "e48ab86169684da0573b2798bfe2787dfc0f734778318f8459dd74504157a723",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": -1.39,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "б+ашня",
+          "alternative": "башн+я",
+          "loss_margin": -3.87,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "зн+ает",
+          "alternative": "зна+ет",
+          "loss_margin": -5.17,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "тво+их",
+          "alternative": "тв+оих",
+          "loss_margin": -3.59,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "секр+етов",
+          "alternative": "с+екретов",
+          "loss_margin": -0.31,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-fail-03",
+    "eventId": "lira:event:refine-fail:03",
+    "ref": "lira:reference",
+    "text": "Ой. Кажется, молотку пора отдохнуть.",
+    "tts_text": "Ой. Кажется, молотку пора отдохнуть.",
+    "groups": [
+      "refine-fail"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-refine-fail-03.mp3",
+    "language": "ru",
+    "sha256": "1e773a8f5eafbc45a89f70c5138b05fa899f78b46272c9c2e50b53d5c3f2b443",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Ой, кажется, молотку пора отдохнуть.",
+    "median_f0_hz": 192,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-fail:03",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "cdec282a215092503eafa65c9605c4ecaa67dd30",
+    "source_path": "audio/event-refine-fail-03.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-fail-03",
+      "text": "Ой. Кажется, молотку пора отдохнуть.",
+      "expected_marked": "+Ой. К+ажется, молотк+у пор+а отдохн+уть.",
+      "sha256": "1e773a8f5eafbc45a89f70c5138b05fa899f78b46272c9c2e50b53d5c3f2b443",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "К+ажется",
+          "alternative": "Каж+ется",
+          "loss_margin": -3.04,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "молотк+у",
+          "alternative": "м+олотку",
+          "loss_margin": -2.28,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пор+а",
+          "alternative": "п+ора",
+          "loss_margin": -6.58,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "отдохн+уть",
+          "alternative": "+отдохнуть",
+          "loss_margin": -3.08,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-dagger",
+    "eventId": "lira:event:legendary:dagger",
+    "ref": "lira:reference",
+    "text": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "tts_text": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "dagger",
+    "shard": 5,
+    "file": "audio/event-legendary-dagger.mp3",
+    "language": "ru",
+    "sha256": "147da87f940c89a3d7f7d6953d2650a17af1fe69f0fce02df29d14aef3121b7d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.28,
+    "asr": "Легендарный кинжал. Какая изящная и опасная находка.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:dagger",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "4a9ac2bbac1daef5f203b71c88ade6cd53d2c63d",
+    "source_path": "audio/event-legendary-dagger.mp3",
+    "bytes": 53662,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-dagger",
+      "text": "Легендарный кинжал. Какая изящная и опасная находка.",
+      "expected_marked": "Легенд+арный кинж+ал. Как+ая из+ящная и оп+асная нах+одка.",
+      "sha256": "147da87f940c89a3d7f7d6953d2650a17af1fe69f0fce02df29d14aef3121b7d",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Легенд+арный",
+          "alternative": "Легендарн+ый",
+          "loss_margin": 0.22,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "кинж+ал",
+          "alternative": "к+инжал",
+          "loss_margin": -3.79,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Как+ая",
+          "alternative": "Кака+я",
+          "loss_margin": -2.42,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "из+ящная",
+          "alternative": "+изящная",
+          "loss_margin": -4.35,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "оп+асная",
+          "alternative": "опасн+ая",
+          "loss_margin": 1.14,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "нах+одка",
+          "alternative": "н+аходка",
+          "loss_margin": -10.35,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-gloves",
+    "eventId": "lira:event:legendary:gloves",
+    "ref": "lira:reference",
+    "text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "tts_text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "gloves",
+    "shard": 5,
+    "file": "audio/event-legendary-gloves.mp3",
+    "language": "ru",
+    "sha256": "05834997e33f6faed970bc2913eea7a3a04c49dee22151500fdab9fd150f08f4",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:gloves",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "db458734caf5a7668e249f6c04b67b3d9e2259f3",
+    "source_path": "audio/event-legendary-gloves.mp3",
+    "bytes": 37822,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-gloves",
+      "text": "Легендарные перчатки. Пусть никогда не подведут тебя.",
+      "expected_marked": "Легенд+арные перч+атки. П+усть никогд+а не подвед+ут теб+я.",
+      "sha256": "05834997e33f6faed970bc2913eea7a3a04c49dee22151500fdab9fd150f08f4",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Легенд+арные",
+          "alternative": "Легендарн+ые",
+          "loss_margin": 0.93,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "перч+атки",
+          "alternative": "перчатк+и",
+          "loss_margin": -3.82,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "никогд+а",
+          "alternative": "н+икогда",
+          "loss_margin": -2.88,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "подвед+ут",
+          "alternative": "п+одведут",
+          "loss_margin": -0.28,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "теб+я",
+          "alternative": "т+ебя",
+          "loss_margin": -3.59,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-success-05",
+    "eventId": "lira:event:refine-success:05",
+    "ref": "lira:reference",
+    "text": "О, теперь это совсем другое дело.",
+    "tts_text": "О, теперь это совсем другое дело.",
+    "groups": [
+      "refine-success"
+    ],
+    "source": "new gameplay voice",
+    "shard": 5,
+    "file": "audio/event-refine-success-05.mp3",
+    "language": "ru",
+    "sha256": "8f1abc68be83489d4b3606a478e495b46df13557b6ebc0a0c2b2c417f5ebc54e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.28,
+    "asr": "О, теперь это совсем другое дело.",
+    "median_f0_hz": 156.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-success:05",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "31bb3f291fb8bccaa1732215d9bebab911552f78",
+    "source_path": "audio/event-refine-success-05.mp3",
+    "bytes": 33742,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-success-05",
+      "text": "О, теперь это совсем другое дело.",
+      "expected_marked": "О, теп+ерь +это совс+ем друг+ое д+ело.",
+      "sha256": "8f1abc68be83489d4b3606a478e495b46df13557b6ebc0a0c2b2c417f5ebc54e",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 2,
+      "words": [
+        {
+          "word": "теп+ерь",
+          "alternative": "т+еперь",
+          "loss_margin": -7.76,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -6.36,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "совс+ем",
+          "alternative": "с+овсем",
+          "loss_margin": -5.28,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "друг+ое",
+          "alternative": "др+угое",
+          "loss_margin": -3.97,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "д+ело",
+          "alternative": "дел+о",
+          "loss_margin": -7.83,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-wand",
+    "eventId": "lira:event:legendary:wand",
+    "ref": "lira:reference",
+    "text": "Легендарный жезл. Сколько силы в такой малютке.",
+    "tts_text": "Легендарный жезл. Сколько силы в такой малютке.",
+    "groups": [
+      "legendary"
+    ],
+    "source": "wand",
+    "shard": 5,
+    "file": "audio/event-legendary-wand.mp3",
+    "language": "ru",
+    "sha256": "1a2ecb6fa16db903e32d3bef6cca1f8c50ab1658b594a14eda40e703e1e7831f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.84,
+    "asr": "Легендарный Жезл. Сколько силы в такой малютке.",
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:wand",
+    "source_branch": "voice/lira-gameplay-events-results-20261226-5",
+    "source_commit": "b1bcaae879576c413ba93326bd6aa4c8355dacf6",
+    "result_commit": "00f870e11c1dce765e91b1217abb5134fb6de4cc",
+    "git_blob_sha": "d2588152b05cc3d1c94213d4fd6d35f1c6b58b15",
+    "source_path": "audio/event-legendary-wand.mp3",
+    "bytes": 39262,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-wand",
+      "text": "Легендарный жезл. Сколько силы в такой малютке.",
+      "expected_marked": "Легенд+арный ж+езл. Ск+олько с+илы в так+ой мал+ютке.",
+      "sha256": "1a2ecb6fa16db903e32d3bef6cca1f8c50ab1658b594a14eda40e703e1e7831f",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Легенд+арный",
+          "alternative": "Легендарн+ый",
+          "loss_margin": -0.08,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "Ск+олько",
+          "alternative": "Скольк+о",
+          "loss_margin": -9.13,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "с+илы",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "так+ой",
+          "alternative": "т+акой",
+          "loss_margin": -5.78,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мал+ютке",
+          "alternative": "малютк+е",
+          "loss_margin": -1.51,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-03-neutral",
+    "eventId": "lira:event:win:03",
+    "text": "Красиво. Я почти поверила в твоё бессмертие.",
+    "tts_text": "Красиво. Я почти поверила в твоё бессмертие.",
+    "ref": "lira:reference",
+    "groups": [
+      "win"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-win-03-neutral.mp3",
+    "language": "ru",
+    "sha256": "6451f94e3c2d39dc08a0f21a4da1aa37c1107ff834b26a0ca4ecefef72746e2b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.92,
+    "asr": "Красиво. Я почти поверила в твоё бессмертие.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:03",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-0",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "11b4f02fdbf9053c5976ca2574175726b813d6b7",
+    "git_blob_sha": "7c2f3ee8e2d0890a02734e6e13a7cf28702539fb",
+    "source_path": "audio/event-win-03-neutral.mp3",
+    "bytes": 40222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-03-neutral",
+      "text": "Красиво. Я почти поверила в твоё бессмертие.",
+      "expected_marked": "Крас+иво. +Я почт+и пов+ерила в твоё бессм+ертие.",
+      "sha256": "6451f94e3c2d39dc08a0f21a4da1aa37c1107ff834b26a0ca4ecefef72746e2b",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Крас+иво",
+          "alternative": "Кр+асиво",
+          "loss_margin": -1.81,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "почт+и",
+          "alternative": "п+очти",
+          "loss_margin": -3.64,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пов+ерила",
+          "alternative": "повер+ила",
+          "loss_margin": 1.53,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "бессм+ертие",
+          "alternative": "бессмерт+ие",
+          "loss_margin": -1.45,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-legendary-rapier-shpaga",
+    "eventId": "lira:event:legendary:rapier",
+    "text": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "tts_text": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "ref": "lira:reference",
+    "groups": [
+      "legendary"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-legendary-rapier-shpaga.mp3",
+    "language": "ru",
+    "sha256": "469f2dd058cd3af228009dcdc9e3253b95acdc095e3574841855e4f50c4de30f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.72,
+    "asr": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:legendary:rapier",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-0",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "11b4f02fdbf9053c5976ca2574175726b813d6b7",
+    "git_blob_sha": "44336ee21450aeab85c8d7f325052282995390d9",
+    "source_path": "audio/event-legendary-rapier-shpaga.mp3",
+    "bytes": 48142,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-legendary-rapier-shpaga",
+      "text": "Легендарная шпага. Вот это настоящая красота и точность.",
+      "expected_marked": "Легенд+арная шп+ага. В+от +это насто+ящая красот+а и т+очность.",
+      "sha256": "469f2dd058cd3af228009dcdc9e3253b95acdc095e3574841855e4f50c4de30f",
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Легенд+арная",
+          "alternative": "Легендарн+ая",
+          "loss_margin": -4.09,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "шп+ага",
+          "alternative": "шпаг+а",
+          "loss_margin": -2.64,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.57,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "насто+ящая",
+          "alternative": "настояща+я",
+          "loss_margin": -7.08,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "красот+а",
+          "alternative": "кр+асота",
+          "loss_margin": -7.81,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "т+очность",
+          "alternative": "точн+ость",
+          "loss_margin": -11.94,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-refine-max",
+    "eventId": "lira:event:refine-max",
+    "text": "Двадцать уровней! Вот это настоящее мастерство.",
+    "tts_text": "Двадцать уровней! Вот это настоящее мастерство.",
+    "ref": "lira:reference",
+    "groups": [
+      "refine-max"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-refine-max.mp3",
+    "language": "ru",
+    "sha256": "cbe96ba06461294fb55158f2810dc52b81e3108daa51c2add355359547d9a31d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4,
+    "asr": "20 уровней. Вот это настоящее мастерство.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:refine-max",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-0",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "11b4f02fdbf9053c5976ca2574175726b813d6b7",
+    "git_blob_sha": "4a970b3bd16fad6e2543994fc7da9df9dfb5f89a",
+    "source_path": "audio/event-refine-max.mp3",
+    "bytes": 40942,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-refine-max",
+      "text": "Двадцать уровней! Вот это настоящее мастерство.",
+      "expected_marked": "Дв+адцать +уровней! В+от +это насто+ящее мастерств+о.",
+      "sha256": "cbe96ba06461294fb55158f2810dc52b81e3108daa51c2add355359547d9a31d",
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "words": [
+        {
+          "word": "Дв+адцать",
+          "alternative": "Двадц+ать",
+          "loss_margin": -6.26,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "+уровней",
+          "alternative": "ур+овней",
+          "loss_margin": -1.99,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+это",
+          "alternative": "эт+о",
+          "loss_margin": -4.78,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "насто+ящее",
+          "alternative": "настояще+е",
+          "loss_margin": -2.71,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "мастерств+о",
+          "alternative": "маст+ерство",
+          "loss_margin": -1.9,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-spec-unlock",
+    "eventId": "lira:event:spec-unlock",
+    "text": "Твоя истинная сила наконец пробуждается.",
+    "tts_text": "Твоя истинная сила наконец пробуждается.",
+    "ref": "lira:reference",
+    "groups": [
+      "spec-unlock"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-spec-unlock.mp3",
+    "language": "ru",
+    "sha256": "2c1350f9cd8e912cb61d000eb0917dea29907e60e47ac41882104c99b0710989",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Твоя истинная сила наконец пробуждается.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:spec-unlock",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-0",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "11b4f02fdbf9053c5976ca2574175726b813d6b7",
+    "git_blob_sha": "17f399c8a2e6b14794001717e7ded6b4b65e1395",
+    "source_path": "audio/event-spec-unlock.mp3",
+    "bytes": 33022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-spec-unlock",
+      "text": "Твоя истинная сила наконец пробуждается.",
+      "expected_marked": "Тво+я +истинная с+ила након+ец пробужд+ается.",
+      "sha256": "2c1350f9cd8e912cb61d000eb0917dea29907e60e47ac41882104c99b0710989",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "Тво+я",
+          "alternative": "Тв+оя",
+          "loss_margin": -2.08,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "+истинная",
+          "alternative": "истинн+ая",
+          "loss_margin": -2.26,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "с+ила",
+          "alternative": "сил+а",
+          "loss_margin": -3.83,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "након+ец",
+          "alternative": "н+аконец",
+          "loss_margin": -3.89,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "пробужд+ается",
+          "alternative": "проб+уждается",
+          "loss_margin": -4.62,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-win-06-neutral",
+    "eventId": "lira:event:win:06",
+    "text": "Ух, как красиво ты ведёшь бой.",
+    "tts_text": "Ух, как красиво ты ведёшь бой.",
+    "ref": "lira:reference",
+    "groups": [
+      "win"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-win-06-neutral.mp3",
+    "language": "ru",
+    "sha256": "4e50da64314278e796f16e7d573bf2e8b7305e8108c561c48dc6bad3fee79dc1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.64,
+    "asr": "Ух, как красиво ты ведёшь бой.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:win:06",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-1",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "c50db915625551c7943f8202ff1cd46c60200851",
+    "git_blob_sha": "b5af8fcc65978c697f9f865ec8b0e7721b8895bc",
+    "source_path": "audio/event-win-06-neutral.mp3",
+    "bytes": 27262,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-win-06-neutral",
+      "text": "Ух, как красиво ты ведёшь бой.",
+      "expected_marked": "+Ух, к+ак крас+иво т+ы ведёшь б+ой.",
+      "sha256": "4e50da64314278e796f16e7d573bf2e8b7305e8108c561c48dc6bad3fee79dc1",
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "words": [
+        {
+          "word": "крас+иво",
+          "alternative": "красив+о",
+          "loss_margin": -1.32,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-godlike",
+    "eventId": "lira:event:godlike",
+    "text": "Даже боги позавидовали бы такой находке.",
+    "tts_text": "Даже боги позавидовали бы такой находке.",
+    "ref": "lira:reference",
+    "groups": [
+      "godlike"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-godlike.mp3",
+    "language": "ru",
+    "sha256": "7c6ce1a06872e707e22c95cb22d7357a340caf30d554745071aafa184f167c60",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Даже боги позавидовали бы такой находке.",
+    "median_f0_hz": 193.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:godlike",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-1",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "c50db915625551c7943f8202ff1cd46c60200851",
+    "git_blob_sha": "adb4fc11deb6db24268c648370ab4c0561a0d6da",
+    "source_path": "audio/event-godlike.mp3",
+    "bytes": 28222,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-godlike",
+      "text": "Даже боги позавидовали бы такой находке.",
+      "expected_marked": "Д+аже б+оги позав+идовали бы так+ой нах+одке.",
+      "sha256": "7c6ce1a06872e707e22c95cb22d7357a340caf30d554745071aafa184f167c60",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 3,
+      "words": [
+        {
+          "word": "Д+аже",
+          "alternative": "Даж+е",
+          "loss_margin": 2.2,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "б+оги",
+          "alternative": "бог+и",
+          "loss_margin": -6.25,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "позав+идовали",
+          "alternative": "позавидовал+и",
+          "loss_margin": -2.35,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "так+ой",
+          "alternative": "т+акой",
+          "loss_margin": -5.69,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "нах+одке",
+          "alternative": "н+аходке",
+          "loss_margin": -9.36,
+          "evidence": "supports_expected"
+        }
+      ]
+    }
+  },
+  {
+    "id": "event-boss-first",
+    "eventId": "lira:event:boss-first",
+    "text": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "tts_text": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "ref": "lira:reference",
+    "groups": [
+      "boss-first"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 1,
+    "file": "audio/event-boss-first.mp3",
+    "language": "ru",
+    "sha256": "883f6f86530ba20bb3ae052172f6837e366ed15b236198aababf0c62b482bc70",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.4,
+    "asr": "Первый большой триумф. Башня теперь запомнит тебя.",
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "kind": "lira-event",
+    "target_id": "lira:event:boss-first",
+    "source_branch": "voice/lira-gameplay-extras-results-20261226-1",
+    "source_commit": "e96208672959cfa9bc57b6d6e347528eb12020ff",
+    "result_commit": "c50db915625551c7943f8202ff1cd46c60200851",
+    "git_blob_sha": "5ce6d910df93e86f61ee611896e281b44cbf9236",
+    "source_path": "audio/event-boss-first.mp3",
+    "bytes": 45022,
+    "stress_audit": {
+      "kind": "lira-event",
+      "id": "event-boss-first",
+      "text": "Первый большой триумф. Башня теперь запомнит тебя.",
+      "expected_marked": "П+ервый больш+ой три+умф. Б+ашня теп+ерь зап+омнит теб+я.",
+      "sha256": "883f6f86530ba20bb3ae052172f6837e366ed15b236198aababf0c62b482bc70",
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 5,
+      "words": [
+        {
+          "word": "П+ервый",
+          "alternative": "Перв+ый",
+          "loss_margin": 1.34,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "больш+ой",
+          "alternative": "б+ольшой",
+          "loss_margin": -8.36,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "три+умф",
+          "evidence": "indistinguishable"
+        },
+        {
+          "word": "Б+ашня",
+          "alternative": "Башн+я",
+          "loss_margin": -2.76,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "теп+ерь",
+          "alternative": "т+еперь",
+          "loss_margin": -5.81,
+          "evidence": "uncertain"
+        },
+        {
+          "word": "зап+омнит",
+          "alternative": "запомн+ит",
+          "loss_margin": -7.07,
+          "evidence": "supports_expected"
+        },
+        {
+          "word": "теб+я",
+          "alternative": "т+ебя",
+          "loss_margin": -5.05,
+          "evidence": "uncertain"
+        }
+      ]
+    }
+  }
+]
