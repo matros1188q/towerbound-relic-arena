@@ -3458,5 +3458,59 @@
     },
     "git_blob_sha": "4856977ceeb7aa3647570c3d721ac48dde6c56e7",
     "result_path": "audio/chat-0440475764a869ccbfbd.mp3"
+  },
+  "chat-f2b1c17b51faa79298fe": {
+    "id": "chat-f2b1c17b51faa79298fe",
+    "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_s1",
+    "sha256": "e4e7a118b7656b3bc8bcda2d92da6f0d390ae2646eb1dc3840d62ff6cb3a8691",
+    "asr": "Ты умеешь удивлять. Иногда не нужно искать решение, достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "duration": 8.48,
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-retry-b-results-20261226-0",
+    "source_commit": "bb2b3473e3c668dbdb3a78a1a7dc36b35dc2fda1",
+    "result_commit": "ef4066220f28719278cfea9a2478d123a3c10836",
+    "source_path": "audio/chat-f2b1c17b51faa79298fe-retry-b-1.mp3",
+    "file": "chat-f2b1c17b51faa79298fe.mp3",
+    "bytes": 85822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 13
+    },
+    "git_blob_sha": "3f5a8478cf5a11074f87785ac7d1979591a2b626",
+    "result_path": "audio/chat-f2b1c17b51faa79298fe.mp3"
+  },
+  "chat-ffeada009c922867cc9c": {
+    "id": "chat-ffeada009c922867cc9c",
+    "text": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "9f44d88380b0ec6ef0fdd7831991e829811afe0441b84d55447c2154445ae004",
+    "asr": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+    "duration": 7.28,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-retry-b-results-20261226-0",
+    "source_commit": "bb2b3473e3c668dbdb3a78a1a7dc36b35dc2fda1",
+    "result_commit": "ef4066220f28719278cfea9a2478d123a3c10836",
+    "source_path": "audio/chat-ffeada009c922867cc9c-retry-b-1.mp3",
+    "file": "chat-ffeada009c922867cc9c.mp3",
+    "bytes": 73822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5
+    },
+    "git_blob_sha": "db87a8d553c6490b51d448f2576af60257ac9f3d",
+    "result_path": "audio/chat-ffeada009c922867cc9c.mp3"
   }
 }
