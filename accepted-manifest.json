@@ -361,5 +361,179 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_chapter_210_together",
+    "text": "Вместе. Без тайных решений и героических жертв. Я хочу, чтобы она увидела, что мы пришли не повторять старую ошибку.",
+    "file": "audio/lira_chapter_210_together.mp3",
+    "sha256": "27702ca9acd602120c1ef04e9539f54c001398f4abb051af2beca6b75b8a7de9",
+    "duration": 8.999958,
+    "qa": {
+      "status": "verified",
+      "asr": "Вместе. Без тайных решений и героических жертв. Я хочу, чтобы она увидела, что мы пришли не повторять старую ошибку.",
+      "full_mp3_asr": "Вместе. Без тайных решений и героических жертв. Я хочу, чтобы она увидела, что мы пришли не повторять старую ошибку.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Вместе. Без тайных решений и героических жертв.",
+          "asr": "Вместе. Без тайных решений и героических жертв.",
+          "attempt": 0,
+          "seconds": 9.20768944422404,
+          "duration": 4.683791666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я хочу, чтобы она увидела, что мы пришли не повторять старую ошибку.",
+          "asr": "Я хочу, чтобы она увидела, что мы пришли не повторять старую ошибку.",
+          "attempt": 0,
+          "seconds": 7.853179136912028,
+          "duration": 4.1161666666666665,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_005",
+    "text": "Слушай, путник. Я всё это время наблюдала за тобой и пыталась понять, зачем ты пришёл в Башню. Обычно люди ищут здесь силу, богатство или способ забыть прошлое. А ты? Что привело тебя сюда?",
+    "file": "audio/lira_chapter_005.mp3",
+    "sha256": "e8f23e3fbb53c26394b39330fd860afdf742d75aaa3a3dc6f747259ef97daad1",
+    "duration": 13.542875,
+    "qa": {
+      "status": "verified",
+      "asr": "Слушай, Путник, я всё это время наблюдала за тобой и пыталась понять, зачем ты пришёл в башню. Обычно люди ищут здесь силу, богатство или способ забыть прошлое, а ты, что привело тебя сюда?",
+      "full_mp3_asr": "Слушай, Путник, я всё это время наблюдала за тобой, и пыталась понять, зачем ты пришёл в башню. Обычно люди ищут здесь силу, богатство или способ забыть прошлое. А ты? Что привело тебя сюда?",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 196.7,
+      "chunks": [
+        {
+          "text": "Слушай, путник. Я всё это время наблюдала за тобой и пыталась понять, зачем ты пришёл в Башню.",
+          "asr": "Слушай, Путник, я всё это время наблюдала за тобой и пыталась понять, зачем ты пришёл в башню.",
+          "attempt": 0,
+          "seconds": 17.603511412938435,
+          "duration": 6.965291666666666,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Обычно люди ищут здесь силу, богатство или способ забыть прошлое. А ты? Что привело тебя сюда?",
+          "asr": "Обычно люди ищут здесь силу, богатство или способ забыть прошлое, а ты, что привело тебя сюда?",
+          "attempt": 0,
+          "seconds": 13.23742969830831,
+          "duration": 6.377583333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "route_treasure_path",
+    "text": "Честный ответ. Серебро не вспомнит тебя после Башни.",
+    "file": "audio/route_treasure_path.mp3",
+    "sha256": "fb104c998dc38570c3d074c8d75995fa33708d82c9af773509ff2cae7ffce226",
+    "duration": 3.309167,
+    "qa": {
+      "status": "verified",
+      "asr": "Честный ответ. Серебро не вспомнит тебя после башни.",
+      "full_mp3_asr": "Честный ответ. Серебро не вспомнит тебя после башни.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Честный ответ. Серебро не вспомнит тебя после Башни.",
+          "asr": "Честный ответ. Серебро не вспомнит тебя после башни.",
+          "attempt": 1,
+          "seconds": 14.877044439315796,
+          "duration": 3.3091666666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "boss_first",
+    "text": "Первый крупный страж повержен. Башня уже заметила тебя. И, поверь, она не любит, когда её собственные чудовища проигрывают.",
+    "file": "audio/boss_first.mp3",
+    "sha256": "8076a024973f81a8bba03169869b671df163f7f45b25adfb7bac047152a2fc72",
+    "duration": 8.198875,
+    "qa": {
+      "status": "verified",
+      "asr": "Первый крупный страж повержен. Башня уже заметила тебя. И поверь, она не любит, когда ее собственные чудовища проигрывают.",
+      "full_mp3_asr": "Первый крупный страж повержен. Башня уже заметила тебя. И поверь, она не любит, когда ее собственные чудовища проигрывают.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 179.1,
+      "chunks": [
+        {
+          "text": "Первый крупный страж повержен. Башня уже заметила тебя.",
+          "asr": "Первый крупный страж повержен. Башня уже заметила тебя.",
+          "attempt": 0,
+          "seconds": 11.616398811340332,
+          "duration": 4.1357083333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "И, поверь, она не любит, когда её собственные чудовища проигрывают.",
+          "asr": "И поверь, она не любит, когда ее собственные чудовища проигрывают.",
+          "attempt": 0,
+          "seconds": 7.760428826014201,
+          "duration": 3.863166666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_branch_destroyer_wand_shield",
+    "text": "Посох и щит. Ты умеешь соединять силу и осторожность. Это редкое сочетание в Башне.",
+    "file": "audio/lira_branch_destroyer_wand_shield.mp3",
+    "sha256": "4cfb0b58c79b7fbaf40098feca0813e69ad93830e19a1a1cae5b72605ea6f552",
+    "duration": 6.11325,
+    "qa": {
+      "status": "verified",
+      "asr": "Посох и щит. Ты умеешь соединять силу и осторожность. Это редкое сочетание в башне.",
+      "full_mp3_asr": "Посох и щит. Ты умеешь соединять силу и осторожность. Это редкое сочетание в башне.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 176.5,
+      "chunks": [
+        {
+          "text": "Посох и щит. Ты умеешь соединять силу и осторожность. Это редкое сочетание в Башне.",
+          "asr": "Посох и щит. Ты умеешь соединять силу и осторожность. Это редкое сочетание в башне.",
+          "attempt": 0,
+          "seconds": 11.616398811340332,
+          "duration": 6.11325,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "boss_three",
+    "text": "Три стража. Ты становишься для Башни проблемой. А для меня… всё более интересным союзником.",
+    "file": "audio/boss_three.mp3",
+    "sha256": "6baab9f48e13aba05f23144c233cc320b7701c3c6b3a9bab5510d1bb70e02c4b",
+    "duration": 7.086792,
+    "qa": {
+      "status": "verified",
+      "asr": "Три стража ты становишься для башни проблемой, а для меня всё более интересным союзником.",
+      "full_mp3_asr": "Три стража ты становишься для башни проблемой, а для меня всё более интересным союзником.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Три стража. Ты становишься для Башни проблемой. А для меня… всё более интересным союзником.",
+          "asr": "Три стража ты становишься для башни проблемой, а для меня всё более интересным союзником.",
+          "attempt": 3,
+          "seconds": 31.45391535758972,
+          "duration": 7.086791666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]

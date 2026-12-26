@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s5",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "boss_first",
     "boss_three",
@@ -32,7 +32,11 @@
     "secret"
   ],
   "accepted": [
+    "boss_first",
+    "boss_three",
+    "lira_branch_destroyer_wand_shield",
     "lira_branch_duelist_rapier",
+    "lira_chapter_005",
     "lira_chapter_005_power",
     "lira_chapter_005_truth",
     "lira_chapter_070_witness",
@@ -40,31 +44,97 @@
     "lira_chapter_110_kind",
     "lira_chapter_160_share",
     "lira_chapter_190_judge",
+    "lira_chapter_210_together",
     "lira_chapter_220_unite",
     "lira_chapter_230_support",
+    "route_treasure_path",
     "secret"
   ],
   "missing": [
-    "boss_first",
-    "boss_three",
     "lira_bond_065_truth",
-    "lira_branch_destroyer_wand_shield",
-    "lira_chapter_005",
     "lira_chapter_030",
     "lira_chapter_070",
     "lira_chapter_130",
     "lira_chapter_180_rewrite",
-    "lira_chapter_210_together",
     "lira_chapter_220",
     "lira_class_dragonkin",
-    "lira_ending_together",
-    "route_treasure_path"
+    "lira_ending_together"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_class_dragonkin",
+      "text": "Драконья кровь. Я чувствую её даже сквозь камень Башни. В тебе живёт сила, которой не нужны разрешения. Только помни: пламя согревает союзников лишь пока ты умеешь им управлять.",
+      "rejected_chunks": [
+        "В тебе живёт сила, которой не нужны разрешения."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_030",
+      "text": "Я вспомнила красную нить. На запястье моей сестры была такая же. Мы завязывали её друг другу, чтобы не потеряться в толпе. Я не знаю, жива ли она, но теперь хотя бы знаю: у меня была семья. Не говори ничего утешительного, если не веришь в это.",
+      "rejected_chunks": [
+        "Мы завязывали её друг другу, чтобы не потеряться в толпе."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_070",
+      "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+      "rejected_chunks": [
+        "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_130",
+      "text": "Сто тридцатый этаж. Тёмные боги предложили мне вернуть имя прямо сейчас. Они назвали точную цену: одно воспоминание о сестре за каждую букву. Я отказалась. Раньше я отдала имя, чтобы спасти её. Не стану теперь отдавать саму память, чтобы вернуть его. Но они знают, что мы поднимаемся, и будут торговаться снова.",
+      "rejected_chunks": [
+        "Сто тридцатый этаж. Тёмные боги предложили мне вернуть имя прямо сейчас."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_180_rewrite",
+      "text": "Ты понимаешь, чего я хочу. Не победы любой ценой — возможности снова назвать её по имени и услышать ответ.",
+      "rejected_chunks": [
+        "Не победы любой ценой — возможности снова назвать её по имени и услышать ответ."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_220",
+      "text": "Двести двадцатый этаж. Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью. Я поняла, что их создавали не для того, чтобы удержать тьму навечно. Они должны были однажды передать её под контроль живых, если те научатся действовать вместе. Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+      "rejected_chunks": [
+        "Двести двадцатый этаж.",
+        "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_ending_together",
+      "text": "Ты не отпустил мою руку. Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас. Сестра свободна. Я тоже. А когда Башня начала рушиться, я впервые выбрала не бегство и не месть. Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира.",
+      "rejected_chunks": [
+        "Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_065_truth",
+      "text": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+      "rejected_chunks": [
+        "Хотя иногда мне будет очень хотеться спрятаться за шуткой."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 758
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 851
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
