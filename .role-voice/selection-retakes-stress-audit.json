@@ -1,0 +1,776 @@
+[
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-1",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "f31803fdb2d78b848c5e09296f4dccc46a178027493425411b386c82b4cb3a65",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": -1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -8.19,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-2",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "43f1b02136dfb84a52aea454bef6f6d57b00150854f6bd1ac3240ef0b33761b3",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": 1.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -9.98,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:male:selection:poison:take-3",
+    "text": "Яд уже знает дорогу к сердцу.",
+    "expected_marked": "+Яд уж+е зн+ает дор+огу к с+ердцу.",
+    "sha256": "a1036fa442565d97fdf6389f350e2f23a2b87a1b6a6e18058776875102e56353",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -2.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": 1.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огу",
+        "alternative": "дорог+у",
+        "loss_margin": -10.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "с+ердцу",
+        "alternative": "сердц+у",
+        "loss_margin": -4.38,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-3",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "b85fbe5a271a826937fa32b976ade976ad6498608790f8db5e2b54e424a09c60",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -6.62,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-1",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "d97083f3b3337620ef0dadb8032833489d195a666729c35d22b101335fe07897",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 3.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -5.09,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-2",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "f3fbc3528338126b60d45776e78d185632100fc7d036fe5b9a0dc871224acb9b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 0.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -6.5,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:duelist:male:selection:base:take-3",
+    "text": "Достойный бой начинается с поклона.",
+    "expected_marked": "Дост+ойный б+ой начин+ается с покл+она.",
+    "sha256": "7e7b48e349958f66226c83357746d2579cd62c53f73a545350cfd018b99d4438",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Дост+ойный",
+        "alternative": "Достойн+ый",
+        "loss_margin": -6.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+ается",
+        "alternative": "начина+ется",
+        "loss_margin": -1.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "покл+она",
+        "alternative": "поклон+а",
+        "loss_margin": -10.03,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:duelist:male:selection:base:take-1",
+    "text": "Достойный бой начинается с поклона.",
+    "expected_marked": "Дост+ойный б+ой начин+ается с покл+она.",
+    "sha256": "1cb53978858828e965750a6e5aa6ca88e4cfb0580890a95a7fe5f93f69c63298",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Дост+ойный",
+        "alternative": "Достойн+ый",
+        "loss_margin": -6.05,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+ается",
+        "alternative": "нач+инается",
+        "loss_margin": -3.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "покл+она",
+        "alternative": "поклон+а",
+        "loss_margin": -9.55,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:duelist:male:selection:base:take-2",
+    "text": "Достойный бой начинается с поклона.",
+    "expected_marked": "Дост+ойный б+ой начин+ается с покл+она.",
+    "sha256": "8c4163a60e4374e9ac82d83bccd56b2abb6b1b1651837d4c51192e0b95905c41",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Дост+ойный",
+        "alternative": "Достойн+ый",
+        "loss_margin": -6.54,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+ается",
+        "alternative": "нач+инается",
+        "loss_margin": -2.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "покл+она",
+        "alternative": "поклон+а",
+        "loss_margin": -11.15,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:bishop:female:selection:exorcism:retry-4",
+    "text": "Тьма расступится перед моей верой.",
+    "expected_marked": "Тьм+а расст+упится п+еред мо+ей в+ерой.",
+    "sha256": "e4a228cf0956abfd65eabd1f16010148c39d569f2e6b00d513167a5ec82ab41f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "расст+упится",
+        "alternative": "расступ+ится",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+еред",
+        "alternative": "пер+ед",
+        "loss_margin": 0.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ей",
+        "alternative": "м+оей",
+        "loss_margin": -7.6,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ерой",
+        "alternative": "вер+ой",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:male:selection:greatsword:take-3",
+    "text": "Один взмах моего меча расколет камень.",
+    "expected_marked": "Од+ин взм+ах моег+о меч+а раск+олет к+амень.",
+    "sha256": "a38d5596cf4c0fc453b1c50aea6ea9807ece360d4a43c27b2bc0a2f7908fe0d2",
+    "suspect": [
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 8.59,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Од+ин",
+        "alternative": "+Один",
+        "loss_margin": -6.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "мо+его",
+        "loss_margin": -3.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "меч+а",
+        "alternative": "м+еча",
+        "loss_margin": -7.89,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 8.59,
+        "evidence": "suspect"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -2.87,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:bishop:female:selection:healing:take-1",
+    "text": "Не бойся. Я исцелю твои раны.",
+    "expected_marked": "Не б+ойся. +Я исцел+ю тво+и р+аны.",
+    "sha256": "b30b38e62e14f2ae2b9d63ce74bea2fa6bfb66ff8b2d8c9504e4a5e54222c872",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "б+ойся",
+        "alternative": "бойс+я",
+        "loss_margin": -7.99,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "исцел+ю",
+        "alternative": "исц+елю",
+        "loss_margin": 0.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -5.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аны",
+        "alternative": "ран+ы",
+        "loss_margin": 0.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:bishop:female:selection:healing:take-3",
+    "text": "Не бойся. Я исцелю твои раны.",
+    "expected_marked": "Не б+ойся. +Я исцел+ю тво+и р+аны.",
+    "sha256": "55fac047cb928751936c056dca8d0d59a0e47a96f605c3188037be80614ce4ba",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "б+ойся",
+        "alternative": "бойс+я",
+        "loss_margin": -7.65,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "исцел+ю",
+        "alternative": "исц+елю",
+        "loss_margin": 0.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -5.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аны",
+        "alternative": "ран+ы",
+        "loss_margin": 0.53,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:male:selection:greatsword:take-2",
+    "text": "Один взмах моего меча расколет камень.",
+    "expected_marked": "Од+ин взм+ах моег+о меч+а раск+олет к+амень.",
+    "sha256": "a22ee9904c77f5a2e11c361edc69a1ce94a66385d108d68e01583aef2006cf7c",
+    "suspect": [
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 8.03,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Од+ин",
+        "alternative": "+Один",
+        "loss_margin": -7.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "моег+о",
+        "alternative": "м+оего",
+        "loss_margin": -0.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "меч+а",
+        "alternative": "м+еча",
+        "loss_margin": -6.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раск+олет",
+        "alternative": "раскол+ет",
+        "loss_margin": 8.03,
+        "evidence": "suspect"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -0.76,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:bishop:female:selection:healing:take-2",
+    "text": "Не бойся. Я исцелю твои раны.",
+    "expected_marked": "Не б+ойся. +Я исцел+ю тво+и р+аны.",
+    "sha256": "dce61e9fee0423c42d0f723f901148f3d9127c68d6bffce268d7e734b9c11d8b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "б+ойся",
+        "alternative": "бойс+я",
+        "loss_margin": -7.26,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "исцел+ю",
+        "alternative": "исц+елю",
+        "loss_margin": 0.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+и",
+        "alternative": "тв+ои",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+аны",
+        "alternative": "ран+ы",
+        "loss_margin": -0.04,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:female:selection:fists:take-2",
+    "text": "Мои кулаки убедительнее любых слов.",
+    "expected_marked": "Мо+и кулак+и убед+ительнее люб+ых сл+ов.",
+    "sha256": "77e3b31d07d00a25f19cc9648b3eb69d7eafde1aaa3d34ea051f8f583646a903",
+    "suspect": [
+      {
+        "word": "убед+ительнее",
+        "alternative": "убедительне+е",
+        "loss_margin": 7.44,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мо+и",
+        "alternative": "М+ои",
+        "loss_margin": 0.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кулак+и",
+        "alternative": "кул+аки",
+        "loss_margin": -3.5,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "убед+ительнее",
+        "alternative": "убедительне+е",
+        "loss_margin": 7.44,
+        "evidence": "suspect"
+      },
+      {
+        "word": "люб+ых",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:female:selection:wand_shield:take-1",
+    "text": "Я держу щит. Пусть магия говорит.",
+    "expected_marked": "+Я держ+у щ+ит. П+усть м+агия говор+ит.",
+    "sha256": "8df25771f26c42dbf3eaeaf4676b2cf90f9ae15addb50aec7c4d8407ca4b7871",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "держ+у",
+        "alternative": "д+ержу",
+        "loss_margin": 1.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+агия",
+        "alternative": "маг+ия",
+        "loss_margin": 2.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "говор+ит",
+        "alternative": "г+оворит",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:female:selection:wand_shield:take-3",
+    "text": "Я держу щит. Пусть магия говорит.",
+    "expected_marked": "+Я держ+у щ+ит. П+усть м+агия говор+ит.",
+    "sha256": "c831caef2debefe16ea3411c82d2baac45a56f791bd5d3811d25c392ebb4b2be",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "держ+у",
+        "alternative": "д+ержу",
+        "loss_margin": -0.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+агия",
+        "alternative": "маг+ия",
+        "loss_margin": 1.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "говор+ит",
+        "alternative": "г+оворит",
+        "loss_margin": -2.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:female:selection:fists:take-3",
+    "text": "Мои кулаки убедительнее любых слов.",
+    "expected_marked": "Мо+и кулак+и убед+ительнее люб+ых сл+ов.",
+    "sha256": "6c00422eda3b5aa6604d30d15f76bff23c02bb3d328232d257ac0538a012ae70",
+    "suspect": [
+      {
+        "word": "убед+ительнее",
+        "alternative": "убедительне+е",
+        "loss_margin": 7.02,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Мо+и",
+        "alternative": "М+ои",
+        "loss_margin": -4.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кулак+и",
+        "alternative": "к+улаки",
+        "loss_margin": -2.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "убед+ительнее",
+        "alternative": "убедительне+е",
+        "loss_margin": 7.02,
+        "evidence": "suspect"
+      },
+      {
+        "word": "люб+ых",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:destroyer:female:selection:wand_shield:take-2",
+    "text": "Я держу щит. Пусть магия говорит.",
+    "expected_marked": "+Я держ+у щ+ит. П+усть м+агия говор+ит.",
+    "sha256": "4d4f7e7d2e95e988f4639bb443a1fd990b200779579871918f4c4d7042a8bbaf",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "держ+у",
+        "alternative": "д+ержу",
+        "loss_margin": 0.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+агия",
+        "alternative": "маг+ия",
+        "loss_margin": 2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "говор+ит",
+        "alternative": "г+оворит",
+        "loss_margin": -5.1,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:elemental:female:selection:water:take-3",
+    "text": "Вода знает путь даже сквозь камень.",
+    "expected_marked": "Вод+а зн+ает п+уть д+аже скв+озь к+амень.",
+    "sha256": "33abbf9b2800720f78fc972bfbd503b9951975f111f1ea6db258ce45a5914298",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Вод+а",
+        "alternative": "В+ода",
+        "loss_margin": -8.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": -0.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 2.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -1.78,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:elemental:female:selection:water:take-2",
+    "text": "Вода знает путь даже сквозь камень.",
+    "expected_marked": "Вод+а зн+ает п+уть д+аже скв+озь к+амень.",
+    "sha256": "e054d7f747dad2862292ad5db73574d8ddde1306ee93320dfb0f564bb691fb13",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Вод+а",
+        "alternative": "В+ода",
+        "loss_margin": -8.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "зн+ает",
+        "alternative": "зна+ет",
+        "loss_margin": 2.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+аже",
+        "alternative": "даж+е",
+        "loss_margin": 4.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амень",
+        "alternative": "кам+ень",
+        "loss_margin": -0.67,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

@@ -6,7 +6,8 @@ sources=[
  ('a','26177e5fca2ee449c386a749bce29d9d87018d7e',1),
  ('b','03371bfdd890b326f31422f7829c87d93bd215d2',1),
  ('c','d3968aade743d3e123fcaf6f51ab841ab03ad492',3),
- ('d','92f1d505a45af54242024b602fd320d6e7956ce9',1)
+ ('d','92f1d505a45af54242024b602fd320d6e7956ce9',1),
+ ('e','1f3049efa595cdbb6d21c81b9819eedb1c6dce78',1)
 ]
 O=W/'results'/'retakes';O.mkdir(parents=True,exist_ok=True)
 original=json.load(open(W/'corpus.json'));expected={r['id']:r for r in original['rows']}
