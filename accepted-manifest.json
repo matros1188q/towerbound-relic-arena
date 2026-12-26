@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-06022a76c69599ebc3e8:reserve2",
+    "eventId": "chat-06022a76c69599ebc3e8",
+    "ref": "lira:reference",
+    "text": "Хочу всё твоё внимание.",
+    "tts_text": "Хочу всё твоё внимание.",
+    "canonicalId": "chat-fb339461733994b13f19",
+    "segmentIndex": 0,
+    "groups": [
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "replacementFor": "Внимания. Целиком.",
+    "file": "audio/chat-06022a76c69599ebc3e8-reserve2.mp3",
+    "language": "ru",
+    "sha256": "83c05d97951458b4f3b8d2feed71c146f871fe733ea2adec6a1ae681ddecf613",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.92,
+    "asr": "Хочу все твое внимание.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
