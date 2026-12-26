@@ -1,0 +1,36 @@
+[
+  {
+    "id": "chat-topic-me-g1:take-2",
+    "eventId": "chat_topic_me_g1",
+    "ref": "lira:reference",
+    "text": "Немного — можно. Но не жди откровений каждый раз. Чем больше я говорю, тем сильнее Башня прислушивается.",
+    "tts_text": "Немного — можно. Но не жди откровений каждый раз. Чем больше я говорю, тем сильнее Башня прислушивается.",
+    "shard": 3,
+    "file": "audio/chat-topic-me-g1-take-2.mp3",
+    "language": "ru",
+    "sha256": "a11a3bf6cdc6f352796edb242b594390e6e45adef78a5ad2a7b949229d9fc62e",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.6,
+    "asr": "Немного можно, но не жди откровений каждый раз. Чем больше я говорю, тем сильнее башня прислушивается.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-topic-lira:take-1",
+    "eventId": "chat_topic_lira",
+    "ref": "lira:reference",
+    "text": "Я могу рассказать о доме, который помню лишь обрывками, о сестре и о том, как заключила сделку. Но не всё сразу. С чего начнём — с моего прошлого или с того, чего я хочу теперь?",
+    "tts_text": "Я могу рассказать о доме, который помню лишь обрывками, о сестре и о том, как заключила сделку. Но не всё сразу. С чего начнём — с моего прошлого или с того, чего я хочу теперь?",
+    "shard": 3,
+    "file": "audio/chat-topic-lira-take-1.mp3",
+    "language": "ru",
+    "sha256": "d28f3ee2ef3c28fd8d29feecc40662b235addbdc3d27aa4b437199e710924198",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 11.44,
+    "asr": "Я могу рассказать о доме, который помню лишь обрывками, о сестре и о том, как заключила сделку. Но не все сразу. С чего начнем? С моего прошлого или с того, чего я хочу теперь?",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
