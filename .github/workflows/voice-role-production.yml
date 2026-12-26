@@ -39,7 +39,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Install pinned local CPU speech models
         timeout-minutes: 15
-        run: bash .role-voice/setup.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          bash .role-voice/setup.sh
       - name: Render and verify exact speech with approved synthetic references
         timeout-minutes: 45
         run: |
