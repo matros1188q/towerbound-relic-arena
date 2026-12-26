@@ -1,0 +1,60 @@
+[
+  {
+    "id": "chat-hint-l-segment-1:base17",
+    "sha256": "bdf1a5c4c70c946cb1530b7c544c49a007b6fdae5a1c84a2378da673bf83b9b9",
+    "expected_verbal": "Пятая буква — эль.",
+    "takes": [
+      {
+        "beam": 5,
+        "asr": "Пятая буква L",
+        "exact_verbal": false,
+        "words": [
+          {
+            "word": " Пятая",
+            "begin": 0.0,
+            "end": 0.88,
+            "prob": 0.7765126625696818
+          },
+          {
+            "word": " буква",
+            "begin": 0.88,
+            "end": 1.3,
+            "prob": 0.9787140786647797
+          },
+          {
+            "word": " L",
+            "begin": 1.3,
+            "end": 1.5,
+            "prob": 0.10397718846797943
+          }
+        ]
+      },
+      {
+        "beam": 10,
+        "asr": "Пятая буква L",
+        "exact_verbal": false,
+        "words": [
+          {
+            "word": " Пятая",
+            "begin": 0.0,
+            "end": 0.88,
+            "prob": 0.7765126625696818
+          },
+          {
+            "word": " буква",
+            "begin": 0.88,
+            "end": 1.3,
+            "prob": 0.9787140786647797
+          },
+          {
+            "word": " L",
+            "begin": 1.3,
+            "end": 1.5,
+            "prob": 0.10397718846797943
+          }
+        ]
+      }
+    ],
+    "exact_verbal": false
+  }
+]

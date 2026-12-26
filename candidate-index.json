@@ -1,0 +1,31 @@
+[
+  {
+    "id": "chat-hint-l-segment-1:base17",
+    "eventId": "chat-hint-l-segment-1",
+    "ref": "lira:reference",
+    "text": "Пятая буква — «Л».",
+    "tts_text": "Пятая буква — эль.",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": true,
+    "letter_required_count": 1,
+    "shard": 3,
+    "file": "audio/chat-hint-l-segment-1-base17.mp3",
+    "language": "ru",
+    "sha256": "bdf1a5c4c70c946cb1530b7c544c49a007b6fdae5a1c84a2378da673bf83b9b9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 1.68,
+    "asr": "Пятая буква L.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-3",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "2e7febe44f57220785cf727aab59e6378e540def",
+    "target_id": "chat-hint-l-segment-1",
+    "kind": "lira-chat"
+  }
+]
