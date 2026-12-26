@@ -2,8 +2,8 @@
   "source_commit": "61aa5a74924c2f5ea938f3a96e8c5372d682230c",
   "run_id": "51962442450",
   "shard": "s0",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_bond_065_truth",
     "lira_chapter_030",
@@ -12,19 +12,40 @@
     "lira_chapter_175_together"
   ],
   "accepted": [
+    "lira_chapter_030",
     "lira_chapter_100_care",
     "lira_chapter_175_together"
   ],
   "missing": [
     "lira_bond_065_truth",
-    "lira_chapter_030",
     "lira_chapter_170"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_170",
+      "text": "Сто семидесятый этаж. Нить времени показала мне две версии одной ночи. В первой я подписываю договор и сестра исчезает. Во второй я отказываюсь, и трещина в небе поглощает наш город. Башня оставила только эти два воспоминания, чтобы я считала сделку единственным выходом. Но между ними есть мгновение, которое она вырезала: кто-то протянул мне перо и сказал, что договор можно переписать.",
+      "rejected_chunks": [
+        "Сто семидесятый этаж. Нить времени показала мне две версии одной ночи."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_065_truth",
+      "text": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+      "rejected_chunks": [
+        "Хотя иногда мне будет очень хотеться спрятаться за шуткой."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 187
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 295
     }
   },
   "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
