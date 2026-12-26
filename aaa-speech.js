@@ -16,9 +16,12 @@ function recordedEntry(id,text,language,manifest=w.TowerboundVoiceManifest){
  // Resolve only exact text; never guess a recording for a personalized sentence.
 function recordedPlan(id,text,language,canon=w.TowerboundVoiceManifest,chat=w.TowerboundLiraChatVoiceManifest){
  const original=recordedEntry(id,text,language,canon);if(original)return [original];
- if(language!=='ru'||typeof text!=='string'||!chat?.lines||typeof chat.version!=='string'||!/^[a-z0-9_-]+$/i.test(chat.version))return [];
+ if(language!=='ru'||typeof text!=='string')return [];
  if(typeof id==='string'&&canon?.lines&&Object.hasOwn(canon.lines,id))return [];
  const sentence=text.trim();if(!sentence||sentence.length>1200)return [];
+ // Some older branch IDs differ even though the entire authored text is identical.
+ for(const [key,e] of Object.entries(canon?.lines||{})){if(typeof e?.text==='string'&&e.text.trim()===sentence){const exact=recordedEntry(key,text,language,canon);if(exact)return [exact];}}
+ if(!chat?.lines||typeof chat.version!=='string'||!/^[a-z0-9_-]+$/i.test(chat.version))return [];
  const items=[];
  for(const [key,e] of Object.entries(chat.lines)){
   if(!/^[a-z0-9_-]+$/i.test(key)||e?.file!==key+'.mp3'||typeof e.text!=='string'||!e.text.trim())continue;
