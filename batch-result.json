@@ -2,8 +2,8 @@
   "source_commit": "c8372d20929fb3c3c3b985d33fe6c66173140c27",
   "run_id": "51964131389",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_bond_065_truth",
     "lira_bond_235",
@@ -17,11 +17,48 @@
     "lira_chapter_120",
     "lira_chapter_180"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_120",
+      "text": "Сто двадцатый этаж. Песнь духов складывается в мелодию, которую я напевала в детстве. В ней есть пропущенная нота — место, где должна звучать моя сестра. Духи говорят, что она не спит и не мертва. Она удерживает дверь закрытой, пока кто-то снаружи не произнесёт правильное имя.",
+      "rejected_chunks": [
+        "Сто двадцатый этаж. Песнь духов складывается в мелодию,"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_180",
+      "text": "Сто восемьдесят этажей. Корона праха показала мне будущее, в котором я освобождаю сестру, но забываю её лицо. Это не пророчество — это предупреждение о цене разрыва печати. Если разрушить её грубой силой, имя вернётся, а память исчезнет. Значит, нам нужно не сломать печать, а изменить то, что она удерживает.",
+      "rejected_chunks": [
+        "Сто восемьдесят этажей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_065_truth",
+      "text": "Договорились. Никаких красивых полуправд. Хотя иногда мне будет очень хотеться спрятаться за шуткой.",
+      "rejected_chunks": [
+        "Хотя иногда мне будет очень хотеться спрятаться за"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_235",
+      "text": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один — я приму это. Но если выберешь остаться… я буду рада идти рядом, уже без долга и цепей.",
+      "rejected_chunks": [
+        "я буду рада идти рядом, уже без долга и цепей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 664
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 907
     }
   },
   "official_base_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
