@@ -1,0 +1,25 @@
+[
+  {
+    "id": "chat-gate-reword-1:base17",
+    "eventId": "chat-gate-reword-1",
+    "ref": "lira:reference",
+    "text": "Остальные буквы открою, когда выполнишь три условия.",
+    "tts_text": "Остальные буквы открою, когда выполнишь три условия.",
+    "shard": 0,
+    "groups": [
+      "name-gate-reword"
+    ],
+    "canonicalId": "chat-gate-reword",
+    "segmentIndex": 0,
+    "model": "base17",
+    "file": "audio/chat-gate-reword-1-base17.mp3",
+    "language": "ru",
+    "sha256": "c555241ff99ca6838a5ffcf2fe68707253787805b0524f557ad396497c1412d6",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.0,
+    "asr": "Остальные буквы открою, когда выполнишь три условия.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
