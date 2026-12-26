@@ -1,1 +1,43 @@
-[]
+[
+  {
+    "id": "rest",
+    "text": "Передышка. Даже героям иногда полезно остановиться. Восстанови силы — впереди Башня приготовила кое-что неприятное.",
+    "file": "audio/rest.mp3",
+    "sha256": "da08a3561d60e90b1b500b088200722f2ca9b3628a86e8496f7393b8a36cb6ae",
+    "duration": 8.138375,
+    "qa": {
+      "status": "verified",
+      "asr": "Передышка. Даже героям иногда полезно остановиться. восстанови силы. Впереди башня приготовила кое-что неприятное.",
+      "full_mp3_asr": "Передышка. Даже героям иногда полезно остановиться. Восстанови силы. Впереди башня приготовила кое-что неприятное.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 160.0,
+      "chunks": [
+        {
+          "text": "Передышка. Даже героям иногда полезно остановиться.",
+          "asr": "Передышка. Даже героям иногда полезно остановиться.",
+          "attempt": 0,
+          "seconds": 10.600197633107504,
+          "duration": 3.667125,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Восстанови силы —",
+          "asr": "восстанови силы.",
+          "attempt": 0,
+          "seconds": 4.077744007110596,
+          "duration": 1.1885833333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "впереди Башня приготовила кое-что неприятное.",
+          "asr": "Впереди башня приготовила кое-что неприятное.",
+          "attempt": 0,
+          "seconds": 7.085932652155559,
+          "duration": 2.8826666666666667,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
