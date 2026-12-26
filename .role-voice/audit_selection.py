@@ -22,6 +22,7 @@ MANUAL={'лира':'л+ира','мирель':'мир+ель','элиан':'эл
 CONTEXT=json.loads((ROOT/'context-overrides.json').read_text()) if (ROOT/'context-overrides.json').exists() else {}
 # Accusative plural 'горы' after 'подниму' has stress го́ры, not genitive singular горы́.
 CONTEXT.setdefault('hero:elemental:female:selection:earth',{})['горы']='г+оры'
+CONTEXT.setdefault('hero:bishop:male:selection:exorcism',{})['скверне']='скв+ерне' # Standard stress скве́рна / скве́рне.
 vocab=json.loads((ROOT/'model/vocab.json').read_text())
 assert hashlib.sha256((ROOT/'model/pytorch_model.bin').read_bytes()).hexdigest()=='3173bde9e9ce490fa0f989e413c42f25bc1820c020adc1e6b9b87025b3cfcc5e'
 assert hashlib.sha256((ROOT/'model/omograph.onnx').read_bytes()).hexdigest()=='420bb1c83a5c3b5de01692fc7f73be333c6ffb181c30fe32b42294ebaa205b7d'

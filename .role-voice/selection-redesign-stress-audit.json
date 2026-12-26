@@ -1,0 +1,128 @@
+[
+  {
+    "kind": "hero-new-design",
+    "id": "duelist-female-b",
+    "text": "Готов сыграть в мою игру?",
+    "expected_marked": "Гот+ов сыгр+ать в мо+ю игр+у?",
+    "sha256": "a9fbb5b731b5b4c806c53c4cb7f18e759ec088b76b7361684028c460f9ed9238",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Гот+ов",
+        "alternative": "Г+отов",
+        "loss_margin": -7.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сыгр+ать",
+        "alternative": "с+ыграть",
+        "loss_margin": -1.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "игр+у",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-new-design",
+    "id": "duelist-female-a",
+    "text": "Готов сыграть в мою игру?",
+    "expected_marked": "Гот+ов сыгр+ать в мо+ю игр+у?",
+    "sha256": "7657f56d86911ab7626cb27b75d4ec2a943ebc4b0ca52883a2d69d92504fe5d2",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Гот+ов",
+        "alternative": "Г+отов",
+        "loss_margin": -7.15,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сыгр+ать",
+        "alternative": "с+ыграть",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -5.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "игр+у",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-new-design",
+    "id": "destroyer-male-b",
+    "text": "Кто осмелится встать на моём пути?",
+    "expected_marked": "Кт+о осм+елится вст+ать на моём пут+и?",
+    "sha256": "fbcd6b3f5a4ece01fe83493b9f657ef000aac407a8fc65aa2640bf90a32585bf",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "осм+елится",
+        "alternative": "осмел+ится",
+        "loss_margin": -1.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пут+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "hero-new-design",
+    "id": "elemental-female-a",
+    "text": "Сама природа откликается на мой голос.",
+    "expected_marked": "Сам+а прир+ода отклик+ается на м+ой г+олос.",
+    "sha256": "7a7cf492fa589db1e763e32cffafcbfc99c57e82581a17396353c4abc9d56798",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Сам+а",
+        "alternative": "С+ама",
+        "loss_margin": -6.48,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "прир+ода",
+        "alternative": "пр+ирода",
+        "loss_margin": -6.17,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "отклик+ается",
+        "alternative": "отклика+ется",
+        "loss_margin": -1.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "г+олос",
+        "alternative": "гол+ос",
+        "loss_margin": -8.58,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]

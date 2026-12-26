@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "hero-new-design",
+    "id": "destroyer-male-c",
+    "text": "Сталь не нужна. Моих кулаков достаточно.",
+    "expected_marked": "Ст+аль не нужн+а. Мо+их кулак+ов дост+аточно.",
+    "sha256": "7e0cdc4ec3f709424964b91d80350974bdc27a8200a75c05c002979ab9f035de",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "нужн+а",
+        "alternative": "н+ужна",
+        "loss_margin": -1.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Мо+их",
+        "alternative": "М+оих",
+        "loss_margin": -6.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кулак+ов",
+        "alternative": "к+улаков",
+        "loss_margin": -7.83,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "дост+аточно",
+        "alternative": "достат+очно",
+        "loss_margin": -4.43,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-new-design",
+    "id": "elemental-female-c",
+    "text": "Ночь укроет меня своим плащом.",
+    "expected_marked": "Н+очь укр+оет мен+я сво+им плащ+ом.",
+    "sha256": "93627581660b49dae78e8230df0d0d14d69b6147453bbe15b4513453540f14f2",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "укр+оет",
+        "alternative": "+укроет",
+        "loss_margin": -4.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сво+им",
+        "alternative": "св+оим",
+        "loss_margin": -3.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "плащ+ом",
+        "alternative": "пл+ащом",
+        "loss_margin": -7.51,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
