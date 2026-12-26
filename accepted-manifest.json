@@ -1,0 +1,26 @@
+[
+  {
+    "id": "chat-4184df90295ab26ca653:split17",
+    "eventId": "chat-4184df90295ab26ca653",
+    "ref": "lira:reference",
+    "text": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+    "tts_text": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+    "canonicalId": "chat-ee74da22fc55c8cae233",
+    "segmentIndex": 1,
+    "groups": [
+      "journal-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 1,
+    "file": "audio/chat-4184df90295ab26ca653-split17.mp3",
+    "language": "ru",
+    "sha256": "a899409be87d688a96a89e183c1b7b70071f690450e001c1b678b73ba8136db1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.76,
+    "asr": "Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял башне решать за нас.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
