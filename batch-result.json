@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s0",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "elite",
     "lira_chapter_200",
@@ -11,19 +11,60 @@
     "lira_ending_rewrite",
     "route_portal_destroyed"
   ],
-  "accepted": [],
+  "accepted": [
+    "lira_chapter_200"
+  ],
   "missing": [
     "elite",
-    "lira_chapter_200",
     "lira_class_bishop",
     "lira_ending_rewrite",
     "route_portal_destroyed"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "elite",
+      "text": "Элита впереди. Это не обычная прогулка, путник. Проверь колоду, зелья и запас здоровья. Я не собираюсь вытаскивать тебя из каждой передряги.",
+      "rejected_chunks": [
+        "Элита впереди. Это не обычная прогулка, путник."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_class_bishop",
+      "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+      "rejected_chunks": [
+        "Бишоп. Ты носишь свет в место,",
+        "которое давно научилось его пожирать. Любопытно…"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_ending_rewrite",
+      "text": "Ты не выбрал ни одну из страниц, которые оставил Элиан. Вместе мы переписали договор: печати больше не держат людей в плену, а имя Мирель вернулось к ней без платы памятью или жизнью. Сестра вышла из сердца Башни, и впервые за столетия её стены перестали шептать чужие приказы. Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть. Мирель посмотрела на тебя и улыбнулась: «Теперь я могу выбрать, куда идти. И сегодня я выбираю идти рядом».",
+      "rejected_chunks": [
+        "Ты не выбрал ни одну из страниц, которые оставил Элиан.",
+        "а имя Мирель вернулось к ней без платы памятью или",
+        "и впервые за столетия её стены перестали шептать чужие"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "route_portal_destroyed",
+      "text": "Страж разлома пал. Ты не просто бросил вызов, а довёл дело до конца. Стоила ли схватка риска?",
+      "rejected_chunks": [
+        "Страж разлома пал."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 810
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1478
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
