@@ -1,0 +1,60 @@
+name: 'TowerBound revised selection auditions - fast Bishop stress-screen backup'
+on:
+  push:
+    branches:
+      - voice/hero-selection-bishop-fast-20261226
+permissions: {}
+concurrency:
+  group: towerbound-hero-selection-bishop-fast-20261226
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.event.repository.private == false && github.repository == 'matros1188q/towerbound-relic-arena' && github.ref == 'refs/heads/voice/hero-selection-bishop-fast-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    permissions:
+      contents: write
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUNBUFFERED: '1'
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Fetch exact repository source and approved audio references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git sparse-checkout set --no-cone "/.role-voice/" "/assets/voice/characters/"
+          git fetch --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned local CPU speech models
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          bash .role-voice/setup.sh
+      - name: Render and verify exact speech with approved synthetic references
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          cd .role-voice
+          timeout --signal=INT --kill-after=20s 42m .venv/bin/python render.py "$SHARD" || test -f output/accepted-manifest.json
+          rm -f output/test.wav output/test.mp3
+      - name: Publish only verified results to isolated result branch
+        env:
+          RESULTS_TOKEN: ${{ github.token }}
+        run: bash .role-voice/publish.sh "$SHARD"
