@@ -8,7 +8,7 @@ const SAVE_KEYS=new Set(['tb-rpg-v2','tb-rpg-v1','towerbound-save-v1','towerboun
 const isSaveKey=k=>SAVE_KEYS.has(String(k))||String(k).startsWith('towerbound-profile-save-')||String(k).startsWith('tb-lira-companion-v2-');
 const $=s=>document.querySelector(s);
 let client=null,session=null,revision=0,syncing=false,dirty=false,timer=0,conflict=false,restoring=false,handledSessionKey='',authInitialized=false,authEventSequence=0,ignoreSignedOutEvents=0,sessionGeneration=0,savesReady=false,remoteHasCharacters=false,retryAfter=0,sessionBusy=false,lastCloudError='',cloudRetryCount=0;
-let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null,choiceEpoch=0;
+let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null,choiceEpoch=0,reconcilePending=false;
 const saveWaiters=[];
 let diagnosticAuthTasks=0,diagnosticCloudOps=0;
 const trackedCloud=fn=>async(...args)=>{diagnosticCloudOps++;try{return await fn(...args);}finally{diagnosticCloudOps--;}};
@@ -580,7 +580,7 @@ async function reloadAuthoritative(){
  if(!session)throw new Error('Для обновления сохранения войди в аккаунт');
  await refreshFromServer();return revision;
 }
-async function saveGame(snapshot=localSnapshot(),expected=revision){if(conflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');return await writeRemote(snapshot,expected);}
+async function saveGame(snapshot=localSnapshot(),expected=revision){if(conflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(reconcilePending)throw new Error('SAVE_RECONCILE_REQUIRED · Сначала проверим облачную версию');return await writeRemote(snapshot,expected);}
 
 async function chooseSource(remote){
  const userId=session?.user?.id;await hydrateArchive(userId);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
@@ -619,7 +619,7 @@ async function onSession(next,force=false){
  handledSessionKey=sessionKey;sessionBusy=true;lastCloudError='';
  const generation=++sessionGeneration,isCurrent=()=>generation===sessionGeneration;
  sessionTask=(async()=>{
-  if(session?.user?.id!==next?.user?.id){syncedBase=null;dirty=false;retryAfter=0;}pendingConflict=null;conflict=false;session=next;savesReady=false;remoteHasCharacters=false;
+  if(session?.user?.id!==next?.user?.id){syncedBase=null;dirty=false;retryAfter=0;reconcilePending=false;}pendingConflict=null;conflict=false;session=next;savesReady=false;remoteHasCharacters=false;
   if(!session){
    dirty=false;setStatus('АККАУНТ · НУЖЕН ВХОД','local');$('#tbCloudAuth').hidden=false;$('#tbCloudChoices').hidden=true;$('#tbCloudSignedIn').hidden=true;$('#tbCloudAccount').textContent='';hideLoginGate();
    if(isCurrent()){sessionBusy=false;window.dispatchEvent(new Event('towerbound-auth-change'));}
@@ -635,6 +635,7 @@ async function onSession(next,force=false){
    remoteHasCharacters=snapshotHasCharacters(remote?.save_data);
    loadPhase='restore';await chooseSource(remote);
    if(!isCurrent())return;
+   reconcilePending=false;
    if(!conflict){savesReady=true;$('#tbCloudIntro').textContent='Облако подключено. Прогресс готов к синхронизации.';say('Облако подключено. Сохранение готово к синхронизации.');if(dirty)queueSave();}
   }catch(e){
    if(!isCurrent())return;
@@ -648,6 +649,28 @@ async function onSession(next,force=false){
  })();
  return sessionTask;
 }
+// After the first stale write, resolve it against a fresh server read before
+// any later RPC. A failed pool/network read leaves this barrier in place.
+async function reconcileStaleRevision(){
+ const userId=session?.user?.id;
+ const remote=await readRemote();
+ if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
+ if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
+ const latestLocal=localSnapshot();
+ if(sameSave(latestLocal,remote.save_data)){
+  revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);
+  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
+  reconcilePending=false;dirty=!sameSave(localSnapshot(),remote.save_data);cloudRetryCount=0;retryAfter=0;
+  setStatus('ОБЛАКО · СИНХРОНИЗИРОВАНО','online');say('Облако уже содержит актуальную копию прогресса · версия '+revision+'.');return true;
+ }
+ const base=knownSyncedBase();
+ if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(latestLocal,base.snapshot)){
+  revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);await rememberSynced(remote.save_data,revision);
+  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
+  reconcilePending=false;dirty=!sameSave(localSnapshot(),remote.save_data);cloudRetryCount=0;retryAfter=0;return true;
+ }
+ await openSaveConflict(latestLocal,remote);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');reconcilePending=false;dirty=false;return false;
+}
 async function saveLoop(){
  if(!session||!client||!savesReady||conflict)return false;
  if(Date.now()<retryAfter)return false;
@@ -657,6 +680,7 @@ async function saveLoop(){
  try{
   while(dirty&&session&&!conflict&&attempts<4){
    attempts++;dirty=false;
+   if(reconcilePending){saved=await reconcileStaleRevision();break;}
    const snapshot=validateSnapshot(localSnapshot());
    if(!snapshotHasCharacters(snapshot)&&revision===0){dirty=false;saved=true;break;}
    if(!snapshotHasCharacters(snapshot)&&revision>0)throw new Error('SAVE_GUARD_BLOCKED · Локальное сохранение пустое; облачный персонаж защищён');
@@ -677,22 +701,8 @@ async function saveLoop(){
     }
     const isConflict=errorMessage.includes('SAVE_CONFLICT')||errorCode==='40001';
     if(!isConflict)throw error;
-    const remote=await readRemote();
-    if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
-    const latestLocal=localSnapshot();
-    if(sameSave(latestLocal,remote.save_data)){
-     revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);
-     dirty=false;saved=true;setStatus('ОБЛАКО · СИНХРОНИЗИРОВАНО','online');
-     say('Облако уже содержит актуальную копию прогресса · версия '+revision+'.');break;
-    }
-    const base=knownSyncedBase();
-    if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(latestLocal,base.snapshot)){
-     revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);await rememberSynced(remote.save_data,revision);
-     dirty=!sameSave(localSnapshot(),remote.save_data);saved=true;break;
-    }
-    // A revision conflict proves another writer has changed the cloud copy.
-    // Never adopt the new revision and retry a stale snapshot automatically.
-    window.TowerboundErrorJournal?.record('CLOUD_CONFLICT',{error});await openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;
+    reconcilePending=true;window.TowerboundErrorJournal?.record('CLOUD_CONFLICT',{error});
+    saved=await reconcileStaleRevision();break;
    }
   }
   if(dirty&&attempts>=4){
@@ -722,6 +732,7 @@ async function saveLoop(){
 }
 async function syncNow(){
  if(!session||!client)throw new Error('Сначала войди в облачный аккаунт');
+ if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');
  if(conflict)throw new Error('Есть конфликт сохранений: выбери версию в окне облачного аккаунта');
  if(!savesReady){await onSession(session,true);if(!savesReady)throw new Error('Облачное сохранение ещё не загружено. Повтори попытку через несколько секунд.');}
  if(conflict)throw new Error('Есть конфликт сохранений: выбери версию в окне облачного аккаунта');
@@ -794,5 +805,5 @@ function init(){
 }
 $('#tbCloudSignUp').disabled=$('#tbCloudSignIn').disabled=$('#tbCloudGoogle').disabled=!cfg.url||!cfg.publishableKey;
 init();
-window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
+window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
 })();
