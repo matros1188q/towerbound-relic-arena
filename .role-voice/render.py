@@ -10,7 +10,7 @@ shard=int(sys.argv[1]); assert 0<=shard<4
 root=Path(__file__).resolve().parent
 os.chdir(root)
 data=json.loads(Path('corpus.json').read_text()); refs=data['refs']; rows=data['rows']
-assert len(rows)==len(set(r['id'] for r in rows))==13 and len(refs)==1
+assert len(rows)==len(set(r['id'] for r in rows))==9 and len(refs)==1
 assert all(r['ref'] in refs and re.fullmatch(r'[a-z0-9:_-]+',r['id']) for r in rows)
 keys=list(refs); selected=keys
 output=Path('output'); audio=output/'audio'; audio.mkdir(parents=True,exist_ok=True)
