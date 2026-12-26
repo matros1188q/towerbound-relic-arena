@@ -44,3 +44,42 @@ html body #socPanel#socPanel .soc-astral-orbit>.soc-astral-core:active .soc-astr
 @media(prefers-reduced-motion:reduce){html body #socPanel#socPanel .soc-astral-orbit *{animation:none!important;transition:none!important}}
 @media(max-height:820px){html body #socPanel#socPanel[data-tab="home"] .soc-window.soc-astral-home>.soc-astral-heading{min-height:48px!important;padding:4px 5px 6px!important}html body #socPanel#socPanel .soc-astral-orbit{padding:9px 6px 5px!important;gap:6px 5px!important;min-height:420px!important}html body #socPanel#socPanel .soc-astral-caption{min-height:36px!important;gap:2px!important;padding:4px 1px!important}html body #socPanel#socPanel .soc-astral-core-art{max-height:140px!important}html body #socPanel#socPanel .soc-astral-core-description{font-size:10px!important}}
 @media(max-width:390px){html body #socPanel#socPanel[data-tab="home"] .soc-window.soc-astral-home>.soc-home-main{padding:6px 7px!important}html body #socPanel#socPanel .soc-astral-orbit{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)!important}html body #socPanel#socPanel .soc-astral-caption>small{font-size:9px!important}}
+
+/* Social audit: unify the community hub with the game's dark-gold / crimson look (structure unchanged). */
+html body #socPanel#socPanel[data-tab="home"] .soc-window.soc-home.soc-astral-home{
+ background:radial-gradient(ellipse at 50% 0,#7a1d1d55,transparent 60%),linear-gradient(180deg,#0c0807d0,#080505f2),url("./assets/ui/arena-tournament/hall-shattered-crown.webp") center/cover!important;color:#ffe4a7!important;
+}
+html body #socPanel#socPanel[data-tab="home"] .soc-window.soc-astral-home>.soc-astral-heading{
+ border-bottom:1px solid #c3975a77!important;background:radial-gradient(ellipse at 50% 10%,#8a1d1d55,transparent 70%)!important;
+}
+html body #socPanel#socPanel[data-tab="home"] .soc-astral-heading>small{color:#d8b66b!important}
+html body #socPanel#socPanel[data-tab="home"] .soc-astral-heading>h2{color:#ffe4a7!important;text-shadow:0 0 10px #c8452f88,0 2px 3px #000!important;font-family:Cinzel,Georgia,serif!important}
+html body #socPanel#socPanel .soc-astral-orbit{
+ border:1px solid #c3975a!important;
+ background:radial-gradient(ellipse at 50% 46%,#9a2a1a40,transparent 58%),linear-gradient(180deg,#120b0a70,#0a0605ee),url("./assets/ui/arena-tournament/hall-shattered-crown.webp") center/cover!important;
+ box-shadow:inset 0 0 22px #7a1d1d66,0 0 10px #c3975a40,0 6px 16px #000a!important;
+}
+html body #socPanel#socPanel .soc-astral-rune-ring{border-color:#c3975a66!important;box-shadow:0 0 18px #c8452f33,inset 0 0 10px #c3975a33!important}
+html body #socPanel#socPanel .soc-astral-rune-ring::after{border-color:#d8b66b55!important}
+html body #socPanel#socPanel .soc-astral-orbit>.soc-astral-gate{
+ border-color:color-mix(in srgb,var(--gate-hue) 80%,#7a5a2a)!important;background:#100a08!important;
+ box-shadow:0 0 12px color-mix(in srgb,var(--gate-hue) 40%,transparent),inset 0 0 7px color-mix(in srgb,var(--gate-hue) 70%,#000),0 5px 9px #000a!important;
+}
+html body #socPanel#socPanel .soc-astral-aperture{background:#1a100c!important}
+html body #socPanel#socPanel .soc-astral-aperture>img{filter:saturate(1.05) sepia(.18) brightness(1.08)!important}
+html body #socPanel#socPanel .soc-astral-aperture::after{background:radial-gradient(ellipse,transparent 30%,color-mix(in srgb,var(--gate-hue) 30%,transparent) 66%,#160b08 98%)!important}
+html body #socPanel#socPanel .soc-astral-caption{background:linear-gradient(180deg,#2a1a12,#120a07)!important;border-top:1px solid #c3975a!important}
+html body #socPanel#socPanel .soc-astral-caption>b{color:#ffe4a7!important;font-family:Cinzel,Georgia,serif!important;text-shadow:0 2px 6px #000!important}
+html body #socPanel#socPanel .soc-astral-caption>small{color:#e9dcc0!important}
+html body #socPanel#socPanel .soc-astral-orbit>.soc-astral-core{background:radial-gradient(ellipse,#2a0f0ce6 12%,#1a0d0aa0 61%,transparent 73%)!important}
+html body #socPanel#socPanel .soc-astral-core-art>img{filter:hue-rotate(112deg) saturate(1.25) drop-shadow(0 0 14px #e0562fb0) drop-shadow(0 0 17px #c3975a55)!important}
+html body #socPanel#socPanel .soc-astral-core-art::before{background:radial-gradient(ellipse,#e0562f55,transparent 66%)!important}
+html body #socPanel#socPanel .soc-astral-core>small{color:#d8b66b!important}
+html body #socPanel#socPanel .soc-astral-core>b{color:#ffe4a7!important;font-family:Cinzel,Georgia,serif!important;text-shadow:0 0 12px #c8452f,0 2px 4px #000!important}
+html body #socPanel#socPanel .soc-astral-core-description{color:#e9dcc0!important}
+html body #socPanel#socPanel .soc-astral-action{
+ color:#fff1cf!important;background:linear-gradient(180deg,#a22525,#4e0f0f)!important;border:1px solid #d8a85a!important;border-radius:10px!important;
+ box-shadow:inset 0 1px 0 #ffffff30,0 2px 8px #000a,0 0 10px #c8452f66!important;
+}
+html body #socPanel#socPanel .soc-astral-footnote{color:#d8c9a4!important;background:#0c0807d0!important;border:1px solid #c3975a66!important}
+html body #socPanel#socPanel .soc-astral-orbit>:is(.soc-astral-gate,.soc-astral-core):focus-visible{outline-color:#ffe4a7!important}
