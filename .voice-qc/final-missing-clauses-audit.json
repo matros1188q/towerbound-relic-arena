@@ -2360,5 +2360,72 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "base06stress-4:take-2",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать.",
+    "sha256": "33aad7c07041abc9024894e8d2b9de0b0f2a8085f6d24b42feb3726adad27099",
+    "suspect": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 6.6,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 3,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 6.6,
+        "evidence": "suspect"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -6.86,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -5.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -7.59,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.56,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

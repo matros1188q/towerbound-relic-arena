@@ -2902,5 +2902,192 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "base06finale-3:take-1",
+    "text": "Я хочу спасти сестру — но не ценой невинных.",
+    "expected_marked": "+Я хоч+у спаст+и сестр+у — но не цен+ой нев+инных.",
+    "sha256": "273e767327c346c538e9c9e14f169e04581c0e1356c6b7d237b74ba72325fe51",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "хоч+у",
+        "alternative": "х+очу",
+        "loss_margin": -4.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спаст+и",
+        "alternative": "сп+асти",
+        "loss_margin": -1.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+у",
+        "alternative": "с+естру",
+        "loss_margin": -2.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "цен+ой",
+        "alternative": "ц+еной",
+        "loss_margin": -6.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "нев+инных",
+        "alternative": "н+евинных",
+        "loss_margin": -2.48,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "base06finale-3:take-3",
+    "text": "Я хочу спасти сестру — но не ценой невинных.",
+    "expected_marked": "+Я хоч+у спаст+и сестр+у — но не цен+ой нев+инных.",
+    "sha256": "a51719da13349e3f8e90ed83acf1ea14e1c7463651a18c0e992b488a30592ae4",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "хоч+у",
+        "alternative": "х+очу",
+        "loss_margin": -4.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спаст+и",
+        "alternative": "сп+асти",
+        "loss_margin": -2.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+у",
+        "alternative": "с+естру",
+        "loss_margin": -1.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "цен+ой",
+        "alternative": "ц+еной",
+        "loss_margin": -4.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нев+инных",
+        "alternative": "н+евинных",
+        "loss_margin": -3.64,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "base06finale-2:take-2",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "b8d995bce0539a815db99798abde4caf123f9bf51d26340b7aa296bcf820edfd",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -3.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -7.4,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": -0.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древн+яя",
+        "loss_margin": -1.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -3.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "base06finale-2:take-3",
+    "text": "Пока печать цела, древняя тьма не выйдет наружу.",
+    "expected_marked": "Пок+а печ+ать цел+а, др+евняя тьм+а не в+ыйдет нар+ужу.",
+    "sha256": "e7495f6bedfd4c44a4e3bda339492b6b9019e25e76a45b9a96bb6ed8b3ead40d",
+    "suspect": [
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 6.17,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Пок+а",
+        "alternative": "П+ока",
+        "loss_margin": -4.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "печ+ать",
+        "alternative": "п+ечать",
+        "loss_margin": -9.57,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "цел+а",
+        "alternative": "ц+ела",
+        "loss_margin": 6.17,
+        "evidence": "suspect"
+      },
+      {
+        "word": "др+евняя",
+        "alternative": "древн+яя",
+        "loss_margin": -3.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыйдет",
+        "alternative": "выйд+ет",
+        "loss_margin": -3.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нар+ужу",
+        "alternative": "наруж+у",
+        "loss_margin": 0.35,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

@@ -6,6 +6,8 @@ import argparse,json,hashlib,os,re,subprocess,time
 from pathlib import Path
 import numpy as np
 import torch
+import onnxruntime
+onnxruntime.disable_telemetry_events()
 from transformers import Wav2Vec2ForCTC
 from tiny_voca_ru import accentuate
 from tiny_voca_ru.frontend.stress import FullStress

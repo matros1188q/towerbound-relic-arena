@@ -81,6 +81,8 @@ for p in plan:
   orig=decode(original);parts,gap=split(orig,p['chunks'])
   candidates=list(itertools.product(*options))
   candidates.sort(key=lambda xs:sum(options[j].index(x)for j,x in enumerate(xs)))
+  prefix=os.environ.get('ONLY_NEW_PREFIX','')
+  if prefix:candidates=[xs for xs in candidates if any(x['id'].startswith(prefix) for x in xs)]
   for choice in candidates[:int(os.environ.get("CHOICES_PER_LINE","1"))]:
    key=cid+':repair:'+hashlib.sha256('|'.join(x['sha256']for x in choice).encode()).hexdigest()[:10]
    if key in done:continue

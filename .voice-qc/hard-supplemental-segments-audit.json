@@ -1075,5 +1075,241 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "base06finale-1:take-2",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "3d10d6ccf2c61588d741c70946e82d0146d86ce5a4317e9c25b4a1a8de40d643",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "Возможн+о",
+        "loss_margin": -10.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -1.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 2.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -0.58,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "base06finale-1:take-1",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "4c79de88bbdc697c0a0dc3687943f32e068175a624e2e7fe9d2b36b2c8babb9f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -9.2,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -2.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -5.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -0.95,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "base06finale-1:take-3",
+    "text": "Возможно, моя сестра была не единственной,",
+    "expected_marked": "Возм+ожно, мо+я сестр+а был+а не ед+инственной,",
+    "sha256": "7d92798d1183cf520d14573824d6e2e9627539e42972b218ca67dbe491c63854",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -9.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -3.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.54,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": -0.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": -0.81,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "base06finale-0:take-3",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "93fa429a937a156307f517b11eae2b711ddff47c04a6c0e4e23b23d47962d171",
+    "suspect": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 12.26,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 12.26,
+        "evidence": "suspect"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": 0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": -0.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": 1.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": 0.09,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "base06finale-0:take-2",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "52e6272015672b8c907e1b70202ed3af588a9c6bc6be0d1eee2b2120cf557edb",
+    "suspect": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 13.21,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 13.21,
+        "evidence": "suspect"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": 4.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": 0.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -1.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      }
+    ]
   }
 ]

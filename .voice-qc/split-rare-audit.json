@@ -1,0 +1,242 @@
+[
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-1:part-1:take-2",
+    "text": "без платы",
+    "expected_marked": "без пл+аты",
+    "sha256": "a6863a0dfaec76ae89a3202e915c7edcecf13a09647f874987d8077c0319b24b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пл+аты",
+        "alternative": "плат+ы",
+        "loss_margin": 3.06,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-1:part-1:take-4",
+    "text": "без платы",
+    "expected_marked": "без пл+аты",
+    "sha256": "e81cb184d6a2a8be76cdff7badcb4310ad4c6ebe603ce0175acfc1784001307c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пл+аты",
+        "alternative": "плат+ы",
+        "loss_margin": 4.88,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-1:part-0:take-2",
+    "text": "а имя Мирель вернулось к ней",
+    "expected_marked": "а +имя Мир+ель верн+улось к н+ей",
+    "sha256": "90f7c6c152be817af50e63431645f74712e76063e8f339c64fddb47afd345f30",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.58,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Мир+ель",
+        "alternative": "М+ирель",
+        "loss_margin": -4.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "верн+улось",
+        "alternative": "вернул+ось",
+        "loss_margin": -3.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-1:part-0:take-3",
+    "text": "а имя Мирель вернулось к ней",
+    "expected_marked": "а +имя Мир+ель верн+улось к н+ей",
+    "sha256": "e58f2bb887db912a2e52da3c28fb268775cc766b6e0ab4db37c8a707cb34ecbb",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -3.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Мир+ель",
+        "alternative": "М+ирель",
+        "loss_margin": -3.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "верн+улось",
+        "alternative": "в+ернулось",
+        "loss_margin": -1.79,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-1:part-1:take-3",
+    "text": "без платы",
+    "expected_marked": "без пл+аты",
+    "sha256": "abe48f98a9e5731292a964641fccc1461472a8e3a77ad3d62f68b3e37991201b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "пл+аты",
+        "alternative": "плат+ы",
+        "loss_margin": 4.94,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-0:part-0:take-1",
+    "text": "она разделила его на части и спрятала",
+    "expected_marked": "он+а раздел+ила ег+о на ч+асти и спр+ятала",
+    "sha256": "35e820872a9d9addcf740f74e314a6ffa87d1e6d8a467df492a8400dedb4cec1",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -3.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раздел+ила",
+        "alternative": "р+азделила",
+        "loss_margin": -5.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -6.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ч+асти",
+        "alternative": "част+и",
+        "loss_margin": -4.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спр+ятала",
+        "alternative": "спрят+ала",
+        "loss_margin": -8.43,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-0:part-0:take-3",
+    "text": "она разделила его на части и спрятала",
+    "expected_marked": "он+а раздел+ила ег+о на ч+асти и спр+ятала",
+    "sha256": "b2589967d87116355bbdb9b959bca03fdd44718a2c56fdfce87e803d92820ee7",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -2.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раздел+ила",
+        "alternative": "р+азделила",
+        "loss_margin": -4.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -4.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ч+асти",
+        "alternative": "част+и",
+        "loss_margin": -2.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спр+ятала",
+        "alternative": "спрят+ала",
+        "loss_margin": -9.17,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-rare-fragment",
+    "id": "rare-0:part-0:take-2",
+    "text": "она разделила его на части и спрятала",
+    "expected_marked": "он+а раздел+ила ег+о на ч+асти и спр+ятала",
+    "sha256": "c9724a2b61355197d858d67c99ca3bf806684dda083c296ef79ebfde463dc24b",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -5.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раздел+ила",
+        "alternative": "р+азделила",
+        "loss_margin": -5.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -6.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ч+асти",
+        "alternative": "част+и",
+        "loss_margin": -5.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спр+ятала",
+        "alternative": "спрятал+а",
+        "loss_margin": -7.8,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]
