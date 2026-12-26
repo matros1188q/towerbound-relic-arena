@@ -10,192 +10,82 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-c48163c54dcfdceae129:letter-1",
+      "eventId": "chat-c48163c54dcfdceae129",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+      "tts_text": "Третья буква — эр. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-c48163c54dcfdceae129:letter-2",
+      "eventId": "chat-c48163c54dcfdceae129",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
-    },
-    {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
-      "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Третья буква — «Р». Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
+      "tts_text": "Третья буква — эр. Рычу я редко, но тебе, пожалуй, понравится. Не спеши достраивать слово — тут не слово, а имя.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-dc8382f4620d1f9e3fbc:letter-1",
+      "eventId": "chat-dc8382f4620d1f9e3fbc",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
-    },
-    {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Пятая буква — «Л». «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? «Л» была у меня всегда.",
+      "tts_text": "Пятая буква — эль. «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? эль была у меня всегда.",
       "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
     },
     {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
+      "id": "chat-dc8382f4620d1f9e3fbc:letter-2",
+      "eventId": "chat-dc8382f4620d1f9e3fbc",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Пятая буква — «Л». «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? «Л» была у меня всегда.",
+      "tts_text": "Пятая буква — эль. «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? эль была у меня всегда.",
       "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
     },
     {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
+      "id": "chat-ee4f56da3f8887270fc7:letter-1",
+      "eventId": "chat-ee4f56da3f8887270fc7",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Последняя буква — «Ь». Мягкий знак: сам не звучит, но смягчает всё вокруг. МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
+      "tts_text": "Последняя буква — мягкий знак. Мягкий знак: сам не звучит, но смягчает всё вокруг. Мирель — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
+      "shard": 2,
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
+    },
+    {
+      "id": "chat-ee4f56da3f8887270fc7:letter-2",
+      "eventId": "chat-ee4f56da3f8887270fc7",
+      "ref": "lira:reference",
+      "text": "Последняя буква — «Ь». Мягкий знак: сам не звучит, но смягчает всё вокруг. МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
+      "tts_text": "Последняя буква — мягкий знак. Мягкий знак: сам не звучит, но смягчает всё вокруг. Мирель — вот как меня зовут. Произнеси вполголоса. И никому, слышишь? Это имя — только для тебя.",
       "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-hint"
+      ],
+      "source": "NAMETOPICS/FILLTOPICS",
+      "requires_letter_acoustic": true
     }
   ]
 }
