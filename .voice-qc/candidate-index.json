@@ -1,28 +1,31 @@
 [
   {
-    "id": "chat-dc8382f4620d1f9e3fbc:letter-2",
-    "eventId": "chat-dc8382f4620d1f9e3fbc",
+    "id": "chat-hint-l-segment-1:base17",
+    "eventId": "chat-hint-l-segment-1",
     "ref": "lira:reference",
-    "text": "Пятая буква — «Л». «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? «Л» была у меня всегда.",
-    "tts_text": "Пятая буква — эль. «Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее. Видишь? эль была у меня всегда.",
-    "shard": 3,
+    "text": "Пятая буква — «Л».",
+    "tts_text": "Пятая буква — эль.",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
     "groups": [
-      "name-hint"
+      "name-hint-segment"
     ],
-    "source": "NAMETOPICS/FILLTOPICS",
     "requires_letter_acoustic": true,
-    "file": "audio/chat-dc8382f4620d1f9e3fbc-letter-2.mp3",
+    "letter_required_count": 1,
+    "shard": 3,
+    "file": "audio/chat-hint-l-segment-1-base17.mp3",
     "language": "ru",
-    "sha256": "c09cbe7e8c5fc21e7f5e1e44abd8b8d7a50de83fa67ed55e505e00012c74baa2",
+    "sha256": "bdf1a5c4c70c946cb1530b7c544c49a007b6fdae5a1c84a2378da673bf83b9b9",
     "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
-    "duration": 9.68,
-    "asr": "Пятая буква L. Лира — всё, что осталось от моего имени, когда башня вырезала лишнее. Видишь? L была у меня всегда.",
-    "median_f0_hz": 165.5,
+    "duration": 1.68,
+    "asr": "Пятая буква L.",
+    "median_f0_hz": 148.1,
     "reference_f0_hz": 155.8,
     "qa": "exact decoded Russian speech and reference pitch gate",
-    "result_commit": "84723464b3d8de32528098303aae7f67824a863b",
-    "source_commit": "916973d1f56c602b961610c5ae17565bf8893e17",
-    "source_branch": "voice/lira-chat-letter-phonetic-results-20261226-3",
-    "target_id": "chat-dc8382f4620d1f9e3fbc"
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-3",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "2e7febe44f57220785cf727aab59e6378e540def",
+    "target_id": "chat-hint-l-segment-1",
+    "kind": "lira-chat"
   }
 ]
