@@ -1,0 +1,43 @@
+[
+  {
+    "id": "lira_welcome_strength",
+    "text": "Сила — хорошее оружие, если не превращать её в клетку. В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь.",
+    "file": "audio/lira_welcome_strength.mp3",
+    "sha256": "60589fef6b86fef8bf7831366e33499670f0c8c5ad2ab7a5f6fd7acaf7516496",
+    "duration": 10.153958,
+    "qa": {
+      "status": "verified",
+      "asr": "Сила – хорошее оружие, если не превращать её в клетку. В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь.",
+      "full_mp3_asr": "Сила — хорошее оружие, если не превращать её в клетку. В бою смотри на намерения врага, береги энергию. Пятый этаж покажет, чего ты стоишь.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 164.4,
+      "chunks": [
+        {
+          "text": "Сила — хорошее оружие, если не превращать её в клетку.",
+          "asr": "Сила – хорошее оружие, если не превращать её в клетку.",
+          "attempt": 0,
+          "seconds": 6.889025290807088,
+          "duration": 3.7050833333333335,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "В бою смотри на намерения врага, береги энергию.",
+          "asr": "В бою смотри на намерения врага, береги энергию.",
+          "attempt": 0,
+          "seconds": 6.5703896681467695,
+          "duration": 3.726166666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Пятый этаж покажет, чего ты стоишь.",
+          "asr": "Пятый этаж покажет, чего ты стоишь.",
+          "attempt": 0,
+          "seconds": 3.9465725421905518,
+          "duration": 2.3220833333333335,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
