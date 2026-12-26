@@ -1,0 +1,84 @@
+[
+  {
+    "id": "lira_chapter_200_fourth",
+    "text": "Четвёртый исход… Мне нравится. Пусть Башня впервые увидит историю, которую не смогла заранее записать.",
+    "file": "audio/lira_chapter_200_fourth.mp3",
+    "sha256": "d25532c742f64018d24d9ac813cfd624187f6c9475c61d5ce6577d6e8c681b5d",
+    "duration": 7.974458,
+    "qa": {
+      "status": "verified",
+      "asr": "Четвёртый исход мне нравится. Пусть башня впервые увидит историю. которую не смогла заранее записать.",
+      "full_mp3_asr": "Четвертый исход. Мне нравится. Пусть башня впервые увидит историю, которую не смогла заранее записать.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 162.2,
+      "chunks": [
+        {
+          "text": "Четвёртый исход… Мне нравится.",
+          "asr": "Четвёртый исход мне нравится.",
+          "attempt": 0,
+          "seconds": 23.21710141499837,
+          "duration": 2.707333333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Пусть Башня впервые увидит историю,",
+          "asr": "Пусть башня впервые увидит историю.",
+          "attempt": 0,
+          "seconds": 21.577766577402752,
+          "duration": 2.706958333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "которую не смогла заранее записать.",
+          "asr": "которую не смогла заранее записать.",
+          "attempt": 0,
+          "seconds": 21.577766577402752,
+          "duration": 2.1601666666666666,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "lira_chapter_060_answer",
+    "text": "Тогда я буду говорить с ней, пока голос не вернётся. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+    "file": "audio/lira_chapter_060_answer.mp3",
+    "sha256": "073cad3252c0e1e838f9556814847a9b26c8180baed41518e0cd0701c51f246c",
+    "duration": 7.602,
+    "qa": {
+      "status": "verified",
+      "asr": "Тогда я буду говорить с ней, пока голос не вернется. даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+      "full_mp3_asr": "Тогда я буду говорить с ней, пока голос не вернется. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 150.0,
+      "chunks": [
+        {
+          "text": "Тогда я буду говорить с ней, пока голос не вернётся.",
+          "asr": "Тогда я буду говорить с ней, пока голос не вернется.",
+          "attempt": 0,
+          "seconds": 28.706587553024292,
+          "duration": 2.8477916666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Даже если ответом будет один удар колокола.",
+          "asr": "даже если ответом будет один удар колокола.",
+          "attempt": 0,
+          "seconds": 21.146671136220295,
+          "duration": 2.598333333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Теперь у нас есть направление.",
+          "asr": "Теперь у нас есть направление.",
+          "attempt": 0,
+          "seconds": 25.600533803304035,
+          "duration": 1.755875,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  }
+]
