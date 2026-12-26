@@ -2,8 +2,8 @@
   "source_commit": "5fca116f1718ed8fe19b352e3564e011829dbe75",
   "run_id": "51954713578",
   "shard": "s4",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "guild_jealous",
     "lira_bond_095",
@@ -32,10 +32,16 @@
     "route_portal_truth"
   ],
   "accepted": [
+    "guild_jealous",
     "lira_bond_095",
     "lira_bond_235_free",
     "lira_branch_bishop_buffs",
+    "lira_branch_destroyer_fists",
     "lira_branch_dragonkin_black_dragon",
+    "lira_branch_shaman_spirits",
+    "lira_chapter_010_study",
+    "lira_chapter_020_guard",
+    "lira_chapter_040",
     "lira_chapter_100",
     "lira_chapter_125_name",
     "lira_chapter_125_sister",
@@ -43,28 +49,44 @@
     "lira_chapter_175_together",
     "lira_chapter_180_source",
     "lira_chapter_210_prepare",
+    "lira_ending_guardian",
+    "memory_guard",
+    "name_promise_kept",
     "portal_sealed_reply",
     "repeat_defeat",
     "route_portal_truth"
   ],
   "missing": [
-    "guild_jealous",
-    "lira_branch_destroyer_fists",
-    "lira_branch_shaman_spirits",
-    "lira_chapter_010_study",
-    "lira_chapter_020_guard",
-    "lira_chapter_040",
     "lira_chapter_140",
-    "lira_class_bishop",
-    "lira_ending_guardian",
-    "memory_guard",
-    "name_promise_kept"
+    "lira_class_bishop"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_class_bishop",
+      "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+      "rejected_chunks": [
+        "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно…"
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_140",
+      "text": "Сто сороковой этаж. Руны стены показали, что договор подписан не рукой правителя и не волей богов. Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей. Он не создал тьму. Он пытался удержать её, используя людей как живые замки. Моя сестра стала последним таким замком.",
+      "rejected_chunks": [
+        "Сто сороковой этаж.",
+        "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 1661
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1190
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
