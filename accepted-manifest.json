@@ -1,0 +1,26 @@
+[
+  {
+    "id": "chat-hint-l-explicit-2:base17",
+    "eventId": "chat-hint-l-explicit-2",
+    "ref": "lira:reference",
+    "text": "Пятая буква — та, что стоит первой в слове «Лира».",
+    "tts_text": "Пятая буква — та, что стоит первой в слове «Лира».",
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 0,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-hint-l-explicit-2-base17.mp3",
+    "language": "ru",
+    "sha256": "0c1898accd1f2432acdadbcfd55ed7c4ddbc1e7a309f746cd44c9573161800cd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.0,
+    "asr": "Пятая буква — та, что стоит первой в слове «лира».",
+    "median_f0_hz": 154.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
