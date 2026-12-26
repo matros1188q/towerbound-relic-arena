@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-a3a9439f1dd91ff093b2:stress3",
+    "eventId": "chat-a3a9439f1dd91ff093b2",
+    "ref": "lira:reference",
+    "text": "Жива, опасна и всё ещё красивее большинства обитателей этой Башни.",
+    "tts_text": "Жива, опасна и всё ещё краси́вие большинства обитателей этой Башни.",
+    "canonicalId": "chat-7cc6bf706228c94d2da6",
+    "segmentIndex": 0,
+    "groups": [
+      "chat-static",
+      "sentence-fragment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-a3a9439f1dd91ff093b2-stress3.mp3",
+    "language": "ru",
+    "sha256": "e87c22583cc8a9996df2dfa9d6112ec70029f8f0eddf5410659ca6fc52bd46d9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.76,
+    "asr": "Жива, опасна и все еще красивее большинства обитателей этой башни.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
