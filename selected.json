@@ -3811,5 +3811,186 @@
     },
     "git_blob_sha": "25e3cb3e1ba2f68805931efd6582860b43e0a026",
     "result_path": "audio/chat-b3db40aa0907c651db14.mp3"
+  },
+  "chat-7873b98bd101a2d71440": {
+    "id": "chat-7873b98bd101a2d71440",
+    "text": "Обязательно.",
+    "groups": [
+      "journal-static",
+      "journal-static",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-8666a7af8c0c164662fa",
+    "segmentIndex": 0,
+    "sha256": "950c768faae9cf7066eaad9a03cd16fc5425f593d408e32e3878d440df719326",
+    "asr": "Обязательно.",
+    "duration": 1.2,
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-0",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "3ac8208b2e38091ed8cdae35fbe685950383b625",
+    "source_path": "audio/chat-7873b98bd101a2d71440-split17.mp3",
+    "file": "chat-7873b98bd101a2d71440.mp3",
+    "bytes": 12863,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "c462aec8c4c3606aafdc5c138362fad78452e420",
+    "result_path": "audio/chat-7873b98bd101a2d71440.mp3"
+  },
+  "chat-1ec214bdb11d686dd79f": {
+    "id": "chat-1ec214bdb11d686dd79f",
+    "text": "Сладкий, «Лира» — кличка для тех, кто не заслужил большего.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 1,
+    "sha256": "e044ada26d1b910f871476b0c6e9e18ef737a237706654598e76337ba37f4b46",
+    "asr": "«Сладкий Лира» — кличка для тех, кто не заслужил большего.",
+    "duration": 3.6,
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-0",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "3ac8208b2e38091ed8cdae35fbe685950383b625",
+    "source_path": "audio/chat-1ec214bdb11d686dd79f-split17.mp3",
+    "file": "chat-1ec214bdb11d686dd79f.mp3",
+    "bytes": 36863,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "c16e076e99816be9f449c0c42accdb605a355a6a",
+    "result_path": "audio/chat-1ec214bdb11d686dd79f.mp3"
+  },
+  "chat-04fb654badbef319cf54": {
+    "id": "chat-04fb654badbef319cf54",
+    "text": "Обещала.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-6bf8149b48ec264a5a9b",
+    "segmentIndex": 0,
+    "sha256": "9e58da06e8d853ba6a6b6636a500610c7fe4c243bec9872b62860b3eb420ce39",
+    "asr": "Обещала.",
+    "duration": 1.2,
+    "median_f0_hz": 143.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-0",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "3ac8208b2e38091ed8cdae35fbe685950383b625",
+    "source_path": "audio/chat-04fb654badbef319cf54-split17.mp3",
+    "file": "chat-04fb654badbef319cf54.mp3",
+    "bytes": 12863,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "d8ee9c3d610f14ad429f9c03ffe6686cd3ef7cad",
+    "result_path": "audio/chat-04fb654badbef319cf54.mp3"
+  },
+  "chat-5ac2a36c9deba147071e": {
+    "id": "chat-5ac2a36c9deba147071e",
+    "text": "О себе?",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 0,
+    "sha256": "4f6307d427d0ceb6dfda4d8dbf5450261b09cea2d316d579953566ad0a69da8d",
+    "asr": "О себе?",
+    "duration": 1.28,
+    "median_f0_hz": 165.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-3",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "b3a31cdffb4a8d58ab58bd8aa839848e0e82242c",
+    "source_path": "audio/chat-5ac2a36c9deba147071e-split17.mp3",
+    "file": "chat-5ac2a36c9deba147071e.mp3",
+    "bytes": 13823,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 1,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "592404d0f3193512effafd602ee67bf2655c4792",
+    "result_path": "audio/chat-5ac2a36c9deba147071e.mp3"
+  },
+  "chat-78dc17b620b7651e5d80": {
+    "id": "chat-78dc17b620b7651e5d80",
+    "text": "По одной букве.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-3586cb94e5224315b6ae",
+    "segmentIndex": 4,
+    "sha256": "27f5f391ee15714e0991172406a71ffa3e064dd309517fd8f6c825b74921d09e",
+    "asr": "По одной букве.",
+    "duration": 1.2,
+    "median_f0_hz": 146.3,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-3",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "b3a31cdffb4a8d58ab58bd8aa839848e0e82242c",
+    "source_path": "audio/chat-78dc17b620b7651e5d80-split17.mp3",
+    "file": "chat-78dc17b620b7651e5d80.mp3",
+    "bytes": 12863,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "ce785b632e866690eeb5313c16d65ef7c69924a2",
+    "result_path": "audio/chat-78dc17b620b7651e5d80.mp3"
+  },
+  "chat-cd3f30f4aa73abbe48af": {
+    "id": "chat-cd3f30f4aa73abbe48af",
+    "text": "Он тебя и погубит.",
+    "groups": [
+      "name-topic",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-8bf8818c0f1ed0fc54ed",
+    "segmentIndex": 0,
+    "sha256": "9e380e7d210ff3d5ddb0c07943616518c07dccd9e01f0cd148ef4d20833fec24",
+    "asr": "Он тебя и погубит.",
+    "duration": 2.16,
+    "median_f0_hz": 151.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-option-split-results-20261226-3",
+    "source_commit": "ce2bc192c5f4909328265443f8254baa60c45daf",
+    "result_commit": "b3a31cdffb4a8d58ab58bd8aa839848e0e82242c",
+    "source_path": "audio/chat-cd3f30f4aa73abbe48af-split17.mp3",
+    "file": "chat-cd3f30f4aa73abbe48af.mp3",
+    "bytes": 22463,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 2,
+      "audit_commit": "eda7330340aef05b7403d042c41b65a978de6882"
+    },
+    "git_blob_sha": "717bf67de8252afaaf63f066b22e8e6bea068fb3",
+    "result_path": "audio/chat-cd3f30f4aa73abbe48af.mp3"
   }
 }
