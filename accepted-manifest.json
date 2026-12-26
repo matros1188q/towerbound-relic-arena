@@ -1,0 +1,86 @@
+[
+  {
+    "id": "event-win-03-neutral",
+    "eventId": "lira:event:win:03",
+    "text": "Красиво. Я почти поверила в твоё бессмертие.",
+    "tts_text": "Красиво. Я почти поверила в твоё бессмертие.",
+    "ref": "lira:reference",
+    "groups": [
+      "win"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-win-03-neutral.mp3",
+    "language": "ru",
+    "sha256": "6451f94e3c2d39dc08a0f21a4da1aa37c1107ff834b26a0ca4ecefef72746e2b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.92,
+    "asr": "Красиво. Я почти поверила в твоё бессмертие.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-legendary-rapier-shpaga",
+    "eventId": "lira:event:legendary:rapier",
+    "text": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "tts_text": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "ref": "lira:reference",
+    "groups": [
+      "legendary"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-legendary-rapier-shpaga.mp3",
+    "language": "ru",
+    "sha256": "469f2dd058cd3af228009dcdc9e3253b95acdc095e3574841855e4f50c4de30f",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.72,
+    "asr": "Легендарная шпага. Вот это настоящая красота и точность.",
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-refine-max",
+    "eventId": "lira:event:refine-max",
+    "text": "Двадцать уровней! Вот это настоящее мастерство.",
+    "tts_text": "Двадцать уровней! Вот это настоящее мастерство.",
+    "ref": "lira:reference",
+    "groups": [
+      "refine-max"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-refine-max.mp3",
+    "language": "ru",
+    "sha256": "cbe96ba06461294fb55158f2810dc52b81e3108daa51c2add355359547d9a31d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 4.0,
+    "asr": "20 уровней. Вот это настоящее мастерство.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "event-spec-unlock",
+    "eventId": "lira:event:spec-unlock",
+    "text": "Твоя истинная сила наконец пробуждается.",
+    "tts_text": "Твоя истинная сила наконец пробуждается.",
+    "ref": "lira:reference",
+    "groups": [
+      "spec-unlock"
+    ],
+    "source": "supplementary gameplay",
+    "shard": 0,
+    "file": "audio/event-spec-unlock.mp3",
+    "language": "ru",
+    "sha256": "2c1350f9cd8e912cb61d000eb0917dea29907e60e47ac41882104c99b0710989",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.2,
+    "asr": "Твоя истинная сила наконец пробуждается.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
