@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hero:elemental:male:victory",
+    "ref": "hero:elemental:male:intro",
+    "text": "Магия вернула равновесие.",
+    "eventId": "hero:elemental:male:victory",
+    "file": "audio/hero-elemental-male-victory.mp3",
+    "language": "ru",
+    "sha256": "ac6d32429fb242bf708bcbd81b256500c976472c8eae0f04b8c769b58bb8207a",
+    "reference_sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e",
+    "duration": 2.4,
+    "asr": "Магия вернула равновесие.",
+    "median_f0_hz": 117.1,
+    "reference_f0_hz": 125.0,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "hero:elemental:male:defeat",
+    "ref": "hero:elemental:male:intro",
+    "text": "Моя магия иссякла.",
+    "eventId": "hero:elemental:male:defeat",
+    "file": "audio/hero-elemental-male-defeat.mp3",
+    "language": "ru",
+    "sha256": "bb0e960b448e0dd35e6aa4d27e4fe203b942f91c509f8baf61a4127d869a0150",
+    "reference_sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e",
+    "duration": 2.08,
+    "asr": "Моя магия иссякла.",
+    "median_f0_hz": 105.3,
+    "reference_f0_hz": 125.0,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
