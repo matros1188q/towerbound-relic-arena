@@ -1,0 +1,212 @@
+[
+  {
+    "id": "chat-7131de1c2937d7362b1e",
+    "eventId": "chat-7131de1c2937d7362b1e",
+    "ref": "lira:reference",
+    "text": "Мне нравится, что ты не бросаешь начатое. Только не заставляй меня волноваться без причины.",
+    "tts_text": "Мне нравится, что ты не бросаешь начатое. Только не заставляй меня волноваться без причины.",
+    "shard": 1,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-7131de1c2937d7362b1e.mp3",
+    "language": "ru",
+    "sha256": "7dcee79c0207eea8cfa0ee088380f54fafc48f1047ae7373d9d9a22e4902b850",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 5.76,
+    "asr": "Мне нравится, что ты не бросаешь начатое, только не заставляй меня волноваться без причины.",
+    "median_f0_hz": 175.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-4709ec4954915bac6b95",
+    "eventId": "chat-4709ec4954915bac6b95",
+    "ref": "lira:reference",
+    "text": "Я помню, как часто тебе приходилось вытаскивать себя из беды. В следующий раз давай попробуем без этого.",
+    "tts_text": "Я помню, как часто тебе приходилось вытаскивать себя из беды. В следующий раз давай попробуем без этого.",
+    "shard": 1,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-4709ec4954915bac6b95.mp3",
+    "language": "ru",
+    "sha256": "e79daf5fb5723a35aba4ab57b26845e8769b1541f92db7313af6128d12c4f8ef",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.48,
+    "asr": "Я помню, как часто тебе приходилось вытаскивать себя из беды. В следующий раз давай попробуем без этого.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-d4056466263a9316103c",
+    "eventId": "chat-d4056466263a9316103c",
+    "ref": "lira:reference",
+    "text": "Если однажды я снова услышу дождь, хочу, чтобы ты был рядом. Странное желание, правда?",
+    "tts_text": "Если однажды я снова услышу дождь, хочу, чтобы ты был рядом. Странное желание, правда?",
+    "shard": 1,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-d4056466263a9316103c.mp3",
+    "language": "ru",
+    "sha256": "fe4e908d283a81eebff45db1f824c4de730c8364248a280310b22840c42ed10d",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.4,
+    "asr": "Если однажды я снова услышу дождь. Хочу, чтобы ты был рядом. Странное желание, правда?",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-6e40cc55834e417f9b0d",
+    "eventId": "chat-6e40cc55834e417f9b0d",
+    "ref": "lira:reference",
+    "text": "Я иногда репетирую, что скажу тебе, когда доверюсь окончательно. Пока выходит ужасно.",
+    "tts_text": "Я иногда репетирую, что скажу тебе, когда доверюсь окончательно. Пока выходит ужасно.",
+    "shard": 1,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-6e40cc55834e417f9b0d.mp3",
+    "language": "ru",
+    "sha256": "c4cf4697e663fff982da12265bdabf1816ce3b498ec3787c4f3cb59a4a93c67b",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.24,
+    "asr": "Я иногда репетирую, что скажу тебе, когда доверюсь окончательно, пока выходит ужасно.",
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-48d4071fe4f4c5fe24cc",
+    "eventId": "chat-48d4071fe4f4c5fe24cc",
+    "ref": "lira:reference",
+    "text": "Я Лира. Когда-то у меня было настоящее имя, семья и дом. Потом я заключила сделку с Башней и потеряла всё это. Теперь я демонесса, связанная с этим местом. Но я всё ещё сама выбираю, кому доверять. Тебе — понемногу.",
+    "tts_text": "Я Лира. Когда-то у меня было настоящее имя, семья и дом. Потом я заключила сделку с Башней и потеряла всё это. Теперь я демонесса, связанная с этим местом. Но я всё ещё сама выбираю, кому доверять. Тебе — понемногу.",
+    "shard": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-48d4071fe4f4c5fe24cc.mp3",
+    "language": "ru",
+    "sha256": "a64d10943c019e9502032dde28f331e8fa7cf07bb79275935ba4ca36c16a5505",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 15.36,
+    "asr": "Я Лира. Когда-то у меня было настоящее имя, семья и дом. Потом я заключила сделку с башней и потеряла все это. Теперь я Демонесса, связанная с этим местом. Но я все еще сама выбираю, кому доверять. Тебе понемногу.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-aa028d8b28b0ad711c75",
+    "eventId": "chat-aa028d8b28b0ad711c75",
+    "ref": "lira:reference",
+    "text": "Башня забрала моё настоящее имя в обмен на силу и спасение. Сделка оказалась ловушкой: чем дольше я здесь, тем сложнее вспомнить, кем была. Поэтому я так цепляюсь за каждую крупицу памяти.",
+    "tts_text": "Башня забрала моё настоящее имя в обмен на силу и спасение. Сделка оказалась ловушкой: чем дольше я здесь, тем сложнее вспомнить, кем была. Поэтому я так цепляюсь за каждую крупицу памяти.",
+    "shard": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-aa028d8b28b0ad711c75.mp3",
+    "language": "ru",
+    "sha256": "7f3852a5295969a7a9e232723d8e4d197dd410ba6965dbc61713c3a272f284d7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 14.0,
+    "asr": "Башня забрала моё настоящее имя в обмен на силу и спасение. Сделка оказалась ловушкой. Чем дольше я здесь, тем сложнее вспомнить, кем была. Поэтому я так цепляюсь за каждую крупицу памяти.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-e6bd54892f5ec33b1db9",
+    "eventId": "chat-e6bd54892f5ec33b1db9",
+    "ref": "lira:reference",
+    "text": "Эй. Не нужно всё время изображать несокрушимого героя. Даже мне иногда страшно, хотя я предпочитаю кусаться вместо признаний. Можешь просто поговорить со мной. Я не стану смеяться над этим.",
+    "tts_text": "Эй. Не нужно всё время изображать несокрушимого героя. Даже мне иногда страшно, хотя я предпочитаю кусаться вместо признаний. Можешь просто поговорить со мной. Я не стану смеяться над этим.",
+    "shard": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-e6bd54892f5ec33b1db9.mp3",
+    "language": "ru",
+    "sha256": "e4b5f45c91073699c77a6729fbca239fbec5c2c18a46d99ba94a0b0a929bfd83",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 12.88,
+    "asr": "Эй, не нужно всё время изображать несокрушимого героя. Даже мне иногда страшно, хотя я предпочитаю кусаться вместо признаний. Можешь просто поговорить со мной. Я не стану смеяться над этим.",
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-93f1a475174cf931c64e",
+    "eventId": "chat-93f1a475174cf931c64e",
+    "ref": "lira:reference",
+    "text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "tts_text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "shard": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-93f1a475174cf931c64e.mp3",
+    "language": "ru",
+    "sha256": "c4f61ab3a91837f7df4faa8f00145515a4f36472d5a66d76fd9ed8b4244acb3a",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.16,
+    "asr": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-eb9678fc7c3dac91f314",
+    "eventId": "chat-eb9678fc7c3dac91f314",
+    "ref": "lira:reference",
+    "text": "Ты уже знаешь ответ. Я доверяю тебе не из-за красивых слов, а потому что помню, как ты поступал, когда было трудно.",
+    "tts_text": "Ты уже знаешь ответ. Я доверяю тебе не из-за красивых слов, а потому что помню, как ты поступал, когда было трудно.",
+    "shard": 1,
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "file": "audio/chat-eb9678fc7c3dac91f314.mp3",
+    "language": "ru",
+    "sha256": "df95d8b9c7426254d247bc67aa36bbe446df2647aa3b91101594d688d7e346d9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.32,
+    "asr": "Ты уже знаешь ответ. Я доверяю тебе не из-за красивых слов, а потому что помню, как ты поступал, когда было трудно.",
+    "median_f0_hz": 169.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-80a1ecc31c374987c947",
+    "eventId": "chat-80a1ecc31c374987c947",
+    "ref": "lira:reference",
+    "text": "Знаешь, рядом с тобой Башня кажется чуть менее одинокой. Не рассказывай никому, что я это сказала.",
+    "tts_text": "Знаешь, рядом с тобой Башня кажется чуть менее одинокой. Не рассказывай никому, что я это сказала.",
+    "shard": 1,
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "file": "audio/chat-80a1ecc31c374987c947.mp3",
+    "language": "ru",
+    "sha256": "0a2f504c1ee847cc305ffa3b04937502f87c32f34aa87705465f5aa337811c04",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 6.08,
+    "asr": "Знаешь, рядом с тобой башня кажется чуть менее одинокой. Не рассказывай никому, что я это сказала.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
