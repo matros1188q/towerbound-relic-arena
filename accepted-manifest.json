@@ -1,0 +1,42 @@
+[
+  {
+    "id": "supp-1:take-3",
+    "eventId": "supp-1",
+    "ref": "lira:reference",
+    "text": "Первый Хранитель. Он не исчез —",
+    "tts_text": "Первый Хранитель. Он не исчез.",
+    "canonicalId": "lira_chapter_190",
+    "chunkIndex": 4,
+    "sourceSha256": "003dec46243c34a1b01ca51be1b6e5bf59d1e7bd0c94a3322d38a634daa2beb2",
+    "shard": 0,
+    "file": "audio/supp-1-take-3.mp3",
+    "language": "ru",
+    "sha256": "18e0d3af0e2d196d5c9440c9f9a24091e3e40d3fe3b2d5bf5efdaf96fd8e7d43",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.88,
+    "asr": "Первый хранитель. Он не исчез.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "supp-2:take-2",
+    "eventId": "supp-2",
+    "ref": "lira:reference",
+    "text": "Но страница с твоим именем пуста.",
+    "tts_text": "Но странИца с твоим именем пуста.",
+    "canonicalId": "lira_chapter_200",
+    "chunkIndex": 4,
+    "sourceSha256": "708a033a8b51bc8233c50ab46d32ef9ccd2702e4b7330585902d885186f9717e",
+    "shard": 0,
+    "file": "audio/supp-2-take-2.mp3",
+    "language": "ru",
+    "sha256": "edaca5aebbaaa3526b44672e964f119e5f5bbc811f39fedcb90a83b883e2a8c9",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.72,
+    "asr": "Но страница с твоим именем пуста.",
+    "median_f0_hz": 179.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
