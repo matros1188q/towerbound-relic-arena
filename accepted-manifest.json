@@ -1,0 +1,55 @@
+[
+  {
+    "id": "chat-c45743d86e3027c360d6:split17",
+    "eventId": "chat-c45743d86e3027c360d6",
+    "ref": "lira:reference",
+    "text": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "tts_text": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "canonicalId": "chat-f797e1e4e1fc6f707d33",
+    "segmentIndex": 3,
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-c45743d86e3027c360d6-split17.mp3",
+    "language": "ru",
+    "sha256": "3f92adcc3fa6d348cd7be990beff19dc6f02220fb14fc0a7ae0e2aa745093be7",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.68,
+    "asr": "Я ведь не только для того, чтобы комментировать твои битвы.",
+    "median_f0_hz": 160.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-981336c34161838b0ef7:split17",
+    "eventId": "chat-981336c34161838b0ef7",
+    "ref": "lira:reference",
+    "text": "Мне правда легче, когда ты возвращаешься.",
+    "tts_text": "Мне правда легче, когда ты возвращаешься.",
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 3,
+    "groups": [
+      "chat-static",
+      "chat-static"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 3,
+    "file": "audio/chat-981336c34161838b0ef7-split17.mp3",
+    "language": "ru",
+    "sha256": "5640f83591f22f9bf423ebe6c645b884b4ca642aa1262a6d490c2a18b81595d3",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.04,
+    "asr": "Мне правда легче, когда ты возвращаешься.",
+    "median_f0_hz": 171.4,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
