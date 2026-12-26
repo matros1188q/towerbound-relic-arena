@@ -1,0 +1,520 @@
+[
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-5:take-1",
+    "text": "уже без долга",
+    "expected_marked": "уж+е без д+олга",
+    "sha256": "26ea9f0df9784cff3a921657ef2e44369ff956cf31eed78993a0758ca033a5fb",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -1.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+олга",
+        "alternative": "долг+а",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-5:take-3",
+    "text": "уже без долга",
+    "expected_marked": "уж+е без д+олга",
+    "sha256": "0ea5566cd42d1f774665af4d95d14a66953ec64d0bfe65680cadf09b90ae3938",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": -5.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+олга",
+        "alternative": "долг+а",
+        "loss_margin": -6.4,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-2:take-3",
+    "text": "Пятый этаж покажет, чего ты стоишь.",
+    "expected_marked": "П+ятый эт+аж пок+ажет, чег+о т+ы ст+оишь.",
+    "sha256": "b0e556e8fa91acd61661e4d6e808960156dea6fca71194dc5e120036b1aabaa3",
+    "suspect": [
+      {
+        "word": "пок+ажет",
+        "alternative": "покаж+ет",
+        "loss_margin": 6.12,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "П+ятый",
+        "alternative": "Пят+ый",
+        "loss_margin": -1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -1.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+ажет",
+        "alternative": "покаж+ет",
+        "loss_margin": 6.12,
+        "evidence": "suspect"
+      },
+      {
+        "word": "чег+о",
+        "alternative": "ч+его",
+        "loss_margin": -10.57,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ст+оишь",
+        "alternative": "сто+ишь",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-2:take-1",
+    "text": "Пятый этаж покажет, чего ты стоишь.",
+    "expected_marked": "П+ятый эт+аж пок+ажет, чег+о т+ы ст+оишь.",
+    "sha256": "8112275af330e0e7ca3866f07e916f7fac99ec7e3d0c2481a95076a85e766939",
+    "suspect": [
+      {
+        "word": "пок+ажет",
+        "alternative": "покаж+ет",
+        "loss_margin": 7.49,
+        "evidence": "suspect"
+      },
+      {
+        "word": "ст+оишь",
+        "alternative": "сто+ишь",
+        "loss_margin": 8.41,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "П+ятый",
+        "alternative": "Пят+ый",
+        "loss_margin": 1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -1.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+ажет",
+        "alternative": "покаж+ет",
+        "loss_margin": 7.49,
+        "evidence": "suspect"
+      },
+      {
+        "word": "чег+о",
+        "alternative": "ч+его",
+        "loss_margin": -11.32,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ст+оишь",
+        "alternative": "сто+ишь",
+        "loss_margin": 8.41,
+        "evidence": "suspect"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-4:chunk-1:take-1",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "49c46e36e5d10a41763ab562ee8c6bed8240df79d1dd67e1ed7ae352777ad928",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": 1.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "+изгнанников",
+        "loss_margin": 4.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -2.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": 2.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -1.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -3.2,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-2:take-2",
+    "text": "Пятый этаж покажет, чего ты стоишь.",
+    "expected_marked": "П+ятый эт+аж пок+ажет, чег+о т+ы ст+оишь.",
+    "sha256": "7014275ecee60d86bff4bfb3452033e06cd666cc19377b73b8c8912b25c25404",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "П+ятый",
+        "alternative": "Пят+ый",
+        "loss_margin": 0.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+ажет",
+        "alternative": "покаж+ет",
+        "loss_margin": 0.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чег+о",
+        "alternative": "ч+его",
+        "loss_margin": -10.7,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ст+оишь",
+        "alternative": "сто+ишь",
+        "loss_margin": -4.17,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-4:chunk-1:take-3",
+    "text": "На Тропе изгнанников я нашла старую метку на камне.",
+    "expected_marked": "На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне.",
+    "sha256": "0e0da666c5d90c7fddc02b1f8afa61cd6155ae2465c1db34c54e6c266c96beb8",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -5.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "+изгнанников",
+        "loss_margin": 4.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": -1.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": 2.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -4.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -3.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-1:chunk-2:take-1",
+    "text": "моя сестра знала настоящее имя, которое у меня отняли.",
+    "expected_marked": "мо+я сестр+а зн+ала насто+ящее +имя, кот+орое у мен+я +отняли.",
+    "sha256": "4ea8f58aa801c69257b88df036a6633e24660d6653bade80e25f5dd02668ce15",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -5.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -5.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ала",
+        "alternative": "знал+а",
+        "loss_margin": -6.16,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "насто+ящее",
+        "alternative": "настоящ+ее",
+        "loss_margin": 0.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -0.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -2.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+отняли",
+        "alternative": "отнял+и",
+        "loss_margin": -7.96,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-5:chunk-0:take-2",
+    "text": "Двести этажей. Мы дошли до Врат бездны.",
+    "expected_marked": "Дв+ести этаж+ей. М+ы дошл+и до Вр+ат б+ездны.",
+    "sha256": "b6308cf6066785ed2961843d385eb67deb25437fc8281d766fd0590b8ff770e8",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Дв+ести",
+        "alternative": "Двест+и",
+        "loss_margin": -3.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": -3.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дошл+и",
+        "alternative": "д+ошли",
+        "loss_margin": -4.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ездны",
+        "alternative": "бездн+ы",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-5:chunk-0:take-1",
+    "text": "Двести этажей. Мы дошли до Врат бездны.",
+    "expected_marked": "Дв+ести этаж+ей. М+ы дошл+и до Вр+ат б+ездны.",
+    "sha256": "f3ebf70718bfe875997635d2329200c19bcd4710ead7fe1194f4b484415129ed",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Дв+ести",
+        "alternative": "Двест+и",
+        "loss_margin": 3.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": -2.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дошл+и",
+        "alternative": "д+ошли",
+        "loss_margin": -6.59,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+ездны",
+        "alternative": "бездн+ы",
+        "loss_margin": -4.08,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-5:chunk-0:take-3",
+    "text": "Двести этажей. Мы дошли до Врат бездны.",
+    "expected_marked": "Дв+ести этаж+ей. М+ы дошл+и до Вр+ат б+ездны.",
+    "sha256": "aff6fd8962d5221cf9255b1a8e9a832f9f132591b0f149a35bf6bd327b3a3491",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Дв+ести",
+        "alternative": "Двест+и",
+        "loss_margin": -1.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": -3.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дошл+и",
+        "alternative": "д+ошли",
+        "loss_margin": -5.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ездны",
+        "alternative": "бездн+ы",
+        "loss_margin": 0.05,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-1:chunk-2:take-3",
+    "text": "моя сестра знала настоящее имя, которое у меня отняли.",
+    "expected_marked": "мо+я сестр+а зн+ала насто+ящее +имя, кот+орое у мен+я +отняли.",
+    "sha256": "9c428af26b65e593d0065eab94753d819a6cf6cda5edae9e97b33eba05a72232",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -4.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зн+ала",
+        "alternative": "знал+а",
+        "loss_margin": -3.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "насто+ящее",
+        "alternative": "настоящ+ее",
+        "loss_margin": -2.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "котор+ое",
+        "loss_margin": -6.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+отняли",
+        "alternative": "отнял+и",
+        "loss_margin": -7.74,
+        "evidence": "supports_expected"
+      }
+    ]
+  }
+]

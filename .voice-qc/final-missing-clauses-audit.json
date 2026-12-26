@@ -1,0 +1,2244 @@
+[
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-6:take-1",
+    "text": "Просто как Лира.",
+    "expected_marked": "Пр+осто к+ак Л+ира.",
+    "sha256": "fd709dcd61df3de29ae97b5c79f210fc2a9ff1add0aaf3849921370b907db7f4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Пр+осто",
+        "alternative": "Прост+о",
+        "loss_margin": -7.56,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -3.18,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-6:take-2",
+    "text": "Просто как Лира.",
+    "expected_marked": "Пр+осто к+ак Л+ира.",
+    "sha256": "d68f28ead459f4dd94d4b9c966ee3f5c64df6c02d64bcdc74a914c73cb53a94c",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Пр+осто",
+        "alternative": "Прост+о",
+        "loss_margin": -7.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Л+ира",
+        "alternative": "Лир+а",
+        "loss_margin": -2.46,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-2:take-2",
+    "text": "Стоила ли схватка риска?",
+    "expected_marked": "Ст+оила ли схв+атка р+иска?",
+    "sha256": "dcd550a780a89385955a3a3bb9e4535e7748f777fefbfc4914ab21977ee6c628",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Ст+оила",
+        "alternative": "Сто+ила",
+        "loss_margin": -5.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "схв+атка",
+        "alternative": "схватк+а",
+        "loss_margin": -2.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+иска",
+        "alternative": "риск+а",
+        "loss_margin": -4.49,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-0:take-2",
+    "text": "Ты не отпустил мою руку.",
+    "expected_marked": "Т+ы не отпуст+ил мо+ю р+уку.",
+    "sha256": "3d6a51d9adfe87cdfb6dcfe4b22dd834eccd00e4bed907550b135717beda9722",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "отпуст+ил",
+        "alternative": "+отпустил",
+        "loss_margin": -3.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -4.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-2:take-1",
+    "text": "Не дай ей погасить твою.",
+    "expected_marked": "Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "f2d2bbc6332d3a29bc22cee013c6b199558e805a50180ae924ec3874caa3ec7e",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -4.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -7.42,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-2:take-2",
+    "text": "Не дай ей погасить твою.",
+    "expected_marked": "Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "7e628480c00222d3f7a8be96725fc9a9db49656fd48125753e59484ba1f03d9f",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "погас+ить",
+        "alternative": "п+огасить",
+        "loss_margin": -2.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -5.85,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-0:take-1",
+    "text": "Сто семидесятый этаж.",
+    "expected_marked": "Ст+о семидес+ятый эт+аж.",
+    "sha256": "e57c8fec0fc879a70a440d72e114ff8c36566df9cd9593aa03be0e1eef3e19d6",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "семидес+ятый",
+        "alternative": "сем+идесятый",
+        "loss_margin": -0.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": 0.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-0:take-2",
+    "text": "Сто семидесятый этаж.",
+    "expected_marked": "Ст+о семидес+ятый эт+аж.",
+    "sha256": "1217f8394f74e84fab7ce7e6561faf5873b8c7ce60647d8ed0a1b1eebcac46b5",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "семидес+ятый",
+        "alternative": "сем+идесятый",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -0.29,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-2:take-1",
+    "text": "Стоила ли схватка риска?",
+    "expected_marked": "Ст+оила ли схв+атка р+иска?",
+    "sha256": "dbad977052fd89c5c28ba1d6967c928a7154b5b0dad6d6eea3c233f0cd582ba8",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Ст+оила",
+        "alternative": "Сто+ила",
+        "loss_margin": -5.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "схв+атка",
+        "alternative": "схватк+а",
+        "loss_margin": -2.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+иска",
+        "alternative": "риск+а",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-0:take-1",
+    "text": "Ты не отпустил мою руку.",
+    "expected_marked": "Т+ы не отпуст+ил мо+ю р+уку.",
+    "sha256": "3b081d086da75dffb58a793abcdf1565457c3209e3048a4329e41aabacf86020",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "отпуст+ил",
+        "alternative": "+отпустил",
+        "loss_margin": -2.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мо+ю",
+        "alternative": "м+ою",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-6:take-1",
+    "text": "что договор можно переписать.",
+    "expected_marked": "чт+о догов+ор м+ожно перепис+ать.",
+    "sha256": "f3c72426cd1db286d100149543fb426ac8d87724ad272a005addbfe69443bd29",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -9.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -10.54,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "перепис+ать",
+        "alternative": "переп+исать",
+        "loss_margin": 0.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-6:take-2",
+    "text": "что договор можно переписать.",
+    "expected_marked": "чт+о догов+ор м+ожно перепис+ать.",
+    "sha256": "d51aef7a585875b79e7787a07bf7dc4bab04a945f15b85cc196f8d9dcb759e37",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -7.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -8.98,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "перепис+ать",
+        "alternative": "переп+исать",
+        "loss_margin": -1.96,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-4:take-2",
+    "text": "Я выбрала остаться рядом с тобой.",
+    "expected_marked": "+Я в+ыбрала ост+аться р+ядом с тоб+ой.",
+    "sha256": "49c2ab90b16b234ed3cf052508829d18f5a508bfc2befab85e591b8cf42994d5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбрал+а",
+        "loss_margin": 1.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+аться",
+        "alternative": "остатьс+я",
+        "loss_margin": -1.79,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -5.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -12.56,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-6:take-1",
+    "text": "И сегодня я выбираю идти рядом».",
+    "expected_marked": "И сег+одня +я выбир+аю идт+и р+ядом\".",
+    "sha256": "b17fec20ee279552cb3f6db2d4feb6e6ac4c1f7e01855cc9ac0734fb6c8a51c3",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -8.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": -0.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "идт+и",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -8.89,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-6:take-2",
+    "text": "И сегодня я выбираю идти рядом».",
+    "expected_marked": "И сег+одня +я выбир+аю идт+и р+ядом\".",
+    "sha256": "e84203c80beaa5b21d42e6a03a7c1b2901a97a4637e0e00546da11318ddd18f3",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "сег+одня",
+        "alternative": "сегодн+я",
+        "loss_margin": -8.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": -1.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "идт+и",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.77,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-4:take-1",
+    "text": "Я выбрала остаться рядом с тобой.",
+    "expected_marked": "+Я в+ыбрала ост+аться р+ядом с тоб+ой.",
+    "sha256": "2a07b5400b12a93542535ba48c0ecf469d6d7fc96268c1af387b58ed102671c4",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбрал+а",
+        "loss_margin": 0.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+аться",
+        "alternative": "остатьс+я",
+        "loss_margin": 0.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -5.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тоб+ой",
+        "alternative": "т+обой",
+        "loss_margin": -12.29,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-2:take-1",
+    "text": "Сестра свободна. Я тоже.",
+    "expected_marked": "Сестр+а своб+одна. +Я т+оже.",
+    "sha256": "dea97871b8da43bd493cb7eb54ec62f5bdf414fa7b52a2173bf6bc9d2266ff6d",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+одна",
+        "alternative": "свободн+а",
+        "loss_margin": -10.49,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": -7.54,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-2:take-2",
+    "text": "Сестра свободна. Я тоже.",
+    "expected_marked": "Сестр+а своб+одна. +Я т+оже.",
+    "sha256": "8d845fec12018a10d14292e612ac2334b86c035f4951da62678d2948b2518397",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Сестр+а",
+        "alternative": "С+естра",
+        "loss_margin": -4.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+одна",
+        "alternative": "свободн+а",
+        "loss_margin": -12.75,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "т+оже",
+        "alternative": "тож+е",
+        "loss_margin": -4.69,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-1:take-2",
+    "text": "Проверь колоду, зелья и запас здоровья.",
+    "expected_marked": "Пров+ерь кол+оду, з+елья и зап+ас здор+овья.",
+    "sha256": "cc779e8ac2bcaa8d9e9ae38c9f8bcc9093193809bb067590dd4a58f994ce73ef",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Пров+ерь",
+        "alternative": "Пр+оверь",
+        "loss_margin": -1.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кол+оду",
+        "alternative": "колод+у",
+        "loss_margin": -9.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "з+елья",
+        "alternative": "зель+я",
+        "loss_margin": -6.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "зап+ас",
+        "alternative": "з+апас",
+        "loss_margin": -4.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "здор+овья",
+        "alternative": "здоровь+я",
+        "loss_margin": -12.02,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-1:take-1",
+    "text": "Проверь колоду, зелья и запас здоровья.",
+    "expected_marked": "Пров+ерь кол+оду, з+елья и зап+ас здор+овья.",
+    "sha256": "ee0c1376026a805bb067163e649533ef80cbd7ab9e2255c9aa77d198c5299a0b",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Пров+ерь",
+        "alternative": "Пр+оверь",
+        "loss_margin": -4.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кол+оду",
+        "alternative": "колод+у",
+        "loss_margin": -7.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "з+елья",
+        "alternative": "зель+я",
+        "loss_margin": -4.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "зап+ас",
+        "alternative": "з+апас",
+        "loss_margin": -1.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "здор+овья",
+        "alternative": "здоровь+я",
+        "loss_margin": -9.41,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-1:take-1",
+    "text": "Нить времени показала мне две версии одной ночи.",
+    "expected_marked": "Н+ить вр+емени показ+ала мн+е дв+е в+ерсии одн+ой н+очи.",
+    "sha256": "5937b34c409ff98814999eaa0f181cb51583ac63b69819327448329466fdf4cf",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "вр+емени",
+        "alternative": "времен+и",
+        "loss_margin": -2.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "показ+ала",
+        "alternative": "показал+а",
+        "loss_margin": -4.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ерсии",
+        "alternative": "верс+ии",
+        "loss_margin": -3.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+ой",
+        "alternative": "+одной",
+        "loss_margin": -5.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+очи",
+        "alternative": "ноч+и",
+        "loss_margin": -6.43,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-0:take-2",
+    "text": "Ты не выбрал ни одну из страниц, которые оставил Элиан.",
+    "expected_marked": "Т+ы не в+ыбрал ни одн+у из стран+иц, кот+орые ост+авил Эли+ан.",
+    "sha256": "121e866d6b7419f87783e80ce561a3d42d47dd8e4c764bc97fab5458c7e5bf85",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "в+ыбрал",
+        "alternative": "выбр+ал",
+        "loss_margin": -4.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -4.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стран+иц",
+        "alternative": "стр+аниц",
+        "loss_margin": 1.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орые",
+        "alternative": "которы+е",
+        "loss_margin": -3.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": 2.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Эли+ан",
+        "alternative": "+Элиан",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-0:take-1",
+    "text": "Ты не выбрал ни одну из страниц, которые оставил Элиан.",
+    "expected_marked": "Т+ы не в+ыбрал ни одн+у из стран+иц, кот+орые ост+авил Эли+ан.",
+    "sha256": "fef9cd149301ffd7a8f1e95a4aa7f68605e78cba8c65ea4c91524c4396344282",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "в+ыбрал",
+        "alternative": "выбр+ал",
+        "loss_margin": -4.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -3.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стран+иц",
+        "alternative": "стр+аниц",
+        "loss_margin": -0.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орые",
+        "alternative": "котор+ые",
+        "loss_margin": -1.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": -0.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Эли+ан",
+        "alternative": "+Элиан",
+        "loss_margin": -3.69,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-1:take-1",
+    "text": "Ты не просто бросил вызов, а довёл дело до конца.",
+    "expected_marked": "Т+ы не пр+осто бр+осил в+ызов, а довёл д+ело до конц+а.",
+    "sha256": "c8417b2e1a7970598964f40bc098150ce528aa7fbf26757fd2cca485408cf301",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -9.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бр+осил",
+        "alternative": "брос+ил",
+        "loss_margin": -6.09,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "в+ызов",
+        "alternative": "выз+ов",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -4.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "конц+а",
+        "alternative": "к+онца",
+        "loss_margin": -4.93,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-3:chunk-1:take-2",
+    "text": "Ты не просто бросил вызов, а довёл дело до конца.",
+    "expected_marked": "Т+ы не пр+осто бр+осил в+ызов, а довёл д+ело до конц+а.",
+    "sha256": "c2e5ec45b8014ad07967a5f24066b6a318db902f076d1be6998ebd3397a5b7d6",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "пр+осто",
+        "alternative": "прост+о",
+        "loss_margin": -11.73,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "бр+осил",
+        "alternative": "брос+ил",
+        "loss_margin": -4.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ызов",
+        "alternative": "выз+ов",
+        "loss_margin": -3.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+ело",
+        "alternative": "дел+о",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "конц+а",
+        "alternative": "к+онца",
+        "loss_margin": -2.07,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-1:take-2",
+    "text": "Нить времени показала мне две версии одной ночи.",
+    "expected_marked": "Н+ить вр+емени показ+ала мн+е дв+е в+ерсии одн+ой н+очи.",
+    "sha256": "e8430796e03970716fce38adea7fb519d6558bcee0c0705e8680356bede3ad2f",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "вр+емени",
+        "alternative": "времен+и",
+        "loss_margin": -0.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "показ+ала",
+        "alternative": "показал+а",
+        "loss_margin": -5.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ерсии",
+        "alternative": "верс+ии",
+        "loss_margin": 4.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+ой",
+        "alternative": "+одной",
+        "loss_margin": -5.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+очи",
+        "alternative": "ноч+и",
+        "loss_margin": -5.94,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-2:take-1",
+    "text": "В первой я подписываю договор и сестра исчезает.",
+    "expected_marked": "В п+ервой +я подп+исываю догов+ор и сестр+а исчез+ает.",
+    "sha256": "ea6c4f22afecb64a75bc3deccb8a008087a94f438f46cc47c5ae32cf3ffa77df",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "п+ервой",
+        "alternative": "перв+ой",
+        "loss_margin": -7.34,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "подп+исываю",
+        "alternative": "подпис+ываю",
+        "loss_margin": -0.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -9.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -1.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исчез+ает",
+        "alternative": "+исчезает",
+        "loss_margin": -2.88,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-2:take-2",
+    "text": "В первой я подписываю договор и сестра исчезает.",
+    "expected_marked": "В п+ервой +я подп+исываю догов+ор и сестр+а исчез+ает.",
+    "sha256": "50e8a31be617a03cce5f0bfea7dd9a7ea1bd15721fc8b7156a6d8a84d81e4886",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "п+ервой",
+        "alternative": "перв+ой",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "подп+исываю",
+        "alternative": "подпис+ываю",
+        "loss_margin": -0.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -8.44,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "исчез+ает",
+        "alternative": "+исчезает",
+        "loss_margin": -1.63,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-2:take-1",
+    "text": "Я не собираюсь вытаскивать тебя из каждой передряги.",
+    "expected_marked": "+Я не собир+аюсь выт+аскивать теб+я из к+аждой передр+яги.",
+    "sha256": "6c1432be5cf809962ee2fda951edbeb951192aaa2a45d59ab6965a72e97b5207",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "собир+аюсь",
+        "alternative": "собира+юсь",
+        "loss_margin": -3.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "выт+аскивать",
+        "alternative": "вытаск+ивать",
+        "loss_margin": -2.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -7.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -6.24,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "передр+яги",
+        "alternative": "передряг+и",
+        "loss_margin": -1.69,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-0:chunk-2:take-2",
+    "text": "Я не собираюсь вытаскивать тебя из каждой передряги.",
+    "expected_marked": "+Я не собир+аюсь выт+аскивать теб+я из к+аждой передр+яги.",
+    "sha256": "1f8bff65f7264fe09e4920b6f4d7c1e7d3ae0c52a6ee95adff3bf5e93a58e5f6",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "собир+аюсь",
+        "alternative": "собира+юсь",
+        "loss_margin": -3.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "выт+аскивать",
+        "alternative": "вытаск+ивать",
+        "loss_margin": -2.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -6.78,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+аждой",
+        "alternative": "кажд+ой",
+        "loss_margin": -7.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "передр+яги",
+        "alternative": "передряг+и",
+        "loss_margin": -3.42,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-3:take-1",
+    "text": "Во второй я отказываюсь, и трещина в небе поглощает наш город.",
+    "expected_marked": "Во втор+ой +я отк+азываюсь, и тр+ещина в н+ебе поглощ+ает н+аш г+ород.",
+    "sha256": "250a75ef39bed4edab114450022ad2c7883f04b22d4f989b8087770d7936d5c7",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "втор+ой",
+        "alternative": "вт+орой",
+        "loss_margin": -10.31,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "отк+азываюсь",
+        "alternative": "отказ+ываюсь",
+        "loss_margin": -2.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тр+ещина",
+        "alternative": "трещ+ина",
+        "loss_margin": 0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ебе",
+        "alternative": "неб+е",
+        "loss_margin": -3.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "поглощ+ает",
+        "alternative": "п+оглощает",
+        "loss_margin": -0.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "г+ород",
+        "alternative": "гор+од",
+        "loss_margin": -11.67,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-3:take-1",
+    "text": "А когда Башня начала рушиться, я впервые выбрала не бегство и не месть.",
+    "expected_marked": "А когд+а Б+ашня начал+а р+ушиться, +я вперв+ые в+ыбрала не б+егство и не м+есть.",
+    "sha256": "cf6d3a010ab7522a52f5522e4d459b11c3e69bcbcf68543d9f6e9a440ab33c22",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -3.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "начал+а",
+        "alternative": "н+ачала",
+        "loss_margin": -3.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ушиться",
+        "alternative": "рушитьс+я",
+        "loss_margin": -4.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперв+ые",
+        "alternative": "впервы+е",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбр+ала",
+        "loss_margin": -5.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+егство",
+        "alternative": "бегств+о",
+        "loss_margin": -3.17,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-3:take-2",
+    "text": "Во второй я отказываюсь, и трещина в небе поглощает наш город.",
+    "expected_marked": "Во втор+ой +я отк+азываюсь, и тр+ещина в н+ебе поглощ+ает н+аш г+ород.",
+    "sha256": "2ddc0cd62f0b51e3af79c37bfc31005fb5eda42d2ca067932b5213bfaeed2ce9",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "втор+ой",
+        "alternative": "вт+орой",
+        "loss_margin": -12.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "отк+азываюсь",
+        "alternative": "отказ+ываюсь",
+        "loss_margin": -1.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тр+ещина",
+        "alternative": "трещ+ина",
+        "loss_margin": -0.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ебе",
+        "alternative": "неб+е",
+        "loss_margin": -7.44,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "поглощ+ает",
+        "alternative": "п+оглощает",
+        "loss_margin": -6.57,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "г+ород",
+        "alternative": "гор+од",
+        "loss_margin": -11.83,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-3:take-2",
+    "text": "А когда Башня начала рушиться, я впервые выбрала не бегство и не месть.",
+    "expected_marked": "А когд+а Б+ашня начал+а р+ушиться, +я вперв+ые в+ыбрала не б+егство и не м+есть.",
+    "sha256": "97cd7bf5efba15bd4cd59d586f9f4497bf69eda5446f0b169b7f52ff3176574f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "когд+а",
+        "alternative": "к+огда",
+        "loss_margin": -4.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "начал+а",
+        "alternative": "н+ачала",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ушиться",
+        "alternative": "рушитьс+я",
+        "loss_margin": -3.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вперв+ые",
+        "alternative": "впервы+е",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрала",
+        "alternative": "выбр+ала",
+        "loss_margin": -5.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+егство",
+        "alternative": "бегств+о",
+        "loss_margin": -6.89,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-0:take-1",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать.",
+    "sha256": "eaaf33cc20b2d6333211f869847c1f87223a4bc600656375b0780a05d0a7343c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -6.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -7.17,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -4.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "п+ожирать",
+        "loss_margin": -4.52,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-5:take-1",
+    "text": "Мирель посмотрела на тебя и улыбнулась: «Теперь я могу выбрать, куда идти.",
+    "expected_marked": "Мир+ель посмотр+ела на теб+я и улыбн+улась: \"Теп+ерь +я мог+у в+ыбрать, куд+а идт+и.",
+    "sha256": "1b906ad063a3688909441f162ec11856b9ca3bff653aadeddb8625cf2abbeb9e",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 7,
+    "words": [
+      {
+        "word": "Мир+ель",
+        "alternative": "М+ирель",
+        "loss_margin": -2.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "посмотр+ела",
+        "alternative": "п+осмотрела",
+        "loss_margin": -4.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -6.27,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "улыбн+улась",
+        "alternative": "улыбнул+ась",
+        "loss_margin": -6.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мог+у",
+        "alternative": "м+огу",
+        "loss_margin": -2.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрать",
+        "alternative": "выбр+ать",
+        "loss_margin": -5.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "куд+а",
+        "alternative": "к+уда",
+        "loss_margin": -1.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "идт+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-1:take-1",
+    "text": "Вместе мы переписали договор: печати больше не держат людей в плену,",
+    "expected_marked": "Вм+есте м+ы перепис+али догов+ор: печ+ати б+ольше не д+ержат люд+ей в плен+у,",
+    "sha256": "128ffd16ca421b16c103cdd6d976ea652b6ea547c2fbc7a2e4663bcfdbaf5d86",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Вм+есте",
+        "alternative": "Вмест+е",
+        "loss_margin": -4.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перепис+али",
+        "alternative": "переп+исали",
+        "loss_margin": -1.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -8.62,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "печ+ати",
+        "alternative": "печат+и",
+        "loss_margin": -5.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ольше",
+        "alternative": "больш+е",
+        "loss_margin": -10.1,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+ержат",
+        "alternative": "держ+ат",
+        "loss_margin": -6.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "люд+ей",
+        "alternative": "л+юдей",
+        "loss_margin": -0.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "плен+у",
+        "alternative": "пл+ену",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-4:take-1",
+    "text": "Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "expected_marked": "Б+ашня ост+алась сто+ять — не тюрьм+ой, а дор+огой, кот+орую теп+ерь м+ожно пок+инуть.",
+    "sha256": "d2798a7d74563c7bb8b01fa834741844e2f93caf979535e817fea366ecd91c38",
+    "suspect": [
+      {
+        "word": "дор+огой",
+        "alternative": "дорог+ой",
+        "loss_margin": 12.23,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -2.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+алась",
+        "alternative": "+осталась",
+        "loss_margin": -5.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сто+ять",
+        "alternative": "ст+оять",
+        "loss_margin": -8.44,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тюрьм+ой",
+        "alternative": "т+юрьмой",
+        "loss_margin": -5.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огой",
+        "alternative": "дорог+ой",
+        "loss_margin": 12.23,
+        "evidence": "suspect"
+      },
+      {
+        "word": "кот+орую",
+        "alternative": "котору+ю",
+        "loss_margin": -1.03,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -5.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -11.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пок+инуть",
+        "alternative": "покин+уть",
+        "loss_margin": 0.46,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-1:take-1",
+    "text": "Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду.",
+    "expected_marked": "Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду.",
+    "sha256": "b751746e4e6f8256be4bc7b19086b6c25097ac55ecf991ed8277034eac254442",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 0.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -2.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -0.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -2.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": 0.32,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-5:take-2",
+    "text": "Мирель посмотрела на тебя и улыбнулась: «Теперь я могу выбрать, куда идти.",
+    "expected_marked": "Мир+ель посмотр+ела на теб+я и улыбн+улась: \"Теп+ерь +я мог+у в+ыбрать, куд+а идт+и.",
+    "sha256": "363ea51ffcd125bf02203edacca7118f95b31e714d8467f59d22edca3a70bfda",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Мир+ель",
+        "alternative": "М+ирель",
+        "loss_margin": -0.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "посмотр+ела",
+        "alternative": "посмотрел+а",
+        "loss_margin": -7.98,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "теб+я",
+        "alternative": "т+ебя",
+        "loss_margin": -6.36,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "улыбн+улась",
+        "alternative": "улыбнул+ась",
+        "loss_margin": -7.0,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Теп+ерь",
+        "alternative": "Т+еперь",
+        "loss_margin": -4.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мог+у",
+        "alternative": "м+огу",
+        "loss_margin": -4.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыбрать",
+        "alternative": "выбр+ать",
+        "loss_margin": -5.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "куд+а",
+        "alternative": "к+уда",
+        "loss_margin": 0.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "идт+и",
+        "evidence": "indistinguishable"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-4:take-1",
+    "text": "Башня оставила только эти два воспоминания, чтобы я считала сделку единственным выходом.",
+    "expected_marked": "Б+ашня ост+авила т+олько +эти дв+а воспомин+ания, чт+обы +я счит+ала сд+елку ед+инственным в+ыходом.",
+    "sha256": "36bad1d3cb323c18d94f7cd665bd38235a4b0117d1fcb1dd20c6646036580d40",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 9,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авила",
+        "alternative": "остав+ила",
+        "loss_margin": -2.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -7.64,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+эти",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "воспомин+ания",
+        "alternative": "воспоминан+ия",
+        "loss_margin": -3.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -2.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "счит+ала",
+        "alternative": "сч+итала",
+        "loss_margin": -3.35,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елку",
+        "alternative": "сделк+у",
+        "loss_margin": -1.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственным",
+        "alternative": "+единственным",
+        "loss_margin": -1.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыходом",
+        "alternative": "вых+одом",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-0:take-2",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать.",
+    "sha256": "e0243950a851443cd94918eb6aa7c9fc5e78d4633eb6742131cbe0ed559e3386",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -6.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -7.96,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -4.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -4.85,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-4:take-2",
+    "text": "Башня оставила только эти два воспоминания, чтобы я считала сделку единственным выходом.",
+    "expected_marked": "Б+ашня ост+авила т+олько +эти дв+а воспомин+ания, чт+обы +я счит+ала сд+елку ед+инственным в+ыходом.",
+    "sha256": "8ae9581d8d5c16aa4f0f34e5ef7397c3484e2073f7285d5e3debc8ceea9bcd0c",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 10,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авила",
+        "alternative": "остав+ила",
+        "loss_margin": -1.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -5.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+эти",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "воспомин+ания",
+        "alternative": "воспоминан+ия",
+        "loss_margin": -3.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "чт+обы",
+        "alternative": "чтоб+ы",
+        "loss_margin": -2.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "счит+ала",
+        "alternative": "сч+итала",
+        "loss_margin": 0.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елку",
+        "alternative": "сделк+у",
+        "loss_margin": -1.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственным",
+        "alternative": "+единственным",
+        "loss_margin": -2.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ыходом",
+        "alternative": "вых+одом",
+        "loss_margin": -3.67,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-1:take-2",
+    "text": "Вместе мы переписали договор: печати больше не держат людей в плену,",
+    "expected_marked": "Вм+есте м+ы перепис+али догов+ор: печ+ати б+ольше не д+ержат люд+ей в плен+у,",
+    "sha256": "21022b8e5e5a0790c75d8dd869a6e05898a6da85531e783ac96466f03ecd6c9b",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Вм+есте",
+        "alternative": "Вмест+е",
+        "loss_margin": -5.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "перепис+али",
+        "alternative": "переписал+и",
+        "loss_margin": -1.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -9.97,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "печ+ати",
+        "alternative": "печат+и",
+        "loss_margin": -6.79,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "б+ольше",
+        "alternative": "больш+е",
+        "loss_margin": -12.04,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "д+ержат",
+        "alternative": "держ+ат",
+        "loss_margin": -8.93,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "люд+ей",
+        "alternative": "л+юдей",
+        "loss_margin": -3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "плен+у",
+        "alternative": "пл+ену",
+        "loss_margin": -3.03,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-2:chunk-4:take-2",
+    "text": "Башня осталась стоять — не тюрьмой, а дорогой, которую теперь можно покинуть.",
+    "expected_marked": "Б+ашня ост+алась сто+ять — не тюрьм+ой, а дор+огой, кот+орую теп+ерь м+ожно пок+инуть.",
+    "sha256": "d82f0910b101dbd6fb9f2fb80caee66923623859e3b3166c0133f274b90dca29",
+    "suspect": [
+      {
+        "word": "дор+огой",
+        "alternative": "дорог+ой",
+        "loss_margin": 11.26,
+        "evidence": "suspect"
+      }
+    ],
+    "supports": 2,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -2.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+алась",
+        "alternative": "+осталась",
+        "loss_margin": -5.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сто+ять",
+        "alternative": "ст+оять",
+        "loss_margin": -8.73,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "тюрьм+ой",
+        "alternative": "т+юрьмой",
+        "loss_margin": -5.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+огой",
+        "alternative": "дорог+ой",
+        "loss_margin": 11.26,
+        "evidence": "suspect"
+      },
+      {
+        "word": "кот+орую",
+        "alternative": "котору+ю",
+        "loss_margin": -0.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "теп+ерь",
+        "alternative": "т+еперь",
+        "loss_margin": -4.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ожно",
+        "alternative": "можн+о",
+        "loss_margin": -11.53,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пок+инуть",
+        "alternative": "покин+уть",
+        "loss_margin": 0.43,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-1:take-2",
+    "text": "Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас.",
+    "expected_marked": "М+ы произнесл+и моё +имя вм+есте, и догов+ор раскол+олся, не забр+ав ни одн+у из н+ас.",
+    "sha256": "e67fde288d3fb843fadb97b562e4752b1c061b187f38e229f6728d44d24829e0",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "произнесл+и",
+        "alternative": "про+изнесли",
+        "loss_margin": -0.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -3.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есте",
+        "alternative": "вмест+е",
+        "loss_margin": -3.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -7.27,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раскол+олся",
+        "alternative": "раскололс+я",
+        "loss_margin": -9.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "забр+ав",
+        "alternative": "з+абрав",
+        "loss_margin": -5.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -4.31,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-5:take-1",
+    "text": "Но между ними есть мгновение, которое она вырезала: кто-то протянул мне перо и сказал,",
+    "expected_marked": "Но м+ежду н+ими +есть мгнов+ение, кот+орое он+а в+ырезала: кт+о-то протян+ул мн+е пер+о и сказ+ал,",
+    "sha256": "a6a7ada7643f9c2d35c8fc4b5625581f4b4ce8a1e211b6fd82f7a5ccd916d8fd",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "м+ежду",
+        "alternative": "межд+у",
+        "loss_margin": 0.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "мгнов+ение",
+        "alternative": "мгновен+ие",
+        "loss_margin": -1.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": 0.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": 0.55,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ырезала",
+        "alternative": "вырез+ала",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "протян+ул",
+        "alternative": "пр+отянул",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пер+о",
+        "alternative": "п+еро",
+        "loss_margin": -9.38,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сказ+ал",
+        "alternative": "ск+азал",
+        "loss_margin": -4.45,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-1:chunk-1:take-2",
+    "text": "Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду.",
+    "expected_marked": "Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду.",
+    "sha256": "26e28ad06d4a85f4e95c9921b4b850f14e5ba856bc245760669839e67f79d440",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 0.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -2.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -3.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -2.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -3.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -3.6,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-5:chunk-1:take-1",
+    "text": "Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас.",
+    "expected_marked": "М+ы произнесл+и моё +имя вм+есте, и догов+ор раскол+олся, не забр+ав ни одн+у из н+ас.",
+    "sha256": "c3049057dc65fc4d5835d0cfe7b40c57222f96cd0a1bcdbd35e0162662ca94c8",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "произнесл+и",
+        "alternative": "про+изнесли",
+        "loss_margin": -1.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есте",
+        "alternative": "вмест+е",
+        "loss_margin": -6.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -8.69,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "раскол+олся",
+        "alternative": "раскололс+я",
+        "loss_margin": -8.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "забр+ав",
+        "alternative": "з+абрав",
+        "loss_margin": -5.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+у",
+        "alternative": "+одну",
+        "loss_margin": -4.59,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-clause",
+    "id": "line-4:chunk-5:take-2",
+    "text": "Но между ними есть мгновение, которое она вырезала: кто-то протянул мне перо и сказал,",
+    "expected_marked": "Но м+ежду н+ими +есть мгнов+ение, кот+орое он+а в+ырезала: кт+о-то протян+ул мн+е пер+о и сказ+ал,",
+    "sha256": "b6abf5f808dfa29ec9563e7db268497590a6c14a270a9cc130e62d624d4bcc31",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "м+ежду",
+        "alternative": "межд+у",
+        "loss_margin": 0.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "мгнов+ение",
+        "alternative": "мгновен+ие",
+        "loss_margin": -1.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -1.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "в+ырезала",
+        "alternative": "выр+езала",
+        "loss_margin": -3.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "протян+ул",
+        "alternative": "пр+отянул",
+        "loss_margin": -4.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пер+о",
+        "alternative": "п+еро",
+        "loss_margin": -8.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сказ+ал",
+        "alternative": "ск+азал",
+        "loss_margin": -4.65,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

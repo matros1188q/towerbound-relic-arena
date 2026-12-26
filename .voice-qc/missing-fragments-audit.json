@@ -1,0 +1,308 @@
+[
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-0:take-3",
+    "text": "Его составил Первый Хранитель —",
+    "expected_marked": "Ег+о сост+авил П+ервый Хран+итель —",
+    "sha256": "5e3790124d5225ac9c3ef0c8be94f63a7f829c6511fec1d0e4c69b1c58c36a86",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Ег+о",
+        "alternative": "+Его",
+        "loss_margin": -1.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сост+авил",
+        "alternative": "состав+ил",
+        "loss_margin": -0.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": 1.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -2.62,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-0:take-1",
+    "text": "Его составил Первый Хранитель —",
+    "expected_marked": "Ег+о сост+авил П+ервый Хран+итель —",
+    "sha256": "f1ecab2719e1ac2391d2b28d477c83a74fe65c8a6bfa719c10ffc66114a6e4e2",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "Ег+о",
+        "alternative": "+Его",
+        "loss_margin": -6.7,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сост+авил",
+        "alternative": "состав+ил",
+        "loss_margin": 0.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": -0.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -3.77,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-1:piece-0:take-2",
+    "text": "Его составил Первый Хранитель —",
+    "expected_marked": "Ег+о сост+авил П+ервый Хран+итель —",
+    "sha256": "07e20e05cea28a73eed82e687f9bd93c4d021791638858989df3ab21b4f6f044",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Ег+о",
+        "alternative": "+Его",
+        "loss_margin": -4.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сост+авил",
+        "alternative": "состав+ил",
+        "loss_margin": -1.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "П+ервый",
+        "alternative": "Перв+ый",
+        "loss_margin": -2.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Хран+итель",
+        "alternative": "Хр+анитель",
+        "loss_margin": -2.43,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-1:take-2",
+    "text": "но ни одна не принадлежит мне полностью.",
+    "expected_marked": "но ни одн+а не принадлеж+ит мн+е п+олностью.",
+    "sha256": "cae1c1a17f77b2df4f2e74f3f89a8f4411ba07d20a3266215f0b178ff7bc337b",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "одн+а",
+        "alternative": "+одна",
+        "loss_margin": -4.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "принадлеж+ит",
+        "alternative": "принадл+ежит",
+        "loss_margin": -4.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+олностью",
+        "alternative": "полность+ю",
+        "loss_margin": -5.46,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-1:take-1",
+    "text": "но ни одна не принадлежит мне полностью.",
+    "expected_marked": "но ни одн+а не принадлеж+ит мн+е п+олностью.",
+    "sha256": "31da61064207a228b34add3dc957b81f1e6997e3d5d52c83c5ffbc7207f30970",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "одн+а",
+        "alternative": "+одна",
+        "loss_margin": -6.62,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "принадлеж+ит",
+        "alternative": "принадл+ежит",
+        "loss_margin": -3.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+олностью",
+        "alternative": "полность+ю",
+        "loss_margin": -5.35,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-2:piece-1:take-3",
+    "text": "но ни одна не принадлежит мне полностью.",
+    "expected_marked": "но ни одн+а не принадлеж+ит мн+е п+олностью.",
+    "sha256": "c7c8fa3baa4c119aacf5da74688b78bc013e01a83ab44a691198167c2aa2e910",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "одн+а",
+        "alternative": "+одна",
+        "loss_margin": -6.26,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "принадлеж+ит",
+        "alternative": "принадл+ежит",
+        "loss_margin": -3.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "п+олностью",
+        "alternative": "полность+ю",
+        "loss_margin": -5.85,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-2",
+    "text": "Там сказано, что Башня не забрала моё имя —",
+    "expected_marked": "Т+ам ск+азано, чт+о Б+ашня не забрал+а моё +имя —",
+    "sha256": "c81177eb66a033168369a439babde9dd96f3b28c486ae743c1be3f10a1bb89f1",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "ск+азано",
+        "alternative": "сказ+ано",
+        "loss_margin": -5.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -5.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "забрал+а",
+        "alternative": "забр+ала",
+        "loss_margin": -7.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.88,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-3",
+    "text": "Там сказано, что Башня не забрала моё имя —",
+    "expected_marked": "Т+ам ск+азано, чт+о Б+ашня не забрал+а моё +имя —",
+    "sha256": "d045dcac614c211cb6339391003101dacca4d6f1bee649bd2e28538b8f431ea5",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "ск+азано",
+        "alternative": "сказ+ано",
+        "loss_margin": -4.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "забрал+а",
+        "alternative": "забр+ала",
+        "loss_margin": -2.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.63,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-fragment",
+    "id": "line-0:piece-0:take-1",
+    "text": "Там сказано, что Башня не забрала моё имя —",
+    "expected_marked": "Т+ам ск+азано, чт+о Б+ашня не забрал+а моё +имя —",
+    "sha256": "d69e9396327b0d62d8b94e3bc07d926e1285e17523323aad0f3b2b9623a6da8b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "ск+азано",
+        "alternative": "сказ+ано",
+        "loss_margin": -4.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -1.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "забрал+а",
+        "alternative": "забр+ала",
+        "loss_margin": -6.86,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -0.06,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

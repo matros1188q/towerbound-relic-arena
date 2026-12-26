@@ -14,8 +14,14 @@ fragments=json.loads((frag_dir/'verified.json').read_text()) if (frag_dir/'verif
 frag_audit_path=W.parent/'stress-audit/missing-fragments-audit.json'
 frag_aud={(x['id'],x['sha256']):x for x in json.loads(frag_audit_path.read_text())} if frag_audit_path.exists() else {}
 
+final_frag_dir=W/'final-fragments'
+final_frag_plan={(r['id'],r['chunkIndex']):r for r in json.loads((final_frag_dir/'plan.json').read_text()) if r['group']=='missing'} if (final_frag_dir/'plan.json').exists() else {}
+final_fragments=json.loads((final_frag_dir/'verified.json').read_text()) if (final_frag_dir/'verified.json').exists() else []
+final_frag_audit_path=W.parent/'stress-audit/final-fragments-audit.json'
+final_frag_aud={(x['id'],x['sha256']):x for x in json.loads(final_frag_audit_path.read_text())} if final_frag_audit_path.exists() else {}
 def norm(s):
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
+ s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
 def match(a,b):
  x,y=norm(a),norm(b)
@@ -73,12 +79,15 @@ for p in plan:
  try:
   cid=p['id'];options=[]
   def score(r):
-   source=frag_aud if r.get('kind')=='lira-fragment' else aud
+   source=final_frag_aud if (r['id'],r['sha256']) in final_frag_aud else frag_aud if r.get('kind')=='lira-fragment' else aud
    a=source[(r['id'],r['sha256'])]
    flags=[x.get('loss_margin',-99)for x in a['words'] if x.get('loss_margin',-99)>=2]
    return (len(flags),sum(flags),abs(r['median_f0_hz']-155.8))
   for i,t in enumerate(p['chunks']):
    rows=[r for r in segments if r['canonicalId']==cid and r['chunkIndex']==i and r['text']==t and (r['id'],r['sha256']) in aud]
+   if (cid,i) in final_frag_plan and len(final_frag_plan[(cid,i)]['pieces'])==1:
+    frows=[r for r in final_fragments if r['canonicalId']==cid and r['chunkIndex']==i and r['pieceIndex']==0 and r['text']==t and (r['id'],r['sha256']) in final_frag_aud]
+    rows.extend(frows)
    if not rows and cid in frag_plan and frag_plan[cid]['chunkIndex']==i:
     fp=frag_plan[cid];assert ' '.join(fp['pieces'])==t
     for j,word in enumerate(fp['pieces']):

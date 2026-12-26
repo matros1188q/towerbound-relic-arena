@@ -1,0 +1,110 @@
+[
+  {
+    "path": "index.html",
+    "sha": "f4fb1935f1ac9b7d8586a48d120e81c6979c7c05",
+    "sha256": "aaccbf4f5db2408989601605521fcb2ef3bad4b37194567b9d62d4e21594168f",
+    "size": 420923
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "1e64121baf557e9b403faff79e63aa79a8009ef9",
+    "sha256": "0e799acf6d361092c9656ff928541c0ec0c344813b46ff8671a7d8215fd4e70a",
+    "size": 55723
+  },
+  {
+    "path": "rpg-rework-ui.js",
+    "sha": "a5153aac6b06d8ef034ad9d2e21092948a329591",
+    "sha256": "c8467b34da38cba52979ce51f7e2e8c85f8087591e8efb0f71fb3389143c47c5",
+    "size": 1167664
+  },
+  {
+    "path": "aaa-score-v2.js",
+    "sha": "4f9b6617d28f201381a479df6b0c2d1aa6778139",
+    "sha256": "07e98ee4bbc2ec709b35c15179c5fa6c550f56b925c7271f60ed7ef6cd2e85ff",
+    "size": 7000
+  },
+  {
+    "path": "tools/compose-adaptive-score.py",
+    "sha": "10ac68de502a248854749e228f4e073bd9bad41e",
+    "sha256": "ddef3c03a0d2de9fbfe4e02d4ab41356e4b1289fbd03fff89230f876e700c3aa",
+    "size": 9317
+  },
+  {
+    "path": "tests/aaa-adaptive-score.test.cjs",
+    "sha": "eb999c8ab065966a86a22ffb553f2dce15ff6428",
+    "sha256": "603d08fd008f961398db62b3578a4d62372e736a9701fcc76837c4ce8df411c6",
+    "size": 4044
+  },
+  {
+    "path": "assets/music/README.md",
+    "sha": "26020b270829807ccba263d0f09c8b21ca91e24a",
+    "sha256": "cca3ec6c7f6ee742cb9eb4a9b43ca0d46767ede72992aba60a4438990c3219f9",
+    "size": 615
+  },
+  {
+    "path": "assets/music/score-manifest.json",
+    "sha": "3836e9aac61c3a8592092be6ec840632d35408b0",
+    "sha256": "e24e4cc654e6e2f9c70b0fcdab726bd4ea59cc908e87211805b70cec5fb9d034",
+    "size": 2933
+  },
+  {
+    "path": "assets/music/arrival.mp3",
+    "sha": "27e62d31e55a212b4e10e160b97f656502b36480",
+    "sha256": "6754e20ea543c7bf1394c2696805b4e9fab07261497bb37d892081f7a3fd933a",
+    "size": 585819
+  },
+  {
+    "path": "assets/music/boss.mp3",
+    "sha": "7bb7d2b966b330aa6d16137f809a69f045c1a1ee",
+    "sha256": "de94e402d5368a4297dcbb97fe651b0572f7e7c1f4d31f68fe8f5f8c9140f111",
+    "size": 350450
+  },
+  {
+    "path": "assets/music/community.mp3",
+    "sha": "33940b05168459e52f25c7bc81fc6b3889b91f4d",
+    "sha256": "eb6edb138ecabf58230673cf9959630dc58e5606d0c3a84c09496d678bc2f532",
+    "size": 518278
+  },
+  {
+    "path": "assets/music/elite.mp3",
+    "sha": "16addc027c55b239b56baa1bbf3c63ff0d1fb4fa",
+    "sha256": "a5dd853ebbb9af649b745ac5a3c0083d1f7054e28645c4641cda0a0f59f7e715",
+    "size": 364570
+  },
+  {
+    "path": "assets/music/hero.mp3",
+    "sha": "a2ebb33b4717777cc8d6d51a71c24bc728399139",
+    "sha256": "5860f69fa14e6f3fba13d09de009bf68e723c40ea9e18e9d6c7f59aef37a514a",
+    "size": 528362
+  },
+  {
+    "path": "assets/music/map.mp3",
+    "sha": "62a00d16043b28af467efa1d0e4568be995167c7",
+    "sha256": "7ad1dfba10fb17317472ea09dc505b834c51f6a90a515594ea003081da3f21fb",
+    "size": 499137
+  },
+  {
+    "path": "assets/music/mob-a.mp3",
+    "sha": "2ac966036a62d8d3af59e194ad613d56c739d6dc",
+    "sha256": "efc215abe51773024920056af191dd327b30e5cb9fc7e1ddbb408bd3689a75a5",
+    "size": 396819
+  },
+  {
+    "path": "assets/music/mob-b.mp3",
+    "sha": "decb42efde6997c7428654ca5d7cdf5dabd86378",
+    "sha256": "e41123de5b90d9a933f42154a405f5acd0ae16535beb8975178f1b52295d3756",
+    "size": 374649
+  },
+  {
+    "path": "assets/music/progress.mp3",
+    "sha": "70cadc53d778107c6a8d6b8e8e305692b6f4d9cc",
+    "sha256": "e323542cef016b85db1eb17713d78105e0a0c17381fee45caba7d3e4fdb31b38",
+    "size": 592378
+  },
+  {
+    "path": "assets/music/shop.mp3",
+    "sha": "cc4532f1fb4d3f32c653022baa34df2d08a46a3b",
+    "sha256": "7d8ae00b021da30e84c3d1689a390b2b6d36cf5a46b03018562dce2e8fb2d812",
+    "size": 464864
+  }
+]

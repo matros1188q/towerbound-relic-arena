@@ -10,6 +10,7 @@ p=root/'lira-voice-manifest.js';raw=p.read_text();manifest=json.loads(raw.split(
 canon={r['id']:r['text'] for r in json.loads((W.parent/'voice-ci-batch/.voice-pilot/lira-static-v1709.json').read_text())}
 def norm(s):
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
+ s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
 def match(a,b):
  x,y=norm(a),norm(b)

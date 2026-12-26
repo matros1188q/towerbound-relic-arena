@@ -8,8 +8,14 @@ from exact_numbers import numeric_words
 W=Path(__file__).resolve().parent;O=W/'final-missing-stitch';O.mkdir(exist_ok=True)
 plan=json.loads((W/'final-missing-clauses/plan.json').read_text());segments=json.loads((W/'final-missing-clauses/verified.json').read_text())
 aud={(x['id'],x['sha256']):x for x in json.loads((W.parent/'stress-audit/final-missing-clauses-audit.json').read_text())}
+final_frag_dir=W/'final-fragments'
+final_frag_plan={(r['id'],r['chunkIndex']):r for r in json.loads((final_frag_dir/'plan.json').read_text()) if r['group']=='final'} if (final_frag_dir/'plan.json').exists() else {}
+final_fragments=json.loads((final_frag_dir/'verified.json').read_text()) if (final_frag_dir/'verified.json').exists() else []
+final_frag_audit_path=W.parent/'stress-audit/final-fragments-audit.json'
+final_frag_aud={(x['id'],x['sha256']):x for x in json.loads(final_frag_audit_path.read_text())} if final_frag_audit_path.exists() else {}
 def norm(s):
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
+ s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
 def match(a,b):
  x,y=norm(a),norm(b)
@@ -65,10 +71,15 @@ for p in plan:
   for i,t in enumerate(p['chunks']):
    rows=[r for r in segments if r['canonicalId']==cid and r['chunkIndex']==i and r['text']==t and (r['id'],r['sha256']) in aud]
    def score(r):
-    a=aud[(r['id'],r['sha256'])]
+    a=(final_frag_aud if r.get('kind')=='lira-fragment' else aud)[(r['id'],r['sha256'])]
     flags=[x.get('loss_margin',-99)for x in a['words'] if x.get('loss_margin',-99)>=2]
     return (len(flags),sum(flags),abs(r['median_f0_hz']-155.8))
-   rows.sort(key=score);options.append(rows)
+   if not rows and (cid,i) in final_frag_plan:
+    fp=final_frag_plan[(cid,i)];assert ' '.join(fp['pieces'])==t
+    for j,word in enumerate(fp['pieces']):
+     frows=[r for r in final_fragments if r['canonicalId']==cid and r['chunkIndex']==i and r['pieceIndex']==j and r['text']==word and (r['id'],r['sha256']) in final_frag_aud]
+     frows.sort(key=score);options.append(frows)
+   else:rows.sort(key=score);options.append(rows)
   if any(not t for t in options):print('PENDING',cid,flush=True);continue
   # Try the best acoustic take of each clause first, then one-clause alternate takes;
   # natural gaps 150, 250 ms may affect independent full-scene ASR.
