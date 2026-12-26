@@ -1,0 +1,26 @@
+[
+  {
+    "id": "chat-493e54168d5e0cbb5c46:stress0",
+    "eventId": "chat-493e54168d5e0cbb5c46",
+    "ref": "lira:reference",
+    "text": "Шёпот у самого уха — моё любимое оружие.",
+    "tts_text": "Шёпот у самого уха — моё любимое оружие.",
+    "canonicalId": "chat-8bf8818c0f1ed0fc54ed",
+    "segmentIndex": 1,
+    "groups": [
+      "name-topic"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 0,
+    "file": "audio/chat-493e54168d5e0cbb5c46-stress0.mp3",
+    "language": "ru",
+    "sha256": "003ae6b4be134bd83ea15e0dd49ded5b7567c98b9eadb1d456619dc1a90023f5",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.44,
+    "asr": "Шепот у самого уха — мое любимое оружие.",
+    "median_f0_hz": 150.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
