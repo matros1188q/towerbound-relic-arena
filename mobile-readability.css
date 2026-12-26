@@ -1,9 +1,10 @@
+@layer mobileReview {
 
 /* 1. Navigation: restore scroll only within the mounted view and clarify active tabs */
 
 html body #tbGlobalBottomNav.tb-bottom-nav button[data-nav-tab] small{
  font:600 clamp(10px,2.52vw,12px)/1.15 system-ui,sans-serif!important;
- letter-spacing:0!important;text-transform:lowercase!important;color:#f5e5ce!important
+ letter-spacing:0!important;text-transform:capitalize!important;color:#f5e5ce!important
 }
 html body #tbGlobalBottomNav button[aria-current=page] small{color:#ffdc84!important;text-shadow:0 1px 3px #000!important}
 html body #tbGlobalBottomNav button[aria-current=page] span{filter:drop-shadow(0 0 5px #f4a53e)!important}
@@ -23,7 +24,7 @@ html body #tbGlobalBottomNav button[aria-current=page] span{filter:drop-shadow(0
 /* 3. Hero: stable equipment tabs, talents, companions and deck readability */
 html body #tbRpg .tb-sheet-tabs button[data-tab] span{font:600 clamp(10px,2.6vw,12px)/1.15 system-ui!important;letter-spacing:0!important;text-transform:none!important}
 #tbRpg .tb-profile-content>.v210-screen-art{display:none!important}
-html body #tbRpg .tb-profile-content nav.tb-sheet-subnav{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+html body #tbRpg .tb-profile-content nav.tb-sheet-subnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
 #tbRpg .tb-profile-content nav.tb-sheet-subnav [data-tab]{font:600 12px/1.1 system-ui!important;min-height:38px!important;flex:auto;text-align:center}
 html body #tbRpg .tb-sheet-battle.tb-hs-battle{height:60px!important;min-height:0!important;max-height:60px!important;padding:0!important;background:linear-gradient(#683711,#321704)!important;border:1px solid #dbad64!important;border-radius:10px!important;clip-path:none!important;font-size:17px!important}
 #tbRpg .tb-tn-root-wrap .tb-tn-rank{position:absolute!important;bottom:-3px!important;z-index:4;background:#170f0b;color:#ffe1a3!important;padding:1px 4px;border-radius:4px;font-size:12px!important}
@@ -71,3 +72,16 @@ body .tb-lira-pop .tb-lira-close{width:44px!important;height:44px!important}
 body .tb-lira-options button{font:14px/1.3 system-ui!important;min-height:44px}
 body .tb-map-event-modal p{font:14px/1.4 system-ui!important}
 @media(max-width:375px){body .tb-lt-head .tb-lt-brand small{display:none!important}body .tb-lt-head .tb-lt-brand b{font-size:13px!important}}
+/* 7. Mobile integration: resolve legacy cascade conflicts and preserve talent counts */
+#tbRpg .tb-sheet-tabs button[data-tab] span{height:auto!important;max-height:none!important;line-height:1.2!important}
+#tbRpg .tb-profile-content nav.tb-sheet-subnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:0!important;margin:6px 0!important}
+#tbRpg .tb-profile-content nav.tb-sheet-subnav [data-tab]{width:100%!important;padding:3px!important;white-space:normal!important;justify-content:center!important}
+#tbRpg .tb-profile-content nav.tb-sheet-subnav [data-tab=merchant]{grid-column:span 2}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid article b{width:auto!important;height:auto!important;letter-spacing:normal!important;text-transform:none!important}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid article{display:block!important;max-height:none!important}
+#tbRpg .tb-forge-dialog .tb-forge-path-grid{max-height:none!important}
+#tbRpg .tb-tn-root-wrap button.is-core .tb-tn-rank{display:none!important}
+#tbRpg .tb-tn-root-wrap .tb-tn-card-copy small{font-size:12px!important}
+#tbRpg .tb-account-settings :is(p,small){letter-spacing:normal!important}
+#tbRpg .tb-sheet-battle.tb-hs-battle::before,#tbRpg .tb-sheet-battle.tb-hs-battle::after{display:none!important}
+}
