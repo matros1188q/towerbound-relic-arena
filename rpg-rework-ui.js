@@ -6,7 +6,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  if(!root){root=document.createElement("div");root.id="tbRpg";document.body.appendChild(root);}
  document.body.classList.add("rpg-open");
  const shopDiag=window.TowerboundShopDiag;
- shopDiag?.mark("1754-init");
+ shopDiag?.mark("1755-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
  root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
@@ -573,6 +573,16 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  }
  function positionGameToast(toast=root.querySelector(".tb-toast")){
   if(!toast||toast.closest(".tb-item-detail-overlay"))return;
+  const field=toast.parentElement;
+  if(field?.classList.contains("new-battle-middle")){
+   const f=field.getBoundingClientRect();if(f.width<=0)return;
+   const hero=field.querySelector(".new-hero-side")?.getBoundingClientRect(),rail=field.querySelector(".tb-card-history-rail")?.getBoundingClientRect();
+   const left=hero?.width?Math.max(8,hero.right-f.left+7):8;
+   const right=rail?.width?Math.min(f.width-8,rail.left-f.left-7):f.width-8;
+   const width=Math.max(0,right-left);
+   if(width>0){toast.style.setProperty("--tb-battle-toast-width",Math.floor(width)+"px");toast.style.setProperty("--tb-battle-toast-center",((left+right)/2)+"px");}
+   return;
+  }
   const dock=document.getElementById("tbGlobalBottomNav"),rect=dock?.getBoundingClientRect(),css=dock?window.getComputedStyle(dock):null,vp=window.visualViewport;
   const bottom=Math.max(Number(window.innerHeight)||0,(Number(vp?.height)||0)+(Number(vp?.offsetTop)||0));
   const visible=!!dock&&css?.display!=="none"&&css?.visibility!=="hidden"&&Number(css?.opacity??1)>0;
@@ -581,7 +591,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  let toastViewportListening=false;
  function syncGameToast(){
   if(!toastMessage)return;
-  const host=root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector(".tb-v2");if(!host)return;
+  const host=root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector('.tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-battle-middle')||root.querySelector(".tb-v2");if(!host)return;
   let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");}
   if(toast.parentElement!==host)host.appendChild(toast);
   if(toast.textContent!==toastMessage)toast.textContent=toastMessage;const notice=notify.queue?.active?.();toast.dataset.noticePriority=String(notice?.priority||1);toast.classList.add("show");positionGameToast(toast);
@@ -7782,7 +7792,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(familiar){openFamiliarChestFromUI();return;}
   handleShopAction(event);
  });
- shopDiag?.mark("1754-bound");
+ shopDiag?.mark("1755-bound");
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});

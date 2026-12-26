@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1754';
+const CACHE = 'towerbound-v1755';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -767,7 +767,7 @@ const SHELL = [
   './assets/ui/pve-foreground/water.webp',
   './assets/ui/pve-foreground/void.webp',
   './pve-world-art.js?v=1754',
-  './pve-world-art.css?v=1754',
+  './pve-world-art.css?v=1755',
   './pve-perspective.js?v=1699',
   './aaa-perspective-motion.js?v=1709',
   './pve-cinema.js?v=1704',
@@ -831,7 +831,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1754',
+  './rpg-rework-ui.js?v=1755',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1707',
   './approved-audit.css?v=1697',
