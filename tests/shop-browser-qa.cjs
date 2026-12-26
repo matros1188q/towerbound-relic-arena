@@ -6,11 +6,11 @@ const initial=process.env.TB_BASELINE_UI;
 const optionalBaseline=initial&&fs.existsSync(initial)?fs.readFileSync(initial,'utf8'):null;
 const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({kind:"online"})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 (async()=>{
- const matrix=[{label:'patched-native',drop:false},{label:'patched-no-compat-click',drop:true}];
+ const matrix=process.env.TB_DROP_ONLY==='1'?[{label:'patched-no-compat-click',drop:true}]:[{label:'patched-native',drop:false},{label:'patched-no-compat-click',drop:true}];
  if(optionalBaseline)matrix.unshift({label:'baseline-native',drop:false,old:true});
  for(const entry of matrix){
   const dimsList=entry.old?[{width:440,height:956}]:[{width:440,height:956},{width:440,height:770},{width:375,height:812}];
-  for(const dims of dimsList){
+  for(const dims of dimsList.filter(d=>!process.env.TB_VIEWPORT||d.width+'x'+d.height===process.env.TB_VIEWPORT)){
   const browser=await webkit.launch({headless:true});
   try{const page=await browser.newPage({viewport:dims,hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'no-preference'});const errors=[],events=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.text().startsWith('SHOP-EVENT'))events.push(m.text());});

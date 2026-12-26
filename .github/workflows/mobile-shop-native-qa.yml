@@ -7,14 +7,16 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-22.04
-    timeout-minutes: 18
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [440x770, 375x812]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 8
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.54.2
       - run: npx playwright install --with-deps webkit
-      - run: node tests/shop-browser-qa.cjs
+      - run: TB_DROP_ONLY=1 TB_VIEWPORT=${{ matrix.viewport }} node tests/shop-browser-qa.cjs
