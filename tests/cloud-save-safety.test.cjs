@@ -27,7 +27,7 @@ assert.ok(/remoteHasCharacters=false/.test(cloud)&&/retryAfter=0/.test(cloud),'r
 assert.ok(cloud.includes('function localBackupSummary()')&&cloud.includes('async function restoreLocalBackup()'),'local backup can be inspected and restored');
 assert.ok(cloud.includes('if(!best){')&&cloud.includes("from('player_save_history')")&&cloud.includes('.limit(25)'),'save history is queried only when the primary cloud save is empty and is bounded to 25 revisions');
 assert.ok(cloud.includes('sameSave(remote.save_data,base.snapshot)')&&cloud.includes('localOriginMatches(base)')&&cloud.includes("setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending')"),'only a verified unchanged cloud base may keep dirty local progress playable');
-assert.ok(cloud.includes('openSaveConflict(latestLocal,remote);saved=false;dirty=false;break;'),'ambiguous CAS conflicts block destructive automatic retry');
+assert.ok(cloud.includes('reconcilePending=true;')&&cloud.includes('if(reconcilePending){saved=await reconcileStaleRevision();break;}')&&cloud.includes('await openSaveConflict(latestLocal,remote);'),'ambiguous CAS conflicts block destructive automatic retry');
 assert.ok(cloud.includes('Date.now()<retryAfter')&&cloud.includes('retryAfter=Date.now()+15000'),'transient failures use bounded backoff');
 assert.ok(!cloud.includes("say('Облако подключено. Сохранение готово к синхронизации.');queueSave();"),'login does not force a no-op save');
 assert.ok(ui.includes('data-action=\"cloud-recover-local\"')&&ui.includes('cloud.restoreLocalBackup()'),'character select exposes explicit local recovery');
