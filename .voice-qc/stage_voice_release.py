@@ -8,7 +8,9 @@ a=argparse.ArgumentParser();a.add_argument('--current',type=int,required=True);a
 W=Path(__file__).resolve().parent;root=W.parent/'root'
 p=root/'lira-voice-manifest.js';raw=p.read_text();manifest=json.loads(raw.split('Object.freeze(',1)[1].rsplit(');',1)[0])
 canon={r['id']:r['text'] for r in json.loads((W.parent/'voice-ci-batch/.voice-pilot/lira-static-v1709.json').read_text())}
-def norm(s):return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
+def norm(s):
+ s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
+ return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]
 def match(a,b):
  x,y=norm(a),norm(b)
  for i in range(len(y)-1):

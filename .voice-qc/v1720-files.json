@@ -1,0 +1,59 @@
+[
+  {
+    "path": "assets/voice/lira/floor20.mp3",
+    "sha": "d12a3893bee04051d2ec427df62da17bb63f79ad",
+    "sha256": "be22583ab46864456f9fcc728e01628931707e2e2683e6d92849d4a6f86c1130",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_bond_065_truth.mp3",
+    "sha": "cd91f30368c23122b7a2e711f25b5cc372fda393",
+    "sha256": "25df5b5d473da29ec5b0c033630db8ec3e1e0950b58bd92727c016140c20ea9e",
+    "source": "lira-four"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_005_path.mp3",
+    "sha": "308ed2c1eabdaa84936c3fc9287e4e29be501d68",
+    "sha256": "60ba86227c8cf6939b5929bdbaa9b40be3b35ffb25553c2d28a01e5480df3948",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_010_study.mp3",
+    "sha": "5f64f70adf683639d5a93bc49f650eba8807bc12",
+    "sha256": "f41e5c0d4ecb38fd6328b97b993906223cd3513a79d1ebfa083a6620ee7e1160",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_110.mp3",
+    "sha": "a466ad09549a9e256b0feb7a7bc9d56e9b1040ce",
+    "sha256": "03bafa3347887223d24d8b09b7431457c642cf1ecf3271b8c90b6ca39ee10920",
+    "source": "stitch"
+  },
+  {
+    "path": "assets/voice/lira/lira_chapter_130.mp3",
+    "sha": "469dbfe8a467d31c6b5317f153f57dff65ae2392",
+    "sha256": "d236da27e0427e9a73b12b61420ab5669fc9d95b9b2edad36d3adbd022a2ef89",
+    "source": "lira-medium"
+  },
+  {
+    "path": "assets/voice/lira/repeat_defeat.mp3",
+    "sha": "e802f5183cc70f66db4b5080de6787679d7d8526",
+    "sha256": "13c69822797006422bedbdade0e13653b5feb4ac8a93df82116afc2b702ca826",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "3a74030e2b33a3beb6c9cc92a5d2992571cdc662",
+    "sha256": "eaf44c76400676355101811c86c09bc1fe108c58184ed37ed23f6b60491cb1bb"
+  },
+  {
+    "path": "index.html",
+    "sha": "583fa51be00a071db956fdbf0b05f706b4a7e845",
+    "sha256": "f2efc6839aac75d78b258d81cff8da088a4d419ad8daaec64986cb1c13424b4c"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "daf0ab3d8fcf8bb0d2891bd58e8ec936e502feb2",
+    "sha256": "fbe987fdbba779f7326544b62cfc77ea0330397296e43ac6f85482227305e69b"
+  }
+]

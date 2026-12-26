@@ -55,7 +55,14 @@ def qa(x,expected):
    if match(expected,got):return name,got
  return None,got
 out=O/'verified.json';accepted=json.loads(out.read_text()) if out.exists() else [];done={r['id']for r in accepted}
+live_path=W.parent/'root/lira-voice-manifest.js'
+live=json.loads(live_path.read_text().split('Object.freeze(',1)[1].rsplit(');',1)[0])['lines'] if live_path.exists() else {}
+fullaudit_path=W.parent/'stress-audit/stress-stitch-audit.json'
+fullaudit={(x['id'],x['sha256']):x for x in json.loads(fullaudit_path.read_text())} if fullaudit_path.exists() else {}
+qualified={r['canonicalId'] for r in accepted if (r['id'],r['sha256']) in fullaudit and not any(e.get('loss_margin',-99)>=2 for e in fullaudit[(r['id'],r['sha256'])]['words'])}
 for p in plan:
+ if p['id'] in qualified:continue
+ if p['id'] in live and os.environ.get('SKIP_LIVE','1')=='1':continue
  try:
   cid=p['id'];original=source[(cid,p['sha256'])]
   flags={x['word'].lower().replace('+','') for x in p['flags']}

@@ -4033,5 +4033,629 @@
         "evidence": "supports_expected"
       }
     ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-24:chunk-3:take-3",
+    "text": "Я вспомнила кое-что: до сделки у меня был не только дом.",
+    "expected_marked": "+Я всп+омнила кое-чт+о: до сд+елки у мен+я б+ыл не т+олько д+ом.",
+    "sha256": "dd30a87947a446f2d964ee9dacb5771c3bff6100ec03d7c469e4a14ee3b16b18",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -4.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -0.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.06,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-0:take-2",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "expected_marked": "Раз+умно. Зд+есь вр+емя ст+оит дор+оже мн+огих мон+ет.",
+    "sha256": "ac18348fc1b13a83993122e6b8152d4d46b02bcab1b6b73868a175c6b2660522",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Раз+умно",
+        "alternative": "Р+азумно",
+        "loss_margin": -0.56,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вр+емя",
+        "alternative": "врем+я",
+        "loss_margin": -2.53,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+оит",
+        "alternative": "сто+ит",
+        "loss_margin": 4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оже",
+        "alternative": "дорож+е",
+        "loss_margin": -9.69,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мн+огих",
+        "alternative": "мног+их",
+        "loss_margin": -6.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мон+ет",
+        "alternative": "м+онет",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-0:take-1",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "expected_marked": "Раз+умно. Зд+есь вр+емя ст+оит дор+оже мн+огих мон+ет.",
+    "sha256": "78c4a94ba7a70df11a74f7e344c51abb763da17c3f5dbd284a335f1e35a99c05",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 4,
+    "words": [
+      {
+        "word": "Раз+умно",
+        "alternative": "Р+азумно",
+        "loss_margin": -1.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вр+емя",
+        "alternative": "врем+я",
+        "loss_margin": -4.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+оит",
+        "alternative": "сто+ит",
+        "loss_margin": -5.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дор+оже",
+        "alternative": "дорож+е",
+        "loss_margin": -9.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мн+огих",
+        "alternative": "мног+их",
+        "loss_margin": -7.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мон+ет",
+        "alternative": "м+онет",
+        "loss_margin": -4.79,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-24:chunk-3:take-1",
+    "text": "Я вспомнила кое-что: до сделки у меня был не только дом.",
+    "expected_marked": "+Я всп+омнила кое-чт+о: до сд+елки у мен+я б+ыл не т+олько д+ом.",
+    "sha256": "faea4a2c76b130f802571c81cd9f498c83cab7097ea72325a57f172e434cf74f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -3.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": -1.69,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -3.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -10.18,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-18:chunk-0:take-1",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы.",
+    "expected_marked": "Сег+одня +я пойм+ала себ+я на стр+анной м+ысли: +я уж+е не счит+аю этаж+и до своб+оды.",
+    "sha256": "75afe1afc270d61387fc5daaef2a1c6142349b3676723e85bcee65eef9df12fe",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 5,
+    "words": [
+      {
+        "word": "Сег+одня",
+        "alternative": "Сегодн+я",
+        "loss_margin": -8.78,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пойм+ала",
+        "alternative": "п+оймала",
+        "loss_margin": -3.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "себ+я",
+        "alternative": "с+ебя",
+        "loss_margin": -6.66,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "стр+анной",
+        "alternative": "странн+ой",
+        "loss_margin": -6.14,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ысли",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 2.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "счит+аю",
+        "alternative": "счита+ю",
+        "loss_margin": -1.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+и",
+        "alternative": "+этажи",
+        "loss_margin": -0.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+оды",
+        "alternative": "свобод+ы",
+        "loss_margin": -7.23,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-18:chunk-0:take-3",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы.",
+    "expected_marked": "Сег+одня +я пойм+ала себ+я на стр+анной м+ысли: +я уж+е не счит+аю этаж+и до своб+оды.",
+    "sha256": "8c2b85f0589f557711fdad3f339ff026a8cbb765063099c4b3c4bfdb0f7f7800",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Сег+одня",
+        "alternative": "С+егодня",
+        "loss_margin": -8.91,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пойм+ала",
+        "alternative": "поймал+а",
+        "loss_margin": -6.82,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "себ+я",
+        "alternative": "с+ебя",
+        "loss_margin": -4.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стр+анной",
+        "alternative": "странн+ой",
+        "loss_margin": -5.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+ысли",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 2.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "счит+аю",
+        "alternative": "счита+ю",
+        "loss_margin": -1.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+и",
+        "alternative": "+этажи",
+        "loss_margin": -0.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+оды",
+        "alternative": "свобод+ы",
+        "loss_margin": -6.3,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-18:chunk-0:take-2",
+    "text": "Сегодня я поймала себя на странной мысли: я уже не считаю этажи до свободы.",
+    "expected_marked": "Сег+одня +я пойм+ала себ+я на стр+анной м+ысли: +я уж+е не счит+аю этаж+и до своб+оды.",
+    "sha256": "5580985a26e6a9abb162a2aa2f55437291dc8fbb247402d45c0cd3201e15620c",
+    "suspect": [],
+    "supports": 3,
+    "uncertain": 6,
+    "words": [
+      {
+        "word": "Сег+одня",
+        "alternative": "Сегодн+я",
+        "loss_margin": -7.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "пойм+ала",
+        "alternative": "п+оймала",
+        "loss_margin": -5.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "себ+я",
+        "alternative": "с+ебя",
+        "loss_margin": -5.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "стр+анной",
+        "alternative": "странн+ой",
+        "loss_margin": -6.09,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ысли",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "уж+е",
+        "alternative": "+уже",
+        "loss_margin": 0.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "счит+аю",
+        "alternative": "счита+ю",
+        "loss_margin": -1.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+и",
+        "alternative": "+этажи",
+        "loss_margin": -1.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "своб+оды",
+        "alternative": "свобод+ы",
+        "loss_margin": -8.07,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-0:take-2",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "expected_marked": "М+ожет, т+ы и пр+ав. Н+екоторые дв+ери л+учше не открыв+ать. Ос+обенно +если за н+ими ждёт сам+а Б+ашня.",
+    "sha256": "d3ccf20b5358bd9204f769009c90761545943957565958d6a1f092e5328444cf",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "М+ожет",
+        "alternative": "Мож+ет",
+        "loss_margin": -9.85,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Н+екоторые",
+        "alternative": "Некотор+ые",
+        "loss_margin": -2.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дв+ери",
+        "alternative": "двер+и",
+        "loss_margin": 3.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+учше",
+        "alternative": "лучш+е",
+        "loss_margin": -3.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "открыв+ать",
+        "alternative": "откр+ывать",
+        "loss_margin": -2.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ос+обенно",
+        "alternative": "Особенн+о",
+        "loss_margin": -9.23,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+если",
+        "alternative": "есл+и",
+        "loss_margin": -0.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "alternative": "ним+и",
+        "loss_margin": 0.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сам+а",
+        "alternative": "с+ама",
+        "loss_margin": -0.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.6,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-0:take-3",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "expected_marked": "М+ожет, т+ы и пр+ав. Н+екоторые дв+ери л+учше не открыв+ать. Ос+обенно +если за н+ими ждёт сам+а Б+ашня.",
+    "sha256": "4173f938d8bef3653ba1b9a36f1fad026e29313484048de2f55a31eb1f85c6f7",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "М+ожет",
+        "alternative": "Мож+ет",
+        "loss_margin": -9.94,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Н+екоторые",
+        "alternative": "Некотор+ые",
+        "loss_margin": -3.87,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дв+ери",
+        "alternative": "двер+и",
+        "loss_margin": -0.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+учше",
+        "alternative": "лучш+е",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "открыв+ать",
+        "alternative": "откр+ывать",
+        "loss_margin": -3.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ос+обенно",
+        "alternative": "Особенн+о",
+        "loss_margin": -7.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+если",
+        "alternative": "есл+и",
+        "loss_margin": -0.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "alternative": "ним+и",
+        "loss_margin": 0.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сам+а",
+        "alternative": "с+ама",
+        "loss_margin": 0.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.65,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-3:chunk-0:take-1",
+    "text": "Может, ты и прав. Некоторые двери лучше не открывать. Особенно если за ними ждёт сама Башня.",
+    "expected_marked": "М+ожет, т+ы и пр+ав. Н+екоторые дв+ери л+учше не открыв+ать. Ос+обенно +если за н+ими ждёт сам+а Б+ашня.",
+    "sha256": "0338f281a5ae3aa7c57cabed95c937ef8b0f9e0da7a7e15105b34896337bf16b",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 8,
+    "words": [
+      {
+        "word": "М+ожет",
+        "alternative": "Мож+ет",
+        "loss_margin": -9.42,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Н+екоторые",
+        "alternative": "Некотор+ые",
+        "loss_margin": -5.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "дв+ери",
+        "alternative": "двер+и",
+        "loss_margin": 3.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+учше",
+        "alternative": "лучш+е",
+        "loss_margin": -3.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "открыв+ать",
+        "alternative": "откр+ывать",
+        "loss_margin": -2.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Ос+обенно",
+        "alternative": "Особенн+о",
+        "loss_margin": -8.62,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+если",
+        "alternative": "есл+и",
+        "loss_margin": -2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+ими",
+        "alternative": "ним+и",
+        "loss_margin": 1.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сам+а",
+        "alternative": "с+ама",
+        "loss_margin": -3.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.15,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira-segment",
+    "id": "line-0:chunk-0:take-3",
+    "text": "Разумно. Здесь время стоит дороже многих монет.",
+    "expected_marked": "Раз+умно. Зд+есь вр+емя ст+оит дор+оже мн+огих мон+ет.",
+    "sha256": "2a8945f66b7bf0373a0d2781339ad9e54f3623f366f6c168d740552586b8de7e",
+    "suspect": [],
+    "supports": 4,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "Раз+умно",
+        "alternative": "Р+азумно",
+        "loss_margin": 0.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вр+емя",
+        "alternative": "врем+я",
+        "loss_margin": -2.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+оит",
+        "alternative": "сто+ит",
+        "loss_margin": -6.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "дор+оже",
+        "alternative": "дорож+е",
+        "loss_margin": -9.13,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мн+огих",
+        "alternative": "мног+их",
+        "loss_margin": -7.72,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мон+ет",
+        "alternative": "м+онет",
+        "loss_margin": -6.85,
+        "evidence": "supports_expected"
+      }
+    ]
   }
 ]
