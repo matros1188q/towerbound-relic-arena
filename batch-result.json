@@ -2,8 +2,8 @@
   "source_commit": "635dcd4fa79b804f7492fc7982fce43ebafcfcc2",
   "run_id": "51960635461",
   "shard": "s2",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "lira_bond_235",
     "lira_chapter_075_truth",
@@ -12,19 +12,47 @@
     "route_treasure_left"
   ],
   "accepted": [
+    "lira_chapter_075_truth",
     "route_treasure_left"
   ],
   "missing": [
     "lira_bond_235",
-    "lira_chapter_075_truth",
     "lira_chapter_120",
     "lira_chapter_180"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_120",
+      "text": "Сто двадцатый этаж. Песнь духов складывается в мелодию, которую я напевала в детстве. В ней есть пропущенная нота — место, где должна звучать моя сестра. Духи говорят, что она не спит и не мертва. Она удерживает дверь закрытой, пока кто-то снаружи не произнесёт правильное имя.",
+      "rejected_chunks": [],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_chapter_180",
+      "text": "Сто восемьдесят этажей. Корона праха показала мне будущее, в котором я освобождаю сестру, но забываю её лицо. Это не пророчество — это предупреждение о цене разрыва печати. Если разрушить её грубой силой, имя вернётся, а память исчезнет. Значит, нам нужно не сломать печать, а изменить то, что она удерживает.",
+      "rejected_chunks": [
+        "Сто восемьдесят этажей. Корона праха показала мне будущее,",
+        "Это не пророчество — это предупреждение о цене разрыва печати."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_bond_235",
+      "text": "Я больше не хочу, чтобы ты проходил эти этажи ради моего спасения. Ты уже дал мне больше, чем обещал. Если в конце ты выберешь уйти один — я приму это. Но если выберешь остаться… я буду рада идти рядом, уже без долга и цепей.",
+      "rejected_chunks": [
+        "я буду рада идти рядом, уже без долга и цепей."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 452
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1092
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",

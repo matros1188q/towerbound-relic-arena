@@ -31,5 +31,38 @@
       ],
       "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "lira_chapter_075_truth",
+    "text": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдём её. Если нет — я хотя бы узнаю правду.",
+    "file": "audio/lira_chapter_075_truth.mp3",
+    "sha256": "caf6e577a283799a864408e9fc68ed364424152eb1c3f5d9a56d579e74e66f7d",
+    "duration": 7.859375,
+    "qa": {
+      "status": "verified",
+      "asr": "Да, никаких догадок вместо фактов. Если сестра жива, мы найдем ее. Если нет, я хотя бы узнаю правду.",
+      "full_mp3_asr": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдем ее. Если нет, я хотя бы узнаю правду.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 173.9,
+      "chunks": [
+        {
+          "text": "Да. Никаких догадок вместо фактов. Если сестра жива, мы найдём её.",
+          "asr": "Да, никаких догадок вместо фактов. Если сестра жива, мы найдем ее.",
+          "attempt": 0,
+          "seconds": 24.30619804064433,
+          "duration": 5.651875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Если нет — я хотя бы узнаю правду.",
+          "asr": "Если нет, я хотя бы узнаю правду.",
+          "attempt": 0,
+          "seconds": 10.967531442642212,
+          "duration": 2.0075,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper small exact normalized words per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]
