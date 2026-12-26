@@ -828,5 +828,749 @@
     },
     "git_blob_sha": "2596309222012322505f5bd9cf947f318f731ba4",
     "result_path": "audio/chat-c18586b4bd50fd48c01d.mp3"
+  },
+  "chat-f364715862a5ce944da3": {
+    "id": "chat-f364715862a5ce944da3",
+    "text": "Иди дальше, я рядом.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS-default",
+    "sha256": "485772d9fc6c1909732c7195375f3b954c0c81ccbfeca31bd5b6428f70aee6da",
+    "asr": "Иди дальше, я рядом.",
+    "duration": 1.6,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-7",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "be8e05bca90eb1bc51deba447bec0a60c7630e11",
+    "source_path": "audio/chat-f364715862a5ce944da3.mp3",
+    "file": "chat-f364715862a5ce944da3.mp3",
+    "bytes": 16942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2
+    },
+    "git_blob_sha": "b5a96a7e4aaa2ab58e3b1417d1b69dcaccc76358",
+    "result_path": "audio/chat-f364715862a5ce944da3.mp3"
+  },
+  "chat-f29f5275ae2fcac555fe": {
+    "id": "chat-f29f5275ae2fcac555fe",
+    "text": "Вторая буква — «И». Короткая, острая, как иголка под кожей. «М» и «И»… уже слышишь, как это звучит?",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "1bad4a72b8f903cfbf3251eec3a79e902592d9ad2d798b3e3757cf7b71e8cc99",
+    "asr": "Вторая буква «И» — короткая, острая, как иголка под кожей. «М» и «И» — уже слышишь, как это звучит?",
+    "duration": 8.32,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-7",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "be8e05bca90eb1bc51deba447bec0a60c7630e11",
+    "source_path": "audio/chat-f29f5275ae2fcac555fe.mp3",
+    "file": "chat-f29f5275ae2fcac555fe.mp3",
+    "bytes": 84142,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 7
+    },
+    "git_blob_sha": "c439c0ebcb29295eb39cca3290096759aedc7e49",
+    "result_path": "audio/chat-f29f5275ae2fcac555fe.mp3"
+  },
+  "chat-3ada1199c39d3ae0f2ef": {
+    "id": "chat-3ada1199c39d3ae0f2ef",
+    "text": "Четвёртая буква — «Е». Как «ещё». Мне всегда хочется ещё — это мой самый честный секрет.",
+    "groups": [
+      "name-hint"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "10e0e5adc653d130104f5a74719928043480be8268dc0794d23d89c8e7ed89a4",
+    "asr": "Четвертая буква Е. Как еще? Мне всегда хочется еще. Это мой самый честный секрет.",
+    "duration": 6.64,
+    "median_f0_hz": 166.7,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-7",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "be8e05bca90eb1bc51deba447bec0a60c7630e11",
+    "source_path": "audio/chat-3ada1199c39d3ae0f2ef.mp3",
+    "file": "chat-3ada1199c39d3ae0f2ef.mp3",
+    "bytes": 67342,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 6
+    },
+    "git_blob_sha": "04b7b6ee31cf40f6b6b1b602cd63112e91498ddd",
+    "result_path": "audio/chat-3ada1199c39d3ae0f2ef.mp3"
+  },
+  "chat-d2afb6c11e363cd5c7f3": {
+    "id": "chat-d2afb6c11e363cd5c7f3",
+    "text": "Вот так и надо — язвить со вкусом.",
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "sha256": "1da712313f8167c4cc8e059cd2d64fe2f6c3d7b67b44db20db284997e500980b",
+    "asr": "Вот так и надо язвить со вкусом.",
+    "duration": 2.64,
+    "median_f0_hz": 155.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-7",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "be8e05bca90eb1bc51deba447bec0a60c7630e11",
+    "source_path": "audio/chat-d2afb6c11e363cd5c7f3.mp3",
+    "file": "chat-d2afb6c11e363cd5c7f3.mp3",
+    "bytes": 27262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 3
+    },
+    "git_blob_sha": "c820acbfcc3fa9ffc244c72efd69768011a594fa",
+    "result_path": "audio/chat-d2afb6c11e363cd5c7f3.mp3"
+  },
+  "chat-03ca60acb6f3469ea5cf": {
+    "id": "chat-03ca60acb6f3469ea5cf",
+    "text": "Потрать очки с умом.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "e584438cccbdd2d2725de5e3bf467d2d5a420c13b83b68e1dd7eafcfc602f107",
+    "asr": "Потрать очки с умом.",
+    "duration": 1.6,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-7",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "be8e05bca90eb1bc51deba447bec0a60c7630e11",
+    "source_path": "audio/chat-03ca60acb6f3469ea5cf.mp3",
+    "file": "chat-03ca60acb6f3469ea5cf.mp3",
+    "bytes": 16942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2
+    },
+    "git_blob_sha": "6943734dd7ec16a40cc2b82b2c52cb8c28fab1a4",
+    "result_path": "audio/chat-03ca60acb6f3469ea5cf.mp3"
+  },
+  "chat-c1bf920cb26b518e128f": {
+    "id": "chat-c1bf920cb26b518e128f",
+    "text": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии — или расскажи, какой момент нашего пути запомнился тебе.",
+    "groups": [
+      "manual"
+    ],
+    "source": "chat_topic_path",
+    "sha256": "4cd8a0303f7904d69f5654aaea3ed8ed26c2c66ec52f6d66715886f8f79cc914",
+    "asr": "Я помню наши выборы и то, как ты возвращался после поражений. Спроси меня о конкретном событии или расскажи, какой момент нашего пути запомнился тебе.",
+    "duration": 9.92,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-c1bf920cb26b518e128f.mp3",
+    "file": "chat-c1bf920cb26b518e128f.mp3",
+    "bytes": 100222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 14
+    },
+    "git_blob_sha": "58d40691606050d8dc1632040fe108c4c956eb15",
+    "result_path": "audio/chat-c1bf920cb26b518e128f.mp3"
+  },
+  "chat-9ece2f647c2efb4161f8": {
+    "id": "chat-9ece2f647c2efb4161f8",
+    "text": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому, что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+    "groups": [
+      "reconcile"
+    ],
+    "source": "lira_reconcile_2",
+    "sha256": "d0d0fb45b8dc725b53fb0ccf0e53eead39bba9991eb8322dc87a96ecf64d8e20",
+    "asr": "Мне нужно сказать кое-что неприятное. Когда ты снова и снова бросаешься в бой, не меняя подхода, я злюсь. Не потому что ты проиграл. Я боюсь однажды не дождаться тебя. И мне не нравится, что этот страх превращается в колкость.",
+    "duration": 14.56,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-9ece2f647c2efb4161f8.mp3",
+    "file": "chat-9ece2f647c2efb4161f8.mp3",
+    "bytes": 146542,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 13
+    },
+    "git_blob_sha": "f1b369b9fe059afd33de011888ff08b12b8ec4fe",
+    "result_path": "audio/chat-9ece2f647c2efb4161f8.mp3"
+  },
+  "chat-3240e6ccad7d38df2ca1": {
+    "id": "chat-3240e6ccad7d38df2ca1",
+    "text": "Искать следы: печати, имена, обрывки памяти — всё, что поможет. Но не сегодня. Сегодня мы просто идём вперёд и стараемся не умереть.",
+    "groups": [
+      "story-follow-full"
+    ],
+    "source": "branch_f2b",
+    "sha256": "5a866d367577bf84f28f112f8c402254e87cdbaf7292996eb30299af4f536932",
+    "asr": "Искать следы, печати, имена, обрывки памяти — все, что поможет. Но не сегодня. Сегодня мы просто идем вперед и стараемся не умереть.",
+    "duration": 10.08,
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-3240e6ccad7d38df2ca1.mp3",
+    "file": "chat-3240e6ccad7d38df2ca1.mp3",
+    "bytes": 101662,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 6,
+      "uncertain": 6
+    },
+    "git_blob_sha": "a79ee467f756c9e64193af13f388153d27c58ed7",
+    "result_path": "audio/chat-3240e6ccad7d38df2ca1.mp3"
+  },
+  "chat-f290d0785956c2b85d8f": {
+    "id": "chat-f290d0785956c2b85d8f",
+    "text": "Вместе… Звучит как приговор и как обещание сразу. Ладно, идём. Только не оглядывайся слишком часто.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_t3b",
+    "sha256": "98be26d15bdd95cc1bd4cc94a3421081f5dc76466bd3059cef14387191156ce0",
+    "asr": "Вместе. Звучит как приговор и как обещание сразу. Ладно. Идем. Только не оглядывайся слишком часто.",
+    "duration": 8.96,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-f290d0785956c2b85d8f.mp3",
+    "file": "chat-f290d0785956c2b85d8f.mp3",
+    "bytes": 90622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 6
+    },
+    "git_blob_sha": "083d7da7f64c47ba9e039d8533dda55b53387410",
+    "result_path": "audio/chat-f290d0785956c2b85d8f.mp3"
+  },
+  "chat-c896a706d3ed793179f2": {
+    "id": "chat-c896a706d3ed793179f2",
+    "text": "Рада, что мы поняли друг друга. Разговор окончен, герой — иди.",
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "branch_a3c",
+    "sha256": "48d60bb3d0dcac9eb3744fb64255f9b34a7cccc5f1ea83747b4f4ca4b315dc5e",
+    "asr": "Рада, что мы поняли друг друга. Разговор окончен. Герой, иди.",
+    "duration": 5.6,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-c896a706d3ed793179f2.mp3",
+    "file": "chat-c896a706d3ed793179f2.mp3",
+    "bytes": 57022,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 3
+    },
+    "git_blob_sha": "85c706e1aec492d502ef0f9fcb6457a7e51d1866",
+    "result_path": "audio/chat-c896a706d3ed793179f2.mp3"
+  },
+  "chat-eba0032ac959723b7f3a": {
+    "id": "chat-eba0032ac959723b7f3a",
+    "text": "Иди дальше, пока удача на твоей стороне.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "e5e6763eab496be9ba5fb92a3f2ef5abcb79ef1e88c7504d832178b1222af3d8",
+    "asr": "Иди дальше, пока удача на твоей стороне.",
+    "duration": 2.8,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-eba0032ac959723b7f3a.mp3",
+    "file": "chat-eba0032ac959723b7f3a.mp3",
+    "bytes": 28942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 6
+    },
+    "git_blob_sha": "bc9093f650b5077b84f891c87f7302a6eabc82fe",
+    "result_path": "audio/chat-eba0032ac959723b7f3a.mp3"
+  },
+  "chat-38ae9a7c3aa657fc0d40": {
+    "id": "chat-38ae9a7c3aa657fc0d40",
+    "text": "Только без самоуверенности.",
+    "groups": [
+      "tail"
+    ],
+    "source": "TAILS",
+    "sha256": "7b341b2bb9d6ca433fc4487409a628ed1c1ce4846afcaace2604ac43af400d91",
+    "asr": "Только без самоуверенности.",
+    "duration": 2.16,
+    "median_f0_hz": 154.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-38ae9a7c3aa657fc0d40.mp3",
+    "file": "chat-38ae9a7c3aa657fc0d40.mp3",
+    "bytes": 22462,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 1
+    },
+    "git_blob_sha": "914712c545233281d42fb8149db8c9d146463033",
+    "result_path": "audio/chat-38ae9a7c3aa657fc0d40.mp3"
+  },
+  "chat-326fe31935f87d9810f2": {
+    "id": "chat-326fe31935f87d9810f2",
+    "text": "Знаю. Не надо льстить, надо заслуживать. Хотя… продолжай, я не против.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "e9bb2056cbf4ffabd788cfbe631560adbb00918d0e201619b2ec1cbdbbdb362d",
+    "asr": "Знаю. Не надо льстить, надо заслуживать. Хотя продолжай, я не против.",
+    "duration": 6.8,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-326fe31935f87d9810f2.mp3",
+    "file": "chat-326fe31935f87d9810f2.mp3",
+    "bytes": 69022,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 3
+    },
+    "git_blob_sha": "145d134d8cb9cc4d2e7e95feaa03b6d3cbbed390",
+    "result_path": "audio/chat-326fe31935f87d9810f2.mp3"
+  },
+  "chat-8836d0d7598f23fae90b": {
+    "id": "chat-8836d0d7598f23fae90b",
+    "text": "Умный мальчик. Да, целую тайну — и она тёплая, как кожа после грозы.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "e680a8fd5da7518ee93ab2dee986f2819d80d26bdcf3515fcbffdfd0cf6159c4",
+    "asr": "Умный мальчик. Да, целую тайну и она тёплая, как кожа после грозы.",
+    "duration": 6.72,
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-8836d0d7598f23fae90b.mp3",
+    "file": "chat-8836d0d7598f23fae90b.mp3",
+    "bytes": 68062,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 7
+    },
+    "git_blob_sha": "da988c829b65233813e2bb7cc511fea1454ce864",
+    "result_path": "audio/chat-8836d0d7598f23fae90b.mp3"
+  },
+  "chat-6a63bdf6ac0d88c0d2d4": {
+    "id": "chat-6a63bdf6ac0d88c0d2d4",
+    "text": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "49c10ae2d0e7bbbbd718f05feba41a82a88d86305a53047cb319489d0d688fc4",
+    "asr": "Самоуверенность — это когда нет причин. У меня причины есть, и ты на них смотришь.",
+    "duration": 5.2,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-6a63bdf6ac0d88c0d2d4.mp3",
+    "file": "chat-6a63bdf6ac0d88c0d2d4.mp3",
+    "bytes": 52942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 5
+    },
+    "git_blob_sha": "825f5e6e961576d45f5fb4f38e26d257911674f7",
+    "result_path": "audio/chat-6a63bdf6ac0d88c0d2d4.mp3"
+  },
+  "chat-d5b2ea6a9ef83edb5926": {
+    "id": "chat-d5b2ea6a9ef83edb5926",
+    "text": "Ты забавный. Иногда — слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи, у меня нет лёгких.",
+    "groups": [
+      "name-topic"
+    ],
+    "source": "NAMETOPICS/FILLTOPICS",
+    "sha256": "f932a0b6fbf4f5b6cbd965a809508c6150477fa48e55de1d307887fff53a9d7f",
+    "asr": "Ты забавный. Иногда слишком. Иногда я даже забываю дышать, когда ты рядом. Фигура речи у меня нет лёгких.",
+    "duration": 8.24,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-d5b2ea6a9ef83edb5926.mp3",
+    "file": "chat-d5b2ea6a9ef83edb5926.mp3",
+    "bytes": 83422,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 10
+    },
+    "git_blob_sha": "04535f7a893b001355d314ee230b86c64c0d75ef",
+    "result_path": "audio/chat-d5b2ea6a9ef83edb5926.mp3"
+  },
+  "chat-40bd22f40e4a16eb5683": {
+    "id": "chat-40bd22f40e4a16eb5683",
+    "text": "Голос у меня низкий, да? Тебе идёт его слушать.",
+    "groups": [
+      "name-follow"
+    ],
+    "source": "FOL",
+    "sha256": "6b9e9adc1e9491db8c40990b61565cbb4b8361296d8e8e9ccd31924084207aff",
+    "asr": "Голос у меня низкий, да? Тебе идет его слушать.",
+    "duration": 3.92,
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-catalogue-results-20261226-0",
+    "source_commit": "c06aecf868602a9c854abd79af408c403999ca9a",
+    "result_commit": "d3188d83d9c836282663880d29be3f29e358b9fe",
+    "source_path": "audio/chat-40bd22f40e4a16eb5683.mp3",
+    "file": "chat-40bd22f40e4a16eb5683.mp3",
+    "bytes": 40222,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 5
+    },
+    "git_blob_sha": "a5b2b4f0e5cb122b327bdbd4e5be530a9bf5b4ac",
+    "result_path": "audio/chat-40bd22f40e4a16eb5683.mp3"
+  },
+  "chat-7131de1c2937d7362b1e": {
+    "id": "chat-7131de1c2937d7362b1e",
+    "text": "Мне нравится, что ты не бросаешь начатое. Только не заставляй меня волноваться без причины.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "7dcee79c0207eea8cfa0ee088380f54fafc48f1047ae7373d9d9a22e4902b850",
+    "asr": "Мне нравится, что ты не бросаешь начатое, только не заставляй меня волноваться без причины.",
+    "duration": 5.76,
+    "median_f0_hz": 175.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-7131de1c2937d7362b1e.mp3",
+    "file": "chat-7131de1c2937d7362b1e.mp3",
+    "bytes": 58462,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 2,
+      "uncertain": 6
+    },
+    "git_blob_sha": "1caebf2f9f97f7856e21d3bff45dffa06dd00310",
+    "result_path": "audio/chat-7131de1c2937d7362b1e.mp3"
+  },
+  "chat-4709ec4954915bac6b95": {
+    "id": "chat-4709ec4954915bac6b95",
+    "text": "Я помню, как часто тебе приходилось вытаскивать себя из беды. В следующий раз давай попробуем без этого.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "e79daf5fb5723a35aba4ab57b26845e8769b1541f92db7313af6128d12c4f8ef",
+    "asr": "Я помню, как часто тебе приходилось вытаскивать себя из беды. В следующий раз давай попробуем без этого.",
+    "duration": 6.48,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-4709ec4954915bac6b95.mp3",
+    "file": "chat-4709ec4954915bac6b95.mp3",
+    "bytes": 65662,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 4,
+      "uncertain": 7
+    },
+    "git_blob_sha": "2ebcb7d2c7a152e63ef9d6abd6e7ae6e71dab87d",
+    "result_path": "audio/chat-4709ec4954915bac6b95.mp3"
+  },
+  "chat-d4056466263a9316103c": {
+    "id": "chat-d4056466263a9316103c",
+    "text": "Если однажды я снова услышу дождь, хочу, чтобы ты был рядом. Странное желание, правда?",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "fe4e908d283a81eebff45db1f824c4de730c8364248a280310b22840c42ed10d",
+    "asr": "Если однажды я снова услышу дождь. Хочу, чтобы ты был рядом. Странное желание, правда?",
+    "duration": 6.4,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-d4056466263a9316103c.mp3",
+    "file": "chat-d4056466263a9316103c.mp3",
+    "bytes": 64942,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 7
+    },
+    "git_blob_sha": "788ae7986552cbe65c8daded1f402534db7bb7f6",
+    "result_path": "audio/chat-d4056466263a9316103c.mp3"
+  },
+  "chat-6e40cc55834e417f9b0d": {
+    "id": "chat-6e40cc55834e417f9b0d",
+    "text": "Я иногда репетирую, что скажу тебе, когда доверюсь окончательно. Пока выходит ужасно.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "c4cf4697e663fff982da12265bdabf1816ce3b498ec3787c4f3cb59a4a93c67b",
+    "asr": "Я иногда репетирую, что скажу тебе, когда доверюсь окончательно, пока выходит ужасно.",
+    "duration": 6.24,
+    "median_f0_hz": 164.4,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-6e40cc55834e417f9b0d.mp3",
+    "file": "chat-6e40cc55834e417f9b0d.mp3",
+    "bytes": 63262,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 9
+    },
+    "git_blob_sha": "124a7aa914af0136296b4c215cf234f0b412fa6f",
+    "result_path": "audio/chat-6e40cc55834e417f9b0d.mp3"
+  },
+  "chat-48d4071fe4f4c5fe24cc": {
+    "id": "chat-48d4071fe4f4c5fe24cc",
+    "text": "Я Лира. Когда-то у меня было настоящее имя, семья и дом. Потом я заключила сделку с Башней и потеряла всё это. Теперь я демонесса, связанная с этим местом. Но я всё ещё сама выбираю, кому доверять. Тебе — понемногу.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "a64d10943c019e9502032dde28f331e8fa7cf07bb79275935ba4ca36c16a5505",
+    "asr": "Я Лира. Когда-то у меня было настоящее имя, семья и дом. Потом я заключила сделку с башней и потеряла все это. Теперь я Демонесса, связанная с этим местом. Но я все еще сама выбираю, кому доверять. Тебе понемногу.",
+    "duration": 15.36,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-48d4071fe4f4c5fe24cc.mp3",
+    "file": "chat-48d4071fe4f4c5fe24cc.mp3",
+    "bytes": 154462,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 11,
+      "uncertain": 13
+    },
+    "git_blob_sha": "57bd4db1650d08a3e47c5b67c88001682bd88a39",
+    "result_path": "audio/chat-48d4071fe4f4c5fe24cc.mp3"
+  },
+  "chat-aa028d8b28b0ad711c75": {
+    "id": "chat-aa028d8b28b0ad711c75",
+    "text": "Башня забрала моё настоящее имя в обмен на силу и спасение. Сделка оказалась ловушкой: чем дольше я здесь, тем сложнее вспомнить, кем была. Поэтому я так цепляюсь за каждую крупицу памяти.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "7f3852a5295969a7a9e232723d8e4d197dd410ba6965dbc61713c3a272f284d7",
+    "asr": "Башня забрала моё настоящее имя в обмен на силу и спасение. Сделка оказалась ловушкой. Чем дольше я здесь, тем сложнее вспомнить, кем была. Поэтому я так цепляюсь за каждую крупицу памяти.",
+    "duration": 14,
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-aa028d8b28b0ad711c75.mp3",
+    "file": "chat-aa028d8b28b0ad711c75.mp3",
+    "bytes": 141022,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 16
+    },
+    "git_blob_sha": "336c7007fcce32876ad87a3110d327d5ff101a8d",
+    "result_path": "audio/chat-aa028d8b28b0ad711c75.mp3"
+  },
+  "chat-e6bd54892f5ec33b1db9": {
+    "id": "chat-e6bd54892f5ec33b1db9",
+    "text": "Эй. Не нужно всё время изображать несокрушимого героя. Даже мне иногда страшно, хотя я предпочитаю кусаться вместо признаний. Можешь просто поговорить со мной. Я не стану смеяться над этим.",
+    "groups": [
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static",
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "e4b5f45c91073699c77a6729fbca239fbec5c2c18a46d99ba94a0b0a929bfd83",
+    "asr": "Эй, не нужно всё время изображать несокрушимого героя. Даже мне иногда страшно, хотя я предпочитаю кусаться вместо признаний. Можешь просто поговорить со мной. Я не стану смеяться над этим.",
+    "duration": 12.88,
+    "median_f0_hz": 184.6,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-e6bd54892f5ec33b1db9.mp3",
+    "file": "chat-e6bd54892f5ec33b1db9.mp3",
+    "bytes": 129742,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 5,
+      "uncertain": 14
+    },
+    "git_blob_sha": "3183d1f7ee73ffc3155a0c512d32cb4ac29ef657",
+    "result_path": "audio/chat-e6bd54892f5ec33b1db9.mp3"
+  },
+  "chat-93f1a475174cf931c64e": {
+    "id": "chat-93f1a475174cf931c64e",
+    "text": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "c4f61ab3a91837f7df4faa8f00145515a4f36472d5a66d76fd9ed8b4244acb3a",
+    "asr": "Любопытно. Я не уверена, что правильно тебя поняла, но хочу услышать больше. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+    "duration": 10.16,
+    "median_f0_hz": 176.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-93f1a475174cf931c64e.mp3",
+    "file": "chat-93f1a475174cf931c64e.mp3",
+    "bytes": 102622,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 14
+    },
+    "git_blob_sha": "539608086a6c545054205a8675e49fbdfe3bbe06",
+    "result_path": "audio/chat-93f1a475174cf931c64e.mp3"
+  },
+  "chat-eb9678fc7c3dac91f314": {
+    "id": "chat-eb9678fc7c3dac91f314",
+    "text": "Ты уже знаешь ответ. Я доверяю тебе не из-за красивых слов, а потому что помню, как ты поступал, когда было трудно.",
+    "groups": [
+      "chat-static"
+    ],
+    "source": "liraReply",
+    "sha256": "df95d8b9c7426254d247bc67aa36bbe446df2647aa3b91101594d688d7e346d9",
+    "asr": "Ты уже знаешь ответ. Я доверяю тебе не из-за красивых слов, а потому что помню, как ты поступал, когда было трудно.",
+    "duration": 8.32,
+    "median_f0_hz": 169,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-eb9678fc7c3dac91f314.mp3",
+    "file": "chat-eb9678fc7c3dac91f314.mp3",
+    "bytes": 84142,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 3,
+      "uncertain": 9
+    },
+    "git_blob_sha": "2d0e7ed2ffbfeb4e775fc99e7c54bf4005c4c01d",
+    "result_path": "audio/chat-eb9678fc7c3dac91f314.mp3"
+  },
+  "chat-80a1ecc31c374987c947": {
+    "id": "chat-80a1ecc31c374987c947",
+    "text": "Знаешь, рядом с тобой Башня кажется чуть менее одинокой. Не рассказывай никому, что я это сказала.",
+    "groups": [
+      "initiative"
+    ],
+    "source": "initiativeTick",
+    "sha256": "0a2f504c1ee847cc305ffa3b04937502f87c32f34aa87705465f5aa337811c04",
+    "asr": "Знаешь, рядом с тобой башня кажется чуть менее одинокой. Не рассказывай никому, что я это сказала.",
+    "duration": 6.08,
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-extra-results-20261226-1",
+    "source_commit": "565cdb4b166a4c7e1addbd866301970d1faf9acb",
+    "result_commit": "76aa79be6928a21dc89b3e6af96c825724f68229",
+    "source_path": "audio/chat-80a1ecc31c374987c947.mp3",
+    "file": "chat-80a1ecc31c374987c947.mp3",
+    "bytes": 61822,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 10
+    },
+    "git_blob_sha": "1eaca74bc3773ca16a07db56f075e15c36ce2a96",
+    "result_path": "audio/chat-80a1ecc31c374987c947.mp3"
   }
 }
