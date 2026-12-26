@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 shard=${1:?};[[ $shard =~ ^[0-7]$ ]]
-test "$GITHUB_REF" = 'refs/heads/voice/lira-chat-catalogue-20261226'
+test "$GITHUB_REF" = 'refs/heads/voice/lira-gameplay-retakes-20261226'
 test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
 cd "$(dirname "$0")"
 python3 - "$shard" <<'PY'
@@ -20,11 +20,11 @@ for a in m:
 assert {str(f.relative_to(p)) for f in (p/'audio').glob('*.mp3')}=={a['file'] for a in m}
 (p/'result.json').write_text(json.dumps({'shard':sys.argv[1],'source_commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'accepted':len(m),'expected':sum(a['shard']==int(sys.argv[1]) for a in rows.values())},indent=2))
 PY
-branch="voice/lira-chat-catalogue-results-20261226-$shard"
+branch="voice/lira-gameplay-retakes-results-20261226-$shard"
 src="$PWD/output"; dest="$RUNNER_TEMP/towerbound-role-result-$shard"
 mkdir -p "$dest"; cd "$dest"; git init -b "$branch"; git config user.name 'TowerBound Voice CI';git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git";test -z "$(git ls-remote --heads origin "refs/heads/$branch")"
-cp "$src/accepted-manifest.json" "$src/result.json" .;mkdir -p audio;cp -a "$src/audio/." audio/;git add -- accepted-manifest.json result.json audio
+cp "$src/accepted-manifest.json" "$src/result.json" "$src/audit.json" .;mkdir -p audio;cp -a "$src/audio/." audio/;git add -- accepted-manifest.json result.json audit.json audio
 git commit -m "TowerBound approved character voices: verified shard $shard"
 askpass="$RUNNER_TEMP/towerbound-role-askpass-$shard.sh";trap 'rm -f "$askpass"' EXIT
 cat > "$askpass" <<'EOF'
