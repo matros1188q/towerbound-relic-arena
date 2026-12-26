@@ -1,0 +1,217 @@
+{
+  "refs": {
+    "hero:duelist:male:intro": {
+      "eventId": "hero:duelist:male:intro",
+      "file": "duelist-male-intro.mp3",
+      "text": "Держи удар. Теперь моя очередь.",
+      "language": "ru",
+      "sha256": "1847b19d6218e21641ff4fe60d4541fcf97a3f44166d8ecd265a25daacc0d433"
+    },
+    "hero:bishop:female:intro": {
+      "eventId": "hero:bishop:female:intro",
+      "file": "bishop-female-intro.mp3",
+      "text": "Свет рядом. Я с тобой.",
+      "language": "ru",
+      "sha256": "394baed74dcb8de910295195548ecc27dd500dd703fd8be4eadab4155cdec60e"
+    },
+    "hero:elemental:male:intro": {
+      "eventId": "hero:elemental:male:intro",
+      "file": "elemental-male-intro.mp3",
+      "text": "Ветер и пламя повинуются мне. Не бойся.",
+      "language": "ru",
+      "sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e"
+    },
+    "hero:destroyer:male:intro": {
+      "eventId": "hero:destroyer:male:intro",
+      "file": "destroyer-male-intro.mp3",
+      "text": "Поднимай щиты. Я пробью любую защиту одним ударом.",
+      "language": "ru",
+      "sha256": "7a7b29c8802e385cbd413b2bc0cfb5dd54ef7dbef8b6b48e70170ea98571cc9b"
+    },
+    "hero:dragonkin:female:intro": {
+      "eventId": "hero:dragonkin:female:intro",
+      "file": "dragonkin-female-intro.mp3",
+      "text": "Мой огонь сильнее твоего страха.",
+      "language": "ru",
+      "sha256": "487de9a5c08664bc5aca355b1d4872cfca8a4b72e518ded31b98013af46fe4db"
+    },
+    "hero:shaman:female:intro": {
+      "eventId": "hero:shaman:female:intro",
+      "file": "shaman-female-intro.mp3",
+      "text": "Духи рядом. Не бойся их.",
+      "language": "ru",
+      "sha256": "a708d643e5de0e6678a861d43b92d42ea40b260319f5c2e92d46a952a877ee2a"
+    },
+    "tower:floor-10": {
+      "eventId": "tower:floor-10",
+      "file": "tower-intro.mp3",
+      "text": "Ты не скроешься от Башни.",
+      "language": "ru",
+      "sha256": "0696ddfe0a53c253764d20e72343182d140c0b9879dcb2a03924889d239add72",
+      "actorName": "Башня"
+    },
+    "hero:duelist:female:victory": {
+      "file": "hero-duelist-female-victory.mp3",
+      "text": "Какая изящная победа.",
+      "sha256": "d1b3f74ff07df9ab8ec38145cd8ab9b7272395c521f2096dd04fb764a10e408d",
+      "eventId": "hero:duelist:female:victory",
+      "language": "ru"
+    },
+    "hero:dragonkin:male:danger": {
+      "file": "hero-dragonkin-male-danger.mp3",
+      "text": "Мой огонь ещё не погас.",
+      "sha256": "ef366be14c490607ad5cb711bf30f7baec088b64e4d031b863ceabae851f94b5",
+      "eventId": "hero:dragonkin:male:danger",
+      "language": "ru"
+    },
+    "hero:destroyer:male:victory": {
+      "file": "hero-destroyer-male-victory.mp3",
+      "text": "Ничто не устояло.",
+      "sha256": "a3a23947a92d79be6c94c7dc5b775c9cf73dd1280b4606a959152a41abc87ca4",
+      "eventId": "hero:destroyer:male:victory",
+      "language": "ru"
+    }
+  },
+  "rows": [
+    {
+      "id": "hero:duelist:male:victory:take-1",
+      "eventId": "hero:duelist:male:victory",
+      "ref": "hero:duelist:male:intro",
+      "text": "Отличная была партия.",
+      "tts_text": "Отличная была па́ртия."
+    },
+    {
+      "id": "hero:duelist:male:victory:take-2",
+      "eventId": "hero:duelist:male:victory",
+      "ref": "hero:duelist:male:intro",
+      "text": "Отличная была партия.",
+      "tts_text": "Отличная была па́ртия."
+    },
+    {
+      "id": "hero:bishop:female:defeat:take-1",
+      "eventId": "hero:bishop:female:defeat",
+      "ref": "hero:bishop:female:intro",
+      "text": "Свет покидает меня.",
+      "tts_text": "Свет покида́ет меня."
+    },
+    {
+      "id": "hero:bishop:female:defeat:take-2",
+      "eventId": "hero:bishop:female:defeat",
+      "ref": "hero:bishop:female:intro",
+      "text": "Свет покидает меня.",
+      "tts_text": "Свет покида́ет меня."
+    },
+    {
+      "id": "hero:elemental:male:danger:take-1",
+      "eventId": "hero:elemental:male:danger",
+      "ref": "hero:elemental:male:intro",
+      "text": "Мне нужна вся сила стихий.",
+      "tts_text": "Мне нужна́ вся сила стихий."
+    },
+    {
+      "id": "hero:elemental:male:danger:take-2",
+      "eventId": "hero:elemental:male:danger",
+      "ref": "hero:elemental:male:intro",
+      "text": "Мне нужна вся сила стихий.",
+      "tts_text": "Мне нужна́ вся сила стихий."
+    },
+    {
+      "id": "hero:destroyer:male:defeat:take-1",
+      "eventId": "hero:destroyer:male:defeat",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Даже сталь ломается.",
+      "tts_text": "Да́же сталь ломается."
+    },
+    {
+      "id": "hero:destroyer:male:defeat:take-2",
+      "eventId": "hero:destroyer:male:defeat",
+      "ref": "hero:destroyer:male:intro",
+      "text": "Даже сталь ломается.",
+      "tts_text": "Да́же сталь ломается."
+    },
+    {
+      "id": "hero:dragonkin:female:defeat:take-1",
+      "eventId": "hero:dragonkin:female:defeat",
+      "ref": "hero:dragonkin:female:intro",
+      "text": "Огонь покинул меня.",
+      "tts_text": "Огонь покинул меня́."
+    },
+    {
+      "id": "hero:dragonkin:female:defeat:take-2",
+      "eventId": "hero:dragonkin:female:defeat",
+      "ref": "hero:dragonkin:female:intro",
+      "text": "Огонь покинул меня.",
+      "tts_text": "Огонь покинул меня́."
+    },
+    {
+      "id": "hero:shaman:female:defeat:take-1",
+      "eventId": "hero:shaman:female:defeat",
+      "ref": "hero:shaman:female:intro",
+      "text": "Мой путь теперь среди духов.",
+      "tts_text": "Мой путь теперь среди ду́хов."
+    },
+    {
+      "id": "hero:shaman:female:defeat:take-2",
+      "eventId": "hero:shaman:female:defeat",
+      "ref": "hero:shaman:female:intro",
+      "text": "Мой путь теперь среди духов.",
+      "tts_text": "Мой путь теперь среди ду́хов."
+    },
+    {
+      "id": "tower:floor-150:take-1",
+      "eventId": "tower:floor-150",
+      "ref": "tower:floor-10",
+      "text": "Каждый твой шаг оставляет след.",
+      "tts_text": "Ка́ждый твой шаг оставляет след."
+    },
+    {
+      "id": "tower:floor-150:take-2",
+      "eventId": "tower:floor-150",
+      "ref": "tower:floor-10",
+      "text": "Каждый твой шаг оставляет след.",
+      "tts_text": "Ка́ждый твой шаг оставляет след."
+    },
+    {
+      "id": "hero:duelist:female:intro:take-1",
+      "eventId": "hero:duelist:female:intro",
+      "ref": "hero:duelist:female:victory",
+      "text": "Посмотрим, чего ты стоишь.",
+      "tts_text": "Посмотрим, чего ты сто́ишь."
+    },
+    {
+      "id": "hero:duelist:female:intro:take-2",
+      "eventId": "hero:duelist:female:intro",
+      "ref": "hero:duelist:female:victory",
+      "text": "Посмотрим, чего ты стоишь.",
+      "tts_text": "Посмотрим, чего ты сто́ишь."
+    },
+    {
+      "id": "hero:dragonkin:male:intro:take-1",
+      "eventId": "hero:dragonkin:male:intro",
+      "ref": "hero:dragonkin:male:danger",
+      "text": "Мой огонь расплавит даже камень.",
+      "tts_text": "Мой огонь расплавит да́же камень."
+    },
+    {
+      "id": "hero:dragonkin:male:intro:take-2",
+      "eventId": "hero:dragonkin:male:intro",
+      "ref": "hero:dragonkin:male:danger",
+      "text": "Мой огонь расплавит даже камень.",
+      "tts_text": "Мой огонь расплавит да́же камень."
+    },
+    {
+      "id": "hero:destroyer:male:intro:take-1",
+      "eventId": "hero:destroyer:male:intro",
+      "ref": "hero:destroyer:male:victory",
+      "text": "Поднимай щиты. Я пробью любую защиту одним ударом.",
+      "tts_text": "Поднимай щиты. Я пробью́ любую защиту одним ударом."
+    },
+    {
+      "id": "hero:destroyer:male:intro:take-2",
+      "eventId": "hero:destroyer:male:intro",
+      "ref": "hero:destroyer:male:victory",
+      "text": "Поднимай щиты. Я пробью любую защиту одним ударом.",
+      "tts_text": "Поднимай щиты. Я пробью́ любую защиту одним ударом."
+    }
+  ]
+}
