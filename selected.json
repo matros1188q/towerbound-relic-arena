@@ -5044,5 +5044,37 @@
     },
     "git_blob_sha": "3df9d30b8a125eada1bb7bfd5705f80e6996c03d",
     "result_path": "audio/chat-970dd156fe5459ceaffb.mp3"
+  },
+  "chat-7ef3678446a8f356f900": {
+    "id": "chat-7ef3678446a8f356f900",
+    "text": "И знаешь, раньше я бы спрятала это за колкостью.",
+    "groups": [
+      "chat-static",
+      "sentence-fragment",
+      "sentence-fragment"
+    ],
+    "canonicalId": "chat-4ab926c65f01f26ceb78",
+    "segmentIndex": 1,
+    "asrOrthography": "ASR joins acoustically identical preposition and noun «заколкостью»; only this exact spacing normalized; all original authored words retained",
+    "sha256": "ec2b436f9d2c1b6d4111b3a1e86cbae95b2bc6ab18dae7364f0ed242ff5d3af5",
+    "asr": "И знаешь, раньше я бы спрятала это заколкостью.",
+    "duration": 3.52,
+    "median_f0_hz": 153.8,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-exact-orthography-retake-results-20261226-1",
+    "source_commit": "6c8ca0dcc4b35a2018a2bcf59e2fcec066230755",
+    "result_commit": "45120d17536f66e9d20bd2d60dd17879b40ae400",
+    "source_path": "audio/chat-7ef3678446a8f356f900-orthographic.mp3",
+    "file": "chat-7ef3678446a8f356f900.mp3",
+    "bytes": 36143,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 4,
+      "audit_commit": "16ec0883a14ac77887cbb334fd9554b1aa9cff37"
+    },
+    "git_blob_sha": "9e93fd8aaf0b9d167825368da163e934dda5b99a",
+    "result_path": "audio/chat-7ef3678446a8f356f900.mp3"
   }
 }
