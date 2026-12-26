@@ -1,0 +1,35 @@
+[
+  {
+    "kind": "lira-chat",
+    "id": "chat-hint-l-reserve-1:base17",
+    "text": "Пятая — эль.",
+    "expected_marked": "П+ятая — +эль.",
+    "sha256": "e57ece5eb4ae83259f74d615f0136d4d7e68a35c0b710c14ea224a60f4b59efd",
+    "suspect": [
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 3.21,
+        "evidence": "letter-suspect"
+      }
+    ],
+    "letter_checks": [
+      {
+        "word": "+эль",
+        "alternative": "+эл",
+        "loss_margin": 3.21,
+        "evidence": "letter-suspect"
+      }
+    ],
+    "supports": 0,
+    "uncertain": 1,
+    "words": [
+      {
+        "word": "П+ятая",
+        "alternative": "Пята+я",
+        "loss_margin": 3.6,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]
