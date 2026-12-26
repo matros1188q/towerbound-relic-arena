@@ -3634,5 +3634,182 @@
     },
     "git_blob_sha": "d2054248b8a939b14d0568b1518a4f76a88f7bd5",
     "result_path": "audio/chat-c48163c54dcfdceae129.mp3"
+  },
+  "chat-a3f90339a8558c0ff8fa": {
+    "id": "chat-a3f90339a8558c0ff8fa",
+    "text": "Видишь? «Л» была у меня всегда.",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 2,
+    "sha256": "0a7f7306f6397a4d7eccbc505d751ec2e26f4ed812d891685368c19896bbb028",
+    "asr": "Видишь? Эль была у меня всегда.",
+    "duration": 4.24,
+    "median_f0_hz": 150.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-1",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "f4773e92f348be215c4f97f9fdc4849ebb431368",
+    "source_path": "audio/chat-hint-l-segment-3-base17.mp3",
+    "file": "chat-a3f90339a8558c0ff8fa.mp3",
+    "bytes": 43343,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb"
+    },
+    "git_blob_sha": "788af59d6d88366312fdc5da646975ebca896af1",
+    "result_path": "audio/chat-a3f90339a8558c0ff8fa.mp3"
+  },
+  "chat-bd2bd0d1386eee7e6622": {
+    "id": "chat-bd2bd0d1386eee7e6622",
+    "text": "И никому, слышишь? Это имя — только для тебя.",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 3,
+    "sha256": "c54e18c8899bb3df69034a84a07196b9f4a66b557b07113a7f2fab8a248e5347",
+    "asr": "И никому, слышишь, это имя только для тебя.",
+    "duration": 3.76,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-1",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "f4773e92f348be215c4f97f9fdc4849ebb431368",
+    "source_path": "audio/chat-hint-soft-segment-4-base17.mp3",
+    "file": "chat-bd2bd0d1386eee7e6622.mp3",
+    "bytes": 38543,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 6,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb"
+    },
+    "git_blob_sha": "ce849c179314c2e78f1ac372ddc7021829ccffe5",
+    "result_path": "audio/chat-bd2bd0d1386eee7e6622.mp3"
+  },
+  "chat-ca9757e3c40238fc734e": {
+    "id": "chat-ca9757e3c40238fc734e",
+    "text": "Последняя буква — «Ь».",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 0,
+    "sha256": "ac344283668336d129d6e5617152c22c9e2a7a29a58fa00b66c87c0dd7e01eb1",
+    "asr": "Последняя буква — мягкий знак.",
+    "duration": 2.56,
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-2",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "c251a9db59df5e21e956c472c6eba1f83afaa12c",
+    "source_path": "audio/chat-hint-soft-segment-1-base17.mp3",
+    "file": "chat-ca9757e3c40238fc734e.mp3",
+    "bytes": 26543,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 1,
+      "uncertain": 2,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb"
+    },
+    "git_blob_sha": "4686b0077e9717480436a6956c2d04775439290f",
+    "result_path": "audio/chat-ca9757e3c40238fc734e.mp3"
+  },
+  "chat-831592f6d2522ca90e49": {
+    "id": "chat-831592f6d2522ca90e49",
+    "text": "«Лира» — всё, что осталось от моего имени, когда Башня вырезала лишнее.",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-dc8382f4620d1f9e3fbc",
+    "segmentIndex": 1,
+    "sha256": "5ba0519acf1142d3d41b28f0b8802b9e543be9c01958b0f924ed33e56429dc04",
+    "asr": "Лира всё, что осталось от моего имени, когда башня вырезала лишнее.",
+    "duration": 5.2,
+    "median_f0_hz": 160,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-0",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "77445847c2201e3a3004957913f44c7580e67d06",
+    "source_path": "audio/chat-hint-l-segment-2-base17.mp3",
+    "file": "chat-831592f6d2522ca90e49.mp3",
+    "bytes": 52943,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 8,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb",
+      "letter_checks": []
+    },
+    "git_blob_sha": "62eee1a6e2a7d486afa73e68918f02e33bb1d5e3",
+    "result_path": "audio/chat-831592f6d2522ca90e49.mp3"
+  },
+  "chat-0c95117b1b7871f2ca30": {
+    "id": "chat-0c95117b1b7871f2ca30",
+    "text": "МИРЕЛЬ — вот как меня зовут. Произнеси вполголоса.",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 2,
+    "sha256": "631121ddcbb716c9d4ab1065c380128f136c8d2cfa8a9528cbfb6254c3615aac",
+    "asr": "Мирель, вот как меня зовут. Произнеси в полголоса.",
+    "duration": 4.48,
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-0",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "77445847c2201e3a3004957913f44c7580e67d06",
+    "source_path": "audio/chat-hint-soft-segment-3-base17.mp3",
+    "file": "chat-0c95117b1b7871f2ca30.mp3",
+    "bytes": 45743,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 5,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb",
+      "letter_checks": []
+    },
+    "git_blob_sha": "f63f7980f3cc9a15d2e9a05438824b58d840f664",
+    "result_path": "audio/chat-0c95117b1b7871f2ca30.mp3"
+  },
+  "chat-b3db40aa0907c651db14": {
+    "id": "chat-b3db40aa0907c651db14",
+    "text": "Мягкий знак: сам не звучит, но смягчает всё вокруг.",
+    "groups": [
+      "name-hint-segment"
+    ],
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 1,
+    "sha256": "e4c353677fa7e6cd8f75c8628d07f9bb96b62a155567e67a0992f2574da3a895",
+    "asr": "Мягкий знак, сам не звучит, но смягчает все вокруг.",
+    "duration": 4.88,
+    "median_f0_hz": 187.5,
+    "reference_f0_hz": 155.8,
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "source_branch": "voice/lira-chat-letter-split-results-20261226-3",
+    "source_commit": "e360f83595dec40ccc447847956edf2403869f5e",
+    "result_commit": "2e7febe44f57220785cf727aab59e6378e540def",
+    "source_path": "audio/chat-hint-soft-segment-2-base17.mp3",
+    "file": "chat-b3db40aa0907c651db14.mp3",
+    "bytes": 49823,
+    "stress_audit": {
+      "suspect": [],
+      "supports": 0,
+      "uncertain": 4,
+      "audit_commit": "7036ee1289aeb507f2ec90db4b9bbcd16a3675cb",
+      "letter_checks": []
+    },
+    "git_blob_sha": "25e3cb3e1ba2f68805931efd6582860b43e0a026",
+    "result_path": "audio/chat-b3db40aa0907c651db14.mp3"
   }
 }
