@@ -106,5 +106,95 @@
         "evidence": "uncertain"
       }
     ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-3",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "b85fbe5a271a826937fa32b976ade976ad6498608790f8db5e2b54e424a09c60",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 4.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -6.62,
+        "evidence": "supports_expected"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-1",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "d97083f3b3337620ef0dadb8032833489d195a666729c35d22b101335fe07897",
+    "suspect": [],
+    "supports": 0,
+    "uncertain": 3,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 2.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 3.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -5.09,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "hero-selection-retake",
+    "id": "hero:assassin:female:selection:execution:take-2",
+    "text": "Я выбираю миг. И ставлю точку.",
+    "expected_marked": "+Я выбир+аю м+иг. И ст+авлю т+очку.",
+    "sha256": "f3fbc3528338126b60d45776e78d185632100fc7d036fe5b9a0dc871224acb9b",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 2,
+    "words": [
+      {
+        "word": "выбир+аю",
+        "alternative": "выбира+ю",
+        "loss_margin": 0.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+авлю",
+        "alternative": "ставл+ю",
+        "loss_margin": 3.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+очку",
+        "alternative": "точк+у",
+        "loss_margin": -6.5,
+        "evidence": "supports_expected"
+      }
+    ]
   }
 ]
