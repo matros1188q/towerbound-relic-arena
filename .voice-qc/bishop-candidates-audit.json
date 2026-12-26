@@ -1,0 +1,814 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:f46a035284",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "b228d0eaa2da9de1eaa7ec9ddb3645abd4f6f2b1838edc64efdf137cc9c58ec5",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.82,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.35,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -8.92,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "+особенно",
+        "loss_margin": -2.49,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": 0.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -4.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": 1.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.11,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:527cfe4a55",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "a4b5eee6d08ae78c68a04be69b75951ec338ea3bfab0c0ff6bfb80d193ef9da4",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.39,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -8.94,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.74,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "+особенно",
+        "loss_margin": -2.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": 0.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -4.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": 1.23,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:57267c68ad",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "108c00995643bc0a49dc5278a49c2552a279338e630c335475269a9f4f9c83ff",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 3.77,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.89,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -5.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -6.63,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -1.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -4.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -3.93,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -1.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -2.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -2.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.19,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:8d3b0ac198",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "0e6d6c65391f844099a01ae12e5a50664c14ab2a91a401a5a3eefc3d9598332d",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 4.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.62,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -9.04,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.88,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -4.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -0.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -3.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -2.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:d947329723",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "d4c0f732f31e3ee49dd280124fe947eeecefbec022a896a0f0d816e3b5cf1643",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 4.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.58,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -7.48,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.2,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -4.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -0.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -3.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -2.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -4.01,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:44e10b6bf4",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "7fc87212b88aace7b3ccd1ad8907bcc0cb85c1de2a98b1af9121f162c8afcef5",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 4.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -7.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -4.17,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -0.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -3.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -2.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:edce820464",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "expected_marked": "Б+ишоп. Т+ы н+осишь св+ет в м+есто, кот+орое давн+о науч+илось ег+о пожир+ать. Любоп+ытно… Б+ашня ос+обенно не л+юбит т+ех, кт+о ум+еет возвращ+ать друг+им над+ежду. Не д+ай +ей погас+ить тво+ю.",
+    "sha256": "fa0504e6a4fe3703f70456691b4789c554b3ccb1a14a4f208800061e4afc252c",
+    "suspect": [],
+    "supports": 2,
+    "uncertain": 16,
+    "words": [
+      {
+        "word": "Б+ишоп",
+        "alternative": "Биш+оп",
+        "loss_margin": 4.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+осишь",
+        "alternative": "нос+ишь",
+        "loss_margin": -7.64,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+есто",
+        "alternative": "мест+о",
+        "loss_margin": -9.06,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "кот+орое",
+        "alternative": "которо+е",
+        "loss_margin": -4.7,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "давн+о",
+        "alternative": "д+авно",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "науч+илось",
+        "alternative": "на+училось",
+        "loss_margin": -2.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -2.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пожир+ать",
+        "alternative": "пож+ирать",
+        "loss_margin": -5.18,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Любоп+ытно",
+        "alternative": "Л+юбопытно",
+        "loss_margin": 1.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -3.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ос+обенно",
+        "alternative": "особенн+о",
+        "loss_margin": -3.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "л+юбит",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "ум+еет",
+        "alternative": "+умеет",
+        "loss_margin": -0.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "возвращ+ать",
+        "alternative": "возвр+ащать",
+        "loss_margin": -3.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "друг+им",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "над+ежду",
+        "alternative": "надежд+у",
+        "loss_margin": -2.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "погас+ить",
+        "alternative": "пог+асить",
+        "loss_margin": -2.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "тво+ю",
+        "alternative": "тв+ою",
+        "loss_margin": -3.02,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

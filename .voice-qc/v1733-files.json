@@ -1,0 +1,23 @@
+[
+  {
+    "path": "assets/voice/lira/lira_chapter_080.mp3",
+    "sha": "4fec473d5acb0b57976bdcead52a1759a06ff489",
+    "sha256": "f251af2f442fe7560819f3e66e78b7df44d10d6e544578803bc9c18016b1773d",
+    "source": "stitch"
+  },
+  {
+    "path": "lira-voice-manifest.js",
+    "sha": "b9c81d53d46bfceb2b6cba58a09b032bc281feff",
+    "sha256": "ca3bcf6c6c3d5825c2a779bcb705b4e56493f85b829d8a76d6ac7c26f9f42baa"
+  },
+  {
+    "path": "index.html",
+    "sha": "5255c5d86fdd3c099e6175dbec043787ff8b5fc0",
+    "sha256": "955e12ebcda97a9cd60c4f017fc30cfea04ef03d34c9c237fea8ecd22ed3c294"
+  },
+  {
+    "path": "service-worker.js",
+    "sha": "e626f16ae609b8012941b51aec93b4ee51f9fe48",
+    "sha256": "d814e804161bfc2908903f168aef60f98751267e7b6ecfde7f9ff573ebe9ff79"
+  }
+]

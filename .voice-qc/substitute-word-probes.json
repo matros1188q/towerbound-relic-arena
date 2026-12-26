@@ -1,0 +1,285 @@
+[
+  {
+    "canonicalId": "lira_chapter_050_choice",
+    "group": "hard-stitch",
+    "target": {
+      "label": "target",
+      "file": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/hard-stitch/lira_chapter_050_choice-repair-8284e74084.mp3",
+      "word": "будущее",
+      "word_time": [
+        3.08,
+        3.54
+      ],
+      "peaks": [
+        [
+          2.87,
+          "e",
+          -0.73
+        ],
+        [
+          2.95,
+          "z",
+          -0.35
+        ],
+        [
+          3.07,
+          "b",
+          -0.09
+        ],
+        [
+          3.11,
+          "u",
+          -0.1
+        ],
+        [
+          3.19,
+          "d",
+          -0.01
+        ],
+        [
+          3.23,
+          "u",
+          -0.39
+        ],
+        [
+          3.31,
+          "ɕ",
+          -0.43
+        ],
+        [
+          3.43,
+          "e",
+          -0.53
+        ],
+        [
+          3.53,
+          "z",
+          -0.03
+        ],
+        [
+          3.57,
+          "a",
+          -0.55
+        ],
+        [
+          3.65,
+          "p",
+          -0.02
+        ],
+        [
+          3.69,
+          "rʲ",
+          -0.14
+        ],
+        [
+          3.73,
+          "i",
+          -0.16
+        ]
+      ]
+    },
+    "source": {
+      "label": "source",
+      "file": "/workspace/scratch/2e126b864e1c/tb-aaa/work/root/assets/voice/lira/lira_chapter_180.mp3",
+      "word": "будущее",
+      "word_time": [
+        4.3,
+        4.84
+      ],
+      "peaks": [
+        [
+          4.09,
+          "m",
+          -0.08
+        ],
+        [
+          4.15,
+          "nʲ",
+          -0.21
+        ],
+        [
+          4.19,
+          "e",
+          -0.83
+        ],
+        [
+          4.29,
+          "b",
+          -0.04
+        ],
+        [
+          4.33,
+          "u",
+          -0.65
+        ],
+        [
+          4.43,
+          "d",
+          -0.16
+        ],
+        [
+          4.45,
+          "u",
+          -1.06
+        ],
+        [
+          4.57,
+          "ɕ",
+          -0.31
+        ],
+        [
+          4.69,
+          "e",
+          -0.49
+        ]
+      ]
+    },
+    "source_sha256": "10151ac87a6c7f97906a409eab86178938724cfc65fc7446c2c73ddabdc5511b",
+    "target_sha256": "e6eb90c35aeb4b33f4865b6399118c50a88608cad3bddff4d6c03de0989a2352",
+    "candidate_id": "lira_chapter_050_choice:repair:8284e74084"
+  },
+  {
+    "canonicalId": "lira_chapter_070",
+    "group": "hard-supplemental-stitch",
+    "target": {
+      "label": "target",
+      "file": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/hard-supplemental-stitch/lira_chapter_070-repair-56e0bc9a41.mp3",
+      "word": "нашла",
+      "word_time": [
+        3.86,
+        4.26
+      ],
+      "peaks": [
+        [
+          3.65,
+          "f",
+          -0.14
+        ],
+        [
+          3.71,
+          "j",
+          -0.24
+        ],
+        [
+          3.75,
+          "e",
+          -0.24
+        ],
+        [
+          3.83,
+          "n",
+          -0.26
+        ],
+        [
+          3.87,
+          "e",
+          -0.31
+        ],
+        [
+          3.95,
+          "ʃ",
+          -0.04
+        ],
+        [
+          4.05,
+          "l",
+          -0.12
+        ],
+        [
+          4.09,
+          "a",
+          -0.23
+        ],
+        [
+          4.17,
+          "s",
+          -0.01
+        ],
+        [
+          4.27,
+          "d",
+          -0.2
+        ],
+        [
+          4.33,
+          "a",
+          -0.1
+        ],
+        [
+          4.41,
+          "r",
+          -0.01
+        ],
+        [
+          4.45,
+          "u",
+          -0.81
+        ]
+      ]
+    },
+    "source": {
+      "label": "source",
+      "file": "/workspace/scratch/2e126b864e1c/tb-aaa/work/root/assets/voice/lira/name_promise_kept.mp3",
+      "word": "нашла",
+      "word_time": [
+        2.04,
+        2.42
+      ],
+      "peaks": [
+        [
+          1.93,
+          "e",
+          -0.93
+        ],
+        [
+          2.01,
+          "n",
+          -0.01
+        ],
+        [
+          2.05,
+          "a",
+          -0.17
+        ],
+        [
+          2.13,
+          "ʃ",
+          -0.09
+        ],
+        [
+          2.23,
+          "l",
+          -0.58
+        ],
+        [
+          2.25,
+          "a",
+          -0.47
+        ],
+        [
+          2.35,
+          "s",
+          -0.02
+        ],
+        [
+          2.45,
+          "l",
+          -0.75
+        ],
+        [
+          2.49,
+          "e",
+          -0.89
+        ],
+        [
+          2.61,
+          "ts",
+          -1.26
+        ]
+      ]
+    },
+    "source_sha256": "e12ad2789f24b7744e67a7b03e465bb4d7ed721d6fb9b9c0aa3cfb5893e7911a",
+    "target_sha256": "dea846bbd932bd032f1ccf23e56a4004505cae3026dde1c6b3b4de783258b679",
+    "candidate_id": "lira_chapter_070:repair:56e0bc9a41"
+  }
+]

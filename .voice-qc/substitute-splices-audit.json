@@ -1,0 +1,1114 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:word-splice:2",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "expected_marked": "Т+ы говор+ишь т+ак, б+удто у мен+я действ+ительно +есть б+удущее за пред+елами +этой б+ашни. Стр+анно… +я начин+аю представл+ять ег+о.",
+    "sha256": "ddc955e41986eac795205117fcf0f96e8c3c3c253ee8db47e2f93e74e5b6ac8f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 11,
+    "words": [
+      {
+        "word": "говор+ишь",
+        "alternative": "г+оворишь",
+        "loss_margin": -4.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удто",
+        "alternative": "будт+о",
+        "loss_margin": 0.75,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "действ+ительно",
+        "alternative": "действит+ельно",
+        "loss_margin": -3.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удущее",
+        "alternative": "будуще+е",
+        "loss_margin": 1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пред+елами",
+        "alternative": "пределам+и",
+        "loss_margin": -5.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -1.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Стр+анно",
+        "alternative": "Странн+о",
+        "loss_margin": -7.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+аю",
+        "alternative": "начина+ю",
+        "loss_margin": -2.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "представл+ять",
+        "alternative": "предст+авлять",
+        "loss_margin": -4.28,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.92,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:word-splice:1",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "expected_marked": "Т+ы говор+ишь т+ак, б+удто у мен+я действ+ительно +есть б+удущее за пред+елами +этой б+ашни. Стр+анно… +я начин+аю представл+ять ег+о.",
+    "sha256": "c2ce11f6d1cb8d0acd10e23e87be2f9487d8fcd31cfd9bb9587ceae164f78be5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 11,
+    "words": [
+      {
+        "word": "говор+ишь",
+        "alternative": "г+оворишь",
+        "loss_margin": -4.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удто",
+        "alternative": "будт+о",
+        "loss_margin": 1.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "действ+ительно",
+        "alternative": "действит+ельно",
+        "loss_margin": -3.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удущее",
+        "alternative": "будуще+е",
+        "loss_margin": 2.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пред+елами",
+        "alternative": "пределам+и",
+        "loss_margin": -5.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -1.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Стр+анно",
+        "alternative": "Странн+о",
+        "loss_margin": -7.82,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+аю",
+        "alternative": "начина+ю",
+        "loss_margin": -1.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "представл+ять",
+        "alternative": "предст+авлять",
+        "loss_margin": -4.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:word-splice:0",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "expected_marked": "Т+ы говор+ишь т+ак, б+удто у мен+я действ+ительно +есть б+удущее за пред+елами +этой б+ашни. Стр+анно… +я начин+аю представл+ять ег+о.",
+    "sha256": "7dfa3fbed74ac40d38c42d570fb5d74a41c18e03dc8b720332da747e6e2e72f5",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 11,
+    "words": [
+      {
+        "word": "говор+ишь",
+        "alternative": "г+оворишь",
+        "loss_margin": -4.34,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удто",
+        "alternative": "будт+о",
+        "loss_margin": 0.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "действ+ительно",
+        "alternative": "действит+ельно",
+        "loss_margin": -3.0,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удущее",
+        "alternative": "будуще+е",
+        "loss_margin": 3.54,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пред+елами",
+        "alternative": "пределам+и",
+        "loss_margin": -5.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -5.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -1.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Стр+анно",
+        "alternative": "Странн+о",
+        "loss_margin": -7.83,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+аю",
+        "alternative": "начина+ю",
+        "loss_margin": -2.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "представл+ять",
+        "alternative": "предст+авлять",
+        "loss_margin": -4.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.95,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_050_choice:word-splice:3",
+    "text": "Ты говоришь так, будто у меня действительно есть будущее за пределами этой башни. Странно… я начинаю представлять его.",
+    "expected_marked": "Т+ы говор+ишь т+ак, б+удто у мен+я действ+ительно +есть б+удущее за пред+елами +этой б+ашни. Стр+анно… +я начин+аю представл+ять ег+о.",
+    "sha256": "d2594e32604997b8b8ca2872496e31e6f3fe25386e22d6fcd0ee536c4029149f",
+    "suspect": [],
+    "supports": 1,
+    "uncertain": 11,
+    "words": [
+      {
+        "word": "говор+ишь",
+        "alternative": "г+оворишь",
+        "loss_margin": -4.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удто",
+        "alternative": "будт+о",
+        "loss_margin": 0.84,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.37,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "действ+ительно",
+        "alternative": "действит+ельно",
+        "loss_margin": -3.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+удущее",
+        "alternative": "будуще+е",
+        "loss_margin": 2.45,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пред+елами",
+        "alternative": "пределам+и",
+        "loss_margin": -5.26,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+этой",
+        "alternative": "эт+ой",
+        "loss_margin": -4.91,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "б+ашни",
+        "alternative": "башн+и",
+        "loss_margin": -1.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Стр+анно",
+        "alternative": "Странн+о",
+        "loss_margin": -7.97,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "начин+аю",
+        "alternative": "начина+ю",
+        "loss_margin": -2.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "представл+ять",
+        "alternative": "предст+авлять",
+        "loss_margin": -3.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -3.86,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_070:word-splice:3",
+    "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+    "expected_marked": "С+емьдесят этаж+ей. На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне. Её ост+авил челов+ек, кот+орый шёл р+ядом со мн+ой до сд+елки. +Я почт+и всп+омнила лиц+о, но вм+есто нег+о ув+идела т+олько р+уку с кр+асной н+итью. Возм+ожно, мо+я сестр+а был+а не ед+инственной, кт+о пыт+ался мен+я останов+ить.",
+    "sha256": "e3cf27ae206382609a3be96353c208ced214e2c012c74fa5c46a099ac9eb1bed",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 26,
+    "words": [
+      {
+        "word": "С+емьдесят",
+        "alternative": "Семьдес+ят",
+        "loss_margin": -5.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": 0.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": -3.3,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": 1.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": -3.01,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -2.73,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -4.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": 0.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "челов+ек",
+        "alternative": "ч+еловек",
+        "loss_margin": -3.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орый",
+        "alternative": "котор+ый",
+        "loss_margin": 1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": 1.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -3.12,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -6.55,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "лиц+о",
+        "alternative": "л+ицо",
+        "loss_margin": -5.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есто",
+        "alternative": "вмест+о",
+        "loss_margin": -4.46,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нег+о",
+        "alternative": "н+его",
+        "loss_margin": -5.9,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -4.66,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.96,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "кр+асной",
+        "alternative": "красн+ой",
+        "loss_margin": -4.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+итью",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -8.81,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -0.08,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.52,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.33,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": 0.39,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пыт+ался",
+        "alternative": "п+ытался",
+        "loss_margin": -1.57,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "останов+ить",
+        "alternative": "+остановить",
+        "loss_margin": -1.58,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_070:word-splice:0",
+    "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+    "expected_marked": "С+емьдесят этаж+ей. На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне. Её ост+авил челов+ек, кот+орый шёл р+ядом со мн+ой до сд+елки. +Я почт+и всп+омнила лиц+о, но вм+есто нег+о ув+идела т+олько р+уку с кр+асной н+итью. Возм+ожно, мо+я сестр+а был+а не ед+инственной, кт+о пыт+ался мен+я останов+ить.",
+    "sha256": "8fa3fda9e1e2d579c99eee33dca41b7d1e7c749a3e424fc0cb2f872803f703b8",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 26,
+    "words": [
+      {
+        "word": "С+емьдесят",
+        "alternative": "Семьдес+ят",
+        "loss_margin": -5.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": 0.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": -3.32,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": 0.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": -3.05,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -4.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": 0.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "челов+ек",
+        "alternative": "ч+еловек",
+        "loss_margin": -3.43,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орый",
+        "alternative": "котор+ый",
+        "loss_margin": 1.61,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": 1.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -3.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -6.54,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "лиц+о",
+        "alternative": "л+ицо",
+        "loss_margin": -5.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есто",
+        "alternative": "вмест+о",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нег+о",
+        "alternative": "н+его",
+        "loss_margin": -5.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -4.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "кр+асной",
+        "alternative": "красн+ой",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+итью",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -8.76,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -0.21,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.56,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": 0.51,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пыт+ался",
+        "alternative": "п+ытался",
+        "loss_margin": -1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "останов+ить",
+        "alternative": "+остановить",
+        "loss_margin": -1.65,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_070:word-splice:1",
+    "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+    "expected_marked": "С+емьдесят этаж+ей. На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне. Её ост+авил челов+ек, кот+орый шёл р+ядом со мн+ой до сд+елки. +Я почт+и всп+омнила лиц+о, но вм+есто нег+о ув+идела т+олько р+уку с кр+асной н+итью. Возм+ожно, мо+я сестр+а был+а не ед+инственной, кт+о пыт+ался мен+я останов+ить.",
+    "sha256": "d3f83787cf023e5198d929d4cc01ba6d434236f38064bf34c02c43eaa8a476da",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 26,
+    "words": [
+      {
+        "word": "С+емьдесят",
+        "alternative": "Семьдес+ят",
+        "loss_margin": -5.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": 0.99,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -4.1,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": -3.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": 0.8,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": -3.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -2.71,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -4.96,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": 0.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "челов+ек",
+        "alternative": "ч+еловек",
+        "loss_margin": -3.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орый",
+        "alternative": "котор+ый",
+        "loss_margin": 1.62,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.51,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": 1.86,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -3.14,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -6.54,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "лиц+о",
+        "alternative": "л+ицо",
+        "loss_margin": -5.76,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есто",
+        "alternative": "вмест+о",
+        "loss_margin": -4.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нег+о",
+        "alternative": "н+его",
+        "loss_margin": -5.83,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -4.63,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "кр+асной",
+        "alternative": "красн+ой",
+        "loss_margin": -4.13,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+итью",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -8.73,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -0.24,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.57,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.29,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": 0.47,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пыт+ался",
+        "alternative": "п+ытался",
+        "loss_margin": -1.59,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.41,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "останов+ить",
+        "alternative": "+остановить",
+        "loss_margin": -1.64,
+        "evidence": "uncertain"
+      }
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_070:word-splice:2",
+    "text": "Семьдесят этажей. На Тропе изгнанников я нашла старую метку на камне. Её оставил человек, который шёл рядом со мной до сделки. Я почти вспомнила лицо, но вместо него увидела только руку с красной нитью. Возможно, моя сестра была не единственной, кто пытался меня остановить.",
+    "expected_marked": "С+емьдесят этаж+ей. На Троп+е изгн+анников +я нашл+а ст+арую м+етку на к+амне. Её ост+авил челов+ек, кот+орый шёл р+ядом со мн+ой до сд+елки. +Я почт+и всп+омнила лиц+о, но вм+есто нег+о ув+идела т+олько р+уку с кр+асной н+итью. Возм+ожно, мо+я сестр+а был+а не ед+инственной, кт+о пыт+ался мен+я останов+ить.",
+    "sha256": "84e04ff01070b79e681a1ab70907a79f40500c71583ec2cfe8b9f519035aba38",
+    "suspect": [],
+    "supports": 5,
+    "uncertain": 26,
+    "words": [
+      {
+        "word": "С+емьдесят",
+        "alternative": "Семьдес+ят",
+        "loss_margin": -5.97,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "этаж+ей",
+        "alternative": "+этажей",
+        "loss_margin": 0.98,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "Троп+е",
+        "alternative": "Тр+опе",
+        "loss_margin": -4.09,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "изгн+анников",
+        "alternative": "изгнанн+иков",
+        "loss_margin": -3.31,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нашл+а",
+        "alternative": "н+ашла",
+        "loss_margin": 0.65,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ст+арую",
+        "alternative": "стар+ую",
+        "loss_margin": -3.07,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "м+етку",
+        "alternative": "метк+у",
+        "loss_margin": -2.72,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "к+амне",
+        "alternative": "камн+е",
+        "loss_margin": -4.95,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ост+авил",
+        "alternative": "остав+ил",
+        "loss_margin": 0.19,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "челов+ек",
+        "alternative": "ч+еловек",
+        "loss_margin": -3.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "кот+орый",
+        "alternative": "котор+ый",
+        "loss_margin": 1.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "р+ядом",
+        "alternative": "ряд+ом",
+        "loss_margin": -9.47,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "сд+елки",
+        "alternative": "сделк+и",
+        "loss_margin": 1.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "почт+и",
+        "alternative": "п+очти",
+        "loss_margin": -3.16,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "всп+омнила",
+        "alternative": "вспомн+ила",
+        "loss_margin": -6.55,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "лиц+о",
+        "alternative": "л+ицо",
+        "loss_margin": -5.78,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "вм+есто",
+        "alternative": "вмест+о",
+        "loss_margin": -4.4,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "нег+о",
+        "alternative": "н+его",
+        "loss_margin": -5.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ув+идела",
+        "alternative": "увид+ела",
+        "loss_margin": -4.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "т+олько",
+        "alternative": "тольк+о",
+        "loss_margin": -9.9,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "р+уку",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "кр+асной",
+        "alternative": "красн+ой",
+        "loss_margin": -4.15,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "н+итью",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "Возм+ожно",
+        "alternative": "В+озможно",
+        "loss_margin": -8.77,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "мо+я",
+        "alternative": "м+оя",
+        "loss_margin": -0.22,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сестр+а",
+        "alternative": "с+естра",
+        "loss_margin": -6.56,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "был+а",
+        "alternative": "б+ыла",
+        "loss_margin": 0.25,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ед+инственной",
+        "alternative": "единств+енной",
+        "loss_margin": 0.52,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пыт+ался",
+        "alternative": "п+ытался",
+        "loss_margin": -1.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -5.42,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "останов+ить",
+        "alternative": "+остановить",
+        "loss_margin": -1.65,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

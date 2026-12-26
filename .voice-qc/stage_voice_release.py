@@ -11,6 +11,8 @@ canon={r['id']:r['text'] for r in json.loads((W.parent/'voice-ci-batch/.voice-pi
 def norm(s):
  # ASR sometimes concatenates the same spoken negative particle without a space.
  s=re.sub(r'(?i)\bнебегство\b','не бегство',s)
+ # ASR joined spelling 'бесплаты' is the same spoken /бес платы/; never normalize 'бесплатно'.
+ s=re.sub(r'(?i)\bбесплаты\b','без платы',s)
  s=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',s)
  s=re.sub(r'(?i)\bне\s+обычная\b','необычная',s)
  return [w[:-4]+'тся' if w.endswith('ться') else w for w in re.findall('[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(s)).replace('ё','е').replace('\u0301',''))]

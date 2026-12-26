@@ -1,0 +1,204 @@
+[
+  {
+    "kind": "lira",
+    "id": "lira_chapter_080:clause:4c4c8277b0",
+    "text": "Восьмидесятый этаж. Сердце кузни открыло мне фрагмент договора. Там сказано, что Башня не забрала моё имя — она разделила его на части и спрятала в печатях. Это важнее, чем я думала: пока хотя бы одна часть остаётся у неё, договор считает меня своей. Но если собрать их все, он может потребовать плату.",
+    "expected_marked": "Восьмидес+ятый эт+аж. С+ердце к+узни откр+ыло мн+е фрагм+ент догов+ора. Т+ам ск+азано, чт+о Б+ашня не забрал+а моё +имя — он+а раздел+ила ег+о на ч+асти и спр+ятала в печ+атях. +Это важн+ее, ч+ем +я д+умала: пок+а хот+я бы одн+а ч+асть остаётся у неё, догов+ор счит+ает мен+я сво+ей. Но +если собр+ать +их вс+е, +он м+ожет потр+ебовать пл+ату.",
+    "sha256": "f251af2f442fe7560819f3e66e78b7df44d10d6e544578803bc9c18016b1773d",
+    "suspect": [],
+    "supports": 10,
+    "uncertain": 22,
+    "words": [
+      {
+        "word": "Восьмидес+ятый",
+        "alternative": "Восьмидесят+ый",
+        "loss_margin": -0.06,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "эт+аж",
+        "alternative": "+этаж",
+        "loss_margin": -1.94,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "С+ердце",
+        "alternative": "Сердц+е",
+        "loss_margin": -9.29,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "к+узни",
+        "evidence": "indistinguishable"
+      },
+      {
+        "word": "откр+ыло",
+        "alternative": "+открыло",
+        "loss_margin": -3.48,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "фрагм+ент",
+        "alternative": "фр+агмент",
+        "loss_margin": -3.36,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ора",
+        "alternative": "д+оговора",
+        "loss_margin": -9.21,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ск+азано",
+        "alternative": "сказ+ано",
+        "loss_margin": -8.28,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "Б+ашня",
+        "alternative": "Башн+я",
+        "loss_margin": -4.67,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "забрал+а",
+        "alternative": "забр+ала",
+        "loss_margin": 0.27,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "+имя",
+        "alternative": "им+я",
+        "loss_margin": -1.81,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "он+а",
+        "alternative": "+она",
+        "loss_margin": -4.89,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "раздел+ила",
+        "alternative": "р+азделила",
+        "loss_margin": -4.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "ег+о",
+        "alternative": "+его",
+        "loss_margin": -6.53,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "ч+асти",
+        "alternative": "част+и",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "спр+ятала",
+        "alternative": "спрят+ала",
+        "loss_margin": -9.43,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "печ+атях",
+        "alternative": "печат+ях",
+        "loss_margin": -7.03,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+Это",
+        "alternative": "Эт+о",
+        "loss_margin": -4.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "важн+ее",
+        "alternative": "важне+е",
+        "loss_margin": -3.02,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "д+умала",
+        "alternative": "дум+ала",
+        "loss_margin": -4.68,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пок+а",
+        "alternative": "п+ока",
+        "loss_margin": -0.85,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "хот+я",
+        "alternative": "х+отя",
+        "loss_margin": -2.38,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "одн+а",
+        "alternative": "+одна",
+        "loss_margin": -0.64,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "догов+ор",
+        "alternative": "д+оговор",
+        "loss_margin": -8.0,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "счит+ает",
+        "alternative": "сч+итает",
+        "loss_margin": 0.44,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "мен+я",
+        "alternative": "м+еня",
+        "loss_margin": -4.6,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "сво+ей",
+        "alternative": "св+оей",
+        "loss_margin": -6.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "+если",
+        "alternative": "есл+и",
+        "loss_margin": -0.11,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "собр+ать",
+        "alternative": "с+обрать",
+        "loss_margin": -7.61,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "м+ожет",
+        "alternative": "мож+ет",
+        "loss_margin": -11.99,
+        "evidence": "supports_expected"
+      },
+      {
+        "word": "потр+ебовать",
+        "alternative": "потреб+овать",
+        "loss_margin": -1.04,
+        "evidence": "uncertain"
+      },
+      {
+        "word": "пл+ату",
+        "alternative": "плат+у",
+        "loss_margin": -2.92,
+        "evidence": "uncertain"
+      }
+    ]
+  }
+]

@@ -1,0 +1,257 @@
+[
+  {
+    "kind": "lira",
+    "id": "route_treasure_left:repair:7317b9ff14",
+    "eventId": "route_treasure_left",
+    "canonicalId": "route_treasure_left",
+    "text": "Ты прошёл мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+    "file": "route_treasure_left-repair-7317b9ff14.mp3",
+    "sha256": "a41d0ccecac6f5f0df759e687232d529eed3aef524ba08262ca486042b014d90",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/hard-stitch/route_treasure_left-repair-7317b9ff14.mp3",
+    "duration": 5.2,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Ты прошел мимо клада. Иногда это разумнее, чем останавливаться у каждой двери.",
+      "median_f0_hz": 153.8,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "7317ef6b0f5fae21b5efeff593a78eb5525994877bb3977292215e375b47a667",
+      "d3c6de33155f39b9603405ab32d29389dc890f99a2a2469be0d0faee56192530"
+    ],
+    "review_file": "01_Лира_разумнее_двери.mp3",
+    "review_stress_flags": [
+      [
+        "раз+умнее",
+        4.0
+      ],
+      [
+        "дв+ери",
+        2.46
+      ]
+    ],
+    "review_score": [
+      4.0,
+      6.46,
+      2.0
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_010:repair:ae7a04ae60",
+    "eventId": "lira_chapter_010",
+    "canonicalId": "lira_chapter_010",
+    "text": "Десятый этаж. Я ждала, когда ты заметишь: здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает всё лишнее. Башня не просто строение — она наблюдает и учится. Сегодня она впервые повторила твой шаг ещё до того, как ты его сделал. Не пугайся. Пока.",
+    "file": "lira_chapter_010-repair-ae7a04ae60.mp3",
+    "sha256": "cd638d4f9b3fd1a476474bcf71e21e796a77213ea62100692dc46bb2e3cff60b",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/hard-stitch/lira_chapter_010-repair-ae7a04ae60.mp3",
+    "duration": 20.249458333333333,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Десятый этаж. Я ждала, когда ты заметишь — здесь нет ни пыли, ни следов боя. Камень будто помнит каждый шаг и стирает всё лишнее. Башня — не просто строение. Она наблюдает и учится. Сегодня она впервые повторила твой шаг ещё до того, как ты его сделал. Не пугайся. Пока.",
+      "median_f0_hz": 179.1,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "0c22bbcf35779125641b6773bd9f73c5ccd6c2dce30ba860a1606c2ddbfab5d3",
+      "56c450235a6239d647fcf949dbdc3de85651e18145a70f701e22667904bf368a"
+    ],
+    "review_file": "02_Лира_лишнее.mp3",
+    "review_stress_flags": [
+      [
+        "л+ишнее",
+        2.77
+      ]
+    ],
+    "review_score": [
+      2.77,
+      2.77,
+      23.299999999999983
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_060_answer:repair:5238f9e405",
+    "eventId": "lira_chapter_060_answer",
+    "canonicalId": "lira_chapter_060_answer",
+    "text": "Тогда я буду говорить с ней, пока голос не вернётся. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+    "file": "lira_chapter_060_answer-repair-5238f9e405.mp3",
+    "sha256": "57b9409259f9cc7dce37e77e372283e4e68201f29d21801a2a456edfe617dbbb",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/hard-stitch/lira_chapter_060_answer-repair-5238f9e405.mp3",
+    "duration": 8.443666666666667,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Тогда я буду говорить с ней, пока голос не вернется. Даже если ответом будет один удар колокола. Теперь у нас есть направление.",
+      "median_f0_hz": 155.8,
+      "asr_model": "asr-medium"
+    },
+    "parts": [
+      "073cad3252c0e1e838f9556814847a9b26c8180baed41518e0cd0701c51f246c",
+      "2b5a9b62d47e91d20f9b0cf4e6645a7c9eec657b93ba3abee0e2d270259cab44"
+    ],
+    "review_file": "03_Лира_колокола.mp3",
+    "review_stress_flags": [
+      [
+        "к+олокола",
+        3.51
+      ]
+    ],
+    "review_score": [
+      3.51,
+      3.51,
+      0.0
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_class_bishop:clause:57267c68ad",
+    "eventId": "lira_class_bishop",
+    "canonicalId": "lira_class_bishop",
+    "text": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать. Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+    "file": "lira_class_bishop-clause-57267c68ad.mp3",
+    "sha256": "108c00995643bc0a49dc5278a49c2552a279338e630c335475269a9f4f9c83ff",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/final-missing-stitch/lira_class_bishop-clause-57267c68ad.mp3",
+    "duration": 13.66,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "Бишоп, ты носишь свет в место, которое давно научилось его пожирать. Любопытно. Башня особенно не любит тех, кто умеет возвращать другим надежду. Не дай ей погасить твою.",
+      "median_f0_hz": 164.4,
+      "asr_model": "independent-decoded-mp3-contiguous-clause-asr",
+      "decoded_segment_evidence": [
+        {
+          "start_sample": 0,
+          "end_sample": 124800,
+          "model": "asr-medium",
+          "asr": "Бишоп, ты носишь свет в место, которое давно научилось его пожирать.",
+          "expected": "Бишоп. Ты носишь свет в место, которое давно научилось его пожирать.",
+          "waveform_correlation": 0.9999
+        },
+        {
+          "start_sample": 128400,
+          "end_sample": 278160,
+          "model": "asr-medium",
+          "asr": "Любопытно. Башня особенно не любит тех, кто умеет возвращать другим надежду.",
+          "expected": "Любопытно… Башня особенно не любит тех, кто умеет возвращать другим надежду.",
+          "waveform_correlation": 0.9999
+        },
+        {
+          "start_sample": 281760,
+          "end_sample": 327840,
+          "model": "asr-medium",
+          "asr": "Не дай ей погасить твою.",
+          "expected": "Не дай ей погасить твою.",
+          "waveform_correlation": 0.9999
+        }
+      ]
+    },
+    "parts": [
+      "48437da8fb90ff3035999de3bed53ddcc858333cd3380d2513daa883498fa27c",
+      "26e28ad06d4a85f4e95c9921b4b850f14e5ba856bc245760669839e67f79d440",
+      "7e628480c00222d3f7a8be96725fc9a9db49656fd48125753e59484ba1f03d9f"
+    ],
+    "review_file": "04_Лира_Бишоп.mp3",
+    "review_stress_flags": [
+      [
+        "Б+ишоп",
+        3.77
+      ]
+    ],
+    "review_score": [
+      3.77,
+      3.77,
+      8.599999999999994
+    ]
+  },
+  {
+    "kind": "lira",
+    "id": "lira_chapter_220:clause:3cdf495342",
+    "eventId": "lira_chapter_220",
+    "canonicalId": "lira_chapter_220",
+    "text": "Двести двадцатый этаж. Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью. Я поняла, что их создавали не для того, чтобы удержать тьму навечно. Они должны были однажды передать её под контроль живых, если те научатся действовать вместе. Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+    "file": "lira_chapter_220-clause-3cdf495342.mp3",
+    "sha256": "bff40825ed3d13ea6b9d68d7a6988c359daf30d7fab57111e607e51c6608257b",
+    "local": "/workspace/scratch/2e126b864e1c/tb-aaa/work/voice-release/missing-stitch/lira_chapter_220-clause-3cdf495342.mp3",
+    "duration": 24.77,
+    "qa": {
+      "status": "verified",
+      "full_mp3_status": "verified_full_mp3",
+      "full_mp3_asr": "220-й этаж. Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью. Я поняла, что их создавали не для того, чтобы удержать тьму навечно. Они должны были однажды передать её под контроль живых, если те научатся действовать вместе. Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+      "median_f0_hz": 162.2,
+      "asr_model": "independent-decoded-mp3-contiguous-clause-asr",
+      "decoded_segment_evidence": [
+        {
+          "start_sample": 0,
+          "end_sample": 57600,
+          "model": "asr-medium",
+          "asr": "220-й этаж.",
+          "expected": "Двести двадцатый этаж.",
+          "waveform_correlation": 0.9998
+        },
+        {
+          "start_sample": 63600,
+          "end_sample": 148080,
+          "model": "asr-medium",
+          "asr": "Семь печатей откликнулись на семь разных сил.",
+          "expected": "Семь печатей откликнулись на семь разных сил,",
+          "waveform_correlation": 0.9999
+        },
+        {
+          "start_sample": 154080,
+          "end_sample": 217440,
+          "model": "asr-medium",
+          "asr": "Но ни одна не принадлежит мне полностью.",
+          "expected": "но ни одна не принадлежит мне полностью.",
+          "waveform_correlation": 1.0
+        },
+        {
+          "start_sample": 223440,
+          "end_sample": 332880,
+          "model": "asr-medium",
+          "asr": "Я поняла, что их создавали не для того, чтобы удержать тьму навечно.",
+          "expected": "Я поняла, что их создавали не для того, чтобы удержать тьму навечно.",
+          "waveform_correlation": 0.9999
+        },
+        {
+          "start_sample": 338880,
+          "end_sample": 479040,
+          "model": "asr-medium",
+          "asr": "Они должны были однажды передать её под контроль живых, если те научатся действовать вместе.",
+          "expected": "Они должны были однажды передать её под контроль живых, если те научатся действовать вместе.",
+          "waveform_correlation": 0.9999
+        },
+        {
+          "start_sample": 485040,
+          "end_sample": 594480,
+          "model": "asr-medium",
+          "asr": "Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+          "expected": "Башня скрыла эту часть инструкции, потому что боялась потерять власть.",
+          "waveform_correlation": 0.9998
+        }
+      ]
+    },
+    "parts": [
+      "11cdf8ea2e5dab6812a808ca273bec18f5429b23de9f3e0ca29bee6d646418e3",
+      "d68b7ed2770e5e3173c6f029bb30c62f9953bbcf965da346dfabfffd7ffb8f34",
+      "31da61064207a228b34add3dc957b81f1e6997e3d5d52c83c5ffbc7207f30970",
+      "7169f6c8c10d13cc69e5f83ec6510425a47da7625c4e161094e96992dbfa10a0",
+      "eaa06816016d7818301f2221f0096664085950fc5776587d51a511c914e13cf9",
+      "059d6811fc92f512a1800581c87dd4223ceecb598029449ee0fd916d935cb6f1"
+    ],
+    "review_file": "05_Лира_печатей.mp3",
+    "review_stress_flags": [
+      [
+        "печ+атей",
+        4.2
+      ]
+    ],
+    "review_score": [
+      4.2,
+      4.2,
+      6.399999999999977
+    ]
+  }
+]
