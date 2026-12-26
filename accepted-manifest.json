@@ -1,0 +1,23 @@
+[
+  {
+    "id": "chat-f2b1c17b51faa79298fe:retry-b-2",
+    "eventId": "chat-f2b1c17b51faa79298fe",
+    "ref": "lira:reference",
+    "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "tts_text": "Ты умеешь удивлять. Иногда не нужно искать реше́ние — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "shard": 2,
+    "groups": [
+      "plain-segment"
+    ],
+    "source": "voice/lira-chat-catalogue-results-20261226-2",
+    "file": "audio/chat-f2b1c17b51faa79298fe-retry-b-2.mp3",
+    "language": "ru",
+    "sha256": "35fcafb657fa25d91cfb79f59542958aa54b5305edeb9cf0b26422f23fb3a4ae",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 7.36,
+    "asr": "Ты умеешь удивлять. Иногда не нужно искать решение, достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+    "median_f0_hz": 157.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
