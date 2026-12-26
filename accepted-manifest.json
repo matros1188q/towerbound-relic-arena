@@ -1,0 +1,25 @@
+[
+  {
+    "id": "chat-gate-reword-4:base06",
+    "eventId": "chat-gate-reword-4",
+    "ref": "lira:reference",
+    "text": "Поднимись до сотого этажа Бесконечной башни.",
+    "tts_text": "Поднимись до сотого этажа Бесконечной башни.",
+    "shard": 3,
+    "groups": [
+      "name-gate-reword"
+    ],
+    "canonicalId": "chat-gate-reword",
+    "segmentIndex": 3,
+    "model": "base06",
+    "file": "audio/chat-gate-reword-4-base06.mp3",
+    "language": "ru",
+    "sha256": "51bdadcf3c635a33b4bcca00f069e650a782365179a16328085872614e1f05cd",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.12,
+    "asr": "Поднимись до сотого этажа бесконечной башни.",
+    "median_f0_hz": 189.0,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
