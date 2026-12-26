@@ -24,9 +24,10 @@ printf '%s\n' \
  '180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6  base/model.safetensors' \
  '836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258  base/speech_tokenizer/model.safetensors' \
  '3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671  asr-small/model.bin' | sha256sum -c -
-# ASR non-weight files are tied to the exact official pinned commit via git blob IDs.
-[[ $(git hash-object asr-small/config.json) == e5047537059bd8f182d9ca64c470201585015187 ]]
-[[ $(git hash-object asr-small/tokenizer.json) == 7818adb6de9fa3064d3ff81226fdd675be1f6344 ]]
-[[ $(git hash-object asr-small/vocabulary.txt) == c9074644d9d1205686f16d411564729461324b75 ]]
+# Verify raw bytes against the exact pinned official commit; SHA256 measured after no-filter Git blob verification.
+printf '%s\n' \
+ 'b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828  asr-small/config.json' \
+ 'fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab  asr-small/tokenizer.json' \
+ '34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913  asr-small/vocabulary.txt' | sha256sum -c -
 command -v ffmpeg; command -v ffprobe
 .venv/bin/python -c 'import torch,qwen_tts,faster_whisper; print(torch.__version__)'
