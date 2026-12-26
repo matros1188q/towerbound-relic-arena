@@ -47,5 +47,111 @@
       ],
       "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
     }
+  },
+  {
+    "id": "defeat",
+    "text": "Ох, милый… Я бы сказала, что это было достойно, но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+    "file": "audio/defeat.mp3",
+    "sha256": "1f47f55f196d82097985e7d001b18afa419e4016473009a8a74acdc657ebc954",
+    "duration": 10.064042,
+    "qa": {
+      "status": "verified",
+      "asr": "Ох, милый! Я бы сказала. что это было достойно. Но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+      "full_mp3_asr": "Ох, милый, я бы сказала, что это было достойно. Но не хочу начинать наше знакомство со лжи. Восстановись и подумай над тактикой.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 164.4,
+      "chunks": [
+        {
+          "text": "Ох, милый…",
+          "asr": "Ох, милый!",
+          "attempt": 0,
+          "seconds": 9.027522484461466,
+          "duration": 1.26575,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Я бы сказала,",
+          "asr": "Я бы сказала.",
+          "attempt": 0,
+          "seconds": 9.027522484461466,
+          "duration": 1.1664583333333334,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "что это было достойно,",
+          "asr": "что это было достойно.",
+          "attempt": 0,
+          "seconds": 9.027522484461466,
+          "duration": 1.449875,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "но не хочу начинать наше знакомство со лжи.",
+          "asr": "Но не хочу начинать наше знакомство со лжи.",
+          "attempt": 0,
+          "seconds": 16.25976292292277,
+          "duration": 2.85,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Восстановись и подумай над тактикой.",
+          "asr": "Восстановись и подумай над тактикой.",
+          "attempt": 0,
+          "seconds": 16.25976292292277,
+          "duration": 2.5319583333333333,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
+  },
+  {
+    "id": "deal_truth",
+    "text": "Я отдала Башне своё настоящее имя. Не прозвище, не титул — имя, которым меня звали до сделки. Теперь оно принадлежит ей. Поэтому я не могу просто уйти.",
+    "file": "audio/deal_truth.mp3",
+    "sha256": "d281c9acc99705321bbfeeb9237b2159cc250ce951b3e0113e51cdc3d1541f36",
+    "duration": 11.881958,
+    "qa": {
+      "status": "verified",
+      "asr": "Я отдала башне своё настоящее имя. Не прозвище? Не титул — имя, которым меня звали до сделки. Теперь оно принадлежит ей. Поэтому я не могу просто уйти.",
+      "full_mp3_asr": "Я отдала башне своё настоящее имя. Не прозвище, не титул-имя, которым меня звали до сделки. Теперь оно принадлежит ей, поэтому я не могу просто уйти.",
+      "full_mp3_status": "verified_full_mp3",
+      "median_f0_hz": 169.0,
+      "chunks": [
+        {
+          "text": "Я отдала Башне своё настоящее имя. Не прозвище,",
+          "asr": "Я отдала башне своё настоящее имя. Не прозвище?",
+          "attempt": 3,
+          "seconds": 21.872724135716755,
+          "duration": 4.163,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "не титул — имя, которым меня звали до сделки.",
+          "asr": "Не титул — имя, которым меня звали до сделки.",
+          "attempt": 3,
+          "seconds": 21.872724135716755,
+          "duration": 3.436541666666667,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Теперь оно принадлежит ей.",
+          "asr": "Теперь оно принадлежит ей.",
+          "attempt": 3,
+          "seconds": 21.872724135716755,
+          "duration": 1.6578333333333333,
+          "qa": "ASR exact normalized words"
+        },
+        {
+          "text": "Поэтому я не могу просто уйти.",
+          "asr": "Поэтому я не могу просто уйти.",
+          "attempt": 3,
+          "seconds": 15.368517398834229,
+          "duration": 2.0245416666666665,
+          "qa": "ASR exact normalized words"
+        }
+      ],
+      "method": "Offline Whisper medium exact normalized words (explicit spoken floor numerals expanded) per chunk and independent full decoded MP3; narrow адолеешь его → одолеешь его ASR unstressed-vowel alias only where canonical phrase exists, no а далее"
+    }
   }
 ]

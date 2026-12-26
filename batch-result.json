@@ -2,8 +2,8 @@
   "source_commit": "827931e065045601cab899c21ef02edee8abce55",
   "run_id": "51967088047",
   "shard": "s1",
-  "stage": "first-pass",
-  "final": false,
+  "stage": "retry",
+  "final": true,
   "requested": [
     "deal_truth",
     "defeat",
@@ -12,19 +12,39 @@
     "lira_ending_together"
   ],
   "accepted": [
+    "deal_truth",
+    "defeat",
     "lira_class_elemental"
   ],
   "missing": [
-    "deal_truth",
-    "defeat",
     "lira_chapter_170",
     "lira_ending_together"
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "lira_chapter_170",
+      "text": "Сто семидесятый этаж. Нить времени показала мне две версии одной ночи. В первой я подписываю договор и сестра исчезает. Во второй я отказываюсь, и трещина в небе поглощает наш город. Башня оставила только эти два воспоминания, чтобы я считала сделку единственным выходом. Но между ними есть мгновение, которое она вырезала: кто-то протянул мне перо и сказал, что договор можно переписать.",
+      "rejected_chunks": [],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    },
+    {
+      "id": "lira_ending_together",
+      "text": "Ты не отпустил мою руку. Мы произнесли моё имя вместе, и договор раскололся, не забрав ни одну из нас. Сестра свободна. Я тоже. А когда Башня начала рушиться, я впервые выбрала не бегство и не месть. Я выбрала остаться рядом с тобой. Не как должница. Не как демонесса из сделки. Просто как Лира.",
+      "rejected_chunks": [
+        "Я выбрала остаться рядом с тобой. Не как должница.",
+        "Не как демонесса из сделки. Просто как Лира."
+      ],
+      "reason": "exact whole decoded MP3 ASR or chunk QA not confirmed; no partial clip"
+    }
+  ],
   "runs": {
     "first-pass": {
       "exit": 0,
       "seconds": 768
+    },
+    "retry": {
+      "exit": 0,
+      "seconds": 1496
     }
   },
   "official_base_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
