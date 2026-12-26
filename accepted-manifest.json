@@ -1,0 +1,18 @@
+[
+  {
+    "id": "hero:elemental:male:danger:take-1",
+    "eventId": "hero:elemental:male:danger",
+    "ref": "hero:elemental:male:intro",
+    "text": "Мне нужна вся сила стихий.",
+    "tts_text": "Мне нужна́ вся сила стихий.",
+    "file": "audio/hero-elemental-male-danger-take-1.mp3",
+    "language": "ru",
+    "sha256": "53fcad7fc0546664baa1549f28143d88d35a1364638bc99653503221e3167885",
+    "reference_sha256": "71831b574147561aa7cc9185e207f6298159ddc5f9b9f3dc5eaa51f6e4b0e11e",
+    "duration": 2.08,
+    "asr": "Мне нужна вся сила стихий.",
+    "median_f0_hz": 96.0,
+    "reference_f0_hz": 125.0,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
