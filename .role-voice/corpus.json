@@ -10,52 +10,28 @@
   },
   "rows": [
     {
-      "id": "event-legendary-mantle-stress-retake",
-      "eventId": "lira:event:legendary:mantle",
-      "ref": "lira:reference",
-      "text": "Легендарная мантия. В ней есть особый шарм.",
-      "tts_text": "Легендарная мантия. В ней есть особый шарм.",
-      "groups": [
-        "legendary"
-      ],
-      "source": "mantle",
-      "shard": 0
-    },
-    {
-      "id": "event-refine-fail-09-stress-retake",
+      "id": "event-refine-fail-09-simple",
       "eventId": "lira:event:refine-fail:09",
       "ref": "lira:reference",
-      "text": "Хм. Удача сегодня явно взяла выходной.",
-      "tts_text": "Хм. Удача сегодня явно взяла выходной.",
+      "text": "Удача сегодня явно взяла выходной.",
+      "tts_text": "Удача сегодня явно взяла выходной.",
       "groups": [
         "refine-fail"
       ],
       "source": "new gameplay voice",
-      "shard": 1
-    },
-    {
-      "id": "event-legendary-greatsword-stress-retake",
-      "eventId": "lira:event:legendary:greatsword",
-      "ref": "lira:reference",
-      "text": "Двуручный меч. Вот это мощь и красота.",
-      "tts_text": "Двуручный меч. Вот это мощь и красота.",
-      "groups": [
-        "legendary"
-      ],
-      "source": "greatsword",
       "shard": 0
     },
     {
-      "id": "event-legendary-belt-stress-retake",
-      "eventId": "lira:event:legendary:belt",
+      "id": "event-refine-fail-09-alt",
+      "eventId": "lira:event:refine-fail:09",
       "ref": "lira:reference",
-      "text": "Легендарный пояс. Твой образ теперь ещё лучше.",
-      "tts_text": "Легендарный пояс. Твой образ теперь ещё лучше.",
+      "text": "Удача сегодня отдыхает. Вот же лентяйка.",
+      "tts_text": "Удача сегодня отдыхает. Вот же лентяйка.",
       "groups": [
-        "legendary"
+        "refine-fail"
       ],
-      "source": "belt",
-      "shard": 1
+      "source": "new gameplay voice",
+      "shard": 0
     }
   ]
 }
