@@ -53,3 +53,21 @@ body:has(.tb-aaa-prologue) :is(.tb-lira-orb,.tb-chat-orb){visibility:hidden!impo
 .tb-at-league summary{padding:10px 0;color:#ffdea4;font:600 14px system-ui}
 .tb-at-search input{font-size:16px!important}
 .tb-at-draft:empty{display:none!important}
+/* 6. Living tower: distinguish routes, acknowledge champion and clear map controls */
+body:has(.v210-intro,.tb-map-event-overlay,.tb-victory-overlay,.tb-starter-deck-overlay,.card-reward-overlay,.tb-lira-pop,.tb-create-modal) :is(.tb-chat-orb,.tb-lira-orb){visibility:hidden!important}
+html body:has(.tb-lt-screen) :is(.tb-chat-orb,.tb-lira-orb){position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;width:44px!important;height:44px!important;transform:none!important}
+html body:has(.tb-lt-screen) .tb-lira-orb{right:calc(max(0px,50vw - 235px) + 60px)!important}
+html body:has(.tb-lt-screen) .tb-chat-orb{right:calc(max(0px,50vw - 235px) + 112px)!important}
+body .tb-lt-head .tb-lt-brand{margin-right:106px;min-width:0}
+body .tb-lt-head .tb-lt-avatar{display:none!important}
+body .tb-lt-head{display:flex!important;align-items:center;padding-top:env(safe-area-inset-top)}
+body .tb-lt-head .tb-lt-floor{margin-left:auto}
+body .tb-lt-head .tb-lt-brand b{font-size:15px!important}
+body .tb-lt-card small{font-size:12px!important;line-height:1.28!important}
+body .tb-lt-card.selected{outline:2px solid #ffdc84;outline-offset:1px}
+body .tb-lira-pop .tb-lira-portrait img{object-position:64% 30%!important}
+body .tb-lira-pop .tb-lira-next{display:none!important}
+body .tb-lira-pop .tb-lira-close{width:44px!important;height:44px!important}
+body .tb-lira-options button{font:14px/1.3 system-ui!important;min-height:44px}
+body .tb-map-event-modal p{font:14px/1.4 system-ui!important}
+@media(max-width:375px){body .tb-lt-head .tb-lt-brand small{display:none!important}body .tb-lt-head .tb-lt-brand b{font-size:13px!important}}
