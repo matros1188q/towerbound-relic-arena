@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chat-hint-r-segment-3:base17",
+    "eventId": "chat-hint-r-segment-3",
+    "ref": "lira:reference",
+    "text": "Не спеши достраивать слово — тут не слово, а имя.",
+    "tts_text": "Не спеши достраивать слово — тут не слово, а имя.",
+    "canonicalId": "chat-c48163c54dcfdceae129",
+    "segmentIndex": 2,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-hint-r-segment-3-base17.mp3",
+    "language": "ru",
+    "sha256": "147e0a8fb50d94b18e8c1772f566ea60907fcb860506fa13cf0073bbce85afaf",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 3.84,
+    "asr": "Не спеши достраивать слово тут не слово, а имя.",
+    "median_f0_hz": 167.8,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-hint-soft-segment-1:base17",
+    "eventId": "chat-hint-soft-segment-1",
+    "ref": "lira:reference",
+    "text": "Последняя буква — «Ь».",
+    "tts_text": "Последняя буква — мягкий знак.",
+    "canonicalId": "chat-ee4f56da3f8887270fc7",
+    "segmentIndex": 0,
+    "groups": [
+      "name-hint-segment"
+    ],
+    "requires_letter_acoustic": false,
+    "letter_required_count": 0,
+    "shard": 2,
+    "file": "audio/chat-hint-soft-segment-1-base17.mp3",
+    "language": "ru",
+    "sha256": "ac344283668336d129d6e5617152c22c9e2a7a29a58fa00b66c87c0dd7e01eb1",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 2.56,
+    "asr": "Последняя буква — мягкий знак.",
+    "median_f0_hz": 148.1,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
