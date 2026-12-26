@@ -10,192 +10,252 @@
   },
   "rows": [
     {
-      "id": "base06-0:take-1",
-      "eventId": "base06-0",
+      "id": "chat-f2b1c17b51faa79298fe:retry-b-1",
+      "eventId": "chat-f2b1c17b51faa79298fe",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печа́тях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+      "tts_text": "Ты умеешь удивлять. Иногда не нужно искать реше́ние — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
       "shard": 0,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-0:take-2",
-      "eventId": "base06-0",
+      "id": "chat-f2b1c17b51faa79298fe:retry-b-2",
+      "eventId": "chat-f2b1c17b51faa79298fe",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части, и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
-      "shard": 1,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
-    },
-    {
-      "id": "base06-0:take-3",
-      "eventId": "base06-0",
-      "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в пичатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
+      "text": "Ты умеешь удивлять. Иногда не нужно искать решение — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
+      "tts_text": "Ты умеешь удивлять. Иногда не нужно искать реше́ние — достаточно не оставлять другого одного со страхом. Спасибо, путник.",
       "shard": 2,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
+      "groups": [
+        "plain-segment"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-0:take-4",
-      "eventId": "base06-0",
+      "id": "chat-3586cb94e5224315b6ae:retry-b-1",
+      "eventId": "chat-3586cb94e5224315b6ae",
       "ref": "lira:reference",
-      "text": "она разделила его на части и спрятала в печатях.",
-      "tts_text": "Она разделила его на части и спрятала в печатях.",
-      "canonicalId": "lira_chapter_080",
-      "chunkIndex": 2,
-      "shard": 3,
-      "retryGroup": "missing-fragments",
-      "pieceIndex": 1
-    },
-    {
-      "id": "base06-1:take-1",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мире́ль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
+      "tts_text": "О… себе́? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
       "shard": 1,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-1:take-2",
-      "eventId": "base06-1",
+      "id": "chat-3586cb94e5224315b6ae:retry-b-2",
+      "eventId": "chat-3586cb94e5224315b6ae",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
-    },
-    {
-      "id": "base06-1:take-3",
-      "eventId": "base06-1",
-      "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя Мирель, вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "О себе? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
+      "tts_text": "О… себе́? Сладкий, «Лира» — кличка для тех, кто не заслужил большего. Настоящее имя у меня есть. И ты его услышишь. По одной букве.",
       "shard": 3,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-1:take-4",
-      "eventId": "base06-1",
+      "id": "chat-1bb3fda46cc841d25617:retry-b-1",
+      "eventId": "chat-1bb3fda46cc841d25617",
       "ref": "lira:reference",
-      "text": "а имя Мирель вернулось к ней без платы",
-      "tts_text": "А имя МирЭль вернулось к ней без платы.",
-      "canonicalId": "lira_ending_rewrite",
-      "chunkIndex": 2,
+      "text": "Дразнить? Я даже не начинала. Это разминка.",
+      "tts_text": "Дразни́ть? Я даже не начинала. Это разминка.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
+    },
+    {
+      "id": "chat-1bb3fda46cc841d25617:retry-b-2",
+      "eventId": "chat-1bb3fda46cc841d25617",
+      "ref": "lira:reference",
+      "text": "Дразнить? Я даже не начинала. Это разминка.",
+      "tts_text": "Дразни́ть? Я даже не начинала. Это разминка.",
       "shard": 0,
-      "retryGroup": "final-fragments",
-      "pieceIndex": 0,
-      "group": "final"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-2:take-1",
-      "eventId": "base06-2",
+      "id": "chat-fb339461733994b13f19:retry-b-1",
+      "eventId": "chat-fb339461733994b13f19",
       "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель. Тот, кто разделил память Башни на семь печа́тей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 2,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-2",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель, тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
+      "text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "tts_text": "Внима́ния. Целиком. И чтобы ты не торопился.",
       "shard": 3,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-2:take-3",
-      "eventId": "base06-2",
+      "id": "chat-fb339461733994b13f19:retry-b-2",
+      "eventId": "chat-fb339461733994b13f19",
       "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь пичатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
-      "shard": 0,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-2:take-4",
-      "eventId": "base06-2",
-      "ref": "lira:reference",
-      "text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "tts_text": "Его составил Первый Хранитель — тот, кто разделил память Башни на семь печатей.",
-      "canonicalId": "lira_chapter_140",
-      "chunkIndex": 2,
+      "text": "Внимания. Целиком. И чтобы ты не торопился.",
+      "tts_text": "Внима́ния. Целиком. И чтобы ты не торопился.",
       "shard": 1,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-3:take-1",
-      "eventId": "base06-3",
+      "id": "chat-ed4d0b38fbc97430484f:retry-b-1",
+      "eventId": "chat-ed4d0b38fbc97430484f",
       "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печа́тей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 3,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-2",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил. Но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
+      "text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+      "tts_text": "Кстати, оставшиеся буквы — только после двухсо́т пятидесяти́ этаже́й, семидеся́того у́ровня и со́того этажа́ Бесконечной башни.",
       "shard": 0,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-gate"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
     },
     {
-      "id": "base06-3:take-3",
-      "eventId": "base06-3",
+      "id": "chat-ed4d0b38fbc97430484f:retry-b-2",
+      "eventId": "chat-ed4d0b38fbc97430484f",
       "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь пичатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
-      "shard": 1,
-      "retryGroup": "missing-clauses"
-    },
-    {
-      "id": "base06-3:take-4",
-      "eventId": "base06-3",
-      "ref": "lira:reference",
-      "text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "tts_text": "Семь печатей откликнулись на семь разных сил, но ни одна не принадлежит мне полностью.",
-      "canonicalId": "lira_chapter_220",
-      "chunkIndex": 1,
+      "text": "Кстати, оставшиеся буквы — только после 250 этажей, 70 уровня и 100 этажа Бесконечной башни.",
+      "tts_text": "Кстати, оставшиеся буквы — только после двухсо́т пятидесяти́ этаже́й, семидеся́того у́ровня и со́того этажа́ Бесконечной башни.",
       "shard": 2,
-      "retryGroup": "missing-clauses"
+      "groups": [
+        "name-gate"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-2"
+    },
+    {
+      "id": "chat-ee74da22fc55c8cae233:retry-b-1",
+      "eventId": "chat-ee74da22fc55c8cae233",
+      "ref": "lira:reference",
+      "text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+      "tts_text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Ба́шне… реша́ть за нас.",
+      "shard": 1,
+      "groups": [
+        "journal-static"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-5"
+    },
+    {
+      "id": "chat-ee74da22fc55c8cae233:retry-b-2",
+      "eventId": "chat-ee74da22fc55c8cae233",
+      "ref": "lira:reference",
+      "text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Башне решать за нас.",
+      "tts_text": "Для меня важны не только этажи. Я помню, как ты выбирал правду вместо удобной лжи, как возвращался после поражений и как не позволял Ба́шне… реша́ть за нас.",
+      "shard": 3,
+      "groups": [
+        "journal-static"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-5"
+    },
+    {
+      "id": "chat-149c7dde3864465e9de5:retry-b-1",
+      "eventId": "chat-149c7dde3864465e9de5",
+      "ref": "lira:reference",
+      "text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "tts_text": "Дразни́ла, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "shard": 2,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-5"
+    },
+    {
+      "id": "chat-149c7dde3864465e9de5:retry-b-2",
+      "eventId": "chat-149c7dde3864465e9de5",
+      "ref": "lira:reference",
+      "text": "Дразнила, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "tts_text": "Дразни́ла, мучила, вела за нос — и всё ради того, чтобы ты дошёл сюда.",
+      "shard": 0,
+      "groups": [
+        "name-topic"
+      ],
+      "source": "voice/lira-chat-catalogue-results-20261226-5"
+    },
+    {
+      "id": "chat-a97019ea257dede85cee:retry-b-1",
+      "eventId": "chat-a97019ea257dede85cee",
+      "ref": "lira:reference",
+      "text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
+      "tts_text": "Если захочешь поговорить — я здесь. Не каждый день демоне́сса предлагает такое добровольно.",
+      "shard": 3,
+      "groups": [
+        "initiative"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
+    },
+    {
+      "id": "chat-a97019ea257dede85cee:retry-b-2",
+      "eventId": "chat-a97019ea257dede85cee",
+      "ref": "lira:reference",
+      "text": "Если захочешь поговорить — я здесь. Не каждый день демонесса предлагает такое добровольно.",
+      "tts_text": "Если захочешь поговорить — я здесь. Не каждый день демоне́сса предлагает такое добровольно.",
+      "shard": 1,
+      "groups": [
+        "initiative"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
+    },
+    {
+      "id": "chat-ffeada009c922867cc9c:retry-b-1",
+      "eventId": "chat-ffeada009c922867cc9c",
+      "ref": "lira:reference",
+      "text": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+      "tts_text": "Не́ за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+      "shard": 0,
+      "groups": [
+        "chat-static"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
+    },
+    {
+      "id": "chat-ffeada009c922867cc9c:retry-b-2",
+      "eventId": "chat-ffeada009c922867cc9c",
+      "ref": "lira:reference",
+      "text": "Не за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+      "tts_text": "Не́ за что. Но можешь отблагодарить меня тем, что не погибнешь на следующем этаже.",
+      "shard": 2,
+      "groups": [
+        "chat-static"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
+    },
+    {
+      "id": "chat-59a17e1ab4dce80e046d:retry-b-1",
+      "eventId": "chat-59a17e1ab4dce80e046d",
+      "ref": "lira:reference",
+      "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+      "tts_text": "Хм… Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+      "shard": 1,
+      "groups": [
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
+    },
+    {
+      "id": "chat-59a17e1ab4dce80e046d:retry-b-2",
+      "eventId": "chat-59a17e1ab4dce80e046d",
+      "ref": "lira:reference",
+      "text": "Хм. Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+      "tts_text": "Хм… Мне нравится, что ты делишься со мной мыслями. Ты вложил в это немало слов. Я ведь не только для того, чтобы комментировать твои битвы.",
+      "shard": 3,
+      "groups": [
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static",
+        "chat-static"
+      ],
+      "source": "voice/lira-chat-extra-results-20261226-2"
     }
   ]
 }

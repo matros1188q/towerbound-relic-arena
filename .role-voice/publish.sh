@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 shard=${1:?};[[ $shard =~ ^[0-3]$ ]]
-test "$GITHUB_REF" = 'refs/heads/voice/lira-base06-rescue-20261226'
+test "$GITHUB_REF" = 'refs/heads/voice/lira-chat-retry-b-20261226'
 test "$GITHUB_REPOSITORY" = 'matros1188q/towerbound-relic-arena'
 cd "$(dirname "$0")"
 python3 - "$shard" <<'PY'
@@ -10,6 +10,7 @@ from pathlib import Path
 from exact_numbers import numeric_words
 p=Path('output');d=json.loads(Path('corpus.json').read_text());rows={a['id']:a for a in d['rows']};m=json.loads((p/'accepted-manifest.json').read_text());keys=list(d['refs']);selected=set(keys)
 def norm(t):
+ t=re.sub(r'(?i)после\s+250\s+этажей,?\s+70\s+уровня\s+и\s+100\s+этажа','после двухсот пятидесяти этажей семидесятого уровня и сотого этажа',t)
  t=re.sub(r'(?i)\bне\s+удивительно\b','неудивительно',t)
  t=re.sub(r'(?i)\bне\s+обычная\b','необычная',t)
  return re.findall(r'[а-я]+|[0-9]+',unicodedata.normalize('NFC',numeric_words(t)).replace('ё','е').replace('\u0301',''))
@@ -20,7 +21,7 @@ for a in m:
 assert {str(f.relative_to(p)) for f in (p/'audio').glob('*.mp3')}=={a['file'] for a in m}
 (p/'result.json').write_text(json.dumps({'shard':sys.argv[1],'source_commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'accepted':len(m),'expected':sum(a['shard']==int(sys.argv[1]) for a in rows.values())},indent=2))
 PY
-branch="voice/lira-base06-rescue-results-20261226-$shard"
+branch="voice/lira-chat-retry-b-results-20261226-$shard"
 src="$PWD/output"; dest="$RUNNER_TEMP/towerbound-role-result-$shard"
 mkdir -p "$dest"; cd "$dest"; git init -b "$branch"; git config user.name 'TowerBound Voice CI';git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git";test -z "$(git ls-remote --heads origin "refs/heads/$branch")"
