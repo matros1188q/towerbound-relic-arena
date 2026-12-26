@@ -1,0 +1,36 @@
+[
+  {
+    "id": "chat-topic-me-g1-g2a:take-2",
+    "eventId": "chat_topic_me_g1_g2a",
+    "ref": "lira:reference",
+    "text": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди. Вперёд — Башня ждёт.",
+    "tts_text": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди. Вперёд — Башня ждёт.",
+    "shard": 0,
+    "file": "audio/chat-topic-me-g1-g2a-take-2.mp3",
+    "language": "ru",
+    "sha256": "368f792b73144b30494bf20507838c3425e582826533623818a22de11b7a2889",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 8.08,
+    "asr": "Лучшее предложение за сегодня. Тишина тоже умеет быть союзником. Иди, вперёд башня ждёт.",
+    "median_f0_hz": 162.2,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  },
+  {
+    "id": "chat-topic-me:take-1",
+    "eventId": "chat_topic_me",
+    "ref": "lira:reference",
+    "text": "Тогда расскажи мне что-нибудь настоящее. Что для тебя важно? Что радует, чего ты боишься, о чём мечтаешь? Я запомню то, чем ты захочешь поделиться.",
+    "tts_text": "Тогда расскажи мне что-нибудь настоящее. Что для тебя важно? Что радует, чего ты боишься, о чём мечтаешь? Я запомню то, чем ты захочешь поделиться.",
+    "shard": 0,
+    "file": "audio/chat-topic-me-take-1.mp3",
+    "language": "ru",
+    "sha256": "77c6d9cd4a2f0ad9ac8a55be85d0343c7ff5e49e89941d19a50c7bcf0d64b579",
+    "reference_sha256": "1374496e1a4e233ff730b05cdc71cf509a2f75bb363fd104f2c34e445940779b",
+    "duration": 10.4,
+    "asr": "Тогда расскажи мне что-нибудь настоящее, что для тебя важно, что радует, чего ты боишься, о чем мечтаешь. Я запомню то, чем ты захочешь поделиться.",
+    "median_f0_hz": 173.9,
+    "reference_f0_hz": 155.8,
+    "qa": "exact decoded Russian speech and reference pitch gate"
+  }
+]
