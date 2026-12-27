@@ -78,3 +78,32 @@ test('actual heavy, bleed, poison and feint actions use different local contact 
  for(const a of actions)for(const track of M.poseFrames(p,'attack','normal',a))for(let i=1;i<track.length;i++)assert.ok(track[i].offset>track[i-1].offset);
  assert.deepEqual(M.poseFrames(p,'hit','block','boss_heavy'),M.poseFrames(p,'hit','block','attack'),'defensive response does not use attacker pose accent');
 });
+test('genuine enemy double strikes have two distinct contacts, ranged attacks hold aim and single attacks do not repeat',()=>{
+ const M=require('../mob-motion.js'),p=M.profileFor('assets/characters/enemies/grave-archer.png','grave-archer');
+ const single=M.poseFrames(p,'attack','normal','boss_single'),double=M.poseFrames(p,'attack','normal','boss_double');
+ assert.equal(M.actionAccent('boss_double').id,'double');assert.ok(double[1].length>=7);assert.notDeepEqual(single,double);
+ for(const a of double)for(let i=1;i<a.length;i++)assert.ok(a[i].offset>a[i-1].offset);
+ const aimed=M.poseFrames(p,'attack','normal','attack');assert.ok(aimed[1].length>=6,'bow visibly pauses in aim before releasing');
+});
+test('mobile enemy hit response distinguishes poison shudder, bleed recoil, guarded brace and critical impact',()=>{
+ const M=require('../mob-motion.js'),p=M.profileFor('assets/characters/enemies/rune-golem.png','rune-golem');
+ const reactions=['normal','poison','bleed','block','critical'].map(r=>M.poseFrames(p,'hit',r));
+ assert.equal(new Set(reactions.map(JSON.stringify)).size,5);
+ for(const tracks of reactions)for(const track of tracks){assert.equal(track[0].transform,'none');assert.equal(track.at(-1).transform,'none');for(let i=1;i<track.length;i++)assert.ok(track[i].offset>track[i-1].offset);}
+});
+test('genuine ordinary mob collapse uses anchored source-art pieces with family-specific separate terminal motion',()=>{
+ const f=makeFixture();
+ for(const id of ['ash-imp','ash-wolf','rune-golem','grave-archer']){
+  const file='assets/characters/enemies/'+(id==='ash-imp'?'image_11':id)+'.png',ghost=f.d.createElement('span');
+  assert.ok(f.M.decorateDeath(ghost,file,id,false),id);
+  assert.equal(ghost.dataset.mobPose,'death');assert.equal(ghost.dataset.mobIdentity,id);
+  const parts=ghost.children.flatMap(n=>[n,...n.children]);assert.ok(parts.some(n=>n.className.includes('support')));
+  assert.ok(parts.filter(n=>n.style.backgroundImage).every(n=>n.style.backgroundImage.includes(file)));
+ }
+ assert.equal(f.M.status().active,0,'a terminal ghost is not another live actor slot');
+ f.media.matches=true;assert.equal(f.M.decorateDeath(f.d.createElement('span'),'ash-wolf.png','ash-wolf',false),false);
+});
+
+test('morphing the same mob image clears the old segmented source immediately, even while currentSrc still holds old pixels',()=>{
+ const f=makeFixture(),{img}=f.actor('ash-wolf','ash-wolf.png');f.receipt(img,1);img.src='image_11.png';assert.equal(f.M.status().active,0);assert.equal(img.style.getPropertyValue('opacity'),'');
+});

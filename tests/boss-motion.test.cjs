@@ -98,3 +98,14 @@ test('terminal actor departure removes live motion and pending decode before dea
  const h=harness(),img=h.make(paths[0]);assert.ok(h.api.play(img,{mode:'attack'}));h.api.stopActor(img);assert.equal(h.api.status().active,0);assert.equal(img.style.getPropertyValue('opacity'),'');
  img.complete=false;img.naturalWidth=0;let finish;img.decode=()=>new Promise(r=>finish=r);h.api.play(img,{mode:'attack'});h.api.stopActor(img);img.complete=true;img.naturalWidth=170;finish();await new Promise(setImmediate);assert.equal(h.api.status().active,0);
 });
+test('boss rests with a phase-sensitive grounded breath once per player round, never replacing an attack',()=>{
+ const h=harness(),img=h.make(paths[0]),boss={type:'boss',index:0,hp:100,alive:true,bossArchetype:'abyss-queen',phase:1},battle={enemies:[boss],round:1,actor:{type:'player'},busy:false,paused:false},host={isConnected:true,querySelector:()=>img};
+ h.api.sync(host,battle);h.advance(1500);h.advance(3000);assert.equal(h.api.status().lastMode,'idle');assert.equal(h.api.status().active,1);
+ const p=api.profileFor(paths[0]);assert.notDeepEqual(api.poseFrames(p,'idle','',1).body,api.poseFrames(p,'idle','',4).body);assert.ok(api.poseFrames(p,'idle').ground.every(f=>f.transform==='none'));
+ h.api.play(img,{mode:'attack',action:'boss_heavy'});assert.equal(h.api.status().lastMode,'attack');h.advance(2000);h.api.sync(host,battle);assert.equal(h.timers.size,0);
+ battle.round=2;h.api.sync(host,battle);h.api.sync(null,null);h.advance(6000);assert.equal(h.api.status().active,0);
+});
+
+test('changing a boss source on the same live image retires the old rig before replacement decode',()=>{
+ const h=harness(),img=h.make(paths[0]);assert.ok(h.api.play(img,{mode:'attack'}));img.src=paths[1];assert.equal(h.api.status().active,0);assert.equal(img.style.getPropertyValue('opacity'),'');
+});

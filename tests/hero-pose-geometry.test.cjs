@@ -67,6 +67,17 @@ test('actual rig attachment/WAAPI dispatch: arm and rigid staff, fixed legs, sup
  api.stopActor(c.img);assert.ok(!c.img.classList.contains("tb-aaa-segment-original"));
  motion.matches=true;motionListeners.change();assert.equal(api.status().active,0);
  assert.equal(b.img.style.getPropertyValue('opacity'),'');assert.equal(c.img.style.getPropertyValue('opacity'),'');
+ motion.matches=false;
+ const h=hero('male-assassin','assassin','bleed'),host={isConnected:true,querySelector:()=>h.img};
+ const battle={round:1,actor:{type:'player'},busy:false,paused:false};
+ api.sync(host,battle);for(const [id,fn] of [...timers]){timers.delete(id);fn();}
+ assert.equal(h.parent.children[1]?.dataset.rigPose,'idle','a resting hero must breathe through local torso and head joints');
+ const idle=h.parent.children[1];assert.equal(idle.children.find(x=>x.className.includes('tb-aaa-motion-legs')).animations.length,0);
+ for(const [id,fn] of [...timers]){timers.delete(id);fn();}assert.equal(api.status().active,0);
+ api.sync(host,battle);assert.equal(timers.size,0,'only one bounded idle ticket for a round');
+ battle.round=2;api.sync(host,battle);for(const [id,fn] of [...timers]){timers.delete(id);fn();}assert.equal(api.status().active,1);
+ h.img.src='male-assassin-poison.webp';api.sync(host,battle);assert.equal(api.status().active,0,'same live img changed requested asset: stale pose removed before decode');assert.equal(h.img.style.getPropertyValue('opacity'),'');
+ battle.round=3;api.sync(host,battle);api.sync(null);for(const [id,fn] of [...timers]){timers.delete(id);fn();}assert.equal(api.status().active,0,'no idle after exit');
 });
 test('idle cycles and victory reveal are one bounded CSS path, with no floating Y translation',()=>{
  const css=fs.readFileSync(path.join(__dirname,'..','pve-perspective.css'),'utf8');
@@ -77,4 +88,11 @@ test('idle cycles and victory reveal are one bounded CSS path, with no floating 
 test('a genuinely heavy hit uses a visibly stronger localized hero recoil without moving legs',()=>{
  for(const classId of Object.keys(branches)){const mild=R.poseFrames(classId,'hit','',false,{impact:'normal'}),hard=R.poseFrames(classId,'hit','',false,{impact:'heavy'});assert.notDeepEqual(hard.torso,mild.torso,classId);checkPose(hard);}
  const css=fs.readFileSync(path.join(__dirname,'..','pve-cinema.css'),'utf8');assert.match(css,/\.tb-aaa-motion-rig,\.tb-mob-motion-rig,\.tb-boss-rig\)\)>\.tb-cine-wound-mark\{display:none!important\}/);
+});
+test('accepted healing, ward and empowering cards have different articulated poses',()=>{
+ for(const c of Object.keys(branches)){
+  const poses=['support-heal','support-ward','support-buff'].map(k=>R.poseFrames(c,k,''));
+  poses.forEach(checkPose);assert.equal(new Set(poses.map(JSON.stringify)).size,3,c);
+  for(const p of poses)assert.notDeepEqual(p.torso,R.poseFrames(c,'attack','').torso,c+' support must not look like a strike');
+ }
 });

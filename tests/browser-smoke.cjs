@@ -1004,6 +1004,30 @@ async function nativeMobMotionJourney(browser,name,url){
   }catch(e){console.error('MOB_CLEANUP_DIAG',name,JSON.stringify(await page.evaluate(()=>({battle:window.TowerboundBalanceQA.snapshot().battle,actor:window.TowerboundMobMotion.status(),hidden:document.hidden,focused:document.hasFocus(),button:document.querySelector('#endturn')?.textContent,rigs:document.querySelectorAll('.tb-mob-motion-rig').length}))));throw e;}
   const shot=path.join(root,'artifacts','council-'+name+'-mob-motion-after-receipt.png');
   try{await page.screenshot({path:shot,timeout:6000});}catch(e){if(name!=='WebKit')throw e;console.warn('WebKit mob screenshot-only limitation',String(e).slice(0,200));}
+  // A real paid Defend card must animate the live post-commit hero and its
+  // ward cue. Its first frame used to be attached to a replaced pre-render img.
+  const ward=await page.evaluate(()=>{
+   const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0],b=qa.snapshot().battle;
+   me.currentEnergy=3;me.hand[0]={...qa.cardDatabase().defend,instanceId:'council-ward-qa'};qa.setTarget(b.targetIndex);
+   return {before:b.cardsPlayedThisTurn,round:b.round};
+  });
+  await page.waitForFunction(()=>document.querySelector('.new-hero-stage-img')?.naturalWidth&&document.querySelector('#cardHand [data-card-play="0"]:not([disabled])'),null,{timeout:10000});
+  const point=await page.evaluate(ward=>{
+   const observed=window.councilWardMotion={pose:null,cue:null,frames:0};const deadline=performance.now()+14000;
+   const sample=()=>{observed.frames++;const b=window.TowerboundBalanceQA.snapshot().battle;
+    if(b?.round===ward.round&&b.cardsPlayedThisTurn>ward.before){
+     const rig=document.querySelector('.tb-aaa-motion-rig[data-rig-technique="support-ward"]'),img=document.querySelector('.new-hero-stage-img.tb-aaa-segment-original'),fx=document.querySelector('.tb-rear-support-ward');
+     if(rig&&img&&!observed.pose){const upper=rig.querySelector('.tb-aaa-motion-upper'),matrix=upper&&getComputedStyle(upper).transform,art=rig.querySelector('.tb-aaa-motion-torso');if(matrix&&matrix!=='none'&&!new DOMMatrixReadOnly(matrix).isIdentity&&Number(getComputedStyle(img).opacity)<.05&&art?.getBoundingClientRect().width>10)observed.pose={matrix,technique:rig.dataset.rigTechnique};}
+     if(fx&&!observed.cue){const cs=getComputedStyle(fx);if(Number(cs.opacity)>.12&&cs.clipPath!=='none'&&fx.getBoundingClientRect().width>20)observed.cue={color:cs.getPropertyValue('--rear-cast-color').trim(),clip:cs.clipPath};}
+    }
+    if((!observed.pose||!observed.cue)&&performance.now()<deadline)requestAnimationFrame(sample);
+   };requestAnimationFrame(sample);
+   const button=document.querySelector('#cardHand [data-card-play="0"]'),r=button.getBoundingClientRect(),x=r.x+r.width*.5,y=r.y+r.height*.45;return{x,y,hit:button.contains(document.elementFromPoint(x,y)),enabled:!button.disabled};
+  },ward);
+  assert.ok(point.hit&&point.enabled,name+' ward card real touch');await page.touchscreen.tap(point.x,point.y);
+  try{await page.waitForFunction(()=>window.councilWardMotion.pose&&window.councilWardMotion.cue,null,{timeout:15000});}catch(e){console.error('WARD_MOTION_DIAG',name,JSON.stringify(await page.evaluate(()=>({observed:window.councilWardMotion,battle:window.TowerboundBalanceQA.inspect().battle,status:window.TowerboundAAASpriteMotion.status()}))));throw e;}
+  const wardFrame=await page.evaluate(()=>window.councilWardMotion);assert.equal(wardFrame.cue.color,'#93d7ff');console.log(name+' native paid ward pose and shield cue PASS',JSON.stringify(wardFrame));
+  await page.waitForFunction(()=>!document.querySelector('.tb-rear-cast-effect,.tb-aaa-motion-rig[data-rig-technique="support-ward"]'),null,{timeout:8000});
   await page.locator('.new-battle-actions [data-action="bottom-map"]').tap({timeout:5000});
   await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap,.tb-mob-motion-rig,.tb-mob-segment-original')&&window.TowerboundMobMotion.status().active===0,null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.councilMobMotion.maxRigs),1,name+' no extra mob rig over the observed enemy turn');

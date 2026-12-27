@@ -47,3 +47,11 @@ for(const [label,mutItem,mutProof] of [
 ])assert.equal(enemyAllowed({...enemy,...mutItem},{...ep,...mutProof}),false,label);
 for(const [label,change] of [['new card',{cardsPlayedThisTurn:1}],['new queue',{enemyQueueToken:10}],['older round',{round:5}]]){let c={...next,...change};assert.equal(enemyAllowed(enemy,{...np,current:c,scheduledBattle:c,activeBattle:c,scheduledRound:c.round}),false,label);}
 console.log('Enemy first paint: exact current queue and immediate next turn only; stale receipt cases PASS');
+const allowedSupport=vm.runInNewContext(source.slice(start,end)+';supportPaintAllowed');
+const support={battle:current,round:3,cardCount:2,heroId:'hero-a',created:1000};
+assert.equal(allowedSupport(support,{current,heroId:'hero-a',screen:'battle',hidden:false,now:1750}),true,'paid support survives the post-card DOM commit');
+for(const change of [{hidden:true},{screen:'map'},{heroId:'hero-b'},{now:5501},{current:{...current,round:4}},{current:{...current,cardsPlayedThisTurn:3}},{current:{...current,actor:{type:'enemy'}}},{current:{...current,isCardAnimating:true}}])assert.equal(allowedSupport(support,{current,heroId:'hero-a',screen:'battle',hidden:false,now:1750,...change}),false);
+assert.match(source,/if\(support\)requestAnimationFrame\(paintSupport\)/,'support poses begin only after the accepted card render');
+
+for(const delta of [{round:4},{cardsPlayedThisTurn:3},{actor:{type:'enemy'}},{isCardAnimating:true},{paused:true},{busy:true}]){const same={...current,...delta};assert.equal(allowedSupport({...support,battle:same},{current:same,heroId:'hero-a',screen:'battle',hidden:false,now:1750}),false);}
+console.log('Support first paint: same accepted receipt after DOM commit only, stale or busy events rejected PASS');

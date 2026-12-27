@@ -30,3 +30,10 @@ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-mob-segment-original{
 @keyframes tbMobDeathSpecter{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}33%{opacity:.78;transform:translate(-50%,-50%) scale(.98,1.02)}72%{opacity:.42;transform:translate(-50%,-50%) scale(.84,.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(.62,.67)}}
 @keyframes tbMobDeathOrb{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}27%{opacity:.85;transform:translate(-50%,-50%) rotate(8deg) scale(1.06)}62%{opacity:.62;transform:translate(-50%,-50%) rotate(-10deg) scale(.58)}100%{opacity:0;transform:translate(-50%,-50%) scale(.1)}}
 @media(prefers-reduced-motion:reduce){.tb-cine-ghost[data-cine-mob-death]{animation:none!important;display:none!important}}
+
+/* A terminal creature ghost remains anchored. Its successful cutout rig owns the fall. */
+.tb-cine-ghost.tb-mob-motion-death{animation-name:tbMobDeathAnchored;transform-origin:50% 100%;overflow:visible}
+.tb-mob-motion-death .tb-mob-motion-part,.tb-mob-motion-death .tb-mob-motion-upper{position:absolute;display:block;inset:0;width:100%;height:100%;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;transform:none}
+.tb-mob-motion-death .tb-mob-motion-support{z-index:0}.tb-mob-motion-death .tb-mob-motion-upper{z-index:1}.tb-mob-motion-death .tb-mob-motion-head{z-index:2}.tb-mob-motion-death .tb-mob-motion-limb,.tb-mob-motion-death .tb-mob-motion-wing{z-index:3}
+@keyframes tbMobDeathAnchored{0%,55%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-ghost.tb-mob-motion-death{display:none!important;animation:none!important}}

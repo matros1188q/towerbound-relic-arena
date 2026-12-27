@@ -144,6 +144,13 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 .tb-rear-support{border:2px solid var(--rear-cast-color);border-radius:50%;background:radial-gradient(circle,transparent 35%,var(--rear-cast-color) 72%,transparent 75%);box-shadow:0 0 9px var(--rear-cast-color);animation:tbRearCastSupport var(--rear-cast-duration,.62s) ease-out both}
 @keyframes tbRearCastTrail{0%{opacity:.7;transform:rotate(var(--rear-cast-angle)) scaleX(.35)}22%{opacity:1}55%{opacity:.95;transform:rotate(var(--rear-cast-angle)) scaleX(1)}100%{opacity:0;transform:rotate(var(--rear-cast-angle)) scaleX(1)}}
 @keyframes tbRearCastSupport{0%{opacity:.65;transform:translate(-50%,-50%) scale(.8)}20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+/* Single composited cue per accepted support: different silhouette and trajectory. */
+.tb-rear-support-heal{border:3px double var(--rear-cast-color);background:radial-gradient(circle,transparent 52%,#d1ffe2aa 61%,transparent 67%);animation-name:tbRearHealBloom}
+.tb-rear-support-ward{border:0;border-radius:0;clip-path:polygon(50% 0,95% 16%,90% 64%,73% 85%,50% 100%,27% 85%,10% 64%,5% 16%);background:linear-gradient(140deg,#e5fbffda 0%,var(--rear-cast-color) 20%,#2d6d9d36 42%,#c2f2ffdc 94%);animation-name:tbRearWardBrace}
+.tb-rear-support-buff{border:1px solid var(--rear-cast-color);border-radius:8%;background:radial-gradient(circle,#fff6c499,transparent 56%);animation-name:tbRearEmpower}
+@keyframes tbRearHealBloom{0%{opacity:.5;transform:translate(-50%,-35%) scale(.66)}32%{opacity:.94;transform:translate(-50%,-54%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-92%) scale(1.65)}}
+@keyframes tbRearWardBrace{0%{opacity:.3;transform:translate(-50%,-50%) scale(.6)}24%,52%{opacity:.85;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
+@keyframes tbRearEmpower{0%{opacity:.6;transform:translate(-50%,-50%) rotate(32deg) scale(.5)}42%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(62deg) scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.tb-rear-cast-effect{display:none!important}}
 /* Approved winged medallion: no opaque boxed columns; preserve the real live counts and deck action. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-console{

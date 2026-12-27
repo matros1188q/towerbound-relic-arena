@@ -90,20 +90,20 @@
   }
   stroke(color,1.3);ctx.restore();
  }
- function cast(actor,id,fx,fast,support){
+ function cast(actor,id,fx,fast,support,supportKind){
   const a=point(hero()),b=support?a:point(actor);if(!a||!b||reduce.matches)return false;
-  const c=support?'#7ddbff':colors[fx]||colors[id]||'#f9ce83';
+  const kind=['heal','ward','buff'].includes(supportKind)?supportKind:'',c=support?({heal:'#83e7b0',ward:'#93d7ff',buff:'#f5d28e'}[kind]||'#7ddbff'):colors[fx]||colors[id]||'#f9ce83';
   // Perspective mode uses a short native light trail instead of a second
   // full-scene raster on top of the new large central character artwork.
   // This method is called only after the actual played-card receipt.
   if(hero()?.closest('.tb-perspective-pve')){
    if(low()||d.hidden)return false;
    // Only the accepted support-card receipt reaches this path, after actual effects.
-   if(support)w.TowerboundAAASpriteMotion?.support?.(hero());
-   w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
+   if(support)w.TowerboundAAASpriteMotion?.support?.(hero(),supportKind,fast);
+   w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support'+(kind?' tb-rear-support-'+kind:''):'tb-rear-trail');
    node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
-   if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width='54px';node.style.height='54px';}
+   if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width=kind==='ward'?'66px':'54px';node.style.height=kind==='ward'?'76px':'54px';}
    else{node.style.left=fromX+'px';node.style.top=fromY+'px';node.style.width=Math.max(16,Math.hypot(dx,dy))+'px';node.style.height='8px';node.style.setProperty('--rear-cast-angle',Math.atan2(dy,dx)+'rad');}
    const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');node.style.animation='none';node.style.opacity='.8';node.style.transform=support?'translate(-50%,-50%) scale(.8)':'rotate('+Math.atan2(dy,dx)+'rad) scaleX(.35)';d.body.append(node);
    while(d.querySelectorAll('.tb-rear-cast-effect').length>1)d.querySelector('.tb-rear-cast-effect')?.remove();

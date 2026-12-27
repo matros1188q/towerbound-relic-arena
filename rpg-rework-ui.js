@@ -5898,6 +5898,12 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(round===item.round&&current.actor?.type==="enemy")return token===item.queueToken&&turn===item.playerTurnCount&&Number(current.enemyQueueState?.cursor)>=item.queueCursor;
   return round===item.round+1&&current.actor?.type==="player"&&token===item.queueToken+1&&turn===item.playerTurnCount+1&&Number(current.cardsPlayedThisTurn)===0&&!current.enemyQueueState;
  }
+ // The support receipt belongs to the accepted card, but its visible hero
+ // belongs to the following DOM commit. Never animate the replaced sprite.
+ function supportPaintAllowed(receipt,proof){
+  const {current,heroId,screen,hidden,now}=proof;
+  return !!(screen==="battle"&&current&&current===receipt.battle&&heroId===receipt.heroId&&current.characterId===receipt.heroId&&Number(current.round)===receipt.round&&Number(current.cardsPlayedThisTurn)===receipt.cardCount&&current.actor?.type==="player"&&!current.paused&&!current.busy&&!current.isCardAnimating&&!hidden&&now>=receipt.created&&now-receipt.created<=4000);
+ }
  function flushCombatAnimations(ticket,scheduledBattle,scheduledRound){
   try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
    if(A&&current&&!window.TowerboundPveCinema?.isActive()&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
@@ -6686,8 +6692,13 @@ function enemyTurnActual(enemy){
       const currentTarget=scheduledBattle.enemies.find(e=>e.index===scheduledTargetIndex&&e.alive&&e.hp>0);
       if(support||currentTarget){
        const arena=window.TowerboundArena,castRound=scheduledBattle.round,castReceipt=scheduledBattle.cardsPlayedThisTurn,castType=cardVisualElement(hc,effects);
-       const cast=()=>arena?.cast(combatActorElement(currentTarget||scheduledBattle.enemy),c.classId,castType,scheduledBattle.fastBattle,support);
-       if(cast()===false)requestAnimationFrame(()=>{if(battle===scheduledBattle&&battle.round===castRound&&battle.cardsPlayedThisTurn===castReceipt&&live()?.id===c.id&&!document.hidden&&(support||currentTarget?.alive&&currentTarget.hp>0))cast();});
+       const supportKind=support?(Number(effects.heal)>0||Number(effects.healPerBleed)>0?"heal":Number(effects.block)>0?"ward":"buff"):null;
+       const cast=()=>arena?.cast(combatActorElement(currentTarget||scheduledBattle.enemy),c.classId,castType,scheduledBattle.fastBattle,support,supportKind);
+       const receipt={battle:scheduledBattle,round:Number(castRound),cardCount:Number(castReceipt),heroId:c.id,created:Date.now()};
+       const supportValid=()=>supportPaintAllowed(receipt,{current:battle,heroId:live()?.id,screen,hidden:document.hidden,now:Date.now()});
+       const paintSupport=()=>{if(supportValid()&&cast()===false)requestAnimationFrame(()=>{if(supportValid())cast();});};
+       if(support)requestAnimationFrame(paintSupport);
+       else if(cast()===false)requestAnimationFrame(()=>{if(battle===scheduledBattle&&battle.round===castRound&&battle.cardsPlayedThisTurn===castReceipt&&live()?.id===c.id&&!document.hidden&&currentTarget?.alive&&currentTarget.hp>0)cast();});
       }
      }
     }catch(error){console.warn("Skipped accepted cast animation",error)}

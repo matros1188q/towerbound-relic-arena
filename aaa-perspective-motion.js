@@ -155,6 +155,10 @@ function heroPoseFrames(classId,mode,branch,options={}){
   light=['assassin','duelist'].includes(classId),heavy=['destroyer','dragonkin'].includes(classId),caster=['bishop','elemental','shaman'].includes(classId),
   rigid=options.rigid ? .82 : 1,side=options.armSide==='left'?-1:1,torso=(o,deg,x=0,y=0)=>step(o,clamp(deg*rigid,-11,11),x*rigid,y),arm=(o,deg)=>step(o,clamp(deg*side,-14,14));
  const pair=(torsoKeys,headKeys,armKeys)=>({torso:[zero(),...torsoKeys,end()],head:[zero(),...headKeys,end()],arm:[zero(),...armKeys,end()]});
+ if(mode==='idle')return pair(
+  [torso(.30,caster?1.1:heavy?.65:1.55,0,-.35),torso(.57,-.55,0,.1),torso(.82,.3,0,-.1)],
+  [step(.36,caster?-1.5:light?2.2:1.2,0,-.1),step(.63,-.65),step(.84,.25)],
+  [arm(.34,light?2.8:heavy?1.1:1.7),arm(.64,-.8)]);
  if(mode==='evade')return pair(
   [torso(.16,-4,-.3,.5),torso(.35,light?-11:heavy?-7:-9,-1.7,1.8),torso(.59,-5,-.6,.6),torso(.83,1,0,0)],
   [step(.20,3,-.3,.5),step(.40,light?8:6,-.4,.9),step(.67,2,0,.2)],
@@ -170,6 +174,19 @@ function heroPoseFrames(classId,mode,branch,options={}){
   [torso(.19,heavy?-3:-5,-.4,.4),torso(.40,heavy?-6:-7,-.6,1),torso(.66,-4,-.2,.5),torso(.85,1)],
   [step(.23,3,0,.3),step(.47,5,0,.6),step(.74,1)],
   [arm(.20,-7),arm(.43,-11),arm(.68,-6)]);
+ // The accepted card's presentation kind changes the pose, not its effect.
+ if(mode==='support-heal')return pair(
+  [torso(.18,-2,-.25,.25),torso(.43,4,0,-.8),torso(.66,2,.15,-.35),torso(.86,-.7)],
+  [step(.20,3,0,.4),step(.46,-5,0,-.6),step(.74,-1)],
+  [arm(.18,-3),arm(.44,8),arm(.69,4)]);
+ if(mode==='support-ward')return pair(
+  [torso(.18,-3,-.25,.6),torso(.39,-7,-.6,.9),torso(.64,-5,-.4,.4),torso(.85,1)],
+  [step(.23,3,0,.35),step(.46,2,0,.25),step(.76,-1)],
+  [arm(.20,-7),arm(.42,-12),arm(.69,-5)]);
+ if(mode==='support-buff')return pair(
+  [torso(.20,caster?3:-3,-.3,.4),torso(.46,caster?-5:5,.3,-.6),torso(.70,caster?1:2,.1,-.15),torso(.87,-1)],
+  [step(.23,-3),step(.49,caster?-4:4,0,-.3),step(.76,1)],
+  [arm(.21,caster?4:-5),arm(.48,caster?-10:9),arm(.76,2)]);
  if(mode==='support')return pair(
   [torso(.20,caster?3:-3,-.2,.3),torso(.43,caster?-5:4,caster?-.3:.4,-.6),torso(.67,caster?-3:2,0,-.2),torso(.84,1)],
   [step(.26,-2,0,.1),step(.48,caster?-4:3,0,-.2),step(.76,1)],
@@ -197,7 +214,17 @@ function poseFrames(classId,mode,branch,enemy=false,options={}){
  return {torso:[frame(0,0,0,0),frame(.24,p.wind*.72,-.5,.4),frame(.48,t*.72,1.3,-1),frame(.7,p.follow*.7,.6,-.4),frame(1,0,0,0)],
  head:[frame(0,0,0,0),frame(.28,-p.head*.5,0,0),frame(.51,p.head*.8,.25,-.2),frame(.76,p.head*.3,.1,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),...beats.map(([offset,rotation])=>frame(offset,rotation,0,0)),frame(1,0,0,0)]};
 }
-const active=new Map(),CAP=2;let serial=0,painted=0,lastHost=null;
+// Keyframe-local curves: start a deliberate anticipation, accelerate into
+// contact and ease the weight back to neutral. Preserve every authored offset.
+function easeTrack(keys,mode){
+ const soft='cubic-bezier(.36,0,.24,1)',drive='cubic-bezier(.48,.04,.82,.62)',settle='cubic-bezier(.12,.78,.28,1)',snap='cubic-bezier(.10,.74,.24,1)';
+ return keys.map((key,i)=>{
+  if(i===keys.length-1)return {...key};
+  const easing=mode==='hit'||mode==='block'||mode==='evade'?i===0?snap:settle:mode==='idle'||mode==='intro'||mode==='phase'||mode.startsWith('support')?soft:i===0?soft:i===1?drive:keys.length>=7&&i===3?drive:settle;
+  return {...key,easing};
+ });
+}
+const active=new Map(),CAP=2;let serial=0,painted=0,lastHost=null,idleBattle=null,idleRound=-1,idleTimer=0;
  // Three independent actor controllers share the same two local rig slots.
  // Idle and intro never evict a real action; a fresh equally important receipt
  // may release the oldest slot, restoring that source before painting another.
@@ -235,8 +262,9 @@ function freezeSource(img){return FREEZE_KEYS.map(key=>{const before=[key,img.st
 function thawSource(img,values){for(const [key,value,priority] of values||[]){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
 function stop(img){const a=active.get(img);if(!a)return;active.delete(img);releaseSlot(a.lease);clearTimeout(a.timer);a.clips.forEach(c=>{try{c.cancel()}catch(_){}});a.node.remove();img.classList.remove('tb-aaa-segment-original');thawSource(img,a.frozen);if(a.opacityValue)img.style.setProperty('opacity',a.opacityValue,a.opacityPriority);else img.style.removeProperty('opacity');}
 function stopActor(img){if(!img)return;decodeTickets.delete(img);stop(img);}
-function clear(){receiptEpoch++;for(const img of [...active.keys()])stop(img);}
-function prune(){for(const img of [...active.keys()])if(!img.isConnected)stop(img);}
+function cancelIdle(){if(idleTimer)clearTimeout(idleTimer);idleTimer=0;}
+function clear(){cancelIdle();receiptEpoch++;for(const img of [...active.keys()])stop(img);}
+function prune(){for(const [img,a] of active)if(!img.isConnected||img.parentElement!==a.parent||img.src!==a.requestedSrc||img.currentSrc&&img.currentSrc!==a.source)stopActor(img);}
 function objectRect(img,parent){
  const r=img.getBoundingClientRect(),p=parent.getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight;
  if(!iw||!ih||r.width<=0||r.height<=0||p.width<=0||p.height<=0)return null;
@@ -295,7 +323,7 @@ function attach(img,profile,priority=2){
  const arm=cut&&p.arm?makeLayer(upper,source,'tb-aaa-motion-arm',polygon(p.arm.points),pair(p.arm.pivot)):null;
  const weapon=cut&&p.weapon?makeLayer(upper,source,'tb-aaa-motion-rigid-weapon',polygon(p.weapon.points),px(p.cx)+' '+h):null;
  if(arm)node.dataset.rigMode='articulated-arm';else if(weapon)node.dataset.rigMode='articulated-weapon';
- parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,timer:0,opacityValue,opacityPriority,lease,frozen};active.set(img,a);painted++;return a;
+ parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,timer:0,opacityValue,opacityPriority,lease,frozen,source,requestedSrc:img.src,parent};active.set(img,a);painted++;return a;
 }
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
@@ -311,6 +339,7 @@ function onAnimation(e){
  const classId=parent?.dataset.heroClass||'',branch=parent?.dataset.heroBranch||e.detail?.branch||'';
  const profile=profileFor(img.currentSrc||img.src,{hero,classId,morphology:e.detail?.morphology});
  if(!profile)return;
+ if(hero)cancelIdle();
  const eventId=e.detail?.eventId;if(!acceptActorReceipt(img,eventId,!!e.detail?.aaaDecodeRetry))return;
  if(!e.detail?.aaaDecodeRetry)decodeTickets.delete(img);
  // A queue-driven enemy action can arrive immediately after the renderer
@@ -325,10 +354,10 @@ function onAnimation(e){
  }
  const a=attach(img,profile);if(!a)return;
  const technique=hero?String(img.dataset?.tbTechnique||''):'';
- const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
+ const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=support&&['heal','ward','buff'].includes(e.detail?.supportKind)?'support-'+e.detail.supportKind:hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
  try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])]){
-  const clip=part.animate(keys,{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
+  const clip=part.animate(easeTrack(keys,motionMode),{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
  a.node.dataset.rigPose=mode;if(hero)a.node.dataset.rigTechnique=motionMode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
  a.timer=setTimeout(()=>stop(img),Math.max(50,duration-elapsed)+70);
@@ -354,12 +383,25 @@ function decorateHeroDefeat(node,source,classId,branch,fast=false){
  }catch(_){node.replaceChildren?.();return false;}
 }
 function evade(img){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-evade',duration:460,elapsed:0}});return true;}
-function support(img){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-support',duration:560,elapsed:0}});return true;}
-function sync(host){
- if(host!==lastHost){prune();lastHost=host;}
- if(!host||blocked())clear();
+function support(img,kind,fast=false){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-support',supportKind:kind,duration:fast?280:kind==='heal'?650:560,elapsed:0}});return true;}
+function sync(host,b){
+ prune();if(host!==lastHost)lastHost=host;
+ if(!host||blocked()){clear();if(!host){idleBattle=null;idleRound=-1;}return;}
+ if(!b)return;
+ if(b!==idleBattle){cancelIdle();idleBattle=b;idleRound=-1;}
+ if(b.paused||b.busy||b.actor?.type!=='player'){cancelIdle();for(const [img,a] of active)if(a.node.dataset.rigPose==='idle')stop(img);return;}
+ const round=Number(b.round)||1;if(idleRound===round)return;idleRound=round;cancelIdle();
+ idleTimer=setTimeout(()=>{
+  idleTimer=0;if(!lastHost?.isConnected||idleBattle!==b||Number(b.round)!==round||b.paused||b.busy||b.actor?.type!=='player'||blocked()||slots.size>=CAP)return;
+  const img=lastHost.querySelector('.new-hero-stage-img'),parent=img?.parentElement;if(!img||active.has(img)||!parent)return;
+  const classId=parent.dataset.heroClass,branch=parent.dataset.heroBranch||'',profile=profileFor(img.currentSrc||img.src,{hero:true,classId});if(!profile||!CLASSES[classId])return;
+  const a=attach(img,profile,0);if(!a)return;a.node.dataset.rigPose='idle';a.node.dataset.rigClass=classId;
+  const frames=poseFrames(classId,'idle',branch,false,{armSide:profile.arm?.side,rigid:!!profile.weapon});
+  try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])])a.clips.push(part.animate(easeTrack(keys,'idle'),{duration:1650,easing:'linear',fill:'both'}));}catch(_){stop(img);return;}
+  a.timer=setTimeout(()=>{if(active.get(img)===a)stop(img);},1720);
+ },2300);
 }
 function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*4};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
+return Object.freeze({profileFor,poseFrames,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
 });

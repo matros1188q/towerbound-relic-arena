@@ -30,3 +30,9 @@ test('geometry measurement freezes animation and independent transforms and rest
  for(const key of ['animation-name','translate','scale','rotate'])assert.deepEqual(values.get(key),['none','important']);
  R.thawSource(img,frozen);assert.deepEqual(values,before);
 });
+test('motion interpolation gives anticipation, contact and recovery distinct easing without changing keyframe timing',()=>{
+ const raw=R.poseFrames('destroyer','attack','greatsword').torso,before=JSON.stringify(raw),track=R.easeTrack(raw,'attack');
+ assert.equal(JSON.stringify(raw),before);assert.deepEqual(track.map(k=>[k.offset,k.transform]),raw.map(k=>[k.offset,k.transform]));
+ assert.ok(new Set(track.slice(0,-1).map(k=>k.easing)).size>=3,'wind-up, strike and settle cannot be uniformly linear');
+ assert.notEqual(R.easeTrack(raw,'hit')[0].easing,track[0].easing);assert.equal(track.at(-1).easing,undefined);
+});

@@ -64,8 +64,15 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt){
    ghost=add('ghost',{x:exact.left+exact.width/2,y:exact.top+exact.height/2},{width:exact.width*size,height:exact.height*size,ms:duration,color});
    if(ghost&&!bossRig.decorateDeath(ghost,b.src,fast)){remove(ghost);ghost=null;}
   }
+  if(!ghost&&!boss&&finish==='normal'){
+   const mob=w.TowerboundMobMotion,identity=actor?.dataset?.enemyId,profile=mob?.profileFor(b.src,identity);
+   if(profile){const exact=mob.ghostBounds?.(actor)||b,size=Math.min(1,260/exact.width,390/exact.height);
+    ghost=add('ghost',{x:exact.left+exact.width/2,y:exact.top+exact.height/2},{width:exact.width*size,height:exact.height*size,ms:duration,color});
+    if(ghost&&!mob.decorateDeath(ghost,b.src,identity,fast)){remove(ghost);ghost=null;}
+   }
+  }
   if(!ghost)ghost=add('ghost',p,{src:b.src,width:Math.min(b.width,260),height:Math.min(b.height,390),ms:duration,color});
-  if(ghost){ghost.dataset.cineFinish=fast?'normal':finish;if(!boss&&finish==='normal'){const p=w.TowerboundMobMotion?.profileFor(b.src,actor?.dataset?.enemyId);if(p)ghost.dataset.cineMobDeath=p.death;}}
+  if(ghost){ghost.dataset.cineFinish=fast?'normal':finish;if(!boss&&finish==='normal'&&!ghost.classList.contains('tb-mob-motion-death')){const p=w.TowerboundMobMotion?.profileFor(b.src,actor?.dataset?.enemyId);if(p)ghost.dataset.cineMobDeath=p.death;}}
  }
  else if(!blocked()&&crit){const p=criticalProfile(type),size=fast?52:Math.round(clamp(Math.min(b.width,b.height)*.68,54,94));const impact=add('critical',b,{color:p.color,width:size,height:size,ms:fast?240:530});if(impact){impact.dataset.cineCritical=p.shape;stats.critical++;}}
  else if(!blocked())add(type==='physical'||type==='bleed'?'slash':'ring',b,{color,width:strong?74:46,height:type==='physical'||type==='bleed'?6:strong?74:46,ms:fast?230:430});
@@ -113,7 +120,7 @@ function alignWound(actor,p,r){
 }
 function sync(host,b,c,maxHp,src,chapter){
  if(!host||!b){rig()?.sync(null);w.TowerboundMobMotion?.sync(null);w.TowerboundBossMotion?.sync(null,null);scene=null;roster.clear();hand.clear();armor.clear();armorContacts.clear();evadeSerial++;bossPhase=0;return;}
- rig()?.sync(host);
+ rig()?.sync(host,b);
  const fresh=scene!==b,oldRoster=roster,oldHand=hand,phaseBefore=bossPhase;
  if(fresh){clear();scene=b;bossPhase=0;zoom=0;lastBoss=null;oldRoster.clear();oldHand.clear();armor.clear();}
  lastBackground=String(src||'');lastArenaAt=Date.now();host.dataset.cineLowfx=blocked()?'true':'false';host.dataset.cineWeather=atmosphere(src,chapter);host.dataset.cineLowHp=wound(c?.run?.playerHp,maxHp)==='critical'?'true':'false';
