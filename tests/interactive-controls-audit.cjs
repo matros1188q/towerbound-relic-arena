@@ -8,11 +8,19 @@ const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
 
 assert.ok(ui.includes('async function handleModernClick(event){'),'the active RPG renderer owns one delegated click handler');
 const declaredActions=[...ui.matchAll(/data-action=["']([^"']+)["']/g)].map(match=>match[1]);
-const missingActions=[...new Set(declaredActions)].filter(action=>!ui.includes('case "'+action+'":')&&!ui.includes("case '"+action+"':"));
-assert.deepEqual(missingActions,[],'every literal data-action button must map to a click-handler case');
+// The production handler also handles a few modal and workshop controls
+// before the switch. Accept literal guard comparisons in that handler, not
+// arbitrary action strings in markup.
+const handlerStart=ui.indexOf("async function handleModernClick(event){"),handlerEnd=ui.indexOf("function showCardRewardScreen(",handlerStart);
+assert.ok(handlerStart>=0&&handlerEnd>handlerStart);
+const handler=ui.slice(handlerStart,handlerEnd);
+const guards=new Set([...handler.matchAll(/t\.dataset\.action\s*===\s*["']([^"']+)["']/g)].map(m=>m[1]));
+const cases=new Set([...handler.matchAll(/case\s+["']([^"']+)["']\s*:/g)].map(m=>m[1]));
+const missingActions=[...new Set(declaredActions)].filter(action=>!cases.has(action)&&!guards.has(action));
+assert.deepEqual(missingActions,[],'every literal data-action button must map to a real delegated branch');
 
 assert.ok(!ui.includes('async async function handleModernClick(event){'),'delegated handler has exactly one async modifier');
-assert.ok(ui.includes('root.addEventListener("click",handleModernClick);'),'the active renderer mounts its delegated click handler');
+assert.match(ui,/root\.addEventListener\("click",event=>\{const p=handleModernClick\(event\)/,'the active renderer mounts its delegated click handler');
 const delegatedClosest=[...ui.matchAll(/event\.target\?\.closest\?\.\("([^"]+)"\)/g)].map(m=>m[1]).find(x=>x.includes("[data-action]"))||"";assert.ok(["[data-action]","[data-relic-buy]","[data-stash-deposit]","[data-stash-withdraw]"].every(sel=>delegatedClosest.includes(sel)),'the delegated handler resolves map, relic and shared-stash actions from the closest actionable control');
 for(const action of ['bottom-map','bottom-profile','bottom-shop','bottom-account','skip-floors','daily-chest','stats-close','confirm-branch','cancel-branch','tree-close','tree-center','equip-best','end-turn','account-sync']){
  assert.ok(ui.includes('case "'+action+'"'), 'active RPG handler supports '+action);
@@ -38,11 +46,11 @@ assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
 assert.ok(ui.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account preference checkboxes persist on change');
 assert.ok(ui.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the current full-screen stats view');
-assert.ok(ui.includes('if(t.dataset.branch){pendingBranchId=t.dataset.branch===live()?.branch?null:t.dataset.branch;render();return;}')&&!ui.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'), 'specialization buttons preview first and cannot bypass the respec price');
+assert.ok(/if\(t\.dataset\.branch\)\{pendingBranchId=t\.dataset\.branch===live\(\)\?\.branch\?null:t\.dataset\.branch;render\(\);[^]*?return;\}/.test(ui)&&!ui.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'), 'specialization buttons preview first and cannot bypass the respec price');
 assert.ok(ui.includes('case "confirm-branch":')&&ui.includes('case "cancel-branch":'), 'specialization preview has explicit confirm and cancel actions');
 assert.ok(ui.includes('case "reset-tree":resetTalentTree();break;')&&ui.includes('function resetTalentTree(){'), 'talent tree reset button invokes the paid reset workflow');
-assert.ok(ui.includes('[data-relic-buy],[data-stash-deposit],[data-stash-withdraw]')&&ui.includes('engine.purchaseRelic(c.id,t.dataset.relicBuy)')&&ui.includes('engine.stashDeposit(c.id,t.dataset.stashDeposit)')&&ui.includes('engine.stashWithdraw(c.id,t.dataset.stashWithdraw)'), 'relic shop and shared stash controls invoke their engine transactions');
-assert.ok(ui.includes('[data-run-modifier],[data-eg-launch]')&&ui.includes('engine.setRunModifier(c.id,t.dataset.runModifier)')&&ui.includes('endgame.open(t.dataset.egLaunch||"tower")'), 'run modifier choices and infinite tower launch are wired');
+assert.ok(['[data-relic-buy]','[data-stash-deposit]','[data-stash-withdraw]'].every(s=>delegatedClosest.includes(s))&&ui.includes('engine.purchaseRelic(c.id,t.dataset.relicBuy)')&&ui.includes('engine.stashDeposit(c.id,t.dataset.stashDeposit)')&&ui.includes('engine.stashWithdraw(c.id,t.dataset.stashWithdraw)'), 'relic shop and shared stash controls invoke their engine transactions');
+assert.ok(['[data-run-modifier]','[data-eg-launch]'].every(s=>delegatedClosest.includes(s))&&ui.includes('engine.setRunModifier(c.id,t.dataset.runModifier)')&&ui.includes('endgame.open(t.dataset.egLaunch||"tower")'), 'run modifier choices and infinite tower launch are wired');
 assert.ok(ui.includes('[data-shaman-free-mode]')&&ui.includes('battle.shamanFreeMode=!battle.shamanFreeMode')&&ui.includes('Number(c.totem)<3'), 'Shaman free-card toggle is restricted to the player turn with three totems');
 assert.ok(ui.includes('case "open-season-modifiers":showSeasonModifiersOverlay();break;')&&ui.includes('function showSeasonModifiersOverlay(){'), 'season modifier control opens the active and available modifier details');
 assert.ok(ui.includes('function arenaBackgroundForStage(stage)')&&ui.includes('assets/arenas/vault-01.webp'),'arena backgrounds resolve from the current chapter map');

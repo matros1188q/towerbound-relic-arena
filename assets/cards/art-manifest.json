@@ -2,7 +2,7 @@
   "version": 2,
   "sourceArchive": "images_126_cropped.zip",
   "total": 126,
-  "filenameConvention": "<card_id>.png",
+  "filenameConvention": "<card_id>.png except reviewed Assassin art rotations (existing source files retained)",
   "matchingBasis": "visual subject compared with CARD_DATABASE name, class, branch and effect",
   "cards": [
     {
@@ -296,8 +296,8 @@
       "classId": "assassin",
       "branchId": "",
       "type": "attack",
-      "sourceImage": "image_026.png",
-      "file": "assassin_bleed.png"
+      "sourceImage": "image_034.png",
+      "file": "assassin_poison_mastery.png"
     },
     {
       "id": "assassin_shadow",
@@ -332,8 +332,8 @@
       "classId": "assassin",
       "branchId": "poison",
       "type": "attack",
-      "sourceImage": "image_032.png",
-      "file": "assassin_poison_edge.png"
+      "sourceImage": "image_026.png",
+      "file": "assassin_bleed.png"
     },
     {
       "id": "assassin_poison_mastery",
@@ -341,8 +341,8 @@
       "classId": "assassin",
       "branchId": "poison",
       "type": "skill",
-      "sourceImage": "image_034.png",
-      "file": "assassin_poison_mastery.png"
+      "sourceImage": "image_032.png",
+      "file": "assassin_poison_edge.png"
     },
     {
       "id": "assassin_execution_edge",

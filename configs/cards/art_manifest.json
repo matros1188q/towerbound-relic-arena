@@ -102,7 +102,7 @@
     },
     {
       "id": "assassin_bleed",
-      "file": "assassin_bleed.png"
+      "file": "assassin_poison_mastery.png"
     },
     {
       "id": "assassin_shadow",
@@ -118,11 +118,11 @@
     },
     {
       "id": "assassin_poison_edge",
-      "file": "assassin_poison_edge.png"
+      "file": "assassin_bleed.png"
     },
     {
       "id": "assassin_poison_mastery",
-      "file": "assassin_poison_mastery.png"
+      "file": "assassin_poison_edge.png"
     },
     {
       "id": "assassin_execution_edge",

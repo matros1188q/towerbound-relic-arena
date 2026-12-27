@@ -86,3 +86,14 @@ html body #tbProgressionOverlay .tbp-discovery-modal .tbp-discovery-list.tb-disc
 #tbProgressionOverlay .tbp-discovery-modal label:has(>select[data-discovery-filter]):after{content:"";position:absolute;right:11px;bottom:18px;width:7px;height:7px;border-right:2px solid #d5b17b;border-bottom:2px solid #d5b17b;transform:rotate(45deg);pointer-events:none}
 #tbProgressionOverlay .tbp-discovery-modal select[data-discovery-filter] option{background:#21160f;color:#f2d5a4}
 #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-matrix .tb-discovery-cell.is-locked .tb-discovery-cell-art img{filter:grayscale(1) brightness(.24) contrast(.9)!important;opacity:.95}
+/* A compact labelled matrix: five equal columns, with each slot named above
+   its real cards. Soft hyphens only wrap the two long rarity words if needed. */
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-matrix-head{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:stretch;min-width:0;position:sticky;top:0;z-index:3;padding:3px 0;background:#17100df5}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-column-label{display:grid;align-content:center;min-height:33px;padding:3px 1px;text-align:center;min-width:0;font:700 clamp(10px,2.7vw,12px)/1.12 system-ui!important;color:#e3dacd;border:1px solid currentColor;border-radius:4px;background:#1f1712;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:manual}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-column-label.rarity-rare{color:#8ac2ff}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-column-label.rarity-epic{color:#d5a5ef}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-column-label.rarity-legendary{color:#f5c773}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-column-label.rarity-godlike{color:#ff9799}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-matrix-group{display:grid!important;gap:3px;min-width:0;margin:0!important;padding:0!important;background:none!important;border:0!important}
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-row-label{font:700 12px/1.2 system-ui!important;color:#e8c998;padding:2px 3px;border-bottom:1px solid #8e653755}
+@media(max-width:390px){html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-matrix-head{gap:3px}}

@@ -44,6 +44,8 @@ assert.equal(new Set(cardEntries.map(([key])=>key)).size,126,'runtime card IDs a
 assert.equal(Object.keys(cards).length,126+expansion.count,'expansion IDs do not collide with base cards');
 assert.equal(new Set(manifest.cards.map(card=>card.id)).size,126,'manifest card IDs are unique');
 const manifestById=new Map(manifest.cards.map(card=>[card.id,card]));
+const reviewedArtRemaps=Object.freeze({assassin_poison_edge:"assassin_bleed.png",assassin_bleed:"assassin_poison_mastery.png",assassin_poison_mastery:"assassin_poison_edge.png"});
+assert.equal(new Set(manifest.cards.map(card=>card.file)).size,126,"base-card artwork files remain distinct");
 const allowedTypes=new Set(['attack','defense','skill','curse','status']);
 const allowedRarities=new Set(['common','rare','epic','legendary']);
 const allowedEffects=new Set([
@@ -72,7 +74,7 @@ for(const [key,card] of cardEntries){
  }
  const record=manifestById.get(key);
  assert.ok(record,'card has a matching art manifest record: '+key);
- assert.equal(record.file,key+'.png','card art uses the canonical filename: '+key);
+ assert.equal(record.file,reviewedArtRemaps[key]||key+'.png','card art uses the canonical or explicitly reviewed filename: '+key);
  assert.equal(art[key],record.file,'runtime art mapping and manifest agree: '+key);
  assert.ok(fs.existsSync(path.join(root,'assets/cards',record.file)),'card art file exists: '+record.file);
  assert.ok(fs.statSync(path.join(root,'assets/cards',record.file)).size>1024,'card art file is not an empty placeholder: '+record.file);

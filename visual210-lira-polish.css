@@ -23,18 +23,25 @@ html body .tb-lira-pop[data-v210-lira] .tb-lira-card{
 }
 html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait{
  position:relative!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
  border-color:var(--v210-lira-dim)!important;
  background:linear-gradient(170deg,var(--v210-lira-tint),#100d14)!important;
+ box-shadow:inset 0 0 0 1px var(--v210-lira-dim),inset 0 0 18px #08070c!important;
 }
 html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait img{
- object-fit:cover!important;object-position:42% 8%!important;
- transform-origin:center 24%;filter:none!important;
+ /* Reserve space for the caption, fit the authored portrait instead of cropping
+    a wide image into the narrow vertical panel. The art stays intact. */
+ position:relative!important;inset:auto!important;flex:none!important;width:calc(100% - 6px)!important;
+ height:auto!important;max-height:calc(100% - 48px)!important;box-sizing:border-box!important;
+ object-fit:contain!important;object-position:center!important;
+ border:1px solid var(--v210-lira-accent)!important;border-bottom:0!important;border-radius:6px 6px 0 0!important;
+ transform-origin:center 34%;filter:none!important;
  animation:v210-lira-breath 6.4s ease-in-out infinite;
 }
 html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{
- content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:1;
+ content:"";display:block;position:absolute;inset:auto 3px;top:calc(50% - 17px);aspect-ratio:3/4;translate:0 -50%;pointer-events:none;z-index:1;
  background-image:var(--v210-lira-hair);
- background-size:cover;background-position:42% 8%;background-repeat:no-repeat;
+ background-size:contain;background-position:center;background-repeat:no-repeat;
  opacity:.32;transform-origin:center 14%;
  animation:v210-lira-hair 6.4s ease-in-out infinite;
 }
@@ -48,7 +55,8 @@ html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait::after{
 }
 html body .tb-lira-pop[data-v210-lira] .tb-lira-portrait-caption{
  color:var(--v210-lira-accent)!important;
- border-top:1px solid var(--v210-lira-dim);
+ position:relative!important;inset:auto!important;flex:none;width:calc(100% - 6px)!important;box-sizing:border-box;
+ border:1px solid var(--v210-lira-accent);border-top-color:var(--v210-lira-dim);border-radius:0 0 6px 6px;
 }
 html body .tb-lira-pop[data-v210-lira] .tb-lira-panel{
  background:linear-gradient(160deg,var(--v210-lira-tint),#100e16 50%,#0b0b10)!important;
@@ -96,7 +104,7 @@ html body .tb-lira-pop[data-v210-lira][data-v210-lira-ending] .tb-lira-card{
 }
 /* #99 mobile fit: preserve the existing native card/modal, not viewport shell. */
 @media(max-width:460px){
- html body .tb-lira-pop[data-v210-lira] .tb-lira-card{gap:5px!important}
+ html body .tb-lira-pop[data-v210-lira] .tb-lira-card{gap:5px!important;grid-template-columns:minmax(0,36%) minmax(0,1fr)!important}
  html body .tb-lira-pop[data-v210-lira] .tb-lira-panel{padding:8px!important}
  html body .tb-lira-pop[data-v210-lira] .tb-lira-choice{min-height:44px!important;line-height:1.3!important}
 }

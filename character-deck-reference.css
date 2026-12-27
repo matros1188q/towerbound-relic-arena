@@ -81,3 +81,21 @@ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-refe
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dk-skills-box[open] .tb-dk-skills{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;}
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dk-skills-box[open] .tb-dk-skill{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;gap:5px!important;width:100%!important;min-width:0!important;align-items:center!important;}
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dk-skills-box[open] .tb-dk-skill>span{display:grid!important;min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;}
+
+/* Saved deck name: retain one readable line even under generic profile wrap rules. */
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-head{
+ grid-template-columns:minmax(0,1.8fr) auto 35px minmax(0,1fr)!important;
+}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-chooser>summary{
+ display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;
+}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-chooser>summary>b{
+ display:block!important;flex:1 1 0%!important;min-width:0!important;max-width:100%!important;
+ white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;
+ text-align:left!important;font-size:clamp(12px,3.55vw,15px)!important;
+}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-chooser>summary>span{flex:0 0 auto!important;white-space:nowrap!important}
+@media(max-width:440px){
+ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-chooser>summary img{width:26px!important;height:26px!important;flex-basis:26px!important}
+}

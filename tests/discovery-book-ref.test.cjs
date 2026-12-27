@@ -4,17 +4,36 @@ const {createEngine}=require('../rpg-rework-v2.js'),balance=require('../configs/
 const E=createEngine(structuredClone(balance),{now:()=>Date.now(),random:()=>0}),hero=E.createCharacter('QA','assassin'),c=E.state.characters.find(x=>x.id===hero.id);
 E.registerDiscoveryCatalog(cards);
 const fixture={day:86400000,DAY:86400000,Date,engine:E,window:{TowerboundCards:{database:cards},TowerboundReworkUI:{discoveryIconHtml:(kind,row)=>'<img src="'+kind+'/'+row.id+'">' }},overlay:{innerHTML:'',querySelector:()=>null},metaTopBar:()=>'<header></header>',statIcons:{lock:'<svg></svg>',floors:'<svg></svg>',time:'<svg></svg>'},esc:v=>String(v??'').replace(/[<>&"']/g,''),render:()=>{}};
-vm.createContext(fixture);const s=fs.readFileSync(require.resolve('../progression-24.js'),'utf8'),start=s.indexOf('let discoveryCategory='),end=s.indexOf('// One authored catalog',start);vm.runInContext(s.slice(start,end)+'\nglobalThis.api={rows:discoveryBookRows,render:renderDiscoveryScreen,cell:discoveryCell,rec:updateDiscoveryReceipts,recent:discoveryRecent,set:(key,id)=>{discoveryCategory=key;discoveryDetail=id||null;},fresh:()=>discoveryFresh};',fixture);
+vm.createContext(fixture);const s=fs.readFileSync(require.resolve('../progression-24.js'),'utf8'),start=s.indexOf('let discoveryCategory='),end=s.indexOf('// One authored catalog',start);vm.runInContext(s.slice(start,end)+'\nglobalThis.api={rows:discoveryBookRows,render:renderDiscoveryScreen,cell:discoveryCell,rec:updateDiscoveryReceipts,recent:discoveryRecent,set:(key,id)=>{discoveryCategory=key;discoveryDetail=id||null;},fresh:()=>discoveryFresh,contextClass:focusDiscoveryClass,filters:()=>({discoveryCategory,discoveryClass,discoverySearch,discoveryDetail,discoveryRarity,discoverySlot,discoveryStatus}),filterBy:(r,slot,status)=>{discoveryRarity=r;discoverySlot=slot;discoveryStatus=status}};',fixture);
 const A=fixture.api,book=()=>E.getDiscoveryBook(c.id);
 const equipped=()=>A.rows(book(),'equipment');
 assert.equal(equipped().length,315);assert.equal(new Set(equipped().map(x=>x.id)).size,315);assert.equal(equipped().filter(x=>x.classId==='assassin').length,45);
-A.render(c);assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-cell rarity-/g)||[]).length,45);assert.doesNotMatch(fixture.overlay.innerHTML,/is-fresh/);
+A.render(c);assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-cell rarity-/g)||[]).length,45);
+const initial=fixture.overlay.innerHTML;
+assert.equal((initial.match(/class="tb-discovery-column-label /g)||[]).length,5,'5 visible rarity headings');
+assert.equal((initial.match(/class="tb-discovery-row-label"/g)||[]).length,9,'9 visible slot names');
+assert.match(initial,/<div class="tb-discovery-row-label">Оружие<\/div>/);
+assert.match(initial,/aria-label="Легендарная"/);
+assert.match(initial,/aria-label="Богоподобная"/);
+A.filterBy('rare','weapon','unfound');A.render(c);
+assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-cell rarity-/g)||[]).length,1,'filtered slot and rarity preserved');
+assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-column-label /g)||[]).length,5,'labels remain aligned under rarity filter');
+assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-row-label"/g)||[]).length,1);
+assert.equal(A.contextClass('not-a-class'),false);assert.equal(A.filters().discoveryRarity,'rare');
+assert.equal(A.contextClass('bishop'),true);assert.equal(A.filters().discoveryClass,'bishop');assert.equal(A.filters().discoveryRarity,'all');assert.equal(A.filters().discoveryStatus,'all');A.render(c);
+assert.match(fixture.overlay.innerHTML,/Епископ/);
+assert.equal(A.contextClass('assassin'),true);A.render(c);
+
+assert.doesNotMatch(fixture.overlay.innerHTML,/is-fresh/);
 const item=E.rollLoot(c,{type:'normal'},20,true,false)[0];assert(item);const key=[item.classId,item.rarity,item.slot].join('|'),entry=equipped().find(x=>x.id===key);assert(entry.found&&entry.metadata.floor===20);
 A.render(c);assert.match(fixture.overlay.innerHTML,/is-fresh/,'actual new receipt emits one discovery pulse');A.render(c);assert.doesNotMatch(fixture.overlay.innerHTML,/is-fresh/,'same receipt never pulses again');
 A.set('equipment','equipment:'+key);A.render(c);assert.match(fixture.overlay.innerHTML,/Добыча в Башне/);assert.match(fixture.overlay.innerHTML,/>20<\/dd>/);const before=JSON.stringify(E.state.account.equipmentCollection);
 assert(E.canSalvageItem(c.id,item.id).allowed);E.salvageItem(c.id,item.id,{confirmed:true});assert(!c.bag.some(x=>x.id===item.id));A.render(c);assert.equal(JSON.stringify(E.state.account.equipmentCollection),before);assert(equipped().find(x=>x.id===key).found,'archive survives losing equipment');
 const slots=['weapon','chest','head','boots','hands','amulet','offhand','ring','belt'];for(const slot of slots){const id='set-'+slot;c.bag.push({id,slot,type:'equipment',classId:'assassin',rarity:'Богоподобная',stats:{attack:1},name:slot});assert(E.recordEquipmentDiscovery(c.id,id,{source:'loot',floor:250}));}
 A.set('equipment');A.render(c);assert.match(fixture.overlay.innerHTML,/Полные комплекты 1\/35/);
+c.bag.push({id:'variant-test',slot:'weapon',type:'equipment',classId:'assassin',rarity:'Богоподобная',weaponType:'alternate',stats:{attack:1},name:'Variant'});assert(E.recordEquipmentDiscovery(c.id,'variant-test',{source:'loot',floor:250}));
+A.set('equipment','equipment:assassin|Богоподобная|weapon');A.render(c);assert.match(fixture.overlay.innerHTML,/<dt>Варианты<\/dt><dd>2<\/dd>/);
+
 const unknown=cards.bleed_x_heavy,known=cards.bleed_x_armed;c.deck=[{...structuredClone(known),instanceId:'actual'}];E.recordCardDiscovery(c.id,known.id,{kind:'obtained',source:'reward',floor:20,instanceId:'actual'});
 E.state.account.unlockedCards=[unknown.id];E.recordCardDiscovery(c.id,unknown.id,{kind:'accessed',source:'merchant_access'});
 const rows=A.rows(book(),'cards'),found=rows.find(x=>x.id===known.id),access=rows.find(x=>x.id===unknown.id),locked=rows.find(x=>!x.revealed);

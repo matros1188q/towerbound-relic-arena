@@ -49,6 +49,24 @@ async function seasonRpc(ctx,name,args){
  }
  return data;
 }
+// Read-only weekly open-guild standings: no client-supplied scores or writes.
+async function getGuildRank(){
+ const ctx=context();
+ if(!ctx?.user?.id)throw new Error('Войди в облачный аккаунт для рейтинга гильдий.');
+ const {data,error}=await ctx.client.rpc('tb_guild_rank_status');
+ if(!seasonStillCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
+ if(error){
+  if(['PGRST202','42883'].includes(error.code))throw new Error('Рейтинг гильдий пока недоступен на сервере. Попробуй позже.');
+  throw new Error('Нет связи с сервером рейтинга гильдий. Попробуй ещё раз.');
+ }
+ const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+ const textField=(v,min,max)=>typeof v==='string'&&Array.from(v).length>=min&&Array.from(v).length<=max;
+ const validRow=row=>!!row&&textField(row.name,3,24)&&textField(row.tag,2,5)&&integer(row.rank,1,data.total)&&integer(row.members,1)&&integer(row.progressBps,0,10000)&&integer(row.completedTasks,0)&&typeof row.isMine==='boolean';
+ if(!data||data.verification!=='guild_week_receipts_not_anticheat'||!/^\d{4}-\d{2}-\d{2}$/.test(data.weekStart)||!integer(data.total,0)||!Array.isArray(data.rows)||data.rows.length!==Math.min(data.total,100)||!data.rows.every((row,i)=>validRow(row)&&row.rank===i+1)||(data.mine!==null&&(!validRow(data.mine)||!data.mine.isMine)))throw new Error('Сервер вернул неполный рейтинг гильдий.');
+ const ownRows=data.rows.filter(row=>row.isMine);
+ if(ownRows.length!==(data.mine&&data.mine.rank<=100?1:0)||ownRows.some(row=>row.rank!==data.mine.rank||row.name!==data.mine.name||row.tag!==data.mine.tag))throw new Error('Сервер вернул неполный рейтинг гильдий.');
+ return data;
+}
 async function getSeasonRank(){
  const ctx=seasonContext(),data=await seasonRpc(ctx,'tb_season_rank_status');
  if(!data||data.verification!=='cloud_snapshot_not_anticheat'||!Number.isSafeInteger(data.seasonId)||!Array.isArray(data.rows)||!Array.isArray(data.awards))throw new Error('Сервер вернул неполный сезонный рейтинг');
@@ -136,6 +154,6 @@ async function findGhost(myCharacter,engine){
  };
 }
 if(api()?.client)api().client.auth.onAuthStateChange(()=>{lastPublished='';schedulePublish(1200);});
-window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy||ghostWriteBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,publishGhost,withdrawGhost,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
+window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy||ghostWriteBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,publishGhost,withdrawGhost,getGuildRank,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
 schedulePublish(1800);
 })();

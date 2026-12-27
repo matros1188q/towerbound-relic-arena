@@ -73,3 +73,19 @@
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"] .tb-hall-creature{inset:3% 12% 15%;width:76%!important;height:82%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 8px #000b)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"] .tb-hall-creature{inset:8% 10% 12%;width:80%!important;height:80%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 7px #000c)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"] .tb-hall-creature{inset:2% 13% 5%;width:74%!important;height:93%!important;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 7px #000d)}
+
+/* Selected familiar environment is now an eager native image, not just a
+   late-discovered CSS URL. Keep the existing CSS artwork as a same-URL fallback
+   and the exact positions/gradient; other environments are not preloaded. */
+#tbRpg#tbRpg .tb-hall-summon-scene .tb-hall-scene-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;pointer-events:none;z-index:0}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"] .tb-hall-scene-backdrop{object-position:center top}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"] .tb-hall-scene-backdrop{object-position:center 50%}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"] .tb-hall-scene-backdrop{object-position:center 53%}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"] .tb-hall-scene-backdrop{object-position:center 52%}
+#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"])::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#0d1017 0%,transparent 25%)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"]::before{background:linear-gradient(0deg,#0b1422 0%,transparent 24%)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"]::before{background:linear-gradient(0deg,#101726 0%,transparent 23%)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"]::before{background:linear-gradient(0deg,#110e1a 0%,transparent 25%)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"]::before{background:linear-gradient(0deg,#18140c 0%,transparent 23%)}
+#tbRpg#tbRpg .tb-hero-hall .tb-hall-back{border:1px solid #c9a26a!important;background:linear-gradient(#50331d,#1c1414)!important;color:#ffe4ae!important;box-shadow:inset 0 0 0 2px #241718,inset 0 0 0 3px #a47b454d,0 2px 5px #0008!important}
+#tbRpg#tbRpg .tb-hero-hall .tb-hall-back:focus-visible{outline:2px solid #ffe4a8!important;outline-offset:2px!important}

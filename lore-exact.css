@@ -90,3 +90,27 @@ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact :is(.tb-lore-
  object-fit:cover;
  object-position:center 8%;
 }
+/* History is a selectable atlas, not twenty expanded spoiler paragraphs.
+   Connections are decorative; the caption explicitly disclaims unlock order. */
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-constellation{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:9px}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star{position:relative;display:grid;place-content:center;justify-items:center;gap:0;min-height:49px!important;max-width:72px;width:100%;margin:0 auto!important;padding:3px!important;aspect-ratio:1.15;background:radial-gradient(ellipse,#29243b,#14121e)!important;border:1px solid #918165!important;border-radius:50%!important;color:#d0bfa1!important;box-shadow:0 2px 4px #0008!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star>span{font-size:21px;line-height:1;color:#b9a789}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star>b{font:700 11px/1.2 system-ui!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star.earned{color:#fff1b1!important;background:radial-gradient(ellipse,#a46737,#51331c)!important;border-color:#ffc260!important;box-shadow:0 0 8px #c88d48!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star.earned>span{color:#ffe7a3}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star[aria-pressed=true]{outline:2px solid #f3c985;outline-offset:2px}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star:focus-visible{outline:2px dashed #fff3bb;outline-offset:2px}
+#tbProgressionOverlay .tbp-meta .tb-lore-constellation .tb-lore-star:not(:nth-child(4n))::after{content:"";position:absolute;left:100%;top:50%;width:9px;height:1px;background:#856c6559;pointer-events:none}
+#tbProgressionOverlay .tbp-meta .tb-lore-constellation .tb-lore-star.earned:has(+.earned):not(:nth-child(4n))::after{background:#e8b664;box-shadow:0 0 4px #f4c57c}
+#tbProgressionOverlay .tbp-meta .tb-lore-seals-title{font:700 14px/1.2 Georgia,serif;color:#eaca91;text-align:center;margin:10px 0 5px}
+#tbProgressionOverlay .tbp-meta .tb-lore-seals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:5px 9px;border:1px solid #8d6a47;border-radius:5px;background:linear-gradient(120deg,#24162b,#1b1018)}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star.is-seal{border-radius:9px!important;border:3px double #ad8e6e!important;background:linear-gradient(#422743,#231326)!important}
+html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star.is-seal.earned{background:radial-gradient(ellipse,#91603d,#412514)!important;border-color:#ffc260!important}
+@media(max-height:850px){
+ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-constellation{gap:6px;padding:7px}
+ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star{height:44px!important;min-height:44px!important;aspect-ratio:auto}
+ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact .tb-lore-star>span{font-size:17px}
+ #tbProgressionOverlay .tbp-meta .tb-lore-seals{gap:6px;padding:4px 7px}
+ #tbProgressionOverlay .tbp-meta .tb-lore-seals-title{margin:6px 0 3px}
+ #tbProgressionOverlay .tbp-meta .tb-lore-constellation .tb-lore-star:not(:nth-child(4n))::after{width:6px}
+}

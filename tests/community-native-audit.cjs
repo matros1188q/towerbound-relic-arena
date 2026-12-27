@@ -90,7 +90,7 @@ function fakeCloud(){
    await section('guild','guild','.tbg-shell');
    if(await page.locator('#socPanel [data-guild="enter"]').isVisible())await tap('#socPanel [data-guild="enter"]');
    await page.locator('#socPanel .tbg-nav').waitFor();await capture('community.guild.membership');
-   await tap('#socPanel .tbg-nav [data-tab="tasks"]');await page.getByText('Совместный вклад · выполнено',{exact:true}).waitFor();await capture('community.guild.tasks');
+   await tap('#socPanel .tbg-nav [data-tab="tasks"]');await page.getByText('Выполнено заданий по классам',{exact:true}).waitFor();await capture('community.guild.tasks');
    await tap('#socPanel .tbg-nav [data-tab="boss"]');await capture('community.guild.raid');
    await section('pass','pass','.soc-pass-hero');
    await tap('#socPanel [data-eg="pass-tab"][data-tab="quests"]');await capture('community.pass.quests');

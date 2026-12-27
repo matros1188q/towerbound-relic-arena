@@ -50,5 +50,6 @@ test('living hidden cache grants meaningful guaranteed reserve distinct from ord
 });
 test('map shows real routes before optional oath and displays health and compact choice consequence',()=>{
  const m=make(),choices=M.availableNodes(m),html=V.render({map:m,current:m.start,route:[m.start],choices,selected:choices[0],portrait:'x',background:'x',location:'QA',trials:{options:R.oathOptions(m,{firstClear:true})},hp:70,maxHp:100,canSwitch:true});
- assert.ok(html.indexOf('data-living-choice')<html.indexOf('data-living-oath'));assert.match(html,/70\s*\/\s*100/);assert.match(html,/Без боя|Без опыта/);
+ assert.match(html,/data-living-choice/);assert.match(html,/data-living-panel="runes"/);assert.doesNotMatch(html,/data-living-oath/,"optional oath no longer blocks the route dashboard");assert.match(html,/70\s*\/\s*100/);assert.match(html,/Без боя|Без опыта/);
+ const runes=V.render({map:m,current:m.start,route:[m.start],choices,selected:choices[0],portrait:"x",background:"x",location:"QA",trials:{options:R.oathOptions(m,{firstClear:true})},hp:70,maxHp:100,canSwitch:true,panel:"runes"});assert.match(runes,/data-living-oath/,"optional oath is still available in rune subpage");
 });
