@@ -50,7 +50,8 @@ test('actual UI opens all five chapter rules and restores the applied marker, ca
    assert.equal(f.h.restore(f.c),true);assert.equal(f.h.state().cardBlock,oldBlock);assert.equal(Number(f.h.state().strength)||0,oldStrength);
    const after=snapshot(f);for(const field of ["deck","hand","discard","exhaust","energy","env"])assert.deepEqual(after[field],before[field],e.id+' '+field);
    assert.equal(f.h.opening(f.c),5,'opening marker is single-use');assert.equal(f.h.state().cardBlock,oldBlock);assert.equal(f.c.currentEnergy,e.energy);
-   fullRound(f);assert.equal(f.h.state().round,2);
+   const first=f.c.hand[0].instanceId;assert.ok(first);f.h.state().savedHandId=first;f.h.save();assert(f.h.restore(f.c));assert.equal(f.h.state().savedHandId,first);
+   fullRound(f);assert.equal(f.h.state().round,2);assert(f.c.hand.some(c=>c.instanceId===first));assert.equal(f.h.state().savedHandId,null);
    assert.equal(f.c.currentEnergy,4,'unused opening energy carries exactly one point, regardless of chapter');
    assert.equal(f.h.state().savedEnergy,0,'reserve consumed at turn start');
    f.c.currentEnergy=0;
