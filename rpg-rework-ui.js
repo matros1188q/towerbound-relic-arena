@@ -7490,17 +7490,21 @@ function profileRelicShopMarkup(c){
   }
 
 function cardMerchantMarkup(c){
-  return window.TowerTomes?.markup(engine.state.account)||'<p>Библиотека загружается…</p>';
+  if(!window.TowerTomes)return '<p>Библиотека загружается…</p>';
+  const account=engine.state.account,items=Object.entries(account.tomeCopies||{}).filter(([id,n])=>CARD_DATABASE[id]&&Number.isSafeInteger(n)&&n>0).sort((a,b)=>b[1]-a[1]);
+  const list=items.map(([id,n])=>{const card=CARD_DATABASE[id];return '<div class="tm-row"><img loading="lazy" src="'+esc(cardArtPath(card))+'" alt=""><div><b>'+esc(card.name)+'</b><small>'+esc(balance.classes.classes[card.classId]?.name||"Все классы")+' · '+esc(cardRarityLabel(card))+'</small></div><strong>×'+n+'</strong></div>'}).join("");
+  return window.TowerTomes.markup(account)+(items.length?'<details class="tm-shop"><summary>Из томов · '+items.reduce((sum,row)=>sum+row[1],0)+' шт.</summary>'+list+'</details>':'');
  }
  function openCardTome(last){
   const c=live(),account=engine?.state?.account,api=window.TowerTomes;
   if(!c||!account||!api||profileTab!=="merchant"||screen!=="profile")return;
   try{
-   api.show({account,last,volume:()=>settings().sound_enabled===false?0:Math.min(1,Math.max(0,(settings().volume_master??1)*(settings().volume_effects??.8))),
+   api.show({account,last,refresh(){if(screen==="profile"&&profileTab==="merchant"&&live()===c)render()},volume:()=>settings().sound_enabled===false?0:Math.min(1,Math.max(0,(settings().volume_master??1)*(settings().volume_effects??.8))),
     describe(id){
      const card=CARD_DATABASE[id];
      if(!card)return {name:"Архивная карта",desc:"",hero:"Архив",rank:0,img:"./assets/cards/strike.png"};
-     return {name:esc(card.name),hero:esc(balance.classes.classes[card.classId]?.name||"Все классы"),rank:["common","rare","epic","legendary"].indexOf(card.rarity),img:esc(cardArtPath(card)),desc:esc(battleCardDescription(card))};
+     const image=cardArtPath(card);
+     return {name:esc(card.name),hero:esc(balance.classes.classes[card.classId]?.name||"Все классы"),rank:["common","rare","epic","legendary"].indexOf(card.rarity),img:esc(image),desc:esc(battleCardDescription(card))};
     },
     buy(){
      if(battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||temporaryDisplayRender||c.run?.stage?.uiBattleSnapshot)throw Error("Тома доступны между боями");

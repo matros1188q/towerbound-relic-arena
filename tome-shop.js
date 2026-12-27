@@ -39,7 +39,7 @@ function markup(a){
  '<button type="button" class="tm-secondary" data-tome-last '+(a.lastCardTome?'':'hidden')+'>Последний том</button></section>';
 }
 let busy=false,previous=-1;
-function show({account,buy,describe,last,volume}){
+function show({account,buy,describe,last,volume,refresh}){
  if(busy||document.querySelector('.tm-dialog'))return;
  busy=true;
  const d=document.createElement("dialog");d.className="tm-dialog";d.setAttribute("aria-label","Тайная библиотека");
@@ -48,7 +48,7 @@ function show({account,buy,describe,last,volume}){
  function hush(){if(sound){sound.pause();sound=null}}
  function close(){clearTimeout(timer);hush();d.remove();busy=false;document.removeEventListener('visibilitychange',hush)}
  document.addEventListener('visibilitychange',hush);
- d.addEventListener("close",close,{once:true});
+ d.addEventListener("close",()=>{close();if(receipt&&!last)refresh()},{once:true});
  try{
   document.body.append(d);d.showModal();
   receipt=last?account.lastCardTome:buy();
@@ -57,8 +57,14 @@ function show({account,buy,describe,last,volume}){
   const panel=(body,buttons)=>{d.innerHTML='<header><b>'+title+'</b><button type="button" aria-label="Закрыть" data-tm="close">×</button></header><div class="tm-body">'+body+'</div><footer>'+buttons+'</footer>'};
   const btn=(id,label)=>'<button type="button" data-tm="'+id+'">'+label+'</button>';
   const badge=r=>'<small>'+r.hero+' · '+names[r.rank]+'</small><small>'+(r.repeat?'Повтор':'Новая')+' · из томов ×'+r.count+'</small>';
+  function play(line){
+   try{if(volume()>0&&localStorage.getItem('tb_lira_voice_enabled')!=='0'){
+    sound=new Audio('./assets/tomes/'+line+'.mp3');sound.volume=volume();sound.play().catch(()=>{});
+   }}catch(_){}
+  }
   function summary(){
    clearTimeout(timer);hush();
+   if(!last&&step<rows.length)play(5*Math.max(...rows.slice(step).map(r=>r.rank))+Math.floor(Math.random()*5));
    panel('<h3>В коллекции · '+rows.length+'</h3>'+rows.map(r=>'<div class="tm-row tm-r'+r.rank+'"><img src="'+r.img+'" alt=""><div><b>'+r.name+'</b>'+badge(r)+'</div></div>').join(''),btn('close','Готово'));
   }
   function reveal(){
@@ -66,9 +72,7 @@ function show({account,buy,describe,last,volume}){
    const r=rows[step++],base=5*r.rank;
    let line=base+Math.floor(Math.random()*5);if(line===previous)line=base+(line-base+1)%5;previous=line;
    panel('<div class="tm-show tm-r'+r.rank+'"><small>КАРТА '+step+' / '+rows.length+'</small><figure><img src="'+r.img+'" alt=""><figcaption>'+r.name+'</figcaption></figure>'+badge(r)+'<p>'+r.desc+'</p><blockquote>Лира · «'+lines[line]+'»</blockquote></div>',btn(step===rows.length?'all':'next',step===rows.length?'Итоги':'Следующая карта')+(step<rows.length?btn('all','Открыть все'):''));
-   try{if(volume()>0&&localStorage.getItem('tb_lira_voice_enabled')!=='0'){
-    sound=new Audio('./assets/tomes/'+line+'.mp3');sound.volume=volume();sound.play().catch(()=>{});
-   }}catch(_){}
+   play(line);
   }
   function book(){
    clearTimeout(timer);
