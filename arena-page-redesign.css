@@ -451,3 +451,19 @@ html body #tbRpg .tb-at-stat-cell>small{font:11px/1.2 system-ui,sans-serif;color
 html body #tbRpg .tb-at-stat-cell strong{color:#fff0c8;font-size:12px;font-variant-numeric:tabular-nums}
 html body #tbRpg .tb-at-hp .tb-at-battle-stats{display:block!important;font:10px/1.2 system-ui,sans-serif!important;color:#e5c998!important;white-space:normal!important;overflow-wrap:anywhere!important}
 @media(max-width:390px){html body #tbRpg#tbRpg .tb-at-screen.tb-at-builder>.tb-at-collection{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #tbRpg#tbRpg .tb-at-screen.tb-at-builder .tb-at-deck-card.tb-at-atlas-card{aspect-ratio:188/274!important}html body #tbRpg#tbRpg .tb-at-builder .tb-at-card-description{-webkit-line-clamp:3;font-size:12px!important}}
+
+/* Narrow phones need the full readable footer, not a squeezed desktop grid. */
+@layer citadel {
+@media screen and (max-width:390px){
+ html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-builder.tb-at-page>.tb-at-collection {
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-builder.tb-at-page .tb-at-deck-card.tb-at-atlas-card {
+   aspect-ratio:188/274!important;
+ }
+ html body #tbRpg#tbRpg .tb-at-screen.tb-at-redesign.tb-at-builder.tb-at-page .tb-at-card-description {
+   overflow-wrap:normal!important;word-break:normal!important;
+   -webkit-line-clamp:3!important;font-size:12px!important;
+ }
+}
+}

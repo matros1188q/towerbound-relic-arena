@@ -3,9 +3,9 @@
 # The caller must wait for one complete pass, review its summary, and apply/verify fixes before starting the next.
 import os,sys,pathlib,subprocess,concurrent.futures,time,json,re
 root=pathlib.Path(os.environ.get('TB_AUDIT_ROOT',str(pathlib.Path(__file__).resolve().parents[1])));tag=sys.argv[1];out=pathlib.Path(os.environ.get('TB_AUDIT_OUT','/tmp/towerbound-audit-results'))/tag;out.mkdir(parents=True,exist_ok=True)
-env=os.environ.copy();dep=os.environ.get('TB_AUDIT_DEPS',str(root/'node_modules'));env.update(NODE_PATH=dep+':'+env.get('NODE_PATH',''),TB_PGLITE_MODULE=dep+'/@electric-sql/pglite/dist/index.js',PGLITE_PATH=dep+'/@electric-sql/pglite',TB_GUILD_RANK_DEPS=dep,TB_WEEKLY_DEPS=dep,TB_MEDIA_BROWSER='chromium',TB_QUOTA_BROWSERS='chromium',TB_BROWSER='chromium',TB_SMOKE_BROWSERS='chromium',TB_SMOKE_MOBILE_ONLY='1')
+env=os.environ.copy();dep=os.environ.get('TB_AUDIT_DEPS',str(root/'node_modules'));env.update(NODE_PATH=dep+':'+env.get('NODE_PATH',''),TB_PGLITE_MODULE=dep+'/@electric-sql/pglite/dist/index.js',PGLITE_PATH=dep+'/@electric-sql/pglite',TB_GUILD_RANK_DEPS=dep,TB_WEEKLY_DEPS=dep,TB_MEDIA_BROWSER='chromium',TB_QUOTA_BROWSERS='chromium',TB_BROWSER='chromium',TB_SMOKE_BROWSERS='chromium',TB_SMOKE_MOBILE_ONLY='1',TB_DUELS=os.environ.get('TB_DUELS','1'))
 focus={root/'tests'/f for f in sys.argv[2:]}
-files=sorted(focus|set(root.glob('tests/*.test.cjs'))|set(root.glob('tests/*.test.mjs'))|{root/'tests'/f for f in ['interactive-controls-audit.cjs','full-game-audit.cjs','card-system-audit.cjs','save-economy-audit.cjs','art-asset-manifest.cjs','balance-sim.cjs','economy-sim.cjs','card-driven-balance-sim.cjs']});native=[];local=[]
+files=sorted(focus|set(root.glob('tests/*.test.cjs'))|set(root.glob('tests/*.test.mjs'))|{root/'tests'/f for f in ['interactive-controls-audit.cjs','full-game-audit.cjs','card-system-audit.cjs','save-economy-audit.cjs','art-asset-manifest.cjs','balance-sim.cjs','economy-sim.cjs','card-driven-balance-sim.cjs','arena-tournament-browser.cjs']});native=[];local=[]
 for f in files:
  s=f.read_text(errors='replace');(native if f.name.endswith(("-browser.cjs","-native.cjs")) or re.search(r"require\(['\"]playwright|from ['\"]playwright|chromium\.launch|webkit\.launch",s) else local).append(f)
 def run(f,extra=None,timeout=150):
