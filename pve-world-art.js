@@ -10,6 +10,20 @@ const data=[
 [.65,'#e68c89','void'],[.65,'#e4a080','void'],[.71,'#c587ed','forest'],[.69,'#d7b2ae','forest'],[.72,'#c5b9ab','stone'],[.70,'#d5c3a2','stone'],[.68,'#b7aaf3','void'],[.65,'#a0b9fa','void'],[.70,'#da9ec9','void'],[.68,'#ff977d','void']
 ];
 function profile(src){const m=String(src||'').match(/vault-(\d{2})\.webp/i),id=Number(m?.[1]),row=data[id-1]||[.68,'#cbb69b','stone'];return {id:Number.isInteger(id)&&id>=1&&id<=50?id:0,sourceHorizon:row[0],rim:row[1],biome:row[2],zoom:Math.round(Math.min(1.48,Math.max(1.08,.44/(1-row[0])))*100)};}
+function faceTarget(field,figure,key){
+ const img=figure.querySelector('img');
+ const enemy=field.querySelector('.new-enemy-item.selected .new-enemy-img') ||
+             field.querySelector('.new-enemy-item.selected, .new-enemy-item');
+ const a=figure.getBoundingClientRect(), b=enemy?.getBoundingClientRect();
+ const dx=b ? b.left+b.width/2-a.left-a.width/2 : -1;
+ const dy=b ? b.top+b.height/2-a.top-a.height/2 : -1;
+ const threshold=Math.abs(dx)*0.45;
+ const angle=dy < -threshold ? 3 : dy > threshold ? 1 : 2;
+ const src='./assets/familiars/combat/'+combatNames[key]+'-0'+angle+'.webp';
+ img.style.scale=dx<0?'-1 1':'1 1';
+ if(img.getAttribute('src')!==src)img.src=src;
+}
+const combatNames=Object.freeze({wolf:'ash-wolf',raven:'dusk-raven',bat:'night-bat',golem:'rune-golem',owl:'eclipse-owl'});
 const familiarArt=Object.freeze({
  wolf:{name:'Пепельный волк',src:'./assets/characters/enemies/ash-wolf.png',portrait:false},
  raven:{name:'Ворон сумрака',src:'./assets/ui/visual210/world/ravens.webp',portrait:true},
@@ -36,8 +50,26 @@ function sync(host,location,familiar){
  host.dataset.worldBiome=p.biome;host.dataset.worldArena=String(p.id);host.style.setProperty('--world-rim',p.rim);host.style.setProperty('--world-zoom',p.zoom+'%');
  let foreground=field.querySelector('.tb-world-foreground');if(!foreground){foreground=field.ownerDocument.createElement('img');foreground.className='tb-world-foreground';foreground.alt='';foreground.setAttribute('aria-hidden','true');foreground.decoding='async';field.prepend(foreground);}
  foreground.src=foregroundArt[p.biome]||foregroundArt.stone;foreground.dataset.side=p.id%2===0?'left':'right';
- let companion=field.querySelector('.tb-world-companion');if(companion)companion.remove();
- const f=familiarArt[familiar];if(f){const d=host.ownerDocument,figure=d.createElement('figure');figure.className='tb-world-companion'+(f.portrait?' is-portrait':'');figure.title=f.name;figure.setAttribute('aria-label',f.name);const img=d.createElement('img');img.src=f.src;img.alt=f.name;const label=d.createElement('figcaption');label.textContent='ФАМИЛЬЯР';figure.append(img,label);field.append(figure);placeCompanion(field,figure);const view=d.defaultView;if(view?.requestAnimationFrame)view.requestAnimationFrame(()=>placeCompanion(field,figure));}
+ field.querySelector('.tb-world-companion')?.remove();
+ const f=Object.hasOwn(combatNames,familiar) && familiarArt[familiar];
+ if(f){
+  const d=host.ownerDocument,figure=d.createElement('figure'),img=d.createElement('img');
+  figure.className='tb-world-companion';
+  figure.title=f.name;
+  figure.setAttribute('aria-label',f.name);
+  img.alt=f.name;
+  img.style.height='100%';
+  img.onerror=()=>{img.onerror=null;img.src=f.src;};
+  figure.append(img);
+  field.append(figure);
+  const position=()=>{
+   if(!figure.isConnected)return;
+   placeCompanion(field,figure);
+   faceTarget(field,figure,familiar);
+  };
+  position();
+  d.defaultView?.requestAnimationFrame?.(position);
+ }
  return true;
 }
 return Object.freeze({profile,scaleEnemy,familiarArt,foregroundArt,sync});
