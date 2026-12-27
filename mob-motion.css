@@ -1,0 +1,32 @@
+/* Approved creature-local pixel cutout. The actual selectable actor, its
+   status/affinity marks and original layout never move with the rig. */
+html body #tbRpg#tbRpg .tb-perspective-pve img.tb-mob-segment-original{
+ opacity:0!important;animation:none!important;translate:none!important;scale:none!important;
+}
+.tb-perspective-pve .tb-mob-motion-rig{position:absolute!important;display:block!important;pointer-events:none!important;margin:0!important;padding:0!important;overflow:visible!important;isolation:isolate;}
+.tb-perspective-pve .tb-mob-motion-part,.tb-perspective-pve .tb-mob-motion-upper{position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;background-size:100% 100%;background-repeat:no-repeat;transform:none;}
+.tb-perspective-pve .tb-mob-motion-support{z-index:0}
+.tb-perspective-pve .tb-mob-motion-upper{z-index:1}
+.tb-perspective-pve .tb-mob-motion-head{z-index:2}
+.tb-perspective-pve .tb-mob-motion-limb,.tb-perspective-pve .tb-mob-motion-wing{z-index:3}
+@media(prefers-reduced-motion:reduce){
+ .tb-perspective-pve .tb-mob-motion-rig{display:none!important}
+ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-mob-segment-original{opacity:1!important;}
+}
+/* Ordinary accepted death ghosts only. Execution and boss sequences are
+   deliberately excluded. No raster filter or moving entire scene. */
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="heavy"]{animation-name:tbMobDeathHeavy;transform-origin:50% 91%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="swift"]{animation-name:tbMobDeathSwift;transform-origin:50% 88%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="beast"]{animation-name:tbMobDeathBeast;transform-origin:48% 90%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="crawler"]{animation-name:tbMobDeathCrawler;transform-origin:50% 85%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="wing"]{animation-name:tbMobDeathWing;transform-origin:50% 88%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="specter"]{animation-name:tbMobDeathSpecter;transform-origin:50% 78%}
+.tb-cine-ghost[data-cine-finish="normal"][data-cine-mob-death="orb"]{animation-name:tbMobDeathOrb;transform-origin:50% 45%}
+@keyframes tbMobDeathHeavy{0%,14%{opacity:1;transform:translate(-50%,-50%) scale(1)}42%{opacity:.94;transform:translate(-50%,-50%) rotate(5deg) scale(1.02,.87)}75%{opacity:.64;transform:translate(-50%,-50%) rotate(12deg) scale(.96,.57)}100%{opacity:0;transform:translate(-50%,-50%) rotate(16deg) scale(.89,.46)}}
+@keyframes tbMobDeathSwift{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}20%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.98,1)}48%{opacity:.85;transform:translate(-50%,-50%) rotate(12deg) scale(.88,.77)}100%{opacity:0;transform:translate(-50%,-50%) rotate(27deg) scale(.66,.36)}}
+@keyframes tbMobDeathBeast{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}22%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1,.89)}62%{opacity:.67;transform:translate(-50%,-50%) rotate(-12deg) scale(.96,.57)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(.88,.42)}}
+@keyframes tbMobDeathCrawler{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}29%{opacity:.96;transform:translate(-50%,-50%) scale(.91,.83)}57%{opacity:.81;transform:translate(-50%,-50%) rotate(4deg) scale(.73,.63)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.58,.42)}}
+@keyframes tbMobDeathWing{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}29%{opacity:.92;transform:translate(-50%,-50%) rotate(-4deg) scale(.82,.94)}57%{opacity:.66;transform:translate(-50%,-50%) rotate(8deg) scale(.58,.73)}100%{opacity:0;transform:translate(-50%,-50%) rotate(12deg) scale(.35,.47)}}
+@keyframes tbMobDeathSpecter{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}33%{opacity:.78;transform:translate(-50%,-50%) scale(.98,1.02)}72%{opacity:.42;transform:translate(-50%,-50%) scale(.84,.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(.62,.67)}}
+@keyframes tbMobDeathOrb{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}27%{opacity:.85;transform:translate(-50%,-50%) rotate(8deg) scale(1.06)}62%{opacity:.62;transform:translate(-50%,-50%) rotate(-10deg) scale(.58)}100%{opacity:0;transform:translate(-50%,-50%) scale(.1)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-ghost[data-cine-mob-death]{animation:none!important;display:none!important}}

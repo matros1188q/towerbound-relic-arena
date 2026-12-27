@@ -22,7 +22,7 @@ function rememberArmorContact(actor){const key=actor?.dataset?.target;if(scene&&
 function lossSegment(hp,max,row){if(!row||max<=0||hp<=0)return null;const upper=clamp(Math.max(n(row.damage),n(row.critical)),0,hp);if(upper<=0)return null;return {left:100*(hp-upper)/max,width:100*upper/max,lethal:n(row.damage)>=hp};}
 function atmosphere(src,chapter){const s=String(src||'').toLowerCase();return /snow|ice|frost|winter|glacier/.test(s)?'frost':/swamp|bog|mire|sewer|moss/.test(s)?'mist':/lava|forge|fire|ash|volcan/.test(s)?'ember':/crypt|grave|catacomb|tomb|bone/.test(s)?'dust':['mist','dust','frost','ember','violet'][clamp(Math.floor(n(chapter)),0,4)]||'mist';}
 function remove(node){const t=live.get(node);if(t!==undefined){clearTimeout(t);live.delete(node);}node?.remove();}
-function clear(){armorContacts.clear();evadeSerial++;for(const node of [...live.keys()])remove(node);d?.querySelector('.tb-cine-target-dialog')?.remove();}
+function clear(){w.TowerboundMobMotion?.clear();armorContacts.clear();evadeSerial++;for(const node of [...live.keys()])remove(node);d?.querySelector('.tb-cine-target-dialog')?.remove();}
 function box(el){const img=el?.matches?.('img')?el:el?.querySelector?.('.new-enemy-img,.new-hero-stage-img');if(!img)return null;const r=img.getBoundingClientRect();if(!r.width||!r.height)return null;const f=img.naturalWidth&&img.naturalHeight?Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight):1,ww=img.naturalWidth?img.naturalWidth*f:r.width,hh=img.naturalHeight?img.naturalHeight*f:r.height;const pos=getComputedStyle(img).objectPosition,centered=/center(?: center)?$|50% 50%$/.test(pos),topAligned=/top$|0%$/.test(pos),top=topAligned?r.top:centered?r.top+(r.height-hh)/2:r.bottom-hh;return {left:r.left+(r.width-ww)/2,top,width:ww,height:hh,x:r.left+r.width/2,y:top+hh*.52,src:img.currentSrc||img.src};}
 function center(el){const b=el?.getBoundingClientRect();return b?.width&&b.height?{x:b.left+b.width/2,y:b.top+b.height/2}:null;}
 function add(kind,p,options={}){if(!d||d.hidden||(!options.static&&blocked())||!p)return null;
@@ -48,7 +48,7 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt){
  const strong=!!(crit||fatal||(max>0&&amount/max>=.2));
  const boss=!!actor?.classList?.contains('tb-boss-enemy'),finish=finishProfile(fatal,boss,receipt);
  if(strong&&!blocked()&&!fast)zoom=Date.now();
- if(fatal&&!blocked()&&b.src){stats.ghost++;const ghost=add('ghost',{x:b.left+b.width/2,y:b.top+b.height/2},{src:b.src,width:Math.min(b.width,260),height:Math.min(b.height,390),ms:fast?420:finish==='boss'?1060:finish==='execution'?900:800,color});if(ghost)ghost.dataset.cineFinish=fast?'normal':finish;}
+ if(fatal&&!blocked()&&b.src){stats.ghost++;const ghost=add('ghost',{x:b.left+b.width/2,y:b.top+b.height/2},{src:b.src,width:Math.min(b.width,260),height:Math.min(b.height,390),ms:fast?420:finish==='boss'?1060:finish==='execution'?900:800,color});if(ghost){ghost.dataset.cineFinish=fast?'normal':finish;if(!boss&&finish==='normal'){const p=w.TowerboundMobMotion?.profileFor(b.src,actor?.dataset?.enemyId);if(p)ghost.dataset.cineMobDeath=p.death;}}}
  else if(!blocked()&&crit){const p=criticalProfile(type),size=fast?52:Math.round(clamp(Math.min(b.width,b.height)*.68,54,94));const impact=add('critical',b,{color:p.color,width:size,height:size,ms:fast?240:530});if(impact){impact.dataset.cineCritical=p.shape;stats.critical++;}}
  else if(!blocked())add(type==='physical'||type==='bleed'?'slash':'ring',b,{color,width:strong?74:46,height:type==='physical'||type==='bleed'?6:strong?74:46,ms:fast?230:430});
  if(finish==='execution')stats.execution++;
@@ -94,7 +94,7 @@ function alignWound(actor,p,r){
  const url='url("'+String(p.src).replace(/["\\\r\n]/g,'')+'")';mark.style.maskImage=url;mark.style.webkitMaskImage=url;
 }
 function sync(host,b,c,maxHp,src,chapter){
- if(!host||!b){rig()?.sync(null);scene=null;roster.clear();hand.clear();armor.clear();armorContacts.clear();evadeSerial++;bossPhase=0;return;}
+ if(!host||!b){rig()?.sync(null);w.TowerboundMobMotion?.sync(null);scene=null;roster.clear();hand.clear();armor.clear();armorContacts.clear();evadeSerial++;bossPhase=0;return;}
  rig()?.sync(host);
  const fresh=scene!==b,oldRoster=roster,oldHand=hand,phaseBefore=bossPhase;
  if(fresh){clear();scene=b;bossPhase=0;zoom=0;lastBoss=null;oldRoster.clear();oldHand.clear();armor.clear();}
@@ -125,6 +125,7 @@ function sync(host,b,c,maxHp,src,chapter){
  roster=next;armor=nextArmor;armorContacts.clear();
  const nextHand=new Set(),cards=[...host.querySelectorAll('#cardHand [data-card-play]')];for(let i=0;i<cards.length;i++){const card=c?.hand?.[i],key=String(card?.instanceId||card?.uid||'')||String(card?.id||'')+'|'+i;nextHand.add(key);if(!fresh&&!oldHand.has(key)&&!blocked()){cards[i].classList.add('tb-cine-drawn');stats.draw++;}}
  hand=nextHand;
+ w.TowerboundMobMotion?.sync(host);
 }
 function victory(overlay){if(!overlay||!lastBackground||Date.now()-lastArenaAt>15000)return false;overlay.classList.add('tb-cine-victory','tb-aaa-victory');if(lastBoss)overlay.dataset.aaaBossVictory='true';stats.victoryReveal++;const modal=overlay.querySelector('.tb-victory-modal');if(modal){const crest=d.createElement('img');crest.className='tb-aaa-victory-crest';crest.src='./assets/ui/main-menu/v2/swords-crossed.png';crest.alt='';crest.setAttribute('aria-hidden','true');modal.prepend(crest);for(const li of modal.querySelectorAll('.tb-victory-loot li:not(.is-empty)')){li.dataset.aaaAward='true';}}overlay.style.setProperty('--cine-victory-bg','url("'+lastBackground.replace(/["\\]/g,'')+'")');const ghost=[...live.keys()].filter(n=>n.classList.contains('tb-cine-ghost')).at(-1);for(const node of [...live.keys()])if(node!==ghost)remove(node);if(ghost)overlay.append(ghost);lastArenaAt=0;return true;}
 function noteCast(){stats.cast++;}
