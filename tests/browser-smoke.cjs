@@ -503,23 +503,6 @@ async function journey(type,name,viewport,url,lite=false){
      window.TowerboundReworkUI.openProfileTab("merchant");
      return account.unlockedCards.length;
     });
-    await page.evaluate(()=>{
-     window.__ask=window.TowerboundDialog.ask('Мастерская','Создать слово','Израсходовать эти 3 камня?\\nКамень брони · ур. 2 ×2\\nКамень рынка · ур. 1 ×1');
-    });
-    const modal=page.locator('dialog.tb-scroll-dialog[open]');
-    assert.equal(await modal.locator('.td-item').count(),2);
-    assert(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})));
-    await modal.locator('.td-cancel').click({timeout:3000});
-    assert.equal(await page.evaluate(()=>window.__ask),false);
-    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Задание гильдии','Принять','Победи 12 противников')});
-    await modal.locator('.td-accept').click({timeout:3000});
-    assert.equal(await page.evaluate(()=>window.__ask),true);
-    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Название колоды','Сохранить','Имя','Пример')});
-    await modal.locator('input').fill('Новая колода');
-    await modal.locator('.td-accept').click({timeout:3000});
-    assert.equal(await page.evaluate(()=>window.__ask),'Новая колода');
-    console.log("THEMED_DIALOGS_OK");
-    await page.emulateMedia({reducedMotion:'no-preference'});
     const spin=page.locator('[data-tome-spin]');
     await spin.click({timeout:4000});
     const tome=page.locator('dialog.tm-dialog[open]');
@@ -532,19 +515,6 @@ async function journey(type,name,viewport,url,lite=false){
     assert.equal(drops.balance,10);
     assert.equal(drops.ids.length,[2,5,7,10,5][drops.tier]);
     assert(drops.owned.length>=shopBefore&&drops.ids.every(id=>drops.owned.includes(id)));
-    const delay=await page.evaluate(async()=>{
-     const track=document.querySelector('.tm-track'),spin=track.getAnimations()[0];
-     spin.pause();await spin.ready;spin.currentTime=3400;spin.play();await spin.finished;
-     const stopped=performance.now();
-     return new Promise(resolve=>{
-      const observer=new MutationObserver(()=>{if(document.querySelector('.tm-book')){observer.disconnect();resolve(performance.now()-stopped)}});
-      observer.observe(document.querySelector('.tm-dialog'),{subtree:true,childList:true});
-      setTimeout(()=>resolve(-1),3000);
-     });
-    });
-    console.log('TOME_STOP_DELAY',delay);
-    assert(delay>=490);
-    await page.emulateMedia({reducedMotion:'reduce'});
     await tome.locator('[data-tm=open]').click({timeout:4000});
     await tome.locator('[data-tm=next]').click({timeout:4000});
     await tome.locator('.tm-show figure img').waitFor({timeout:4000});
@@ -1187,6 +1157,49 @@ async function nativeCinematicReceiptJourney(browser,name,url){
   }finally{await page.close();}
  }
 }
+async function mobileDialogsAndTomes(page,name){
+    const answer=()=>page.evaluate(()=>Promise.race([window.__ask,new Promise((_,reject)=>setTimeout(()=>reject(Error("Dialog did not settle")),3500))]));
+    await page.evaluate(()=>{
+     window.__ask=window.TowerboundDialog.ask('Мастерская','Создать слово','Израсходовать эти 3 камня?\\nКамень брони · ур. 2 ×2\\nКамень рынка · ур. 1 ×1');
+    });
+    const modal=page.locator('dialog.tb-scroll-dialog[open]');
+    assert.equal(await modal.locator('.td-item').count(),2);
+    assert(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})));
+    await modal.locator('.td-cancel').click({timeout:3000});
+    assert.equal(await answer(),false);
+    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Задание гильдии','Принять','Победи 12 противников')});
+    await modal.locator('.td-accept').click({timeout:3000});
+    assert.equal(await answer(),true);
+    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Название колоды','Сохранить','Имя','Пример')});
+    await modal.locator('input').fill('Новая колода');
+    await modal.locator('.td-accept').click({timeout:3000});
+    assert.equal(await answer(),'Новая колода');
+    console.log("THEMED_DIALOGS_OK");
+    await page.emulateMedia({reducedMotion:'no-preference'});
+
+    try{
+     await page.evaluate(()=>window.TowerTomes.show({
+      account:{diamonds:10},buy:()=>({tier:0,items:[{id:'one'},{id:'one'}]}),
+      describe:()=>({}),refresh:()=>{},volume:()=>0
+     }));
+     const delay=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const track=document.querySelector('.tm-track'),spin=track.getAnimations()[0];
+      const timer=setTimeout(()=>reject(Error('Tome animation did not settle')),9000);
+      let stopped;
+      const observer=new MutationObserver(()=>{
+       if(!document.querySelector('.tm-book'))return;
+       observer.disconnect();clearTimeout(timer);
+       resolve(stopped===undefined?-1:performance.now()-stopped);
+      });
+      observer.observe(document.querySelector('.tm-dialog'),{subtree:true,childList:true});
+      spin.finished.then(()=>{stopped=performance.now()},reject);
+     }));
+     console.log('TOME_STOP_DELAY',name,delay);
+     assert(delay>=490);
+     await page.locator('.tm-dialog [data-tm=close]').click({timeout:3000});
+     await page.locator('.tm-dialog').waitFor({state:'detached',timeout:3000});
+    }finally{await page.emulateMedia({reducedMotion:'reduce'})}
+}
 async function councilJourney(type,name,url){
  let browser=await type.launch({headless:true});
  try{
@@ -1196,6 +1209,7 @@ async function councilJourney(type,name,url){
   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
   await page.goto(url,{waitUntil:'load'});
   await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'));
+  await mobileDialogsAndTomes(page,name);
   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
   await page.evaluate(()=>{
    const qa=window.TowerboundBalanceQA;
