@@ -7,7 +7,7 @@ env=os.environ.copy();dep=os.environ.get('TB_AUDIT_DEPS',str(root/'node_modules'
 focus={root/'tests'/f for f in sys.argv[2:]}
 files=sorted(focus|set(root.glob('tests/*.test.cjs'))|set(root.glob('tests/*.test.mjs'))|{root/'tests'/f for f in ['interactive-controls-audit.cjs','full-game-audit.cjs','card-system-audit.cjs','save-economy-audit.cjs','art-asset-manifest.cjs','balance-sim.cjs','economy-sim.cjs','card-driven-balance-sim.cjs']});native=[];local=[]
 for f in files:
- s=f.read_text(errors='replace');(native if re.search(r"require\(['\"]playwright|from ['\"]playwright|chromium\.launch|webkit\.launch",s) else local).append(f)
+ s=f.read_text(errors='replace');(native if f.name.endswith(("-browser.cjs","-native.cjs")) or re.search(r"require\(['\"]playwright|from ['\"]playwright|chromium\.launch|webkit\.launch",s) else local).append(f)
 def run(f,extra=None,timeout=150):
  start=time.time();name=f.name;log=out/(name+'.log');status=None
  try:
@@ -18,10 +18,10 @@ def run(f,extra=None,timeout=150):
 start=time.time();results=[]
 # Every pass is a complete frozen working tree. Independent tests inside it
 # can use separate processes and isolated synthetic browser contexts.
-native.append(root/'tests/browser-smoke.cjs')
+native.insert(0,root/'tests/browser-smoke.cjs')
 with concurrent.futures.ThreadPoolExecutor(max_workers=6) as nonbrowser, concurrent.futures.ThreadPoolExecutor(max_workers=2) as browser:
  pending={nonbrowser.submit(run,f):f for f in local}
- pending.update({browser.submit(run,f,timeout=300):f for f in native})
+ pending.update({browser.submit(run,f,timeout=180):f for f in native})
  for future in concurrent.futures.as_completed(pending):
   f=pending[future];r=future.result();results.append(r)
   if r['status']!=0 or f in native: print('NATIVE' if f in native else 'FAIL',r['test'],r['status'],flush=True)

@@ -10,7 +10,7 @@ const nodes=[],styles=[],saves=[],errors=[];
 function element(){return{className:'',dataset:{},innerHTML:'',get isConnected(){return nodes.includes(this)},addEventListener(key,fn){this[key]=fn},querySelector(){return null},remove(){const i=nodes.indexOf(this);if(i>=0)nodes.splice(i,1)}}}
 const document={createElement:element,getElementById:id=>styles.find(x=>x.id===id)||null,querySelector:selector=>nodes.find(x=>'.'+x.className===selector)||null,head:{appendChild(n){styles.push(n)}},body:{appendChild(n){nodes.push(n)}}};
 const ctx=vm.createContext({document,engine:e,balance:e.balance,live:()=>c,esc:x=>String(x??''),save:()=>saves.push(clone(e.state)),render(){},notify:x=>errors.push(x)});
-const start=source.indexOf('function modifierRatio('),end=source.indexOf('function resetTalentTree(',start);assert(start>=0&&end>start);vm.runInContext(source.slice(start,end),ctx);
+const start=source.indexOf('function modifierRatio('),end=source.indexOf('async function resetTalentTree(',start);assert(start>=0&&end>start);vm.runInContext(source.slice(start,end),ctx);
 const state=()=>JSON.stringify(e.state),before=state(),beforeDraws=draws;ctx.showSeasonModifiersOverlay();let modal=document.querySelector('.tb-season-modifiers-overlay');
 assert(modal);assert.match(modal.innerHTML,/data-modifier-source="daily" data-modifier-status="duplicate"/);assert.match(modal.innerHTML,/Не суммируется/);assert.match(modal.innerHTML,/до трёх/i);assert.equal((modal.innerHTML.match(/data-modifier-select="/g)||[]).length,3);assert.match(modal.innerHTML,/Не действуют в карточном бою/);
 assert.equal(state(),before);assert.equal(draws,beforeDraws);assert.equal(saves.length,0);

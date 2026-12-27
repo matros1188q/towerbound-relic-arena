@@ -7494,25 +7494,27 @@ function profileRelicShopMarkup(c){
   }
 
 function cardMerchantMarkup(c){
-  if(!window.TowerTomes)return '<p>Библиотека загружается…</p>';
+  const locale=window.TowerboundLocale,en=locale?.getLanguage?.()==="en";
+  if(!window.TowerTomes)return '<p>'+(en?"Loading library…":"Библиотека загружается…")+'</p>';
   const account=engine.state.account,items=Object.entries(account.tomeCopies||{}).filter(([id,n])=>CARD_DATABASE[id]&&Number.isSafeInteger(n)&&n>0).sort((a,b)=>b[1]-a[1]);
-  const list=items.map(([id,n])=>{const card=CARD_DATABASE[id];return '<div class="tm-row"><img loading="lazy" src="'+esc(cardArtPath(card))+'" alt=""><div><b>'+esc(card.name)+'</b><small>'+esc(balance.classes.classes[card.classId]?.name||"Все классы")+' · '+esc(cardRarityLabel(card))+'</small></div><strong>×'+n+'</strong></div>'}).join("");
-  return window.TowerTomes.markup(account)+(items.length?'<details class="tm-shop"><summary>Из томов · '+items.reduce((sum,row)=>sum+row[1],0)+' шт.</summary>'+list+'</details>':'');
+  const list=items.map(([id,n])=>{const card=CARD_DATABASE[id],localized=locale?.card(card)||card,role=balance.classes.classes[card.classId]?.name||"Все классы",rarity=en?({common:"Common",rare:"Rare",epic:"Epic",legendary:"Legendary",godlike:"Godlike",ancient:"Ancient"})[card.rarity]||"Common":cardRarityLabel(card);
+   return '<div class="tm-row"><img loading="lazy" src="'+esc(cardArtPath(card))+'" alt=""><div><b>'+esc(localized.name)+'</b><small>'+esc(en?(role==="Все классы"?"All classes":locale.text(role)):role)+' · '+esc(rarity)+'</small></div><strong>×'+n+'</strong></div>'}).join("");
+  return window.TowerTomes.markup(account)+(items.length?'<details class="tm-shop"><summary>'+(en?"From tomes":"Из томов")+' · '+items.reduce((sum,row)=>sum+row[1],0)+(en?" cards":" шт.")+'</summary>'+list+'</details>':'');
  }
  function openCardTome(last){
-  const c=live(),account=engine?.state?.account,api=window.TowerTomes;
+  const c=live(),account=engine?.state?.account,api=window.TowerTomes,locale=window.TowerboundLocale,en=locale?.getLanguage?.()==="en";
   if(!c||!account||!api||profileTab!=="merchant"||screen!=="profile")return;
   try{
    api.show({account,last,refresh(){if(screen==="profile"&&profileTab==="merchant"&&live()===c)render()},volume:()=>settings().sound_enabled===false?0:Math.min(1,Math.max(0,(settings().volume_master??1)*(settings().volume_effects??.8))),
     describe(id){
      const card=CARD_DATABASE[id];
-     if(!card)return {name:"Архивная карта",desc:"",hero:"Архив",rank:0,img:"./assets/cards/strike.png"};
-     const image=cardArtPath(card);
-     return {name:esc(card.name),hero:esc(balance.classes.classes[card.classId]?.name||"Все классы"),rank:["common","rare","epic","legendary"].indexOf(card.rarity),img:esc(image),desc:esc(battleCardDescription(card))};
+     if(!card)return {name:en?"Archived card":"Архивная карта",desc:"",hero:en?"Archive":"Архив",rank:0,img:"./assets/cards/strike.png"};
+     const image=cardArtPath(card),localized=locale?.card(card)||card,role=balance.classes.classes[card.classId]?.name||"Все классы";
+     return {name:esc(localized.name),hero:esc(en?(role==="Все классы"?"All classes":locale.text(role)):role),rank:Math.max(0,["common","rare","epic","legendary"].indexOf(card.rarity)),img:esc(image),desc:esc(battleCardDescription(card))};
     },
     buy(){
-     if(battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||temporaryDisplayRender||c.run?.stage?.uiBattleSnapshot)throw Error("Тома доступны между боями");
-     if(window.TowerboundCloud?.signedIn&&window.TowerboundCloud.savesReady===false)throw Error("Дождись загрузки сохранения");
+     if(battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||temporaryDisplayRender||c.run?.stage?.uiBattleSnapshot)throw Error(en?"Tomes are available between battles":"Тома доступны между боями");
+     if(window.TowerboundCloud?.signedIn&&window.TowerboundCloud.savesReady===false)throw Error(en?"Wait until the save is loaded":"Дождись загрузки сохранения");
      unlockedCardIds();
      const pack=api.draw(Object.values(CARD_DATABASE)),next=api.award(account,pack);
      const old={...account};
@@ -7521,7 +7523,7 @@ function cardMerchantMarkup(c){
       if(!window.__TB_BALANCE_TEST_MODE)window.TowerboundSaveManager.save(engine.state);
      }catch(err){
       for(const key of Object.keys(next))if(!(key in old))delete account[key];
-      Object.assign(account,old);throw Error("Не удалось сохранить том. Алмазы возвращены");
+      Object.assign(account,old);throw Error(en?"Could not save the tome. Diamonds returned.":"Не удалось сохранить том. Алмазы возвращены");
      }
      try{
       for(const id of new Set(pack.ids))noteCardDiscovery(c,id,"merchant_access","accessed");
@@ -7529,7 +7531,7 @@ function cardMerchantMarkup(c){
      }catch(err){window.TowerboundCloud?.queueSave?.()}
      return next.lastCardTome;
     }});
-  }catch(err){notify(err.message||"Не удалось открыть том");}
+  }catch(err){notify(err.message||(en?"Could not open the tome":"Не удалось открыть том"));}
  }
  function pushPermissionLabel(){
   if(!TB_PUSH_VAPID_PUBLIC_KEY)return "Серверная доставка уведомлений пока не подключена";

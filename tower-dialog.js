@@ -1,6 +1,6 @@
 (function(w,d){
 'use strict';
-let active=null,notice=null,timeout;
+let active=null,activeAbort=null,notice=null,timeout;
 const english=()=>w.TowerboundLocale?.getLanguage?.()==='en'||d.documentElement.lang==='en';
 const tr=(a,b)=>english()?b:a;
 function node(tag,cls,text){
@@ -22,6 +22,9 @@ function toast(value){
 }
 function ask(title,action,message,initial){
  const input=initial!==undefined,negative=input?null:false;
+ // A screen/account transition may detach the DOM without a native close event.
+ // Resolve that request negatively before accepting another.
+ if(active&&!active.isConnected)activeAbort?.();
  if(active||!d.body)return Promise.resolve(negative);
  const dialog=node('dialog','tb-scroll-dialog');
  dialog.setAttribute('aria-labelledby','td-title');
@@ -50,10 +53,10 @@ function ask(title,action,message,initial){
  return new Promise(resolve=>{
   function finish(result){
    if(active!==dialog)return;
-   active=null;
+   active=null;activeAbort=null;
    w.removeEventListener('pagehide',abort);
    w.removeEventListener('towerbound-auth-change',abort);
-   if(dialog.open)dialog.close();
+   try{if(dialog.open)dialog.close()}catch(_){}
    dialog.remove();resolve(result);
   }
   function abort(){finish(negative)}
@@ -62,11 +65,12 @@ function ask(title,action,message,initial){
    if(now.some((v,i)=>v!==start[i])){abort();toast(tr('Аккаунт или герой изменился. Повтори действие.','Account or hero changed. Please try again.'));return}
    if(field?.readOnly){
     field.select();
-    if(!navigator.clipboard?.writeText)return;
-    navigator.clipboard.writeText(field.value).then(()=>{finish(field.value);toast(tr('Ссылка скопирована','Link copied'))},()=>field.select());
+    const manual=()=>{field.select();toast(tr('Скопируй выделенный текст вручную.','Copy the selected text manually.'));};
+    if(!navigator.clipboard?.writeText){manual();return}
+    navigator.clipboard.writeText(field.value).then(()=>{finish(field.value);toast(tr('Ссылка скопирована','Link copied'))},manual);
    }else finish(field?field.value:true);
   }
-  active=dialog;dismiss();d.body.append(dialog);
+  active=dialog;activeAbort=abort;dismiss();d.body.append(dialog);
   dialog.addEventListener('cancel',e=>{e.preventDefault();abort()});
   dialog.addEventListener('close',abort);
   dialog.addEventListener('keydown',e=>{

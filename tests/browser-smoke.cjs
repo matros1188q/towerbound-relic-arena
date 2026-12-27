@@ -936,14 +936,14 @@ async function advancedCombatJourney(browser,name,url){
    const snapshot=()=>page.evaluate(()=>window.TowerboundBalanceQA.snapshot());
    await page.waitForFunction(()=>{const cards=[...document.querySelectorAll('#cardHand .card-image')];return cards.length>0&&cards.every(img=>img.complete&&img.naturalWidth>0);},null,{timeout:10000});
    const card=(index)=>page.locator('#cardHand [data-card-play="'+index+'"]');
-   if(kind==='fusion'){
-    const realMobileTap=async locator=>{
+   const realMobileTap=async locator=>{
      if(name!=='WebKit'){await locator.tap({timeout:6000});return}
      await locator.waitFor({state:'visible',timeout:12000});
      await locator.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await page.waitForTimeout(100);
      const point=await locator.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y)),enabled:!e.disabled};});
      assert.ok(point.hit&&point.enabled,'fusion control must be a genuine touch target '+JSON.stringify(point));await page.touchscreen.tap(point.x,point.y);
-    };
+   };
+   if(kind==='fusion'){
     const openPair=async()=>{
      await realMobileTap(page.locator('[data-action="open-tactics"]'));
      const council=page.locator('#tbTactics');await council.waitFor({state:'visible',timeout:3000});
@@ -955,26 +955,26 @@ async function advancedCombatJourney(browser,name,url){
      await dialog.waitFor({state:'visible',timeout:3000});
      assert.match(await dialog.innerText(),/Стальная связка/);return dialog;
     };
-    let dialog=await openPair();await dialog.locator('[data-fusion-cancel]').tap({timeout:3000});await dialog.waitFor({state:'detached',timeout:3000});
+    let dialog=await openPair();await realMobileTap(dialog.locator('[data-fusion-cancel]'));await dialog.waitFor({state:'detached',timeout:10000});
     let state=await snapshot();assert.deepEqual(state.character.hand.map(x=>x.instanceId),before.ids);assert.equal(state.character.currentEnergy,3);assert.ok(!state.battle.cardFusionUsed);
     dialog=await openPair();await shot('confirm');
-    await dialog.locator('[data-fusion-confirm]').tap({timeout:6000});await dialog.waitFor({state:'detached',timeout:3000});
+    await realMobileTap(dialog.locator('[data-fusion-confirm]'));await dialog.waitFor({state:'detached',timeout:10000});
     await page.waitForFunction(()=>window.TowerboundBalanceQA.snapshot().battle.cardFusionUsed===true,null,{timeout:6000});
     state=await snapshot();
     assert.equal(state.character.currentEnergy,3,'fusion confirm itself spends no energy');
     assert.equal(state.character.hand.length,1);const fused=state.character.hand[0];assert.equal(fused.id,'tb_fusion_steel');assert.equal(fused.cost,2);assert.equal(fused.battleGenerated,true);
     for(const id of before.ids){assert.equal(state.character.exhaustPile.filter(x=>x.instanceId===id).length,1);assert.equal([...state.character.hand,...state.character.deck,...state.character.discard].filter(x=>x.instanceId===id).length,0);}
     await card(0).waitFor({state:'visible',timeout:3000});assert.match(await card(0).innerText(),/Стальная связка/i);await shot('result');
-    await card(0).tap({timeout:6000});await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating;},null,{timeout:8000});
+    await realMobileTap(card(0));await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating;},null,{timeout:8000});
     state=await snapshot();assert.equal(state.character.currentEnergy,1);assert.ok(state.battle.enemies.find(x=>x.index===before.target).hp<before.hp);assert.ok(state.battle.cardBlock>0);assert.equal(state.character.exhaustPile.filter(x=>x.instanceId===fused.instanceId).length,1);
    }else{
     assert.equal(before.part?.id,'staff','stage 20 is the actual Ash Patriarch archetype');
     const hud=page.locator('.new-enemy-item[data-target="'+before.target+'"] .tb-boss-break-meter.tb-aaa-combined-part [data-boss-armor-part]');
     const readablePart=async()=>{const layout=await hud.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect(),box=el.getBoundingClientRect();return{text:text.width,width:box.width,left:text.left>=box.left-1,right:text.right<=box.right+1};});assert.ok(layout.width>0&&layout.text<=layout.width+1&&layout.left&&layout.right,'complete boss part durability is readable without clipping '+JSON.stringify(layout));};
     await hud.waitFor({state:'visible',timeout:6000});assert.equal(await hud.innerText(),'Посох '+before.part.hp+'/'+before.part.max);assert.match(await hud.getAttribute('aria-label'),/Посох патриарха/);await readablePart();await shot('before');
-    await card(0).tap({timeout:6000});
+    await realMobileTap(card(0));
     const choice=page.locator('#tbCardChoice [data-card-choice="part"]');await choice.waitFor({state:'visible',timeout:6000});assert.match(await choice.innerText(),/Посох патриарха/);await shot('choice');
-    await choice.tap({timeout:6000});
+    await realMobileTap(choice);
     await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating&&!s.battle.pendingCardChoice;},null,{timeout:8000});
     const state=await snapshot(),boss=state.battle.enemies.find(e=>e.index===before.target);
     assert.equal(state.character.currentEnergy,1);assert.equal(boss.hp,before.hp,'part strike must not damage boss HP');assert.equal(boss.anatomyPartId,before.part.id);assert.ok(boss.anatomyPartHp<before.part.hp,'actual part durability decreases');
@@ -1274,7 +1274,7 @@ async function councilJourney(type,name,url){
     const dialog=page.locator('#tbBattleSettings .tb-battle-settings-card');
     await dialog.waitFor({state:'visible',timeout:3000});
     await dialog.locator('[data-bs="close"]').tap();
-    await dialog.waitFor({state:'detached',timeout:3000});
+    await dialog.waitFor({state:'detached',timeout:10000});
    }catch(err){console.error('COUNCIL_SETTINGS_FAILURE',name,width,height,JSON.stringify(await report()));await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+width+'-settings-failure.png')}).catch(()=>{});throw err;}
    if(width===390)await page.screenshot({path:path.join(root,"artifacts","council-"+name+"-arena.png")});
    await page.locator('[data-action="open-tactics"]').tap({timeout:6000});

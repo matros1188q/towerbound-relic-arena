@@ -86,10 +86,10 @@ test('dangerous +16 refinement is not performed without explicit confirmation/gu
 // Active workshop methods are independent from the legacy renderer. Instrument
 // these pure module functions in a synthetic VM, no production globals used.
 const progSource=read('progression-24.js');
-function workshop(e){
+function workshop(e,ask=async()=>true){
  const start=progSource.indexOf('const prog=c=>'),end=progSource.indexOf('function prestige(c)');
  assert.ok(start>=0&&end>start,'workshop function extraction');
- const context={engine:e,now:()=>++tick,Math,window:{confirm:()=>true},confirm:()=>true};
+ const context={engine:e,now:()=>++tick,Math,window:{confirm:()=>true,TowerboundDialog:{ask}},confirm:()=>true};
  vm.createContext(context);vm.runInContext(progSource.slice(start,end)+';globalThis.api={equip,salvage,exchange,market,mythic,runeword};',context);return context.api;
 }
 test('workshop manual and auto salvage delegates protected policy; no locked gray destruction',()=>{
@@ -100,20 +100,20 @@ test('workshop equipment action obeys lock/pin (no duplicate unsafe autoequip)',
  const {e,c}=make();c.gear[0]=gear('locked-held','weapon',{locked:true});c.bag=[gear('stronger','weapon',{stats:{attack:9999}})];
  workshop(e).equip(c);assert.equal(c.gear[0].id,'locked-held');assert.ok(c.bag.some(i=>i.id==='stronger'));
 });
-test('market sale skips locked stone, consumes one unlocked unit and pays one price',()=>{
+test('market sale skips locked stone, consumes one unlocked unit and pays one price',async()=>{
  const {e,c}=make();c.bag=[stone('locked',{locked:true,level:5}),stone('sale',{level:2,quantity:3})];const before=c.silver;
- workshop(e).market(c,'sell');assert.equal(c.bag.find(i=>i.id==='locked')?.locked,true);assert.equal(c.bag.find(i=>i.id==='sale')?.quantity,2);assert.equal(c.silver,before+150);
+ await workshop(e).market(c,'sell');assert.equal(c.bag.find(i=>i.id==='locked')?.locked,true);assert.equal(c.bag.find(i=>i.id==='sale')?.quantity,2);assert.equal(c.silver,before+150);
 });
-test('workshop exchange and runeword refuse insufficient unlocked inputs before mutation',()=>{
+test('workshop exchange and runeword refuse insufficient unlocked inputs before mutation',async()=>{
  const {e,c}=make();c.bag=[stone('lock',{locked:true}),...Array.from({length:9},(_,i)=>stone('free-'+i))];const w=workshop(e);
- let before=snapshot(e);assert.throws(()=>w.exchange(c),/Нужно|Недостаточно|защ/i);assert.equal(snapshot(e),before);
+ let before=snapshot(e);await assert.rejects(()=>w.exchange(c),/Нужно|Недостаточно|защ/i);assert.equal(snapshot(e),before);
  c.bag=[stone('lock',{locked:true}),stone('r1'),stone('r2')];before=snapshot(e);
- assert.throws(()=>w.runeword(c),/Нужно|Недостаточно|защ/i);assert.equal(snapshot(e),before);
+ await assert.rejects(()=>w.runeword(c),/Нужно|Недостаточно|защ/i);assert.equal(snapshot(e),before);
 });
-test('workshop mythic rejects selection requiring locked or equipped legendary inputs',()=>{
+test('workshop mythic rejects selection requiring locked or equipped legendary inputs',async()=>{
  const {e,c}=make();const legend=(i,props)=>gear('legend-'+i,'weapon',{rarity:'Легендарная',...props});
  c.gear[0]=legend('wear');c.bag=[legend('locked',{locked:true}),legend('free1'),legend('free2')];const before=snapshot(e);
- assert.throws(()=>workshop(e).mythic(c),/Нужн|Недостаточно|защ/i);assert.equal(snapshot(e),before);
+ await assert.rejects(()=>workshop(e).mythic(c),/Нужн|Недостаточно|защ/i);assert.equal(snapshot(e),before);
 });
 
 // Actual current UI fixtures. These test visible selection guards rather than
@@ -201,7 +201,16 @@ test('generated IDs remain unique under fixed time/RNG without extra draws',()=>
  const generated=e.state.characters[0],ids=[generated.id,...generated.bag.map(x=>x.id)];assert.equal(new Set(ids).size,ids.length);
  assert.equal(calls,2,'one draw per generated ID');
 });
-test('successful workshop exchange consumes 10 actual unlocked units, not stacks or locked units',()=>{
+test('successful workshop exchange consumes 10 actual unlocked units, not stacks or locked units',async()=>{
  const {e,c}=make();c.bag=[stone('locked',{quantity:30,locked:true}),stone('first',{quantity:12}),stone('later',{quantity:4})];
- workshop(e).exchange(c);assert.equal(c.bag.find(i=>i.id==='locked').quantity,30);assert.equal(c.bag.find(i=>i.id==='first').quantity,2);assert.equal(c.bag.find(i=>i.id==='later').quantity,4);assert.equal(c.bag.filter(i=>i.type==='enhancement_stone'&&i.level===2).length,1);
+ await workshop(e).exchange(c);assert.equal(c.bag.find(i=>i.id==='locked').quantity,30);assert.equal(c.bag.find(i=>i.id==='first').quantity,2);assert.equal(c.bag.find(i=>i.id==='later').quantity,4);assert.equal(c.bag.filter(i=>i.type==='enhancement_stone'&&i.level===2).length,1);
+});
+
+
+test('asynchronous workshop confirmation revalidates the protected inputs and cancels without spending',async()=>{
+ const {e,c}=make();c.bag=[stone('sale',{level:2,quantity:3})];const before=snapshot(e);
+ await assert.rejects(()=>workshop(e,async()=>false).market(c,'sell'),/отмен/i);assert.equal(snapshot(e),before);
+ let confirm;const pending=workshop(e,()=>new Promise(resolve=>{confirm=resolve;})).market(c,'sell');assert.equal(typeof confirm,'function');
+ e.setItemLock(c.id,'sale',true);const locked=snapshot(e);confirm(true);
+ await assert.rejects(pending,/защ|недоступ|измен/i);assert.equal(snapshot(e),locked,'stale confirmation must not spend locked material');
 });
