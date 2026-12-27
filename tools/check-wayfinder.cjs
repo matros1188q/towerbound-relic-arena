@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../alert-badges.js'),'utf8');
+const storage=new Map(),clock=Date.parse('2026-12-27T13:00:00Z');
+const win={addEventListener(){},TowerboundCloud:{signedIn:true},TowerboundGuild:{snapshot:{member:true}}};
+const context={window:win,document:{addEventListener(){}},Date:{now:()=>clock,parse:Date.parse},setInterval(){},setTimeout(){},clearTimeout(){},
+ localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};
+vm.runInNewContext(source.replace('setInterval(tick,1800);dirty();',`window.test={actions,enter,save,unseen,pages,get:()=>state,set:r=>remote=r};`),context);
+const {actions,enter,save,unseen,pages,get,set}=win.test;
+assert.equal(new Set(pages.map(p=>p.id)).size,pages.length);
+enter('a',1);assert(get().tour);get().seen.push('gear');save();
+enter('b',52);assert(!get().tour);assert(unseen().some(p=>p.id==='gear'));
+enter('a',1);assert(!unseen().some(p=>p.id==='gear'));
+const guild={member:true,boss:{hp:30},my_last_attempt:new Date(clock-3599999).toISOString()};
+set({guild});assert.equal(actions({}).length,0);
+guild.my_last_attempt=new Date(clock-3600000).toISOString();
+assert.equal(actions({})[0].id,'raid');
+guild.boss.killed=true;assert.equal(actions({}).length,0);
+const mine={progress:3,target:3,active_match:true};
+set({guild,requests:2,mine});assert.equal(actions({}).length,2);
+mine.completed=true;assert.equal(actions({}).length,1);
+set({guild,requests:0,mine});assert.equal(actions({}).length,0);
+assert.equal(actions({chest:true,branchReady:true,talents:true,quests:1,achievements:1,calendar:true}).length,6);
+console.log('PASS',pages.length,'pages, hero isolation, raid cooldown, tasks, incoming requests and local notices');

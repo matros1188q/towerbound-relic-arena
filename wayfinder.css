@@ -1,0 +1,27 @@
+.tb-way-mark:not(#tbGlobalBottomNav button){position:relative}
+body .tb-way-mark>.tb-way-dot,#tbGlobalBottomNav .tb-way-mark>.tb-way-dot,#tbWay em,#tbWayList strong{
+ display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-width:17px;height:17px;padding:0 4px;border:1px solid #ffdc88;border-radius:20px;
+ background:radial-gradient(circle at 35% 20%,#ec5535,#860919 68%);color:#fff3c9;box-shadow:0 1px 5px #090300,0 0 6px #ff602d80;font:900 13px/1 Georgia,serif;pointer-events:none}
+body .tb-way-mark>.tb-way-dot,#tbGlobalBottomNav .tb-way-mark>.tb-way-dot{position:absolute!important;inset:2px 2px auto auto!important;z-index:8}
+#tbGlobalBottomNav .tb-way-mark{position:relative}
+#tbWay,#tbWayList{box-sizing:border-box;background:linear-gradient(125deg,#31232bfa,#130f19fa 76%);color:#f5e4ce;border:1px solid #b68b53;box-shadow:0 4px 20px #000b;border-radius:13px;font:14px/1.35 system-ui}
+#tbWay[hidden]{display:none!important}
+#tbWay{position:fixed;z-index:2147482000;left:50%;transform:translateX(-50%);bottom:var(--way-bottom,110px);padding:4px 10px 9px;width:min(94vw,420px)}
+#tbWay.folded{width:auto;padding:0 7px;white-space:nowrap;left:10px;transform:none}
+#tbWay>div,#tbWayList header{display:flex;align-items:center;justify-content:space-between}
+#tbWay button,#tbWayList button{font:600 14px/1.35 system-ui;color:#ffdfa0;background:none;border:0;text-align:left;min-height:36px;padding:5px 8px;cursor:pointer}
+#tbWay p{margin:0 6px 7px;font-size:13px}
+#tbWay:not(.folded)>button,#tbWayList main button{display:block;width:100%;border:1px solid #88643e;border-radius:7px;background:linear-gradient(#583530,#301b24);padding:9px 12px}
+#tbWayList{width:min(94vw,455px);max-height:80dvh;padding:0;overflow:hidden;margin:auto}
+#tbWayList::backdrop{background:#050308bf}
+#tbWayList header{padding:7px 12px;border-bottom:1px solid #856540;font:700 19px Georgia}
+#tbWayList main{overflow:auto;overscroll-behavior:contain;max-height:calc(80dvh - 65px);padding:0 12px 12px}
+#tbWayList main button{margin-bottom:6px;min-height:44px;background:#1a141b}
+#tbWayList small{display:block;margin-top:3px;color:#dacabd;font-size:12px;font-weight:400}
+#tbWayList h3{margin:14px 0 9px;font:700 17px Georgia;color:#ffdfaa}
+#tbWayList header button,#tbWay div button:last-child{font-size:23px;width:40px;text-align:center}
+#tbProgressionOverlay .tbpx-ach-row button[data-tbp^="guide-ach:"]{display:block;padding:9px 23px 9px 12px;margin:6px 0;background:#6c1b21;border:1px solid #c69451;border-radius:6px;color:#ffebbe}
+#tbWay:not(.folded).way-top{top:calc(6px + env(safe-area-inset-top));bottom:auto}
+#tbWay [data-way="move"]{margin-left:auto;font-size:20px;min-width:40px;text-align:center}
+#tbWay:not(.folded){max-height:47dvh;overflow:auto;overscroll-behavior:contain}
+#tbRpg button[data-way-launch]{display:block!important;box-sizing:border-box;width:96%;min-height:44px;margin:6px auto;padding:10px 24px;border:1px solid #aa8555;border-radius:9px;color:#ffe1a3;background:linear-gradient(115deg,#442628,#1e1723);font:700 15px Georgia,serif;text-align:center;cursor:pointer}
