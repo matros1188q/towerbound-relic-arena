@@ -19,7 +19,7 @@ const APPROVED=Object.freeze({
 });
 const SPECIALIZED=Object.freeze(Object.fromEntries(['male','female'].flatMap(gender=>Object.entries({assassin:['bleed','poison','execution'],bishop:['buffs','exorcism','healing'],dragonkin:['black_dragon','fire_dragon','ice_dragon'],destroyer:['fists','greatsword','wand_shield'],duelist:['dual_swords','rapier','sword_shield'],elemental:['darkness','earth','water'],shaman:['dark_gods','nature','spirits']}).flatMap(([cls,branches])=>branches.map(branch=>{const key=gender+'-'+cls+'-'+branch;return [key,'./assets/characters/rear/specializations/'+key+'.webp'];})))));
 function rearArt(c){const key=(c?.gender==='female'?'female':'male')+'-'+String(c?.classId||'');return SPECIALIZED[key+'-'+String(c?.branch||'')]||APPROVED[key]||null;}
-function active(c,b,training=false){return !!rearArt(c)&&!!b&&!training&&!b.guildRaid&&!b.dailyBoss&&!b.towerFloor;}
+function active(c,b){return !!rearArt(c)&&!!b;}
 function formation(enemies){const es=[...(enemies||[])].filter(x=>x&&Number.isInteger(x.index)&&x.alive!==false&&(x.hp===undefined||x.hp>0)).sort((a,b)=>a.index-b.index);const primary=es.find(x=>x.type==='boss')||es.find(x=>Number(x.summonsUsed)>0)||es.find(x=>x.type==='elite')||es[0];if(!primary)return{main:null,slots:{},count:0};const slots={[primary.index]:'main'},flanks=es.filter(x=>x!==primary);if(flanks.length===1)slots[flanks[0].index]='right';else flanks.forEach((x,i)=>slots[x.index]=i===0?'left':i===1?'right':i===2?'left-high':i===3?'right-high':'reserve-'+i);return{main:primary.index,slots,count:es.length};}
 function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return n;}
 // These geometry constraints are deliberately local to the new scene. Old
@@ -48,7 +48,7 @@ function positionActors(enemies,form){
  }
 }
 function orderControls(bottom,footer){if(!footer)return;setLayout(footer,{order:'3',display:'grid','grid-template-columns':'66px minmax(0,1fr) 91px','grid-template-rows':'58px',gap:'5px',padding:'0',margin:'0',height:'58px','min-height':'58px','max-height':'58px',flex:'0 0 58px'});
- for(const [selector,column] of [['.new-hero-potions',1],['#endturn',2],['.tb-reference-piles',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1',width:'100%','min-width':'0','max-width':'none',height:'58px','min-height':'58px','max-height':'58px',order:'0',position:'relative',inset:'auto',transform:'none',margin:'0'});
+ for(const [selector,column] of [['.new-hero-potions',1],['#endturn,.tb-raid-card-count',2],['.tb-reference-piles',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1',width:'100%','min-width':'0','max-width':'none',height:'58px','min-height':'58px','max-height':'58px',order:'0',position:'relative',inset:'auto',transform:'none',margin:'0'});
 }
 const historyDisclosure=new WeakMap();
 const HUD_ART='./assets/ui/pve-perspective-hud/';
@@ -130,7 +130,7 @@ function polishTop(arena){
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
  arena.classList.add('tb-reference-combat');const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
- const round=arena.querySelector('.new-round-label');if(round&&location&&!round.querySelector('.tb-perspective-location')){const label=el(d,'tb-perspective-location','small'),name=el(d,'tb-perspective-round','b');label.textContent='ЭТАЖ '+Number(b.stage||1)+' · '+location;name.textContent=round.textContent;round.replaceChildren(label,name);setLayout(round,{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'center','gap':'2px','height':'36px','min-height':'36px','max-height':'36px','padding':'2px 4px','overflow':'hidden','line-height':'1.1'});}
+ const round=arena.querySelector('.new-round-label');if(round&&location&&!round.querySelector('.tb-perspective-location')){const label=el(d,'tb-perspective-location','small'),name=el(d,'tb-perspective-round','b');label.textContent=b.guildRaid?'РЕЙД ГИЛЬДИИ':b.dailyBoss?'СТРАЖ ДНЯ':b.towerFloor?'БАШНЯ · ЭТАЖ '+b.towerFloor:'ЭТАЖ '+Number(b.stage||1)+' · '+location;name.textContent=round.textContent;round.replaceChildren(label,name);setLayout(round,{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'center','gap':'2px','height':'36px','min-height':'36px','max-height':'36px','padding':'2px 4px','overflow':'hidden','line-height':'1.1'});}
  polishTop(arena);const form=formation(b?.enemies);enemies.dataset.perspectiveCount=String(form.count);
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
   actor.dataset.perspectiveSlot=form.slots[Number(actor.dataset.target)]||'main';const enemyState=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));actor.dataset.worldEnemyScale=String(arena.ownerDocument.defaultView?.TowerboundPveWorldArt?.scaleEnemy(enemyState)||100);
@@ -154,7 +154,7 @@ function mount(arena,b,location){
   if(copy.includes('Урон сейчас:'))node.textContent=copy.replace('Урон сейчас:','Урон:');
  }
  if(!bottom.querySelector('.tb-perspective-footer')){
-  const footer=el(d,'tb-perspective-footer'),commands=hud.querySelector('.tb-battle-hero-actions'),potion=commands?.querySelector('.new-hero-potions'),end=commands?.querySelector('#endturn'),set=commands?.querySelector('.tb-battle-set-mark'),log=bottom.querySelector('.new-log-row'),energy=hud.querySelector('.tb-energy-orb'),stats=bottom.querySelector('.new-stats-row');
+  const footer=el(d,'tb-perspective-footer'),commands=hud.querySelector('.tb-battle-hero-actions'),potion=commands?.querySelector('.new-hero-potions'),end=commands?.querySelector('#endturn')||bottom.querySelector('.tb-raid-card-count'),set=commands?.querySelector('.tb-battle-set-mark'),log=bottom.querySelector('.new-log-row'),energy=hud.querySelector('.tb-energy-orb'),stats=bottom.querySelector('.new-stats-row');
   if(set)hud.append(set);if(potion){const cd=potion.querySelector('.tb-potion-cooldown'),empty=potion.querySelector('.tb-no-potions');if(cd){const full=cd.textContent;cd.title=full;const match=full.match(/^Через (\d+) этажей$/);if(empty)cd.textContent='Нет зелий';else if(match)cd.textContent=match[1]+' эт.';else if(full.length>16)cd.textContent='Недоступно';}if(empty){empty.textContent='×0';empty.setAttribute('aria-label','Нет зелий');}footer.append(potion);}if(end)footer.append(end);if(log)footer.append(log);if(energy&&stats)stats.append(energy);
   if(commands&&!commands.children.length)commands.remove();
   const forecast=el(d,'tb-perspective-forecast','section');forecast.setAttribute('aria-live','polite');const left=el(d,'tb-perspective-forecast-left'),right=el(d,'tb-perspective-forecast-right');

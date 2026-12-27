@@ -1209,6 +1209,49 @@ async function mobileDialogsAndTomes(page,name){
      await page.locator('.tm-dialog').waitFor({state:'detached',timeout:3000});
     }finally{await page.emulateMedia({reducedMotion:'reduce'})}
 }
+async function specialBattleJourney(browser,name,url){
+ const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
+ const fixture=src.replace(' boot();',` window.__specialBattle=mode=>{
+  const qa=window.TowerboundBalanceQA;
+  qa.createCharacter('Артур',mode==='dailyBoss'?'shaman':'assassin');
+  const c=live();c.run.active=true;c.progress.currentStage=1;
+  if(mode==='portal'){
+   c.run.expeditionMap={stage:1,seed:42,currentNodeId:'rift',nodes:[{id:'rift',status:'current',type:'event',eventKind:'destroy_portal'}]};
+   if(!startTemporaryPortal('rift'))throw Error('Missing portal');
+  }else{
+   const plan=engine.beginStage(c.id,1);
+   setupTemporaryBossBattle(c,plan,{[mode]:mode==='towerFloor'?42:true,name:'Страж дня',hp:2400,damage:38});
+   render();
+  }
+  return {legacy:supportOptions(live(),battle).legacy,planning:planningAllowed(),moves:combatManeuversEnabled(),limit:trainingSession?.portal?.roundLimit,hp:battle.enemies[0].maxHp};
+ };boot();`);
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ try{
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+  await page.route('**/rpg-rework-ui.js*',r=>r.fulfill({contentType:'application/javascript',body:fixture}));
+  await page.addInitScript(()=>{localStorage.clear();window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
+  for(const mode of ['dailyBoss','portal','towerFloor','guildRaid']){
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.__specialBattle&&document.querySelector('#tbRpg .tb-v2'));
+   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
+   const result=await page.evaluate(mode=>window.__specialBattle(mode),mode);
+   assert.equal(result.legacy,mode==='guildRaid');assert.equal(result.planning,mode!=='guildRaid');assert.equal(result.moves,mode!=='guildRaid');
+   if(mode==='portal')assert.equal(result.limit,3);else assert.equal(result.hp,2400);
+   await page.waitForFunction(()=>[...document.querySelectorAll('.tb-reference-combat .new-hero-stage-img,.tb-reference-combat .new-enemy-img')].filter(i=>i.complete&&i.naturalWidth>0).length>=2,null,{timeout:10000});
+   const geometry=await page.evaluate(()=>Object.fromEntries(['.new-hero-stage-img','.new-enemy-img','.tb-perspective-forecast','#cardHand','.tb-perspective-footer .new-hero-potions','.tb-perspective-footer .new-end-turn'].map(sel=>{
+    const el=document.querySelector('.tb-reference-combat '+sel),r=el?.getBoundingClientRect();return [sel,r&&[r.top,r.bottom,r.width]];
+   })));
+   console.log('SPECIAL_BATTLE',name,mode,JSON.stringify(geometry));
+   for(const [sel,r] of Object.entries(geometry))assert(r&&r[0]>=-1&&r[1]<=845&&r[1]>r[0]&&r[2]>0,mode+' '+sel);
+   assert(geometry['#cardHand'][1]<=geometry['.tb-perspective-footer .new-end-turn'][0]+2);
+   if(mode==='portal'){
+    await page.locator('[data-action="training-exit"]').click({timeout:5000});
+    await page.locator('.tb-reference-combat').waitFor({state:'detached',timeout:5000});
+   }
+  }
+ }finally{await page.close()}
+}
 async function councilJourney(type,name,url){
  let browser=await type.launch({headless:true});
  try{
@@ -1218,6 +1261,7 @@ async function councilJourney(type,name,url){
   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
   await page.goto(url,{waitUntil:'load'});
   await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'));
+  await specialBattleJourney(browser,name,url);
   await mobileDialogsAndTomes(page,name);
   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
   await page.evaluate(()=>{
