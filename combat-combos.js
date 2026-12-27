@@ -187,6 +187,10 @@
   }
   if(ctx.kind==="defense"&&["boss_heavy","boss_double","boss_quake"].includes(action)&&last(ctx)==="skill")
    tactic("brace","Упор","Защита после навыка против мощного удара даёт +6 базовой брони",{blockBonus:6});
+  // Pay for the final guard. Choir already rewards all three types.
+  if(ctx.kind==="defense"&&ctx.cardBlock>0&&ctx.cardCost>0&&ctx.branch!=="buffs"&&
+     ctx.history.at(-2)==="attack"&&last(ctx)==="skill")
+   tactic("regroup","Перегруппировка","Атака → навык → платная защита: добери карту один раз за ход",{draw:1});
   if(attack(ctx)){
    if((t.role==="tank"||action==="boss_guard")&&ctx.cardMagic)
     tactic("pierce","Пробой","Магия против танка или подготовки щита · +20% урона",{damageBonus:.2});
@@ -232,6 +236,7 @@
  function label(result){
   if(!result?.list.length)return "";
   if(result.interrupt)return "Срыв действия";
+  if(result.list.some(x=>x.id==="response:regroup"))return "+1 карта";
   const spend=result.list.find(item=>item.id.startsWith("release:"));
   if(spend)return "−"+statusNames[FINISHERS[spend.id.slice(8)][1]]+(result.damageBonus?" +"+pct(result.damageBonus)+"%":" +5 брони");
   const main=result.list.find(item=>item.mastery)||result.list.find(item=>item.signature)||result.list[0];
