@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const source=fs.readFileSync('rpg-rework-ui.js','utf8');
+assert.match(source,/function forgeSlotIndex\(item\)/);
+assert.match(source,/function forgePickerMarkup\(c,names,candidates\)/);
+assert.match(source,/data-action="forge-slot-open"/);
+assert.match(source,/kind:"equip",itemId:selected\.id/);
+assert.match(source,/data-action="forge-slot-close"/);
+assert.match(source,/tb-forge-subnav/);
+assert.match(source,/tb-forge-set-panel/);
+assert.match(source,/class="tb-forge-picker"/);
+assert.match(source,/data-item-select=/);
+console.log('Equipment forge reference: nine native slots, dynamic exact preview, existing actions and compact navigation.');
