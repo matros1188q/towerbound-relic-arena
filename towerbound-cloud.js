@@ -673,7 +673,12 @@ async function reconcileStaleRevision(){
 }
 async function saveLoop(){
  if(!session||!client||!savesReady||conflict)return false;
- if(Date.now()<retryAfter)return false;
+ if(Date.now()<retryAfter){
+  // A flush can clear the existing timer before it enters this backoff branch.
+  // Keep the dirty local snapshot scheduled even when we decline the immediate write.
+  if(dirty&&session&&!conflict){clearTimeout(timer);timer=setTimeout(saveLoop,Math.max(80,retryAfter-Date.now()));}
+  return false;
+ }
  if(!dirty)return true;
  if(syncing){dirty=true;return false;}
  syncing=true;let saved=false,attempts=0;
@@ -733,6 +738,7 @@ async function saveLoop(){
 async function syncNow(){
  if(!session||!client)throw new Error('Сначала войди в облачный аккаунт');
  if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');
+ if(Date.now()<retryAfter)throw new Error('Облако временно занято. Повторим автоматически; локальный прогресс сохранён.');
  if(conflict)throw new Error('Есть конфликт сохранений: выбери версию в окне облачного аккаунта');
  if(!savesReady){await onSession(session,true);if(!savesReady)throw new Error('Облачное сохранение ещё не загружено. Повтори попытку через несколько секунд.');}
  if(conflict)throw new Error('Есть конфликт сохранений: выбери версию в окне облачного аккаунта');

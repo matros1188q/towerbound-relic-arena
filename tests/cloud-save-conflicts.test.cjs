@@ -7,7 +7,7 @@ const testSource=source.replace('\ninit();\nwindow.TowerboundCloudReady=',`
 window.__testCloud={
  bind(c,user,rev=0,ready=true){client=c;session={user:{id:user,email:user+'@test.invalid'}};revision=rev;savesReady=ready;dirty=false;conflict=false;syncedBase=null;pendingConflict=null;retryAfter=0;},
  chooseSource,saveLoop,writeRemote,refreshFromServer,reloadAuthoritative,resolveSaveConflict,rememberSynced,restoreLocal,localSnapshot,
- setDirty(){dirty=true;},expireBackoff(){retryAfter=0;},syncNow,retryLoad:()=>window.TowerboundCloud.retryLoad(),state:()=>({revision,dirty,conflict,savesReady,pendingConflict,syncedBase,reconcilePending,retryAfter}),
+ setDirty(){dirty=true;},expireBackoff(){retryAfter=0;},syncNow,flushSave,retryLoad:()=>window.TowerboundCloud.retryLoad(),state:()=>({revision,dirty,conflict,savesReady,pendingConflict,syncedBase,reconcilePending,retryAfter}),
 };
 window.TowerboundCloudReady=`);
 assert.notEqual(source,testSource,'test instrument applied');
@@ -39,7 +39,7 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
   setItem(k,v){if(this.fail&&String(k).startsWith('tb-cloud-conflict-v1:'))throw new Error('QuotaExceeded');const key=String(k),value=String(v),other=[...this.map].filter(([x])=>x!==key).reduce((sum,[x,y])=>sum+x.length+y.length,0);if(other+key.length+value.length>this.limit)throw new Error('QuotaExceeded');this.map.set(key,value);}
   removeItem(k){this.map.delete(String(k))}
  }
- const storage=new Storage(),nodes=new Map(),events=[];
+ const storage=new Storage(),nodes=new Map(),events=[],timers=new Map();let timerId=0;
  function node(){const classes=new Set();return{dataset:{},style:{},hidden:false,disabled:false,textContent:'',classList:{add(...ks){ks.forEach(k=>classes.add(k));},remove(...ks){ks.forEach(k=>classes.delete(k));},contains(k){return classes.has(k)}},addEventListener(){},appendChild(){}}}
  const doc={head:node(),body:node(),createElement:()=>node(),querySelector:k=>{if(!nodes.has(k))nodes.set(k,node());return nodes.get(k)},querySelectorAll:()=>[],addEventListener(){}};
  if(local)for(const[k,v]of Object.entries(local.keys))storage.setItem(k,v);
@@ -47,15 +47,15 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  storage.setItem('tb-cloud-revision',String(knownRev));
  if(baseline)storage.setItem('tb-cloud-synced-base-v1',JSON.stringify({userId:owner,revision:knownRev,snapshot:baseline}));
  for(const [key,value] of legacyArchives)storage.setItem(key,value);storage.limit=storageLimit;
- const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false,readFail:false,reads:0};
+ const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false,readFail:false,reads:0,rpcError:null};
  const client={
   from(){return{select(){return this},eq(){return this},maybeSingle(){server.reads++;return Promise.resolve(server.readFail?{data:null,error:{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}}:{data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
-  rpc(_name,body){server.requests.push(copy(body));const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
+  rpc(_name,body){server.requests.push(copy(body));if(server.rpcError)return Promise.resolve({error:copy(server.rpcError)});const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
  };
- const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
+ const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
  sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(testSource,sandbox);
  const api=sandbox.__testCloud;api.bind(client,'alice',knownRev,false);storage.fail=quota;
- return {api,storage,server,nodes,events,client,get current(){return JSON.parse(storage.getItem('tb-rpg-v2')||'null')},get journals(){return [...storage.map].filter(([k])=>k.startsWith('tb-cloud-conflict-v1:')).map(([,v])=>JSON.parse(v))}};
+ return {api,storage,server,nodes,events,client,retryTimers:()=>[...timers.values()].filter(t=>t.fn?.name==="saveLoop"),get current(){return JSON.parse(storage.getItem('tb-rpg-v2')||'null')},get journals(){return [...storage.map].filter(([k])=>k.startsWith('tb-cloud-conflict-v1:')).map(([,v])=>JSON.parse(v))}};
 }
 (async()=>{
  // Same progress metrics with a genuine unsynced refinement are ambiguous, not stale.
@@ -210,6 +210,21 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  e=env({local:base,remote:other,rev:5,knownRev:4});e.api.bind(e.client,'alice',4,true);await e.api.rememberSynced(base,4);
  e.api.setDirty();e.server.readFail=true;assert.equal(await e.api.saveLoop(),false);e.api.expireBackoff();e.server.readFail=false;
  assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,1);assert.equal(e.current.characters[0].silver,75);assert.equal(e.api.state().revision,5);assert.equal(e.api.state().reconcilePending,false);
+ // A busy or saturated ordinary (not stale) RPC must retain its bounded retry
+ // even if a purchase triggers flush or the user taps Sync now repeatedly.
+ for(const rpcError of [{code:'55P03',message:'SAVE_BUSY'},{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}]){
+  e=env({local:upgraded,remote:base,knownRev:4,rev:4});e.api.bind(e.client,'alice',4,true);
+  await e.api.rememberSynced(base,4);e.api.setDirty();e.server.rpcError=rpcError;
+  assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.api.state().reconcilePending,false);
+  assert.equal(e.retryTimers().length,1,'ordinary failed save schedules one retry');
+  assert.equal(await e.api.flushSave(),false);assert.equal(e.retryTimers().length,1,'flush during cooldown must not cancel the sole automatic retry');
+  await assert.rejects(e.api.syncNow(),/Облако временно занято/);await assert.rejects(e.api.syncNow(),/Облако временно занято/);
+  assert.equal(e.server.requests.length,1,'repeated manual sync must not bypass ordinary busy or pool backoff');
+  assert.equal(e.api.state().dirty,true);assert.equal(e.current.characters[0].gear[0].refine,7);
+  e.api.expireBackoff();e.server.rpcError=null;assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,2);assert.equal(e.server.row.revision,5);
+  assert.deepEqual(e.server.row.save_data.keys,upgraded.keys);
+ }
+ console.log('PASS busy and saturated RPC backoff survives flush/manual sync; dirty progress drains once after recovery');
  console.log('PASS stale RPC circuit: failed remote read blocks further writes, manual retry respects cooldown, explicit conflict and clean remote restore preserved');
  console.log('Cloud conflict behavior: semantic equality, exact baseline, item/gear/wallet protection, stale revisions, both source choices, full-account IndexedDB quota and account isolation passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
