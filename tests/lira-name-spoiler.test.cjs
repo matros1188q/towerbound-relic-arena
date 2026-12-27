@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let account={n:3,gold:false,paid:150},stored={};
+const window={TowerboundReworkUI:{liraNameGet:()=>account,progress:()=>({highest:250,level:70}),liraNameSet:v=>account=v},TowerboundEndgame:{getTowerRecord:()=>100}};
+const document={documentElement:{classList:{toggle(){}}},querySelectorAll:()=>[],addEventListener(){}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../lira-name.js'),'utf8'),{window,document,localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},setTimeout(){},setInterval(){}});
+const n=window.TowerboundLiraName;
+for(const text of ['Мирель','МИРЕЛЬ','Мирели','MIREL','Mirel','Mirelle','Решить судьбу Мирель','Имя Мирель возвращено'])assert.doesNotMatch(n.conceal(text),/мирел|mirel/i);
+assert.equal(n.state().letters,'МИР');assert.equal(n.state().done,false);assert.doesNotMatch(n.panel(),/мирель/i);
+account={n:6,gold:false,paid:300};assert.equal(n.state().done,true);assert.equal(n.conceal('Мирель / MIREL'),'Мирель / MIREL');assert.match(n.panel(),/МИРЕЛЬ/);
+console.log('PASS stored three letters conceal RU/EN and six restore unchanged canonical display');

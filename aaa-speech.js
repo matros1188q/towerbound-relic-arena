@@ -62,6 +62,7 @@ function watch(a){if(!w.MutationObserver)return;observer=new w.MutationObserver(
 function mount(panel,text,style,language='ru',id=null){
  const labels=speechLabels(language);const voiceLanguage=language==='en'&&!/[А-Яа-яЁё]/.test(clean(text))?'en':'ru';
  if(!panel?.ownerDocument||!clean(text))return false;
+ if(w.TowerboundLiraName?.conceal&&w.TowerboundLiraName.conceal(text)!==text){cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();return false;}
  let path=recordedEntry(id,text,language),idle=path?'Лира · ИИ-озвучка · по нажатию':labels.idle;
  panel.querySelector('[data-aaa-speech-controls]')?.remove();
  const doc=panel.ownerDocument,controls=doc.createElement('div'),button=doc.createElement('button'),status=doc.createElement('small');
@@ -88,6 +89,7 @@ function mount(panel,text,style,language='ru',id=null){
 }
 function mountLira(panel,text,mood,id,language='ru'){
  if(!panel?.ownerDocument||!clean(text))return false;
+ if(w.TowerboundLiraName?.conceal&&w.TowerboundLiraName.conceal(text)!==text){cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();return false;}
  cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();
  const doc=panel.ownerDocument,controls=doc.createElement('div'),button=doc.createElement('button'),status=doc.createElement('small');
  controls.dataset.aaaSpeechControls='';controls.className='tb-aaa-speech-controls';button.type='button';status.setAttribute('role','status');

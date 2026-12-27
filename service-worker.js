@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1771';
+const CACHE = 'towerbound-v1772';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -362,9 +362,9 @@ const SHELL = [
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
   './animations-v1.js?v=1689',
-  './lira-name.js?v=3',
+  './lira-name.js?v=1772',
   './alert-badges.js?v=3',
-  './lira-companion.js?v=1768',
+  './lira-companion.js?v=1772',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -408,7 +408,7 @@ const SHELL = [
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
   './towerbound-engine.js?v=1647',
-  './aaa-onboarding.js?v=b7d2b210f',
+  './aaa-onboarding.js?v=1772',
   './locale-core.js?v=1707',
   './locale-flow.js?v=1770',
   './locale-canon.js?v=1768',
@@ -802,7 +802,7 @@ const SHELL = [
   './aaa-card-art.js?v=1704',
   './lira-voice-manifest.js?v=1738',
   './lira-chat-voice-manifest.js?v=1752',
-  './aaa-speech.js?v=1745',
+  './aaa-speech.js?v=1772',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -833,7 +833,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1771',
+  './rpg-rework-ui.js?v=1772',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -850,7 +850,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1767c0c0c17e',
+  './progression-24.js?v=1772',
   './social-endgame.js?v=1768',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
@@ -860,6 +860,10 @@ const SHELL = [
   './arena-page-redesign.css?v=1765',
   './map-gates-redesign.css?v=1770',
   './equipment-forge-exact.css?v=1771',
+  './development-workshop-ref.css?v=1772',
+  './hero-hall.css?v=1772',
+  './lore-exact.css?v=1772',
+  './character-deck-reference.css?v=1772',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1767',
   './endgame-systems.js?v=1763',

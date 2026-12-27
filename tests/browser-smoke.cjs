@@ -360,8 +360,10 @@ async function journey(type,name,viewport,url,lite=false){
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
   await page.locator('[data-deck-card="strike"]').first().click();
   await page.locator('[data-deck-remove="strike"]').click();
+  await page.locator(".tb-dkx-close").click();
   await page.locator('[data-deck-card="defend"]').first().click();
   await page.locator('[data-deck-add="defend"]').click();
+  await page.locator(".tb-dkx-close").click();
   const deckState=await page.evaluate(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks,active=d?.list?.find(item=>item.id===d.active),draft=d?.drafts?.find(item=>item.id===d.active);return{count:active?.cards?.length||0,savedCards:active?.cards||[],draftCards:draft?.cards||[],draftCount:draft?.cards?.length||0,equipped:d?.equipped||null,active:d?.active||null};});
   assert.equal(deckState.draftCount,15,name+' fills the starter deck draft to the required 15 cards: '+JSON.stringify(deckState));
   assert.equal(deckState.count,15,name+' saved deck remains complete');
@@ -372,7 +374,7 @@ async function journey(type,name,viewport,url,lite=false){
   assert.equal(await saveButton.isDisabled(),false,name+' enables explicit Save for valid draft');
   await saveButton.click();
   await page.waitForFunction(()=>{const d=window.TowerboundRework?.state?.characters?.[0]?.cardDecks;return d?.list?.find(x=>x.id===d.active)?.cards.length===15&&!d.drafts?.find(x=>x.id===d.active);});
-  const equipButton=page.locator('.tb-dk-equip[data-deck-equip]');
+  const equipButton=page.locator('.tb-dkx-equipped[data-deck-equip]');
   assert.equal(await equipButton.isDisabled(),false,name+' enables explicit deck selection after reaching 15 cards');
   await equipButton.click();
   await page.waitForFunction(()=>{const c=window.TowerboundRework?.state?.characters?.[0],d=c?.cardDecks;return !!d&&!!d.equipped&&d.equipped===d.active;},{timeout:5000});
@@ -432,7 +434,7 @@ async function journey(type,name,viewport,url,lite=false){
      assert.ok(treeMounted.shell&&treeMounted.canvas,name+' synchronously mounts the talent tree shell and canvas');
     }else await tabButton.evaluate(button=>button.click());
     if(tab==='stats'){await page.waitForSelector('.tb-stats-screen');await page.locator('[data-action="stats-close"]').click();}
-    else if(tab==='talents'){await page.waitForTimeout(100);const canvasMetrics=await page.evaluate(()=>{const canvas=document.querySelector('#tbRpg .tb-tn-tiers');if(!canvas)return null;const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics&&canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));const treeLayout=await page.evaluate(()=>{const shell=document.querySelector('#tbRpg .tb-talent-tiers');return shell?{width:shell.clientWidth,scrollWidth:shell.scrollWidth,height:shell.clientHeight}:null;});assert.ok(treeLayout&&treeLayout.scrollWidth<=treeLayout.width+2,name+' talent tree has no horizontal overflow: '+JSON.stringify(treeLayout));await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('extra'));await page.waitForFunction(()=>!!document.querySelector('.tb-profile-hub'),undefined,{timeout:10000});}
+    else if(tab==='talents'){await page.waitForTimeout(100);const canvasMetrics=await page.evaluate(()=>{const canvas=document.querySelector('#tbRpg .tb-tn-tiers');if(!canvas)return null;const r=canvas.getBoundingClientRect(),s=getComputedStyle(canvas);return{width:r.width,height:r.height,display:s.display,visibility:s.visibility,backingWidth:canvas.width,backingHeight:canvas.height};});assert.ok(canvasMetrics&&canvasMetrics.width>0&&canvasMetrics.height>0&&canvasMetrics.display!=='none'&&canvasMetrics.visibility!=='hidden',name+' talent tree canvas has a visible layout box: '+JSON.stringify(canvasMetrics));const treeLayout=await page.evaluate(()=>{const shell=document.querySelector('#tbRpg .tb-talent-tiers');return shell?{width:shell.clientWidth,scrollWidth:shell.scrollWidth,height:shell.clientHeight}:null;});assert.ok(treeLayout&&treeLayout.scrollWidth<=treeLayout.width+2,name+' talent tree has no horizontal overflow: '+JSON.stringify(treeLayout));await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('extra'));await page.waitForFunction(()=>!!document.querySelector('.tb-hero-hall .tb-hall-tiles'),undefined,{timeout:10000});}
     else await page.waitForFunction(()=>{const body=document.querySelector('.tb-profile-content');return !!body&&body.innerText.trim().length>20;},{timeout:10000});
     assert.equal(await page.locator('#socPanel').count(),0,name+' keeps the '+tab+' profile destination isolated from social click handling');
     if(tab!=='talents')await auditTextLayout(page,'#tbRpg',name+' profile '+tab);
@@ -442,7 +444,7 @@ async function journey(type,name,viewport,url,lite=false){
    assert.deepEqual(await page.locator('#tbProgressionOverlay .tbp-tabs [role="tab"]').evaluateAll(els=>els.map(e=>e.dataset.progressTab)),['progress','lore','discoveries'],name+' shows Progress, Lore and Discoveries tabs');
    await auditTextLayout(page,'#tbProgressionOverlay',name+' meta progress');
    await activateTouchAwareControl(page,'#tbProgressionOverlay [data-progress-tab="lore"]',name);
-   const lore=page.locator('#tbProgressionOverlay .tbp-content .tbp-lore');
+   const lore=page.locator('#tbProgressionOverlay .tbp-content .tb-lore-exact');
    await lore.waitFor({state:'visible',timeout:5000});
    assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab="lore"]').getAttribute('aria-selected'),'true',name+' selects the lore tab');
    assert.match(await lore.innerText(),/дневник лиры|записи лиры|история лиры/i,name+' opens Lira’s diary in the lore section');
@@ -473,9 +475,12 @@ async function journey(type,name,viewport,url,lite=false){
    const equipmentScreen=page.locator('.tb-equipment-screen');
    assert.equal(await equipmentScreen.count(),1,name+' opens the current nine-slot equipment screen');
    assert.equal(await equipmentScreen.locator('.tb-paper-slot').count(),9,name+' renders all nine equipment slots');
-   assert.equal(await equipmentScreen.locator('.tb-equipment-set-panel').count(),1,name+' renders specialization set progress and milestones');
-   assert.ok(await equipmentScreen.locator('.tb-equipment-heading').innerText().then(text=>text.includes('ЭКИПИРОВКА')),name+' labels the equipment screen clearly');
-   await equipmentScreen.locator('.tb-equipment-open-bag').click();
+   assert.equal(await equipmentScreen.locator('.tb-forge-set-panel').count(),1,name+' renders specialization set summary');
+   await equipmentScreen.locator('.tb-forge-set-panel>summary').click();
+   assert.equal(await equipmentScreen.locator('.tb-equipment-set-milestone:visible').count(),3,name+' expands all three real set milestones');
+   await equipmentScreen.locator('.tb-forge-set-panel>summary').click();
+   assert.match(await equipmentScreen.locator('.tb-forge-power').innerText(),/Боевая мощь/i,name+' labels live combat power clearly');
+   await page.locator('.tb-forge-subnav [data-tab="bag"]').click();
    assert.equal(await page.locator('.tb-inv-tools').count(),1,name+' opens the current backpack tools panel');
    assert.equal(await page.locator('#socPanel').count(),0,name+' keeps equipment and backpack navigation isolated from social click handling');
 await page.locator('[data-action="bottom-progress"]').click();

@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {createEngine}=require('../rpg-rework-v2.js'),balance=require('../configs/balance/bundle.json').configs;
+const src=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8'),slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+const ctx={balance,esc:s=>String(s??'').replace(/[<>&"']/g,''),inventoryIconHtml:x=>'<img data-type="'+x.type+'">',enhancementStoneArtPath:()=>'/assets/item-art/10-materials/03-crystals/C18_01_red_crystal.png'};
+vm.createContext(ctx);vm.runInContext(slice('function stoneTypeIdentity(','function rarityClass(')+slice('let developmentPick=','function openProfileTab(')+'\nglobalThis.draw=developmentWorkshopMarkup;globalThis.pick=()=>developmentPick;',ctx);
+const e=createEngine(structuredClone(balance),{random:()=>.4}),id=e.createCharacter('QA','assassin').id,c=e.state.characters[0],types=balance.equipment.stone_types,weapon=types.find(x=>x.id==='assassin.bleed.weapon'),armor=types.find(x=>x.id==='assassin.bleed.armor');c.branch='bleed';
+c.bag=[{id:'m',type:'craft_material',quantity:100},{id:'r',type:'refine_stone',quantity:0},{id:'ch',type:'chisel',quantity:2},{id:'locked',type:'enhancement_stone',stoneType:weapon,level:1,quantity:3,locked:true},{id:'a',type:'enhancement_stone',stoneType:weapon,level:1,quantity:12},{id:'b',type:'enhancement_stone',stoneType:weapon,level:2,quantity:2},{id:'max',type:'enhancement_stone',stoneType:armor,level:5,quantity:5}];
+const before=JSON.stringify(c.bag),markup=ctx.draw(c);assert.equal(JSON.stringify(c.bag),before,'render is non-mutating');
+assert.match(markup,/В наличии 12 · Останется 7 · защищено 3/);assert.match(markup,/data-merge="a" /);assert.doesNotMatch(markup,/data-merge="locked"/);assert.match(markup,/Ур\. 1 ×15/);
+e.mergeStones(c.id,weapon,1);const after=ctx.draw(c);assert.match(after,/В наличии 7 · Останется 2/);assert.equal(c.bag.find(x=>x.id==='locked').quantity,3);
+ctx.pick().key='5:assassin.bleed.armor';assert.match(ctx.draw(c),/data-merge="max" disabled/);assert.throws(()=>e.mergeStones(c.id,armor,5),/максимальный уровень/);
+ctx.pick().mode='create';ctx.pick().recipe=armor.id;assert.match(ctx.draw(c),/В наличии 100 · Останется 80/);assert.match(ctx.draw(c),/data-craft-stone="assassin.bleed.armor" /);
+e.craftStone(c.id,armor);assert.equal(c.bag.find(x=>x.id==='m').quantity,80);assert.match(ctx.draw(c),/В наличии 80 · Останется 60/);
+const empty={id:'other',classId:'assassin',branch:'',bag:[]};assert.match(ctx.draw(empty),/Выбери специализацию/);assert.doesNotMatch(ctx.draw(empty),/data-craft-stone=/);assert.equal(ctx.pick().owner,'other','selection resets across heroes');
+assert.match(src,/\["craft","speedrun","paragon"\]\.includes\(active\)\?"craft"/);assert.match(src,/\["craft","speedrun","paragon"\]\.includes\(profileTab\)/);
+console.log('PASS actual craft/merge engine, totals/locked/max/empty states, owner reset, all three development tabs');

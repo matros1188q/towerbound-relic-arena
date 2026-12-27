@@ -1,0 +1,62 @@
+/* Extra tab only — the profile tabs, shared hero header and bottom dock are not altered. */
+#tbRpg#tbRpg .tb-hero-hall{--hh-gold:#d1a96e;--hh-text:#f8e6c6;display:grid;gap:12px;width:100%;min-width:0;margin:0 auto;padding:0 6px 12px;color:var(--hh-text);font-family:Georgia,serif;box-sizing:border-box}
+#tbRpg#tbRpg .tb-hall-heading{position:relative;display:grid;place-items:center;min-height:64px;padding:8px 40px 18px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#49301e55,transparent 70%);isolation:isolate}
+#tbRpg#tbRpg .tb-hall-heading:after{content:"";position:absolute;bottom:2px;left:14%;right:14%;height:13px;background:center/contain no-repeat url('./assets/ui/visual210/foundation/divider-crown.svg');opacity:.9;pointer-events:none}
+#tbRpg#tbRpg .tb-hall-heading h2{margin:0;color:#f4dfb9;font:700 clamp(24px,6.6vw,32px)/1.07 Georgia,serif;text-shadow:0 2px 6px #000;letter-spacing:.1px}
+#tbRpg#tbRpg .tb-hall-main-title{min-height:78px;background:linear-gradient(90deg,#4a1118cc,transparent 19% 81%,#4a1118cc),radial-gradient(ellipse at 50% 34%,#302219,transparent 72%)}
+#tbRpg#tbRpg .tb-hall-back{position:absolute;top:8px;left:4px;width:44px;height:44px;min-width:44px;display:grid;place-items:center;padding:0;border:1px solid #c69a62;border-radius:8px;color:#ffe1a3;background:linear-gradient(#29202a,#111016);font:700 36px/1 Georgia,serif}
+#tbRpg#tbRpg .tb-hall-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tbRpg#tbRpg .tb-hall-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1.13;width:100%;min-width:0;min-height:120px;padding:0!important;overflow:hidden;border:1px solid #c49a5e!important;border-radius:9px!important;background:#130e10!important;color:var(--hh-text)!important;box-shadow:inset 0 0 0 2px #30201a,0 4px 10px #0009;text-align:center}
+#tbRpg#tbRpg .tb-hall-tile-art{position:absolute;inset:1px 1px 20%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#583c32,#13121b 70%)}
+#tbRpg#tbRpg .tb-hall-tile-art img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;object-fit:cover;object-position:center}
+#tbRpg#tbRpg .tb-hall-trophy-tile .tb-hall-tile-art{background:radial-gradient(ellipse at 50% 50%,#751f2a,#301019 64%,#170e10)}
+#tbRpg#tbRpg .tb-hall-trophy-tile img{object-fit:contain;filter:drop-shadow(0 5px 8px #0009)}
+#tbRpg#tbRpg .tb-hall-tile-caption{position:relative;display:grid;gap:3px;min-height:48px;width:100%;align-content:center;padding:6px 5px;background:linear-gradient(180deg,#161014d9,#100d0e);border-top:1px solid #a87e47;color:#f4dfbc;box-sizing:border-box;text-shadow:0 1px 3px #000}
+#tbRpg#tbRpg .tb-hall-tile-caption b{font:700 clamp(17px,4.4vw,25px)/1.05 Georgia,serif;overflow-wrap:anywhere}
+#tbRpg#tbRpg .tb-hall-tile-caption small{font:400 12px/1.2 system-ui,sans-serif;color:#d9c6a9}
+#tbRpg#tbRpg .tb-hall-familiar-tile{grid-column:1/-1;aspect-ratio:3.15;min-height:120px;justify-content:center;text-align:left;background:50% 45%/cover url('./assets/ui/reference-v3/parts/to/moon-castle-bg.png')!important}
+#tbRpg#tbRpg .tb-hall-familiar-tile .tb-hall-tile-art{inset:0 0 0 42%;background:transparent}
+#tbRpg#tbRpg .tb-hall-familiar-tile img{object-fit:contain;object-position:center 42%;transform:scale(1.45);transform-origin:center 50%}
+#tbRpg#tbRpg .tb-hall-familiar-tile .tb-hall-tile-caption{width:100%;border:0;min-height:100%;padding:10px 14px;align-content:center;background:linear-gradient(90deg,#0e1118ef,#0e1118b0 44%,transparent 78%)}
+#tbRpg#tbRpg .tb-hall-familiar-tile .tb-hall-tile-caption b{font-size:clamp(23px,6vw,32px)}
+#tbRpg#tbRpg .tb-hall-familiar-tile .tb-hall-tile-caption small{max-width:54%;font-size:clamp(13px,3.8vw,16px);line-height:1.35;color:#efd4a5}
+#tbRpg#tbRpg .tb-hall-summon-scene{position:relative;isolation:isolate;overflow:hidden;min-height:185px;aspect-ratio:1.64;border-radius:6px;background:linear-gradient(0deg,#0d1017 0%,transparent 25%),url('./assets/ui/reference-v3/parts/to/moon-castle-bg.png') center 53%/cover no-repeat}
+#tbRpg#tbRpg .tb-hall-creature{position:absolute;z-index:2;inset:3% 12% 9%;width:76%!important;height:88%!important;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 9px 7px #000b);animation:tb-hall-summon .36s ease-out both}
+#tbRpg#tbRpg .tb-hall-runes{position:absolute;z-index:1;bottom:6%;left:18%;right:18%;height:19%;border-radius:50%;border:2px solid #e7b65f99;box-shadow:0 0 10px #c88c3577,inset 0 0 16px #db962650;transform:rotateX(35deg);animation:tb-hall-runes 3.2s ease-in-out infinite}
+#tbRpg#tbRpg .tb-hall-runes:after{content:"";position:absolute;inset:14% 12%;border:1px dashed #e2b665bb;border-radius:50%}
+#tbRpg#tbRpg .tb-hall-sparks{position:absolute;inset:5% 7%;z-index:3;pointer-events:none;background:radial-gradient(circle at 12% 38%,#ffb763 0 1px,transparent 2.7px),radial-gradient(circle at 76% 21%,#ffb763 0 1px,transparent 3px),radial-gradient(circle at 87% 68%,#ffb763 0 1px,transparent 2.8px),radial-gradient(circle at 34% 72%,#ffd487 0 1px,transparent 2.8px);animation:tb-hall-runes 4s ease-in-out infinite alternate}
+@keyframes tb-hall-runes{0%,100%{opacity:.55}50%{opacity:1}}@keyframes tb-hall-summon{from{opacity:0}to{opacity:1}}
+#tbRpg#tbRpg .tb-hall-familiar-copy{padding:0 4px;display:grid;gap:6px}
+#tbRpg#tbRpg .tb-hall-familiar-name{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#tbRpg#tbRpg .tb-hall-familiar-name h3{margin:0;color:#f6e1ba;font:700 clamp(19px,5.1vw,27px)/1.05 Georgia,serif;overflow-wrap:anywhere}
+#tbRpg#tbRpg .tb-hall-familiar-copy p{font:400 15px/1.4 system-ui,sans-serif;margin:0;color:#e3d6c3}
+#tbRpg#tbRpg .tb-hall-choose{flex:none;min-height:44px;padding:5px 10px;border:1px solid #ac8b55;border-radius:6px;background:linear-gradient(#553b1e,#24180e);color:#ffd994;font:700 13px/1.16 Georgia,serif}
+#tbRpg#tbRpg .tb-hall-choose.is-chosen{background:#1b2814;color:#b8e88c;border-color:#799955;opacity:1}
+#tbRpg#tbRpg .tb-hall-portraits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tbRpg#tbRpg .tb-hall-portrait{position:relative;aspect-ratio:.86;min-height:50px;min-width:0;overflow:hidden;padding:0!important;border:1px solid #9a764b!important;border-radius:7px!important;background:radial-gradient(ellipse at 45% 45%,#34454e,#11131d)!important}
+#tbRpg#tbRpg .tb-hall-portrait img{width:100%!important;height:100%!important;object-fit:contain;object-position:center;max-width:none!important;max-height:none!important}
+#tbRpg#tbRpg .tb-hall-portrait.is-preview{border:2px solid #ffe4a3!important;box-shadow:0 0 9px #f4c77870}
+#tbRpg#tbRpg .tb-hall-portrait.is-hall-locked img{filter:saturate(.6) brightness(.7)}
+#tbRpg#tbRpg :is(.tb-hall-lock,.tb-hall-selected-mark){position:absolute;right:4px;bottom:4px;font-size:15px;line-height:1;text-shadow:0 1px 3px #000;color:#efc97a}
+#tbRpg#tbRpg .tb-hall-chest-link{display:flex;position:relative;align-items:center;justify-content:space-between;overflow:hidden;min-height:90px;padding:8px 10px;text-align:left;border:1px solid #c49a5e;border-radius:8px;background:radial-gradient(ellipse at 85% 50%,#5f2225,#211017 65%,#110f13);color:#f7d8a3}
+#tbRpg#tbRpg .tb-hall-chest-link span{display:grid;gap:5px;position:relative;z-index:1;max-width:66%}
+#tbRpg#tbRpg .tb-hall-chest-link b{font:700 clamp(19px,4.8vw,26px)/1.1 Georgia,serif}
+#tbRpg#tbRpg .tb-hall-chest-link small{font:700 14px/1.2 Georgia,serif;color:#e3b674}
+#tbRpg#tbRpg .tb-hall-chest-link img{width:33%!important;max-height:92px!important;object-fit:contain;filter:drop-shadow(0 3px 6px #0009)}
+#tbRpg#tbRpg .tb-hall-none{min-height:44px;border:1px solid #725b44;border-radius:6px;background:#1a1415;color:#d0b38b;font:600 13px Georgia,serif}
+@media(prefers-reduced-motion:reduce){#tbRpg#tbRpg :is(.tb-hall-creature,.tb-hall-runes,.tb-hall-sparks){animation:none!important}}
+/* User-selected reference art, cropped strictly to text-free illustration regions. */
+#tbRpg#tbRpg .tb-hall-trophy-tile img{object-fit:cover;filter:none}
+#tbRpg#tbRpg .tb-hall-familiar-tile img[src*="wolf-banner"]{object-fit:cover;transform:none;object-position:center}
+#tbRpg#tbRpg .tb-hall-familiar-tile{background:radial-gradient(ellipse at 75% 55%,#2d3845,#10141b 70%)!important}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="wolf"] .tb-hall-creature{inset:0;width:100%!important;height:100%!important;object-fit:cover;filter:none}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="wolf"] .tb-hall-runes{z-index:3;bottom:13%;height:17%;border-color:#e7b65f35;box-shadow:0 0 8px #f4bc4c44;pointer-events:none}
+#tbRpg#tbRpg .tb-hall-portrait img{object-fit:cover;object-position:center 25%}
+#tbRpg#tbRpg .tb-hall-chest-link img{width:37%!important;max-height:90px!important;object-fit:cover;filter:none}
+#tbRpg#tbRpg .tb-hall-main-title{background:radial-gradient(ellipse at center,#24191a 0,#100f11 66%);border-top:1px solid #79502a75;border-bottom:1px solid #79502a75}
+#tbRpg#tbRpg .tb-hero-hall .tb-hall-heading h2,#tbRpg#tbRpg .tb-hero-hall .tb-hall-tile-caption b,#tbRpg#tbRpg .tb-hero-hall .tb-hall-familiar-name h3,#tbRpg#tbRpg .tb-hero-hall .tb-hall-chest-link b{font-family:Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
+#tbRpg#tbRpg .tb-hall-main-title{background:url('./assets/ui/hero-hall/banner-left.webp') left center/auto 100% no-repeat,url('./assets/ui/hero-hall/banner-right.webp') right center/auto 100% no-repeat,radial-gradient(ellipse at center,#24191a 0,#100f11 66%);border:0}
+#tbRpg#tbRpg .tb-hall-familiar-tile img[src*="wolf-banner"]{mask-image:linear-gradient(90deg,transparent 0%,#000 23%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 23%)}
+#tbRpg#tbRpg .tb-hall-lock{display:block;width:17px;height:20px;background:center/contain no-repeat url('./assets/ui/visual210/foundation/icon-lock.svg');filter:drop-shadow(0 1px 2px #000);z-index:3;pointer-events:none}
+#tbRpg#tbRpg .tb-hall-choose.is-chosen{background:#1b2814!important;color:#c5f09b!important;border-color:#799955!important;opacity:1!important}
+#tbRpg#tbRpg .tb-hall-chest-link{background:radial-gradient(ellipse at 85% 50%,#5f2225,#211017 65%,#110f13)!important;border-color:#c49a5e!important}
