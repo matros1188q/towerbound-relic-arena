@@ -39,7 +39,8 @@ assert.ok(ui.includes('treeCache.lifestealPercent'),'lifesteal is read from tale
 const helperStart=ui.indexOf('function applyTreeCardBonuses');
 const helperEnd=ui.indexOf('function makeStarterDeck',helperStart);
 assert.ok(helperStart>=0&&helperEnd>helperStart,'card talent runtime helper boundaries exist');
-const helpers=new Function(ui.slice(helperStart,helperEnd)+';return {applyTreeCardBonuses,treeCardBonusDescription};')();
+const channel=ui.split('\n').find(line=>line.trimStart().startsWith('function cardFlatDamageKey('));assert.ok(channel);
+const helpers=new Function(channel+'\n'+ui.slice(helperStart,helperEnd)+';return {applyTreeCardBonuses,treeCardBonusDescription};')();
 const bleedCard=helpers.applyTreeCardBonuses({id:'assassin_bleed_edge'},{damage:8,bleed:3},{cardDamagePercent_assassin_bleed_edge:.04,cardBleed_assassin_bleed_edge:1});
 assert.equal(bleedCard.damage,8.32,'bleed card receives its talent damage multiplier');
 assert.equal(bleedCard.bleed,4,'bleed card receives its new bleed stack');

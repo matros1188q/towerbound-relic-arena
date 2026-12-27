@@ -11,7 +11,7 @@ const isImage=p=>/\.(?:png|jpe?g|jfif|webp|gif|svg|avif|ico)$/i.test(p);
 const zip=path.join(root,'art/assets/TowerBound_Arena_UI_Assets.zip');
 try{
  assert(fs.existsSync(zip),'real runtime arena archive required');
- for(const name of ['build-pages.mjs','build-media-manifest.cjs'])write('scripts/'+name,fs.readFileSync(path.join(buildSource,'scripts',name)));
+ for(const name of ['build-pages.mjs','build-media-manifest.cjs','sync-shell-versions.cjs'])write('scripts/'+name,fs.readFileSync(path.join(buildSource,'scripts',name)));
  const zipPaths=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).split(/\r?\n/).filter(isImage);
  assert(zipPaths.length>20,'the actual arena archive contains many image assets');
  write('art/assets/TowerBound_Arena_UI_Assets.zip',fs.readFileSync(zip));
@@ -24,7 +24,7 @@ try{
  write('assets/icon.png',image);write('configs/settings.json','{}');
  write('index.html','<!doctype html><link rel="manifest" href="./manifest.json"><img src="./assets/icon.png">');
  write('manifest.json','{}');
- write('service-worker.js',"importScripts('./media-hashes.js'); const SHELL = ['./index.html','./"+first+"','./"+equipment+"'];");
+ write('service-worker.js',"const CACHE = 'towerbound-v1'; importScripts('./media-hashes.js'); const SHELL = ['./index.html','./"+first+"','./"+equipment+"'];");
  // A deliberately stale tracked-source-style manifest may miss ZIP files or
  // advertise old bytes. It must remain unchanged, not be copied as truth.
  const stale="self.TB_MEDIA_HASHES = {'"+first+"':'"+'0'.repeat(40)+"','assets/deleted-fiction.png':'"+'1'.repeat(40)+"'};\n";

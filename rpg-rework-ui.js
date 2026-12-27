@@ -4111,7 +4111,8 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
  }
   function hasBattleMod(card){return !!card&&(!!card.battleUpgraded||Number(card.battleBonus?.damage)>0||Number(card.battleBonus?.block)>0);}
   function clearBattleCardMods(list){for(const card of list||[]){if(!card||typeof card!=="object")continue;delete card.battleBonus;delete card.battleUpgraded;if(Number(card.magicNumberIncrement)>0)card.magicNumber=0;}}
-  function cardEffects(card){const source=(card?.isUpgraded||card?.battleUpgraded)?(card.upgradedEffects||card.effects||{}):(card.effects||{}),effects={...source};if(card?.battleBonus){if(Number(effects.damage)>0&&Number(card.battleBonus.damage)>0)effects.damage=Number(effects.damage)+Number(card.battleBonus.damage);if(Number(effects.block)>0&&Number(card.battleBonus.block)>0)effects.block=Number(effects.block)+Number(card.battleBonus.block);}if(Number.isFinite(Number(card?.magicNumber))&&Number(card?.magicNumber)!==0){if(Number(effects.damage)>0)effects.damage=Number(effects.damage)+Number(card.magicNumber);if(Number(effects.block)>0)effects.block=Number(effects.block)+Number(card.magicNumber);}return effects;}
+ function cardFlatDamageKey(effects){return Number(effects?.damageAll)>0&&!["damage","damagePerEnergy","damagePerPoison","damagePerBleed","damageMissingHp","damagePerCardPlayed"].some(key=>Number(effects[key])>0)?"damageAll":"damage";}
+  function cardEffects(card){const source=(card?.isUpgraded||card?.battleUpgraded)?(card.upgradedEffects||card.effects||{}):(card.effects||{}),effects={...source},damageKey=cardFlatDamageKey(effects);if(card?.battleBonus){if(Number(effects[damageKey])>0&&Number(card.battleBonus.damage)>0)effects[damageKey]=Number(effects[damageKey])+Number(card.battleBonus.damage);if(Number(effects.block)>0&&Number(card.battleBonus.block)>0)effects.block=Number(effects.block)+Number(card.battleBonus.block);}if(Number.isFinite(Number(card?.magicNumber))&&Number(card?.magicNumber)!==0){if(Number(effects[damageKey])>0)effects[damageKey]=Number(effects[damageKey])+Number(card.magicNumber);if(Number(effects.block)>0)effects.block=Number(effects.block)+Number(card.magicNumber);}return effects;}
  function applyTreeCardBonuses(card,effects,cache){
   if(!card||!effects||!cache)return effects;
   const id=String(card.id||"");
@@ -4122,7 +4123,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    ["cardDamagePerPoison_","damagePerPoison"],["cardDamagePerBleed_","damagePerBleed"],["cardHealPerBleed_","healPerBleed"],
    ["cardEnergy_","energy"]
   ];
-  for(const [prefix,property] of mappings){const amount=Number(cache[prefix+id])||0;if(amount)effects[property]=(Number(effects[property])||0)+amount;}
+  for(const [prefix,property] of mappings){const amount=Number(cache[prefix+id])||0,channel=property==="damage"?cardFlatDamageKey(effects):property;if(amount)effects[channel]=(Number(effects[channel])||0)+amount;}
   const percent=Math.max(0,Number(cache["cardDamagePercent_"+id])||0);
   if(percent){for(const property of ["damage","damageAll","damagePerEnergy","damagePerPoison","damagePerBleed","damageMissingHp"])if(Number(effects[property])>0)effects[property]=Number(effects[property])*(1+percent);}
   return effects;
@@ -4411,7 +4412,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   const c=live();if(!card||!c||!battle)return null;
   if(modeId!=="default"){card=cardChoiceView(card,c,selectedTarget,battle,modeId);if(!card)return null;prepared=null;}
   const plan=prepared||prepareCardPreview(card,c,selectedTarget),{effects,combo,price,treeCache}=plan,stats=engine.getCombatStats(c),ctx=cardHitContext(c,card,effects,stats,battle);
-  const dynamic=cardDynamicDamage(c,effects,selectedTarget,battle),calculated=getCardDamageWithTalents(card,c,price.xEnergy,effects,treeCache),single=Number(effects.damage)>0||Number(effects.damagePerEnergy)>0||dynamic>0?calculated+dynamic:0,area=modeId!=="part"&&Number(effects.damageAll)>0?calculated:0;
+  const dynamic=cardDynamicDamage(c,effects,selectedTarget,battle),single=Number(effects.damage)>0||Number(effects.damagePerEnergy)>0||dynamic>0?getCardDamageWithTalents(card,c,price.xEnergy,effects,treeCache,"single")+dynamic:0,area=modeId!=="part"&&Number(effects.damageAll)>0?getCardDamageWithTalents(card,c,price.xEnergy,effects,treeCache,"area"):0;
   const comboScale=1+(Number(combo?.damageBonus)||0),type=effects.damageType||card.damageType||"physical",chance=ctx.attackCard?cardCritChance(stats,treeCache):0,maxHp=engine.maxHp(c),hpBefore=Math.max(0,Number(c.run.playerHp)||0);
   const deadFromCost=price.healthCost>=hpBefore&&price.healthCost>0;
   const lock=plan.lock||(!hypothetical&&Number(c.currentEnergy)<price.cost?"Недостаточно энергии":"")||((Number(battle.cardsPlayedThisTurn)||0)>=20?"Лимит карт":"")||((Number(effects.damage)>0||Number(effects.damageAll)>0||Number(effects.damagePerEnergy)>0||Number(effects.damagePerPoison)>0||Number(effects.damagePerBleed)>0||Number(effects.damageMissingHp)>0)&&!selectedTarget?"Нет цели":"");
@@ -6307,7 +6308,7 @@ function enemyTurnActual(enemy){
   if(!branchId||String(card?.branchId||"")!==branchId)return null;
   const branch=(classData(character)?.branches||[]).find(item=>item.id===branchId);
   const invested=(branch?.talents||[]).reduce((sum,talent)=>sum+Math.max(0,Number(character?.talents?.[talent.id])||0),0);
-  const relicBonus=Math.max(0,Number(battle?.relicBranchSynergyBonus)||0),potency=Math.min(4,1+Math.min(2,Math.floor(invested/10))+relicBonus),effects={},cardIsAttack=isAttackCard(card,baseEffects||cardEffects(card)),add=(key,value)=>{effects[key]=(Number(effects[key])||0)+value;};
+  const relicBonus=Math.max(0,Number(battle?.relicBranchSynergyBonus)||0),potency=Math.min(4,1+Math.min(2,Math.floor(invested/10))+relicBonus),effects={},base=baseEffects||cardEffects(card),cardIsAttack=isAttackCard(card,base),add=(key,value)=>{const channel=key==="damage"?cardFlatDamageKey(base):key;effects[channel]=(Number(effects[channel])||0)+value;};
   let label="";
   switch(branchId){
    case "bleed":add("bleed",potency);label="Кровавый резонанс · +"+potency+" кровотечения";break;
@@ -6336,7 +6337,7 @@ function enemyTurnActual(enemy){
   const setPower=Math.min(.15,Math.max(0,Number(engine.getCombatStats(character).specializationPower)||0));if(setPower>0)for(const key of ["damage","block","heal","nextAttackDamage"]){if(Number(effects[key])>0)effects[key]=Math.round(Number(effects[key])*(1+setPower));}
   return{effects,label:label+(setPower>0?" · сила резонанса +"+Math.round(setPower*100)+"%":"")+(relicBonus>0?" · реликвия +"+relicBonus:"")};
  }
- function applyEquipmentCardBonuses(card,effects,character){const bonus=character&&engine.getEquipmentCardBonus?engine.getEquipmentCardBonus(character.id,card):null;if(bonus&&bonus.effect&&Number(bonus.amount)>0)effects[bonus.effect]=(Number(effects[bonus.effect])||0)+Number(bonus.amount);return effects;}
+ function applyEquipmentCardBonuses(card,effects,character){const bonus=character&&engine.getEquipmentCardBonus?engine.getEquipmentCardBonus(character.id,card):null;if(bonus&&bonus.effect&&Number(bonus.amount)>0){const channel=bonus.effect==="damage"?cardFlatDamageKey(effects):bonus.effect;effects[channel]=(Number(effects[channel])||0)+Number(bonus.amount);}return effects;}
  /* Roadmap 31: explicit effect trades on existing cards; the default is unchanged.
     Each alternate is evaluated as a temporary view, never stored in the deck. */
  const CARD_CHOICE_CATALOG=Object.freeze({
@@ -6422,7 +6423,7 @@ function enemyTurnActual(enemy){
   const effects=applyEquipmentCardBonuses(card,applyTreeCardBonuses(card,cardEffects(card),treeCache),character);
   if(window.TowerboundDeckSynergy)window.TowerboundDeckSynergy.applyCardBonuses(character,card,effects);
   const secret=window.TowerboundRunDeck?.secretPlan(character,card,battle);
-  if(secret)for(const [key,value] of Object.entries(secret.effect))effects[key]=(Number(effects[key])||0)+value;
+  if(secret)for(const [key,value] of Object.entries(secret.effect)){const channel=key==="damage"?cardFlatDamageKey(effects):key;effects[channel]=(Number(effects[channel])||0)+value;}
   return effects;
  }
  function addTalentStatusEffects(card,effects,treeCache){
@@ -6508,11 +6509,11 @@ function enemyTurnActual(enemy){
   const plan=specializationCardPlan(character,card,effects,target,battle);battle.specializationResonance=plan.next;
   mergeSpecializationEffects(effects,plan.payload);return plan.payload?.label||null;
  }
- function getCardDamageWithTalents(card,character,energySpent,effectsOverride,cacheOverride){
+ function getCardDamageWithTalents(card,character,energySpent,effectsOverride,cacheOverride,component="auto"){
   if(!card||!character)return 0;
-  const effects=effectsOverride||cardEffects(card),base=Number(effects.damage)||Number(effects.damageAll)||0;
+  const effects=effectsOverride||cardEffects(card),base=component==="area"?Number(effects.damageAll)||0:component==="single"?Number(effects.damage)||0:Number(effects.damage)||Number(effects.damageAll)||0;
   const isXCost=!!(card.isXCost||card.costX),energy=Number.isFinite(Number(energySpent))?Math.max(0,Number(energySpent)):(isXCost?Math.max(0,Number(character.currentEnergy)||0):0);
-  const perEnergy=isXCost?Math.max(0,Number(effects.damagePerEnergy)||0)*energy:0;
+  const perEnergy=isXCost&&component!=="area"?Math.max(0,Number(effects.damagePerEnergy)||0)*energy:0;
   if(base<=0&&perEnergy<=0)return 0;
   const treeCache=cacheOverride||character._treeCache||rebuildTreeCache(character),conditional=Number(effects.bonusDamageIfBlock)>0&&(battle?.cardBlock||0)>0?Number(effects.bonusDamageIfBlock):0,treeDamageFlat=Number(treeCache.damageFlat)||0,treeDamagePercent=Number(treeCache.damagePercent)||0;
   const branches=classData(character)?.branches||[],branch=branches.find(entry=>entry.id===character.branch);
@@ -6802,7 +6803,7 @@ function enemyTurnActual(enemy){
   const armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
   const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical)*(prepaid?1.3:1);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
   const executionReady=attackCard&&Number(prepaid?prepaid.cost:cost)>0&&target&&combo?.list?.some(item=>["finish","execution","response:execute"].includes(item.id));
-  const pressureHits=new Set();let killed=false,cardDamageDealt=0,cardHitConnected=false;const calculatedDamage=getCardDamageWithTalents(card,c,xEnergy,effects),singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?calculatedDamage+dynamicCardDamage:0,areaDamage=modeId!=="part"&&allDamage>0?calculatedDamage:0;
+  const pressureHits=new Set();let killed=false,cardDamageDealt=0,cardHitConnected=false;const singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"single")+dynamicCardDamage:0,areaDamage=modeId!=="part"&&allDamage>0?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"area"):0;
   if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;logCombatEvent("Вы сыграли «"+card.name+"» · "+(modeId==="part"?"прочность −"+(Number(hit.anatomyPartDamage)||0):hit.dealt+" урона"),"#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
   if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady&&enemy===target});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(enemy);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
   if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;}

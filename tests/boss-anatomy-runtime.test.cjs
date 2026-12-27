@@ -12,7 +12,7 @@ async function create(classId,branch,stage){
  let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math),randomCalls={count:0};seededMath.random=()=>{randomCalls.count++;seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
  ctx.window=ctx;vm.createContext(ctx);
  for(const file of ['combat-card-history','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy','run-deck-systems'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,options:cardChoiceOptions,resolve:resolveCardPlay,openChoice:openCardChoice,cancelChoice:cancelCardChoice,validChoice:validPendingCardChoice,acceptChoice:acceptCardChoice,part:bossAnatomyState,strike:enemyStrike,guard:bossGuardAmount,ensureCards:ensureCardDeck,defaultIds:defaultDeckIds,render};boot();'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,options:cardChoiceOptions,resolve:resolveCardPlay,openChoice:openCardChoice,cancelChoice:cancelCardChoice,validChoice:validPendingCardChoice,acceptChoice:acceptCardChoice,part:bossAnatomyState,strike:enemyStrike,guard:bossGuardAmount,ensureCards:ensureCardDeck,defaultIds:defaultDeckIds,effects:cardEffects,treeBonus:applyTreeCardBonuses,equipmentBonus:applyEquipmentCardBonuses,render};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
  if(branch)qa.prepareSpecialization(branch,stage>=250?100:stage>=120?70:10);
@@ -160,4 +160,45 @@ test('legacy malformed pile entries cannot crash a saved fight or replace a legi
  // currently loaded catalog version has no matching definition.
  const unknown={id:'legacy-unindexed-card',instanceId:'preserved-existing',name:'Legacy',type:'skill',effects:{block:2}};
  c.deck.push(unknown);h.ensureCards(c);assert.ok(c.deck.includes(unknown));
+});
+
+test('mixed single and area damage preserves the independently declared area hit',async()=>{
+ const f=await create('assassin','bleed',5),{h,c,qa}=f,b=h.state(),target=b.enemies[0];
+ Object.assign(target,{type:'normal',role:'normal',hp:100000,maxHp:100000,shield:0,weakness:null,resistance:null,tactic:null,vulnerable:0,openRound:0});
+ const other={...target,index:99,id:'qa-secondary'};b.enemies=[target,other];qa.setTarget(target.index);
+ const pure={...qa.cardDatabase().strike,cost:1,instanceId:'qa-area',effects:{damageAll:60,damageType:'physical'}};
+ const mixed={...pure,instanceId:'qa-mixed',effects:{damage:20,damageAll:60,damageType:'physical'}};
+ c.hand=[mixed];c.currentEnergy=3;
+ const singleArea=h.preview(pure,target).byTarget[other.index].damage,preview=h.preview(mixed,target);
+ assert.equal(preview.byTarget[other.index].damage,singleArea,'adding a single-target component must not reduce the 60-area hit to 20');
+ assert.ok(preview.byTarget[target.index].damage>singleArea,'selected target receives both components');
+ const hp=b.enemies.map(x=>x.hp);h.resolve(0,'default');
+ for(let i=0;i<b.enemies.length;i++){const row=preview.byTarget[b.enemies[i].index];assert.ok([row.damage,row.critical].includes(hp[i]-b.enemies[i].hp),'preview and actual HP receipt agree');}
+});
+test('greatsword area resonance strengthens the existing area component rather than shrinking it',async()=>{
+ const f=await create('destroyer','greatsword',7),{h,c,qa}=f,b=h.state(),target=b.enemies[0];
+ Object.assign(target,{type:'normal',role:'normal',hp:100000,maxHp:100000,shield:0,weakness:null,resistance:null,tactic:null,vulnerable:0,openRound:0});
+ const other={...target,index:99,id:'qa-secondary'};b.enemies=[target,other];qa.setTarget(target.index);
+ const area={...qa.cardDatabase().greatsword_x_bigaoe,instanceId:'qa-greatsword-area'};c.hand=[area];c.currentEnergy=3;
+ b.specializationResonance=0;const plain=h.preview(area,target);
+ b.specializationResonance=1;const resonant=h.preview(area,target);
+ assert.ok(resonant.effects.damageAll>plain.effects.damageAll,'bonus damage belongs to the existing area hit');
+ assert.equal(Number(resonant.effects.damage)||0,0,'area-only card must not gain an unintended separate hit');
+ assert.ok(resonant.byTarget[other.index].damage>plain.byTarget[other.index].damage);
+ const hp=other.hp;h.resolve(0,'default');assert.ok([resonant.byTarget[other.index].damage,resonant.byTarget[other.index].critical].includes(hp-other.hp));
+});
+
+
+test('flat damage bonuses strengthen an area-only card without inventing a selected-target strike',async()=>{
+ const f=await create('destroyer','greatsword',7),{h,c,qa,engine}=f,card=qa.cardDatabase().greatsword_x_bigaoe,base=card.effects.damageAll;
+ const updated=h.effects({...card,battleBonus:{damage:3},magicNumber:2});
+ assert.equal(updated.damageAll,base+5);assert.equal(Number(updated.damage)||0,0);
+ const tree=h.treeBonus(card,{...card.effects},{['cardDamage_'+card.id]:3});
+ assert.equal(tree.damageAll,base+3);assert.equal(Number(tree.damage)||0,0);
+ const original=engine.getEquipmentCardBonus;engine.getEquipmentCardBonus=()=>({effect:'damage',amount:3});
+ try{const equipped=h.equipmentBonus(card,{...card.effects},c);assert.equal(equipped.damageAll,base+3);assert.equal(Number(equipped.damage)||0,0);}finally{engine.getEquipmentCardBonus=original;}
+ const synergy=require(path.join(root,'deck-synergy.js')),hero={deck:Array.from({length:6},(_,i)=>({id:'bleed-'+i,effects:{bleed:1}})),hand:[],discard:[],exhaustPile:[]};
+ const area={damageAll:20},mixed={damage:10,damageAll:20};
+ synergy.applyCardBonuses(hero,{type:'attack'},area);assert.deepEqual(area,{damageAll:22});
+ synergy.applyCardBonuses(hero,{type:'attack'},mixed);assert.deepEqual(mixed,{damage:12,damageAll:22});
 });

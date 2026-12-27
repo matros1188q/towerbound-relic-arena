@@ -967,14 +967,21 @@ async function advancedCombatJourney(browser,name,url){
    await page.waitForFunction(()=>{const cards=[...document.querySelectorAll('#cardHand .card-image')];return cards.length>0&&cards.every(img=>img.complete&&img.naturalWidth>0);},null,{timeout:10000});
    const card=(index)=>page.locator('#cardHand [data-card-play="'+index+'"]');
    if(kind==='fusion'){
+    const realMobileTap=async locator=>{
+     if(name!=='WebKit'){await locator.tap({timeout:6000});return}
+     await locator.waitFor({state:'visible',timeout:12000});
+     await locator.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await page.waitForTimeout(100);
+     const point=await locator.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y)),enabled:!e.disabled};});
+     assert.ok(point.hit&&point.enabled,'fusion control must be a genuine touch target '+JSON.stringify(point));await page.touchscreen.tap(point.x,point.y);
+    };
     const openPair=async()=>{
-     await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
+     await realMobileTap(page.locator('[data-action="open-tactics"]'));
      const council=page.locator('#tbTactics');await council.waitFor({state:'visible',timeout:3000});
-     await council.locator('[data-view="3"]').tap({timeout:6000});
-     await council.locator('summary').filter({hasText:'Слияние карт'}).tap({timeout:6000});
+     await realMobileTap(council.locator('[data-view="3"]'));
+     await realMobileTap(council.locator('summary').filter({hasText:'Слияние карт'}));
      const pair=council.locator('[data-fusion-first="0"][data-fusion-second="1"]');
      assert.match(await pair.innerText(),/Стальная связка/);
-     await pair.tap({timeout:6000});const dialog=page.locator('#tbCardFusion');
+     await realMobileTap(pair);const dialog=page.locator('#tbCardFusion');
      await dialog.waitFor({state:'visible',timeout:3000});
      assert.match(await dialog.innerText(),/Стальная связка/);return dialog;
     };
@@ -1437,7 +1444,7 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
 (async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/';
  try{
-  const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
+  const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:process.env.TB_SMOKE_BROWSERS==='webkit'?[['WebKit',webkit]]:[['WebKit',webkit],['Chromium',chromium]];
   const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
   if(process.env.TB_CREATION_ONLY!=="1")for(const [name,type] of browserTargets)await councilJourney(type,name,url);
   if(process.env.TB_COUNCIL_ONLY==="1"){

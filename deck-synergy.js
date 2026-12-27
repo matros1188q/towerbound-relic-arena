@@ -62,17 +62,20 @@
   if(!character||!card||!effects)return[];
   const{tags}=evaluateDeck(character),applied=[],isAttack=/attack/i.test(String(card.type||""))||num(effects.damage)>0||num(effects.damageAll)>0;
   const addStatus=(key,amount,tier)=>{if(tier>0&&num(effects[key])>0){effects[key]=num(effects[key])+amount;applied.push(TAG_MAP[key].icon+" +"+amount);}};
+  // A generic attack bonus strengthens existing damage channels. A pure
+  // area attack never invents a second attack against the selected target.
+  const boostDamage=amount=>{const area=num(effects.damageAll)>0,single=["damage","damagePerEnergy","damagePerPoison","damagePerBleed","damageMissingHp","damagePerCardPlayed"].some(key=>num(effects[key])>0);if(!area||single)effects.damage=num(effects.damage)+amount;if(area)effects.damageAll=num(effects.damageAll)+amount;};
   addStatus("bleed",1,tags.bleed.tier);addStatus("poison",1,tags.poison.tier);addStatus("burn",1,tags.burn.tier);addStatus("weak",1,tags.weak.tier);addStatus("vulnerable",1,tags.vulnerable.tier);
-  if(isAttack&&tags.bleed.tier>=2){effects.damage=num(effects.damage)+2;if(num(effects.damageAll)>0)effects.damageAll=num(effects.damageAll)+2;applied.push("🩸 +2 урона");}
-  if(isAttack&&tags.poison.tier>=2){effects.damage=num(effects.damage)+2;if(num(effects.damageAll)>0)effects.damageAll=num(effects.damageAll)+2;applied.push("☠ +2 урона");}
-  if(isAttack&&tags.burn.tier>=2){effects.damage=num(effects.damage)+2;if(num(effects.damageAll)>0)effects.damageAll=num(effects.damageAll)+2;applied.push("🔥 +2 урона");}
+  if(isAttack&&tags.bleed.tier>=2){boostDamage(2);applied.push("🩸 +2 урона");}
+  if(isAttack&&tags.poison.tier>=2){boostDamage(2);applied.push("☠ +2 урона");}
+  if(isAttack&&tags.burn.tier>=2){boostDamage(2);applied.push("🔥 +2 урона");}
   if(num(effects.block)>0&&tags.block.tier>0){const pct=tags.block.tier>=2?.25:.15;effects.block=Math.round(num(effects.block)*(1+pct));applied.push("🛡 +"+Math.round(pct*100)+"% брони");}
   if(num(effects.draw)>0&&tags.draw.tier>0){effects.draw=num(effects.draw)+tags.draw.tier;applied.push("🎴 +"+tags.draw.tier+" добор");}
   if(num(effects.energy)>0&&tags.energy.tier>0){effects.energy=num(effects.energy)+tags.energy.tier;applied.push("⚡ +"+tags.energy.tier+" энергия");}
   if(num(effects.nextAttackDamage)>0&&tags.combo.tier>0){const bonus=tags.combo.tier>=2?4:2;effects.nextAttackDamage=num(effects.nextAttackDamage)+bonus;applied.push("⚔ +"+bonus+" к атаке");}
   if(num(effects.heal)>0&&tags.heal.tier>0){effects.heal=num(effects.heal)+3;if(tags.heal.tier>=2){effects.block=num(effects.block)+2;applied.push("💚 +3 лечение, +2 броня");}else applied.push("💚 +3 лечение");}
   if(isAttack&&tags.vulnerable.tier>=2){effects.ignoreArmor=true;applied.push("🎯 броня игнорируется");}
-  if(isAttack&&tags.weak.tier>=2&&num(effects.damage)>0){effects.damage=num(effects.damage)+2;applied.push("💧 +2 урона");}
+  if(isAttack&&tags.weak.tier>=2&&(num(effects.damage)>0||num(effects.damageAll)>0)){boostDamage(2);applied.push("💧 +2 урона");}
   return applied;
  }
  function rewardWeight(card,character){

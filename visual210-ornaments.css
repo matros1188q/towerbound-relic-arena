@@ -183,3 +183,16 @@ html body #tbProgressionOverlay#tbProgressionOverlay header.tb-ch-topbar .tb-hom
  font-variant-numeric:lining-nums tabular-nums!important;
  font-feature-settings:"lnum" 1,"tnum" 1!important;
 }
+
+
+/* The class crest is a background watermark, never an opaque decoration.
+ * Reduced-motion WebKit was rendering these pseudo-elements at full opacity.
+ * Keep the original dark panel and the real numbers above the static seal. */
+@media(prefers-reduced-motion:reduce){
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block[data-v210-watermark]::before{
+  opacity:.08!important;animation:none!important;transition:none!important;z-index:0!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-hero-sheet .tb-hs-block[data-v210-watermark]>*{
+  position:relative;z-index:1;
+ }
+}

@@ -47,6 +47,11 @@ for (const name of fs.readdirSync(root)) {
 }
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
+// The copied HTML is the authority for exact versioned code/style requests.
+// Keep the deploy artifact's offline shell in sync even when a concurrent
+// commit did not explicitly update the source worker.
+execFileSync(process.execPath, [path.join(root, 'scripts', 'sync-shell-versions.cjs'), out], { cwd: root, stdio: 'inherit' });
+
 
 // Hash the final deploy bytes after all runtime directories and extracted art
 // are copied. Do not copy the generator, Git metadata or development files.

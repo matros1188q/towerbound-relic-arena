@@ -47,7 +47,7 @@ assert.match(ui,/function planTargetDamage[\s\S]*?used=Number\(state\.actionDama
 
 assert.ok(ui.includes('type=effects.damageType||card.damageType||"physical"'),'preview and runtime share default damage type');
 assert.ok(ui.includes('const isXCost=!!(card.isXCost||card.costX),energy='),'X-cost card damage uses both supported flags');
-assert.match(ui,/function previewCardOutcome[\s\S]*?getCardDamageWithTalents\(card,c,price\.xEnergy,effects,treeCache\)/,'preview uses the shared energy calculation');
+for(const channel of ['single','area'])assert.ok(ui.includes('getCardDamageWithTalents(card,c,price.xEnergy,effects,treeCache,"'+channel+'")'),'preview uses the shared energy calculation for '+channel);
 const priceSource=ui.slice(ui.indexOf('function tacticalPrice('),ui.indexOf('function tacticalLock('));
 const priceFor=require('node:vm').runInNewContext('('+priceSource+')');
 const bloodHero={classId:'shaman',currentEnergy:4,totem:3,run:{dailyChallengeActive:true,dailyChallengeModifier:'blood'}};

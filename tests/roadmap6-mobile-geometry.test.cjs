@@ -8,8 +8,14 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
 const failures=[];
 async function inspect(page,viewport,label,selector,expectDock){
  await page.waitForTimeout(100);
- const data=await page.evaluate(({selector})=>{
-  const shown=el=>!!(el&&el.getBoundingClientRect().height>0&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none');
+ if(process.env.TB_AUDIT_SCREEN_DIR&&viewport.width===440&&viewport.height===956){fs.mkdirSync(process.env.TB_AUDIT_SCREEN_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.TB_AUDIT_SCREEN_DIR,label.replace(/[^a-z0-9._-]/gi,'_')+'.png')});}
+ const data=await page.evaluate(async({selector})=>{
+  const shown=el=>{if(!el||el.getBoundingClientRect().height<=0||el.getBoundingClientRect().width<=0||getComputedStyle(el).visibility==='hidden'||getComputedStyle(el).display==='none')return false;
+   // WebKit exposes nonzero geometry for some descendants of closed details;
+   // they are not rendered/touchable until their summary is opened.
+   for(let p=el.parentElement;p;p=p.parentElement)if(p.matches('details:not([open])')&&!p.querySelector(':scope>summary')?.contains(el))return false;
+   return true;
+  };
   const box=el=>{if(!shown(el))return null;const p=el.getBoundingClientRect(),s=getComputedStyle(el);return{top:Math.round(p.top*10)/10,bottom:Math.round(p.bottom*10)/10,left:Math.round(p.left*10)/10,right:Math.round(p.right*10)/10,height:Math.round(p.height*10)/10,width:Math.round(p.width*10)/10,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,paddingBottom:s.paddingBottom,overflowY:s.overflowY,position:s.position,zIndex:s.zIndex}};
   const nav=document.querySelector('#tbGlobalBottomNav'),screen=document.querySelector('#tbRpg .tb-v2'),scope=document.querySelector(selector);
   if(!shown(scope))return{missing:selector,screen:screen?.dataset.screen,nav:box(nav)};
@@ -23,17 +29,40 @@ async function inspect(page,viewport,label,selector,expectDock){
   for(const el of controls){let parent=el.parentElement;while(parent&&parent!==scope&&!(parent.scrollHeight>parent.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(parent).overflowY)))parent=parent.parentElement;
    parent=parent||scope;const list=groups.get(parent)||[];list.push(el);groups.set(parent,list);}
   const candidates=[...new Set([...groups.values()].flatMap(list=>[list[0],...list.slice(-3)]))].filter(Boolean).slice(0,40);
-  const probes=candidates.map(el=>{
+  const savedScrolls=new Map();
+  for(const el of candidates)for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1)savedScrolls.set(p,{top:p.scrollTop,left:p.scrollLeft});}
+  const probes=[];
+  for(const el of candidates){
    el.scrollIntoView({block:'end',inline:'nearest',behavior:'instant'});
-   const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-   const hit=document.elementFromPoint(x,y),expected=el===hit||!!hit&&el.contains(hit);
-   return{label:(el.getAttribute('aria-label')||el.textContent||el.value||'').trim().slice(0,60),control:elName(el),top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,x:Math.round(x),y:Math.round(y),reachable:expected,inViewport:y>=0&&y<innerHeight&&x>=0&&x<innerWidth,blockedByNav:!!hit?.closest('#tbGlobalBottomNav'),hit:elName(hit)};
-  });
+   // WebKit can align scrollIntoView against the viewport rather than the
+   // nested page scrollport. A real user can continue scrolling that region.
+   // Try the same scroll movement before classifying a control as blocked.
+   let r=el.getBoundingClientRect();
+   for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){
+    if(p.scrollHeight<=p.clientHeight+1||!['auto','scroll'].includes(getComputedStyle(p).overflowY))continue;
+    const pr=p.getBoundingClientRect(),bottom=Math.min(pr.bottom,originalNav?.top??innerHeight);
+    if(r.bottom>bottom-6)p.scrollTop+=r.bottom-bottom+6;
+    else if(r.top<pr.top+6)p.scrollTop-=pr.top+6-r.top;
+    r=el.getBoundingClientRect();
+   }
+   let x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y),expected=el===hit||!!hit&&el.contains(hit);
+   if(!expected){
+    // Native WebKit commits scroll offsets asynchronously. Re-check the
+    // real painted geometry after its next rendering opportunity.
+    await new Promise(resolve=>setTimeout(resolve,80));
+    r=el.getBoundingClientRect();x=r.x+r.width/2;y=r.y+r.height/2;hit=document.elementFromPoint(x,y);expected=el===hit||!!hit&&el.contains(hit);
+   }
+   probes.push({label:(el.getAttribute('aria-label')||el.textContent||el.value||'').trim().slice(0,60),control:elName(el),top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,x:Math.round(x),y:Math.round(y),reachable:expected,inViewport:y>=0&&y<innerHeight&&x>=0&&x<innerWidth,blockedByNav:!!hit?.closest('#tbGlobalBottomNav'),hit:elName(hit)});
+  }
+  for(const [p,offset] of savedScrolls){p.scrollTop=offset.top;p.scrollLeft=offset.left;}
+  await new Promise(resolve=>setTimeout(resolve,80));
   const scrollers=[scope,...scope.querySelectorAll('*')].filter(el=>shown(el)&&el.scrollHeight>el.clientHeight+1&&['auto','scroll','hidden','clip'].includes(getComputedStyle(el).overflowY)).filter(el=>el.clientHeight>50).slice(0,18).map(el=>({name:elName(el),...box(el)}));
   const vp={width:innerWidth,height:innerHeight,visual:window.visualViewport?{width:visualViewport.width,height:visualViewport.height,offsetTop:visualViewport.offsetTop}:null,scrollHeight:document.documentElement.scrollHeight};
-  return{viewport:vp,screen:screen?.dataset.screen,screenBox:box(screen),scope:originalScope,nav:originalNav,navButtons:nav?.querySelectorAll('button').length||0,dockHit,controlCount:controls.length,scrollers,probes};
+  const watermarks=[...scope.querySelectorAll(".tb-hs-block[data-v210-watermark]")].map(e=>Number(getComputedStyle(e,"::before").opacity));
+  return{watermarks,viewport:vp,screen:screen?.dataset.screen,screenBox:box(screen),scope:originalScope,nav:originalNav,navButtons:nav?.querySelectorAll('button').length||0,dockHit,controlCount:controls.length,scrollers,probes};
  },{selector});
  console.log('GEOMETRY '+JSON.stringify({viewport,label,selector,expectDock,...data}));
+ if(label==="profile.stats"&&(data.watermarks||[]).some(opacity=>opacity>.2))failures.push({viewport,label,problem:"opaque watermark obstructs stats",watermarks:data.watermarks});
  if(data.missing)failures.push({viewport,label,problem:'Expected rendered screen not found',missing:data.missing});
  if(expectDock===true){
   if(!data.nav||data.navButtons!==6)failures.push({viewport,label,problem:'six-control dock missing'});
@@ -81,16 +110,23 @@ async function inspect(page,viewport,label,selector,expectDock){
    await page.evaluate(()=>{window.TowerboundBalanceQA.createCharacter('Mobile QA','assassin');window.TowerboundBalanceQA.prepareSpecialization('poison',10);window.TowerboundReworkUI.showMap()});
    await page.waitForTimeout(800);
    await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
-   const nav=async(tab)=>{await page.locator('#tbGlobalBottomNav [data-nav-tab="'+tab+'"]').click({timeout:3000});};
+   const trustedTap=async(locator,fraction=.5)=>{
+    await locator.waitFor({state:'visible',timeout:10000});
+    await locator.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await page.waitForTimeout(100);
+    const p=await locator.evaluate((el,f)=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height*f;return{x,y,hit:el.contains(document.elementFromPoint(x,y))};},fraction);
+    assert.ok(p.hit,'touch point must hit the intended button');
+    await page.touchscreen.tap(p.x,p.y);
+   };
+   const nav=async(tab)=>trustedTap(page.locator('#tbGlobalBottomNav [data-nav-tab="'+tab+'"]'),.78);
    const attempt=async(label,action)=>{try{await action()}catch(e){const failure={viewport,label,problem:'navigation/fixture failure',error:String(e).slice(0,500)};failures.push(failure);console.log('NAV '+JSON.stringify(failure));}};
    await attempt('home',async()=>inspect(page,viewport,'home','#tbRpg .tb-v2[data-screen=map]',true));
-   await attempt('profile',async()=>{await nav('profile');await page.locator('.tb-hero-sheet').waitFor({timeout:3000});await inspect(page,viewport,'profile.stats','#tbRpg .tb-v2[data-screen=profile]',true);});
-   for(const tab of ['talents','gear','craft','skills','extra'])await attempt('profile.'+tab,async()=>{await page.locator('.tb-sheet-tabs button[data-tab="'+tab+'"]').click({timeout:3000});await inspect(page,viewport,'profile.'+tab,'#tbRpg .tb-v2[data-screen=profile]',true)});
+   await attempt('profile',async()=>{await nav('profile');await page.locator('.tb-hero-sheet').waitFor({timeout:10000});await inspect(page,viewport,'profile.stats','#tbRpg .tb-v2[data-screen=profile]',true);const summary=page.locator('.tb-sheet-more>summary');if(await summary.isVisible()){await trustedTap(summary);await page.locator('.tb-sheet-more[open]').waitFor({timeout:10000});await inspect(page,viewport,'profile.stats.specialization','#tbRpg .tb-v2[data-screen=profile]',true);}});
+   for(const tab of ['talents','gear','craft','skills','extra'])await attempt('profile.'+tab,async()=>{await trustedTap(page.locator('.tb-sheet-tabs button[data-tab="'+tab+'"]'));await inspect(page,viewport,'profile.'+tab,'#tbRpg .tb-v2[data-screen=profile]',true)});
    await attempt('progress',async()=>{await nav('progress');await inspect(page,viewport,'progress','#tbProgressionOverlay:not([hidden]) .tbp-modal',true)});
    await attempt('community',async()=>{await nav('community');for(const tab of ['home','duels','guild','pass','leaderboard','endgame','tower']){await page.evaluate(t=>window.TowerboundSocial.openTab(t),tab);await page.waitForFunction(t=>document.querySelector('#socPanel')?.dataset.tab===t,tab);await inspect(page,viewport,'community.'+tab,'#socPanel .soc-window main',true);}});
    await attempt('shop',async()=>{await nav('shop');await inspect(page,viewport,'shop','#tbRpg .tb-shop-overlay',true)});
-   await attempt('account',async()=>{await nav('account');await inspect(page,viewport,'account','#tbRpg .tb-v2[data-screen=profile]',true)});
-   await attempt('battle',async()=>{await nav('map');await page.evaluate(()=>{window.TowerboundRework.state.characters[0].run.active=true;window.TowerboundBalanceQA.startStage(1)});await page.locator('.new-battle-wrap').waitFor({timeout:3000});await inspect(page,viewport,'battle','.new-battle-wrap',false);await inspect(page,viewport,'battle.hand','#cardHand',false);});
+   await attempt('account',async()=>{await nav('account');await inspect(page,viewport,'account','#tbRpg .tb-v2[data-screen=profile]',true);const diagnostic=page.locator('.tb-aaa-beta-panel>summary');if(await diagnostic.isVisible()){await trustedTap(diagnostic);await page.locator('.tb-aaa-beta-panel[open]').waitFor({timeout:10000});await page.waitForTimeout(500);await inspect(page,viewport,'account.diagnostics','#tbRpg .tb-v2[data-screen=profile]',true);}});
+   await attempt('battle',async()=>{await nav('map');await page.evaluate(()=>{window.TowerboundRework.state.characters[0].run.active=true;window.TowerboundBalanceQA.startStage(1)});await page.locator('.new-battle-wrap').waitFor({timeout:10000});await inspect(page,viewport,'battle','.new-battle-wrap',false);await inspect(page,viewport,'battle.hand','#cardHand',false);});
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.width+'x'+viewport.height+'.png'});
    await page.close();
   }
