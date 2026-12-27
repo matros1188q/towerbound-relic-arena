@@ -36,7 +36,7 @@ function group(f,ids){
  const kills=c.stats.kills,silver=c.silver;h.save();assert(h.restore(c));b=h.state();
  const expected=100-h.dot(b.enemies[0],c);h.enemyTurn(b.enemies[0]);assert(b.enemies[0].fusedEnemy);assert.equal(b.enemies[0].hp,expected,'poison tick followed by exact combined remaining health');
  assert.equal(engine.cardEnemyStats(c.id,b.stage,b.enemies[0]).damage,Math.round(beforeDamage*1.5));assert.equal(b.enemies[0].bleed,4);assert(!b.enemies[1].alive);assert.equal(c.stats.kills,kills);assert.equal(c.silver,silver);
- h.save();let recovery=engine.sanitizeActiveStage(c.id);assert.equal(recovery.processed.length,0);assert(h.restore(c));b=h.state();assert(b.enemies[0].fusedEnemy);assert(!b.enemies[1].alive);
+ h.save();let recovery=engine.sanitizeActiveStage(c.id);assert.equal(recovery.processed.length,0);assert(h.restore(c));b=h.state();assert(b.enemies[0].fusedEnemy);assert(!b.enemies[1].alive);assert.equal(b.enemies[0].hp,expected,'valid saved fused HP is exact');
  assert.equal(engine.selectTarget(c.id,1).index,0);b.enemies[0].hp=0;h.finish();assert.deepEqual(Array.from(c.run.stage.killedIndices).sort(),[0,1]);assert.equal(c.stats.kills,kills+2);
  h.finish();assert.equal(c.stats.kills,kills+2);
  // A crash/save before a fused leader reward is settled must pay both original slots once.
@@ -50,7 +50,12 @@ function group(f,ids){
  const B=await create(53);let y=group(B,['plague-witch','ash-wolf','cursed-alchemist']);y.enemies[1].hp=0;y.enemies[1].alive=false;B.h.finish();y=B.h.state();const killed=B.c.stats.kills;
  y.round=3;y.cardsPlayedThisTurn=0;y.turnCards=[];B.h.plan();assert.equal(y.enemies[0].intent.type,'enemy_revive');assert.equal(y.enemies[0].intent.damage,0);
  B.h.save();assert(B.h.restore(B.c));y=B.h.state();B.h.enemyTurn(y.enemies[0]);const echo=y.enemies.at(-1);assert.equal(echo.revivedFromIndex,1);assert.equal(echo.role,'bleed');assert.equal(echo.hp,40);
- assert.equal(B.c.stats.kills,killed);B.h.save();assert(B.h.restore(B.c));y=B.h.state();assert.equal(y.enemies.at(-1).revivedFromIndex,1);
+ assert.equal(B.c.stats.kills,killed);
+ // Ordinary saves retain a wounded echo's precise HP; a missing appended UI
+ // slot can be reconstructed from the canonical rewardless body alone.
+ echo.hp=17;B.h.save();assert(B.h.restore(B.c));y=B.h.state();assert.equal(y.enemies.at(-1).hp,17);
+ B.h.save();B.c.run.stage.uiBattleSnapshot.enemies.pop();assert(B.h.restore(B.c));y=B.h.state();assert.equal(y.enemies.at(-1).revivedFromIndex,1);assert.equal(y.enemies.at(-1).hp,40);
+
  const silverBefore=B.c.silver,xpBefore=B.c.xp,bagBefore=JSON.stringify(B.c.bag),resourceBefore=B.c.resource;
  y.enemies.at(-1).hp=0;y.enemies.at(-1).alive=false;B.h.finish();assert.equal(B.c.stats.kills,killed);assert.equal(B.c.silver,silverBefore);assert.equal(B.c.xp,xpBefore);assert.equal(JSON.stringify(B.c.bag),bagBefore);assert.equal(B.c.resource,resourceBefore);
  y=B.h.state();y.round++;y.cardsPlayedThisTurn=0;y.turnCards=[];B.h.plan();assert.notEqual(y.enemies[0].intent.type,'enemy_revive');
@@ -58,6 +63,21 @@ function group(f,ids){
  const R=await create(53);let rr=group(R,['plague-witch','ash-wolf','cursed-alchemist']);rr.enemies[1].hp=0;rr.enemies[1].alive=false;R.h.finish();rr=R.h.state();rr.round++;rr.cardsPlayedThisTurn=0;rr.turnCards=[];R.h.plan();R.h.enemyTurn(rr.enemies[0]);const index=rr.enemies.at(-1).index;
  rr.enemies[index].hp=0;rr.enemies[index].alive=false;R.h.save();const expectedReward={xp:R.c.xp,silver:R.c.silver,kills:R.c.stats.kills,bag:JSON.stringify(R.c.bag)};
  const recoveredEcho=R.engine.sanitizeActiveStage(R.c.id);assert.deepEqual(recoveredEcho.processed,[index]);assert.deepEqual({xp:R.c.xp,silver:R.c.silver,kills:R.c.stats.kills,bag:JSON.stringify(R.c.bag)},expectedReward);
+ // The stage-clear reward remains exactly once even when the revived echo
+ // happens to outlive the caster: compare the full same canonical group.
+ async function completeGroup(withRevival){
+  const f=await create(53);let state=group(f,['plague-witch','ash-wolf','cursed-alchemist']);
+  state.enemies[1].hp=0;state.enemies[1].alive=false;f.h.finish();
+  state=f.h.state();
+  if(withRevival){state.round++;state.cardsPlayedThisTurn=0;state.turnCards=[];f.h.plan();f.h.enemyTurn(state.enemies[0]);assert.equal(state.enemies.length,4);}
+  for(const index of withRevival?[0,2,3]:[0,2]){
+   state=f.h.state();const enemy=state.enemies.find(e=>e.index===index);enemy.hp=0;enemy.alive=false;f.h.finish();
+  }
+  assert.ok(!f.c.run.stage);assert.equal(f.c.progress.highestEver,53);
+  const items=f.c.bag.map(i=>[i.type,i.rarity||'',i.quantity||1].join(':')).sort();
+  return {kills:f.c.stats.kills,silver:f.c.silver,xp:f.c.xp,level:f.c.level,resource:f.c.resource,items};
+ }
+ assert.deepEqual(await completeGroup(true),await completeGroup(false),'revival cannot change canonical total rewards');
  // Another corpse cannot be added once all seven canonical slots are occupied.
  const cap=await create(53);let cb=group(cap,['plague-witch','ash-wolf','cursed-alchemist','ash-wolf','cursed-alchemist','ash-wolf','cursed-alchemist']);cb.enemies[1].hp=0;cb.enemies[1].alive=false;cap.h.finish();cb=cap.h.state();cb.round++;cb.cardsPlayedThisTurn=0;cb.turnCards=[];cap.h.plan();assert.notEqual(cb.enemies[0].intent.type,'enemy_revive');
 

@@ -2135,8 +2135,7 @@
    if(mergedLeader!==null&&!stageData.killedIndices.includes(mergedLeader))throw new Error("Слияние ещё не повержено");
    // A necromancer's echo is a combat-only enemy. Its original reward, already
    // paid to a unique canonical index, must never be earned a second time.
-   const revival=stageData.enemyTransformV1?.revivalRecord;
-   const rewardless=Number.isInteger(enemy.revivedFromIndex)&&enemy.revivedFromIndex>=0&&enemy.revivedFromIndex<targetIndex&&stageData.killedIndices.includes(enemy.revivedFromIndex)&&revival?.index===targetIndex&&revival?.from===enemy.revivedFromIndex;
+   const rewardless=Number.isInteger(enemy.revivedFromIndex)&&enemy.revivedFromIndex>=0&&enemy.revivedFromIndex<targetIndex;
    if(stageData.autoReplay)return finishAutoReplayEnemy(character,stageData,targetIndex);
    const secret=currentSecretFloorNode(character);
    if(secret||stageData.secretFloorNodeId){
