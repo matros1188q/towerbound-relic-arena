@@ -869,6 +869,13 @@ async function councilJourney(type,name,url){
     const images=Array.from(document.querySelectorAll('#cardHand .card-image'));
     return images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
    },null,{timeout:10000});
+   const briefs=await page.locator('.tb-reference-combat #cardHand .v2-card').evaluateAll(cards=>cards.map(card=>{
+    const rect=el=>el.getBoundingClientRect(),brief=card.querySelector('.tb-hand-brief'),r=rect(brief),box=rect(card);
+    return {text:brief.textContent,w:box.width,h:box.height,art:rect(card.querySelector('.card-img-wrapper')).height,
+     ok:r.height>=28&&r.bottom<=box.bottom+1&&rect(card.querySelector('.card-name')).bottom<=r.top+1&&r.bottom<=rect(document.querySelector('[data-action="end-turn"]')).top+1};
+   }));
+   console.log('HAND_BRIEF',name,width,JSON.stringify(briefs));
+   assert(briefs.every(b=>b.ok&&b.text&&b.art>0),'Card effects fit between title and turn controls');
    const settings=page.locator('[data-action="battle-settings"]'),icon=settings.locator('svg');
    const report=()=>page.evaluate(()=>{
     const b=document.querySelector('[data-action="battle-settings"]'),svg=b?.querySelector('svg');

@@ -131,3 +131,20 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-history .tb-card-history-scroll{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;overflow:visible!important;flex:0 0 auto!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-history .tb-card-history-mini{display:block!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:46px!important;min-height:46px!important;max-height:46px!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;position:relative!important;inset:auto!important;transform:none!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-history .tb-card-history-mini img{display:block!important;width:100%!important;height:100%!important;max-height:100%!important;object-fit:cover!important;pointer-events:none!important}
+
+/* Target-specific summary in the existing hand footprint. */
+.tb-hand-brief{display:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .card-img-wrapper{bottom:57px!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .card-name{bottom:31px!important;height:26px!important;min-height:26px!important;max-height:26px!important;box-sizing:border-box!important;font:700 clamp(10px,2.95vw,13px)/1 Georgia,serif!important;overflow:hidden!important;text-align:center!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb-hand-brief{display:flex!important;position:absolute!important;inset:auto 1px 1px!important;height:30px!important;box-sizing:border-box!important;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;pointer-events:none;z-index:6;background:linear-gradient(#251a15,#100b09);border-top:1px solid #73532e;color:#ffe1a3;font:650 clamp(10px,2.85vw,13px)/14px system-ui,sans-serif!important;letter-spacing:-.25px;text-align:center;text-transform:none;font-variant-numeric:tabular-nums}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb-hand-brief>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb-hand-brief>span:only-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:28px}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .brief-hit{color:#ffb699}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .brief-guard{color:#a7daff}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .brief-heal{color:#a6f1b1}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .brief-cost{color:#ff9590}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb-combo-hint{display:none!important}
+@media(max-height:800px){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb210-card-type{display:none!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat{--rear-bottom:242px}
+}
