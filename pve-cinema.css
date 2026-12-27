@@ -87,7 +87,10 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
  radial-gradient(ellipse at 63% 65%,#733237ae 0%,transparent 20%),
  linear-gradient(126deg,transparent 45%,#381114e6 46% 48%,#dc896bb8 49%,transparent 50%) 48% 44%/30% 25% no-repeat,
  linear-gradient(54deg,transparent 44%,#3f151bcc 46% 48%,#d99b7ca0 49%,transparent 51%) 68% 63%/27% 28% no-repeat!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="healthy"]>.tb-cine-wound-mark,.tb-perspective-pve .new-enemy-item:has(>.tb-aaa-motion-rig)>.tb-cine-wound-mark{display:none!important}
+/* The full-sprite injury mask cannot follow an articulated cutout. Keep real
+   status icons/HP while moving and restore the aligned wound texture when the
+   actual source artwork returns; no detached duplicate blood silhouette. */
+.tb-perspective-pve .new-enemy-item[data-cine-wound="healthy"]>.tb-cine-wound-mark,.tb-perspective-pve .new-enemy-item:has(> :is(.tb-aaa-motion-rig,.tb-mob-motion-rig,.tb-boss-rig))>.tb-cine-wound-mark{display:none!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage[data-cine-illuminated="true"]>.new-hero-stage-img{filter:drop-shadow(0 5px 6px #000b) drop-shadow(0 0 7px var(--cine-hero-light,#edb778))!important}
 @media(prefers-reduced-motion:no-preference){html body #tbRpg#tbRpg .tb-perspective-pve #cardHand>.v2-card:has(+.v2-card:active){rotate:-1.6deg!important}html body #tbRpg#tbRpg .tb-perspective-pve #cardHand>.v2-card:active+.v2-card{rotate:1.6deg!important}}
 @media(prefers-reduced-motion:reduce){.tb-perspective-pve.tb-cine-intro-active>.tb-arena-bg-layer{animation:none!important}}
@@ -188,3 +191,9 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 .tb-cine-ghost[data-cine-finish="execution"]{animation-name:tbCineExecuteFall;transform-origin:50% 80%}
 @keyframes tbCineExecuteFall{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}12%{opacity:1;transform:translate(-50%,-53%) rotate(-6deg) scale(1.025,.99)}34%{opacity:1;transform:translate(-50%,-50%) rotate(9deg) scale(1,.96)}71%{opacity:.66;transform:translate(-50%,-37%) rotate(15deg) scale(.95,.65)}100%{opacity:0;transform:translate(-50%,-23%) rotate(20deg) scale(.80,.46)}}
 @media(prefers-reduced-motion:reduce){.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade,.tb-cine-boss-card img{animation:none!important}.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade{display:none!important}}
+
+/* Only an accepted campaign defeat: the source's local torso collapses
+   before fading over the existing rebirth UI; no input or game delay. */
+.tb-cine-hero-defeat{animation:none!important;transform:translate(-50%,-50%)!important;isolation:isolate;pointer-events:none!important;}
+.tb-cine-hero-defeat .tb-aaa-motion-part,.tb-cine-hero-defeat .tb-aaa-motion-upper{position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;background-size:100% 100%;background-repeat:no-repeat;transform:none;}
+@media(prefers-reduced-motion:reduce){.tb-cine-hero-defeat{display:none!important}}

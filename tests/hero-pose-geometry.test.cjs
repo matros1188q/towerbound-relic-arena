@@ -63,6 +63,8 @@ test('actual rig attachment/WAAPI dispatch: arm and rigid staff, fixed legs, sup
  assert.equal(api.status().active,2);
  const c=hero('male-duelist-rapier','duelist','rapier');c.img.dataset.tbTechnique='block';listeners['tb:combat-animation']({target:c.img,detail:{className:'tb-hero-hit-react',duration:460,elapsed:0}});
  assert.equal(c.parent.children[1].dataset.rigPose,'block');assert.equal(api.status().active,2,'cap evicts older actor');assert.equal(a.parent.children.length,1);
+ const defeat=new El("span");assert.equal(api.decorateHeroDefeat(defeat,"male-destroyer-greatsword.webp","destroyer","greatsword"),true);assert.equal(defeat.dataset.heroDefeat,"articulated");const fallen=defeat.children.find(x=>x.className==="tb-aaa-motion-upper");assert.ok(fallen.animations.length&&fallen.children.find(x=>x.className.includes("tb-aaa-motion-head")).animations.length);assert.equal(defeat.animations.length,1);
+ api.stopActor(c.img);assert.ok(!c.img.classList.contains("tb-aaa-segment-original"));
  motion.matches=true;motionListeners.change();assert.equal(api.status().active,0);
  assert.equal(b.img.style.getPropertyValue('opacity'),'');assert.equal(c.img.style.getPropertyValue('opacity'),'');
 });
@@ -71,4 +73,8 @@ test('idle cycles and victory reveal are one bounded CSS path, with no floating 
  assert.match(css,/@keyframes tbRearPerspectiveIdle\{0%,100%\{translate:0 0;scale:1 1\}/);
  assert.match(css,/animation:tbRearPerspectiveIdle 3\.6s ease-in-out 3!important;transform-origin:50% 97%/);
  assert.match(css,/prefers-reduced-motion:no-preference[^]*?\.tb-cine-victory \.tb-victory-hero-art[^]*?animation:tbGroundedHeroVictory 1\.05s ease-out both/);
+});
+test('a genuinely heavy hit uses a visibly stronger localized hero recoil without moving legs',()=>{
+ for(const classId of Object.keys(branches)){const mild=R.poseFrames(classId,'hit','',false,{impact:'normal'}),hard=R.poseFrames(classId,'hit','',false,{impact:'heavy'});assert.notDeepEqual(hard.torso,mild.torso,classId);checkPose(hard);}
+ const css=fs.readFileSync(path.join(__dirname,'..','pve-cinema.css'),'utf8');assert.match(css,/\.tb-aaa-motion-rig,\.tb-mob-motion-rig,\.tb-boss-rig\)\)>\.tb-cine-wound-mark\{display:none!important\}/);
 });

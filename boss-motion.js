@@ -149,7 +149,8 @@ function poseFrames(profile,mode='attack',action='attack',phase=1,critical=false
  return {duration,ground,body:finish(body),head:finish(face),limb:finish(appendage)};
 }
 const active=new Map(),pending=new WeakMap(),CAP=1;
-let serial=0,scene=null,seen=new Map(),painted=0,lastMode='',lastId='',deaths=0;
+let serial=0,scene=null,lastHost=null,seen=new Map(),painted=0,lastMode='',lastId='',deaths=0;
+const phaseQueue=new Map();
 const reduce=w.matchMedia?.('(prefers-reduced-motion: reduce)');
 const blocked=()=>!d||d.hidden||reduce?.matches||d.body?.matches?.('.tbp-low-effects,.tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true||typeof w.Element?.prototype.animate!=='function';
 const pct=v=>(Math.round(v*100)/100)+'%',point=p=>pct(p[0])+' '+pct(p[1]);
@@ -185,14 +186,22 @@ function imageBox(img,parent){
  const x=r.left-p.left+(r.width-width)*v(pos[0]),y=r.top-p.top+(r.height-height)*v(pos[1]||pos[0]);
  return [x,y,width,height].every(Number.isFinite)&&width>18&&height>30?{x,y,width,height}:null;
 }
+const FREEZE_KEYS=['animation-name','translate','scale','rotate'];
+function freezeSource(img){return w.TowerboundAAASpriteMotion?.freezeSource?.(img)||FREEZE_KEYS.map(key=>{const before=[key,img.style.getPropertyValue(key),img.style.getPropertyPriority(key)];img.style.setProperty(key,'none','important');return before;});}
+function thawSource(img,values){if(w.TowerboundAAASpriteMotion?.thawSource)return w.TowerboundAAASpriteMotion.thawSource(img,values);for(const [key,value,priority] of values||[]){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
 function stop(img){
- const a=active.get(img);if(!a)return;active.delete(img);clearTimeout(a.timer);
+ const a=active.get(img);if(!a)return;active.delete(img);w.TowerboundAAASpriteMotion?.releaseSlot?.(a.lease);clearTimeout(a.timer);
  for(const clip of a.clips)try{clip.cancel()}catch(_){}
- a.node.remove();img.classList.remove('tb-boss-rig-original');
+ a.node.remove();img.classList.remove('tb-boss-rig-original');thawSource(img,a.frozen);
  if(a.opacity)img.style.setProperty('opacity',a.opacity,a.priority);else img.style.removeProperty('opacity');
 }
+function stopActor(img){
+ if(!img)return;
+ const ticket=pending.get(img);if(ticket){ticket.cancelled=true;clearTimeout(ticket.timer);pendingTickets.delete(ticket);pending.delete(img);}
+ stop(img);
+}
 function prune(){for(const img of [...active.keys()])if(!img.isConnected)stop(img);}
-function clear(){for(const img of [...active.keys()])stop(img);serial++;for(const ticket of pendingTickets){ticket.cancelled=true;clearTimeout(ticket.timer);}pendingTickets.clear();}
+function clear(){for(const ticket of phaseQueue.values())clearTimeout(ticket.timer);phaseQueue.clear();for(const img of [...active.keys()])stop(img);serial++;for(const ticket of pendingTickets){ticket.cancelled=true;clearTimeout(ticket.timer);}pendingTickets.clear();}
 const pendingTickets=new Set();
 function animateParts(a,poses,mode,elapsed=0,timing=0){
  const duration=clamp(poses.duration,180,1050);
@@ -220,19 +229,20 @@ function play(img,request={}){
  if(old&&['phase','intro'].includes(mode)&&['attack','hit','block'].includes(old.mode))return false;
  if(old?.mode==='phase'&&['hit','block'].includes(mode))return false;
  stop(img);while(active.size>=CAP)stop(active.keys().next().value);
+ const budget=w.TowerboundAAASpriteMotion,lease=budget?.claimSlot?.(img,['intro','phase'].includes(mode)?1:2,()=>stop(img));if(budget?.claimSlot&&!lease)return false;
  const parent=img.parentElement,node=d.createElement('span');node.className='tb-boss-rig';node.setAttribute('aria-hidden','true');
- img.classList.add('tb-boss-rig-original');const b=imageBox(img,parent);
- if(!b){img.classList.remove('tb-boss-rig-original');return false;}
+ img.classList.add('tb-boss-rig-original');const frozen=freezeSource(img);let b=null;try{b=imageBox(img,parent)}catch(_){}
+ if(!b){img.classList.remove('tb-boss-rig-original');thawSource(img,frozen);budget?.releaseSlot?.(lease);return false;}
  Object.assign(node.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
  node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
  let a;
  try{
-  a={...build(node,source,p),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0};
+  a={...build(node,source,p),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0,lease,frozen};
   parent.append(node);active.set(img,a);img.style.setProperty('opacity','0','important');
   const duration=animateParts(a,pose,mode,elapsed,mode==='attack'?pose.duration*.12:0);
   a.timer=setTimeout(()=>stop(img),Math.max(45,duration-elapsed)+70);
   painted++;lastMode=mode;lastId=p.id;return true;
- }catch(_){if(active.has(img))stop(img);else{node.remove();img.classList.remove('tb-boss-rig-original');}return false;}
+ }catch(_){if(active.has(img))stop(img);else{node.remove();img.classList.remove('tb-boss-rig-original');thawSource(img,frozen);budget?.releaseSlot?.(lease);}return false;}
 }
 function ghostBounds(actor){
  const img=actor?.querySelector?.('.new-enemy-img');if(!img?.naturalWidth||!img.parentElement)return null;
@@ -252,23 +262,47 @@ function event(e){
  if(!img?.matches?.('.tb-perspective-pve .tb-boss-enemy .new-enemy-img'))return;
  const attack=name.startsWith('tb-enemy-attack-'),hit=name==='tb-enemy-hit-react';
  if(!attack&&!hit){if(/death|victory/.test(name))stop(img);return;}
+ if(w.TowerboundAAASpriteMotion?.acceptActorReceipt?.(img,detail.eventId)===false)return;
  const reaction=img.dataset.tbReaction,fast=!!img.closest?.('.tb-fast-battle');
  play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,fast});
 }
+function bossKey(boss){return String(boss.index)+'|'+String(boss.mobId||boss.bossArchetype||boss.id||'');}
+function queuePhase(key,boss,mode,b){
+ const previous=phaseQueue.get(key);if(previous)clearTimeout(previous.timer);
+ const ticket={phase:Math.max(1,finite(boss.phase,1)),mode,b,deadline:w.performance.now()+1200,timer:null};
+ phaseQueue.set(key,ticket);
+ const finish=()=>{if(phaseQueue.get(key)===ticket)phaseQueue.delete(key);};
+ const attempt=()=>{
+  if(phaseQueue.get(key)!==ticket)return;
+  const live=scene===b&&!blocked()&&(b.enemies||[]).find(e=>bossKey(e)===key&&e.alive&&e.hp>0);
+  if(!live||Number(live.phase)!==ticket.phase||w.performance.now()>ticket.deadline){finish();return;}
+  const img=lastHost?.querySelector('.tb-boss-enemy[data-target="'+Number(live.index)+'"] .new-enemy-img');
+  if(img?.complete&&img.naturalWidth&&play(img,{mode:ticket.mode,phase:ticket.phase,fast:!!b.fastBattle})){finish();return;}
+  ticket.timer=setTimeout(attempt,150);
+ };
+ ticket.timer=setTimeout(attempt,150);
+}
 function sync(host,b){
- prune();
+ prune();lastHost=host;
  if(!host||!b){scene=null;seen.clear();clear();return;}
  if(scene!==b){clear();seen.clear();scene=b;}
  if(blocked()){clear();return;}
  for(const boss of (b.enemies||[]).filter(e=>e.type==='boss'&&e.alive&&e.hp>0)){
-  const key=String(boss.index)+'|'+String(boss.mobId||boss.bossArchetype||boss.id||''),phase=Math.max(1,finite(boss.phase,1)),prior=seen.get(key);
+  const key=bossKey(boss),phase=Math.max(1,finite(boss.phase,1)),prior=seen.get(key);
   seen.set(key,phase);
   if(prior===undefined&&phase!==1||prior!==undefined&&phase<=prior)continue;
   const img=host.querySelector('.tb-boss-enemy[data-target="'+Number(boss.index)+'"] .new-enemy-img');
-  if(img)play(img,{mode:prior===undefined?'intro':'phase',phase,fast:!!b.fastBattle});
+  const mode=prior===undefined?'intro':'phase';
+  // A real phase may begin while the previous hit/strike occupies the rig.
+  // Never interrupt a real hit with presentation; allow a single bounded
+  // deferred phase pose for the exact still-alive boss and current phase.
+  const priorTicket=phaseQueue.get(key);if(priorTicket){clearTimeout(priorTicket.timer);phaseQueue.delete(key);}
+  if(img?.complete&&img.naturalWidth){if(!play(img,{mode,phase,fast:!!b.fastBattle})&&mode==='phase')queuePhase(key,boss,mode,b);}
+  else if(mode==='phase')queuePhase(key,boss,mode,b);
+  else if(img)play(img,{mode,phase,fast:!!b.fastBattle});
  }
 }
 function status(){prune();return {active:active.size,cap:CAP,painted,lastMode,lastId,deaths,profiles:Object.keys(SOURCES).length,canvas:0,maxLiveLayers:12};}
 if(d){d.addEventListener('tb:combat-animation',event,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',clear,{passive:true});reduce?.addEventListener?.('change',()=>{if(blocked())clear()});}
-return Object.freeze({assetKey,profileFor,supports,poseFrames,play,ghostBounds,decorateDeath,sync,clear,status,profileIds:Object.freeze(Object.keys(SOURCES))});
+return Object.freeze({assetKey,profileFor,supports,poseFrames,play,ghostBounds,decorateDeath,sync,clear,status,stopActor,profileIds:Object.freeze(Object.keys(SOURCES))});
 });

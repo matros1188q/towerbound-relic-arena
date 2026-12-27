@@ -82,3 +82,19 @@ test('decode tickets die with scene, slow/late accepted receipts do not replay',
  h.api.play(img,{mode:'attack'});h.api.clear();img.complete=true;img.naturalWidth=170;resolve();await new Promise(setImmediate);assert.equal(h.api.status().painted,0);
  assert.equal(h.api.play(img,{mode:'attack',elapsed:5000}),false);
 });
+test('a real phase transition waits for active hit receipt and plays once, never after scene exit',()=>{
+ const h=harness(),img=h.make(paths[0]),boss={type:'boss',index:0,hp:100,alive:true,bossArchetype:'abyss-queen',phase:1},battle={enemies:[boss]},host={querySelector:()=>img};
+ h.api.sync(host,battle);h.advance(1000);
+ assert.ok(h.api.play(img,{mode:'hit',critical:true,phase:1}));
+ const before=h.api.status().painted;boss.phase=2;h.api.sync(host,battle);
+ assert.equal(h.api.status().lastMode,'hit');assert.equal(h.api.status().painted,before);
+ h.advance(900);assert.equal(h.api.status().lastMode,'phase');assert.equal(h.api.status().painted,before+1);
+ h.api.sync(host,battle);assert.equal(h.api.status().painted,before+1);
+ h.advance(1000);h.api.play(img,{mode:'hit',phase:2});boss.phase=3;h.api.sync(host,battle);
+ const stopped=h.api.status().painted;h.api.sync(null,null);h.advance(2000);assert.equal(h.api.status().painted,stopped);assert.equal(h.api.status().active,0);
+});
+
+test('terminal actor departure removes live motion and pending decode before death ghost is painted',async()=>{
+ const h=harness(),img=h.make(paths[0]);assert.ok(h.api.play(img,{mode:'attack'}));h.api.stopActor(img);assert.equal(h.api.status().active,0);assert.equal(img.style.getPropertyValue('opacity'),'');
+ img.complete=false;img.naturalWidth=0;let finish;img.decode=()=>new Promise(r=>finish=r);h.api.play(img,{mode:'attack'});h.api.stopActor(img);img.complete=true;img.naturalWidth=170;finish();await new Promise(setImmediate);assert.equal(h.api.status().active,0);
+});

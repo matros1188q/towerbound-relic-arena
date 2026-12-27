@@ -98,8 +98,15 @@ const STYLE=Object.freeze({
 });
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const round=x=>Math.round(x*100)/100;
-function poseFrames(p,mode,reaction){
- const s=STYLE[p.kind]||STYLE.blade,contact=p.contact,force=p.force;
+function actionAccent(action){
+ if(['boss_heavy','boss_quake'].includes(action))return {id:'heavy',timing:.06,force:1.16,reach:1.1};
+ if(action==='adaptive_feint')return {id:'feint',timing:-.07,force:.85,reach:1.25};
+ if(['bleed','boss_bleed'].includes(action))return {id:'slash',timing:-.025,force:1.08,reach:1.2};
+ if(['poison','boss_poison','boss_hex'].includes(action))return {id:'venom',timing:.045,force:.9,reach:.65};
+ return {id:'normal',timing:0,force:1,reach:1};
+}
+function poseFrames(p,mode,reaction,action){
+ const s=STYLE[p.kind]||STYLE.blade,accent=mode==='attack'?actionAccent(action):actionAccent(),contact=clamp(p.contact+accent.timing,.30,.58),force=p.force*accent.force;
  return p.pieces.map((part,index)=>{
   const side=part.side||1,head=part.name==='head',body=part.name==='body'||part.name==='torso',wing=part.name==='wing';
   // Different joints lead contact at distinct times. Feet/support are not animated.
@@ -114,7 +121,7 @@ function poseFrames(p,mode,reaction){
    return [frame(0,0),frame(.17+index*.025,kick,head?.7:.35,.4),frame(.44,-kick*.36,-.3,0),frame(.72,kick*.18,0,0),frame(1,0)];
   }
   const beat=contact+(head?.025:body?.035:index*.018),wind=Math.max(.12,beat-.19);
-  const reach=body?(p.kind==='pounce'?1.25:.55):head?(p.nestedHead?0:p.kind==='pounce'?1.1:.6):0;
+  const reach=(body?(p.kind==='pounce'?1.25:.55):head?(p.nestedHead?0:p.kind==='pounce'?1.1:.6):0)*accent.reach;
   return [frame(0,0),frame(wind,s[0],reach*.45,.45),frame(beat,s[1],-reach,-.35),frame(Math.min(.78,beat+.23),s[2],-reach*.25,.15),frame(1,0)];
  });
 }
@@ -145,11 +152,12 @@ const FREEZE_KEYS=['animation-name','translate','scale','rotate'];
 function freeze(img){return FREEZE_KEYS.map(key=>{const before=[key,img.style.getPropertyValue(key),img.style.getPropertyPriority(key)];img.style.setProperty(key,'none','important');return before;});}
 function thaw(img,values){for(const [key,value,priority] of values||[]){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
 function stop(){
- const a=active;if(!a)return;active=null;w.clearTimeout(a.timer);
+ const a=active;if(!a)return;active=null;w.TowerboundAAASpriteMotion?.releaseSlot?.(a.lease);w.clearTimeout(a.timer);
  for(const c of a.clips){try{c.cancel()}catch(_){}}
  a.rig.remove();a.img.classList.remove('tb-mob-segment-original');thaw(a.img,a.frozen);if(a.opacity)a.img.style.setProperty('opacity',a.opacity,a.priority);else a.img.style.removeProperty('opacity');
 }
 function cancelIdle(){if(idleTimer)w.clearTimeout(idleTimer);idleTimer=0;}
+function stopActor(img){if(!img)return;sceneEpoch++;seen.delete(img);cancelIdle();if(active?.img===img)stop();}
 function clear(){sceneEpoch++;cancelIdle();stop();}
 function objectRect(img,parent){
  const r=img.getBoundingClientRect(),p=parent.getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight;
@@ -168,11 +176,11 @@ function attach(img,p,mode,detail={}){
  if(!w.CSS?.supports?.('clip-path',mask)&&!w.CSS?.supports?.('-webkit-clip-path',mask))return false;
  // Don't evict an accepted action merely to display idle, but an action always
  // owns the one mob slot. An idle also cannot create a third concurrent rig.
- const otherActive=(Number(w.TowerboundAAASpriteMotion?.status?.().active)||0)+(Number(w.TowerboundBossMotion?.status?.().active)||0);
- if(otherActive>=2||mode==='idle'&&(active||otherActive>0))return false;
- stop();img.classList.add('tb-mob-segment-original');const frozen=freeze(img);
- const box=objectRect(img,parent);if(!box){thaw(img,frozen);img.classList.remove('tb-mob-segment-original');return false;}
- const rig=d.createElement('span');rig.className='tb-mob-motion-rig';rig.dataset.mobPose=mode;rig.dataset.mobIdentity=p.key;rig.setAttribute('aria-hidden','true');
+ const budget=w.TowerboundAAASpriteMotion,otherActive=(Number(budget?.status?.().active)||0)+(Number(w.TowerboundBossMotion?.status?.().active)||0);
+ if(!budget?.claimSlot&&otherActive>=2||mode==='idle'&&(active||otherActive>0))return false;
+ stop();const lease=budget?.claimSlot?.(img,mode==='idle'?0:2,stop);if(budget?.claimSlot&&!lease)return false;img.classList.add('tb-mob-segment-original');const frozen=freeze(img);
+ const box=objectRect(img,parent);if(!box){thaw(img,frozen);img.classList.remove('tb-mob-segment-original');budget?.releaseSlot?.(lease);return false;}
+ const rig=d.createElement('span');rig.className='tb-mob-motion-rig';rig.dataset.mobPose=mode;rig.dataset.mobIdentity=p.key;rig.dataset.mobAction=mode==="attack"?actionAccent(detail.enemyAction).id:"";rig.setAttribute('aria-hidden','true');
  Object.assign(rig.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
  const source=img.currentSrc||img.src,parts=[];
  layer(rig,source,mask,[50,100],'support');
@@ -181,8 +189,8 @@ function attach(img,p,mode,detail={}){
   layer(upper,source,polygon(body.points),body.pivot,body.name);parts.push(upper,layer(upper,source,polygon(head.points),head.pivot,head.name));
  }else for(const item of p.pieces)parts.push(layer(rig,source,polygon(item.points),item.pivot,item.name));
  parent.append(rig);const opacity=img.style.getPropertyValue('opacity'),priority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');
- const frames=poseFrames(p,mode,img.dataset.tbReaction),duration=mode==='idle'?1550:clamp(Number(detail.duration)||600,260,850),elapsed=mode==='idle'?0:clamp(Number(detail.elapsed)||0,0,duration-70);
- active={img,rig,clips:[],opacity,priority,frozen,mode,source,timer:0};painted++;
+ const frames=poseFrames(p,mode,img.dataset.tbReaction,detail.enemyAction),duration=mode==='idle'?1550:clamp(Number(detail.duration)||600,260,850),elapsed=mode==='idle'?0:clamp(Number(detail.elapsed)||0,0,duration-70);
+ active={img,rig,clips:[],opacity,priority,frozen,mode,source,timer:0,lease};painted++;
  try{for(let i=0;i<parts.length;i++){const clip=parts[i].animate(frames[i],{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,mode==='attack'?duration*.09:0);active.clips.push(clip);}}
  catch(_){stop();return false;}
  const current=active;current.timer=w.setTimeout(()=>{if(active===current){stop();if(mode!=='idle'&&lastHost)scheduleIdle(lastHost);}},Math.max(50,duration-elapsed)+70);
@@ -223,5 +231,5 @@ function sync(host){
 }
 function status(){if(active&&!active.img.isConnected)stop();return {active:active?1:0,cap,painted,canvas:0,maxParts:4};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear();else if(lastHost)scheduleIdle(lastHost)});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',clear,{passive:true});motion?.addEventListener?.('change',()=>{if(blocked())clear();else if(lastHost)scheduleIdle(lastHost);});}
-return Object.freeze({profileFor,supports,poseFrames,deathStyle,sync,clear,status});
+return Object.freeze({profileFor,supports,poseFrames,actionAccent,deathStyle,sync,clear,status,stopActor});
 });

@@ -43,8 +43,16 @@ function reaction(actor,kind,amount){
  const b=box(actor);if(!b)return false;const c=colors[kind]||colors.physical;
  return !!add(kind==='evade'?'evade':'ring',b,{color:c,width:kind==='block'?62:48,height:kind==='block'?62:48,ms:420});
 }
+function stopActorMotion(img){
+ if(!img)return;
+ rig()?.stopActor?.(img);w.TowerboundMobMotion?.stopActor?.(img);w.TowerboundBossMotion?.stopActor?.(img);
+}
 function hit(actor,amount,type,fatal,fast,crit,max,receipt){
- if(!isActive()||n(amount)<=0)return false;rememberArmorContact(actor);const b=box(actor);if(!b)return false;const color=colors[type]||colors.physical;stats.hit++;lastArenaAt=Date.now();
+ if(!isActive()||n(amount)<=0)return false;
+ // End the live segmented pose before capturing a genuine fatal ghost.
+ // Otherwise the old rig and the collapse could both show in the same frame.
+ if(fatal){const img=actor?.matches?.('img')?actor:actor?.querySelector?.('.new-enemy-img');stopActorMotion(img);}
+ rememberArmorContact(actor);const b=box(actor);if(!b)return false;const color=colors[type]||colors.physical;stats.hit++;lastArenaAt=Date.now();
  const strong=!!(crit||fatal||(max>0&&amount/max>=.2));
  const boss=!!actor?.classList?.contains('tb-boss-enemy'),finish=finishProfile(fatal,boss,receipt);
  if(strong&&!blocked()&&!fast)zoom=Date.now();
@@ -137,9 +145,20 @@ function sync(host,b,c,maxHp,src,chapter){
  hand=nextHand;
  w.TowerboundMobMotion?.sync(host);
 }
+function heroDefeat(character,fast=false){
+ if(!isActive()||blocked()||!character)return false;
+ const img=arena()?.querySelector('.new-hero-stage-img'),motion=rig();
+ if(!img?.complete||!img.naturalWidth||!motion?.decorateHeroDefeat)return false;
+ stopActorMotion(img);const frozen=motion.freezeSource?.(img);const bounds=box(img);motion.thawSource?.(img,frozen);
+ if(!bounds?.src)return false;
+ const factor=Math.min(1,220/bounds.width,340/bounds.height);
+ const node=add('hero-defeat',{x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2},{width:bounds.width*factor,height:bounds.height*factor,ms:fast?420:820,color:'#edb498'});
+ if(!node||!motion.decorateHeroDefeat(node,bounds.src,character.classId,character.branch,fast)){if(node)remove(node);return false;}
+ return true;
+}
 function victory(overlay){if(!overlay||!lastBackground||Date.now()-lastArenaAt>15000)return false;overlay.classList.add('tb-cine-victory','tb-aaa-victory');if(lastBoss)overlay.dataset.aaaBossVictory='true';stats.victoryReveal++;const modal=overlay.querySelector('.tb-victory-modal');if(modal){const crest=d.createElement('img');crest.className='tb-aaa-victory-crest';crest.src='./assets/ui/main-menu/v2/swords-crossed.png';crest.alt='';crest.setAttribute('aria-hidden','true');modal.prepend(crest);for(const li of modal.querySelectorAll('.tb-victory-loot li:not(.is-empty)')){li.dataset.aaaAward='true';}}overlay.style.setProperty('--cine-victory-bg','url("'+lastBackground.replace(/["\\]/g,'')+'")');const ghost=[...live.keys()].filter(n=>n.classList.contains('tb-cine-ghost')).at(-1);for(const node of [...live.keys()])if(node!==ghost)remove(node);if(ghost)overlay.append(ghost);lastArenaAt=0;return true;}
 function noteCast(){stats.cast++;}
 function status(){return {...stats,active:live.size,canvas:0,maxNodes:cap};}
 if(d){d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);w.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',()=>{if(blocked())clear()});}
-return Object.freeze({isActive,blocked,wound,criticalProfile,armorState,armorTransition,finishProfile,lossSegment,atmosphere,hit,reaction,banner,log,capture,accepted,endTurn,forecast,clearForecast,sync,victory,clear,status,detail,noteCast});
+return Object.freeze({isActive,blocked,wound,criticalProfile,armorState,armorTransition,finishProfile,lossSegment,atmosphere,hit,reaction,banner,log,capture,accepted,endTurn,forecast,clearForecast,sync,heroDefeat,victory,clear,status,detail,noteCast});
 });

@@ -333,6 +333,9 @@ async function journey(type,name,viewport,url,lite=false){
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tb-rpg-v2')).characters.length),1,name+' persists the new character');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('#tbRpg .tb-v2');
+  // The host exists before the async save hydration; assert the real saved
+  // character and its visible name once ready, not the initial empty shell.
+  await page.waitForFunction(()=>window.TowerboundRework?.state?.characters?.some(c=>c.name==='Cross QA')&&document.querySelector('#tbRpg')?.innerText.includes('Cross QA'),null,{timeout:10000});
   assert.match(await page.locator('#tbRpg').innerText(),/Cross QA/,name+' restores the saved character after reload');
   if(process.env.TB_CREATION_ONLY==="1"){
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].gender),'female');
@@ -946,6 +949,62 @@ async function advancedCombatJourney(browser,name,url){
   }finally{await page.close();}
  }
 }
+// Passive observation of the real enemy queue in an isolated local combat.
+async function nativeMobMotionJourney(browser,name,url){
+ const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.TowerboundMobMotion&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'),null,{timeout:15000});
+  await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
+  await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
+  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','destroyer');window.TowerboundRework.state.characters[0].run.active=true;qa.startStage(1);});
+  await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.tb-perspective-pve .new-enemy-item:not(.tb-boss-enemy) .new-enemy-img')];return imgs.length>0&&imgs.every(img=>img.complete&&img.naturalWidth>0)&&document.querySelector('[data-action="end-turn"]:not([disabled])');},null,{timeout:10000});
+  const before=await page.evaluate(()=>{
+   const qa=window.TowerboundBalanceQA,s=qa.snapshot(),diag=window.councilMobMotion={events:[],samples:0,maxRigs:0,frame:null};
+   const targets=s.battle.enemies.filter(e=>e.alive&&e.type!=='boss'&&Number(e.intent?.damage)>0).map(e=>e.index);
+   // Arm before the tap. Event and frame can both occur before the next RPC.
+   document.addEventListener('tb:combat-animation',e=>{if(e.detail?.className?.startsWith('tb-enemy-attack-')&&e.target.matches('.new-enemy-img'))diag.events.push({target:Number(e.target.parentElement?.dataset.target),className:e.detail.className,eventId:e.detail.eventId});},true);
+   const deadline=performance.now()+14000;
+   function capture(){
+    const rigs=[...document.querySelectorAll('.tb-mob-motion-rig')];diag.samples++;diag.maxRigs=Math.max(diag.maxRigs,rigs.length);
+    for(const rig of rigs){
+     if(rig.dataset.mobPose!=='attack')continue;
+     const owner=rig.parentElement,index=Number(owner?.dataset.target),img=owner?.querySelector('img.tb-mob-segment-original'),rect=rig.getBoundingClientRect(),rs=getComputedStyle(rig),source=img?.currentSrc||img?.src;
+     if(!targets.includes(index)||!diag.events.some(e=>e.target===index)||!img||!source||rect.width<20||rect.height<20||rect.bottom<=0||rect.right<=0||rect.top>=innerHeight||rect.left>=innerWidth||rs.visibility!=='visible'||rs.display==='none')continue;
+     const parts=[...rig.querySelectorAll('.tb-mob-motion-part,.tb-mob-motion-upper')].map(part=>{
+      const cs=getComputedStyle(part),box=part.getBoundingClientRect(),art=cs.backgroundImage;let moved=false;try{moved=!new DOMMatrixReadOnly(cs.transform).isIdentity;}catch(_){}
+      return {part:part.className,matrix:cs.transform,moved,visible:cs.visibility==='visible'&&cs.display!=='none'&&Number(cs.opacity)>.12&&box.width>5&&box.height>5,art,sourceArt:art.includes(source)};
+     });
+     // A moving upper-body container counts only when it carries source-art children.
+     const moving=parts.some(p=>p.visible&&p.moved&&(p.sourceArt||p.part.includes('tb-mob-motion-upper')&&parts.some(q=>q.visible&&q.sourceArt)));
+     if(moving&&parts.some(p=>p.visible&&p.sourceArt)&&Number(getComputedStyle(img).opacity)<.05&&!diag.frame)diag.frame={index,identity:rig.dataset.mobIdentity,rect:[rect.width,rect.height],parts,source};
+    }
+    if(performance.now()<deadline)requestAnimationFrame(capture);
+   }
+   requestAnimationFrame(capture);
+   const button=document.querySelector('[data-action="end-turn"]'),r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+   return {round:s.battle.round,targets,x,y,hit:button.contains(document.elementFromPoint(x,y)),enabled:!button.disabled};
+  });
+  assert.ok(before.targets.length&&before.hit&&before.enabled,name+' real mob intent and End Turn hit test '+JSON.stringify(before));
+  await page.touchscreen.tap(before.x,before.y);
+  try{await page.waitForFunction(()=>!!window.councilMobMotion.frame,null,{timeout:12000});}
+  catch(e){console.error('MOB_MOTION_DIAG',name,JSON.stringify(await page.evaluate(()=>({diag:window.councilMobMotion,status:window.TowerboundMobMotion.status(),battle:window.TowerboundBalanceQA.snapshot().battle}))));throw e;}
+  const observed=await page.evaluate(()=>window.councilMobMotion);
+  assert.ok(observed.frame&&observed.events.some(e=>e.target===observed.frame.index)&&observed.maxRigs===1,name+' real accepted mob receipt paints one articulated actor');
+  console.log(name+' native mob motion',JSON.stringify(observed));
+  const shot=path.join(root,'artifacts','council-'+name+'-mob-motion-after-receipt.png');
+  try{await page.screenshot({path:shot,timeout:6000});}catch(e){if(name!=='WebKit')throw e;console.warn('WebKit mob screenshot-only limitation',String(e).slice(0,200));}
+  await page.waitForFunction(round=>{const b=window.TowerboundBalanceQA.snapshot().battle;return b?.round>round&&b.actorType==='player'&&!document.querySelector('.tb-mob-motion-rig[data-mob-pose="attack"]');},before.round,{timeout:10000});
+  await page.locator('.new-battle-actions [data-action="bottom-map"]').tap({timeout:5000});
+  await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap,.tb-mob-motion-rig,.tb-mob-segment-original')&&window.TowerboundMobMotion.status().active===0,null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>window.councilMobMotion.maxRigs),1,name+' no extra mob rig over the observed enemy turn');
+  assert.deepEqual(errors,[]);console.log(name+' native mob attack receipt, visible articulation, cleanup PASS');
+ }finally{await page.close();}
+}
 async function councilJourney(type,name,url){
  let browser=await type.launch({headless:true});
  try{
@@ -1056,6 +1115,7 @@ async function councilJourney(type,name,url){
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
    await page.close();
+   await nativeMobMotionJourney(browser,name,url);
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
     // Give each GPU-heavy animation an isolated browser process on CI.
     await browser.close();
@@ -1203,7 +1263,11 @@ async function journeyWithRetry(type,name,viewport,url,lite=false){
   const browserTargets=process.env.TB_SMOKE_BROWSERS==='chromium'?[['Chromium',chromium]]:[['WebKit',webkit],['Chromium',chromium]];
   const viewports=process.env.TB_SMOKE_MOBILE_ONLY==='1'?[{width:390,height:844}]:[{width:1280,height:900},{width:390,height:844},{width:430,height:932}];
   if(process.env.TB_CREATION_ONLY!=="1")for(const [name,type] of browserTargets)await councilJourney(type,name,url);
-  if(process.env.TB_COUNCIL_ONLY==="1")return;
+  if(process.env.TB_COUNCIL_ONLY==="1"){
+   // Existing Council job also samples actual boss attacks across both engines.
+   if(process.env.TB_ARENA_MOTION==="1")require('node:child_process').execFileSync(process.execPath,[path.join(root,'tests','boss-motion-browser.cjs')],{stdio:'inherit',timeout:180000});
+   return;
+  }
   for(const [name,type] of browserTargets){
    for(const viewport of viewports)await journeyWithRetry(type,name,viewport,url,String(name).startsWith('WebKit'));
   }

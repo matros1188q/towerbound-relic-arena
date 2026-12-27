@@ -70,3 +70,11 @@ test('idle is one bounded local breath, never starts under another active rig an
  f.M.sync(host);f.M.sync(null);f.advance(2000);assert.equal(f.M.status().active,0);
  const boss=f.actor('sentry-1','assets/characters/wardens/01.webp');boss.parent.classList.add('tb-boss-enemy');f.receipt(boss.img,9);assert.equal(f.M.status().active,0);
 });
+test('actual heavy, bleed, poison and feint actions use different local contact beats',()=>{
+ const M=require('../mob-motion.js'),p=M.profileFor('assets/characters/enemies/ash-wolf.png','ash-wolf');
+ const actions=['attack','boss_heavy','bleed','poison','adaptive_feint'];
+ const variants=actions.map(a=>JSON.stringify(M.poseFrames(p,'attack','normal',a)));
+ assert.equal(new Set(variants).size,actions.length);
+ for(const a of actions)for(const track of M.poseFrames(p,'attack','normal',a))for(let i=1;i<track.length;i++)assert.ok(track[i].offset>track[i-1].offset);
+ assert.deepEqual(M.poseFrames(p,'hit','block','boss_heavy'),M.poseFrames(p,'hit','block','attack'),'defensive response does not use attacker pose accent');
+});

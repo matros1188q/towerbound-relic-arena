@@ -48,3 +48,9 @@ test('premium wyrm resolves to the same full transparent source rather than the 
  const f=await fixture();const e={...f.e,mobId:'abyssal-wyrm',name:'Вирм Бездны'};
  assert.equal(f.h.portrait(e),'./art/assets/enemy-abyssal-wyrm.png');
 });
+test('hero collapse is a presentation receipt only on actual campaign defeat',async()=>{
+ const f=await fixture();let count=0;
+ f.ctx.TowerboundPveCinema={isActive:()=>false,heroDefeat:hero=>{assert.equal(hero.run.playerHp,0);count++},sync:noop,clear:noop,log:noop,reaction:noop,banner:noop};
+ f.h.enemyTurn(f.e);assert.equal(count,0);
+ f.b.bossTurns=15;f.h.enemyTurn(f.e);assert.equal(f.c.run.playerHp,0);assert.equal(count,1);
+});

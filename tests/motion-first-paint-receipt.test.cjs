@@ -33,3 +33,17 @@ assert.match(source,/item.eventId>animationRenderSequence&&item.round===round/,'
 assert.ok(source.includes("if(ticket===animationRenderSerial)flushCombatAnimations(ticket,current,round)"), "obsolete DOM render callbacks ignored");
 assert.ok(source.includes("if(firstPaint)item.expires=now+850"), "normal painted TTL anchored once, not extended for arbitrary events");
 console.log('First-paint receipt: exact current valid + 22 stale/hidden/new hero/round/target/card/painted bounds passed.');
+const enemyAllowed=vm.runInNewContext(source.slice(start,end)+';lateEnemyPaintAllowed');
+const actor={index:1,alive:true,hp:30,turnsTaken:2};
+const enemy={...item,kind:'enemy-attack',target:1,actor,phaseActor:'enemy',queueToken:8,queueCursor:0,enemyTurnCount:2,playerTurnCount:2};
+const enemyCurrent={...current,actor:{type:'enemy'},enemies:[actor],enemyQueueToken:8,enemyQueueState:{cursor:1},playerTurnCount:2};
+const ep={...proof,current:enemyCurrent,scheduledBattle:enemyCurrent,activeBattle:enemyCurrent};
+assert.equal(enemyAllowed(enemy,ep),true,'exact recent enemy receipt may paint on delayed WebKit');
+const next={...enemyCurrent,round:4,actor:{type:'player'},cardsPlayedThisTurn:0,enemyQueueToken:9,enemyQueueState:null,playerTurnCount:3};
+const np={...ep,current:next,scheduledBattle:next,activeBattle:next,scheduledRound:4};
+assert.equal(enemyAllowed(enemy,np),true,'last enemy may paint on exact next player render before input');
+for(const [label,mutItem,mutProof] of [
+ ['already painted',{node:{}},{}],['obsolete ticket',{firstPaintTicket:6},{}],['too old',{}, {now:3501}],['wrong actor',{actor:{...actor}},{}],['stale enemy turn count',{enemyTurnCount:1},{}],['hidden',{}, {hidden:true}],['sender was not enemy',{phaseActor:'player'},{}]
+])assert.equal(enemyAllowed({...enemy,...mutItem},{...ep,...mutProof}),false,label);
+for(const [label,change] of [['new card',{cardsPlayedThisTurn:1}],['new queue',{enemyQueueToken:10}],['older round',{round:5}]]){let c={...next,...change};assert.equal(enemyAllowed(enemy,{...np,current:c,scheduledBattle:c,activeBattle:c,scheduledRound:c.round}),false,label);}
+console.log('Enemy first paint: exact current queue and immediate next turn only; stale receipt cases PASS');
