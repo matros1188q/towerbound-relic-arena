@@ -367,3 +367,12 @@ html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-ro
  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;
 }
 }
+
+@layer citadel {
+/* Use the entire ornamental outline, not the coarse diamond that clipped the leaves. */
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-exact-footer{background:linear-gradient(180deg,#100b08 0%,#1a120c 100%)!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-exact-footer .tb-pass-exact-all{background:none!important;clip-path:none!important;isolation:isolate!important;overflow:visible!important;}
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-exact-footer .tb-pass-exact-all::before{inset:0!important;background-size:216.206897% 1003.200000%!important;background-position:2.967359% 87.245350%!important;clip-path:polygon(1.03% 64.00%,3.10% 57.60%,5.52% 53.60%,7.93% 52.00%,9.31% 46.40%,8.79% 40.00%,10.34% 41.60%,10.52% 36.00%,8.10% 25.60%,10.69% 28.80%,12.59% 36.00%,14.66% 45.60%,16.21% 34.40%,18.28% 19.20%,20.34% 14.40%,44.83% 14.40%,46.55% 11.20%,48.10% 14.40%,50.17% 4.00%,50.86% 0.00%,51.72% 8.00%,53.97% 14.40%,55.52% 11.20%,57.24% 14.40%,81.03% 14.40%,82.76% 23.20%,84.48% 38.40%,85.69% 45.60%,87.59% 36.00%,89.66% 29.60%,91.72% 25.60%,89.66% 35.20%,89.66% 41.60%,91.21% 40.00%,90.69% 46.40%,92.24% 52.00%,95.00% 53.60%,97.59% 57.60%,99.66% 64.00%,96.55% 60.80%,94.14% 67.20%,95.34% 73.60%,93.62% 73.60%,91.21% 86.40%,88.28% 92.00%,83.79% 93.60%,81.38% 84.80%,56.90% 84.80%,55.00% 88.80%,52.93% 90.40%,51.21% 99.20%,49.31% 90.40%,47.24% 88.80%,45.34% 84.80%,20.34% 84.80%,17.93% 93.60%,13.79% 92.00%,10.52% 86.40%,7.93% 74.40%,6.38% 74.40%,7.59% 67.20%,5.34% 60.80%,2.93% 61.60%)!important;}
+/* Cover only the source lettering with matching red plate texture. The real text remains live. */
+html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-exact-footer .tb-pass-exact-all::after{content:""!important;display:block!important;position:absolute!important;inset:26% 27% 24% 27%!important;z-index:-1!important;pointer-events:none!important;border:0!important;box-shadow:none!important;background:radial-gradient(ellipse,#71170ee6,#67140ce8 70%,transparent 100%),url('./assets/ui/exact-pass-rating/pass-reference.jpg') 12.5% 85%/4200% 3000% no-repeat!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+}

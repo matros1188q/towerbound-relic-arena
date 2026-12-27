@@ -63,6 +63,8 @@ L.register({}, {
   "Сложность зафиксирована до завершения текущего забега.": "Difficulty is locked until the current run ends.",
   "Испытания и задачи": "Trials and tasks",
   "ДОПОЛНИТЕЛЬНЫЕ СИСТЕМЫ": "MORE SYSTEMS",
+  "УСЛОВИЯ ЗАБЕГА": "RUN CONDITIONS",
+  "СЕЗОН · МОДИФИКАТОРЫ · ЗАДАНИЯ": "SEASON · MODIFIERS · QUESTS",
   "ЗАДАНИЯ · ДОСТИЖЕНИЯ · МОДИФИКАТОРЫ · PvP": "QUESTS · ACHIEVEMENTS · MODIFIERS · PvP",
   "Поручения Башни": "Tower assignments",
   "Обновляются в понедельник": "Refresh every Monday",

@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const map=read('map-gates-redesign.css'),guild=read('citadel-guild-friends.css'),pass=read('citadel-pass-rating.css'),tower=read('citadel-endgame-tower.css'),ui=read('rpg-rework-ui.js'),guildUI=read('towerbound-guild.js');
+assert.match(map,/\.tb-gates-start::after\{[^}]*--tb-gates-reference[^}]*clip-path:polygon/);
+assert.match(map,/\.tb-gates-stat small\{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important/);
+assert.match(guild,/\.tbct-attack-ornament\{clip-path:polygon/);assert.match(guildUI,/tbgSprite\('690 587 507 164','tbct-attack-ornament'\)/);assert.match(guildUI,/tbgSprite\('630 144 621 355','tbct-ref-boss-art'\)/);
+assert.match(pass,/\.tb-pass-exact-all::before\{inset:0!important;[^}]*clip-path:polygon/);
+assert.match(tower,/\.egc-source-start::before\{[^}]*clip-path:polygon/);
+assert.match(ui,/const moreMarkup=.*УСЛОВИЯ ЗАБЕГА.*СЕЗОН · МОДИФИКАТОРЫ · ЗАДАНИЯ.*seasonalMarkup\+chapterPanel\+modifierPanel/);
+assert.match(ui,/penaltyMarkup\+progressMarkup\+endlessMarkup\+dailyChallengeLeaderboardMarkup\(\)\+pvpPanel/);
+assert.doesNotMatch(ui,/\.replace\('<\/summary>','<\/summary>'\+pvpPanel\)/);
+assert.match(ui,/data-action="start"/);assert.match(guildUI,/data-guild="start-raid"/);assert.match(read('endgame-systems.js'),/data-eg="tower-start"/);assert.match(read('endgame-systems.js'),/data-eg="claim-all"/);
+console.log('Five marked artwork contours, intact actions and truthful run conditions passed.');

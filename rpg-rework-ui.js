@@ -4986,13 +4986,13 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const penaltyMarkup=penalty?'<div class="tb-penalty">−20% ОПЫТА АКТИВНО · ОСТАЛОСЬ '+remaining+' ЭТАЖЕЙ</div>':"";
   const endlessMarkup=c.level>=50?'<div class="tb-map-mode-actions"><span class="tb-tower-map-record">♜ Рекорд Башни: '+(window.TowerboundEndgame?.getTowerRecord?.()||0)+' этаж</span><button type="button" class="tb-tower-map-button" data-eg-launch="tower">♜ БЕСКОНЕЧНАЯ БАШНЯ</button></div>':"";
   const progressMarkup='<div class="tb-progressline"><span>Наивысший этап: <b>'+highestFloor+'/250</b></span><span>Следующий: <b>'+currentFloor+'</b></span><span>Чекпоинты: <b>'+c.progress.checkpoints.join(" · ")+'</b></span></div>';
-  const moreMarkup='<details class="tb-home-more"><summary><span>ДОПОЛНИТЕЛЬНЫЕ СИСТЕМЫ</span><small>ЗАДАНИЯ · ДОСТИЖЕНИЯ · МОДИФИКАТОРЫ · PvP</small></summary><div class="tb-home-more-content">'+seasonalMarkup+chapterPanel+modifierPanel+weeklyPanel+achievementPanel+
+  const moreMarkup='<details class="tb-home-more"><summary><span>УСЛОВИЯ ЗАБЕГА</span><small>СЕЗОН · МОДИФИКАТОРЫ · ЗАДАНИЯ</small></summary><div class="tb-home-more-content">'+seasonalMarkup+chapterPanel+modifierPanel+weeklyPanel+achievementPanel+
    '<div class="tb-home-more-buttons"><button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button><button type="button" data-action="open-season-modifiers">СЕЗОННЫЕ МОДИФИКАТОРЫ</button><button type="button" data-action="auto-battle">АВТОБОЙ · ДО РЕКОРДА −10 · 50% ОПЫТА</button></div>'+
-   penaltyMarkup+progressMarkup+endlessMarkup+dailyChallengeLeaderboardMarkup()+
+   penaltyMarkup+progressMarkup+endlessMarkup+dailyChallengeLeaderboardMarkup()+pvpPanel+
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen tb-map-gates-page">'+
-    topIdentity+sceneMarkup+prestartMarkup+quickActions+'<details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','').replace('</summary>','</summary>'+pvpPanel)+
+    topIdentity+sceneMarkup+prestartMarkup+quickActions+'<details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }
