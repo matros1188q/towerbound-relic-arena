@@ -97,8 +97,14 @@ function show({account,buy,describe,last,volume,refresh}){
   d.querySelector('header b').textContent='Тайная библиотека';
   const track=d.querySelector('.tm-track');
   if(short||!track.animate){book();return}
-  track.animate([{transform:'translateX(-250px)'},{transform:'translateX(-3050px)'}],{duration:3800,easing:'cubic-bezier(.12,.58,.14,1)',fill:'forwards'});
-  timer=setTimeout(book,4250);
+  const spin=track.animate([{transform:'translateX(-250px)'},{transform:'translateX(-3050px)'}],{duration:3800,easing:'cubic-bezier(.12,.58,.14,1)',fill:'forwards'});
+  // Wait for the actual last frame, even when frames are throttled or playback pauses.
+  function settled(){
+   if(!d.open||!track.isConnected)return;
+   timer=setTimeout(()=>{if(d.open&&track.isConnected)book()},500);
+  }
+  if(spin.finished)spin.finished.then(settled,settled);
+  else {spin.onfinish=settled;spin.oncancel=settled;}
  }catch(err){close();throw err}
 }
 w.TowerTomes={markup,draw,award,show};

@@ -503,6 +503,23 @@ async function journey(type,name,viewport,url,lite=false){
      window.TowerboundReworkUI.openProfileTab("merchant");
      return account.unlockedCards.length;
     });
+    await page.evaluate(()=>{
+     window.__ask=window.TowerboundDialog.ask('Мастерская','Создать слово','Израсходовать эти 3 камня?\\nКамень брони · ур. 2 ×2\\nКамень рынка · ур. 1 ×1');
+    });
+    const modal=page.locator('dialog.tb-scroll-dialog[open]');
+    assert.equal(await modal.locator('.td-item').count(),2);
+    assert(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})));
+    await modal.locator('.td-cancel').click({timeout:3000});
+    assert.equal(await page.evaluate(()=>window.__ask),false);
+    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Задание гильдии','Принять','Победи 12 противников')});
+    await modal.locator('.td-accept').click({timeout:3000});
+    assert.equal(await page.evaluate(()=>window.__ask),true);
+    await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Название колоды','Сохранить','Имя','Пример')});
+    await modal.locator('input').fill('Новая колода');
+    await modal.locator('.td-accept').click({timeout:3000});
+    assert.equal(await page.evaluate(()=>window.__ask),'Новая колода');
+    console.log("THEMED_DIALOGS_OK");
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const spin=page.locator('[data-tome-spin]');
     await spin.click({timeout:4000});
     const tome=page.locator('dialog.tm-dialog[open]');
@@ -515,7 +532,19 @@ async function journey(type,name,viewport,url,lite=false){
     assert.equal(drops.balance,10);
     assert.equal(drops.ids.length,[2,5,7,10,5][drops.tier]);
     assert(drops.owned.length>=shopBefore&&drops.ids.every(id=>drops.owned.includes(id)));
-    await page.evaluate(()=>document.querySelector('[data-tm=skip]')?.click());
+    const delay=await page.evaluate(async()=>{
+     const track=document.querySelector('.tm-track'),spin=track.getAnimations()[0];
+     spin.pause();await spin.ready;spin.currentTime=3400;spin.play();await spin.finished;
+     const stopped=performance.now();
+     return new Promise(resolve=>{
+      const observer=new MutationObserver(()=>{if(document.querySelector('.tm-book')){observer.disconnect();resolve(performance.now()-stopped)}});
+      observer.observe(document.querySelector('.tm-dialog'),{subtree:true,childList:true});
+      setTimeout(()=>resolve(-1),3000);
+     });
+    });
+    console.log('TOME_STOP_DELAY',delay);
+    assert(delay>=490);
+    await page.emulateMedia({reducedMotion:'reduce'});
     await tome.locator('[data-tm=open]').click({timeout:4000});
     await tome.locator('[data-tm=next]').click({timeout:4000});
     await tome.locator('.tm-show figure img').waitFor({timeout:4000});

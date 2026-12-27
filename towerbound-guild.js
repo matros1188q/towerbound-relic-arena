@@ -6,7 +6,7 @@ const desc={attack:'+2% атаки за уровень',magic_attack:'+2% маг
 const order=Object.keys(names);
 let snapshot=null,view='directory',inside=false,searchText='',busy=false,pollTimer=0,game=null,lastError='',lastPresence=0,lastRevisionCheck=0,loadTask=null,revisionCheckTask=null,loadFailureCount=0,nextLoadAt=0,lastLoadError=null,renderLoadPending=false;
 const cloud=()=>window.TowerboundCloud,client=()=>cloud()?.client;
-function notify(m){if(window.TowerboundToast)window.TowerboundToast(L(m));else if(window.TowerboundRPG?.toast)window.TowerboundRPG.toast(L(m));else alert(L(m))}
+function notify(m){window.TowerboundDialog.toast(L(m))}
 function errorText(e){
  const s=String(e?.message||e||'');
  const map={AUTH_REQUIRED:'Войди в игровой аккаунт.',ALREADY_IN_GUILD:'Ты уже состоишь в гильдии.',GUILD_NAME_LENGTH:'Название должно содержать от 3 до 24 символов.',GUILD_TAG_LENGTH:'Тег должен содержать от 2 до 5 символов.',GUILD_NOT_FOUND:'Гильдия не найдена или закрыта.',LEADER_CANNOT_LEAVE:'Глава не может покинуть гильдию. Передай руководство или распусти её.',LEADER_ONLY:'Это действие доступно только главе гильдии.',NOT_IN_GUILD:'Ты не состоишь в гильдии.',SILVER_RANGE:'За один раз можно внести от 1 000 до 100 000 серебра.',DIAMOND_RANGE:'За один раз можно внести от 5 до 100 алмазов.',DAILY_DEPOSIT_LIMIT:'Лимит 5 взносов этой валютой на сегодня исчерпан.',NOT_ENOUGH_SILVER:'Недостаточно серебра у персонажа.',NOT_ENOUGH_DIAMONDS:'Недостаточно алмазов на аккаунте.',TREASURY_NOT_ENOUGH:'В казне недостаточно средств для улучшения.',BUFF_MAX_LEVEL:'Этот баф уже достиг 5 уровня.',INVALID_BUFF:'Неизвестный баф.',MESSAGE_LENGTH:'Сообщение должно содержать от 1 до 500 символов.',CHAT_COOLDOWN:'Писать в чат можно раз в 5 секунд.',RAID_COOLDOWN:'Ты уже участвовал в рейде. Следующая попытка будет доступна через 60 минут.',BOSS_DEFEATED:'Гильдия уже победила босса на этой неделе.',RAID_WEEK_CLOSED:'Недельный рейд закрыт. Награды распределены, новый босс появится после сброса.',EXACTLY_THREE_CARDS_REQUIRED:'Для попытки нужно сыграть ровно 3 карты.',PLAYER_SAVE_NOT_FOUND:'Облачное сохранение игрока не найдено. Перезайди в игру.'};
@@ -43,7 +43,7 @@ async function classTaskAction(kind){
  const enroll=kind==='task-enroll',mine=data.mine;
  if(enroll&&mine||!enroll&&(!mine||mine.locked||mine.completed))return;
  const heroId=c.id,classId=c.classId;
- if(!confirm(enroll?'Принять задание для героя '+c.name+' ('+classTasks[classId][0]+')? '+classTasks[classId][1]+'. Один герой и одна гильдия до понедельника.':'Синхронизировать результат и зачислить вклад за неделю?'))return;
+ if(!await window.TowerboundDialog.ask("Задание гильдии",enroll?"Принять":"Зачислить",enroll?'Принять задание для героя '+c.name+' ('+classTasks[classId][0]+')? '+classTasks[classId][1]+'. Один герой и одна гильдия до понедельника.':'Синхронизировать результат и зачислить вклад за неделю?'))return;
  const same=()=>taskContext()?.key===ctx.key&&ownTaskHero(ctx)?.id===heroId&&ownTaskHero(ctx)?.classId===classId&&taskVisible()&&taskState.key===ctx.key&&taskState.data?.week_start===data.week_start;
  if(!same())throw Error('Сессия или герой изменились.');
  window.saveTowerboundRework?.();await cl.syncNow();
@@ -194,8 +194,8 @@ async function action(name,b){
  if(name==='buy-buff'){await buyBuff(b.dataset.buff);return;}
  if(name==='send'){await sendMessage();return;}
  if(name==='start-raid'){await startRaid();return;}
- if(name==='leave'){if(!confirm(window.TowerboundLocaleSocial?.text('Покинуть гильдию?')??'Покинуть гильдию?'))return;await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
- if(name==='disband'){if(!confirm(window.TowerboundLocaleSocial?.text('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.')??'Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
+ if(name==='leave'){if(!await window.TowerboundDialog.ask("Выход из гильдии","Покинуть",window.TowerboundLocaleSocial?.text('Покинуть гильдию?')??'Покинуть гильдию?'))return;await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
+ if(name==='disband'){if(!await window.TowerboundDialog.ask("Роспуск гильдии","Распустить",window.TowerboundLocaleSocial?.text('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.')??'Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-soc="open-guild"],#socPanel [data-eg="open-guild"]');if(b&&snapshot?.member){clearTasks();inside=true;view='boss';}},true);
 document.addEventListener('click',async e=>{

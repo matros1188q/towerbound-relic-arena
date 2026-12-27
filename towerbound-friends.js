@@ -2,7 +2,7 @@
 if(window.__TB_FRIENDS_V1__)return;window.__TB_FRIENDS_V1__=true;
 const $=s=>document.querySelector(s),esc=window.TowerboundUtils.escapeHTML;
 const state={activeTab:'friends',friends:[],requests:{incoming:[],outgoing:[]},gifts:[],results:[],query:'',loading:false,error:'',busy:false,giftRecipient:''};
-const cloud=()=>window.TowerboundCloud,client=()=>cloud()?.client,toast=m=>window.TowerboundToast?window.TowerboundToast(m):alert(m);
+const cloud=()=>window.TowerboundCloud,client=()=>cloud()?.client,toast=m=>window.TowerboundToast?window.TowerboundToast(m):window.TowerboundDialog.toast(m);
 function engine(){return window.TowerboundRework||null}
 function activeCharacter(){const s=engine()?.state;return s?.characters?.find(c=>c.id===s.activeCharacterId)||s?.characters?.[0]||null}
 const ghostState={owner:null,nonce:0,loading:false,error:'',friends:[],incoming:[],outgoing:[],timer:null,busy:false};
@@ -48,9 +48,9 @@ async function ghostAction(kind,id){
  const me=myGhost(),fingerprint=JSON.stringify(me);
  if(kind==='ghost-share'){
   if(!me)return;
-  if(!confirm('Поделиться с '+(friend.nickname||'другом')+' на 7 дней?\n'+ghostInfo(me)+'\nДоступ можно отозвать.'))return;
+  if(!await window.TowerboundDialog.ask("Результат боя","Поделиться",'Поделиться с '+(friend.nickname||'другом')+' на 7 дней?\n'+ghostInfo(me)+'\nДоступ можно отозвать.'))return;
   if(!ghostCurrent(uid,nonce)||!ghostVisible()||fingerprint!==JSON.stringify(myGhost()))return;
- }else if(!confirm('Отозвать доступ к своему результату для '+(friend.nickname||'друга')+'?'))return;
+ }else if(!await window.TowerboundDialog.ask("Доступ к результату","Отозвать",'Отозвать доступ к своему результату для '+(friend.nickname||'друга')+'?'))return;
  if(!ghostCurrent(uid,nonce)||!ghostVisible())return;
  ghostState.busy=true;clearTimeout(ghostState.timer);
  try{
@@ -105,7 +105,7 @@ if(kind==='login'){cloud()?.requireLogin?.();return}if(kind==='refresh'){await l
 if(kind==='add'){const r=await rpc('tb_friend_request',{p_target_user:id});toast(r?.status==='accepted'?'Вы стали друзьями.':'Заявка отправлена.');await loadAll();return}
 if(kind==='accept'||kind==='decline'){await rpc('tb_friend_respond',{p_request_id:id,p_accept:kind==='accept'});toast(kind==='accept'?'Теперь вы друзья.':'Заявка отклонена.');await loadAll();return}
 if(kind==='cancel'){await rpc('tb_friend_cancel',{p_request_id:id});toast('Заявка отозвана.');await loadAll();return}
-if(kind==='remove'){if(!confirm(window.TowerboundLocaleSocial?.text('Удалить игрока из списка друзей?')??'Удалить игрока из списка друзей?'))return;await rpc('tb_friend_remove',{p_friend_id:id});toast('Игрок удалён из друзей.');await loadAll();return}
+if(kind==='remove'){if(!await window.TowerboundDialog.ask("Список друзей","Удалить",window.TowerboundLocaleSocial?.text('Удалить игрока из списка друзей?')??'Удалить игрока из списка друзей?'))return;await rpc('tb_friend_remove',{p_friend_id:id});toast('Игрок удалён из друзей.');await loadAll();return}
 if(kind==='gift'){const friendId=$('#tbfGiftFriend')?.value,itemId=$('#tbfGiftItem')?.value,quantity=Math.max(1,Math.min(99,Number($('#tbfGiftQty')?.value)||1));if(!friendId)throw Error('Выбери друга.');if(!itemId)throw Error('Выбери предмет для подарка.');const allowed=()=>bagItems().some(item=>item.id===itemId&&Math.max(1,Number(item.quantity)||1)>=quantity);if(!allowed())throw Error('Предмет защищён, привязан или больше не доступен');window.saveTowerboundRework?.();await cloud().syncNow();if(!allowed())throw Error('Предмет защищён, привязан или больше не доступен');const result=await rpc('tb_friend_send_gift',{p_friend_id:friendId,p_item_id:itemId,p_quantity:quantity});await cloud().reloadAuthoritative();toast('Подарок доставлен: '+(result?.item_name||'предмет')+' ×'+quantity);await loadAll();return}
 }catch(e){toast(message(e));state.error=message(e);render()}finally{state.busy=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-friend-action]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();action(b.dataset.friendAction,b.dataset.id)},true);

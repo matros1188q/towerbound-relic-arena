@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<link rel="stylesheet" href="./tower-dialog.css?v=1821">
+<script src="./tower-dialog.js?v=1821"></script>
 <script src="./shop-touch-diagnostic.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#090c0e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Towerbound"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/image.png"><link rel="stylesheet" href="./juice-pwa.css"><link rel="stylesheet" href="./native-pwa.css?v=18"><link rel="stylesheet" href="./rpg-2000h.css?v=1"><link rel="stylesheet" href="./card-codex.css?v=1"><link rel="stylesheet" href="./assets/ui/art-sprites.css?v=5">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23101426%22/%3E%3Cpath d=%22M13 51V13h10l9 13 9-13h10v38H40V29l-8 11-8-11v22z%22 fill=%22%23f8ce72%22/%3E%3C/svg%3E"><meta name="theme-color" content="#090c0e"><title>Towerbound: Relic Arena</title><style id="TB_SKIP_LEGACY_STARTUP">html body #titleScreen,html body #tbExpansion,html body #legacyRpg,html body #rpgModeRoot,html body #rpg-mode-root,html body [data-tb-legacy-screen]{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
@@ -1541,7 +1543,7 @@ let tbLastLifecycleSave=0;
 function tbLifecycleSave(){const now=Date.now();try{if(tbCombatCheckpointCapture)tbCombatCheckpointCapture();}catch(e){console.warn('Towerbound combat checkpoint failed',e)}if(now-tbLastLifecycleSave<900)return;tbLastLifecycleSave=now;try{save()}catch(e){console.warn('Towerbound lifecycle save failed',e)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tbLifecycleSave()},{passive:true});
 window.addEventListener('pagehide',tbLifecycleSave,{passive:true});
-function tbProfileUi(){const p=tbProfiles.find(x=>x.id===tbActiveProfileId)||tbProfiles[0];if(!p)return;$('accountName').textContent=p.name;$('accountAvatar').textContent=(p.name.trim()[0]||'♜').toUpperCase();const list=$('profileList');if(!list)return;list.innerHTML=tbProfiles.map(x=>'<div class="profile-row '+(x.id===tbActiveProfileId?'is-active':'')+'"><div class="profile-avatar">'+(x.name.trim()[0]||'♜').toUpperCase()+'</div><div class="profile-info"><b>'+x.name.replace(/[&<>"']/g,'')+'</b><small>'+(x.id===tbActiveProfileId?'Активный профиль':'Сохранение на этом устройстве')+'</small></div>'+(x.id===tbActiveProfileId?'<span class="profile-current">✓</span>':'<button type="button" data-profile-switch="'+x.id+'">Войти</button>')+(tbProfiles.length>1&&x.id!==tbActiveProfileId?'<button type="button" class="profile-delete" data-profile-delete="'+x.id+'" aria-label="Удалить профиль">×</button>':'')+'</div>').join('');list.querySelectorAll('[data-profile-switch]').forEach(b=>b.onclick=()=>{save();tbActiveProfileId=b.dataset.profileSwitch;localStorage.setItem('towerbound-active-profile-v1',tbActiveProfileId);location.reload()});list.querySelectorAll('[data-profile-delete]').forEach(b=>b.onclick=()=>{const id=b.dataset.profileDelete;if(!confirm('Удалить профиль и его сохранение на этом устройстве?'))return;tbProfiles=tbProfiles.filter(x=>x.id!==id);localStorage.removeItem('towerbound-profile-save-'+id);localStorage.setItem(TB_PROFILE_LIST_KEY,JSON.stringify(tbProfiles));tbProfileUi()})}
+function tbProfileUi(){const p=tbProfiles.find(x=>x.id===tbActiveProfileId)||tbProfiles[0];if(!p)return;$('accountName').textContent=p.name;$('accountAvatar').textContent=(p.name.trim()[0]||'♜').toUpperCase();const list=$('profileList');if(!list)return;list.innerHTML=tbProfiles.map(x=>'<div class="profile-row '+(x.id===tbActiveProfileId?'is-active':'')+'"><div class="profile-avatar">'+(x.name.trim()[0]||'♜').toUpperCase()+'</div><div class="profile-info"><b>'+x.name.replace(/[&<>"']/g,'')+'</b><small>'+(x.id===tbActiveProfileId?'Активный профиль':'Сохранение на этом устройстве')+'</small></div>'+(x.id===tbActiveProfileId?'<span class="profile-current">✓</span>':'<button type="button" data-profile-switch="'+x.id+'">Войти</button>')+(tbProfiles.length>1&&x.id!==tbActiveProfileId?'<button type="button" class="profile-delete" data-profile-delete="'+x.id+'" aria-label="Удалить профиль">×</button>':'')+'</div>').join('');list.querySelectorAll('[data-profile-switch]').forEach(b=>b.onclick=()=>{save();tbActiveProfileId=b.dataset.profileSwitch;localStorage.setItem('towerbound-active-profile-v1',tbActiveProfileId);location.reload()});list.querySelectorAll('[data-profile-delete]').forEach(b=>b.onclick=async()=>{const id=b.dataset.profileDelete;if(!await window.TowerboundDialog.ask("Удаление профиля","Удалить",'Удалить профиль и его сохранение на этом устройстве?'))return;tbProfiles=tbProfiles.filter(x=>x.id!==id);localStorage.removeItem('towerbound-profile-save-'+id);localStorage.setItem(TB_PROFILE_LIST_KEY,JSON.stringify(tbProfiles));tbProfileUi()})}
 function tbOpenProfiles(){tbProfileUi();$('accountDialog').classList.add('open');$('profileNameInput').focus()}function tbCloseProfiles(){$('accountDialog').classList.remove('open')}
 $('accountOpen').addEventListener('click',tbOpenProfiles);$('accountClose').addEventListener('click',tbCloseProfiles);$('accountDialog').addEventListener('click',e=>{if(e.target===$('accountDialog'))tbCloseProfiles()});document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseProfiles()});$('profileCreateForm').addEventListener('submit',e=>{e.preventDefault();const name=$('profileNameInput').value.trim().replace(/[<>]/g,'').slice(0,20);if(name.length<2)return;save();const id='p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);tbProfiles.push({id,name,created:Date.now()});tbActiveProfileId=id;localStorage.setItem(TB_PROFILE_LIST_KEY,JSON.stringify(tbProfiles));localStorage.setItem('towerbound-active-profile-v1',id);location.reload()});
 function metaUpgradeData(){state.meta.upgrades={power:0,vitality:0,fortune:0,echo:0,scout:0,ward:0,...(state.meta.upgrades||{})};return state.meta.upgrades}
@@ -2445,7 +2447,7 @@ function setScreen(name){
 }
 document.querySelectorAll('[data-prep-tab]').forEach(b=>b.addEventListener('click',()=>setPrepTab(b.dataset.prepTab)));
 $('tbReadyBtn').addEventListener('click',()=>{refreshSummary();setScreen('map');});
- $('tbNewGameBtn').addEventListener('click',()=>{const warning=current==='arena'&&window.state?.battle?'Текущий бой и весь поход будут сброшены. Постоянные улучшения и эссенция сохранятся. Начать новую игру?':'Текущий поход будет сброшен. Постоянные улучшения и эссенция сохранятся. Начать новую игру?';if(!window.confirm(warning))return;if(typeof window.TowerboundNewRun!=='function'){window.alert('Не удалось безопасно перезапустить поход. Обнови страницу и попробуй ещё раз.');return;}window.TowerboundNewRun();setPrepTab('shop');const advanced=$('tbAdvancedBuild');if(advanced)advanced.open=false;setScreen('hero');});
+ $('tbNewGameBtn').addEventListener('click',async()=>{const warning=current==='arena'&&window.state?.battle?'Текущий бой и весь поход будут сброшены. Постоянные улучшения и эссенция сохранятся. Начать новую игру?':'Текущий поход будет сброшен. Постоянные улучшения и эссенция сохранятся. Начать новую игру?';if(!await window.TowerboundDialog.ask("Новый поход","Начать заново",warning))return;if(typeof window.TowerboundNewRun!=='function'){window.TowerboundDialog.toast('Не удалось безопасно перезапустить поход. Обнови страницу и попробуй ещё раз.');return;}window.TowerboundNewRun();setPrepTab('shop');const advanced=$('tbAdvancedBuild');if(advanced)advanced.open=false;setScreen('hero');});
 $('tbMapBack').addEventListener('click',()=>setScreen('prep'));
 document.addEventListener('click',ev=>{
  const target=ev.target;
@@ -2620,7 +2622,7 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./deep-build-combos.js?v=1677"></script>
 <script src="./arena-tournament.js?v=1768"></script>
 <script src="./arena-tournament-profile.js?v=1704"></script>
-<script src="./arena-tournament-ui.js?v=1815"></script>
+<script src="./arena-tournament-ui.js?v=1821"></script>
 <script src="./pve-world-art.js?v=1754-fam3"></script>
 <script src="./pve-perspective.js?v=1810"></script>
 <script src="./mob-motion.js?v=1812"></script>
@@ -2662,8 +2664,8 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./aaa-tower-ambience.js?v=1754"></script>
 <script src="./aaa-gameplay-sfx.js?v=1754"></script>
 <link rel="stylesheet" href="./tome-shop.css?v=1818">
-<script src="./tome-shop.js?v=1819"></script>
-<script src="./rpg-rework-ui.js?v=1820"></script>
+<script src="./tome-shop.js?v=1821"></script>
+<script src="./rpg-rework-ui.js?v=1821"></script>
 <link rel="stylesheet" href="./lira-companion.css?v=26">
 <script src="./lira-name.js?v=1772"></script>
 <link rel="stylesheet" href="./wayfinder.css?v=1797">
@@ -2676,17 +2678,17 @@ window.TowerboundCombatSpeedUI={toggle:()=>{const b=document.querySelector('.tb-
 <script src="./combat-animations.js?v=1811"></script>
 <script src="./enemy-rigs.js?v=1690"></script>
 <script src="./visual210-arena.js?v=1814"></script>
-<script src="./progression-24.js?v=1791"></script>
-<script src="./social-endgame.js?v=1790"></script>
-<script src="./towerbound-friends.js?v=1790"></script>
+<script src="./progression-24.js?v=1821"></script>
+<script src="./social-endgame.js?v=1821"></script>
+<script src="./towerbound-friends.js?v=1821"></script>
 <script src="./endgame-systems.js?v=1790"></script>
-<script src="./juice-pwa.js?v=10"></script>
+<script src="./juice-pwa.js?v=1821"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./supabase-config.js?v=1"></script>
 <script src="./towerbound-cloud.js?v=1754"></script>
 <script src="./towerbound-online.js?v=1790"></script>
 <link rel="stylesheet" href="./towerbound-guild.css?v=8">
-<script src="./towerbound-guild.js?v=1790"></script>
+<script src="./towerbound-guild.js?v=1821"></script>
 <link rel="stylesheet" href="./premium-dark-fantasy.css?v=11">
 <link rel="stylesheet" href="./towerbound-ui-fixes.css?v=8">
 <link rel="stylesheet" href="./towerbound-stage4-6-polish.css?v=1674">

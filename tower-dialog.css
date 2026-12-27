@@ -1,0 +1,26 @@
+/* TowerBound system messages, kept outside the individual screen skins. */
+html body dialog.tb-scroll-dialog,html body .tb-scroll-note{
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(91vw,396px);padding:0;
+ color:#f8e9d4;background:radial-gradient(ellipse at 50% 0%,#592c29a6,transparent 65%),linear-gradient(155deg,#271b22,#100e15 72%);
+ border:1px solid #d6a25f;border-radius:15px;box-shadow:inset 0 0 0 3px #160e0f,inset 0 0 0 4px #77502b,0 12px 45px #000b;
+ text-align:left;letter-spacing:normal;text-transform:none;font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;color-scheme:dark;
+}
+html body dialog.tb-scroll-dialog[open]{display:flex;flex-direction:column;max-width:96vw;max-height:85vh;max-height:min(85dvh,740px);overflow:hidden}
+.tb-scroll-dialog::backdrop{background:rgba(5,3,9,.76);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.tb-scroll-dialog .td-head{display:flex;align-items:center;justify-content:center;gap:14px;flex:none;margin:0 16px;padding:20px 4px 14px;border-bottom:1px solid #92683f91}
+.tb-scroll-dialog .td-title{font:700 clamp(19px,5.5vw,24px)/1.15 Georgia,serif;text-align:center;margin:0;color:#ffe1a3;text-shadow:0 2px 3px #000;letter-spacing:normal}
+.td-gem{display:block;flex:0 0 15px;width:15px;height:15px;box-sizing:border-box;transform:rotate(45deg);border:2px solid #f1c276;background:linear-gradient(135deg,#ffbeb2,#d02a24 38%,#600817 74%);box-shadow:0 0 0 2px #4c2714,0 0 0 3px #a67642,0 0 12px #fb503d7a}
+.tb-scroll-dialog .td-body{overflow:auto;min-height:0;overscroll-behavior:contain;padding:14px 19px 6px}
+.tb-scroll-dialog .td-body p{margin:0 0 9px;padding:0;color:#f6e8d9;font:400 15px/1.45 system-ui,sans-serif;white-space:pre-line}
+.tb-scroll-dialog .td-body .td-question{font-weight:550}
+.tb-scroll-dialog .td-body .td-item{background:#0b090d88;border:1px solid #88613d;border-radius:6px;padding:9px;color:#ffdfa8;font-size:14px}
+.tb-scroll-dialog .td-input{display:block;box-sizing:border-box;width:100%;margin:8px 0;background:#100d12;border:1px solid #c39559;border-radius:7px;min-height:46px;color:#fff4db;font:16px system-ui;padding:9px;user-select:text;-webkit-user-select:text}
+.tb-scroll-dialog .td-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:9px;flex:none;padding:6px 16px 17px}
+html body .tb-scroll-dialog button{appearance:none;min-width:0;min-height:46px;height:auto;margin:0;border:1px solid #97714c!important;border-radius:8px;background:linear-gradient(#392a25,#170f0e)!important;padding:9px 5px;color:#f9dfb1!important;text-shadow:0 1px 3px #000;font:700 15px/1.15 Georgia,serif;box-shadow:inset 0 1px #fff3,0 3px 4px #0007;cursor:pointer;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+html body .tb-scroll-dialog button.td-accept{background:linear-gradient(#ad2927,#5a1017)!important;border-color:#e0ac63!important;color:#fff1cf!important}
+.tb-scroll-dialog button:focus-visible,.td-input:focus-visible{outline:2px solid #ffdfa8;outline-offset:2px}
+.tb-scroll-dialog button:active{transform:translateY(1px)}
+html body .tb-scroll-note{display:flex;align-items:center;gap:16px;inset:calc(10px + env(safe-area-inset-top)) 0 auto;z-index:2147483647;pointer-events:none;padding:15px 19px;max-height:35dvh;overflow:hidden;font-size:14px;font-weight:550}
+.tb-scroll-note:not(.is-error) .td-gem{background:linear-gradient(135deg,#dafdb8,#41945a,#114033)}
+@media(max-height:440px){.tb-scroll-dialog .td-head{padding:10px 0}.tb-scroll-dialog .td-body{padding-block:6px}.tb-scroll-dialog .td-actions{padding-bottom:10px}}
+@media(prefers-reduced-motion:no-preference){.tb-scroll-note,.tb-scroll-dialog[open]{animation:td-appear .19s ease-out both}@keyframes td-appear{from{transform:translateY(-8px);opacity:0}to{opacity:1}}}
