@@ -83,7 +83,7 @@ assert.equal(Object.keys(art).length,126,'runtime art mapping covers every base 
 assert.deepEqual([...manifestById.keys()].sort(),Object.keys(baseCards).sort(),'manifest and runtime base card database contain the same IDs');
 for(const [classId,count] of Object.entries(byClass))assert.ok(count>0,classId+' has class-specific cards');
 for(const id of ['strike','defend','dash'])assert.ok(cards[id]&&cards[id].classId==='common','all accounts retain the three base cards: '+id);
-const starterDeckSource=ui.slice(ui.indexOf('function makeStarterDeck('),ui.indexOf('function ',ui.indexOf('function makeStarterDeck(')+20));
+const starterDeckSource=ui.slice(ui.indexOf('function starterDeckIdentityPlan('),ui.indexOf('function makeStarterDeck('));
 for(const classId of Object.keys(classes))assert.ok(starterDeckSource.includes(classId+':['),classId+' has a dedicated starter deck');
 for(const name of ['function cardEffects(card)','function drawCards(amount)','function playCard(cardIndex)','function resolveCardPlay(cardIndex)','function endPlayerTurn()','function enemyTurn(enemy)','function planEnemyIntents()','function applyTargetDamage(','function finishCurrentEnemy()','function runEnemyTurnQueue('])assert.ok(ui.includes(name),'card combat runtime path exists: '+name);
 assert.match(ui,/for\(const key of \["poison","bleed","burn","weak","vulnerable"\]\)/,'poison, bleed, burn, weak and vulnerable have a shared application path');

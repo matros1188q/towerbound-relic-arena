@@ -2480,6 +2480,7 @@ self.TB_MEDIA_HASHES = {
  "assets/talents/icon_2_292_r14_c19.png": "64d71738ee0cb6c620e6a770d544dc867d67bdf6",
  "assets/talents/icon_2_293_r14_c20.png": "b2b73271d4eef319ee59c5f8e6dec2e2103cc1ea",
  "assets/talents/icon_2_294_r14_c21.png": "be291064a96524c6bb50a8e7c53f51b18cb9c32f",
+ "assets/tomes/books.webp": "196d6e1b1241623e8fdb67a5a06eb77d16552121",
  "assets/towerbound-title-v2.webp": "cf5661becbe4a80b41de67cc9a6a1e3e7159a7ae",
  "assets/ui/arena-tournament/button.webp": "01739b448a88d8f7a44a96eafb97db21a2f01a4d",
  "assets/ui/arena-tournament/citadel-rivals.webp": "ba055c25362abe7723068ab6d946e746fbbb3df5",

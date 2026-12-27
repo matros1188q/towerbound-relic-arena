@@ -39,7 +39,12 @@ test('checkpoint death and voluntary restart preserve earned/recycled receipts',
  f.e.beginStage(f.c.id,11);f.c.run.playerHp=0;f.e.confirmDeath(f.c.id);assert.deepEqual(snapshot(f),earned);
  f.e.voluntaryRestart(f.c.id);assert.deepEqual(snapshot(f),earned);
 });
-test('same genuine reward RNG whether eligible empty boss mints echo or temporary scene excludes it',()=>{
- function rngFixture(temp){let calls=0,t=1700000000000;const e=createEngine(clone(config),{random:()=>{calls++;return .9},now:()=>++t});e.createCharacter('Relic QA','assassin');const c=e.state.characters[0];c.progress.highestEver=9;c.progress.currentStage=10;c.run.active=true;c.relics=Object.values(e.RELICS_DATABASE).filter(r=>e.relicEligible(r,c)).map(r=>r.id);const start=calls,result=finish({e,c},10,temp?{temp:'training'}:{});return{draws:calls-start,result,economy:economy(c)};}
- const a=rngFixture(false),b=rngFixture(true);assert.ok(a.result.relicEcho);assert.ok(!b.result.relicEcho);assert.equal(a.draws,b.draws);assert.deepEqual(a.economy,b.economy);
+test('same genuine reward RNG whether first clear mints an echo or a valid existing receipt prevents another',()=>{
+ // Compare identical canonical encounters, not a temporary training scene:
+ // the latter legitimately suppresses other first-clear reward draws.
+ function rngFixture(earned){let calls=0,t=1700000000000;const e=createEngine(clone(config),{random:()=>{calls++;return .9},now:()=>++t});e.createCharacter('Relic QA','assassin');const c=e.state.characters[0];c.progress.highestEver=9;c.progress.currentStage=10;c.run.active=true;c.relics=Object.values(e.RELICS_DATABASE).filter(r=>e.relicEligible(r,c)).map(r=>r.id);
+  if(earned){c.relicRecycling=clone(earned);assert.equal(snapshot({e,c}).valid,true,'existing receipt must be a genuine record for the same hero');}
+  const start=calls,result=finish({e,c},10);return{draws:calls-start,result,economy:economy(c),ledger:clone(c.relicRecycling)};
+ }
+ const a=rngFixture(null),b=rngFixture(a.ledger);assert.ok(a.result.relicEcho);assert.ok(!b.result.relicEcho);assert.equal(a.draws,b.draws);assert.deepEqual(a.economy,b.economy);
 });

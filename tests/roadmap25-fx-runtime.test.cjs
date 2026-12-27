@@ -47,7 +47,7 @@ function sound(){
  class AudioContext{constructor(){made++;this.state='running';this.currentTime=1;this.sampleRate=8000;this.destination={}}createOscillator(){let n=makeNode();labels.push(n);return n}createGain(){return makeNode()}createBuffer(){return{getChannelData:()=>new Float32Array(3000)}}createBufferSource(){return makeNode()}createBiquadFilter(){return makeNode()}resume(){return Promise.resolve()}}
  const start=ui.indexOf(' function playSfx('),end=ui.indexOf(' function elementIcon(',start);
  assert(start>=0&&end>start,'missing production audio functions');
- const ctx={window:{AudioContext},settings:()=>p,audioContext:null,musicNodes:null,screen:'battle',console,document:{hidden:false},Math,Date,performance:{now:()=>1},setTimeout(){},clearTimeout(){}};
+ const ctx={window:{AudioContext},live:()=>({run:{playerHp:100}}),battle:null,engine:{maxHp:()=>100},settings:()=>p,audioContext:null,musicNodes:null,screen:'battle',console,document:{hidden:false},Math,Date,performance:{now:()=>1},setTimeout(){},clearTimeout(){}};
  vm.createContext(ctx);vm.runInContext(ui.slice(start,end)+';this.play=playSfx;this.music=syncMusic;',ctx);
  return {p,ctx,play:ctx.play,signature:kind=>{const before=labels.length;ctx.play(kind);return labels.slice(before).map(n=>n.type+':'+n.frequency.value).join('|')},counts:()=>({made,stops,active})};
 }

@@ -43,7 +43,7 @@ async function create(classId,branch,stage){
   if(Number(c.progress.highestEver)>=stage)victories++; rows.push({id,branch:branch.id,stage,hpStart,hpLost,rounds:rounds+1,win:Number(c.progress.highestEver)>=stage,enemies:initialEnemies});
   terminal++;maxRounds=Math.max(maxRounds,rounds);
  }
- assert.equal(terminal,147);assert.equal(victories,147,"All 21 build profiles can still complete representative encounters");
+ assert.equal(terminal,147);assert.equal(victories,147,"All 21 build profiles can still complete representative encounters; losses: "+JSON.stringify(rows.filter(row=>!row.win)));
  if(process.argv.includes("--json"))console.log(JSON.stringify({terminal,victories,maxRounds,rows}));
  else console.log("PASS: 147 actual runtime fights, all wins, 7 starter classes + 21 specializations with current enemy cards, no error or stalled combat.");
 })().catch(error=>{console.error(error);process.exitCode=1});

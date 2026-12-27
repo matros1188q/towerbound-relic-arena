@@ -9,15 +9,15 @@ async function create(classId,branch,stage){
  const errors=[],r=element(),body=element(),engine=createEngine(structuredClone(balance),{random:()=>.25});
  const document={...element(),body,documentElement:element(),getElementById:key=>key==='tbRpg'?r:null,createElement:()=>element()};
  const ctx={console:{...console,error:(...args)=>{errors.push(args.map(x=>String(x)).join(" "));console.error(...args)}},document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
- let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math);seededMath.random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
+ let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math),randomCalls={count:0};seededMath.random=()=>{randomCalls.count++;seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
  ctx.window=ctx;vm.createContext(ctx);
  for(const file of ['combat-card-history','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy','run-deck-systems'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,options:cardChoiceOptions,resolve:resolveCardPlay,openChoice:openCardChoice,cancelChoice:cancelCardChoice,validChoice:validPendingCardChoice,acceptChoice:acceptCardChoice,part:bossAnatomyState,strike:enemyStrike,guard:bossGuardAmount,render};boot();'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,options:cardChoiceOptions,resolve:resolveCardPlay,openChoice:openCardChoice,cancelChoice:cancelCardChoice,validChoice:validPendingCardChoice,acceptChoice:acceptCardChoice,part:bossAnatomyState,strike:enemyStrike,guard:bossGuardAmount,ensureCards:ensureCardDeck,defaultIds:defaultDeckIds,render};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
  if(branch)qa.prepareSpecialization(branch,stage>=250?100:stage>=120?70:10);
  const c=engine.state.characters[0];c.run.active=true;c.progress.currentStage=stage;c.progress.highestEver=stage-1;
- qa.startStage(stage);return {qa,c,engine,h:ctx.depthHooks,errors,ctx};
+ qa.startStage(stage);return {qa,c,engine,h:ctx.depthHooks,errors,ctx,randomCalls};
 }
 const test=require('node:test');
 
@@ -123,4 +123,41 @@ test('armor-piercing cards bypass tank armor, not shields, with matching live pr
   outcomes.push(preview.damage);
  }
  assert.ok(outcomes[1]>outcomes[0],'armor piercing increases damage against tanks');
+});
+
+
+test('valid deck checks do not consume combat RNG or mint temporary card identities',async()=>{
+ for(const classId of ['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman']){
+  const f=await create(classId,null,1),{c,h,randomCalls}=f;
+  h.ensureCards(c);
+  const before=JSON.stringify([c.deck,c.hand,c.discard,c.exhaustPile]),calls=randomCalls.count;
+  for(let n=0;n<5;n++)h.ensureCards(c);
+  assert.equal(JSON.stringify([c.deck,c.hand,c.discard,c.exhaustPile]),before,'existing cards and order preserved '+classId);
+  assert.equal(randomCalls.count,calls,'read-only validation must not advance combat randomness '+classId);
+ }
+ const f=await create('assassin','poison',10),{c,h,randomCalls}=f;
+ h.ensureCards(c);
+ // A real selected 15-card deck can contain duplicates. Only the missing
+ // instance is repaired; a check never constructs throwaway card copies.
+ const ids=h.defaultIds("assassin");
+ assert.equal(ids.length,15);c.run.deckCardIds=ids;
+ h.ensureCards(c);const before=randomCalls.count;
+ h.ensureCards(c);assert.equal(randomCalls.count,before);
+ const piles=[c.deck,c.hand,c.discard,c.exhaustPile],missing=ids.find(id=>piles.flat().filter(x=>x.id===id).length===ids.filter(x=>x===id).length);
+ assert.ok(missing,'fixture has a card that can be removed');
+ const pile=piles.find(p=>p.some(x=>x.id===missing));pile.splice(pile.findIndex(x=>x.id===missing),1);
+ h.ensureCards(c);assert.equal(randomCalls.count,before+1,'only a genuinely missing card receives a random identity');
+});
+
+test('legacy malformed pile entries cannot crash a saved fight or replace a legitimate card',async()=>{
+ const f=await create('assassin','bleed',10),{c,h,randomCalls}=f;h.ensureCards(c);
+ const piles=['deck','hand','discard','exhaustPile'],before=JSON.stringify(piles.map(k=>c[k])),calls=randomCalls.count;
+ for(const p of piles)c[p].push(null,undefined,false,[],{name:'not a card'});
+ h.ensureCards(c);
+ assert.equal(JSON.stringify(piles.map(k=>c[k])),before,'all valid instances, pile order and upgrades survive malformed empty entries');
+ assert.equal(randomCalls.count,calls,'invalid empty entries do not generate replacement cards when valid copies exist');
+ // A valid but unfamiliar saved card must not be deleted merely because the
+ // currently loaded catalog version has no matching definition.
+ const unknown={id:'legacy-unindexed-card',instanceId:'preserved-existing',name:'Legacy',type:'skill',effects:{block:2}};
+ c.deck.push(unknown);h.ensureCards(c);assert.ok(c.deck.includes(unknown));
 });
