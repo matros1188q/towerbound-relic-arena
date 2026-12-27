@@ -27,7 +27,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     window.__TB_BALANCE_TEST_MODE=false;
     window.TowerboundReworkUI.showMap();
    });
-   const click=async locator=>{await locator.scrollIntoViewIfNeeded();await locator.click()};
+   const click=async locator=>{await locator.scrollIntoViewIfNeeded();await locator.tap({timeout:8000})};
    async function openGear(){
     await page.waitForTimeout(300);
     await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
@@ -47,28 +47,32 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     },{id,locked});
    };
    await openGear();
-   await click(page.locator('.tb-equipment-choice [data-item-select="qa-lock-bag"]'));
-   const sheet=page.locator('.tb-item-detail-sheet');await sheet.waitFor();
-   await click(sheet.locator('[data-item-lock="qa-lock-bag"]'));
-   await assertLock('qa-lock-bag',true);
+   const sheet=page.locator('.tb-item-detail-sheet'),picker=page.locator('dialog.tb-forge-picker');
+   const closePicker=async()=>{if(await picker.isVisible())await click(picker.locator('[data-action=forge-slot-close]'));};
+   const choose=async(slot,id)=>{
+    await closePicker();await click(page.locator('.tb-paper-slot[data-slot-index="'+slot+'"]'));await picker.waitFor();
+    const tile=picker.locator('[data-action=forge-candidate][data-forge-item="'+id+'"]');if(await tile.isVisible())await click(tile);
+    return picker.locator('[data-item-select="'+id+'"]');
+   };
+   await click(await choose(2,'qa-lock-bag'));await sheet.waitFor();
+   await click(sheet.locator('[data-item-lock="qa-lock-bag"]'));await assertLock('qa-lock-bag',true);
    assert.equal(await sheet.locator('[data-item-lock="qa-lock-bag"]').getAttribute('aria-pressed'),'true');
-   await click(sheet.locator('.tb-item-detail-close'));
-   const lockedSalvage=page.locator('.tb-equipment-choice [data-salvage="qa-lock-bag"]');
-   assert.equal(await lockedSalvage.isDisabled(),true);
-   // Deliberately tamper with the disabled button; the engine still refuses.
-   await lockedSalvage.evaluate(b=>{b.disabled=false;b.click()});
-   assert.ok((await snap()).bag.some(x=>x.id==='qa-lock-bag'&&x.locked));
-   // Pin equipped weapon and offhand through their own detail sheets.
+   await click(sheet.locator('.tb-item-detail-close'));await choose(2,'qa-lock-bag');
+   assert.equal(await picker.locator('[data-salvage="qa-lock-bag"]').isDisabled(),true);
+   assert.equal(await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0];return e.canSalvageItem(c.id,'qa-lock-bag').allowed;}),false);
+   assert.ok((await snap()).bag.some(x=>x.id==='qa-lock-bag'&&x.locked));await closePicker();
    for(const [slot,id] of [[0,'qa-weapon'],[6,'qa-offhand']]){
-    await click(page.locator('.tb-paper-slot[data-slot-index="'+slot+'"]'));
-    await click(sheet.locator('[data-item-lock="'+id+'"]'));
-    await assertLock(id,true);
-    await click(sheet.locator('.tb-item-detail-close'));
+    await click(await choose(slot,id));await sheet.waitFor();await click(sheet.locator('[data-item-lock="'+id+'"]'));await assertLock(id,true);
+    await click(sheet.locator('.tb-item-detail-close'));await closePicker();
    }
-   await click(page.locator('.tb-equipment-heading [data-action=equip-best]'));
+   await click(page.locator('.tb-forge-equipment-actions [data-action=equip-best]'));
    let after=await snap();assert.equal(after.gear[0].id,'qa-weapon');assert.equal(after.gear[6].id,'qa-offhand');assert.equal(after.gear[2].id,'qa-head');
    assert.ok(after.bag.some(x=>x.id==='qa-lock-bag'&&x.locked));assert.ok(after.bag.some(x=>x.id==='qa-upgrade'));
-   await click(page.locator('.tb-equipment-heading [data-action=salvage-gray]'));
+   const bulk=page.locator('.tb-forge-equipment-actions [data-action=salvage-gray]');
+   assert.equal(await bulk.count(),1,'safe bulk salvage must be reachable from the equipped item screen');
+   await click(bulk);const confirm=page.locator('dialog.tb-scroll-dialog[open]');await confirm.waitFor();
+   const untouched=await snap();await click(confirm.locator('.td-cancel'));assert.deepEqual((await snap()).bag,untouched.bag,'cancelling bulk salvage changes nothing');
+   await click(bulk);await click(confirm.locator('.td-accept'));
    after=await snap();
    assert.ok(!after.bag.some(x=>x.id==='qa-trash'));assert.ok(after.bag.some(x=>x.id==='qa-lock-bag'&&x.locked));assert.ok(after.bag.some(x=>x.id==='qa-refined'&&x.refine===3));
    assert.ok(after.disk.bag.some(x=>x.id==='qa-lock-bag'&&x.locked));assert.equal(after.disk.gear[0].locked,true);
@@ -76,12 +80,9 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
    await page.waitForFunction(()=>window.TowerboundReworkUI&&window.TowerboundRework?.state?.characters?.length===1);
    await page.evaluate(()=>{window.__TB_BALANCE_TEST_MODE=false;window.TowerboundReworkUI.showMap()});
    await assertLock('qa-lock-bag',true);await assertLock('qa-weapon',true);await assertLock('qa-offhand',true);
-   await openGear();
-   assert.equal(await page.locator('.tb-equipment-choice [data-salvage="qa-lock-bag"]').isDisabled(),true);
-   await click(page.locator('.tb-equipment-choice [data-item-select="qa-lock-bag"]'));
-   await click(sheet.locator('[data-item-lock="qa-lock-bag"]'));
-   await assertLock('qa-lock-bag',false);await click(sheet.locator('.tb-item-detail-close'));
-   await click(page.locator('.tb-equipment-choice [data-salvage="qa-lock-bag"]'));
+   await openGear();await choose(2,'qa-lock-bag');assert.equal(await picker.locator('[data-salvage="qa-lock-bag"]').isDisabled(),true);
+   await click(picker.locator('[data-item-select="qa-lock-bag"]'));await click(sheet.locator('[data-item-lock="qa-lock-bag"]'));await assertLock('qa-lock-bag',false);
+   await click(sheet.locator('.tb-item-detail-close'));await choose(2,'qa-lock-bag');await click(picker.locator('[data-salvage="qa-lock-bag"]'));
    await page.waitForFunction(()=>!window.TowerboundRework.state.characters[0].bag.some(x=>x.id==='qa-lock-bag'));
    after=await snap();assert.ok(!after.disk.bag.some(x=>x.id==='qa-lock-bag'));assert.equal(after.gear[0].id,'qa-weapon');
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+viewport.height+'.png'});

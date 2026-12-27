@@ -11,7 +11,7 @@ async function create(){
  const ctx={console,document,navigator:{},location:{search:''},localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>{calls.storage++;local.set(k,v)}},setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:(name,fn)=>{(listeners[name]??=[]).push(fn)},scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams,__TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundReworkCore:{createEngine},TowerboundSaveManager:{save:()=>calls.save++,load:()=>loaded},TowerboundCloud:{signedIn:true,queueSave:()=>calls.queue++,flushSave:()=>calls.flush++},TowerboundOnline:{queuePublish:()=>calls.publish++}};
  ctx.window=ctx;vm.createContext(ctx);
  for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,engine:()=>engine,save,preview:previewCardOutcome,load:loadBattleEnemy,reopen:()=>{battle=null;return restoreSavedBattle(live());},profile:openProfileTab,startTraining,finishTraining,kill:finishCurrentEnemy,auto:startAutoReplay};boot();'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,engine:()=>engine,save,preview:previewCardOutcome,planHit:planTargetDamage,load:loadBattleEnemy,reopen:()=>{battle=null;return restoreSavedBattle(live());},profile:openProfileTab,startTraining,finishTraining,kill:finishCurrentEnemy,auto:startAutoReplay};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',20);
  const c=engine.state.characters[0];c.run.active=true;ctx.depthHooks.profile('skills');
@@ -28,7 +28,8 @@ async function check(label,fn){try{await fn();console.log("PASS",label);}catch(e
   assert.equal(c.run.playerHp,Math.min(engine.maxHp(c),Math.round(hp*.9)+5),'greed penalty then heal');
   assert.equal(b.cardBlock,10,'steel heart supplies actual starting block');
   assert.equal(c.hand.length,7,'two distinct draw relics supply two additional opening cards');
-  for(const enemy of b.enemies){assert.equal(enemy.hp,enemy.maxHp-5,'bloodstone applies actual opening damage');assert.equal(enemy.weak,1,'frost sigil applies actual opening weak');}
+  const control=await create();control.c.relics=c.relics.filter(id=>id!=='bloodstone');control.c.run.playerHp=Math.floor(control.engine.maxHp(control.c)*.7);control.qa.startStage(1);
+  for(const enemy of b.enemies){const pre=control.h.state().enemies.find(x=>x.index===enemy.index);assert.ok(pre);const expected=control.h.planHit(pre,5,"physical",control.h.state());assert.equal(enemy.hp,expected.hp,'bloodstone applies 5 base physical damage with actual defenses');assert.equal(enemy.shield,expected.shield);assert.equal(enemy.weak,1,'frost sigil applies actual opening weak');}
   const before=JSON.stringify({enemies:b.enemies,hand:c.hand,hp:c.run.playerHp,block:b.cardBlock});
   h.load(0);h.save();assert.equal(h.reopen(),true);
   assert.equal(JSON.stringify({enemies:h.state().enemies,hand:c.hand,hp:c.run.playerHp,block:h.state().cardBlock}),before,'target change/restore never repeats opener');
@@ -74,7 +75,7 @@ async function check(label,fn){try{await fn();console.log("PASS",label);}catch(e
   assert.equal(h.startTraining('normal',1),true);
   const b=h.state(),hero=h.engine().state.characters[0];
   assert.equal(hero.hand.length,6);assert.equal(b.cardBlock,10);assert.equal(b.enemies[0].weak,1);
-  assert.equal(b.enemies[0].hp,b.enemies[0].maxHp-5);
+  const control=await create();control.c.relics=c.relics.filter(id=>id!=='bloodstone');assert.equal(control.h.startTraining('normal',1),true);const pre=control.h.state().enemies[0],expected=control.h.planHit(pre,5,"physical",control.h.state());assert.equal(b.enemies[0].hp,expected.hp);assert.equal(b.enemies[0].shield,expected.shield);
   assert.equal(h.finishTraining('abort'),true);assert.equal(JSON.stringify(engine.state),saved,'practice relic state never changes actual hero');
  });
  await check("ancient relic reward uses advertised eligibility; boss choices are not duplicated",async()=>{
@@ -93,8 +94,8 @@ async function check(label,fn){try{await fn();console.log("PASS",label);}catch(e
  });
  await check("lethal bloodstone opener goes through normal enemy completion once",async()=>{
   const {qa,c,h,engine}=await create();c.relics=['bloodstone'];
-  const original=engine.getEnemyStats;
-  engine.getEnemyStats=(...args)=>({...original(...args),hp:.1});
+  const original=engine.cardEnemyStats;
+  engine.cardEnemyStats=(...args)=>({...original(...args),hp:.1});
   const kills=c.stats.kills,silver=c.silver;
   qa.startStage(1);
   assert.ok(c.stats.kills>kills,'opener kill is recorded, not merely a zero-health enemy');

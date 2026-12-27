@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1825';
+const CACHE = 'towerbound-v1826';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -413,7 +413,7 @@ const SHELL = [
   './towerbound-engine.js?v=1647',
   './aaa-onboarding.js?v=1772',
   './locale-core.js?v=1707',
-  './locale-flow.js?v=1790',
+  './locale-flow.js?v=1826',
   './locale-canon.js?v=1768',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1766',
@@ -421,7 +421,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1806',
+  './rpg-rework-v2.js?v=1826',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1825',
+  './rpg-rework-ui.js?v=1826',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -867,7 +867,7 @@ const SHELL = [
   './citadel-endgame-tower.css?v=1770',
   './arena-page-redesign.css?v=1815',
   './map-gates-redesign.css?v=1770',
-  './equipment-forge-exact.css?v=1771',
+  './equipment-forge-exact.css?v=1826',
   './development-workshop-ref.css?v=1795',
   './hero-hall.css?v=1790',
   './lore-exact.css?v=1790',

@@ -71,3 +71,16 @@ test('auto replay values the real generator card and uses generated attacks, not
   assert.deepEqual(c.deck.map(x=>x.instanceId).sort(),before,'generated cards never become permanent');
  }finally{if(prior===undefined)delete globalThis.TowerboundCards;else globalThis.TowerboundCards=prior;}
 });
+
+test('actual automatic battle preserves mixed area damage and the area card growth bonus',()=>{
+ function run(effects,magicNumber=0){
+  const e=createEngine(structuredClone(balance),{random:()=>.5,now:()=>1700000000000});e.createCharacter('Auto area QA','assassin');const c=e.state.characters[0];
+  c.progress.highestEver=11;c.progress.currentStage=1;c.run.active=true;
+  c.deck=Array.from({length:10},(_,i)=>({id:'qa-area',name:'QA area',classId:'assassin',type:'attack',rarity:'common',cost:1,effects:{...effects},instanceId:'qa-area-'+i,magicNumber}));
+  c.hand=[];c.discard=[];c.exhaustPile=[];c.energy=3;c.currentEnergy=3;return e.autoBattle(c.id,{maxStages:1});
+ }
+ const area=run({damageAll:20}),mixed=run({damage:1,damageAll:20}),unbuffed=run({damageAll:1}),buffed=run({damageAll:1},20);
+ assert.equal(area.cleared,1);assert.equal(mixed.cleared,1);
+ assert.ok(mixed.turns<=area.turns,'adding the small single-target attack cannot shrink the 20-area attack');
+ assert.ok(buffed.turns<unbuffed.turns,'area card growth must strengthen automatic combat as in the actual player UI');
+});

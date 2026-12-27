@@ -135,3 +135,13 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"][data-profile-tab="
  html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-forge-subnav :is(button,summary){min-height:36px!important;}
  html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-forge-equipment .tb-forge-set-panel>summary{gap:2px!important;padding-block:3px 4px!important;}
 }
+
+/* Protected bulk salvage is restored in the actual equipment screen rather
+   than a hidden legacy item list. A confirmation precedes the engine action. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-forge-equipment .tb-forge-equipment-actions>button[data-action="salvage-gray"]{
+ grid-column:1/-1!important;min-height:44px!important;width:100%!important;
+ background:linear-gradient(180deg,#402422,#211312)!important;border-color:#805747!important;color:#f0d7b6!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-forge-equipment .tb-forge-equipment-actions>button[data-action="salvage-gray"]:disabled{
+ opacity:.62!important;
+}

@@ -14,6 +14,7 @@ def run(f,extra=None,timeout=150):
   with log.open('wb') as l: r=subprocess.run(['node',str(f.relative_to(root))],cwd=root,env={**env,**({'NODE_OPTIONS':(env.get('NODE_OPTIONS','')+' --require '+env['TB_AUDIT_PRELOAD']).strip()} if env.get('TB_AUDIT_PRELOAD') and (f in native or f.name=='browser-smoke.cjs') else {}),**(extra or {})},stdout=l,stderr=subprocess.STDOUT,timeout=timeout);status=r.returncode
  except subprocess.TimeoutExpired:status='TIMEOUT'
  except Exception as e:status='ERROR:'+str(e)
+ if status==0 and name=='browser-smoke.cjs' and 'RPG browser journeys passed:' not in log.read_text(errors='replace'):status='INCOMPLETE'
  return dict(test=name,status=status,seconds=round(time.time()-start,2))
 start=time.time();results=[]
 # Every pass is a complete frozen working tree. Independent tests inside it

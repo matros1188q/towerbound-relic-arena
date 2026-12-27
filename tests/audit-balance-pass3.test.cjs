@@ -10,7 +10,7 @@ function run(ids,{classId='assassin',hp=.9,energy=3}={}){
  globalThis.__auditCardTrace=row=>rows.push({...row,effects:structuredClone(row.effects)});
  const mod=new Module(filename,module);mod.filename=filename;mod.paths=Module._nodeModulePaths(path.dirname(filename));
  try{
-  mod._compile(source.replace(raw,'globalThis.__auditCardTrace({card,effects,base,playedThisTurn,turns});'+raw),filename);
+  mod._compile(source.replace(raw,'globalThis.__auditCardTrace({card,effects,base:singleBase,areaBase,playedThisTurn,turns});'+raw),filename);
   const e=mod.exports.createEngine(structuredClone(balance),{random:()=>.5,now:()=>1700000000000});e.createCharacter('QA',classId);const c=e.state.characters[0];
   c.progress.highestEver=40;c.progress.currentStage=1;c.run.active=true;
   c.deck=ids.map((x,i)=>({...structuredClone(C[x]),instanceId:x+'-'+i}));c.hand=[];c.discard=[];c.exhaustPile=[];c.energy=energy;c.currentEnergy=energy;c.run.playerHp=Math.floor(e.maxHp(c)*hp);
