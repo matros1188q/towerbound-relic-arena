@@ -2775,6 +2775,7 @@ function beginStage(){
   delete state.reservedReaction;
   const frame=typeof beginPlayerCardHistory==="function"?beginPlayerCardHistory(c,state,receipt.card,receipt.cost):null;
   const block=Math.max(0,Number(receipt.block)||0);state.cardBlock=(Number(state.cardBlock)||0)+block;
+  armGuardRiposte(c,receipt.cost,block);
   disposeCommittedCard(c,receipt,true);
   if(state.objectiveStats)state.objectiveStats.cardsPlayed=(Number(state.objectiveStats.cardsPlayed)||0)+1;
   logCombatEvent("РЕАКЦИЯ · "+receipt.card.name+" · броня +"+block,"#92ccff");visualStatusPulse("block",block);
@@ -2918,6 +2919,7 @@ function beginStage(){
   const cooldown=Math.max(0,5-(Number(c.progress.currentStage)-Number(c.run.lastPotionStage)));
   const potionState=battlePotionBlockReason(c)||(c.run.lastPotionStage!=null&&cooldown>0?"Откат · этажей "+cooldown:(c.bag||[]).some(i=>i.type==="healing_potion"&&i.quantity>0)?"Готово":"Нет в рюкзаке");
   const potionInfo=campaignBattle(c)?'<p>Прямой урон ≈'+total+' · поглощение ≈'+Math.max(0,total-loss)+'<br>Зелье · '+esc(potionState)+'</p>':"";
+  const guardGuide=campaignBattle(c)?'<p><b>Контратака · '+(Number(battle.guardRiposteSpentRound)===Number(battle.round)?"использована":Number(battle.guardRiposteRound)===Number(battle.round)?"готова":"нужна платная защита")+'</b> · Полностью поглоти удар бронёй карт, чтобы ответить атакующему (раз за раунд). Не складывается с парированием. Неизрасходованная энергия: переносится 1 на следующий ход.</p>':"";
   const pressureGuide=campaignBattle(c)?'<p><b>'+esc(stanceText(target))+'</b> '+(target.type==="boss"?"После разлома босс один раунд защищён от нового разлома.":"Платная атака даёт 1 пробой, за 2+ энергии — 2. Разрушитель наносит тяжёлой атакой ещё 1. При пробое враг пропускает действие и в следующем раунде получает на 30% больше урона.")+'</p>':"";
   const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
   function draw(){
@@ -2926,7 +2928,7 @@ function beginStage(){
     const plan=tacticalPlan(rows,c,battle,defend,loss);
     body.innerHTML='<div class="tc-options"><button data-mode="attack" aria-pressed="'+!defend+'">Урон</button><button data-mode="guard" aria-pressed="'+defend+'">Защита</button></div>'+
      (fatalBoss?'<p class="tc-alert">Срок ярости босса истекает: защита и оглушение не спасут. Нужно победить босса до её срабатывания.</p>':loss>=hp?'<p class="tc-alert">Удары могут стать смертельными. Проверь защиту и зелья.</p>':'')+
-     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+pressureGuide+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
+     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+guardGuide+pressureGuide+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
      (plan.length?'<ol>'+plan.map(r=>'<li>'+esc(r.card.name)+'</li>').join("")+'</ol>':'<p>Нет подходящей серии. Проверь эффекты карт.</p>')+
      (c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?"<p>Цена крови · −2 ОЗ за каждую карту</p>":"")+
      '<small>До трёх карт по текущим значениям. Без карт X и будущих усилений. После розыгрыша открой совет ещё раз.</small>'+
@@ -3084,7 +3086,8 @@ function beginStage(){
   const potionMarkup=healingPotions.map(item=>'<button type="button" class="tb-battle-potion" data-battle-potion="'+esc(item.id)+'" aria-label="'+esc(potionBlockReason||("Использовать зелье исцеления, осталось "+Number(item.quantity)))+'" title="'+esc(potionBlockReason||("Зелье исцеления · осталось "+Number(item.quantity)))+'" '+(potionBlockReason||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.potionUsedThisTurn||potionCooldown>0?'disabled':'')+'><img class="tb-potion-icon" src="'+esc(battlePotionArt(item))+'" alt=""><span class="tb-potion-label">'+esc(potionBlockReason||"Лечение")+'</span><b>'+Number(item.quantity)+'</b></button>').join("")||'<span class="tb-no-potions">НЕТ ЗЕЛИЙ</span>';
   const directLoss=campaignBattle(c)?tacticalForecast(battle.enemies.filter(e=>e.alive&&e.hp>0&&!(e.type==='boss'&&!(Number(e.breakRestUntil)>=battle.round)&&battle.bossBreak>=e.maxHp*.2)),Number(battle.cardBlock)||0,Number(battle.nextDamageShield)||0,e=>e.intent?.hits||[],Number(battle.reservedReaction?.block)||0).loss:0;
   const forecastBadge=battle.enemies.some(e=>e.alive&&e.intent?.bossFatal)?"ЯРОСТЬ":directLoss>=c.run.playerHp&&directLoss>0?"ОПАСНО":directLoss>0?"≈−"+Math.ceil(directLoss)+" ОЗ":"";
-  const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>Завершить ход'+(forecastBadge?' · '+forecastBadge:'')+'</span>':'<span>Ход противника…</span>')+'</button>';
+  const energyBank=planningAllowed()&&Number(c.currentEnergy)>=1,energyBankLabel=energyBank?" · +1 эн. дальше":"";
+  const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>Завершить ход'+(forecastBadge?' · '+forecastBadge:energyBankLabel)+'</span>':'<span>Ход противника…</span>')+'</button>';
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+(perspective?" tb-perspective-pve":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
    '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(trainingSession?.challenge?esc(trainingSession.challenge.title)+" · "+battle.round+"/"+trainingSession.challenge.roundLimit:trainingSession?.short?"ЭКСПЕДИЦИЯ "+trainingSession.short.round+"/"+trainingSession.short.total+" · Р"+battle.round:trainingSession?.rematch?"РЕВАНШ · "+battle.round:trainingSession?.portal?"ЭХО РАЗЛОМА · "+battle.round+"/"+trainingSession.portal.roundLimit: (trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round)+(battle.guildRaid?'':' · '+(battle.reservedReaction?'РЕАКЦИЯ':battle.chargedSpell?'ЗАРЯД':battle.combatPosition?positionName(battle):(commandPet(c)&&!commandPet(c).commandUsed?'ТАКТИКА +':'ТАКТИКА'))+' ✦')+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+chapterEnvironmentMarkup()+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
    '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="'+(trainingSession?"training-exit":"bottom-map")+'" aria-label="'+(trainingSession?.challenge?"Выйти из испытания":trainingSession?.short?"Выйти из экспедиции":trainingSession?.rematch?"Выйти из реванша":trainingSession?.portal?"Выйти из Эха Разлома":trainingSession?"Выйти из тренировки":"Вернуться к карте")+'" title="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'">'+(trainingSession?"✕":"⌂")+'</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle" aria-label="Ускорить бой" aria-pressed="'+String(!!battle.fastBattle)+'">'+(battle.fastBattle?"×2":"×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="battle-settings" aria-label="Настройки боя"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2d9a9" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div></div>'+
@@ -4244,13 +4247,15 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    if(plan.reaction?.active||e.stun>0)add(t("Оглушение","Stun"));
    if(row?.shieldDamage>0)add(t("Щит","Shield"),"−"+row.shieldDamage,"hit");
    if(plan.block>0)add(t("Броня","Block"),(plan.blockConditional?"≈":"")+plan.block,"guard");
+   const comboDraw=Math.max(0,Number(plan.combo?.draw)||0),totalDraw=Math.max(0,Number(e.draw)||0)+comboDraw;
+   if(comboDraw>0&&!plan.reaction?.active)add(t("Добор","Draw"),amount(totalDraw));
    if(plan.heal>0)add(t("Лечит","Heal"),plan.heal,"heal");
    if(e.nextAttackDamage>0)add(t("След. удар","Next hit"),"+"+e.nextAttackDamage);
    if(e.selfDiscard>0)add(t("Сброс","Discard"),e.selfDiscard,"cost");
    if(e.fury>0)add(t("Ярость","Fury"),"+"+e.fury);
    if(e.spellPower>0)add(t("Магия","Magic"),"+"+e.spellPower);
    if(e.energy>0)add(t("Энергия","Energy"),"+"+e.energy);
-   if(!plan.reaction?.active&&e.draw>0)add(t("Добор","Draw"),amount(Number(e.draw)));
+   if(!plan.reaction?.active&&!comboDraw&&totalDraw>0)add(t("Добор","Draw"),amount(totalDraw));
    for(const [key,label] of [["poison",t("Яд","Poison")],["bleed",t("Кровь","Bleed")],["burn",t("Ожог","Burn")],["weak",t("Слабость","Weak")],["vulnerable",t("Уязв.","Vuln.")]]){
     const value=(Number(e.statuses?.[key])||0)+(Number(e[key])||0)+(key==="bleed"&&target?.poison>0?Number(e.conditionalBleed)||0:0);
     if(value>0&&!(plan.reaction?.active&&key==="weak"))add(label,amount(value));
@@ -4933,7 +4938,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["ravenReady","savedHandId","savedEnergy","resourceRecycleSpent","resourceRecycleRound","deepBuildV1","eliteTrophyCandidate","cardHistory","cardHistorySerial","cardHistoryTurns","combatPosition","positionChangedRound","reservedReaction","reactionUsedRound","chargedSpell","chargeUsedRound","secretBuildUsed","lastPlayerTactics","pendingPlayerTactics","adaptiveMobPlan","uiRewardReceipt","classResourceSpentRound","arcaneHuntDiscount","pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","chapterEnvironment","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
+ const PERSISTED_BATTLE_FIELDS=["guardRiposteRound","guardRiposteSpentRound","ravenReady","savedHandId","savedEnergy","resourceRecycleSpent","resourceRecycleRound","deepBuildV1","eliteTrophyCandidate","cardHistory","cardHistorySerial","cardHistoryTurns","combatPosition","positionChangedRound","reservedReaction","reactionUsedRound","chargedSpell","chargeUsedRound","secretBuildUsed","lastPlayerTactics","pendingPlayerTactics","adaptiveMobPlan","uiRewardReceipt","classResourceSpentRound","arcaneHuntDiscount","pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","chapterEnvironment","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
@@ -5605,6 +5610,24 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  function shakeBattleArena(){
   try{const arena=root.querySelector('.new-battle-wrap');if(!arena||settings().disable_screen_shake)return;arena.classList.remove('tb-shake');void arena.offsetWidth;arena.classList.add('tb-shake');setTimeout(()=>arena.classList.remove('tb-shake'),240);}catch(error){console.warn('[Towerbound] arena shake skipped',error);}
  }
+ // One tactical response per round: a paid defense must fully absorb a real
+ // mitigated strike in card armor. A separate shield, dodge or parry is not a full block.
+ function armGuardRiposte(c,cost,block){
+  if(campaignBattle(c)&&Number(cost)>0&&Number(block)>0)battle.guardRiposteRound=Number(battle.round);
+ }
+ function guardRiposte(c,attacker,blocked){
+  if(!campaignBattle(c)||battle.actor?.type!=="enemy"||Number(battle.guardRiposteRound)!==Number(battle.round)||Number(battle.guardRiposteSpentRound)===Number(battle.round)||!attacker.alive||attacker.hp<=0||blocked<=0)return false;
+  battle.guardRiposteSpentRound=Number(battle.round);
+  const raw=Math.max(1,Math.floor(Math.min(blocked*.25,engine.getCombatStats(c).dps*.25,attacker.maxHp*.05)));
+  battle.actionDamageLedger={};battle.actionIsPrimaryHit=false;battle.actionIsSkill=false;
+  const counter=applyTargetDamage(attacker,raw,"physical");if(!battle)return true;
+  playSfx("parry");queueLunge("player","right","normal");
+  const text="КОНТРАТАКА · "+(counter.dealt>0?"−"+counter.dealt+" ОЗ":"удар в броню");
+  logCombatEvent(text,"#ffdc90");showFloatingText(attacker,text,"#ffdc90");
+  if(c.run.playerHp<=0){endFromDamage();return true;}
+  if(counter.killed){battle.telegraph=null;battle.enemy=attacker;battle.targetIndex=attacker.index;engine.selectTarget(c.id,attacker.index);finishCurrentEnemy();}
+  return true;
+ }
  function applyEnemyHit(attacker,raw){
   if(!battle||!attacker||attacker.alive!==true||Number(attacker.hp)<=0){if(attacker){attacker.alive=false;attacker.dead=true;attacker.hp=0;attacker.pendingAttack=false;}return;}
   queueLunge(attacker,"down");
@@ -5612,7 +5635,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   let counterDamageMultiplier=1;
   if(battle.counterPrimed&&!battle.counterConsumed&&(battle.counterTargetIndex===undefined||battle.counterTargetIndex===attacker.index)){
    const reaction=battle.counterAction||counterAbility(c),effect=reaction?.effect||"damage_reduction";
-   battle.counterConsumed=true;battle.counterPrimed=false;battle.counterTargetIndex=attacker.index;
+   battle.counterConsumed=true;battle.counterPrimed=false;battle.counterTargetIndex=attacker.index;battle.guardRiposteSpentRound=Number(battle.round);
    battle.actionDamageLedger={};
    if(effect==="evade"||effect==="absorb_all"||effect==="stun"||effect==="riposte")counterDamageMultiplier=0;
    else if(effect==="damage_reduction"||effect==="slow")counterDamageMultiplier=1-Math.max(0,Math.min(1,Number(reaction.damage_reduction??(effect==="slow"?.8:.5))));
@@ -5635,10 +5658,11 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    else if(effect==="damage_reduction")notify("ЧЕШУЯ · урон снижен");
    if(counterDamageMultiplier===0)return;
   }
-  const branchStats=balance.classes.branch_stat_bonuses?.[c.classId+"."+c.branch]||{},branchCounterChance=Number(branchStats.counterattack_chance)||0,parryChance=Math.max(branchCounterChance,Number(battle.parryChance)||0);battle.parryChance=0;if(parryChance>0&&gameRandom()<parryChance){playSfx("parry");const iceCounter=c.classId==="dragonkin",riposte=Math.max(1,Math.round(engine.getCombatStats(c).dps*(Number(branchStats.counterattack_damage_multiplier)||(iceCounter?.75:1.2))));battle.actionDamageLedger={};const counter=applyTargetDamage(attacker,riposte,iceCounter?"ice":"physical");if(!battle)return;notify((iceCounter?"ЛЕДЯНАЯ ЗАЩИТА":"ПАРИРОВАНИЕ")+" · КОНТРАТАКА −"+counter.dealt+" ОЗ");if(c.run.playerHp<=0){endFromDamage();return;}if(counter.killed){battle.telegraph=null;battle.enemy=attacker;battle.targetIndex=attacker.index;engine.selectTarget(c.id,attacker.index);finishCurrentEnemy();return;}return;}
+  const branchStats=balance.classes.branch_stat_bonuses?.[c.classId+"."+c.branch]||{},branchCounterChance=Number(branchStats.counterattack_chance)||0,parryChance=Math.max(branchCounterChance,Number(battle.parryChance)||0);battle.parryChance=0;if(parryChance>0&&gameRandom()<parryChance){battle.guardRiposteSpentRound=Number(battle.round);playSfx("parry");const iceCounter=c.classId==="dragonkin",riposte=Math.max(1,Math.round(engine.getCombatStats(c).dps*(Number(branchStats.counterattack_damage_multiplier)||(iceCounter?.75:1.2))));battle.actionDamageLedger={};const counter=applyTargetDamage(attacker,riposte,iceCounter?"ice":"physical");if(!battle)return;notify((iceCounter?"ЛЕДЯНАЯ ЗАЩИТА":"ПАРИРОВАНИЕ")+" · КОНТРАТАКА −"+counter.dealt+" ОЗ");if(c.run.playerHp<=0){endFromDamage();return;}if(counter.killed){battle.telegraph=null;battle.enemy=attacker;battle.targetIndex=attacker.index;engine.selectTarget(c.id,attacker.index);finishCurrentEnemy();return;}return;}
   let incoming=mitigatedStrike(c,attacker,raw,counterDamageMultiplier,engine.getCombatStats(c));
   triggerReservedReaction(c,incoming);
   const routed=window.TowerboundTactics?.resolveAdaptiveBlock?.(incoming,battle.cardBlock,attacker.intent),blockedByCards=routed?routed.absorbed:Math.min(Math.max(0,Number(battle.cardBlock)||0),incoming);incoming=routed?routed.incoming:Math.max(0,incoming-blockedByCards);battle.cardBlock=routed?routed.block:Math.max(0,(Number(battle.cardBlock)||0)-blockedByCards);
+  const fullyBlockedByCards=incoming===0&&blockedByCards>0;
   if(typeof recordCardHistoryHeroBlock==="function")recordCardHistoryHeroBlock(blockedByCards);
   if((battle.nextDamageShield||0)>0){if(typeof recordCardHistoryHeroBlock==="function")recordCardHistoryHeroBlock(Math.min(incoming,battle.nextDamageShield));incoming=Math.max(0,incoming-battle.nextDamageShield);battle.nextDamageShield=0;}
   damagePlayerHp(c,incoming);if(incoming===0&&blockedByCards>0&&battle.objectiveStats)battle.objectiveStats.fullBlocks=(Number(battle.objectiveStats.fullBlocks)||0)+1;const bishopProc=balance.procs.bishop;if(c.classId==="bishop"&&c.run.playerHp<=engine.maxHp(c)*Number(bishopProc.threshold||.3)&&(Number(battle.bishopProcCooldownTurns)||0)<=0){const healed=Math.max(1,Math.round(engine.maxHp(c)*Number(bishopProc.value||.2)));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+healed);battle.bishopProcCooldownTurns=3;notify(bishopProc.name+" · восстановлено "+healed+" здоровья");}if(incoming>0)logCombatEvent("Вы получили "+incoming+" урона","#ff7777");if(incoming>0&&c.classId==="destroyer")c.rage=Math.min(10,(Number(c.rage)||0)+1);
@@ -5647,7 +5671,8 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(incoming>0){showPlayerDamageFlash();pulseCombatActor("player","hit");queueHitAnimation("player","physical");showFloatingText("player","-"+incoming,"#ff596b");if(!settings().disable_screen_shake&&incoming>=Math.max(1,Math.round(engine.maxHp(c)*.1)))battle.shakeUntil=Date.now()+280;}
   else if(blockedByCards>0){try{enqueueCombatPose("player","block");}catch(_){}playSfx("block");showFloatingText("player","БЛОК "+blockedByCards,"#78c9ff");try{const e=combatActorElement("player");if(window.TowerboundPveCinema?.isActive())window.TowerboundPveCinema.reaction(e,"block",blockedByCards);else window.TowerboundAnim?.blockFx(e?.getBoundingClientRect(),battle?.fastBattle);}catch(_){}}
   triggerVfx("enemy-hit","physical",phase===4||attacker.type==="boss");
-  if(c.run.playerHp<=0){if(c.run.stage&&c.run.stage.mobs?.some(m=>m.index===attacker.index)&&attacker.index>=0)c.run.stage.trailKillerIndex=attacker.index;endFromDamage("enemy-attack");}
+  if(c.run.playerHp<=0){if(c.run.stage&&c.run.stage.mobs?.some(m=>m.index===attacker.index)&&attacker.index>=0)c.run.stage.trailKillerIndex=attacker.index;endFromDamage("enemy-attack");return;}
+  if(fullyBlockedByCards)guardRiposte(c,attacker,blockedByCards);
  }
  function decayEnemyDebuffs(enemy){if(!enemy)return;enemy.weak=Math.max(0,Number(enemy.weak)||0);enemy.vulnerable=Math.max(0,Number(enemy.vulnerable)||0);if(enemy.weak>0)enemy.weak--;if(enemy.vulnerable>0)enemy.vulnerable--;}
   function summonTacticMinion(c,summoner){
@@ -6314,7 +6339,11 @@ function enemyTurnActual(enemy){
       // A finishing hit already has dedicated impact/defeat feedback. Never
       // aim a cast at the next enemy that replaced the accepted target.
       const currentTarget=scheduledBattle.enemies.find(e=>e.index===scheduledTargetIndex&&e.alive&&e.hp>0);
-      if(support||currentTarget)window.TowerboundArena?.cast(combatActorElement(currentTarget||scheduledBattle.enemy),c.classId,cardVisualElement(hc,effects),scheduledBattle.fastBattle,support);
+      if(support||currentTarget){
+       const arena=window.TowerboundArena,castRound=scheduledBattle.round,castReceipt=scheduledBattle.cardsPlayedThisTurn,castType=cardVisualElement(hc,effects);
+       const cast=()=>arena?.cast(combatActorElement(currentTarget||scheduledBattle.enemy),c.classId,castType,scheduledBattle.fastBattle,support);
+       if(cast()===false)requestAnimationFrame(()=>{if(battle===scheduledBattle&&battle.round===castRound&&battle.cardsPlayedThisTurn===castReceipt&&live()?.id===c.id&&!document.hidden&&(support||currentTarget?.alive&&currentTarget.hp>0))cast();});
+      }
      }
     }catch(error){console.warn("Skipped accepted cast animation",error)}
     try{if(!window.TowerboundPveCinema?.isActive()&&!objectId&&(Number(scheduledBattle.cardsPlayedThisTurn)||0)>hapticBefore)window.TowerboundVisual210CombatCinema?.commit();}catch(_){}
@@ -6414,7 +6443,7 @@ function enemyTurnActual(enemy){
   if(Number(effects.strength)){battle.strength=Math.max(0,(Number(battle.strength)||0)+Number(effects.strength));showFloatingText("player","СИЛА +"+Number(effects.strength),"#ff9b5c");logCombatEvent("Сила: +"+Number(effects.strength)+" к урону до конца боя","#ff9b5c");}
   if(Number(effects.dexterity)){battle.dexterity=(Number(battle.dexterity)||0)+Number(effects.dexterity);showFloatingText("player","ЛОВКОСТЬ +"+Number(effects.dexterity),"#78c9ff");logCombatEvent("Ловкость: +"+Number(effects.dexterity)+" к броне до конца боя","#78c9ff");}
   if(Number(combo?.blockCost)>0){const spent=Math.min(Number(battle.cardBlock)||0,combo.blockCost);battle.cardBlock=window.TowerboundCombos.spendBlock(battle.cardBlock,combo);logCombatEvent("МАСТЕРСТВО · −"+spent+" текущей брони","#ebc784");}
-  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block");battle.cardBlock=(battle.cardBlock||0)+block;showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");visualStatusPulse("blessing",block,card);triggerAncientRelicProc("block");}
+  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block");battle.cardBlock=(battle.cardBlock||0)+block;if(playedKind==="defense"&&!prepaid&&!ravenCommandFree&&!freeTotem&&!familiarReceipt)armGuardRiposte(c,cost,block);showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");visualStatusPulse("blessing",block,card);triggerAncientRelicProc("block");}
   if(Number(combo?.blockBonus)>0){const bonus=Math.round(engine.cardBlockAmount(c,combo.blockBonus,stats,supportOptions(c,battle)));battle.cardBlock=(Number(battle.cardBlock)||0)+bonus;showFloatingText("player","КОМБО ЩИТ +"+bonus,"#78c9ff");}
   if(combo?.interrupt&&target?.alive)target.stunned=true;
   for(const enemy of pressureHits)pressure(c,enemy,prepaid?prepaid.cost:cost,damageType);

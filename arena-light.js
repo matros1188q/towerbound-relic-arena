@@ -91,21 +91,29 @@
   stroke(color,1.3);ctx.restore();
  }
  function cast(actor,id,fx,fast,support){
-  const a=point(hero()),b=support?a:point(actor);if(!a||!b||reduce.matches)return;
+  const a=point(hero()),b=support?a:point(actor);if(!a||!b||reduce.matches)return false;
   const c=support?'#7ddbff':colors[fx]||colors[id]||'#f9ce83';
   // Perspective mode uses a short native light trail instead of a second
   // full-scene raster on top of the new large central character artwork.
   // This method is called only after the actual played-card receipt.
   if(hero()?.closest('.tb-perspective-pve')){
-   if(low()||d.hidden)return;
+   if(low()||d.hidden)return false;
    w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
    node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
    if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width='54px';node.style.height='54px';}
    else{node.style.left=fromX+'px';node.style.top=fromY+'px';node.style.width=Math.max(16,Math.hypot(dx,dy))+'px';node.style.height='8px';node.style.setProperty('--rear-cast-angle',Math.atan2(dy,dx)+'rad');}
-   const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');d.body.append(node);
+   const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');node.style.animationPlayState='paused';d.body.append(node);
    while(d.querySelectorAll('.tb-rear-cast-effect').length>1)d.querySelector('.tb-rear-cast-effect')?.remove();
-   setTimeout(()=>node.remove(),duration+100);return;
+   // Slow WebKit can spend the whole trail duration redrawing the articulated
+   // hero before a single frame is shown. Begin on the next painted frame,
+   // with a hard lifetime bound and the same one-node cap.
+   const hardExpiry=setTimeout(()=>node.remove(),FIRST_FRAME_GRACE+duration+100);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!node.isConnected||d.hidden||low()||reduce.matches){clearTimeout(hardExpiry);node.remove();return;}
+    node.style.animationPlayState='running';clearTimeout(hardExpiry);setTimeout(()=>node.remove(),duration+100);
+   }));
+   return true;
   }
   const ms=fast?100:220,tail=fast?200:370;
   const x=a.x+a.w*.18,y=a.y,dx=b.x-x,dy=b.y-y;
