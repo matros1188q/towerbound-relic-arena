@@ -168,11 +168,30 @@
   if(Number(intent.turn)!==turn||damage<=0)return null;
   return {label:intent.phaseSurge?"Отложить мощный удар ярости":PREPARED_ATTACKS[intent.type],damage,detail:"Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели."+(intent.phaseSurge?" Ярость отложится, но не исчезнет.":"")};
  }
- function strikeSequence(enemy,type,raw){
+ // Deliberate anatomy targets, distinct from Bone Colossus' shield plate.
+ // A broken part records zero durability permanently; the default fight HP is unchanged.
+ const BOSS_ANATOMY=Object.freeze({
+  "ash-patriarch":Object.freeze({id:"staff",name:"Посох патриарха",short:"Посох",brokenText:"Посох сломан",effect:"Мощный удар и сотрясение −25% урона"}),
+  "ice-abbot":Object.freeze({id:"crystal",name:"Ледяной кристалл",short:"Кристалл",brokenText:"Кристалл сломан",effect:"Проклятие без слабости; ярость фаз сохраняется"}),
+  "void-hunter-boss":Object.freeze({id:"blade",name:"Парный клинок",short:"Клинок",brokenText:"Клинок сломан",effect:"Двойной удар становится одиночным"})
+ });
+ function bossAnatomy(target,archetype=target?.bossArchetype){
+  const profile=target?.type==="boss"&&Object.hasOwn(BOSS_ANATOMY,archetype)?BOSS_ANATOMY[archetype]:null;
+  if(!profile||!(Number(target.maxHp)>0))return null;
+  const max=Math.max(1,Math.ceil(Number(target.maxHp)*.1)),saved=target.anatomyPartId===profile.id&&Number.isFinite(target.anatomyPartHp);
+  const hp=saved?Math.max(0,Math.min(max,Math.floor(target.anatomyPartHp))):max;
+  return {...profile,max,hp,broken:hp===0};
+ }
+ function partDamageScale(enemy,type,enabled){
+  return enabled&&bossAnatomy(enemy)?.broken&&enemy.bossArchetype==="ash-patriarch"&&["boss_heavy","boss_quake"].includes(type)?.75:1;
+ }
+ function partBlocksHex(enemy,enabled){return !!(enabled&&bossAnatomy(enemy)?.broken&&enemy.bossArchetype==="ice-abbot");}
+ function partBlocksDouble(enemy,enabled){return !!(enabled&&bossAnatomy(enemy)?.broken&&enemy.bossArchetype==="void-hunter-boss");}
+ function strikeSequence(enemy,type,raw,anatomyEnabled=false){
   if(enemy?.stunned||NON_ATTACK.has(type))return [];
   const first=Math.max(0,Number(raw)||0);
   const hits=[first];
-  const follow=type==="boss_double"?.6:enemy?.type==="boss"&&Number(enemy.phase)>=2?.35:0;
+  const follow=type==="boss_double"?(partBlocksDouble(enemy,anatomyEnabled)?0:.6):enemy?.type==="boss"&&Number(enemy.phase)>=2?.35:0;
   if(follow>0)hits.push(Math.max(1,Math.round(first*follow)));
   return hits;
  }
@@ -193,6 +212,6 @@
   return ratio-priority-tactic;
  }
  function autoIncoming(raw,mitigation,reduction){return Math.max(0,Math.round((Number(raw)||0)*Math.max(0,Number(mitigation)||0)*(1-Math.max(0,Math.min(.75,Number(reduction)||0)))));}
- const api={preparedAttackInfo,autoTargetScore,autoIncoming,PHASE_PATTERNS,bossPattern,strikeSequence,stableSabotage,damageTaken,recordDamage,NON_ATTACK,BOSS_REACTIONS,planBossReaction,bossReactionOutcome,recordBossReaction};
+ const api={BOSS_ANATOMY,bossAnatomy,partDamageScale,partBlocksHex,partBlocksDouble,preparedAttackInfo,autoTargetScore,autoIncoming,PHASE_PATTERNS,bossPattern,strikeSequence,stableSabotage,damageTaken,recordDamage,NON_ATTACK,BOSS_REACTIONS,planBossReaction,bossReactionOutcome,recordBossReaction};
  root.TowerboundCombatDepth=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
