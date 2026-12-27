@@ -120,8 +120,8 @@
   layer.appendChild(n);ephemera.add(n);defer(()=>{removeNode(n);if(!ephemera.size&&!jobs.length){layer?.remove();layer=origin=null}},ms+60);return true;
  }
  const classColors={assassin:'#f27b8b',bishop:'#ffdf86',dragonkin:'#ff9e54',destroyer:'#e9d8b4',duelist:'#a9e9ff',elemental:'#bba0ef',shaman:'#a5d86d'};
- function cast(actor,id,fx,fast,support){
-  if(!compact)return originalArena.cast?.(actor,id,fx,fast,support);
+ function cast(actor,id,fx,fast,support,supportKind){
+  if(!compact)return originalArena.cast?.(actor,id,fx,fast,support,supportKind);
   if(!scene||!field?.isConnected||reduced())return;
   const a=rectOf(field.querySelector('.new-hero-stage-img')),b=support?a:rectOf(actorArt(actor));if(!a||!b)return;
   const color=support?'#a8d8ef':elements[String(fx||'')]||classColors[String(id||'')]||elements.physical;
