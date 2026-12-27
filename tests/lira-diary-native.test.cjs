@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {runNative}=require('./visual210-p2-native.cjs');
+runNative({domain:'lira-diary-receipt',fixture:async({page,hero,dismiss,dock,tap,phase})=>{
+ await hero({classId:'assassin',branch:'bleed',level:10});await dismiss();
+ const state=()=>page.evaluate(()=>{const c=TowerboundBalanceQA.engine().state.characters[0],local=JSON.parse(localStorage.getItem('tb-rpg-v2')||'{}').characters?.[0];return{read:c.progression?.liraDiaryRead||[],saved:local?.progression?.liraDiaryRead||[],silver:c.silver,xp:c.xp}});
+ const before=await state();
+ phase('relationships tile has four anonymous endings and no consequence spoilers');
+ await dock('progress');await tap('#tbProgressionOverlay [data-progress-tab=lore]');await tap('[data-lore-page=relationships]');
+ const relationship=page.locator('[data-lira-relationship-map]');await relationship.waitFor();assert.equal(await relationship.locator('[data-ending-status=hidden]').count(),4);assert.equal(await relationship.locator('[data-lira-ending=hidden]').count(),4);
+ assert.equal(await relationship.locator('[data-lira-ending] p').count(),0);
+ assert(!(await relationship.innerText()).includes('Переписать договор'),'unselected final names remain hidden');
+ assert.deepEqual(await state(),before,'reading relationships cannot mutate the hero');
+ phase('diary actual available record is read once and stored');
+ await tap('[data-lore-page=home]');await tap('[data-lore-page=diary]');
+ const read=page.locator('[data-tbp="read-lira-diary:first_whisper"]');await read.waitFor();await tap('[data-tbp="read-lira-diary:first_whisper"]');
+ const after=await state();assert.deepEqual(after.read,['first_whisper']);assert.deepEqual(after.saved,['first_whisper']);assert.equal(after.silver,before.silver);assert.equal(after.xp,before.xp);
+ assert.equal(await read.count(),0);assert.match(await page.locator('.tb-lore-paper').innerText(),/Запись сохранена/);
+ await tap('[data-lore-page=home]');await tap('[data-lore-page=diary]');assert.deepEqual(await state(),after);assert.equal(await read.count(),0);
+ console.log('native diary read once persisted; no reward, no spoiler; all four unknown outcomes');
+}});

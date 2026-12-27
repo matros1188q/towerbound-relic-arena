@@ -30,9 +30,9 @@ async function create(classId,branch,stage){
   let banners=0;ctx.TowerboundAnim={bossPhase:()=>banners++};ctx.__TB_BALANCE_TEST_MODE=false;h.phase(enemy);ctx.__TB_BALANCE_TEST_MODE=true;
   assert.equal(enemy.phase,2);assert.equal(enemy.shield,12);assert.equal(b.enemies.filter(e=>String(e.id).startsWith('boss-add-')).length,2);assert.equal(c.run.playerHp,originalHP);assert.equal(banners,1);
   h.phase(enemy);assert.equal(enemy.shield,12,'idempotent same phase');assert.equal(b.enemies.filter(e=>String(e.id).startsWith('boss-add-')).length,2);
-  enemy.hp=29;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,24);assert.equal(enemy.phaseSurgePending,true);h.plan();assert.equal(enemy.intent.type,'boss_heavy');assert.ok(enemy.intent.phaseSurge);assert.match(h.markup(enemy),/ФАЗА 3/);
+  enemy.hp=29;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,18,'phase 3 respects cap even if the previous shield remains');assert.equal(enemy.phaseSurgePending,true);h.plan();assert.equal(enemy.intent.type,'boss_heavy');assert.ok(enemy.intent.phaseSurge);assert.match(h.markup(enemy),/ФАЗА 3/);
   enemy.stunned=true;h.plan();assert.match(enemy.intent.label,/отложена/);h.enemyTurn(enemy);assert.equal(enemy.phaseSurgePending,true,'stun defers rather than spends surge');
-  enemy.hp=9;h.phase(enemy);assert.equal(enemy.phase,4);assert.equal(enemy.shield,36);assert.ok(b.bossDeadlineTurns!=null);assert.match(h.markup(enemy),/ФАЗА 4/);
+  enemy.hp=9;h.phase(enemy);assert.equal(enemy.phase,4);assert.equal(enemy.shield,18,'phase 4 does not add a new shield at the cap');assert.ok(b.bossDeadlineTurns!=null);assert.match(h.markup(enemy),/ФАЗА 4/);
   const deadline=b.bossDeadlineTurns;h.phase(enemy);assert.equal(b.bossDeadlineTurns,deadline);assert.equal(c.run.playerHp,originalHP);
   h.save();assert.equal(h.restore(c),true);const restored=h.state().enemies.find(e=>e.type==='boss');assert.equal(restored.bossArchetype,expected[stage]);assert.equal(restored.phaseSurgePending,true);assert.equal(h.state().bossDeadlineTurns,deadline);assert.equal(h.state().enemies.filter(e=>String(e.id).startsWith('boss-add-')).length,2);
   assert.deepEqual(errors,[]);

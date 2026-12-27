@@ -26,7 +26,7 @@ test('no duplicate legacy levelup or automatic interruptions from Lira',()=>{
 });
 test('locked endings display no actual names or consequences',()=>{
  assert.match(progress,/Неизвестный исход/);
- assert.match(progress,/unlocked\?name/);
+ assert.match(progress,/x\.unlocked\?loreText\(x\.name\)/);assert.match(progress,/e\.status===\x27chosen\x27\?e\.label:\x27Неизвестный исход\x27/);
 });
 test('reward options reveal price, description and card cost',()=>{
  assert.match(src,/choice\.amount.*серебра/s);

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1832';
+const CACHE = 'towerbound-v1833';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1830',
+  './rpg-rework-ui.js?v=1833',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -858,7 +858,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1821',
+  './progression-24.js?v=1833',
   './social-endgame.js?v=1821',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',

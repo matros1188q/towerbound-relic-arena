@@ -74,3 +74,13 @@ test('only accepted destruction of the tagged bone plate emits the actual plate 
  h.hit(e,6,'physical');assert.deepEqual(events,['bone-plate']);assert.equal(e.hp,69);
  h.save();assert(h.restore(c));assert.deepEqual(events,['bone-plate']);
 });
+
+test('poison crosses a phase while boss shield remains: actual phase barrier matches the capped forecast',async()=>{
+ const {h,e,c}=await bone();
+ Object.assign(e,{hp:31,poison:5,bleed:0,burn:0,stunned:true});
+ const predicted=h.forecast(e,c);assert.equal(predicted.enemy.phase,3);assert.equal(predicted.enemy.shield,18,'forecast applies the 18% barrier cap');
+ h.enemyTurn(e);
+ assert.equal(e.phase,3);assert.equal(e.shield,predicted.enemy.shield,'live poison phase must match forecast and not stack extra shield');
+ assert.equal(e.armorPartHp,12,'existing bone plate is not replaced on phase transition');
+ const shield=e.shield;h.phase(e);assert.equal(e.shield,shield,'repeated evaluation grants no shield');
+});
