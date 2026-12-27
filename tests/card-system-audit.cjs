@@ -93,7 +93,7 @@ assert.match(ui,/cardEffects\(card\)\.endTurnPlayerWeak/,'curse weakness is proc
 assert.match(ui,/if\(Number\(effects\.draw\)>0\)\{const drawAmount=.*?drawCards\(wholeDraws\+/,'fractional draw effects are resolved through the deck draw routine');
 assert.match(ui,/if\(Number\(effects\.energy\)>0\)gainEnergy\(c,Number\(effects\.energy\)\)/,'energy effects are applied to the current turn');
 assert.match(ui,/if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\)/,'exhaust cards are moved to the exhaust pile');
-assert.match(ui,/if\(card\.retain\)retained\.push\(card\)/,'retain cards stay in hand at end of turn');
+assert.match(ui,/if\(card\.retain\|\|\(canSaveCard\(card\)&&card\.instanceId===battle\.savedHandId\)\)retained\.push\(card\)/,'retained and explicitly saved eligible cards stay in hand at end of turn');
 assert.match(ui,/function scheduleEnemyTurnQueue\(/,'enemy turns use a scheduled queue rather than overlapping timers');
 assert.match(ui,/function recoverPlayerTurn\(/,'battle runtime has a recovery path after a turn error');
 
