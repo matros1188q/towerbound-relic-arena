@@ -40,3 +40,9 @@ for(const special of [false,true]){
  assert.equal(c.exhaustPile.length,1);
 }
 console.log('OK: 462 cards, 21 finishers, counters and hand carry');
+
+for(const [cardElement,target,id] of [['fire',{poison:1},'fumes'],['ice',{burn:1},'thermal'],['lightning',{weak:1},'arc']]){
+ const ctx={kind:'attack',cardElement,target,others:1,cardCost:1};
+ assert(api.evaluate(ctx).once.includes('response:'+id));
+ assert(!api.evaluate({...ctx,used:{['response:'+id]:true}}).once.includes('response:'+id));
+}

@@ -13,7 +13,7 @@ async function create(classId='assassin',floor=52,{special=false,final=false,ter
  ctx.window=ctx;vm.createContext(ctx);
  for(const name of ['living-tower-chapters','tower-expedition-map','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(name+'.js'),ctx);
  const source=read('rpg-rework-ui.js'),marker=' boot();';assert.ok(source.includes(marker));
- vm.runInContext(source.replace(marker,`window.blockadeHooks={state:()=>battle,screen:()=>screen,save,restore:c=>{battle=null;const ok=restoreSavedBattle(c);if(ok)screen="battle";return ok},stage:n=>{selectedStage=n;screen="map"},select:selectExpeditionNode,begin:beginExpeditionBattle,finish:finishCurrentEnemy,resume:resumeEnemyTurnQueue,queue:runEnemyTurnQueue,render,plan:planEnemyIntents,showMap:showExpeditionMap,preview:previewCardOutcome,price:tacticalPrice,play:resolveCardPlay,environment:(c,m,n)=>typeof chapterEnvironmentForNode==='function'?chapterEnvironmentForNode(c,m,n):null,opening:chapterOpeningDraw};boot();`),ctx);
+ vm.runInContext(source.replace(marker,`window.blockadeHooks={callPet,pressure,forgeChoices,state:()=>battle,screen:()=>screen,save,restore:c=>{battle=null;const ok=restoreSavedBattle(c);if(ok)screen="battle";return ok},stage:n=>{selectedStage=n;screen="map"},select:selectExpeditionNode,begin:beginExpeditionBattle,finish:finishCurrentEnemy,resume:resumeEnemyTurnQueue,queue:runEnemyTurnQueue,render,plan:planEnemyIntents,showMap:showExpeditionMap,preview:previewCardOutcome,price:tacticalPrice,play:resolveCardPlay,environment:(c,m,n)=>typeof chapterEnvironmentForNode==='function'?chapterEnvironmentForNode(c,m,n):null,opening:chapterOpeningDraw};boot();`),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;qa.createCharacter('Environment QA',classId);qa.prepareSpecialization('bleed',25);
  const c=engine.state.characters[0],h=ctx.blockadeHooks,M=ctx.TowerboundExpeditionMap;
  c.relics=[];c.gear=Array(9).fill(null);c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.active=true;
@@ -62,5 +62,29 @@ test('actual UI opens all five chapter rules and restores the applied marker, ca
 test('early tutorial floors remain normal, chapter opening does not apply on final or excluded encounter',async()=>{
  for(const opts of [{floor:7,terrain:'ruins'},{floor:154,terrain:'ridge',final:true},{floor:202,terrain:'ruins',special:true},{floor:154,terrain:'ridge',blockade:true}]){
   const {floor,...options}=opts,f=await create('assassin',floor,options);assert.ok(!opened(f),JSON.stringify(opts));assert.equal(f.c.hand.length,5);assert.equal(f.c.currentEnergy,3);
+ }
+});
+
+test('single familiar command, reload and stagger window',async()=>{
+ for(const id of ['wolf','bat','raven','owl','golem']){
+  const {h,c,engine}=await create('assassin',13,{terrain:'ruins'});
+  const b=h.state(),enemy=b.enemies[0],n=c.hand.length,armor=b.cardBlock||0;
+  c.run.stage.familiarV1={id,opened:true};c.run.playerHp=1;
+  enemy.stunned=false;enemy.champion=false;enemy.type='mob';
+  h.pressure(c,enemy,0,'physical');assert(!enemy.stanceHits);
+  h.pressure(c,enemy,2,'physical');assert.equal(enemy.stanceHits,2);
+  h.pressure(c,enemy,2,'physical');assert(enemy.stunned);assert.equal(enemy.openRound,b.round+1);
+  assert(h.callPet(c),id);assert(!h.callPet(c));
+  if(id==='wolf')assert(c.run.playerHp>1);
+  if(id==='bat')assert.equal(c.hand.length,n+2);
+  if(id==='golem')assert(b.cardBlock>armor);
+  if(id==='owl')assert(enemy.weak>0);
+  h.save();assert(h.restore(c));assert(!h.callPet(c));
+  if(id==='raven'){
+   assert(h.state().ravenReady);
+   assert.equal(h.price({cost:2},c,h.state()).cost,0);
+   assert.equal(h.price({costX:true},c,h.state()).cost,c.currentEnergy);
+  }
+  assert.equal(h.state().enemies[0].openRound,b.round+1);
  }
 });

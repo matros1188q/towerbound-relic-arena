@@ -197,6 +197,18 @@
    if(ctx.cardArea&&ctx.others>0&&["boss_summon","summon_minion"].includes(action))
     tactic("wave","Разгон","Массовый удар во время призыва · +25%",{damageBonus:.25});
   }
+  if(attack(ctx)&&ctx.cardCost>0){
+   if(ctx.cardElement==="fire"&&num(t.poison)>0)
+    tactic("fumes","Токсичный взрыв","Огонь по отравленной цели даёт +20% урона и поджигает остальных врагов",{damageBonus:.2,spread:{key:"burn",amount:2}});
+   if(ctx.cardElement==="ice"&&num(t.burn)>0)
+    tactic("thermal","Термошок","Лёд по горящей цели накладывает уязвимость",{add:{vulnerable:1}});
+   if(ctx.cardElement==="lightning"&&num(t.weak)>0&&ctx.others>0)
+    tactic("arc","Цепной разряд","Молния по ослабленной цели накладывает слабость на остальных",{spread:{key:"weak",amount:1}});
+   if(ctx.classId==="assassin"&&num(t.bleed)>0&&hpShare(t)<=.35)
+    tactic("execute","Алая казнь","По кровоточащей цели с 35% ОЗ или меньше урон выше на 20%",{damageBonus:.2});
+   if(ctx.classId==="duelist"&&last(ctx)==="defense"&&num(t.weak)>0)
+    tactic("riposte","Парирование","После защиты удар по ослабленной цели даёт 3 базовой брони",{blockBonus:3});
+  }
   const release=finisher(ctx);
   if(release)rules.push(release);
   for(const rule of rules){
