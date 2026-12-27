@@ -12,7 +12,8 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # Only an explicitly marked main push can supersede a stalled run.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[replace-stale-pages]') }}
 jobs:
   core-syntax-check:
     name: Core JavaScript syntax check
@@ -113,6 +114,7 @@ jobs:
           done
           echo "Published GitHub Pages site is reachable and critical RPG assets are served."
       - name: Verify browser startup on the published site
+        timeout-minutes: 12
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
