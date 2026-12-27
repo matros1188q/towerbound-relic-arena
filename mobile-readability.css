@@ -153,3 +153,89 @@ body .tb-lira-pop .tb-lira-panel footer{display:flex!important;justify-content:c
 #tbRpg .tb-hs-class-emblem{display:block!important;position:static!important;width:42px!important;height:42px!important;flex:0 0 42px!important;align-self:center!important;transform:none!important;clip-path:none!important;mask:none!important;margin:0!important}
 #tbRpg :is(.tb-hs-class-emblem,.tb-hs-branch-badge,.tb-forge-class-icon,.tb-shop-item-art,.tb-paper-slot-art img,.tb-equip-journal-art img,.tb-home-stat-row img){object-fit:contain!important;object-position:center!important;max-width:100%!important;box-sizing:border-box!important}
 }
+/* Core mobile visual audit: actual existing art, no checkerboard or crop guides
+   in empty equipment slots. Restore the approved illustrated gothic slot icons. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot]{
+ --tb-empty-size:contain;--tb-empty-pos:center;
+}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="weapon"]{--tb-empty-art:url("./assets/gothic/slots/weapon.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="chest"]{--tb-empty-art:url("./assets/gothic/slots/chest.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="head"]{--tb-empty-art:url("./assets/gothic/slots/head.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="legs"]{--tb-empty-art:url("./assets/gothic/slots/legs.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="hands"]{--tb-empty-art:url("./assets/gothic/slots/hands.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="amulet"]{--tb-empty-art:url("./assets/gothic/slots/amulet.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="offhand"]{--tb-empty-art:url("./assets/gothic/slots/offhand.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="ring"]{--tb-empty-art:url("./assets/gothic/slots/ring.webp")}
+html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] :is(.tb-paper-slot,.tb-sheet-slot,.tb-hs-slot,.tb-inv-slot)[data-tbv210-slot="belt"]{--tb-empty-art:url("./assets/gothic/slots/belt.webp")}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot.is-empty>.tbv210-slot-silhouette{
+ width:36px!important;height:33px!important;top:7px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ background:var(--tb-empty-art) center/contain no-repeat!important;border-radius:0!important;opacity:.92!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>small{
+ letter-spacing:0!important;
+}
+@media(max-width:400px){
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-equipment-screen .tb-paper-doll-grid{
+  grid-template-rows:repeat(5,86px)!important;
+ }
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot{
+  grid-template-rows:33px 26px 13px!important;gap:2px!important;padding:3px 2px!important;
+ }
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot>small{
+  display:flex!important;align-items:center!important;justify-content:center!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+  min-height:26px!important;max-height:26px!important;line-height:11px!important;font:700 10.5px/11px system-ui!important;text-overflow:clip!important;
+ }
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-equipment-screen>.tb-equipment-heading{
+  height:136px!important;min-height:136px!important;max-height:136px!important;flex-basis:136px!important;
+ }
+}
+
+/* Preserve the approved shop title and wallet. Independent columns give every
+   actual currency name/value room and prevent it covering the title artwork. */
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero{
+ display:grid!important;grid-template-columns:minmax(0,max-content) minmax(0,1fr) 44px!important;grid-template-areas:"wallet title close"!important;
+ gap:3px!important;align-items:center!important;justify-items:stretch!important;
+ height:69px!important;min-height:69px!important;max-height:none!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero>.tb-shop-wallet{
+ grid-area:wallet!important;position:static!important;inset:auto!important;align-self:center!important;justify-self:start!important;
+ display:flex!important;flex-direction:column!important;gap:2px!important;align-items:center!important;
+ max-width:126px!important;width:auto!important;min-width:0!important;margin:0!important;padding:4px 5px!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero>.tb-shop-wallet>span{
+ max-width:100%!important;white-space:normal!important;text-align:center!important;letter-spacing:.025em!important;font:10px/1.1 system-ui!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero>.tb-shop-wallet>b{
+ max-width:100%!important;white-space:nowrap!important;padding:0!important;margin:0!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero>.tb-shop-title-img{
+ grid-area:title!important;position:static!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:260px!important;height:59px!important;align-self:center!important;margin:0 auto!important;object-fit:contain!important;
+}
+html body.rpg-open #tbRpg#tbRpg .tb-shop-overlay .tb-shop-hero>.tb-shop-close{
+ grid-area:close!important;position:static!important;inset:auto!important;align-self:center!important;justify-self:end!important;
+ width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;
+}
+
+/* Cards preserve their original illustrated rarity frames and aspect ratio.
+   Provide a whole three-line preview; small phones receive two wider cards per
+   row instead of squeezing art and description into three narrow columns. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>.tb-dk-card[data-deck-card] .tb-dk-description{
+ top:74.7%!important;bottom:3.2%!important;left:9%!important;right:9%!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;
+ font:700 clamp(10px,2.6vw,11.5px)/1.07 Georgia,"Times New Roman",serif!important;white-space:normal!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:break-word!important;
+}
+@media(max-width:400px){
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-main>.tb-dk-grid-wrap .tb-dk-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+ }
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>.tb-dk-card[data-deck-card] .tb-dk-description{
+  font:700 12px/1.12 Georgia,"Times New Roman",serif!important;
+ }
+}
+
+/* The old sheet-v4/slot1.png backing obscures the empty slot illustration
+   with a tiny noisy purple frame. Keep occupied item rarity frames untouched. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot.is-empty>.tb-paper-slot-art{
+ background:none!important;filter:none!important;box-shadow:none!important;border:0!important;
+}

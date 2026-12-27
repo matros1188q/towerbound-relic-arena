@@ -11,7 +11,7 @@ async function create(classId,branch,stage){
  const ctx={console:{...console,error:(...args)=>{errors.push(args.map(x=>String(x)).join(" "));console.error(...args)}},document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
  let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math);seededMath.random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
  ctx.window=ctx;vm.createContext(ctx);
- for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
+ for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy','run-deck-systems'])vm.runInContext(read(file+'.js'),ctx);
  vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,render};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
@@ -48,9 +48,9 @@ async function create(classId,branch,stage){
  const jump=await create('assassin','bleed',250);b=jump.h.state();e=b.enemies[0];Object.assign(e,{hp:9,maxHp:100,phase:1,shield:0});let oneBanner=0;jump.ctx.TowerboundAnim={bossPhase:()=>oneBanner++};jump.ctx.__TB_BALANCE_TEST_MODE=false;const heroHP=jump.c.run.playerHp;jump.h.phase(e);jump.ctx.__TB_BALANCE_TEST_MODE=true;assert.equal(oneBanner,1);assert.equal(e.phase,4);assert.equal(e.shield,12);assert.equal(jump.c.run.playerHp,heroHP);assert.equal(b.enemies.filter(x=>String(x.id).startsWith('boss-add-')).length,2);
  b.bossTurns=15;jump.h.plan();assert.match(e.intent.label,/ЯРОСТЬ.*СМЕРТЬ/);assert.equal(e.intent.hits.length,0);assert.ok(e.intent.bossFatal);assert.match(jump.h.markup(e),/СМЕРТЬ/);
  b.bossTurns=0;b.bossDeadlineTurns=(b.playerTurnCount||0)+1;jump.h.plan();assert.ok(e.intent.bossFatal);assert.match(e.intent.label,/Срок/);
- // Phase regression through a heal is intentionally unchanged (no silent balance change).
- e.hp=50;jump.h.phase(e);assert.equal(e.phase,2);assert.equal(e.shield,12);e.hp=0;jump.h.phase(e);assert.equal(e.hp,0);
+ // A reached boss phase is monotonic even after healing; no repeated phase barrier.
+ e.hp=50;jump.h.phase(e);assert.equal(e.phase,4);assert.equal(e.shield,12);e.hp=0;jump.h.phase(e);assert.equal(e.hp,0);
  const heart=await create('assassin','bleed',100);b=heart.h.state();e=b.enemies[0];Object.assign(e,{phase:1,turnsTaken:0});b.bossAddsSummoned=true;heart.h.plan();assert.equal(e.intent.type,'boss_summon');assert.match(e.intent.label,/без призыва/);assert.match(e.intent.bossDetails,/исчерпан/);
  assert.deepEqual(errors,[]);assert.deepEqual(burn.errors,[]);assert.deepEqual(jump.errors,[]);assert.deepEqual(heart.errors,[]);
- console.log('Boss phases: roster identity 10/20/120/250, no free damage, once per transition, reload, DOT/burn forecast, stun/surge, deadline, summon and unchanged heal regression PASS');
+ console.log('Boss phases: roster identity 10/20/120/250, no free damage, once per transition, reload, DOT/burn forecast, stun/surge, deadline, summon and monotonic phase after healing PASS');
 })().catch(error=>{console.error(error);process.exitCode=1});

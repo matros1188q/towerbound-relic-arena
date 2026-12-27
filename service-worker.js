@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1765';
+const CACHE = 'towerbound-v1766';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -294,7 +294,7 @@ const SHELL = [
   './towerbound-motion.css?v=1706',
   './combat-tactics.js?v=1668',
   './combat-combos.js?v=1704',
-  './cards-expansion.js?v=2',
+  './cards-expansion.js?v=1766',
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=1666',
   './combat-depth.js?v=1668',
@@ -357,7 +357,7 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './mobile-readability.css?v=1761',
+  './mobile-readability.css?v=1766',
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
@@ -410,15 +410,15 @@ const SHELL = [
   './towerbound-engine.js?v=1647',
   './aaa-onboarding.js?v=b7d2b210f',
   './locale-core.js?v=1707',
-  './locale-flow.js?v=1707',
+  './locale-flow.js?v=1766',
   './locale-canon.js?v=1748',
   './locale-flow.css?v=1707',
-  './aaa-card-locale-en.js?v=1707',
-  './locale-social.js?v=1707',
+  './aaa-card-locale-en.js?v=1766',
+  './locale-social.js?v=1766',
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1754',
+  './rpg-rework-v2.js?v=1766',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -688,7 +688,7 @@ const SHELL = [
   './specialization-panel.css?v=1704',
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
-  './deck-synergy.js?v=3',
+  './deck-synergy.js?v=1766',
   './towerbound-haptics.js?v=1',
   './elite-tactics.js?v=1676',
   './enemy-cards.js?v=1704',
@@ -698,7 +698,7 @@ const SHELL = [
   './run-systems-polish.css?v=1678',
   './deep-build-combos.js?v=1677',
   './tower-factions.js?v=1676',
-  './arena-tournament.js?v=1683',
+  './arena-tournament.js?v=1766',
   './arena-tournament-profile.js?v=1704',
   './arena-tournament-ui.js?v=1763',
   './arena-tournament.css?v=1704',
@@ -770,7 +770,7 @@ const SHELL = [
   './pve-world-art.js?v=1754',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1699',
+  './pve-perspective.js?v=1766',
   './aaa-perspective-motion.js?v=1709',
   './pve-cinema.js?v=48a9c31db',
   './aaa-perspective-motion.css?v=1707',
@@ -833,7 +833,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1763',
+  './rpg-rework-ui.js?v=1766',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=b7d2b210f',
   './approved-audit.css?v=1697',
@@ -843,7 +843,7 @@ const SHELL = [
   './community-astral.css?v=1702',
   './portrait-fit.css?v=1',
   './battle-stage.css?v=13',
-  './towerbound-polish.js?v=1704',
+  './towerbound-polish.js?v=1766',
   './combat-visuals.js?v=1689',
   './combat-animations.js?v=1689',
   './enemy-rigs.js?v=1690',
@@ -851,16 +851,16 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=8c0c0c17e',
-  './social-endgame.js?v=1763',
+  './social-endgame.js?v=1766',
   './citadel.css?v=1760',
-  './citadel-night-shell.css?v=1763',
-  './citadel-guild-friends.css?v=1763',
+  './citadel-night-shell.css?v=1766',
+  './citadel-guild-friends.css?v=1766',
   './citadel-pass-rating.css?v=1765',
   './citadel-endgame-tower.css?v=1763',
   './arena-page-redesign.css?v=1765',
   './map-gates-redesign.css?v=1764',
   './assets/ui/citadel.webp',
-  './towerbound-friends.js?v=1763',
+  './towerbound-friends.js?v=1766',
   './endgame-systems.js?v=1763',
   './juice-pwa.js?v=10',
   './supabase-config.js?v=1',
@@ -1231,6 +1231,20 @@ self.addEventListener('fetch', event => {
   // cache:'no-store' bypasses Safari's HTTP cache; Cache Storage is retained only as an offline fallback.
   if (mustRevalidate && (isHtml || isCode)) {
     event.respondWith((async () => {
+      const fallback = async () => {
+        try {
+          const cache = await caches.open(CACHE);
+          const cached = await cache.match(request);
+          if (cached && cached.ok) return cached;
+          // A navigation query (e.g. ?v=...) may not have been cached yet.
+          // Never substitute a different version of JavaScript/CSS or data.
+          if (isHtml) {
+            const shell = await cache.match('./index.html');
+            if (shell && shell.ok) return shell;
+          }
+        } catch (_) { /* Storage may be unavailable on mobile. */ }
+        return null;
+      };
       try {
         const freshRequest = new Request(request, { cache: 'no-store' });
         const response = await fetch(freshRequest);
@@ -1239,13 +1253,15 @@ self.addEventListener('fetch', event => {
             const cache = await caches.open(CACHE);
             await cache.put(request, response.clone());
           } catch (_) { /* cache quota must not hide a successful response */ }
+        } else if (response && ([408, 425, 429].includes(response.status) || response.status >= 500)) {
+          // A CDN overload or transient server outage is just as recoverable
+          // as an offline fetch, provided the exact release is already cached.
+          const cached = await fallback();
+          if (cached) return cached;
         }
         return response;
-      } catch (error) {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        if (isHtml) return await caches.match('./index.html') || Response.error();
-        return Response.error();
+      } catch (_) {
+        return await fallback() || Response.error();
       }
     })());
     return;

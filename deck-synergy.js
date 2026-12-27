@@ -109,27 +109,27 @@
  // Signature cards: one rule-changing branch card per specialization.
  const SIG=(id,name,classId,branchId,cost,type,description,effects,rarity)=>({id,name,classId,branchId,type,rarity:rarity||"legendary",cost,description,upgradedDescription:description,effects,upgradedEffects:effects,signature:true,image:"./assets/cards/strike.png"});
  const SIGNATURE_CARDS={
-  sig_bleed:SIG("sig_bleed","Багровая клятва","assassin","bleed",2,"attack","8 урона дважды · 5 кровотечения",{damage:8,hits:2,bleed:5,damageType:"dark"}),
-  sig_poison:SIG("sig_poison","Тысяча доз","assassin","poison",2,"attack","7 урона · 5 яда · +2 урона за каждый стак яда",{damage:7,poison:5,damagePerPoison:2,damageType:"dark"}),
-  sig_execution:SIG("sig_execution","Приговор без права","assassin","execution",2,"attack","11 урона · 2 уязвимости · игнорирует броню",{damage:11,vulnerable:2,ignoreArmor:true,damageType:"dark"}),
-  sig_exorcism:SIG("sig_exorcism","Соборный свет","bishop","exorcism",2,"attack","9 урона всем · 2 слабости",{damageAll:9,weak:2,damageType:"light"}),
+  sig_bleed:SIG("sig_bleed","Багровая клятва","assassin","bleed",2,"attack","8 тёмного урона дважды · 5 ед. кровотечения",{damage:8,hits:2,bleed:5,damageType:"dark"}),
+  sig_poison:SIG("sig_poison","Тысяча доз","assassin","poison",2,"attack","7 тёмного урона · 5 ед. яда · +2 урона за каждую единицу яда",{damage:7,poison:5,damagePerPoison:2,damageType:"dark"}),
+  sig_execution:SIG("sig_execution","Приговор без права","assassin","execution",2,"attack","11 тёмного урона · 2 ед. уязвимости · игнорирует броню",{damage:11,vulnerable:2,ignoreArmor:true,damageType:"dark"}),
+  sig_exorcism:SIG("sig_exorcism","Соборный свет","bishop","exorcism",2,"attack","9 светлого урона всем · 2 ед. слабости",{damageAll:9,weak:2,damageType:"light"}),
   sig_healing:SIG("sig_healing","Источник благодати","bishop","healing",2,"skill","9 лечения · 8 брони",{heal:9,block:8}),
   sig_buffs:SIG("sig_buffs","Небесный хор","bishop","buffs",1,"skill","+2 энергии · добор 2 · +4 к следующей атаке",{energy:2,draw:2,nextAttackDamage:4}),
-  sig_fire:SIG("sig_fire","Алое дыхание","dragonkin","fire_dragon",2,"attack","8 урона всем · 4 горения",{damageAll:8,burn:4,damageType:"fire"}),
-  sig_ice:SIG("sig_ice","Вечная мерзлота","dragonkin","ice_dragon",2,"defense","14 брони · 2 слабости · +4 к следующей атаке",{block:14,weak:2,nextAttackDamage:4}),
-  sig_black:SIG("sig_black","Пасть бездны","dragonkin","black_dragon",2,"attack","10 урона · 2 уязвимости · 5 лечения",{damage:10,vulnerable:2,heal:5,damageType:"dark"}),
+  sig_fire:SIG("sig_fire","Алое дыхание","dragonkin","fire_dragon",2,"attack","8 огненного урона всем · 4 ед. горения",{damageAll:8,burn:4,damageType:"fire"}),
+  sig_ice:SIG("sig_ice","Вечная мерзлота","dragonkin","ice_dragon",2,"defense","14 брони · 2 ед. слабости · +4 к следующей атаке",{block:14,weak:2,nextAttackDamage:4}),
+  sig_black:SIG("sig_black","Пасть бездны","dragonkin","black_dragon",2,"attack","10 тёмного урона · 2 ед. уязвимости · 5 лечения",{damage:10,vulnerable:2,heal:5,damageType:"dark"}),
   sig_fists:SIG("sig_fists","Град тысячи рук","destroyer","fists",2,"attack","4 урона четыре раза",{damage:4,hits:4}),
   sig_greatsword:SIG("sig_greatsword","Раскол мира","destroyer","greatsword",3,"attack","16 урона · игнорирует броню",{damage:16,ignoreArmor:true}),
   sig_wand_shield:SIG("sig_wand_shield","Бастион арканы","destroyer","wand_shield",2,"defense","12 брони · +6 к следующей атаке · +2 силы магии",{block:12,nextAttackDamage:6,spellPower:2}),
-  sig_darkness:SIG("sig_darkness","Затмение","elemental","darkness",2,"attack","8 урона всем · 2 слабости · 2 уязвимости",{damageAll:8,weak:2,vulnerable:2,damageType:"dark"}),
+  sig_darkness:SIG("sig_darkness","Затмение","elemental","darkness",2,"attack","8 тёмного урона всем · 2 ед. слабости · 2 ед. уязвимости",{damageAll:8,weak:2,vulnerable:2,damageType:"dark"}),
   sig_water:SIG("sig_water","Великий круговорот","elemental","water",1,"skill","добор 3 · +1 энергия · 6 брони · 4 лечения",{draw:3,energy:1,block:6,heal:4}),
-  sig_earth:SIG("sig_earth","Сердце горы","elemental","earth",2,"defense","12 брони · 2 слабости · +1 энергия",{block:12,weak:2,energy:1}),
-  sig_dual_swords:SIG("sig_dual_swords","Вихрь клинков","duelist","dual_swords",2,"attack","5 урона дважды · 3 кровотечения · добор 1",{damage:5,hits:2,bleed:3,draw:1}),
+  sig_earth:SIG("sig_earth","Сердце горы","elemental","earth",2,"defense","12 брони · 2 ед. слабости · +1 энергия",{block:12,weak:2,energy:1}),
+  sig_dual_swords:SIG("sig_dual_swords","Вихрь клинков","duelist","dual_swords",2,"attack","5 урона дважды · 3 ед. кровотечения · добор 1",{damage:5,hits:2,bleed:3,draw:1}),
   sig_sword_shield:SIG("sig_sword_shield","Несокрушимый ответ","duelist","sword_shield",2,"defense","10 брони · 6 урона · +5 к следующей атаке",{block:10,damage:6,nextAttackDamage:5}),
-  sig_rapier:SIG("sig_rapier","Укол в сердце","duelist","rapier",2,"attack","9 урона · 2 уязвимости · игнорирует броню · добор 1",{damage:9,vulnerable:2,ignoreArmor:true,draw:1}),
-  sig_spirits:SIG("sig_spirits","Хоровод духов","shaman","spirits",2,"attack","7 урона · 3 яда · 3 кровотечения · 3 лечения",{damage:7,poison:3,bleed:3,heal:3}),
-  sig_dark_gods:SIG("sig_dark_gods","Жертвенный залп","shaman","dark_gods",3,"attack","10 урона всем · 2 уязвимости · 1 слабость",{damageAll:10,vulnerable:2,weak:1,damageType:"dark"}),
-  sig_nature:SIG("sig_nature","Цветение яда","shaman","nature",2,"skill","4 яда · 2 слабости · 5 лечения · 6 брони",{poison:4,weak:2,heal:5,block:6})
+  sig_rapier:SIG("sig_rapier","Укол в сердце","duelist","rapier",2,"attack","9 урона · 2 ед. уязвимости · игнорирует броню · добор 1",{damage:9,vulnerable:2,ignoreArmor:true,draw:1}),
+  sig_spirits:SIG("sig_spirits","Хоровод духов","shaman","spirits",2,"attack","7 урона · 3 ед. яда · 3 ед. кровотечения · 3 лечения",{damage:7,poison:3,bleed:3,heal:3}),
+  sig_dark_gods:SIG("sig_dark_gods","Жертвенный залп","shaman","dark_gods",3,"attack","10 тёмного урона всем · 2 ед. уязвимости · 1 ед. слабости",{damageAll:10,vulnerable:2,weak:1,damageType:"dark"}),
+  sig_nature:SIG("sig_nature","Цветение яда","shaman","nature",2,"skill","4 ед. яда · 2 ед. слабости · 5 лечения · 6 брони",{poison:4,weak:2,heal:5,block:6})
  };
  function signatureForClass(classId,branchId){return Object.values(SIGNATURE_CARDS).filter(card=>(!classId||card.classId===classId)&&(!branchId||card.branchId===branchId));}
 

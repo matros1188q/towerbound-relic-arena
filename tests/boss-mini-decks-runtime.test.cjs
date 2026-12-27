@@ -11,7 +11,7 @@ async function create(classId,branch,stage){
  const ctx={console:{...console,error:(...args)=>{errors.push(args.map(x=>String(x)).join(" "));console.error(...args)}},document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
  let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math);seededMath.random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
  ctx.window=ctx;vm.createContext(ctx);
- for(const file of ['combat-card-history','enemy-cards','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
+ for(const file of ['combat-card-history','enemy-cards','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy','run-deck-systems'])vm.runInContext(read(file+'.js'),ctx);
  vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,render};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
@@ -41,10 +41,10 @@ const A=require('../enemy-cards.js');
    t.h.save();assert.equal(t.h.restore(t.c),true);b=t.h.state();e=b.enemies.find(x=>x.type==='boss');
    assert.equal(JSON.stringify(e.enemyCardDeck.bossMini),mini);t.h.plan();assert.equal(e.intent.type,type);assert.equal(e.intent.enemyCardId,card);
    b.cardBlock=0;b.nextDamageShield=0;t.c.run.playerHp=100000;b.objectiveStats={hpStart:t.c.run.playerHp,damageTaken:0};t.h.plan();const predicted=e.intent.damage;
-   const before=t.c.run.playerHp,shield=e.shield;
+   const before=t.c.run.playerHp,shield=e.shield,announcedGuard=Number(e.intent.amount)||0;
    t.h.enemyTurn(e);assert.equal(e.enemyCardLastPlayed.id,card);assert.equal(e.enemyCardLastPlayed.type,type);
    assert.ok(e.enemyCardDeck.bossMini.discard.includes(type));assert.equal(b.objectiveStats.damageTaken,predicted);
-   if(type==='boss_guard'){assert.ok(e.shield>shield);assert.equal(t.c.run.playerHp,before);}
+   if(type==='boss_guard'){assert.equal(e.shield,shield+announcedGuard,'announced guard honors campaign barrier cap');assert.equal(t.c.run.playerHp,before);}
    if(type==='boss_mirror')assert.equal(e.reflectTurns,1);
    actions.add(type);
   }

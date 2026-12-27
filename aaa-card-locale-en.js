@@ -40,8 +40,8 @@
   },
   "focus": {
     "name": "Focus",
-    "description": "Draw 2 cards",
-    "upgradedDescription": "Draw 3 cards"
+    "description": "Draw 2 cards · Retain",
+    "upgradedDescription": "Draw 3 cards · Retain"
   },
   "ghost_step": {
     "name": "Ghost Step",
@@ -90,8 +90,8 @@
   },
   "assassin_shadow": {
     "name": "Step from Shadow",
-    "description": "Apply 2 Weak · Draw 1 card",
-    "upgradedDescription": "Apply 3 Weak · Draw 1 card"
+    "description": "Apply 2 Weak · Draw 1 card · Retain",
+    "upgradedDescription": "Apply 3 Weak · Draw 1 card · Retain"
   },
   "destroyer_crush": {
     "name": "Crush",
@@ -125,13 +125,13 @@
   },
   "dragonkin_frost": {
     "name": "Ice Scales",
-    "description": "Gain 7 Block · Apply 1 Weak",
-    "upgradedDescription": "Gain 10 Block · Apply 2 Weak"
+    "description": "Gain 7 Block · Apply 1 Weak · Retain",
+    "upgradedDescription": "Gain 10 Block · Apply 2 Weak · Retain"
   },
   "dragonkin_meteor": {
     "name": "Meteor",
-    "description": "Deal 25 fire damage to all enemies",
-    "upgradedDescription": "Deal 32 fire damage to all enemies"
+    "description": "Deal 25 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 32 fire damage to all enemies · Exhaust"
   },
   "elemental_chain": {
     "name": "Elemental Chain",
@@ -145,13 +145,13 @@
   },
   "elemental_meditation": {
     "name": "Meditation",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 3 Energy"
+    "description": "Gain 2 Energy · Retain",
+    "upgradedDescription": "Gain 3 Energy · Retain"
   },
   "duelist_parry": {
     "name": "Perfect Parry",
-    "description": "Gain 6 Block · Draw 1 card",
-    "upgradedDescription": "Gain 9 Block · Draw 1 card"
+    "description": "Gain 6 Block · Draw 1 card · Retain",
+    "upgradedDescription": "Gain 9 Block · Draw 1 card · Retain"
   },
   "duelist_riposte": {
     "name": "Riposte",
@@ -160,13 +160,13 @@
   },
   "shaman_totem": {
     "name": "Totem of Life",
-    "description": "Gain 5 Block · Heal 3 HP",
-    "upgradedDescription": "Gain 7 Block · Heal 5 HP"
+    "description": "Gain 5 Block · Heal 3 HP · Retain",
+    "upgradedDescription": "Gain 7 Block · Heal 5 HP · Retain"
   },
   "shaman_spirit": {
     "name": "Ancestral Spirits",
-    "description": "Apply 3 Poison · Apply 2 Bleed",
-    "upgradedDescription": "Apply 5 Poison · Apply 3 Bleed"
+    "description": "Apply 3 Poison · Apply 2 Bleed · Ethereal",
+    "upgradedDescription": "Apply 5 Poison · Apply 3 Bleed · Ethereal"
   },
   "shaman_nature": {
     "name": "Nature's Wrath",
@@ -695,8 +695,8 @@
   },
   "bleed_x_bigaoe": {
     "name": "Crimson Storm",
-    "description": "Deal 16 dark damage to all enemies",
-    "upgradedDescription": "Deal 22 dark damage to all enemies"
+    "description": "Deal 16 dark damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 dark damage to all enemies · Exhaust"
   },
   "bleed_x_block1": {
     "name": "Bloody Roll",
@@ -715,8 +715,8 @@
   },
   "bleed_x_retain": {
     "name": "Shadow Mantle",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "bleed_x_weaken": {
     "name": "Fear of Blood",
@@ -730,18 +730,18 @@
   },
   "bleed_x_energy": {
     "name": "Taste of Blood",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "bleed_x_strength": {
     "name": "Hunter's Thirst",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "bleed_x_dexterity": {
     "name": "Feline Grace",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "poison_x_atk1": {
     "name": "Venomous Sting",
@@ -805,8 +805,8 @@
   },
   "poison_x_bigaoe": {
     "name": "Plague Storm",
-    "description": "Deal 16 dark damage to all enemies",
-    "upgradedDescription": "Deal 22 dark damage to all enemies"
+    "description": "Deal 16 dark damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 dark damage to all enemies · Exhaust"
   },
   "poison_x_block1": {
     "name": "Herbalist's Mask",
@@ -825,8 +825,8 @@
   },
   "poison_x_retain": {
     "name": "Dense Mist",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "poison_x_weaken": {
     "name": "Paralytic",
@@ -840,18 +840,18 @@
   },
   "poison_x_energy": {
     "name": "Rapid Synthesis",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "poison_x_strength": {
     "name": "Venom Tempering",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "poison_x_dexterity": {
     "name": "Light Footfall",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "execution_x_atk1": {
     "name": "Precision Strike",
@@ -915,8 +915,8 @@
   },
   "execution_x_bigaoe": {
     "name": "Hour of Reckoning",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "execution_x_block1": {
     "name": "Parry",
@@ -935,8 +935,8 @@
   },
   "execution_x_retain": {
     "name": "Shadow Armor",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "execution_x_weaken": {
     "name": "Chilling Gaze",
@@ -950,18 +950,18 @@
   },
   "execution_x_energy": {
     "name": "Moment of Composure",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "execution_x_strength": {
     "name": "Steel Resolve",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "execution_x_dexterity": {
     "name": "Honed Reflexes",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "exorcism_x_atk1": {
     "name": "Holy Flame",
@@ -1025,8 +1025,8 @@
   },
   "exorcism_x_bigaoe": {
     "name": "Heaven's Judgment",
-    "description": "Deal 16 fire damage to all enemies",
-    "upgradedDescription": "Deal 22 fire damage to all enemies"
+    "description": "Deal 16 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 fire damage to all enemies · Exhaust"
   },
   "exorcism_x_block1": {
     "name": "Hallowed Shield",
@@ -1045,8 +1045,8 @@
   },
   "exorcism_x_retain": {
     "name": "Unbroken Faith",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "exorcism_x_weaken": {
     "name": "Renunciation",
@@ -1060,18 +1060,18 @@
   },
   "exorcism_x_energy": {
     "name": "Divine Insight",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "exorcism_x_strength": {
     "name": "Zeal of Faith",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "exorcism_x_dexterity": {
     "name": "Blessed Stance",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "healing_x_atk1": {
     "name": "Ray of Light",
@@ -1135,8 +1135,8 @@
   },
   "healing_x_bigaoe": {
     "name": "Heavenly Grace",
-    "description": "Deal 16 fire damage to all enemies",
-    "upgradedDescription": "Deal 22 fire damage to all enemies"
+    "description": "Deal 16 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 fire damage to all enemies · Exhaust"
   },
   "healing_x_block1": {
     "name": "Cloak of Light",
@@ -1155,8 +1155,8 @@
   },
   "healing_x_retain": {
     "name": "Unyielding Ward",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "healing_x_weaken": {
     "name": "Corruption's Weakness",
@@ -1170,18 +1170,18 @@
   },
   "healing_x_energy": {
     "name": "Draught of Light",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "healing_x_strength": {
     "name": "Heaven's Mercy",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "healing_x_dexterity": {
     "name": "Heart at Peace",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "buffs_x_atk1": {
     "name": "Strike of Faith",
@@ -1245,8 +1245,8 @@
   },
   "buffs_x_bigaoe": {
     "name": "Ascension",
-    "description": "Deal 16 fire damage to all enemies",
-    "upgradedDescription": "Deal 22 fire damage to all enemies"
+    "description": "Deal 16 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 fire damage to all enemies · Exhaust"
   },
   "buffs_x_block1": {
     "name": "Ward",
@@ -1265,8 +1265,8 @@
   },
   "buffs_x_retain": {
     "name": "Bastion of Prayer",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "buffs_x_weaken": {
     "name": "Enfeeble",
@@ -1280,18 +1280,18 @@
   },
   "buffs_x_energy": {
     "name": "Renewed Might",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "buffs_x_strength": {
     "name": "Gift of Might",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "buffs_x_dexterity": {
     "name": "Gift of Fortitude",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "fire_dragon_x_atk1": {
     "name": "Scorching Bite",
@@ -1355,8 +1355,8 @@
   },
   "fire_dragon_x_bigaoe": {
     "name": "Fire Apocalypse",
-    "description": "Deal 16 fire damage to all enemies",
-    "upgradedDescription": "Deal 22 fire damage to all enemies"
+    "description": "Deal 16 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 fire damage to all enemies · Exhaust"
   },
   "fire_dragon_x_block1": {
     "name": "Scaled Shield",
@@ -1375,8 +1375,8 @@
   },
   "fire_dragon_x_retain": {
     "name": "Wall of Embers",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "fire_dragon_x_weaken": {
     "name": "Smokescreen",
@@ -1390,18 +1390,18 @@
   },
   "fire_dragon_x_energy": {
     "name": "Inhale the Flame",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "fire_dragon_x_strength": {
     "name": "Dragon's Fury",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "fire_dragon_x_dexterity": {
     "name": "Dragonscale",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "ice_dragon_x_atk1": {
     "name": "Frostbite",
@@ -1465,8 +1465,8 @@
   },
   "ice_dragon_x_bigaoe": {
     "name": "Glacial Collapse",
-    "description": "Deal 16 ice damage to all enemies",
-    "upgradedDescription": "Deal 22 ice damage to all enemies"
+    "description": "Deal 16 ice damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 ice damage to all enemies · Exhaust"
   },
   "ice_dragon_x_block1": {
     "name": "Snow Shield",
@@ -1485,8 +1485,8 @@
   },
   "ice_dragon_x_retain": {
     "name": "Ice Wall",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "ice_dragon_x_weaken": {
     "name": "Numbness",
@@ -1500,18 +1500,18 @@
   },
   "ice_dragon_x_energy": {
     "name": "Inhale the Frost",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "ice_dragon_x_strength": {
     "name": "Soulfreeze",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "ice_dragon_x_dexterity": {
     "name": "Frostscale",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "black_dragon_x_atk1": {
     "name": "Bite of Darkness",
@@ -1575,8 +1575,8 @@
   },
   "black_dragon_x_bigaoe": {
     "name": "Dragon Eclipse",
-    "description": "Deal 16 dark damage to all enemies",
-    "upgradedDescription": "Deal 22 dark damage to all enemies"
+    "description": "Deal 16 dark damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 dark damage to all enemies · Exhaust"
   },
   "black_dragon_x_block1": {
     "name": "Gloom Mantle",
@@ -1595,8 +1595,8 @@
   },
   "black_dragon_x_retain": {
     "name": "Abyssal Bastion",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "black_dragon_x_weaken": {
     "name": "Chilling Darkness",
@@ -1610,18 +1610,18 @@
   },
   "black_dragon_x_energy": {
     "name": "Devour the Light",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "black_dragon_x_strength": {
     "name": "Dark Fury",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "black_dragon_x_dexterity": {
     "name": "Nightscale",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "fists_x_atk1": {
     "name": "Straight Punch",
@@ -1685,8 +1685,8 @@
   },
   "fists_x_bigaoe": {
     "name": "Earthquake",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "fists_x_block1": {
     "name": "Fist Guard",
@@ -1705,8 +1705,8 @@
   },
   "fists_x_retain": {
     "name": "Iron Stance",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "fists_x_weaken": {
     "name": "Intimidation",
@@ -1720,18 +1720,18 @@
   },
   "fists_x_energy": {
     "name": "Adrenaline",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "fists_x_strength": {
     "name": "Fighting Spirit",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "fists_x_dexterity": {
     "name": "Tempered Knuckles",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "greatsword_x_atk1": {
     "name": "Cleaving Strike",
@@ -1795,8 +1795,8 @@
   },
   "greatsword_x_bigaoe": {
     "name": "Worldbreaker",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "greatsword_x_block1": {
     "name": "Lean on the Blade",
@@ -1815,8 +1815,8 @@
   },
   "greatsword_x_retain": {
     "name": "Wall of Steel",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "greatsword_x_weaken": {
     "name": "Menacing Roar",
@@ -1830,18 +1830,18 @@
   },
   "greatsword_x_energy": {
     "name": "Momentum",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "greatsword_x_strength": {
     "name": "Blade's Might",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "greatsword_x_dexterity": {
     "name": "Tempered Steel",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "wand_shield_x_atk1": {
     "name": "Wand Strike",
@@ -1905,8 +1905,8 @@
   },
   "wand_shield_x_bigaoe": {
     "name": "Fall of the Bastion",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "wand_shield_x_block1": {
     "name": "Raise Shield",
@@ -1925,8 +1925,8 @@
   },
   "wand_shield_x_retain": {
     "name": "Fortress Wall",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "wand_shield_x_weaken": {
     "name": "Stun",
@@ -1940,18 +1940,18 @@
   },
   "wand_shield_x_energy": {
     "name": "Gather Strength",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "wand_shield_x_strength": {
     "name": "Tempered Shield",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "wand_shield_x_dexterity": {
     "name": "Shieldbearer's Drill",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "darkness_x_atk1": {
     "name": "Dark Arrow",
@@ -2015,8 +2015,8 @@
   },
   "darkness_x_bigaoe": {
     "name": "Midnight",
-    "description": "Deal 16 dark damage to all enemies",
-    "upgradedDescription": "Deal 22 dark damage to all enemies"
+    "description": "Deal 16 dark damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 dark damage to all enemies · Exhaust"
   },
   "darkness_x_block1": {
     "name": "Shroud of Gloom",
@@ -2035,8 +2035,8 @@
   },
   "darkness_x_retain": {
     "name": "Night Bastion",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "darkness_x_weaken": {
     "name": "Whisper of Fear",
@@ -2050,18 +2050,18 @@
   },
   "darkness_x_energy": {
     "name": "Dark Ritual",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "darkness_x_strength": {
     "name": "Rule of Darkness",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "darkness_x_dexterity": {
     "name": "Shadow Charm",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "water_x_atk1": {
     "name": "Water Lash",
@@ -2125,8 +2125,8 @@
   },
   "water_x_bigaoe": {
     "name": "Deluge",
-    "description": "Deal 16 ice damage to all enemies",
-    "upgradedDescription": "Deal 22 ice damage to all enemies"
+    "description": "Deal 16 ice damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 ice damage to all enemies · Exhaust"
   },
   "water_x_block1": {
     "name": "Water Wall",
@@ -2145,8 +2145,8 @@
   },
   "water_x_retain": {
     "name": "Ice Dome",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "water_x_weaken": {
     "name": "Mist",
@@ -2160,18 +2160,18 @@
   },
   "water_x_energy": {
     "name": "Tide of Energy",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "water_x_strength": {
     "name": "Ocean's Might",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "water_x_dexterity": {
     "name": "Fluid Grace",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "earth_x_atk1": {
     "name": "Stone Fist",
@@ -2235,8 +2235,8 @@
   },
   "earth_x_bigaoe": {
     "name": "Rift",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "earth_x_block1": {
     "name": "Stone Shield",
@@ -2255,8 +2255,8 @@
   },
   "earth_x_retain": {
     "name": "Granite Bastion",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "earth_x_weaken": {
     "name": "Sand Veil",
@@ -2270,18 +2270,18 @@
   },
   "earth_x_energy": {
     "name": "Awaken the Depths",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "earth_x_strength": {
     "name": "Bedrock",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "earth_x_dexterity": {
     "name": "Stone Stance",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "dual_swords_x_atk1": {
     "name": "Twin Blades",
@@ -2345,8 +2345,8 @@
   },
   "dual_swords_x_bigaoe": {
     "name": "Blade Storm",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "dual_swords_x_block1": {
     "name": "Crossed Blades",
@@ -2365,8 +2365,8 @@
   },
   "dual_swords_x_retain": {
     "name": "Steel Curtain",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "dual_swords_x_weaken": {
     "name": "Bold Taunt",
@@ -2380,18 +2380,18 @@
   },
   "dual_swords_x_energy": {
     "name": "Blade Acceleration",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "dual_swords_x_strength": {
     "name": "Master of Two Hands",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "dual_swords_x_dexterity": {
     "name": "Grace of the Blade",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "sword_shield_x_atk1": {
     "name": "Sword Slash",
@@ -2455,8 +2455,8 @@
   },
   "sword_shield_x_bigaoe": {
     "name": "Steel Avalanche",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "sword_shield_x_block1": {
     "name": "Raised Shield",
@@ -2475,8 +2475,8 @@
   },
   "sword_shield_x_retain": {
     "name": "Shield Wall",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "sword_shield_x_weaken": {
     "name": "Legion's War Cry",
@@ -2490,18 +2490,18 @@
   },
   "sword_shield_x_energy": {
     "name": "Legion Maneuver",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "sword_shield_x_strength": {
     "name": "Tempered Legionary",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "sword_shield_x_dexterity": {
     "name": "Unbending",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "rapier_x_atk1": {
     "name": "Rapier Lunge",
@@ -2565,8 +2565,8 @@
   },
   "rapier_x_bigaoe": {
     "name": "Final Duel",
-    "description": "Deal 16 damage to all enemies",
-    "upgradedDescription": "Deal 22 damage to all enemies"
+    "description": "Deal 16 damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 damage to all enemies · Exhaust"
   },
   "rapier_x_block1": {
     "name": "Backstep",
@@ -2585,8 +2585,8 @@
   },
   "rapier_x_retain": {
     "name": "Defensive Stance",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "rapier_x_weaken": {
     "name": "Deceptive Feint",
@@ -2600,18 +2600,18 @@
   },
   "rapier_x_energy": {
     "name": "Combat Tempo",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "rapier_x_strength": {
     "name": "Elegance",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "rapier_x_dexterity": {
     "name": "Fleet Footwork",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "spirits_x_atk1": {
     "name": "Spirit Strike",
@@ -2675,8 +2675,8 @@
   },
   "spirits_x_bigaoe": {
     "name": "Ancestral Awakening",
-    "description": "Deal 16 ice damage to all enemies",
-    "upgradedDescription": "Deal 22 ice damage to all enemies"
+    "description": "Deal 16 ice damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 ice damage to all enemies · Exhaust"
   },
   "spirits_x_block1": {
     "name": "Spirit Ward",
@@ -2695,8 +2695,8 @@
   },
   "spirits_x_retain": {
     "name": "Circle of Protection",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "spirits_x_weaken": {
     "name": "Whispers of Spirits",
@@ -2710,18 +2710,18 @@
   },
   "spirits_x_energy": {
     "name": "Spiritual Surge",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "spirits_x_strength": {
     "name": "Spirit Unity",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "spirits_x_dexterity": {
     "name": "Guardian Spirit",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "dark_gods_x_atk1": {
     "name": "Gift of the Abyss",
@@ -2785,8 +2785,8 @@
   },
   "dark_gods_x_bigaoe": {
     "name": "Advent of the God",
-    "description": "Deal 16 dark damage to all enemies",
-    "upgradedDescription": "Deal 22 dark damage to all enemies"
+    "description": "Deal 16 dark damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 dark damage to all enemies · Exhaust"
   },
   "dark_gods_x_block1": {
     "name": "Altar of Darkness",
@@ -2805,8 +2805,8 @@
   },
   "dark_gods_x_retain": {
     "name": "Dark Stronghold",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "dark_gods_x_weaken": {
     "name": "Curse of Weakness",
@@ -2820,18 +2820,18 @@
   },
   "dark_gods_x_energy": {
     "name": "Offering",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "dark_gods_x_strength": {
     "name": "Cult of Might",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "dark_gods_x_dexterity": {
     "name": "Possessed",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "nature_x_atk1": {
     "name": "Thorn Strike",
@@ -2895,8 +2895,8 @@
   },
   "nature_x_bigaoe": {
     "name": "Forest Awakening",
-    "description": "Deal 16 fire damage to all enemies",
-    "upgradedDescription": "Deal 22 fire damage to all enemies"
+    "description": "Deal 16 fire damage to all enemies · Exhaust",
+    "upgradedDescription": "Deal 22 fire damage to all enemies · Exhaust"
   },
   "nature_x_block1": {
     "name": "Bark Shield",
@@ -2915,8 +2915,8 @@
   },
   "nature_x_retain": {
     "name": "Thorn Wall",
-    "description": "Gain 14 Block",
-    "upgradedDescription": "Gain 19 Block"
+    "description": "Gain 14 Block · Retain",
+    "upgradedDescription": "Gain 19 Block · Retain"
   },
   "nature_x_weaken": {
     "name": "Datura",
@@ -2930,18 +2930,18 @@
   },
   "nature_x_energy": {
     "name": "Bloom",
-    "description": "Gain 2 Energy",
-    "upgradedDescription": "Gain 2 Energy"
+    "description": "Gain 2 Energy · Exhaust",
+    "upgradedDescription": "Gain 2 Energy · Exhaust"
   },
   "nature_x_strength": {
     "name": "Root Power",
-    "description": "+2 attack damage for this battle",
-    "upgradedDescription": "+3 attack damage for this battle"
+    "description": "+2 attack damage for this battle · Exhaust",
+    "upgradedDescription": "+3 attack damage for this battle · Exhaust"
   },
   "nature_x_dexterity": {
     "name": "Flexible Vine",
-    "description": "+2 Block from cards for this battle",
-    "upgradedDescription": "+3 Block from cards for this battle"
+    "description": "+2 Block from cards for this battle · Exhaust",
+    "upgradedDescription": "+3 Block from cards for this battle · Exhaust"
   },
   "whetstone": {
     "name": "Whetstone",

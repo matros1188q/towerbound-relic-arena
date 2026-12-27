@@ -31,8 +31,8 @@ for(let idx=0;idx<plan.length;idx++){const row=plan[idx],card=s.hand.find(x=>x.u
   strength+=n(e.strength);dex+=n(e.dexterity);spell+=n(e.spellPower);next+=n(e.nextAttackDamage);fury+=n(e.fury);
  }
  out.draw+=Math.max(0,n(e.draw));for(const otherCard of s.hand){if(otherCard.uid===card.uid||used.has(otherCard.uid)&&plan.findIndex(v=>v.uid===otherCard.uid)<idx)continue;if(e.buffHand){otherCard.damageBonus=n(otherCard.damageBonus)+n(e.buffHand.damage);otherCard.blockBonus=n(otherCard.blockBonus)+n(e.buffHand.block);}}
- let upgrades=Math.floor(n(e.upgradeHand));for(const otherCard of shuffle(s.hand.filter(x=>x.uid!==card.uid&&!x.upgraded&&C[x.id]?.upgradedEffects),b.seed+':'+b.round+':'+card.uid)){if(upgrades--<=0)break;otherCard.upgraded=true;}
- if(def.generate&&allowed(C[def.generate])&&s.generated<40){s.hand.push({id:def.generate,uid:'g'+index+'-'+(++s.generated),fresh:true});}for(const g of def.generateCards||[]){for(let i=0;i<Math.min(5,n(g.count))&&s.generated<40&&allowed(C[g.id]);i++)s.hand.push({id:g.id,uid:'g'+index+'-'+(++s.generated),fresh:true});}
+ let upgrades=Math.floor(n(e.upgradeHand));for(const otherCard of shuffle(s.hand.filter(x=>x.uid!==card.uid&&!(used.has(x.uid)&&plan.findIndex(v=>v.uid===x.uid)<idx)&&!x.upgraded&&C[x.id]?.upgradedEffects),b.seed+':'+b.round+':'+card.uid)){if(upgrades--<=0)break;otherCard.upgraded=true;}
+ const generators=card.upgraded&&Array.isArray(def.upgradedGenerateCards)?def.upgradedGenerateCards:Array.isArray(def.generateCards)?def.generateCards:def.generate?[{id:def.generate,count:1}]:[];for(const g of generators){for(let i=0;i<Math.min(5,n(g.count))&&s.generated<40&&allowed(C[g.id]);i++)s.hand.push({id:g.id,uid:'g'+index+'-'+(++s.generated),fresh:true});}
  // The selected card is spent permanently; growth cannot cause a shuffle or a duplicate.
  if(e.selfDiscard){const candidate=s.hand.find(x=>x.uid!==card.uid&&!used.has(x.uid));if(candidate)used.add(candidate.uid);}
 }

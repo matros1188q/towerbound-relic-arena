@@ -32,7 +32,12 @@ function slotBox(slot,count){
   const main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left');
   if(main)return {left:count===1?'14%':'29%',right:count===1?'14%':'29%',top:'0%',bottom:'0%',width:'auto',height:'auto'};
   const twoRows=count>=4;
-  return {left:left?'0%':'auto',right:left?'auto':'0%',top:twoRows?(high?'0%':'50%'):'18%',bottom:'auto',width:'28%',height:twoRows?'50%':'82%'};
+  // The left energy/hero HUD and the right card-history rail occupy the
+  // lower field. Reserve the rail's maximum 47% plus clearance from the
+  // start, so side actors never jump or disappear as history grows.
+  // Keep the main opponent's center lane and original scale unchanged.
+  const safeSide=51/(twoRows?82:75),start=twoRows?(high?0:50):18,span=twoRows?50:82;
+  return {left:left?'0%':'auto',right:left?'auto':'0%',top:(start*safeSide)+'%',bottom:'auto',width:'28%',height:(span*safeSide)+'%'};
  }
  const rows=Math.ceil(count/3),mainIndex=rows>2?4:1;
  const cells=Array.from({length:rows*3},(_,i)=>i).filter(i=>i!==mainIndex);
@@ -41,7 +46,7 @@ function slotBox(slot,count){
  return {left:(cell%3)*(100/3)+'%',right:'auto',top:Math.floor(cell/3)*100/rows+'%',bottom:'auto',width:(100/3-1)+'%',height:100/rows+'%'};
 }
 function positionActors(enemies,form){
- setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 43% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
+ setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 49% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
   const slot=actor.dataset.perspectiveSlot,main=slot==='main',box=slotBox(slot,form.count);
   setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?3:2});

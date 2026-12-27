@@ -27,7 +27,9 @@
   const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(_){return {}}};
   const active=state=>{const id=state?.activeCharacterId;return (state?.characters||[]).find(c=>c.id===id)||(state?.characters||[])[0]||null};
   let state=read(),char=active(state),lastLevel=Number(char?.level)||0,lastCount=(state.characters||[]).length;
-  let helpPop=null,audio=null,lootObserverQueued=false;
+  let helpPop=null,audio=null,lootObserverQueued=false,pendingGuideHero=null;
+  const cloudReady=()=>window.TowerboundCloud?.signedIn===true&&window.TowerboundCloud?.savesReady===true;
+  const guideOpen=()=>document.querySelector('.tb-polish-backdrop:not(.tb-levelup-burst)');
   function modal(kind,title,body,buttonLabel,done){
     const node=document.createElement('div');node.className='tb-polish-backdrop'+(kind==='level'?' tb-levelup-burst':'');node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');
     node.innerHTML='<section class="tb-polish-card"><div class="tb-polish-kicker">TOWERBOUND · '+(kind==='level'?'ПРОГРЕСС':'НАЧАЛО ПУТИ')+'</div>'+body+'</section>';
@@ -35,9 +37,12 @@
     const btn=document.createElement('button');btn.type='button';btn.textContent=buttonLabel;btn.addEventListener('click',()=>{node.remove();done?.();});card.appendChild(btn);document.body.appendChild(node);btn.focus();
   }
   function showGuide(){
-    if(localStorage.getItem(GUIDE)==='1')return;
-    if(window.TowerboundAaaStory?.showGuide({hero:active(read()),onComplete:()=>localStorage.setItem(GUIDE,'1')}))return;
-    modal('guide','Добро пожаловать в Башню','<p>Твоя цель — пройти <b>250 этапов</b>, победить стражей и собрать легендарную экипировку.</p><ul><li><b>Экипировка:</b> сравнивай характеристики предметов и надевай лучшие вещи.</li><li><b>Специализация:</b> на 10 уровне выбери одну из трёх веток своего класса.</li><li><b>Таланты и камни:</b> усиливай атаку, защиту и особые свойства экипировки.</li><li><b>Пошаговый бой:</b> выбирай действие, следи за намерениями врагов и завершай ход.</li></ul><p>Прогресс сохраняется автоматически. Удачи в Башне!</p>','НАЧАТЬ ПУТЬ',()=>localStorage.setItem(GUIDE,'1'));
+    if(localStorage.getItem(GUIDE)==='1'){pendingGuideHero=null;return;}
+    const hero=active(read());if(!cloudReady()||!hero||guideOpen())return;
+    const heroId=String(hero.id);pendingGuideHero=heroId;
+    const complete=()=>{if(!cloudReady()||String(active(read())?.id)!==heroId)return;localStorage.setItem(GUIDE,'1');pendingGuideHero=null;};
+    if(window.TowerboundAaaStory?.showGuide({hero,onComplete:complete}))return;
+    modal('guide','Добро пожаловать в Башню','<p>Твоя цель — пройти <b>250 этапов</b>, победить стражей и собрать легендарную экипировку.</p><ul><li><b>Экипировка:</b> сравнивай характеристики предметов и надевай лучшие вещи.</li><li><b>Специализация:</b> на 10 уровне выбери одну из трёх веток своего класса.</li><li><b>Таланты и камни:</b> усиливай атаку, защиту и особые свойства экипировки.</li><li><b>Пошаговый бой:</b> выбирай действие, следи за намерениями врагов и завершай ход.</li></ul><p>Прогресс сохраняется автоматически. Удачи в Башне!</p>','НАЧАТЬ ПУТЬ',complete);
   }
   function showLevelUp(from,to,hero){
     const ranks=hero?.talentTree?.ranks||hero?.talents||{};
@@ -89,7 +94,17 @@
   }
   function checkState(){
     const next=read(),nextChar=active(next),level=Number(nextChar?.level)||0,count=(next.characters||[]).length;
-    if(count>lastCount&&lastCount===0&&nextChar)showGuide();
+    // Body-level prologue/legacy notices must never sit above the cloud retry,
+    // foreign-account or login screen. Retain the interrupted guide only for
+    // the same hero, and do not complete/mark it seen during an interruption.
+    if(!cloudReady()){
+      document.querySelectorAll('.tb-polish-backdrop').forEach(node=>node.remove());
+      helpPop?.remove();helpPop=null;
+      lastCount=count;lastLevel=level;state=next;return;
+    }
+    const resumeGuide=pendingGuideHero!==null&&String(nextChar?.id)===pendingGuideHero;
+    if(pendingGuideHero!==null&&!resumeGuide)pendingGuideHero=null;
+    if((count>lastCount&&lastCount===0&&nextChar)||resumeGuide)showGuide();
     if(nextChar?.id&&nextChar.id===active(state)?.id&&level>lastLevel&&lastLevel>0&&!window.TowerboundLevelUpModal&&!document.querySelector('.tb-level-up-overlay'))showLevelUp(lastLevel,level,nextChar);
     lastCount=count;lastLevel=level;state=next;
   }
@@ -106,5 +121,7 @@
   const observer=new MutationObserver(()=>{if(decorateTimer!==null)return;decorateTimer=setTimeout(()=>{decorateTimer=null;decorate();},50);});
   observer.observe(root,{childList:true,subtree:true});
   decorate();
+  window.addEventListener('towerbound-auth-change',checkState);
+  window.addEventListener('towerbound-cloud-restore',checkState);
   window.addEventListener('storage',event=>{if(event.key===STORE)checkState();});
 })();

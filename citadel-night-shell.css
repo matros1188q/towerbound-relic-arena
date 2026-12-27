@@ -53,3 +53,16 @@
 #socPanel .soc-window[data-soc-tab][data-soc-tab=endgame] > .cit-head{--tb-exact-head-arrow-size:1441.37931% 2366.03774%;--tb-exact-head-arrow-pos:1.28535% 8.90924%;--tb-exact-head-atlas:url("./assets/ui/citadel-endgame/world-reference.jpg");}
 #socPanel .soc-window[data-soc-tab][data-soc-tab=tower] > .cit-head{--tb-exact-head-arrow-size:1334.04255% 2239.28571%;--tb-exact-head-arrow-pos:54.56897% 7.59599%;--tb-exact-head-atlas:url("./assets/ui/citadel-endgame/gate-reference.jpg");}
 }
+/* Exact child-page content must stop at the live raster dock, not the
+ * retired 108px estimate. The dock itself and its transparent art remain
+ * unchanged. Flex children retain their native scroll and sticky footers. */
+@layer citadel {
+@media(max-width:760px) {
+ html body #socPanel#socPanel .soc-window[data-soc-tab]:is([data-soc-tab=pass],[data-soc-tab=leaderboard],[data-soc-tab=endgame],[data-soc-tab=tower]) {
+  --tb-citadel-live-dock:calc(clamp(110px,33.333vw,253px) + env(safe-area-inset-bottom,0px));
+  height:calc(100dvh - env(safe-area-inset-top,0px) - var(--tb-citadel-live-dock))!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--tb-citadel-live-dock))!important;
+  min-height:0!important;
+ }
+}
+}

@@ -105,7 +105,7 @@ const patterns=[
 function text(source){if(!en()||typeof source!=='string')return source;const translated=locale.text(source);if(translated!==source)return translated;const trimmed=source.trim();for(const [re,sub] of patterns)if(re.test(trimmed))return source.replace(trimmed,()=>trimmed.replace(re,sub));return source;}
 // Only content from these native views is processed, before/after their own render.
 // Never touch data-* attributes, IDs, URL, input value, names, chat or raw card data.
-const RAW='[data-locale-raw],.tb-at-hp>b,.tb-at-opponent h2,.tb-at-league li>b,.soc-rating-podium-card>strong,.soc-rating-player>strong,.soc-top-copy>b,.tbf-person>b,.tbf-gift-history span>b,#tbfGiftFriend option,.tb-home-profile-copy>b,.soc-season-row strong,.tbg-guild-list-row b,.soc-window footer>span:first-child,.soc-replay-row,.tbg-message,.tbg-head h3,.tbg-hero h3,.tb-at-hand-card b[data-locale-card],.tb-at-draft [data-locale-card]';
+const RAW='[data-locale-raw],.tb-at-hp>b,.tb-at-opponent h2,.tb-at-league li>b,.soc-rating-podium-card>strong,.soc-rating-player>strong,.soc-top-copy>b,.tbf-person>b,.tbf-gift-history span>b,#tbfGiftFriend option,.tb-home-profile-copy>b,.tbg-guild-list-row b,.soc-window footer>span:first-child,.soc-replay-row,.tbg-message,.tbg-head h3,.tbg-hero h3,.tb-at-hand-card b[data-locale-card],.tb-at-draft [data-locale-card]';
 function apply(scope){
  if(!en()||!scope)return scope;const doc=scope.ownerDocument||w.document;const walker=doc.createTreeWalker(scope,w.NodeFilter.SHOW_TEXT);let n;
  while(n=walker.nextNode()){const p=n.parentElement;if(!p||p.closest(RAW)||p.closest('script,style,svg'))continue;

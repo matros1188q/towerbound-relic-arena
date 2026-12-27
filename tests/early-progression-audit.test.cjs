@@ -44,7 +44,12 @@ test('ordinary floor one enemies apply real pressure; no extra raw/special/boss 
  const normal={type:'normal',role:'normal'},base=e.getEnemyStats(id,1,{...normal,raw:true}),early=e.getEnemyStats(id,1,normal);
  assert.ok(early.damage>=base.damage*1.5);assert.ok(early.hp>base.hp);
  for(const type of ['elite','boss'])assert.deepEqual(e.getEnemyStats(id,1,{...normal,type}),e.getEnemyStats(id,1,{...normal,type,raw:true}));
- assert.equal(e.getEnemyStats(id,11,normal).hp,Math.round((15+11*2)*(1+0.02*10)*balance.combat.turn_based.enemy_hp_multiplier));
+ // Campaign pressure now tapers smoothly through floor 40, not a cliff after floor 10.
+ const campaignBase=floor=>Math.round((15+floor*2)*(1+0.02*(floor-1))*balance.combat.turn_based.enemy_hp_multiplier);
+ const floors=[10,11,20,30,40,41],ratios=floors.map(floor=>e.getEnemyStats(id,floor,normal).hp/campaignBase(floor));
+ assert.ok(ratios[1]>1&&ratios[1]<ratios[0]+.03,'no sudden pressure cliff at floor 11');
+ assert.ok(ratios.slice(1).every((ratio,i)=>ratio<=ratios[i]+.02),'pressure tapers, allowing integer rounding');
+ assert.equal(e.getEnemyStats(id,41,normal).hp,campaignBase(41));
 });
 test('early poison tick is reduced, late poison unchanged; bishop healing scales and honors branch',()=>{
  const {e,c,id}=setup('bishop');const hp=e.maxHp(c);

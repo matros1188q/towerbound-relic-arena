@@ -876,3 +876,38 @@
  background-image:url("./assets/ui/main-menu/small-button-frame.png")!important;font-size:21px!important;
 }
 }
+
+/* Native mobile controls must retain the reference's dark legible surface.
+ * Keep the selected value and the real native picker; only replace its chrome. */
+@layer citadel {
+#socPanel[data-tab="duels"] .tbct-social-pane .tbf-gift-row select {
+ -webkit-appearance:none!important;appearance:none!important;color-scheme:dark;
+ color:#f6ebd5!important;background-color:#100c0b!important;
+ background-image:linear-gradient(45deg,transparent 50%,#d6b77c 50%),linear-gradient(135deg,#d6b77c 50%,transparent 50%)!important;
+ background-position:calc(100% - 14px) 50%,calc(100% - 8px) 50%!important;
+ background-size:6px 6px!important;background-repeat:no-repeat!important;
+ padding-right:27px!important;
+}
+#socPanel[data-tab="duels"] .tbct-social-pane .tbf-gift-row select option {
+ color:#f6ebd5;background:#100c0b;
+}
+/* Request rows use text actions, not the two square friend-list icons.
+ * Stack both request actions so a normal nickname remains legible. */
+@media(max-width:410px) {
+ #socPanel[data-tab="duels"] .tbct-social-pane .tbf-row.tbct-framed>.tbf-profile:has(.tbf-actions:not(.tbct-friend-actions)) {
+  display:grid!important;grid-template-columns:52px minmax(0,1fr) 100px!important;gap:6px!important;
+ }
+ #socPanel[data-tab="duels"] .tbct-social-pane .tbf-profile:has(.tbf-actions:not(.tbct-friend-actions)) .tbct-class-portrait {
+  width:52px!important;height:59px!important;flex-basis:52px!important;
+ }
+ #socPanel[data-tab="duels"] .tbct-social-pane .tbf-profile>.tbf-actions:not(.tbct-friend-actions) {
+  display:grid!important;grid-template-columns:1fr!important;width:100px!important;max-width:100px!important;gap:4px!important;
+ }
+ #socPanel[data-tab="duels"] .tbct-social-pane .tbf-profile>.tbf-actions:not(.tbct-friend-actions)>button {
+  width:100%!important;padding-inline:4px!important;letter-spacing:0!important;
+ }
+ #socPanel[data-tab="duels"] .tbct-social-pane .tbf-profile:has(.tbf-actions:not(.tbct-friend-actions)) .tbf-person b {
+  font-size:16px!important;word-break:normal!important;overflow-wrap:break-word!important;
+ }
+}
+}

@@ -41,25 +41,27 @@ const upgrade=(fx,slot)=>{
  return out;
 };
 const dmgWord={fire:'огненного урона',ice:'ледяного урона',dark:'тёмного урона',physical:'урона'};
-const STATUS_RU={poison:['яд','яда','яда'],bleed:['кровотечение','кровотечения','кровотечения'],burn:['горение','горения','горения'],weak:['слабость','слабости','слабости'],vulnerable:['уязвимость','уязвимости','уязвимости']};
-function describe(fx,type){
+const STATUS_RU={poison:'яда',bleed:'кровотечения',burn:'горения',weak:'слабости',vulnerable:'уязвимости'};
+function describe(fx,type,traits={}){
  const word=dmgWord[type]||'урона',parts=[];
- if(fx.damagePerEnergy)parts.push(fx.damagePerEnergy+' '+word+' за каждую энергию');
+ if(fx.damagePerEnergy)parts.push(fx.damagePerEnergy+' '+word+' за каждую единицу потраченной энергии');
  else if(fx.hits)parts.push(fx.damage+' '+word+' × '+fx.hits);
  else if(fx.damage)parts.push(fx.damage+' '+word);
  if(fx.damageAll)parts.push(fx.damageAll+' '+word+' всем врагам');
- if(fx.damagePerPoison)parts.push('+'+fx.damagePerPoison+' за каждый яд на цели');
- if(fx.damagePerBleed)parts.push('+'+fx.damagePerBleed+' за каждое кровотечение на цели');
- if(fx.damageMissingHp)parts.push('+'+Math.round(fx.damageMissingHp*100)+'% вашего недостающего здоровья');
- if(fx.bonusDamageIfBlock)parts.push('+'+fx.bonusDamageIfBlock+', если есть броня');
+ if(fx.damagePerPoison)parts.push('+'+fx.damagePerPoison+' урона за каждую единицу яда на цели');
+ if(fx.damagePerBleed)parts.push('+'+fx.damagePerBleed+' урона за каждую единицу кровотечения на цели');
+ if(fx.damageMissingHp)parts.push('+'+Math.round(fx.damageMissingHp*100)+'% от недостающих ОЗ к урону');
+ if(fx.bonusDamageIfBlock)parts.push('+'+fx.bonusDamageIfBlock+' урона, если есть броня');
  if(fx.block)parts.push(fx.block+' брони');
- if(fx.heal)parts.push('лечит '+fx.heal);
- for(const key of ['poison','bleed','burn','weak','vulnerable'])if(fx[key])parts.push(fx[key]+' '+STATUS_RU[key][1]);
+ if(fx.heal)parts.push('восстанавливает '+fx.heal+' ОЗ');
+ for(const key of ['poison','bleed','burn','weak','vulnerable'])if(fx[key])parts.push(fx[key]+' ед. '+STATUS_RU[key]);
  if(fx.nextAttackDamage)parts.push('следующая атака +'+fx.nextAttackDamage);
  if(fx.draw)parts.push('добор '+fx.draw);
  if(fx.energy)parts.push('+'+fx.energy+' энергии');
  if(fx.strength)parts.push('+'+fx.strength+' к урону атак до конца боя');
  if(fx.dexterity)parts.push('+'+fx.dexterity+' к броне до конца боя');
+ if(traits.exhaust)parts.push('Истощение');
+ if(traits.retain)parts.push('Сохранение');
  return parts.join(' · ');
 }
 const cards={};const names=new Set();
@@ -74,7 +76,7 @@ for(const spec of SPEC){
   const kind=slot.power?'power':slot.kind;
   const artFile=path.join(root,'assets/cards',id+'.png'),hasArt=fs.existsSync(artFile)&&fs.statSync(artFile).size>1024;
   const card={id,name,classId:spec.cls,branchId:spec.branch,type:slot.kind==='skill'?'skill':slot.kind,rarity:slot.rarity,cost:slot.cost,
-   description:describe(effects,spec.type),upgradedDescription:describe(upgradedEffects,spec.type),effects,upgradedEffects,
+   description:describe(effects,spec.type,slot),upgradedDescription:describe(upgradedEffects,spec.type,slot),effects,upgradedEffects,
    image:hasArt?'./assets/cards/'+id+'.png':'./assets/cards/placeholder/'+spec.cls+'-'+kind+'.svg',placeholderArt:!hasArt,expansion:true};
   if(slot.costX){card.costX=true;card.isXCost=true;}
   if(slot.exhaust)card.exhaust=true;if(slot.retain)card.retain=true;if(slot.power)card.isPower=true;
