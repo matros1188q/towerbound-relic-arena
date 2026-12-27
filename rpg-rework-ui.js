@@ -700,6 +700,7 @@ function enforceReadableText(){
   if(screen!=="death"){rebirthPage=false;rebirthChoice=null;}
  if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
+  document.getElementById("tbCardFusion")?.close?.();
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
   const oldSchools=host?.querySelector(".tb-talent-schools"),oldSchoolsScroll=oldSchools?.querySelector(".tb-tn-tiers"),schoolScroll=oldSchoolsScroll?{hero:oldSchools.dataset.schoolHero,top:oldSchoolsScroll.scrollTop}:null;
@@ -2804,13 +2805,76 @@ function beginStage(){
   logCombatEvent("ЗАРЯЖЕННОЕ ЗАКЛИНАНИЕ · "+pending.card.name+" · +30% к прямому урону","#ccb3ff");
   resolveCardPlay(c.hand.length-1,"default",null,null,pending);
  }
+ // Fusion is an encounter-only recipe. The two exact, durable card instances
+ // are exhausted, not deleted or edited; their temporary result costs the
+ // full combined printed energy when played and follows normal card rules.
+ function cardFusionReady(c,state){
+  const deck=window.TowerboundRunDeck;return !!deck&&maneuverReady(c,state)&&!state.cardFusionUsed&&!c.run?.stage?.autoReplay&&deck.temporaryCount(c,"generated")<deck.TEMP_LIMITS.generated;
+ }
+ function cardFusionPlan(a,b,c=live(),state=battle){
+  if(!a||!b||a===b||!cardFusionReady(c,state)||!Array.isArray(c.hand))return null;
+  const eligible=card=>{
+   if(!c.hand.includes(card)||typeof card.instanceId!=="string"||!card.instanceId||
+      c.hand.filter(item=>item?.instanceId===card.instanceId).length!==1||
+      !cardDefinition(card.id)||!window.TowerboundRunDeck?.playable(card)||card.arenaObjectAction||card.isXCost||card.costX||card.ethereal||
+      !["common",c.classId].includes(card.classId)||card.branchId&&card.branchId!==c.branch)return false;
+   const cost=Number(card.cost),effects=cardEffects(card),price=tacticalPrice(card,c,state);
+   return Number.isInteger(cost)&&cost>=1&&cost<=2&&price.cost===cost&&!price.freeTotem&&!price.freeDuelistSkill&&!price.healthCost&&!tacticalLock(card,c,effects)&&
+      !card.finisher&&!effects.finisher&&!card.tags?.includes?.("finisher");
+  };
+  if(!eligible(a)||!eligible(b)||a.instanceId===b.instanceId)return null;
+  const cost=Number(a.cost)+Number(b.cost);if(cost>3||cost>Number(c.currentEnergy))return null;
+  const ea=cardEffects(a),eb=cardEffects(b),x=cardElement(a,ea),y=cardElement(b,eb);
+  const has=(v,k)=>Number(v[k])>0||Number(v.statuses?.[k])>0,bleeds=v=>has(v,"bleed")||Number(v.conditionalBleed)>0,attack=(card,e)=>isAttackCard(card,e);
+  let recipe,art=a;
+  if((x==="fire"&&y==="ice")||(x==="ice"&&y==="fire")){
+   recipe={id:"tb_fusion_steam",name:"Паровой взрыв",type:"attack",effects:{damage:cost*8-2,damageType:"water",magic:true,weak:1},description:((cost*8)-2)+" базового магического урона водой · 1 слабость"};art=x==="fire"?a:b;
+  }else if(has(ea,"poison")&&bleeds(eb)||has(eb,"poison")&&bleeds(ea)){
+   recipe={id:"tb_fusion_venom",name:"Заражённый разрез",type:"attack",effects:{damage:cost*4,damageType:"physical",poison:2,bleed:2},description:(cost*4)+" базового урона · 2 яда · 2 кровотечения"};art=has(ea,"poison")?a:b;
+  }else if(attack(a,ea)&&!attack(b,eb)&&Number(eb.block)>0||attack(b,eb)&&!attack(a,ea)&&Number(ea.block)>0){
+   recipe={id:"tb_fusion_steel",name:"Стальная связка",type:"attack",effects:{damage:cost*5,damageType:"physical",block:cost*3},description:(cost*5)+" базового урона · "+(cost*3)+" базовой брони"};art=attack(a,ea)?a:b;
+  }else return null;
+  return {...recipe,classId:"common",rarity:"rare",cost,exhaust:true,battleGenerated:true,image:cardArtPath(art)};
+ }
+ function commitCardFusion(ids,recipeId,session=battle,round=battle?.round,expectedCost=null){
+  const c=live(),state=battle;
+  if(!state||session!==state||Number(round)!==Number(state.round)||!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1]||!cardFusionReady(c,state))return false;
+  const a=c.hand.find(x=>x?.instanceId===ids[0]),b=c.hand.find(x=>x?.instanceId===ids[1]),plan=cardFusionPlan(a,b,c,state);
+  if(!plan||plan.id!==recipeId||expectedCost!==null&&plan.cost!==expectedCost)return false;
+  const hand=c.hand.slice(),exhaust=c.exhaustPile.slice(),savedHandId=state.savedHandId;
+  const fused={...plan,effects:{...plan.effects},instanceId:plan.id+"-"+String(c.id)+"-"+Number(state.stage)+"-"+Number(state.round),isUpgraded:false};
+  for(const index of [c.hand.indexOf(a),c.hand.indexOf(b)].sort((x,y)=>y-x))c.hand.splice(index,1);
+  c.exhaustPile.push(a,b);
+  if(!window.TowerboundRunDeck.addTemporary(c,fused,"generated","fusion")){c.hand=hand;c.exhaustPile=exhaust;return false;}
+  state.cardFusionUsed=true;if(ids.includes(state.savedHandId))state.savedHandId=null;
+  save();
+  if(diagnosticLocalSaveFailed&&!window.__TB_BALANCE_TEST_MODE){c.hand=hand;c.exhaustPile=exhaust;delete state.cardFusionUsed;state.savedHandId=savedHandId;save();notify("Слияние не сохранено · карты остались в руке");return false;}
+  logCombatEvent("СЛИЯНИЕ · "+a.name+" + "+b.name+" → "+plan.name,"#e8c484");planEnemyIntents();save();render();notify("Создана карта · "+plan.name);return true;
+ }
+ function openCardFusion(first,second){
+  const c=live(),state=battle,plan=cardFusionPlan(first,second,c,state);
+  if(!plan||document.getElementById("tbCardFusion"))return false;
+  const ids=[first.instanceId,second.instanceId],round=state.round,dialog=document.createElement("dialog");dialog.id="tbCardFusion";dialog.setAttribute("aria-labelledby","tbFusionTitle");
+  dialog.style.cssText="box-sizing:border-box;width:min(92vw,390px);max-height:85dvh;margin:auto;padding:17px;border-radius:12px;border:1px solid #bc9257;background:#1a1415;color:#f1ddbc;text-align:center;overflow:auto;box-shadow:0 12px 50px #000b";
+  dialog.innerHTML='<small style="letter-spacing:.13em;color:#d9af68">СЛИЯНИЕ КАРТ · 1 РАЗ ЗА БОЙ</small><h2 id="tbFusionTitle" style="font:700 22px Georgia;margin:12px 0">'+esc(plan.name)+'</h2><p>'+esc(first.name)+' + '+esc(second.name)+'</p><img src="'+esc(plan.image)+'" alt="" style="width:92px;height:110px;object-fit:cover;border:1px solid #a68a53;border-radius:7px"><p>'+esc(plan.description)+'</p><p><b>'+plan.cost+' энергии при розыгрыше</b><br>Обе исходные карты изгнаны до конца боя, затем возвращаются. Карта слияния одноразовая.</p><div style="display:grid;gap:8px"><button type="button" class="tb-event-choice" data-fusion-confirm style="min-height:44px">СОЕДИНИТЬ КАРТЫ</button><button type="button" class="tb-event-choice" data-fusion-cancel autofocus style="min-height:44px">Отмена · оставить карты</button></div>';
+  dialog.addEventListener("click",event=>{const btn=event.target?.closest?.("button");if(!btn)return;const accepted=btn.hasAttribute("data-fusion-confirm");dialog.close();dialog.remove();if(accepted&&!commitCardFusion(ids,plan.id,state,round,plan.cost))notify("Условия слияния изменились · карты остались в руке");});
+  dialog.onclose=()=>dialog.remove();document.body.appendChild(dialog);dialog.showModal();return true;
+ }
+ function cardFusionManeuverMarkup(c,state){
+  if(!combatManeuversEnabled(c,state)||c.run?.stage?.autoReplay)return "";
+  if(state.cardFusionUsed)return '<h3>Слияние карт</h3><p>Использовано в этом бою.</p>';
+  const pairs=[];for(let i=0;i<c.hand.length;i++)for(let j=i+1;j<c.hand.length;j++){
+   const recipe=cardFusionPlan(c.hand[i],c.hand[j],c,state);if(recipe)pairs.push('<button type="button" class="tc-enemy" data-fusion-first="'+i+'" data-fusion-second="'+j+'"><b>'+esc(c.hand[i].name)+' + '+esc(c.hand[j].name)+'</b><small>'+esc(recipe.name)+' · '+recipe.cost+' эн. · '+esc(recipe.description)+'</small></button>');
+  }
+  return '<details><summary>Слияние карт · '+(pairs.length?pairs.length+' сочетаний':"нет сочетаний")+'</summary><p>Раз за бой. Подними карту жестом вверх, затем отпусти её над другой картой в руке. Или выбери пару ниже. Исходные карты вернутся после боя.</p>'+(pairs.join("")||'<p>Подходящая пара из двух платных карт (до 3 энергии суммарно) пока недоступна.</p>')+'</details>';
+ }
  function combatManeuverMarkup(c,state){
   const pending=state.reservedReaction,charged=state.chargedSpell;
   if(!combatManeuversEnabled(c,state))return "<p>Манёвры недоступны в этом режиме боя.</p>";
   const positionCards={close:"strike",far:"precise_shot",cover:"defend"};
   const options=Object.entries(COMBAT_POSITIONS).map(([id,p])=>'<button class="tc-enemy tb-run-position" data-position="'+id+'" '+(state.combatPosition===id||state.positionChangedRound===state.round||Number(c.currentEnergy)<1?'disabled':'')+'>'+runVisualCard(cardDefinition(positionCards[id]),p.label+(state.combatPosition===id?" · выбрана":" · 1 энергия"),p.detail)+'</button>').join("");
   const offers=(kind)=>c.hand.map((card,index)=>{const offer=maneuverCardOffer(card,kind,c,state);if(!offer)return "";return '<button class="tc-enemy" data-maneuver="'+kind+'" data-card-index="'+index+'">'+runVisualCard(card,null,offer.cost+' эн. · '+(kind==="reaction"?"реактивная броня +"+offer.block:"на следующем ходу: +30% прямого урона"))+'</button>';}).join("")||"<p>Нет доступных карт или энергии.</p>";
-  return '<h3>Положение · '+positionName(state)+'</h3><p>Одна смена за раунд. Новая позиция действует до следующей смены.</p>'+options+
+  return cardFusionManeuverMarkup(c,state)+'<h3>Положение · '+positionName(state)+'</h3><p>Одна смена за раунд. Новая позиция действует до следующей смены.</p>'+options+
    '<h3>Резерв реакции</h3><p>Оплати простую защитную карту. Она даст на 25% больше брони при атаке, превышающей текущую броню. Если такой атаки нет, карта уйдёт в сброс.</p>'+(pending?'<div class="tb-run-committed">'+runVisualCard(pending.card,null,"Готова · +"+pending.block+" брони")+'</div>':offers("reaction"))+
    '<h3>Зарядка заклинания</h3><p>Оплати магическую карту сейчас, она автоматически сработает в начале следующего хода с +30% к прямому урону. Урон по здоровью прерывает зарядку, потраченная энергия не возвращается. Если цель погибла, удар по другой живой цели.</p>'+(charged?'<div class="tb-run-committed">'+runVisualCard(charged.card,null,"Зарядка · следующий ход")+'</div>':offers("charge"));
  }
@@ -2952,6 +3016,7 @@ function beginStage(){
    if(!btn)return;
    const data=btn.dataset;
    if("close" in data||session!==battle||battle.paused||battle.actor?.type!=="player"){panel.close();return;}
+   if("fusionFirst" in data){const first=c.hand[Number(data.fusionFirst)],second=c.hand[Number(data.fusionSecond)];panel.close();openCardFusion(first,second);return;}
    if("petCommand" in data){if(callPet(c))panel.close();return;}
    if("enemy" in data){panel.close();setBattleTarget(Number(data.enemy));return;}
    if(data.position||data.maneuver){const success=data.position?chooseCombatPosition(data.position):queueCombatManeuver(Number(data.cardIndex),data.maneuver);if(success)panel.close();else draw();return;}
@@ -3152,13 +3217,23 @@ function beginStage(){
  function dragDropAt(drag,event){
   const x=Number(event.clientX),y=Number(event.clientY);
   if(!Number.isFinite(x)||!Number.isFinite(y)||battle!==drag.battle)return null;
+  const landed=document.elementsFromPoint(x,y).map(node=>node.closest?.("#cardHand [data-card-play]")).find(node=>node&&root.contains(node));
+  if(landed){
+   const c=live(),other=c?.hand?.[Number(landed.dataset.cardPlay)];
+   // A short upward swipe can still be inside its source's tall card.
+   // Preserve the established cast gesture unless it lands on another card.
+   if(other&&other!==drag.instance&&other.instanceId!==drag.instanceId){
+    const plan=cardFusionPlan(drag.instance,other,c,battle);
+    return {handCard:true,fusion:plan?{node:landed,other}:null};
+   }
+  }
   if(drag.mode==="support")return{support:true};
   const target=document.elementsFromPoint(x,y).map(node=>node.closest?.(".new-enemy-item[data-target]")).find(node=>node&&root.contains(node));
   const index=Number(target?.dataset.target),enemy=battle.enemies?.find(e=>e.index===index&&e.alive&&e.hp>0);
   return target&&enemy?{index,node:target}:null;
  }
  function clearDragTarget(){
-  root.querySelectorAll(".tb-drag-target").forEach(node=>node.classList.remove("tb-drag-target"));clearCardDamagePreview();
+  root.querySelectorAll(".tb-drag-target,.tb-card-fusion-target").forEach(node=>node.classList.remove("tb-drag-target","tb-card-fusion-target"));clearCardDamagePreview();
  }
  function closeCardPeek(){document.querySelector(".tb-card-inspect-overlay[data-card-peek]")?.remove();}
  function makeGestureGhost(g){if(g.ghost)return;const r=g.card.getBoundingClientRect(),ghost=document.createElement("div");ghost.className="tb-card-gesture-ghost";ghost.setAttribute("aria-hidden","true");ghost.style.width=Math.max(86,r.width)+"px";ghost.style.height=Math.min(210,Math.max(145,r.height*.84))+"px";const src=g.card.querySelector(".card-image")?.src||cardArtPath(g.instance);const title=String(g.instance.name||"");ghost.innerHTML='<img src="'+esc(src)+'" alt=""><b>'+esc(title)+'</b><small>'+esc(g.card.querySelector(".tb-card-live-effect")?.textContent||"")+'</small>';document.body.appendChild(ghost);g.ghost=ghost;g.ghostW=ghost.offsetWidth;g.ghostH=ghost.offsetHeight;}
@@ -3187,13 +3262,14 @@ function beginStage(){
   if(!g.vertical)return;
   if(event.cancelable)event.preventDefault();
   if(g.ghost){const x=Math.max(1,Math.min(window.innerWidth-g.ghostW-1,Number(event.clientX)-g.ghostW/2)),y=Math.max(8,Number(event.clientY)-g.ghostH*.72);g.ghost.style.transform="translate3d("+x+"px,"+y+"px,0) rotate(-2deg)";}
-  const drop=dragDropAt(g,event),dropNode=drop?.support?root.querySelector(".new-hero-stage"):drop?.node||null;
+  const drop=dragDropAt(g,event),dropNode=drop?.fusion?.node||(drop?.support?root.querySelector(".new-hero-stage"):drop?.node||null);
   // Movement within a single target does not change the preview; avoid
   // repeatedly simulating the card and rebuilding its DOM at touch frequency.
   // Node identity also invalidates the cache after a genuine re-render.
   if(g.dropNode===dropNode)return;
   g.dropNode=dropNode;clearDragTarget();
-  if(drop?.support)dropNode?.classList.add("tb-drag-target");
+  if(drop?.fusion){dropNode?.classList.add("tb-card-fusion-target");const plan=cardFusionPlan(g.instance,drop.fusion.other);if(plan)window.TowerboundPerspectivePvE?.preview(root.querySelector(".tb-perspective-pve"),"СЛИЯНИЕ",plan.name,plan.cost+" эн.","Отпусти для подтверждения");}
+  else if(drop?.support)dropNode?.classList.add("tb-drag-target");
   else if(drop?.node){if(g.mode==="area")root.querySelectorAll(".new-enemy-item[data-target]").forEach(el=>el.classList.add("tb-drag-target"));else drop.node.classList.add("tb-drag-target");const at=gestureIndex(g);if(at>=0)showCardDamagePreview(at,drop.index);}
  }
  function finishCardDrag(event,cancelled=false){
@@ -3206,13 +3282,14 @@ function beginStage(){
   // suppression carries to the next physical gesture or keyboard activation.
   cardGestureReceipt={time:Date.now(),x:Number(event.clientX)||0,y:Number(event.clientY)||0};
   if(event.cancelable)event.preventDefault();
-  if(!cast||battle!==g.battle||battle.round!==g.round)return true;
+  if((!cast&&!drop?.fusion)||battle!==g.battle||battle.round!==g.round)return true;
   // If a second distinct card is tapped during the first card's animation,
   // finish the already accepted receipt once and resolve the intended identity
   // against the new hand; never replay an index that shifted under the finger.
   if(battle.isCardAnimating&&pendingCardAction)flushPendingCardAction();
   if(battle!==g.battle||battle.round!==g.round||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||battle.pendingCardChoice)return true;
   const at=gestureIndex(g);if(at<0)return true;
+  if(drop?.handCard){if(drop.fusion)openCardFusion(live().hand[at],drop.fusion.other);return true;}
   if(drop?.node&&g.mode!=="support"){if(!selectBattleTarget(drop.index,false))return true;}
   playCard(at,window.TowerboundHaptics?.ticket(event));return true;
  }
@@ -4938,7 +5015,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
  }
- const PERSISTED_BATTLE_FIELDS=["guardRiposteRound","guardRiposteSpentRound","ravenReady","savedHandId","savedEnergy","resourceRecycleSpent","resourceRecycleRound","deepBuildV1","eliteTrophyCandidate","cardHistory","cardHistorySerial","cardHistoryTurns","combatPosition","positionChangedRound","reservedReaction","reactionUsedRound","chargedSpell","chargeUsedRound","secretBuildUsed","lastPlayerTactics","pendingPlayerTactics","adaptiveMobPlan","uiRewardReceipt","classResourceSpentRound","arcaneHuntDiscount","pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","chapterEnvironment","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
+ const PERSISTED_BATTLE_FIELDS=["cardFusionUsed","guardRiposteRound","guardRiposteSpentRound","ravenReady","savedHandId","savedEnergy","resourceRecycleSpent","resourceRecycleRound","deepBuildV1","eliteTrophyCandidate","cardHistory","cardHistorySerial","cardHistoryTurns","combatPosition","positionChangedRound","reservedReaction","reactionUsedRound","chargedSpell","chargeUsedRound","secretBuildUsed","lastPlayerTactics","pendingPlayerTactics","adaptiveMobPlan","uiRewardReceipt","classResourceSpentRound","arcaneHuntDiscount","pendingCardChoice","cardChoiceSerial","guildRaid","dailyBoss","cardFloorBefore","objective","objectiveStats","prisonerRescue","path","alternativeWin","chapterEnvironment","strength","dexterity","trialPotionUsed","playerTurnCount","bossDeadlineTurns","bossTurns","bossAddsSummoned","poisonStacks","playerWeakTurns","statusSources","playerDamageBuffTurns","playerDamageBuff","enemyDamageReductionTurns","enemyDamageReduction","potionUsedThisTurn","firstAttackDouble","bossPhase","assassinAttacksThisTurn","shamanFreeMode","playerBleed","counterCooldownTurns","ultimateCooldownTurns","counterPrimed","counterConsumed","counterTargetIndex","counterAction","nextDamageShield","nextAttackDamageBonus","cardSpellPower","cardsPlayedThisTurn","playerSkillUsed","enemyStunned","parryChance","dots","dot","hot","teleportUsed","comboStacks","overkillBonus","equipmentGodlikeEnergyActive","equipmentLegendaryEnergyActive","energyCapacity","turnCards","comboUsed","nextCardCostReduction","nextCardCostReductionCards","duelistFreeSkill","elementalElements","duelistAttackCount","dragonkinAttackCount","bishopProcCooldownTurns","shamanBuffCount","nextHitDamageMultiplier","nextHitGuaranteedCrit","nextSkillDamageMultiplier","specializationResonance","bossBreak","attacksThisFight","relicStartingDraw","relicBlockBonus","relicBranchSynergyBonus","relicDamageBonus","relicHealBonus","relicSynergyBonus","lowHpWarningLogged"];
  function save(){try{
   // Guild raids use a temporary boss stage; never persist it as the character's Tower run.
   // finishGuildRaid restores the captured run, clears guildRaid, and then performs the real save.
@@ -8395,6 +8472,7 @@ function deckCardDetailMarkup(c,pick,model){
    if((!inside&&["Enter"," "].includes(event.key))||/^[1-9]$/.test(event.key))event.preventDefault();return;
   }
   if(document.querySelector(".tb-status-tooltip-overlay")||event.target?.closest?.("[data-combat-status]"))return;
+  if(document.getElementById("tbCardFusion")?.open)return;
   if(document.getElementById("tbTactics")?.open||event.target?.dataset?.action==="open-tactics"&&event.key==="Enter")return;
   if(screen!=="battle"||!battle||battle.paused||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
   const tag=event.target?.tagName?.toLowerCase();if(["input","textarea","select"].includes(tag)||event.target?.isContentEditable)return;

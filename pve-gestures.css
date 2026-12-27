@@ -74,3 +74,10 @@ html body #tbRpg#tbRpg .tb-at-screen.is-combat .tb-at-hand-card{touch-action:pan
 html body>.tb-approved-card-inspector[data-at-peek]{position:fixed!important;inset:0!important;margin:auto!important;height:max-content!important;width:min(345px,90vw)!important;max-height:82dvh!important;pointer-events:none!important;overflow:hidden!important;z-index:2147483640!important;box-shadow:0 0 0 200vmax #08070db0,0 8px 26px #000b!important}
 html body>.tb-approved-card-inspector[data-at-peek] *{pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important}
 html body>.tb-approved-card-inspector[data-at-peek] .tb-approved-card-inspector-art{height:clamp(125px,25dvh,210px)!important;width:auto!important;max-width:60%!important}
+
+/* Only a compatible second card under a deliberate lifted gesture is marked. */
+#tbRpg #cardHand .tb-card-fusion-target{
+ outline:2px solid #e8c484!important;
+ outline-offset:2px;
+ box-shadow:0 0 0 2px #8e6335,0 0 12px #d4a759a0!important;
+}
