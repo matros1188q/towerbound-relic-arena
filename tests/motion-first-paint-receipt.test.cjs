@@ -51,7 +51,13 @@ const allowedSupport=vm.runInNewContext(source.slice(start,end)+';supportPaintAl
 const support={battle:current,round:3,cardCount:2,heroId:'hero-a',created:1000};
 assert.equal(allowedSupport(support,{current,heroId:'hero-a',screen:'battle',hidden:false,now:1750}),true,'paid support survives the post-card DOM commit');
 for(const change of [{hidden:true},{screen:'map'},{heroId:'hero-b'},{now:5501},{current:{...current,round:4}},{current:{...current,cardsPlayedThisTurn:3}},{current:{...current,actor:{type:'enemy'}}},{current:{...current,isCardAnimating:true}}])assert.equal(allowedSupport(support,{current,heroId:'hero-a',screen:'battle',hidden:false,now:1750,...change}),false);
-assert.match(source,/if\(support\)requestAnimationFrame\(paintSupport\)/,'support poses begin only after the accepted card render');
+assert.match(source,/if\(paintCommittedSupport\)paintCommittedSupport\(\)/,'support poses begin only after the accepted card render');
 
 for(const delta of [{round:4},{cardsPlayedThisTurn:3},{actor:{type:'enemy'}},{isCardAnimating:true},{paused:true},{busy:true}]){const same={...current,...delta};assert.equal(allowedSupport({...support,battle:same},{current:same,heroId:'hero-a',screen:'battle',hidden:false,now:1750}),false);}
 console.log('Support first paint: same accepted receipt after DOM commit only, stale or busy events rejected PASS');
+
+const paintAccepted=vm.runInNewContext(source.slice(start,end)+';paintAcceptedSupport');
+let frames=[],attempts=0,state={...current,isCardAnimating:true},committed={...support,battle:state};
+const proofSupport=()=>({current:state,heroId:'hero-a',screen:'battle',hidden:false,now:1800});
+paintAccepted(committed,proofSupport,()=>++attempts===2,fn=>frames.push(fn));frames.shift()();assert.equal(attempts,0);state.isCardAnimating=false;frames.shift()();assert.equal(attempts,1);frames.shift()();assert.equal(attempts,2);assert.equal(frames.length,0);
+paintAccepted(committed,proofSupport,()=>{attempts++;return true;},fn=>frames.push(fn));state.cardsPlayedThisTurn++;frames.shift()();assert.equal(attempts,2,'a newer paid card invalidates even a waiting support frame');

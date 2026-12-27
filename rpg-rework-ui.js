@@ -5900,10 +5900,15 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  // The support receipt belongs to the accepted card, but its visible hero
  // belongs to the following DOM commit. Never animate the replaced sprite.
- function supportPaintAllowed(receipt,proof){
+ function supportReceiptCurrent(receipt,proof){
   const {current,heroId,screen,hidden,now}=proof;
-  return !!(screen==="battle"&&current&&current===receipt.battle&&heroId===receipt.heroId&&current.characterId===receipt.heroId&&Number(current.round)===receipt.round&&Number(current.cardsPlayedThisTurn)===receipt.cardCount&&current.actor?.type==="player"&&!current.paused&&!current.busy&&!current.isCardAnimating&&!hidden&&now>=receipt.created&&now-receipt.created<=4000);
+  return !!(screen==="battle"&&current&&current===receipt.battle&&heroId===receipt.heroId&&current.characterId===receipt.heroId&&Number(current.round)===receipt.round&&Number(current.cardsPlayedThisTurn)===receipt.cardCount&&current.actor?.type==="player"&&!current.paused&&!hidden&&now>=receipt.created&&now-receipt.created<=4000);
  }
+ function supportPaintAllowed(receipt,proof){return supportReceiptCurrent(receipt,proof)&&!proof.current.busy&&!proof.current.isCardAnimating;}
+ // Called after render, give the still-exact accepted receipt up to four
+ // frame opportunities for the current layout. A new card/turn/scene cancels.
+ function paintAcceptedSupport(receipt,proof,cast,frame){let attempts=0;const paint=()=>{const p=proof();if(!supportReceiptCurrent(receipt,p))return;if(supportPaintAllowed(receipt,p)&&cast()===true)return;if(++attempts<4)frame(paint);};frame(paint);}
+
  function flushCombatAnimations(ticket,scheduledBattle,scheduledRound){
   try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
    if(A&&current&&!window.TowerboundPveCinema?.isActive()&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
@@ -6672,7 +6677,7 @@ function enemyTurnActual(enemy){
   clearTimeout(pendingCardTimer);
   const action=()=>{
    if(!battle||battle!==scheduledBattle)return;
-   let savepoint=null,battleBefore=null,summaryBefore=null,screenBefore=screen,stageBefore=selectedStage,routeBefore=routeChoice;
+   let savepoint=null,battleBefore=null,summaryBefore=null,screenBefore=screen,stageBefore=selectedStage,routeBefore=routeChoice,paintCommittedSupport=null;
    try{
     // Persist a recovery point, then snapshot only the live battle instead of cloning the full RPG state.
     if(trainingSession||towerFloorSession?.challengeOriginalEngine){savepoint=JSON.stringify(engine.state);}else{save();savepoint=objectId?JSON.stringify(engine.state):localStorage.getItem("tb-rpg-v2");}
@@ -6695,9 +6700,8 @@ function enemyTurnActual(enemy){
        const supportKind=support?(Number(effects.heal)>0||Number(effects.healPerBleed)>0?"heal":Number(effects.block)>0?"ward":"buff"):null;
        const cast=()=>arena?.cast(combatActorElement(currentTarget||scheduledBattle.enemy),c.classId,castType,scheduledBattle.fastBattle,support,supportKind);
        const receipt={battle:scheduledBattle,round:Number(castRound),cardCount:Number(castReceipt),heroId:c.id,created:Date.now()};
-       const supportValid=()=>supportPaintAllowed(receipt,{current:battle,heroId:live()?.id,screen,hidden:document.hidden,now:Date.now()});
-       const paintSupport=()=>{if(supportValid()&&cast()===false)requestAnimationFrame(()=>{if(supportValid())cast();});};
-       if(support)requestAnimationFrame(paintSupport);
+       const proof=()=>({current:battle,heroId:live()?.id,screen,hidden:document.hidden,now:Date.now()});
+       if(support)paintCommittedSupport=()=>paintAcceptedSupport(receipt,proof,()=>{try{return cast();}catch(error){console.warn("Skipped support frame",error);return false;}},fn=>requestAnimationFrame(fn));
        else if(cast()===false)requestAnimationFrame(()=>{if(battle===scheduledBattle&&battle.round===castRound&&battle.cardsPlayedThisTurn===castReceipt&&live()?.id===c.id&&!document.hidden&&currentTarget?.alive&&currentTarget.hp>0)cast();});
       }
      }
@@ -6722,7 +6726,7 @@ function enemyTurnActual(enemy){
     if(expectedChoice&&battle?.pendingCardChoice?.token===expectedChoice.token)delete battle.pendingCardChoice;
     recoverBattleControl(error,"Не удалось разыграть карту · управление восстановлено",false);
    }finally{
-    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){window.TowerboundErrorJournal?.record('UI_RENDER_FAILED',{screen,error:renderError});console.error('Card action completed but battle render failed');notify('Действие завершено, но интерфейс не обновился · UI_RENDER_FAILED');}if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
+    if(battle){battle.isCardAnimating=false;save();try{render();}catch(renderError){window.TowerboundErrorJournal?.record('UI_RENDER_FAILED',{screen,error:renderError});console.error('Card action completed but battle render failed');notify('Действие завершено, но интерфейс не обновился · UI_RENDER_FAILED');}if(paintCommittedSupport)paintCommittedSupport();if((Number(battle.cardsPlayedThisTurn)||0)>=20)endPlayerTurn();}
    }
   };
   pendingCardAction=action;

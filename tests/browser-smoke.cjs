@@ -1007,6 +1007,7 @@ async function nativeMobMotionJourney(browser,name,url){
   // A real paid Defend card must animate the live post-commit hero and its
   // ward cue. Its first frame used to be attached to a replaced pre-render img.
   const ward=await page.evaluate(()=>{
+   const old=window.TowerboundArena;window.councilWardCalls=[];window.TowerboundArena={...old,cast(...args){const result=old.cast(...args);window.councilWardCalls.push({kind:args[5],support:args[4],result,body:document.body.className,rect:document.querySelector('.new-hero-stage-img')?.getBoundingClientRect().toJSON()});return result;}};
    const qa=window.TowerboundBalanceQA,me=window.TowerboundRework.state.characters[0],b=qa.snapshot().battle;
    me.currentEnergy=3;me.hand[0]={...qa.cardDatabase().defend,instanceId:'council-ward-qa'};qa.setTarget(b.targetIndex);
    return {before:b.cardsPlayedThisTurn,round:b.round};
@@ -1025,7 +1026,7 @@ async function nativeMobMotionJourney(browser,name,url){
    const button=document.querySelector('#cardHand [data-card-play="0"]'),r=button.getBoundingClientRect(),x=r.x+r.width*.5,y=r.y+r.height*.45;return{x,y,hit:button.contains(document.elementFromPoint(x,y)),enabled:!button.disabled};
   },ward);
   assert.ok(point.hit&&point.enabled,name+' ward card real touch');await page.touchscreen.tap(point.x,point.y);
-  try{await page.waitForFunction(()=>window.councilWardMotion.pose&&window.councilWardMotion.cue,null,{timeout:15000});}catch(e){console.error('WARD_MOTION_DIAG',name,JSON.stringify(await page.evaluate(()=>({observed:window.councilWardMotion,battle:window.TowerboundBalanceQA.inspect().battle,status:window.TowerboundAAASpriteMotion.status()}))));throw e;}
+  try{await page.waitForFunction(()=>window.councilWardMotion.pose&&window.councilWardMotion.cue,null,{timeout:15000});}catch(e){console.error('WARD_MOTION_DIAG',name,JSON.stringify(await page.evaluate(()=>({observed:window.councilWardMotion,battle:window.TowerboundBalanceQA.inspect().battle,status:window.TowerboundAAASpriteMotion.status(),calls:window.councilWardCalls,body:document.body.className,hidden:document.hidden,hero:document.querySelector('.new-hero-stage-img')?.getBoundingClientRect().toJSON(),raw:window.TowerboundBalanceQA.snapshot().battle?.characterId}))));console.error('WARD_SETUP',JSON.stringify({ward,errors}));throw e;}
   const wardFrame=await page.evaluate(()=>window.councilWardMotion);assert.equal(wardFrame.cue.color,'#93d7ff');console.log(name+' native paid ward pose and shield cue PASS',JSON.stringify(wardFrame));
   await page.waitForFunction(()=>!document.querySelector('.tb-rear-cast-effect,.tb-aaa-motion-rig[data-rig-technique="support-ward"]'),null,{timeout:8000});
   await page.locator('.new-battle-actions [data-action="bottom-map"]').tap({timeout:5000});
