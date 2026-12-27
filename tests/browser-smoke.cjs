@@ -855,6 +855,96 @@ await page.locator('[data-action="bottom-progress"]').click();
   process.stdout.write('PASS '+name+' '+viewport.width+'x'+viewport.height+' — boot → character create → save/reload → 250-stage map\n');
  }finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
 }
+// Isolated native touch checks for the two new player-facing combat choices.
+// The injected helper sets only deterministic QA encounter/card fixtures; no
+// gameplay or UI result is mocked. The local auth shim and routing rule forbid
+// access to a real account or any external requests.
+async function advancedCombatJourney(browser,name,url){
+ const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),marker=' boot();';
+ assert.ok(src.includes(marker),'advanced combat QA injection marker');
+ const fixture=src.replace(marker,` window.__TBAdvancedCombatFixture=(kind)=>{
+  if(!window.__TB_BALANCE_TEST_MODE)throw Error("QA context required");
+  const qa=window.TowerboundBalanceQA,isBoss=kind==="anatomy",floor=isBoss?20:1;
+  qa.createCharacter("Артур",isBoss?"destroyer":"assassin");
+  if(isBoss)qa.prepareSpecialization("greatsword",10);
+  const c=live();
+  c.progress.highestEver=floor-1;c.progress.currentStage=floor;c.run.active=true;
+  qa.startStage(floor);
+  const b=battle;if(!b||b.stage!==floor||b.actor?.type!=="player")throw Error("QA battle not ready");
+  const ids=isBoss?["heavy_blow"]:["strike","defend"],selected=[];
+  for(const id of ids){
+   const pile=["hand","deck","discard","exhaustPile"].find(k=>c[k].some(x=>x.id===id&&!x.battleGenerated));
+   if(!pile)throw Error("Missing canonical starter "+id);
+   const item=c[pile].splice(c[pile].findIndex(x=>x.id===id&&!x.battleGenerated),1)[0];selected.push(item);
+  }
+  c.deck.push(...c.hand);c.hand=selected;c.currentEnergy=3;
+  const target=isBoss?b.enemies.find(e=>e.type==="boss"):b.enemies.find(e=>e.alive);
+  if(!target)throw Error("Missing QA target");
+  // Prevent a victory screen from replacing the arena before screenshots.
+  // HP and shield are just the starting fixture, not the result under test.
+  Object.assign(target,{hp:1000,maxHp:1000,shield:0,weakness:null,resistance:null,vulnerable:0,poison:0,bleed:0,burn:0,reflectTurns:0});
+  if(isBoss)target.phase=1;
+  selectBattleTarget(target.index,false);planEnemyIntents();save();render();
+  return {ids:selected.map(x=>x.instanceId),target:target.index,part:isBoss?bossAnatomyState(target):null,hp:target.hp};
+ };boot();`);
+ const cloudShim='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
+ for(const [kind,height] of [['fusion',956],['anatomy',770]]){
+  const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const shot=async label=>{try{await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+kind+'-'+label+'-440x'+height+'.png'),timeout:6000});}catch(error){console.warn(name+' '+kind+' screenshot-only limitation',String(error).slice(0,200));}};
+  try{
+   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+   await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:cloudShim}));
+   await page.route('**/rpg-rework-ui.js*',r=>r.fulfill({contentType:'application/javascript',body:fixture}));
+   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.__TBAdvancedCombatFixture&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'),null,{timeout:15000});
+   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
+   const before=await page.evaluate(kind=>window.__TBAdvancedCombatFixture(kind),kind);
+   const snapshot=()=>page.evaluate(()=>window.TowerboundBalanceQA.snapshot());
+   await page.waitForFunction(()=>{const cards=[...document.querySelectorAll('#cardHand .card-image')];return cards.length>0&&cards.every(img=>img.complete&&img.naturalWidth>0);},null,{timeout:10000});
+   const card=(index)=>page.locator('#cardHand [data-card-play="'+index+'"]');
+   if(kind==='fusion'){
+    const openPair=async()=>{
+     await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
+     const council=page.locator('#tbTactics');await council.waitFor({state:'visible',timeout:3000});
+     await council.locator('[data-view="3"]').tap({timeout:6000});
+     await council.locator('summary').filter({hasText:'Слияние карт'}).tap({timeout:6000});
+     const pair=council.locator('[data-fusion-first="0"][data-fusion-second="1"]');
+     assert.match(await pair.innerText(),/Стальная связка/);
+     await pair.tap({timeout:6000});const dialog=page.locator('#tbCardFusion');
+     await dialog.waitFor({state:'visible',timeout:3000});
+     assert.match(await dialog.innerText(),/Стальная связка/);return dialog;
+    };
+    let dialog=await openPair();await dialog.locator('[data-fusion-cancel]').tap({timeout:3000});await dialog.waitFor({state:'detached',timeout:3000});
+    let state=await snapshot();assert.deepEqual(state.character.hand.map(x=>x.instanceId),before.ids);assert.equal(state.character.currentEnergy,3);assert.ok(!state.battle.cardFusionUsed);
+    dialog=await openPair();await shot('confirm');
+    await dialog.locator('[data-fusion-confirm]').tap({timeout:6000});await dialog.waitFor({state:'detached',timeout:3000});
+    await page.waitForFunction(()=>window.TowerboundBalanceQA.snapshot().battle.cardFusionUsed===true,null,{timeout:6000});
+    state=await snapshot();
+    assert.equal(state.character.currentEnergy,3,'fusion confirm itself spends no energy');
+    assert.equal(state.character.hand.length,1);const fused=state.character.hand[0];assert.equal(fused.id,'tb_fusion_steel');assert.equal(fused.cost,2);assert.equal(fused.battleGenerated,true);
+    for(const id of before.ids){assert.equal(state.character.exhaustPile.filter(x=>x.instanceId===id).length,1);assert.equal([...state.character.hand,...state.character.deck,...state.character.discard].filter(x=>x.instanceId===id).length,0);}
+    await card(0).waitFor({state:'visible',timeout:3000});assert.match(await card(0).innerText(),/Стальная связка/i);await shot('result');
+    await card(0).tap({timeout:6000});await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating;},null,{timeout:8000});
+    state=await snapshot();assert.equal(state.character.currentEnergy,1);assert.ok(state.battle.enemies.find(x=>x.index===before.target).hp<before.hp);assert.ok(state.battle.cardBlock>0);assert.equal(state.character.exhaustPile.filter(x=>x.instanceId===fused.instanceId).length,1);
+   }else{
+    assert.equal(before.part?.id,'staff','stage 20 is the actual Ash Patriarch archetype');
+    const hud=page.locator('.new-enemy-item[data-target="'+before.target+'"] .tb-boss-phase [data-boss-armor-part]');
+    await hud.waitFor({state:'visible',timeout:6000});assert.match(await hud.innerText(),/Посох патриарха/);await shot('before');
+    await card(0).tap({timeout:6000});
+    const choice=page.locator('#tbCardChoice [data-card-choice="part"]');await choice.waitFor({state:'visible',timeout:6000});assert.match(await choice.innerText(),/Посох патриарха/);await shot('choice');
+    await choice.tap({timeout:6000});
+    await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating&&!s.battle.pendingCardChoice;},null,{timeout:8000});
+    const state=await snapshot(),boss=state.battle.enemies.find(e=>e.index===before.target);
+    assert.equal(state.character.currentEnergy,1);assert.equal(boss.hp,before.hp,'part strike must not damage boss HP');assert.equal(boss.anatomyPartId,before.part.id);assert.ok(boss.anatomyPartHp<before.part.hp,'actual part durability decreases');
+    await hud.waitFor({state:'visible',timeout:6000});assert.match(await hud.innerText(),boss.anatomyPartHp===0?/Посох сломан/:new RegExp('Посох патриарха '+boss.anatomyPartHp+'/'));
+    await shot('result');
+   }
+   assert.deepEqual(errors,[]);console.log(name+' native '+kind+' at 440×'+height+' PASS');
+  }finally{await page.close();}
+ }
+}
 async function councilJourney(type,name,url){
  let browser=await type.launch({headless:true});
  try{
@@ -959,6 +1049,7 @@ async function councilJourney(type,name,url){
   }
   await closeNativeCardHistory(page);
   console.log(name+' card receipt rail: real tap, image, damage and close at three mobile sizes PASS');
+  await advancedCombatJourney(browser,name,url);
   if(process.env.TB_ARENA_MOTION==='1'){
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
