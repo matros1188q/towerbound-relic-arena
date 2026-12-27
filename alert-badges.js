@@ -267,8 +267,8 @@ function paint(){
  if(sig===stamp)return;
  stamp=sig;
  bar.classList.toggle('folded',!open);
- const badge=jobs.length?' <em>! '+jobs.length+'</em>':'';
- bar.innerHTML=open?'<div><button data-way="list">'+(current?.title||"Лира")+' · '+count()+badge+'</button><button data-way="move" aria-label="Переместить подсказку" title="Переместить">↕</button><button data-way="pause" aria-label="Свернуть подсказки">×</button></div><p>'+(note||(next?current?.hint||'Я покажу, где находятся основные разделы.':'Все доступные разделы пройдены!'))+'</p>'+
+ const badge=jobs.length?' <em>!</em>':'';
+ bar.innerHTML=open?'<div><button data-way="list">'+(current?.title||"Лира")+' · '+count()+badge+'</button><button data-way="move" aria-label="Переместить подсказку" title="Переместить"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7l5-5 5 5M10 2v18M5 15l5 5 5-5"/></svg></button><button data-way="pause" aria-label="Свернуть подсказки">×</button></div><p>'+(note||(next?current?.hint||'Я покажу, где находятся основные разделы.':'Все доступные разделы пройдены!'))+'</p>'+
  (note?'<button data-way="later">Отложить этот шаг</button>':'')+(next?'<button data-way="next">'+(note?'Повторить · ':'Дальше · ')+next.title+' ›</button>':'<button data-way="pause">Завершить</button>'):
  '<button data-way="list">Путеводитель'+badge+'</button>';
 }

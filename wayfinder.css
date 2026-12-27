@@ -51,3 +51,19 @@ body .tb-way-mark>.tb-way-dot,#tbGlobalBottomNav .tb-way-mark>.tb-way-dot{positi
 #tbWayList button:active,#tbWay button:active{filter:brightness(1.35)}
 #tbWayList .tb-way-dot{pointer-events:none}
 #tbRpg button[data-way-launch]>.tb-way-dot{top:50%!important;transform:translateY(-50%);right:10px!important}
+
+/* Keep theme-wide currency and button skins out of the tour controls. */
+#tbWay div button,#tbWayList header button{
+ background:transparent!important;box-shadow:none!important;border:none!important;
+ color:#f8deb4!important;padding:5px!important;display:flex!important;align-items:center;justify-content:center}
+#tbWay div button:first-child{justify-content:flex-start;gap:7px;line-height:1.2!important}
+#tbWay div button::before,#tbWay div button::after,#tbWayList button::before,#tbWayList button::after{content:none!important}
+#tbWay [data-way=move] svg{pointer-events:none}
+#tbWay em,#tbWayList strong{position:static!important;flex:none;letter-spacing:normal!important}
+#tbWayList main button[data-way=tour],#tbWay button[data-way=next]{background:linear-gradient(#922729,#500d12)!important;border:1px solid #deb26d!important;color:#fff1cf!important}
+#tbWayList main button[data-route]{background:#1c141b!important;box-shadow:none!important}
+#tbWayList main button[aria-current=page]{background:#352329!important;box-shadow:inset 3px 0 #f6bd65!important}
+#tbGlobalBottomNav button.tb-way-mark>.tb-way-dot{top:26%!important;right:4%!important}
+#tbWayList main{max-height:calc(80dvh - 64px)}
+#tbWayList summary{min-height:44px;box-sizing:border-box}
+#tbRpg button[data-way-launch]{background:linear-gradient(115deg,#442628,#1e1723)!important;border-color:#aa8555!important;color:#ffe1a3!important}

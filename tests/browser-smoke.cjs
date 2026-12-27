@@ -438,15 +438,9 @@ async function journey(type,name,viewport,url,lite=false){
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
    if(viewport.width===390&&name==='Chromium'){
     const launch=page.locator('#tbRpg [data-way-launch]').first();
-    const capture=async label=>{
-     const image=await page.screenshot({type:'jpeg',quality:57,scale:'css'});
-     const chunks=image.toString('base64').match(/.{1,6400}/g);
-     chunks.forEach((v,i)=>console.log('WAYSHOT '+label+' '+i+' '+v));
-    };
     await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=false));
     await launch.evaluate(n=>n.scrollIntoView({block:'center'}));
     await page.waitForTimeout(380);
-    await capture('map');
     await launch.click({timeout:4000});
     const guide=page.locator('#tbWayList');
     await guide.waitFor({timeout:4000});
@@ -459,7 +453,6 @@ async function journey(type,name,viewport,url,lite=false){
        clickable:[...d.querySelectorAll('button[data-way]')].every(e=>{const box=e.getBoundingClientRect();return e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))})}
      });
      console.log('WAYTEST',width,JSON.stringify(metrics));
-     if(width===440||width===320)await capture('list'+width);
      assert(metrics.right<=metrics.width+1&&metrics.bottom<=metrics.height+1&&metrics.overflow<=1&&metrics.clickable);
     }
     await guide.locator('[data-way="tour"]').click({timeout:4000});
@@ -467,7 +460,13 @@ async function journey(type,name,viewport,url,lite=false){
     await tip.waitFor({timeout:4000});
     await page.locator('#tbGlobalBottomNav [data-nav-tab=profile]').click({timeout:4000});
     await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('gear'));
-    await page.waitForTimeout(420);await capture('gear');
+    await page.waitForTimeout(420);
+    assert(await tip.evaluate(t=>{
+     const buttons=[...t.querySelectorAll('button')];
+     return t.getBoundingClientRect().bottom<=document.querySelector('#tbGlobalBottomNav').getBoundingClientRect().top &&
+       buttons.every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}) &&
+       t.querySelector('[data-way=move] svg') && t.scrollWidth<=t.clientWidth+1;
+    }), 'Tour controls remain accessible above mobile navigation');
     await tip.locator('[data-way=move]').click({timeout:4000});
     await tip.locator('[data-way=pause]').first().click({timeout:4000});
     await tip.waitFor({state:'hidden',timeout:3000});
