@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1806';
+const CACHE = 'towerbound-v1807';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -257,7 +257,7 @@ const SHELL = [
   './arena-visual-reference-pass.css?v=2',
   './creation-visual-reference-pass.css?v=1',
   './equipment-refine-glow.css?v=3',
-  './combat-depth-pass.css?v=1806',
+  './combat-depth-pass.css?v=1807',
   './roadmap6-mobile-geometry.css?v=1',
   './roadmap7-target-drag.css?v=1',
   './roadmap8-status-info.css?v=1',
@@ -773,7 +773,7 @@ const SHELL = [
   './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1774',
+  './pve-perspective.js?v=1807',
   './aaa-perspective-motion.js?v=1799',
   './pve-cinema.js?v=1799',
   './aaa-perspective-motion.css?v=1707',
@@ -836,7 +836,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1806',
+  './rpg-rework-ui.js?v=1807',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

@@ -930,7 +930,7 @@ async function advancedCombatJourney(browser,name,url){
     state=await snapshot();assert.equal(state.character.currentEnergy,1);assert.ok(state.battle.enemies.find(x=>x.index===before.target).hp<before.hp);assert.ok(state.battle.cardBlock>0);assert.equal(state.character.exhaustPile.filter(x=>x.instanceId===fused.instanceId).length,1);
    }else{
     assert.equal(before.part?.id,'staff','stage 20 is the actual Ash Patriarch archetype');
-    const hud=page.locator('.new-enemy-item[data-target="'+before.target+'"] .tb-boss-phase [data-boss-armor-part]');
+    const hud=page.locator('.new-enemy-item[data-target="'+before.target+'"] .tb-boss-break-meter.tb-aaa-combined-part [data-boss-armor-part]');
     await hud.waitFor({state:'visible',timeout:6000});assert.match(await hud.innerText(),/Посох патриарха/);await shot('before');
     await card(0).tap({timeout:6000});
     const choice=page.locator('#tbCardChoice [data-card-choice="part"]');await choice.waitFor({state:'visible',timeout:6000});assert.match(await choice.innerText(),/Посох патриарха/);await shot('choice');

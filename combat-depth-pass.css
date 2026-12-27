@@ -197,3 +197,13 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-enemy-item.tb-revived-enemy:not(.tb-status-poison):not(.tb-status-bleed):not(.tb-status-burn) .new-enemy-img{
  filter:drop-shadow(0 0 6px rgba(140,193,142,.6)) saturate(.72)!important;
 }
+
+/* One compact anatomy row inside the visible perspective phase/break meter.
+   The full phase panel stays hidden and ordinary enemy geometry is unchanged. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined.tb-aaa-combined-part{
+ grid-template-rows:13px 10px!important;row-gap:1px!important;height:28px!important;min-height:28px!important;max-height:28px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined-part>[data-boss-armor-part]{
+ grid-column:1/-1!important;display:block!important;position:relative!important;z-index:2!important;margin:0!important;padding:0!important;min-width:0!important;line-height:10px!important;font:700 8px/10px system-ui,sans-serif!important;white-space:nowrap!important;color:#ffe0aa!important;text-align:center!important;border-top:1px solid #d5ad6860!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined-part>[data-boss-armor-part="broken"]{color:#d5dda1!important;}

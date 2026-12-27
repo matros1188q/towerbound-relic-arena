@@ -4834,7 +4834,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(!TRANSFORM_ACTIONS.has(intent.type))return null;
   const target=enemyList.find(e=>e.index===intent.targetIndex);
   if(intent.type==="enemy_fuse")return "СЛИЯНИЕ → "+(target?.alive&&!target.stunned?transformName(target):"сорвано");
-  if(intent.type==="enemy_fuse_wait")return "РИТУАЛ · слияние";
+  if(intent.type==="enemy_fuse_wait")return target?.alive&&target.hp>0&&!target.stunned?"РИТУАЛ · слияние":"РИТУАЛ · сорвано";
   return "ВОСКРЕШЕНИЕ · "+(target?transformName(target):"нет цели")+" · "+Number(intent.reviveHp||0)+" ОЗ";
  }
  function combineEnemyPair(c,state,leader,mate,plan,recover=false){
