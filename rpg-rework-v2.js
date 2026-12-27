@@ -2349,7 +2349,30 @@
    const eligible=character.bag.filter(item=>!item.bossLoot&&lossWeights.some(entry=>entry.rarity===item.rarity));
    return{experienceLoss:loss,levelsLost:Math.max(0,character.level-levelAfter),itemLossChance:eligible.length?difficulty.item_loss_chance:0,eligibleItems:eligible.length,projectedLevel:levelAfter,difficulty:character.difficulty||balance.difficulty.default,lives:character.run.lives||difficulty.lives};
   }
-  function confirmDeath(characterId){
+  function prepareRebirth(characterId){
+   const c=getChar(characterId);
+   if(typeof c.run.rebirthOffer!=="boolean")c.run.rebirthOffer=random()<0.5;
+   return c.run.rebirthOffer;
+  }
+  function confirmDeath(characterId,gift){
+   const c=getChar(characterId),offer=c.run.rebirthOffer;
+   if(offer===true&&![0,1,2].includes(gift))throw new Error("Выбери один дар");
+   if(offer!==true&&gift!=null)throw new Error("Дар недоступен");
+   const result=resolveDeath(characterId,offer===false);
+   if(typeof offer==="boolean"){
+    delete c.run.rebirthOffer;
+    delete c.run.expeditionMap;
+    if(offer){
+     const p=c.progression||(c.progression={});
+     if(gift===0)c.silver=(Number(c.silver)||0)+250;
+     if(gift===1)p.permanentXpBonus=(Number(p.permanentXpBonus)||0)+.1;
+     if(gift===2)p.permanentAttackBonus=(Number(p.permanentAttackBonus)||0)+.05;
+     p.reincarnationGift=["Монеты феникса","Осколок времени","Кровь титана"][gift];
+    }
+   }
+   return result;
+  }
+  function resolveDeath(characterId,skipCheckpoint){
    const character=getChar(characterId),preview=deathPreview(characterId),difficulty=difficultyOf(character);
    const autoReplayDeath=!!character.run.autoReplayDeathPending||!!character.run.stage?.autoReplay&&!(Number(character.run.playerHp)>0);
    if(character.lastDeath?.autoReplay&&!autoReplayDeath&&Number(character.run.playerHp)>0)throw new Error("Смерть уже подтверждена");
@@ -2385,7 +2408,7 @@
    character.lastDeath={...preview,...(autoReplayDeath?{autoReplay:true}:{}),itemLossChance:lossChance,lostItem:lost?lost.name:null,livesLost:1,livesRemaining,runEnded:false,ghostId:ghost.id};
    character.run.stage=null;character.run.experience=0;character.run.foundItemIds=[];
    character.run.healingPenaltyFrom=0;character.run.healingPenaltyUntil=0;character.run.checkpointHeals=0;character.run.speed2=false;
-   if(checkpoint){
+   if(checkpoint&&!skipCheckpoint){
     const checkpointStage=Math.max(1,Math.min(balance.map.total_stages,Number(checkpoint.stage)||1));
     character.progress.currentStage=checkpointStage;
     if(Array.isArray(checkpoint.relics))character.relics=clone(checkpoint.relics);
@@ -3737,7 +3760,7 @@
 
   return{state,balance,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,cardEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,cardBlockAmount,bishopFaithDamagePerPoint,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionHealAmount,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
-   speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
+   speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,prepareRebirth,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
    recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,

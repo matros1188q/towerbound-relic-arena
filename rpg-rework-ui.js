@@ -686,7 +686,13 @@ function enforceReadableText(){
   });
   for(const [el,floor,line] of corrections){el.style.setProperty("font-size",floor+"px","important");if(line)el.style.setProperty("line-height","1.45","important");}
 }
- function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ function render(){try{
+  const fallen=live();
+  if(screen==="death"&&fallen?.run&&typeof fallen.run.rebirthOffer!=="boolean"&&autoReplayDead(fallen)){
+   rebirthPage=false;rebirthChoice=null;engine.prepareRebirth(fallen.id);save();
+  }
+  if(screen!=="death"){rebirthPage=false;rebirthChoice=null;}
+ if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -1702,7 +1708,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
  }
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
-  if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";save();render();return;}
+  if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";engine.prepareRebirth(live().id);save();render();return;}
   if(!battle&&screen==="map"&&pumpRewardFlow(c))return;
   if(c.run.stage?.autoReplay){if(!battle&&!restoreSavedBattle(c)){beginStage();return;}if(battle?.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState)resumeEnemyTurnQueue(250);return;}}
   if(!prepareBattleDeckForNewRun(c,true))return;
@@ -2313,7 +2319,7 @@ function selectExpeditionNode(id){
   }catch(error){notify(error.message||"Не удалось пройти эту точку");}
 }
 let autoReplaySession=null,autoReplayTimer=null;
-function autoReplayDead(c){return !!c?.run&&(!!c.run.autoReplayDeathPending||!!c.run.active&&!(Number(c.run.playerHp)>0));}
+function autoReplayDead(c){return !!c?.run&&(typeof c.run.rebirthOffer==="boolean"||!!c.run.autoReplayDeathPending||!!c.run.active&&!(Number(c.run.playerHp)>0));}
 function stopAutoReplay(){if(autoReplayTimer!==null)clearTimeout(autoReplayTimer);autoReplayTimer=null;autoReplaySession=null;}
 function activeAutoReplay(c=live()){
  return !!autoReplaySession&&!!c&&c.id===autoReplaySession.characterId&&String(c.run.id||"run")===autoReplaySession.runId;
@@ -2368,7 +2374,7 @@ function openAutoReplayStage(c){
 function startAutoReplay(options={}){
  if(battle?.pendingCardChoice)return false;
  const c=live();if(!c||trainingSession||guildRaid||dailyBossSession||towerFloorSession||expeditionBattleStarting)return false;
- if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";save();render();return false;}
+ if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";engine.prepareRebirth(live().id);save();render();return false;}
  if(c.run.stage?.autoReplay){if(!battle)restoreSavedBattle(c);if(!battle||battle.characterId!==c.id||Number(battle.playerTurnCount)>=120){notify("Продолжи начатый бой вручную");return false;}screen="battle";battle.paused=false;}
  else {if(battle){notify("Заверши текущий бой");return false;}const reason=engine.autoReplayReason(c.id);if(reason){notify(reason);return false;}if(!prepareBattleDeckForNewRun(c))return false;ensureCardDeck(c);syncEquipmentCards(c);}
  stopAutoReplay();const cap=Math.max(1,Math.floor(Number(balance.auto_battle.default_max_stages)||250)),limit=Math.max(1,Math.min(cap,Math.floor(Number(options.maxStages)||cap)));
@@ -2593,7 +2599,7 @@ function beginStage(){
   if(!(battle.enemies||[]).some(enemy=>enemy&&enemy.alive&&Number(enemy.hp)>0)){finishCurrentEnemy();return true;}
   return false;
  }
- function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";save();render();if(voiceBattle){playSfx("defeat");liraGameplay(defeatedHero,"lose",voiceBattle,()=>screen==="death"&&live()===defeatedHero,true);}}
+ function endFromDamage(cause){const voiceBattle=battle;if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid){try{window.TowerboundAaaBeta?.collector.record("defeat",{floor:battle.stage,classId:live()?.classId});}catch(_){}}finishCardHistorySince(0);releaseCombatManeuvers(live(),battle);if(battle&&!trainingSession&&!towerFloorSession&&!battle.dailyBoss&&!battle.guildRaid&&window.TowerboundCardReceipts){const hero=live();if(hero?.run)hero.run.lastDefeatAnalysis=window.TowerboundCardReceipts.defeat(battle.cardHistory,battle.cardHistoryTurns,{stage:battle.stage,round:battle.round,cause});}if(live()?.run?.stage?.autoReplay&&!trainingSession){stopAutoReplay();live().run.autoReplayDeathPending=true;delete live().run.stage.uiBattleSnapshot;}if(trainingSession){finishTraining("loss");return;}if(towerFloorSession&&battle?.towerFloor){finishTowerFloor(false);return;}if(battle?.dailyBoss){finishDailyBoss(false);return;}const defeatedHero=live(),defeatedMap=defeatedHero?.run?.expeditionMap,defeatedNode=window.TowerboundExpeditionMap?.getNode(defeatedMap,defeatedMap?.currentNodeId);if(battle&&defeatedNode)livingTrialReceipt(defeatedHero,defeatedMap,defeatedNode,battle,livingCombatContext(defeatedHero,defeatedMap,defeatedNode),false,false,false);clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;if(!settings().disable_screen_shake){root.classList.remove("tb-death-shaking");void root.offsetWidth;root.classList.add("tb-death-shaking");setTimeout(()=>root.classList.remove("tb-death-shaking"),620);}battle=null;screen="death";engine.prepareRebirth(live().id);save();render();if(voiceBattle){playSfx("defeat");if(defeatedHero.run.rebirthOffer)liraGameplay(defeatedHero,"lose",voiceBattle,()=>screen==="death"&&live()===defeatedHero,true);}}
  // Keep displayed costs, the planner and actual spending on the same rules.
  function tacticalPrice(card,c,state){
   if(card.arenaObjectAction)return{cost:1,freeTotem:false,freeDuelistSkill:false,isXCost:false,xEnergy:1,healthCost:0};
@@ -2993,7 +2999,23 @@ function beginStage(){
    (battle.guildRaid?'<div class="new-end-turn tb-raid-card-count" aria-live="polite">КАРТЫ РЕЙДА · '+Number(battle.cardsPlayedThisTurn||0)+' / 3</div>':'')+'</div>'+
    '<div class="tb-fx-layer" aria-hidden="true"></div></div>';
  }
- function deathScreen(){const c=live();if(!c)return characterList();let p={};try{p=engine.deathPreview(c.id)||{};}catch(_){}return header("Забег завершён",c.name)+'<section class="tb-death"><div class="tb-eyebrow">ПОСЛЕДНИЙ ШАНС</div><h1>Персонаж погиб</h1><p>Забег завершён. Подтверди результат, чтобы вернуться к Башне.</p><div class="tb-death-losses"><div><small>ПОТЕРЯ ОПЫТА</small><b>'+Number(p.experienceLoss||0)+'</b></div><div><small>УРОВНЕЙ</small><b>'+Number(p.levelsLost||0)+'</b></div></div>'+defeatAnalysisMarkup(c)+'<button class="tb-danger" data-action="confirm-death">ПОДТВЕРДИТЬ СМЕРТЬ</button></section>';}
+ let rebirthPage=false,rebirthChoice=null;
+ function deathScreen(){
+  const c=live();if(!c)return characterList();
+  const offer=c.run.rebirthOffer===true,r=c.run.lastDefeatAnalysis||{},p=engine.deathPreview(c.id);
+  const floor=Number(c.run.stage?.stage||r.stage||c.progress.currentStage);
+  const button=(action,label)=>'<button class="rb-action" data-action="'+action+'">'+label+'</button>';
+  const gifts=[["Монеты феникса","+250 серебра"],["Осколок времени","+10% вечного опыта"],["Кровь титана","+5% атаки навсегда"]];
+  if(offer&&rebirthPage)return '<section class="rb-page rb-gifts"><div class="rb-art"></div><h1>Дар возрождения</h1><p>Выбери один дар</p>'+
+   gifts.map(([name,bonus],i)=>'<button class="rb-option" aria-pressed="'+(rebirthChoice===i)+'" data-action="rb-pick" data-gift="'+i+'"><i></i><span><b>'+name+'</b>'+bonus+'</span><strong>'+(rebirthChoice===i?'✓':'')+'</strong></button>').join('')+
+   '<button class="rb-action" data-action="confirm-death" '+(rebirthChoice===null?'disabled':'')+'>Принять дар</button><button class="rb-back" data-action="rb-back">Назад к итогам</button></section>';
+  return '<section class="rb-page rb-loss'+(c.classId==="assassin"&&c.towerTrail?.familiar==="wolf"?" rb-wolf":"")+'"><h1>Поражение</h1><p>Этаж '+floor+'</p><div class="rb-art"></div>'+
+   (offer?'':'<div class="rb-voice"><img src="./assets/rebirth/mirel.webp" alt=""><span><b>Мирель</b>Я смогу даровать тебе жизнь, но сегодня без бонусов.</span></div>')+
+   '<p>'+esc(r.causeLabel||'Забег прерван')+'</p>'+
+   (r.worst?'<b>Опаснейшая карта · '+esc(r.worst.name)+' · '+Number(r.worst.damage)+' урона</b>':'')+
+   '<details><summary>Разбор боя</summary><p>Потеря опыта · '+Number(p.experienceLoss||0)+' · Уровней · '+Number(p.levelsLost||0)+'</p>'+defeatAnalysisMarkup(c)+'</details>'+
+   (offer?button('rb-open','Выбрать дар'):button('confirm-death','Вернуться на 1-й этаж'))+'</section>';
+ }
  function creationError(message){
   const alert=root.querySelector(".tb-forge-error");
   if(alert){alert.textContent=message;alert.hidden=false;}
@@ -3395,7 +3417,7 @@ function beginStage(){
    case "profile":pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;
    case "start":{
     const c=live();
-    if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";save();render();break;}
+    if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";engine.prepareRebirth(live().id);save();render();break;}
     if(c&&!c.run.active&&!c.run.stage){showExpeditionMap();break;}
     if(!battle&&pumpRewardFlow(c))break;
     if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState){resumeEnemyTurnQueue(250);save();render();}break;}
@@ -3405,7 +3427,12 @@ function beginStage(){
     showExpeditionMap();break;
    }
    case "end-turn":endPlayerTurn();break;
-   case "confirm-death":try{if(screen!=="death")break;stopAutoReplay();engine.confirmDeath(live().id);battle=null;screen="map";selectedStage=live().progress.currentStage;save();render();}catch(e){notify(e.message);}break;
+   case "rb-open":case "rb-back":case "rb-pick":
+    if(screen!=="death"||!live()?.run?.rebirthOffer)break;
+    rebirthPage=t.dataset.action!=="rb-back";
+    if(t.dataset.action==="rb-pick")rebirthChoice=Number(t.dataset.gift);
+    render();break;
+   case "confirm-death":try{if(screen!=="death"||!autoReplayDead(live()))break;stopAutoReplay();engine.confirmDeath(live().id,live().run.rebirthOffer?rebirthChoice:null);rebirthPage=false;rebirthChoice=null;battle=null;screen="map";selectedStage=live().progress.currentStage;save();render();}catch(e){notify(e.message);}break;
    case "empty-login":case "empty-register":{const form=root.querySelector(".tb-login-gate .tb-character-login")||t.form||t.closest("form"),loginField=form?.querySelector("#login"),passwordField=form?.querySelector("#pass"),login=loginField?.value||loginFormDraft.login||"",password=passwordField?.value||loginFormDraft.password||"",remember=!!(form?.querySelector("#rememberMe")?.checked??loginFormDraft.remember),msg=form?.querySelector(".tb-login-message"),method=t.dataset.action==="empty-register"?"signUp":"signIn";if(window.__TB_AUTH_DIAGNOSTICS)window.__TB_AUTH_DIAGNOSTICS={formFound:!!form,loginLength:login.length,passwordLength:password.length,action:t.dataset.action};try{if(!window.TowerboundCloud?.[method])throw new Error("Авторизация ещё загружается");if(method==="signUp")await window.TowerboundCloud.signUp(login,password,remember);else await window.TowerboundCloud.signIn(login,password,remember);if(msg){msg.textContent="Успешно";msg.classList.remove("is-error");}}catch(e){if(msg){msg.textContent=e.message;msg.classList.add("is-error");}else notify(e.message);}break;}
    case "cloud-recover-local":try{const cloud=window.TowerboundCloud;if(!cloud?.restoreLocalBackup)throw new Error("Восстановление облачной копии недоступно");await cloud.restoreLocalBackup();window.location.reload();}catch(error){notify(error.message||"Не удалось восстановить резервную копию");}break;
    case "cloud-retry":window.TowerboundCloud?.retryLoad?.().then(()=>{screen="characters";render();}).catch(e=>notify(e.message));break;

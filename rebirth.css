@@ -1,0 +1,26 @@
+#tbRpg .tb-v2[data-screen="death"]{display:block!important;height:100dvh!important;overflow-y:auto!important;padding:0!important;background:#090810}
+#tbRpg .rb-page{box-sizing:border-box;min-height:100%;max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;justify-content:center;text-align:center;color:#fff0d3;background:radial-gradient(ellipse at top,#243144,transparent 58%),#0c090e;font:16px/1.35 system-ui}
+#tbRpg .rb-page h1{font:bold clamp(28px,8vw,42px)/1.1 Georgia,serif;color:#ffe4ad;text-shadow:0 2px 6px #000;margin:0}
+#tbRpg .rb-page p{margin:0;color:#e3d3bd}
+#tbRpg .rb-page .rb-art{margin:0 -16px;height:clamp(170px,33dvh,350px);background:center/cover url(./assets/rebirth/sword.webp);mask-image:linear-gradient(transparent,#000 15% 85%,transparent);flex:none}
+#tbRpg .rb-wolf .rb-art{background-image:url(./assets/rebirth/defeat.webp)}
+#tbRpg .rb-page.rb-gifts{background:linear-gradient(#391508,#120b0c 55%)}
+#tbRpg .rb-gifts .rb-art{background-image:url(./assets/rebirth/phoenix.webp);height:clamp(136px,24dvh,260px)}
+#tbRpg .rb-page button,#tbRpg .rb-voice{display:flex;align-items:center;text-align:left;gap:12px;padding:8px 12px;border:1px solid #936d43;border-radius:8px;color:#ffe6bb;background:linear-gradient(135deg,#35231c,#131119);font:16px/1.3 system-ui;min-height:46px;white-space:normal;height:auto;width:100%;box-sizing:border-box;text-transform:none}
+#tbRpg .rb-page b{display:block;font:bold 19px/1.3 Georgia,serif;color:#ffdf9a}
+#tbRpg .rb-voice img{width:74px;height:85px;object-fit:cover;border-radius:5px}
+#tbRpg .rb-option i{width:60px;height:60px;flex:none;background:url(./assets/rebirth/gifts.webp) left center/300% auto no-repeat;mix-blend-mode:screen}
+#tbRpg .rb-option[data-gift="1"] i{background-position:center}
+#tbRpg .rb-option[data-gift="2"] i{background-position:right center}
+#tbRpg .rb-option strong{margin-left:auto}
+#tbRpg .rb-option[aria-pressed=true]{border-color:#ffcf72;box-shadow:0 0 12px #ec962960,inset 0 0 12px #ec962940}
+#tbRpg .rb-page .rb-action{background:linear-gradient(#9b201e,#480909);border:2px solid #e8ba72;justify-content:center;text-align:center;font:bold 22px Georgia,serif;min-height:56px}
+#tbRpg .rb-action:disabled{opacity:.55}
+#tbRpg .rb-page .rb-back,#tbRpg .rb-page summary{justify-content:center;background:none;border:none;color:#f4d392;cursor:pointer;padding:12px}
+#tbRpg .rb-page details[open]{text-align:left}
+@media(max-height:700px){#tbRpg .rb-page{gap:7px}#tbRpg .rb-option i{width:48px;height:48px}}
+@media(prefers-reduced-motion:no-preference){
+ .rb-page .rb-art{animation:rb-reveal .6s ease-out both}
+ .rb-page .rb-option{transition:box-shadow .16s}
+ @keyframes rb-reveal{from{opacity:.15;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
