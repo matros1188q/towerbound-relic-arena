@@ -11,7 +11,7 @@ async function create(){
  class FixedDate extends Date{static now(){return 1700000000000}}
  const ctx={console,document,navigator:{},Math:fixedMath,Date:FixedDate,location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams,prompt:()=>null,confirm:()=>false,__TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(E),TowerboundRework:E,TowerboundReworkCore:{createEngine},TowerboundSaveManager:{save:noop,load:()=>null}};
  ctx.window=ctx;vm.createContext(ctx);
- for(const name of ['tower-expedition-map','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(name+'.js'),ctx);
+ for(const name of ['locale-core','aaa-card-locale-en','tower-expedition-map','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(name+'.js'),ctx);
  const source=read('rpg-rework-ui.js'),marker=' boot();';assert.ok(source.includes(marker));
  vm.runInContext(source.replace(marker,`window.searchHooks={catalog:()=>CARD_DATABASE,filter:(c,cards,owned,opt)=>typeof filterDeckCards==='function'?filterDeckCards(c,cards,owned,opt):null,profile:()=>{profileTab="skills";return profileScreen()},select:id=>{deckSelectedCard=id},view:v=>{deckView=v},ensure:ensureCardDecks};boot();`),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',10);
@@ -44,7 +44,7 @@ test('actual positive status and X filters have exact semantics, not fuzzy descr
  const x=ids(h.filter(c,catalog,owned,{...options,cost:'x'}));assert.deepEqual(x.sort(),catalog.filter(z=>inScope(c,z)&&(z.costX||z.isXCost)).map(z=>z.id).sort());
  const zero=ids(h.filter(c,catalog,owned,{...options,cost:'0'}));assert.deepEqual(zero.sort(),catalog.filter(z=>inScope(c,z)&&!z.costX&&!z.isXCost&&Number(z.cost)===0).map(z=>z.id).sort());
  const compound=ids(h.filter(c,catalog,owned,{...options,type:'attack',cost:'1',effect:'poison',branch:'current'}));
- assert.ok(compound.every(id=>{const x=h.catalog()[id];return x.type==='attack'&&x.cost===1&&x.effects.poison>0&&(!x.branchId||x.branchId===c.branch)}));
+ assert.ok(compound.includes('assassin_poison_mastery'),'direct damage skill shown as Attack must be found in the Attack group');assert.ok(compound.every(id=>{const x=h.catalog()[id];return ['damage','damageAll','damagePerEnergy','damagePerPoison','damagePerBleed','damageMissingHp','damagePerCardPlayed'].some(k=>Number(x.effects?.[k])>0)&&x.cost===1&&x.effects.poison>0&&(!x.branchId||x.branchId===c.branch)}));
 });
 test('Russian name/description search is case/ё/whitespace insensitive and no locked card text leak',async()=>{
  const {h,c,catalog}=await create(),card=catalog.find(x=>inScope(c,x)&&/ё/i.test(x.name))||catalog.find(x=>inScope(c,x)&&x.name.includes(' ')),token=card.name.trim().split(/\s+/)[0],q='  '+token.toUpperCase().replace(/Ё/g,'Е')+'  ';
@@ -64,4 +64,14 @@ test('stale foreign selected card cannot appear as detail outside currently visi
  const {h,c,E,catalog}=await create(),foreign=catalog.find(x=>x.classId==='bishop');
  E.state.account.unlockedCards=[...(E.state.account.unlockedCards||[]),foreign.id];h.view('all');h.select(foreign.id);const markup=h.profile();
  assert.ok(!markup.includes('data-deck-add="'+foreign.id+'"'),'previous hero selection must not surface a foreign card in current hero');
+});
+
+test('English collection search matches displayed translations, retains Russian aliases and never discloses locked cards',async()=>{
+ const {h,c,catalog,ctx}=await create();ctx.TowerboundLocale.setLanguage('en');const owned=new Set(['strike','defend','dash']);
+ assert.equal(ctx.TowerboundLocale.card(h.catalog().strike).name,'Strike');
+ assert.ok(ids(h.filter(c,catalog,owned,{...options,query:'strike'})).includes('strike'));
+ assert.ok(ids(h.filter(c,catalog,owned,{...options,query:'deal 6 damage'})).includes('strike'));
+ assert.ok(ids(h.filter(c,catalog,owned,{...options,query:'удар'})).includes('strike'));
+ assert.ok(!ids(h.filter(c,catalog,new Set(),{...options,query:'strike'})).includes('strike'));
+ assert.deepEqual(ids(h.filter(c,catalog,owned,{...options,view:'deck',inDeck:['strike','defend','dash'],sort:'name'})),['dash','defend','strike']);
 });

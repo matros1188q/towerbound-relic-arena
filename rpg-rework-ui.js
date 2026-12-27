@@ -7957,10 +7957,10 @@ function filterDeckCards(c,cards,owned,opt={}){
   if(cost!=="all"&&(cost==="x"?value!=="X":cost==="4plus"?value==="X"||value<4:value==="X"||value!==Number(cost)))return false;
   if(branch==="current"&&cardBranch&&cardBranch!==currentBranch||branch==="general"&&cardBranch||!["all","current","general"].includes(branch)&&branch!==cardBranch)return false;
   if(effect!=="all"&&(!known||!deckEffectMatches(card,effect)))return false;
-  if(tokens.length){if(!known)return false;const text=deckSearchText([card.name,card.description,...Object.keys(DECK_EFFECT_LABELS).filter(k=>deckEffectMatches(card,k)).map(k=>DECK_EFFECT_LABELS[k])].join(" "));if(!tokens.every(token=>text.includes(token)))return false;}
+  if(tokens.length){if(!known)return false;const localized=window.TowerboundLocale?.card(card)||card,labels=Object.keys(DECK_EFFECT_LABELS).filter(k=>deckEffectMatches(card,k)).map(k=>DECK_EFFECT_LABELS[k]);const text=deckSearchText([card.name,card.description,localized.name,localized.description,...labels,...labels.map(label=>window.TowerboundLocale?.text(label)||label)].join(" "));if(!tokens.every(token=>text.includes(token)))return false;}
   return true;
  });
- const numeric=card=>deckCardCost(card)==="X"?Infinity:deckCardCost(card),byId=(x,y)=>String(x.id).localeCompare(String(y.id)),name=(x,y)=>set.has(x.id)&&set.has(y.id)?String(x.name||x.id).localeCompare(String(y.name||y.id),"ru")||byId(x,y):byId(x,y);
+ const numeric=card=>deckCardCost(card)==="X"?Infinity:deckCardCost(card),byId=(x,y)=>String(x.id).localeCompare(String(y.id)),name=(x,y)=>set.has(x.id)&&set.has(y.id)?String(window.TowerboundLocale?.card(x)?.name||x.name||x.id).localeCompare(String(window.TowerboundLocale?.card(y)?.name||y.name||y.id),window.TowerboundLocale?.getLanguage()==="en"?"en":"ru")||byId(x,y):byId(x,y);
  return shown.sort((x,y)=>Number(set.has(y.id))-Number(set.has(x.id))||(opt.sort==="cost"?(numeric(x)-numeric(y)||0):opt.sort==="name"?0:(rarity[y.rarity]??0)-(rarity[x.rarity]??0))||name(x,y));
 }
 function resetDeckSearchFilters(){deckQuery="";deckFilter="all";deckCost="all";deckEffect="all";deckBranch="all";deckAvailability="all";}
