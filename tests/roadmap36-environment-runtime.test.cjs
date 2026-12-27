@@ -36,7 +36,7 @@ function snapshot(f){return copy({deck:f.c.deck,hand:f.c.hand,discard:f.c.discar
 function fullRound(f){const b=f.h.state();for(const e of b.enemies)e.stunned=true;f.qa.endTurn()}
 test('ash regular node opening is one extra card, one less energy; no damage or stage rewards',async()=>{
  const f=await create('assassin',52,{terrain:'ash'}),b=f.h.state();assert.equal(b.round,1);assert.equal(opened(f).id,'ash_wind');assert.equal(f.c.hand.length,6);assert.equal(f.c.currentEnergy,2);assert.equal(f.c.energy,3);assert.equal(f.c.progress.currentStage,52);assert.equal(f.node.status,'current');assert.equal(f.c.deck.length+f.c.hand.length+f.c.discard.length+f.c.exhaustPile.length,(f.c.run.deckCardIds||f.c.deck.concat(f.c.hand,f.c.discard,f.c.exhaustPile)).length);
- fullRound(f);assert.equal(f.h.state().round,2);assert.equal(f.c.hand.length,5);assert.equal(f.c.currentEnergy,3);
+ fullRound(f);assert.equal(f.h.state().round,2);assert.equal(f.c.hand.length,5);assert.equal(f.c.currentEnergy,4,'base energy 3 plus one saved unused energy; ash does not repeat');assert.equal(f.h.state().savedEnergy,0,'saved energy consumed once');
 });
 test('marsh regular node opening is one less card, one extra energy; preview real X expenditure and reload once',async()=>{
  const f=await create('assassin',103,{terrain:'marsh'});assert.equal(opened(f).id,'flooded_hall');assert.equal(f.c.hand.length,4);assert.equal(f.c.currentEnergy,4);assert.equal(f.c.energy,3);

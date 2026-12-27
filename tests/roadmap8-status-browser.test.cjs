@@ -37,34 +37,30 @@ const root=process.env.TOWERBOUND_REPO||process.cwd(),mime={'.html':'text/html',
   const played=await state(),poisoned=played.battle?.enemies.find(e=>e.index===foe.index);
   assert.equal(played.battle?.cardsPlayedThisTurn,before.battle.cardsPlayedThisTurn+1,'real poison card was consumed');
   assert.ok(poisoned?.alive&&poisoned.hp<foe.hp&&poisoned.poison>=3,'real target must receive damage and poison stacks: '+JSON.stringify(poisoned));
-  await page.evaluate(index=>window.TowerboundBalanceQA.setTarget(index),before.battle.targetIndex);
+  await page.evaluate(index=>window.TowerboundBalanceQA.setTarget(index),foe.index);
   const afterRender=await state(),oldSelection=afterRender.battle.targetIndex;
-  assert.equal(oldSelection,before.battle.targetIndex,'QA target selection rerenders actual state');
+  assert.equal(oldSelection,foe.index,'QA target selection rerenders actual state');
   assert.equal(afterRender.battle.enemies.find(e=>e.index===foe.index).poison,poisoned.poison,'rerender neither invents nor changes the applied poison');
-  const chip=page.locator('.new-enemy-item[data-target="'+foe.index+'"] [data-combat-status="poison"]');
+  // The approved compact rear-view arena moved status chips to the selected
+  // target's native disclosure; the hidden legacy chip is not a touch target.
+  const disclosure=page.locator('.tb-reference-target-detail');
+  const summary=disclosure.locator('summary');
+  const summaryBox=await summary.boundingBox();assert.ok(summaryBox&&summaryBox.height>=32,'target detail must have a comfortable mobile tap area');
+  await summary.tap();
+  const chip=disclosure.locator('[data-combat-status="poison"][data-status-index="'+foe.index+'"]');
   await chip.waitFor({state:'visible',timeout:10000});
   assert.equal(Number(await chip.locator('.tb-combat-status-count').innerText()),poisoned.poison,'visible chip shows real stack count');
   const box=await chip.boundingBox();assert.ok(box&&box.width>=24&&box.height>=22,'status tap target is visible and usable');
-  const details=page.locator('.new-enemy-item[data-target="'+foe.index+'"] .tb-cine-target-info');
-  await details.waitFor({state:'visible'});
-  const bothHit=await page.evaluate(i=>{
-   const a=document.querySelector('.new-enemy-item[data-target="'+i+'"]');
-   return [a.querySelector('[data-combat-status=poison]'),a.querySelector('.tb-cine-target-info')].map(e=>{
-    const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-   });
-  },foe.index);
-  assert.deepEqual(bothHit,[true,true],'poison and enemy info are independently hit-testable');
+  assert.equal(await chip.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),true,'visible target status is hit-testable');
   await chip.tap();
   const modal=page.locator('.tb-status-tooltip-overlay');await modal.waitFor();
   const enemyInfo=await modal.innerText();assert.ok(enemyInfo.includes(sourceCard),enemyInfo);assert.ok(enemyInfo.includes('Стаков: '+poisoned.poison),enemyInfo);assert.match(enemyInfo,/Длительность/i);assert.match(enemyInfo,/Последнее наложение/i);assert.match(enemyInfo,/минуя барьер/);
   assert.equal((await state()).battle.targetIndex,oldSelection,'status tap must not change enemy target');
   await modal.locator('[data-status-tooltip-close]').tap();await modal.waitFor({state:'detached'});
   assert.equal((await state()).battle.targetIndex,oldSelection);
-  await details.tap();
-  const detail=page.locator('.tb-cine-target-dialog');await detail.waitFor({state:'visible'});
-  assert.match(await detail.innerText(),/Ядовитый страж/);
-  await detail.locator('button').last().tap();await detail.waitFor({state:'detached'});
-  assert.equal((await state()).battle.targetIndex,oldSelection,'info tap must not change enemy target');
+  assert.equal(await chip.evaluate(e=>document.activeElement===e),true,'focus returns to the visible status chip, not the hidden legacy copy');
+  await disclosure.locator('summary').tap();
+  assert.equal((await state()).battle.targetIndex,oldSelection,'closing target details must not change enemy target');
   const enemyRecord=(await state()).character.stageSnapshot.enemies.find(e=>e.index===foe.index).statusSources.poison;
   assert.ok(enemyRecord.label.includes(sourceCard),'source is persisted for enemy');
   // Real enemy queue. Multiple poison attackers ensure a stack remains after the tick.

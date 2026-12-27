@@ -48,8 +48,14 @@ async function inspect(page,viewport,label,selector,expectDock){
     (label==='shop'&&p.label==='КУПИТЬ');
   if(target&&!p.reachable)failures.push({viewport,label,problem:'verified target still unreachable after scrolling',probe:p});
  }
- if(data.nav&&data.scope&&['profile.talents','account','shop'].includes(label)&&data.scope.bottom>data.nav.top+1)
-  failures.push({viewport,label,problem:'scrollport exceeds dock boundary',scopeBottom:data.scope.bottom,dockTop:data.nav.top});
+ if(data.nav&&data.scope&&['profile.talents','account','shop'].includes(label)){
+  // The approved profile sheet extends only its padded background underneath
+  // the transparent dock edge. Keep every scrollable control above the dock,
+  // and ensure even the final interactive content has an actual end reserve.
+  const interactiveBottom=data.scope.bottom-(label==='profile.talents'?parseFloat(data.scope.paddingBottom||'0'):0);
+  if(interactiveBottom>data.nav.top+1)
+   failures.push({viewport,label,problem:'scrollport content exceeds dock boundary',interactiveBottom,dockTop:data.nav.top});
+ }
  if(data.nav&&data.scope&&label==='progress'){
    const contentBottom=data.scope.bottom-parseFloat(data.scope.paddingBottom||'0');
    if(contentBottom>data.nav.top+1)failures.push({viewport,label,problem:'progress scrollport reserve less than real dock',contentBottom,dockTop:data.nav.top});

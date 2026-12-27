@@ -822,7 +822,8 @@ function enforceReadableText(){
  }
  function planTargetDamage(target,rawDamage,damageType,state,options={}){
   let multiplier=engine.damageTypeMultiplier(target,damageType||"physical");
-  if(target.role==="tank"&&target.alive)multiplier*=1-balance.mobs.roles.tank.damage_reduction;
+  // Armor piercing cancels passive tank resistance, not a separately earned shield.
+  if(target.role==="tank"&&target.alive&&!options.ignoreArmor)multiplier*=1-balance.mobs.roles.tank.damage_reduction;
   multiplier*=window.TowerboundTactics?.damageTakenMultiplier(target,state.enemies)??1;
   // firstHitMultiplier consumes mirrorRound. It may only touch a detached target.
   const mirrorProbe={...target};
@@ -4425,7 +4426,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     if(applyRule)raw*=cardRuleScale(c,enemy,state,treeCache,playerHp);
     if(ctx.attackCard&&Number(state.nextHitDamageMultiplier)>1)state.nextHitDamageMultiplier=1;
     if(ctx.magicCard&&Number(state.nextSkillDamageMultiplier)>1)state.nextSkillDamageMultiplier=1;
-    const shieldBefore=Math.max(0,Number(enemy.shield)||0),result=planTargetDamage(enemy,raw,type,state,{anatomyPart:modeId==="part"&&enemy===target});enemy.hp=result.hp;enemy.shield=result.shield;enemy.mirrorRound=result.mirrorRound;shieldByTarget[enemy.index]=(shieldByTarget[enemy.index]||0)+Math.max(0,shieldBefore-Math.max(0,Number(result.shield)||0));
+    const shieldBefore=Math.max(0,Number(enemy.shield)||0),result=planTargetDamage(enemy,raw,type,state,{ignoreArmor:!!effects.ignoreArmor,anatomyPart:modeId==="part"&&enemy===target});enemy.hp=result.hp;enemy.shield=result.shield;enemy.mirrorRound=result.mirrorRound;shieldByTarget[enemy.index]=(shieldByTarget[enemy.index]||0)+Math.max(0,shieldBefore-Math.max(0,Number(result.shield)||0));
     if(result.armorPartMax){Object.assign(enemy,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});plateByTarget[enemy.index]=(plateByTarget[enemy.index]||0)+result.armorPartDamage;}
     if(result.anatomyPartId){Object.assign(enemy,{anatomyPartId:result.anatomyPartId,anatomyPartHp:result.anatomyPartHp});anatomyByTarget[enemy.index]=(anatomyByTarget[enemy.index]||0)+result.anatomyPartDamage;}
     dealtByTarget[enemy.index]=(dealtByTarget[enemy.index]||0)+result.dealt;

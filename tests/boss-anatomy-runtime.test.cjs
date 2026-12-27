@@ -103,3 +103,24 @@ test('only actual final durability damage emits one presentation receipt, previe
   h.save();assert(h.restore(c));b=h.state();e=b.enemies.find(x=>x.type==='boss');h.hit(e,1000,'physical',{anatomyPart:true});assert.deepEqual(events,[part]);
  }
 });
+
+test('armor-piercing cards bypass tank armor, not shields, with matching live preview',async()=>{
+ const outcomes=[];
+ for(const piercing of [false,true]){
+  const f=await create('assassin','bleed',5),{h,c,qa}=f,b=h.state(),enemy=b.enemies[0];
+  Object.assign(enemy,{role:'tank',hp:10000,maxHp:10000,shield:8,weakness:null,resistance:null,vulnerable:0,tactic:null,openRound:0});
+  b.targetIndex=enemy.index;qa.setTarget(enemy.index);f.ctx.Math.random=()=>.99;
+  const attack={...qa.cardDatabase().strike,cost:1,instanceId:'qa-armor',effects:{damage:60,damageType:'physical',ignoreArmor:piercing}};
+  c.hand=[attack];c.currentEnergy=3;
+  const planned=h.planHit(enemy,100,'physical',b,{ignoreArmor:piercing});
+  assert.equal(planned.shield,0,'temporary shields remain protected');
+  const expected=100-(piercing?0:100*balance.mobs.roles.tank.damage_reduction)-8;
+  assert.equal(planned.dealt,Math.round(expected));
+  const preview=h.preview(attack,enemy).byTarget[enemy.index],before=enemy.hp;
+  h.resolve(0,'default');
+  assert.equal(enemy.shield,0);
+  assert.ok([preview.damage,preview.critical].includes(before-enemy.hp),JSON.stringify({actual:before-enemy.hp,preview}));
+  outcomes.push(preview.damage);
+ }
+ assert.ok(outcomes[1]>outcomes[0],'armor piercing increases damage against tanks');
+});

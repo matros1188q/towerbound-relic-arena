@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1816';
+const CACHE = 'towerbound-v1817';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -307,7 +307,7 @@ const SHELL = [
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
   './living-reference.css?v=1774',
-  './combat-reference-layout.css?v=1774',
+  './combat-reference-layout.css?v=1817',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -365,8 +365,8 @@ const SHELL = [
   './animations-v1.css?v=13',
   './animations-v1.js?v=1689',
   './lira-name.js?v=1772',
-  './wayfinder.css?v=1794',
-  './alert-badges.js?v=1794',
+  './wayfinder.css?v=1797',
+  './alert-badges.js?v=1797',
   './lira-companion.js?v=1790',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1816',
+  './rpg-rework-ui.js?v=1817',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -884,11 +884,13 @@ const SHELL = [
   './towerbound-guild.css?v=8',
   './towerbound-guild.js?v=1790',
   './towerbound-chat.css?v=4',
-  './towerbound-chat.js?v=8',
+  './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
   './configs/balance/bundle.json?v=1666',
   './manifest.json',
+  './rebirth.css?v=1',
+  './tower-planning.css?v=4',
   './juice-pwa.css',
   './native-pwa.css',
   './towerbound-diagnostics.js',
