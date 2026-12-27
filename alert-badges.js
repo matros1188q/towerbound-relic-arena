@@ -138,7 +138,7 @@ function go(id,selector){
   if(id==='rewards'||id==='boss')click('#tbRpg [data-action="open-'+(id==='boss'?'daily-boss':'rewards')+'"]');
   if(id==='conditions'||id==='challenges'){for(const d of all('.tb-home-more,.tb-challenges'))d.open=false;const el=$(id==='conditions'?'.tb-home-more':'.tb-challenges');if(el){el.open=true;reveal(el)}}
  }
- if(id==='home'&&selector==='chat'){W.TowerboundChat?.open?.();return}
+ if(id==='home'&&selector==='chat'){W.TowerboundChat?.openInbox?.();return}
  if(p.root==='community'){
   const tab=guildTabs.includes(id)?'guild':friends.includes(id)?'duels':id;
   W.TowerboundSocial?.openTab?.(tab);
@@ -193,28 +193,49 @@ function actions(ctx){
  if(W.TowerboundChat?.unread?.()>0)add('home','Новые сообщения','chat');
  return items;
 }
+function inboxLink(){
+ const head=$('#socPanel [data-soc-tab="home"] .cit-head');
+ if(!head)return;
+ let link=head.querySelector('.way-inbox');
+ const unread=jobs.some(j=>j.selector==='chat');
+ if(!unread){link?.remove();head.classList.remove('way-has-inbox');return}
+ if(!link){
+  link=document.createElement('button');link.type='button';link.className='way-inbox';
+  link.textContent=W.TowerboundLocale?.getLanguage?.()==='en'?'New messages':'Новые сообщения';
+  link.onclick=()=>W.TowerboundChat?.openInbox?.();
+  head.insertBefore(link,head.querySelector('h2'));head.classList.add('way-has-inbox');
+ }
+}
 function badgeTargets(){
+ inboxLink();
  const marks=new Map();
  function add(sel,title){for(const node of all(sel)){if(node.disabled)continue;const list=marks.get(node)||[];list.push(title);marks.set(node,list)}}
  for(const {id,title,selector} of jobs){
   add('[data-way-launch]',title);
   const root=lookup(id).root;
   add(nav(root),title);
-  if(selector&&selector!=='chat')add(selector,title);
+  if(selector==='chat')add('#socPanel .way-inbox,.tb-chat-orb',title);
+  else if(selector)add(selector,title);
   if(id==='rewards')add('[data-action="open-rewards"]',title);
   if(id==='talents'||id==='stats')add('.tb-sheet-tabs [data-tab="'+id+'"]',title);
   if(id==='achievements')add(nav('map')+',.tb-home-more>summary,.tb-achievements-panel>summary,[data-achievement-claim]',title);
   if(root==='progress')add('[data-progress-tab="'+(id==='diary'?'lore':'progress')+'"],[data-progress-view="'+id+'"],[data-lore-page="'+id+'"]',title);
   if(id==='event')add('[data-shop-currency="event"]',title);
-  if(id==='requests')add('[data-soc="open-friends"],[data-place="duels"],[data-friends-tab="requests"]',title);
-  if(guildTabs.includes(id))add('[data-soc="open-guild"],[data-place="guild"],[data-guild="tab"][data-tab="'+(id==='raid'?'boss':id)+'"]',title);
+  if(id==='requests')add('[data-soc="open-friends"],button[data-place="duels"],[data-friends-tab="requests"]',title);
+  if(guildTabs.includes(id))add('[data-soc="open-guild"],button[data-place="guild"],[data-guild="tab"][data-tab="'+(id==='raid'?'boss':id)+'"]',title);
  }
  for(const n of all('.tb-way-mark'))if(!marks.has(n)){
   n.classList.remove('tb-way-mark');n.querySelector(':scope>.tb-way-dot')?.remove();
  }
  for(const [n,list] of marks){
   let dot=n.querySelector(':scope>.tb-way-dot');
-  if(!dot){dot=document.createElement('i');dot.className='tb-way-dot';dot.setAttribute('role','img');dot.textContent='!';n.classList.add('tb-way-mark');n.append(dot)}
+  if(!dot){dot=document.createElement(n.closest('#socPanel')?'em':'i');dot.className='tb-way-dot';dot.setAttribute('role','img');dot.textContent='!';n.classList.add('tb-way-mark');n.append(dot)}
+  if(n.matches('#socPanel .cit-tile')){
+   const en=W.TowerboundLocale?.getLanguage?.()==='en';
+   const label=n.dataset.place==='duels'?(en?'Requests':'Заявки'):
+    jobs.filter(j=>guildTabs.includes(j.id)).map(j=>j.id==='raid'?(en?'Raid':'Рейд'):(en?'Tasks':'Задания')).join(' · ');
+   if(dot.textContent!=='! '+label)dot.textContent='! '+label;
+  }
   const title=list.join(' · ');if(dot.title!==title){dot.title=title;dot.setAttribute('aria-label',title)}
  }
 }

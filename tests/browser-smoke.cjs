@@ -232,7 +232,7 @@ async function journey(type,name,viewport,url,lite=false){
      signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
      signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}},
      from:()=>{const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};return query;},
-     rpc:async()=>({data:{revision:1},error:null})};
+     rpc:async name=>({data:window.__socialNotices?.[name]||{revision:1},error:null})};
    }};
    Object.freeze(qaAdapter);
    Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});
@@ -470,6 +470,30 @@ async function journey(type,name,viewport,url,lite=false){
     await tip.locator('[data-way=move]').click({timeout:4000});
     await tip.locator('[data-way=pause]').first().click({timeout:4000});
     await tip.waitFor({state:'hidden',timeout:3000});
+    await page.evaluate(()=>{
+     window.__socialNotices={tb_friend_requests_list:{incoming:[{id:'sample'}]},tb_guild_snapshot:{member:{},guild:{id:'qa'},boss:{hp:30}},tb_guild_class_task_status:{mine:{active_match:true,target:1,progress:1}}};
+     window.__oldUnread=window.TowerboundChat.unread;window.TowerboundChat.unread=()=>1;
+     document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.locator('#tbGlobalBottomNav [data-nav-tab=community]').click({timeout:4000});
+    for(const [place,label] of [['guild','Рейд · Задания'],['duels','Заявки']]){
+     const dot=page.locator('#socPanel .cit-tile[data-place="'+place+'"] .tb-way-dot');
+     await dot.waitFor({timeout:5500});
+     assert(await dot.evaluate((e,label)=>{
+      const r=e.getBoundingClientRect(),b=e.parentElement,box=b.getBoundingClientRect();
+      return e.textContent.includes(label)&&r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     },label),'Visible, tappable community tile for '+place);
+    }
+    await page.locator('#socPanel .way-inbox').click({timeout:4000});
+    await page.locator('#tbChatPanel [data-chat-tab=pm].is-active').waitFor({timeout:4000});
+    await page.evaluate(()=>{
+     window.TowerboundChat.close();window.TowerboundChat.unread=window.__oldUnread;
+     window.__socialNotices=null;document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.locator('#socPanel .tb-way-dot').first().waitFor({state:'detached',timeout:5000});
+    await page.waitForFunction(()=>!document.querySelector('#tbGlobalBottomNav [data-nav-tab=community] .tb-way-dot'),null,{timeout:4000});
+    console.log('SOCIAL_NOTICE_PATHS_OK');
+    await page.evaluate(()=>window.TowerboundSocial.close());
     await page.locator('#tbGlobalBottomNav [data-nav-tab=map]').click({timeout:4000});
    }
    await page.locator('[data-action="bottom-profile"]').click();
